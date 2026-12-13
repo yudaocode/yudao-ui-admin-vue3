@@ -18,7 +18,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter, dateFormatter2 } from '@/utils/date'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
@@ -274,7 +274,7 @@ onMounted(handleRefresh)
         label="需求日期"
         align="center"
         prop="requestDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180"
       />
       <el-table-column label="工单状态" align="center" prop="status" width="100">
@@ -286,7 +286,7 @@ onMounted(handleRefresh)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" width="200" fixed="right">

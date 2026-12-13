@@ -5,7 +5,7 @@ import type { AiAgentDraftRespVO, AiAgentRespVO } from '@/api/ai1/agent'
 import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import AgentDraftForm from './modules/draft-form.vue'
 import AgentForm from './modules/form.vue'
@@ -207,7 +207,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="right" width="180" fixed="right">

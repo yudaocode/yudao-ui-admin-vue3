@@ -6,7 +6,7 @@ import type { PayDemoOrderCreateReqVO, PayDemoOrderRespVO } from '@/api/pay/demo
 
 import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PayDemoOrder' })
 
@@ -166,7 +166,7 @@ onMounted(handleRefresh)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="支付单号" align="center" prop="payOrderId" />
       <el-table-column label="是否支付" align="center" prop="payStatus">
@@ -179,7 +179,7 @@ onMounted(handleRefresh)
         align="center"
         prop="payTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="退款时间" align="center" prop="refundTime" width="180">
         <template #default="scope">

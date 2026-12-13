@@ -4,7 +4,7 @@ import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from './components'
 import { parseWorkflowGraph } from './utils/graph'
 
@@ -171,7 +171,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="状态" align="center" key="status">

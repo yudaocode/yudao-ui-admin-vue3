@@ -10,7 +10,7 @@ import {
   updateBrokerageEnabled
 } from '@/api/mall/trade/brokerage/user'
 import { fenToYuanFormat } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 
 import BrokerageUserCreateForm from './modules/create-form.vue'
@@ -260,7 +260,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="成为推广员时间"
         prop="brokerageTime"
@@ -268,7 +268,7 @@ onMounted(() => {
       />
       <el-table-column align="center" label="上级推广员编号" prop="bindUserId" width="150px" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="推广员绑定时间"
         prop="bindUserTime"

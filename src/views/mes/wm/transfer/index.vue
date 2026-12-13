@@ -13,7 +13,7 @@ import {
 import { DICT_TYPE, MesWmTransferStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 import TransferForm from './modules/form.vue'
 
@@ -217,7 +217,7 @@ onMounted(handleRefresh)
         label="转移日期"
         align="center"
         prop="transferDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="110">

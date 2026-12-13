@@ -7,7 +7,7 @@ import type { IotDataRulePageReqVO, IotDataRuleRespVO } from '@/api/iot/rule/dat
 import { deleteDataRule, getDataRulePage } from '@/api/iot/rule/data/rule'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DataRuleForm from './modules/form.vue'
 
@@ -163,7 +163,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" min-width="120px">

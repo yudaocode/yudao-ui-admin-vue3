@@ -40,7 +40,7 @@
           <el-table-column
             label="首次阅读时间"
             prop="readTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             min-width="180"
           />
         </el-table>
@@ -64,7 +64,7 @@
 <script setup lang="ts">
 import * as ScheduleApi from '@/api/oa/schedule'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'OaScheduleDetail' })

@@ -3,7 +3,7 @@
 import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 
 import { deleteBusinessStatus, getBusinessStatusPage } from '@/api/crm/business/status'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import BusinessStatusForm from './modules/form.vue'
 
@@ -99,7 +99,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

@@ -42,7 +42,7 @@
       <el-table-column
         label="费用发生时间"
         prop="expenseTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="费用类型" min-width="120">
@@ -65,7 +65,7 @@ import { parseId } from '@/utils'
 
 import * as ReimbursementApi from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaReimbursementDetail' })

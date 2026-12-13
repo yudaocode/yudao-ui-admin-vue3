@@ -18,7 +18,7 @@ import {
 import { DICT_TYPE, FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2, getMonthRange } from '@/utils/date'
+import { dateColumnFormatter, getMonthRange } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
@@ -511,7 +511,7 @@ onMounted(() => {
         width="46"
       />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="日期"
         prop="voucherTime"

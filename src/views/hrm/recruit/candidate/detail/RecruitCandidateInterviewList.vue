@@ -20,7 +20,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="面试时间"
         prop="interviewTime"
@@ -41,7 +41,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
 
 defineOptions({ name: 'HrmRecruitCandidateInterviewList' })

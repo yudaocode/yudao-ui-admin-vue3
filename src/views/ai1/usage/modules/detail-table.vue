@@ -2,7 +2,7 @@
 import type { AiUsageDetailRespVO, AiUsageReqVO } from '@/api/ai1/usage'
 
 import { getUsagePage } from '@/api/ai1/usage'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { AiUsageDimensionEnum } from '@/utils/constants'
 import {
   formatUsageCacheCoverage,
@@ -143,7 +143,7 @@ defineExpose({ loadData })
         label="最近使用"
         align="center"
         prop="lastUsedTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
     </el-table>

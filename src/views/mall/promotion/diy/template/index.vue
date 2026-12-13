@@ -10,7 +10,7 @@ import {
   useDiyTemplate
 } from '@/api/mall/promotion/diy/template'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DiyTemplateForm from './modules/form.vue'
 
@@ -171,7 +171,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="200">

@@ -95,9 +95,24 @@
           <dict-tag :type="DICT_TYPE.OA_PLAN_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
-      <el-table-column label="开始时间" prop="startTime" :formatter="dateFormatter" width="180" />
-      <el-table-column label="结束时间" prop="endTime" :formatter="dateFormatter" width="180" />
-      <el-table-column label="发布时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="开始时间"
+        prop="startTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
+      <el-table-column
+        label="结束时间"
+        prop="endTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
+      <el-table-column
+        label="发布时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="发布人" prop="userName" width="110" />
       <el-table-column label="部门" prop="deptName" width="120" />
       <el-table-column label="点评" min-width="180">
@@ -149,7 +164,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
 import * as PlanApi from '@/api/oa/plan'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import OaPlanForm from './OaPlanForm.vue'
 
 defineOptions({ name: 'OaPlanList' })

@@ -5,7 +5,7 @@ import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
 import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiDramaMyList' })
 
@@ -147,7 +147,7 @@ async function handleDelete(id: number) {
         label="更新时间"
         align="center"
         prop="updateTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="right" width="120" fixed="right">

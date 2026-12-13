@@ -8,7 +8,7 @@ import type { ErpSaleReturnPageReqVO, ErpSaleReturnRespVO } from '@/api/erp/sale
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSaleReturnPage } from '@/api/erp/sale/return'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'SaleReturnRefundEnableList' })
 const emit = defineEmits<{ success: [value: ErpSaleReturnRespVO[]] }>()
@@ -161,7 +161,7 @@ defineExpose({ open })
           label="退货时间"
           align="center"
           prop="returnTime"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120px"
         />
         <el-table-column label="创建人" align="center" prop="creatorName" />

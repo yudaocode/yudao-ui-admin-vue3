@@ -8,7 +8,7 @@ import { exportCustomer, getCustomerPage } from '@/api/crm/customer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'CrmCustomerPool' })
 
@@ -229,7 +229,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
@@ -242,7 +242,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
@@ -250,14 +250,14 @@ onMounted(() => {
       />
       <el-table-column align="center" label="最后跟进记录" prop="contactLastContent" width="200" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

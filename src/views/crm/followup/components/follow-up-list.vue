@@ -4,7 +4,7 @@ import type { CrmFollowUpRecordPageReqVO, CrmFollowUpRecordRespVO } from '@/api/
 
 import { deleteFollowUpRecord, getFollowUpRecordPage } from '@/api/crm/followup'
 import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import FollowUpRecordForm from './form.vue'
 
@@ -100,7 +100,7 @@ watch(
   <ContentWrap>
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -146,7 +146,7 @@ watch(
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="nextTime"

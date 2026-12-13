@@ -6,7 +6,7 @@ import {
   deleteDemo03GradeList,
   getDemo03GradePage
 } from '@/api/infra/demo/demo03/erp'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { isEmpty } from '@/utils'
 
 import Demo03GradeForm from './demo03-grade-form.vue'
@@ -131,7 +131,7 @@ watch(
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

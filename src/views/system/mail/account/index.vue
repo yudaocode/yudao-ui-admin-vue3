@@ -10,7 +10,7 @@ import {
   getMailAccountPage
 } from '@/api/system/mail/account'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import MailAccountForm from './modules/form.vue'
 
@@ -185,7 +185,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

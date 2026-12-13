@@ -12,7 +12,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import PointActivityForm from './modules/form.vue'
 
@@ -175,7 +175,7 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

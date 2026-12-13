@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MpMaterialRespVO } from '@/api/mp/material'
 
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 
 const props = defineProps<{
@@ -34,7 +34,7 @@ function handleDownload(url: string) {
     <el-table-column
       label="上传时间"
       align="center"
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       prop="createTime"
       width="180"
     >

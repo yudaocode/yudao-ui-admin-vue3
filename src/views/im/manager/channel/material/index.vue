@@ -12,7 +12,7 @@ import {
   getManagerChannelMaterialPage
 } from '@/api/im/manager/channel/material'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { ChannelSelect } from '../components'
 import ChannelMaterialForm from './modules/form.vue'
@@ -162,7 +162,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">

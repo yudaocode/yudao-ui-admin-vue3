@@ -6,7 +6,7 @@ import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
 
 import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter, defaultShortcuts } from '@/utils/date'
+import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
 import { parseId } from '@/utils'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
 import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
@@ -162,7 +162,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="创建人" prop="creatorUserName" width="130" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"

@@ -37,7 +37,7 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" fixed="right" width="160">
         <template #default="scope">
@@ -67,7 +67,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
 import SalaryChangeTemplateForm from './SalaryChangeTemplateForm.vue'
 

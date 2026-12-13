@@ -8,7 +8,7 @@
 import { getDraftPage } from '@/api/mp/draft'
 import { getFreePublishPage } from '@/api/mp/free-publish'
 import { getMaterialPage } from '@/api/mp/material'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxNews } from '@/views/mp/components/wx-news'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
@@ -147,7 +147,7 @@ onMounted(() => {
           align="center"
           prop="createTime"
           width="180"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
         />
         <el-table-column label="操作" align="center" fixed="right">
           <template #default="scope">
@@ -184,7 +184,7 @@ onMounted(() => {
           align="center"
           prop="createTime"
           width="180"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
         />
         <el-table-column
           label="操作"

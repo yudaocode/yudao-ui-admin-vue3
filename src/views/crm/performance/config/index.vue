@@ -10,7 +10,7 @@ import { deletePerformanceConfig, getPerformanceConfigPage } from '@/api/crm/per
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 import PerformanceConfigForm from './modules/form.vue'
@@ -274,7 +274,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" fixed="right" width="120">

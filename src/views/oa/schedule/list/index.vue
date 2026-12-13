@@ -100,8 +100,18 @@
           <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
         </template>
       </el-table-column>
-      <el-table-column label="开始时间" prop="startTime" :formatter="dateFormatter" width="180" />
-      <el-table-column label="结束时间" prop="endTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="开始时间"
+        prop="startTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
+      <el-table-column
+        label="结束时间"
+        prop="endTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="参与人" min-width="150" show-overflow-tooltip>
         <template #default="scope">
           {{ scope.row.participantUserNames?.join('、') || '-' }}
@@ -109,7 +119,12 @@
       </el-table-column>
       <el-table-column label="发布人" prop="creatorName" min-width="100" />
       <el-table-column label="部门" prop="creatorDeptName" min-width="120" show-overflow-tooltip />
-      <el-table-column label="发布时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发布时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="提醒" width="70">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.remind" />
@@ -157,7 +172,7 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as ScheduleApi from '@/api/oa/schedule'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { OaScheduleForm, OaScheduleDetail } from './components'
 

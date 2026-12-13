@@ -106,7 +106,12 @@
         </template>
       </el-table-column>
       <el-table-column label="发放人" prop="issueUserName" min-width="100" />
-      <el-table-column label="发放时间" prop="issueTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发放时间"
+        prop="issueTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="80">
         <template #default="{ row }">
           <el-button
@@ -148,7 +153,7 @@
 import * as SupplyIssueApi from '@/api/oa/supply/issue'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import OaSupplyIssueForm from './OaSupplyIssueForm.vue'
 import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
 

@@ -4,7 +4,7 @@ import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
 
 import { DICT_TYPE, AiDramaStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import {
   getDramaProjectPage,
   updateDramaProjectPublicStatus
@@ -223,14 +223,14 @@ onMounted(() => {
         label="更新时间"
         align="center"
         prop="updateTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="right" width="100" fixed="right">

@@ -148,11 +148,26 @@
           </el-link>
         </template>
       </el-table-column>
-      <el-table-column label="开始日期" prop="startTime" :formatter="dateFormatter2" width="120" />
-      <el-table-column label="结束日期" prop="endTime" :formatter="dateFormatter2" width="120" />
+      <el-table-column
+        label="开始日期"
+        prop="startTime"
+        :formatter="dateColumnFormatter"
+        width="120"
+      />
+      <el-table-column
+        label="结束日期"
+        prop="endTime"
+        :formatter="dateColumnFormatter"
+        width="120"
+      />
       <el-table-column label="申请人" prop="userName" width="120" />
       <el-table-column label="申请部门" prop="deptName" width="130" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="210" fixed="right">
         <template #default="scope">
           <el-button
@@ -201,7 +216,12 @@
 import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, dateFormatter2, getDateRange, getMonthRange } from '@/utils/date'
+import {
+  dateTimeColumnFormatter,
+  dateColumnFormatter,
+  getDateRange,
+  getMonthRange
+} from '@/utils/date'
 import * as WorkReportApi from '@/api/oa/workreport'
 import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils/format'
 import OaWorkReportForm from './OaWorkReportForm.vue'

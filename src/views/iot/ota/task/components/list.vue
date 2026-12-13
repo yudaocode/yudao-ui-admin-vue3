@@ -3,7 +3,7 @@ import type { IotOtaTaskPageReqVO, IotOtaTaskRespVO } from '@/api/iot/ota/task'
 
 import { cancelOtaTask, getOtaTaskPage } from '@/api/iot/ota/task'
 import { DICT_TYPE, IoTOtaTaskStatusEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import OtaTaskDetail from './detail.vue'
 import OtaTaskForm from './form.vue'
@@ -140,7 +140,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="任务描述" align="center" prop="description" show-overflow-tooltip />
       <el-table-column label="任务状态" align="center" prop="status">

@@ -15,7 +15,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import SmsTemplateForm from './modules/form.vue'
 import SmsTemplateSendForm from './modules/send-form.vue'
@@ -310,7 +310,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="210" fixed="right">
         <template #default="scope">

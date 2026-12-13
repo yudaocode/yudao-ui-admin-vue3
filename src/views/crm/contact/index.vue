@@ -9,7 +9,7 @@ import { deleteContact, exportContact, getContactPage } from '@/api/crm/contact'
 import { getSimpleCustomerList } from '@/api/crm/customer'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { ContactForm } from './components'
 
@@ -267,7 +267,7 @@ onMounted(async () => {
       </el-table-column>
       <el-table-column label="地址" align="center" prop="detailAddress" width="180" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
@@ -280,7 +280,7 @@ onMounted(async () => {
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
@@ -289,14 +289,14 @@ onMounted(async () => {
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

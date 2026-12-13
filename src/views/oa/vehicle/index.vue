@@ -156,24 +156,29 @@
       <el-table-column
         label="交强险到期时间"
         prop="compulsoryInsuranceExpireTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="商业险到期时间"
         prop="commercialInsuranceExpireTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="年检到期时间"
         prop="inspectionExpireTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="显示顺序" prop="sort" width="100" />
       <el-table-column label="备注" prop="remark" min-width="180" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="160">
         <template #default="{ row }">
           <el-button
@@ -209,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as VehicleApi from '@/api/oa/vehicle'
 import OaVehicleForm from './OaVehicleForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'

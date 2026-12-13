@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MpMaterialRespVO } from '@/api/mp/material'
 
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxVoicePlayer } from '@/views/mp/components/wx-voice-play'
 
 const props = defineProps<{
@@ -27,7 +27,7 @@ const emit = defineEmits<{
       label="上传时间"
       align="center"
       prop="createTime"
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       width="180"
     >
       <template #default="scope">

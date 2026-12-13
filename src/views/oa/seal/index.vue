@@ -164,19 +164,29 @@
       <el-table-column
         label="购买日期"
         prop="purchaseTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120"
       />
-      <el-table-column label="启用日期" prop="enableTime" :formatter="dateFormatter2" width="120" />
+      <el-table-column
+        label="启用日期"
+        prop="enableTime"
+        :formatter="dateColumnFormatter"
+        width="120"
+      />
       <el-table-column
         label="停用日期"
         prop="disableTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120"
       />
       <el-table-column label="显示顺序" prop="sort" width="100" />
       <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="140">
         <template #default="{ row }">
           <el-button
@@ -216,7 +226,7 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import OaSealDetail from './OaSealDetail.vue'
-import { dateFormatter, dateFormatter2 } from '@/utils/date'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import * as SealApi from '@/api/oa/seal'
 import OaSealForm from './OaSealForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'

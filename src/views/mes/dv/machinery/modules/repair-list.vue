@@ -4,7 +4,7 @@ import type { MesDvRepairPageReqVO, MesDvRepairRespVO } from '@/api/mes/dv/repai
 
 import { getRepairPage } from '@/api/mes/dv/repair'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'MachineryRepairList' })
 
@@ -55,21 +55,21 @@ watch(
         label="保修日期"
         align="center"
         prop="requireDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="维修完成日期"
         align="center"
         prop="finishDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="验收日期"
         align="center"
         prop="confirmDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="维修人员" align="center" prop="acceptedUserNickname" width="100" />

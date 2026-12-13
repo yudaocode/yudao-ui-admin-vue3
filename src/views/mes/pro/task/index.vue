@@ -7,7 +7,7 @@ import type { MesProWorkOrderPageReqVO, MesProWorkOrderRespVO } from '@/api/mes/
 import { getGanttTaskList } from '@/api/mes/pro/task'
 import { getWorkOrderPage } from '@/api/mes/pro/work-order'
 import { DICT_TYPE, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
@@ -203,7 +203,7 @@ onMounted(async () => {
         label="需求日期"
         align="center"
         prop="requestDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120"
       />
       <el-table-column label="排产状态" align="center" prop="status" width="100">

@@ -10,7 +10,7 @@ import { deleteKnowledgeLibrary, getKnowledgeLibraryPage } from '@/api/pms/kb/li
 import { getKnowledgeGroupList, moveKnowledgeLibraryToGroup } from '@/api/pms/kb/library/group'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { getCurrentUserId } from '@/utils/auth'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@/utils/constants'
 
@@ -241,7 +241,12 @@ onMounted(async () => {
       <el-table-column align="center" label="文档数" prop="documentCount" width="90" />
       <el-table-column align="center" label="文件数" prop="fileCount" width="90" />
       <el-table-column label="创建人" prop="creatorUserName" width="120" />
-      <el-table-column :formatter="dateFormatter" label="创建时间" prop="createTime" width="180" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="创建时间"
+        prop="createTime"
+        width="180"
+      />
       <el-table-column align="center" fixed="right" label="是否关注" width="100">
         <template #default="scope">
           <el-switch

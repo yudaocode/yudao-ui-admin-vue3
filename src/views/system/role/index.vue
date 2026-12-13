@@ -8,7 +8,7 @@ import { deleteRole, deleteRoleList, exportRole, getRolePage } from '@/api/syste
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import RoleAssignMenuForm from './modules/assign-menu-form.vue'
 import RoleDataPermissionForm from './modules/data-permission-form.vue'
@@ -233,7 +233,7 @@ onMounted(handleQuery)
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

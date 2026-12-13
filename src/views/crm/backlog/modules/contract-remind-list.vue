@@ -5,7 +5,7 @@ import type { CrmContractPageReqVO, CrmContractRespVO } from '@/api/crm/contract
 import { getContractPage } from '@/api/crm/contract'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter, dateFormatter2 } from '@/utils/date'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 
 import { CONTRACT_EXPIRY_TYPE } from './common'
 
@@ -148,21 +148,21 @@ onMounted(() => {
         label="下单时间"
         prop="orderDate"
         width="120"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column
         align="center"
         label="合同开始时间"
         prop="startTime"
         width="120"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column
         align="center"
         label="合同结束时间"
         prop="endTime"
         width="120"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column align="center" label="客户签约人" prop="contactName" width="130">
         <template #default="scope">
@@ -196,7 +196,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
@@ -205,14 +205,14 @@ onMounted(() => {
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

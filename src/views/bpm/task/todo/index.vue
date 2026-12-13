@@ -8,7 +8,7 @@ import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 import { getTaskRevisionPage, getTaskTodoPage } from '@/api/bpm/task'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmTodoTask' })
 
@@ -247,7 +247,7 @@ onMounted(async () => {
         width="100"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="发起时间"
         prop="processInstance.createTime"
@@ -255,7 +255,7 @@ onMounted(async () => {
       />
       <el-table-column align="center" label="当前任务" prop="name" width="180" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="任务时间"
         prop="createTime"
@@ -293,7 +293,7 @@ onMounted(async () => {
         width="120"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="发起时间"
         prop="processInstance.createTime"

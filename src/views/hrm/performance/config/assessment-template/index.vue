@@ -59,7 +59,7 @@
         align="center"
         prop="updateTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
@@ -94,7 +94,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
 import PerformanceAssessmentTemplateForm from './PerformanceAssessmentTemplateForm.vue'
 

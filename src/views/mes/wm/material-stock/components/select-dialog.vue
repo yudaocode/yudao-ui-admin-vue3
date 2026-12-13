@@ -20,7 +20,7 @@ import type {
 } from '@/api/mes/wm/material-stock'
 
 import { getMaterialStockPage } from '@/api/mes/wm/material-stock'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
@@ -377,7 +377,7 @@ const showAlert = computed(() => {
               label="入库日期"
               align="center"
               prop="receiptTime"
-              :formatter="dateFormatter2"
+              :formatter="dateColumnFormatter"
               width="180px"
             />
           </el-table>

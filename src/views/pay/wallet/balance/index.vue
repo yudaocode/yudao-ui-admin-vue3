@@ -8,7 +8,7 @@ import { getWalletPage } from '@/api/pay/wallet/balance'
 import { fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import WalletDetail from './modules/detail.vue'
 
@@ -138,7 +138,7 @@ onMounted(handleRefresh)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

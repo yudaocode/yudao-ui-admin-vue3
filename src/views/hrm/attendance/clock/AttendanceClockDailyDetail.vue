@@ -23,9 +23,14 @@
           label="应打卡时间"
           prop="attendanceTime"
           width="170"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
         />
-        <el-table-column label="打卡时间" prop="clockTime" width="170" :formatter="dateFormatter" />
+        <el-table-column
+          label="打卡时间"
+          prop="clockTime"
+          width="170"
+          :formatter="dateTimeColumnFormatter"
+        />
         <el-table-column label="状态" prop="status" width="90">
           <template #default="scope">
             <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS" :value="scope.row.status" />
@@ -42,7 +47,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
 
 /** 每日考勤详情 */

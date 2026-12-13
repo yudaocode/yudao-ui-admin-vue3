@@ -7,7 +7,7 @@ import {
   getCustomerLimitConfigPage
 } from '@/api/crm/customer/limit-config'
 import { DICT_TYPE, LimitConfType } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import CustomerLimitConfigForm from './form.vue'
 
@@ -120,7 +120,7 @@ onMounted(() => {
       label="创建时间"
       align="center"
       prop="createTime"
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       width="180px"
     />
     <el-table-column label="操作" align="center" min-width="110" fixed="right">

@@ -10,7 +10,7 @@ import {
   getReceivablePlanPageByCustomer
 } from '@/api/crm/receivable/plan'
 import { erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 import ReceivablePlanForm from './form.vue'
 
@@ -122,7 +122,7 @@ watch(
         :formatter="erpPriceTableColumnFormatter"
       />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="计划回款日期"
         prop="returnTime"
@@ -130,7 +130,7 @@ watch(
       />
       <el-table-column align="center" label="提前几天提醒" prop="remindDays" width="150" />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="提醒日期"
         prop="remindTime"

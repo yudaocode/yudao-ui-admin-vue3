@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { getProductSalesPage } from '@/api/mes/wm/product-sales'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { ProductSalesForm } from '@/views/mes/wm/product-sales/components'
 
 defineOptions({ name: 'ClientProductSalesList' })
@@ -67,7 +67,7 @@ watch(
         label="出库日期"
         align="center"
         prop="salesDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="100">

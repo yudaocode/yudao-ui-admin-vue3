@@ -15,7 +15,7 @@ import {
 import { DICT_TYPE, MesProAndonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 
@@ -198,7 +198,7 @@ onMounted(handleRefresh)
         label="发起时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="呼叫原因" align="center" prop="reason" min-width="150" />
@@ -211,7 +211,7 @@ onMounted(handleRefresh)
         label="处理时间"
         align="center"
         prop="handleTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="处理人" align="center" prop="handlerUserNickname" width="100" />

@@ -141,7 +141,7 @@
           <el-table-column
             label="创建时间"
             prop="createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180"
           />
           <el-table-column label="操作" align="center" width="180" fixed="right">
@@ -267,7 +267,7 @@ import * as NodeApi from '@/api/oa/file/node'
 import * as FavoriteApi from '@/api/oa/file/favorite'
 import { useUserStore } from '@/store/modules/user'
 import { formatFileSize, getFileIcon } from '@/utils/file'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import OaFileNodeForm from './OaFileNodeForm.vue'
 import OaFilePreview from './OaFilePreview.vue'

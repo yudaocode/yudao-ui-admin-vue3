@@ -117,7 +117,12 @@
       </el-table-column>
       <el-table-column label="发布人" prop="publisherUserName" min-width="100" />
       <el-table-column label="发布部门" prop="publisherDeptName" min-width="120" />
-      <el-table-column label="发布时间" prop="publishTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发布时间"
+        prop="publishTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="130" fixed="right">
         <template #default="scope">
           <el-button
@@ -157,7 +162,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
 import * as TaskApi from '@/api/oa/task'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { OaTaskDetail } from './components'
 import OaTaskForm from './OaTaskForm.vue'
 

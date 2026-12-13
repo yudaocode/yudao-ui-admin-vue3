@@ -67,7 +67,7 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
@@ -105,7 +105,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, getDateRangeFromArray } from '@/utils/date'
+import { dateTimeColumnFormatter, getDateRangeFromArray } from '@/utils/date'
 import * as AttendanceHolidayApi from '@/api/hrm/attendance/holiday'
 import { formatHrmDate } from '@/views/hrm/utils/format'
 import AttendanceHolidayForm from './AttendanceHolidayForm.vue'

@@ -15,7 +15,7 @@ import { SummaryCard } from '@/components/card'
 import { fenToYuan, fenToYuanFixed2, fenToYuanFormat } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import OrderPickUpForm from './modules/pick-up-form.vue'
 
@@ -434,7 +434,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         min-width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
     </el-table>
     <!-- 分页 -->

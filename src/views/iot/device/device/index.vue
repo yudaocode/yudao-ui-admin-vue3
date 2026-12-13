@@ -19,7 +19,7 @@ import defaultIconUrl from '@/assets/svgs/iot/card-fill.svg'
 import { DICT_TYPE, DeviceStateEnum } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { DeviceForm } from './components'
 import DeviceGroupForm from './modules/group-form.vue'
@@ -493,7 +493,7 @@ onMounted(async () => {
         label="最后上线时间"
         align="center"
         prop="onlineTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" min-width="120px">

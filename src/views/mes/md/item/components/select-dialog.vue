@@ -14,7 +14,7 @@ import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 
 import { getItemPage } from '@/api/mes/md/item'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
 
 defineOptions({ name: 'MdItemSelectDialog' })
@@ -281,7 +281,7 @@ defineExpose({ open })
               label="创建时间"
               align="center"
               prop="createTime"
-              :formatter="dateFormatter"
+              :formatter="dateTimeColumnFormatter"
               width="180"
             />
           </el-table>

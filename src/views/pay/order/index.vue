@@ -8,7 +8,7 @@ import { exportOrder, getOrderPage } from '@/api/pay/order'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { PayAppSelect } from '@/views/pay/app/components'
 
 import OrderDetail from './modules/detail.vue'
@@ -197,7 +197,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="支付金额" align="center" prop="price" width="100">
         <template #default="scope"> ￥{{ (scope.row.price! / 100).toFixed(2) }} </template>
@@ -242,7 +242,7 @@ onMounted(async () => {
         align="center"
         prop="successTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="支付应用" align="center" prop="appName" width="100" />
       <el-table-column label="商品标题" align="center" prop="subject" width="180" />

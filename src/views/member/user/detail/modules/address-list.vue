@@ -3,7 +3,7 @@ import type { AddressRespVO } from '@/api/member/address'
 
 import { getAddressList } from '@/api/member/address'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 
@@ -40,7 +40,7 @@ onMounted(handleRefresh)
       label="创建时间"
       align="center"
       prop="createTime"
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       width="180px"
     />
   </el-table>

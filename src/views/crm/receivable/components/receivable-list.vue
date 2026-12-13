@@ -6,7 +6,7 @@ import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 import { deleteReceivable, getReceivablePageByCustomer } from '@/api/crm/receivable'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 import ReceivableForm from './form.vue'
 
@@ -116,7 +116,7 @@ defineExpose({ createReceivable })
       <el-table-column align="center" label="客户" prop="customerName" />
       <el-table-column align="center" label="合同" prop="contract.no" />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="回款日期"
         prop="returnTime"

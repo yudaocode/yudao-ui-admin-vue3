@@ -9,7 +9,7 @@ import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseOrderPage } from '@/api/erp/purchase/order'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseOrderInEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseOrderRespVO] }>()
@@ -163,7 +163,7 @@ defineExpose({ open })
           label="订单时间"
           align="center"
           prop="orderTime"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120px"
         />
         <el-table-column label="创建人" align="center" prop="creatorName" />

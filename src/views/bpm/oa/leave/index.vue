@@ -10,7 +10,7 @@ import { getLeavePage } from '@/api/bpm/oa/leave'
 import { cancelProcessInstanceByStartUser } from '@/api/bpm/process-instance'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmOALeave' })
 
@@ -206,14 +206,14 @@ onMounted(handleRefresh)
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="开始时间"
         prop="startTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="结束时间"
         prop="endTime"
@@ -226,7 +226,7 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column align="center" label="原因" prop="reason" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="申请时间"
         prop="createTime"

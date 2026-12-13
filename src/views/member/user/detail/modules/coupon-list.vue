@@ -6,7 +6,7 @@ import type { CouponPageItemRespVO, CouponPageReqVO } from '@/api/mall/promotion
 import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'UserCouponList' })
 
@@ -158,14 +158,14 @@ onMounted(() => {
         label="领取时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="使用时间"
         align="center"
         prop="useTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">

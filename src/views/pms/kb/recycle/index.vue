@@ -8,7 +8,7 @@ import {
   restoreKnowledgeRecycle
 } from '@/api/pms/kb/recycle'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PmsKnowledgeRecycle' })
 
@@ -78,7 +78,12 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="删除人" prop="deleteUserName" width="130" />
-      <el-table-column :formatter="dateFormatter" label="删除时间" prop="deleteTime" width="180" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="删除时间"
+        prop="deleteTime"
+        width="180"
+      />
       <el-table-column align="center" fixed="right" label="操作" width="150">
         <template #default="scope">
           <el-button link type="primary" @click="handleRestore(scope.row)">恢复</el-button>

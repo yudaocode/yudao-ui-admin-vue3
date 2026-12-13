@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ProductCommentPageReqVO, ProductCommentRespVO } from '@/api/mall/product/comment'
 
 import { getCommentPage, updateCommentVisible } from '@/api/mall/product/comment'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import CommentForm from './modules/form.vue'
 import ReplyForm from './modules/reply-form.vue'
@@ -221,7 +221,7 @@ onMounted(() => {
         label="评论时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="是否展示" align="center" width="80px">

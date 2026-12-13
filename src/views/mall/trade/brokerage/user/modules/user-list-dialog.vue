@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 
 import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 /** 推广人列表 */
 defineOptions({ name: 'BrokerageUserListDialog' })
@@ -124,7 +124,7 @@ defineExpose({ open })
           label="绑定时间"
           align="center"
           prop="bindUserTime"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           width="180px"
         />
       </el-table>

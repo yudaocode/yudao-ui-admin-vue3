@@ -21,7 +21,7 @@ import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/proje
 import { getProjectGroupList, moveProjectToGroup } from '@/api/pms/pm/project/group'
 import { exitProject } from '@/api/pms/pm/project/member'
 import { Echart } from '@/components/echart'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import {
   PmsProjectGroupType,
@@ -545,7 +545,7 @@ watch(
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

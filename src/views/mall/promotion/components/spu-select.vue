@@ -14,7 +14,7 @@ import { getCategoryList } from '@/api/mall/product/category'
 import { getSpuDetail, getSpuPage } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/image-viewer'
 import { fenToYuanFixed2, fenToYuanString } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { getPropertyList, SkuList } from '@/views/mall/product/spu/components'
 
@@ -314,7 +314,7 @@ onMounted(async () => {
         <el-table-column align="center" label="库存" min-width="90" prop="stock" />
         <el-table-column align="center" label="排序" min-width="70" prop="sort" />
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           align="center"
           label="创建时间"
           prop="createTime"

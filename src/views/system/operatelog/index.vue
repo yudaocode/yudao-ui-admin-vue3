@@ -8,7 +8,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { exportOperateLog, getOperateLogPage } from '@/api/system/operatelog'
 import { getSimpleUserList } from '@/api/system/user'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import OperateLogDetail from './modules/detail.vue'
 
@@ -189,7 +189,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="业务编号" align="center" prop="bizId" width="120" />
       <el-table-column label="操作 IP" align="center" prop="userIp" width="120" />

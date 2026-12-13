@@ -12,7 +12,7 @@ import {
 } from '@/api/mes/wm/item-receipt'
 import { DICT_TYPE, MesWmItemReceiptStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 
 import { ItemReceiptForm } from './components'
@@ -194,7 +194,7 @@ onMounted(handleRefresh)
         label="入库日期"
         align="center"
         prop="receiptDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="100">

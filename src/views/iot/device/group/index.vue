@@ -6,7 +6,7 @@ import type { IotDeviceGroupPageReqVO, IotDeviceGroupRespVO } from '@/api/iot/de
 
 import { deleteDeviceGroup, getDeviceGroupPage } from '@/api/iot/device/group'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import DeviceGroupForm from './modules/form.vue'
 
 defineOptions({ name: 'IoTDeviceGroup' })
@@ -133,7 +133,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="设备数量" align="center" prop="deviceCount" />

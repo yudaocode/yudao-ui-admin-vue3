@@ -5,7 +5,7 @@ import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import { deleteSpeech, getSpeechPage } from '@/api/ai1/creation/speech'
 import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import {
   formatSpeechSize,
   formatSpeechSpeed,
@@ -202,7 +202,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="right" width="120" fixed="right">

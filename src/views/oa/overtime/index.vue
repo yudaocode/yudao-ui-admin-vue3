@@ -67,7 +67,12 @@
         </template>
       </el-table-column>
       <el-table-column label="申请人" prop="creatorName" width="120" />
-      <el-table-column label="申请时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="申请时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="审批状态" width="110">
         <template #default="{ row }">
           <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
@@ -124,7 +129,7 @@
 <script setup lang="ts">
 import * as OvertimeApplyApi from '@/api/oa/overtime'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaOvertimeApplyForm from './OaOvertimeApplyForm.vue'
 import OaOvertimeApplyDetail from './OaOvertimeApplyDetail.vue'

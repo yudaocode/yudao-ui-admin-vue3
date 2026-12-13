@@ -4,7 +4,7 @@ import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/pac
 
 import { addChildPackage, getPackagePage, removeChildPackage } from '@/api/mes/wm/packages'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 import { WmPackageSelectDialog } from '../components'
 
@@ -92,7 +92,7 @@ onMounted(async () => {
         label="装箱日期"
         align="center"
         prop="packageDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120"
       />
       <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />

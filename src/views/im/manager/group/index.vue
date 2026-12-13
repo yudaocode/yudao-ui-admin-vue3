@@ -11,7 +11,7 @@ import {
 } from '@/api/im/manager/group'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import GroupBanForm from './modules/ban-form.vue'
@@ -230,7 +230,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="340" fixed="right">
         <template #default="{ row }">

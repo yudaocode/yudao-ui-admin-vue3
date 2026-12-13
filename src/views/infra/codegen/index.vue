@@ -14,7 +14,7 @@ import {
 } from '@/api/infra/codegen'
 import { getDataSourceConfigList } from '@/api/infra/data-source-config'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ImportTable from './modules/import-table.vue'
 import PreviewCode from './modules/preview-code.vue'
@@ -223,14 +223,14 @@ onMounted(async () => {
       />
       <el-table-column align="center" label="实体" prop="className" width="200" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="createTime"

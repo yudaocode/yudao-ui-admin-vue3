@@ -15,7 +15,7 @@ import {
   getPackageLinePage,
   updatePackageLine
 } from '@/api/mes/wm/packages/line'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import { MesProWorkOrderStatusEnum } from '@/utils/constants'
@@ -164,7 +164,7 @@ onMounted(async () => {
         label="有效期"
         align="center"
         prop="expireDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120"
       />
       <el-table-column v-if="isEditable" label="操作" align="center" width="120">

@@ -13,7 +13,7 @@ import {
   updateMaterialStockFrozen
 } from '@/api/mes/wm/material-stock'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { MdItemTypeTree } from '@/views/mes/md/item/type/components'
 import { BatchDetail } from '@/views/mes/wm/batch/components'
@@ -236,7 +236,7 @@ onMounted(async () => {
             label="入库日期"
             align="center"
             prop="receiptTime"
-            :formatter="dateFormatter2"
+            :formatter="dateColumnFormatter"
             width="180px"
           />
           <el-table-column label="冻结" align="center" prop="frozen" min-width="80">

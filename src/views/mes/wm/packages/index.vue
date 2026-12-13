@@ -6,7 +6,7 @@ import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/pac
 
 import { deletePackage, getPackagePage } from '@/api/mes/wm/packages'
 import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -150,7 +150,7 @@ onMounted(handleRefresh)
         label="装箱日期"
         align="center"
         prop="packageDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120"
       />
       <el-table-column label="销售订单编号" align="center" prop="salesOrderCode" min-width="140" />

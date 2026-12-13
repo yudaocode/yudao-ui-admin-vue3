@@ -14,7 +14,7 @@ import {
 } from '@/api/mall/trade/delivery/express'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ExpressForm from './modules/form.vue'
 
@@ -172,7 +172,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

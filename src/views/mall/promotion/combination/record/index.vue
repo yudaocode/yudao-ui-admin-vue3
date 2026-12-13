@@ -12,7 +12,7 @@ import { SummaryCard } from '@/components/card'
 import { createImageViewer } from '@/components/image-viewer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, defaultShortcuts } from '@/utils/date'
+import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
 
 import CombinationRecordListDialog from './modules/list-dialog.vue'
 
@@ -178,7 +178,7 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="开团时间"
         prop="startTime"
@@ -203,14 +203,14 @@ onMounted(async () => {
       <el-table-column align="center" label="几人团" prop="userSize" min-width="100" />
       <el-table-column align="center" label="参与人数" prop="userCount" min-width="100" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="参团时间"
         prop="createTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="结束时间"
         prop="endTime"

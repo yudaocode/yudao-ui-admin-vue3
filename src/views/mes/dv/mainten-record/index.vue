@@ -14,7 +14,7 @@ import {
 } from '@/api/mes/dv/mainten-record'
 import { DICT_TYPE, MesDvMaintenRecordStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -182,7 +182,7 @@ onMounted(handleRefresh)
         label="保养时间"
         align="center"
         prop="maintenTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="保养人" align="center" prop="nickname" width="120px" />

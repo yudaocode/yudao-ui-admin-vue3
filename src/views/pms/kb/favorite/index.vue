@@ -7,7 +7,7 @@ import {
   deleteKnowledgeFavorite,
   getKnowledgeFavoritePage
 } from '@/api/pms/kb/interaction/favorite'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { PmsKnowledgeObjectType } from '@/utils/constants'
 import {
   formatKnowledgeFileSize,
@@ -119,14 +119,14 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="所属知识库" min-width="180" prop="libraryName" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="内容更新时间"
         prop="targetUpdateTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="关注时间"
         prop="createTime"

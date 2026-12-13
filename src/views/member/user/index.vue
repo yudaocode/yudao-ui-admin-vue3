@@ -6,7 +6,7 @@ import type { MemberUserPageReqVO, MemberUserRespVO } from '@/api/member/user'
 
 import { getUserPage } from '@/api/member/user'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { CouponSendForm } from '@/views/mall/promotion/coupon/components'
 import { MemberGroupSelect } from '@/views/member/group/components'
@@ -244,14 +244,14 @@ onMounted(handleQuery)
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="登录时间"
         prop="loginDate"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="注册时间"
         prop="createTime"

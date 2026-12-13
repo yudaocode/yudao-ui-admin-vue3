@@ -7,7 +7,7 @@ import type { NoticePageReqVO, NoticeRespVO } from '@/api/system/notice'
 import { deleteNotice, deleteNoticeList, getNoticePage } from '@/api/system/notice'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import NoticeForm from './modules/form.vue'
 import NoticePushForm from './modules/push-form.vue'
@@ -173,7 +173,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

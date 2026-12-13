@@ -8,7 +8,7 @@ import { exportTransfer, getTransferPage } from '@/api/pay/transfer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import TransferDetail from './modules/detail.vue'
 
@@ -203,7 +203,7 @@ onMounted(handleRefresh)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="支付应用" align="center" prop="appName" min-width="100" />
@@ -249,7 +249,7 @@ onMounted(handleRefresh)
         label="转账成功时间"
         align="center"
         prop="successTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" fixed="right">

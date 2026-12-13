@@ -8,7 +8,7 @@ import { getCombinationActivityPage } from '@/api/mall/promotion/combination/com
 import { fenToYuan, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 type CombinationActivityVO = Required<CombinationActivityPageItemRespVO>
@@ -314,7 +314,7 @@ onMounted(async () => {
           label="创建时间"
           align="center"
           prop="createTime"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           width="180px"
         />
       </el-table>

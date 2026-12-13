@@ -9,7 +9,7 @@ import { deleteDept, deleteDeptList, getDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { eachTree, handleTree } from '@/utils/tree'
 
 import DeptForm from './modules/form.vue'
@@ -195,7 +195,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="200">
         <template #default="scope">

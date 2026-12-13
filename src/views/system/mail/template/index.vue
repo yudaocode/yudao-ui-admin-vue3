@@ -13,7 +13,7 @@ import {
 } from '@/api/system/mail/template'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import MailTemplateForm from './modules/form.vue'
 import MailTemplateSendForm from './modules/send-form.vue'
@@ -267,7 +267,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="210" fixed="right">
         <template #default="scope">

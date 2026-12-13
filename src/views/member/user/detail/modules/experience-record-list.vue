@@ -9,7 +9,7 @@ import type {
 import { getExperienceRecordPage } from '@/api/member/experience-record'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'UserExperienceRecordList' })
 
@@ -126,7 +126,7 @@ onMounted(() => {
         label="获得时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="经验" align="center" prop="experience" width="150px">
         <template #default="scope">

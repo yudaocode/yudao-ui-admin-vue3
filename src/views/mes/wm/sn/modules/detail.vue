@@ -3,7 +3,7 @@
 import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
 
 import { getSnListByUuid } from '@/api/mes/wm/sn'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
@@ -70,7 +70,7 @@ defineExpose({ open })
         label="生成时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">

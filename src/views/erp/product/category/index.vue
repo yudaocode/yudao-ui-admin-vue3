@@ -19,7 +19,7 @@ import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-im
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { eachTree, handleTree } from '@/utils/tree'
 
 import ProductCategoryForm from './modules/form.vue'
@@ -213,7 +213,7 @@ onMounted(handleQuery)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

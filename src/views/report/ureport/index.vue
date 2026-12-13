@@ -1,6 +1,6 @@
 <!-- UReport2 报表列表页 -->
 <script lang="ts" setup>
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import type { UReport2FilePageReqVO, UReport2FileRespVO } from '@/api/report/ureport'
 import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
 import UReportFrame from './modules/frame.vue'
@@ -114,14 +114,14 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="更新时间"
         align="center"
         prop="updateTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="200">
         <template #default="scope">

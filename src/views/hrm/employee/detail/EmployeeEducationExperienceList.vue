@@ -23,13 +23,13 @@
       label="入学日期"
       prop="admissionTime"
       width="120"
-      :formatter="dateFormatter2"
+      :formatter="dateColumnFormatter"
     />
     <el-table-column
       label="毕业日期"
       prop="graduationTime"
       width="120"
-      :formatter="dateFormatter2"
+      :formatter="dateColumnFormatter"
     />
     <el-table-column label="教学方式" prop="teachingMethods" width="110">
       <template #default="{ row }">
@@ -64,7 +64,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as EducationExperienceApi from '@/api/hrm/employee/education-experience'
 import { formatEmployeeTeachingMethod } from '@/views/hrm/utils/format'
 import EmployeeEducationExperienceForm from './EmployeeEducationExperienceForm.vue'

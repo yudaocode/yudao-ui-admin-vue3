@@ -11,7 +11,7 @@ import { exportWorkRecordLog, getWorkRecordLogPage } from '@/api/mes/pro/workrec
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 
@@ -165,7 +165,7 @@ onMounted(handleRefresh)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
     </el-table>

@@ -1,7 +1,12 @@
 <template>
   <ContentWrap title="定薪/调薪记录">
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column label="生效日期" prop="effectTime" width="120" :formatter="dateFormatter2" />
+      <el-table-column
+        label="生效日期"
+        prop="effectTime"
+        width="120"
+        :formatter="dateColumnFormatter"
+      />
       <el-table-column label="类型" prop="recordType" width="90">
         <template #default="scope">
           {{ scope.row.recordType === HrmSalaryRecordType.FIXED ? '定薪' : '调薪' }}
@@ -36,7 +41,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, HrmSalaryRecordType } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 

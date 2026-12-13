@@ -6,7 +6,7 @@ import {
   deleteDemo03CourseList,
   getDemo03CoursePage
 } from '@/api/infra/demo/demo03/erp'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { isEmpty } from '@/utils'
 
 import Demo03CourseForm from './demo03-course-form.vue'
@@ -131,7 +131,7 @@ watch(
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

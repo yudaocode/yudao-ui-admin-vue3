@@ -8,7 +8,7 @@ import type {
 } from '@/api/member/signin/record'
 
 import { getSignInRecordPage } from '@/api/member/signin/record'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'SignInRecord' })
 
@@ -129,7 +129,7 @@ onMounted(handleQuery)
         label="签到时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
     </el-table>
     <!-- 分页 -->

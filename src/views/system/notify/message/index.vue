@@ -7,7 +7,7 @@ import type { NotifyMessagePageReqVO, NotifyMessageRespVO } from '@/api/system/n
 import { getNotifyMessagePage } from '@/api/system/notify/message'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import NotifyMessageDetail from './modules/detail.vue'
 
@@ -182,14 +182,14 @@ onMounted(handleQuery)
         align="center"
         prop="readTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" fixed="right">
         <template #default="scope">

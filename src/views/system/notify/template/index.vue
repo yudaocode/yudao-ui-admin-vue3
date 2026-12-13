@@ -11,7 +11,7 @@ import {
 } from '@/api/system/notify/template'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import NotifyTemplateForm from './modules/form.vue'
 import NotifyTemplateSendForm from './modules/send-form.vue'
@@ -227,7 +227,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="210" fixed="right">
         <template #default="scope">

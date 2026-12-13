@@ -8,7 +8,7 @@ import { deleteCheckRecord, exportCheckRecord, getCheckRecordPage } from '@/api/
 import { DICT_TYPE, MesDvCheckRecordStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -193,7 +193,7 @@ onMounted(handleRefresh)
         label="点检时间"
         align="center"
         prop="checkTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="点检人" align="center" prop="nickname" />

@@ -17,7 +17,7 @@ import {
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter, dateFormatter2 } from '@/utils/date'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { ReceivableForm } from '@/views/crm/receivable/components'
 
 import { ReceivablePlanForm } from './components'
@@ -235,7 +235,7 @@ onMounted(async () => {
         :formatter="erpPriceTableColumnFormatter"
       />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="计划回款日期"
         prop="returnTime"
@@ -247,7 +247,7 @@ onMounted(async () => {
         label="提醒日期"
         prop="remindTime"
         width="180px"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column align="center" label="回款方式" prop="returnType" width="130px">
         <template #default="scope">
@@ -274,7 +274,7 @@ onMounted(async () => {
         label="实际回款日期"
         prop="receivable.returnTime"
         width="180px"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column align="center" label="未回款金额（元）" width="160">
         <template #default="scope">
@@ -285,14 +285,14 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

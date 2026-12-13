@@ -8,7 +8,7 @@ import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE } from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmForm' })
 
@@ -161,7 +161,7 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

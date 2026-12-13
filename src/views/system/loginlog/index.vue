@@ -7,7 +7,7 @@ import type { LoginLogPageReqVO, LoginLogRespVO } from '@/api/system/loginLog'
 import { exportLoginLog, getLoginLogPage } from '@/api/system/loginLog'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import LoginLogDetail from './modules/detail.vue'
 
@@ -155,7 +155,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

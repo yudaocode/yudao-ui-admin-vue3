@@ -11,7 +11,7 @@ import {
 } from '@/api/system/notify/message'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import MyNotifyMessageDetail from './modules/detail.vue'
 
@@ -170,7 +170,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="200"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="类型" align="center" prop="templateType" width="180">
         <template #default="scope">
@@ -193,7 +193,7 @@ onMounted(handleQuery)
         align="center"
         prop="readTime"
         width="200"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="160">
         <template #default="scope">

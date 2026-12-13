@@ -7,7 +7,7 @@ import type { ImChannelPageReqVO, ImChannelRespVO } from '@/api/im/manager/chann
 import { deleteManagerChannel, getManagerChannelPage } from '@/api/im/manager/channel'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ChannelForm from './modules/form.vue'
 
@@ -162,7 +162,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="160" fixed="right">
         <template #default="scope">

@@ -58,8 +58,18 @@
         <el-table-column label="单据编号" prop="no" min-width="200" />
         <el-table-column label="车牌号" prop="vehicleNo" width="120" />
         <el-table-column label="用车事由" prop="reason" min-width="160" />
-        <el-table-column label="出车时间" prop="startTime" :formatter="dateFormatter" width="180" />
-        <el-table-column label="回车时间" prop="endTime" :formatter="dateFormatter" width="180" />
+        <el-table-column
+          label="出车时间"
+          prop="startTime"
+          :formatter="dateTimeColumnFormatter"
+          width="180"
+        />
+        <el-table-column
+          label="回车时间"
+          prop="endTime"
+          :formatter="dateTimeColumnFormatter"
+          width="180"
+        />
         <el-table-column label="申请人" prop="userName" width="120" />
         <el-table-column label="部门" prop="deptName" min-width="140" />
       </el-table>
@@ -82,7 +92,7 @@
 
 <script setup lang="ts">
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'OaVehicleApplySelectDialog' })
 

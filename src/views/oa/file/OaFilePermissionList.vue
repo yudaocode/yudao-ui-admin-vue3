@@ -24,7 +24,12 @@
           <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.inherit" />
         </template>
       </el-table-column>
-      <el-table-column label="到期时间" prop="expireTime" :formatter="dateFormatter" width="165" />
+      <el-table-column
+        label="到期时间"
+        prop="expireTime"
+        :formatter="dateTimeColumnFormatter"
+        width="165"
+      />
       <el-table-column label="操作" align="center" width="150">
         <template #default="{ row }">
           <el-button :disabled="loading" link type="primary" @click="openForm('update', row)">
@@ -49,7 +54,7 @@
 import * as PermissionApi from '@/api/oa/file/permission'
 import * as UserApi from '@/api/system/user'
 import * as DeptApi from '@/api/system/dept'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import OaFilePermissionForm from './OaFilePermissionForm.vue'

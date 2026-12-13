@@ -13,7 +13,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
@@ -328,7 +328,12 @@ defineExpose({ refresh: handleRefresh })
     <el-table-column align="center" label="进度" width="140">
       <template #default="scope"><el-progress :percentage="scope.row.progress" /></template>
     </el-table-column>
-    <el-table-column :formatter="dateFormatter" label="截止时间" prop="endTime" width="180" />
+    <el-table-column
+      :formatter="dateTimeColumnFormatter"
+      label="截止时间"
+      prop="endTime"
+      width="180"
+    />
   </el-table>
   <Pagination
     v-model:limit="queryParams.pageSize"

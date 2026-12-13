@@ -7,7 +7,7 @@ import type { UserRespVO } from '@/api/system/user'
 import { getUserPage } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DeptTreeSelect } from '@/views/system/dept/components'
 
 const emits = defineEmits<{
@@ -247,7 +247,7 @@ defineExpose({ open })
               label="创建时间"
               align="center"
               prop="createTime"
-              :formatter="dateFormatter"
+              :formatter="dateTimeColumnFormatter"
               width="180"
             />
           </el-table>

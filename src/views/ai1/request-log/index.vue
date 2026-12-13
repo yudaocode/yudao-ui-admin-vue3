@@ -5,7 +5,7 @@ import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
 import { getRequestLogPage } from '@/api/ai1/request-log'
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { formatTokenCount } from '@/views/ai1/utils/format'
@@ -240,7 +240,7 @@ onMounted(() => {
         label="请求时间"
         align="center"
         prop="beginTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="right" fixed="right" width="70">

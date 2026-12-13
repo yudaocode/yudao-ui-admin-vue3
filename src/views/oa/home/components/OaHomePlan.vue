@@ -29,7 +29,7 @@
         align="center"
         label="结束时间"
         prop="endTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="170"
       />
     </el-table>
@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
 import * as PlanApi from '@/api/oa/plan'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaHomePlan' })

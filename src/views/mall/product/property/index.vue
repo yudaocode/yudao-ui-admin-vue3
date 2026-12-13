@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ProductPropertyPageReqVO, ProductPropertyRespVO } from '@/api/mall/product/property'
 
 import { deleteProperty, getPropertyPage } from '@/api/mall/product/property'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import PropertyForm from './modules/property-form.vue'
 
@@ -140,7 +140,7 @@ onMounted(() => {
       <el-table-column align="center" label="属性名称" prop="name" min-width="150" />
       <el-table-column :show-overflow-tooltip="true" align="center" label="备注" prop="remark" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

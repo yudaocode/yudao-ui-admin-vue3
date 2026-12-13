@@ -7,7 +7,7 @@ import type { CrmCluePageReqVO, CrmClueRespVO } from '@/api/crm/clue'
 import { deleteClue, exportClue, getCluePage } from '@/api/crm/clue'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { ClueForm } from './components'
 
@@ -207,7 +207,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
@@ -218,7 +218,7 @@ onMounted(() => {
         label="最后跟进时间"
         align="center"
         prop="contactLastTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column align="center" label="最后跟进记录" prop="contactLastContent" width="200" />
@@ -228,14 +228,14 @@ onMounted(() => {
         label="更新时间"
         align="center"
         prop="updateTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column align="center" label="创建人" prop="creatorName" width="100px" />

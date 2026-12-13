@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
 
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { UserSelect } from '@/views/system/user/components'
@@ -158,7 +158,7 @@ onMounted(() => {
         label="更新时间"
         align="center"
         prop="updateTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="right" width="180px" fixed="right">

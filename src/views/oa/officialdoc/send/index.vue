@@ -93,7 +93,7 @@
         label="创建时间"
         prop="createTime"
         min-width="190"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" fixed="right" width="180">
         <template #default="{ row }">
@@ -168,7 +168,7 @@
 <script setup lang="ts">
 import * as SendApi from '@/api/oa/officialdoc/send'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaOfficialDocSendForm from './OaOfficialDocSendForm.vue'
 import OaOfficialDocSendDetail from './OaOfficialDocSendDetail.vue'

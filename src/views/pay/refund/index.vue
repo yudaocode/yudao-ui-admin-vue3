@@ -8,7 +8,7 @@ import { exportRefund, getRefundPage } from '@/api/pay/refund'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { PayAppSelect } from '@/views/pay/app/components'
 
 import RefundDetail from './modules/detail.vue'
@@ -205,7 +205,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="支付金额" align="center" prop="payPrice" width="100">
         <template #default="scope"> ￥{{ (scope.row.payPrice! / 100).toFixed(2) }} </template>
@@ -255,7 +255,7 @@ onMounted(async () => {
         align="center"
         prop="successTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="支付应用" align="center" prop="successTime" width="100">
         <template #default="scope">

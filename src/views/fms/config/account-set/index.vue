@@ -4,7 +4,7 @@ import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 
 import { getAccountSetList } from '@/api/fms/config/account-set'
 import { FmsAccountUserLevelEnum } from '@/utils/constants'
-import { dateFormatter, dateFormatter2 } from '@/utils/date'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsAccountSetForm from './modules/form.vue'
@@ -104,7 +104,7 @@ onMounted(() => {
         align="center"
         width="120"
         prop="startTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column label="账套状态" align="center" width="100" prop="initialized">
         <template #default="scope">
@@ -117,7 +117,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" fixed="right" width="200">
         <template #default="scope">

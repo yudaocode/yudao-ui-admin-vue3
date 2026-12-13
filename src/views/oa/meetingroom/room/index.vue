@@ -130,7 +130,12 @@
       </el-table-column>
       <el-table-column label="显示顺序" prop="sort" min-width="80" show-overflow-tooltip />
       <el-table-column label="备注" prop="remark" min-width="180" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <el-button
@@ -175,7 +180,7 @@
 
 <script setup lang="ts">
 import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 

@@ -92,7 +92,7 @@
       <el-table-column
         label="考勤时间"
         prop="attendanceTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         width="180"
       />
@@ -115,7 +115,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import * as AttendanceApi from '@/api/oa/attendance'

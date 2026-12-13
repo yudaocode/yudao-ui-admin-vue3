@@ -7,7 +7,7 @@ import type { MesTmToolPageReqVO, MesTmToolRespVO } from '@/api/mes/tm/tool'
 import { getToolPage } from '@/api/mes/tm/tool'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { TmToolTypeSelect } from '../type/components'
 
@@ -288,7 +288,7 @@ defineExpose({ open })
           label="创建时间"
           align="center"
           prop="createTime"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           width="180"
         />
       </el-table>

@@ -107,7 +107,12 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="发布时间" prop="publishTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发布时间"
+        prop="publishTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="80" fixed="right">
         <template #default="scope">
           <el-button
@@ -138,7 +143,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
 import * as TaskApi from '@/api/oa/task'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { OaTaskDetail } from '../list/components'
 

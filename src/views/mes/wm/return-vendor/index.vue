@@ -15,7 +15,7 @@ import {
 } from '@/api/mes/wm/return-vendor'
 import { DICT_TYPE, MesWmReturnVendorStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 
 import ReturnVendorForm from './modules/form.vue'
@@ -196,7 +196,7 @@ onMounted(handleRefresh)
         label="退货日期"
         align="center"
         prop="returnDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="110">

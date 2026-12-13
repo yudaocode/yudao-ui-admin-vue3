@@ -8,7 +8,7 @@ import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-act
 import { fenToYuan, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 type SeckillActivityVO = Required<SeckillActivityRespVO>
@@ -312,7 +312,7 @@ onMounted(async () => {
           label="创建时间"
           align="center"
           prop="createTime"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           width="180px"
         />
       </el-table>

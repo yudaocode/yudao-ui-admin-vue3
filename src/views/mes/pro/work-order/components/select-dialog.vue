@@ -14,7 +14,7 @@ import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
 import { getWorkOrderPage } from '@/api/mes/pro/work-order'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
@@ -314,7 +314,7 @@ defineExpose({ open })
           label="需求日期"
           align="center"
           prop="requestDate"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120"
         />
       </el-table>

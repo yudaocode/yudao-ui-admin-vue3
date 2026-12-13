@@ -7,7 +7,7 @@ import type { ImFriendManagerPageReqVO, ImFriendManagerRespVO } from '@/api/im/m
 import { getManagerFriendPage } from '@/api/im/manager/friend'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriend' })
@@ -181,14 +181,14 @@ onMounted(() => {
         align="center"
         prop="addTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="删除时间"
         align="center"
         prop="deleteTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="{ row }">

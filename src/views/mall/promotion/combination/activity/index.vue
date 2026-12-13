@@ -15,7 +15,7 @@ import {
 import { fenToYuan, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 
 import CombinationActivityForm from './modules/form.vue'
 
@@ -201,7 +201,7 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

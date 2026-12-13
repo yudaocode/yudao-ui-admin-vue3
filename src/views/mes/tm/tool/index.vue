@@ -8,7 +8,7 @@ import { deleteTool, exportTool, getToolPage } from '@/api/mes/tm/tool'
 import { DICT_TYPE, MesMaintenTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import ToolForm from './modules/form.vue'
 import { TmToolTypeList } from './type/components'
@@ -243,7 +243,7 @@ onMounted(handleRefresh)
             label="创建时间"
             align="center"
             prop="createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180px"
           />
           <el-table-column label="操作" align="center" width="130">

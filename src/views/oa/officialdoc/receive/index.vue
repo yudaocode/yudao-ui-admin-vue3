@@ -102,7 +102,7 @@
         label="创建时间"
         prop="createTime"
         min-width="190"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" fixed="right" width="180">
         <template #default="{ row }">
@@ -210,7 +210,7 @@
 <script setup lang="ts">
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '@/utils/constants'
 import { useUserStore } from '@/store/modules/user'
 import OaOfficialDocReceiveForm from './OaOfficialDocReceiveForm.vue'

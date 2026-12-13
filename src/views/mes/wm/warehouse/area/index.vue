@@ -10,7 +10,7 @@ import type {
 import { deleteWarehouseArea, getWarehouseAreaPage } from '@/api/mes/wm/warehouse/area'
 import { getWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { isPositiveId, parseId } from '@/utils'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
@@ -238,7 +238,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="190">

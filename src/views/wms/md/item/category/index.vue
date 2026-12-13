@@ -7,7 +7,7 @@ import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 import { deleteItemCategory, getItemCategoryList } from '@/api/wms/md/item/category'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 import ItemCategoryForm from './modules/form.vue'
@@ -175,7 +175,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

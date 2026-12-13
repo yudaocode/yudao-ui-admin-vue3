@@ -2,7 +2,7 @@
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { AiSessionMessageRespVO, SessionMessageSubAgent } from '@/api/ai1/session/message'
 
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getSessionMessagePage } from '@/api/ai1/session/message'
 import {
@@ -153,7 +153,7 @@ function openSubAgent(subAgent: SessionMessageSubAgent) {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
     </el-table>

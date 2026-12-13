@@ -4,7 +4,7 @@ import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 
 import { deleteVoucherWord, getVoucherWordList } from '@/api/fms/config/voucher-word'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsVoucherWordForm from './modules/form.vue'
@@ -102,7 +102,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" width="160">

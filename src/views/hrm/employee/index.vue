@@ -247,7 +247,7 @@
         align="center"
         prop="entryTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="部门" align="center" prop="deptName" min-width="120" />
       <el-table-column label="工号" align="center" prop="jobNumber" min-width="120" />
@@ -284,7 +284,7 @@
         align="center"
         prop="regularTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="工作地点" align="center" prop="workAddress" min-width="140" />
       <el-table-column label="银行卡号" align="center" prop="salaryCardNumber" min-width="170" />
@@ -385,7 +385,7 @@ import {
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import * as EmployeeApi from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'

@@ -121,7 +121,12 @@
       >
         <template #default="scope">{{ scope.row.publisherDeptName || '-' }}</template>
       </el-table-column>
-      <el-table-column label="发布时间" prop="createTime" width="180" :formatter="dateFormatter" />
+      <el-table-column
+        label="发布时间"
+        prop="createTime"
+        width="180"
+        :formatter="dateTimeColumnFormatter"
+      />
       <el-table-column label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
           <el-button
@@ -162,7 +167,7 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as AnnouncementApi from '@/api/oa/announcement'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from './components'
 import OaAnnouncementForm from './OaAnnouncementForm.vue'
 

@@ -9,7 +9,7 @@ import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, MesProFeedbackStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -235,7 +235,7 @@ onMounted(handleRefresh)
         label="报工时间"
         align="center"
         prop="feedbackTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="审核人" align="center" prop="approveUserNickname" width="100" />

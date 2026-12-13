@@ -324,7 +324,7 @@
       <el-table-column align="center" label="最近工作单位" min-width="150" prop="latestWorkPlace" />
       <el-table-column align="center" label="招聘渠道" min-width="120" prop="channelName" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="面试时间"
         prop="interviewTime"
@@ -353,7 +353,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -446,7 +446,7 @@ import {
   HrmRecruitInterviewResult
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'

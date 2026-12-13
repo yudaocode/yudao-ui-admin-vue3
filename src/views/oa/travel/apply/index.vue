@@ -124,7 +124,7 @@
       <el-table-column
         label="创建时间"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
         header-align="center"
       />
@@ -192,7 +192,7 @@ import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
 import * as TravelApi from '@/api/oa/travel/apply'
 import { DeptSelect } from '@/views/system/dept/components'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelApply' })

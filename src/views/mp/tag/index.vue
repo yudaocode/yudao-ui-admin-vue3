@@ -3,7 +3,7 @@
 import type { MpTagPageReqVO, MpTagRespVO } from '@/api/mp/tag'
 
 import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 import TagForm from './modules/form.vue'
@@ -123,7 +123,7 @@ async function handleSync() {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

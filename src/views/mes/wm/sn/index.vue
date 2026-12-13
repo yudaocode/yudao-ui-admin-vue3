@@ -11,7 +11,7 @@ import {
   getSnGroupPage
 } from '@/api/mes/wm/sn'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
 import WmSnDetailDialog from './modules/detail.vue'
@@ -202,7 +202,7 @@ onMounted(handleRefresh)
         label="生成时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="240" fixed="right">

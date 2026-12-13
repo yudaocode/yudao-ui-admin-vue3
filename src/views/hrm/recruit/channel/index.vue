@@ -80,7 +80,7 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="120" fixed="right">
         <template #default="scope">
@@ -121,7 +121,7 @@
 <script lang="ts" setup>
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import * as RecruitChannelApi from '@/api/hrm/recruit/channel'
 import type { FormInstance } from 'element-plus'

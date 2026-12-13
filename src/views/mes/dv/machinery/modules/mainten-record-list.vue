@@ -7,7 +7,7 @@ import type {
 
 import { getMaintenRecordPage } from '@/api/mes/dv/mainten-record'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'MachineryMaintenRecordList' })
 
@@ -58,14 +58,14 @@ watch(
         label="开始时间"
         align="center"
         prop="planStartDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="结束日期"
         align="center"
         prop="planEndDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="频率数量" align="center" prop="planCycleCount" width="100" />
@@ -78,7 +78,7 @@ watch(
         label="保养时间"
         align="center"
         prop="maintenTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="保养人" align="center" prop="nickname" width="100" />

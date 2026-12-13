@@ -11,7 +11,7 @@ import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'TradeBrokerageRecord' })
 
@@ -157,14 +157,14 @@ onMounted(() => {
         label="解冻时间"
         align="center"
         prop="unfreezeTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
     </el-table>

@@ -7,7 +7,7 @@ import type { BpmCategoryPageReqVO, BpmCategoryRespVO } from '@/api/bpm/category
 import { deleteCategory, getCategoryPage } from '@/api/bpm/category'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { CategoryForm } from './components'
 
@@ -158,7 +158,7 @@ onMounted(handleRefresh)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

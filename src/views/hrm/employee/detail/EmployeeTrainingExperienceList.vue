@@ -9,8 +9,13 @@
   <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
     <el-table-column label="培训课程" prop="course" min-width="150" />
     <el-table-column label="培训机构" prop="organizationName" min-width="150" />
-    <el-table-column label="开始日期" prop="startTime" width="120" :formatter="dateFormatter2" />
-    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateFormatter2" />
+    <el-table-column
+      label="开始日期"
+      prop="startTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
+    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
     <el-table-column label="培训时长" prop="duration" min-width="100" />
     <el-table-column label="培训成绩" prop="result" min-width="100" />
     <el-table-column label="证书名称" prop="certificateName" min-width="140" />
@@ -37,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as TrainingExperienceApi from '@/api/hrm/employee/training-experience'
 import EmployeeTrainingExperienceForm from './EmployeeTrainingExperienceForm.vue'
 

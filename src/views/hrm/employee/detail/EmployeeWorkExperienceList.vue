@@ -9,8 +9,13 @@
   <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
     <el-table-column label="工作单位" prop="workUnit" min-width="160" />
     <el-table-column label="职务" prop="postName" min-width="120" />
-    <el-table-column label="开始日期" prop="startTime" width="120" :formatter="dateFormatter2" />
-    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateFormatter2" />
+    <el-table-column
+      label="开始日期"
+      prop="startTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
+    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
     <el-table-column label="离职原因" prop="reason" min-width="150" />
     <el-table-column label="证明人" prop="witnessName" min-width="100" />
     <el-table-column label="证明人电话" prop="witnessPhone" min-width="130" />
@@ -37,7 +42,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as WorkExperienceApi from '@/api/hrm/employee/work-experience'
 import EmployeeWorkExperienceForm from './EmployeeWorkExperienceForm.vue'
 

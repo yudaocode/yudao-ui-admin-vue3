@@ -8,7 +8,7 @@ import { deleteRepair, exportRepair, getRepairPage } from '@/api/mes/dv/repair'
 import { DICT_TYPE, MesDvRepairStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
 
 import RepairForm from './modules/form.vue'
@@ -200,21 +200,21 @@ onMounted(handleRefresh)
         label="报修日期"
         align="center"
         prop="requireDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="维修完成日期"
         align="center"
         prop="finishDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="验收日期"
         align="center"
         prop="confirmDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="维修结果" align="center" prop="result" min-width="100">

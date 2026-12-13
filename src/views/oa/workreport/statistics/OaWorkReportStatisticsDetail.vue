@@ -11,7 +11,12 @@
     <el-tabs v-model="detailTab">
       <el-tab-pane :label="`已填 ${currentUser?.submittedReports.length || 0}`" name="submitted">
         <el-table :data="currentUser?.submittedReports || []" max-height="360">
-          <el-table-column label="日期" prop="startTime" :formatter="dateFormatter2" width="120" />
+          <el-table-column
+            label="日期"
+            prop="startTime"
+            :formatter="dateColumnFormatter"
+            width="120"
+          />
           <el-table-column label="汇报标题" prop="title" min-width="260" show-overflow-tooltip>
             <template #default="scope">
               <el-link type="primary" :underline="false" @click="openReportDetail(scope.row.id)">
@@ -27,7 +32,7 @@
           <el-table-column
             label="提交时间"
             prop="createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="170"
           />
         </el-table>
@@ -64,7 +69,7 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { formatDate, dateFormatter, dateFormatter2 } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getWorkReportWeekStart } from '@/views/oa/utils/format'
 import * as WorkReportApi from '@/api/oa/workreport'

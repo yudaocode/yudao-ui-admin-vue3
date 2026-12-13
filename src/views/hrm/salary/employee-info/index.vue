@@ -116,21 +116,21 @@
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="入职日期"
         prop="entryTime"
         width="120"
       />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="转正日期"
         prop="regularTime"
         width="120"
       />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="最近调整日期"
         prop="effectTime"
@@ -180,7 +180,7 @@
 import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils/format'

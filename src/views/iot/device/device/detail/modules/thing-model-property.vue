@@ -3,7 +3,7 @@
 import type { IotDevicePropertyDetailRespVO } from '@/api/iot/device/device'
 
 import { getLatestDeviceProperties } from '@/api/iot/device/device'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import DeviceDetailsThingModelPropertyHistory from './thing-model-property-history.vue'
 
@@ -225,7 +225,7 @@ onMounted(() => {
         label="更新时间"
         align="center"
         prop="updateTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

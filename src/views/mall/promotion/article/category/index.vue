@@ -14,7 +14,7 @@ import {
 import { createImageViewer } from '@/components/image-viewer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ArticleCategoryForm from './modules/form.vue'
 
@@ -171,7 +171,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column align="center" label="排序" prop="sort" min-width="150" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

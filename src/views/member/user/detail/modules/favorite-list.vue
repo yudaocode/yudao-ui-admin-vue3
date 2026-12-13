@@ -4,7 +4,7 @@ import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
 import { getFavoritePage } from '@/api/mall/product/favorite'
 import { fenToYuanFixed2 } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 
@@ -59,7 +59,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="收藏时间"
         prop="createTime"

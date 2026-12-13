@@ -43,7 +43,7 @@
         label="发放时间"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column align="center" label="工资表总人数" prop="employeeCount" width="130" />
       <el-table-column align="center" label="发放人数" prop="sendEmployeeCount" width="110" />
@@ -73,7 +73,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { formatDate, dateFormatter } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils/format'
 

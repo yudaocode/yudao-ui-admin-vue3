@@ -16,7 +16,7 @@ import {
 import { DICT_TYPE, MesWmStockTakingTaskStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 import StockTakingForm from './modules/form.vue'
 
@@ -225,7 +225,7 @@ onMounted(handleRefresh)
         label="盘点日期"
         align="center"
         prop="takingDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         min-width="180"
       />
       <el-table-column label="盘点人" align="center" prop="userNickname" min-width="120" />

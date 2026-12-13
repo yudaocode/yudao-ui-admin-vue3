@@ -6,7 +6,7 @@ import {
   deleteProjectAnnouncement,
   getProjectAnnouncementList
 } from '@/api/pms/pm/project/announcement'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ProjectAnnouncementForm from './announcement-form.vue'
 
@@ -92,7 +92,12 @@ onMounted(handleRefresh)
         </template>
       </el-table-column>
       <el-table-column label="发布人" min-width="140" prop="creatorUserName" />
-      <el-table-column :formatter="dateFormatter" label="发布时间" prop="createTime" width="180" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="发布时间"
+        prop="createTime"
+        width="180"
+      />
       <el-table-column v-if="editable" align="center" fixed="right" label="操作" width="120">
         <template #default="scope">
           <el-button

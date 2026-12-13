@@ -3,7 +3,7 @@ import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargain-hel
 
 import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargain-help'
 import { fenToYuanFormat } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 /** 助力列表 */
 defineOptions({ name: 'BargainRecordListDialog' })
@@ -75,7 +75,7 @@ defineExpose({ open })
           label="助力时间"
           align="center"
           prop="createTime"
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           width="180px"
         />
       </el-table>

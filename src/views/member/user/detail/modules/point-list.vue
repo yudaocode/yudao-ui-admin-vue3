@@ -6,7 +6,7 @@ import type { MemberPointRecordPageReqVO, MemberPointRecordRespVO } from '@/api/
 import { getPointRecordPage } from '@/api/member/point/record'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 const { userId } = defineProps<{ userId: number }>()
 
@@ -120,7 +120,7 @@ onMounted(() => {
         label="获得时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="获得积分" align="center" prop="point" width="100">

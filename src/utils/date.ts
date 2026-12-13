@@ -168,12 +168,12 @@ export function formatAxis(param: Date): string {
 }
 
 /**
- * 将毫秒，转换成时间字符串。例如说，xx 分钟
+ * 将毫秒时长转换成时间字符串。例如说，xx 分钟
  *
  * @param ms 毫秒
  * @returns {string} 字符串
  */
-export function formatPast2(ms: number): string {
+export function formatDuration(ms: number): string {
   const day = Math.floor(ms / (24 * 60 * 60 * 1000))
   const hour = Math.floor(ms / (60 * 60 * 1000) - day * 24)
   const minute = Math.floor(ms / (60 * 1000) - day * 24 * 60 - hour * 60)
@@ -209,25 +209,48 @@ export function formatSeconds(seconds: number): string {
 }
 
 /**
- * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD HH:mm:ss 格式
+ * element plus 的表格列日期 Formatter 实现，使用 YYYY-MM-DD 格式
  *
  * @param row 行数据
  * @param column 字段
  * @param cellValue 字段值
  */
-export function dateFormatter(_row: any, _column: TableColumnCtx<any>, cellValue: any): string {
-  return cellValue ? formatDateTime(cellValue) : ''
+export function dateColumnFormatter(
+  _row: any,
+  _column: TableColumnCtx<any>,
+  cellValue: any
+): string {
+  return formatDate(cellValue)
 }
 
 /**
- * element plus 的时间 Formatter 实现，使用 YYYY-MM-DD 格式
+ * element plus 的表格列日期时间 Formatter 实现，使用 YYYY-MM-DD HH:mm:ss 格式
  *
  * @param row 行数据
  * @param column 字段
  * @param cellValue 字段值
  */
-export function dateFormatter2(_row: any, _column: TableColumnCtx<any>, cellValue: any): string {
-  return cellValue ? formatDate(cellValue) : ''
+export function dateTimeColumnFormatter(
+  _row: any,
+  _column: TableColumnCtx<any>,
+  cellValue: any
+): string {
+  return formatDateTime(cellValue)
+}
+
+/**
+ * element plus 的表格列耗时 Formatter 实现，0 毫秒显示 0 秒，无耗时显示 -
+ *
+ * @param row 行数据
+ * @param column 字段
+ * @param cellValue 毫秒时长
+ */
+export function durationColumnFormatter(
+  _row: any,
+  _column: TableColumnCtx<any>,
+  cellValue?: number | null
+): string {
+  return cellValue === undefined || cellValue === null ? '-' : formatDuration(cellValue)
 }
 
 /**

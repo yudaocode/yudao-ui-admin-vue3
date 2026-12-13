@@ -65,7 +65,7 @@
         label="创建时间"
         prop="createTime"
         min-width="190"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" fixed="right" width="140">
         <template #default="{ row }">
@@ -104,7 +104,7 @@
 import * as TemplateApi from '@/api/oa/officialdoc/template'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import OaOfficialDocTemplateForm from './OaOfficialDocTemplateForm.vue'
 
 defineOptions({ name: 'OaOfficialDocTemplate' })

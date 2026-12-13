@@ -3,7 +3,7 @@
 import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
 
 import { getProjectPage, restoreProject } from '@/api/pms/pm/project'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/utils/constants'
 
@@ -61,7 +61,12 @@ onMounted(handleRefresh)
   <ContentWrap>
     <el-table v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
       <el-table-column label="项目名称" min-width="320" prop="name" />
-      <el-table-column :formatter="dateFormatter" label="归档时间" prop="archiveTime" width="220" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="归档时间"
+        prop="archiveTime"
+        width="220"
+      />
       <el-table-column fixed="right" label="操作" width="120">
         <template #default="scope">
           <el-button

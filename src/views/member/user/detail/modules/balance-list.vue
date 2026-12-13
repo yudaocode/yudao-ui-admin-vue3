@@ -6,7 +6,7 @@ import type {
 
 import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
 import { fenToYuan } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'UserBalanceList' })
 
@@ -50,7 +50,7 @@ onMounted(handleRefresh)
         <template #default="{ row }"> {{ fenToYuan(row.balance) }} 元</template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="交易时间"
         prop="createTime"

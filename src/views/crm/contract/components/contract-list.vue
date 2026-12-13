@@ -5,7 +5,7 @@ import type { CrmContractRespVO } from '@/api/crm/contract'
 import { getContractPageByBusiness, getContractPageByCustomer } from '@/api/crm/contract'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ContractForm from './form.vue'
 
@@ -112,14 +112,14 @@ watch(
         label="开始时间"
         align="center"
         prop="startTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="结束时间"
         align="center"
         prop="endTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column align="center" label="状态" prop="auditStatus">

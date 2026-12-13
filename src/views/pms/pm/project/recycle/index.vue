@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { PmsProjectPageReqVO, PmsProjectRespVO } from '@/api/pms/pm/project'
 
 import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/utils/constants'
 
@@ -117,7 +117,12 @@ onMounted(handleRefresh)
     <!-- 列表 -->
     <el-table v-loading="loading" :data="projectList" :show-overflow-tooltip="true">
       <el-table-column label="项目名称" min-width="320" prop="name" />
-      <el-table-column :formatter="dateFormatter" label="删除时间" prop="recycleTime" width="220" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="删除时间"
+        prop="recycleTime"
+        width="220"
+      />
       <el-table-column fixed="right" label="操作" width="180">
         <template #default="scope">
           <el-button

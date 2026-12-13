@@ -7,7 +7,7 @@ import type { ImRtcCallManagerPageReqVO, ImRtcCallManagerRespVO } from '@/api/im
 import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { resolveCallDuration } from '@/views/im/utils/time'
 import { UserSelectV2 } from '@/views/system/user/components'
 
@@ -215,7 +215,7 @@ onMounted(() => {
         align="center"
         prop="startTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="{ row }">

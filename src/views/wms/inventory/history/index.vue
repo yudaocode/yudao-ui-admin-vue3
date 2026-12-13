@@ -10,7 +10,7 @@ import type {
 import { getInventoryHistoryPage } from '@/api/wms/inventory/history'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, defaultShortcuts } from '@/utils/date'
+import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
 
@@ -228,7 +228,7 @@ onMounted(handleRefresh)
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         fixed="right"
         label="操作时间"

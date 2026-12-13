@@ -16,7 +16,7 @@ import {
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import StockTakingPlanForm from './modules/form.vue'
 
@@ -202,14 +202,14 @@ onMounted(handleRefresh)
         label="开始时间"
         align="center"
         prop="startTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="结束时间"
         align="center"
         prop="endTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="是否盲盘" align="center" prop="blindFlag" width="100">

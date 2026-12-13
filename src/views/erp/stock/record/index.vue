@@ -11,7 +11,7 @@ import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 defineOptions({ name: 'ErpStockRecord' })
@@ -188,7 +188,7 @@ onMounted(async () => {
         label="出入库日期"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column

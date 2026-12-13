@@ -11,8 +11,13 @@
     <el-table-column label="合同类型" prop="type" width="110">
       <template #default="{ row }">{{ formatEmployeeContractType(row.type) }}</template>
     </el-table-column>
-    <el-table-column label="开始日期" prop="startTime" width="120" :formatter="dateFormatter2" />
-    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateFormatter2" />
+    <el-table-column
+      label="开始日期"
+      prop="startTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
+    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
     <el-table-column label="期限" prop="term" width="90">
       <template #default="{ row }">{{ row.term != null ? `${row.term} 年` : '-' }}</template>
     </el-table-column>
@@ -69,7 +74,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { openSafeUrl } from '@/utils/url'
 import * as ContractApi from '@/api/hrm/employee/contract'
 import {

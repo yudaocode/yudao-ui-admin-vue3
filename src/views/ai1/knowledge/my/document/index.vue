@@ -4,7 +4,7 @@ import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 
 import { useRoute, useRouter } from 'vue-router'
 
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import {
   deleteKnowledgeDocument,
   deleteKnowledgeDocumentList,
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
         label="上传时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="right" width="260px" fixed="right">

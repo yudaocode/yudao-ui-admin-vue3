@@ -8,7 +8,7 @@ import type { ErpPurchaseInPageReqVO, ErpPurchaseInRespVO } from '@/api/erp/purc
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseInPage } from '@/api/erp/purchase/in'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseInPaymentEnableList' })
 const emit = defineEmits<{ success: [value: ErpPurchaseInRespVO[]] }>()
@@ -161,7 +161,7 @@ defineExpose({ open })
           label="入库时间"
           align="center"
           prop="inTime"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120px"
         />
         <el-table-column label="创建人" align="center" prop="creatorName" />

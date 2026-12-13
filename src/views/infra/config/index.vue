@@ -8,7 +8,7 @@ import { deleteConfig, deleteConfigList, exportConfig, getConfigPage } from '@/a
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ConfigForm from './modules/form.vue'
 
@@ -219,7 +219,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

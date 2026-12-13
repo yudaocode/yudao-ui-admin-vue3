@@ -17,7 +17,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="生效日期"
         prop="effectTime"
@@ -85,7 +85,7 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, HrmSalaryChangeRecordStatus, HrmSalaryRecordType } from '@/utils/constants'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 

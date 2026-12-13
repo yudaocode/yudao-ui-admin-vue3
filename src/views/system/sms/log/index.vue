@@ -10,7 +10,7 @@ import { exportSmsLog, getSmsLogPage } from '@/api/system/sms/smsLog'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import SmsLogDetail from './modules/detail.vue'
 
@@ -211,7 +211,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="手机号" align="center" prop="mobile" width="120">
         <template #default="scope">

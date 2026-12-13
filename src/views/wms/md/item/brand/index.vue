@@ -6,7 +6,7 @@ import type { WmsItemBrandPageReqVO, WmsItemBrandRespVO } from '@/api/wms/md/ite
 
 import { deleteItemBrand, exportItemBrand, getItemBrandPage } from '@/api/wms/md/item/brand'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ItemBrandForm from './modules/form.vue'
 
@@ -155,7 +155,7 @@ onMounted(() => {
       <el-table-column align="center" label="品牌编号" prop="code" width="160" />
       <el-table-column align="center" label="品牌名称" prop="name" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

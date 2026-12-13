@@ -7,7 +7,7 @@ import { getPointActivityPage } from '@/api/mall/promotion/point'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 /**
  * 活动表格选择对话框
@@ -274,7 +274,7 @@ function calculateIsCheckAll() {
           </template>
         </el-table-column>
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           align="center"
           label="创建时间"
           prop="createTime"

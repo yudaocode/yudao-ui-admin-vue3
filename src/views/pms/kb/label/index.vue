@@ -10,7 +10,7 @@ import {
   getKnowledgeDocumentLabelList,
   getKnowledgeDocumentPageByLabel
 } from '@/api/pms/kb/content/document/label'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 
 import KnowledgeLabelManageDialog from './modules/manage.vue'
@@ -183,7 +183,7 @@ onMounted(() => {
           <el-table-column label="知识库" min-width="180" prop="libraryName" />
           <el-table-column label="创建人" prop="creatorUserName" width="130" />
           <el-table-column
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             align="center"
             label="更新时间"
             prop="updateTime"

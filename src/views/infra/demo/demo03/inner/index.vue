@@ -15,7 +15,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { isEmpty } from '@/utils'
 
 import Demo03CourseList from './modules/demo03-course-list.vue'
@@ -231,7 +231,7 @@ onMounted(handleQuery)
         label="出生日期"
         align="center"
         prop="birthday"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="简介" align="center" prop="description" />
@@ -239,7 +239,7 @@ onMounted(handleQuery)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" min-width="120px">

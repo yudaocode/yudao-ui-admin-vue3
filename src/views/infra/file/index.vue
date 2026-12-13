@@ -8,7 +8,7 @@ import { useClipboard } from '@vueuse/core'
 
 import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
 import { FilePreviewDialog } from '@/components/file-preview'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatFileSize } from '@/utils/file'
 
 import FileForm from './modules/form.vue'
@@ -224,7 +224,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

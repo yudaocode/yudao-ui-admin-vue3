@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
 import { createTask, deleteTask, getTask, getTaskPage, updateTask } from '@/api/mes/pro/task'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 
 defineOptions({ name: 'ProTaskList' })
@@ -195,7 +195,7 @@ defineExpose({ getList: handleRefresh })
         label="开始生产时间"
         align="center"
         prop="startTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="170"
       />
       <el-table-column label="生产时长" align="center" prop="duration" width="80" />
@@ -203,7 +203,7 @@ defineExpose({ getList: handleRefresh })
         label="预计完成时间"
         align="center"
         prop="endTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="170"
       />
       <el-table-column label="显示颜色" align="center" prop="colorCode" width="100">

@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/product/category'
 
 import { deleteProductCategory, getProductCategoryList } from '@/api/crm/product/category'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 import ProductCategoryForm from './modules/form.vue'
@@ -116,7 +116,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

@@ -109,8 +109,18 @@
       </el-table-column>
       <el-table-column label="车辆" prop="vehicleNo" width="130" />
       <el-table-column label="用车事由" prop="reason" min-width="180" show-overflow-tooltip />
-      <el-table-column label="出车时间" prop="startTime" :formatter="dateFormatter" width="180" />
-      <el-table-column label="回车时间" prop="endTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="出车时间"
+        prop="startTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
+      <el-table-column
+        label="回车时间"
+        prop="endTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column
         label="出车地点"
         prop="startLocation"
@@ -132,7 +142,12 @@
       </el-table-column>
       <el-table-column label="申请人" prop="userName" width="120" />
       <el-table-column label="申请部门" prop="deptName" width="160" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="160" fixed="right">
         <template #default="{ row }">
           <el-button
@@ -213,7 +228,7 @@
 import { DeptSelect } from '@/views/system/dept/components'
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import { getIntDictOptions, getDictLabel } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
 import OaVehicleApplyForm from './OaVehicleApplyForm.vue'
 import OaVehicleApplyDetail from './OaVehicleApplyDetail.vue'

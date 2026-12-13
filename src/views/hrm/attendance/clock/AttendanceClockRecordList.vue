@@ -119,9 +119,14 @@
         label="应打卡时间"
         prop="attendanceTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="打卡时间" prop="clockTime" width="170" :formatter="dateFormatter" />
+      <el-table-column
+        label="打卡时间"
+        prop="clockTime"
+        width="170"
+        :formatter="dateTimeColumnFormatter"
+      />
       <el-table-column label="状态" prop="status" width="90">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS" :value="scope.row.status" />
@@ -174,7 +179,7 @@
 import { DICT_TYPE, HrmAttendanceClockSource } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDate, dateFormatter, getMonthRange } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter, getMonthRange } from '@/utils/date'
 import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
 import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockForm from './AttendanceClockForm.vue'

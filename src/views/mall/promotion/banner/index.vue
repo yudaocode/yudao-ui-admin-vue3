@@ -8,7 +8,7 @@ import { deleteBanner, getBannerPage } from '@/api/mall/promotion/banner'
 import { createImageViewer } from '@/components/image-viewer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import BannerForm from './modules/form.vue'
 
@@ -169,7 +169,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column align="center" label="跳转地址" prop="url" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

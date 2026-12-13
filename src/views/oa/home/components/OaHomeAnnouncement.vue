@@ -32,7 +32,7 @@
         align="center"
         label="发布时间"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="170"
       />
     </el-table>
@@ -44,7 +44,7 @@
 import OaHomePanel from './OaHomePanel.vue'
 import { OaAnnouncementDetail } from '@/views/oa/announcement/list/components'
 import * as AnnouncementApi from '@/api/oa/announcement'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaHomeAnnouncement' })

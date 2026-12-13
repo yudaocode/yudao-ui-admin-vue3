@@ -5,7 +5,7 @@ import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
 
 import { SandboxConfigSelect } from '../components'
@@ -167,7 +167,7 @@ onMounted(() => {
         label="最后活跃"
         align="center"
         prop="lastActiveTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="宿主目录" align="left" prop="workspacePath" min-width="200">
@@ -180,7 +180,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="90" fixed="right">

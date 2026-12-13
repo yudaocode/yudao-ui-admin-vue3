@@ -20,7 +20,12 @@
     <el-table-column label="新工作地点" prop="newWorkAddress" min-width="140" />
     <el-table-column label="原直属上级" prop="oldLeaderEmployeeName" min-width="120" />
     <el-table-column label="新直属上级" prop="newLeaderEmployeeName" min-width="120" />
-    <el-table-column label="生效日期" prop="effectTime" width="120" :formatter="dateFormatter2" />
+    <el-table-column
+      label="生效日期"
+      prop="effectTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
     <el-table-column label="备注" prop="remark" min-width="160" />
   </el-table>
 
@@ -29,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import type { HrmEmployeeVO } from '@/api/hrm/employee'
 import * as ChangeRecordApi from '@/api/hrm/employee/change-record'
 import { formatEmployeeChangeType } from '@/views/hrm/utils/format'

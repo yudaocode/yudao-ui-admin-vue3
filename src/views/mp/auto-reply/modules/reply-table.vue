@@ -2,7 +2,7 @@
 import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
 
 import { AutoReplyMsgType, DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxMusic } from '@/views/mp/components/wx-music'
 import { WxNews } from '@/views/mp/components/wx-news'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
@@ -90,7 +90,7 @@ const emit = defineEmits<{
       label="创建时间"
       align="center"
       prop="createTime"
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       width="180"
     />
     <el-table-column label="操作" align="center">

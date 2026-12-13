@@ -7,7 +7,7 @@ import type { IotDataSinkPageReqVO, IotDataSinkRespVO } from '@/api/iot/rule/dat
 import { deleteDataSink, getDataSinkPage } from '@/api/iot/rule/data/sink'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DataSinkForm from './modules/form.vue'
 
@@ -176,7 +176,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

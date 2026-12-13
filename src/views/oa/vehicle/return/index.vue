@@ -112,7 +112,7 @@
       <el-table-column
         label="回车时间"
         prop="actualReturnTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
@@ -123,7 +123,12 @@
       />
       <el-table-column label="申请人" prop="userName" width="120" />
       <el-table-column label="申请部门" prop="deptName" width="160" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="160" fixed="right">
         <template #default="{ row }">
           <el-button
@@ -192,7 +197,7 @@
 import { DeptSelect } from '@/views/system/dept/components'
 import * as VehicleReturnApi from '@/api/oa/vehicle/return'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
 import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'

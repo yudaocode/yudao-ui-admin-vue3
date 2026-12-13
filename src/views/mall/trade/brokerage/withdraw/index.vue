@@ -18,7 +18,7 @@ import {
   BrokerageWithdrawTypeEnum
 } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import BrokerageWithdrawRejectForm from './modules/reject-form.vue'
 
@@ -252,7 +252,7 @@ onMounted(() => {
         label="申请时间"
         align="left"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="备注" align="left" prop="remark" />

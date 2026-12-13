@@ -4,7 +4,7 @@ import type { AiSkillRespVO } from '@/api/ai1/skill'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
 
 import SkillForm from './modules/form.vue'
@@ -213,7 +213,7 @@ onMounted(() => {
         label="更新时间"
         align="center"
         prop="updateTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="right" width="220px" fixed="right">

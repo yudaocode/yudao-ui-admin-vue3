@@ -11,7 +11,7 @@ import {
   restoreKnowledgeRecycle
 } from '@/api/pms/kb/recycle'
 import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
 
 import KnowledgeRecycleDetail from './recycle-detail.vue'
@@ -144,7 +144,7 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           label="删除时间"
           prop="deleteTime"
           width="180"

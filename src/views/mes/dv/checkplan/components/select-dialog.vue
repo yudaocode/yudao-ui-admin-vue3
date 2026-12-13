@@ -14,7 +14,7 @@ import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv
 import { getCheckPlanPage } from '@/api/mes/dv/check-plan'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'DvCheckPlanSelectDialog' })
 
@@ -273,14 +273,14 @@ defineExpose({ open })
           label="开始日期"
           align="center"
           prop="startDate"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120"
         />
         <el-table-column
           label="结束日期"
           align="center"
           prop="endDate"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120"
         />
         <el-table-column label="频率" align="center" width="120">

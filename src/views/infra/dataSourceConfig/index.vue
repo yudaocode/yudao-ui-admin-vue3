@@ -7,7 +7,7 @@ import {
   deleteDataSourceConfigList,
   getDataSourceConfigList
 } from '@/api/infra/data-source-config'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DataSourceConfigForm from './modules/form.vue'
 
@@ -110,7 +110,7 @@ onMounted(handleRefresh)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

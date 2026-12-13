@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
 import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
@@ -229,7 +229,7 @@ onMounted(() => {
         align="center"
         prop="expireTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="分享链接"

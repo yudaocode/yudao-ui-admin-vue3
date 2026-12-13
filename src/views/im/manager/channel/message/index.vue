@@ -11,7 +11,7 @@ import {
   deleteManagerChannelMessage,
   getManagerChannelMessagePage
 } from '@/api/im/manager/channel/message'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { ChannelSelect } from '../components'
 import ChannelMessageSendForm from './modules/send-form.vue'
@@ -162,7 +162,7 @@ onMounted(() => {
         align="center"
         prop="sendTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="scope">

@@ -13,7 +13,7 @@ import {
   getCardProcessPage,
   updateCardProcess
 } from '@/api/mes/pro/card/process'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -165,14 +165,14 @@ onMounted(getProcessList)
         label="进入工序时间"
         align="center"
         prop="inputTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="出工序时间"
         align="center"
         prop="outputTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="投入数量" align="center" prop="inputQuantity" width="100" />

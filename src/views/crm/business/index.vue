@@ -7,7 +7,7 @@ import type { CrmBusinessPageReqVO, CrmBusinessRespVO } from '@/api/crm/business
 import { deleteBusiness, exportBusiness, getBusinessPage } from '@/api/crm/business'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { BusinessForm } from './components'
 
@@ -198,7 +198,7 @@ onMounted(() => {
         width="140"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="预计成交日期"
         prop="dealTime"
@@ -206,7 +206,7 @@ onMounted(() => {
       />
       <el-table-column align="center" label="备注" prop="remark" width="200" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
@@ -215,21 +215,21 @@ onMounted(() => {
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="100px" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

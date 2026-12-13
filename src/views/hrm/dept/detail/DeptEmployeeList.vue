@@ -58,7 +58,7 @@
         align="center"
         prop="entryTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
     </el-table>
     <Pagination
@@ -73,7 +73,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as EmployeeApi from '@/api/hrm/employee'
 
 defineOptions({ name: 'HrmDeptEmployeeList' })

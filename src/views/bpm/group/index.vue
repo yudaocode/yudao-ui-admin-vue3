@@ -9,7 +9,7 @@ import { deleteUserGroup, getUserGroupPage } from '@/api/bpm/user-group'
 import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import UserGroupForm from './modules/form.vue'
 
@@ -160,7 +160,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

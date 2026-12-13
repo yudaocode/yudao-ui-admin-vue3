@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { MemberTagPageReqVO, MemberTagRespVO } from '@/api/member/tag'
 
 import { deleteTag, getTagPage } from '@/api/member/tag'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { TagForm } from './components'
 
@@ -129,7 +129,7 @@ onMounted(handleQuery)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="150px">

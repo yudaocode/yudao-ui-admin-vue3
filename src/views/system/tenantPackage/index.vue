@@ -11,7 +11,7 @@ import {
 } from '@/api/system/tenantPackage'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import TenantPackageForm from './modules/form.vue'
 
@@ -182,7 +182,7 @@ onMounted(handleQuery)
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">

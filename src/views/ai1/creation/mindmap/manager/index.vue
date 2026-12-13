@@ -4,7 +4,7 @@ import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
 
 import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
 import * as UserApi from '@/api/system/user'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
 import { MindMapRight } from '../components'
@@ -165,7 +165,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="错误信息" align="center" prop="errorMessage" />

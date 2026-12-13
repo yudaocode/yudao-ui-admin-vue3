@@ -19,7 +19,7 @@ import {
 import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/date'
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 
 // 它和【我的流程】的差异是，该菜单可以看全部的流程实例
 defineOptions({ name: 'BpmProcessInstanceManager' })
@@ -217,20 +217,22 @@ onMounted(async () => {
         align="center"
         prop="startTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="结束时间"
         align="center"
         prop="endTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column align="center" label="耗时" prop="durationInMillis" width="169">
-        <template #default="scope">
-          {{ scope.row.durationInMillis > 0 ? formatPast2(scope.row.durationInMillis) : '-' }}
-        </template>
-      </el-table-column>
+      <el-table-column
+        align="center"
+        label="耗时"
+        prop="durationInMillis"
+        width="169"
+        :formatter="durationColumnFormatter"
+      />
       <el-table-column label="当前审批任务" align="center" prop="tasks" min-width="120px">
         <template #default="scope">
           <el-button type="primary" v-for="task in scope.row.tasks" :key="task.id" link>

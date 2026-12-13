@@ -14,7 +14,7 @@ import {
 } from '@/api/mes/wm/arrival-notice'
 import { DICT_TYPE, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 
 import ArrivalNoticeForm from './modules/form.vue'
@@ -203,7 +203,7 @@ onMounted(handleRefresh)
         label="到货日期"
         align="center"
         prop="arrivalDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="100">

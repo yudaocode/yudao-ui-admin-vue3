@@ -103,7 +103,7 @@
         prop="startTime"
         width="170"
         sortable="custom"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="请假结束时间"
@@ -111,7 +111,7 @@
         prop="endTime"
         width="170"
         sortable="custom"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="请假天数" align="center" prop="day" width="100" sortable="custom">
         <template #default="scope">{{ scope.row.day || 0 }} 天</template>
@@ -154,7 +154,7 @@
 import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import { formatDate, dateFormatter, getMonthRange } from '@/utils/date'
+import { formatDate, dateTimeColumnFormatter, getMonthRange } from '@/utils/date'
 import download from '@/utils/download'
 import { buildSortingField } from '@/utils'
 import * as AttendanceLeaveApi from '@/api/hrm/attendance/leave'

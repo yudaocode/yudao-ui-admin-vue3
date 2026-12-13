@@ -3,7 +3,7 @@ import NodeHandler from '../node-handler.vue'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
 import { SimpleFlowNode, NODE_DEFAULT_TEXT, NodeType } from '../consts'
 import StartUserNodeConfig from '../nodes-config/start-user-node-config.vue'
-import { dateFormatter, formatPast2 } from '@/utils/date'
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 defineOptions({
   name: 'StartEventNode'
@@ -124,14 +124,14 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
           </template>
         </el-table-column>
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           align="center"
           label="开始时间"
           prop="createTime"
           min-width="140"
         />
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           align="center"
           label="结束时间"
           prop="endTime"
@@ -143,11 +143,13 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
           </template>
         </el-table-column>
         <el-table-column align="center" label="审批建议" prop="reason" min-width="120" />
-        <el-table-column align="center" label="耗时" prop="durationInMillis" width="100">
-          <template #default="scope">
-            {{ formatPast2(scope.row.durationInMillis) }}
-          </template>
-        </el-table-column>
+        <el-table-column
+          align="center"
+          label="耗时"
+          prop="durationInMillis"
+          width="100"
+          :formatter="durationColumnFormatter"
+        />
       </el-table>
     </el-row>
   </el-dialog>

@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { BpmProcessInstanceCopyRespVO } from '@/api/bpm/process-instance'
 
 import { getProcessInstanceCopyPage } from '@/api/bpm/process-instance'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessInstanceCopy' })
 
@@ -126,7 +126,7 @@ onMounted(handleRefresh)
         min-width="100"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="流程发起时间"
         prop="processInstanceStartTime"
@@ -142,7 +142,7 @@ onMounted(handleRefresh)
         label="抄送时间"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column align="center" label="操作" fixed="right" width="80">
         <template #default="scope">

@@ -9,7 +9,7 @@ import {
   unbindDeviceGateway
 } from '@/api/iot/device/device'
 import { DICT_TYPE, DeviceTypeEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { ProductSelect } from '@/views/iot/product/product/components'
 
 const props = defineProps<{
@@ -177,7 +177,7 @@ onMounted(async () => {
         label="最后上线时间"
         align="center"
         prop="onlineTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="120px">

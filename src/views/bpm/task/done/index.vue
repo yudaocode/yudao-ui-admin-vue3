@@ -10,7 +10,7 @@ import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
 import { getTaskDonePage, withdrawTask } from '@/api/bpm/task'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, formatPast2 } from '@/utils/date'
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmDoneTask' })
 
@@ -228,7 +228,7 @@ onMounted(async () => {
         width="100"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="发起时间"
         prop="createTime"
@@ -236,14 +236,14 @@ onMounted(async () => {
       />
       <el-table-column align="center" label="当前任务" prop="name" width="180" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="任务开始时间"
         prop="createTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="任务结束时间"
         prop="endTime"
@@ -255,11 +255,13 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column align="center" label="审批建议" prop="reason" min-width="180" />
-      <el-table-column align="center" label="耗时" prop="durationInMillis" width="160">
-        <template #default="scope">
-          {{ formatPast2(scope.row.durationInMillis) }}
-        </template>
-      </el-table-column>
+      <el-table-column
+        align="center"
+        label="耗时"
+        prop="durationInMillis"
+        width="160"
+        :formatter="durationColumnFormatter"
+      />
       <el-table-column
         align="center"
         label="流程编号"

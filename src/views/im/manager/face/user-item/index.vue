@@ -11,7 +11,7 @@ import {
   deleteManagerFaceUserItem,
   getManagerFaceUserItemPage
 } from '@/api/im/manager/face/user-item'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'ImManagerFaceUserItem' })
 
@@ -162,7 +162,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="scope">

@@ -111,7 +111,7 @@
         align="center"
         prop="createTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" min-width="380" fixed="right">
         <template #default="scope">
@@ -207,7 +207,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as PerformancePlanApi from '@/api/hrm/performance/plan'
 import { formatHrmDateRange } from '@/views/hrm/utils/format'
 

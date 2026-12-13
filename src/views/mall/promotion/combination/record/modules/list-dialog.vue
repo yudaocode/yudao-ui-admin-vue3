@@ -3,7 +3,7 @@ import type { CombinationRecordPageItemRespVO } from '@/api/mall/promotion/combi
 
 import { getCombinationRecordPage } from '@/api/mall/promotion/combination/combination-record'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 /** 拼团成员列表 */
 defineOptions({ name: 'CombinationRecordListDialog' })
@@ -58,14 +58,14 @@ defineExpose({ open })
           </template>
         </el-table-column>
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           align="center"
           label="参团时间"
           prop="createTime"
           width="180"
         />
         <el-table-column
-          :formatter="dateFormatter"
+          :formatter="dateTimeColumnFormatter"
           align="center"
           label="结束时间"
           prop="endTime"

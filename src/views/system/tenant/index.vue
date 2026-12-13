@@ -10,7 +10,7 @@ import { getSimpleTenantPackageList } from '@/api/system/tenantPackage'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import TenantForm from './modules/form.vue'
 
@@ -249,7 +249,7 @@ onMounted(async () => {
         align="center"
         prop="expireTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="绑定域名" align="center" prop="websites" width="180">
         <template #default="scope">
@@ -269,7 +269,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" min-width="110" fixed="right">
         <template #default="scope">

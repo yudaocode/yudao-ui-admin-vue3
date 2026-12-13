@@ -10,7 +10,7 @@ import type {
 import { getManagerGroupMessagePage } from '@/api/im/manager/message/group'
 import { DICT_TYPE, IM_AT_ALL_USER_ID } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { GroupSelect } from '@/views/im/manager/group/components'
 import { MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
@@ -163,7 +163,7 @@ onMounted(() => {
         align="center"
         prop="sendTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="内容预览" align="left" min-width="240">
         <template #default="{ row }">

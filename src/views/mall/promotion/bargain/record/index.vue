@@ -11,7 +11,7 @@ import { getBargainRecordPage } from '@/api/mall/promotion/bargain/bargain-recor
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormat } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import BargainRecordListDialog from './modules/list-dialog.vue'
 
@@ -128,7 +128,7 @@ onMounted(() => {
         label="发起时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="砍价活动" min-width="150" prop="activity.name" />
@@ -155,7 +155,7 @@ onMounted(() => {
         label="结束时间"
         align="center"
         prop="endTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="订单编号" align="center" prop="orderId" />

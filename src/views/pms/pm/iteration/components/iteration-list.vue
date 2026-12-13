@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { PmsIterationPageReqVO, PmsIterationRespVO } from '@/api/pms/pm/iteration'
 
 import { completeIteration, deleteIteration, getIterationPage } from '@/api/pms/pm/iteration'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { PmsIterationStatus } from '@/utils/constants'
 import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
@@ -227,8 +227,18 @@ defineExpose({ refresh: handleRefresh })
         </el-button>
       </template>
     </el-table-column>
-    <el-table-column :formatter="dateFormatter" label="开始时间" prop="startTime" width="180" />
-    <el-table-column :formatter="dateFormatter" label="结束时间" prop="endTime" width="180" />
+    <el-table-column
+      :formatter="dateTimeColumnFormatter"
+      label="开始时间"
+      prop="startTime"
+      width="180"
+    />
+    <el-table-column
+      :formatter="dateTimeColumnFormatter"
+      label="结束时间"
+      prop="endTime"
+      width="180"
+    />
     <el-table-column align="center" label="状态" width="100">
       <template #default="scope">
         <el-tag :type="getIterationStatusTagType(scope.row.status)">

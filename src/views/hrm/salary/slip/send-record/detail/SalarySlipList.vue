@@ -94,7 +94,7 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
@@ -119,7 +119,7 @@
 import type { FormInstance, TableInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as SalarySlipApi from '@/api/hrm/salary/slip'
 import { DeptSelect } from '@/views/system/dept/components'
 import { useBatchOperation } from '@/views/hrm/utils/batch'

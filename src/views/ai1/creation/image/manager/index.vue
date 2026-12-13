@@ -6,7 +6,7 @@ import { getImagePage, updateImage } from '@/api/ai1/creation/image'
 import * as UserApi from '@/api/system/user'
 import { DICT_TYPE, AiImageStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiImageManager' })
 
@@ -245,7 +245,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="错误信息" align="center" prop="errorMessage" />

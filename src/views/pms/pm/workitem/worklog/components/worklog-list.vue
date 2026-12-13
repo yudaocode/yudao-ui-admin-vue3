@@ -2,7 +2,7 @@
 import type { PmsWorkItemWorkLogSummaryRespVO } from '@/api/pms/pm/workitem/worklog'
 
 import { getWorkItemWorkLogSummary } from '@/api/pms/pm/workitem/worklog'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatWorkHours } from '@/views/pms/pm/utils/format'
 
 import WorkItemWorkLogForm from './worklog-form.vue'
@@ -82,7 +82,12 @@ watch(() => props.workItemId, loadWorkLogSummary, { immediate: true })
       </el-table-column>
       <el-table-column label="说明" min-width="180" prop="description" />
       <el-table-column label="登记人" prop="creatorUserName" width="110" />
-      <el-table-column :formatter="dateFormatter" label="登记时间" prop="createTime" width="170" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="登记时间"
+        prop="createTime"
+        width="170"
+      />
       <el-table-column v-if="editable" align="center" label="操作" width="70">
         <template #default="scope">
           <el-button

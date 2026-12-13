@@ -9,7 +9,7 @@ import { ref } from 'vue'
 
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUserPage, syncUser } from '@/api/mp/user'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 import UserForm from './modules/form.vue'
@@ -201,7 +201,7 @@ defineExpose({
         align="center"
         prop="subscribeTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

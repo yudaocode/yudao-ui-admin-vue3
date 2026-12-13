@@ -7,7 +7,7 @@ import type { CrmPermissionRespVO } from '@/api/crm/permission'
 import { deletePermissionList, deleteSelfPermission, getPermissionList } from '@/api/crm/permission'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, PermissionLevelEnum } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import CrmPermissionForm from './permission-form.vue'
 
@@ -204,7 +204,12 @@ defineExpose({ handleForm, validateOwnerUser, validateWrite, isPool })
         <DictTag :type="DICT_TYPE.CRM_PERMISSION_LEVEL" :value="row.level" />
       </template>
     </el-table-column>
-    <el-table-column :formatter="dateFormatter" align="center" label="加入时间" prop="createTime" />
+    <el-table-column
+      :formatter="dateTimeColumnFormatter"
+      align="center"
+      label="加入时间"
+      prop="createTime"
+    />
   </el-table>
 
   <!-- 表单弹窗 -->

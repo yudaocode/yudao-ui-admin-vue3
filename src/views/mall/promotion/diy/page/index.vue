@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { DiyPagePageReqVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
 
 import { deleteDiyPage, getDiyPagePage } from '@/api/mall/promotion/diy/page'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DiyPageForm from './modules/form.vue'
 
@@ -149,7 +149,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">

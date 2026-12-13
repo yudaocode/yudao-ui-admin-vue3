@@ -10,7 +10,7 @@ import type {
 import { getManagerFriendRequestPage } from '@/api/im/manager/friend/request'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'ImFriendRequest' })
@@ -173,14 +173,14 @@ onMounted(() => {
         align="center"
         prop="handleTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
     </el-table>
     <!-- 分页 -->

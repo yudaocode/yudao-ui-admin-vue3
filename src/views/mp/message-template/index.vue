@@ -7,7 +7,7 @@ import {
   getMessageTemplateList,
   syncMessageTemplate
 } from '@/api/mp/message-template'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 
 import MessageTemplateSendForm from './modules/send-form.vue'
@@ -118,7 +118,7 @@ async function handleSync() {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="160">

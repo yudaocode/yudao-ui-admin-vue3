@@ -20,7 +20,12 @@
         </template>
       </el-table-column>
       <el-table-column label="共享人" prop="creatorName" width="120" />
-      <el-table-column :formatter="dateFormatter" label="共享时间" prop="createTime" width="180" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        label="共享时间"
+        prop="createTime"
+        width="180"
+      />
     </el-table>
     <template #footer>
       <el-button @click="dialogVisible = false">关 闭</el-button>
@@ -30,7 +35,7 @@
 
 <script setup lang="ts">
 import * as ContactApi from '@/api/oa/contact'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'OaContactShareDetail' })
 

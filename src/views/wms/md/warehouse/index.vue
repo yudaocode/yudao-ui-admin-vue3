@@ -6,7 +6,7 @@ import type { WmsWarehousePageReqVO, WmsWarehouseRespVO } from '@/api/wms/md/war
 
 import { deleteWarehouse, exportWarehouse, getWarehousePage } from '@/api/wms/md/warehouse'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import WarehouseForm from './modules/form.vue'
 
@@ -154,7 +154,7 @@ onMounted(() => {
       <el-table-column align="center" label="备注" prop="remark" />
       <el-table-column align="center" label="排序" prop="sort" width="100" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

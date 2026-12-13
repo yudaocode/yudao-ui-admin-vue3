@@ -7,7 +7,7 @@ import type { MemberLevelListReqVO, MemberLevelRespVO } from '@/api/member/level
 import { deleteLevel, getLevelList } from '@/api/member/level'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import LevelForm from './modules/form.vue'
 
@@ -150,7 +150,7 @@ onMounted(handleQuery)
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         min-width="170"
       />
       <el-table-column label="操作" align="center" min-width="110px" fixed="right">

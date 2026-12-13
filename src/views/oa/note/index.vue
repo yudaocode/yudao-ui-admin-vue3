@@ -157,7 +157,7 @@
           <el-table-column
             label="创建时间"
             prop="createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180"
           />
           <el-table-column label="操作" width="200" fixed="right">
@@ -217,7 +217,7 @@ import { DICT_TYPE, OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as NoteApi from '@/api/oa/note'
 import * as NoteCategoryApi from '@/api/oa/note/category'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import OaNoteForm from './OaNoteForm.vue'
 import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
 

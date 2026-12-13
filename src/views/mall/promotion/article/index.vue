@@ -12,7 +12,7 @@ import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-categ
 import { createImageViewer } from '@/components/image-viewer'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import ArticleForm from './modules/form.vue'
 
@@ -199,7 +199,7 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="发布时间"
         prop="createTime"

@@ -7,7 +7,7 @@ import { getTaskListByProcessInstanceId } from '@/api/bpm/task'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE } from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
-import { dateFormatter, formatPast2 } from '@/utils/date'
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 
 defineOptions({ name: 'BpmProcessInstanceTaskList' })
@@ -65,14 +65,14 @@ watch(
       </template>
     </el-table-column>
     <el-table-column
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       align="center"
       label="开始时间"
       prop="createTime"
       min-width="140"
     />
     <el-table-column
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       align="center"
       label="结束时间"
       prop="endTime"
@@ -104,11 +104,13 @@ watch(
         />
       </template>
     </el-table-column>
-    <el-table-column align="center" label="耗时" prop="durationInMillis" min-width="100">
-      <template #default="scope">
-        {{ formatPast2(scope.row.durationInMillis) }}
-      </template>
-    </el-table-column>
+    <el-table-column
+      align="center"
+      label="耗时"
+      prop="durationInMillis"
+      min-width="100"
+      :formatter="durationColumnFormatter"
+    />
   </el-table>
 
   <!-- 表单详情弹窗 -->

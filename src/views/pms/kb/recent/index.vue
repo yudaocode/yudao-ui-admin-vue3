@@ -4,7 +4,7 @@ import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction
 import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view-record'
 
 import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { getKnowledgeObjectIcon, getKnowledgeObjectTypeName } from '@/views/pms/kb/utils/format'
 
 defineOptions({ name: 'PmsKnowledgeRecent' })
@@ -70,7 +70,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="所属知识库" min-width="180" prop="libraryName" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="浏览时间"
         prop="createTime"

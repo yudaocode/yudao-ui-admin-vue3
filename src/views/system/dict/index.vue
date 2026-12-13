@@ -14,7 +14,7 @@ import { useDictStore } from '@/store/modules/dict'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DictTypeForm from './modules/form.vue'
 
@@ -235,7 +235,7 @@ onMounted(handleQuery)
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

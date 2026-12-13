@@ -79,7 +79,7 @@
       <el-table-column
         label="发布时间"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
         sortable="custom"
       />
@@ -124,7 +124,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as DiscussionApi from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaDiscussionForm from './OaDiscussionForm.vue'

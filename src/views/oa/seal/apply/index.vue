@@ -175,19 +175,24 @@
       <el-table-column
         label="预计用印时间"
         prop="expectedUseTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="预计归还时间"
         prop="expectedReturnTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="保管人" prop="keeperName" width="120" />
       <el-table-column label="申请人" prop="userName" width="120" />
       <el-table-column label="申请部门" prop="deptName" width="150" />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="220">
         <template #default="{ row }">
           <el-button
@@ -256,7 +261,7 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { OaSealSelect } from '../components'
 import * as SealApplyApi from '@/api/oa/seal/apply'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaSealApplyForm from './OaSealApplyForm.vue'
 import OaSealApplyDetail from './OaSealApplyDetail.vue'

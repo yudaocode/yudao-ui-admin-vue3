@@ -10,7 +10,7 @@ import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
 import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import MachineryForm from './modules/form.vue'
@@ -254,7 +254,7 @@ onMounted(async () => {
             label="创建时间"
             align="center"
             prop="createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180px"
           />
           <el-table-column label="操作" align="center" width="170">

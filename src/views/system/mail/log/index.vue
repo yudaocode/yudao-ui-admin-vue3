@@ -9,7 +9,7 @@ import { getSimpleMailAccountList } from '@/api/system/mail/account'
 import { getMailLogPage } from '@/api/system/mail/log'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import MailLogDetail from './modules/detail.vue'
 
@@ -186,7 +186,7 @@ onMounted(async () => {
         align="center"
         prop="sendTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="接收用户" align="center" width="150">
         <template #default="scope">

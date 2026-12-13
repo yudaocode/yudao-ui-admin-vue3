@@ -7,7 +7,7 @@ import type { PayNotifyTaskPageReqVO, PayNotifyTaskRespVO } from '@/api/pay/noti
 import { getNotifyTaskPage } from '@/api/pay/notify'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { PayAppSelect } from '@/views/pay/app/components'
 
 import NotifyDetail from './modules/detail.vue'
@@ -205,14 +205,14 @@ onMounted(async () => {
         align="center"
         prop="lastExecuteTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="下次通知时间"
         align="center"
         prop="nextNotifyTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="通知次数" align="center" prop="notifyTimes">
         <template #default="scope">

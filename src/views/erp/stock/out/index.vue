@@ -21,7 +21,7 @@ import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
 import StockOutForm from './modules/form.vue'
@@ -295,7 +295,7 @@ onMounted(async () => {
         label="出库时间"
         align="center"
         prop="outTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120px"
       />
       <el-table-column label="创建人" align="center" prop="creatorName" />

@@ -11,7 +11,7 @@ import {
 } from '@/api/im/manager/face/pack'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import FacePackForm from './modules/form.vue'
 import FacePackItemDrawer from './modules/item-drawer.vue'
@@ -205,7 +205,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="220" fixed="right">
         <template #default="scope">

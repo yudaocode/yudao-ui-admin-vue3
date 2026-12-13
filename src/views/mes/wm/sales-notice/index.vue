@@ -7,7 +7,7 @@ import type { MesWmSalesNoticePageReqVO, MesWmSalesNoticeRespVO } from '@/api/me
 import { deleteSalesNotice, exportSalesNotice, getSalesNoticePage } from '@/api/mes/wm/sales-notice'
 import { DICT_TYPE, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 
 import SalesNoticeForm from './modules/form.vue'
@@ -177,7 +177,7 @@ onMounted(handleRefresh)
         label="发货日期"
         align="center"
         prop="salesDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="收货人" align="center" prop="recipientName" min-width="100" />

@@ -14,11 +14,21 @@
       label="有效开始日期"
       prop="startTime"
       width="120"
-      :formatter="dateFormatter2"
+      :formatter="dateColumnFormatter"
     />
-    <el-table-column label="有效结束日期" prop="endTime" width="120" :formatter="dateFormatter2" />
+    <el-table-column
+      label="有效结束日期"
+      prop="endTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
     <el-table-column label="发证机构" prop="issuingAuthority" min-width="150" />
-    <el-table-column label="发证日期" prop="issuingTime" width="120" :formatter="dateFormatter2" />
+    <el-table-column
+      label="发证日期"
+      prop="issuingTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
     <el-table-column label="备注" prop="remark" min-width="160" />
     <el-table-column label="操作" fixed="right" width="120">
       <template #default="{ row }">
@@ -42,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import * as CertificateApi from '@/api/hrm/employee/certificate'
 import EmployeeCertificateForm from './EmployeeCertificateForm.vue'
 

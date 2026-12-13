@@ -9,7 +9,7 @@ import { getProcessDefinitionPage } from '@/api/bpm/definition'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessDefinition' })
 
@@ -136,7 +136,7 @@ onMounted(handleRefresh)
         align="center"
         prop="deploymentTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

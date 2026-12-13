@@ -12,7 +12,7 @@ import {
   useDramaVideoSubmission
 } from '@/api/ai1/creation/drama/storyboard'
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiDramaVideoSubmissionDialog' })
 
@@ -103,7 +103,12 @@ async function handleUse(row: AiDramaVideoSubmissionRespVO, previous: boolean) {
       title="提交结果未知（超时、网络中断）时，服务商可能已创建任务并计费：请到服务商控制台核对，有任务时填写任务编号，没有时确认失败后再重新生成"
     />
     <el-table v-loading="loading" :data="list" row-key="id" max-height="460px">
-      <el-table-column label="提交时间" width="170" :formatter="dateFormatter" prop="createTime" />
+      <el-table-column
+        label="提交时间"
+        width="170"
+        :formatter="dateTimeColumnFormatter"
+        prop="createTime"
+      />
       <el-table-column label="模型" prop="model" min-width="140" show-overflow-tooltip />
       <el-table-column label="状态" width="130" align="center">
         <template #default="{ row }">

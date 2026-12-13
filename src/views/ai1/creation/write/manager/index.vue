@@ -6,7 +6,7 @@ import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
 import * as UserApi from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
 defineOptions({ name: 'AiWriteManager' })
@@ -236,7 +236,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="错误信息" align="center" prop="errorMessage" />

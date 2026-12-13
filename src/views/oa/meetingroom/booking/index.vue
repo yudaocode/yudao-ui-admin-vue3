@@ -170,13 +170,13 @@
         label="会议开始时间"
         prop="startTime"
         min-width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="会议结束时间"
         prop="endTime"
         min-width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="主持人" prop="moderatorName" min-width="120" show-overflow-tooltip />
       <el-table-column label="申请人" prop="creatorName" min-width="120" show-overflow-tooltip />
@@ -185,7 +185,7 @@
         label="创建时间"
         prop="createTime"
         min-width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
@@ -287,7 +287,7 @@ import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { BpmProcessInstanceStatus, DICT_TYPE, OaMeetingRoomUseStatus } from '@/utils/constants'
 import OaMeetingRoomBookingDetail from './OaMeetingRoomBookingDetail.vue'
 import OaMeetingRoomBookingForm from './OaMeetingRoomBookingForm.vue'

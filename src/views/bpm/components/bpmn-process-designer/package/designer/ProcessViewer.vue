@@ -74,14 +74,14 @@
             </template>
           </el-table-column>
           <el-table-column
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             align="center"
             label="开始时间"
             prop="createTime"
             min-width="140"
           />
           <el-table-column
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             align="center"
             label="结束时间"
             prop="endTime"
@@ -99,11 +99,13 @@
             min-width="120"
             v-if="selectActivityType === 'bpmn:UserTask'"
           />
-          <el-table-column align="center" label="耗时" prop="durationInMillis" width="100">
-            <template #default="scope">
-              {{ formatPast2(scope.row.durationInMillis) }}
-            </template>
-          </el-table-column>
+          <el-table-column
+            align="center"
+            label="耗时"
+            prop="durationInMillis"
+            width="100"
+            :formatter="durationColumnFormatter"
+          />
         </el-table>
       </el-row>
     </el-dialog>
@@ -143,7 +145,7 @@ import MoveCanvasModule from 'diagram-js/lib/navigation/movecanvas'
 import type Canvas from 'diagram-js/lib/core/Canvas'
 import type ElementRegistry from 'diagram-js/lib/core/ElementRegistry'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
-import { dateFormatter, formatPast2 } from '@/utils/date'
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 const props = defineProps({

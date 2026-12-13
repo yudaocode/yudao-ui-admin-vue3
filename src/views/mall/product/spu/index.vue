@@ -16,7 +16,7 @@ import { createImageViewer } from '@/components/image-viewer'
 import { fenToYuan, parseId } from '@/utils'
 import { ProductSpuStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { defaultProps, handleTree, treeToString } from '@/utils/tree'
 
 defineOptions({ name: 'ProductSpu' })
@@ -389,7 +389,7 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 
 import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'UserBrokerageList' })
 
@@ -112,7 +112,7 @@ onMounted(handleRefresh)
         label="绑定时间"
         align="center"
         prop="bindUserTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="170px"
       />
     </el-table>

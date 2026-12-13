@@ -7,7 +7,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { deleteOtaFirmware, getOtaFirmwarePage } from '@/api/iot/ota/firmware'
 import { getSimpleProductList } from '@/api/iot/product/product'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import OtaFirmwareForm from './modules/form.vue'
 
@@ -192,7 +192,7 @@ onMounted(async () => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" min-width="180px">

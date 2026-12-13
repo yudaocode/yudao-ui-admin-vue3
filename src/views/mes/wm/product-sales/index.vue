@@ -16,7 +16,7 @@ import {
 import { DICT_TYPE, MesWmProductSalesStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 
 import { ProductSalesForm } from './components'
@@ -231,7 +231,7 @@ onMounted(handleRefresh)
         label="出库日期"
         align="center"
         prop="salesDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="100">

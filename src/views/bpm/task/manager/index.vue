@@ -6,7 +6,7 @@ import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 
 import { getTaskManagerPage } from '@/api/bpm/task'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter, formatPast2 } from '@/utils/date'
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 
 // 它和【待办任务】【已办任务】的差异是，该菜单可以看全部的流程任务
@@ -119,7 +119,7 @@ onMounted(handleRefresh)
         width="100"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="发起时间"
         prop="createTime"
@@ -127,14 +127,14 @@ onMounted(handleRefresh)
       />
       <el-table-column align="center" label="当前任务" prop="name" width="180" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="任务开始时间"
         prop="createTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="任务结束时间"
         prop="endTime"
@@ -155,11 +155,13 @@ onMounted(handleRefresh)
           />
         </template>
       </el-table-column>
-      <el-table-column align="center" label="耗时" prop="durationInMillis" width="160">
-        <template #default="scope">
-          {{ formatPast2(scope.row.durationInMillis) }}
-        </template>
-      </el-table-column>
+      <el-table-column
+        align="center"
+        label="耗时"
+        prop="durationInMillis"
+        width="160"
+        :formatter="durationColumnFormatter"
+      />
       <el-table-column
         align="center"
         label="流程编号"

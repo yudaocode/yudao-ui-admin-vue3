@@ -8,7 +8,7 @@ import type { ErpSaleOutPageReqVO, ErpSaleOutRespVO } from '@/api/erp/sale/out'
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSaleOutPage } from '@/api/erp/sale/out'
 import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'SaleOutReceiptEnableList' })
 const emit = defineEmits<{ success: [value: ErpSaleOutRespVO[]] }>()
@@ -161,7 +161,7 @@ defineExpose({ open })
           label="出库时间"
           align="center"
           prop="outTime"
-          :formatter="dateFormatter2"
+          :formatter="dateColumnFormatter"
           width="120px"
         />
         <el-table-column label="创建人" align="center" prop="creatorName" />

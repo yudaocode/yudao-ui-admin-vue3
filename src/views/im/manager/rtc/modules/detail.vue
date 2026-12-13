@@ -3,7 +3,7 @@ import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/ap
 
 import { getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { resolveCallDuration } from '@/views/im/utils/time'
 
 defineOptions({ name: 'ImRtcCallDetail' })
@@ -101,7 +101,7 @@ defineExpose({ open })
         prop="inviteTime"
         width="170"
         align="center"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="接听时间" prop="acceptTime" width="170" align="center">
         <template #default="{ row }">

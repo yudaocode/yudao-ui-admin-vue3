@@ -172,7 +172,7 @@
             v-if="activeScene === OA_CONTACT_SCENE_TYPE.SENT"
             label="共享时间"
             prop="share.createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180"
           />
           <el-table-column
@@ -310,7 +310,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@/utils/constants'
 import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import * as ContactApi from '@/api/oa/contact'
 import * as ContactCategoryApi from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'

@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ProductPropertyRespVO, ProductPropertyValueRespVO } from '@/api/mall/product/property'
 
 import { deletePropertyValue, getProperty, getPropertyValuePage } from '@/api/mall/product/property'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 
 import ValueForm from './modules/form.vue'
@@ -133,7 +133,7 @@ onMounted(async () => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">

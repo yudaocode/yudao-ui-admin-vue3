@@ -6,7 +6,7 @@ import type { ProductCategoryListReqVO, ProductCategoryRespVO } from '@/api/mall
 
 import { deleteCategory, getCategoryList } from '@/api/mall/product/category'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 import CategoryForm from './modules/form.vue'
@@ -134,7 +134,7 @@ onMounted(() => {
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" min-width="180">
         <template #default="scope">

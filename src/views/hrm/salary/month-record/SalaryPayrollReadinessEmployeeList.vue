@@ -16,7 +16,7 @@
       </template>
     </el-table-column>
     <el-table-column
-      :formatter="dateFormatter"
+      :formatter="dateTimeColumnFormatter"
       align="center"
       label="入职日期"
       prop="entryTime"
@@ -28,7 +28,7 @@
 <script lang="ts" setup>
 import type { SalaryPayrollReadinessEmployeeVO } from '@/api/hrm/salary/month-record'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'HrmSalaryPayrollReadinessEmployeeList' })
 

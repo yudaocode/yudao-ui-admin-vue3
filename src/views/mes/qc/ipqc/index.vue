@@ -8,7 +8,7 @@ import { deleteIpqc, exportIpqc, getIpqcPage } from '@/api/mes/qc/ipqc'
 import { DICT_TYPE, MesQcStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 
@@ -220,7 +220,7 @@ onMounted(handleRefresh)
         label="检测日期"
         align="center"
         prop="inspectDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="检测人员" align="center" prop="inspectorNickname" width="100" />

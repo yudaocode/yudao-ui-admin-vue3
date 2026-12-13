@@ -16,7 +16,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { collectFieldRules, parseFormFields } from '@/components/form-create'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessInstanceReport' })
 
@@ -317,14 +317,14 @@ onMounted(async () => {
         align="center"
         prop="startTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="结束时间"
         align="center"
         prop="endTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         v-for="(item, index) in formFields"

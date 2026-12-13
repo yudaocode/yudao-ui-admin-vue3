@@ -85,7 +85,12 @@
       <el-table-column label="申请事由" prop="reason" min-width="200" show-overflow-tooltip />
       <el-table-column label="申请人" prop="creatorName" min-width="100" />
       <el-table-column label="申请部门" prop="deptName" min-width="120" />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="175">
         <template #default="{ row }">
           <template v-if="[-1, 3, 4].includes(row.status)">
@@ -150,7 +155,7 @@
 import * as SupplyApplyApi from '@/api/oa/supply/apply'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { DeptSelect } from '@/views/system/dept/components'
 import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
 import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'

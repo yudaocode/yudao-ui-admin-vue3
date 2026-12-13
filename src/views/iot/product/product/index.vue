@@ -9,7 +9,7 @@ import defaultPicUrl from '@/assets/imgs/iot/device.png'
 import defaultIconUrl from '@/assets/svgs/iot/cube.svg'
 import { DICT_TYPE, ProductStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { ProductForm } from './components'
 
@@ -309,7 +309,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"

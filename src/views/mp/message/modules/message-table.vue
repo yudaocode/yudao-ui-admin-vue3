@@ -2,7 +2,7 @@
 import type { MpMessageRespVO } from '@/api/mp/message'
 
 import { MpMsgType } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { WxLocation } from '@/views/mp/components/wx-location'
 import { WxMusic } from '@/views/mp/components/wx-music'
 import { WxNews } from '@/views/mp/components/wx-news'
@@ -25,7 +25,7 @@ const emit = defineEmits<{ send: [userId: number] }>()
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="消息类型" align="center" prop="type" width="80" />
       <el-table-column label="发送方" align="center" prop="sendFrom" width="80">

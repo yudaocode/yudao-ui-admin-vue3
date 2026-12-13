@@ -68,7 +68,7 @@
           <el-table-column
             label="更新时间"
             prop="updateTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180"
           />
         </el-table>
@@ -112,7 +112,7 @@
           <el-table-column
             label="反馈时间"
             prop="createTime"
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             width="180"
           />
         </el-table>
@@ -126,7 +126,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import * as TaskApi from '@/api/oa/task'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import { getTaskStatusProgress } from '@/views/oa/utils/format'
 import OaTaskFeedbackForm from './OaTaskFeedbackForm.vue'

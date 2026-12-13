@@ -7,7 +7,7 @@ import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
 import { getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
 import { useMessage } from '@/hooks/web/useMessage'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DemoWithdrawForm from './modules/form.vue'
 
@@ -152,7 +152,7 @@ onMounted(handleRefresh)
         label="转账时间"
         align="center"
         prop="transferTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column

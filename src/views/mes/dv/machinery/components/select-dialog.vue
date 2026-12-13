@@ -10,7 +10,7 @@ import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 import { getMachineryPage } from '@/api/mes/dv/machinery'
 import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
 import { DICT_TYPE } from '@/utils/constants'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 
 import { MachineryTypeTree } from '../type/components'
 
@@ -291,7 +291,7 @@ defineExpose({ open })
               label="创建时间"
               align="center"
               prop="createTime"
-              :formatter="dateFormatter"
+              :formatter="dateTimeColumnFormatter"
               width="160"
             />
           </el-table>

@@ -17,7 +17,7 @@ import {
 import { DICT_TYPE, MesWmProductIssueStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter2 } from '@/utils/date'
+import { dateColumnFormatter } from '@/utils/date'
 
 import ProductIssueForm from './modules/form.vue'
 
@@ -222,7 +222,7 @@ onMounted(handleRefresh)
         label="需求时间"
         align="center"
         prop="requiredTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="110">

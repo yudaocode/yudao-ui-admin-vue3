@@ -3,7 +3,7 @@ import type { ImGroupManagerRespVO, ImGroupMemberManagerRespVO } from '@/api/im/
 
 import { getManagerGroupMemberList } from '@/api/im/manager/group'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { formatDateTime, dateFormatter } from '@/utils/date'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'ImGroupDetail' })
 
@@ -119,14 +119,14 @@ defineExpose({ open })
         prop="joinTime"
         width="170"
         align="center"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="退群时间"
         prop="quitTime"
         width="170"
         align="center"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="禁言状态" width="170" align="center">
         <template #default="{ row }">

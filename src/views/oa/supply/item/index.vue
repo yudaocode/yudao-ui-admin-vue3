@@ -139,7 +139,12 @@
         </template>
       </el-table-column>
       <el-table-column label="所属部门" prop="deptName" min-width="120" />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="165">
         <template #default="{ row }">
           <el-button
@@ -183,7 +188,7 @@
 </template>
 
 <script setup lang="ts">
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { erpPriceTableColumnFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'

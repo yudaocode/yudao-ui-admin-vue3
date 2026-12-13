@@ -6,7 +6,7 @@ import { deletePpt, exportPpt, getPptPage } from '@/api/ai1/creation/ppt'
 import { DICT_TYPE, AiPptExportFormatEnum, AiPptStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import { PptPreview, PptOutlineForm } from '../components'
@@ -186,7 +186,7 @@ onMounted(() => {
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
