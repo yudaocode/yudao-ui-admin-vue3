@@ -16,9 +16,10 @@ import { isCanceledByRequestCancellation, throwIfRequestCanceled } from './reque
 
 import router, { resetRouter } from '@/router'
 import { deleteUserCache } from '@/hooks/web/useCache'
-import { ApiEncrypt } from '@/utils/encrypt'
+import { createApiEncrypt } from '@/utils/encrypt'
 
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
+const apiEncrypt = createApiEncrypt(import.meta.env)
 const { result_code, base_url, request_timeout } = config
 
 // 需要忽略的提示。忽略后，自动 Promise.reject('error')
@@ -109,9 +110,9 @@ service.interceptors.request.use(
       try {
         // 加密请求数据
         if (config.data) {
-          config.data = ApiEncrypt.encryptRequest(config.data)
+          config.data = apiEncrypt.encryptRequest(config.data)
           // 设置加密标识头
-          config.headers[ApiEncrypt.getEncryptHeader()] = 'true'
+          config.headers[apiEncrypt.getEncryptHeader()] = 'true'
         }
       } catch (error) {
         console.error('请求数据加密失败:', error)
@@ -154,14 +155,14 @@ service.interceptors.response.use(
     }
 
     // 检查是否需要解密响应数据
-    const encryptHeader = ApiEncrypt.getEncryptHeader()
+    const encryptHeader = apiEncrypt.getEncryptHeader()
     const isEncryptResponse =
       response.headers[encryptHeader] === 'true' ||
       response.headers[encryptHeader.toLowerCase()] === 'true'
     if (isEncryptResponse && typeof data === 'string') {
       try {
         // 解密响应数据
-        data = ApiEncrypt.decryptResponse(data)
+        data = apiEncrypt.decryptResponse(data)
       } catch (error) {
         console.error('响应数据解密失败:', error)
         throw withMessage(new Error('响应数据解密失败: ' + (error as Error).message))
