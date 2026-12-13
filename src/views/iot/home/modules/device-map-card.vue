@@ -4,7 +4,7 @@ import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { useRouter } from 'vue-router'
 
 import { getDeviceLocationList } from '@/api/iot/device/device'
-import { loadBaiduMapSdk } from '@/components/map/utils'
+import { loadBaiduMapSdk } from '@/components/map'
 import { DICT_TYPE, DeviceStateEnum } from '@/utils/constants'
 import { getDictObj, getIntDictOptions } from '@/utils/dict'
 
