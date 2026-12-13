@@ -212,9 +212,6 @@ importers:
       vue-router:
         specifier: 5.2.0
         version: 5.2.0(@vue/compiler-sfc@3.5.41)(esbuild@0.27.3)(pinia@4.0.2(@vue/devtools-api@8.1.5)(typescript@6.0.3)(vue@3.5.41(typescript@6.0.3)))(rolldown@1.2.19)(rollup@4.60.3)(vite@8.2.1(@types/node@24.19.2)(esbuild@0.27.3)(jiti@2.6.1)(sass@1.99.0)(terser@5.46.2)(yaml@2.9.1))(vue@3.5.41(typescript@6.0.3))
-      vue-types:
-        specifier: ^6.0.0
-        version: 6.0.0(vue@3.5.41(typescript@6.0.3))
       vue3-print-nb:
         specifier: ^0.1.4
         version: 0.1.4(typescript@6.0.3)
@@ -5273,15 +5270,6 @@ packages:
     hasBin: true
     peerDependencies:
       typescript: '>=5.0.0'
-
-  vue-types@6.0.0:
-    resolution: {integrity: sha512-fBgCA4nrBrB8SCU/AN40tFq8HUxLGBvU2ds7a5+SEDse6dYc+TJyvy8mWiwwL8oWIC/aGS/8nTqmhwxApgU5eA==}
-    engines: {node: '>=14.0.0'}
-    peerDependencies:
-      vue: ^3.0.0
-    peerDependenciesMeta:
-      vue:
-        optional: true
 
   vue3-print-nb@0.1.4:
     resolution: {integrity: sha512-LExI7viEzplR6ZKQ2b+V4U0cwGYbVD4fut/XHvk3UPGlT5CcvIGs6VlwGp107aKgk6P8Pgx4rco3Rehv2lti3A==}
@@ -10663,10 +10651,6 @@ snapshots:
       '@volar/typescript': 2.4.28
       '@vue/language-core': 3.3.9
       typescript: 6.0.3
-
-  vue-types@6.0.0(vue@3.5.41(typescript@6.0.3)):
-    optionalDependencies:
-      vue: 3.5.41(typescript@6.0.3)
 
   vue3-print-nb@0.1.4(typescript@6.0.3):
     dependencies:

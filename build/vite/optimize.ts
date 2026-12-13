@@ -8,7 +8,6 @@ const include = [
   'dayjs',
   'qrcode',
   'vue-router',
-  'vue-types',
   'crypto-js',
   'cropperjs',
   'lodash-es',
