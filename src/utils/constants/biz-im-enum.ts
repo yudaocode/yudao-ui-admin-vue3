@@ -123,6 +123,11 @@ export const ImRtcParticipantStatus = {
 export type ImRtcParticipantStatusValue =
   (typeof ImRtcParticipantStatus)[keyof typeof ImRtcParticipantStatus]
 
+/** IM WebSocket 外层帧类型 */
+export const ImWebSocketMessageType = {
+  NOTIFICATION: 'im-notification' // IM 通知
+} as const
+
 /** IM 消息回执状态枚举（对齐后端 ImMessageReceiptStatusEnum） */
 export const ImMessageReceiptStatus = {
   NO_RECEIPT: 0, // 不需要回执
@@ -135,6 +140,14 @@ export const ImGroupMemberRole = {
   OWNER: 1, // 群主
   ADMIN: 2, // 管理员
   NORMAL: 3 // 普通成员
+} as const
+
+/** 加群来源（对齐后端 ImGroupAddSourceEnum） */
+export const ImGroupAddSource = {
+  SEARCH: 1, // 搜索
+  INVITE: 2, // 邀请
+  QR_CODE: 3, // 扫码
+  SHARE_LINK: 4 // 分享链接
 } as const
 
 /** 加群申请处理结果（对齐后端 ImGroupRequestHandleResultEnum） */

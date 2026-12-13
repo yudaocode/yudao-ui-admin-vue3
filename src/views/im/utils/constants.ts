@@ -103,19 +103,6 @@ export const ImRtcCallStage = {
 /** ImRtcCallStage 取值类型 */
 export type ImRtcCallStageValue = (typeof ImRtcCallStage)[keyof typeof ImRtcCallStage]
 
-/** IM WebSocket 外层帧类型 */
-export const ImWebSocketMessageType = {
-  NOTIFICATION: 'im-notification' // IM 通知
-} as const
-
-/** 加群来源（对齐后端 ImGroupAddSourceEnum） */
-export const ImGroupAddSource = {
-  SEARCH: 1, // 搜索
-  INVITE: 2, // 邀请
-  QR_CODE: 3, // 扫码
-  SHARE_LINK: 4 // 分享链接
-} as const
-
 /** @全体成员 的展示名（对齐微信 PC） */
 export const IM_AT_ALL_NICKNAME = '所有人'
 
