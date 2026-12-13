@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { copyDocument } from '@/api/report/ajreport/document'
+import { AJ_CODE_PATTERN } from '@/utils/constants'
 import type { AjReportCopyReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
-import { AJ_CODE_PATTERN } from '../../utils/constants'
 
 defineOptions({ name: 'ReportAjDocumentCopyForm' })
 const emit = defineEmits<{ success: [] }>()

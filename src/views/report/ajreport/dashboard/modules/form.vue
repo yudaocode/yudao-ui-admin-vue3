@@ -4,8 +4,13 @@ import { ImageUpload } from '@/components/upload'
 import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
 import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, CommonStatusEnum, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '@/utils/constants'
-import { AJ_CODE_PATTERN } from '../../utils/constants'
+import {
+  AJ_CODE_PATTERN,
+  AJ_REPORT_TYPE,
+  AJ_VIEW_SCOPE,
+  CommonStatusEnum,
+  DICT_TYPE
+} from '@/utils/constants'
 import { ViewScopeFormItems } from '../../components'
 
 defineOptions({ name: 'ReportAjDashboardForm' })

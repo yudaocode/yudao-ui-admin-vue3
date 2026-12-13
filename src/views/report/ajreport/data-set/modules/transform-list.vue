@@ -2,14 +2,18 @@
 <script lang="ts" setup>
 import type { AjDataSetTransform } from '@/api/report/ajreport/data-set'
 import { checkPermi } from '@/utils/permission'
-import { DICT_TYPE, AJ_PERMISSION, AJ_TRANSFORM_TYPE } from '@/utils/constants'
+import {
+  AJ_PERMISSION,
+  AJ_SCRIPT_TRANSFORM_TYPES,
+  AJ_TRANSFORM_STAGE,
+  AJ_TRANSFORM_TYPE,
+  DICT_TYPE
+} from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import {
   AJ_GROOVY_TRANSFORM_TEMPLATE,
   AJ_JS_TRANSFORM_TEMPLATE,
-  AJ_SCRIPT_TRANSFORM_EDITOR,
-  AJ_SCRIPT_TRANSFORM_TYPES,
-  AJ_TRANSFORM_STAGE
+  AJ_SCRIPT_TRANSFORM_EDITOR
 } from '../../utils/constants'
 import ScriptEditor from './script-editor.vue'
 

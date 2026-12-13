@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router'
 import type { SqlParamHint } from './sql-completion'
+import type { AjDashboardFitMode } from '@/utils/constants'
 import {
   AJ_DOCUMENT_TYPES,
   AJ_PERMISSION,
@@ -14,28 +15,6 @@ import {
  * 这里只保留页面分支判断用到的取值；其余选项不是枚举字典，保留为前端常量。
  */
 
-/** 数据集类型取值，与后端 AjDataSetTypeEnum 一致；下拉、展示用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TYPE */
-export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
-
-/**
- * 经 HTTP 请求执行的数据源类型，与后端 AjDataSourceTypeEnum 的 Family.HTTP 一致；
- * 数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库（JDBC）
- */
-export const AJ_HTTP_DATA_SOURCE_TYPES = ['http', 'elasticsearch_sql']
-
-/** MongoDB 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.MONGODB 一致：数据集的查询是 JSON 查询配置，见后端 AjMongoExecutor */
-export const AJ_MONGODB_DATA_SOURCE_TYPES = ['mongodb']
-/** Redis 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.REDIS 一致：数据集的查询是 JSON 查询配置，见后端 AjRedisExecutor */
-export const AJ_REDIS_DATA_SOURCE_TYPES = ['redis']
-
-/** 数据源连接表单字段的输入框类型，与后端 AjDataSourceTypeRespVO.Field 的 inputType 一致；SELECT 是保留的下拉写法，后端当前不返回 */
-export const AJ_DATA_SOURCE_INPUT_TYPE = {
-  TEXT: 'text',
-  PASSWORD: 'password',
-  TEXTAREA: 'textarea',
-  SELECT: 'select'
-} as const
-
 /** MongoDB 数据集的查询配置示例：只读 find，参数写在引号里，整体是 ${参数} 时按参数值的类型绑定 */
 export const AJ_MONGODB_QUERY_EXAMPLE = `{
   "collection": "orders",
@@ -49,10 +28,6 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
   "dataType": "hash",
   "key": "report:sales:\${month}"
 }`
-/** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
-export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' }
-/** 属于脚本的转换类型 */
-export const AJ_SCRIPT_TRANSFORM_TYPES = [AJ_TRANSFORM_TYPE.JS, AJ_TRANSFORM_TYPE.GROOVY]
 /**
  * AjMonacoEditor 的模式（Monaco 语言 id）：JSON 按 JSON.parse 校验，用于测试预览的结果；
  * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
@@ -112,12 +87,6 @@ export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
   }
 ]
 
-/** 数据集结果缓存时长上限（秒），同后端 AjDataSetSaveReqVO.CACHE_TIME_MAX；实际还受 yudao.report.ajreport.cache.max-ttl-seconds 限制 */
-export const AJ_DATA_SET_CACHE_TIME_MAX = 86400
-
-/** 分页参数名：数据集里带这两个参数时名称不可改 */
-export const AJ_PAGE_PARAM_NAMES = ['pageNo', 'pageSize']
-
 /** HTTP 数据集的请求方法（同源下拉提供 GET、POST、PUT、DELETE；后端按 HttpMethod 接受其他方法，例如导入的定义） */
 export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'GET', value: 'GET' },
@@ -137,14 +106,6 @@ export const AJ_HTTP_METHOD_OPTIONS = [
  * 查询参数沿用文字，不随保存值改成数字；ajDashboardFit 不并入组件取数参数，业务自己的 fit 等参数照常并入
  */
 export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'
-export const AJ_DASHBOARD_FIT_MODE = {
-  CONTAIN: 1,
-  WIDTH: 2,
-  HEIGHT: 3,
-  FILL: 4,
-  FLUID: 5
-} as const
-export type AjDashboardFitMode = (typeof AJ_DASHBOARD_FIT_MODE)[keyof typeof AJ_DASHBOARD_FIT_MODE]
 /** 适配方式的选项（大屏设置、设计器预览下拉共用）；query 是查询参数 ajDashboardFit 的取值 */
 export const AJ_DASHBOARD_FIT_OPTIONS: {
   code: AjDashboardFitMode
@@ -172,13 +133,6 @@ export const parseAjDashboardFitQuery = (value: unknown): AjDashboardFitMode | u
 /** 适配方式转查询参数 ajDashboardFit 的取值；不合法时返回 undefined */
 export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
   AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query
-
-/** Excel 报表导出类型，同后端 AjExcelExportTypeEnum（源 ExportTypeEnum 的 gaea_template_* 取值已不再接受） */
-export const AJ_EXCEL_EXPORT_TYPE = {
-  EXCEL: 'excel',
-  PDF: 'pdf',
-  WORD: 'word' // 芋道新增：导出 Word（docx），源没有
-} as const
 
 /** Excel 查看设置：展示分页的每页行数选项，第一个为默认（上游跟进 AF.23） */
 export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500]
@@ -222,9 +176,6 @@ export const getShareTokenRetryDelay = (remainMs: number) => {
 export const resolveShareUrl = (router: Router, url: string | undefined) => {
   return url ? window.location.origin + router.resolve(url).href : ''
 }
-
-/** 编码类字段允许的字符：英文字母、数字、下划线（同源 validateEngOrNum） */
-export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/
 
 /** 按报表类型取查看、设计、分享的权限码（Excel、Word、PDF 归文档域，大屏归大屏域，打印模板归打印域） */
 export const getReportPermission = (

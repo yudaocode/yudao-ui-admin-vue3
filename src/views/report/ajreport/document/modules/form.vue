@@ -5,13 +5,13 @@ import { createDocument, getDocument, updateDocument } from '@/api/report/ajrepo
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import {
-  DICT_TYPE,
-  CommonStatusEnum,
+  AJ_CODE_PATTERN,
   AJ_DOCUMENT_TYPES,
   AJ_REPORT_TYPE,
-  AJ_VIEW_SCOPE
+  AJ_VIEW_SCOPE,
+  CommonStatusEnum,
+  DICT_TYPE
 } from '@/utils/constants'
-import { AJ_CODE_PATTERN } from '../../utils/constants'
 import { ViewScopeFormItems } from '../../components'
 
 defineOptions({ name: 'ReportAjDocumentForm' })

@@ -17,6 +17,7 @@
  !-->
 <script lang="ts" setup>
 import Widget from './modules/widget-view.vue'
+import { AJ_DASHBOARD_FIT_MODE, type AjDashboardFitMode } from '@/utils/constants'
 import {
   getDashboard,
   setShareAccessToken,
@@ -30,11 +31,9 @@ import {
 } from '@/views/report/ajreport/dashboard/components/core/linkage/linkage-state'
 import { checkPermi } from '@/utils/permission'
 import {
-  AJ_DASHBOARD_FIT_MODE,
   AJ_DASHBOARD_FIT_QUERY,
   isAjDashboardFitMode,
-  parseAjDashboardFitQuery,
-  type AjDashboardFitMode
+  parseAjDashboardFitQuery
 } from '@/views/report/ajreport/utils/constants'
 import '../components/styles/iconfont.scss'
 

@@ -15,23 +15,23 @@ import {
 import type { AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
 import { getIntDictOptions } from '@/utils/dict'
 import {
-  DICT_TYPE,
-  CommonStatusEnum,
-  AJ_DATA_SOURCE_FAMILY,
-  type AjDataSourceFamily
-} from '@/utils/constants'
-import {
   AJ_CODE_PATTERN,
   AJ_DATA_SET_CACHE_TIME_MAX,
   AJ_DATA_SET_TYPE,
-  AJ_EDITOR_MODE,
+  AJ_DATA_SOURCE_FAMILY,
   AJ_HTTP_DATA_SOURCE_TYPES,
-  AJ_HTTP_METHOD_OPTIONS,
-  AJ_LOGIN_PARAM_HINTS,
   AJ_MONGODB_DATA_SOURCE_TYPES,
-  AJ_MONGODB_QUERY_EXAMPLE,
   AJ_PAGE_PARAM_NAMES,
   AJ_REDIS_DATA_SOURCE_TYPES,
+  type AjDataSourceFamily,
+  CommonStatusEnum,
+  DICT_TYPE
+} from '@/utils/constants'
+import {
+  AJ_EDITOR_MODE,
+  AJ_HTTP_METHOD_OPTIONS,
+  AJ_LOGIN_PARAM_HINTS,
+  AJ_MONGODB_QUERY_EXAMPLE,
   AJ_REDIS_QUERY_EXAMPLE
 } from '../../utils/constants'
 import type { SqlParamHint } from '../../utils/sql-completion'
