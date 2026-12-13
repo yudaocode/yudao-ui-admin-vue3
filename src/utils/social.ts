@@ -6,7 +6,7 @@ const SOCIAL_ROUTE_KEY = 'socialRoute'
 /**
  * 获得第三方登录（社交登录、社交绑定）的回调地址
  *
- * 1. params 需要整体 encode 一次，否则钉钉回调会丢失参数，配合 getUrlValue() 使用
+ * 1. params 需要整体 encode 一次，否则钉钉回调会丢失参数，回调页用 getQueryParam() 先 decode 再取值
  * 2. hash 路由时，回调地址不能带 #，否则 code、state 会被拼接到 # 之后，导致回调参数丢失（https://t.zsxq.com/QY7xI）。
  *    所以回调到 # 之前的页面，并通过 socialRoute 参数记录目标路由，配合 restoreSocialRoute() 使用
  *
@@ -78,7 +78,7 @@ const SOCIAL_REDIRECT_KEY = 'redirect'
  * 清理第三方登录回调的 search，只保留 redirect，且不改变 redirect 的编码
  *
  * 1. 路由 query 中的 redirect：原样保留
- * 2. buildSocialRedirectUri() 整体 encode 的参数：只保留其中的 redirect，并按同样的方式 encode，配合 getUrlValue() 使用
+ * 2. buildSocialRedirectUri() 整体 encode 的参数：只保留其中的 redirect，并按同样的方式 encode，供回调页 getQueryParam() 读取
  * 3. 其它参数（code、authCode、state 等授权参数，以及 type、socialRoute）：全部清理
  */
 function cleanSocialSearch(search: string): string {

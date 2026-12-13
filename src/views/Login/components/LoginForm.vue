@@ -324,7 +324,7 @@ const doSocialLogin = async (type: number) => {
     }
     // 计算 redirectUri
     // 注意: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。
-    // 配合 social-login.vue#getUrlValue() 使用
+    // 回调页 SocialLogin.vue 用 getQueryParam() 先 decode 再取值
     const redirectUri = buildSocialRedirectUri(resolve('/social-login').href, {
       type,
       redirect: redirect.value || '/'

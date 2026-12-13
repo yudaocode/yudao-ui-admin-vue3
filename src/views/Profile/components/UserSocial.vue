@@ -22,6 +22,7 @@
   </el-table>
 </template>
 <script lang="ts" setup>
+import { getQueryParam } from '@/utils'
 import { SystemUserSocialTypeEnum } from '@/utils/constants'
 import { bindSocialUser, getBindSocialUserList, unbindSocialUser } from '@/api/system/social/user'
 import { socialAuthRedirect } from '@/api/system/user/socialUser'
@@ -60,8 +61,8 @@ const emit = defineEmits<{
   (e: 'update:activeName', v: string): void
 }>()
 const bindSocial = async () => {
-  // 社交绑定
-  const type = getUrlValue('type')
+  // 社交绑定：type 在回调地址里整体 encode 过一次，getQueryParam 会先 decode 再取值
+  const type = getQueryParam('type')
   const { code, state } = getSocialCallback()
   if (!code) {
     return
@@ -79,12 +80,6 @@ const bindSocial = async () => {
     message.success('绑定成功')
     emit('update:activeName', 'userSocial')
   })
-}
-
-// 双层 encode 需要在回调后进行 decode
-function getUrlValue(key: string): string {
-  const url = new URL(decodeURIComponent(location.href))
-  return url.searchParams.get(key) ?? ''
 }
 
 const bind = (row) => {

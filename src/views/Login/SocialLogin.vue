@@ -154,7 +154,7 @@
 </template>
 
 <script lang="ts" setup>
-import { kebabToCamelCase } from '@/utils'
+import { getQueryParam, kebabToCamelCase } from '@/utils'
 import { clearSocialCallback, getSocialCallback } from '@/utils/social'
 
 import { ElLoading } from 'element-plus'
@@ -266,15 +266,10 @@ watch(
 )
 const loading = ref() // ElLoading.service 返回的实例
 
-// tricky: 配合LoginForm.vue中redirectUri需要对参数进行encode，需要在回调后进行decode
-function getUrlValue(key: string): string {
-  const url = new URL(decodeURIComponent(location.href))
-  return url.searchParams.get(key) ?? ''
-}
-
 // 第三方登录回调的参数：读取后清理地址栏，避免 code 泄露或重复使用
-const socialType = getUrlValue('type')
-const socialRedirect = getUrlValue('redirect')
+// type、redirect 由 LoginForm.vue 整体 encode 过一次，getQueryParam 会先 decode 再取值
+const socialType = getQueryParam('type')
+const socialRedirect = getQueryParam('redirect')
 const { code: socialCode, state: socialState } = getSocialCallback()
 clearSocialCallback(router.options.history)
 

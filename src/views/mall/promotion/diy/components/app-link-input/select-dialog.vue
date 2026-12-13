@@ -3,7 +3,7 @@ import { APP_LINK_GROUP_LIST, APP_LINK_TYPE_ENUM, AppLink } from './data'
 import { ButtonInstance, ScrollbarInstance } from 'element-plus'
 import { split } from 'lodash-es'
 import { ProductCategorySelect } from '@/views/mall/product/category/components'
-import { getUrlValue, parseId } from '@/utils'
+import { getQueryParam, parseId } from '@/utils'
 
 // APP 链接选择弹框
 defineOptions({ name: 'AppLinkSelectDialog' })
@@ -48,7 +48,7 @@ const handleAppLinkSelected = (appLink: AppLink) => {
       detailSelectDialog.value.type = appLink.type
       // 返显
       detailSelectDialog.value.id =
-        parseId(getUrlValue('id', 'http://127.0.0.1' + activeAppLink.value.path)) || undefined
+        parseId(getQueryParam('id', 'http://127.0.0.1' + activeAppLink.value.path)) || undefined
       break
     default:
       break
