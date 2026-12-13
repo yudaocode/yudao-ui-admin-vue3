@@ -5,12 +5,11 @@ import type { FormInstance } from 'element-plus'
 import type { MesQcRqcPageReqVO, MesQcRqcRespVO } from '@/api/mes/qc/rqc'
 
 import { deleteRqc, exportRqc, getRqcPage } from '@/api/mes/qc/rqc'
-import { DICT_TYPE, MesQcStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, MesQcSourceDocTypeEnum, MesQcStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
-import { MesQcSourceDocTypeEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import { RqcForm } from './components'

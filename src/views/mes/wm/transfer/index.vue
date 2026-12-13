@@ -10,11 +10,10 @@ import {
   exportTransfer,
   getTransferPage
 } from '@/api/mes/wm/transfer'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmTransferStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
-import { MesWmTransferStatusEnum } from '@/views/mes/utils/constants'
 
 import TransferForm from './modules/form.vue'
 

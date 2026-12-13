@@ -18,8 +18,11 @@ import {
   updateProductReceipt
 } from '@/api/mes/wm/product-receipt'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesAutoCodeRuleCode, MesProWorkOrderStatusEnum } from '@/utils/constants'
-import { MesWmProductReceiptStatusEnum } from '@/views/mes/utils/constants'
+import {
+  MesAutoCodeRuleCode,
+  MesProWorkOrderStatusEnum,
+  MesWmProductReceiptStatusEnum
+} from '@/utils/constants'
 
 import ProductReceiptLineList from './line-list.vue'
 

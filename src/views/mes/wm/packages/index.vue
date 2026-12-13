@@ -5,11 +5,10 @@ import type { FormInstance } from 'element-plus'
 import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
 
 import { deletePackage, getPackagePage } from '@/api/mes/wm/packages'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
 import { dateFormatter2 } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MesWmPackageStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import PackageForm from './modules/form.vue'

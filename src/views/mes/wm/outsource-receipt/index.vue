@@ -13,12 +13,11 @@ import {
   exportOutsourceReceipt,
   getOutsourceReceiptPage
 } from '@/api/mes/wm/outsource-receipt'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmOutsourceReceiptStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesWmOutsourceReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 import OutsourceReceiptForm from './modules/form.vue'
 

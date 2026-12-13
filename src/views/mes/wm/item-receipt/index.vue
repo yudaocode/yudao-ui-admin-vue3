@@ -10,11 +10,10 @@ import {
   exportItemReceipt,
   getItemReceiptPage
 } from '@/api/mes/wm/item-receipt'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmItemReceiptStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesWmItemReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 import { ItemReceiptForm } from './components'
 

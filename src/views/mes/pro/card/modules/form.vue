@@ -11,9 +11,9 @@ import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import {
   BarcodeBizTypeEnum,
   MesAutoCodeRuleCode,
+  MesProCardStatusEnum,
   MesProWorkOrderStatusEnum
 } from '@/utils/constants'
-import { MesProCardStatusEnum } from '@/views/mes/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import CardProcessList from './process-list.vue'

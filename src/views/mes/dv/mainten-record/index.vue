@@ -12,12 +12,11 @@ import {
   exportMaintenRecord,
   getMaintenRecordPage
 } from '@/api/mes/dv/mainten-record'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesDvMaintenRecordStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
 import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { MesDvMaintenRecordStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import MaintenRecordForm from './modules/form.vue'

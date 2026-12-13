@@ -13,11 +13,15 @@ import {
   submitReturnIssue,
   updateReturnIssue
 } from '@/api/mes/wm/return-issue'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesProWorkOrderStatusEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  MesAutoCodeRuleCode,
+  MesProWorkOrderStatusEnum,
+  MesWmReturnIssueStatusEnum
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesWmReturnIssueStatusEnum } from '@/views/mes/utils/constants'
 
 import ReturnIssueLineList from './line-list.vue'
 

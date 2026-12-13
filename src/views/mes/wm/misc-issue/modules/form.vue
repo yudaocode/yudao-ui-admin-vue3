@@ -12,9 +12,8 @@ import {
   submitMiscIssue,
   updateMiscIssue
 } from '@/api/mes/wm/misc-issue'
-import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscIssueStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MesWmMiscIssueStatusEnum } from '@/views/mes/utils/constants'
 
 import MiscIssueLineList from './line-list.vue'
 

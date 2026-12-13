@@ -13,10 +13,14 @@ import {
   updateRepair
 } from '@/api/mes/dv/repair'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  MesAutoCodeRuleCode,
+  MesDvRepairResultEnum,
+  MesDvRepairStatusEnum
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { MesDvRepairResultEnum, MesDvRepairStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import RepairLineList from './line-list.vue'

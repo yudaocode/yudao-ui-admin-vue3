@@ -20,8 +20,11 @@ import {
   submitProductSales,
   updateProductSales
 } from '@/api/mes/wm/product-sales'
-import { MesAutoCodeRuleCode, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
-import { MesWmProductSalesStatusEnum } from '@/views/mes/utils/constants'
+import {
+  MesAutoCodeRuleCode,
+  MesWmProductSalesStatusEnum,
+  MesWmSalesNoticeStatusEnum
+} from '@/utils/constants'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 import { WmSalesNoticeSelect } from '@/views/mes/wm/sales-notice/components'
 

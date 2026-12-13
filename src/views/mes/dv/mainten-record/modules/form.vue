@@ -13,8 +13,11 @@ import {
 import { getCurrentUserId } from '@/utils/auth'
 import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { MesDvCheckPlanStatusEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
-import { MesDvMaintenRecordStatusEnum } from '@/views/mes/utils/constants'
+import {
+  MesDvCheckPlanStatusEnum,
+  MesDvMaintenRecordStatusEnum,
+  MesDvSubjectTypeEnum
+} from '@/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import MaintenRecordLineList from './line-list.vue'

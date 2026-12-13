@@ -8,14 +8,14 @@ import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createTool, getTool, updateTool } from '@/api/mes/tm/tool'
 import {
-  DICT_TYPE,
   BarcodeBizTypeEnum,
+  DICT_TYPE,
   MesAutoCodeRuleCode,
-  MesMaintenTypeEnum
+  MesMaintenTypeEnum,
+  MesToolStatusEnum
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { TmToolTypeSelect } from '@/views/mes/tm/tool/type/components'
-import { MesToolStatusEnum } from '@/views/mes/utils/constants'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 defineOptions({ name: 'ToolForm' })

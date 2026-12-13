@@ -6,12 +6,11 @@ import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
 
 import { createAndonRecord, getAndonRecord, updateAndonRecord } from '@/api/mes/pro/andon/record'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, MesProWorkOrderStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, MesProAndonStatusEnum, MesProWorkOrderStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesProAndonStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import { AndonConfigSelect } from '../../config/components'

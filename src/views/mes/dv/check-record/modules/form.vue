@@ -12,8 +12,11 @@ import {
 } from '@/api/mes/dv/check-record'
 import { DvCheckPlanSelect } from '@/views/mes/dv/checkplan/components'
 import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
-import { MesDvCheckPlanStatusEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
-import { MesDvCheckRecordStatusEnum } from '@/views/mes/utils/constants'
+import {
+  MesDvCheckPlanStatusEnum,
+  MesDvCheckRecordStatusEnum,
+  MesDvSubjectTypeEnum
+} from '@/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import CheckRecordLineList from './line-list.vue'

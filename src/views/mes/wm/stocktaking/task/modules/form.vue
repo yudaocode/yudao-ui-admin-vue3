@@ -17,9 +17,13 @@ import {
   updateStockTaking
 } from '@/api/mes/wm/stocktaking/task'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmStockTakingTypeEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  MesAutoCodeRuleCode,
+  MesWmStockTakingTaskStatusEnum,
+  MesWmStockTakingTypeEnum
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MesWmStockTakingTaskStatusEnum } from '@/views/mes/utils/constants'
 import { StockTakingPlanSelect } from '@/views/mes/wm/stocktaking/plan/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 

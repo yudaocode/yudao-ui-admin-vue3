@@ -10,12 +10,11 @@ import {
   exportReturnSales,
   getReturnSalesPage
 } from '@/api/mes/wm/return-sales'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmReturnSalesStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
 import { MdClientSelect } from '@/views/mes/md/client/components'
-import { MesWmReturnSalesStatusEnum } from '@/views/mes/utils/constants'
 
 import ReturnSalesForm from './modules/form.vue'
 

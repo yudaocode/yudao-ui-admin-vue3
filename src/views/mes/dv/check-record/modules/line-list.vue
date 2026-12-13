@@ -13,10 +13,9 @@ import {
   getCheckRecordLinePage,
   updateCheckRecordLine
 } from '@/api/mes/dv/check-record/line'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesDvCheckResultEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
-import { MesDvCheckResultEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'CheckRecordLineList' })
 

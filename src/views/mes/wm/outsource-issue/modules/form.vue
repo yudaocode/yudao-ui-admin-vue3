@@ -23,9 +23,9 @@ import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
 import {
   MesAutoCodeRuleCode,
   MesProWorkOrderStatusEnum,
-  MesProWorkOrderTypeEnum
+  MesProWorkOrderTypeEnum,
+  MesWmOutsourceIssueStatusEnum
 } from '@/utils/constants'
-import { MesWmOutsourceIssueStatusEnum } from '@/views/mes/utils/constants'
 
 import OutsourceIssueLineList from './line-list.vue'
 

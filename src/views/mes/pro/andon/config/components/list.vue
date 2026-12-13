@@ -8,9 +8,8 @@ import {
   getAndonConfigList,
   updateAndonConfig
 } from '@/api/mes/pro/andon/config'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesProAndonLevelEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MesProAndonLevelEnum } from '@/views/mes/utils/constants'
 import { RoleSelect } from '@/views/system/role/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 

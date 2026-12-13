@@ -13,12 +13,11 @@ import {
   exportProductReceipt,
   getProductReceiptPage
 } from '@/api/mes/wm/product-receipt'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmProductReceiptStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesWmProductReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 import ProductReceiptForm from './modules/form.vue'
 
@@ -196,7 +195,7 @@ onMounted(handleRefresh)
       />
       <el-table-column label="单据状态" align="center" prop="status" min-width="110">
         <template #default="scope">
-          <DictTag :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_WM_PRODUCT_RECEIPT_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="240" fixed="right">

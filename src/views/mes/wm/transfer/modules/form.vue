@@ -14,9 +14,8 @@ import {
   submitTransfer,
   updateTransfer
 } from '@/api/mes/wm/transfer'
-import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmTransferStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MesWmTransferStatusEnum } from '@/views/mes/utils/constants'
 
 import TransferLineList from './line-list.vue'
 

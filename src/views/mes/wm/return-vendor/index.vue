@@ -13,11 +13,10 @@ import {
   exportReturnVendor,
   getReturnVendorPage
 } from '@/api/mes/wm/return-vendor'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmReturnVendorStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateFormatter2 } from '@/utils/date'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
-import { MesWmReturnVendorStatusEnum } from '@/views/mes/utils/constants'
 
 import ReturnVendorForm from './modules/form.vue'
 

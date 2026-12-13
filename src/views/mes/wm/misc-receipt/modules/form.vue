@@ -12,9 +12,8 @@ import {
   submitMiscReceipt,
   updateMiscReceipt
 } from '@/api/mes/wm/misc-receipt'
-import { DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscReceiptStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MesWmMiscReceiptStatusEnum } from '@/views/mes/utils/constants'
 
 import MiscReceiptLineList from './line-list.vue'
 

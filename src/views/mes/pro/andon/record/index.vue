@@ -12,12 +12,11 @@ import {
   exportAndonRecord,
   getAndonRecordPage
 } from '@/api/mes/pro/andon/record'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesProAndonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { MesProAndonStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import { AndonConfigDialog } from '../config/components'

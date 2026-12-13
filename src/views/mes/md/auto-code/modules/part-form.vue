@@ -12,9 +12,8 @@ import {
   getAutoCodePart,
   updateAutoCodePart
 } from '@/api/mes/md/auto-code/part'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesAutoCodePartTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MesAutoCodePartTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'AutoCodePartForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -19,8 +19,11 @@ import {
 } from '@/api/mes/wm/outsource-receipt'
 import { MdVendorSelect } from '@/views/mes/md/vendor/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
-import { MesWmOutsourceReceiptStatusEnum } from '@/views/mes/utils/constants'
+import {
+  MesProWorkOrderStatusEnum,
+  MesProWorkOrderTypeEnum,
+  MesWmOutsourceReceiptStatusEnum
+} from '@/utils/constants'
 
 import OutsourceReceiptLineList from './line-list.vue'
 

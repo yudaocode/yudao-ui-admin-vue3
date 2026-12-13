@@ -18,6 +18,7 @@ import { getCurrentUserId } from '@/utils/auth'
 import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
+  MesProFeedbackStatusEnum,
   MesProTaskStatusEnum,
   MesProWorkOrderStatusEnum
 } from '@/utils/constants'
@@ -25,7 +26,6 @@ import { getIntDictOptions } from '@/utils/dict'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
 import { ProTaskSelect } from '@/views/mes/pro/task/components'
 import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
-import { MesProFeedbackStatusEnum } from '@/views/mes/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import ItemConsumeList from './item-consume-list.vue'

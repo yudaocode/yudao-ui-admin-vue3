@@ -3,9 +3,9 @@
 import type { MesProWorkRecordRespVO } from '@/api/mes/pro/workrecord'
 
 import { clockInWorkRecord, clockOutWorkRecord, getMyWorkRecord } from '@/api/mes/pro/workrecord'
+import { MesProWorkRecordTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { MdWorkstationSelect } from '@/views/mes/md/workstation/components'
-import { MesProWorkRecordTypeEnum } from '@/views/mes/utils/constants'
 
 defineOptions({ name: 'WorkRecordStatusBar' })
 
