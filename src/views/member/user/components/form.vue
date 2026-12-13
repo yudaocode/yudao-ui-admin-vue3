@@ -3,15 +3,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { MemberUserUpdateReqVO } from '@/api/member/user'
-import type { AreaNodeRespVO } from '@/api/system/area'
 
 import { getUser, updateUser } from '@/api/member/user'
-import { getAreaTree } from '@/api/system/area'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { defaultProps } from '@/utils/tree'
 import { MemberGroupSelect } from '@/views/member/group/components'
 import { MemberTagSelect } from '@/views/member/tag/components'
+import { AreaCascader } from '@/views/system/area/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -44,7 +42,6 @@ const formRules = reactive<FormRules<MemberUserUpdateReqVO>>({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const areaList = ref<AreaNodeRespVO[]>([])
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -63,8 +60,6 @@ async function open(id?: number) {
       formLoading.value = false
     }
   }
-  // 加载地区选项
-  areaList.value = await getAreaTree()
 }
 
 /** 提交表单 */
@@ -157,12 +152,7 @@ defineExpose({ open })
         />
       </el-form-item>
       <el-form-item label="所在地" prop="areaId">
-        <el-tree-select
-          v-model="formData.areaId"
-          :data="areaList"
-          :props="defaultProps"
-          :render-after-expand="true"
-        />
+        <AreaCascader v-model="formData.areaId" class="!w-1/1" placeholder="请选择所在地" />
       </el-form-item>
       <el-form-item label="用户标签" prop="tagIds">
         <MemberTagSelect v-model="formData.tagIds" show-add />

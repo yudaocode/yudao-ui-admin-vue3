@@ -2,12 +2,10 @@
 import type { FormInstance } from 'element-plus'
 
 import type { TradeOrderDetailRespVO, TradeOrderUpdateAddressReqVO } from '@/api/mall/trade/order'
-import type { AreaNodeRespVO } from '@/api/system/area'
 
 import { updateOrderAddress } from '@/api/mall/trade/order'
-import { getAreaTree } from '@/api/system/area'
 import { copyValueToTarget } from '@/utils'
-import { defaultProps } from '@/utils/tree'
+import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'OrderUpdateAddressForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
@@ -24,7 +22,6 @@ const formData = ref<Partial<TradeOrderUpdateAddressReqVO>>({
   receiverAreaId: undefined, //收件人地区编号
   receiverDetailAddress: '' //收件人详细地址
 })
-const areaList = ref<AreaNodeRespVO[]>([])
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
@@ -62,12 +59,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 初始化 */
-onMounted(async () => {
-  // 获得地区列表
-  areaList.value = await getAreaTree()
-})
-
 defineExpose({ open })
 </script>
 
@@ -81,11 +72,10 @@ defineExpose({ open })
         <el-input v-model="formData.receiverMobile" placeholder="请输入收件人手机号" />
       </el-form-item>
       <el-form-item label="所在地">
-        <el-tree-select
+        <AreaCascader
           v-model="formData.receiverAreaId"
-          :data="areaList"
-          :props="defaultProps"
-          :render-after-expand="true"
+          class="!w-1/1"
+          placeholder="请选择收件人所在地"
         />
       </el-form-item>
       <el-form-item label="详细地址">

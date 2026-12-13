@@ -22,7 +22,7 @@
         </el-col>
         <el-col :span="8">
           <el-form-item label="参保城市" prop="areaId">
-            <AreaSelect
+            <AreaCascader
               v-model="formData.areaId"
               check-strictly
               :selectable-levels="[2, 3]"
@@ -233,7 +233,7 @@ import { getDictLabel } from '@/utils/dict'
 import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
 import * as InsuranceStandardApi from '@/api/hrm/insurance/standard'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' })
 

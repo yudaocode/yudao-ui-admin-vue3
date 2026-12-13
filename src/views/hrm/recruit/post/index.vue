@@ -35,7 +35,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="工作城市" prop="areaId">
-        <AreaSelect v-model="queryParams.areaId" class="!w-240px" placeholder="请选择工作城市" />
+        <AreaCascader v-model="queryParams.areaId" class="!w-240px" placeholder="请选择工作城市" />
       </el-form-item>
       <el-form-item label="用人部门" prop="deptId">
         <DeptSelect v-model="queryParams.deptId" class="!w-240px" placeholder="请选择用人部门" />
@@ -196,7 +196,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import RecruitPostForm from './RecruitPostForm.vue'

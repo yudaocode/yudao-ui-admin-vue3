@@ -39,7 +39,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="工作城市" prop="areaId">
-            <AreaSelect v-model="formData.areaId" class="!w-1/1" placeholder="请选择工作城市" />
+            <AreaCascader v-model="formData.areaId" class="!w-1/1" placeholder="请选择工作城市" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -287,7 +287,7 @@ import { defaultProps, handleTree } from '@/utils/tree'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
 import * as RecruitPostTypeApi from '@/api/hrm/recruit/post/type'
 import type { FormInstance, FormRules } from 'element-plus'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import {

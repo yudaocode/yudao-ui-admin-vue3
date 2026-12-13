@@ -43,12 +43,17 @@
       <el-table-column type="index" label="序号" width="60" align="center" />
       <el-table-column label="出发城市" min-width="180">
         <template #default="{ row }">
-          <AreaSelect :model-value="row.departureAreaId" disabled check-strictly class="!w-full" />
+          <AreaCascader
+            :model-value="row.departureAreaId"
+            disabled
+            check-strictly
+            class="!w-full"
+          />
         </template>
       </el-table-column>
       <el-table-column label="到达城市" min-width="180">
         <template #default="{ row }">
-          <AreaSelect :model-value="row.arrivalAreaId" disabled check-strictly class="!w-full" />
+          <AreaCascader :model-value="row.arrivalAreaId" disabled check-strictly class="!w-full" />
         </template>
       </el-table-column>
       <el-table-column label="开始日期" width="120">
@@ -69,7 +74,7 @@
 
 <script setup lang="ts">
 import * as TravelApi from '@/api/oa/travel/apply'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 

@@ -1,1 +1,1 @@
-export { default as AreaSelect } from './AreaSelect.vue'
+export { default as AreaCascader } from './cascader.vue'

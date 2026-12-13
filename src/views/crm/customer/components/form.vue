@@ -3,16 +3,14 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmCustomerSaveReqVO } from '@/api/crm/customer'
-import type { AreaNodeRespVO } from '@/api/system/area'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { createCustomer, getCustomer, updateCustomer } from '@/api/crm/customer'
-import { getAreaTree } from '@/api/system/area'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { defaultProps } from '@/utils/tree'
+import { AreaCascader } from '@/views/system/area/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -46,7 +44,6 @@ const formRules = reactive<FormRules<CrmCustomerSaveReqVO>>({
   ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const areaList = ref<AreaNodeRespVO[]>([])
 const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
@@ -62,8 +59,6 @@ async function open(type: string, id?: number) {
       formLoading.value = false
     }
   }
-  // 加载地区树
-  areaList.value = await getAreaTree()
   // 加载负责人选项
   userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为自己
@@ -210,15 +205,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="12">
           <el-form-item label="地址" prop="areaId">
-            <el-cascader
-              v-model="formData.areaId"
-              :options="areaList"
-              :props="defaultProps"
-              class="w-1/1"
-              clearable
-              filterable
-              placeholder="请选择城市"
-            />
+            <AreaCascader v-model="formData.areaId" class="w-1/1" placeholder="请选择城市" />
           </el-form-item>
         </el-col>
         <el-col :span="12">

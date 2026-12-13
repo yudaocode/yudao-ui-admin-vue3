@@ -4,7 +4,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type { CrmContactRespVO, CrmContactSaveReqVO } from '@/api/crm/contact'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
-import type { AreaNodeRespVO } from '@/api/system/area'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 import {
@@ -14,12 +13,11 @@ import {
   updateContact
 } from '@/api/crm/contact'
 import { getSimpleCustomerList } from '@/api/crm/customer'
-import { getAreaTree } from '@/api/system/area'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { defaultProps } from '@/utils/tree'
+import { AreaCascader } from '@/views/system/area/components'
 
 /** 表单数据：customerDefault 表示客户由入口带入、不允许修改 */
 type ContactFormData = Partial<CrmContactSaveReqVO> & { customerDefault?: boolean }
@@ -61,7 +59,6 @@ const formRules = reactive<FormRules<CrmContactSaveReqVO>>({
   ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const areaList = ref<AreaNodeRespVO[]>([])
 const userOptions = ref<UserSimpleRespVO[]>([])
 const customerList = ref<CrmCustomerRespVO[]>([])
 const contactList = ref<CrmContactRespVO[]>([]) // 当前客户的联系人，用于选择直属上级
@@ -92,8 +89,6 @@ async function open(type: string, id?: number, customerId?: number, businessId?:
   await getContactList()
   // 加载客户选项
   customerList.value = await getSimpleCustomerList()
-  // 加载地区树
-  areaList.value = await getAreaTree()
   // 加载负责人选项
   userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为自己
@@ -287,15 +282,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="12">
           <el-form-item label="地址" prop="areaId">
-            <el-cascader
-              v-model="formData.areaId"
-              :options="areaList"
-              :props="defaultProps"
-              class="w-1/1"
-              clearable
-              filterable
-              placeholder="请选择城市"
-            />
+            <AreaCascader v-model="formData.areaId" class="w-1/1" placeholder="请选择城市" />
           </el-form-item>
         </el-col>
         <el-col :span="12">

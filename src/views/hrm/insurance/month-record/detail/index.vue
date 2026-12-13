@@ -78,7 +78,7 @@
         <InsuranceSchemeSelect v-model="queryParams.schemeId" class="!w-220px" />
       </el-form-item>
       <el-form-item label="参保城市" prop="areaId">
-        <AreaSelect
+        <AreaCascader
           v-model="queryParams.areaId"
           check-strictly
           :selectable-levels="[2, 3]"
@@ -183,7 +183,7 @@ import type { FormInstance } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as InsuranceMonthRecordApi from '@/api/hrm/insurance/month-record'
 import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 import { HrmInsuranceMonthStatus } from '@/utils/constants'
 import { HrmInsuranceEmployeeStatus } from '@/views/hrm/utils/constants'

@@ -82,7 +82,7 @@
         <el-table-column type="index" label="序号" width="60" align="center" />
         <el-table-column label="出发城市" min-width="180">
           <template #default="{ row }">
-            <AreaSelect
+            <AreaCascader
               v-model="row.departureAreaId"
               check-strictly
               placeholder="请选择出发城市"
@@ -92,7 +92,7 @@
         </el-table-column>
         <el-table-column label="到达城市" min-width="180">
           <template #default="{ row }">
-            <AreaSelect
+            <AreaCascader
               v-model="row.arrivalAreaId"
               check-strictly
               placeholder="请选择到达城市"
@@ -163,7 +163,7 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import * as TravelApi from '@/api/oa/travel/apply'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 

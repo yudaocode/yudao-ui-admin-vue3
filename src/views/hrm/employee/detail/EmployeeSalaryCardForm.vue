@@ -15,7 +15,11 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="开户地区" prop="bankAreaId">
-            <AreaSelect v-model="formData.bankAreaId" class="!w-1/1" placeholder="请选择开户地区" />
+            <AreaCascader
+              v-model="formData.bankAreaId"
+              class="!w-1/1"
+              placeholder="请选择开户地区"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -42,7 +46,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as SalaryCardApi from '@/api/hrm/employee/salary-card'
-import { AreaSelect } from '@/views/system/area/components'
+import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmEmployeeSalaryCardForm' })
 

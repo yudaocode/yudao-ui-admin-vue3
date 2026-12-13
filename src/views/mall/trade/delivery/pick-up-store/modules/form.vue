@@ -9,11 +9,10 @@ import {
   getDeliveryPickUpStore,
   updateDeliveryPickUpStore
 } from '@/api/mall/trade/delivery/pick-up-store'
-import { getAreaTree } from '@/api/system/area'
 import { bd09ToGcj02, gcj02ToBd09, MapDialog, toMapCoordinate } from '@/components/map'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { defaultProps } from '@/utils/tree'
+import { AreaCascader } from '@/views/system/area/components'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -54,7 +53,6 @@ const formRules = reactive<FormRules<DeliveryPickUpStoreUpdateReqVO>>({
   status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const areaList = ref() // 区域树
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>()
 
 /** 打开表单 */
@@ -133,11 +131,6 @@ function handleMapConfirm(data: { longitude: string; latitude: string }) {
   formData.value.latitude = Number(point.latitude.toFixed(6))
 }
 
-/** 初始化 */
-onMounted(async () => {
-  areaList.value = await getAreaTree()
-})
-
 defineExpose({ open })
 </script>
 
@@ -194,7 +187,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="12">
           <el-form-item label="门店所在地区" prop="areaId">
-            <el-cascader v-model="formData.areaId" :options="areaList" :props="defaultProps" />
+            <AreaCascader v-model="formData.areaId" placeholder="请选择门店所在地区" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
