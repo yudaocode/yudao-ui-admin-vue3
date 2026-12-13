@@ -3,7 +3,7 @@
 import type { WmsMerchantRespVO } from '@/api/wms/md/merchant'
 
 import { getSimpleMerchantList } from '@/api/wms/md/merchant'
-import { CustomerMerchantTypeList, SupplierMerchantTypeList } from '@/views/wms/utils/constants'
+import { CustomerMerchantTypeList, SupplierMerchantTypeList } from '@/utils/constants'
 
 defineOptions({ name: 'WmsMerchantSelect', inheritAttrs: false })
 
