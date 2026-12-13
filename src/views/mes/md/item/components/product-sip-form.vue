@@ -229,7 +229,7 @@ watch(
           <ProProcessSelect v-model="formData.processId" />
         </el-form-item>
         <el-form-item label="图片" prop="url">
-          <ImageUpload v-model="formData.url" :is-show-tip="false" />
+          <ImageUpload v-model="formData.url" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />

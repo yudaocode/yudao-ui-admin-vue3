@@ -433,7 +433,7 @@ async function handleDeleteAudio(id: number) {
           v-model="uploadAudioUrl"
           :accept="['mp3', 'wav', 'm4a']"
           :max-size="20"
-          :is-show-tip="false"
+          :show-description="false"
         />
         <el-button :disabled="!uploadAudioUrl" @click="handleUploadAudio">保存上传的样音</el-button>
       </div>

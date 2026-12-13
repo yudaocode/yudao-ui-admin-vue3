@@ -153,6 +153,14 @@ const setDefaultValue = () => {
   // 处理 deptId 为空或 0 的边界情况
   if (!deptId || deptId === 0) return
 
+  // 名称模式从已加载的部门列表取名称，取不到（如部门已停用）时不预填
+  if (props.returnType === 'name') {
+    const name = getDeptNameById(deptId)
+    if (!name) return
+    emit('update:modelValue', props.multiple ? [name] : name)
+    return
+  }
+
   // 根据多选模式决定默认值格式
   const defaultValue = props.multiple ? [deptId] : deptId
   emit('update:modelValue', defaultValue)

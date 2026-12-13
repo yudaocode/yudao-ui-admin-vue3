@@ -34,7 +34,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="3">{{ detail.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="3">
-        <FileUpload :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
     <!-- 行程明细 -->

@@ -51,7 +51,7 @@ export const useUploadFileRule = () => {
         },
         {
           type: 'switch',
-          field: 'isShowTip',
+          field: 'showDescription',
           title: '是否显示提示',
           value: true
         },

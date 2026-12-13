@@ -101,7 +101,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入品牌名称" />
       </el-form-item>
       <el-form-item label="品牌图片" prop="picUrl">
-        <ImageUpload v-model="formData.picUrl" :is-show-tip="false" />
+        <ImageUpload v-model="formData.picUrl" />
       </el-form-item>
       <el-form-item label="品牌排序" prop="sort">
         <el-input-number v-model="formData.sort" controls-position="right" :min="0" />

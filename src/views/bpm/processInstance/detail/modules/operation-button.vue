@@ -796,7 +796,7 @@ defineExpose({ loadTodoTask })
               :max-number="10"
               :accept="APPROVAL_ATTACHMENT_FILE_TYPES"
               :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
-              :is-show-tip="false"
+              :show-description="false"
             />
           </el-form-item>
           <el-form-item
@@ -879,7 +879,7 @@ defineExpose({ loadTodoTask })
               :max-number="10"
               :accept="APPROVAL_ATTACHMENT_FILE_TYPES"
               :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
-              :is-show-tip="false"
+              :show-description="false"
             />
           </el-form-item>
           <el-form-item>

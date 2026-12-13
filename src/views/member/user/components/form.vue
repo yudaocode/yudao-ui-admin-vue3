@@ -132,7 +132,7 @@ defineExpose({ open })
         <el-input v-model="formData.nickname" placeholder="请输入用户昵称" />
       </el-form-item>
       <el-form-item label="头像" prop="avatar">
-        <ImageUpload v-model="formData.avatar" :is-show-tip="false" />
+        <ImageUpload v-model="formData.avatar" />
       </el-form-item>
       <el-form-item label="真实名字" prop="name">
         <el-input v-model="formData.name" placeholder="请输入真实名字" />

@@ -158,7 +158,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入模型供应商" maxlength="50" />
       </el-form-item>
       <el-form-item label="头像" prop="avatar">
-        <ImageUpload v-model="formData.avatar" :is-show-tip="false" />
+        <ImageUpload v-model="formData.avatar" />
       </el-form-item>
       <el-form-item label="接口地址" prop="url">
         <template #label>

@@ -33,7 +33,7 @@
         {{ detailData.remark }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <FileUpload :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>

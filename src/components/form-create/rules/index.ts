@@ -1,5 +1,5 @@
 export { useAreaSelectRule } from './use-area-select-rule'
-export { useDictSelectRule } from './use-dict-select-rule'
+export { useDictSelectRule } from './use-dict-select'
 export { useEditorRule } from './use-editor-rule'
 export { useIframeRule } from './use-iframe-rule'
 export { useSelectRule } from './use-select-rule'

@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<FileUploadProps>(), {
   maxNumber: 1,
   autoUpload: true,
   drag: false,
-  isShowTip: true,
+  showDescription: true,
   disabled: false,
   directory: undefined,
   returnText: false,
@@ -213,7 +213,7 @@ const emitUpdateModelValue = () => {
         <Icon icon="ep:upload-filled" />
         选取文件
       </el-button>
-      <template v-if="isShowTip" #tip>
+      <template v-if="showDescription" #tip>
         <div v-if="maxSize > 0" class="text-8px">
           大小不超过 <b class="text-[#f56c6c]">{{ maxSize }}MB</b>
         </div>

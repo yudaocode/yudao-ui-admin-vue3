@@ -41,70 +41,11 @@ export const encodeFields = (designerRef: object) => {
   return fields
 }
 
-/** 历史表单 JSON 的组件类型 => 当前类型（与 Vben 一致） */
-const LEGACY_COMPONENT_TYPES: Record<string, string> = {
-  Editor: 'Tinymce',
-  UploadFile: 'FileUpload',
-  UploadImg: 'ImageUpload',
-  UploadImgs: 'ImagesUpload'
-}
-/** 历史表单 JSON 的上传组件属性 => 当前属性 */
-const LEGACY_UPLOAD_PROPS: Record<string, string> = {
-  fileType: 'accept',
-  fileSize: 'maxSize',
-  limit: 'maxNumber'
-}
-const UPLOAD_COMPONENT_TYPES = new Set(['FileUpload', 'ImageUpload', 'ImagesUpload'])
-
-/**
- * 转换历史表单 JSON 的组件类型和上传属性（递归子组件、子表单），保存时只会写出当前的类型和属性
- *
- * @param rule 组件的生成规则，原地修改
- */
-export const normalizeLegacyRule = <T>(rule: T): T => {
-  if (Array.isArray(rule)) {
-    rule.forEach((item) => normalizeLegacyRule(item))
-    return rule
-  }
-  if (!rule || typeof rule !== 'object') {
-    return rule
-  }
-  const item = rule as Record<string, any>
-  if (LEGACY_COMPONENT_TYPES[item.type]) {
-    item.type = LEGACY_COMPONENT_TYPES[item.type]
-  }
-  // 设计器根据 _fc_drag_tag 找到组件的属性配置
-  if (LEGACY_COMPONENT_TYPES[item._fc_drag_tag]) {
-    item._fc_drag_tag = LEGACY_COMPONENT_TYPES[item._fc_drag_tag]
-  }
-  const props = item.props
-  if (props && typeof props === 'object') {
-    if (UPLOAD_COMPONENT_TYPES.has(item.type)) {
-      Object.entries(LEGACY_UPLOAD_PROPS).forEach(([legacyKey, key]) => {
-        if (!(legacyKey in props)) {
-          return
-        }
-        if (props[key] === undefined) {
-          props[key] = props[legacyKey]
-        }
-        delete props[legacyKey]
-      })
-    }
-    // 子表单在 props.rule，表格表单在 props.columns[].rule
-    normalizeLegacyRule(props.rule)
-    if (Array.isArray(props.columns)) {
-      props.columns.forEach((column) => normalizeLegacyRule(column?.rule))
-    }
-  }
-  normalizeLegacyRule(item.children)
-  return rule
-}
-
 /** 解码表单 Fields */
 export const decodeFields = (fields: string[]) => {
   const rule: object[] = []
   fields.forEach((item) => {
-    rule.push(normalizeLegacyRule(formCreate.parseJson(item)))
+    rule.push(formCreate.parseJson(item))
   })
   return rule
 }

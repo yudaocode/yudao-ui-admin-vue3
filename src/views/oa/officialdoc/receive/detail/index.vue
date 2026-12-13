@@ -66,10 +66,10 @@
         {{ detail.createTime ? formatDateTime(detail.createTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <FileUpload :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
       <el-descriptions-item label="正式公文" :span="2">
-        <FileUpload :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.formalFileUrl || ''" disabled :show-description="false" />
       </el-descriptions-item>
       <el-descriptions-item v-if="detail.sendId" label="关联发文" :span="2">
         <el-button type="primary" link @click="openSendDetail">查看关联发文</el-button>

@@ -222,7 +222,7 @@ async function submitForm() {
                 v-model="uploadAudioUrl"
                 :accept="['mp3', 'wav', 'm4a']"
                 :max-size="20"
-                :is-show-tip="false"
+                :show-description="false"
               />
               <el-button :disabled="!uploadAudioUrl" @click="handleUploadNarration">
                 保存上传的旁白

@@ -176,7 +176,7 @@
               v-model="formData.fileUrls!"
               :max-number="10"
               :disabled="!!formData.sendId"
-              :is-show-tip="!formData.sendId"
+              :show-description="!formData.sendId"
             />
           </el-form-item>
         </el-col>
@@ -186,7 +186,7 @@
             <FileUpload
               v-model="formData.formalFileUrl!"
               :disabled="!!formData.sendId"
-              :is-show-tip="!formData.sendId"
+              :show-description="!formData.sendId"
             />
           </el-form-item>
         </el-col>

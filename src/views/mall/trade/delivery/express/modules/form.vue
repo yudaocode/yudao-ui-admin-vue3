@@ -110,7 +110,7 @@ defineExpose({ open })
         <el-input v-model="formData.name" placeholder="请输入快递名称" />
       </el-form-item>
       <el-form-item label="公司 logo" prop="logo">
-        <ImageUpload v-model="formData.logo" :is-show-tip="false" />
+        <ImageUpload v-model="formData.logo" />
         <div style="font-size: 10px" class="pl-10px">推荐 180x180 图片分辨率</div>
       </el-form-item>
       <el-form-item label="排序" prop="sort">

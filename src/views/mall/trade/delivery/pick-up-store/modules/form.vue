@@ -153,7 +153,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="12">
           <el-form-item label="门店 logo" prop="logo">
-            <ImageUpload v-model="formData.logo" :is-show-tip="false" />
+            <ImageUpload v-model="formData.logo" />
             <div style="font-size: 10px" class="pl-10px">推荐 180x180 图片分辨率</div>
           </el-form-item>
         </el-col>

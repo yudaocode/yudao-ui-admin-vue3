@@ -8,7 +8,7 @@ export interface FileUploadProps {
   maxNumber?: number // 文件数量上限，默认 1（绑定单个地址）；多文件时显式传入，非正数不限制
   autoUpload?: boolean // 是否选取后立即上传
   drag?: boolean // 是否拖拽上传
-  isShowTip?: boolean // 是否显示大小、格式提示
+  showDescription?: boolean // 是否显示大小、格式提示
   disabled?: boolean // 是否禁用上传
   directory?: string // 上传目录
   returnText?: boolean // 只读取文件内容并通过 return-text 返回，不上传

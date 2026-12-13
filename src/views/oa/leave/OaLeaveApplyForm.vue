@@ -58,7 +58,7 @@
         />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" :max-number="5" :is-show-tip="false" />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" :show-description="false" />
       </el-form-item>
       <el-form-item label="天数">
         <el-input :model-value="days" disabled>
