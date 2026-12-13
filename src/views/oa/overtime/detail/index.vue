@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as OvertimeApplyApi from '@/api/oa/overtime'
 import { formatDateTime } from '@/utils/date'

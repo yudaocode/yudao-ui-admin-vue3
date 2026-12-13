@@ -2,7 +2,7 @@
 import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
 
 import { getIterationPage } from '@/api/pms/pm/iteration'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 
 defineOptions({ name: 'PmsIterationSelect' })
 

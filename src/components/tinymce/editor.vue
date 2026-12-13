@@ -7,7 +7,7 @@ import { ElMessage } from 'element-plus'
 import { useUpload } from '@/components/upload/use-upload'
 import { useAppStore } from '@/store/modules/app'
 import { useLocaleStore } from '@/store/modules/locale'
-import { isNumber } from '@/utils/is'
+import { isNumber } from '@/utils'
 
 import ImgUpload from './img-upload.vue'
 import { plugins as defaultPlugins, toolbar as defaultToolbar } from './tinymce'

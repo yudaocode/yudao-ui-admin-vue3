@@ -1,8 +1,7 @@
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { UploadRequestOptions } from 'element-plus'
-import { cloneDeep } from 'lodash-es'
-import { isObject } from '@/utils/is'
+import { cloneDeep, isPlainObject } from '@/utils'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import type {
@@ -139,7 +138,7 @@ export const usePersist = (ctx: {
   const setConfigValue = (objValue, setup) => {
     Object.keys(objValue || {}).forEach((key) => {
       setup.forEach((item) => {
-        if (isObject(item) && key == item.name) {
+        if (isPlainObject(item) && key == item.name) {
           item.value = objValue[key]
         }
         if (Array.isArray(item)) {

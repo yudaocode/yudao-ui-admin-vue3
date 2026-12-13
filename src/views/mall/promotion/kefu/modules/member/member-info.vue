@@ -5,12 +5,11 @@ import type { MemberUserRespVO } from '@/api/member/user'
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 
 import { ElScrollbar as ElScrollbarType } from 'element-plus/es/components/scrollbar/index'
-import { debounce } from 'lodash-es'
 
 import { getUser } from '@/api/member/user'
 import { getWallet } from '@/api/pay/wallet/balance'
 import { CardTitle } from '@/components/card'
-import { isEmpty } from '@/utils/is'
+import { isEmpty, debounce } from '@/utils'
 import { UserAccountInfo, UserBasicInfo } from '@/views/member/user/components'
 
 import OrderBrowsingHistory from './order-browsing-history.vue'

@@ -1,7 +1,7 @@
 <!-- 网页 iframe 组件 (Element Plus 版本 - Vue3) -->
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { isUrl } from '@/utils/is'
+import { isHttpUrl } from '@/utils'
 
 defineOptions({ name: 'IframeComponent' })
 
@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const displayUrl = computed(() => props.url || props.modelValue || '') // 显示的 URL（优先使用 url prop，其次使用 modelValue）
 const showPreview = computed(() => {
-  return displayUrl.value && isUrl(displayUrl.value)
+  return displayUrl.value && isHttpUrl(displayUrl.value)
 }) // 是否显示预览
 </script>
 

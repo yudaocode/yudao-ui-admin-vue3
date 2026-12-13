@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as SealApplyApi from '@/api/oa/seal/apply'
 import type { SealVO } from '@/api/oa/seal'

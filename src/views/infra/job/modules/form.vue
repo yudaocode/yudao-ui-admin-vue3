@@ -109,7 +109,7 @@ defineExpose({ open })
         <el-input v-model="formData.handlerParam" placeholder="请输入处理器的参数" />
       </el-form-item>
       <el-form-item label="CRON 表达式" prop="cronExpression">
-        <CronTab v-model="formData.cronExpression" />
+        <CronTab v-model="formData.cronExpression" placeholder="请输入 CRON 表达式" />
       </el-form-item>
       <el-form-item label="重试次数" prop="retryCount">
         <el-input

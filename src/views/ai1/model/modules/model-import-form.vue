@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 /** 远程模型 */
 interface RemoteModel {

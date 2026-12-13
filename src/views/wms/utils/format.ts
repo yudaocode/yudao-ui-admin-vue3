@@ -2,7 +2,7 @@
  * WMS 展示格式化和表单配置
  */
 
-import { isNullOrUnDef } from '@/utils/is'
+import { isNullOrUnDef } from '@/utils'
 
 type DecimalValue = number | string | null | undefined
 

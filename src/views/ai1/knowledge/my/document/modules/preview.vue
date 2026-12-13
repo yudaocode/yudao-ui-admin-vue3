@@ -7,7 +7,7 @@ import {
   KnowledgeParseEngineEnum
 } from '@/utils/constants'
 import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import { downloadByUrl } from '@/utils/filt'
+import { downloadFileFromUrl } from '@/utils/download'
 
 /** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' })
@@ -63,7 +63,7 @@ defineExpose({ open })
 /** 下载原文 */
 function download() {
   if (!doc.value?.url) return
-  downloadByUrl({ url: doc.value.url, fileName: doc.value.name })
+  downloadFileFromUrl({ source: doc.value.url, fileName: doc.value.name })
 }
 </script>
 

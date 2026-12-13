@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { isNumber } from '@/utils/is'
+import { isNumber } from '@/utils'
 
 // 关闭自动透传：attrs 只经模板中的 getBindValue() 转发一次，避免透传在显式 align-center 之后再次合并原始值
 defineOptions({ name: 'Dialog', inheritAttrs: false })

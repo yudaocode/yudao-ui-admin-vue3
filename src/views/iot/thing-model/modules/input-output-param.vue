@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import { useVModel } from '@vueuse/core'
 
 import { ThingModelFormRules } from '@/api/iot/thing-model'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 
 import ThingModelProperty from './property.vue'

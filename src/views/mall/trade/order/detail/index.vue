@@ -8,12 +8,10 @@ import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderDetail, getOrderExpressTrackList, pickUpOrderById } from '@/api/mall/trade/order'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { fenToYuan } from '@/utils'
+import { fenToYuan, parseId } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { propTypes } from '@/utils/propTypes'
 import { OrderDeliveryForm, OrderUpdateRemarkForm } from '@/views/mall/trade/order/components'
 
 import OrderUpdateAddressForm from './modules/address-form.vue'
@@ -21,10 +19,15 @@ import OrderUpdatePriceForm from './modules/price-form.vue'
 
 defineOptions({ name: 'TradeOrderDetail' })
 
-const props = defineProps({
-  id: propTypes.number.def(undefined), // 订单ID
-  showPickUp: propTypes.bool.def(true) // 显示核销按钮
-})
+const props = withDefaults(
+  defineProps<{
+    id?: number // 订单ID
+    showPickUp?: boolean // 显示核销按钮
+  }>(),
+  {
+    showPickUp: true
+  }
+)
 
 const message = useMessage()
 const { params } = useRoute()

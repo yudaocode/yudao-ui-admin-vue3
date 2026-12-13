@@ -2,7 +2,7 @@
 import { Icon as IconifyIcon } from '@iconify/vue'
 import { useDesign } from '@/hooks/web/useDesign'
 import { isIconAvailable, isOfflineIcon, warnUnavailableIcon } from '@/plugins/svgIcon'
-import { isNumber, isString } from '@/utils/is'
+import { isNumber, isString } from '@/utils'
 
 defineOptions({ name: 'Icon' })
 

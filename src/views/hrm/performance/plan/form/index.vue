@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
+import { isPositiveId, parseId } from '@/utils'
 
 import dayjs from 'dayjs'
 import type { FormInstance, FormRules } from 'element-plus'

@@ -11,8 +11,7 @@ import {
   AiMcpTransportEnum,
   AiMcpTransportOptions
 } from '@/utils/constants'
-import { jsonParseObject } from '@/utils'
-import { isEmpty } from '@/utils/is'
+import { isEmpty, jsonParseObject } from '@/utils'
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '@/api/ai1/mcp'
 import { checkPermi } from '@/utils/permission'
 

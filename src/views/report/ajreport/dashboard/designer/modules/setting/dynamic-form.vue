@@ -12,7 +12,7 @@
 //  弹窗、表格的 Element Plus 内部覆盖仍在各自 <style>，其余控件（CustomUpload、DynamicAddTable、DynamicAddRadar 等）本身没有样式块
 import ColorPicker from './color-picker.vue'
 import JsonCodeEditor from './json-code-editor.vue'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import dynamicComponents from './dynamic-components.vue'
 import customColorComponents from './custom-color-components.vue'
 import customNameComponents from './custom-name-components.vue'

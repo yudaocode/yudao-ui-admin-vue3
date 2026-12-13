@@ -11,7 +11,7 @@ import { getProjectOverview } from '@/api/pms/pm/project'
 import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
 import { useUserStore } from '@/store/modules/user'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 import { PmsIterationStatus, PmsProjectType } from '@/utils/constants'
 import {
   formatProjectCompletionRate,

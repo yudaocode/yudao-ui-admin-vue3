@@ -88,7 +88,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'

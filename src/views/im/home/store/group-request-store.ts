@@ -1,7 +1,7 @@
 import type { ImGroupRequestRespVO } from '@/api/im/group/request'
 import type { DbClient } from '../../utils/db'
 import type { GroupRequestDO } from '../types'
-import { compareId } from '@/utils/id'
+import { compareId } from '@/utils'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
 import {

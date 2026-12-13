@@ -50,7 +50,7 @@
 </template>
 <script setup lang="ts">
 import { getIntDictOptions } from '@/utils/dict'
-import { isServerHost } from '@/utils/is'
+import { isServerHost } from '@/utils/validator'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import * as ProviderApi from '@/api/oa/mail/provider'
 

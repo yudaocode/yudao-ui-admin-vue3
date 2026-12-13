@@ -2,12 +2,9 @@
 <script lang="ts" setup>
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
-import { cloneDeep } from 'lodash-es'
-
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { convertToInteger, floatToFixed2, formatToFraction } from '@/utils'
-import { isEmpty } from '@/utils/is'
+import { cloneDeep, convertToInteger, floatToFixed2, formatToFraction, isEmpty } from '@/utils'
 
 import DeliveryForm from './modules/delivery-form.vue'
 import DescriptionForm from './modules/description-form.vue'

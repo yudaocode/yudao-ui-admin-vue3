@@ -1,5 +1,5 @@
 import request from '@/config/axios'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 /** IoT 产品物模型分页 Request VO */
 export interface IotThingModelPageReqVO extends PageParam {

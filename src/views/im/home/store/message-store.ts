@@ -1,6 +1,6 @@
 import type { DbClient, DbTransaction, MessageDOPageCursor } from '../../utils/db'
 import type { Conversation, ConversationDO, Message, MessageDO } from '../types'
-import { compareId } from '@/utils/id'
+import { compareId } from '@/utils'
 import { maxImId } from '@/views/im/utils/pull'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 

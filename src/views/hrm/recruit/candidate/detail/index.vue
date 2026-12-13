@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import { OperateLog } from '@/components/operate-log'
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import type { OperateLogRespVO } from '@/api/system/operatelog'

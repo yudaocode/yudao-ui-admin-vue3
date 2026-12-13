@@ -7,7 +7,7 @@ import {
   normalizeFieldMapping,
   type AjFieldMappingItem
 } from '@/views/report/ajreport/dashboard/components/core/data/field-mapping'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 defineOptions({ name: 'DynamicComponents' })
 

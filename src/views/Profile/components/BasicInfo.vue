@@ -35,7 +35,7 @@
 </template>
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import {
   getUserProfile,
   updateUserProfile,

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { FunctionalComponent, PropType, VNodeChild } from 'vue'
 import dayjs from 'dayjs'
-import { get } from 'lodash-es'
+import { get } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
 import type { DescriptionsSchema } from './types'

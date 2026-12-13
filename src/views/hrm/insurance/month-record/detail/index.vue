@@ -177,7 +177,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import type { FormInstance } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'

@@ -24,8 +24,8 @@
 
 <script lang="ts" setup>
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import { getFileNameFromUrl } from '@/utils/file'
-import { downloadByUrl } from '@/utils/filt'
+import { getFileNameFromUrl } from '@/utils/upload'
+import { downloadFileFromUrl } from '@/utils/download'
 import { openSafeUrl } from '@/utils/url'
 
 defineOptions({ name: 'HrmRecruitCandidateMaterialFiles' })
@@ -36,6 +36,6 @@ defineProps<{
 
 /** 下载材料附件 */
 function handleDownload(url: string) {
-  downloadByUrl({ url, fileName: getFileNameFromUrl(url) })
+  downloadFileFromUrl({ source: url, fileName: getFileNameFromUrl(url) })
 }
 </script>

@@ -1,7 +1,7 @@
 import type { RouteMeta } from 'vue-router'
 import { watch, ref, computed, effectScope } from 'vue'
-import { isString } from '@/utils/is'
-import { BACKEND_TITLE_SOURCE, getRouteTitle } from '@/utils/routeTitle'
+import { isString } from '@/utils'
+import { BACKEND_TITLE_SOURCE, getRouteTitle } from '@/utils/route-title'
 import { useAppStoreWithOut } from '@/store/modules/app'
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 

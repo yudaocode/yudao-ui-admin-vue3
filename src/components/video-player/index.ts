@@ -1,8 +1,7 @@
 import { createVNode, render } from 'vue'
 import VideoPlayer from './video-player.vue'
-import { isClient } from '@/utils/is'
 import { VideoPlayerViewer } from '@/components/video-player-viewer'
-import { toAnyString } from '@/utils'
+import { isClient, buildShortUUID } from '@/utils'
 
 export { VideoPlayer }
 
@@ -18,7 +17,7 @@ export function createVideoViewer(options: { url: string; poster?: string; show?
   const { url, poster } = options
 
   const container = document.createElement('div')
-  const id = toAnyString()
+  const id = buildShortUUID('video-player')
   container.id = id
 
   let destroyed = false

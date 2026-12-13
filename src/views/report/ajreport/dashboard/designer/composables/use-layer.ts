@@ -1,5 +1,5 @@
 import { markRaw, nextTick, ref, type Ref } from 'vue'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils/revoke'
 import type { useSelection } from './use-selection'
 

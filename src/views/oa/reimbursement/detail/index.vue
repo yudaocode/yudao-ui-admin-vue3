@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as ReimbursementApi from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'

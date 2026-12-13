@@ -141,7 +141,7 @@
   </el-row>
 </template>
 <script lang="ts" setup>
-import { cloneDeep, set } from 'lodash-es'
+import { cloneDeep, set } from '@/utils'
 import { EChartsOption } from 'echarts'
 
 import { useDesign } from '@/hooks/web/useDesign'

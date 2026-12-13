@@ -17,7 +17,7 @@ import {
 import { DiyEditor, PAGE_LIBS } from '@/views/mall/promotion/diy/components'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getTenantId } from '@/utils/auth'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 defineOptions({ name: 'DiyTemplateDecorate' })
 

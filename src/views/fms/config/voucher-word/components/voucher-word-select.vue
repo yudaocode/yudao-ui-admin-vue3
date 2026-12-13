@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 defineOptions({ name: 'FmsVoucherWordSelect' })
 

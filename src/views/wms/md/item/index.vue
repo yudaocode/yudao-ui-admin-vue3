@@ -7,7 +7,7 @@ import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 
 import { deleteItem, exportItem, getItemPage } from '@/api/wms/md/item'
 import download from '@/utils/download'
-import { isNullOrUnDef } from '@/utils/is'
+import { isNullOrUnDef } from '@/utils'
 import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
 
 import { ItemBrandSelect } from './brand/components'

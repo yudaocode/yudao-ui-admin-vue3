@@ -9,7 +9,7 @@ import {
   AiImageModeEnum,
   AiImagePlatformEnum
 } from '@/utils/constants'
-import download from '@/utils/download'
+import { downloadImageByCanvas } from '@/utils/download'
 import { formatDate } from '@/utils/date'
 
 import { isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '../constants'
@@ -82,7 +82,7 @@ function getButtonText(button: AiImageMidjourneyButton) {
 
 /** 下载图片 */
 function handleDownload() {
-  download.image({ url: props.image.picUrl! })
+  downloadImageByCanvas({ url: props.image.picUrl! })
 }
 
 /** 「更多」下拉：删除，或 Midjourney 按钮 */

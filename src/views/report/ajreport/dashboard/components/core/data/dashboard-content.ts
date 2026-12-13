@@ -1,5 +1,5 @@
 import type { AjDashboardContentVO, AjDashboardWidgetVO } from '@/api/report/ajreport/dashboard'
-import { isObject } from '@/utils/is'
+import { isPlainObject } from '@/utils'
 
 /**
  * 解析大屏设计详情的 content：设计器加载（designer/composables/usePersist.ts）、后台预览与匿名分享（viewer/index.vue）共用。
@@ -22,10 +22,10 @@ export function parseDashboardContent(
     return undefined
   }
   if (
-    !isObject(parsed) ||
-    !isObject(parsed.dashboard) ||
+    !isPlainObject(parsed) ||
+    !isPlainObject(parsed.dashboard) ||
     !Array.isArray(parsed.widgets) ||
-    !parsed.widgets.every((widget) => isObject(widget))
+    !parsed.widgets.every((widget) => isPlainObject(widget))
   ) {
     return undefined
   }
@@ -34,7 +34,7 @@ export function parseDashboardContent(
 
 /** 组件值的缺省属性补空对象，其余原样 */
 const normalizeWidget = (widget: AjDashboardWidgetVO): AjDashboardWidgetVO => {
-  const value = isObject(widget.value) ? widget.value : {}
+  const value = isPlainObject(widget.value) ? widget.value : {}
   return {
     ...widget,
     value: {

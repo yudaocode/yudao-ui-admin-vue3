@@ -5,13 +5,12 @@ import { useAppStore } from '@/store/modules/app'
 import { ElScrollbar } from 'element-plus'
 import { Icon } from '@/components/icon'
 import { Menu } from '@/layout/components/menu'
-import { pathResolve } from '@/utils/routerHelper'
-import { cloneDeep } from 'lodash-es'
+import { pathResolve } from '@/utils/router-helper'
+import { cloneDeep, isHttpUrl } from '@/utils'
 import { filterMenusPath, initTabMap, tabPathMap } from './helper'
 import { useDesign } from '@/hooks/web/useDesign'
-import { isUrl } from '@/utils/is'
-import { createRouteLocation } from '@/utils/routeParams'
-import { getRouteTitle } from '@/utils/routeTitle'
+import { createRouteLocation } from '@/utils/route-params'
+import { getRouteTitle } from '@/utils/route-title'
 import { getRootPath, isHeaderMixedNavLayout, isTwoColumnLayout } from '@/utils/layout'
 import { getRootMenuRoute, normalizeMenuTargetPath } from '@/layout/components/menu/menu-route'
 
@@ -253,7 +252,7 @@ export default defineComponent({
         window.open(link)
         return
       }
-      if (isUrl(item.path)) {
+      if (isHttpUrl(item.path)) {
         window.open(item.path)
         return
       }

@@ -3,7 +3,7 @@ import { SimpleFlowNode, ConditionType } from '../consts'
 import { getDefaultConditionNodeName } from '../utils'
 import { useFormFieldsAndStartUser, getConditionShowText } from '../node'
 import Condition from './components/condition.vue'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 defineOptions({
   name: 'ConditionNodeConfig'

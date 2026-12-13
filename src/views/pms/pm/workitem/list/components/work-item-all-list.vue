@@ -14,7 +14,7 @@ import {
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 import { getPriorityName, getWorkItemTypeName } from '@/views/pms/pm/utils/format'

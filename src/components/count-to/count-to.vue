@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { PropType } from 'vue'
-import { isNumber } from '@/utils/is'
+import { isNumber } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 
 defineOptions({ name: 'CountTo' })

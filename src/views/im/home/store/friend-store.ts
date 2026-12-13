@@ -2,7 +2,7 @@ import type { ImFriendRespVO } from '@/api/im/friend'
 import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '@/api/im/friend/request'
 import type { DbClient } from '../../utils/db'
 import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } from '../types'
-import { compareId } from '@/utils/id'
+import { compareId } from '@/utils'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
 import {

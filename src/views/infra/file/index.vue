@@ -8,8 +8,8 @@ import { useClipboard } from '@vueuse/core'
 
 import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
 import { FilePreviewDialog } from '@/components/file-preview'
-import { fileSizeFormatter } from '@/utils'
 import { dateFormatter } from '@/utils/date'
+import { formatFileSize } from '@/utils/upload'
 
 import FileForm from './modules/form.vue'
 
@@ -190,7 +190,7 @@ onMounted(handleQuery)
         align="center"
         prop="size"
         width="120"
-        :formatter="fileSizeFormatter"
+        :formatter="(_row, _column, cellValue) => formatFileSize(cellValue)"
       />
       <el-table-column label="文件类型" align="center" prop="type" width="180px" />
       <el-table-column label="文件内容" align="center" prop="url" width="130px">

@@ -12,10 +12,9 @@ import type {
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage, getOrderSummary } from '@/api/mall/trade/order'
 import { SummaryCard } from '@/components/card'
-import { fenToYuan, floatToFixed2 } from '@/utils'
+import { fenToYuan, floatToFixed2, fenToYuanFormat } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
-import { fenToYuanFormat } from '@/utils/formatter'
 import { dateFormatter } from '@/utils/date'
 
 import OrderPickUpForm from './modules/pick-up-form.vue'

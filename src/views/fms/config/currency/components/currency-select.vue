@@ -2,7 +2,7 @@
 import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
 
 import { getSimpleCurrencyList } from '@/api/fms/config/currency'
-import { isIdType, parseId } from '@/utils/id'
+import { isIdType, parseId } from '@/utils'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsCurrencySelect' })

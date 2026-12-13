@@ -9,7 +9,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import JobLogDetail from './modules/detail.vue'
 

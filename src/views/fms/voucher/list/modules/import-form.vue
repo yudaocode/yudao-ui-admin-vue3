@@ -6,8 +6,7 @@ import type { FmsVoucherImportRespVO } from '@/api/fms/voucher'
 import { Loading } from '@element-plus/icons-vue'
 
 import { getVoucherImportTemplate, importVoucher } from '@/api/fms/voucher'
-import download from '@/utils/download'
-import { downloadByUrl } from '@/utils/filt'
+import download, { downloadFileFromUrl } from '@/utils/download'
 
 defineOptions({ name: 'FmsVoucherImportForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -71,7 +70,7 @@ async function submitImport() {
 /** 下载导入错误文件 */
 function downloadErrorFile() {
   if (!result.value?.errorFileUrl) return
-  downloadByUrl({ url: result.value.errorFileUrl, fileName: '凭证导入错误数据.xlsx' })
+  downloadFileFromUrl({ source: result.value.errorFileUrl, fileName: '凭证导入错误数据.xlsx' })
 }
 
 /** 重置凭证导入 */

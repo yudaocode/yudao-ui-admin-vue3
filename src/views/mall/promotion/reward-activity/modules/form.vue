@@ -2,14 +2,12 @@
 <script lang="ts" setup>
 import type { RewardActivityUpdateReqVO } from '@/api/mall/promotion/reward/reward-activity'
 
-import { cloneDeep } from 'lodash-es'
-
 import {
   createRewardActivity,
   getRewardActivity,
   updateRewardActivity
 } from '@/api/mall/promotion/reward/reward-activity'
-import { fenToYuan, yuanToFen } from '@/utils'
+import { cloneDeep, fenToYuan, yuanToFen } from '@/utils'
 import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { ProductCategorySelect } from '@/views/mall/product/category/components'

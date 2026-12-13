@@ -4,7 +4,7 @@ import type { ThingModelEvent } from '@/api/iot/thing-model'
 
 import { useVModel } from '@vueuse/core'
 
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 import { IoTThingModelEventTypeEnum } from '@/utils/constants'
 import { IoTThingModelParamDirectionEnum } from '@/views/iot/utils/constants'
 

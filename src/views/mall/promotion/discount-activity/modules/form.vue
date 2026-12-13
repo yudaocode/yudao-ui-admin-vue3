@@ -11,15 +11,21 @@ import type {
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '../../components'
 
-import { cloneDeep, debounce } from 'lodash-es'
-
 import { getSpuList } from '@/api/mall/product/spu'
 import {
   createDiscountActivity,
   getDiscountActivity,
   updateDiscountActivity
 } from '@/api/mall/promotion/discount/discount-activity'
-import { convertToInteger, erpCalculatePercentage, fenToYuan, yuanToFen } from '@/utils'
+import { useValidator } from '@/hooks/web/useValidator'
+import {
+  cloneDeep,
+  convertToInteger,
+  erpCalculatePercentage,
+  fenToYuan,
+  yuanToFen,
+  debounce
+} from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
@@ -29,6 +35,7 @@ defineOptions({ name: 'PromotionDiscountActivityForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -51,10 +58,10 @@ function createFormData(): Recordable {
 }
 const formData = ref<Recordable>(createFormData())
 const rules = reactive<FormRules>({
-  name: [required],
-  startTime: [required],
-  endTime: [required],
-  discountType: [required]
+  name: [required()],
+  startTime: [required()],
+  endTime: [required()],
+  discountType: [required()]
 })
 
 // ================= 商品选择相关 =================

@@ -10,7 +10,7 @@ import type {
   ThingModelService as IotThingModelService
 } from '@/api/iot/thing-model'
 
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, isEmpty } from '@/utils'
 
 import {
   ThingModelFormRules,
@@ -20,7 +20,6 @@ import {
 } from '@/api/iot/thing-model'
 import { DICT_TYPE, IoTDataSpecsDataTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { isEmpty } from '@/utils/is'
 import { IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
 
 import ThingModelEvent from './event.vue'

@@ -2,7 +2,7 @@
 import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
 
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 
 defineOptions({ name: 'PmsWorkItemSelect' })
 

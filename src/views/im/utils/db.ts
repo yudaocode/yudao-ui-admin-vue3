@@ -1,5 +1,5 @@
 import type { MessageDO, SettingDO } from '../home/types'
-import { isPositiveId, parseId, compareId } from '@/utils/id'
+import { isPositiveId, parseId, compareId } from '@/utils'
 import { toRaw } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'

@@ -7,10 +7,9 @@ import type {
 } from '@/api/crm/statistics/portrait'
 
 import { getCustomerSource } from '@/api/crm/statistics/portrait'
-import { erpCalculatePercentage, getSumValue } from '@/utils'
+import { erpCalculatePercentage, getSumValue, isEmpty } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { isEmpty } from '@/utils/is'
 
 defineOptions({ name: 'PortraitCustomerSource' })
 

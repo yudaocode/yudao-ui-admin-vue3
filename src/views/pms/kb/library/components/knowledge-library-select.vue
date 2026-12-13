@@ -2,7 +2,7 @@
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 
 import { getKnowledgeLibraryPage } from '@/api/pms/kb/library'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 
 defineOptions({ name: 'PmsKnowledgeLibrarySelect' })
 withDefaults(

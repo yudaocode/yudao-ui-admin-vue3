@@ -2,7 +2,7 @@
 import Vue3Signature from 'vue3-signature'
 
 import { updateFile } from '@/api/infra/file'
-import download from '@/utils/download'
+import { base64ToFile } from '@/utils/download'
 
 const emit = defineEmits<{ success: [url: any] }>()
 
@@ -20,7 +20,7 @@ async function open() {
 async function submit() {
   message.success('签名上传中请稍等。。。')
   const res = await updateFile({
-    file: download.base64ToFile(signature.value.save('image/png'), '签名')
+    file: base64ToFile(signature.value.save('image/png'), '签名')
   })
   emit('success', res.data)
   signDialogVisible.value = false

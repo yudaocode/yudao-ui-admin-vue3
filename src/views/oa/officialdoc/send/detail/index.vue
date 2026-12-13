@@ -74,7 +74,7 @@
   <OaOfficialDocSendForm ref="formRef" @success="getInfo" />
 </template>
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
 import { useUserStore } from '@/store/modules/user'

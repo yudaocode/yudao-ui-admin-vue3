@@ -14,24 +14,31 @@ export const isUnDef = <T = unknown>(val?: T): val is T => {
   return !isDef(val)
 }
 
-export const isObject = (val: any): val is Record<any, any> => {
-  return val !== null && is(val, 'Object')
+/** 是否为非 null 对象，数组、Date 等也算对象；普通对象用 isPlainObject */
+export const isObject = (val: unknown): val is Record<any, any> => {
+  return val !== null && typeof val === 'object'
 }
 
-export const isEmpty = (val: any): boolean => {
-  if (val === null || val === undefined || typeof val === 'undefined') {
+/** 是否为普通对象（[object Object]），不含数组、Date 等 */
+export const isPlainObject = (val: unknown): val is Record<any, any> => {
+  return is(val, 'Object')
+}
+
+export const isEmpty = <T = unknown>(value?: T): boolean => {
+  if (value === null || value === undefined) {
     return true
   }
-  if (isArray(val) || isString(val)) {
-    return val.length === 0
+  if (Array.isArray(value) || isString(value)) {
+    return value.length === 0
   }
 
-  if (val instanceof Map || val instanceof Set) {
-    return val.size === 0
+  if (value instanceof Map || value instanceof Set) {
+    return value.size === 0
   }
 
-  if (isObject(val)) {
-    return Object.keys(val).length === 0
+  // 比 Vben 窄：只把普通对象按键数判空，Date、RegExp 等不算空
+  if (isPlainObject(value)) {
+    return Object.keys(value).length === 0
   }
 
   return false
@@ -53,8 +60,9 @@ export const isNullOrUnDef = (val: unknown): val is null | undefined => {
   return isUnDef(val) || isNull(val)
 }
 
+/** 是否为有限数字，NaN、Infinity 不算 */
 export const isNumber = (val: unknown): val is number => {
-  return is(val, 'Number')
+  return typeof val === 'number' && Number.isFinite(val)
 }
 
 export const isPromise = <T = any>(val: unknown): val is Promise<T> => {
@@ -62,7 +70,7 @@ export const isPromise = <T = any>(val: unknown): val is Promise<T> => {
 }
 
 export const isString = (val: unknown): val is string => {
-  return is(val, 'String')
+  return typeof val === 'string'
 }
 
 export const isFunction = (val: unknown): val is Function => {
@@ -70,15 +78,11 @@ export const isFunction = (val: unknown): val is Function => {
 }
 
 export const isBoolean = (val: unknown): val is boolean => {
-  return is(val, 'Boolean')
+  return typeof val === 'boolean'
 }
 
 export const isRegExp = (val: unknown): val is RegExp => {
   return is(val, 'RegExp')
-}
-
-export const isArray = (val: any): val is Array<any> => {
-  return val && Array.isArray(val)
 }
 
 export const isWindow = (val: any): val is Window => {
@@ -97,11 +101,15 @@ export const isServer = typeof window === 'undefined'
 
 export const isClient = !isServer
 
-export const isUrl = (path: string): boolean => {
+/** 是否为 http、https 绝对地址 */
+export const isHttpUrl = (url?: string): boolean => {
+  if (!url) {
+    return false
+  }
   // 使用 URL 解析，兼容 query、hash 中的中文、空格、嵌套链接等
   // 只认 http、https 外链，避免 javascript:、mailto: 等协议进入 window.open 或 iframe
   try {
-    const { protocol } = new URL(path)
+    const { protocol } = new URL(url)
     return protocol === 'http:' || protocol === 'https:'
   } catch {
     return false
@@ -117,37 +125,7 @@ export const isImgPath = (path: string): boolean => {
   return /(https?:\/\/|data:image\/).*?\.(png|jpg|jpeg|gif|svg|webp|ico)/gi.test(path)
 }
 
-export const isEmptyVal = (val: any): boolean => {
-  return val === '' || val === null || val === undefined
-}
-
-/** 校验服务器主机名或 IP，不包含协议、路径和端口 */
-export function isServerHost(value?: null | string): boolean {
-  if (!value || value.length > 253) return false
-  const ipv4 = /^(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/
-  if (value.includes(':')) {
-    let address = value
-    if (address.includes('.')) {
-      const index = address.lastIndexOf(':')
-      if (!ipv4.test(address.slice(index + 1))) return false
-      address = `${address.slice(0, index + 1)}0:0`
-    }
-    const parts = address.split('::')
-    if (
-      parts.length > 2 ||
-      !parts.every((part) => part === '' || /^[\da-f]{1,4}(?::[\da-f]{1,4})*$/i.test(part))
-    )
-      return false
-    const count = parts.reduce((total, part) => total + (part ? part.split(':').length : 0), 0)
-    return parts.length === 2 ? count < 8 : count === 8
-  }
-  if (/^\d+(?:\.\d+){3}$/.test(value)) return ipv4.test(value)
-  return /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*\.?$/i.test(
-    value
-  )
-}
-
-/**  判断字符串是否包含中文  */
-export const hasChinese = (str: string) => {
-  return /[\u4e00-\u9fa5]/.test(str)
+/** 是否为空值：只认 ''、null、undefined */
+export const isEmptyVal = (value?: unknown): value is '' | null | undefined => {
+  return value === '' || value === null || value === undefined
 }

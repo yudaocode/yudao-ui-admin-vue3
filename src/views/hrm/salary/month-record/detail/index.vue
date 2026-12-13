@@ -12,7 +12,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'

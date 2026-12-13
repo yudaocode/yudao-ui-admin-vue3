@@ -1,7 +1,7 @@
 import type { QuoteMessage, TextMessage } from '../../utils/message'
 import type { DbClient } from '../../utils/db'
 import type { Conversation, Message, MessageDO } from '../types'
-import { compareId } from '@/utils/id'
+import { compareId } from '@/utils'
 import { maxImId } from '@/views/im/utils/pull'
 import { useConversationStore } from '../store/conversation-store'
 import { useMessageStore } from '../store/message-store'

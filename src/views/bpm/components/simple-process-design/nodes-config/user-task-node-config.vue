@@ -38,7 +38,7 @@ import {
   useDrawer
 } from '../node'
 import { defaultProps } from '@/utils/tree'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import { convertTimeUnit, getApproveTypeText } from '../utils'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import UserTaskListener from './components/user-task-listener.vue'

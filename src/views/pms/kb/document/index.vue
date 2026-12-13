@@ -31,7 +31,7 @@ import {
 } from '@/api/pms/kb/interaction/like'
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
-import { isPositiveId, parseId } from '@/utils/id'
+import { isPositiveId, parseId } from '@/utils'
 import { PmsKnowledgeObjectType } from '@/utils/constants'
 import { PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 import { canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'

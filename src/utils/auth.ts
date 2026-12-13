@@ -8,9 +8,7 @@ const RefreshTokenKey = 'REFRESH_TOKEN'
 
 // 获取token
 export const getAccessToken = () => {
-  // 此处与TokenKey相同，此写法解决初始化时Cookies中不存在TokenKey报错
-  const accessToken = wsCache.get(AccessTokenKey)
-  return accessToken ? accessToken : wsCache.get('ACCESS_TOKEN')
+  return wsCache.get(AccessTokenKey)
 }
 
 // 刷新token
@@ -30,10 +28,6 @@ export const removeToken = () => {
   wsCache.delete(RefreshTokenKey)
 }
 
-/** 格式化token（jwt格式） */
-export const formatToken = (token: string): string => {
-  return 'Bearer ' + token
-}
 // ========== 账号相关 ==========
 
 /** 获取当前登录用户编号 */

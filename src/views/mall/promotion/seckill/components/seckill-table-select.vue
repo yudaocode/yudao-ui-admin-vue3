@@ -5,12 +5,10 @@ import { CHANGE_EVENT } from 'element-plus'
 
 import { getCategoryList } from '@/api/mall/product/category'
 import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-activity'
-import { fenToYuan } from '@/utils'
+import { fenToYuan, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
 import { formatDate, dateFormatter } from '@/utils/date'
-import { propTypes } from '@/utils/propTypes'
 import { handleTree } from '@/utils/tree'
 
 type SeckillActivityVO = Required<SeckillActivityRespVO>
@@ -28,10 +26,14 @@ type SeckillActivityVO = Required<SeckillActivityRespVO>
  */
 defineOptions({ name: 'SeckillTableSelect' })
 
-defineProps({
-  // 多选模式
-  multiple: propTypes.bool.def(false)
-})
+withDefaults(
+  defineProps<{
+    multiple?: boolean // 多选模式
+  }>(),
+  {
+    multiple: false
+  }
+)
 
 const total = ref(0)
 const list = ref<SeckillActivityVO[]>([])

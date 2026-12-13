@@ -1,6 +1,6 @@
 <!-- 流程模型列表页 -->
 <script lang="ts" setup>
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import draggable from 'vuedraggable'
 
 import { getSimpleCategoryList, updateCategorySortBatch } from '@/api/bpm/category'

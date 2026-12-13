@@ -1,49 +1,61 @@
-import type { UploadRawFile } from 'element-plus'
-
 const message = useMessage()
 
-enum UploadType {
+export enum UploadType {
   Image = 'image',
-  Voice = 'voice',
-  Video = 'video'
+  Video = 'video',
+  Voice = 'voice'
 }
 
-/** 创建上传前的文件类型、大小校验函数 */
-function useBeforeUpload(type: UploadType, maxSizeMB: number) {
-  return (rawFile: UploadRawFile): boolean => {
-    let allowTypes: string[] = []
-    let name = ''
+interface UploadTypeConfig {
+  allowTypes: string[]
+  maxSizeMB: number
+  name: string
+}
 
-    switch (type) {
-      case UploadType.Image:
-        allowTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/jpg']
-        maxSizeMB = 2
-        name = '图片'
-        break
-      case UploadType.Voice:
-        allowTypes = ['audio/mp3', 'audio/mpeg', 'audio/wma', 'audio/wav', 'audio/amr']
-        maxSizeMB = 2
-        name = '语音'
-        break
-      case UploadType.Video:
-        allowTypes = ['video/mp4']
-        maxSizeMB = 10
-        name = '视频'
-        break
-    }
+export interface UploadRawFile {
+  name: string
+  size: number
+  type: string
+}
+
+const UPLOAD_CONFIGS: Record<UploadType, UploadTypeConfig> = {
+  [UploadType.Image]: {
+    allowTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/jpg'],
+    maxSizeMB: 2,
+    name: '图片'
+  },
+  [UploadType.Video]: {
+    allowTypes: ['video/mp4'],
+    maxSizeMB: 10,
+    name: '视频'
+  },
+  [UploadType.Voice]: {
+    allowTypes: ['audio/mp3', 'audio/mpeg', 'audio/wma', 'audio/wav', 'audio/amr'],
+    maxSizeMB: 2,
+    name: '语音'
+  }
+}
+
+/** 生成按素材类型校验格式和大小的上传前回调 */
+export function useBeforeUpload(type: UploadType, maxSizeMB?: number) {
+  const fn = (rawFile: UploadRawFile): boolean => {
+    const config = UPLOAD_CONFIGS[type]
+    const finalMaxSize = maxSizeMB ?? config.maxSizeMB
+
     // 格式不正确
-    if (!allowTypes.includes(rawFile.type)) {
-      message.error(`上传${name}格式不对!`)
+    if (!config.allowTypes.includes(rawFile.type)) {
+      message.error(`上传${config.name}格式不对!`)
       return false
     }
+
     // 大小不正确
-    if (rawFile.size / 1024 / 1024 > maxSizeMB) {
-      message.error(`上传${name}大小不能超过${maxSizeMB}M!`)
+    if (rawFile.size / 1024 / 1024 > finalMaxSize) {
+      message.error(`上传${config.name}大小不能超过${finalMaxSize}M!`)
       return false
     }
 
     return true
   }
-}
 
-export { UploadType, useBeforeUpload }
+  return fn
+}

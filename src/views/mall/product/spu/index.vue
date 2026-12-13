@@ -13,11 +13,10 @@ import {
   updateSpuStatus
 } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/image-viewer'
-import { fenToYuan } from '@/utils'
+import { fenToYuan, parseId } from '@/utils'
 import { ProductSpuStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
-import { parseId } from '@/utils/id'
 import { defaultProps, handleTree, treeToString } from '@/utils/tree'
 
 defineOptions({ name: 'ProductSpu' })

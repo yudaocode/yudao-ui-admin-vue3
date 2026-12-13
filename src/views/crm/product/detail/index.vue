@@ -8,7 +8,7 @@ import { BizTypeEnum } from '@/utils/constants'
 import { getProduct } from '@/api/crm/product'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import ProductDetailsHeader from './modules/header.vue'
 import ProductDetailsInfo from './modules/info.vue'

@@ -2,7 +2,7 @@
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 
 import { useDebounceFn } from '@vueuse/core'
-import { cloneDeep, isEqual } from 'lodash-es'
+import { cloneDeep, isEqual, subString } from '@/utils'
 import Sortable from 'sortablejs'
 
 import { deleteCategory, getCategory, updateCategory } from '@/api/bpm/category'
@@ -22,7 +22,6 @@ import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import download from '@/utils/download'
 import { setConfAndFields2 } from '@/components/form-create'
 import { formatDateTime } from '@/utils/date'
-import { subString } from '@/utils/index'
 import { checkPermi } from '@/utils/permission'
 
 /** 用户信息 */

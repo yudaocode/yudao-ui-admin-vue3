@@ -11,7 +11,7 @@ import { deleteWarehouseArea, getWarehouseAreaPage } from '@/api/mes/wm/warehous
 import { getWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import { DICT_TYPE, BarcodeBizTypeEnum } from '@/utils/constants'
 import { dateFormatter } from '@/utils/date'
-import { isPositiveId, parseId } from '@/utils/id'
+import { isPositiveId, parseId } from '@/utils'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import { AreaForm } from './components'

@@ -15,7 +15,7 @@ import { usePageLoading } from '@/hooks/web/usePageLoading'
 import { useDictStoreWithOut } from '@/store/modules/dict'
 import { getSessionEpoch, isCurrentSession, useUserStoreWithOut } from '@/store/modules/user'
 import { usePermissionStoreWithOut } from '@/store/modules/permission'
-import { isBackendTitle } from '@/utils/routeTitle'
+import { isBackendTitle } from '@/utils/route-title'
 
 const { start, done } = useNProgress()
 

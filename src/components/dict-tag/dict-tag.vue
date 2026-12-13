@@ -2,8 +2,8 @@
 import { computed, defineComponent, PropType } from 'vue'
 import { isHexColor } from '@/utils/color'
 import { ElTag } from 'element-plus'
-import { DictDataType, getDictOptions } from '@/utils/dict'
-import { isArray, isBoolean, isNumber, isString } from '@/utils/is'
+import { DictDataType, getStringDictOptions } from '@/utils/dict'
+import { isBoolean, isNumber, isString } from '@/utils'
 
 export default defineComponent({
   name: 'DictTag',
@@ -36,7 +36,7 @@ export default defineComponent({
         return props.value.split(props.separator)
       }
       // 3. 数组
-      else if (isArray(props.value)) {
+      else if (Array.isArray(props.value)) {
         return props.value.map(String)
       }
       return []
@@ -51,13 +51,13 @@ export default defineComponent({
       if (props.value === undefined || props.value === null || props.value === '') {
         return null
       }
-      const dictOptions = getDictOptions(props.type)
+      const dictOptions = getStringDictOptions(props.type)
 
       return (
         <div class="dict-tag inline-flex items-center justify-center" style={{ gap: props.gutter }}>
           {dictOptions.map((dict: DictDataType) => {
             if (valueArr.value.includes(dict.value)) {
-              // primary / default 按默认样式渲染；只在本地计算，不改写 getDictOptions 返回的字典缓存
+              // primary / default 按默认样式渲染；只在本地计算，不改写 getStringDictOptions 返回的字典缓存
               const tagType =
                 dict.colorType + '' === 'primary' || dict.colorType + '' === 'default'
                   ? undefined

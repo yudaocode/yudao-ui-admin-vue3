@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { store } from '@/store'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import remainingRouter from '@/router/modules/remaining'
-import { flatMultiLevelRoutes, generateRoute } from '@/utils/routerHelper'
+import { flatMultiLevelRoutes, generateRoute } from '@/utils/router-helper'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 
 const { wsCache } = useCache()

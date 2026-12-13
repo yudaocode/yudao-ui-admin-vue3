@@ -1,7 +1,6 @@
 import request from '@/config/axios'
-import { isEmpty } from '@/utils/is'
 import type { ApiSelectProps } from '../types'
-import { jsonParse } from '@/utils'
+import { isEmpty, jsonParse } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 
 /**

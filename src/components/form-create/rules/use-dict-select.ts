@@ -1,9 +1,8 @@
-import { generateUUID } from '@/utils'
+import { cloneDeep, generateUUID } from '@/utils'
 import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 import { selectRule } from './data'
-import { cloneDeep } from 'lodash-es'
 
 /**
  * 字典选择器规则，如果规则使用到动态数据则需要单独配置不能使用 useSelectRule

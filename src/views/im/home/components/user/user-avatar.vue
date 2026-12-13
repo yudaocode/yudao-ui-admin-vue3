@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { User } from '../../types'
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import { computed } from 'vue'
 

@@ -1,6 +1,6 @@
 <!-- 部门选择器 - 树形结构显示 -->
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
+import { isIdType, parseId } from '@/utils'
 
 import { handleTree } from '@/utils/tree'
 import { getSimpleDeptList, type DeptSimpleRespVO } from '@/api/system/dept'

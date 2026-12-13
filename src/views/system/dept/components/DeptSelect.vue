@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { getSimpleDeptList } from '@/api/system/dept'
-import { isIdType, parseId } from '@/utils/id'
+import { isIdType, parseId } from '@/utils'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'DeptSelect' })

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useId } from 'vue'
-import { isNumber } from '@/utils/is'
+import { isNumber } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 import Dialog from './dialog.vue'
 import { useResize } from './use-resize'

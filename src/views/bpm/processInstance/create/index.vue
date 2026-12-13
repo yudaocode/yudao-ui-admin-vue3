@@ -3,12 +3,10 @@
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 
-import { groupBy } from 'lodash-es'
-
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getProcessDefinitionList as getProcessDefinitionListApi } from '@/api/bpm/definition'
 import { getProcessInstance } from '@/api/bpm/process-instance'
-import { subString } from '@/utils/index'
+import { groupBy, subString } from '@/utils'
 
 import ProcessDefinitionDetail from './modules/form.vue'
 

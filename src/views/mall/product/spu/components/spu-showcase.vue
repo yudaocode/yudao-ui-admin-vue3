@@ -1,22 +1,24 @@
 <script lang="ts" setup>
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 
-import { oneOfType } from 'vue-types'
-
 import { getSpuList } from '@/api/mall/product/spu'
-import { isArray } from '@/utils/is'
-import { propTypes } from '@/utils/propTypes'
 import SpuTableSelect from './spu-table-select.vue'
 
 // 商品橱窗，一般用于与商品建立关系时使用
 // 提供功能：展示商品列表、添加商品、移除商品
 defineOptions({ name: 'SpuShowcase' })
 
-const props = defineProps({
-  modelValue: oneOfType<number | Array<number>>([Number, Array]).isRequired,
-  limit: propTypes.number.def(Number.MAX_VALUE), // 限制数量：默认不限制
-  disabled: propTypes.bool.def(false)
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue: number | Array<number>
+    limit?: number // 限制数量：默认不限制
+    disabled?: boolean
+  }>(),
+  {
+    limit: Number.MAX_VALUE,
+    disabled: false
+  }
+)
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const productSpus = ref<ProductSpuRespVO[]>([])
@@ -42,7 +44,7 @@ function openSpuTableSelect() {
  * @param spus 选中的商品列表
  */
 function handleSpuSelected(spus: ProductSpuRespVO | ProductSpuRespVO[]) {
-  productSpus.value = isArray(spus) ? spus : [spus]
+  productSpus.value = Array.isArray(spus) ? spus : [spus]
   emitSpuChange()
 }
 
@@ -75,7 +77,7 @@ function emitSpuChange() {
 watch(
   () => props.modelValue,
   async () => {
-    const ids = isArray(props.modelValue)
+    const ids = Array.isArray(props.modelValue)
       ? // 情况一：多选
         props.modelValue
       : // 情况二：单选

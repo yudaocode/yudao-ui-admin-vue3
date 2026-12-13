@@ -112,7 +112,7 @@
                 >
                   <span class="min-w-0 truncate" :title="item.personal">{{ item.personal }}</span>
                   <span class="shrink-0 whitespace-nowrap">
-                    {{ formatTime(item.time, 'yyyy-MM-dd') }}
+                    {{ formatDate(item.time) }}
                   </span>
                 </div>
               </el-card>
@@ -182,7 +182,7 @@
                   </Highlight>
                 </div>
                 <div class="mt-16px text-12px text-gray-400">
-                  {{ formatTime(item.date, 'yyyy-MM-dd') }}
+                  {{ formatDate(item.date) }}
                 </div>
               </div>
             </div>
@@ -194,9 +194,9 @@
   </el-row>
 </template>
 <script lang="ts" setup>
-import { set } from 'lodash-es'
 import { EChartsOption } from 'echarts'
-import { formatTime } from '@/utils'
+import { set } from '@/utils'
+import { formatDate } from '@/utils/date'
 
 import { useUserStore } from '@/store/modules/user'
 import { useLocaleStore } from '@/store/modules/locale'

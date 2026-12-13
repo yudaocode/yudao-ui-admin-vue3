@@ -5,7 +5,8 @@ import type {
 } from '@/api/ai1/knowledge/document'
 
 import { getKnowledgeDocumentImageList } from '@/api/ai1/knowledge/document'
-import { downloadByUrl, openWindow } from '@/utils/filt'
+import { downloadFileFromUrl } from '@/utils/download'
+import { openWindow } from '@/utils/window'
 
 /** AI 知识库文档图片：按页定位、原图、来源、OCR 文本 */
 defineOptions({ name: 'KnowledgeDocumentImages' })
@@ -80,7 +81,7 @@ function handleChunk() {
 /** 下载原图 */
 function downloadImage() {
   if (!current.value) return
-  downloadByUrl({ url: current.value.url })
+  downloadFileFromUrl({ source: current.value.url })
 }
 </script>
 

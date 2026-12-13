@@ -2,7 +2,7 @@
 import type { FaceMessage, QuoteMessage } from '@/views/im/utils/message'
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation } from '@/views/im/home/types'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 

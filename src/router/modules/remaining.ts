@@ -1,4 +1,4 @@
-import { Layout } from '@/utils/routerHelper'
+import { Layout } from '@/utils/router-helper'
 
 // 静态路由 meta.title 直接写语言 key，由菜单、页签、面包屑、页面标题展示时再翻译，
 // 随语言切换更新，不依赖模块加载时 i18n 是否已初始化；中文原文标题原样展示

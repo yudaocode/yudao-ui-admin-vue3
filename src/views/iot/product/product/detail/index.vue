@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router'
 import { getDeviceCount } from '@/api/iot/device/device'
 import { getProduct } from '@/api/iot/product/product'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import IoTProductThingModel from '@/views/iot/thing-model/index.vue'
 import { IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
 

@@ -7,7 +7,7 @@ import { useVModel } from '@vueuse/core'
 
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { DICT_TYPE, CouponTemplateTakeTypeEnum } from '@/utils/constants'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 import { discountFormat } from '@/views/mall/promotion/coupon/formatter'
 

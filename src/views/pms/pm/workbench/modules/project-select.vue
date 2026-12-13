@@ -3,7 +3,7 @@
 import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 
 import { getProjectPage } from '@/api/pms/pm/project'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 
 defineOptions({ name: 'PmsProjectSelect' })
 

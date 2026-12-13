@@ -41,7 +41,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { isIdType, parseId, isPositiveId } from '@/utils/id'
+import { isIdType, parseId, isPositiveId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { handleTree, treeToList } from '@/utils/tree'
 import { FmsAuxiliaryItemForm } from '@/views/fms/config/auxiliary/components'

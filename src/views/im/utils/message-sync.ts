@@ -1,4 +1,4 @@
-import { compareId } from '@/utils/id'
+import { compareId } from '@/utils'
 /** 消息状态优先级；高优先级终态不可被普通消息覆盖 */
 export enum MessageTerminalPriority {
   NORMAL = 0, // 普通消息

@@ -27,8 +27,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { getAllPageItems } from '@/utils/page'
+import { parseId, getAllPageItems } from '@/utils'
 import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
 import {
   getIterationStatusName,

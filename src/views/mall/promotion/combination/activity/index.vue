@@ -12,10 +12,9 @@ import {
   deleteCombinationActivity,
   getCombinationActivityPage
 } from '@/api/mall/promotion/combination/combination-activity'
-import { fenToYuan } from '@/utils'
+import { fenToYuan, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
 import { formatDate, dateFormatter } from '@/utils/date'
 
 import CombinationActivityForm from './modules/form.vue'

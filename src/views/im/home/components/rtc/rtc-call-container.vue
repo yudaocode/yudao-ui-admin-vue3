@@ -19,7 +19,7 @@ import {
 } from '@/api/im/rtc'
 import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '@/views/im/utils/config'
 import { ImRtcCallMediaType, ImConversationType } from '@/utils/constants'
 import { ImRtcCallStage } from '@/views/im/utils/constants'

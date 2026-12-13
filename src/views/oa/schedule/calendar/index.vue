@@ -172,7 +172,7 @@ import { getDictObj, getIntDictOptions } from '@/utils/dict'
 import dayjs from 'dayjs'
 import * as ScheduleApi from '@/api/oa/schedule'
 import { formatDate } from '@/utils/date'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 import { OA_WEEKDAY_NAMES } from '@/views/oa/utils/constants'
 import { OaScheduleForm, OaScheduleDetail } from '../list/components'
 

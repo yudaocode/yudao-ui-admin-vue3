@@ -8,7 +8,7 @@ import dayjs from 'dayjs'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { formatDate } from '@/utils/date'
-import { getAllPageItems } from '@/utils/page'
+import { getAllPageItems } from '@/utils'
 import { PmsProjectType } from '@/utils/constants'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
 

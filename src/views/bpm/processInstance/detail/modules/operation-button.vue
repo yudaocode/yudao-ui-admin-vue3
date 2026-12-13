@@ -31,7 +31,7 @@ import { useFormCreate } from '@/plugins/formCreate'
 import { getCurrentUserId } from '@/utils/auth'
 import { BpmModelFormType, BpmProcessInstanceStatus, BpmTaskStatusEnum } from '@/utils/constants'
 import { setConfAndFields2 } from '@/components/form-create'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
 
 import SignDialog from './signature.vue'

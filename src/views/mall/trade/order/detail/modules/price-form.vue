@@ -3,10 +3,8 @@ import type { FormInstance } from 'element-plus'
 
 import type { TradeOrderDetailRespVO, TradeOrderUpdatePriceReqVO } from '@/api/mall/trade/order'
 
-import { cloneDeep } from 'lodash-es'
-
 import { updateOrderPrice } from '@/api/mall/trade/order'
-import { convertToInteger, floatToFixed2, formatToFraction } from '@/utils'
+import { cloneDeep, convertToInteger, floatToFixed2, formatToFraction } from '@/utils'
 
 defineOptions({ name: 'OrderUpdatePriceForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()

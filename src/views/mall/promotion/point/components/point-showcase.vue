@@ -1,11 +1,7 @@
 <script lang="ts" setup>
 import type { PointActivityRespVO } from '@/api/mall/promotion/point'
 
-import { oneOfType } from 'vue-types'
-
 import { getPointActivityListByIds } from '@/api/mall/promotion/point'
-import { isArray } from '@/utils/is'
-import { propTypes } from '@/utils/propTypes'
 
 import PointTableSelect from './point-table-select.vue'
 
@@ -13,12 +9,17 @@ import PointTableSelect from './point-table-select.vue'
 // 提供功能：展示活动列表、添加活动、删除活动
 defineOptions({ name: 'PointShowcase' })
 
-const props = defineProps({
-  modelValue: oneOfType<number | Array<number>>([Number, Array]).isRequired,
-  // 限制数量：默认不限制
-  limit: propTypes.number.def(Number.MAX_VALUE),
-  disabled: propTypes.bool.def(false)
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue: number | Array<number>
+    limit?: number // 限制数量：默认不限制
+    disabled?: boolean
+  }>(),
+  {
+    limit: Number.MAX_VALUE,
+    disabled: false
+  }
+)
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const canAdd = computed(() => {
@@ -42,7 +43,7 @@ function openPointActivityTableSelect() {
  * @param activityList 选中的活动列表
  */
 function handleActivitySelected(activityList: PointActivityRespVO | PointActivityRespVO[]) {
-  pointActivityList.value = isArray(activityList) ? activityList : [activityList]
+  pointActivityList.value = Array.isArray(activityList) ? activityList : [activityList]
   emitActivityChange()
 }
 
@@ -74,7 +75,7 @@ function emitActivityChange() {
 watch(
   () => props.modelValue,
   async () => {
-    const ids = isArray(props.modelValue)
+    const ids = Array.isArray(props.modelValue)
       ? // 情况一：多选
         props.modelValue
       : // 情况二：单选

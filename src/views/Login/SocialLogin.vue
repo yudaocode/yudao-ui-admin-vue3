@@ -10,7 +10,7 @@
         <!-- 左上角的 logo + 系统标题 -->
         <div class="relative flex items-center text-white">
           <img alt="" class="mr-10px h-48px w-48px" src="@/assets/imgs/logo.png" />
-          <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
+          <span class="text-20px font-bold">{{ kebabToCamelCase(appStore.getTitle) }}</span>
         </div>
         <!-- 左边的背景图 + 欢迎语 -->
         <div class="h-[calc(100%-60px)] flex items-center justify-center">
@@ -36,7 +36,7 @@
         >
           <div class="flex items-center at-2xl:hidden at-xl:hidden">
             <img alt="" class="mr-10px h-48px w-48px" src="@/assets/imgs/logo.png" />
-            <span class="text-20px font-bold">{{ underlineToHump(appStore.getTitle) }}</span>
+            <span class="text-20px font-bold">{{ kebabToCamelCase(appStore.getTitle) }}</span>
           </div>
           <div class="flex items-center justify-end space-x-10px h-48px">
             <ThemeSwitch
@@ -154,7 +154,7 @@
 </template>
 
 <script lang="ts" setup>
-import { underlineToHump } from '@/utils'
+import { kebabToCamelCase } from '@/utils'
 import { clearSocialCallback, getSocialCallback } from '@/utils/social'
 
 import { ElLoading } from 'element-plus'
@@ -178,10 +178,12 @@ import {
 import { Verify } from '@/components/captcha'
 import { LoginFormTitle } from './components'
 import router from '@/router'
+import { useValidator } from '@/hooks/web/useValidator'
 
 defineOptions({ name: 'SocialLogin' })
 
 const { t } = useI18n()
+const { required } = useValidator()
 
 const appStore = useAppStore()
 const { getPrefixCls } = useDesign()
@@ -200,9 +202,9 @@ const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
 
 const LoginRules = {
-  tenantName: [required],
-  username: [required],
-  password: [required]
+  tenantName: [required()],
+  username: [required()],
+  password: [required()]
 }
 const loginData = reactive({
   isShowPassword: false,

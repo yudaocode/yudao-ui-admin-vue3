@@ -13,7 +13,7 @@ import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckill-c
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '../../../components'
 
-import { cloneDeep, omit } from 'lodash-es'
+import { omit } from 'lodash-es'
 
 import { getSpuList } from '@/api/mall/product/spu'
 import {
@@ -22,7 +22,8 @@ import {
   updateSeckillActivity
 } from '@/api/mall/promotion/seckill/seckill-activity'
 import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
-import { convertToInteger, formatToFraction } from '@/utils'
+import { useValidator } from '@/hooks/web/useValidator'
+import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
@@ -31,6 +32,7 @@ defineOptions({ name: 'PromotionSeckillActivityForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -57,15 +59,15 @@ function createFormData(): Recordable {
 }
 const formData = ref<Recordable>(createFormData())
 const rules = reactive<FormRules>({
-  spuId: [required],
-  name: [required],
-  startTime: [required],
-  endTime: [required],
-  sort: [required],
-  configIds: [required],
-  totalLimitCount: [required],
-  singleLimitCount: [required],
-  totalStock: [required]
+  spuId: [required()],
+  name: [required()],
+  startTime: [required()],
+  endTime: [required()],
+  sort: [required()],
+  configIds: [required()],
+  totalLimitCount: [required()],
+  singleLimitCount: [required()],
+  totalStock: [required()]
 })
 
 const seckillConfigList = ref<SeckillConfigRespVO[]>([]) // 秒杀时段选项（id / name）

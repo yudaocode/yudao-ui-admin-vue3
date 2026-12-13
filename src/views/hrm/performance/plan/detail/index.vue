@@ -241,7 +241,7 @@
 
 <script lang="ts" setup>
 import { OperateLog } from '@/components/operate-log'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import type { TableInstance } from 'element-plus'
 import type { OperateLogRespVO } from '@/api/system/operatelog'

@@ -13,8 +13,8 @@ import { useDesign } from '@/hooks/web/useDesign'
 import { useTemplateRefsList } from '@vueuse/core'
 import { ElScrollbar } from 'element-plus'
 import { useTagsView } from '@/hooks/web/useTagsView'
-import { getRouteTitle } from '@/utils/routeTitle'
-import { cloneDeep } from 'lodash-es'
+import { getRouteTitle } from '@/utils/route-title'
+import { cloneDeep } from '@/utils'
 
 defineOptions({ name: 'TagsView' })
 

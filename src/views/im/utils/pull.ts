@@ -1,5 +1,5 @@
 import type { DbClient } from './db'
-import { compareId, parseId } from '@/utils/id'
+import { compareId, parseId } from '@/utils'
 
 /**
  * IM 状态事件补偿（增量拉取）通用编排

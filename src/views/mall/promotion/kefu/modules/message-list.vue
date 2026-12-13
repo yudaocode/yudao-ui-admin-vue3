@@ -7,7 +7,6 @@ import type { Emoji } from './tools/emoji'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { ElScrollbar as ElScrollbarType } from 'element-plus'
-import { debounce } from 'lodash-es'
 
 import {
   getKeFuMessageList,
@@ -15,10 +14,9 @@ import {
   updateKeFuMessageReadStatus
 } from '@/api/mall/promotion/kefu/message'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
-import { jsonParse } from '@/utils'
+import { isEmpty, jsonParse, debounce } from '@/utils'
 import { UserTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { isEmpty } from '@/utils/is'
 
 import OrderItem from './message/order-item.vue'
 import ProductItem from './message/product-item.vue'

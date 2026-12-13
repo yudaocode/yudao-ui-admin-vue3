@@ -14,7 +14,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 import Demo01ContactForm from './modules/form.vue'
 

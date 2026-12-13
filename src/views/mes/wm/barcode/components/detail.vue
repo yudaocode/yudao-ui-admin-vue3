@@ -6,7 +6,7 @@ import { createBarcode, getBarcodeByBusiness } from '@/api/mes/wm/barcode'
 import { Barcode } from '@/components/barcode'
 import { escapeHtml } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import download from '@/utils/download'
+import { base64ToFile, downloadFileFromBlobPart } from '@/utils/download'
 import { formatDateTime } from '@/utils/date'
 import { BizPrintDialog } from '@/views/report/ajreport/print/components'
 
@@ -146,7 +146,12 @@ function handleDownload() {
   }
 
   try {
-    download.base64Image(base64, `barcode_${barcodeData.value.bizCode || 'unknown'}_${Date.now()}`)
+    // 扩展名取自 base64 的真实 MIME
+    const file = base64ToFile(
+      base64,
+      `barcode_${barcodeData.value.bizCode || 'unknown'}_${Date.now()}`
+    )
+    downloadFileFromBlobPart({ fileName: file.name, source: file })
     message.success('下载成功')
   } catch (error) {
     console.error('下载失败:', error)

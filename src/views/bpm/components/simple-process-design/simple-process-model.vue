@@ -3,7 +3,7 @@ import ProcessNodeTree from './process-node-tree.vue'
 import { SimpleFlowNode, NodeType, NODE_DEFAULT_TEXT } from './consts'
 import { useWatchNode } from './node'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
-import { isString } from '@/utils/is'
+import { isString } from '@/utils'
 import download from '@/utils/download'
 
 defineOptions({

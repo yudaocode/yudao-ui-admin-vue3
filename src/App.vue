@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { isDark } from '@/utils/is'
+import { isDark } from '@/utils'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'

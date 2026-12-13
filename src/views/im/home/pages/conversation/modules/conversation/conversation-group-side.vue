@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation, GroupLite } from '../../../../types'
-import { compareId } from '@/utils/id'
+import { compareId } from '@/utils'
 
 import { computed, ref, watch } from 'vue'
 import { Icon } from '@/components/icon'

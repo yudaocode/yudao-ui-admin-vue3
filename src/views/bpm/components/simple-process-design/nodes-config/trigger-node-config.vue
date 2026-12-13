@@ -19,7 +19,7 @@ import {
 } from '../node'
 import HttpRequestSetting from './components/http-request-setting.vue'
 import ConditionDialog from './components/condition-dialog.vue'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 const { proxy } = getCurrentInstance() as any
 
 defineOptions({

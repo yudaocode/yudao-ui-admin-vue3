@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ConditionType, ConditionGroup, DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
 import Condition from './condition.vue'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 defineOptions({
   name: 'ConditionDialog'
 })

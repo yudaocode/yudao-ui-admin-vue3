@@ -9,7 +9,7 @@ import type {
   PmsProjectTemplateSaveStatusTemplateReqVO
 } from '@/api/pms/pm/project/template'
 
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import Sortable from 'sortablejs'
 
 import {

@@ -116,7 +116,7 @@
 
 <script lang="ts" setup>
 import { OperateLog } from '@/components/operate-log'
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import { ElMessageBox } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'

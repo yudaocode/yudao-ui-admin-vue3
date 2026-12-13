@@ -10,7 +10,7 @@ import type {
 import { getBargainRecordPage } from '@/api/mall/promotion/bargain/bargain-record'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 import { dateFormatter } from '@/utils/date'
 
 import BargainRecordListDialog from './modules/list-dialog.vue'

@@ -6,13 +6,12 @@ import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
 import { useRenderMenuItem } from './components/use-render-menu-item'
 import { hasOneShowingChild } from './helper'
-import { isUrl } from '@/utils/is'
 import { useDesign } from '@/hooks/web/useDesign'
-import { createRouteLocation, resolveDynamicPath } from '@/utils/routeParams'
+import { createRouteLocation, resolveDynamicPath } from '@/utils/route-params'
 import { isHeaderNavLayout, isHorizontalMenuLayout, isTwoColumnLayout } from '@/utils/layout'
-import { cloneDeep } from 'lodash-es'
-import { pathResolve } from '@/utils/routerHelper'
-import { getRouteTitle } from '@/utils/routeTitle'
+import { cloneDeep, isHttpUrl } from '@/utils'
+import { pathResolve } from '@/utils/router-helper'
+import { getRouteTitle } from '@/utils/route-title'
 import {
   findRouteByPath,
   getRootMenuActivePath,
@@ -206,8 +205,8 @@ export default defineComponent({
         if (route.meta?.hidden) {
           continue
         }
-        const fullPath = isUrl(route.path) ? route.path : pathResolve(parentPath, route.path)
-        const resolvedFullPath = isUrl(fullPath)
+        const fullPath = isHttpUrl(route.path) ? route.path : pathResolve(parentPath, route.path)
+        const resolvedFullPath = isHttpUrl(fullPath)
           ? fullPath
           : resolveDynamicPath(fullPath, route.meta?.params as Record<string, any>)
         const nextParents = isSubMenuRoute(route) ? [...parents, resolvedFullPath] : parents
@@ -221,7 +220,7 @@ export default defineComponent({
         }
         if (
           matchedSelf ||
-          (!isUrl(resolvedFullPath) &&
+          (!isHttpUrl(resolvedFullPath) &&
             resolvedFullPath !== '/' &&
             targetPath.startsWith(`${resolvedFullPath}/`))
         ) {
@@ -408,7 +407,7 @@ export default defineComponent({
         props.menuSelect(index)
       }
       // 自定义事件
-      if (isUrl(index)) {
+      if (isHttpUrl(index)) {
         window.open(index)
       } else {
         const routeInfo = props.rootOnly
@@ -488,8 +487,8 @@ export default defineComponent({
     }
 
     const getOverflowMenuIndex = (route: AppRouteRecordRaw): string => {
-      const fullPath = isUrl(route.path) ? route.path : pathResolve('/', route.path)
-      return isUrl(fullPath)
+      const fullPath = isHttpUrl(route.path) ? route.path : pathResolve('/', route.path)
+      return isHttpUrl(fullPath)
         ? fullPath
         : resolveDynamicPath(fullPath, route.meta?.params as Record<string, any>)
     }

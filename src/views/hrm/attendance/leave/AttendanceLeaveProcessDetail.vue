@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

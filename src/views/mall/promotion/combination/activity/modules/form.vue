@@ -11,15 +11,14 @@ import type {
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '@/views/mall/promotion/components'
 
-import { cloneDeep } from 'lodash-es'
-
 import { getSpuList } from '@/api/mall/product/spu'
 import {
   createCombinationActivity,
   getCombinationActivity,
   updateCombinationActivity
 } from '@/api/mall/promotion/combination/combination-activity'
-import { convertToInteger, formatToFraction } from '@/utils'
+import { useValidator } from '@/hooks/web/useValidator'
+import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { getPropertyList } from '@/views/mall/product/spu/components'
@@ -29,6 +28,7 @@ defineOptions({ name: 'PromotionCombinationActivityForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -53,14 +53,14 @@ const createFormData = (): Recordable => ({
 })
 const formData = ref<Recordable>(createFormData())
 const rules = reactive<FormRules>({
-  name: [required],
-  totalLimitCount: [required],
-  singleLimitCount: [required],
-  startTime: [required],
-  endTime: [required],
-  userSize: [required],
-  limitDuration: [required],
-  virtualGroup: [required]
+  name: [required()],
+  totalLimitCount: [required()],
+  singleLimitCount: [required()],
+  startTime: [required()],
+  endTime: [required()],
+  userSize: [required()],
+  limitDuration: [required()],
+  virtualGroup: [required()]
 })
 
 // ================= 商品选择相关 =================

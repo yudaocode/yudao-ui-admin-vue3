@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as ResignApplyApi from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'

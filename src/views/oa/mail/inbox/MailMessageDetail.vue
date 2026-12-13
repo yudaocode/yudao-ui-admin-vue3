@@ -70,7 +70,7 @@
 
 <script setup lang="ts">
 import { downloadMailMessageAttachment } from '@/api/oa/mail/message'
-import { downloadByData } from '@/utils/filt'
+import { downloadFileFromBlobPart } from '@/utils/download'
 import type { MailMessageVO } from '@/api/oa/mail/message'
 import { formatDateTime } from '@/utils/date'
 import { OA_MAIL_FOLDER_KEY, OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils/constants'
@@ -105,7 +105,10 @@ async function downloadAttachment(part: string, name: string) {
   if (!props.detail?.id) return
   downloadingPart.value = part
   try {
-    downloadByData(await downloadMailMessageAttachment(props.detail.id, part), name)
+    downloadFileFromBlobPart({
+      fileName: name,
+      source: await downloadMailMessageAttachment(props.detail.id, part)
+    })
   } finally {
     downloadingPart.value = undefined
   }

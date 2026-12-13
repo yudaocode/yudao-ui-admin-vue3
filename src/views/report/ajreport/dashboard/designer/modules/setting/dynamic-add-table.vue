@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import {
   AJ_TABLE_COLUMN_DISPLAY_TYPE,
   AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS

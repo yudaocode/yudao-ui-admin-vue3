@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useUpload } from '@/components/upload/use-upload'
-import { formatFileSize, getFileIcon, getFileNameFromUrl } from '@/utils/file'
+import { formatFileSize, getFileIcon, getFileNameFromUrl } from '@/utils/upload'
 
 export interface FileItem {
   name: string

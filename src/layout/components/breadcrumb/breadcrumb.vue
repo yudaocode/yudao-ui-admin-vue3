@@ -10,7 +10,7 @@ import type { RouteLocationNormalizedLoaded, RouteMeta } from 'vue-router'
 import { Icon } from '@/components/icon'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
-import { getRouteTitle, isBackendTitle } from '@/utils/routeTitle'
+import { getRouteTitle, isBackendTitle } from '@/utils/route-title'
 
 const { getPrefixCls } = useDesign()
 

@@ -5,7 +5,7 @@ import type { JsonParamsInputType } from '@/views/iot/utils/constants'
 import { useVModel } from '@vueuse/core'
 import { InfoFilled } from '@element-plus/icons-vue'
 
-import { isEmptyVal } from '@/utils/is'
+import { isEmptyVal } from '@/utils'
 import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 import {
   JSON_PARAMS_INPUT_CONSTANTS,

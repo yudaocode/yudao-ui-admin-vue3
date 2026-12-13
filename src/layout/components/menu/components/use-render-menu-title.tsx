@@ -1,6 +1,6 @@
 import type { RouteMeta } from 'vue-router'
 import { Icon } from '@/components/icon'
-import { getRouteTitle } from '@/utils/routeTitle'
+import { getRouteTitle } from '@/utils/route-title'
 
 export const useRenderMenuTitle = () => {
   const renderMenuTitle = (meta: RouteMeta) => {

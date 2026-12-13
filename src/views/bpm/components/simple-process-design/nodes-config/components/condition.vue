@@ -8,7 +8,7 @@ import {
 } from '../../consts'
 import { BpmModelFormType } from '@/utils/constants'
 import { useFormFieldsAndStartUser } from '../../node'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 const props = defineProps({
   modelValue: {

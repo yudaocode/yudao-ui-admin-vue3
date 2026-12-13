@@ -212,7 +212,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { DICT_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as NoteApi from '@/api/oa/note'

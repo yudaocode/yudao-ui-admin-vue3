@@ -8,7 +8,7 @@ import { useClipboard, useVModel } from '@vueuse/core'
 
 import { IotDataSinkTypeEnum } from '@/utils/constants'
 import { useMessage } from '@/hooks/web/useMessage'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 defineOptions({ name: 'DatabaseConfigForm' })
 

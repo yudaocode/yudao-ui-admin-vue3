@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 
 import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '@/api/mall/trade/config'
 
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 import { getConfig, updateConfig } from '@/api/mall/trade/config'
 import { DICT_TYPE } from '@/utils/constants'

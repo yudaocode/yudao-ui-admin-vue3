@@ -4,7 +4,7 @@ import type { IotDataSinkRocketMQConfig } from '@/api/iot/rule/data/sink'
 import { useVModel } from '@vueuse/core'
 
 import { IotDataSinkTypeEnum } from '@/utils/constants'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 defineOptions({ name: 'RocketMQConfigForm' })
 

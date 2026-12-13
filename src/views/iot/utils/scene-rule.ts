@@ -4,7 +4,7 @@ import type {
   IotSceneRuleTrigger,
   IotSceneRuleTriggerCondition
 } from '@/api/iot/rule/scene'
-import { isEmptyVal } from '@/utils/is'
+import { isEmptyVal } from '@/utils'
 import { isValidQuartzCron } from '@/utils/cron'
 import {
   IotRuleSceneActionTypeEnum,

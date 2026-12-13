@@ -10,9 +10,8 @@ import {
 } from '../consts'
 import { getDefaultConditionNodeName } from '../utils'
 import { useTaskStatusClass } from '../node'
-import { generateUUID } from '@/utils'
+import { cloneDeep, generateUUID } from '@/utils'
 import ConditionNodeConfig from '../nodes-config/condition-node-config.vue'
-import { cloneDeep } from 'lodash-es'
 const { proxy } = getCurrentInstance() as any
 defineOptions({
   name: 'ExclusiveNode'

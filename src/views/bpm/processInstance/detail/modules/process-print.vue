@@ -25,7 +25,7 @@ import {
   getStringDictOptions
 } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { registerComponent } from '@/utils/routerHelper'
+import { registerComponent } from '@/utils/router-helper'
 
 interface FormFieldItem {
   html: string

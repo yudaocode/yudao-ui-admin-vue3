@@ -6,7 +6,7 @@ import type { ProductPropertyRespVO, ProductPropertyValueRespVO } from '@/api/ma
 
 import { deletePropertyValue, getProperty, getPropertyValuePage } from '@/api/mall/product/property'
 import { dateFormatter } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import ValueForm from './modules/form.vue'
 

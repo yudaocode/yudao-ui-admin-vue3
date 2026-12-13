@@ -6,9 +6,8 @@ import { CHANGE_EVENT } from 'element-plus'
 import { getPointActivityPage } from '@/api/mall/promotion/point'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 import { dateFormatter } from '@/utils/date'
-import { propTypes } from '@/utils/propTypes'
 
 /**
  * 活动表格选择对话框
@@ -23,10 +22,14 @@ import { propTypes } from '@/utils/propTypes'
  */
 defineOptions({ name: 'PointTableSelect' })
 
-defineProps({
-  // 多选模式
-  multiple: propTypes.bool.def(false)
-})
+withDefaults(
+  defineProps<{
+    multiple?: boolean // 多选模式
+  }>(),
+  {
+    multiple: false
+  }
+)
 
 const total = ref(0)
 const list = ref<PointActivityRespVO[]>([])

@@ -9,7 +9,7 @@ import { getUser } from '@/api/member/user'
 import { getWallet } from '@/api/pay/wallet/balance'
 import { CardTitle } from '@/components/card'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import { UserAccountInfo, UserBasicInfo, UserForm } from '../components'
 import UserAddressList from './modules/address-list.vue'

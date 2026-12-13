@@ -7,7 +7,7 @@ import type { CrmCustomerRespVO } from '@/api/crm/customer'
 import type { CrmReceivablePlanRespVO, CrmReceivablePlanSaveReqVO } from '@/api/crm/receivable/plan'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 import { getSimpleContractList } from '@/api/crm/contract'
 import { getSimpleCustomerList } from '@/api/crm/customer'

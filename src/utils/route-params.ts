@@ -19,7 +19,7 @@ export interface ParsedRouteLocation {
 const ROUTE_IFRAME_QUERY_KEY = '_iframe'
 const EXTERNAL_LINK_ROUTE_PREFIX = '/external-link'
 
-export const parseQueryString = (queryString = ''): Record<string, any> => {
+const parseQueryString = (queryString = ''): Record<string, any> => {
   return qs.parse(queryString.replace(/^\?/, '')) as Record<string, any>
 }
 
@@ -46,10 +46,6 @@ export const splitRoutePath = (rawPath: string | null | undefined): ParsedRouteL
     path,
     ...(Object.keys(query).length ? { query } : {})
   }
-}
-
-export const parseRouteLocation = (rawPath: string | null | undefined): ParsedRouteLocation => {
-  return splitRoutePath(rawPath)
 }
 
 export const parseExternalRouteLocation = (rawPath: string): ParsedRouteLocation => {

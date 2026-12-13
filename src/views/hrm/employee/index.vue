@@ -372,7 +372,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
 import {

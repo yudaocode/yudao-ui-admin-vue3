@@ -2,15 +2,14 @@
 import type { UploadFile, UploadProps, UploadUserFile } from 'element-plus'
 import type { ImageUploadProps } from './types'
 
-import { generateUUID } from '@/utils'
-import { isString } from '@/utils/is'
+import { generateUUID, isString } from '@/utils'
 import {
   checkFileSize,
   checkFileType,
   defaultImageAccepts,
   getAcceptString,
   getUploadLimit
-} from '@/utils/file'
+} from '@/utils/upload'
 import { createImageViewer } from '@/components/image-viewer'
 import { useUpload } from './use-upload'
 

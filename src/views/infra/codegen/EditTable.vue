@@ -8,7 +8,7 @@ import {
   updateCodegenTable
 } from '@/api/infra/codegen'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import BasicInfoForm from './modules/basic-info.vue'
 import ColumInfoForm from './modules/column-info.vue'

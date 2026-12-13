@@ -14,10 +14,9 @@ import {
   getSeckillActivityPage
 } from '@/api/mall/promotion/seckill/seckill-activity'
 import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
-import { fenToYuan } from '@/utils'
+import { fenToYuan, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
 import { formatDate, dateFormatter } from '@/utils/date'
 
 import SeckillActivityForm from './modules/form.vue'

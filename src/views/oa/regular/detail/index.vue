@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as RegularApplyApi from '@/api/oa/regular'
 import { formatDateTime } from '@/utils/date'

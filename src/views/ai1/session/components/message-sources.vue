@@ -3,7 +3,7 @@
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai1/session/message'
 import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 
-import { isUrl } from '@/utils/is'
+import { isHttpUrl } from '@/utils'
 import { getSessionKnowledgeLabel } from '@/views/ai1/utils/format'
 import { getSessionWebPages } from '@/views/ai1/utils/session'
 import { AiSessionSourceTypeEnum } from '@/utils/constants'
@@ -46,7 +46,7 @@ const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.message?.ch
 /** 网页的可点击地址：只有 http(s) 地址才生成链接 */
 function getWebPageHref(page: SessionMessageWebPage) {
   const url = (page.url || '').trim()
-  return isUrl(url) ? url : undefined
+  return isHttpUrl(url) ? url : undefined
 }
 
 /** 知识引用分组：按知识库、文档聚合；缺知识库编号的引用归入同一组，缺文档编号时按文档名称聚合 */

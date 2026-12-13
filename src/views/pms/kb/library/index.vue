@@ -11,7 +11,7 @@ import { getKnowledgeGroupList, moveKnowledgeLibraryToGroup } from '@/api/pms/kb
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { getCurrentUserId } from '@/utils/auth'
 import { dateFormatter } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { PmsKnowledgeObjectType } from '@/utils/constants'
 import { PmsKnowledgeGroupType } from '@/views/pms/kb/utils/constants'
 

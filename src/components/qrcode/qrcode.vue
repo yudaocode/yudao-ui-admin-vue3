@@ -1,9 +1,8 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, PropType, ref, unref, watch } from 'vue'
 import QRCode, { QRCodeRenderersOptions } from 'qrcode'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, isString } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
-import { isString } from '@/utils/is'
 import type { QrcodeLogo } from './types'
 
 defineOptions({ name: 'Qrcode' })

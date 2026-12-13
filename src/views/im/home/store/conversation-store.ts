@@ -8,10 +8,9 @@ import type {
   Message,
   MessageDO
 } from '../types'
-import { compareId } from '@/utils/id'
+import { compareId, debounce } from '@/utils'
 import { maxImId } from '@/views/im/utils/pull'
 import { acceptHMRUpdate, defineStore } from 'pinia'
-import { debounce } from 'lodash-es'
 import { store } from '@/store'
 
 import { CONVERSATION_RECENT_FORWARD_MAX } from '../../utils/config'

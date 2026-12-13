@@ -260,7 +260,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import * as NodeApi from '@/api/oa/file/node'
 import * as FavoriteApi from '@/api/oa/file/favorite'
 import { useUserStore } from '@/store/modules/user'
-import { formatFileSize, getFileIcon } from '@/utils/file'
+import { formatFileSize, getFileIcon } from '@/utils/upload'
 import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import OaFileNodeForm from './OaFileNodeForm.vue'
@@ -277,7 +277,7 @@ import {
   OA_FILE_CATEGORY
 } from '@/views/oa/utils/constants'
 
-import { downloadByData } from '@/utils/filt'
+import { downloadFileFromBlobPart } from '@/utils/download'
 
 defineOptions({ name: 'OaFile' })
 
@@ -466,7 +466,7 @@ async function handleDownload(row: NodeApi.OaFileNodeVO) {
       message.error('文件下载失败，请重试')
       return
     }
-    downloadByData(await response.blob(), data.name)
+    downloadFileFromBlobPart({ fileName: data.name, source: await response.blob() })
   } catch {
     message.error('文件下载失败，请重试')
   }

@@ -12,7 +12,7 @@ import { CandidateStrategy, NodeId } from '@/views/bpm/components/simple-process
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
 
 /** 请假表单：字段未填写时为 undefined，提交前由表单必填校验保证 */

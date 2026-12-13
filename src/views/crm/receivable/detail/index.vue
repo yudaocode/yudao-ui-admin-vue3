@@ -8,7 +8,7 @@ import { BizTypeEnum } from '@/utils/constants'
 import { getReceivable } from '@/api/crm/receivable'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { PermissionList } from '@/views/crm/permission/components'
 import { ReceivableForm } from '@/views/crm/receivable/components'
 

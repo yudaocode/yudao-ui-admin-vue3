@@ -101,7 +101,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE } from '@/utils/constants'

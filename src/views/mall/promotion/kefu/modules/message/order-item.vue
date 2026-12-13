@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 
-import { fenToYuan, jsonParse } from '@/utils'
-import { isObject } from '@/utils/is'
+import { fenToYuan, isPlainObject, jsonParse } from '@/utils'
 import ProductItem from '@/views/mall/promotion/kefu/modules/message/product-item.vue'
 
 defineOptions({ name: 'OrderItem' })
@@ -70,7 +69,7 @@ function formatOrderStatus(order: any) {
 </script>
 
 <template>
-  <div v-if="isObject(getMessageContent)">
+  <div v-if="isPlainObject(getMessageContent)">
     <div :key="getMessageContent.id" class="order-list-card-box mt-14px">
       <div class="order-card-header flex items-center justify-between p-x-5px">
         <div class="order-no">

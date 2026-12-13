@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import draggable from 'vuedraggable'
 import ComponentLibrary from './components/component-library.vue'
-import { cloneDeep, includes } from 'lodash-es'
+import { cloneDeep, isEmpty, isString } from '@/utils'
 import { component as PAGE_CONFIG_COMPONENT } from './components/mobile/page-config/config'
 import {
   component as NAVIGATION_BAR_COMPONENT,
@@ -10,7 +10,6 @@ import {
   NavigationBarProperty
 } from './components/mobile/navigation-bar/config'
 import { component as TAB_BAR_COMPONENT } from './components/mobile/tab-bar/config'
-import { isEmpty, isString } from '@/utils/is'
 import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util'
 import { componentConfigs, components } from './components/mobile'
 import type { PropType } from 'vue'
@@ -151,7 +150,7 @@ const handlePageSelected = (event: any) => {
   if (!props.showPageConfig) return
 
   // 配置了样式 page-prop-area 的元素，才显示页面设置
-  if (includes(event?.target?.classList, 'page-prop-area')) {
+  if (event?.target?.classList?.contains('page-prop-area')) {
     handleComponentSelected(unref(pageConfigComponent))
   }
 }

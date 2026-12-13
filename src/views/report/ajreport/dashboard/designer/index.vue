@@ -23,8 +23,7 @@ import { useShortcuts } from './composables/use-shortcuts'
 import type { ShortcutAction } from './utils/shortcuts'
 import type { HistoryItem } from './utils/revoke'
 import { checkPermi } from '@/utils/permission'
-import { isEmpty, isObject } from '@/utils/is'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, isEmpty, isPlainObject } from '@/utils'
 import '../components/styles/iconfont.scss'
 import '../components/styles/designer.scss'
 
@@ -498,7 +497,7 @@ const setWidgetConfigValue = (config, configValue) => {
   // 循环遍历前非空判断
   if (config) {
     config.forEach((item) => {
-      if (isObject(item)) {
+      if (isPlainObject(item)) {
         configValue[item.name] = item.value
       }
       if (Array.isArray(item)) {
@@ -643,7 +642,7 @@ const widgetValueChanged = (key: string, val) => {
 /** 把右侧表单的值同步回组件的配置项，下次打开面板时回显 */
 const setDefaultValue = (options, val) => {
   for (let i = 0; i < options.length; i++) {
-    if (isObject(options[i])) {
+    if (isPlainObject(options[i])) {
       for (const k in val) {
         if (options[i].name == k) {
           options[i].value = val[k]

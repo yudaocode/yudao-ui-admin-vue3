@@ -1,19 +1,20 @@
-const OPENABLE_PROTOCOLS = new Set(['http:', 'https:', 'blob:'])
+// 比 Vben 多 blob:：IM 发送中的文件消息用 URL.createObjectURL 生成的本地地址预览
+const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'blob:'])
 
-/** 判断 URL 是否允许在新窗口打开 */
+/** URL 是否可安全打开 */
 export function isOpenableUrl(url?: string | null): boolean {
   if (!url) {
     return false
   }
   try {
     const parsed = new URL(url, window.location.origin)
-    return OPENABLE_PROTOCOLS.has(parsed.protocol)
+    return SAFE_PROTOCOLS.has(parsed.protocol)
   } catch {
     return false
   }
 }
 
-/** 安全打开 URL */
+/** 打开安全 URL */
 export function openSafeUrl(url?: string | null): void {
   if (!url || !isOpenableUrl(url)) {
     return

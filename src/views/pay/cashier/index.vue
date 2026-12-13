@@ -11,7 +11,7 @@ import { Qrcode } from '@/components/qrcode'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 // 导入图标
 import svg_alipay_pc from '@/assets/svgs/pay/icon/alipay_pc.svg'

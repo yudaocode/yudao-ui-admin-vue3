@@ -5,7 +5,7 @@ import type { RewardActivityUpdateReqVO } from '@/api/mall/promotion/reward/rewa
 import { useVModel } from '@vueuse/core'
 
 import { PromotionConditionTypeEnum } from '@/utils/constants'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 import RewardRuleCouponSelect from './reward-rule-coupon-select.vue'
 

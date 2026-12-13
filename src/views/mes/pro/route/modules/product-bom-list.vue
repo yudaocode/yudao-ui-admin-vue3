@@ -12,7 +12,7 @@ import {
   getRouteProductBomList,
   updateRouteProductBom
 } from '@/api/mes/pro/route/product-bom'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { MdProductBomSelect } from '@/views/mes/md/item/components'
 
 defineOptions({ name: 'RouteProductBomList' })

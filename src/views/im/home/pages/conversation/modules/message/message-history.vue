@@ -8,7 +8,7 @@ import type {
 } from '@/views/im/utils/message'
 import type { Message } from '@/views/im/home/types'
 import type { GroupMemberLite } from '../../../../components/group'
-import { compareId, isPositiveId } from '@/utils/id'
+import { compareId, isPositiveId } from '@/utils'
 
 import { computed, inject, ref, watch } from 'vue'
 import dayjs from 'dayjs'

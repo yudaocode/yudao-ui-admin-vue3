@@ -3,7 +3,7 @@
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { getSessionPage } from '@/api/ai1/session'

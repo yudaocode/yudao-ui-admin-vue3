@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { RouteRecordNormalized } from 'vue-router'
-import { getRouteTitle } from '@/utils/routeTitle'
-import { createRouteLocation, resolveDynamicPath } from '@/utils/routeParams'
-import { isUrl } from '@/utils/is'
+import { getRouteTitle } from '@/utils/route-title'
+import { createRouteLocation, resolveDynamicPath } from '@/utils/route-params'
+import { isHttpUrl } from '@/utils'
 
 const props = defineProps({
   isModal: {
@@ -77,7 +77,7 @@ function handleChange(path: string) {
     window.open(link)
     return
   }
-  if (isUrl(route.path)) {
+  if (isHttpUrl(route.path)) {
     window.open(route.path)
     return
   }

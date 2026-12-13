@@ -9,9 +9,7 @@ import { ElTable } from 'element-plus'
 
 import { createImageViewer } from '@/components/image-viewer'
 import { ImageUpload } from '@/components/upload'
-import { copyValueToTarget, formatToFraction } from '@/utils'
-import { isEmpty } from '@/utils/is'
-import { propTypes } from '@/utils/propTypes'
+import { copyValueToTarget, formatToFraction, getNestedValue, isEmpty } from '@/utils'
 
 import type { PropertyAndValues, SkuListSpu, SkuRow } from './index'
 
@@ -30,10 +28,10 @@ const props = defineProps({
     type: Array as PropType<RuleConfig[]>,
     default: () => []
   },
-  isBatch: propTypes.bool.def(false), // 是否作为批量操作组件
-  isDetail: propTypes.bool.def(false), // 是否作为 sku 详情组件
-  isComponent: propTypes.bool.def(false), // 是否作为 sku 选择组件
-  isActivityComponent: propTypes.bool.def(false) // 是否作为 sku 活动配置组件
+  isBatch: { type: Boolean, default: false }, // 是否作为批量操作组件
+  isDetail: { type: Boolean, default: false }, // 是否作为 sku 详情组件
+  isComponent: { type: Boolean, default: false }, // 是否作为 sku 选择组件
+  isActivityComponent: { type: Boolean, default: false } // 是否作为 sku 活动配置组件
 })
 const emit = defineEmits<{ selectionChange: [value: ProductSkuRespVO[]] }>()
 
@@ -105,7 +103,7 @@ function validateSku() {
   for (const sku of formData.value!.skus!) {
     // 作为活动组件的校验
     for (const rule of props?.ruleConfig) {
-      const arg = getValue(sku, rule.name)
+      const arg = getNestedValue(sku, rule.name)
       if (!rule.rule(arg)) {
         validate = false // 只要有一个不通过则直接不通过
         warningInfo += rule.message
@@ -118,21 +116,6 @@ function validateSku() {
       throw new Error(warningInfo)
     }
   }
-}
-
-/** 按「a.b」路径读取对象的属性值 */
-function getValue(obj, arg) {
-  const keys = arg.split('.')
-  let value = obj
-  for (const key of keys) {
-    if (value && typeof value === 'object' && key in value) {
-      value = value[key]
-    } else {
-      value = undefined
-      break
-    }
-  }
-  return value
 }
 
 /**

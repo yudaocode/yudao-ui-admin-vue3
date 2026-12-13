@@ -9,7 +9,7 @@ import type {
 import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
 import { DICT_TYPE, BrokerageRecordBizTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 import { dateFormatter } from '@/utils/date'
 
 /** 推广订单列表 */

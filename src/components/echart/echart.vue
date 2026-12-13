@@ -1,9 +1,8 @@
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 import echarts from '@/plugins/echarts'
-import { debounce } from 'lodash-es'
 import { useAppStore } from '@/store/modules/app'
-import { isString } from '@/utils/is'
+import { isString, debounce } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 
 import 'echarts/lib/component/markPoint'

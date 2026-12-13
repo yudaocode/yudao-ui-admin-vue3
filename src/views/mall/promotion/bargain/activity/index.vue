@@ -14,7 +14,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateFormatter } from '@/utils/date'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 
 import BargainActivityForm from './modules/form.vue'
 

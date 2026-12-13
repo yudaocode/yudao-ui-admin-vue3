@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { toDisplayString } from 'vue'
-import { isEqual } from 'lodash-es'
+import { isEqual } from '@/utils'
 import type {
   AjDashboardGetDataReqVO,
   AjDashboardDataRespVO

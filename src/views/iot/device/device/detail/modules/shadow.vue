@@ -3,7 +3,7 @@
 import type { IotDeviceShadowRespVO } from '@/api/iot/device/shadow'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
-import { isEqual, isPlainObject } from 'lodash-es'
+import { isEqual, isPlainObject } from '@/utils'
 
 import {
   getDeviceShadow,

@@ -172,7 +172,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import dayjs from 'dayjs'
 import { DICT_TYPE } from '@/utils/constants'

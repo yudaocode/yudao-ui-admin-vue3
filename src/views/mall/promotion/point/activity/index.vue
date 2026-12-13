@@ -11,7 +11,7 @@ import {
 } from '@/api/mall/promotion/point'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 import { dateFormatter } from '@/utils/date'
 
 import PointActivityForm from './modules/form.vue'

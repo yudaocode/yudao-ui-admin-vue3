@@ -27,7 +27,7 @@ import { DICT_TYPE, BpmModelFormType, BpmModelType, BpmTaskStatusEnum } from '@/
 import { setConfAndFields2 } from '@/components/form-create'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import { registerComponent } from '@/utils/routerHelper'
+import { registerComponent } from '@/utils/router-helper'
 import {
   ProcessInstanceBpmnViewer,
   ProcessInstanceSimpleViewer,

@@ -10,11 +10,10 @@ import {
   refuseAfterSale
 } from '@/api/mall/trade/after-sale'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { fenToYuan } from '@/utils'
+import { fenToYuan, parseId } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
 
 import UpdateAuditReasonForm from './modules/disagree-form.vue'
 

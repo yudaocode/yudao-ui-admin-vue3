@@ -12,15 +12,14 @@ import type {
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '../../../components'
 
-import { cloneDeep } from 'lodash-es'
-
 import { getSpuList } from '@/api/mall/product/spu'
 import {
   createPointActivity,
   getPointActivity,
   updatePointActivity
 } from '@/api/mall/promotion/point'
-import { convertToInteger, formatToFraction } from '@/utils'
+import { useValidator } from '@/hooks/web/useValidator'
+import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
@@ -29,6 +28,7 @@ defineOptions({ name: 'PromotionPointActivityForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -50,8 +50,8 @@ function createFormData(): Recordable {
 }
 const formData = ref<Recordable>(createFormData())
 const rules = reactive<FormRules>({
-  spuId: [required],
-  sort: [required]
+  spuId: [required()],
+  sort: [required()]
 })
 
 // ================= 商品选择相关 =================

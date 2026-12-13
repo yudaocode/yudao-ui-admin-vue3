@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import { getConversation, getConversationList } from '@/api/mall/promotion/kefu/conversation'
 import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 interface MallKefuInfoVO {
   conversationList: KeFuConversationRespVO[] // 会话列表

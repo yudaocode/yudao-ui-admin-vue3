@@ -9,7 +9,7 @@ import {
   getBrokerageUserPage,
   updateBrokerageEnabled
 } from '@/api/mall/trade/brokerage/user'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 import { dateFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 

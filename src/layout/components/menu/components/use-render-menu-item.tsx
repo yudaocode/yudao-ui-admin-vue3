@@ -1,9 +1,9 @@
 import { ElSubMenu, ElMenuItem } from 'element-plus'
 import { hasOneShowingChild } from '../helper'
-import { isUrl } from '@/utils/is'
+import { isHttpUrl } from '@/utils'
 import { useRenderMenuTitle } from './use-render-menu-title'
-import { pathResolve } from '@/utils/routerHelper'
-import { resolveDynamicPath } from '@/utils/routeParams'
+import { pathResolve } from '@/utils/router-helper'
+import { resolveDynamicPath } from '@/utils/route-params'
 
 export const useRenderMenuItem = () => {
   const { renderMenuTitle } = useRenderMenuTitle()
@@ -15,14 +15,14 @@ export const useRenderMenuItem = () => {
         const meta = v.meta ?? {}
         const children = v.children || []
         const { oneShowingChild, onlyOneChild } = hasOneShowingChild(children, v)
-        const fullPath = isUrl(v.path) ? v.path : pathResolve(parentPath, v.path)
-        const resolvedFullPath = isUrl(fullPath)
+        const fullPath = isHttpUrl(v.path) ? v.path : pathResolve(parentPath, v.path)
+        const resolvedFullPath = isHttpUrl(fullPath)
           ? fullPath
           : resolveDynamicPath(fullPath, meta.params as Record<string, any>)
         const onlyOneChildPath = onlyOneChild
           ? pathResolve(fullPath, onlyOneChild.path)
           : resolvedFullPath
-        const resolvedOnlyOneChildPath = isUrl(onlyOneChildPath)
+        const resolvedOnlyOneChildPath = isHttpUrl(onlyOneChildPath)
           ? onlyOneChildPath
           : resolveDynamicPath(
               onlyOneChildPath,

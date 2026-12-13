@@ -3,7 +3,7 @@
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 
 import { deleteAuxiliaryType, getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsAuxiliaryItemPanel from './modules/item-panel.vue'

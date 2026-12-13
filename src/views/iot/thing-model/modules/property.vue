@@ -5,7 +5,7 @@ import type { ThingModelProperty } from '@/api/iot/thing-model'
 import { useVModel } from '@vueuse/core'
 
 import { validateBoolName } from '@/api/iot/thing-model'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 import { IoTDataSpecsDataTypeEnum, IoTThingModelAccessModeEnum } from '@/utils/constants'
 import { getDataTypeOptions } from '@/views/iot/utils/constants'
 

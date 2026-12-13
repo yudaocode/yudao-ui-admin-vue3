@@ -3,9 +3,9 @@ import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
 
 import { useMessage } from '@/hooks/web/useMessage'
 import { useUpload } from '@/components/upload/use-upload'
-import { generateAcceptedFileTypes } from '@/utils'
+import { isHttpUrl } from '@/utils'
+import { generateAcceptedFileTypes } from '@/utils/upload'
 import { Icon } from '@/components/icon'
-import { isUrl } from '@/utils/is'
 
 import { KnowledgeDocumentSourceEnum } from '../../../../constants'
 
@@ -30,7 +30,7 @@ const urlRules = {
     { required: true, message: '请输入文档链接', trigger: 'blur' },
     {
       validator: (_rule: any, value: string, callback: any) =>
-        !value || isUrl(value)
+        !value || isHttpUrl(value)
           ? callback()
           : callback(new Error('链接需以 http:// 或 https:// 开头')),
       trigger: 'blur'

@@ -2,7 +2,7 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { ElementPlusSize } from '@/types/elementPlus'
 import { LayoutType } from '@/types/layout'
 import { ThemeTypes } from '@/types/theme'
-import { humpToUnderline, setCssVar } from '@/utils'
+import { humpToDash, setCssVar } from '@/utils'
 import { colorIsDark, getCssColorVariable, hexToRGB, lighten, mix } from '@/utils/color'
 import { isHeaderNavLayout, normalizeLayout } from '@/utils/layout'
 import { useCssVar } from '@vueuse/core'
@@ -465,7 +465,7 @@ export const useAppStore = defineStore('app', {
       }
       for (const key in this.theme) {
         const part = getThemePart(key)
-        const prop = `--${humpToUnderline(key)}`
+        const prop = `--${humpToDash(key)}`
         if (part === 'menu') {
           menuTheme ? setCssVar(prop, menuTheme[key]) : removeCssVar(prop)
         } else if (!part || isCustom(part)) {

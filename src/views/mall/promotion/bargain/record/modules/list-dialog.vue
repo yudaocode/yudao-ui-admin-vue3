@@ -2,7 +2,7 @@
 import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargain-help'
 
 import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargain-help'
-import { fenToYuanFormat } from '@/utils/formatter'
+import { fenToYuanFormat } from '@/utils'
 import { dateFormatter } from '@/utils/date'
 
 /** 助力列表 */

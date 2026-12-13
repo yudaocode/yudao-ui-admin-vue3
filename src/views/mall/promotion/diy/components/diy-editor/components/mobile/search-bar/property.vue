@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
 import { SearchProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/config'
-import { isString } from '@/utils/is'
+import { isString } from '@/utils'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 import ComponentContainerProperty from '../../component-container-property.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'

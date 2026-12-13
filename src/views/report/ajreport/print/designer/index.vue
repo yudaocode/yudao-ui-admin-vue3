@@ -9,6 +9,7 @@ import {
   getSimpleDataSetList,
   testDataSet
 } from '@/api/report/ajreport/data-set'
+import { uniqueByField } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import PropertyPanel from './modules/property-panel.vue'
 import {
@@ -291,13 +292,12 @@ const fieldGroups = computed<FieldGroup[]>(() => {
   return groups
 })
 
-const fieldOptions = computed(() => {
-  const seen = new Set<string>()
-  return fieldGroups.value
-    .flatMap((group) => group.fields)
-    .filter((field) => !seen.has(field.value) && seen.add(field.value))
-    .map((field) => ({ ...field, label: `${field.label} · ${field.value}` }))
-}) // 属性面板的字段下拉：同一字段只列一次
+const fieldOptions = computed(() =>
+  uniqueByField(
+    fieldGroups.value.flatMap((group) => group.fields),
+    'value'
+  ).map((field) => ({ ...field, label: `${field.label} · ${field.value}` }))
+) // 属性面板的字段下拉：同一字段只列一次
 
 /** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
 const tableColumns = (path: string): string[] | undefined =>

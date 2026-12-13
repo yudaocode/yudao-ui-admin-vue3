@@ -11,15 +11,14 @@ import type {
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '@/views/mall/promotion/components'
 
-import { cloneDeep } from 'lodash-es'
-
 import { getSpuList } from '@/api/mall/product/spu'
 import {
   createBargainActivity,
   getBargainActivity,
   updateBargainActivity
 } from '@/api/mall/promotion/bargain/bargain-activity'
-import { convertToInteger, formatToFraction } from '@/utils'
+import { useValidator } from '@/hooks/web/useValidator'
+import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
 
@@ -27,6 +26,7 @@ defineOptions({ name: 'PromotionBargainActivityForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -51,14 +51,14 @@ const createFormData = (): Recordable => ({
 })
 const formData = ref<Recordable>(createFormData())
 const rules = reactive<FormRules>({
-  name: [required],
-  startTime: [required],
-  endTime: [required],
-  helpMaxCount: [required],
-  bargainCount: [required],
-  totalLimitCount: [required],
-  randomMinPrice: [required],
-  randomMaxPrice: [required]
+  name: [required()],
+  startTime: [required()],
+  endTime: [required()],
+  helpMaxCount: [required()],
+  bargainCount: [required()],
+  totalLimitCount: [required()],
+  randomMinPrice: [required()],
+  randomMaxPrice: [required()]
 })
 
 // ================= 商品选择相关 =================

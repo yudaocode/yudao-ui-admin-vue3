@@ -2,7 +2,7 @@
 // 拖拽组件
 import VueDraggable from 'vuedraggable'
 import { useVModel } from '@vueuse/core'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 // 拖拽组件封装
 defineOptions({ name: 'Draggable' })

@@ -1,14 +1,14 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps, UploadRawFile, UploadUserFile } from 'element-plus'
 import type { FileUploadProps } from './types'
-import { isString } from '@/utils/is'
+import { isString } from '@/utils'
 import {
   checkFileSize,
   checkFileType,
   getAcceptString,
   getFileNameFromUrl,
   getUploadLimit
-} from '@/utils/file'
+} from '@/utils/upload'
 import { useUpload } from './use-upload'
 
 defineOptions({ name: 'FileUpload' })

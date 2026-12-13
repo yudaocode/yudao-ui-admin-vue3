@@ -226,7 +226,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import { getSimpleFormList } from '@/api/bpm/form'
 

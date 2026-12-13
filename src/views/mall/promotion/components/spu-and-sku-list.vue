@@ -3,11 +3,8 @@ import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '@/views/mall/promotion/components/index'
 
-import { get } from 'lodash-es'
-
 import { createImageViewer } from '@/components/image-viewer'
-import { formatToFraction } from '@/utils'
-import { isEmpty } from '@/utils/is'
+import { formatToFraction, isEmpty, get } from '@/utils'
 import { SkuList } from '@/views/mall/product/spu/components'
 
 defineOptions({ name: 'PromotionSpuAndSkuList' })

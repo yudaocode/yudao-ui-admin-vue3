@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 
 import * as DiscussionApi from '@/api/oa/discussion'
 import * as DiscussionLikeApi from '@/api/oa/discussion/like'

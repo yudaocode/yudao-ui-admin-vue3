@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import draggable from 'vuedraggable'
 import { componentConfigs } from './mobile/index'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import {
   DiyComponent,
   DiyComponentLibrary

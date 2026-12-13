@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import { parseId, isPositiveId } from '@/utils/id'
+import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import * as EmployeeApi from '@/api/hrm/employee'

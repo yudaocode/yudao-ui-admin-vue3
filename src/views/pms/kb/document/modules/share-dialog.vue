@@ -8,7 +8,7 @@ import {
   updateKnowledgeDocumentShareMemberList
 } from '@/api/pms/kb/interaction/share'
 import { Qrcode } from '@/components/qrcode'
-import download from '@/utils/download'
+import { base64ToFile, downloadFileFromBlobPart } from '@/utils/download'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' })
@@ -92,7 +92,8 @@ function handleQrCodeDone(dataUrl: string) {
 /** 下载公开分享二维码 */
 function downloadQrCode() {
   if (!qrCodeDataUrl.value) return
-  download.base64Image(qrCodeDataUrl.value, 'knowledge-document-share')
+  const file = base64ToFile(qrCodeDataUrl.value, 'knowledge-document-share') // 扩展名取自真实 MIME
+  downloadFileFromBlobPart({ fileName: file.name, source: file })
 }
 
 /** 复制分享链接 */

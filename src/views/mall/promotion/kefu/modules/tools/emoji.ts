@@ -1,4 +1,4 @@
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 const emojiList = [
   { name: '[笑掉牙]', file: 'xiaodiaoya.png' },

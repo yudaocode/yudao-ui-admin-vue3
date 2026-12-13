@@ -1,5 +1,5 @@
 import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 
 /** 菜单导航属性 */
 export interface MenuSwiperProperty {

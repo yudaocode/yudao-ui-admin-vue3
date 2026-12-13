@@ -19,7 +19,7 @@ import transactorSvg from '@/assets/svgs/bpm/transactor.svg'
 import { CandidateStrategy, NodeType } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmTaskStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 import { UserSelectModal } from '@/views/system/user/components'
 

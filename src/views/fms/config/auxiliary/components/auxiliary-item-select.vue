@@ -2,7 +2,7 @@
 import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
 
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
-import { isIdType, parseId } from '@/utils/id'
+import { isIdType, parseId } from '@/utils'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' })

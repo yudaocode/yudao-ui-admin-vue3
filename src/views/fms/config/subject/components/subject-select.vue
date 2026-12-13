@@ -2,7 +2,7 @@
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { treeToList } from '@/utils/tree'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_STATUS } from '@/utils/constants'

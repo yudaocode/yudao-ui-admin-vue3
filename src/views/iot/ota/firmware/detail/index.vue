@@ -5,7 +5,7 @@ import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
 import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
 
 import { OtaTaskList } from '../../task/components'

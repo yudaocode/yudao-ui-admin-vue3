@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import * as NodeApi from '@/api/oa/file/node'
-import { formatFileSize } from '@/utils/file'
+import { formatFileSize } from '@/utils/upload'
 
 defineOptions({ name: 'OaFileStorage' })
 

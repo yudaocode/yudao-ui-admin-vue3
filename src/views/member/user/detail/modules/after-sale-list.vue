@@ -3,11 +3,9 @@ import type { FormInstance, TabsPaneContext } from 'element-plus'
 
 import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
 
-import { cloneDeep } from 'lodash-es'
-
 import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { createImageViewer } from '@/components/image-viewer'
-import { fenToYuan } from '@/utils'
+import { cloneDeep, fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'

@@ -1,8 +1,7 @@
-import { generateUUID } from '@/utils'
+import { cloneDeep, generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 import { selectRule } from './data'
 import type { SelectRuleOption } from '../types'
-import { cloneDeep } from 'lodash-es'
 
 /**
  * 通用选择器规则 hook

@@ -16,7 +16,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
-import { isEmpty } from '@/utils/is'
+import { isEmpty } from '@/utils'
 
 import Demo03CourseList from './modules/demo03-course-list.vue'
 import Demo03GradeList from './modules/demo03-grade-list.vue'

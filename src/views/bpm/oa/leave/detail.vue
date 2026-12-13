@@ -3,7 +3,7 @@
 import { getLeave } from '@/api/bpm/oa/leave'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { parseId } from '@/utils/id'
+import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 
 defineOptions({ name: 'BpmOALeaveDetail' })

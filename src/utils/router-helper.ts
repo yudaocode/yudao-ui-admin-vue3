@@ -1,16 +1,17 @@
 import type { RouteLocationNormalized, RouteMeta, Router, RouteRecordNormalized } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import { createRouter, createWebHashHistory, RouteRecordRaw, RouterView } from 'vue-router'
-import { isUrl } from '@/utils/is'
-import { BACKEND_TITLE_SOURCE } from '@/utils/routeTitle'
-import { cloneDeep, omit } from 'lodash-es'
+import { isHttpUrl } from './inference'
+import { BACKEND_TITLE_SOURCE } from '@/utils/route-title'
+import { omit } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import {
   getDynamicPathParamNames,
   getExternalRoutePath,
   parseExternalRouteLocation,
   splitDynamicRouteParams,
   splitRoutePath
-} from '@/utils/routeParams'
+} from '@/utils/route-params'
 
 // AJ 报表的设计器、查看器、匿名分享页走 remaining.ts 的静态路由，它们内部的近百个组件不会作为菜单页面被解析；
 // 排除后不进入这张按路径查找页面的映射表，避免首屏入口随之变大
@@ -63,24 +64,9 @@ const ParentLayout = defineComponent({
   }
 })
 
-export const getParentLayout = () => ParentLayout
+const getParentLayout = () => ParentLayout
 
-export const IFrameView = () => import('@/views/IFrame/index.vue')
-
-// 按照路由中meta下的rank等级升序来排序路由
-export const ascending = (arr: any[]) => {
-  arr.forEach((v) => {
-    if (v?.meta?.rank === null) v.meta.rank = undefined
-    if (v?.meta?.rank === 0) {
-      if (v.name !== 'home' && v.path !== '/') {
-        console.warn('rank only the home page can be 0')
-      }
-    }
-  })
-  return arr.sort((a: { meta: { rank: number } }, b: { meta: { rank: number } }) => {
-    return a?.meta?.rank - b?.meta?.rank
-  })
-}
+const IFrameView = () => import('@/views/IFrame/index.vue')
 
 export const getRawRoute = (route: RouteLocationNormalized): RouteLocationNormalized => {
   if (!route) return route
@@ -124,7 +110,7 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
   const modulesRoutesKeys = Object.keys(modules)
   for (const route of routes) {
     const componentRoute = splitRoutePath(route.component)
-    const pathRoute = isUrl(route.path)
+    const pathRoute = isHttpUrl(route.path)
       ? parseExternalRouteLocation(route.path)
       : splitRoutePath(route.path)
     if (componentRoute.path) {
@@ -205,7 +191,7 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
         data.component = Number(route.parentId) === 0 ? Layout : getParentLayout()
         data.redirect = getRedirect(route.path, route.children)
         // 外链
-      } else if (isUrl(route.path)) {
+      } else if (isHttpUrl(route.path)) {
         const externalPath = getExternalRoutePath(route.id, data.name)
         const externalChild = {
           ...data,
@@ -320,7 +306,7 @@ const removeDescendantRoute = (
   })
 }
 
-export const getRedirect = (parentPath: string, children: AppCustomRouteRecordRaw[]) => {
+const getRedirect = (parentPath: string, children: AppCustomRouteRecordRaw[]) => {
   if (!children || children.length == 0) {
     return parentPath
   }
@@ -347,7 +333,7 @@ const getDefaultRedirect = (
     !child ||
     !child.path ||
     child.path.startsWith('/') ||
-    isUrl(child.path) ||
+    isHttpUrl(child.path) ||
     !isPlainRouteMeta(child.meta)
   ) {
     return undefined
@@ -385,7 +371,7 @@ const generateRoutePath = (parentPath: string, path: string) => {
   return parentPath + path
 }
 export const pathResolve = (parentPath: string, path: string) => {
-  if (isUrl(path)) return path
+  if (isHttpUrl(path)) return path
   if (!path) return parentPath // 修复 path 为空时返回 parentPath，避免拼接出错 https://t.zsxq.com/QVr6b
   // 以 / 开头的子路由由 vue-router 按绝对路径注册，不拼接父路径，菜单索引、面包屑等与注册路径一致；
   // 不做 trim：注册路径保留原始空白，菜单侧单独 trim 会与注册路径不一致
