@@ -1,4 +1,5 @@
-// 比 Vben 多 blob:：IM 发送中的文件消息用 URL.createObjectURL 生成的本地地址预览
+import { openWindow } from './window'
+
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'blob:'])
 
 /** URL 是否可安全打开 */
@@ -19,7 +20,7 @@ export function openSafeUrl(url?: string | null): void {
   if (!url || !isOpenableUrl(url)) {
     return
   }
-  window.open(url, '_blank', 'noopener,noreferrer')
+  openWindow(url)
 }
 
 /**
