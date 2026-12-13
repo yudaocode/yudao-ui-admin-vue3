@@ -8,9 +8,9 @@ import {
 import { useAppStore } from '@/store/modules/app'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
 import { safeJsonParse } from '@/utils'
+import { KeFuMessageContentTypeEnum } from '@/utils/constants'
 import { formatPast } from '@/utils/date'
 
-import { KeFuMessageContentTypeEnum } from './tools/constants'
 import { useEmoji } from './tools/emoji'
 
 defineOptions({ name: 'KeFuConversationList' })

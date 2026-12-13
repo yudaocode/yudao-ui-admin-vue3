@@ -15,12 +15,11 @@ import {
 } from '@/api/mall/promotion/kefu/message'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
 import { isEmpty, safeJsonParse, debounce } from '@/utils'
-import { UserTypeEnum } from '@/utils/constants'
+import { KeFuMessageContentTypeEnum, UserTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import OrderItem from './message/order-item.vue'
 import ProductItem from './message/product-item.vue'
-import { KeFuMessageContentTypeEnum } from './tools/constants'
 import { useEmoji } from './tools/emoji'
 import EmojiSelectPopover from './tools/emoji-select-popover.vue'
 import PictureSelectUpload from './tools/picture-select-upload.vue'

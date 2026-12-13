@@ -6,11 +6,11 @@ import { useWebSocket } from '@vueuse/core'
 
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
 import { getRefreshToken } from '@/utils/auth'
+import { WebSocketMessageTypeConstants } from '@/utils/constants'
 
 import KeFuConversationList from './modules/conversation-list.vue'
 import MemberInfo from './modules/member/member-info.vue'
 import KeFuMessageList from './modules/message-list.vue'
-import { WebSocketMessageTypeConstants } from './modules/tools/constants'
 
 defineOptions({ name: 'KeFu' })
 
