@@ -6,7 +6,7 @@ import type { SmsChannelSaveReqVO } from '@/api/system/sms/smsChannel'
 
 import { createSmsChannel, getSmsChannel, updateSmsChannel } from '@/api/system/sms/smsChannel'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemSmsChannelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -101,7 +101,7 @@ defineExpose({ open })
       <el-form-item label="渠道编码" prop="code">
         <el-select v-model="formData.code" clearable placeholder="请选择渠道编码">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

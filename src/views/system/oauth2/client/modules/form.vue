@@ -6,7 +6,7 @@ import type { OAuth2ClientSaveReqVO } from '@/api/system/oauth2/client'
 
 import { createOAuth2Client, getOAuth2Client, updateOAuth2Client } from '@/api/system/oauth2/client'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { getDictOptions, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'SystemOAuth2ClientForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -158,7 +158,7 @@ defineExpose({ open })
           class="w-full"
         >
           <el-option
-            v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_OAUTH2_GRANT_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.SYSTEM_OAUTH2_GRANT_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

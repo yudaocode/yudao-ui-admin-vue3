@@ -9,7 +9,7 @@ import type {
 
 import { deleteProcessListener, getProcessListenerPage } from '@/api/bpm/process-listener'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
 
 import ProcessListenerForm from './modules/form.vue'
@@ -101,7 +101,7 @@ onMounted(handleRefresh)
       <el-form-item label="类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择类型" clearable class="!w-240px">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

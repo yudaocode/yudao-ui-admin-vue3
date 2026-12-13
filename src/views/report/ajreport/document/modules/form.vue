@@ -3,7 +3,7 @@
 import { ImageUpload } from '@/components/upload'
 import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import {
   DICT_TYPE,
   CommonStatusEnum,
@@ -25,7 +25,7 @@ const isUpdate = ref(false) // 打开时按入口编号确定，详情未返回�
 const title = computed(() => `${isUpdate.value ? '编辑' : '新增'}报表`)
 const formLoading = ref(false)
 const typeOptions = computed(() =>
-  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
+  getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
     AJ_DOCUMENT_TYPES.includes(dict.value)
   )
 ) // 类型下拉：只列 Excel、Word、PDF（字典里还有大屏）

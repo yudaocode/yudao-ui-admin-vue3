@@ -1,6 +1,6 @@
 <!-- 数据字典 Select 选择器 -->
 <script lang="ts" setup>
-import { getBoolDictOptions, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getBoolDictOptions, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import type { DictSelectProps } from '../types'
 
 defineOptions({ name: 'DictSelect' })
@@ -29,7 +29,7 @@ watch(
 const getDictOptions = computed(() => {
   switch (props.valueType) {
     case 'str':
-      return getStrDictOptions(props.dictType)
+      return getStringDictOptions(props.dictType)
     case 'int':
       return getIntDictOptions(props.dictType)
     case 'bool':

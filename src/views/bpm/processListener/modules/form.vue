@@ -15,7 +15,7 @@ import {
   BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS,
   CommonStatusEnum
 } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ProcessListenerForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -131,7 +131,7 @@ defineExpose({ open })
           @change="formData.event = undefined"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -151,7 +151,7 @@ defineExpose({ open })
       <el-form-item label="值类型" prop="valueType">
         <el-select v-model="formData.valueType" placeholder="请选择值类型">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

@@ -44,7 +44,7 @@
             class="!w-240px"
           >
             <el-option
-              v-for="dict in getStrDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
+              v-for="dict in getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
               :key="dict.value"
               :label="dict.label"
               :value="dict.value"
@@ -111,7 +111,7 @@
 import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
 import type { VehicleVO } from '@/api/oa/vehicle'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicleSelectDialog' })
 

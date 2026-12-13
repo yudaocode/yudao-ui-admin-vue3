@@ -11,7 +11,7 @@ import {
   testDataSourceConnection,
   updateDataSource
 } from '@/api/report/ajreport/data-source'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { AJ_CODE_PATTERN, AJ_DATA_SOURCE_INPUT_TYPE } from '../../utils/constants'
 
@@ -85,7 +85,7 @@ const formRules = reactive({
 const formRef = ref()
 const typeList = ref<AjDataSourceTypeRespVO[]>([]) // 各数据源类型的连接项定义：只按 type 查 fields，不作为类型下拉的来源
 
-const typeOptions = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE)) // 类型下拉：宿主字典 report_aj_data_source_type 的启用项，与列表的搜索、展示一致
+const typeOptions = computed(() => getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE)) // 类型下拉：宿主字典 report_aj_data_source_type 的启用项，与列表的搜索、展示一致
 
 /** 指定类型的连接项定义 */
 function getTypeFields(type: string) {

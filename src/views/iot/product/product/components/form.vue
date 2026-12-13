@@ -10,7 +10,7 @@ import { createProduct, getProduct, updateProduct } from '@/api/iot/product/prod
 import { ImageUpload } from '@/components/upload'
 import { generateRandomStr } from '@/utils'
 import { DICT_TYPE, DeviceTypeEnum, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'IoTProductForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -182,7 +182,7 @@ defineExpose({ open, close })
       <el-form-item label="协议类型" prop="protocolType">
         <el-select v-model="formData.protocolType" placeholder="请选择协议类型">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.IOT_PROTOCOL_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.IOT_PROTOCOL_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -203,7 +203,7 @@ defineExpose({ open, close })
         </template>
         <el-select v-model="formData.serializeType" placeholder="请选择序列化类型">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

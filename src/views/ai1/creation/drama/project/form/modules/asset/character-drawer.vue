@@ -25,7 +25,7 @@ import {
   AiDramaStatusEnum,
   isAiDramaRunning
 } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 import { DramaAudioGenerateForm } from '../../../components'
 import AssetImage from './asset-image.vue'
@@ -227,7 +227,7 @@ async function handleDeleteAudio(id: number) {
           <el-form-item label="角色等级">
             <el-select v-model="formData.roleLevel" clearable class="!w-full">
               <el-option
-                v-for="dict in getStrDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"

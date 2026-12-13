@@ -7,7 +7,7 @@ import type { MesMdVendorRespVO, MesMdVendorSaveReqVO } from '@/api/mes/md/vendo
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createVendor, getVendor, updateVendor } from '@/api/mes/md/vendor'
 import { DICT_TYPE, CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 import VendorItemReceiptLineList from './item-receipt-line-list.vue'
 import VendorItemReceiptList from './item-receipt-list.vue'
@@ -181,7 +181,7 @@ defineExpose({ open })
           <el-form-item label="供应商等级" prop="level">
             <el-select v-model="formData.level" placeholder="请选择供应商等级" class="!w-1/1">
               <el-option
-                v-for="dict in getStrDictOptions(DICT_TYPE.MES_VENDOR_LEVEL)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.MES_VENDOR_LEVEL)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"

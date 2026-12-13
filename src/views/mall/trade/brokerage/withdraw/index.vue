@@ -17,7 +17,7 @@ import {
   BrokerageWithdrawStatusEnum,
   BrokerageWithdrawTypeEnum
 } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { formatDateTime, dateFormatter } from '@/utils/date'
 
 import BrokerageWithdrawRejectForm from './modules/reject-form.vue'
@@ -167,7 +167,7 @@ onMounted(() => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

@@ -6,7 +6,7 @@ import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
 
 import { getMessagePage } from '@/api/mp/message'
 import { DICT_TYPE, MpMsgType } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
 import { WxMsg } from '@/views/mp/components/wx-msg'
 
@@ -88,7 +88,7 @@ async function handleSend(userId: number) {
       <el-form-item label="消息类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择消息类型" class="!w-240px">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

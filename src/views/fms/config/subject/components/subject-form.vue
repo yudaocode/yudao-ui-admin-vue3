@@ -17,7 +17,7 @@ import {
   updateSubject
 } from '@/api/fms/config/subject'
 import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import {
   FmsAuxiliaryItemSelect,
   FmsAuxiliaryTypeSelect
@@ -83,7 +83,7 @@ const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([])
 const subjectCandidates = ref<FmsSubjectRespVO[]>([]) // 当前账套同类科目，用于编码识别和重名提示
 
 const categoryOptions = computed(() =>
-  getStrDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
+  getStringDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
     .filter((dict) => dict.value.startsWith(`${formData.value.type}-`))
     .map((dict) => ({
       ...dict,

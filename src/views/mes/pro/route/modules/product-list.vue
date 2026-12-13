@@ -11,7 +11,7 @@ import {
   updateRouteProduct
 } from '@/api/mes/pro/route/product'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { MdItemSelect } from '@/views/mes/md/item/components'
 
 import RouteProductBomList from './product-bom-list.vue'
@@ -179,7 +179,7 @@ watch(
             <el-form-item label="时间单位" prop="timeUnitType">
               <el-select v-model="formData.timeUnitType" placeholder="请选择" class="!w-1/1">
                 <el-option
-                  v-for="dict in getStrDictOptions(DICT_TYPE.MES_TIME_UNIT_TYPE)"
+                  v-for="dict in getStringDictOptions(DICT_TYPE.MES_TIME_UNIT_TYPE)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"

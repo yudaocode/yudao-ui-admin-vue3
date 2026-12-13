@@ -4,7 +4,7 @@ import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
 
 import { getRequestLogPage } from '@/api/ai1/request-log'
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
@@ -140,7 +140,7 @@ onMounted(() => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

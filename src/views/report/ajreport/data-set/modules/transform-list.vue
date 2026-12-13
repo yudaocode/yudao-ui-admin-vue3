@@ -3,7 +3,7 @@
 import type { AjDataSetTransform } from '@/api/report/ajreport/data-set'
 import { checkPermi } from '@/utils/permission'
 import { DICT_TYPE, AJ_PERMISSION, AJ_TRANSFORM_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import {
   AJ_GROOVY_TRANSFORM_TEMPLATE,
   AJ_JS_TRANSFORM_TEMPLATE,
@@ -44,7 +44,7 @@ const isBeforeStage = (item?: AjDataSetTransform) => item?.stage === AJ_TRANSFOR
  * 前置处理只支持 JS、Groovy 脚本，不提供 dict
  */
 const getTransformTypeOptions = (item: TransformRow) =>
-  getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE).filter((option) => {
+  getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE).filter((option) => {
     if (isBeforeStage(item) && !AJ_SCRIPT_TRANSFORM_TYPES.includes(option.value)) return false
     return (
       hasScript.value ||

@@ -5,7 +5,7 @@ import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/
 import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
 import * as UserApi from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils/format'
 
@@ -146,7 +146,7 @@ onMounted(async () => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

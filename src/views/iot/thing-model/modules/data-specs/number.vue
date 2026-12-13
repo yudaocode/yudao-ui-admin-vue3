@@ -5,7 +5,7 @@ import type { DataSpecsNumberData } from '@/api/iot/thing-model'
 import { useVModel } from '@vueuse/core'
 
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'ThingModelNumberDataSpecs' })
 
@@ -117,7 +117,7 @@ const validateStep: any = (_: any, __: any) => {
       @change="unitChange"
     >
       <el-option
-        v-for="(item, index) in getStrDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT)"
+        v-for="(item, index) in getStringDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT)"
         :key="index"
         :label="item.label + '-' + item.value"
         :value="item.label + '-' + item.value"

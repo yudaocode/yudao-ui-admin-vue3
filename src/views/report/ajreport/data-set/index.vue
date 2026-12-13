@@ -12,7 +12,7 @@ import {
   importDataSet
 } from '@/api/report/ajreport/data-set'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { DataSourceSelect } from '../data-source/components'
 import DataSetForm from './modules/form.vue'
 import DataSetPreview from './modules/preview.vue'
@@ -192,7 +192,7 @@ onMounted(() => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -213,7 +213,7 @@ onMounted(() => {
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item
-                v-for="dict in getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE)"
                 :key="dict.value"
                 :command="dict.value"
               >

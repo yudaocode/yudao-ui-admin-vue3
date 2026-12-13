@@ -144,7 +144,7 @@
     <div class="mb-16px">
       <el-select v-model="leaveTypeFilter" placeholder="请选择请假类型" clearable class="!w-240px">
         <el-option
-          v-for="item in getStrDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
+          v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
           :key="item.value"
           :label="item.label"
           :value="item.value"
@@ -176,7 +176,7 @@ import { parseId } from '@/utils/id'
 
 import dayjs from 'dayjs'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
 import { HRM_WEEK_OPTIONS } from '@/views/hrm/utils/constants'

@@ -6,7 +6,7 @@ import type { FileClientConfig, FileConfigSaveReqVO } from '@/api/infra/file-con
 
 import { createFileConfig, getFileConfig, updateFileConfig } from '@/api/infra/file-config'
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'InfraFileConfigForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -125,7 +125,7 @@ defineExpose({ open })
           placeholder="请选择存储器"
         >
           <el-option
-            v-for="dict in getDictOptions(DICT_TYPE.INFRA_FILE_STORAGE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.INFRA_FILE_STORAGE)"
             :key="dict.value"
             :label="dict.label"
             :value="parseInt(dict.value)"

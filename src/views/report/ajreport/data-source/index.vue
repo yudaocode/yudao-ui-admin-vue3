@@ -7,7 +7,7 @@ import {
   getDataSourcePage
 } from '@/api/report/ajreport/data-source'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import DataSourceForm from './modules/form.vue'
 
 defineOptions({ name: 'ReportAjDataSource' })
@@ -132,7 +132,7 @@ onMounted(() => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

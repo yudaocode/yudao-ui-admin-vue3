@@ -17,7 +17,7 @@ import {
   MesAutoCodeRuleCode,
   MesItemOrProductEnum
 } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'MdItemTypeForm' })
@@ -156,7 +156,7 @@ defineExpose({ open })
       <el-form-item label="物料/产品标识" prop="itemOrProduct">
         <el-radio-group v-model="formData.itemOrProduct">
           <el-radio
-            v-for="dict in getStrDictOptions(DICT_TYPE.MES_MD_ITEM_OR_PRODUCT)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.MES_MD_ITEM_OR_PRODUCT)"
             :key="dict.value"
             :value="dict.value"
           >

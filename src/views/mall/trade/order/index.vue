@@ -10,7 +10,7 @@ import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage } from '@/api/mall/trade/order'
 import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 import { OrderDeliveryForm, OrderTableColumn, OrderUpdateRemarkForm } from './components'
 
@@ -168,7 +168,7 @@ onMounted(async () => {
           placeholder="全部"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

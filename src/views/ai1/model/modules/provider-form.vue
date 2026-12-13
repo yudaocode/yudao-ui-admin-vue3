@@ -8,7 +8,7 @@ import {
   updateModelProvider
 } from '@/api/ai1/model/provider'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'AiModelProviderForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -147,7 +147,7 @@ defineExpose({ open })
       <el-form-item label="所属平台" prop="platform">
         <el-select v-model="formData.platform" placeholder="请选择平台" clearable class="!w-1/1">
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

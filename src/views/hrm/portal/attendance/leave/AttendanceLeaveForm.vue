@@ -10,7 +10,7 @@
       <el-form-item label="请假类型" prop="type">
         <el-select v-model="formData.type" placeholder="请选择请假类型" clearable class="!w-100%">
           <el-option
-            v-for="item in getStrDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
+            v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -77,7 +77,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import * as AttendanceLeaveApi from '@/api/hrm/portal/attendance/leave'
 
 defineOptions({ name: 'HrmPortalAttendanceLeaveForm' })

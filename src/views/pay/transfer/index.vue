@@ -6,7 +6,7 @@ import type { PayTransferPageReqVO, PayTransferRespVO } from '@/api/pay/transfer
 
 import { exportTransfer, getTransferPage } from '@/api/pay/transfer'
 import { DICT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
 
@@ -110,7 +110,7 @@ onMounted(handleRefresh)
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -134,7 +134,7 @@ onMounted(handleRefresh)
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

@@ -4,7 +4,7 @@ import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 
 import { deleteAsr, getAsrPage } from '@/api/ai1/creation/asr'
 import { DICT_TYPE, AiAsrStatusEnum } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
@@ -108,7 +108,7 @@ onMounted(() => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

@@ -9,7 +9,7 @@ import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { createImageViewer } from '@/components/image-viewer'
 import { fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'UserAfterSaleList' })
@@ -100,7 +100,7 @@ function imagePreview(imgUrl: string) {
 onMounted(async () => {
   await handleRefresh()
   // 设置 statuses 过滤
-  for (const dict of getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
+  for (const dict of getStringDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
     statusTabs.value.push({
       label: dict.label,
       value: dict.value
@@ -149,7 +149,7 @@ onMounted(async () => {
         >
           <el-option label="全部" value="0" />
           <el-option
-            v-for="dict in getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -164,7 +164,7 @@ onMounted(async () => {
           placeholder="请选择售后方式"
         >
           <el-option
-            v-for="dict in getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_WAY)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.TRADE_AFTER_SALE_WAY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -179,7 +179,7 @@ onMounted(async () => {
           placeholder="请选择售后类型"
         >
           <el-option
-            v-for="dict in getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.TRADE_AFTER_SALE_TYPE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

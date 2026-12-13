@@ -5,7 +5,7 @@ import type { MpAutoReplyCreateReqVO, MpAutoReplyUpdateReqVO } from '@/api/mp/au
 import type { Reply } from '@/views/mp/components/wx-reply'
 
 import { AutoReplyMsgType, DICT_TYPE } from '@/utils/constants'
-import { getDictOptions, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { WxReplySelect } from '@/views/mp/components/wx-reply'
 
 defineOptions({ name: 'ReplyForm' })
@@ -55,7 +55,10 @@ defineExpose({
         v-if="msgType === AutoReplyMsgType.Message"
       >
         <el-select v-model="replyForm.requestMessageType" placeholder="请选择">
-          <template v-for="dict in getDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)" :key="dict.value">
+          <template
+            v-for="dict in getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
+            :key="dict.value"
+          >
             <el-option
               v-if="RequestMessageTypes.includes(dict.value)"
               :label="dict.label"

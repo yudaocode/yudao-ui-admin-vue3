@@ -22,7 +22,7 @@ import {
   getDictLabel,
   getDictOptions,
   getIntDictOptions,
-  getStrDictOptions
+  getStringDictOptions
 } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { registerComponent } from '@/utils/routerHelper'
@@ -332,7 +332,7 @@ function getTypedDictOptions(dictType: string, valueType: string) {
       return getIntDictOptions(dictType)
     case 'str':
     case 'string':
-      return getStrDictOptions(dictType)
+      return getStringDictOptions(dictType)
     default:
       return getDictOptions(dictType)
   }

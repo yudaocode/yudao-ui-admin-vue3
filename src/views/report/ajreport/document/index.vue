@@ -4,7 +4,7 @@ import { checkPermi } from '@/utils/permission'
 import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/report/ajreport/document'
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { DICT_TYPE, AJ_DOCUMENT_TYPES, AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { getReportPagePath, getReportPermission } from '../utils/constants'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
@@ -37,7 +37,7 @@ const TYPE_ICONS: Record<string, string> = {
   [AJ_REPORT_TYPE.PDF]: 'fa-solid:file-pdf'
 } // 各类型在卡片上的图标
 const typeOptions = computed(() =>
-  getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
+  getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
     AJ_DOCUMENT_TYPES.includes(dict.value)
   )
 ) // 类型筛选：只列 Excel、Word、PDF（字典里还有大屏）

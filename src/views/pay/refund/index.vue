@@ -6,7 +6,7 @@ import type { PayRefundPageItemRespVO, PayRefundPageReqVO } from '@/api/pay/refu
 
 import { exportRefund, getRefundPage } from '@/api/pay/refund'
 import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateFormatter } from '@/utils/date'
 import { PayAppSelect } from '@/views/pay/app/components'
@@ -111,7 +111,7 @@ onMounted(async () => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

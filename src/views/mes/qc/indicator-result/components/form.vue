@@ -13,7 +13,7 @@ import {
   getIndicatorResultDetail,
   updateIndicatorResult
 } from '@/api/mes/qc/indicator-result'
-import { getStrDictOptions } from '@/utils/dict'
+import { getStringDictOptions } from '@/utils/dict'
 import { MesQcResultValueType } from '@/utils/constants'
 
 defineOptions({ name: 'QcIndicatorResultForm' })
@@ -200,7 +200,7 @@ defineExpose({ open })
             <el-form-item v-else-if="item.valueType === MesQcResultValueType.DICT" label="检测值">
               <el-select v-model="item.value" placeholder="请选择" class="!w-1/1">
                 <el-option
-                  v-for="dict in getStrDictOptions(item.valueSpecification)"
+                  v-for="dict in getStringDictOptions(item.valueSpecification)"
                   :key="dict.value"
                   :label="dict.label"
                   :value="dict.value"

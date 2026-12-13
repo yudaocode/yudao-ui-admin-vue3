@@ -15,7 +15,7 @@ import {
   AiModelTypeEnum,
   AiReasoningPresets
 } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { ModelProviderSelect } from '@/views/ai1/model/components'
 
 defineOptions({ name: 'ModelForm' })
@@ -285,7 +285,7 @@ defineExpose({ open })
       <el-form-item label="所属平台" prop="platform">
         <el-select v-model="formData.platform" placeholder="请输入平台" clearable>
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"

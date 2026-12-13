@@ -42,7 +42,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="item in getStrDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
+            v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -153,7 +153,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { formatDate, dateFormatter, getMonthRange } from '@/utils/date'
 import download from '@/utils/download'
 import { buildSortingField } from '@/utils'

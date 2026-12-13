@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge'
 
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge'
 import {
   DICT_TYPE,
@@ -226,7 +226,7 @@ function resetForm() {
         <el-form-item label="检索模式" prop="retrievalMode">
           <el-radio-group v-model="formData.retrievalMode">
             <el-radio-button
-              v-for="item in getStrDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE)"
+              v-for="item in getStringDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE)"
               :key="item.value"
               :value="item.value"
             >

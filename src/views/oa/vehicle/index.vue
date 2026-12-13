@@ -41,7 +41,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -214,7 +214,7 @@ import * as VehicleApi from '@/api/oa/vehicle'
 import OaVehicleForm from './OaVehicleForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicle' })
 

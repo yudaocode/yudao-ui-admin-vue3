@@ -5,7 +5,7 @@ import type { AiImageRespVO } from '@/api/ai1/creation/image'
 import { getImagePage, updateImage } from '@/api/ai1/creation/image'
 import * as UserApi from '@/api/system/user'
 import { DICT_TYPE, AiImageStatusEnum } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions, getBoolDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'AiImageManager' })
@@ -107,7 +107,7 @@ onMounted(async () => {
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"

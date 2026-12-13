@@ -48,7 +48,7 @@
           <el-form-item label="车辆分类" prop="category">
             <el-select v-model="formData.category" placeholder="请选择车辆分类" clearable>
               <el-option
-                v-for="dict in getStrDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"
@@ -165,7 +165,7 @@
 import type { FormRules } from 'element-plus'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions, getStrDictOptions } from '@/utils/dict'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { OA_VEHICLE_STATUS } from '@/views/oa/utils/constants'
 import * as VehicleApi from '@/api/oa/vehicle'
 
