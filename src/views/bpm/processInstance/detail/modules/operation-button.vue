@@ -30,7 +30,7 @@ import { FileUpload } from '@/components/upload'
 import { useFormCreate } from '@/plugins/formCreate'
 import { getCurrentUserId } from '@/utils/auth'
 import { BpmModelFormType, BpmProcessInstanceStatus, BpmTaskStatusEnum } from '@/utils/constants'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 import { isEmpty } from '@/utils'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
 
@@ -675,7 +675,7 @@ function loadTodoTask(task: any) {
   // 处理 approve 表单
   if (task && task.formId && task.formConf) {
     const tempApproveForm: { option?: any; rule?: any; value?: any } = {}
-    setConfAndFields2(tempApproveForm, task.formConf, task.formFields, task.formVariables)
+    setPreviewConfAndFields(tempApproveForm, task.formConf, task.formFields, task.formVariables)
     // 为表单添加 onChange 事件，当表单值变化时，重新计算下一个节点的信息；网关分支可能依赖表单字段
     tempApproveForm.option.onChange = () => {
       // 弹窗打开时，才重新计算下一个节点的信息

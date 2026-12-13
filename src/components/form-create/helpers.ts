@@ -2,11 +2,11 @@
  * 针对 https://github.com/xaboy/form-create-designer 封装的工具类
  */
 import type { Rule } from '@form-create/element-ui'
-import type { Ref } from 'vue'
+import type { MaybeRef, Ref } from 'vue'
 import { isRef } from 'vue'
 import formCreate from '@form-create/element-ui'
 import { generateUUID } from '@/utils'
-import type { Menu } from './types'
+import type { FormCreatePreview, Menu } from './types'
 import {
   useAreaSelectRule,
   useDictSelectRule,
@@ -14,26 +14,24 @@ import {
   useIframeRule,
   useSelectRule,
   useUploadFileRule,
-  useUploadImgRule,
-  useUploadImgsRule
+  useUploadImageRule,
+  useUploadImagesRule
 } from './rules'
 import { apiSelectRule } from './rules/data'
 
 /** 编码表单 Conf */
-export const encodeConf = (designerRef: object) => {
-  // @ts-ignore
+export function encodeConf(designerRef: Ref) {
   // 关联案例：https://gitee.com/yudaocode/yudao-ui-admin-vue3/pulls/834/
   return formCreate.toJson(designerRef.value.getOption())
 }
 
 /** 解码表单 Conf */
-export const decodeConf = (conf: string) => {
+export function decodeConf(conf: string) {
   return formCreate.parseJson(conf)
 }
 
 /** 编码表单 Fields */
-export const encodeFields = (designerRef: object) => {
-  // @ts-ignore
+export function encodeFields(designerRef: Ref) {
   const rule = designerRef.value.getRule()
   const fields: string[] = []
   rule.forEach((item: any) => {
@@ -43,7 +41,7 @@ export const encodeFields = (designerRef: object) => {
 }
 
 /** 解码表单 Fields */
-export const decodeFields = (fields: string[]) => {
+export function decodeFields(fields: string[]) {
   const rule: Rule[] = []
   fields.forEach((item) => {
     rule.push(formCreate.parseJson(item))
@@ -52,33 +50,23 @@ export const decodeFields = (fields: string[]) => {
 }
 
 /** 设置表单的 Conf 和 Fields，适用 FcDesigner 场景 */
-export const setConfAndFields = (designerRef: object, conf: string, fields: string[]) => {
-  // @ts-ignore
+export function setConfAndFields(designerRef: Ref, conf: string, fields: string[]) {
   designerRef.value.setOption(decodeConf(conf))
-  // @ts-ignore
   designerRef.value.setRule(decodeFields(fields))
 }
 
 /** 设置表单的 Conf 和 Fields，适用 form-create 场景 */
-export const setConfAndFields2 = (
-  detailPreview: object,
+export function setPreviewConfAndFields(
+  detailPreview: MaybeRef<FormCreatePreview>,
   conf: string,
   fields: string[],
-  value?: object
-) => {
-  if (isRef(detailPreview)) {
-    // @ts-ignore
-    detailPreview = detailPreview.value
-  }
-
-  // @ts-ignore
-  detailPreview.option = decodeConf(conf)
-  // @ts-ignore
-  detailPreview.rule = decodeFields(fields)
-
+  value?: FormCreatePreview['value']
+) {
+  const preview = isRef(detailPreview) ? detailPreview.value : detailPreview
+  preview.option = decodeConf(conf)
+  preview.rule = decodeFields(fields)
   if (value) {
-    // @ts-ignore
-    detailPreview.value = value
+    preview.value = value
   }
 }
 
@@ -90,12 +78,12 @@ export function makeRequiredRule() {
   }
 }
 
-export const localeProps = (t, prefix, rules) => {
-  return rules.map((rule) => {
+export function localeProps(t: (msg: string) => any, prefix: string, rules: any[]) {
+  return rules.map((rule: { field: string; title: any }) => {
     if (rule.field === 'formCreate$required') {
       rule.title = t('props.required') || rule.title
     } else if (rule.field && rule.field !== '_optionType') {
-      rule.title = t('components.' + prefix + '.' + rule.field) || rule.title
+      rule.title = t(`components.${prefix}.${rule.field}`) || rule.title
     }
     return rule
   })
@@ -108,11 +96,11 @@ export const localeProps = (t, prefix, rules) => {
  * @param fields 解析后表单组件字段
  * @param parentTitle  如果是子表单，子表单的标题，默认为空
  */
-export const parseFormFields = (
+export function parseFormFields(
   rule: Record<string, any>,
   fields: Array<Record<string, any>> = [],
   parentTitle: string = ''
-) => {
+) {
   const { type, field, $required, title: tempTitle, children } = rule
   if (field && tempTitle) {
     let title = tempTitle
@@ -149,7 +137,7 @@ export const TABLE_FORM_TYPE = 'tableForm'
 export const GROUP_FORM_TYPE = 'group'
 
 /** 是否为子表单：表格表单、子表单，值都是对象数组 */
-export const isSubForm = (rule?: Record<string, any>) => {
+export function isSubForm(rule?: Record<string, any>) {
   return rule?.type === TABLE_FORM_TYPE || rule?.type === GROUP_FORM_TYPE
 }
 
@@ -159,7 +147,7 @@ export const isSubForm = (rule?: Record<string, any>) => {
  * @param rule 子表单的生成规则
  * @return 子字段；表格表单的 title 优先使用列名
  */
-export const parseSubFormFields = (rule: Record<string, any>) => {
+export function parseSubFormFields(rule: Record<string, any>) {
   const fields: Array<{ field: string; title: string; rule: Record<string, any> }> = []
   if (rule.type === TABLE_FORM_TYPE) {
     rule.props?.columns?.forEach((column: Record<string, any>) => {
@@ -180,10 +168,10 @@ export const parseSubFormFields = (rule: Record<string, any>) => {
 }
 
 /** 收集组件规则中的字段：递归布局组件，不进入字段组件内部 */
-export const collectFieldRules = (
+export function collectFieldRules(
   rules?: Array<Record<string, any>>,
   fieldRules: Array<Record<string, any>> = []
-) => {
+) {
   rules?.forEach((rule) => {
     if (!rule || typeof rule !== 'object') {
       return
@@ -208,27 +196,25 @@ export const collectFieldRules = (
  * - 部门选择器
  * - 富文本
  */
-export const useFormCreateDesigner = async (designer: Ref) => {
+export async function useFormCreateDesigner(designer: Ref) {
   const editorRule = useEditorRule()
   const uploadFileRule = useUploadFileRule()
-  const uploadImgRule = useUploadImgRule()
-  const uploadImgsRule = useUploadImgsRule()
+  const uploadImageRule = useUploadImageRule()
+  const uploadImagesRule = useUploadImagesRule()
+  const iframeRule = useIframeRule()
+  const areaSelectRule = useAreaSelectRule()
 
-  /**
-   * 构建表单组件
-   */
-  const buildFormComponents = () => {
-    // 移除自带的上传组件规则，使用 uploadFileRule、uploadImgRule、uploadImgsRule 替代
+  /** 构建表单组件 */
+  function buildFormComponents() {
+    // 移除自带的上传组件规则，使用 uploadFileRule、uploadImageRule、uploadImagesRule 替代
     designer.value?.removeMenuItem('upload')
     // 移除自带的富文本组件规则，使用 editorRule 替代
     designer.value?.removeMenuItem('fcEditor')
-    const iframeRule = useIframeRule()
-    const areaSelectRule = useAreaSelectRule()
     const components = [
       editorRule,
       uploadFileRule,
-      uploadImgRule,
-      uploadImgsRule,
+      uploadImageRule,
+      uploadImagesRule,
       iframeRule,
       areaSelectRule
     ]
@@ -289,10 +275,8 @@ export const useFormCreateDesigner = async (designer: Ref) => {
     event: ['click', 'change', 'visibleChange', 'clear', 'blur', 'focus']
   })
 
-  /**
-   * 构建系统字段菜单
-   */
-  const buildSystemMenu = () => {
+  /** 构建系统字段菜单 */
+  function buildSystemMenu() {
     // 移除自带的下拉选择器组件，使用 currencySelectRule 替代
     // designer.value?.removeMenuItem('select')
     // designer.value?.removeMenuItem('radio')
@@ -316,38 +300,28 @@ export const useFormCreateDesigner = async (designer: Ref) => {
   }
 
   /**
-   * 修复重复的字段 ID 问题
-   * 当复制组件时，自动为新组件生成新的字段 ID
+   * 修复重复的字段 ID 问题：复制组件时，设计器只替换由字母、数字、下划线组成的字段 ID，Vue3 自定义组件规则生成的带 `-` 的 UUID 字段会重复
    *
    * 对应 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ICM22X
    */
-  const fixDuplicateFields = () => {
-    // 获取当前所有规则
+  function fixDuplicateFields() {
     const rules = designer.value?.getRule() || []
     const fieldIds = new Set<string>()
     let hasChanges = false
-
-    // 遍历所有规则，检测并修复重复的字段 ID
     rules.forEach((rule: any) => {
-      if (rule.field) {
-        if (fieldIds.has(rule.field)) {
-          // 发现重复，生成新的ID
-          const oldField = rule.field
-          const newField = generateUUID()
-          console.log(`[FormCreate] 检测到重复字段ID: ${oldField}, 已自动更新为: ${newField}`)
-          rule.field = newField
-          hasChanges = true
-        } else {
-          fieldIds.add(rule.field)
-        }
+      if (!rule.field) {
+        return
+      }
+      if (fieldIds.has(rule.field)) {
+        rule.field = generateUUID()
+        hasChanges = true
+      } else {
+        fieldIds.add(rule.field)
       }
     })
-
-    // 如果有重复字段被修复，更新设计器
     if (hasChanges) {
       designer.value?.setRule(rules)
     }
-
     return hasChanges
   }
 
@@ -356,17 +330,18 @@ export const useFormCreateDesigner = async (designer: Ref) => {
     buildFormComponents()
     buildSystemMenu()
 
-    // 监听设计器内容变化，自动修复重复字段ID
+    // 监听设计器内容变化，自动修复重复的字段 ID
     let isFixing = false // 防止无限循环
     watch(
       () => designer.value?.getRule(),
       async () => {
-        if (!isFixing) {
-          isFixing = true
-          await nextTick()
-          fixDuplicateFields()
-          isFixing = false
+        if (isFixing) {
+          return
         }
+        isFixing = true
+        await nextTick()
+        fixDuplicateFields()
+        isFixing = false
       },
       { deep: true }
     )

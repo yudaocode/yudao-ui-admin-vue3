@@ -6,7 +6,7 @@ import type { BpmTaskRespVO } from '@/api/bpm/task'
 import { getTaskListByProcessInstanceId } from '@/api/bpm/task'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE } from '@/utils/constants'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 import { dateFormatter, formatPast2 } from '@/utils/date'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 
@@ -35,7 +35,7 @@ const taskFormVisible = ref(false)
 /** 查看任务表单 */
 async function handleFormDetail(row: any) {
   // 设置表单
-  setConfAndFields2(taskForm, row.formConf, row.formFields, row.formVariables)
+  setPreviewConfAndFields(taskForm, row.formConf, row.formFields, row.formVariables)
   // 弹窗打开
   taskFormVisible.value = true
   // 隐藏提交、重置按钮，设置禁用只读

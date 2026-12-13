@@ -1,9 +1,9 @@
 import { generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
-export const useUploadImgRule = () => {
-  const label = '单图上传'
-  const name = 'ImageUpload'
+export const useUploadImagesRule = () => {
+  const label = '多图上传'
+  const name = 'ImagesUpload'
   return {
     icon: 'icon-upload',
     label,
@@ -54,6 +54,13 @@ export const useUploadImgRule = () => {
           props: { min: 0 }
         },
         {
+          type: 'inputNumber',
+          field: 'maxNumber',
+          title: '数量限制',
+          value: 5,
+          props: { min: 1 }
+        },
+        {
           type: 'input',
           field: 'height',
           title: '组件高度',
@@ -70,18 +77,6 @@ export const useUploadImgRule = () => {
           field: 'borderradius',
           title: '组件边框圆角',
           value: '8px'
-        },
-        {
-          type: 'switch',
-          field: 'disabled',
-          title: '是否禁用',
-          value: false
-        },
-        {
-          type: 'switch',
-          field: 'showBtnText',
-          title: '是否显示按钮文字',
-          value: true
         }
       ])
     }

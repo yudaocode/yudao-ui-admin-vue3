@@ -24,7 +24,7 @@ import {
 import { useFormCreate } from '@/plugins/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE, BpmModelFormType, BpmModelType, BpmTaskStatusEnum } from '@/utils/constants'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { registerComponent } from '@/utils/router-helper'
@@ -124,7 +124,7 @@ async function getApprovalDetail() {
         // 避免刷新 form-create 显示不了
         detailForm.value.value = processInstance.value.formVariables
       } else {
-        setConfAndFields2(
+        setPreviewConfAndFields(
           detailForm,
           processDefinition.value.formConf,
           processDefinition.value.formFields,

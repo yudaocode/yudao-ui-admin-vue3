@@ -20,7 +20,7 @@ import { useAppStore } from '@/store/modules/app'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import download from '@/utils/download'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 
@@ -248,7 +248,7 @@ async function handleFormDetail(row: any) {
   if (row.formType == BpmModelFormType.NORMAL) {
     // 设置表单
     const data = await getForm(row.formId)
-    setConfAndFields2(formDetailPreview, data.conf, data.fields)
+    setPreviewConfAndFields(formDetailPreview, data.conf, data.fields)
     // 弹窗打开
     formDetailVisible.value = true
   } else {

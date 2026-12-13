@@ -24,7 +24,7 @@ import {
 import { useFormCreate } from '@/plugins/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { BpmModelFormType, BpmModelType } from '@/utils/constants'
-import { decodeFields, setConfAndFields2 } from '@/components/form-create'
+import { decodeFields, setPreviewConfAndFields } from '@/components/form-create'
 import {
   ProcessInstanceBpmnViewer,
   ProcessInstanceSimpleViewer,
@@ -76,7 +76,7 @@ async function initProcessInfo(row: any, formVariables?: any) {
         delete formVariables[key]
       }
     }
-    setConfAndFields2(detailForm, row.formConf, row.formFields, formVariables)
+    setPreviewConfAndFields(detailForm, row.formConf, row.formFields, formVariables)
     subFormsPermission = undefined
 
     await nextTick()

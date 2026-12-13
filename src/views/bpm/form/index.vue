@@ -7,7 +7,7 @@ import type { BpmFormPageReqVO, BpmFormRespVO } from '@/api/bpm/form'
 import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE } from '@/utils/constants'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmForm' })
@@ -75,7 +75,7 @@ function handleForm(type: string, id?: number) {
 /** 查看流程表单详情 */
 async function handleDetail(id: number) {
   const data = await getForm(id)
-  setConfAndFields2(detailData, data.conf, data.fields)
+  setPreviewConfAndFields(detailData, data.conf, data.fields)
   detailVisible.value = true
 }
 

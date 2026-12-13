@@ -38,3 +38,10 @@ export interface SelectRuleOption {
   props?: any[] // 组件规则
   event?: any[] // 事件配置
 }
+
+/** form-create 渲染数据 */
+export interface FormCreatePreview {
+  option?: Record<string, any> // 表单配置，由 conf 解码
+  rule?: any[] // 表单规则，由 fields 解码
+  value?: Record<string, any> // 表单值
+}

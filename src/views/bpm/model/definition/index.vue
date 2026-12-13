@@ -8,7 +8,7 @@ import type {
 import { getProcessDefinitionPage } from '@/api/bpm/definition'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 import { dateFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BpmProcessDefinition' })
@@ -48,7 +48,7 @@ async function handleRefresh() {
 async function handleFormDetail(row: any) {
   if (row.formType == BpmModelFormType.NORMAL) {
     // 设置表单
-    setConfAndFields2(formDetailPreview, row.formConf, row.formFields)
+    setPreviewConfAndFields(formDetailPreview, row.formConf, row.formFields)
     // 弹窗打开
     formDetailVisible.value = true
   } else {

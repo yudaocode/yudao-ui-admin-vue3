@@ -7,7 +7,7 @@ import { getForm } from '@/api/bpm/form'
 import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { setConfAndFields2 } from '@/components/form-create'
+import { setPreviewConfAndFields } from '@/components/form-create'
 
 defineProps<{
   formList: BpmFormRespVO[] // 表单精简列表
@@ -45,7 +45,7 @@ watch(
   async (newFormId) => {
     if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
       const data = await getForm(newFormId)
-      setConfAndFields2(formPreview.value, data.conf, data.fields)
+      setPreviewConfAndFields(formPreview.value, data.conf, data.fields)
       // 设置只读
       formPreview.value.rule.forEach((item) => {
         item.props = { ...item.props, disabled: true }
