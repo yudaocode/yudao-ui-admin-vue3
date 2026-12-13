@@ -31,6 +31,12 @@ export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
     return loadPromise
   }
 
+  // Key 未配置时不发请求、直接失败；不缓存失败结果，配置后可重试
+  const key = import.meta.env.VITE_BAIDU_MAP_KEY
+  if (!key?.trim()) {
+    return Promise.reject(new Error('百度地图 Key 未配置'))
+  }
+
   loadPromise = new Promise((resolve, reject) => {
     // 创建 script 标签
     const script = document.createElement('script')
@@ -59,9 +65,9 @@ export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
     // 全局回调
     ;(window as any)[CALLBACK_NAME] = handleLoad
 
-    script.src = `https://api.map.baidu.com/api?v=1.0&type=webgl&ak=${
-      import.meta.env.VITE_BAIDU_MAP_KEY
-    }&callback=${CALLBACK_NAME}`
+    script.src = `https://api.map.baidu.com/api?v=1.0&type=webgl&ak=${encodeURIComponent(
+      key
+    )}&callback=${CALLBACK_NAME}`
     script.onerror = () => fail('百度地图 SDK 加载失败')
     document.body.appendChild(script)
   })
