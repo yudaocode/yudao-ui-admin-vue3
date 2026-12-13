@@ -12,7 +12,7 @@ import type {
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage, getOrderSummary } from '@/api/mall/trade/order'
 import { SummaryCard } from '@/components/card'
-import { fenToYuan, floatToFixed2, fenToYuanFormat } from '@/utils'
+import { fenToYuan, fenToYuanFixed2, fenToYuanFormat } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { dateFormatter } from '@/utils/date'
@@ -401,7 +401,7 @@ onMounted(async () => {
               >
                 {{ property.propertyName }}: {{ property.valueName }}
               </el-tag>
-              <span>{{ floatToFixed2(item.price) }} 元 x {{ item.count }}</span>
+              <span>{{ fenToYuanFixed2(item.price) }} 元 x {{ item.count }}</span>
             </div>
           </div>
         </template>

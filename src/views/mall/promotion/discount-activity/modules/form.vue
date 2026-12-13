@@ -18,14 +18,7 @@ import {
   updateDiscountActivity
 } from '@/api/mall/promotion/discount/discount-activity'
 import { useValidator } from '@/hooks/web/useValidator'
-import {
-  cloneDeep,
-  convertToInteger,
-  erpCalculatePercentage,
-  fenToYuan,
-  yuanToFen,
-  debounce
-} from '@/utils'
+import { cloneDeep, yuanToFen, erpCalculatePercentage, fenToYuan, debounce } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
@@ -190,8 +183,8 @@ async function submitForm() {
     // 获取折扣商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: DiscountActivityProductVO) => {
-      item.discountPercent = convertToInteger(item.discountPercent)
-      item.discountPrice = convertToInteger(item.discountPrice)
+      item.discountPercent = yuanToFen(item.discountPercent)
+      item.discountPrice = yuanToFen(item.discountPrice)
     })
     const data = cloneDeep(formData.value) as DiscountActivityRespVO
     data.products = products

@@ -19,7 +19,7 @@ import {
   updatePointActivity
 } from '@/api/mall/promotion/point'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
@@ -119,7 +119,7 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.price = formatToFraction(product.price) as any
+        product.price = fenToYuanString(product.price) as any
       }
       config = product || config
     }
@@ -176,7 +176,7 @@ async function submitForm() {
     // 获取积分商城商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: SkuExtension['productConfig']) => {
-      item.price = convertToInteger(item.price)
+      item.price = yuanToFen(item.price)
     })
     const data = formData.value as PointActivitySaveReqVO
     data.products = products

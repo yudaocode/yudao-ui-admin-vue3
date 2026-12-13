@@ -1,23 +1,24 @@
 /**
- * 将一个整数转换为分数保留两位小数
- * @param num
+ * 分转元，保留指定位数的小数
+ *
+ * @param fen 金额，单位：分；undefined 时返回 '0.00'
+ * @param digits 保留的小数位数，默认 2
  */
-export function formatToFraction(num: number | string | undefined): string {
-  if (typeof num === 'undefined') return '0.00'
-  const parsedNumber = typeof num === 'string' ? Number.parseFloat(num) : num
-  return (parsedNumber / 100).toFixed(2)
+export function fenToYuanString(fen: number | string | undefined, digits = 2): string {
+  if (typeof fen === 'undefined') return '0.00'
+  const parsedNumber = typeof fen === 'string' ? Number.parseFloat(fen) : fen
+  return (parsedNumber / 100).toFixed(digits)
 }
 
 /**
- * 将一个数转换为 1.00 这样
- * 数据呈现的时候使用
+ * 分转元，固定两位小数，数据呈现的时候使用
  *
- * @param num 整数
+ * @param num 金额，单位：分
  */
-export function floatToFixed2(num: number | string | undefined): string {
+export function fenToYuanFixed2(num: number | string | undefined): string {
   let str = '0.00'
   if (typeof num === 'undefined') return str
-  const f = formatToFraction(num)
+  const f = fenToYuanString(num)
   const decimalPart = f.split('.')[1]
   const len = decimalPart ? decimalPart.length : 0
   switch (len) {
@@ -38,27 +39,24 @@ export function floatToFixed2(num: number | string | undefined): string {
 }
 
 /**
- * 将一个分数转换为整数
- * @param num
+ * 元转分，按 Math.round 四舍五入取整
+ *
+ * undefined 返回 0；负数的 .5 向正无穷取整（-0.005 元 → 0 分）；
+ * 浮点误差按原值参与计算（1.005 元 → 100 分）
+ *
+ * @param amount 金额，单位：元
  */
-export function convertToInteger(num: number | string | undefined): number {
-  if (typeof num === 'undefined') return 0
-  const parsedNumber = typeof num === 'string' ? Number.parseFloat(num) : num
+export function yuanToFen(amount: number | string | undefined): number {
+  if (typeof amount === 'undefined') return 0
+  const parsedNumber = typeof amount === 'string' ? Number.parseFloat(amount) : amount
   return Math.round(parsedNumber * 100)
-}
-
-/**
- * 元转分
- */
-export function yuanToFen(amount: number | string): number {
-  return convertToInteger(amount)
 }
 
 /**
  * 分转元
  */
 export function fenToYuan(price: number | string): string {
-  return formatToFraction(price)
+  return fenToYuanString(price)
 }
 
 /**
@@ -70,7 +68,7 @@ export function fenToYuanNumber(price: number | string): number {
 
 // 格式化金额【分转元】
 export const fenToYuanFormat = (_: any, __: any, cellValue: any, ___: any) => {
-  return `￥${floatToFixed2(cellValue)}`
+  return `￥${fenToYuanFixed2(cellValue)}`
 }
 
 /**

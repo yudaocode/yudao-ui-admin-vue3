@@ -7,7 +7,7 @@ import {
   getCouponTemplate,
   updateCouponTemplate
 } from '@/api/mall/promotion/coupon/coupon-template'
-import { convertToInteger, formatToFraction } from '@/utils'
+import { yuanToFen, fenToYuanString } from '@/utils'
 import {
   DICT_TYPE,
   CouponTemplateValidityTypeEnum,
@@ -90,11 +90,11 @@ async function open(id?: number) {
       const data = await getCouponTemplate(id)
       formData.value = {
         ...data,
-        discountPrice: formatToFraction(data.discountPrice) as any,
+        discountPrice: fenToYuanString(data.discountPrice) as any,
         discountPercent:
           data.discountPercent !== undefined ? data.discountPercent / 10.0 : undefined,
-        discountLimitPrice: formatToFraction(data.discountLimitPrice) as any,
-        usePrice: formatToFraction(data.usePrice) as any,
+        discountLimitPrice: fenToYuanString(data.discountLimitPrice) as any,
+        usePrice: fenToYuanString(data.usePrice) as any,
         validTimes: [data.validStartTime!, data.validEndTime!]
       }
       // 获得商品范围
@@ -116,13 +116,13 @@ async function submitForm() {
   try {
     const data = {
       ...formData.value,
-      discountPrice: convertToInteger(formData.value.discountPrice),
+      discountPrice: yuanToFen(formData.value.discountPrice),
       discountPercent:
         formData.value.discountPercent !== undefined
           ? formData.value.discountPercent * 10
           : undefined,
-      discountLimitPrice: convertToInteger(formData.value.discountLimitPrice),
-      usePrice: convertToInteger(formData.value.usePrice),
+      discountLimitPrice: yuanToFen(formData.value.discountLimitPrice),
+      usePrice: yuanToFen(formData.value.usePrice),
       validStartTime:
         formData.value.validTimes && formData.value.validTimes.length === 2
           ? formData.value.validTimes[0]

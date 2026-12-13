@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { TradeOrderDetailRespVO, TradeOrderUpdatePriceReqVO } from '@/api/mall/trade/order'
 
 import { updateOrderPrice } from '@/api/mall/trade/order'
-import { cloneDeep, convertToInteger, floatToFixed2, formatToFraction } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuanFixed2, fenToYuanString } from '@/utils'
 
 defineOptions({ name: 'OrderUpdatePriceForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
@@ -45,8 +45,8 @@ async function open(row: TradeOrderDetailRespVO) {
   resetForm()
   formData.value.id = row.id!
   // 设置数据
-  formData.value.adjustPrice = Number(formatToFraction(row.adjustPrice!))
-  formData.value.payPrice = floatToFixed2(row.payPrice!) + '元'
+  formData.value.adjustPrice = Number(fenToYuanString(row.adjustPrice!))
+  formData.value.payPrice = fenToYuanFixed2(row.payPrice!) + '元'
   formData.value.newPayPrice = formData.value.payPrice
   dialogVisible.value = true
 }
@@ -57,7 +57,7 @@ async function submitForm() {
   try {
     // 提交请求
     const { payPrice: _payPrice, newPayPrice: _newPayPrice, ...data } = cloneDeep(unref(formData))
-    data.adjustPrice = convertToInteger(data.adjustPrice)
+    data.adjustPrice = yuanToFen(data.adjustPrice)
     await updateOrderPrice(data as TradeOrderUpdatePriceReqVO)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false

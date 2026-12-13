@@ -18,7 +18,7 @@ import {
   updateCombinationActivity
 } from '@/api/mall/promotion/combination/combination-activity'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { getPropertyList } from '@/views/mall/product/spu/components'
@@ -114,7 +114,7 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.combinationPrice = Number(formatToFraction(product.combinationPrice))
+        product.combinationPrice = Number(fenToYuanString(product.combinationPrice))
       }
       config = product || config
     }
@@ -184,7 +184,7 @@ async function submitForm() {
     // 获得拼团商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: CombinationProductBaseVO) => {
-      item.combinationPrice = convertToInteger(item.combinationPrice)
+      item.combinationPrice = yuanToFen(item.combinationPrice)
     })
     const data = cloneDeep(formData.value) as CombinationActivityRespVO
     data.products = products

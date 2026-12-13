@@ -18,7 +18,7 @@ import {
   updateBargainActivity
 } from '@/api/mall/promotion/bargain/bargain-activity'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, convertToInteger, formatToFraction } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
 
@@ -124,8 +124,8 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.bargainFirstPrice = Number(formatToFraction(product.bargainFirstPrice))
-        product.bargainMinPrice = Number(formatToFraction(product.bargainMinPrice))
+        product.bargainFirstPrice = Number(fenToYuanString(product.bargainFirstPrice))
+        product.bargainMinPrice = Number(fenToYuanString(product.bargainMinPrice))
       }
       config = product || config
     }
@@ -156,8 +156,8 @@ async function open(id?: number) {
     try {
       const data = (await getBargainActivity(id)) as BargainActivityRespVO
       // 用户每次砍价金额分转元, 分转元
-      data.randomMinPrice = Number(formatToFraction(data.randomMinPrice))
-      data.randomMaxPrice = Number(formatToFraction(data.randomMaxPrice))
+      data.randomMinPrice = Number(fenToYuanString(data.randomMinPrice))
+      data.randomMaxPrice = Number(fenToYuanString(data.randomMaxPrice))
       // 对齐活动商品处理结构
       await getSpuDetails(
         data.spuId!,
@@ -208,12 +208,12 @@ async function submitForm() {
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: BargainProductVO) => {
       // 砍价价格元转分
-      item.bargainFirstPrice = convertToInteger(item.bargainFirstPrice)
-      item.bargainMinPrice = convertToInteger(item.bargainMinPrice)
+      item.bargainFirstPrice = yuanToFen(item.bargainFirstPrice)
+      item.bargainMinPrice = yuanToFen(item.bargainMinPrice)
     })
     // 用户每次砍价金额分转元, 元转分
-    data.randomMinPrice = convertToInteger(data.randomMinPrice)
-    data.randomMaxPrice = convertToInteger(data.randomMaxPrice)
+    data.randomMinPrice = yuanToFen(data.randomMinPrice)
+    data.randomMaxPrice = yuanToFen(data.randomMaxPrice)
     const payload = { ...data, ...products[0] }
     if (formType.value === 'create') {
       await createBargainActivity(payload)

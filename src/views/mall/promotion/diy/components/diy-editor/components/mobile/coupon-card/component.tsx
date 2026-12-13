@@ -1,6 +1,6 @@
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
-import { floatToFixed2 } from '@/utils'
+import { fenToYuanFixed2 } from '@/utils'
 import { formatDate } from '@/utils/date'
 import type { PropType } from 'vue'
 
@@ -16,7 +16,7 @@ export const CouponDiscount = defineComponent({
     let suffix = ' 折'
     // 满减
     if (coupon.discountType === PromotionDiscountTypeEnum.PRICE.type) {
-      value = floatToFixed2(coupon.discountPrice)
+      value = fenToYuanFixed2(coupon.discountPrice)
       suffix = ' 元'
     }
     return () => (
@@ -36,10 +36,10 @@ export const CouponDiscountDesc = defineComponent({
   },
   setup(props) {
     const coupon = props.coupon as CouponTemplateRespVO
-    const useCondition = coupon.usePrice > 0 ? `满${floatToFixed2(coupon.usePrice)}元，` : ''
+    const useCondition = coupon.usePrice > 0 ? `满${fenToYuanFixed2(coupon.usePrice)}元，` : ''
     const discountDesc =
       coupon.discountType === PromotionDiscountTypeEnum.PRICE.type
-        ? `减${floatToFixed2(coupon.discountPrice)}元`
+        ? `减${fenToYuanFixed2(coupon.discountPrice)}元`
         : `打${coupon.discountPercent! / 10.0}折`
     return () => (
       <div>

@@ -5,7 +5,7 @@ import type { PayWalletUpdateBalanceReqVO } from '@/api/pay/wallet/balance'
 
 import { getUser } from '@/api/member/user'
 import { getWallet, updateWalletBalance } from '@/api/pay/wallet/balance'
-import { convertToInteger, formatToFraction } from '@/utils'
+import { yuanToFen, fenToYuanString } from '@/utils'
 
 defineOptions({ name: 'UpdateBalanceForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -29,9 +29,9 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 const balanceResult = computed(() =>
-  formatToFraction(
-    convertToInteger(formData.value.balance) +
-      convertToInteger(formData.value.changeBalance) * formData.value.changeType
+  fenToYuanString(
+    yuanToFen(formData.value.balance) +
+      yuanToFen(formData.value.changeBalance) * formData.value.changeType
   )
 ) // 变动后的余额
 
@@ -46,7 +46,7 @@ async function open(id?: number) {
     const wallet = await getWallet({ userId: user.id! })
     formData.value.id = user.id
     formData.value.nickname = user.nickname
-    formData.value.balance = formatToFraction(wallet.balance)
+    formData.value.balance = fenToYuanString(wallet.balance)
     formData.value.changeType = 1 // 默认增加余额
     formData.value.changeBalance = 0 // 变动余额默认 0
   } finally {
@@ -64,7 +64,7 @@ async function submitForm() {
     message.error('变动余额不能为零')
     return
   }
-  if (convertToInteger(balanceResult.value) < 0) {
+  if (yuanToFen(balanceResult.value) < 0) {
     message.error('变动后的余额不能小于 0')
     return
   }
@@ -73,7 +73,7 @@ async function submitForm() {
     // 提交请求
     const data: PayWalletUpdateBalanceReqVO = {
       userId: formData.value.id!,
-      balance: convertToInteger(formData.value.changeBalance) * formData.value.changeType
+      balance: yuanToFen(formData.value.changeBalance) * formData.value.changeType
     }
     await updateWalletBalance(data)
     message.success(t('common.updateSuccess'))

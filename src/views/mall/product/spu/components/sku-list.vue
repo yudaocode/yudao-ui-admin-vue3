@@ -9,7 +9,7 @@ import { ElTable } from 'element-plus'
 
 import { createImageViewer } from '@/components/image-viewer'
 import { ImageUpload } from '@/components/upload'
-import { assignExistingKeys, formatToFraction, getNestedValue, isEmpty } from '@/utils'
+import { assignExistingKeys, fenToYuanString, getNestedValue, isEmpty } from '@/utils'
 
 import type { PropertyAndValues, SkuListSpu, SkuRow } from './index'
 
@@ -547,17 +547,17 @@ defineExpose({ generateTableData, validateSku, getSkuTableRef })
     </el-table-column>
     <el-table-column align="center" label="销售价(元)" min-width="80">
       <template #default="{ row }">
-        {{ formatToFraction(row.price) }}
+        {{ fenToYuanString(row.price) }}
       </template>
     </el-table-column>
     <el-table-column align="center" label="市场价(元)" min-width="80">
       <template #default="{ row }">
-        {{ formatToFraction(row.marketPrice) }}
+        {{ fenToYuanString(row.marketPrice) }}
       </template>
     </el-table-column>
     <el-table-column align="center" label="成本价(元)" min-width="80">
       <template #default="{ row }">
-        {{ formatToFraction(row.costPrice) }}
+        {{ fenToYuanString(row.costPrice) }}
       </template>
     </el-table-column>
     <el-table-column align="center" label="库存" min-width="80">

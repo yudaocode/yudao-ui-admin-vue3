@@ -4,7 +4,7 @@ import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { cloneDeep, convertToInteger, floatToFixed2, formatToFraction, isEmpty } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuanFixed2, fenToYuanString, isEmpty } from '@/utils'
 
 import DeliveryForm from './modules/delivery-form.vue'
 import DescriptionForm from './modules/description-form.vue'
@@ -73,18 +73,18 @@ async function getDetail() {
       const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
       res.skus?.forEach((item: any) => {
         if (isDetail.value) {
-          item.price = floatToFixed2(item.price)
-          item.marketPrice = floatToFixed2(item.marketPrice)
-          item.costPrice = floatToFixed2(item.costPrice)
-          item.firstBrokeragePrice = floatToFixed2(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = floatToFixed2(item.secondBrokeragePrice)
+          item.price = fenToYuanFixed2(item.price)
+          item.marketPrice = fenToYuanFixed2(item.marketPrice)
+          item.costPrice = fenToYuanFixed2(item.costPrice)
+          item.firstBrokeragePrice = fenToYuanFixed2(item.firstBrokeragePrice)
+          item.secondBrokeragePrice = fenToYuanFixed2(item.secondBrokeragePrice)
         } else {
           // 回显价格分转元
-          item.price = formatToFraction(item.price)
-          item.marketPrice = formatToFraction(item.marketPrice)
-          item.costPrice = formatToFraction(item.costPrice)
-          item.firstBrokeragePrice = formatToFraction(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = formatToFraction(item.secondBrokeragePrice)
+          item.price = fenToYuanString(item.price)
+          item.marketPrice = fenToYuanString(item.marketPrice)
+          item.costPrice = fenToYuanString(item.costPrice)
+          item.firstBrokeragePrice = fenToYuanString(item.firstBrokeragePrice)
+          item.secondBrokeragePrice = fenToYuanString(item.secondBrokeragePrice)
         }
       })
       formData.value = res
@@ -115,11 +115,11 @@ async function submitForm() {
       // 给sku name赋值（使用商品名称作为 SKU 名称）
       item.name = deepCopyFormData.name
       // sku相关价格元转分
-      item.price = convertToInteger(item.price)
-      item.marketPrice = convertToInteger(item.marketPrice)
-      item.costPrice = convertToInteger(item.costPrice)
-      item.firstBrokeragePrice = convertToInteger(item.firstBrokeragePrice)
-      item.secondBrokeragePrice = convertToInteger(item.secondBrokeragePrice)
+      item.price = yuanToFen(item.price)
+      item.marketPrice = yuanToFen(item.marketPrice)
+      item.costPrice = yuanToFen(item.costPrice)
+      item.firstBrokeragePrice = yuanToFen(item.firstBrokeragePrice)
+      item.secondBrokeragePrice = yuanToFen(item.secondBrokeragePrice)
     })
     // 处理轮播图列表
     const newSliderPicUrls: any[] = []
