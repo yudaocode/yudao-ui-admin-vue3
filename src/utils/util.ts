@@ -100,26 +100,6 @@ export function jsonParseObject(str?: string): Record<string, any> | undefined {
 }
 
 /**
- * 查找数组对象的某个下标
- * @param {Array} ary 查找的数组
- * @param {Functon} fn 判断的方法
- */
-export function findIndex<T = Recordable>(ary: Array<T>, fn: Fn): number {
-  if (ary.findIndex) {
-    return ary.findIndex(fn)
-  }
-  let index = -1
-  ary.some((item: T, i: number, ary: Array<T>) => {
-    const ret: T = fn(item, i, ary)
-    if (ret) {
-      index = i
-      return ret
-    }
-  })
-  return index
-}
-
-/**
  * 构建排序字段，入参是 Element Plus 表格 sort-change 的 { prop, order }
  * @param prop 字段名称
  * @param order 顺序

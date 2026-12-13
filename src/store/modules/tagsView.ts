@@ -3,7 +3,6 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { getRawRoute } from '@/utils/router-helper'
 import { defineStore } from 'pinia'
 import { store } from '../index'
-import { findIndex } from '@/utils'
 import { useUserStoreWithOut } from './user'
 
 export interface TagsViewState {
@@ -100,7 +99,7 @@ export const useTagsViewStore = defineStore('tagsView', {
     // 删除缓存（按路由名）：传入 view 时删除该页的缓存，未传入时删除当前路由的缓存
     delCachedView(view?: RouteLocationNormalizedLoaded) {
       const route = view || router.currentRoute.value
-      const index = findIndex<string>(this.getCachedViews, (v) => v === route.name)
+      const index = this.getCachedViews.findIndex((v) => v === route.name)
       // 需要注释，解决“标签页刷新无效”。相关案例：https://github.com/yudaocode/yudao-ui-admin-vue3/issues/180
       // for (const v of this.visitedViews) {
       //   if (v.name === route.name) {
@@ -152,10 +151,7 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
     // 删除左侧
     delLeftViews(view: RouteLocationNormalizedLoaded) {
-      const index = findIndex<RouteLocationNormalizedLoaded>(
-        this.visitedViews,
-        (v) => v.fullPath === view.fullPath
-      )
+      const index = this.visitedViews.findIndex((v) => v.fullPath === view.fullPath)
       if (index > -1) {
         this.visitedViews = this.visitedViews.filter((v, i) => {
           return v?.meta?.affix || v.fullPath === view.fullPath || i > index
@@ -165,10 +161,7 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
     // 删除右侧
     delRightViews(view: RouteLocationNormalizedLoaded) {
-      const index = findIndex<RouteLocationNormalizedLoaded>(
-        this.visitedViews,
-        (v) => v.fullPath === view.fullPath
-      )
+      const index = this.visitedViews.findIndex((v) => v.fullPath === view.fullPath)
       if (index > -1) {
         this.visitedViews = this.visitedViews.filter((v, i) => {
           return v?.meta?.affix || v.fullPath === view.fullPath || i < index
