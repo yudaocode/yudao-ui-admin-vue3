@@ -1,27 +1,36 @@
 <script lang="ts" setup>
-import { useDesign } from '@/hooks/web/useDesign'
-
+import type { CSSProperties } from 'vue'
+import type { CropperAvatarProps, CropperChangeResult } from './types'
 import { useI18n } from 'vue-i18n'
-import CopperModal from './copper-modal.vue'
 import avatar from '@/assets/imgs/avatar.gif'
+import { useDesign } from '@/hooks/web/useDesign'
+import CropperModal from './cropper-modal.vue'
 
 defineOptions({ name: 'CropperAvatar' })
 
-const props = defineProps({
-  width: { type: String, default: '200px' },
-  value: { type: String, default: '' },
-  showBtn: { type: Boolean, default: true },
-  btnText: { type: String, default: '' }
+const props = withDefaults(defineProps<CropperAvatarProps>(), {
+  value: '',
+  width: 200,
+  showBtn: true,
+  btnProps: () => ({}),
+  btnText: '',
+  size: 5
 })
-
-const emit = defineEmits(['update:value', 'change'])
-const sourceValue = ref(props.value)
+const emit = defineEmits<{
+  'update:value': [value: string]
+  change: [result: CropperChangeResult]
+}>()
+const { t } = useI18n()
+const message = useMessage()
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('cropper-avatar')
-const message = useMessage()
-const { t } = useI18n()
 
-const cropperModelRef = ref()
+const sourceValue = ref(props.value) // 当前展示的图片 URL
+const cropperModalRef = ref<InstanceType<typeof CropperModal>>()
+const getImageStyle = computed((): CSSProperties => {
+  const width = `${`${props.width}`.replace(/px/, '')}px`
+  return { width, height: width }
+})
 
 watchEffect(() => {
   sourceValue.value = props.value
@@ -34,43 +43,49 @@ watch(
   }
 )
 
-function handleUploadSuccess({ source, data, filename }) {
-  sourceValue.value = source
-  emit('change', { source, data, filename })
+/** 上传成功：回显上传后的 URL，提示后发出 change */
+function handleUploadSuccess(result: CropperChangeResult) {
+  sourceValue.value = result.data
   message.success(t('cropper.uploadSuccess'))
+  emit('change', result)
 }
 
 function open() {
-  cropperModelRef.value.openModal()
+  cropperModalRef.value?.open()
 }
 
 function close() {
-  cropperModelRef.value.closeModal()
+  cropperModalRef.value?.close()
 }
 
-defineExpose({
-  open,
-  close
-})
+defineExpose({ open, close })
 </script>
 
 <template>
-  <div class="user-info-head" @click="open()">
-    <el-avatar v-if="sourceValue" :src="sourceValue" alt="avatar" class="img-circle img-lg" />
-    <el-avatar v-if="!sourceValue" :src="avatar" alt="avatar" class="img-circle img-lg" />
-    <el-button v-if="showBtn" :class="`${prefixCls}-upload-btn`" @click="open()">
+  <div :class="prefixCls">
+    <div class="user-info-head" @click="open()">
+      <el-avatar
+        :src="sourceValue || avatar"
+        :style="getImageStyle"
+        alt="avatar"
+        class="img-circle"
+      />
+    </div>
+    <el-button v-if="showBtn" :class="`${prefixCls}-upload-btn`" v-bind="btnProps" @click="open()">
       {{ btnText ? btnText : t('cropper.selectImage') }}
     </el-button>
-    <CopperModal
-      ref="cropperModelRef"
-      :srcValue="sourceValue"
+    <CropperModal
+      ref="cropperModalRef"
+      :size="size"
+      :src="sourceValue"
+      :upload-api="uploadApi"
       @upload-success="handleUploadSuccess"
     />
   </div>
 </template>
 
 <style lang="scss" scoped>
-$prefix-cls: #{$namespace}--cropper-avatar;
+$prefix-cls: #{$namespace}-cropper-avatar;
 
 .#{$prefix-cls} {
   display: inline-block;
@@ -119,11 +134,6 @@ $prefix-cls: #{$namespace}--cropper-avatar;
 
 .img-circle {
   border-radius: 50%;
-}
-
-.img-lg {
-  width: 120px;
-  height: 120px;
 }
 
 .user-info-head:hover::after {

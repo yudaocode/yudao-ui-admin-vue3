@@ -49,7 +49,7 @@
     "benz-amr-recorder": "^1.1.5",
     "bpmn-js-token-simulation": "^0.39.3",
     "camunda-bpmn-moddle": "^7.0.1",
-    "cropperjs": "^2.1.1",
+    "cropperjs": "^2.3.1",
     "crypto-js": "^4.2.0",
     "dayjs": "^1.11.20",
     "dhtmlx-gantt": "^9.1.1",

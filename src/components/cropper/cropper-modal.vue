@@ -1,40 +1,56 @@
 <script lang="ts" setup>
+import type { CropendResult, Cropper, CropperChangeResult, CropperUploadParams } from './types'
+import { useI18n } from 'vue-i18n'
 import { useDesign } from '@/hooks/web/useDesign'
 import { dataURLtoBlob } from '@/utils/filt'
-import { useI18n } from 'vue-i18n'
-import type { CropendResult, Cropper } from './types'
 import CropperImage from './cropper.vue'
 
-defineOptions({ name: 'CopperModal' })
+defineOptions({ name: 'CropperModal' })
 
-const props = defineProps({
-  srcValue: { type: String, default: '' },
-  circled: { type: Boolean, default: true }
-})
-const emit = defineEmits(['uploadSuccess'])
+const props = withDefaults(
+  defineProps<{
+    src?: string // 打开时载入的图片，一般是当前头像 URL
+    circled?: boolean // 导出圆形图片
+    size?: number // 所选图片大小上限，单位 MB，0 表示不限制
+    uploadApi: (params: CropperUploadParams) => Promise<string> // 上传裁剪结果并返回图片 URL
+  }>(),
+  { src: '', circled: true, size: 0 }
+)
+const emit = defineEmits<{ uploadSuccess: [result: CropperChangeResult] }>()
 const { t } = useI18n()
+const message = useMessage()
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('cropper-am')
 
-const src = ref(props.srcValue)
-const previewSource = ref('')
-const cropper = ref<Cropper>()
 const dialogVisible = ref(false)
-let filename = ''
-let scaleX = 1
-let scaleY = 1
+const uploading = ref(false)
+const imageSrc = ref('') // 裁剪区当前载入的图片
+const cropperKey = ref(0) // 每次打开时递增，重建裁剪区
+const previewSource = ref('') // 裁剪结果的 PNG dataURL，为空表示还没有可上传的图片
+const cropper = shallowRef<Cropper>()
+let filename = '' // 所选文件的原名，没有重新选图时为空
 
-// Block upload
+/** 选择图片：只在本地读取，不上传 */
 function handleBeforeUpload(file: File) {
+  if (props.size > 0 && file.size > 1024 * 1024 * props.size) {
+    message.warning(t('cropper.imageTooBig'))
+    return false
+  }
   const reader = new FileReader()
-  reader.readAsDataURL(file)
-  src.value = ''
-  previewSource.value = ''
-  reader.onload = function (e) {
-    src.value = (e.target?.result as string) ?? ''
+  reader.onload = (e) => {
+    loadImage((e.target?.result as string) ?? '')
     filename = file.name
   }
+  reader.readAsDataURL(file)
   return false
+}
+
+/** 载入图片并重建裁剪区 */
+function loadImage(source: string) {
+  imageSrc.value = source
+  previewSource.value = ''
+  cropper.value = undefined
+  cropperKey.value++
 }
 
 function handleCropend({ imgBase64 }: CropendResult) {
@@ -45,6 +61,11 @@ function handleReady(cropperInstance: Cropper) {
   cropper.value = cropperInstance
 }
 
+/** 图片加载失败（如跨域图片没有 CORS 响应头）时清空预览，确认时按未选择图片处理 */
+function handleCropendError() {
+  previewSource.value = ''
+}
+
 function handlerToolbar(event: string, arg?: number) {
   if (!cropper.value) return
   const cropperImage = cropper.value.getCropperImage()
@@ -52,34 +73,58 @@ function handlerToolbar(event: string, arg?: number) {
 
   if (event === 'reset') {
     cropperImage?.$resetTransform()
+    // 重置变换后图片贴在左上角，重新居中
+    cropperImage?.$center('contain')
     cropperSelection?.$reset()
   } else if (event === 'rotate') {
     cropperImage?.$rotate(`${arg}deg`)
   } else if (event === 'scaleX') {
-    scaleX = scaleX === -1 ? 1 : -1
-    cropperImage?.$scale(scaleX, 1)
+    // 2.x 的 $scale 与当前矩阵相乘，每次传 -1 就是翻转一次
+    cropperImage?.$scale(-1, 1)
   } else if (event === 'scaleY') {
-    scaleY = scaleY === -1 ? 1 : -1
-    cropperImage?.$scale(1, scaleY)
+    cropperImage?.$scale(1, -1)
   } else if (event === 'zoom') {
     cropperImage?.$zoom(arg!)
   }
 }
 
+/** 确认：上传裁剪结果，成功后发出 uploadSuccess 并关闭；失败时保持打开，错误由请求层提示 */
 async function handleOk() {
-  const blob = dataURLtoBlob(previewSource.value)
-  emit('uploadSuccess', { source: previewSource.value, data: blob, filename: filename })
+  if (!previewSource.value) {
+    message.warning('未选择图片')
+    return
+  }
+  // 裁剪结果固定为 PNG，文件名后缀必须与内容一致
+  const dotIndex = filename.lastIndexOf('.')
+  const baseName = dotIndex > 0 ? filename.slice(0, dotIndex) : filename
+  const uploadFilename = `${baseName || 'image'}.png`
+  const source = previewSource.value
+  uploading.value = true
+  try {
+    const url = await props.uploadApi({
+      file: dataURLtoBlob(source),
+      filename: uploadFilename,
+      name: 'file'
+    })
+    emit('uploadSuccess', { source, data: url, filename: uploadFilename })
+    dialogVisible.value = false
+  } finally {
+    uploading.value = false
+  }
 }
 
-function openModal() {
+/** 打开：载入当前图片，清掉上一次的选择和预览 */
+function open() {
+  filename = ''
+  loadImage(props.src)
   dialogVisible.value = true
 }
 
-function closeModal() {
+function close() {
   dialogVisible.value = false
 }
 
-defineExpose({ openModal, closeModal })
+defineExpose({ open, close })
 </script>
 
 <template>
@@ -95,11 +140,14 @@ defineExpose({ openModal, closeModal })
         <div :class="`${prefixCls}-left`">
           <div :class="`${prefixCls}-cropper`">
             <CropperImage
-              v-if="src"
+              v-if="imageSrc"
+              :key="cropperKey"
               :circled="circled"
-              :src="src"
+              :crossorigin="imageSrc.startsWith('data:') ? undefined : 'anonymous'"
+              :src="imageSrc"
               height="300px"
               @cropend="handleCropend"
+              @cropend-error="handleCropendError"
               @ready="handleReady"
             />
           </div>
@@ -115,7 +163,7 @@ defineExpose({ openModal, closeModal })
             <el-space>
               <el-tooltip :content="t('cropper.btn_reset')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('reset')"
@@ -125,7 +173,7 @@ defineExpose({ openModal, closeModal })
               </el-tooltip>
               <el-tooltip :content="t('cropper.btn_rotate_left')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('rotate', -45)"
@@ -135,7 +183,7 @@ defineExpose({ openModal, closeModal })
               </el-tooltip>
               <el-tooltip :content="t('cropper.btn_rotate_right')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('rotate', 45)"
@@ -145,7 +193,7 @@ defineExpose({ openModal, closeModal })
               </el-tooltip>
               <el-tooltip :content="t('cropper.btn_scale_x')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('scaleX')"
@@ -155,7 +203,7 @@ defineExpose({ openModal, closeModal })
               </el-tooltip>
               <el-tooltip :content="t('cropper.btn_scale_y')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('scaleY')"
@@ -165,7 +213,7 @@ defineExpose({ openModal, closeModal })
               </el-tooltip>
               <el-tooltip :content="t('cropper.btn_zoom_in')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('zoom', 0.1)"
@@ -175,7 +223,7 @@ defineExpose({ openModal, closeModal })
               </el-tooltip>
               <el-tooltip :content="t('cropper.btn_zoom_out')" placement="bottom">
                 <el-button
-                  :disabled="!src"
+                  :disabled="!imageSrc"
                   size="small"
                   type="primary"
                   @click="handlerToolbar('zoom', -0.1)"
@@ -201,7 +249,10 @@ defineExpose({ openModal, closeModal })
         </div>
       </div>
       <template #footer>
-        <el-button type="primary" @click="handleOk">{{ t('cropper.okText') }}</el-button>
+        <el-button @click="close">{{ t('common.cancel') }}</el-button>
+        <el-button :loading="uploading" type="primary" @click="handleOk">
+          {{ t('cropper.okText') }}
+        </el-button>
       </template>
     </Dialog>
   </div>

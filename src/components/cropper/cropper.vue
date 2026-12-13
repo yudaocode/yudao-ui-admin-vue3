@@ -1,138 +1,127 @@
 <script lang="ts" setup>
-import { CSSProperties, PropType } from 'vue'
+import type { CSSProperties } from 'vue'
+import type { CropendResult, CropperImageProps } from './types'
 import Cropper from 'cropperjs'
-import { useDesign } from '@/hooks/web/useDesign'
 import { useDebounceFn } from '@vueuse/core'
+import { useDesign } from '@/hooks/web/useDesign'
 
-defineOptions({ name: 'Cropper' })
+defineOptions({ name: 'CropperImage' })
 
-const props = defineProps({
-  src: { type: String, default: '' },
-  alt: { type: String, default: '' },
-  circled: { type: Boolean, default: false },
-  realTimePreview: { type: Boolean, default: true },
-  // 只返回原图坐标、不生成裁剪图片；坐标按未旋转、未斜切的图片换算
-  coordinatesOnly: { type: Boolean, default: false },
-  aspectRatio: { type: Number, default: 1 },
-  transformable: { type: Boolean, default: true },
-  height: { type: String, default: '360px' },
-  crossorigin: {
-    type: String as PropType<'' | 'anonymous' | 'use-credentials' | undefined>,
-    default: undefined
-  },
-  imageStyle: { type: Object as PropType<CSSProperties>, default: () => ({}) },
-  options: { type: Object as PropType<Record<string, any>>, default: () => ({}) }
+const props = withDefaults(defineProps<CropperImageProps>(), {
+  src: '',
+  alt: '',
+  circled: false,
+  realTimePreview: true,
+  coordinatesOnly: false,
+  aspectRatio: 1,
+  transformable: true,
+  height: '360px',
+  crossorigin: undefined,
+  options: () => ({})
 })
 
-const emit = defineEmits(['cropend', 'ready', 'cropendError'])
+const emit = defineEmits<{
+  cropend: [result: CropendResult]
+  ready: [cropper: Cropper]
+  cropendError: []
+}>()
 const attrs = useAttrs()
 const imgElRef = ref<HTMLImageElement>()
 const containerRef = ref<HTMLElement>()
-const cropper = ref<Cropper>()
+const cropper = shallowRef<Cropper>() // 不做深层代理，保持实例原样以便比较和调用 DOM 方法
 
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('cropper-image')
-const debounceRealTimeCroppered = useDebounceFn(realTimeCroppered, 80)
+const debounceRealTimeCropped = useDebounceFn(realTimeCropped, 80)
 
-const getClass = computed(() => {
-  return [prefixCls, attrs.class]
-})
-const getWrapperStyle = computed((): CSSProperties => {
-  return { height: `${props.height}`.replace(/px/, '') + 'px' }
-})
+const getClass = computed(() => [prefixCls, attrs.class])
+const getWrapperStyle = computed((): CSSProperties => ({
+  height: `${`${props.height}`.replace(/px/, '')}px`
+}))
 
-onMounted(init)
-
-onUnmounted(() => {
-  cropper.value?.destroy()
-})
-
+/** 初始化裁剪器，图片加载完成后发出 ready */
 async function init() {
   const imgEl = unref(imgElRef)
   const containerEl = unref(containerRef)
   if (!imgEl || !containerEl) return
 
-  cropper.value = new Cropper(imgEl, {
-    container: containerEl,
-    ...props.options
-  })
+  const instance = new Cropper(imgEl, { container: containerEl, ...props.options })
+  cropper.value = instance
+  const cropperSelection = instance.getCropperSelection()
+  const cropperImage = instance.getCropperImage()
+  if (!cropperSelection || !cropperImage) return
 
-  // Wait for custom elements to be ready, then configure
-  await nextTick()
-  const cropperSelection = cropper.value.getCropperSelection()
-  const cropperImage = cropper.value.getCropperImage()
+  cropperSelection.initialCoverage = 0.5
+  cropperSelection.aspectRatio = props.aspectRatio
+  cropperSelection.movable = true
+  cropperSelection.resizable = true
+  cropperSelection.addEventListener('change', debounceRealTimeCropped)
 
-  if (cropperSelection) {
-    cropperSelection.initialCoverage = 0.5
-    cropperSelection.aspectRatio = props.aspectRatio
-    cropperSelection.movable = true
-    cropperSelection.resizable = true
-    cropperSelection.addEventListener('change', () => {
-      debounceRealTimeCroppered()
-    })
+  cropperImage.rotatable = props.transformable
+  cropperImage.scalable = props.transformable
+  cropperImage.skewable = props.transformable
+  cropperImage.translatable = props.transformable
+  cropperImage.addEventListener('transform', debounceRealTimeCropped)
+
+  // load 事件只发生在 Shadow DOM 内部的 img 上，不会冒泡到宿主元素，用 $ready 等待加载结果
+  try {
+    await cropperImage.$ready()
+  } catch {
+    emit('cropendError')
+    return
   }
-
-  if (cropperImage) {
-    cropperImage.rotatable = props.transformable
-    cropperImage.scalable = props.transformable
-    cropperImage.skewable = props.transformable
-    cropperImage.translatable = props.transformable
-    cropperImage.addEventListener('transform', () => {
-      debounceRealTimeCroppered()
-    })
-    // Emit ready once image loads
-    cropperImage.addEventListener('load', () => {
-      emit('ready', cropper.value)
-      realTimeCroppered()
-    })
-  }
+  // 等待期间组件已卸载或重新初始化时，不再发出旧实例的事件
+  if (cropper.value !== instance) return
+  emit('ready', instance)
+  realTimeCropped()
 }
 
-// Real-time display preview
-function realTimeCroppered() {
-  props.realTimePreview && croppered()
+/** 实时预览 */
+function realTimeCropped() {
+  if (props.realTimePreview) cropped()
 }
 
-// event: return base64 and width and height information after cropping
-async function croppered() {
-  if (!cropper.value) return
-
-  const selection = cropper.value.getCropperSelection()
+/** 导出裁剪结果：PNG dataURL 和原图坐标 */
+async function cropped() {
+  const selection = cropper.value?.getCropperSelection()
   if (!selection) return
 
   const imgInfo = getSourceImageCoordinates(selection)
-
   if (props.coordinatesOnly) {
     emit('cropend', { imgBase64: '', imgInfo })
     return
   }
 
+  let canvas: HTMLCanvasElement
   try {
-    let canvas = await selection.$toCanvas()
-    if (props.circled) {
-      canvas = getRoundedCanvas(canvas)
-    }
-    canvas.toBlob((blob) => {
-      if (!blob) return
-      const fileReader = new FileReader()
-      fileReader.readAsDataURL(blob)
-      fileReader.onloadend = (e) => {
-        emit('cropend', {
-          imgBase64: e.target?.result ?? '',
-          imgInfo
-        })
-      }
-      fileReader.onerror = () => {
-        emit('cropendError')
-      }
-    }, 'image/png')
+    canvas = await selection.$toCanvas()
   } catch {
-    // Selection may not be ready yet
+    // 跨域图片污染画布等导出失败时，保持上一次的预览
+    return
   }
+  // 弹窗关闭等导致选区为 0 尺寸时，没有可导出的内容
+  if (!canvas.width || !canvas.height) {
+    return
+  }
+  if (props.circled) {
+    canvas = getRoundedCanvas(canvas)
+  }
+  canvas.toBlob((blob) => {
+    if (!blob) return
+    const fileReader = new FileReader()
+    fileReader.onloadend = (e) => {
+      emit('cropend', { imgBase64: (e.target?.result as string) ?? '', imgInfo })
+    }
+    fileReader.onerror = () => emit('cropendError')
+    fileReader.readAsDataURL(blob)
+  }, 'image/png')
 }
 
-// 将选区坐标转换为原图坐标：取选区与图片的交集，无交集时返回空区域
-// 注意：按图片显示区域等比换算，适用于未旋转、未斜切的图片（缩放、平移不影响）
+/**
+ * 将选区坐标转换为原图坐标：取选区与图片的交集，无交集时返回空区域
+ *
+ * 按图片显示区域等比换算，适用于未旋转、未斜切的图片（缩放、平移不影响）
+ */
 function getSourceImageCoordinates(selection: HTMLElement) {
   const cropperImage = cropper.value?.getCropperImage()
   if (!cropperImage) return { x: 0, y: 0, width: 0, height: 0 }
@@ -166,7 +155,7 @@ function getSourceImageCoordinates(selection: HTMLElement) {
   }
 }
 
-// Get a circular picture canvas
+/** 生成圆形图片画布 */
 function getRoundedCanvas(sourceCanvas: HTMLCanvasElement) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')!
@@ -182,6 +171,13 @@ function getRoundedCanvas(sourceCanvas: HTMLCanvasElement) {
   context.fill()
   return canvas
 }
+
+onMounted(init)
+
+onUnmounted(() => {
+  cropper.value?.destroy()
+  cropper.value = undefined
+})
 </script>
 
 <template>
