@@ -32,7 +32,7 @@ defineExpose({ open })
     title="设备导入"
     :import-api="importDevice"
     :template-api="importDeviceTemplate"
-    template-file-name="设备导入模版.xls"
+    template-file-name="设备导入模板.xls"
     update-support-text="是否更新已经存在的设备数据"
     :format-result="formatResult"
     @success="emit('success')"

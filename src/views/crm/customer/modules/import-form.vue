@@ -47,7 +47,7 @@ defineExpose({ open })
     title="客户导入"
     :import-api="handleImport"
     :template-api="importCustomerTemplate"
-    template-file-name="客户导入模版.xls"
+    template-file-name="客户导入模板.xls"
     update-support-text="是否更新已经存在的客户数据（“客户名称”重复）"
     :format-result="formatResult"
     @success="emit('success')"

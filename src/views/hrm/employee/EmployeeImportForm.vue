@@ -26,11 +26,11 @@ function formatResult(result: HrmEmployeeImportRespVO) {
   const joinNames = (names: string[]) => names.map((name) => `< ${name} >`).join('')
   let text = '上传成功数量：' + result.createJobNumbers.length + ';'
   text += joinNames(result.createJobNumbers)
-  text += '更新成功数量：' + result.updateJobNumbers.length + ';'
+  text += '\n更新成功数量：' + result.updateJobNumbers.length + ';'
   text += joinNames(result.updateJobNumbers)
-  text += '跳过数量：' + result.skipJobNumbers.length + ';'
+  text += '\n跳过数量：' + result.skipJobNumbers.length + ';'
   text += joinNames(result.skipJobNumbers)
-  text += '更新失败数量：' + Object.keys(result.failureJobNumbers).length + ';'
+  text += '\n更新失败数量：' + Object.keys(result.failureJobNumbers).length + ';'
   return text + formatExcelImportFailures(result.failureJobNumbers)
 }
 

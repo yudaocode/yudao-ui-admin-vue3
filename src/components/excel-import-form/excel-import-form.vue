@@ -4,6 +4,8 @@ import type { UploadFile, UploadInstance, UploadRawFile } from 'element-plus'
 
 import type { ExcelImportApi, ExcelImportTemplateApi } from './types'
 
+import { ElMessageBox } from 'element-plus'
+
 import download from '@/utils/download'
 
 defineOptions({ name: 'ExcelImportForm' })
@@ -26,6 +28,7 @@ const props = withDefaults(
 const emit = defineEmits<{ success: [result: any] }>()
 
 const message = useMessage()
+const { t } = useI18n()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -56,13 +59,19 @@ async function submitForm() {
     // 提交请求：失败提示由请求层给出，保留已选文件便于重试
     const result = await props.importApi(file, updateSupport.value)
     const text = props.formatResult?.(result)
-    if (text) message.alert(text)
+    if (text) showResult(text)
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', result)
   } finally {
     formLoading.value = false
   }
+}
+
+/** 提示导入结果：按纯文本渲染，保留文案中的换行，长串在窄宽下也能折行 */
+function showResult(text: string) {
+  const content = h('div', { style: 'white-space: pre-wrap; overflow-wrap: anywhere' }, text)
+  ElMessageBox.alert(content, t('common.confirmTitle'))
 }
 
 /** 选择文件：只接受 xls、xlsx，超出大小上限的文件直接移除 */

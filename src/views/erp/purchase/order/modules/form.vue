@@ -121,7 +121,7 @@ function handleImport() {
 /** 拼接明细导入结果，失败原因最多展示 10 条 */
 function formatImportItemsResult(result: ErpImportRespVO) {
   let text = '成功解析明细：' + result.rows.length + ' 条；'
-  text += '失败数量：' + Object.keys(result.failureNames).length + ' 条;'
+  text += '\n失败数量：' + Object.keys(result.failureNames).length + ' 条;'
   return text + formatExcelImportFailures(result.failureNames, 10)
 }
 

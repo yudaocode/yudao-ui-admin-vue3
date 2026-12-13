@@ -32,7 +32,7 @@ defineExpose({ open })
     title="用户导入"
     :import-api="importUser"
     :template-api="importUserTemplate"
-    template-file-name="用户导入模版.xls"
+    template-file-name="用户导入模板.xls"
     update-support-text="是否更新已经存在的用户数据"
     :format-result="formatResult"
     @success="emit('success')"
