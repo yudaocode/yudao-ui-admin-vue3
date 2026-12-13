@@ -7,7 +7,7 @@ import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 
 import { deleteItem, exportItem, getItemPage } from '@/api/wms/md/item'
 import download from '@/utils/download'
-import { isNullOrUnDef } from '@/utils'
+import { isNullOrUndefined } from '@/utils'
 import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
 
 import { ItemBrandSelect } from './brand/components'
@@ -241,20 +241,20 @@ onMounted(handleRefresh)
           </el-table-column>
           <el-table-column label="金额(元)" min-width="140">
             <template #default="scope">
-              <div v-if="!isNullOrUnDef(scope.row.costPrice)">
+              <div v-if="!isNullOrUndefined(scope.row.costPrice)">
                 成本价：{{ formatPrice(scope.row.costPrice) }}
               </div>
-              <div v-if="!isNullOrUnDef(scope.row.sellingPrice)">
+              <div v-if="!isNullOrUndefined(scope.row.sellingPrice)">
                 销售价：{{ formatPrice(scope.row.sellingPrice) }}
               </div>
             </template>
           </el-table-column>
           <el-table-column label="重量(kg)" min-width="140">
             <template #default="scope">
-              <div v-if="!isNullOrUnDef(scope.row.netWeight)">
+              <div v-if="!isNullOrUndefined(scope.row.netWeight)">
                 净重：{{ formatWeight(scope.row.netWeight) }}
               </div>
-              <div v-if="!isNullOrUnDef(scope.row.grossWeight)">
+              <div v-if="!isNullOrUndefined(scope.row.grossWeight)">
                 毛重：{{ formatWeight(scope.row.grossWeight) }}
               </div>
             </template>

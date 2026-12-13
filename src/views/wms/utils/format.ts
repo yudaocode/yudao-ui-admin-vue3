@@ -2,7 +2,7 @@
  * WMS 展示格式化和表单配置
  */
 
-import { isNullOrUnDef } from '@/utils'
+import { isNullOrUndefined } from '@/utils'
 
 type DecimalValue = number | string | null | undefined
 
@@ -17,7 +17,7 @@ export const DIMENSION_PRECISION = 1
 
 /** 转换成有限小数，空值、空串和非法值返回 undefined */
 function toFiniteDecimal(value: DecimalValue) {
-  if (isNullOrUnDef(value)) {
+  if (isNullOrUndefined(value)) {
     return undefined
   }
   if (typeof value === 'string' && value.trim() === '') {
@@ -115,13 +115,13 @@ export function formatDimensionText(
   width?: number | string | null,
   height?: number | string | null
 ) {
-  if (!isNullOrUnDef(length) && !isNullOrUnDef(width) && !isNullOrUnDef(height)) {
+  if (!isNullOrUndefined(length) && !isNullOrUndefined(width) && !isNullOrUndefined(height)) {
     return [formatDimension(length), formatDimension(width), formatDimension(height)].join(' * ')
   }
   return [
-    !isNullOrUnDef(length) ? `长：${formatDimension(length)}` : undefined,
-    !isNullOrUnDef(width) ? `宽：${formatDimension(width)}` : undefined,
-    !isNullOrUnDef(height) ? `高：${formatDimension(height)}` : undefined
+    !isNullOrUndefined(length) ? `长：${formatDimension(length)}` : undefined,
+    !isNullOrUndefined(width) ? `宽：${formatDimension(width)}` : undefined,
+    !isNullOrUndefined(height) ? `高：${formatDimension(height)}` : undefined
   ]
     .filter(Boolean)
     .join(' ')

@@ -5,7 +5,7 @@ import type { JsonParamsInputType } from '@/views/iot/utils/constants'
 import { useVModel } from '@vueuse/core'
 import { InfoFilled } from '@element-plus/icons-vue'
 
-import { isEmptyVal } from '@/utils'
+import { isBlankValue } from '@/utils'
 import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 import {
   JSON_PARAMS_INPUT_CONSTANTS,
@@ -170,7 +170,7 @@ function handleParamsChange() {
       // 验证必填参数
       for (const param of paramsList.value) {
         const value = parsed[param.identifier]
-        if (param.required && isEmptyVal(value)) {
+        if (param.required && isBlankValue(value)) {
           jsonError.value = JSON_PARAMS_INPUT_CONSTANTS.PARAM_REQUIRED_ERROR(param.name)
           return
         }

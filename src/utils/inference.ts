@@ -2,16 +2,8 @@
 
 const toString = Object.prototype.toString
 
-export const is = (val: unknown, type: string) => {
+const is = (val: unknown, type: string) => {
   return toString.call(val) === `[object ${type}]`
-}
-
-export const isDef = <T = unknown>(val?: T): val is T => {
-  return typeof val !== 'undefined'
-}
-
-export const isUnDef = <T = unknown>(val?: T): val is T => {
-  return !isDef(val)
 }
 
 /** 是否为非 null 对象，数组、Date 等也算对象；普通对象用 isPlainObject */
@@ -48,25 +40,13 @@ export const isDate = (val: unknown): val is Date => {
   return is(val, 'Date')
 }
 
-export const isNull = (val: unknown): val is null => {
-  return val === null
-}
-
-export const isNullAndUnDef = (val: unknown): val is null | undefined => {
-  return isUnDef(val) && isNull(val)
-}
-
-export const isNullOrUnDef = (val: unknown): val is null | undefined => {
-  return isUnDef(val) || isNull(val)
+export const isNullOrUndefined = (val: unknown): val is null | undefined => {
+  return val === undefined || val === null
 }
 
 /** 是否为有限数字，NaN、Infinity 不算 */
 export const isNumber = (val: unknown): val is number => {
   return typeof val === 'number' && Number.isFinite(val)
-}
-
-export const isPromise = <T = any>(val: unknown): val is Promise<T> => {
-  return is(val, 'Promise') && isObject(val) && isFunction(val.then) && isFunction(val.catch)
 }
 
 export const isString = (val: unknown): val is string => {
@@ -81,25 +61,7 @@ export const isBoolean = (val: unknown): val is boolean => {
   return typeof val === 'boolean'
 }
 
-export const isRegExp = (val: unknown): val is RegExp => {
-  return is(val, 'RegExp')
-}
-
-export const isWindow = (val: any): val is Window => {
-  return typeof window !== 'undefined' && is(val, 'Window')
-}
-
-export const isElement = (val: unknown): val is Element => {
-  return isObject(val) && !!val.tagName
-}
-
-export const isMap = (val: unknown): val is Map<any, any> => {
-  return is(val, 'Map')
-}
-
-export const isServer = typeof window === 'undefined'
-
-export const isClient = !isServer
+export const isClient = typeof window !== 'undefined'
 
 /** 是否为 http、https 绝对地址 */
 export const isHttpUrl = (url?: string): boolean => {
@@ -120,12 +82,7 @@ export const isDark = (): boolean => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-// 是否是图片链接
-export const isImgPath = (path: string): boolean => {
-  return /(https?:\/\/|data:image\/).*?\.(png|jpg|jpeg|gif|svg|webp|ico)/gi.test(path)
-}
-
 /** 是否为空值：只认 ''、null、undefined */
-export const isEmptyVal = (value?: unknown): value is '' | null | undefined => {
+export const isBlankValue = (value?: unknown): value is '' | null | undefined => {
   return value === '' || value === null || value === undefined
 }

@@ -4,7 +4,7 @@ import type {
   IotSceneRuleTrigger,
   IotSceneRuleTriggerCondition
 } from '@/api/iot/rule/scene'
-import { isEmptyVal } from '@/utils'
+import { isBlankValue } from '@/utils'
 import { isValidQuartzCron } from '@/utils/cron'
 import {
   IotRuleSceneActionTypeEnum,
@@ -101,7 +101,7 @@ export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number)
       if (!trigger.operator) {
         return `触发器 ${index + 1}: 操作符不能为空`
       }
-      if (isEmptyVal(trigger.value)) {
+      if (isBlankValue(trigger.value)) {
         return `触发器 ${index + 1}: 设备状态不能为空`
       }
       return null
@@ -119,7 +119,7 @@ export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number)
       if (!trigger.operator) {
         return `触发器 ${index + 1}: 操作符不能为空`
       }
-      if (isEmptyVal(trigger.value)) {
+      if (isBlankValue(trigger.value)) {
         return `触发器 ${index + 1}: 参数值不能为空`
       }
     }
@@ -220,7 +220,7 @@ function createCurrentTimeParamRule(getOperator: () => string | undefined): Form
         return Promise.resolve()
       }
 
-      if (isEmptyVal(value)) {
+      if (isBlankValue(value)) {
         return Promise.reject(new Error('请填写时间值'))
       }
 
@@ -273,7 +273,7 @@ export function validateTriggerCondition(
     if (!condition.operator) {
       return `${path}: 操作符不能为空`
     }
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}: 设备状态不能为空`
     }
     return null
@@ -287,7 +287,7 @@ export function validateTriggerCondition(
     if (!condition.operator) {
       return `${path}: 操作符不能为空`
     }
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}: 比较值不能为空`
     }
     return null
@@ -303,7 +303,7 @@ export function validateTriggerCondition(
       return null
     }
 
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}: 时间值不能为空`
     }
 
