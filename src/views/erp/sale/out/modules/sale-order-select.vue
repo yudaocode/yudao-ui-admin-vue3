@@ -7,7 +7,8 @@ import type { ErpSaleOrderPageReqVO, ErpSaleOrderRespVO } from '@/api/erp/sale/o
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSaleOrderPage } from '@/api/erp/sale/order'
-import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { erpPriceTableColumnFormatter } from '@/utils'
+import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'ErpSaleOrderOutEnableList' })

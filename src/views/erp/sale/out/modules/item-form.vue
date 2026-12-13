@@ -6,12 +6,8 @@ import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-  getSumValue
-} from '@/utils'
+import { erpPriceInputFormatter, erpPriceMultiply, getSumValue } from '@/utils'
+import { erpCountInputFormatter } from '@/views/erp/utils/format'
 
 const props = defineProps<{
   items: any[]

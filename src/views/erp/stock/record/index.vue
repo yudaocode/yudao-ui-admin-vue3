@@ -7,7 +7,7 @@ import type { ErpStockRecordPageReqVO, ErpStockRecordRespVO } from '@/api/erp/st
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStockRecord, getStockRecordPage } from '@/api/erp/stock/record'
-import { erpCountTableColumnFormatter } from '@/utils'
+import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'

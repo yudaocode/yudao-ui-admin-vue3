@@ -6,12 +6,8 @@ import type { SaleOrderItemVO } from '@/api/erp/sale/order'
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getStockCount } from '@/api/erp/stock/stock'
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-  getSumValue
-} from '@/utils'
+import { erpPriceInputFormatter, erpPriceMultiply, getSumValue } from '@/utils'
+import { erpCountInputFormatter } from '@/views/erp/utils/format'
 
 const props = defineProps<{
   items: any[]

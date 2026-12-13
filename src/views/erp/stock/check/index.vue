@@ -14,7 +14,8 @@ import {
   updateStockCheckStatus
 } from '@/api/erp/stock/check'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { erpPriceTableColumnFormatter } from '@/utils'
+import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'

@@ -7,7 +7,7 @@ import type { ErpStockPageReqVO, ErpStockRespVO } from '@/api/erp/stock/stock'
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStock, getStockPage } from '@/api/erp/stock/stock'
-import { erpCountTableColumnFormatter } from '@/utils'
+import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import download from '@/utils/download'
 import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 

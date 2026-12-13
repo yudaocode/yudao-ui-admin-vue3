@@ -7,7 +7,8 @@ import type { ErpPurchaseOrderPageReqVO, ErpPurchaseOrderRespVO } from '@/api/er
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseOrderPage } from '@/api/erp/purchase/order'
-import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { erpPriceTableColumnFormatter } from '@/utils'
+import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { dateFormatter2 } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseOrderReturnEnableList' })

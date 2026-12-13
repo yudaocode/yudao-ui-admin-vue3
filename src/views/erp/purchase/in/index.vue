@@ -18,11 +18,8 @@ import {
 } from '@/api/erp/purchase/in'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
-import {
-  erpCountTableColumnFormatter,
-  erpPriceInputFormatter,
-  erpPriceTableColumnFormatter
-} from '@/utils'
+import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
