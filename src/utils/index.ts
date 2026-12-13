@@ -1,4 +1,4 @@
-export * from './dom'
+export * from './css-variables'
 export * from './format-number'
 export * from './id'
 export * from './inference'
