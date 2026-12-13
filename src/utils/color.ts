@@ -37,7 +37,7 @@ export const hexToRGB = (hex: string, opacity?: number) => {
   return sHex
 }
 
-export const colorIsDark = (color: string) => {
+export const isDarkColor = (color: string) => {
   if (!isHexColor(color)) return
   const [r, g, b] = hexToRGB(color)
     .replace(/(?:\(|\)|rgb|RGB)*/g, '')
