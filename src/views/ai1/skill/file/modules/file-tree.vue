@@ -3,6 +3,8 @@ import type { AllowDropFunction, AllowDropType, NodeDropType, TreeInstance } fro
 
 import type { AiSkillFileRespVO } from '@/api/ai1/skill'
 
+import { ElMessageBox } from 'element-plus'
+
 import { handleTree } from '@/utils/tree'
 import {
   createSkillFile,

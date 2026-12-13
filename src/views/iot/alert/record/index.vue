@@ -7,6 +7,8 @@ import type { IotAlertRecordPageReqVO, IotAlertRecordRespVO } from '@/api/iot/al
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
+import { ElMessageBox } from 'element-plus'
+
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { getAlertRecordPage, processAlertRecord } from '@/api/iot/alert/record'
 import { getSimpleDeviceList } from '@/api/iot/device/device'

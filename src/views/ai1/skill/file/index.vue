@@ -2,7 +2,9 @@
 <script setup lang="ts">
 import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai1/skill'
 
-import { parseId } from '@/utils/id'
+import { ElMessageBox } from 'element-plus'
+
+import { parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getSkill } from '@/api/ai1/skill'
 

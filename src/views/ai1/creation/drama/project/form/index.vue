@@ -2,7 +2,9 @@
 <script setup lang="ts">
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 
-import { parseId } from '@/utils/id'
+import { ElMessageBox } from 'element-plus'
+
+import { parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE, AiDramaStepEnum } from '@/utils/constants'

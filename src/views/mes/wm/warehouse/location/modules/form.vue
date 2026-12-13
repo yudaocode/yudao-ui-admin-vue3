@@ -8,6 +8,8 @@ import type {
   MesWmWarehouseLocationSaveReqVO
 } from '@/api/mes/wm/warehouse/location'
 
+import { ElMessageBox } from 'element-plus'
+
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { getSimpleWarehouseList } from '@/api/mes/wm/warehouse'
 import {
