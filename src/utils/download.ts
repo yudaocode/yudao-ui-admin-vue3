@@ -134,7 +134,7 @@ export function downloadFileFromBlobPart({
 /**
  * @description: base64 to blob
  */
-export function dataURLtoBlob(base64Buf: string): Blob {
+export function dataUrlToBlob(base64Buf: string): Blob {
   const arr = base64Buf.split(',')
   const typeItem = arr[0]
   const dataItem = arr[1]
