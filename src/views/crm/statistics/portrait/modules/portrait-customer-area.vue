@@ -9,7 +9,7 @@ import type {
 import { getCustomerArea } from '@/api/crm/statistics/portrait'
 import china from '@/assets/map/json/china.json'
 import echarts from '@/plugins/echarts'
-import { areaReplace } from '@/utils'
+import { stripAreaSuffix } from '@/utils'
 
 defineOptions({ name: 'PortraitCustomerArea' })
 
@@ -91,7 +91,7 @@ async function loadData() {
   areaStatisticsList.value = areaList.map((item: CrmStatisticCustomerAreaRespVO) => {
     return {
       ...item,
-      areaName: areaReplace(item.areaName)
+      areaName: stripAreaSuffix(item.areaName)
     }
   })
   buildLeftMap()

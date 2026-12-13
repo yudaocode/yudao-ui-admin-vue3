@@ -6,7 +6,7 @@ import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getProcessDefinitionList as getProcessDefinitionListApi } from '@/api/bpm/definition'
 import { getProcessInstance } from '@/api/bpm/process-instance'
-import { groupBy, subString } from '@/utils'
+import { groupBy, truncate } from '@/utils'
 
 import ProcessDefinitionDetail from './modules/form.vue'
 
@@ -255,7 +255,7 @@ onMounted(getList)
                         />
                         <div v-else class="flow-icon">
                           <span style="font-size: 12px; color: #fff">
-                            {{ subString(definition.name, 0, 2) }}
+                            {{ truncate(definition.name, 0, 2) }}
                           </span>
                         </div>
                         <el-text class="!ml-10px" size="large">{{ definition.name }}</el-text>

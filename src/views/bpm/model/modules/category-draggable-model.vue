@@ -2,7 +2,7 @@
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 
 import { useDebounceFn } from '@vueuse/core'
-import { cloneDeep, isEqual, subString } from '@/utils'
+import { cloneDeep, isEqual, truncate } from '@/utils'
 import Sortable from 'sortablejs'
 
 import { deleteCategory, getCategory, updateCategory } from '@/api/bpm/category'
@@ -477,7 +477,7 @@ watchEffect(() => {
               </el-tooltip>
               <el-image v-if="row.icon" :src="row.icon" class="h-38px w-38px mr-10px rounded" />
               <div v-else class="flow-icon">
-                <span style="font-size: 12px; color: #fff">{{ subString(row.name, 0, 2) }}</span>
+                <span style="font-size: 12px; color: #fff">{{ truncate(row.name, 0, 2) }}</span>
               </div>
               {{ row.name }}
             </div>

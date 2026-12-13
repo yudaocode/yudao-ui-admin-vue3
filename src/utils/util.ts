@@ -116,13 +116,13 @@ export function trim(str: string) {
 }
 
 /**
- * 截取字符串
+ * 截断字符串：长度超过 end 时取 [start, end) 区间，否则原样返回
  *
  * @param str 字符串
  * @param start 开始位置
  * @param end 结束位置
  */
-export function subString(str: string, start: number, end: number) {
+export function truncate(str: string, start: number, end: number) {
   if (str.length > end) {
     return str.slice(start, end)
   }
@@ -142,11 +142,11 @@ export function escapeHtml(text: string): string {
 }
 
 /**
- * 适配 echarts map 的地名
+ * 去掉地区名称的「省」「自治区」等行政区后缀，适配 echarts map 的地名
  *
  * @param areaName 地区名称
  */
-export function areaReplace(areaName: string) {
+export function stripAreaSuffix(areaName: string) {
   if (!areaName) {
     return areaName
   }

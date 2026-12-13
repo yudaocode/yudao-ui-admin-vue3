@@ -19,7 +19,7 @@ import {
 import china from '@/assets/map/json/china.json'
 import { CardTitle, SummaryCard } from '@/components/card'
 import echarts from '@/plugins/echarts'
-import { areaReplace, fenToYuan, fenToYuanNumber, fenToYuanFormat } from '@/utils'
+import { stripAreaSuffix, fenToYuan, fenToYuanNumber, fenToYuanFormat } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -129,7 +129,7 @@ async function loadMemberAreaStatisticsList() {
   areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => {
     return {
       ...item,
-      areaName: areaReplace(item.areaName)
+      areaName: stripAreaSuffix(item.areaName)
     }
   })
   let min = 0
