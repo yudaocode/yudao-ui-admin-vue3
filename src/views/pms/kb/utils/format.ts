@@ -1,8 +1,6 @@
-import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
+import { DICT_TYPE, PmsKnowledgeDocumentStatus, PmsKnowledgeObjectType } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatFileSize } from '@/utils/file'
-
-import { PmsKnowledgeDocumentStatus } from './constants'
 
 /** 格式化知识对象类型名称 */
 export function getKnowledgeObjectTypeName(type: number) {

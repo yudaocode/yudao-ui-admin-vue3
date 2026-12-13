@@ -9,7 +9,7 @@ import {
   getKnowledgeGroup,
   updateKnowledgeGroup
 } from '@/api/pms/kb/library/group'
-import { PmsKnowledgeGroupType } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeGroupType } from '@/utils/constants'
 
 /** 分组表单数据：提交时沿用原有载荷，额外携带 sort、type（后端忽略） */
 type KnowledgeGroupFormData = PmsKnowledgeGroupSaveReqVO & { sort?: number; type?: number }

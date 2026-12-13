@@ -1,18 +1,5 @@
 import { PmsProjectType, PmsWorkItemType } from '@/utils/constants'
 
-/** PMS 项目优先级 */
-export const PmsProjectLevel = {
-  NORMAL: 3
-} as const
-
-/** PMS 项目成员权限级别 */
-export const PmsProjectMemberLevel = {
-  OWNER: 1,
-  ADMIN: 2,
-  WRITE: 3,
-  READ: 4
-} as const
-
 /** PMS 工作台页签 */
 export const PmsWorkbenchTab = {
   ALL: 'all',

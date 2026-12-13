@@ -5,8 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsProjectSaveReqVO } from '@/api/pms/pm/project'
 
 import { createProject, getProject, updateProject } from '@/api/pms/pm/project'
-import { PmsProjectType } from '@/utils/constants'
-import { PmsProjectLevel } from '@/views/pms/pm/utils/constants'
+import { PmsProjectLevel, PmsProjectType } from '@/utils/constants'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsProjectForm' })

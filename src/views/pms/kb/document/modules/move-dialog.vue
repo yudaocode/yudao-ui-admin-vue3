@@ -11,8 +11,8 @@ import type {
 
 import { moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'
+import { PmsKnowledgeRootId } from '@/utils/constants'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
-import { PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
 import { canManageKnowledgeContent } from '@/views/pms/kb/utils/permission'
 
 interface TargetOption {

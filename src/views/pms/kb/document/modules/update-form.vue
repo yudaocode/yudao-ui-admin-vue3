@@ -4,8 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsKnowledgeDocumentUpdateReqVO } from '@/api/pms/kb/content/document'
 
 import { getKnowledgeDocument, updateKnowledgeDocument } from '@/api/pms/kb/content/document'
-import { PmsKnowledgeDocumentType } from '@/utils/constants'
-import { PmsKnowledgeUploadFileSize } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeDocumentType, PmsKnowledgeUploadFileSize } from '@/utils/constants'
 
 import KnowledgeDocumentLabelSelect from './document-label-select.vue'
 

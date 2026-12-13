@@ -4,12 +4,12 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PmsKnowledgeDocumentCreateReqVO } from '@/api/pms/kb/content/document'
 
 import { createKnowledgeDocument } from '@/api/pms/kb/content/document'
-import { PmsKnowledgeDocumentType } from '@/utils/constants'
 import {
+  PmsKnowledgeDocumentType,
   PmsKnowledgeRootId,
   PmsKnowledgeUploadFileSize,
   PmsKnowledgeUploadFileTypes
-} from '@/views/pms/kb/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'PmsKnowledgeFileUploadForm' })
 const emit = defineEmits<{ success: [] }>()

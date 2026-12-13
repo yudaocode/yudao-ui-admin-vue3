@@ -10,7 +10,7 @@ import {
   getKnowledgeGroupList,
   updateKnowledgeGroupSort
 } from '@/api/pms/kb/library/group'
-import { PmsKnowledgeGroupType } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeGroupType } from '@/utils/constants'
 
 import KnowledgeGroupForm from './group-form.vue'
 

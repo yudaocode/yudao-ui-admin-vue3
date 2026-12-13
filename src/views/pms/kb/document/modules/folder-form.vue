@@ -9,7 +9,7 @@ import {
   getKnowledgeFolder,
   updateKnowledgeFolder
 } from '@/api/pms/kb/content/folder'
-import { PmsKnowledgeRootId } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeRootId } from '@/utils/constants'
 
 defineOptions({ name: 'PmsKnowledgeFolderForm' })
 const emit = defineEmits<{ success: [] }>()

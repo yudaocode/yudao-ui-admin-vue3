@@ -5,7 +5,7 @@ import {
   getKnowledgeLibraryMemberList,
   updateKnowledgeLibraryMemberList
 } from '@/api/pms/kb/library/member'
-import { PmsKnowledgeLibraryMemberLevel } from '@/views/pms/kb/utils/constants'
+import { PmsKnowledgeLibraryMemberLevel } from '@/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectV2 } from '@/views/system/user/components'
 
