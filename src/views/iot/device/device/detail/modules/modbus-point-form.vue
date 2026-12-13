@@ -13,15 +13,17 @@ import {
   getDeviceModbusPoint,
   updateDeviceModbusPoint
 } from '@/api/iot/device/modbus/point'
-import { DICT_TYPE, CommonStatusEnum, IoTThingModelTypeEnum } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import {
-  getByteOrderOptions,
+  CommonStatusEnum,
+  DICT_TYPE,
+  IoTThingModelTypeEnum,
   ModbusFunctionCodeEnum,
   ModbusFunctionCodeOptions,
   ModbusRawDataTypeEnum,
   ModbusRawDataTypeOptions
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { getByteOrderOptions } from '@/views/iot/utils/constants'
 
 defineOptions({ name: 'DeviceModbusPointForm' })
 

@@ -10,13 +10,13 @@ import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { getDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
 import { deleteDeviceOpcUaPoint, getDeviceOpcUaPointPage } from '@/api/iot/device/opcua/point'
-import { DICT_TYPE } from '@/utils/constants'
 import {
+  DICT_TYPE,
   OpcUaAuthTypeEnum,
   OpcUaAuthTypeOptions,
   OpcUaCollectModeOptions,
   OpcUaSecurityModeEnum
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
 import DeviceOpcUaConfigForm from './opcua-config-form.vue'
 import DeviceOpcUaPointForm from './opcua-point-form.vue'
 

@@ -4,12 +4,11 @@ import type { IotSceneRuleTrigger, IotSceneRuleTriggerCondition } from '@/api/io
 import { useVModel } from '@vueuse/core'
 
 import { CronTab } from '@/components/cron-tab'
-import { IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
 import {
-  getTriggerTypeLabel,
   IotRuleSceneTriggerConditionParameterOperatorEnum,
-  isDeviceTrigger
-} from '@/views/iot/utils/constants'
+  IotRuleSceneTriggerTypeEnum
+} from '@/utils/constants'
+import { getTriggerTypeLabel, isDeviceTrigger } from '@/views/iot/utils/constants'
 
 import DeviceTriggerConfig from '../configs/device-trigger-config.vue'
 import TimerConditionGroupConfig from '../configs/timer-condition-group-config.vue'

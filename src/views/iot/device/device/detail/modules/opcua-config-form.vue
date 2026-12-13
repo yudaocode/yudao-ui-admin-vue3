@@ -8,15 +8,16 @@ import type {
 } from '@/api/iot/device/opcua/config'
 
 import { saveDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import {
+  CommonStatusEnum,
+  DICT_TYPE,
   OpcUaAuthTypeEnum,
   OpcUaAuthTypeOptions,
   OpcUaSecurityModeEnum,
   OpcUaSecurityModeOptions,
   OpcUaSecurityPolicyOptions
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'DeviceOpcUaConfigForm' })
 

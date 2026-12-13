@@ -5,8 +5,10 @@ import { nextTick } from 'vue'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotRuleSceneTriggerConditionTypeEnum } from '@/utils/constants'
-import { IotRuleSceneTriggerConditionParameterOperatorEnum } from '@/views/iot/utils/constants'
+import {
+  IotRuleSceneTriggerConditionParameterOperatorEnum,
+  IotRuleSceneTriggerConditionTypeEnum
+} from '@/utils/constants'
 
 import ConditionConfig from './condition-config.vue'
 

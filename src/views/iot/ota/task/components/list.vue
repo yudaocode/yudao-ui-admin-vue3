@@ -2,9 +2,8 @@
 import type { IotOtaTaskPageReqVO, IotOtaTaskRespVO } from '@/api/iot/ota/task'
 
 import { cancelOtaTask, getOtaTaskPage } from '@/api/iot/ota/task'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, IoTOtaTaskStatusEnum } from '@/utils/constants'
 import { dateFormatter } from '@/utils/date'
-import { IoTOtaTaskStatusEnum } from '@/views/iot/utils/constants'
 
 import OtaTaskDetail from './detail.vue'
 import OtaTaskForm from './form.vue'

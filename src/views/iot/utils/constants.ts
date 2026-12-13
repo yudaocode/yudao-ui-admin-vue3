@@ -7,6 +7,8 @@ import {
   IotRuleSceneActionTypeEnum,
   IotRuleSceneTriggerConditionTypeEnum,
   IotRuleSceneTriggerTypeEnum,
+  ModbusByteOrder16Options,
+  ModbusByteOrder32Options,
   triggerTypeOptions
 } from '@/utils/constants'
 
@@ -15,22 +17,10 @@ export const IOT_PROVIDE_KEY = {
   PRODUCT: 'IOT_PRODUCT'
 }
 
-/** IoT 告警接收方式枚举，与后端 IotAlertReceiveTypeEnum 保持一致 */
-export const IotAlertReceiveTypeEnum = {
-  SMS: 1, // 短信
-  MAIL: 2, // 邮箱
-  NOTIFY: 3 // 站内信
-} as const
 export const getThingModelServiceCallTypeLabel = (value: string): string | undefined =>
   Object.values(IoTThingModelServiceCallTypeEnum).find((type) => type.value === value)?.label
 export const getEventTypeLabel = (value: string): string | undefined =>
   Object.values(IoTThingModelEventTypeEnum).find((type) => type.value === value)?.label
-
-// IoT 产品物模型参数是输入参数还是输出参数
-export const IoTThingModelParamDirectionEnum = {
-  INPUT: 'input', // 输入参数
-  OUTPUT: 'output' // 输出参数
-} as const
 
 /** 获取访问模式标签 */
 export const getAccessModeLabel = (value: string): string => {
@@ -102,34 +92,6 @@ export const THING_MODEL_GROUP_LABELS = {
   SERVICE: '设备服务'
 } as const
 
-// IoT OTA 任务设备范围枚举
-export const IoTOtaTaskDeviceScopeEnum = {
-  ALL: {
-    label: '全部设备',
-    value: 1
-  },
-  SELECT: {
-    label: '指定设备',
-    value: 2
-  }
-} as const
-
-// IoT OTA 任务状态枚举
-export const IoTOtaTaskStatusEnum = {
-  IN_PROGRESS: {
-    label: '进行中',
-    value: 10
-  },
-  END: {
-    label: '已结束',
-    value: 20
-  },
-  CANCELED: {
-    label: '已取消',
-    value: 30
-  }
-} as const
-
 /** 判断是否为设备触发器类型 */
 export const isDeviceTrigger = (type: number): boolean => {
   const deviceTriggerTypes = [
@@ -167,22 +129,6 @@ export const getActionTypeLabel = (type: number): string => {
   return option?.label || '未知类型'
 }
 
-/** IoT 场景联动触发条件参数操作符枚举 */
-export const IotRuleSceneTriggerConditionParameterOperatorEnum = {
-  EQUALS: { name: '等于', value: '=' }, // 等于
-  NOT_EQUALS: { name: '不等于', value: '!=' }, // 不等于
-  GREATER_THAN: { name: '大于', value: '>' }, // 大于
-  GREATER_THAN_OR_EQUALS: { name: '大于等于', value: '>=' }, // 大于等于
-  LESS_THAN: { name: '小于', value: '<' }, // 小于
-  LESS_THAN_OR_EQUALS: { name: '小于等于', value: '<=' }, // 小于等于
-  IN: { name: '在...之中', value: 'in' }, // 在...之中
-  NOT_IN: { name: '不在...之中', value: 'not in' }, // 不在...之中
-  BETWEEN: { name: '在...之间', value: 'between' }, // 在...之间
-  NOT_BETWEEN: { name: '不在...之间', value: 'not between' }, // 不在...之间
-  LIKE: { name: '字符串匹配', value: 'like' }, // 字符串匹配
-  NOT_NULL: { name: '非空', value: 'not null' } // 非空
-} as const
-
 /** 获取条件类型选项 */
 export const getConditionTypeOptions = () => [
   {
@@ -198,53 +144,6 @@ export const getConditionTypeOptions = () => [
     label: '当前时间'
   }
 ]
-
-/** 设备状态枚举 - 统一的设备状态管理 */
-export const IoTDeviceStatusEnum = {
-  // 在线状态
-  ONLINE: {
-    label: '在线',
-    value: '1',
-    tagType: 'success'
-  },
-  OFFLINE: {
-    label: '离线',
-    value: '2',
-    tagType: 'danger'
-  },
-  // 启用状态
-  ENABLED: {
-    label: '正常',
-    value: 0,
-    value2: 'enabled',
-    tagType: 'success'
-  },
-  DISABLED: {
-    label: '禁用',
-    value: 1,
-    value2: 'disabled',
-    tagType: 'danger'
-  },
-  // 激活状态
-  ACTIVATED: {
-    label: '已激活',
-    value2: 'activated',
-    tagType: 'success'
-  },
-  NOT_ACTIVATED: {
-    label: '未激活',
-    value2: 'not_activated',
-    tagType: 'info'
-  }
-} as const
-
-/** 设备选择器特殊选项 */
-export const DEVICE_SELECTOR_OPTIONS = {
-  ALL_DEVICES: {
-    id: 0,
-    deviceName: '全部设备'
-  }
-} as const
 
 /** 获取触发器类型标签 */
 export const getTriggerTypeLabel = (type: number): string => {
@@ -361,74 +260,6 @@ export const JSON_PARAMS_EXAMPLE_VALUES = {
   DEFAULT: { display: '""', value: '' }
 } as const
 
-// ========== Modbus 通用常量 ==========
-
-/** Modbus 模式枚举 */
-export const ModbusModeEnum = {
-  POLLING: 1, // 云端轮询
-  ACTIVE_REPORT: 2 // 主动上报
-} as const
-
-/** Modbus 帧格式枚举 */
-export const ModbusFrameFormatEnum = {
-  MODBUS_TCP: 1, // Modbus TCP
-  MODBUS_RTU: 2 // Modbus RTU
-} as const
-
-/** Modbus 功能码枚举 */
-export const ModbusFunctionCodeEnum = {
-  READ_COILS: 1, // 读线圈
-  READ_DISCRETE_INPUTS: 2, // 读离散输入
-  READ_HOLDING_REGISTERS: 3, // 读保持寄存器
-  READ_INPUT_REGISTERS: 4 // 读输入寄存器
-} as const
-
-/** Modbus 功能码选项 */
-export const ModbusFunctionCodeOptions = [
-  { value: 1, label: '01 - 读线圈 (Coils)', description: '可读写布尔值' },
-  { value: 2, label: '02 - 读离散输入 (Discrete Inputs)', description: '只读布尔值' },
-  { value: 3, label: '03 - 读保持寄存器 (Holding Registers)', description: '可读写 16 位数据' },
-  { value: 4, label: '04 - 读输入寄存器 (Input Registers)', description: '只读 16 位数据' }
-]
-
-/** Modbus 原始数据类型枚举 */
-export const ModbusRawDataTypeEnum = {
-  INT16: 'INT16',
-  UINT16: 'UINT16',
-  INT32: 'INT32',
-  UINT32: 'UINT32',
-  FLOAT: 'FLOAT',
-  DOUBLE: 'DOUBLE',
-  BOOLEAN: 'BOOLEAN',
-  STRING: 'STRING'
-} as const
-
-/** Modbus 原始数据类型选项 */
-export const ModbusRawDataTypeOptions = [
-  { value: 'INT16', label: 'INT16', description: '有符号16位整数', registerCount: 1 },
-  { value: 'UINT16', label: 'UINT16', description: '无符号16位整数', registerCount: 1 },
-  { value: 'INT32', label: 'INT32', description: '有符号32位整数', registerCount: 2 },
-  { value: 'UINT32', label: 'UINT32', description: '无符号32位整数', registerCount: 2 },
-  { value: 'FLOAT', label: 'FLOAT', description: '32位浮点数', registerCount: 2 },
-  { value: 'DOUBLE', label: 'DOUBLE', description: '64位浮点数', registerCount: 4 },
-  { value: 'BOOLEAN', label: 'BOOLEAN', description: '布尔值', registerCount: 1 },
-  { value: 'STRING', label: 'STRING', description: '字符串', registerCount: 0 }
-]
-
-/** Modbus 字节序选项 - 16位 */
-export const ModbusByteOrder16Options = [
-  { value: 'AB', label: 'AB', description: '大端序' },
-  { value: 'BA', label: 'BA', description: '小端序' }
-]
-
-/** Modbus 字节序选项 - 32位 */
-export const ModbusByteOrder32Options = [
-  { value: 'ABCD', label: 'ABCD', description: '大端序' },
-  { value: 'CDAB', label: 'CDAB', description: '大端字交换' },
-  { value: 'DCBA', label: 'DCBA', description: '小端序' },
-  { value: 'BADC', label: 'BADC', description: '小端字交换' }
-]
-
 /** 根据数据类型获取字节序选项 */
 export const getByteOrderOptions = (rawDataType: string) => {
   if (['INT32', 'UINT32', 'FLOAT'].includes(rawDataType)) {
@@ -442,67 +273,3 @@ export const getByteOrderOptions = (rawDataType: string) => {
 }
 
 // ========== OPC UA 常量 ==========
-
-/**
- * OPC UA 安全策略选项：OPC UA Client 只支持用户名认证，口令必须加密传输，因此不提供 None；
- * 也不包含已废弃的 SHA-1 策略（Basic128Rsa15、Basic256）
- */
-export const OpcUaSecurityPolicyOptions = [
-  { value: 'Basic256Sha256', label: 'Basic256Sha256' },
-  { value: 'Aes128_Sha256_RsaOaep', label: 'Aes128_Sha256_RsaOaep' },
-  { value: 'Aes256_Sha256_RsaPss', label: 'Aes256_Sha256_RsaPss' }
-]
-
-/** OPC UA 安全模式：用户名认证只能使用 SignAndEncrypt */
-export const OpcUaSecurityModeEnum = {
-  SIGN_AND_ENCRYPT: 'SignAndEncrypt'
-} as const
-
-/** OPC UA 安全模式选项 */
-export const OpcUaSecurityModeOptions = [
-  { value: OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT, label: 'SignAndEncrypt（签名并加密）' }
-]
-
-/** OPC UA 认证方式枚举 */
-export const OpcUaAuthTypeEnum = {
-  ANONYMOUS: 1, // 匿名：OPC UA Client 已不支持，只用于识别历史数据
-  USERNAME: 2 // 用户名（账号口令保存在网关本地，按凭据别名引用）
-} as const
-
-/** OPC UA 认证方式选项：只支持用户名认证；匿名只用于展示历史数据 */
-export const OpcUaAuthTypeOptions = [
-  { value: OpcUaAuthTypeEnum.ANONYMOUS, label: '匿名（不支持）' },
-  { value: OpcUaAuthTypeEnum.USERNAME, label: '用户名（网关本地凭据）' }
-]
-
-/** OPC UA 采集方式枚举 */
-export const OpcUaCollectModeEnum = {
-  POLL: 1, // Read 轮询
-  SUBSCRIBE: 2 // MonitoredItem 订阅
-} as const
-
-/** OPC UA 采集方式选项 */
-export const OpcUaCollectModeOptions = [
-  { value: OpcUaCollectModeEnum.SUBSCRIBE, label: '订阅（MonitoredItem）' },
-  { value: OpcUaCollectModeEnum.POLL, label: '轮询（Read）' }
-]
-
-/** Redis 数据结构 */
-export const IotRedisDataStructureEnum = {
-  STREAM: 1,
-  HASH: 2,
-  LIST: 3,
-  SET: 4,
-  ZSET: 5,
-  STRING: 6
-} as const
-
-/** Redis 数据结构选项 */
-export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [
-  { label: 'Stream', value: IotRedisDataStructureEnum.STREAM },
-  { label: 'Hash', value: IotRedisDataStructureEnum.HASH },
-  { label: 'List', value: IotRedisDataStructureEnum.LIST },
-  { label: 'Set', value: IotRedisDataStructureEnum.SET },
-  { label: 'ZSet', value: IotRedisDataStructureEnum.ZSET },
-  { label: 'String', value: IotRedisDataStructureEnum.STRING }
-]

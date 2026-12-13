@@ -5,12 +5,13 @@ import type { IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotRuleSceneTriggerTypeEnum, triggerTypeOptions } from '@/utils/constants'
 import {
-  getTriggerTypeLabel,
+  IoTDeviceStatusEnum,
   IotRuleSceneTriggerConditionParameterOperatorEnum,
-  IoTDeviceStatusEnum
-} from '@/views/iot/utils/constants'
+  IotRuleSceneTriggerTypeEnum,
+  triggerTypeOptions
+} from '@/utils/constants'
+import { getTriggerTypeLabel } from '@/views/iot/utils/constants'
 import { buildMainConditionRules } from '@/views/iot/utils/scene-rule'
 
 import JsonParamsInput from '../inputs/json-params-input.vue'

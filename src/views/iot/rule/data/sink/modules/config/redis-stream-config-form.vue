@@ -3,12 +3,12 @@ import type { IotDataSinkRedisConfig } from '@/api/iot/rule/data/sink'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotDataSinkTypeEnum } from '@/utils/constants'
-import { isEmpty } from '@/utils'
 import {
   IOT_REDIS_DATA_STRUCTURE_OPTIONS,
+  IotDataSinkTypeEnum,
   IotRedisDataStructureEnum
-} from '@/views/iot/utils/constants'
+} from '@/utils/constants'
+import { isEmpty } from '@/utils'
 
 defineOptions({ name: 'RedisStreamMQConfigForm' })
 

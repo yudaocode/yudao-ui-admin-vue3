@@ -14,13 +14,14 @@ import {
   updateDeviceOpcUaPoint
 } from '@/api/iot/device/opcua/point'
 import {
-  DICT_TYPE,
   CommonStatusEnum,
+  DICT_TYPE,
   IoTThingModelAccessModeEnum,
-  IoTThingModelTypeEnum
+  IoTThingModelTypeEnum,
+  OpcUaCollectModeEnum,
+  OpcUaCollectModeOptions
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { OpcUaCollectModeEnum, OpcUaCollectModeOptions } from '@/views/iot/utils/constants'
 
 defineOptions({ name: 'DeviceOpcUaPointForm' })
 

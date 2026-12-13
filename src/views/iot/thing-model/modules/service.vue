@@ -5,8 +5,10 @@ import type { ThingModelService } from '@/api/iot/thing-model'
 import { useVModel } from '@vueuse/core'
 
 import { isEmpty } from '@/utils'
-import { IoTThingModelServiceCallTypeEnum } from '@/utils/constants'
-import { IoTThingModelParamDirectionEnum } from '@/views/iot/utils/constants'
+import {
+  IoTThingModelParamDirectionEnum,
+  IoTThingModelServiceCallTypeEnum
+} from '@/utils/constants'
 
 import ThingModelInputOutputParam from './input-output-param.vue'
 

@@ -7,7 +7,7 @@ import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
 
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { createOtaTask } from '@/api/iot/ota/task'
-import { IoTOtaTaskDeviceScopeEnum } from '@/views/iot/utils/constants'
+import { IoTOtaTaskDeviceScopeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'OtaTaskForm' })
 

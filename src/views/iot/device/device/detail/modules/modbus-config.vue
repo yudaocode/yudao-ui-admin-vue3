@@ -11,8 +11,7 @@ import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { getDeviceModbusConfig } from '@/api/iot/device/modbus/config'
 import { deleteDeviceModbusPoint, getDeviceModbusPointPage } from '@/api/iot/device/modbus/point'
-import { DICT_TYPE, ProtocolTypeEnum } from '@/utils/constants'
-import { ModbusFunctionCodeOptions } from '@/views/iot/utils/constants'
+import { DICT_TYPE, ModbusFunctionCodeOptions, ProtocolTypeEnum } from '@/utils/constants'
 import DeviceModbusConfigForm from './modbus-config-form.vue'
 import DeviceModbusPointForm from './modbus-point-form.vue'
 

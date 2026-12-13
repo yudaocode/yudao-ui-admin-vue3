@@ -5,12 +5,12 @@ import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 
 import { useVModel } from '@vueuse/core'
 
-import { IotRuleSceneTriggerConditionTypeEnum } from '@/utils/constants'
 import {
+  IoTDeviceStatusEnum,
   IotRuleSceneTriggerConditionParameterOperatorEnum,
-  getConditionTypeOptions,
-  IoTDeviceStatusEnum
-} from '@/views/iot/utils/constants'
+  IotRuleSceneTriggerConditionTypeEnum
+} from '@/utils/constants'
+import { getConditionTypeOptions } from '@/views/iot/utils/constants'
 import { buildSubConditionRules } from '@/views/iot/utils/scene-rule'
 
 import ValueInput from '../inputs/value-input.vue'
