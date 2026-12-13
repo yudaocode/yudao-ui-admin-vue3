@@ -14,8 +14,8 @@ const props = withDefaults(defineProps<MarkdownViewProps>(), {
 })
 
 const message = useMessage() // 消息弹窗
-const { copy } = useClipboard({ legacy: true }) // 初始化 copy 到粘贴板
-const contentRef = ref()
+const { copy } = useClipboard({ legacy: true }) // 初始化 copy 到粘贴板；非安全上下文没有 Clipboard API 时退回 execCommand
+const contentRef = ref<HTMLElement>()
 // 代码块复制原文：按渲染顺序保存在组件内，HTML 中只放序号，避免净化改写或移除属性中的原文
 let copyTexts: string[] = []
 
@@ -47,16 +47,17 @@ const renderedMarkdown = computed(() => {
   return md.value.render(props.content)
 })
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(async () => {
   // 添加 copy 监听
-  contentRef.value.addEventListener('click', (e: any) => {
-    if (e.target.id !== 'copy') {
+  contentRef.value?.addEventListener('click', (e: MouseEvent) => {
+    const target = e.target as HTMLElement | null
+    if (target?.id !== 'copy') {
       return
     }
     // 按序号取回原文；仅接受渲染生成的十进制序号，空白、负数、小数等非法值或越界（如内嵌 HTML 伪造的复制按钮）时不复制
-    const index = e.target.dataset?.copyIndex
-    if (typeof index !== 'string' || !/^(0|[1-9]\d*)$/.test(index)) {
+    const index = target.dataset.copyIndex
+    if (index === undefined || !/^(0|[1-9]\d*)$/.test(index)) {
       return
     }
     const text = copyTexts[Number(index)]
@@ -81,7 +82,7 @@ onMounted(async () => {
   font-weight: 400;
   line-height: 1.6rem;
   letter-spacing: 0;
-  color: #3b3e55;
+  color: var(--el-text-color-primary); // 跟随主题明暗，标题、列表继承此颜色
   text-align: left;
 
   pre {
@@ -134,7 +135,7 @@ onMounted(async () => {
   h6 {
     margin: 24px 0 8px;
     font-weight: 600;
-    color: #3b3e55;
+    color: inherit;
   }
 
   h1 {
@@ -174,7 +175,7 @@ onMounted(async () => {
     margin: 0 0 8px;
     font-size: 16px;
     line-height: 24px;
-    color: #3b3e55; // var(--color-CG600);
+    color: inherit;
   }
 
   li {
@@ -200,7 +201,7 @@ onMounted(async () => {
     margin-bottom: 1rem;
     font-size: 16px;
     line-height: 24px;
-    color: #3b3e55; // var(--color-G900);
+    color: inherit;
     list-style-type: disc;
   }
 
