@@ -1,2 +1,2 @@
 export { default as WxMaterialSelect } from './main.vue'
-export { MaterialType } from './types'
+export { ReplyMaterialType } from './types'

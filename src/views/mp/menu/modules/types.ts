@@ -9,6 +9,7 @@ export type MenuType =
   | ''
   | 'click'
   | 'view'
+  | 'miniprogram'
   | 'scancode_waitmsg'
   | 'scancode_push'
   | 'pic_sysphoto'

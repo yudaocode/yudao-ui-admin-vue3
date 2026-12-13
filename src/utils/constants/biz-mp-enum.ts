@@ -21,6 +21,7 @@ export enum MpMsgType {
   Voice = 'voice',
   Image = 'image',
   Video = 'video',
+  ShortVideo = 'shortvideo',
   Link = 'link',
   Location = 'location',
   Music = 'music',
