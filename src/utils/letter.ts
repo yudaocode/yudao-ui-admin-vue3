@@ -12,13 +12,6 @@ export function kebabToCamelCase(str: string): string {
 /**
  * 驼峰转短横线，例如 leftMenuBgColor → left-menu-bg-color
  */
-export function humpToDash(str: string): string {
+export function camelToKebabCase(str: string): string {
   return str.replace(/([A-Z])/g, '-$1').toLowerCase()
-}
-
-/**
- * 每个单词首字母大写，其余字母小写
- */
-export function firstUpperCase(str: string): string {
-  return str.toLowerCase().replace(/( |^)[a-z]/g, (L) => L.toUpperCase())
 }
