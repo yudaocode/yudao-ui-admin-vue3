@@ -28,7 +28,7 @@ export interface OfficialDocSendVO {
   status?: number // 审批状态
   processInstanceId?: string // 流程实例编号
   creator?: string // 创建人编号
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询公文发文分页

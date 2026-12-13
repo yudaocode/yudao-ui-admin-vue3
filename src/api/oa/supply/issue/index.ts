@@ -14,14 +14,14 @@ export interface SupplyApplyItemVO {
   status?: number // 状态
   issueUserId?: number // 发放人编号
   issueUserName?: string // 发放人
-  issueTime?: string // 发放时间
+  issueTime?: Date // 发放时间
   issueRemark?: string // 发放备注
   returnRemark?: string // 归还备注
   no?: string // 申请单号
   creatorName?: string // 申请人
   deptName?: string // 申请部门
   useType?: number // 使用类型
-  createTime?: string // 申请时间
+  createTime?: Date // 申请时间
 }
 
 // 查询领用发放分页

@@ -18,7 +18,7 @@ export interface OaDiscussionVO {
   voteStartTime?: string // 投票开始时间
   voteEndTime?: string // 投票结束时间
   voteOptions?: OaVoteOptionVO[] // 投票选项列表
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询讨论分页

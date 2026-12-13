@@ -14,12 +14,12 @@ export interface OaScheduleVO {
   remind: boolean // 是否提醒
   participantUserIds?: number[] // 参与人用户编号列表
   participantUserNames?: string[] // 参与人用户昵称列表
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
   participants?: {
     userId: number // 参与人用户编号
     userName: string // 参与人用户昵称
     readStatus: boolean // 是否已读
-    readTime?: string // 首次阅读时间
+    readTime?: Date // 首次阅读时间
   }[] // 参与人阅读信息，仅详情返回
 }
 

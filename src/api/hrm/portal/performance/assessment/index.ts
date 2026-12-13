@@ -23,8 +23,8 @@ export interface PortalPerformanceAssessmentSummaryVO {
   appealStatus?: number // 申诉状态
   appealTime?: Date // 申诉时间
   appealComment?: string // 申诉说明
-  startTime?: string // 考核开始时间
-  endTime?: string // 考核结束时间
+  startTime?: Date // 考核开始时间
+  endTime?: Date // 考核结束时间
   archiveTime?: Date // 归档时间
 }
 

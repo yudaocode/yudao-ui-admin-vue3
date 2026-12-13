@@ -12,7 +12,7 @@ export interface OfficialDocTemplateVO {
   sort?: number // 显示顺序
   remark?: string // 备注
   creator?: string // 创建人编号
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询套红模板分页

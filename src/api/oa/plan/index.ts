@@ -16,7 +16,7 @@ export interface OaPlanVO {
   startTime: string | number // 开始时间
   endTime: string | number // 结束时间
   fileUrls: string[] // 附件地址列表
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 export interface OaPlanReportVO {

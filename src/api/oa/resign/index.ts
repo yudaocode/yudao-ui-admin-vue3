@@ -13,7 +13,7 @@ export interface ResignApplyVO {
   processInstanceId?: string // 流程实例编号
   creator?: string // 申请人编号
   creatorName?: string // 申请人昵称
-  createTime?: string // 申请时间
+  createTime?: Date // 申请时间
   startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
 }
 

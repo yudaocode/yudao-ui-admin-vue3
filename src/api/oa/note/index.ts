@@ -14,7 +14,7 @@ export interface OaNoteVO {
   fileUrls: string[] // 附件地址列表
   receiverUserIds?: number[] // 接收人用户编号列表
   receiverUserNames?: string[] // 接收人用户昵称列表
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询我的笔记分页

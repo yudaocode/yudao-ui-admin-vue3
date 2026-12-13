@@ -31,9 +31,9 @@ export interface SealApplyVO {
   status?: number // 审批状态
   useStatus?: number // 用印状态
   processInstanceId?: string // 流程实例编号
-  actualUseTime?: string // 实际用印时间
+  actualUseTime?: Date // 实际用印时间
   actualReturnTime?: Date // 实际归还时间
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询本人用印申请分页

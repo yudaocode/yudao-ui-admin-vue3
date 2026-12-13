@@ -6,7 +6,7 @@ export interface OaTaskReceiverVO {
   userName?: string // 接收人昵称
   deptName?: string // 接收人部门名称
   status: number // 接收状态
-  updateTime: string // 更新时间
+  updateTime: Date // 更新时间
 }
 
 export interface OaTaskLogVO {
@@ -15,7 +15,7 @@ export interface OaTaskLogVO {
   userName?: string // 反馈人昵称
   status?: number // 变更后的状态
   content?: string // 反馈内容
-  createTime: string // 反馈时间
+  createTime: Date // 反馈时间
 }
 
 export interface OaTaskVO {
@@ -36,9 +36,9 @@ export interface OaTaskVO {
   receiverUserIds: number[] // 接收人用户编号列表
   receivers?: OaTaskReceiverVO[] // 接收人列表
   logs?: OaTaskLogVO[] // 反馈日志列表
-  publishTime?: string // 发布时间
-  createTime?: string // 创建时间
-  updateTime?: string // 修改时间
+  publishTime?: Date // 发布时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 修改时间
 }
 
 export interface OaTaskFeedbackReqVO {
