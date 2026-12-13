@@ -1,6 +1,7 @@
 /**
  * 针对 https://github.com/xaboy/form-create-designer 封装的工具类
  */
+import type { Rule } from '@form-create/element-ui'
 import type { Ref } from 'vue'
 import { isRef } from 'vue'
 import formCreate from '@form-create/element-ui'
@@ -43,7 +44,7 @@ export const encodeFields = (designerRef: object) => {
 
 /** 解码表单 Fields */
 export const decodeFields = (fields: string[]) => {
-  const rule: object[] = []
+  const rule: Rule[] = []
   fields.forEach((item) => {
     rule.push(formCreate.parseJson(item))
   })
