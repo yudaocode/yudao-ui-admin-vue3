@@ -6,12 +6,12 @@ export interface HrmEmployeeContractVO {
   employeeId?: number // 员工编号
   no?: string // 合同编码
   type?: number // 合同类型
-  startTime?: number // 合同开始日期
-  endTime?: number // 合同结束日期
+  startTime?: Date // 合同开始日期
+  endTime?: Date // 合同结束日期
   term?: number // 合同期限
   status?: number // 合同状态
   signCompany?: string // 签约公司
-  signTime?: number // 合同签订日期
+  signTime?: Date // 合同签订日期
   remark?: string // 备注
   expireRemind?: boolean // 是否到期提醒
   fileUrls?: string[] // 附件地址数组

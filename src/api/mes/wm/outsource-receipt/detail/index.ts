@@ -33,7 +33,7 @@ export interface MesWmOutsourceReceiptDetailRespVO {
   areaId?: number // 库位编号
   areaName?: string // 库位名称
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询外协入库明细列表（按行编号） */

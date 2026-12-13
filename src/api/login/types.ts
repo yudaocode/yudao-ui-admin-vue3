@@ -27,7 +27,7 @@ export type UserVO = {
   sex: number
   avatar: string
   loginIp: string
-  loginDate: string
+  loginDate: Date
 }
 
 export type RegisterVO = {

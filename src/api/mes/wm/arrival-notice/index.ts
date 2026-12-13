@@ -17,7 +17,7 @@ export interface MesWmArrivalNoticeSaveReqVO {
   name: string // 通知单名称
   purchaseOrderCode?: string // 采购订单编号
   vendorId: number // 供应商编号
-  arrivalDate: string // 到货日期
+  arrivalDate: Date // 到货日期
   contactName?: string // 联系人
   contactTelephone?: string // 联系电话
   remark?: string // 备注
@@ -32,12 +32,12 @@ export interface MesWmArrivalNoticeRespVO {
   vendorId: number // 供应商编号
   vendorCode?: string // 供应商编码
   vendorName?: string // 供应商名称
-  arrivalDate: string // 到货日期
+  arrivalDate: Date // 到货日期
   contactName?: string // 联系人
   contactTelephone?: string // 联系电话
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询到货通知单分页 */

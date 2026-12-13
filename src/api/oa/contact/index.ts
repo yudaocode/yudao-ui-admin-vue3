@@ -22,7 +22,7 @@ export interface OaContactVO {
   handleStatus?: boolean // 当前接收人的处理状态
   sharedCategoryId?: number // 当前接收人的分类编号
   sharedCategoryName?: string // 当前接收人的分类名称
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 export interface OaContactShareVO {
@@ -34,7 +34,7 @@ export interface OaContactShareVO {
   categoryId?: number // 接收人的分类编号
   categoryName?: string // 接收人的分类名称
   handleStatus: boolean // 处理状态
-  createTime: string // 共享时间
+  createTime: Date // 共享时间
 }
 
 // 查询我的联系人分页

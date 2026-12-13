@@ -10,10 +10,10 @@ export interface ImGroupMemberRespVO {
   silent?: boolean // 是否免打扰
   status?: number // 成员状态，参见 CommonStatusEnum 枚举
   role?: number // 成员角色，参见 ImGroupMemberRoleEnum 枚举
-  joinTime?: string // 入群时间
-  quitTime?: string // 退群时间
+  joinTime?: Date // 入群时间
+  quitTime?: Date // 退群时间
   muteEndTime?: string // 禁言到期时间
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
   nickname?: string // 用户昵称
   avatar?: string // 用户头像
 }

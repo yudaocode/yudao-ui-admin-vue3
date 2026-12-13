@@ -7,7 +7,7 @@ export interface MailMessageVO {
   sender?: string // 发件人
   recipients: string[] // 收件人
   ccs: string[] // 抄送人
-  receiveTime?: string // 接收时间
+  receiveTime?: Date // 接收时间
   readStatus?: boolean // 是否已读
   hasAttach?: boolean // 是否有附件
   content?: string // 安全 HTML 正文

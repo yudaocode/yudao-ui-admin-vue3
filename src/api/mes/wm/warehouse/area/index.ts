@@ -47,7 +47,7 @@ export interface MesWmWarehouseAreaRespVO {
   allowItemMixing: boolean // 是否允许物料混放
   allowBatchMixing: boolean // 是否允许批次混放
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询库位分页 */

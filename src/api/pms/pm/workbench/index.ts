@@ -37,10 +37,10 @@ export interface PmsWorkbenchWorkItemRespVO {
   statusName?: string // 状态名称
   status?: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   progress?: number // 进度
-  startTime?: number // 开始时间
-  endTime?: number // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   writeStatus: boolean // 是否可编辑
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 工作台迭代 Response VO */
@@ -51,8 +51,8 @@ export interface PmsWorkbenchIterationRespVO {
   projectType: number // 项目类型，参见 PmsProjectTypeEnum 枚举
   name: string // 迭代名称
   status: number // 迭代状态，参见 PmsIterationStatusEnum 枚举
-  startTime?: number // 开始时间
-  endTime?: number // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   target?: string // 迭代目标
 }
 

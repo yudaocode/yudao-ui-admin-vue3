@@ -47,7 +47,7 @@ export interface BpmModelRespVO extends BpmModelMetaInfoVO {
   category?: string // 流程分类编码
   categoryName?: string // 流程分类名字
   formName?: string // 表单名字
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
   startUsers?: UserSimpleBaseVO[] // 可发起的用户数组
   startDepts?: DeptSimpleBaseVO[] // 可发起的部门数组
   bpmnXml?: string // BPMN XML

@@ -25,8 +25,8 @@ export interface MesWmStockTakingTaskSaveReqVO {
   type: number // 盘点类型
   userId: number // 盘点人 ID
   planId: number // 来源方案 ID
-  startTime?: string // 开始时间
-  endTime?: string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   blindFlag: boolean // 是否盲盘
   frozen: boolean // 是否冻结库存
   remark?: string // 备注
@@ -37,7 +37,7 @@ export interface MesWmStockTakingTaskRespVO {
   id: number // 编号
   code: string // 任务编码
   name: string // 任务名称
-  takingDate?: string // 盘点日期
+  takingDate?: Date // 盘点日期
   type: number // 盘点类型
   userId: number // 盘点人 ID
   userNickname?: string // 盘点人昵称
@@ -46,11 +46,11 @@ export interface MesWmStockTakingTaskRespVO {
   planName?: string // 来源方案名称
   blindFlag: boolean // 是否盲盘
   frozen: boolean // 是否冻结库存
-  startTime?: string // 开始时间
-  endTime?: string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询盘点任务分页 */

@@ -14,7 +14,7 @@ export interface MesWmProductReceiptSaveReqVO {
   code: string // 收货单编码
   name: string // 收货单名称
   workOrderId?: number // 生产工单编号
-  receiptDate: string // 收货日期
+  receiptDate: Date // 收货日期
   remark?: string // 备注
 }
 
@@ -30,10 +30,10 @@ export interface MesWmProductReceiptRespVO {
   itemName?: string // 产品物料名称
   specification?: string // 规格型号
   unitMeasureName?: string // 计量单位名称
-  receiptDate?: string // 收货日期
+  receiptDate?: Date // 收货日期
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询产品收货单分页 */

@@ -38,18 +38,18 @@ export interface AiWorkflowRunRespVO {
   inputs?: Record<string, unknown> | null // 调用参数；分页不返回
   outputs?: Record<string, unknown> | null // 结束节点输出，仅成功时有值；分页不返回
   errorMessage?: string | null // 失败原因
-  startTime: number // 开始时间
-  endTime?: number | null // 结束时间；运行中为空
+  startTime: Date // 开始时间
+  endTime?: Date | null // 结束时间；运行中为空
   duration?: number | null // 耗时，单位：毫秒；运行中为空
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
   nodes?: {
     nodeKey: string // 节点编号
     iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
     status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
     errorMessage?: string | null // 失败 / 取消原因
     retryCount?: number // 已重试次数
-    startTime: number // 开始时间
-    endTime?: number | null // 结束时间；运行中为空
+    startTime: Date // 开始时间
+    endTime?: Date | null // 结束时间；运行中为空
     duration?: number | null // 耗时，单位：毫秒；运行中为空
   }[] // 节点摘要，按开始时间升序；仅 /get 返回
 }
@@ -65,8 +65,8 @@ export interface AiWorkflowNodeRunRespVO {
   outputs?: Record<string, unknown> | null // 输出，完整保存
   errorMessage?: string | null // 失败 / 取消原因
   retryCount?: number // 已重试次数
-  startTime: number // 开始时间
-  endTime?: number | null // 结束时间；运行中为空
+  startTime: Date // 开始时间
+  endTime?: Date | null // 结束时间；运行中为空
   duration?: number | null // 耗时，单位：毫秒；运行中为空
 }
 

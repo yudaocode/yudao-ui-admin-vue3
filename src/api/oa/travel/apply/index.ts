@@ -4,8 +4,8 @@ export interface TravelApplyVO {
   id?: number // 编号
   no?: string // 单据编号
   reason?: string // 出差事由
-  startTime?: string | number // 开始日期
-  endTime?: string | number // 结束日期
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   days?: number // 出差天数
   companion?: string // 同行人
   estimatedPrice?: number // 预计费用
@@ -25,8 +25,8 @@ export interface TravelApplyVO {
 export interface TravelApplyItemVO {
   departureAreaId?: number // 出发地区编号
   arrivalAreaId?: number // 到达地区编号
-  startTime?: string | number // 开始日期
-  endTime?: string | number // 结束日期
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   transportType?: number // 交通方式
   remark?: string // 备注
 }

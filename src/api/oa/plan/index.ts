@@ -32,7 +32,7 @@ export interface OaPlanReportVO {
   summary?: string // 计划总结
   comment?: string // 计划点评
   fileUrls?: string[] // 附件地址列表
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询工作计划分页

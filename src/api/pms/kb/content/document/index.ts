@@ -31,8 +31,8 @@ export interface PmsKnowledgeDocumentRespVO {
   favoriteStatus?: boolean // 当前用户是否已关注
   likeStatus?: boolean // 当前用户是否已点赞
   likeUsers?: PmsKnowledgeDocumentLikeUserRespVO[] // 点赞用户列表
-  createTime: number // 创建时间
-  updateTime: number // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** 知识库文档新增 Request VO */

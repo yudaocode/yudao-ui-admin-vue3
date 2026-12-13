@@ -24,7 +24,7 @@ export interface BpmUserGroupRespVO {
   description: string // 描述
   userIds: number[] // 成员编号数组
   status: number // 状态
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 新增用户组 */

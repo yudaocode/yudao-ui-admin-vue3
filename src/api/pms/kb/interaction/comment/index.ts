@@ -10,7 +10,7 @@ export interface PmsKnowledgeDocumentCommentRespVO {
   replyUserId?: number // 回复对象用户编号
   replyUserName?: string // 回复对象昵称
   content: string // 评论内容
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   children: PmsKnowledgeDocumentCommentRespVO[] // 回复列表
 }
 

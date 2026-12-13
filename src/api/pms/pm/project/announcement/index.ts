@@ -16,8 +16,8 @@ export interface PmsProjectAnnouncementRespVO {
   fileUrls?: string[] // 附件地址列表
   creatorUserId: number // 创建者用户编号
   creatorUserName?: string // 创建者用户昵称
-  createTime: number // 创建时间
-  updateTime: number // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** 查询项目公告列表 */

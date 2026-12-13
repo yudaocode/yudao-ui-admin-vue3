@@ -29,7 +29,7 @@ export interface PmsProjectGroupRespVO {
   name: string // 分组名称
   sort: number // 显示顺序
   type: number // 分组类型，参见 PmsProjectGroupTypeEnum 枚举
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
   projectCount: number // 项目数量
 }
 

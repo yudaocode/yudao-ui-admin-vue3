@@ -4,8 +4,8 @@ export interface TravelReimbursementVO {
   id?: number // 编号
   no?: string // 单据编号
   reason?: string // 出差事由
-  startTime?: string | number // 开始日期
-  endTime?: string | number // 结束日期
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   days?: number // 出差天数
   travelApplyId?: number // 关联出差申请编号
   travelApplyNo?: string // 关联出差单号
@@ -25,7 +25,7 @@ export interface TravelReimbursementVO {
 
 export interface TravelReimbursementItemVO {
   expenseType?: number // 费用类型
-  expenseTime?: string | number // 发生日期
+  expenseTime?: Date // 发生日期
   departureCity?: string // 出发地
   arrivalCity?: string // 到达地
   price?: number // 金额

@@ -30,7 +30,7 @@ export interface MesWmArrivalNoticeLineRespVO {
   iqcId?: number // 来料检验单编号
   iqcCode?: string // 来料检验单编码
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询到货通知单行分页 */

@@ -23,7 +23,7 @@ export interface BpmFormRespVO {
   fields: string[] // 表单项的数组，JSON 字符串的数组
   status: number // 表单状态
   remark: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 新增动态表单 */

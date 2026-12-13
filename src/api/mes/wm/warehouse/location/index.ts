@@ -28,7 +28,7 @@ export interface MesWmWarehouseLocationRespVO {
   area?: number // 面积
   frozen: boolean // 是否冻结
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询库区分页 */

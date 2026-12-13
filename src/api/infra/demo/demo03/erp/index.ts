@@ -13,7 +13,7 @@ export interface Demo03StudentErpSaveReqVO {
   id?: number // 编号
   name: string // 名字
   sex: number // 性别
-  birthday: string | number // 出生日期
+  birthday: Date // 出生日期
   description: string // 简介
 }
 
@@ -22,7 +22,7 @@ export interface Demo03StudentErpRespVO {
   id: number // 编号
   name: string // 名字
   sex: number // 性别
-  birthday: string | number // 出生日期
+  birthday: Date // 出生日期
   description: string // 简介
   createTime: Date // 创建时间
 }

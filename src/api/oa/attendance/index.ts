@@ -23,10 +23,10 @@ export interface OaAttendanceWeekReportVO {
   dailyAttendances: {
     date: string // 日期
     clockInId?: number // 上班考勤记录编号
-    clockInTime?: string // 上班打卡时间
+    clockInTime?: Date // 上班打卡时间
     clockInStatus?: number // 上班打卡状态
     clockOutId?: number // 下班考勤记录编号
-    clockOutTime?: string // 下班打卡时间
+    clockOutTime?: Date // 下班打卡时间
     clockOutStatus?: number // 下班打卡状态
   }[] // 每日考勤列表
 }

@@ -35,7 +35,7 @@ export interface MesWmProductSalesLineRespVO {
   batchCode?: string // 批次号
   oqcCheckFlag?: boolean // 是否出厂检验
   remark?: string // 备注
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询销售出库单行分页 */

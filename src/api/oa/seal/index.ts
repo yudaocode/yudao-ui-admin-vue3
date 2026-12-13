@@ -11,9 +11,9 @@ export interface SealVO {
   keeperUserId?: number // 保管人用户编号
   keeperDeptId?: number // 保管部门编号
   status?: number // 印章台账状态
-  purchaseTime?: string // 购买时间
-  enableTime?: string // 启用时间
-  disableTime?: string // 停用时间
+  purchaseTime?: Date // 购买时间
+  enableTime?: Date // 启用时间
+  disableTime?: Date // 停用时间
   picUrl?: string // 印章照片地址
   keeperName?: string // 保管人
   keeperDeptName?: string // 保管部门

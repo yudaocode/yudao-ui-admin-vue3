@@ -11,8 +11,8 @@ export interface ImFriendRespVO {
   pinned?: boolean // 是否置顶联系人
   blocked?: boolean // 是否拉黑（仅自己可见）
   status?: number // 好友状态，参见 CommonStatusEnum 枚举
-  addTime?: string // 添加好友时间
-  deleteTime?: string // 删除好友时间
+  addTime?: Date // 添加好友时间
+  deleteTime?: Date // 删除好友时间
   updateTime?: number // 最近更新时间（增量拉取游标用）
   nickname?: string // 好友昵称（实时聚合自 AdminUser）
   nicknamePinyin?: string // 好友昵称的拼音（小写无空格）

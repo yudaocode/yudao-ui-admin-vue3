@@ -9,7 +9,7 @@ export interface ImGroupMessageRespVO {
   type: number // 消息类型，参见 ImContentTypeEnum 枚举
   content: string // 消息内容
   status: number // 消息状态，参见 ImMessageStatusEnum 枚举
-  sendTime: string // 发送时间
+  sendTime: Date // 发送时间
   atUserIds?: number[] // @目标用户编号列表
   receiverUserIds?: number[] // 定向接收用户编号列表
   receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举

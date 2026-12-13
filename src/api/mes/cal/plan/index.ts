@@ -17,8 +17,8 @@ export interface MesCalPlanSaveReqVO {
   code: string // 计划编码
   name: string // 计划名称
   calendarType: number // 班组类型
-  startDate: number // 开始日期
-  endDate: number // 结束日期
+  startDate: Date // 开始日期
+  endDate: Date // 结束日期
   shiftType: number // 轮班方式
   shiftMethod?: number // 倒班方式
   shiftCount?: number // 倒班天数
@@ -32,8 +32,8 @@ export interface MesCalPlanRespVO {
   code: string // 计划编码
   name: string // 计划名称
   calendarType?: number // 班组类型
-  startDate: number // 开始日期
-  endDate: number // 结束日期
+  startDate: Date // 开始日期
+  endDate: Date // 结束日期
   shiftType?: number // 轮班方式
   shiftMethod?: number // 倒班方式
   shiftCount?: number // 倒班天数

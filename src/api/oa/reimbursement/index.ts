@@ -21,7 +21,7 @@ export interface ReimbursementVO {
 }
 
 export interface Item {
-  expenseTime?: string // 费用发生时间
+  expenseTime?: Date // 费用发生时间
   expenseType?: number // 费用类型
   description?: string // 费用说明
   invoiceCount?: number // 票据张数

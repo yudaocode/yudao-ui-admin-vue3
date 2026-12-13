@@ -31,7 +31,7 @@ export interface MesWmOutsourceIssueLineRespVO {
   batchId?: number // 批次ID
   batchCode?: string // 批次编码
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询外协发料单行分页 */

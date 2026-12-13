@@ -15,7 +15,7 @@ export interface PmsKnowledgeLibraryTemplateRespVO {
   status: number // 模板状态，参见 CommonStatusEnum 枚举
   sort: number // 显示顺序
   documents: PmsKnowledgeLibraryTemplateDocumentSaveReqVO[] // 模板文档列表
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 知识库模板新增/修改 Request VO */

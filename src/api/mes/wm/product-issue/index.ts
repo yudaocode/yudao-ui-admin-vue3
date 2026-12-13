@@ -19,7 +19,7 @@ export interface MesWmProductIssueSaveReqVO {
   name: string // 领料单名称
   workOrderId: number // 生产工单 ID
   workstationId?: number // 工作站 ID
-  requiredTime: string // 需求时间
+  requiredTime: Date // 需求时间
   remark?: string // 备注
 }
 
@@ -36,10 +36,10 @@ export interface MesWmProductIssueRespVO {
   clientName?: string // 客户名称
   taskId?: number // 生产任务 ID
   issueDate?: Date // 领料日期
-  requiredTime: string // 需求时间
+  requiredTime: Date // 需求时间
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询领料出库单分页 */

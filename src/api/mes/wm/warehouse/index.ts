@@ -29,7 +29,7 @@ export interface MesWmWarehouseRespVO {
   chargeUserId?: number // 负责人用户编号
   frozen: boolean // 是否冻结
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询仓库分页 */

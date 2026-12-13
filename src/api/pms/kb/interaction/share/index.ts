@@ -7,9 +7,9 @@ export interface PmsKnowledgeDocumentShareRespVO {
   shareUserIds: number[] // 内部分享成员用户编号列表
   token: string // 外部查看令牌
   status: number // 分享状态，参见 CommonStatusEnum 枚举
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
   closeUserId?: number // 关闭人用户编号
-  closeTime?: number // 关闭时间
+  closeTime?: Date // 关闭时间
 }
 
 /** 知识库文档公开分享 Response VO */
@@ -20,7 +20,7 @@ export interface PmsKnowledgeDocumentSharePublicRespVO {
   previewUrl?: string // 文件临时预览地址
   type: number // 文档类型，参见 PmsKnowledgeDocumentTypeEnum 枚举
   fileType?: string // 文件类型
-  updateTime: number // 更新时间
+  updateTime: Date // 更新时间
 }
 
 /** 知识库文档分享保存 Request VO */

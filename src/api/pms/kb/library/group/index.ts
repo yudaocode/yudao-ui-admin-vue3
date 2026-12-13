@@ -7,7 +7,7 @@ export interface PmsKnowledgeGroupRespVO {
   sort: number // 显示顺序
   type: number // 分组类型，参见 PmsKnowledgeGroupTypeEnum 枚举
   libraryCount: number // 分组内知识库数量
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 知识库分组新增/修改 Request VO */

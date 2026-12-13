@@ -8,7 +8,7 @@ export interface PmsWorkItemActivityRespVO {
   operatorUserName?: string // 操作人姓名
   operatorUserAvatar?: string // 操作人头像
   content: string // 动态内容
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询工作项动态列表 */

@@ -20,7 +20,7 @@ export interface PmsWorkItemCommentRespVO {
   replyUserName?: string // 回复对象姓名
   content: string // 评论内容
   children?: PmsWorkItemCommentRespVO[] // 回复列表
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询工作项评论列表 */

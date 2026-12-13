@@ -4,8 +4,8 @@ export interface RegularApplyVO {
   id?: number // 编号
   title?: string // 标题
   urgency?: number // 紧急程度
-  startTime?: string // 开始时间
-  endTime?: string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   days?: number // 天数
   experience?: string // 试用期心得
   understanding?: string // 岗位职责理解

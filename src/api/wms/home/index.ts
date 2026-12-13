@@ -30,7 +30,7 @@ export interface WmsHomeOrderSummaryRespVO {
 
 /** WMS 首页单据趋势 Response VO */
 export interface WmsHomeOrderTrendRespVO {
-  time: string | number // 时间
+  time: Date // 时间
   receiptCount: number // 入库单数量
   shipmentCount: number // 出库单数量
   movementCount: number // 移库单数量

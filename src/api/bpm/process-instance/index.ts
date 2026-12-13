@@ -45,8 +45,8 @@ export interface BpmProcessInstanceRespVO {
   category: string // 流程分类
   categoryName?: string // 流程分类名称
   status: number // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
-  startTime?: string // 发起时间
-  endTime: string // 结束时间
+  startTime?: Date // 发起时间
+  endTime: Date // 结束时间
   durationInMillis?: number // 持续时间
   formVariables?: Record<string, any> // 提交的表单值
   businessKey: string // 业务的唯一标识
@@ -160,13 +160,13 @@ export interface BpmProcessInstanceCopyRespVO {
   startUser?: UserSimpleBaseVO // 发起人
   processInstanceId: string // 流程实例编号
   processInstanceName: string // 流程实例名称
-  processInstanceStartTime: string // 流程实例的发起时间
+  processInstanceStartTime: Date // 流程实例的发起时间
   activityId?: string // 发起抄送的节点编号
   activityName?: string // 发起抄送的节点名称
   taskId?: string // 发起抄送的任务编号
   reason?: string // 抄送意见
   createUser?: UserSimpleBaseVO // 抄送人
-  createTime: string // 抄送时间
+  createTime: Date // 抄送时间
   summary?: { key: string; value: string }[] // 流程摘要
 }
 

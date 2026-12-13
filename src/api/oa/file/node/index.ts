@@ -12,7 +12,7 @@ export interface OaFileNodeVO {
   status?: number // 回收状态
   creator?: string // 创建人
   createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  updateTime?: Date // 更新时间
   level?: number // 当前权限
   favorite?: boolean // 是否收藏
 }

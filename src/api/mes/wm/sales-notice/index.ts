@@ -16,7 +16,7 @@ export interface MesWmSalesNoticeSaveReqVO {
   name: string // 通知单名称
   salesOrderCode?: string // 销售订单编号
   clientId: number // 客户编号
-  salesDate: string // 发货日期
+  salesDate: Date // 发货日期
   recipientName?: string // 收货人
   recipientTelephone?: string // 联系方式
   recipientAddress?: string // 收货地址
@@ -32,13 +32,13 @@ export interface MesWmSalesNoticeRespVO {
   clientId: number // 客户编号
   clientCode?: string // 客户编码
   clientName?: string // 客户名称
-  salesDate: string // 发货日期
+  salesDate: Date // 发货日期
   recipientName?: string // 收货人
   recipientTelephone?: string // 联系方式
   recipientAddress?: string // 收货地址
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询发货通知单分页 */

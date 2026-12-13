@@ -15,7 +15,7 @@ export interface HrmEmployeeVO {
   sex?: number // 性别
   email?: string // 邮箱
   nativePlace?: string // 籍贯
-  birthday?: number // 出生时间
+  birthday?: Date // 出生时间
   age?: number // 年龄
   address?: string // 户籍地址
   highestEducation?: number // 最高学历
@@ -28,8 +28,8 @@ export interface HrmEmployeeVO {
   type?: number // 聘用形式
   entryTime?: number // 入职时间
   probation?: number // 试用期，单位月
-  regularTime?: number // 转正时间
-  leaveTime?: number // 离职时间
+  regularTime?: Date // 转正时间
+  leaveTime?: Date // 离职时间
   postName?: string // 职位名称
   postLevel?: string // 岗位职级
   workCity?: string // 工作城市
@@ -179,9 +179,9 @@ export interface HrmEmployeeImportResponse {
 // HRM 员工离职 Request VO
 export interface HrmEmployeeQuitReqVO {
   employeeId?: number // 员工编号
-  planQuitTime?: number // 计划离职时间
+  planQuitTime?: Date // 计划离职时间
   applyQuitTime?: number // 申请离职时间
-  salarySettlementTime?: number // 薪资结算时间
+  salarySettlementTime?: Date // 薪资结算时间
   type?: number // 离职类型
   reason?: number // 离职原因
   remark?: string // 备注

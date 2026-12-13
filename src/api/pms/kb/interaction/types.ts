@@ -11,6 +11,6 @@ export interface PmsKnowledgeInteractionItemRespVO {
   documentId?: number // 文档编号
   fileType?: string // 文件类型
   fileSize?: number // 文件大小，单位：字节
-  targetUpdateTime?: number // 对象更新时间
-  createTime: number // 记录时间
+  targetUpdateTime?: Date // 对象更新时间
+  createTime: Date // 记录时间
 }

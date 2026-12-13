@@ -38,10 +38,10 @@ export interface PmsIterationRespVO {
   endTime?: number | string // 结束时间
   target?: string // 迭代目标
   description?: string // 迭代描述
-  finishTime?: number // 完成时间
+  finishTime?: Date // 完成时间
   sort: number // 显示顺序
   progress: number // 完成进度百分比
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 迭代概览状态趋势项 Response VO */
@@ -68,7 +68,7 @@ export interface PmsIterationOverviewActivityItemRespVO {
   operatorUserId: number // 操作人编号
   operatorUserName?: string // 操作人昵称
   content: string // 动态内容
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 迭代概览 Response VO */

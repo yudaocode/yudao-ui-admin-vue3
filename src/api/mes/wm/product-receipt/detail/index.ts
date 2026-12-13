@@ -33,7 +33,7 @@ export interface MesWmProductReceiptDetailRespVO {
   areaId?: number // 库位编号
   areaName?: string // 库位名称
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询产品入库单明细列表 */

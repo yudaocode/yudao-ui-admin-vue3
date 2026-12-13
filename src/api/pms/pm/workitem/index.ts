@@ -43,8 +43,8 @@ export interface PmsWorkItemSaveReqVO {
   parentId?: number // 父工作项编号
   relatedRequirementId?: number // 关联需求编号
   defectType?: number // 缺陷类型，参见 PmsWorkItemDefectTypeEnum 枚举
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 截止时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 截止时间
   estimatedHours?: number // 预估工时，单位：小时
   progress: number // 完成进度
   fileUrls?: string[] // 附件地址列表
@@ -102,23 +102,23 @@ export interface PmsWorkItemRespVO {
   statusName: string // 看板状态名称
   status: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   lifecycleStatus: number // 生命周期状态，参见 PmsWorkItemLifecycleStatusEnum 枚举
-  archiveTime?: number // 归档时间
-  recycleTime?: number // 移入回收站时间
+  archiveTime?: Date // 归档时间
+  recycleTime?: Date // 移入回收站时间
   iterationId?: number // 所属迭代编号
   iterationName: string // 所属迭代名称
   parentId?: number // 父工作项编号
   relatedRequirementId?: number // 关联需求编号
   relatedRequirementName?: string // 关联需求标题
   defectType?: number // 缺陷类型，参见 PmsWorkItemDefectTypeEnum 枚举
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 截止时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 截止时间
   estimatedHours?: number // 预估工时
   progress: number // 完成进度
   fileUrls?: string[] // 附件地址列表
   labelIds?: number[] // 标签编号列表
   labels?: PmsWorkItemLabelRespVO[] // 标签列表
   sort: number // 看板内显示顺序
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 工作项看板列 Response VO */

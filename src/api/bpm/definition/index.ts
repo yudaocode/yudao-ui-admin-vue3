@@ -20,7 +20,7 @@ export interface BpmProcessDefinitionRespVO extends Partial<BpmModelMetaInfoVO> 
   formFields?: string[] // 表单项的数组
   formName?: string // 表单名字
   suspensionState: number // 中断状态，参见 SuspensionState 枚举
-  deploymentTime?: string // 部署时间
+  deploymentTime?: Date // 部署时间
   bpmnXml?: string // BPMN XML
   simpleModel?: string // SIMPLE 设计器模型数据 JSON 格式
 }

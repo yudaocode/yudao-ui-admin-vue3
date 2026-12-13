@@ -34,7 +34,7 @@ export interface WmsCheckOrderDetailSaveReqVO {
 export interface WmsCheckOrderSaveReqVO {
   id?: number // 编号
   no: string // 盘库单号
-  orderTime: string // 单据日期
+  orderTime: Date // 单据日期
   remark?: string // 备注
   warehouseId: number // 仓库编号
   details?: WmsCheckOrderDetailSaveReqVO[] // 盘库明细
@@ -44,7 +44,7 @@ export interface WmsCheckOrderSaveReqVO {
 export interface WmsCheckOrderRespVO {
   id: number // 编号
   no: string // 盘库单号
-  orderTime: string // 单据日期
+  orderTime: Date // 单据日期
   status: number // 盘库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string // 备注
   warehouseId: number // 仓库编号

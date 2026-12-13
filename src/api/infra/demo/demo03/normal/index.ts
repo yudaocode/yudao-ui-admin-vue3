@@ -13,7 +13,7 @@ export interface Demo03StudentNormalSaveReqVO {
   id?: number // 编号
   name: string // 名字
   sex: number // 性别
-  birthday: string | number // 出生日期
+  birthday: Date // 出生日期
   description: string // 简介
   demo03Courses?: Demo03Course[] // 学生课程列表
   demo03Grade?: Demo03Grade // 学生班级
@@ -24,7 +24,7 @@ export interface Demo03StudentNormalRespVO {
   id: number // 编号
   name: string // 名字
   sex: number // 性别
-  birthday: string | number // 出生日期
+  birthday: Date // 出生日期
   description: string // 简介
   createTime: Date // 创建时间
 }

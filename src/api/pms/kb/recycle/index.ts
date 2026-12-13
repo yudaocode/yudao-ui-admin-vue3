@@ -10,7 +10,7 @@ export interface PmsKnowledgeRecycleRespVO {
   fileSize?: number // 文件大小，单位：字节
   deleteUserId: number // 删除人用户编号
   deleteUserName?: string // 删除人姓名
-  deleteTime: number // 删除时间
+  deleteTime: Date // 删除时间
   parentId?: number // 父对象编号，回收站详情中用于组装层级
   folderId?: number // 所属文件夹编号，回收站详情中用于组装层级
 }
@@ -22,7 +22,7 @@ export interface PmsKnowledgeRecycleDetailItemRespVO {
   name: string // 内容名称
   parentId?: number // 父文档或父文件夹编号
   folderId?: number // 所属文件夹编号
-  deleteTime?: number // 删除时间
+  deleteTime?: Date // 删除时间
 }
 
 /** 知识库回收站详情 Response VO */

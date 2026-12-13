@@ -8,8 +8,8 @@ export interface SalaryMonthRecordVO {
   year?: number // 年份
   month?: number // 月份
   employeeCount?: number // 计薪人数
-  startTime?: string // 计薪开始时间
-  endTime?: string // 计薪结束时间
+  startTime?: Date // 计薪开始时间
+  endTime?: Date // 计薪结束时间
   expectedPaySalary?: number // 应发工资
   personalInsuranceAmount?: number // 个人社保
   personalProvidentFundAmount?: number // 个人公积金
@@ -41,8 +41,8 @@ export interface SalaryPayrollReadinessVO {
   title?: string // 工资表标题
   year?: number // 年份
   month?: number // 月份
-  startTime?: string // 计薪开始时间
-  endTime?: string // 计薪结束时间
+  startTime?: Date // 计薪开始时间
+  endTime?: Date // 计薪结束时间
   socialSecurityYearMonth?: string // 社保年月
   payrollEmployeeCount?: number // 计薪人数
   salaryEmployeeCount?: number // 已定薪人数

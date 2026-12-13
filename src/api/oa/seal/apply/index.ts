@@ -11,8 +11,8 @@ export interface SealApplyVO {
   documentCount?: number // 文件份数
   contractPrice?: number // 合同金额
   contractParty?: string // 合同对方
-  expectedUseTime?: string // 预计用印时间
-  expectedReturnTime?: string // 预计归还时间
+  expectedUseTime?: Date // 预计用印时间
+  expectedReturnTime?: Date // 预计归还时间
   urgent?: boolean // 是否紧急
   remark?: string // 备注
   fileUrls?: string[] // 附件地址列表
@@ -32,7 +32,7 @@ export interface SealApplyVO {
   useStatus?: number // 用印状态
   processInstanceId?: string // 流程实例编号
   actualUseTime?: string // 实际用印时间
-  actualReturnTime?: string // 实际归还时间
+  actualReturnTime?: Date // 实际归还时间
   createTime?: string // 创建时间
 }
 

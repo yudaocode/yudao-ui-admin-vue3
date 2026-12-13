@@ -8,7 +8,7 @@ export interface HrmInsuranceEmployeeInfoVO {
   firstAccumulationFund?: boolean // 是否本地首次缴纳公积金
   socialSecurityNumber?: string // 社保账号
   accumulationFundNumber?: string // 公积金账号
-  socialSecurityStartMonth?: number // 社保起缴月份
+  socialSecurityStartMonth?: Date // 社保起缴月份
   schemeId?: number // 社保方案编号
   schemeName?: string // 社保方案名称
   createTime?: Date // 创建时间

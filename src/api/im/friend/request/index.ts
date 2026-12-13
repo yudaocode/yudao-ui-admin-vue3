@@ -9,8 +9,8 @@ export interface ImFriendRequestRespVO {
   applyContent?: string // 申请理由
   handleContent?: string // 处理理由（接收方拒绝时可选填）
   addSource?: number // 添加来源，参见 ImFriendAddSourceEnum 枚举
-  handleTime?: string // 处理时间
-  createTime: string // 申请创建时间
+  handleTime?: Date // 处理时间
+  createTime: Date // 申请创建时间
   updateTime?: number // 最近更新时间（增量拉取游标用）
   fromNickname?: string // 发起方昵称（实时聚合自 AdminUser）
   fromAvatar?: string // 发起方头像（实时聚合自 AdminUser）

@@ -16,7 +16,7 @@ export interface PmsKnowledgeLibraryRespVO {
   adminStatus: boolean // 当前用户是否为知识库管理员
   exitStatus: boolean // 当前用户是否可以主动退出知识库
   favoriteStatus: boolean // 当前用户是否已关注
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 知识库新增/修改 Request VO */

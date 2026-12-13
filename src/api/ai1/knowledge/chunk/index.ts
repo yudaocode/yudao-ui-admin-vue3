@@ -27,7 +27,7 @@ export interface AiKnowledgeChunkRespVO {
   paragraphIndex?: number // 原文段落序号，从 0 开始
   source?: number // 来源，参见 AiKnowledgeChunkSourceEnum 枚举
   contentHash?: string // 内容哈希（SHA-256）
-  createTime?: number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** AI 新增/修改知识库分段 Request VO */

@@ -10,7 +10,7 @@ export interface ImPrivateMessageRespVO {
   content: string // 消息内容
   status: number // 消息状态，参见 ImMessageStatusEnum 枚举
   receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
-  sendTime: string // 发送时间
+  sendTime: Date // 发送时间
 }
 
 /** 私聊消息发送 Request VO */

@@ -26,8 +26,8 @@ export interface PmsWorkItemWorkLogRespVO {
   description?: string // 工时说明
   creatorUserId?: number // 登记人用户编号
   creatorUserName?: string // 登记人姓名
-  createTime: number // 登记时间
-  updateTime: number // 更新时间
+  createTime: Date // 登记时间
+  updateTime: Date // 更新时间
 }
 
 /** 工作项工时汇总 Response VO */

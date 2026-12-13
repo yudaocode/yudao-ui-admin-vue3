@@ -6,8 +6,8 @@ export interface HrmEmployeeWorkExperienceVO {
   employeeId?: number // 员工编号
   workUnit?: string // 工作单位
   postName?: string // 职务
-  startTime?: number // 工作开始日期
-  endTime?: number // 工作结束日期
+  startTime?: Date // 工作开始日期
+  endTime?: Date // 工作结束日期
   reason?: string // 离职原因
   witnessName?: string // 证明人
   witnessPhone?: string // 证明人手机号

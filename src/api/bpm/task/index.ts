@@ -14,7 +14,7 @@ export interface BpmTaskPageReqVO extends PageParam {
 export interface BpmTaskProcessInstance {
   id: string // 流程实例编号
   name: string // 流程实例名称
-  createTime: string // 提交时间
+  createTime: Date // 提交时间
   processDefinitionId: string // 流程定义的编号
   summary?: { key: string; value: string }[] // 流程摘要
   startUser?: UserSimpleBaseVO // 发起人的用户信息
@@ -30,8 +30,8 @@ export interface BpmTaskOperationButtonSetting {
 export interface BpmTaskRespVO {
   id: string // 任务编号
   name: string // 任务名字
-  createTime: string // 创建时间
-  endTime?: string // 结束时间
+  createTime: Date // 创建时间
+  endTime?: Date // 结束时间
   durationInMillis?: number // 持续时间
   status: number // 任务状态，参见 BpmTaskStatusEnum 枚举
   reason?: string // 审批理由

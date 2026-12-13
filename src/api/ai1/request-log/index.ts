@@ -30,13 +30,13 @@ export interface AiRequestLogRespVO {
   status: number // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
   errorMessage?: string | null // 错误信息
   beginTime: number // 开始时间
-  endTime: number | null // 结束时间
+  endTime: Date | null // 结束时间
   duration: number | null // 耗时（毫秒）
   inputTokens?: number | null // 输入 Token，未知为 null
   outputTokens?: number | null // 输出 Token，未知为 null
   totalTokens?: number | null // 合计 Token，未知为 null
   responseMetadata?: Record<string, any> | null // 响应元数据（JSON 对象）
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** AI 请求日志统计 Response VO */

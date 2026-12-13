@@ -33,7 +33,7 @@ export interface MesWmBarcodeConfigRespVO {
   defaultTemplate?: string // 默认打印模板
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询条码配置分页 */

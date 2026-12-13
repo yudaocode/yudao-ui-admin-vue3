@@ -31,7 +31,7 @@ export interface MesWmProductReceiptLineRespVO {
   batchId?: number // 批次编号
   batchCode?: string // 批次号
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询产品收货单行分页 */

@@ -12,8 +12,8 @@ export interface PmsKnowledgeFolderRespVO {
   documentCount: number // 直属文档数量
   status: number // 文件夹状态，参见 PmsKnowledgeDocumentStatusEnum 枚举
   favoriteStatus: boolean // 当前用户是否已关注
-  createTime: number // 创建时间
-  updateTime: number // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
 /** 知识库文件夹新增/修改 Request VO */

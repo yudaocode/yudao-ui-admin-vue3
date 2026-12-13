@@ -4,7 +4,7 @@ export interface OaContactCategoryVO {
   id?: number // 分类编号
   name: string // 分类名称
   sort: number // 显示排序
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 // 查询联系人分类列表

@@ -17,7 +17,7 @@ export interface MesWmReturnIssueSaveReqVO {
   workOrderId: number // 生产工单 ID
   workstationId?: number // 工作站 ID
   type: number // 退料类型
-  returnDate?: string // 退料日期
+  returnDate?: Date // 退料日期
   remark?: string // 备注
 }
 
@@ -31,10 +31,10 @@ export interface MesWmReturnIssueRespVO {
   workstationId: number // 工作站 ID
   workstationName?: string // 工作站名称
   type?: number // 退料类型
-  returnDate?: string // 退料日期
+  returnDate?: Date // 退料日期
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询生产退料单分页 */

@@ -53,7 +53,7 @@ export interface MesWmProductSalesRespVO {
   shippingNumber?: string // 运输单号
   status: number // 状态
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询销售出库单分页 */

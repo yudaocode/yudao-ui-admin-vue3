@@ -21,7 +21,7 @@ export interface BpmProcessExpressionRespVO {
   name: string // 表达式名字
   status: number // 表达式状态
   expression: string // 表达式
-  createTime?: string // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 查询流程表达式分页 */

@@ -27,7 +27,7 @@ export interface MemberUserUpdateReqVO {
   sex?: number // 用户性别，参见 SexEnum 枚举
   areaId?: number // 所在地编号
   areaName?: string // 所在地全称
-  birthday?: number // 出生日期
+  birthday?: Date // 出生日期
   mark?: string // 会员备注
   tagIds?: number[] // 会员标签
   levelId?: number // 会员等级编号
@@ -47,15 +47,15 @@ export interface MemberUserRespVO {
   sex?: number // 用户性别，参见 SexEnum 枚举
   areaId?: number // 所在地编号
   areaName?: string // 所在地全称
-  birthday?: number // 出生日期
+  birthday?: Date // 出生日期
   mark?: string // 会员备注
   tagIds?: number[] // 会员标签
   levelId?: number // 会员等级编号
   groupId?: number // 用户分组编号
   registerIp: string // 注册 IP
   loginIp: string // 最后登录 IP
-  loginDate: number // 最后登录时间
-  createTime: number // 创建时间
+  loginDate: Date // 最后登录时间
+  createTime: Date // 创建时间
   point: number // 积分
   totalPoint: number // 总积分
   tagNames?: string[] // 会员标签

@@ -21,7 +21,7 @@ export interface HrmEmployeeChangeRecordVO {
   newLeaderEmployeeId?: number // 新直属上级员工编号
   newLeaderEmployeeName?: string // 新直属上级员工姓名
   probation?: number // 试用期，单位月
-  effectTime?: number // 生效日期
+  effectTime?: Date // 生效日期
   remark?: string // 备注
   createTime?: Date // 创建时间
 }

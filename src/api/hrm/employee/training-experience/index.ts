@@ -6,8 +6,8 @@ export interface HrmEmployeeTrainingExperienceVO {
   employeeId?: number // 员工编号
   course?: string // 培训课程
   organizationName?: string // 培训机构名称
-  startTime?: number // 培训开始日期
-  endTime?: number // 培训结束日期
+  startTime?: Date // 培训开始日期
+  endTime?: Date // 培训结束日期
   duration?: string // 培训时长
   result?: string // 培训成绩
   certificateName?: string // 培训证书名称

@@ -6,7 +6,7 @@ export interface PmsKnowledgeDocumentLabelRespVO {
   id: number // 文档标签编号
   name: string // 标签名称
   color: string // 标签颜色
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 知识库文档标签新增/修改 Request VO */

@@ -51,7 +51,7 @@ export interface PmsProjectTemplateRespVO {
   itemTypes: number[] // 启用的工作项类型列表，参见 PmsWorkItemTypeEnum 枚举
   statuses: PmsProjectTemplateSaveStatusTemplateReqVO[] // 工作项状态模板列表
   boards: PmsProjectTemplateSaveBoardTemplateReqVO[] // 看板列模板列表
-  createTime: number // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询项目模板分页 */

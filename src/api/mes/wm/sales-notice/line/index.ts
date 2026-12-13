@@ -31,7 +31,7 @@ export interface MesWmSalesNoticeLineRespVO {
   quantity: number // 发货数量
   oqcCheckFlag: boolean // 是否检验
   remark?: string // 备注
-  createTime: string // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询发货通知单行分页 */

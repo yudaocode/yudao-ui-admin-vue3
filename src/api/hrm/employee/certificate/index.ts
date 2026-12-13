@@ -7,10 +7,10 @@ export interface HrmEmployeeCertificateVO {
   name?: string // 证书名称
   level?: string // 证书级别
   no?: string // 证书编码
-  startTime?: number // 有效开始日期
-  endTime?: number // 有效结束日期
+  startTime?: Date // 有效开始日期
+  endTime?: Date // 有效结束日期
   issuingAuthority?: string // 发证机构
-  issuingTime?: number // 发证日期
+  issuingTime?: Date // 发证日期
   remark?: string // 备注
   sort?: number // 排序
   createTime?: Date // 创建时间

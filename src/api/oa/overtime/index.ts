@@ -5,8 +5,8 @@ export interface OvertimeApplyVO {
   title?: string // 标题
   urgency?: number // 紧急程度
   type?: number // 加班类型
-  startTime?: string // 开始时间
-  endTime?: string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   days?: number // 天数
   reason?: string // 申请原因
   status?: number // 审批状态
