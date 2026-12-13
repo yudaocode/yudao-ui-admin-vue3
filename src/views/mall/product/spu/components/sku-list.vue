@@ -9,7 +9,7 @@ import { ElTable } from 'element-plus'
 
 import { createImageViewer } from '@/components/image-viewer'
 import { ImageUpload } from '@/components/upload'
-import { copyValueToTarget, formatToFraction, getNestedValue, isEmpty } from '@/utils'
+import { assignExistingKeys, formatToFraction, getNestedValue, isEmpty } from '@/utils'
 
 import type { PropertyAndValues, SkuListSpu, SkuRow } from './index'
 
@@ -68,7 +68,7 @@ function imagePreview(imgUrl: string) {
 function batchAdd() {
   validateProperty()
   formData.value!.skus!.forEach((item) => {
-    copyValueToTarget(item, skuList.value[0])
+    assignExistingKeys(item, skuList.value[0])
   })
 }
 

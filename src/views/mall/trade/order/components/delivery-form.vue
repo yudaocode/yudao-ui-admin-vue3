@@ -6,7 +6,7 @@ import type { TradeOrderDeliveryReqVO, TradeOrderDetailRespVO } from '@/api/mall
 
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { deliveryOrder } from '@/api/mall/trade/order'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 
 defineOptions({ name: 'OrderDeliveryForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
@@ -29,7 +29,7 @@ const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
 async function open(row: TradeOrderDetailRespVO) {
   resetForm()
   // 设置数据
-  copyValueToTarget(formData.value, row)
+  assignExistingKeys(formData.value, row)
   if (row.logisticsId === 0) {
     expressType.value = 'none'
   }

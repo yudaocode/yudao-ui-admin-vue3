@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { TradeOrderDetailRespVO, TradeOrderUpdateAddressReqVO } from '@/api/mall/trade/order'
 
 import { updateOrderAddress } from '@/api/mall/trade/order'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'OrderUpdateAddressForm' })
@@ -28,7 +28,7 @@ const formRef = ref<FormInstance>()
 async function open(row: TradeOrderDetailRespVO) {
   resetForm()
   // 设置数据
-  copyValueToTarget(formData.value, row)
+  assignExistingKeys(formData.value, row)
   dialogVisible.value = true
 }
 

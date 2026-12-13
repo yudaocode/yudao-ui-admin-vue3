@@ -8,7 +8,7 @@ import type { DeliveryExpressTemplateSimpleRespVO } from '@/api/mall/trade/deliv
 
 import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
 import { useValidator } from '@/hooks/web/useValidator'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -58,7 +58,7 @@ watch(
     if (!data) {
       return
     }
-    copyValueToTarget(formData, data)
+    assignExistingKeys(formData, data)
   },
   {
     immediate: true

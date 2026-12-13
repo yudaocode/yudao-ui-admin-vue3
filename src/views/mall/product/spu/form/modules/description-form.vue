@@ -6,7 +6,7 @@ import type { PropType } from 'vue'
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { useValidator } from '@/hooks/web/useValidator'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 
 defineOptions({ name: 'ProductDescriptionForm' })
 
@@ -64,8 +64,8 @@ watch(
   () => props.propFormData,
   (data) => {
     if (!data) return
-    // fix：三个表单组件监听赋值必须使用 copyValueToTarget 使用 formData.value = data 会监听非常多次
-    copyValueToTarget(formData.value, data)
+    // fix：三个表单组件监听赋值必须使用 assignExistingKeys 使用 formData.value = data 会监听非常多次
+    assignExistingKeys(formData.value, data)
   },
   {
     // fix: 去掉深度监听只有对象引用发生改变的时候才执行,解决改一动多的问题

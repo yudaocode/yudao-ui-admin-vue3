@@ -12,7 +12,7 @@ import { RefreshRight } from '@element-plus/icons-vue'
 import { getSimpleBrandList } from '@/api/mall/product/brand'
 import { getCategoryList } from '@/api/mall/product/category'
 import { useValidator } from '@/hooks/web/useValidator'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'ProductSpuInfoForm' })
@@ -89,7 +89,7 @@ watch(
     if (!data) {
       return
     }
-    copyValueToTarget(formData, data)
+    assignExistingKeys(formData, data)
   },
   {
     immediate: true

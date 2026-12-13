@@ -6,7 +6,7 @@ import type { PropType } from 'vue'
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { useValidator } from '@/hooks/web/useValidator'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 
 defineOptions({ name: 'ProductOtherForm' })
 
@@ -55,7 +55,7 @@ watch(
     if (!data) {
       return
     }
-    copyValueToTarget(formData.value, data)
+    assignExistingKeys(formData.value, data)
   },
   {
     immediate: true

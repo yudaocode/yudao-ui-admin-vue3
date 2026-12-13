@@ -6,7 +6,7 @@ import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 import type { PropertyAndValues, RuleConfig } from '@/views/mall/product/spu/components/index'
 
 import { useValidator } from '@/hooks/web/useValidator'
-import { copyValueToTarget } from '@/utils'
+import { assignExistingKeys } from '@/utils'
 import { getPropertyList, SkuList } from '@/views/mall/product/spu/components/index'
 
 import ProductAttributes from './product-attributes.vue'
@@ -122,7 +122,7 @@ watch(
     if (!data) {
       return
     }
-    copyValueToTarget(formData, data)
+    assignExistingKeys(formData, data)
     // 将 SKU 的属性，整理成 PropertyAndValues 数组
     propertyList.value = getPropertyList(data)
   },
