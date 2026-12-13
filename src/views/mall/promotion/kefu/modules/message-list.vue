@@ -14,7 +14,7 @@ import {
   updateKeFuMessageReadStatus
 } from '@/api/mall/promotion/kefu/message'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
-import { isEmpty, jsonParse, debounce } from '@/utils'
+import { isEmpty, safeJsonParse, debounce } from '@/utils'
 import { UserTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -44,7 +44,7 @@ const total = ref(0)
 const refreshContent = ref(false) // 内容刷新,主要解决会话消息页面高度不一致导致的滚动功能精度失效
 const kefuStore = useMallKefuStore()
 
-const getMessageContent = computed(() => (item: any) => jsonParse(item.content))
+const getMessageContent = computed(() => (item: any) => safeJsonParse(item.content))
 /** 获得消息列表 */
 async function getMessageList() {
   const res = await getKeFuMessageList(queryParams)

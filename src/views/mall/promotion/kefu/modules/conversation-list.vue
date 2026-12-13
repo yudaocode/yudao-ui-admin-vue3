@@ -7,7 +7,7 @@ import {
 } from '@/api/mall/promotion/kefu/conversation'
 import { useAppStore } from '@/store/modules/app'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
-import { jsonParse } from '@/utils'
+import { safeJsonParse } from '@/utils'
 import { formatPast } from '@/utils/date'
 
 import { KeFuMessageContentTypeEnum } from './tools/constants'
@@ -61,7 +61,7 @@ const getConversationDisplayText = computed(
       case KeFuMessageContentTypeEnum.VOICE:
         return '[语音消息]'
       case KeFuMessageContentTypeEnum.TEXT:
-        return replaceEmoji(jsonParse(lastMessageContent).text || lastMessageContent)
+        return replaceEmoji(safeJsonParse(lastMessageContent).text || lastMessageContent)
       default:
         return ''
     }

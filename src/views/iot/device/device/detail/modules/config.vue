@@ -5,7 +5,7 @@ import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import { sendDeviceMessage, updateDevice } from '@/api/iot/device/device'
 import { CodeEditor, MODE } from '@/components/code-editor'
 import { JsonViewer } from '@/components/json-viewer'
-import { jsonParse } from '@/utils'
+import { safeJsonParse } from '@/utils'
 import { IotDeviceMessageMethodEnum } from '@/utils/constants'
 
 defineOptions({ name: 'DeviceDetailConfig' })
@@ -29,7 +29,7 @@ const viewerConfig = computed(() =>
 
 /** 设备变化时，重新解析设备配置 */
 watchEffect(() => {
-  config.value = jsonParse(props.device.config!)
+  config.value = safeJsonParse(props.device.config!)
 })
 
 /** 进入编辑模式 */
@@ -41,7 +41,7 @@ function enableEdit() {
 
 /** 取消编辑：放弃编辑中的文本 */
 function cancelEdit() {
-  config.value = jsonParse(props.device.config!)
+  config.value = safeJsonParse(props.device.config!)
   isEditing.value = false
   jsonError.value = '' // 重置错误状态
 }

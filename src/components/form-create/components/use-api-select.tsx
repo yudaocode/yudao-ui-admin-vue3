@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 import type { ApiSelectProps } from '../types'
-import { isEmpty, jsonParse } from '@/utils'
+import { isEmpty, safeJsonParse } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 
 /**
@@ -34,7 +34,7 @@ export const getApiSelectOptions = async (
       }
       return parseOptions(props, await request.get({ url: url }))
     case 'POST':
-      const data: any = jsonParse(props.data)
+      const data: any = safeJsonParse(props.data)
       if (props.remote) {
         data[props.remoteField] = query
       }

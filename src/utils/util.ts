@@ -68,11 +68,11 @@ export function groupBy(array: any[], key: string) {
 }
 
 /**
- * 解析 JSON 字符串
+ * 解析 JSON 字符串，解析失败时告警并原样返回入参
  *
- * @param str
+ * @param str JSON 字符串
  */
-export function jsonParse(str: string) {
+export function safeJsonParse(str: string) {
   try {
     return JSON.parse(str)
   } catch {

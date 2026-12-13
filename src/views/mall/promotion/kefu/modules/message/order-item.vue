@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 
-import { fenToYuan, isPlainObject, jsonParse } from '@/utils'
+import { fenToYuan, isPlainObject, safeJsonParse } from '@/utils'
 import ProductItem from '@/views/mall/promotion/kefu/modules/message/product-item.vue'
 
 defineOptions({ name: 'OrderItem' })
@@ -13,7 +13,7 @@ const props = defineProps<{
 const { push } = useRouter()
 
 const getMessageContent = computed(() =>
-  typeof props.message !== 'undefined' ? jsonParse(props!.message!.content) : props.order
+  typeof props.message !== 'undefined' ? safeJsonParse(props!.message!.content) : props.order
 )
 
 /** 查看订单详情 */
