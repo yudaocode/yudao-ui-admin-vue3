@@ -50,8 +50,8 @@
 <script lang="ts" setup>
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
+import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@/utils/constants'
 import type { SalaryOptionVO } from '@/api/hrm/salary/config/option'
-import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' })
 

@@ -87,11 +87,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmAttendanceClockType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
-import { HrmAttendanceClockType } from '@/views/hrm/utils/constants'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 /** 打卡记录表单 */

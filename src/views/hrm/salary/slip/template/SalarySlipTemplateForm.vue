@@ -49,8 +49,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
 import * as SalarySlipTemplateApi from '@/api/hrm/salary/slip/template'
-import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
-import { HrmSalaryOptionCode, HrmSalarySlipTemplateOptionType } from '@/views/hrm/utils/constants'
+import {
+  HrmSalaryOptionCategoryCode,
+  HrmSalaryOptionCode,
+  HrmSalarySlipTemplateOptionType
+} from '@/utils/constants'
 import { SalaryOptionSelect } from '../../config/option/components'
 import SalarySlipTemplateOptionEditor from './SalarySlipTemplateOptionEditor.vue'
 

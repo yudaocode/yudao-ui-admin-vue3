@@ -1,10 +1,12 @@
 import dayjs from 'dayjs'
 import { SolarDay } from 'tyme4ts'
 import {
-  DICT_TYPE,
   AGE_UNLIMITED_VALUE,
+  DICT_TYPE,
+  HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
   HrmAttendanceLateEarlyDeductMethod,
+  HrmEmployeeChangeTypeOptions,
   HrmEmployeeContractStatusOptions,
   HrmEmployeeContractTypeOptions,
   HrmEmployeeIdTypeOptions,
@@ -25,7 +27,6 @@ import type { HrmAttendanceShift, HrmAttendanceSpecialDate } from '@/api/hrm/att
 import type { InsuranceSchemeProjectVO } from '@/api/hrm/insurance/scheme'
 import type { PerformancePlanVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
 import type { SalaryGroupVO } from '@/api/hrm/salary/config/group'
-import { HRM_WEEK_OPTIONS, HrmEmployeeChangeTypeOptions } from './constants'
 
 /** 格式化 HRM 金额 */
 export function formatHrmMoney(value?: number | null): string {

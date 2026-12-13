@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '@/views/hrm/utils/constants'
+import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '@/utils/constants'
 import { formatHrmPerformanceRaterLevel } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPerformanceRaterLevelSelect' })

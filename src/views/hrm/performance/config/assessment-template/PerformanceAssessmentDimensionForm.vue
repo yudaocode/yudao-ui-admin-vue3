@@ -65,9 +65,10 @@
 </template>
 
 <script lang="ts" setup>
+import { HrmPerformanceQuotaType } from '@/utils/constants'
+
 import type { FormInstance, FormRules } from 'element-plus'
 import type { AssessmentDimensionVO } from '@/api/hrm/performance/config/assessment-template'
-import { HrmPerformanceQuotaType } from '@/views/hrm/utils/constants'
 
 /** 绩效考核维度表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentDimensionForm' })

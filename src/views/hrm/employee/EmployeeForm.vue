@@ -391,12 +391,14 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import {
   DICT_TYPE,
-  HrmEmployeeIdTypeOptions,
-  HrmEmployeeType,
+  HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeEntryStatus,
   HrmEmployeeIdType,
+  HrmEmployeeIdTypeOptions,
   HrmEmployeeStatus,
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES
+  HrmEmployeeType
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import * as EmployeeApi from '@/api/hrm/employee'
@@ -406,10 +408,6 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import { HrmEmployeeSelect } from './components'
-import {
-  HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS
-} from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeForm' })
 

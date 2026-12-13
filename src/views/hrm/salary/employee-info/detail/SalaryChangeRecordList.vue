@@ -84,10 +84,9 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE, HrmSalaryRecordType } from '@/utils/constants'
+import { DICT_TYPE, HrmSalaryChangeRecordStatus, HrmSalaryRecordType } from '@/utils/constants'
 import { dateFormatter2 } from '@/utils/date'
 import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
-import { HrmSalaryChangeRecordStatus } from '@/views/hrm/utils/constants'
 import { formatHrmMoney } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmSalaryChangeRecordList' })

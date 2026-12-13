@@ -84,14 +84,14 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import * as SalaryTaxRuleApi from '@/api/hrm/salary/config/tax-rule'
 import {
+  DICT_TYPE,
   HrmSalaryTaxCycleType,
   HrmSalaryTaxCycleTypeOptions,
   HrmSalaryTaxType
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import * as SalaryTaxRuleApi from '@/api/hrm/salary/config/tax-rule'
 
 defineOptions({ name: 'HrmSalaryTaxRuleForm' })
 

@@ -293,16 +293,17 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { formatDate } from '@/utils/date'
-import { DICT_TYPE, HrmAttendanceLateEarlyDeductMethod } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
+  HrmAttendanceAbsenteeismDeductMethod,
+  HrmAttendanceLateEarlyDeductMethod,
+  HrmAttendanceMisscardDeductMethod
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as AttendanceGroupApi from '@/api/hrm/attendance/group'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import {
-  HrmAttendanceAbsenteeismDeductMethod,
-  HrmAttendanceMisscardDeductMethod,
-  HRM_ATTENDANCE_POINT_RADIUS_OPTIONS
-} from '@/views/hrm/utils/constants'
 import {
   formatHrmAttendanceDeductUnit,
   formatHrmAttendanceSpecialDate,

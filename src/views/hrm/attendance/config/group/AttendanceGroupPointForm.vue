@@ -58,8 +58,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { MapDialog } from '@/components/map'
+import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/utils/constants'
 import type { HrmAttendancePoint } from '@/api/hrm/attendance/group'
-import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/views/hrm/utils/constants'
 
 /** 考勤组打卡地点表单 */
 defineOptions({ name: 'HrmAttendanceGroupPointForm' })

@@ -242,10 +242,10 @@ import type {
 import {
   DICT_TYPE,
   HrmPerformanceQuotaScoreType,
+  HrmPerformanceQuotaType,
   HrmPerformanceUpperLimitType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { HrmPerformanceQuotaType } from '@/views/hrm/utils/constants'
 import {
   getQuotaWeightTotal,
   isCompletionRateQuota,

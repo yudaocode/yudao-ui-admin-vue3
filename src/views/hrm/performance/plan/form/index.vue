@@ -81,20 +81,18 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import {
   CommonStatusEnum,
-  HrmPerformanceCycleType,
   HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceCycleType,
+  HrmPerformancePlanScopeType,
   HrmPerformancePlanStatus,
   HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType
+  HrmPerformanceRaterType,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent
 } from '@/utils/constants'
 import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
 import * as PerformancePlanApi from '@/api/hrm/performance/plan'
 import { createDefaultAssessmentConfig } from '@/views/hrm/utils/performance'
-import {
-  HrmPerformancePlanScopeType,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent
-} from '@/views/hrm/utils/constants'
 import PerformancePlanBasicForm from './PerformancePlanBasicForm.vue'
 import PerformancePlanIndicatorForm from './PerformancePlanIndicatorForm.vue'
 import PerformancePlanProcessForm from './PerformancePlanProcessForm.vue'

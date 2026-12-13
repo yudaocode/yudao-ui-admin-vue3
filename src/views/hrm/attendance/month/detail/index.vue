@@ -175,11 +175,10 @@
 import { parseId } from '@/utils'
 
 import dayjs from 'dayjs'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
-import { HRM_WEEK_OPTIONS } from '@/views/hrm/utils/constants'
 import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'
 
 /** 月度考勤详情 */

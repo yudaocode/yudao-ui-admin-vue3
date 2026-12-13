@@ -92,7 +92,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceShift } from '@/api/hrm/attendance/group'
-import { HRM_WEEK_OPTIONS } from '@/views/hrm/utils/constants'
+import { HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { formatHrmAttendanceShiftDuration } from '@/views/hrm/utils/format'
 
 /** 考勤组班次表单 */

@@ -276,13 +276,11 @@ import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/componen
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType
-} from '@/utils/constants'
-import {
+  HrmPerformanceRaterType,
   HrmPerformanceRaterTypeOptions,
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
 import PerformancePlanHandlerStageForm from './PerformancePlanHandlerStageForm.vue'
 
 defineOptions({ name: 'HrmPerformancePlanProcessForm' })

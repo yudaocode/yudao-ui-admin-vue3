@@ -105,12 +105,12 @@ import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import type { HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeVO } from '@/api/hrm/employee'
 import * as EmployeeApi from '@/api/hrm/employee'
-import { DeptSelect } from '@/views/system/dept/components'
 import {
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
   HrmEmployeeChangeReason,
-  HrmEmployeeChangeReasonOptions,
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS
-} from '@/views/hrm/utils/constants'
+  HrmEmployeeChangeReasonOptions
+} from '@/utils/constants'
+import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeeFullTimeForm' })

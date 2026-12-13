@@ -119,12 +119,16 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import { DICT_TYPE, HrmSalaryOptionCategoryCode } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  HrmSalaryBatchAdjustType,
+  HrmSalaryChangeReason,
+  HrmSalaryOptionCategoryCode
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import { HrmSalaryBatchAdjustType, HrmSalaryChangeReason } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' })
 

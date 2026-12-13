@@ -277,10 +277,16 @@
 <script lang="ts" setup>
 import { getIntDictOptions } from '@/utils/dict'
 import {
-  DICT_TYPE,
-  CommonStatusEnum,
   AGE_UNLIMITED_VALUE,
+  CommonStatusEnum,
+  DICT_TYPE,
   HrmEmployeeEntryStatus,
+  HrmRecruitEmergencyLevel,
+  HrmRecruitJobNature,
+  HrmRecruitPostEducation,
+  HrmRecruitSalaryUnit,
+  HrmRecruitWorkTime,
+  SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
@@ -290,14 +296,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import {
-  HrmRecruitEmergencyLevel,
-  HrmRecruitJobNature,
-  HrmRecruitPostEducation,
-  HrmRecruitSalaryUnit,
-  HrmRecruitWorkTime,
-  SALARY_NEGOTIABLE_UNIT_VALUE
-} from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmRecruitPostForm' })
 

@@ -134,10 +134,9 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmSalaryOptionType } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionType } from '@/views/hrm/utils/constants'
 import SalaryOptionForm from './SalaryOptionForm.vue'
 
 defineOptions({ name: 'HrmSalaryOption' })

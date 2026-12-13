@@ -112,10 +112,10 @@ import * as ContractApi from '@/api/hrm/employee/contract'
 import {
   HrmEmployeeContractStatus,
   HrmEmployeeContractStatusOptions,
+  HrmEmployeeContractTermOptions,
   HrmEmployeeContractType,
   HrmEmployeeContractTypeOptions
 } from '@/utils/constants'
-import { HrmEmployeeContractTermOptions } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeContractForm' })
 

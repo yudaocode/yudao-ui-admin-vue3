@@ -437,11 +437,13 @@
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 import {
   DICT_TYPE,
+  HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
   HrmEmployeeEntryStatus,
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmRecruitCandidateStatus,
-  type HrmRecruitCandidateStatusValue
+  type HrmRecruitCandidateStatusValue,
+  HrmRecruitInterviewResult
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
@@ -462,10 +464,6 @@ import RecruitCandidateStatusListForm from './RecruitCandidateStatusListForm.vue
 import RecruitInterviewForm from './RecruitInterviewForm.vue'
 import RecruitInterviewResultForm from './RecruitInterviewResultForm.vue'
 import { useBatchOperation } from '@/views/hrm/utils/batch'
-import {
-  HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
-  HrmRecruitInterviewResult
-} from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmRecruitCandidate' })
 

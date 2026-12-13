@@ -199,11 +199,11 @@
 <script lang="ts" setup>
 import {
   DICT_TYPE,
+  HrmPerformanceAppealStatus,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType
 } from '@/utils/constants'
 import type { PortalPerformanceAssessmentVO } from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceAppealStatus } from '@/views/hrm/utils/constants'
 import { formatHrmDate, formatHrmScore } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTable' })

@@ -92,7 +92,7 @@ import * as SalaryConfigApi from '@/api/hrm/salary/config/config'
 import {
   HrmSalarySocialSecurityMonthType,
   HrmSalarySocialSecurityMonthTypeOptions
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryConfigConfig' })
 

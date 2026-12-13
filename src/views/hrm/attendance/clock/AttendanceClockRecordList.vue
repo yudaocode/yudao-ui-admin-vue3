@@ -171,12 +171,11 @@
 </template>
 
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, HrmAttendanceClockSource } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate, dateFormatter, getMonthRange } from '@/utils/date'
 import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
-import { HrmAttendanceClockSource } from '@/views/hrm/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockForm from './AttendanceClockForm.vue'
 

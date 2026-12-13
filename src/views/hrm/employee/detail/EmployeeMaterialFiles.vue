@@ -32,9 +32,9 @@
 </template>
 
 <script lang="ts" setup>
+import { HrmEmployeeFileGroups } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
 import * as EmployeeFileApi from '@/api/hrm/employee/file'
-import { HrmEmployeeFileGroups } from '@/views/hrm/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeMaterialFiles' })
 
