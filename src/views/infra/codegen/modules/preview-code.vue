@@ -5,7 +5,7 @@ import { useClipboard } from '@vueuse/core'
 
 import { previewCodegen } from '@/api/infra/codegen'
 import { CodeEditor, MODE } from '@/components/code-editor'
-import { handleTree2 } from '@/utils/tree'
+import { handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'InfraCodegenPreviewCode' })
 
@@ -22,7 +22,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const loading = ref(false)
 const preview = reactive({
-  fileTree: [], // 文件树
+  fileTree: [] as FileNode[], // 文件树
   activeName: '' // 当前展示的文件路径
 })
 const previewFiles = ref<CodegenPreviewRespVO[]>()
@@ -35,7 +35,7 @@ async function open(id: number) {
     const data = await previewCodegen(id)
     previewFiles.value = data
     const files = handleFiles(data)
-    preview.fileTree = handleTree2(files, 'id', 'parentId', 'children', '/')
+    preview.fileTree = handleTree(files) // 父路径为「/」的节点没有父节点，即为根
     // 默认展示首个文件
     preview.activeName = data[0].filePath
   } finally {
