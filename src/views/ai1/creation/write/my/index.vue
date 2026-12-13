@@ -3,7 +3,7 @@
 import type { AiWriteGenerateReqVO, AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
 
 import { writeStream } from '@/api/ai1/creation/write'
-import { AiWriteTypeEnum, WriteExample } from '@/utils/constants'
+import { AI_WRITE_EXAMPLES, AiWriteTypeEnum } from '@/utils/constants'
 
 import Left from './modules/left.vue'
 import Right from './modules/right.vue'
@@ -72,7 +72,7 @@ function submit(data: AiWriteGenerateReqVO) {
 
 /** 点击示例：撰写 / 回复在预览显示示例正文；新场景只填表单 */
 function handleExampleClick(type: AiWriteTypeEnum) {
-  const example = WriteExample[type]
+  const example = AI_WRITE_EXAMPLES[type]
   writeResult.value = 'data' in example ? example.data : ''
   writeResp.value = undefined // 示例内容不是模型生成，不展示用量
 }

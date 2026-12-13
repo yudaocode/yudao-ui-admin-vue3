@@ -358,8 +358,8 @@ export const ImageHotEnglishWords = [
 
 // ========== 【写作 UI】相关的枚举 ==========
 
-/** 写作点击示例时的数据：按写作场景 **/
-export const WriteExample = {
+/** 写作场景点击示例时的数据，按写作场景区分 */
+export const AI_WRITE_EXAMPLES = {
   [AiWriteTypeEnum.WRITING]: {
     prompt: 'vue',
     data: 'Vue.js 是一种用于构建用户界面的渐进式 JavaScript 框架。它的核心库只关注视图层，易于上手，同时也便于与其他库或已有项目整合。\n\nVue.js 的特点包括：\n- 响应式的数据绑定：Vue.js 会自动将数据与 DOM 同步，使得状态管理变得更加简单。\n- 组件化：Vue.js 允许开发者通过小型、独立和通常可复用的组件构建大型应用。\n- 虚拟 DOM：Vue.js 使用虚拟 DOM 实现快速渲染，提高了性能。\n\n在 Vue.js 中，一个典型的应用结构可能包括：\n1. 根实例：每个 Vue 应用都需要一个根实例作为入口点。\n2. 组件系统：可以创建自定义的可复用组件。\n3. 指令：特殊的带有前缀 v- 的属性，为 DOM 元素提供特殊的行为。\n4. 插值：用于文本内容，将数据动态地插入到 HTML。\n5. 计算属性和侦听器：用于处理数据的复杂逻辑和响应数据变化。\n6. 条件渲染：根据条件决定元素的渲染。\n7. 列表渲染：用于显示列表数据。\n8. 事件处理：响应用户交互。\n9. 表单输入绑定：处理表单输入和验证。\n10. 组件生命周期钩子：在组件的不同阶段执行特定的函数。\n\nVue.js 还提供了官方的路由器 Vue Router 和状态管理库 Vuex，以支持构建复杂的单页应用（SPA）。\n\n在开发过程中，开发者通常会使用 Vue CLI，这是一个强大的命令行工具，用于快速生成 Vue 项目脚手架，集成了诸如 Babel、Webpack 等现代前端工具，以及热重载、代码检测等开发体验优化功能。\n\nVue.js 的生态系统还包括大量的第三方库和插件，如 Vuetify（UI 组件库）、Vue Test Utils（测试工具）等，这些都极大地丰富了 Vue.js 的开发生态。\n\n总的来说，Vue.js 是一个灵活、高效的前端框架，适合从小型项目到大型企业级应用的开发。它的易用性、灵活性和强大的社区支持使其成为许多开发者的首选框架之一。'
@@ -804,10 +804,24 @@ export const AiImageModeEnum = {
   MIDJOURNEY_MODAL: 31 // MJ 局部重绘
 }
 
+/** AI 绘图输入图片的角色（与后端 AiImageInputRoleEnum 一致） */
+export const AiImageInputRoleEnum = {
+  REFERENCE: 'reference', // 参考图
+  BLEND: 'blend', // 融图
+  SWAP_SOURCE: 'swap_source', // 换脸：来源脸
+  SWAP_TARGET: 'swap_target', // 换脸：目标图
+  CREF: 'cref', // 角色参考
+  SREF: 'sref', // 风格参考
+  MASK: 'mask' // 局部重绘蒙版
+}
+
 // ========== AI 知识库 ==========
 
 /** 检索模式（字符串） */
 export const KnowledgeRetrievalModeEnum = { VECTOR: 'VECTOR', KEYWORD: 'KEYWORD', HYBRID: 'HYBRID' }
+
+/** 全文索引状态：0 未构建；10 构建中；20 就绪；30 失败 */
+export const KnowledgeSearchIndexStatusEnum = { NONE: 0, BUILDING: 10, READY: 20, FAIL: 30 }
 
 /** 融合策略 */
 export const KnowledgeFusionStrategyEnum = { RRF: 1, WEIGHTED_SUM: 2 }
@@ -830,8 +844,23 @@ export const KnowledgeDocumentProcessStatusEnum = {
   FAIL: 4
 }
 
+/** 文档来源 */
+export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 }
+
 /** 文档分段方式 */
 export const KnowledgeChunkStrategyEnum = { AUTO: 1, DELIMITER: 2, REGEX: 3, SMART: 4 }
+
+/** 分段来源：10 文档正文；20 图片（图注、OCR） */
+export const KnowledgeChunkSourceEnum = { TEXT: 10, IMAGE: 20 }
+
+/** 导入预览处理结果 */
+export const KnowledgeImportResultEnum = {
+  IMPORT: 0,
+  REJECT: 1,
+  SKIP: 2,
+  OVERWRITE: 3,
+  CONFLICT: 4
+}
 
 // ========== AI 语音 ==========
 

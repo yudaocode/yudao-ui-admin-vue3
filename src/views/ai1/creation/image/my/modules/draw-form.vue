@@ -6,14 +6,9 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import { PropType } from 'vue'
 
 import { drawImage, optimizePrompt } from '@/api/ai1/creation/image'
-import { ImageHotWords } from '@/utils/constants'
+import { AiImageInputRoleEnum, ImageHotWords } from '@/utils/constants'
 
-import {
-  AiImageInputRoleEnum,
-  ImageModelCapability,
-  getSizeRatio,
-  parseSize
-} from '../../constants'
+import { getSizeRatio, ImageModelCapability, parseSize } from '../../constants'
 
 defineOptions({ name: 'AiImageDrawForm' })
 

@@ -8,9 +8,6 @@ import {
 
 /** AI 知识库相关的枚举、预设与工具，取值与后端保持一致；选项文案走字典 ai1_knowledge_* */
 
-/** 全文索引状态：0 未构建；10 构建中；20 就绪；30 失败 */
-export const KnowledgeSearchIndexStatusEnum = { NONE: 0, BUILDING: 10, READY: 20, FAIL: 30 }
-
 /** 文档是否处理中（解析中、处理中）：不能重新处理、重新分段、删除 */
 export const isKnowledgeDocumentProcessing = (document: { processStatus?: number }) =>
   document.processStatus === KnowledgeDocumentProcessStatusEnum.PARSING ||
@@ -21,20 +18,7 @@ export const isKnowledgeDocumentUnfinished = (document: { processStatus?: number
   document.processStatus === KnowledgeDocumentProcessStatusEnum.PENDING ||
   isKnowledgeDocumentProcessing(document)
 
-/** 文档来源 */
-export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 }
-
-/** 分段来源：10 文档正文；20 图片（图注、OCR） */
-export const KnowledgeChunkSourceEnum = { TEXT: 10, IMAGE: 20 }
-
-/** 导入预览处理结果 */
-export const KnowledgeImportResultEnum = {
-  IMPORT: 0,
-  REJECT: 1,
-  SKIP: 2,
-  OVERWRITE: 3,
-  CONFLICT: 4
-}
+/** 导入预览处理结果的展示：type 为 Tag 类型 */
 export const KnowledgeImportResultOptions: Record<number, { label: string; type: string }> = {
   0: { label: '正常导入', type: 'success' },
   1: { label: '拒绝（重复）', type: 'danger' },

@@ -9,17 +9,7 @@ import { AiImageModeEnum, AiImagePlatformEnum } from '@/utils/constants'
  * 4. 「已登记」不代表已与真实上游联调
  */
 
-/** AI 绘图输入图片的角色（与后端 AiImageInputRoleEnum 一致） */
-export const AiImageInputRoleEnum = {
-  REFERENCE: 'reference', // 参考图
-  BLEND: 'blend', // 融图
-  SWAP_SOURCE: 'swap_source', // 换脸：来源脸
-  SWAP_TARGET: 'swap_target', // 换脸：目标图
-  CREF: 'cref', // 角色参考
-  SREF: 'sref', // 风格参考
-  MASK: 'mask' // 局部重绘蒙版
-}
-
+/** AI 绘图输入图片角色的名称 */
 export const AiImageInputRoleLabels: Record<string, string> = {
   reference: '参考图',
   blend: '融图',

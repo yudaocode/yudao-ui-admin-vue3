@@ -15,7 +15,7 @@ import {
   AiWriteTranslateDomains,
   AiWriteTypeEnum,
   AiWriteXhsStyles,
-  WriteExample
+  AI_WRITE_EXAMPLES
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { ModelSelect } from '@/views/ai1/model/components'
@@ -35,7 +35,7 @@ const emits = defineEmits<{
 }>()
 
 const sceneOptions = computed(() =>
-  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter((item) => item.value in WriteExample)
+  getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter((item) => item.value in AI_WRITE_EXAMPLES)
 ) // 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景
 const sourceLanguageOptions = computed(() => getIntDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE)) // 含“自动”检测
 const targetLanguageOptions = computed(() =>
@@ -130,7 +130,7 @@ function switchScene(type: AiWriteTypeEnum) {
 /** 示例：填入当前场景的示例表单 */
 function example() {
   const type = formData.value.type
-  const { sceneParams, ...form } = omit(WriteExample[type], ['data']) as Partial<WriteFormData>
+  const { sceneParams, ...form } = omit(AI_WRITE_EXAMPLES[type], ['data']) as Partial<WriteFormData>
   const init = initData(type)
   formData.value = { ...init, ...form, sceneParams: { ...init.sceneParams, ...sceneParams } }
   emits('example', type)

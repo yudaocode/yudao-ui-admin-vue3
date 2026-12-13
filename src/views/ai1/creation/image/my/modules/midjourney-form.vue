@@ -11,20 +11,19 @@ import {
   midjourneySwapFace,
   optimizePrompt
 } from '@/api/ai1/creation/image'
-import { ImageHotEnglishWords, AiImageModeEnum } from '@/utils/constants'
+import { AiImageInputRoleEnum, AiImageModeEnum, ImageHotEnglishWords } from '@/utils/constants'
 
 import {
-  AiImageInputRoleEnum,
+  buildMidjourneyPrompt,
+  getMjVersion,
+  getMjVersionByFlag,
   MJ_ADAPTER,
   MJ_BLEND_DIMENSIONS,
   MJ_DEFAULT_VERSION,
   MJ_IMAGE_MAX_MB,
   MJ_MODES,
   MJ_RATIOS,
-  MJ_VERSIONS,
-  buildMidjourneyPrompt,
-  getMjVersion,
-  getMjVersionByFlag
+  MJ_VERSIONS
 } from '../../constants'
 
 defineOptions({ name: 'AiImageMidjourneyForm' })

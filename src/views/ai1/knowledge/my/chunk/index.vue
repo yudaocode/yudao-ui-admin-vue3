@@ -9,10 +9,9 @@ import {
   updateKnowledgeChunkStatus
 } from '@/api/ai1/knowledge/chunk'
 import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, KnowledgeChunkSourceEnum } from '@/utils/constants'
 
 import KnowledgeChunkForm from './modules/form.vue'
-import { KnowledgeChunkSourceEnum } from '../../constants'
 
 defineOptions({ name: 'AiKnowledgeChunk' })
 

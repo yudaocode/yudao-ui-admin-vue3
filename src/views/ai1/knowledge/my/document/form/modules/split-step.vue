@@ -15,9 +15,10 @@ import {
 } from '@/api/ai1/knowledge/document'
 import { ModelSelect } from '@/views/ai1/model/components'
 import {
-  DICT_TYPE,
   AiModelTypeEnum,
+  DICT_TYPE,
   KnowledgeChunkStrategyEnum,
+  KnowledgeImportResultEnum,
   KnowledgeParseEngineEnum
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
@@ -25,7 +26,6 @@ import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import {
   getDefaultParseConfig,
   KnowledgeDelimiterPresets,
-  KnowledgeImportResultEnum,
   KnowledgeImportResultOptions,
   KnowledgeRegexPresets
 } from '../../../../constants'
