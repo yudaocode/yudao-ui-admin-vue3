@@ -93,7 +93,7 @@
         <EmployeeMaterialFiles :employee-id="employeeId" @success="getOperateLog" />
       </el-tab-pane>
       <el-tab-pane label="操作记录" name="operateLog">
-        <OperateLog :log-list="logList" />
+        <OperateLog :loading="detailLoading" :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>

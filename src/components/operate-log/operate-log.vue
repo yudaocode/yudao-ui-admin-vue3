@@ -9,6 +9,7 @@ import type { OperateLogProps } from './types'
 defineOptions({ name: 'OperateLog' })
 
 withDefaults(defineProps<OperateLogProps>(), {
+  loading: false,
   logList: () => []
 })
 
@@ -31,72 +32,45 @@ const getUserTypeColor = (type: number) => {
 
 <template>
   <div class="pt-20px">
-    <el-timeline>
-      <el-timeline-item
-        v-for="log in logList"
-        :key="log.id"
-        :timestamp="formatDateTime(log.createTime)"
-        placement="top"
-      >
-        <div class="el-timeline-right-content">
-          <el-tag class="mr-10px" type="success">{{ log.userName }}</el-tag>
-          {{ log.action }}
-        </div>
+    <el-timeline v-if="logList.length > 0">
+      <el-timeline-item v-for="log in logList" :key="log.id" class="!pb-12px">
         <template #dot>
-          <span :style="{ backgroundColor: getUserTypeColor(log.userType) }" class="dot-node-style">
+          <span
+            :style="{ backgroundColor: getUserTypeColor(log.userType) }"
+            class="-ml-2px -mt-1px h-20px w-20px flex items-center justify-center rounded-full text-10px text-white"
+          >
             {{ getDictLabel(DICT_TYPE.USER_TYPE, log.userType)[0] }}
           </span>
         </template>
+        <!-- 窄屏（< sm）明细换到第二行占满宽度，其余宽度三列不换行 -->
+        <div
+          class="ml-8px flex flex-wrap items-start gap-x-8px gap-y-4px leading-24px sm:flex-nowrap"
+        >
+          <span class="w-140px shrink-0 text-13px text-[var(--el-text-color-secondary)]">
+            {{ formatDateTime(log.createTime) }}
+          </span>
+          <el-tag
+            :title="log.userName"
+            class="operate-log-user max-w-[min(160px,calc(100%_-_148px))] shrink-0"
+            type="success"
+          >
+            {{ log.userName }}
+          </el-tag>
+          <span class="min-w-0 basis-full [overflow-wrap:anywhere] sm:flex-1 sm:basis-0">
+            {{ log.action }}
+          </span>
+        </div>
       </el-timeline-item>
     </el-timeline>
+    <el-empty v-else-if="!loading" :image-size="80" description="暂无操作日志" />
   </div>
 </template>
 
 <style lang="scss" scoped>
-// 时间线样式调整
-:deep(.el-timeline) {
-  margin: 10px 0 0 110px;
-
-  .el-timeline-item__wrapper {
-    position: relative;
-    top: -20px;
-
-    .el-timeline-item__timestamp {
-      position: absolute !important;
-      top: 10px;
-      left: -150px;
-    }
-  }
-
-  .el-timeline-right-content {
-    display: flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 10px;
-    background-color: #fff;
-
-    &::before {
-      position: absolute;
-      top: 10px;
-      left: 13px; /* 将伪元素水平居中 */
-      border-color: transparent #fff transparent transparent; /* 尖角颜色，左侧朝向 */
-      border-style: solid;
-      border-width: 8px; /* 调整尖角大小 */
-      content: ''; /* 必须设置 content 属性 */
-    }
-  }
-}
-
-.dot-node-style {
-  position: absolute;
-  left: -5px;
-  display: flex;
-  width: 20px;
-  height: 20px;
-  font-size: 10px;
-  color: #fff;
-  border-radius: 50%;
-  justify-content: center;
-  align-items: center;
+// 超长昵称省略，完整内容见 title
+.operate-log-user :deep(.el-tag__content) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

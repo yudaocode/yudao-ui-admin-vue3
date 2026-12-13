@@ -128,7 +128,7 @@ onMounted(async () => {
         <ContractList :biz-id="detailData.id!" :biz-type="BizTypeEnum.CRM_BUSINESS" />
       </el-tab-pane>
       <el-tab-pane label="操作日志">
-        <OperateLog :log-list="logList" />
+        <OperateLog :loading="loading" :log-list="logList" />
       </el-tab-pane>
       <el-tab-pane label="团队成员">
         <PermissionList

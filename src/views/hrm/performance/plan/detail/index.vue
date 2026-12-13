@@ -231,7 +231,7 @@
         </ContentWrap>
       </el-tab-pane>
       <el-tab-pane label="操作日志" name="operateLog">
-        <OperateLog :log-list="logList" />
+        <OperateLog :loading="logLoading" :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>
@@ -274,6 +274,7 @@ const levelList = ref<string[]>([])
 const stageCountList = ref<PerformanceAssessmentApi.PerformanceStageCountVO[]>([])
 const selectedEmployeeIds = ref<number[]>([])
 const logList = ref<OperateLogRespVO[]>([])
+const logLoading = ref(true)
 const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details')
 const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>()
 const employeeQueryFormRef = ref()
@@ -384,11 +385,16 @@ async function getEmployeeStatistics() {
 
 /** 获得操作日志 */
 async function getOperateLog() {
-  const data = await getOperateLogPage({
-    bizType: HrmBizType.PERFORMANCE_PLAN,
-    bizId: id
-  })
-  logList.value = data.list
+  logLoading.value = true
+  try {
+    const data = await getOperateLogPage({
+      bizType: HrmBizType.PERFORMANCE_PLAN,
+      bizId: id
+    })
+    logList.value = data.list
+  } finally {
+    logLoading.value = false
+  }
 }
 
 /** 刷新详情 */

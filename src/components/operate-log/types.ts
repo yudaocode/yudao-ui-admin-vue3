@@ -8,5 +8,6 @@ export interface OperateLogItem {
 }
 
 export interface OperateLogProps {
+  loading?: boolean // 是否加载中，加载中不显示空态
   logList?: OperateLogItem[] // 操作日志列表
 }
