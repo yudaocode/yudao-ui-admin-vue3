@@ -35,7 +35,6 @@ import App from './App.vue'
 import './permission'
 
 import '@/plugins/tongji' // 百度统计
-import Logger from '@/utils/Logger'
 
 import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐患
 
@@ -82,4 +81,10 @@ const setupAll = async () => {
 
 setupAll()
 
-Logger.prettyPrimary(`欢迎使用`, import.meta.env.VITE_APP_TITLE)
+// 控制台欢迎信息
+console.log(
+  `%c 欢迎使用 %c ${import.meta.env.VITE_APP_TITLE} %c`,
+  'background: #2d8cf0; border: 1px solid #2d8cf0; padding: 1px; border-radius: 4px 0 0 4px; color: #fff;',
+  'border: 1px solid #2d8cf0; padding: 1px; border-radius: 0 4px 4px 0; color: #2d8cf0;',
+  'background: transparent'
+)
