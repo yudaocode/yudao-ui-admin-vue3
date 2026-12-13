@@ -11,8 +11,8 @@ import { RefreshRight } from '@element-plus/icons-vue'
 
 import { getSimpleBrandList } from '@/api/mall/product/brand'
 import { getCategoryList } from '@/api/mall/product/category'
+import { useValidator } from '@/hooks/web/useValidator'
 import { copyValueToTarget } from '@/utils'
-import { propTypes } from '@/utils/propTypes'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'ProductSpuInfoForm' })
@@ -22,7 +22,7 @@ const props = defineProps({
     type: Object as PropType<Partial<ProductSpuSaveReqVO>>,
     default: () => {}
   },
-  isDetail: propTypes.bool.def(false) // 是否作为详情组件
+  isDetail: { type: Boolean, default: false } // 是否作为详情组件
 })
 const emit = defineEmits<{ 'update:activeName': [value: string] }>()
 
@@ -44,14 +44,15 @@ const sliderPicUrls = computed({
     formData.sliderPicUrls = value
   }
 })
+const { required } = useValidator()
 const rules = reactive({
-  name: [required],
-  categoryId: [required],
-  keyword: [required],
-  introduction: [required],
-  picUrl: [required],
-  sliderPicUrls: [required],
-  brandId: [required]
+  name: [required()],
+  categoryId: [required()],
+  keyword: [required()],
+  introduction: [required()],
+  picUrl: [required()],
+  sliderPicUrls: [required()],
+  brandId: [required()]
 })
 const brandList = ref<ProductBrandSimpleRespVO[]>([])
 const categoryList = ref<ProductCategoryRespVO[]>([]) // 商品分类树

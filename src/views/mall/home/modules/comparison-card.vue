@@ -2,19 +2,28 @@
 import { toNumber } from 'lodash-es'
 
 import { calculateRelativeRate } from '@/utils'
-import { propTypes } from '@/utils/propTypes'
 
 /** 交易对照卡片 */
 defineOptions({ name: 'ComparisonCard' })
 
-const props = defineProps({
-  title: propTypes.string.def('').isRequired,
-  tag: propTypes.string.def(''),
-  prefix: propTypes.string.def(''),
-  value: propTypes.number.def(0).isRequired,
-  reference: propTypes.number.def(0).isRequired,
-  decimals: propTypes.number.def(0)
-})
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    tag?: string
+    prefix?: string
+    value?: number
+    reference?: number
+    decimals?: number
+  }>(),
+  {
+    title: '',
+    tag: '',
+    prefix: '',
+    value: 0,
+    reference: 0,
+    decimals: 0
+  }
+)
 
 const percent = computed(() =>
   calculateRelativeRate(props.value as number, props.reference as number)

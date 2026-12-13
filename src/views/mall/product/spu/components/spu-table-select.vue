@@ -5,7 +5,6 @@ import { CHANGE_EVENT } from 'element-plus'
 
 import { getCategoryList } from '@/api/mall/product/category'
 import { getSpuPage } from '@/api/mall/product/spu'
-import { propTypes } from '@/utils/propTypes'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 type Spu = Required<ProductSpuRespVO>
@@ -23,9 +22,14 @@ type Spu = Required<ProductSpuRespVO>
  */
 defineOptions({ name: 'SpuTableSelect' })
 
-defineProps({
-  multiple: propTypes.bool.def(false) // 多选模式
-})
+withDefaults(
+  defineProps<{
+    multiple?: boolean // 多选模式
+  }>(),
+  {
+    multiple: false
+  }
+)
 const emits = defineEmits<{
   change: [spu: Spu | Spu[] | any]
 }>() // 确认选择时的触发事件

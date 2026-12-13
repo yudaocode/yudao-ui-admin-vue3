@@ -5,8 +5,8 @@ import type { PropType } from 'vue'
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 import type { PropertyAndValues, RuleConfig } from '@/views/mall/product/spu/components/index'
 
+import { useValidator } from '@/hooks/web/useValidator'
 import { copyValueToTarget } from '@/utils'
-import { propTypes } from '@/utils/propTypes'
 import { getPropertyList, SkuList } from '@/views/mall/product/spu/components/index'
 
 import ProductAttributes from './product-attributes.vue'
@@ -19,7 +19,7 @@ const props = defineProps({
     type: Object as PropType<Partial<ProductSpuSaveReqVO>>,
     default: () => {}
   },
-  isDetail: propTypes.bool.def(false) // 是否作为详情组件
+  isDetail: { type: Boolean, default: false } // 是否作为详情组件
 })
 const emit = defineEmits<{ 'update:activeName': [value: string] }>()
 
@@ -57,9 +57,10 @@ const formData = reactive<Partial<ProductSpuSaveReqVO>>({
   subCommissionType: false, // 分销类型
   skus: []
 })
+const { required } = useValidator()
 const rules = reactive({
-  specType: [required],
-  subCommissionType: [required]
+  specType: [required()],
+  subCommissionType: [required()]
 })
 
 /** 表单校验 */

@@ -1,33 +1,6 @@
 <!-- 列表选择通用组件，参考 ProductList 组件使用 -->
 <!-- TODO 芋艿：可能会移除 -->
 <!-- TODO @AI：如果没使用，可以移除掉； -->
-<template>
-  <Dialog v-model="dialogVisible" :appendToBody="true" :scroll="true" :title="title" width="60%">
-    <el-table
-      ref="multipleTableRef"
-      v-loading="loading"
-      :data="list"
-      :show-overflow-tooltip="true"
-      :stripe="true"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column type="selection" width="55" />
-      <slot></slot>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="getList"
-    />
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import { ElTable } from 'element-plus'
 import type { TableInstance } from 'element-plus'
@@ -40,10 +13,10 @@ withDefaults(
   }>(),
   { modelValue: () => [], title: '选择' }
 )
-const list = ref([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const loading = ref(false) // 列表的加载中
-const dialogVisible = ref(false) // 弹窗的是否展示
+const list = ref([])
+const total = ref(0)
+const loading = ref(false)
+const dialogVisible = ref(false)
 const formLoading = ref(false)
 const queryParams = reactive({
   pageNo: 1,
@@ -92,3 +65,30 @@ const open = async (getListFunc: Function) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :appendToBody="true" :scroll="true" :title="title" width="60%">
+    <el-table
+      ref="multipleTableRef"
+      v-loading="loading"
+      :data="list"
+      :show-overflow-tooltip="true"
+      :stripe="true"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column type="selection" width="55" />
+      <slot></slot>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

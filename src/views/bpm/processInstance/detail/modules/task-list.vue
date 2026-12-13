@@ -8,17 +8,21 @@ import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE } from '@/utils/constants'
 import { setConfAndFields2 } from '@/components/form-create'
 import { dateFormatter, formatPast2 } from '@/utils/date'
-import { propTypes } from '@/utils/propTypes'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
 
 defineOptions({ name: 'BpmProcessInstanceTaskList' })
 
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
-const props = defineProps({
-  loading: propTypes.bool.def(false), // 是否加载中
-  id: propTypes.string // 流程实例的编号
-})
+const props = withDefaults(
+  defineProps<{
+    loading?: boolean // 是否加载中
+    id: string // 流程实例的编号
+  }>(),
+  {
+    loading: false
+  }
+)
 const tasks = ref<BpmTaskRespVO[]>([])
 const fApi = ref<FormCreateApi>() // form-create 的 API 操作类
 const taskForm = ref({

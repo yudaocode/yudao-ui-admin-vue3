@@ -6,7 +6,6 @@ import type { ProductPropertyValueRespVO } from '@/api/mall/product/property'
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 
 import { createPropertyValue, getSimplePropertyValueList } from '@/api/mall/product/property'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ProductAttributes' })
 
@@ -15,7 +14,7 @@ const props = defineProps({
     type: Array as PropType<PropertyAndValues[]>,
     default: () => []
   },
-  isDetail: propTypes.bool.def(false) // 是否作为详情组件
+  isDetail: { type: Boolean, default: false } // 是否作为详情组件
 })
 const emit = defineEmits(['success'])
 

@@ -2,15 +2,20 @@
 import { onMounted } from 'vue'
 
 import { MyProcessViewer } from '@/views/bpm/components/bpmn-process-designer/package'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'BpmProcessInstanceBpmnViewer' })
 
-const props = defineProps({
-  loading: propTypes.bool.def(false), // 是否加载中
-  bpmnXml: propTypes.string.def(''), // BPMN XML
-  modelView: propTypes.object
-})
+const props = withDefaults(
+  defineProps<{
+    loading?: boolean // 是否加载中
+    bpmnXml?: string // BPMN XML
+    modelView?: Record<string, any>
+  }>(),
+  {
+    loading: false,
+    bpmnXml: ''
+  }
+)
 
 const view = ref({
   bpmnXml: ''

@@ -7,10 +7,10 @@ import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 import type { DeliveryExpressTemplateSimpleRespVO } from '@/api/mall/trade/delivery/express-template'
 
 import { getSimpleDeliveryExpressTemplateList } from '@/api/mall/trade/delivery/express-template'
+import { useValidator } from '@/hooks/web/useValidator'
 import { copyValueToTarget } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ProductDeliveryForm' })
 
@@ -19,7 +19,7 @@ const props = defineProps({
     type: Object as PropType<Partial<ProductSpuSaveReqVO>>,
     default: () => {}
   },
-  isDetail: propTypes.bool.def(false) // 是否作为详情组件
+  isDetail: { type: Boolean, default: false } // 是否作为详情组件
 })
 const emit = defineEmits<{ 'update:activeName': [value: string] }>()
 
@@ -30,9 +30,10 @@ const formData = reactive<Partial<ProductSpuSaveReqVO>>({
   deliveryTypes: [], // 配送方式
   deliveryTemplateId: undefined // 运费模版
 })
+const { required } = useValidator()
 const rules = reactive({
-  deliveryTypes: [required],
-  deliveryTemplateId: [required]
+  deliveryTypes: [required()],
+  deliveryTemplateId: [required()]
 })
 const deliveryTemplateList = ref<DeliveryExpressTemplateSimpleRespVO[]>([])
 

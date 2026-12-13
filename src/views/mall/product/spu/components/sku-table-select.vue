@@ -5,13 +5,12 @@ import { ElTable } from 'element-plus'
 
 import { getSpuDetail } from '@/api/mall/product/spu'
 import { fenToYuan } from '@/utils'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'SkuTableSelect' })
 
-const props = defineProps({
-  spuId: propTypes.number.def(undefined)
-})
+const props = defineProps<{
+  spuId?: number
+}>()
 const emits = defineEmits<{ change: [spu: ProductSkuRespVO] }>() // 确认选择时的触发事件
 
 const list = ref<any[]>([])
@@ -33,10 +32,10 @@ function open() {
 }
 
 /** 加载商品规格列表 */
-async function loadSpuDetail() {
+async function loadSpuDetail(spuId: number) {
   loading.value = true
   try {
-    const spu = await getSpuDetail(props.spuId)
+    const spu = await getSpuDetail(spuId)
     list.value = spu.skus ?? []
   } finally {
     loading.value = false
@@ -50,7 +49,7 @@ watch(
     if (!props.spuId) {
       return
     }
-    loadSpuDetail()
+    loadSpuDetail(props.spuId)
   }
 )
 

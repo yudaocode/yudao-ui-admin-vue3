@@ -1,12 +1,16 @@
 <script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
-
 defineOptions({ name: 'ErpSummaryCard' })
 
-defineProps({
-  title: propTypes.string.def('').isRequired,
-  value: propTypes.number.def(0).isRequired
-})
+withDefaults(
+  defineProps<{
+    title?: string
+    value?: number
+  }>(),
+  {
+    title: '',
+    value: 0
+  }
+)
 </script>
 
 <template>

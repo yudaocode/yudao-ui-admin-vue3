@@ -1,7 +1,9 @@
-import Table from './src/Table.vue'
 import type { TableInstance } from 'element-plus'
-import type { TableColumn, TableSetProps } from './src/types'
-import TableSelectForm from './src/TableSelectForm.vue'
+import type { TableColumn, TableSetProps } from './types'
+
+export { default as Table } from './table.vue'
+export { default as TableColumnSetting } from './table-column-setting.vue'
+export { default as TableSelectForm } from './table-select-form.vue'
 
 export type {
   ColumnFixed,
@@ -11,7 +13,7 @@ export type {
   TableSetProps,
   TableSetPropsType,
   TableSlotDefault
-} from './src/types'
+} from './types'
 
 export interface TableExpose {
   setProps: (props: Recordable) => void
@@ -21,5 +23,3 @@ export interface TableExpose {
   selections: Recordable[]
   elTableRef: TableInstance
 }
-
-export { Table, TableSelectForm }

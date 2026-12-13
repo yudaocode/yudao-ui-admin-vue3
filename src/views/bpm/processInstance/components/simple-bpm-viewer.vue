@@ -4,15 +4,19 @@ import type { SimpleFlowNode } from '@/views/bpm/components/simple-process-desig
 import { SimpleProcessViewer } from '@/views/bpm/components/simple-process-design'
 import { NodeType } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmTaskStatusEnum } from '@/utils/constants'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'BpmProcessInstanceSimpleViewer' })
 
-const props = defineProps({
-  loading: propTypes.bool.def(false), // 是否加载中
-  modelView: propTypes.object,
-  simpleJson: propTypes.string // Simple 模型结构数据 (json 格式)
-})
+const props = withDefaults(
+  defineProps<{
+    loading?: boolean // 是否加载中
+    modelView?: Record<string, any>
+    simpleJson?: string // Simple 模型结构数据 (json 格式)
+  }>(),
+  {
+    loading: false
+  }
+)
 const simpleModel = ref<any>({})
 const tasks = ref([])
 const processInstance = ref()

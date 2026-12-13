@@ -1,19 +1,27 @@
 <script lang="ts" setup>
 import { toNumber } from 'lodash-es'
 
-import { propTypes } from '@/utils/propTypes'
-
 /** 交易统计值组件 */
 defineOptions({ name: 'TradeStatisticValue' })
 
-defineProps({
-  tooltip: propTypes.string.def(''),
-  title: propTypes.string.def(''),
-  prefix: propTypes.string.def(''),
-  value: propTypes.number.def(0),
-  decimals: propTypes.number.def(0),
-  percent: propTypes.oneOfType([Number, String]).def(0)
-})
+withDefaults(
+  defineProps<{
+    tooltip?: string
+    title?: string
+    prefix?: string
+    value?: number
+    decimals?: number
+    percent?: number | string
+  }>(),
+  {
+    tooltip: '',
+    title: '',
+    prefix: '',
+    value: 0,
+    decimals: 0,
+    percent: 0
+  }
+)
 </script>
 
 <template>

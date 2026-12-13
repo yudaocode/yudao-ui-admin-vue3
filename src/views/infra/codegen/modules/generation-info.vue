@@ -4,6 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { CodegenColumnRespVO, CodegenTableRespVO } from '@/api/infra/codegen'
 
 import { createEmptyCodegenTableRespVO, getCodegenTableList } from '@/api/infra/codegen'
+import { useValidator } from '@/hooks/web/useValidator'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { MenuSelect } from '@/views/system/menu/components'
@@ -17,20 +18,21 @@ const props = defineProps<{
 
 const formRef = ref<FormInstance>()
 const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
+const { required } = useValidator()
 const rules = reactive({
-  templateType: [required],
-  frontType: [required],
-  scene: [required],
-  moduleName: [required],
-  businessName: [required],
-  businessPackage: [required],
-  className: [required],
-  classComment: [required],
-  masterTableId: [required],
-  subJoinColumnId: [required],
-  subJoinMany: [required],
-  treeParentColumnId: [required],
-  treeNameColumnId: [required]
+  templateType: [required()],
+  frontType: [required()],
+  scene: [required()],
+  moduleName: [required()],
+  businessName: [required()],
+  businessPackage: [required()],
+  className: [required()],
+  classComment: [required()],
+  masterTableId: [required()],
+  subJoinColumnId: [required()],
+  subJoinMany: [required()],
+  treeParentColumnId: [required()],
+  treeNameColumnId: [required()]
 })
 const tables = ref<CodegenTableRespVO[]>([]) // 同数据源的表定义，用于选择主表
 

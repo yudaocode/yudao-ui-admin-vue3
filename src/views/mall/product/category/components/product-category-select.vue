@@ -1,20 +1,22 @@
 <script lang="ts" setup>
 import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 
-import { oneOfType } from 'vue-types'
-
 import { getCategoryList } from '@/api/mall/product/category'
-import { propTypes } from '@/utils/propTypes'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 /** 商品分类选择组件 */
 defineOptions({ name: 'ProductCategorySelect' })
 
-const props = defineProps({
-  modelValue: oneOfType<number | number[]>([Number, Array<Number>]), // 选中的编号
-  multiple: propTypes.bool.def(false), // 是否多选
-  parentId: propTypes.number.def(undefined) // 上级分类编号
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: number | number[] // 选中的编号
+    multiple?: boolean // 是否多选
+    parentId?: number // 上级分类编号
+  }>(),
+  {
+    multiple: false
+  }
+)
 const emit = defineEmits<{ 'update:modelValue': [value: number | number[]] }>()
 
 const selectCategoryId = computed({

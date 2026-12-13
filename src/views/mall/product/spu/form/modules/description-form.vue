@@ -5,8 +5,8 @@ import type { PropType } from 'vue'
 
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
+import { useValidator } from '@/hooks/web/useValidator'
 import { copyValueToTarget } from '@/utils'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ProductDescriptionForm' })
 
@@ -15,8 +15,8 @@ const props = defineProps({
     type: Object as PropType<Partial<ProductSpuSaveReqVO>>,
     default: () => {}
   },
-  activeName: propTypes.string.def(''),
-  isDetail: propTypes.bool.def(false) // 是否作为详情组件
+  activeName: { type: String, default: '' },
+  isDetail: { type: Boolean, default: false } // 是否作为详情组件
 })
 const emit = defineEmits<{ 'update:activeName': [value: string] }>()
 
@@ -26,8 +26,9 @@ const formRef = ref<FormInstance>()
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   description: '' // 商品详情
 })
+const { required } = useValidator()
 const rules = reactive({
-  description: [required]
+  description: [required()]
 })
 
 /** 表单校验 */

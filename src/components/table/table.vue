@@ -20,9 +20,8 @@ import type {
   TableSetProps,
   TableSlotDefault
 } from './types'
-import { set, get } from 'lodash-es'
-import { getSlot } from '@/utils/tsxHelper'
-import TableActions from './components/TableActions.vue'
+import { set, get } from '@/utils'
+import TableActions from './components/table-actions.vue'
 import { Icon } from '@/components/icon'
 import { DictTag } from '@/components/dict-tag'
 
@@ -512,7 +511,7 @@ export default defineComponent({
           if (children && children.length) return renderTreeTableColumn(children)
           const data = args[0] as TableSlotDefault
           if (v.slots?.default) return v.slots.default(...args)
-          if (v.field && slots[v.field]) return getSlot(slots, v.field, data)
+          if (v.field && slots[v.field]) return slots[v.field]?.(data) ?? null
           const value = get(data?.row, v.field)
           if (typeof v.formatter === 'function') {
             return v.formatter(data.row, data.column, value, data.$index)
@@ -530,7 +529,7 @@ export default defineComponent({
         const header = v.slots.header
         columnSlots.header = (...args: any[]) => header(...args)
       } else if (v.field && slots[headerSlotName]) {
-        columnSlots.header = (...args: any[]) => getSlot(slots, headerSlotName, args[0])
+        columnSlots.header = (...args: any[]) => slots[headerSlotName]?.(args[0]) ?? null
       }
       return columnSlots
     }
@@ -622,7 +621,7 @@ export default defineComponent({
         >
           {{
             default: (data: TableSlotDefault) =>
-              v.slots?.default ? v.slots.default(data) : getSlot(slots, 'expand', data)
+              v.slots?.default ? v.slots.default(data) : (slots.expand?.(data) ?? null)
           }}
         </ElTableColumn>
       )
@@ -678,10 +677,10 @@ export default defineComponent({
       // 只按插槽是否存在决定是否创建，避免为了判断而提前调用插槽
       const tableSlots: Recordable = {}
       if (slots.empty) {
-        tableSlots['empty'] = (...args: any[]) => getSlot(slots, 'empty', args[0])
+        tableSlots['empty'] = (...args: any[]) => slots.empty?.(args[0]) ?? null
       }
       if (slots.append) {
-        tableSlots['append'] = (...args: any[]) => getSlot(slots, 'append', args[0])
+        tableSlots['append'] = (...args: any[]) => slots.append?.(args[0]) ?? null
       }
 
       return (
@@ -692,17 +691,17 @@ export default defineComponent({
                 unref(getProps)?.data.map((item) => {
                   const cardSlots: Recordable = {
                     default: () => {
-                      return getSlot(slots, 'content', item)
+                      return slots.content?.(item) ?? null
                     }
                   }
                   if (slots['content-header']) {
                     cardSlots['header'] = () => {
-                      return getSlot(slots, 'content-header', item)
+                      return slots['content-header']?.(item) ?? null
                     }
                   }
                   if (slots['content-footer']) {
                     cardSlots['footer'] = () => {
-                      return getSlot(slots, 'content-footer', item)
+                      return slots['content-footer']?.(item) ?? null
                     }
                   }
                   return (

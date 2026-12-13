@@ -4,6 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { CodegenTableRespVO } from '@/api/infra/codegen'
 
 import { createEmptyCodegenTableRespVO } from '@/api/infra/codegen'
+import { useValidator } from '@/hooks/web/useValidator'
 
 defineOptions({ name: 'InfraCodegenBasicInfoForm' })
 
@@ -13,11 +14,12 @@ const props = defineProps<{
 
 const formRef = ref<FormInstance>()
 const formData = ref<CodegenTableRespVO>(createEmptyCodegenTableRespVO())
+const { required } = useValidator()
 const rules = reactive({
-  tableName: [required],
-  tableComment: [required],
-  className: [required],
-  author: [required]
+  tableName: [required()],
+  tableComment: [required()],
+  className: [required()],
+  author: [required()]
 })
 
 /** 校验表单，失败时返回 false */

@@ -124,10 +124,12 @@ import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
 import * as authUtil from '@/utils/auth'
 import * as LoginApi from '@/api/login'
+import { useValidator } from '@/hooks/web/useValidator'
 defineOptions({ name: 'ForgetPasswordForm' })
 const verify = ref()
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 const { currentRoute } = useRouter()
 const formSmsResetPassword = ref()
@@ -163,7 +165,7 @@ const rules = {
     }
   ],
   check_password: [{ required: true, validator: validatePass2, trigger: 'blur' }],
-  code: [required]
+  code: [required()]
 }
 
 const resetPasswordData = reactive({

@@ -15,18 +15,23 @@ import { getSpuDetail, getSpuPage } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/image-viewer'
 import { floatToFixed2, formatToFraction } from '@/utils'
 import { dateFormatter } from '@/utils/date'
-import { propTypes } from '@/utils/propTypes'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { getPropertyList, SkuList } from '@/views/mall/product/spu/components'
 
 defineOptions({ name: 'PromotionSpuSelect' })
 
-const props = defineProps({
-  // 默认不需要（不需要的情况下只返回 spu，需要的情况下返回 选中的 spu 和 sku 列表）
-  // 其它活动需要选择商品和商品属性导入此组件即可，需添加组件属性 :isSelectSku='true'
-  isSelectSku: propTypes.bool.def(false), // 是否需要选择 sku 属性
-  radio: propTypes.bool.def(false) // 是否单选 sku
-})
+const props = withDefaults(
+  defineProps<{
+    // 默认不需要（不需要的情况下只返回 spu，需要的情况下返回 选中的 spu 和 sku 列表）
+    // 其它活动需要选择商品和商品属性导入此组件即可，需添加组件属性 :isSelectSku='true'
+    isSelectSku?: boolean // 是否需要选择 sku 属性
+    radio?: boolean // 是否单选 sku
+  }>(),
+  {
+    isSelectSku: false,
+    radio: false
+  }
+)
 
 const message = useMessage()
 const total = ref(0)

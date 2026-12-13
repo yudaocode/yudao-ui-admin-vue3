@@ -92,6 +92,7 @@ import { useIcon } from '@/hooks/web/useIcon'
 
 import { setTenantId, setToken } from '@/utils/auth'
 import { getTenantIdByName, sendSmsCode, smsLogin } from '@/api/login'
+import { useValidator } from '@/hooks/web/useValidator'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
@@ -99,6 +100,7 @@ import { ElLoading } from 'element-plus'
 defineOptions({ name: 'MobileForm' })
 
 const { t } = useI18n()
+const { required } = useValidator()
 const message = useMessage()
 const { currentRoute, push } = useRouter()
 const formSmsLogin = ref()
@@ -111,9 +113,9 @@ const { handleBackLogin, getLoginState } = useLoginState()
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.MOBILE)
 
 const rules = {
-  tenantName: [required],
-  mobileNumber: [required],
-  code: [required]
+  tenantName: [required()],
+  mobileNumber: [required()],
+  code: [required()]
 }
 const loginData = reactive({
   codeImg: '',

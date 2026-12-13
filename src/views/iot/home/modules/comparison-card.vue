@@ -1,19 +1,24 @@
 <script lang="ts" setup>
-import { propTypes } from '@/utils/propTypes'
-
 defineOptions({ name: 'IoTComparisonCard' })
 
-const props = defineProps({
-  title: propTypes.string.def('').isRequired,
-  value: propTypes.number.def(0).isRequired,
-  todayCount: propTypes.number.def(0).isRequired,
-  icon: propTypes.string.def('').isRequired,
-  iconColor: propTypes.string.def(''),
-  loading: {
-    type: Boolean,
-    default: false
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    value?: number
+    todayCount?: number
+    icon?: string
+    iconColor?: string
+    loading?: boolean
+  }>(),
+  {
+    title: '',
+    value: 0,
+    todayCount: 0,
+    icon: '',
+    iconColor: '',
+    loading: false
   }
-})
+)
 </script>
 
 <template>

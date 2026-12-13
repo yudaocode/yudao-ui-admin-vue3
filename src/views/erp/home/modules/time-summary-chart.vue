@@ -2,14 +2,18 @@
 import type { EChartsOption } from 'echarts'
 
 import { CardTitle } from '@/components/card'
-import { propTypes } from '@/utils/propTypes'
 
 defineOptions({ name: 'ErpTimeSummaryChart' })
 
-const props = defineProps({
-  title: propTypes.string.def('').isRequired,
-  value: propTypes.object.isRequired
-})
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    value?: Record<string, any>[] // 时段统计列表，作为折线图的 dataset.source
+  }>(),
+  {
+    title: ''
+  }
+)
 
 const lineChartOptions = reactive<EChartsOption>({
   dataset: {

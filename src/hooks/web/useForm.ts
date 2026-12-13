@@ -7,7 +7,7 @@ import { computed, ref, toRaw, type Ref } from 'vue'
  * - values / dirty / reset 只处理顶层字段（浅复制、Object.is 比较），不做嵌套深比较
  * - 0、false 是合法的非空值；本文件的 required 只把 null / undefined / 空白字符串 / 空数组视为空
  * - 本地保留的修复：reset 代次隔离旧校验与提交、校验序号单调递增、dirty 两侧取原始对象比较
- * - 不加入自动导入；el-form 规则中自动导入的 required 仍来自 @/utils/formRules
+ * - 不加入自动导入；el-form 规则的必填项用 @/hooks/web/useValidator 的 required()
  */
 export type FormModel = object
 export type FormField<Model extends FormModel> = Extract<keyof Model, string>
@@ -45,7 +45,7 @@ const message = (value: string | (() => string)) => (typeof value === 'function'
 
 /**
  * 本 hook 的必填校验函数（与上游同名），需从 @/hooks/web/useForm 显式导入；
- * 与自动导入的 @/utils/formRules required（Element Plus FormItemRule 对象）不是同一个
+ * 与 @/hooks/web/useValidator 的 required()（返回 Element Plus FormItemRule 对象）不是同一个
  */
 export const required = (
   errorMessage: string | (() => string) = 'This field is required'
