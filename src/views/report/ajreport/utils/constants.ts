@@ -53,13 +53,21 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
 export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' }
 /** 属于脚本的转换类型 */
 export const AJ_SCRIPT_TRANSFORM_TYPES = [AJ_TRANSFORM_TYPE.JS, AJ_TRANSFORM_TYPE.GROOVY]
-/** 脚本转换的编辑器语言、弹窗标题（Groovy 按 Java 高亮，同源） */
-export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<
-  string,
-  { language: 'javascript' | 'java'; title: string }
-> = {
-  [AJ_TRANSFORM_TYPE.JS]: { language: 'javascript', title: 'JS 脚本' },
-  [AJ_TRANSFORM_TYPE.GROOVY]: { language: 'java', title: 'Java 脚本' }
+/**
+ * AjMonacoEditor 的模式（Monaco 语言 id）：JSON 按 JSON.parse 校验，用于测试预览的结果；
+ * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
+ */
+export const AJ_EDITOR_MODE = {
+  SQL: 'sql',
+  JSON: 'json',
+  JAVASCRIPT: 'javascript',
+  JAVA: 'java',
+  TEXT: 'plaintext'
+} as const
+/** 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑，同源） */
+export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<string, { mode: string; title: string }> = {
+  [AJ_TRANSFORM_TYPE.JS]: { mode: AJ_EDITOR_MODE.JAVASCRIPT, title: 'JS 脚本' },
+  [AJ_TRANSFORM_TYPE.GROOVY]: { mode: AJ_EDITOR_MODE.JAVA, title: 'Java 脚本' }
 }
 
 /**

@@ -24,6 +24,7 @@ import {
   AJ_CODE_PATTERN,
   AJ_DATA_SET_CACHE_TIME_MAX,
   AJ_DATA_SET_TYPE,
+  AJ_EDITOR_MODE,
   AJ_HTTP_DATA_SOURCE_TYPES,
   AJ_HTTP_METHOD_OPTIONS,
   AJ_LOGIN_PARAM_HINTS,
@@ -37,13 +38,10 @@ import type { SqlParamHint } from '../../utils/sql-completion'
 import { DataSourceSelect } from '../../data-source/components'
 import DataSetParamTable from './param-table.vue'
 import DataSetTransformList from './transform-list.vue'
+import ScriptEditor from './script-editor.vue'
 
 defineOptions({ name: 'ReportAjDataSetForm' })
 const emit = defineEmits<{ success: [] }>()
-
-// Monaco 和 JSON 编辑器较重，异步加载，不进列表页的同步依赖
-const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue'))
-const JsonEditor = defineAsyncComponent(() => import('@/components/json-editor/json-editor.vue'))
 
 const message = useMessage()
 
@@ -334,7 +332,8 @@ function resetForm() {
   transforms.value = []
   activeTab.value = 'params'
   testing.value = false
-  testResult.value = []
+  testResultText.value = '[]'
+  testResultError.value = ''
   testColumns.value = []
   testPassed.value = false
   formRef.value?.clearValidate()
@@ -400,7 +399,8 @@ function fillForm(data: AjDataSetRespVO) {
 
 const testing = ref(false)
 const testPassed = ref(false) // 测试是否通过；配置有任何修改即失效
-const testResult = ref<any>([])
+const testResultText = ref('[]') // 测试预览的结果（JSON 文本，可编辑，保存时解析后取第一行作为结果样例）
+const testResultError = ref('') // 测试预览结果的 JSON 校验错误
 const testColumns = ref<string[]>([]) // 测试预览的结果列名（JDBC 元数据），查询结果为空时用来生成只含字段名的结果样例
 
 /** HTTP 类型把请求字段合成 query 的 JSON 字符串；按原文编辑时原样提交，由后端按 AJ 宽松解析 */
@@ -424,11 +424,11 @@ const SAMPLE_RESULT_MAX_TEXT = 200
  * 第一行本身仍超过长度上限时（例如某个字段是很长的文本），把过长的字符串值截短，字段名全部保留。
  * 预览结果为空、但关系型数据库返回了结果列名时，保存只含字段名（值为 null）的一行，同「字段太多」的写法，设计器仍能列出字段
  */
-function buildSampleResult(): string {
-  if (Array.isArray(testResult.value) && !testResult.value.length && testColumns.value.length) {
+function buildSampleResult(testResult: unknown): string {
+  if (Array.isArray(testResult) && !testResult.length && testColumns.value.length) {
     return JSON.stringify([Object.fromEntries(testColumns.value.map((key) => [key, null]))])
   }
-  const rows = Array.isArray(testResult.value) ? testResult.value.slice(0, 1) : testResult.value
+  const rows = Array.isArray(testResult) ? testResult.slice(0, 1) : testResult
   const json = JSON.stringify(rows)
   if (json === undefined || json.length <= SAMPLE_RESULT_MAX_LENGTH || !Array.isArray(rows)) {
     return json
@@ -537,13 +537,13 @@ async function runTest() {
       type: formData.value.type,
       ...buildQueryReq()
     })
-    testResult.value = data.list
+    testResultText.value = JSON.stringify(data.list ?? [], null, 2)
     testColumns.value = data.columns ?? []
     // 等配置失效监听跑完再标记通过，避免被同一轮更新清掉
     await nextTick()
     testPassed.value = true
   } catch {
-    testResult.value = []
+    testResultText.value = '[]'
     testColumns.value = []
   } finally {
     testing.value = false
@@ -562,6 +562,15 @@ async function submitForm() {
     message.error('请先测试预览，测试通过后才能保存')
     return
   }
+  // 测试预览的结果可以手工修改：解析成功才按对象、数组生成结果样例，避免保存成带引号的字符串
+  let testResult: unknown
+  try {
+    testResult = JSON.parse(testResultText.value)
+  } catch (error) {
+    activeTab.value = 'test'
+    message.error(`测试预览的结果不是合法的 JSON：${(error as Error).message}`)
+    return
+  }
   formLoading.value = true
   try {
     const { http: _http, ...form } = formData.value // http 已合成到 query，不单独提交
@@ -569,7 +578,7 @@ async function submitForm() {
       ...form,
       ...buildQueryReq(),
       name: form.name.trim(),
-      sampleResult: buildSampleResult()
+      sampleResult: buildSampleResult(testResult)
     }
     if (isUpdate.value) {
       await updateDataSet(data)
@@ -659,7 +668,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
         <el-form-item v-if="isSql" :label="queryLabel" prop="query">
           <ScriptEditor
             v-model="formData.query"
-            :language="queryExample ? 'json' : 'sql'"
+            :mode="queryExample ? AJ_EDITOR_MODE.JAVASCRIPT : AJ_EDITOR_MODE.SQL"
             height="220px"
             :param-hints="sqlParamHints"
           />
@@ -747,7 +756,15 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
         <!-- 测试预览 -->
         <el-tab-pane label="测试预览" name="test" lazy>
           <div v-loading="testing">
-            <JsonEditor v-model="testResult" mode="code" height="360px" />
+            <ScriptEditor
+              v-model="testResultText"
+              :mode="AJ_EDITOR_MODE.JSON"
+              height="360px"
+              @validate="testResultError = $event.valid ? '' : $event.message!"
+            />
+            <div v-if="testResultError" class="mt-4px text-12px text-[var(--el-color-danger)]">
+              JSON 格式错误：{{ testResultError }}
+            </div>
           </div>
         </el-tab-pane>
       </el-tabs>

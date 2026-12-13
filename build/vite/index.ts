@@ -80,8 +80,13 @@ export function createVitePlugins(isBuild = false, env: Record<string, string> =
       dts: !isBuild && 'src/types/auto-components.d.ts',
       // 自定义组件的解析器
       resolvers: [elementPlusResolver()],
-      // 编辑器内部的上传按钮由 tinymce/editor.vue 显式导入，不注册为全局组件
-      globs: ['src/components/**/**.{vue, md}', '!src/components/tinymce/img-upload.vue']
+      // 编辑器内部的上传按钮由 tinymce/editor.vue 显式导入，不注册为全局组件；
+      // 代码编辑器内部的 CodeMirror 引擎组件只由 code-editor.vue 使用，不注册为全局组件
+      globs: [
+        'src/components/**/**.{vue, md}',
+        '!src/components/tinymce/img-upload.vue',
+        '!src/components/code-editor/code-mirror.vue'
+      ]
     }),
     createSvgIconsPlugin({
       iconDirs: [pathResolve('src/assets/svgs')],

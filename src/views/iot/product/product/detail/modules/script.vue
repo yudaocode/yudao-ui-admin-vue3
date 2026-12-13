@@ -7,7 +7,8 @@ import type {
 } from '@/api/iot/product/product'
 
 import { debugProductScript, updateProductScript } from '@/api/iot/product/product'
-import { isEmpty } from '@/utils/is'
+import { CodeEditor, MODE } from '@/components/code-editor'
+import { JsonViewer } from '@/components/json-viewer'
 import { checkPermi } from '@/utils/permission'
 import {
   getScriptShortHash,
@@ -92,16 +93,13 @@ async function handleRestore() {
 
 const debugDirection = ref<'decode' | 'encode'>('decode')
 const debugInputHex = ref('') // 上行解码的输入 HEX
-const debugMessage = ref<any>({ method: 'thing.property.set', requestId: 'debug-1', params: {} }) // 下行编码的输入消息
-const debugMessageError = ref(false) // 下行编码的输入消息是否有 JSON 格式错误
+const debugInputJson = ref(
+  JSON.stringify({ method: 'thing.property.set', requestId: 'debug-1', params: {} }, null, 2)
+) // 下行编码的输入消息（JSON 文本）
+const debugMessageError = ref('') // 下行编码输入消息的 JSON 校验错误
 const debugging = ref(false)
 const debugResult = ref<IotProductScriptDebugRespVO>()
 const debugResultDirection = ref<'decode' | 'encode'>('decode') // 调试结果对应的方向
-
-/** 下行编码输入消息的 JSON 校验 */
-function onDebugMessageError(errors: any) {
-  debugMessageError.value = !isEmpty(errors)
-}
 
 /** 调试：执行当前编辑内容，不保存，也不发送给设备 */
 async function handleDebug() {
@@ -122,9 +120,14 @@ async function handleDebug() {
     }
     data.inputHex = debugInputHex.value
   } else {
-    const msg = debugMessage.value
+    let msg: any
+    try {
+      msg = JSON.parse(debugInputJson.value)
+    } catch (error) {
+      message.warning(`输入消息不是合法的 JSON：${(error as Error).message}`)
+      return
+    }
     if (
-      debugMessageError.value ||
       !msg ||
       typeof msg !== 'object' ||
       Array.isArray(msg) ||
@@ -233,12 +236,20 @@ async function handleDebug() {
           </el-form-item>
           <el-form-item v-else label="输入消息">
             <div class="w-full">
-              <JsonEditor
-                v-model="debugMessage"
-                mode="code"
-                height="220px"
-                @error="onDebugMessageError"
-              />
+              <div class="h-220px">
+                <CodeEditor
+                  v-model:value="debugInputJson"
+                  :mode="MODE.JSON"
+                  bordered
+                  @validate="debugMessageError = $event.valid ? '' : $event.message!"
+                />
+              </div>
+              <div
+                v-if="debugMessageError"
+                class="mt-4px text-12px leading-18px text-[var(--el-color-danger)]"
+              >
+                JSON 格式错误：{{ debugMessageError }}
+              </div>
             </div>
           </el-form-item>
           <el-form-item>
@@ -278,10 +289,13 @@ async function handleDebug() {
           </el-descriptions>
           <template v-if="debugResultDirection === 'decode' && debugResult.success">
             <div class="text-sm text-gray-600 mt-3 mb-1">解析消息</div>
-            <pre
+            <JsonViewer
               v-if="debugResult.message"
-              class="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-80"
-              >{{ JSON.stringify(debugResult.message, null, 2) }}</pre>
+              :value="debugResult.message"
+              :expand-depth="3"
+              boxed
+              copyable
+            />
             <div v-else class="text-sm text-gray-500"> 无业务消息（实际上报时记录为透传上报） </div>
           </template>
         </template>

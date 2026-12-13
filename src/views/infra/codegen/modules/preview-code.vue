@@ -2,15 +2,9 @@
 import type { CodegenPreviewRespVO } from '@/api/infra/codegen'
 
 import { useClipboard } from '@vueuse/core'
-import hljs from 'highlight.js'
-import java from 'highlight.js/lib/languages/java'
-import xml from 'highlight.js/lib/languages/java'
-import javascript from 'highlight.js/lib/languages/javascript'
-import sql from 'highlight.js/lib/languages/sql'
-import typescript from 'highlight.js/lib/languages/typescript'
-import 'highlight.js/styles/github.css'
 
 import { previewCodegen } from '@/api/infra/codegen'
+import { CodeEditor, MODE } from '@/components/code-editor'
 import { handleTree2 } from '@/utils/tree'
 
 defineOptions({ name: 'InfraCodegenPreviewCode' })
@@ -134,23 +128,23 @@ async function handleCopy(text: string) {
   }
 }
 
-/** 高亮代码，语言取文件扩展名 */
-function highlightedCode(item: CodegenPreviewRespVO) {
-  const language = item.filePath.substring(item.filePath.lastIndexOf('.') + 1)
-  const result = hljs.highlight(language, item.code || '', true)
-  return result.value || '&nbsp;'
+/** 文件扩展名对应的编辑器模式，未列出的按纯文本显示 */
+const CODE_MODES: Record<string, string> = {
+  html: MODE.HTML,
+  java: MODE.JAVA,
+  js: MODE.JS,
+  json: MODE.JSON,
+  sql: MODE.SQL,
+  ts: MODE.TS,
+  vue: MODE.HTML,
+  xml: MODE.XML
 }
 
-/** 初始化：注册代码高亮的语言 */
-onMounted(() => {
-  hljs.registerLanguage('java', java)
-  hljs.registerLanguage('xml', xml)
-  hljs.registerLanguage('html', xml)
-  hljs.registerLanguage('vue', xml)
-  hljs.registerLanguage('javascript', javascript)
-  hljs.registerLanguage('sql', sql)
-  hljs.registerLanguage('typescript', typescript)
-})
+/** 按文件扩展名取编辑器模式 */
+function getCodeMode(filePath: string) {
+  const extension = filePath.substring(filePath.lastIndexOf('.') + 1).toLowerCase()
+  return CODE_MODES[extension] ?? 'text/plain'
+}
 
 defineExpose({ open })
 </script>
@@ -202,9 +196,12 @@ defineExpose({ open })
             <el-button class="float-right" type="primary" @click="handleCopy(item.code)">
               {{ t('common.copy') }}
             </el-button>
-            <el-scrollbar height="600px">
-              <pre><code v-dompurify-html="highlightedCode(item)" class="hljs"></code></pre>
-            </el-scrollbar>
+            <CodeEditor
+              :value="item.code || ''"
+              :mode="getCodeMode(item.filePath)"
+              readonly
+              bordered
+            />
           </el-tab-pane>
         </el-tabs>
       </el-card>

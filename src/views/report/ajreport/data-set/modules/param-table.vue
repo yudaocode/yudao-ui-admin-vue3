@@ -4,11 +4,14 @@ import type { AjDataSetParam } from '@/api/report/ajreport/data-set'
 import { verifyDataSetParam } from '@/api/report/ajreport/data-set'
 import { checkPermi } from '@/utils/permission'
 import { AJ_PERMISSION } from '@/utils/constants'
-import { AJ_PARAM_TYPE_OPTIONS, AJ_VALIDATION_RULE_TEMPLATE } from '../../utils/constants'
+import {
+  AJ_EDITOR_MODE,
+  AJ_PARAM_TYPE_OPTIONS,
+  AJ_VALIDATION_RULE_TEMPLATE
+} from '../../utils/constants'
+import ScriptEditor from './script-editor.vue'
 
 defineOptions({ name: 'ReportAjDataSetParamTable' })
-
-const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue')) // Monaco 较重，异步加载
 
 /** 参数行：nameLocked 表示分页参数名不可改，仅前端使用 */
 type ParamRow = AjDataSetParam & { nameLocked?: boolean }
@@ -178,7 +181,7 @@ async function verifyRule(row: ParamRow, validationScript: string | undefined) {
   >
     <ScriptEditor
       v-model="ruleScript"
-      language="javascript"
+      :mode="AJ_EDITOR_MODE.JAVASCRIPT"
       height="360px"
       :readonly="!hasScript"
     />

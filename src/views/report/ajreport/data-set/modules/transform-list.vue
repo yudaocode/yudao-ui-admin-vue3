@@ -11,10 +11,9 @@ import {
   AJ_SCRIPT_TRANSFORM_TYPES,
   AJ_TRANSFORM_STAGE
 } from '../../utils/constants'
+import ScriptEditor from './script-editor.vue'
 
 defineOptions({ name: 'ReportAjDataSetTransformList' })
-
-const ScriptEditor = defineAsyncComponent(() => import('./script-editor.vue')) // Monaco 较重，异步加载
 
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
 type TransformRow = AjDataSetTransform & { key: number }
@@ -120,7 +119,6 @@ const scriptEditor = computed(
     AJ_SCRIPT_TRANSFORM_EDITOR[editingTransform.value?.type ?? ''] ??
     AJ_SCRIPT_TRANSFORM_EDITOR[AJ_TRANSFORM_TYPE.JS]
 )
-const scriptEditorLanguage = computed(() => scriptEditor.value.language)
 const scriptDialogTitle = computed(
   () =>
     `${isBeforeStage(editingTransform.value) ? '前置处理' : '后置转换'} - ${scriptEditor.value.title}`
@@ -291,7 +289,7 @@ function confirmDict() {
     <el-alert :closable="false" type="info" class="mb-8px" :title="scriptStageTip" />
     <ScriptEditor
       v-model="scriptEditorValue"
-      :language="scriptEditorLanguage"
+      :mode="scriptEditor.mode"
       height="420px"
       :readonly="!hasScript"
     />

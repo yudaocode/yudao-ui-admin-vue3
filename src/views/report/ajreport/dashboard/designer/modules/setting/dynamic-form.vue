@@ -11,7 +11,7 @@
 //  U2 补（其他配置控件）：ComponentLinkage、CustomColorComponents、MultiIframeManager、ImageSelect 的静态布局改成 UnoCSS 类；
 //  弹窗、表格的 Element Plus 内部覆盖仍在各自 <style>，其余控件（CustomUpload、DynamicAddTable、DynamicAddRadar 等）本身没有样式块
 import ColorPicker from './color-picker.vue'
-import { JsonEditor } from '@/components/json-editor'
+import JsonCodeEditor from './json-code-editor.vue'
 import { cloneDeep } from 'lodash-es'
 import dynamicComponents from './dynamic-components.vue'
 import customColorComponents from './custom-color-components.vue'
@@ -51,6 +51,7 @@ const message = useMessage()
 const formData = ref<Record<string, any>>({})
 const inputShow = ref<Record<string, boolean>>({}) // 控制表单是否显示
 const dialogVisibleStaticData = ref(false)
+const staticDataError = ref('') // 静态数据的 JSON 校验错误
 const methodsVisible = ref(false)
 
 /** 无论哪个输入框改变 都需要触发事件 将值回传 */
@@ -131,6 +132,15 @@ const saveData = () => {
 /** 静态数据 */
 const addStaticData = () => {
   dialogVisibleStaticData.value = true
+}
+
+/** 静态数据确定：JSON 不合法时提示实际错误，不关闭弹窗 */
+const saveStaticData = () => {
+  if (staticDataError.value) {
+    message.error(`JSON 格式错误：${staticDataError.value}`)
+    return
+  }
+  saveData()
 }
 
 const handleClose = () => {
@@ -351,11 +361,16 @@ setDefaultValue()
               width="50%"
               :before-close="handleClose"
             >
-              <JsonEditor v-model="formData[item.name]" mode="code" height="400px" />
+              <JsonCodeEditor
+                v-model="formData[item.name]"
+                mode="code"
+                height="400px"
+                @validate="staticDataError = $event.valid ? '' : $event.message!"
+              />
               <template #footer>
                 <span class="dialog-footer">
                   <el-button @click="dialogVisibleStaticData = false">取 消</el-button>
-                  <el-button type="primary" @click="saveData">确 定</el-button>
+                  <el-button type="primary" @click="saveStaticData">确 定</el-button>
                 </span>
               </template>
             </el-dialog>

@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSet } from '@/api/report/ajreport/data-set'
+import { JsonViewer } from '@/components/json-viewer'
 
 defineOptions({ name: 'ReportAjDataSetPreview' })
-
-const JsonEditor = defineAsyncComponent(() => import('@/components/json-editor/json-editor.vue'))
 
 const message = useMessage()
 
@@ -23,7 +22,9 @@ async function open(row: AjDataSetRespVO) {
     const data = await getDataSet(row.id!)
     if (data.sampleResult) {
       try {
-        sampleResult.value = JSON.parse(data.sampleResult)
+        JSON.parse(data.sampleResult)
+        // 传原文给 JsonViewer 解析，较长的数字（如雪花编号）不丢精度
+        sampleResult.value = data.sampleResult
       } catch {
         message.error('结果案例不是合法的 JSON')
       }
@@ -38,8 +39,10 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="70%" :loading="loading">
-    <!-- 只读展示已保存的结果案例（view 模式，对应 Vben JsonViewer）；JSON 编辑器较重，异步加载，不进列表页的同步依赖 -->
-    <JsonEditor v-model="sampleResult" mode="view" height="420px" />
+    <!-- 只读展示已保存的结果案例：JSON 树默认展开 3 层，可折叠 -->
+    <div class="h-420px overflow-auto">
+      <JsonViewer :value="sampleResult" :expand-depth="3" copyable boxed />
+    </div>
     <template #footer>
       <el-button type="primary" @click="dialogVisible = false">关 闭</el-button>
     </template>

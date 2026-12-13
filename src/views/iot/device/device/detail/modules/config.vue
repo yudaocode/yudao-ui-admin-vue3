@@ -3,8 +3,9 @@
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 
 import { sendDeviceMessage, updateDevice } from '@/api/iot/device/device'
+import { CodeEditor, MODE } from '@/components/code-editor'
+import { JsonViewer } from '@/components/json-viewer'
 import { jsonParse } from '@/utils'
-import { isEmpty } from '@/utils/is'
 import { IotDeviceMessageMethodEnum } from '@/utils/constants'
 
 defineOptions({ name: 'DeviceDetailConfig' })
@@ -19,8 +20,12 @@ const message = useMessage()
 const loading = ref(false)
 const pushLoading = ref(false)
 const config = ref<any>({}) // 设备配置，解析自 device.config
-const hasJsonError = ref(false)
+const configString = ref('') // 编辑中的配置 JSON 文本
+const jsonError = ref('') // 编辑中的配置 JSON 校验错误
 const isEditing = ref(false)
+const viewerConfig = computed(() =>
+  config.value === undefined || config.value === '' ? {} : config.value
+) // 只读展示的配置：未设置时同原来的编辑器展示空对象
 
 /** 设备变化时，重新解析设备配置 */
 watchEffect(() => {
@@ -29,23 +34,28 @@ watchEffect(() => {
 
 /** 进入编辑模式 */
 function enableEdit() {
+  configString.value = JSON.stringify(viewerConfig.value, null, 2)
+  jsonError.value = '' // 重置错误状态
   isEditing.value = true
-  hasJsonError.value = false // 重置错误状态
 }
 
-/** 取消编辑 */
+/** 取消编辑：放弃编辑中的文本 */
 function cancelEdit() {
   config.value = jsonParse(props.device.config!)
   isEditing.value = false
-  hasJsonError.value = false // 重置错误状态
+  jsonError.value = '' // 重置错误状态
 }
 
-/** 保存设备配置 */
+/** 保存设备配置：JSON 合法才回写解析后的配置并提交 */
 async function saveConfig() {
-  if (hasJsonError.value) {
-    message.error('JSON格式错误，请修正后再提交！')
+  let value: any
+  try {
+    value = JSON.parse(configString.value)
+  } catch (error) {
+    message.error(`JSON格式错误，请修正后再提交！${(error as Error).message}`)
     return
   }
+  config.value = value
   await updateDeviceConfig()
   isEditing.value = false
 }
@@ -92,15 +102,6 @@ async function updateDeviceConfig() {
     loading.value = false
   }
 }
-
-/** 记录 JSON 编辑器的格式错误 */
-function onError(errors: any) {
-  if (isEmpty(errors)) {
-    hasJsonError.value = false
-    return
-  }
-  hasJsonError.value = true
-}
 </script>
 
 <template>
@@ -112,15 +113,30 @@ function onError(errors: any) {
       class="my-4"
       description="如需编辑文件，请点击下方编辑按钮"
     />
-    <JsonEditor
-      v-model="config"
-      :mode="isEditing ? 'code' : 'view'"
-      height="600px"
-      @error="onError"
-    />
+    <!-- 编辑：JSON 文本，校验错误时禁用保存 -->
+    <template v-if="isEditing">
+      <div class="h-600px">
+        <CodeEditor
+          v-model:value="configString"
+          :mode="MODE.JSON"
+          bordered
+          @validate="jsonError = $event.valid ? '' : $event.message!"
+        />
+      </div>
+      <div v-if="jsonError" class="mt-4px text-12px text-[var(--el-color-danger)]">
+        JSON 格式错误：{{ jsonError }}
+      </div>
+    </template>
+    <!-- 查看：只读的 JSON 树 -->
+    <div
+      v-else
+      class="h-600px overflow-auto border border-solid border-[var(--el-border-color)] rounded-4px p-8px"
+    >
+      <JsonViewer :value="viewerConfig" copyable expanded />
+    </div>
     <div class="mt-5 text-center">
       <el-button v-if="isEditing" @click="cancelEdit">取消</el-button>
-      <el-button v-if="isEditing" type="primary" @click="saveConfig" :disabled="hasJsonError">
+      <el-button v-if="isEditing" type="primary" @click="saveConfig" :disabled="!!jsonError">
         保存
       </el-button>
       <el-button v-else @click="enableEdit">编辑</el-button>
