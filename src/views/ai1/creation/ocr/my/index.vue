@@ -1,7 +1,5 @@
 <!-- AI 图片识别：图片转文字工作台 -->
 <script setup lang="ts">
-import type { UploadRequestOptions } from 'element-plus'
-
 import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 import type { AiModelRespVO } from '@/api/ai1/model'
 
@@ -131,7 +129,7 @@ useEventListener(document, 'paste', (event: ClipboardEvent) => {
 const { httpRequest: uploadFile } = useUpload()
 /** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 async function uploadImage(image: File): Promise<string> {
-  return await uploadFile({ file: image, filename: 'file' } as UploadRequestOptions)
+  return await uploadFile(image)
 }
 
 async function recognize() {

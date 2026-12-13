@@ -1,13 +1,12 @@
-import type { AxiosProgressEvent } from 'axios'
-import type {
-  UploadRawFile,
-  UploadRequestOptions,
-  UploadProgressEvent
-} from 'element-plus/es/components/upload/src/upload'
+import type { AxiosProgressEvent, AxiosRequestConfig } from 'axios'
+import type { UploadProgressEvent, UploadRequestHandler } from 'element-plus'
 
 import axios from 'axios'
 
 import * as FileApi from '@/api/infra/file'
+
+/** 上传进度回调，与 Axios 的 onUploadProgress 一致 */
+export type UploadProgressHandler = AxiosRequestConfig['onUploadProgress']
 
 /**
  * 获得上传 URL
@@ -29,43 +28,54 @@ export const useUpload = (
   const uploadUrl = getUploadUrl()
   // 是否使用前端直连上传
   const isClientUpload = UPLOAD_TYPE.CLIENT === import.meta.env.VITE_UPLOAD_TYPE
-  // 重写ElUpload上传方法：两种上传模式都返回文件访问地址
-  const httpRequest = async (options: UploadRequestOptions): Promise<string> => {
-    // 文件上传进度监听
-    const uploadProgressHandler = (evt: AxiosProgressEvent) => {
-      const upEvt: UploadProgressEvent = Object.assign(evt.event)
-      upEvt.percent = evt.progress ? evt.progress * 100 : 0
-      options.onProgress?.(upEvt) // 触发 el-upload 的 on-progress
-    }
-
+  // 自定义上传方法：两种模式都返回文件访问地址，并透传上传进度
+  const httpRequest = async (
+    file: File,
+    onUploadProgress?: UploadProgressHandler
+  ): Promise<string> => {
     // 模式一：前端上传
     if (isClientUpload) {
       // 1.1 生成文件名称
-      const fileName = options.file.name || options.filename
+      const fileName = file.name
       // 1.2 获取文件预签名地址
       const presignedInfo = await FileApi.getFilePresignedUrl(fileName, directory)
       // 1.3 上传文件（不能使用 ElUpload 的 ajaxUpload 方法的原因：其使用的是 FormData 上传，Minio 不支持）
-      await axios.put(presignedInfo.uploadUrl, options.file, {
+      await axios.put(presignedInfo.uploadUrl, file, {
         headers: {
-          'Content-Type': options.file.type || 'application/octet-stream'
+          'Content-Type': file.type || 'application/octet-stream'
         },
-        onUploadProgress: uploadProgressHandler
+        onUploadProgress
       })
       // 1.4. 记录文件信息到后端（默认异步；waitForFileRecord 时等登记完成）
-      const record = createFile(presignedInfo, options.file, fileName)
+      const record = createFile(presignedInfo, file)
       if (waitForFileRecord) {
         await record
       }
       return presignedInfo.url
     }
     // 模式二：后端上传（业务码非 0 时请求层已经拒绝）
-    const res = await FileApi.updateFile({ file: options.file, directory }, uploadProgressHandler)
+    const res = await FileApi.updateFile({ file, directory }, onUploadProgress)
     return res.data
+  }
+  // el-upload 的 http-request 适配：传入原始文件，进度转给 on-progress，返回的地址交给 on-success
+  const customRequest: UploadRequestHandler = (options) => {
+    return httpRequest(options.file, (event: AxiosProgressEvent) => {
+      // 部分环境的 Axios 进度事件不带原生 event，这里补一个，避免取不到时报错
+      const progressEvent = (event.event ??
+        new ProgressEvent('progress', {
+          lengthComputable: event.total !== undefined,
+          loaded: event.loaded,
+          total: event.total ?? 0
+        })) as UploadProgressEvent
+      progressEvent.percent = event.progress ? event.progress * 100 : 0
+      options.onProgress(progressEvent) // 触发 el-upload 的 on-progress
+    })
   }
 
   return {
     uploadUrl,
-    httpRequest
+    httpRequest,
+    customRequest
   }
 }
 
@@ -73,14 +83,13 @@ export const useUpload = (
  * 创建文件信息
  * @param vo 文件预签名信息
  * @param file 文件
- * @param fileName
  */
-function createFile(vo: FileApi.FilePresignedUrlRespVO, file: UploadRawFile, fileName: string) {
+function createFile(vo: FileApi.FilePresignedUrlRespVO, file: File) {
   const fileVo = {
     configId: vo.configId,
     url: vo.url,
     path: vo.path,
-    name: fileName,
+    name: file.name,
     type: file.type || 'application/octet-stream',
     size: file.size
   }

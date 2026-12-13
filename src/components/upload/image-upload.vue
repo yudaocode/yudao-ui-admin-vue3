@@ -49,7 +49,7 @@ const { t } = useI18n()
 const message = useMessage()
 const uuid = ref('id-' + generateUUID()) // 组件唯一 id，用于定位单图内部的上传 input
 
-const { uploadUrl, httpRequest } = useUpload(props.directory)
+const { uploadUrl, customRequest } = useUpload(props.directory)
 
 /** 查看图片 */
 const imagePreview = (imgUrl: string) => {
@@ -176,7 +176,7 @@ const handleExceed = () => {
       :class="['upload', drag ? 'no-border' : '']"
       :disabled="disabled"
       :drag="drag"
-      :http-request="httpRequest"
+      :http-request="customRequest"
       :limit="limit"
       :multiple="true"
       :on-error="uploadError"
@@ -218,7 +218,7 @@ const handleExceed = () => {
       :class="['upload', drag ? 'no-border' : '']"
       :disabled="disabled"
       :drag="drag"
-      :http-request="httpRequest"
+      :http-request="customRequest"
       :multiple="false"
       :on-error="uploadError"
       :on-success="singleUploadSuccess"

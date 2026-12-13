@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<FileUploadProps>(), {
 const fileList = ref<UploadUserFile[]>([])
 let emittedModelValue: string | string[] | undefined // 区分自身回写与切换表单后的外部重置
 
-const { uploadUrl, httpRequest } = useUpload(props.directory)
+const { uploadUrl, customRequest } = useUpload(props.directory)
 
 const acceptString = computed(() => getAcceptString(props.accept)) // 选择框的可选格式
 const limit = computed(() => getUploadLimit(props.maxNumber)) // undefined 表示不限数量
@@ -198,7 +198,7 @@ const emitUpdateModelValue = () => {
       :before-upload="beforeUpload"
       :disabled="disabled"
       :drag="drag"
-      :http-request="httpRequest"
+      :http-request="customRequest"
       :limit="limit"
       :multiple="maxNumber !== 1"
       :on-error="excelUploadError"

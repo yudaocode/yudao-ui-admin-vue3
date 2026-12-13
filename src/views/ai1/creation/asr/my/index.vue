@@ -1,6 +1,6 @@
 <!-- AI 语音识别：音频转文字工作台 -->
 <script setup lang="ts">
-import type { UploadFile, UploadRequestOptions } from 'element-plus'
+import type { UploadFile } from 'element-plus'
 
 import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 import type { AiModelRespVO } from '@/api/ai1/model'
@@ -189,7 +189,7 @@ const { httpRequest: uploadFile } = useUpload()
 async function uploadAudio(wav: Blob): Promise<string> {
   const name = `${(audioName.value || 'asr').replace(/\.[^.]+$/, '')}.wav`
   const file = new File([wav], name, { type: 'audio/wav' })
-  return await uploadFile({ file, filename: 'file' } as UploadRequestOptions)
+  return await uploadFile(file)
 }
 
 /** 识别当前音频 */

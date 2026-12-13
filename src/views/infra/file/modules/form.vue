@@ -16,7 +16,7 @@ const fileList = ref([])
 const data = ref({ path: '' }) // 上传附带参数，path 取选中文件名
 const uploadRef = ref<UploadInstance>()
 
-const { uploadUrl, httpRequest } = useUpload()
+const { uploadUrl, customRequest } = useUpload()
 
 /** 打开表单 */
 function open() {
@@ -89,7 +89,7 @@ defineExpose({ open })
       :on-exceed="handleExceed"
       :on-progress="handleProgress"
       :on-success="submitFormSuccess"
-      :http-request="httpRequest"
+      :http-request="customRequest"
       accept=".jpg, .png, .gif"
       drag
     >

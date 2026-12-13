@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { UploadRequestOptions } from 'element-plus'
 import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'CustomUpload' })
@@ -38,8 +37,7 @@ const getImages = (event) => {
 const upload = async (file) => {
   let url: string
   try {
-    // 只用到 file、filename 两项，el-upload 的其余回调这里没有
-    url = await useUpload().httpRequest({ file, filename: file.name } as UploadRequestOptions)
+    url = await useUpload().httpRequest(file)
   } catch (error: any) {
     message.error(error?.message || '上传失败！')
     return

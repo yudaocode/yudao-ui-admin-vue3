@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { UploadRequestOptions } from 'element-plus/es/components/upload/src/upload'
 import type { CropperChangeResult, CropperUploadParams } from '@/components/cropper'
 import { updateUserProfile } from '@/api/system/user/profile'
 import { CropperAvatar } from '@/components/cropper'
@@ -24,10 +23,7 @@ async function uploadAvatar({ file }: CropperUploadParams) {
   // 1. 裁剪结果为 PNG，换成唯一文件名，避免同日同名的头像相互覆盖
   const avatarFile = new File([file], `avatar_${generateUUID()}.png`, { type: file.type })
   // 2. 上传文件，得到头像 URL
-  const avatar = await httpRequest({
-    file: avatarFile,
-    filename: avatarFile.name
-  } as UploadRequestOptions)
+  const avatar = await httpRequest(avatarFile)
   // 3. 保存到个人资料
   await updateUserProfile({ avatar })
   return avatar

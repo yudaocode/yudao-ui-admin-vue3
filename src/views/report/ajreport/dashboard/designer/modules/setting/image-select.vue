@@ -100,10 +100,7 @@ const handleUploadRequest = async (options: UploadRequestOptions) => {
   let uploaded = false
   try {
     // 上传后马上刷新文件列表：前端直连上传时要等文件登记完成，否则新图还不在列表里
-    await useUpload(undefined, { waitForFileRecord: true }).httpRequest({
-      file: options.file,
-      filename: options.file.name
-    } as UploadRequestOptions)
+    await useUpload(undefined, { waitForFileRecord: true }).httpRequest(options.file)
     uploaded = true
   } catch (error: any) {
     message.error(error?.message || '上传失败！')

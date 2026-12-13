@@ -75,7 +75,7 @@ const uploadFile = async (file: File, type: 'image' | 'video') => {
       return await props.uploadImage(file)
     }
     const httpRequest = type === 'image' ? imageHttpRequest : videoHttpRequest
-    return await httpRequest({ file } as any)
+    return await httpRequest(file)
   } catch (error: any) {
     ElMessage.error(error?.msg || (type === 'image' ? '图片上传失败' : '视频上传失败'))
     throw error

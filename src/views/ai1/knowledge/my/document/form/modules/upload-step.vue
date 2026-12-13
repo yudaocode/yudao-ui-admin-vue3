@@ -6,8 +6,8 @@ import { useUpload } from '@/components/upload/use-upload'
 import { isHttpUrl } from '@/utils'
 import { getAcceptString } from '@/utils/file'
 import { Icon } from '@/components/icon'
-
 import { KnowledgeDocumentSourceEnum } from '../../../../constants'
+
 
 const props = defineProps({
   modelValue: {
@@ -19,7 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const parent = inject('parent', null)
-const { uploadUrl, httpRequest } = useUpload()
+const { uploadUrl, customRequest } = useUpload()
 const message = useMessage()
 const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD)
 const uploadingCount = ref(0)
@@ -185,7 +185,7 @@ function handleNextStep() {
           :on-success="handleUploadSuccess"
           :on-error="handleUploadError"
           :before-upload="beforeUpload"
-          :http-request="httpRequest"
+          :http-request="customRequest"
           :multiple="true"
           :show-file-list="false"
           :accept="acceptedFileTypes"
