@@ -40,7 +40,7 @@ export interface OaWorkReportStatisticsReportVO {
   periodKey: string // 汇报周期标识
   status: number // 汇报状态
   startTime: string | number // 开始日期
-  createTime: string | number // 创建时间
+  createTime: Date // 创建时间
 }
 
 export interface OaWorkReportUserStatisticsVO {
