@@ -11,7 +11,7 @@
 import type { UploadRequestOptions } from 'element-plus'
 import * as NodeApi from '@/api/oa/file/node'
 import * as FileApi from '@/api/infra/file'
-import { OA_FILE_NODE_TYPE } from '@/views/oa/utils/constants'
+import { OA_FILE_NODE_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaFileUpload' })
 

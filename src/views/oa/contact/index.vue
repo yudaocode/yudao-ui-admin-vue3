@@ -308,7 +308,7 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@/utils/constants'
 import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
 import { dateFormatter } from '@/utils/date'
 import * as ContactApi from '@/api/oa/contact'
@@ -316,7 +316,6 @@ import * as ContactCategoryApi from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaContactForm from './OaContactForm.vue'
-import { OA_CONTACT_SCENE_TYPE } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaContact' })
 

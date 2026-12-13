@@ -255,7 +255,13 @@
 </template>
 
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  OA_FILE_CATEGORY,
+  OA_FILE_NODE_TYPE,
+  OA_FILE_PARENT_ID_ROOT,
+  OA_FILE_PERMISSION_LEVEL
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as NodeApi from '@/api/oa/file/node'
 import * as FavoriteApi from '@/api/oa/file/favorite'
@@ -268,14 +274,7 @@ import OaFilePreview from './OaFilePreview.vue'
 import OaFilePermissionList from './OaFilePermissionList.vue'
 import OaFileStorage from './OaFileStorage.vue'
 import OaFileUpload from './OaFileUpload.vue'
-import {
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PARENT_ID_ROOT,
-  OA_FILE_PERMISSION_LEVEL,
-  OA_FILE_SCOPE,
-  OA_FILE_SCOPE_OPTIONS,
-  OA_FILE_CATEGORY
-} from '@/views/oa/utils/constants'
+import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils/constants'
 
 import { downloadFileFromBlobPart } from '@/utils/download'
 

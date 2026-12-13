@@ -211,9 +211,8 @@
 import * as ReceiveApi from '@/api/oa/officialdoc/receive'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '@/utils/constants'
 import { useUserStore } from '@/store/modules/user'
-import { OaOfficialDocHandleStatus } from '@/views/oa/utils/constants'
 import OaOfficialDocReceiveForm from './OaOfficialDocReceiveForm.vue'
 import OaOfficialDocReceiveDetail from './OaOfficialDocReceiveDetail.vue'
 

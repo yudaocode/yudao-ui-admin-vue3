@@ -164,9 +164,8 @@
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
 import { DeptSelect } from '@/views/system/dept/components'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import { OA_VEHICLE_STATUS } from '@/views/oa/utils/constants'
 import * as VehicleApi from '@/api/oa/vehicle'
 
 defineOptions({ name: 'OaVehicleForm' })

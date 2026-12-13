@@ -199,11 +199,10 @@
 
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
-import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateFormatter, dateFormatter2, getDateRange, getMonthRange } from '@/utils/date'
 import * as WorkReportApi from '@/api/oa/workreport'
-import { OA_WORK_REPORT_STATUS } from '@/views/oa/utils/constants'
 import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils/format'
 import OaWorkReportForm from './OaWorkReportForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'

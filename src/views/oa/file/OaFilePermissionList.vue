@@ -50,9 +50,8 @@ import * as PermissionApi from '@/api/oa/file/permission'
 import * as UserApi from '@/api/system/user'
 import * as DeptApi from '@/api/system/dept'
 import { dateFormatter } from '@/utils/date'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { OA_FILE_SUBJECT_TYPE } from '@/views/oa/utils/constants'
 import OaFilePermissionForm from './OaFilePermissionForm.vue'
 
 defineOptions({ name: 'OaFilePermissionList' })

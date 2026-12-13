@@ -33,8 +33,8 @@
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
 import * as NodeApi from '@/api/oa/file/node'
+import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@/utils/constants'
 import { defaultProps, findNode, handleTree } from '@/utils/tree'
-import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaFileNodeForm' })
 

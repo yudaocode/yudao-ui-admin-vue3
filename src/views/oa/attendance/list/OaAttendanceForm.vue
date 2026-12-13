@@ -49,9 +49,8 @@
 
 <script setup lang="ts">
 import { formatDateTime } from '@/utils/date'
-import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { OA_ATTENDANCE_STATUS } from '@/views/oa/utils/constants'
 import * as AttendanceApi from '@/api/oa/attendance'
 import type { FormRules } from 'element-plus'
 

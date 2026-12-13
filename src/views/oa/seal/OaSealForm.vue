@@ -156,9 +156,8 @@
 
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { OaSealStatus } from '@/views/oa/utils/constants'
 import * as SealApi from '@/api/oa/seal'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'

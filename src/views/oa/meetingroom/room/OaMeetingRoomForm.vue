@@ -165,10 +165,9 @@
 import type { UserRespVO } from '@/api/system/user'
 import type { FormRules } from 'element-plus'
 import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
-import { OaMeetingRoomStatus, OaMeetingRoomBookingScope } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaMeetingRoomForm' })
 

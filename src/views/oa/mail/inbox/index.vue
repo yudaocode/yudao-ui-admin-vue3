@@ -68,8 +68,8 @@ import { MailFolderList } from './components'
 import MailMessageList from './MailMessageList.vue'
 import MailMessageDetail from './MailMessageDetail.vue'
 import * as FolderApi from '@/api/oa/mail/folder'
-import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/views/oa/utils/constants'
-import { CommonStatusEnum } from '@/utils/constants'
+import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils/constants'
+import { CommonStatusEnum, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 
 defineOptions({ name: 'OaMailInbox' })
 

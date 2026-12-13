@@ -104,11 +104,10 @@
 import { OaMeetingRoomSelectDialog } from '../room/components'
 import type { FormRules } from 'element-plus'
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OaMeetingRoomReminderType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
 import type { MeetingRoomVO } from '@/api/oa/meetingroom/room'
-import { OaMeetingRoomReminderType } from '@/views/oa/utils/constants'
 
 defineOptions({ name: 'OaMeetingRoomBookingForm' })
 

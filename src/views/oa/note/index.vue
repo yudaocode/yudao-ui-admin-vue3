@@ -213,14 +213,13 @@
 
 <script setup lang="ts">
 import { parseId } from '@/utils'
-import { DICT_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { DICT_TYPE, OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as NoteApi from '@/api/oa/note'
 import * as NoteCategoryApi from '@/api/oa/note/category'
 import { dateFormatter } from '@/utils/date'
 import OaNoteForm from './OaNoteForm.vue'
 import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
-import { OA_NOTE_SCENE_TYPE } from '../utils/constants'
 
 defineOptions({ name: 'OaNote' })
 
