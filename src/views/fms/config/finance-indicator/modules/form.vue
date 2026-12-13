@@ -9,9 +9,8 @@ import {
   getFinanceIndicator,
   updateFinanceIndicator
 } from '@/api/fms/config/finance-indicator'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, FMS_FINANCE_INDICATOR_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { FMS_FINANCE_INDICATOR_TYPE } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsFinanceIndicatorForm' })
 const emit = defineEmits<{ success: [] }>()

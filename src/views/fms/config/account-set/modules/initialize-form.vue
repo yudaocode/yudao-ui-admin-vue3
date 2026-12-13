@@ -11,15 +11,13 @@ import dayjs from 'dayjs'
 import { initializeAccountSet } from '@/api/fms/config/account-set'
 import {
   FMS_ACCOUNTING_STANDARD_OPTIONS,
-  FMS_DEFAULT_SUBJECT_CODE_RULE,
-  FMS_DEFAULT_SUBJECT_LEVEL,
-  FMS_LEDGER_BALANCE_MODE
-} from '@/utils/constants'
-import {
   FMS_CURRENCY_CODE,
   FMS_CURRENCY_OPTIONS,
+  FMS_DEFAULT_SUBJECT_CODE_RULE,
+  FMS_DEFAULT_SUBJECT_LEVEL,
+  FMS_LEDGER_BALANCE_MODE,
   FMS_LEDGER_BALANCE_MODE_OPTIONS
-} from '@/views/fms/utils/constants'
+} from '@/utils/constants'
 
 defineOptions({ name: 'FmsAccountSetInitializeForm' })
 const emit = defineEmits<{ success: [] }>()

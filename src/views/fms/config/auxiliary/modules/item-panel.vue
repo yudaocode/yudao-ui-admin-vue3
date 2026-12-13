@@ -11,11 +11,10 @@ import {
   getAuxiliaryItemPage,
   updateAuxiliaryItemStatus
 } from '@/api/fms/config/auxiliary/item'
-import { CommonStatusEnum } from '@/utils/constants'
+import { CommonStatusEnum, FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_AUXILIARY_TYPE } from '@/views/fms/utils/constants'
 
 import { FmsAuxiliaryItemForm } from '../components'
 import FmsAuxiliaryItemImportForm from './item-import-form.vue'

@@ -15,12 +15,10 @@ import {
   FMS_DEFAULT_SUBJECT_CODE_RULE,
   FMS_DEFAULT_SUBJECT_LEVEL,
   FMS_LEDGER_BALANCE_MODE,
+  FMS_SUBJECT_CODE_LENGTH_MAX,
+  FMS_SUBJECT_CODE_LENGTH_MIN,
   FMS_SUBJECT_LEVEL_MAX
 } from '@/utils/constants'
-import {
-  FMS_SUBJECT_CODE_LENGTH_MAX,
-  FMS_SUBJECT_CODE_LENGTH_MIN
-} from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsFinanceParameter' })
 

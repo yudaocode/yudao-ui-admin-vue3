@@ -14,8 +14,8 @@ import {
 } from '@/api/fms/closing/voucher'
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
+import { FMS_CLOSING_TYPE } from '@/utils/constants'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_CLOSING_TYPE } from '@/views/fms/utils/constants'
 
 import ClosingSchemeCard from './scheme-card.vue'
 import ClosingSchemeForm from './scheme-form.vue'

@@ -5,8 +5,8 @@ import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import type { FmsVoucherTidyReqVO } from '@/api/fms/voucher'
 
 import { tidyVoucher } from '@/api/fms/voucher'
+import { FMS_VOUCHER_TIDY_TYPE } from '@/utils/constants'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
-import { FMS_VOUCHER_TIDY_TYPE } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsVoucherTidyForm' })
 const emit = defineEmits<{ success: [] }>()

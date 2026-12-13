@@ -8,8 +8,8 @@ import type {
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 
 import { createAuxiliaryItem, updateAuxiliaryItem } from '@/api/fms/config/auxiliary/item'
+import { FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_AUXILIARY_TYPE } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsAuxiliaryItemForm' })
 const emit = defineEmits<{ success: [] }>()

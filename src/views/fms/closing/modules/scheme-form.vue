@@ -12,11 +12,15 @@ import {
   deleteClosingScheme,
   updateClosingScheme
 } from '@/api/fms/closing/scheme'
-import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_FORMULA_RULE } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  FMS_CLOSING_TIME_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_FORMULA_RULE
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
-import { FMS_CLOSING_TIME_TYPE } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsClosingSchemeForm' })
 

@@ -9,10 +9,13 @@ import type {
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 
 import { createClosingTemplate, updateClosingTemplate } from '@/api/fms/closing/template'
-import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  FMS_CLOSING_TEMPLATE_CATEGORY,
+  FMS_DEBIT_CREDIT_DIRECTION
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
-import { FMS_CLOSING_TEMPLATE_CATEGORY } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsClosingTemplateForm' })
 

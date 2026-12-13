@@ -53,7 +53,6 @@ import {
 } from '@/views/fms/config/voucher-template/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_VOUCHER_MONEY_UNITS } from '@/views/fms/utils/constants'
 import {
   formatPeriodLabel,
   formatSubjectBalance as formatSubjectBalanceText,
@@ -63,6 +62,21 @@ import {
 
 import { FmsVoucherPrintForm } from '../components'
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'
+
+/** 凭证金额位数 */
+const FMS_VOUCHER_MONEY_UNITS = [
+  '亿',
+  '千',
+  '百',
+  '十',
+  '万',
+  '千',
+  '百',
+  '十',
+  '元',
+  '角',
+  '分'
+] as const
 
 defineOptions({ name: 'FmsVoucherCreate' })
 

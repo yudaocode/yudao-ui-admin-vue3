@@ -4,8 +4,7 @@ import type { FmsVoucherRespVO } from '@/api/fms/voucher'
 import { updateVoucherAttachments } from '@/api/fms/voucher'
 import { checkPermi } from '@/utils/permission'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_VOUCHER_STATUS } from '@/utils/constants'
-import { FMS_VOUCHER_ATTACHMENT_FILE_TYPES } from '@/views/fms/utils/constants'
+import { FMS_VOUCHER_ATTACHMENT_FILE_TYPES, FMS_VOUCHER_STATUS } from '@/utils/constants'
 
 defineOptions({ name: 'FmsVoucherAttachmentForm' })
 const emit = defineEmits<{ success: [] }>()

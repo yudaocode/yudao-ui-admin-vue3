@@ -8,8 +8,8 @@ import {
   getAuxiliaryItemImportTemplate,
   importAuxiliaryItem
 } from '@/api/fms/config/auxiliary/item'
+import { FMS_AUXILIARY_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
-import { FMS_AUXILIARY_TYPE } from '@/views/fms/utils/constants'
 
 defineOptions({ name: 'FmsAuxiliaryItemImportForm' })
 const emit = defineEmits<{ success: [] }>()

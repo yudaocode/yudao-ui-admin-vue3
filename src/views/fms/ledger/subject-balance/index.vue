@@ -7,8 +7,7 @@ import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
-import { FMS_SUBJECT_BALANCE_NODE_TYPE } from '@/views/fms/utils/constants'
+import { FMS_SUBJECT_BALANCE_NODE_TYPE, FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 
 defineOptions({ name: 'FmsSubjectBalance' })

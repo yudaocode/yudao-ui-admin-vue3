@@ -8,8 +8,7 @@ import { formatDate } from '@/utils/date'
 import { treeToList } from '@/utils/tree'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
-import { FMS_SUBJECT_LEVEL_MIN } from '@/views/fms/utils/constants'
+import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/utils/constants'
 import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
 
 defineOptions({ name: 'FmsQuantityGeneralLedger' })
