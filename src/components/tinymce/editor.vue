@@ -19,27 +19,23 @@ const props = withDefaults(
     options?: Partial<RawEditorOptions> // TinyMCE 初始化配置，覆盖默认配置；setup 会在组件内部 setup 之后执行
     toolbar?: string // 工具栏
     plugins?: string // 插件
-    height?: number | string // 编辑区高度，不含菜单栏、工具栏和状态栏；数字按 px 处理，字符串支持任意 CSS 长度
+    height?: number | string // 编辑器总高度，含菜单栏、工具栏和状态栏；数字按 px 处理，字符串支持任意 CSS 长度
     width?: number | string // 宽度
     readonly?: boolean // 是否只读：内容可选中复制，工具栏不可用
     disabled?: boolean // 是否禁用
     showImageUpload?: boolean // 是否显示右上角的上传图片按钮
-    directory?: string // 上传目录前缀：图片上传到 `${directory}-image`，视频上传到 `${directory}-video`
     uploadImage?: (file: File) => Promise<string> // 自定义图片上传，返回图片地址
-    uploadVideo?: (file: File) => Promise<string> // 自定义视频上传，返回视频地址
   }>(),
   {
     options: () => ({}),
     toolbar: defaultToolbar,
     plugins: defaultPlugins,
-    height: 500,
+    height: 400,
     width: '100%',
     readonly: false,
     disabled: false,
     showImageUpload: true,
-    directory: 'editor-default',
-    uploadImage: undefined,
-    uploadVideo: undefined
+    uploadImage: undefined
   }
 )
 
@@ -57,25 +53,26 @@ const tinymceScriptSrc = `${import.meta.env.VITE_BASE_PATH}tinymce/tinymce.min.j
 const appStore = useAppStore()
 const localeStore = useLocaleStore()
 
+/** 转换为 CSS 长度：纯数字（含表单设计器填写的数字字符串）按 px 处理 */
+const toCssLength = (value: number | string) =>
+  isNumber(value) || /^\d+(\.\d+)?$/.test(value) ? `${value}px` : value
+
 const editorRef = shallowRef<TinymceEditor>() // TinyMCE 实例，不能做深层响应式代理
 const fullscreen = ref(false) // 编辑器是否全屏
-const editAreaHeight = computed(() =>
-  isNumber(props.height) || /^\d+(\.\d+)?$/.test(props.height) ? `${props.height}px` : props.height
-) // 纯数字（含表单设计器填写的数字字符串）按 px 处理
+const totalHeight = computed(() => toCssLength(props.height))
 const containerWidth = computed(() => (isNumber(props.width) ? `${props.width}px` : props.width))
 const skinName = computed(() => (appStore.getIsDark ? 'oxide-dark' : 'oxide'))
 const langName = computed(() => (localeStore.getCurrentLocale.lang === 'en' ? 'en' : 'zh_CN')) // 语言包需放在 public/tinymce/langs 目录
 const editorKey = computed(() => `${skinName.value}-${langName.value}`) // tinymce-vue 只在创建时读取 init，切换主题、语言时重建编辑器
 
-const { httpRequest: imageHttpRequest } = useUpload(`${props.directory}-image`)
-const { httpRequest: videoHttpRequest } = useUpload(`${props.directory}-video`)
+const { httpRequest: imageHttpRequest } = useUpload('editor-default-image')
+const { httpRequest: videoHttpRequest } = useUpload('editor-default-video')
 
-/** 上传文件：优先使用自定义上传；默认上传兼容前端直连和后端上传两种模式，均返回文件地址 */
+/** 上传文件：图片优先使用自定义上传；默认上传兼容前端直连和后端上传两种模式，均返回文件地址 */
 const uploadFile = async (file: File, type: 'image' | 'video') => {
-  const customUpload = type === 'image' ? props.uploadImage : props.uploadVideo
   try {
-    if (customUpload) {
-      return await customUpload(file)
+    if (type === 'image' && props.uploadImage) {
+      return await props.uploadImage(file)
     }
     const httpRequest = type === 'image' ? imageHttpRequest : videoHttpRequest
     return await httpRequest({ file } as any)
@@ -105,30 +102,8 @@ const handleFilePicker = (callback: (url: string) => void) => {
   input.click()
 }
 
-let chromeObserver: ResizeObserver | undefined // 监听菜单栏、工具栏和状态栏的尺寸变化
-
-/** 按编辑区高度设置编辑器总高度：总高度 = 编辑区高度 + 菜单栏、工具栏、状态栏及边框 */
-const syncHeight = (editor: TinymceEditor) => {
-  const container = editor.getContainer()
-  const editArea = editor.getContentAreaContainer()
-  if (!container || !editArea || container.offsetHeight === 0) return // 隐藏时（如未激活的 Tab）无法测量，显示后由 ResizeObserver 再次触发
-  if ((editor.plugins.fullscreen as any)?.isFullscreen()) return // 全屏时由 TinyMCE 控制尺寸
-  const chromeHeight = parseFloat(getComputedStyle(container).height) - editArea.offsetHeight
-  container.style.height = `calc(${editAreaHeight.value} + ${chromeHeight}px)`
-}
-
-/** 编辑器初始化完成后，开始同步高度 */
-const observeChrome = (editor: TinymceEditor) => {
-  chromeObserver?.disconnect()
-  chromeObserver = new ResizeObserver(() => syncHeight(editor))
-  const container = editor.getContainer()
-  container
-    .querySelectorAll('.tox-editor-header, .tox-statusbar')
-    .forEach((element) => chromeObserver!.observe(element))
-  syncHeight(editor)
-}
-
 const initOptions = computed((): Partial<RawEditorOptions> => ({
+  height: totalHeight.value,
   menubar: 'file edit view insert format tools table help',
   language: langName.value,
   branding: false, // 不显示右下角的“使用 TinyMCE 构建”
@@ -155,14 +130,11 @@ const initOptions = computed((): Partial<RawEditorOptions> => ({
   file_picker_callback: (callback) => handleFilePicker(callback),
   setup: (editor: TinymceEditor) => {
     editorRef.value = editor
-    editor.on('init', () => observeChrome(editor))
     editor.on('change input undo redo', () => emit('change', editor.getContent()))
     editor.on('FullscreenStateChanged', (event: any) => {
       fullscreen.value = event.state
-      if (!event.state) syncHeight(editor)
     })
     editor.on('remove', () => {
-      chromeObserver?.disconnect()
       if (editorRef.value === editor) editorRef.value = undefined
     })
     props.options.setup?.(editor)
@@ -174,9 +146,11 @@ const handleImageDone = (url: string) => {
   editorRef.value?.insertContent(`<img src="${url}" />`)
 }
 
-// 高度变化时重新同步编辑器总高度
-watch(editAreaHeight, () => {
-  if (editorRef.value) syncHeight(editorRef.value)
+/** 高度变化时更新编辑器总高度；全屏时由 TinyMCE 控制尺寸 */
+watch(totalHeight, (height) => {
+  const editor = editorRef.value
+  if (!editor?.initialized || (editor.plugins.fullscreen as any)?.isFullscreen()) return
+  editor.getContainer().style.height = height
 })
 </script>
 

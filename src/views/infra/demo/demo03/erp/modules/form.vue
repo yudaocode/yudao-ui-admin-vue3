@@ -117,7 +117,7 @@ defineExpose({ open })
         />
       </el-form-item>
       <el-form-item label="简介" prop="description">
-        <Editor v-model="formData.description" height="150px" />
+        <Editor v-model="formData.description" />
       </el-form-item>
     </el-form>
     <template #footer>

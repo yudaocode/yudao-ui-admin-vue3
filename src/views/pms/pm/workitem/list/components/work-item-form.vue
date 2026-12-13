@@ -309,7 +309,7 @@ defineExpose({ open })
         </div>
       </el-form-item>
       <el-form-item :label="`${workItemTypeName}描述`" prop="description">
-        <Editor v-model="formData.description" height="240px" />
+        <Editor v-model="formData.description" height="320px" />
       </el-form-item>
       <el-form-item label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />

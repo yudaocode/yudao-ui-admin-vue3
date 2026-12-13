@@ -107,7 +107,7 @@ defineExpose({ open })
       label-width="140px"
     >
       <el-form-item label="模板内容" prop="content">
-        <Editor :model-value="formData.content" height="150px" readonly />
+        <Editor :model-value="formData.content" readonly />
       </el-form-item>
       <el-form-item label="收件邮箱" prop="toMails">
         <el-input-tag

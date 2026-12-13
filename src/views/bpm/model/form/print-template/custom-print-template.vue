@@ -59,7 +59,7 @@ defineExpose({ open })
     <div class="m-10px">
       <Editor
         v-model="valueHtml"
-        :height="500"
+        height="calc(100vh - 200px)"
         :options="editorOptions"
         :plugins="editorPlugins"
         :show-image-upload="false"

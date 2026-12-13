@@ -125,7 +125,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="公文内容" prop="content">
-              <Editor v-model="formData.content!" height="320px" />
+              <Editor v-model="formData.content!" height="480px" />
             </el-form-item>
           </el-col>
           <el-col :span="24">

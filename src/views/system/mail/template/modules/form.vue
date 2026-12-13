@@ -126,7 +126,7 @@ defineExpose({ open })
         <el-input v-model="formData.title" placeholder="请输入模板标题" />
       </el-form-item>
       <el-form-item label="模板内容" prop="content">
-        <Editor v-model="formData.content" height="200px" />
+        <Editor v-model="formData.content" />
       </el-form-item>
       <el-form-item label="开启状态" prop="status">
         <el-radio-group v-model="formData.status">
