@@ -1,6 +1,6 @@
 import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { formatFileSize } from '@/utils/upload'
+import { formatFileSize } from '@/utils/file'
 
 import { PmsKnowledgeDocumentStatus } from './constants'
 

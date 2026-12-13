@@ -12,7 +12,7 @@ import type {
 } from '@/views/im/utils/message'
 import { computed, onBeforeUnmount } from 'vue'
 import { Icon } from '@/components/icon'
-import { formatFileSize } from '@/utils/upload'
+import { formatFileSize } from '@/utils/file'
 import { formatSeconds } from '@/utils/date'
 
 import { ImContentType } from '@/utils/constants'

@@ -83,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import { getFileNameFromUrl } from '@/utils/upload'
+import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'

@@ -8,7 +8,7 @@ import {
   getAcceptString,
   getFileNameFromUrl,
   getUploadLimit
-} from '@/utils/upload'
+} from '@/utils/file'
 import { useUpload } from './use-upload'
 
 defineOptions({ name: 'FileUpload' })

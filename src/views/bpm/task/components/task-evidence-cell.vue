@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getFileNameFromUrl, isImage } from '@/utils/upload'
+import { getFileNameFromUrl, isImageFile } from '@/utils/file'
 
 defineOptions({ name: 'BpmTaskEvidenceCell' })
 
@@ -33,7 +33,7 @@ withDefaults(
           class="flex items-center gap-8px py-6px"
         >
           <el-image
-            v-if="isImage(getFileNameFromUrl(attachment))"
+            v-if="isImageFile(getFileNameFromUrl(attachment))"
             class="h-44px w-44px shrink-0 rounded-4px border border-[var(--el-border-color)]"
             :src="attachment"
             :preview-src-list="[attachment]"

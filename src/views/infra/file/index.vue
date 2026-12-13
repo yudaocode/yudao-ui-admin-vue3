@@ -9,7 +9,7 @@ import { useClipboard } from '@vueuse/core'
 import { deleteFile, deleteFileList, getFilePage } from '@/api/infra/file'
 import { FilePreviewDialog } from '@/components/file-preview'
 import { dateFormatter } from '@/utils/date'
-import { formatFileSize } from '@/utils/upload'
+import { formatFileSize } from '@/utils/file'
 
 import FileForm from './modules/form.vue'
 

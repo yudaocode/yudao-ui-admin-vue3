@@ -7,7 +7,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import { generatePpt } from '@/api/ai1/creation/ppt'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { useUpload } from '@/components/upload/use-upload'
-import { formatFileSize, getFileIcon } from '@/utils/upload'
+import { formatFileSize, getFileIcon } from '@/utils/file'
 import {
   AiModelTypeEnum,
   AiPptFileTypes,

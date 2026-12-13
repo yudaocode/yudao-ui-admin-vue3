@@ -13,7 +13,7 @@ import type {
 import { computed } from 'vue'
 import { Icon } from '@/components/icon'
 import { formatSeconds } from '@/utils/date'
-import { formatFileSize } from '@/utils/upload'
+import { formatFileSize } from '@/utils/file'
 
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useMessageStore } from '../../../../store/message-store'

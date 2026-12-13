@@ -9,7 +9,7 @@ import {
   defaultImageAccepts,
   getAcceptString,
   getUploadLimit
-} from '@/utils/upload'
+} from '@/utils/file'
 import { createImageViewer } from '@/components/image-viewer'
 import { useUpload } from './use-upload'
 

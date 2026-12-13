@@ -19,7 +19,7 @@ import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
 import { useFullscreen } from '@vueuse/core'
 
 import { parseId } from '@/utils'
-import { getFileNameFromUrl } from '@/utils/upload'
+import { getFileNameFromUrl } from '@/utils/file'
 import { useCache } from '@/hooks/web/useCache'
 import { SilentRequestError } from '@/config/axios/service'
 import { getSimpleAgentList } from '@/api/ai1/agent'

@@ -1,67 +1,4 @@
 /**
- * 根据支持的文件类型生成 accept 属性值
- *
- * @param supportedFileTypes 支持的文件类型数组，如 ['PDF', 'DOC', 'DOCX']
- * @returns 用于文件上传组件 accept 属性的字符串
- */
-export const generateAcceptedFileTypes = (supportedFileTypes: string[]): string => {
-  const allowedExtensions = supportedFileTypes.map((ext) => ext.toLowerCase())
-  const mimeTypes: string[] = []
-
-  // 添加常见的 MIME 类型映射
-  if (allowedExtensions.includes('txt')) {
-    mimeTypes.push('text/plain')
-  }
-  if (allowedExtensions.includes('pdf')) {
-    mimeTypes.push('application/pdf')
-  }
-  if (allowedExtensions.includes('html') || allowedExtensions.includes('htm')) {
-    mimeTypes.push('text/html')
-  }
-  if (allowedExtensions.includes('csv')) {
-    mimeTypes.push('text/csv')
-  }
-  if (allowedExtensions.includes('xlsx') || allowedExtensions.includes('xls')) {
-    mimeTypes.push(
-      'application/vnd.ms-excel',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    )
-  }
-  if (allowedExtensions.includes('docx') || allowedExtensions.includes('doc')) {
-    mimeTypes.push(
-      'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    )
-  }
-  if (allowedExtensions.includes('pptx') || allowedExtensions.includes('ppt')) {
-    mimeTypes.push(
-      'application/vnd.ms-powerpoint',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-    )
-  }
-  if (allowedExtensions.includes('xml')) {
-    mimeTypes.push('application/xml', 'text/xml')
-  }
-  if (allowedExtensions.includes('md') || allowedExtensions.includes('markdown')) {
-    mimeTypes.push('text/markdown')
-  }
-  if (allowedExtensions.includes('epub')) {
-    mimeTypes.push('application/epub+zip')
-  }
-  if (allowedExtensions.includes('eml')) {
-    mimeTypes.push('message/rfc822')
-  }
-  if (allowedExtensions.includes('msg')) {
-    mimeTypes.push('application/vnd.ms-outlook')
-  }
-
-  // 添加文件扩展名
-  const extensions = allowedExtensions.map((ext) => `.${ext}`)
-
-  return [...mimeTypes, ...extensions].join(',')
-}
-
-/**
  * 从 URL 中提取文件名
  *
  * @param url 文件 URL
@@ -120,7 +57,7 @@ const matchMimeSubtype = (subtype: string, ext: string): boolean => {
  * @param accepts 支持的文件类型，兼容 MIME（如 image/png）、.ext（如 .png）与纯后缀（如 png）
  * @returns 是否为图片
  */
-export const isImage = (
+export const isImageFile = (
   filename: null | string | undefined,
   accepts: string[] = defaultImageAccepts
 ): boolean => {
@@ -203,19 +140,24 @@ export const getUploadLimit = (maxNumber?: number): number | undefined => {
   return maxNumber && maxNumber > 0 && Number.isFinite(maxNumber) ? maxNumber : undefined
 }
 
-/** 生成文件选择框的 accept 属性：扩展名补前导点，并带上 checkFileType 放行的新版 Office 扩展名 */
+/**
+ * 生成文件选择框的 accept 属性
+ *
+ * 扩展名（pdf、.PDF）统一转小写并补前导点，doc / xls / ppt 同时带上 docx / xlsx / pptx；
+ * MIME（application/pdf、image/*）原样保留；空白项忽略，重复项去重；空数组返回空字符串，即不过滤
+ */
 export const getAcceptString = (accepts: string[]): string => {
-  return accepts
+  const result = accepts
     .map((accept) => String(accept).trim())
     .filter((accept) => !!accept)
     .flatMap((accept) => {
       if (accept.includes('/')) {
         return [accept]
       }
-      const ext = accept.replace(/^\./, '')
-      return [ext, ...(FILE_TYPE_ALIASES[ext.toLowerCase()] || [])].map((type) => `.${type}`)
+      const ext = accept.replace(/^\./, '').toLowerCase()
+      return [ext, ...(FILE_TYPE_ALIASES[ext] || [])].map((type) => `.${type}`)
     })
-    .join(',')
+  return [...new Set(result)].join(',')
 }
 
 /**
@@ -246,7 +188,7 @@ export const getFileIcon = (filename: null | string | undefined): string => {
     return 'ep:document'
   }
   const ext = filename.split('.').pop()?.toLowerCase() || ''
-  if (isImage(ext)) {
+  if (isImageFile(ext)) {
     return 'ep:picture'
   }
   return 'ep:document'

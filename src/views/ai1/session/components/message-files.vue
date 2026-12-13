@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
 
-import { getFileIcon } from '@/utils/upload'
+import { getFileIcon } from '@/utils/file'
 
 defineOptions({ name: 'SessionMessageFiles' })
 

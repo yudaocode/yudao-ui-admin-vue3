@@ -4,7 +4,7 @@ import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useUpload } from '@/components/upload/use-upload'
 import { isHttpUrl } from '@/utils'
-import { generateAcceptedFileTypes } from '@/utils/upload'
+import { getAcceptString } from '@/utils/file'
 import { Icon } from '@/components/icon'
 
 import { KnowledgeDocumentSourceEnum } from '../../../../constants'
@@ -64,7 +64,7 @@ const allowedExtensions = supportedFileTypes.map((ext) => ext.toLowerCase()) // 
 const maxFileSize = 15 // 最大文件大小(MB)
 
 // 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型
-const acceptedFileTypes = computed(() => generateAcceptedFileTypes(supportedFileTypes))
+const acceptedFileTypes = computed(() => getAcceptString(supportedFileTypes))
 
 const modelData = computed({
   get: () => props.modelValue,

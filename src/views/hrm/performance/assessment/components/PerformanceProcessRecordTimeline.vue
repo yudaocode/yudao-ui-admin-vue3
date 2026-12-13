@@ -35,7 +35,7 @@
 
 <script lang="ts" setup>
 import type { PerformanceProcessRecordVO } from '@/api/hrm/performance/assessment'
-import { getFileNameFromUrl } from '@/utils/upload'
+import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
 import { formatHrmDateTime } from '@/views/hrm/utils/format'
 

@@ -17,7 +17,7 @@ import {
   PmsWorkItemType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { getFileNameFromUrl } from '@/utils/upload'
+import { getFileNameFromUrl } from '@/utils/file'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import {
