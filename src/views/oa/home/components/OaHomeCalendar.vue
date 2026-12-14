@@ -26,7 +26,7 @@
 
     <!-- 选中日期的日程 -->
     <div class="min-h-90px border-t border-[var(--el-border-color-lighter)] pt-12px">
-      <div class="mb-8px text-13px font-600">{{ selectedDateTitle }}</div>
+      <div class="mb-8px text-13px font-600">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</div>
       <el-empty v-if="selectedSchedules.length === 0" :image-size="48" description="暂无日程" />
       <div
         v-for="item in selectedSchedules"
@@ -61,7 +61,6 @@ const { push } = useRouter() // 路由跳转
 const schedules = ref<ScheduleApi.OaScheduleVO[]>([]) // 当前月份日程
 const selectedDate = ref(new Date()) // 当前选中日期
 const selectedDateKey = computed(() => dayjs(selectedDate.value).format('YYYY-MM-DD')) // 选中日期标识
-const selectedDateTitle = computed(() => dayjs(selectedDate.value).format('MM 月 DD 日日程')) // 选中日期标题
 const selectedSchedules = computed(() =>
   schedules.value.filter(
     (item) => dayjs(item.startTime).format('YYYY-MM-DD') === selectedDateKey.value

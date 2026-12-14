@@ -132,7 +132,7 @@
           class="min-h-240px border border-solid border-[var(--el-border-color)] p-12px"
         >
           <el-button link class="mb-12px" @click="openDay(date)">
-            {{ dayjs(date).format('MM-DD') }} {{ OA_WEEKDAY_NAMES[dayjs(date).day()] }}
+            {{ formatDate(date, 'MM-DD') }} {{ OA_WEEKDAY_NAMES[dayjs(date).day()] }}
           </el-button>
           <el-empty
             v-if="!getCalendarDaySchedules(date).length"
@@ -214,7 +214,7 @@ const visibleDates = computed(() =>
 )
 const calendarTitle = computed(() =>
   calendarView.value === 'month'
-    ? dayjs(calendarDate.value).format('YYYY 年 MM 月')
+    ? formatDate(calendarDate.value, 'YYYY 年 MM 月')
     : `${calendarRange.value[0].slice(0, 10)} ~ ${calendarRange.value[1].slice(0, 10)}`
 )
 const calendarList = ref<ScheduleApi.OaScheduleVO[]>([])

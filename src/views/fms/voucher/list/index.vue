@@ -18,7 +18,7 @@ import {
 import { DICT_TYPE, FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { dateColumnFormatter, getMonthRange } from '@/utils/date'
+import { dateColumnFormatter, formatDate, getMonthRange } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
@@ -162,8 +162,8 @@ async function handlePrintList() {
     message.warning('暂无可打印的凭证')
     return
   }
-  const startPeriod = dayjs(`${monthRange.value[0]}-01`).format('YYYY年第MM期')
-  const endPeriod = dayjs(`${monthRange.value[1]}-01`).format('YYYY年第MM期')
+  const startPeriod = formatDate(`${monthRange.value[0]}-01`, 'YYYY年第MM期')
+  const endPeriod = formatDate(`${monthRange.value[1]}-01`, 'YYYY年第MM期')
   printFormRef.value?.previewHtml(
     buildVoucherListPrintHtml(
       fmsStore.getAccountSet?.companyName || '',

@@ -94,6 +94,7 @@ import { checkPermi } from '@/utils/permission'
 import OaAttendanceForm from '../list/OaAttendanceForm.vue'
 import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 import * as AttendanceApi from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 
@@ -180,7 +181,7 @@ function getClockText(
     return '-'
   }
   const status = isClockIn ? attendance?.clockInStatus : attendance?.clockOutStatus
-  return `${dayjs(attendanceTime).format('HH:mm:ss')} ${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, status)}`
+  return `${formatDate(attendanceTime, 'HH:mm:ss')} ${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, status)}`
 }
 
 /** 初始化 */

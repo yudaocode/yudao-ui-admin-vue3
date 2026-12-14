@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import dayjs, { type Dayjs } from 'dayjs'
+import { formatDate } from '@/utils/date'
 import {
   useWidget,
   widgetProps
@@ -58,9 +59,6 @@ const weekStyle = computed(() => ({
 const dayStyle = computed(() => ({
   backgroundColor: optionsSetup.value.borderColor
 }))
-const currentMonthTitle = computed(
-  () => `${currentMonth.value.year()}年${currentMonth.value.month() + 1}月`
-)
 
 const createDayObject = (date: Dayjs, isCurrentMonth: boolean) => {
   const isToday = date.isSame(dayjs(), 'day')
@@ -203,7 +201,7 @@ onMounted(() => {
         v-if="showButton"
         >&lt;</button
       >
-      <div class="text-18px font-bold">{{ currentMonthTitle }}</div>
+      <div class="text-18px font-bold">{{ formatDate(currentMonth, 'YYYY年M月') }}</div>
       <button
         class="cursor-pointer border border-[#ddd] rounded-4px border-solid bg-transparent px-10px py-5px text-16px text-white hover:opacity-50"
         :style="headerBtnStyle"

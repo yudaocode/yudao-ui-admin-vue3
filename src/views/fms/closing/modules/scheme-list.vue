@@ -4,8 +4,6 @@ import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 
-import dayjs from 'dayjs'
-
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
 import {
   generateClosingSchemeVoucher,
@@ -15,6 +13,7 @@ import {
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
 import { FMS_CLOSING_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import ClosingSchemeCard from './scheme-card.vue'
@@ -49,7 +48,7 @@ const schemeFormRef = ref<InstanceType<typeof ClosingSchemeForm>>()
 const closingTemplateSelectRef = ref<InstanceType<typeof ClosingTemplateSelect>>()
 const profitLossSettingsFormRef = ref<InstanceType<typeof ProfitLossSettingsForm>>()
 const specialClosingSettingsFormRef = ref<InstanceType<typeof SpecialClosingSettingsForm>>()
-const monthLabel = computed(() => dayjs(`${props.month}-01`).format('YYYY年MM月')) // 会计期间文本
+const monthLabel = computed(() => formatDate(`${props.month}-01`, 'YYYY年MM月')) // 会计期间文本
 const otherSchemes = computed(() =>
   closingSchemes.value.filter((item) => item.type !== FMS_CLOSING_TYPE.PROFIT_LOSS)
 ) // 非结转损益方案列表

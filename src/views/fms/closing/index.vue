@@ -6,6 +6,7 @@ import dayjs from 'dayjs'
 
 import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
 import { getAccountSet } from '@/api/fms/config/account-set'
+import { formatDate } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { formatFmsAmount } from '@/views/fms/utils'
 
@@ -22,8 +23,7 @@ const currentMonth = ref(dayjs().format('YYYY-MM')) // 当前会计期间
 const startMonth = ref(dayjs().format('YYYY-MM')) // 账套启用期间
 const loading = ref(false)
 const submitting = ref(false) // 结账操作的提交中
-const monthLabel = computed(() => dayjs(`${month.value}-01`).format('YYYY年MM月')) // 会计期间文本
-const currentMonthLabel = computed(() => dayjs(`${currentMonth.value}-01`).format('YYYY年MM月')) // 当前会计期间文本
+const monthLabel = computed(() => formatDate(`${month.value}-01`, 'YYYY年MM月')) // 会计期间文本
 const isCurrentPeriod = computed(() => month.value === currentMonth.value)
 const overview = reactive<FmsClosingOverviewRespVO>({
   month: month.value,
@@ -319,7 +319,7 @@ watch(accountSetId, init, { immediate: true })
         完成上方检查后才可结账
       </el-text>
       <el-text v-if="!overview.closed && isBeforeCurrentPeriod" type="warning">
-        结账目标不能早于当前会计期间 {{ currentMonthLabel }}
+        结账目标不能早于当前会计期间 {{ formatDate(`${currentMonth}-01`, 'YYYY年MM月') }}
       </el-text>
     </el-space>
   </ContentWrap>
