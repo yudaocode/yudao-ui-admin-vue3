@@ -10,7 +10,7 @@ export interface ImChannelMaterialPageReqVO extends PageParam {
 
 /** 管理后台 - IM 频道素材新增 / 修改 Request VO */
 export interface ImChannelMaterialSaveReqVO {
-  id?: number // 编号（修改时必填）
+  id?: number // 编号
   channelId: number // 频道编号
   type: number // 内容类型，参见 ImChannelMaterialTypeEnum 枚举
   title: string // 标题

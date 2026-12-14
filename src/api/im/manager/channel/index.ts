@@ -9,7 +9,7 @@ export interface ImChannelPageReqVO extends PageParam {
 
 /** 管理后台 - IM 频道新增 / 修改 Request VO */
 export interface ImChannelSaveReqVO {
-  id?: number // 编号（修改时必填）
+  id?: number // 编号
   code: string // 频道业务码；唯一
   name: string // 频道名称
   avatar?: string // 频道头像

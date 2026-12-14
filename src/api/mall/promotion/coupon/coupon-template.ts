@@ -2,7 +2,7 @@ import request from '@/config/axios'
 
 /** 优惠券模板创建/修改 Request VO */
 export interface CouponTemplateSaveReqVO {
-  id?: number // 模板编号，修改时必填
+  id?: number // 模板编号
   name: string // 优惠券名
   description?: string // 优惠券说明
   totalCount: number // 发行总量

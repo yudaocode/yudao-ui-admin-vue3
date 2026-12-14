@@ -43,7 +43,7 @@ export interface AjDataSetRespVO {
 
 /** 数据集新增/修改 Request VO */
 export interface AjDataSetSaveReqVO {
-  id?: number // 编号，修改时必填
+  id?: number // 编号
   code: string // 未删除的数据集中唯一，创建后不可改
   name: string // 数据集名称
   description?: string // 数据集描述

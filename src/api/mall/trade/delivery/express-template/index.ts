@@ -68,7 +68,7 @@ export interface DeliveryExpressTemplateSimpleRespVO {
 
 /** 快递运费模板创建/修改 Request VO */
 export interface DeliveryExpressTemplateSaveReqVO {
-  id?: number // 编号，更新时必填，新增时忽略
+  id?: number // 编号
   name: string // 模板名称
   chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
   sort: number // 排序

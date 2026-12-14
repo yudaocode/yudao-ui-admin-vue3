@@ -10,7 +10,7 @@ export interface PayAppPageReqVO extends PageParam {
 
 /** 支付应用信息创建/修改 Request VO */
 export interface PayAppSaveReqVO {
-  id?: number // 应用编号，修改时必填，创建时忽略
+  id?: number // 应用编号
   appKey: string // 应用标识
   name: string // 应用名
   status: number // 开启状态，参见 CommonStatusEnum 枚举

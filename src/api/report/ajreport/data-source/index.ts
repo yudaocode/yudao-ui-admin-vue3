@@ -17,7 +17,7 @@ export interface AjDataSourceRespVO {
 
 /** 数据源新增/修改 Request VO */
 export interface AjDataSourceSaveReqVO {
-  id?: number // 编号，修改时必填
+  id?: number // 编号
   code: string // 数据源编码，唯一，创建后不可改
   name: string // 数据源名称
   description?: string // 数据源描述

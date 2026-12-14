@@ -42,7 +42,7 @@ export interface DeliveryPickUpStoreSimpleRespVO {
 
 /** 自提门店创建/修改 Request VO */
 export interface DeliveryPickUpStoreSaveReqVO {
-  id?: number // 编号，更新时必填，新增时忽略
+  id?: number // 编号
   name: string // 门店名称
   introduction?: string // 门店简介
   phone: string // 门店手机

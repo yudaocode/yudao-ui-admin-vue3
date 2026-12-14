@@ -32,7 +32,7 @@ export interface AiKnowledgeChunkRespVO {
 
 /** AI 新增/修改知识库分段 Request VO */
 export interface AiKnowledgeChunkSaveReqVO {
-  id?: number // 编号（修改必填）
+  id?: number // 编号
   documentId?: number // 知识库文档编号（新增必填）
   content: string // 分段内容
 }

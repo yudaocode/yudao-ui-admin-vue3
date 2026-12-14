@@ -34,7 +34,7 @@ export interface AiDramaStoryboardContinuity {
 
 /** AI 短剧分镜创建 / 修改 Request VO */
 export interface AiDramaStoryboardSaveReqVO {
-  id?: number // 编号（修改时必填）
+  id?: number // 编号
   projectId?: number // 项目编号（创建时必填）
   scriptId?: number // 剧本编号：创建时有效，为空时为当前剧本
   sceneNo?: number // 镜头序号

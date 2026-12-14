@@ -9,7 +9,7 @@ export interface WalletRechargePackagePageReqVO extends PageParam {
 
 /** 充值套餐创建/修改 Request VO */
 export interface WalletRechargePackageSaveReqVO {
-  id?: number // 编号，修改时必填，创建时忽略
+  id?: number // 编号
   name: string // 套餐名
   payPrice: number // 支付金额
   bonusPrice: number // 赠送金额

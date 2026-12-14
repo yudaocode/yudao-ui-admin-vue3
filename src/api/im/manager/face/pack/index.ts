@@ -9,7 +9,7 @@ export interface ImFacePackPageReqVO extends PageParam {
 
 /** 管理后台 - IM 表情包新增 / 修改 Request VO */
 export interface ImFacePackSaveReqVO {
-  id?: number // 编号（修改时必填）
+  id?: number // 编号
   name: string // 表情包名称
   icon?: string // 表情包图标
   sort: number // 排序

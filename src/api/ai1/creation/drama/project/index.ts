@@ -38,7 +38,7 @@ export interface AiDramaProjectPublicPageReqVO extends PageParam {
 
 /** AI 短剧项目创建 / 修改 Request VO */
 export interface AiDramaProjectSaveReqVO {
-  id?: number // 编号（修改时必填）
+  id?: number // 编号
   name: string // 项目名称
   description?: string // 项目简介
   idea?: string // 故事想法

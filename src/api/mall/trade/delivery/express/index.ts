@@ -27,7 +27,7 @@ export interface DeliveryExpressSimpleRespVO {
 
 /** 快递公司创建/修改 Request VO */
 export interface DeliveryExpressSaveReqVO {
-  id?: number // 编号，更新时必填，新增时忽略
+  id?: number // 编号
   code: string // 快递公司编码
   name: string // 快递公司名称
   logo?: string // 快递公司logo
