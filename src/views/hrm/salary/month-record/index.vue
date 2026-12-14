@@ -167,10 +167,15 @@
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
-import type { SalaryOptionVO } from '@/api/hrm/salary/config/option'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmSalaryEmployeeChangeType, HrmSalaryMonthStatus } from '@/utils/constants'
-import { formatHrmDateRange, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
+import {
+  formatHrmDateRange,
+  formatHrmDays,
+  formatHrmMoney,
+  getSalaryLeafOptions,
+  getSalaryOptionValue
+} from '@/views/hrm/utils'
 import SalaryBatchEmployeeRecordForm from './SalaryBatchEmployeeRecordForm.vue'
 import SalaryMonthComputeForm from './SalaryMonthComputeForm.vue'
 import SalaryPayrollReadinessAlert from './SalaryPayrollReadinessAlert.vue'
@@ -210,7 +215,7 @@ const employeeChangeTabs = [
   { type: HrmSalaryEmployeeChangeType.REGULAR, label: '转正' },
   { type: HrmSalaryEmployeeChangeType.TRANSFER, label: '调岗' }
 ]
-const optionColumns = computed(() => getLeafOptions(record.value.optionHeaders))
+const optionColumns = computed(() => getSalaryLeafOptions(record.value.optionHeaders))
 const summaryMap = computed<Record<number, number>>(() =>
   Object.fromEntries(
     summaryList.value
@@ -218,19 +223,6 @@ const summaryMap = computed<Record<number, number>>(() =>
       .map((option) => [option.code, Number(option.value || 0)])
   )
 )
-
-/** 获得工资表表头中的明细项，跳过空分类 */
-function getLeafOptions(options?: SalaryOptionVO[]) {
-  return (options || []).flatMap((category) => category.children || [])
-}
-
-/** 获得员工指定薪资项金额 */
-function getSalaryOptionValue(
-  employeeRecord: SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO,
-  optionCode: number
-) {
-  return employeeRecord.optionValues?.find((option) => option.code === optionCode)?.value
-}
 
 /** 查询工资表 */
 async function getRecord() {

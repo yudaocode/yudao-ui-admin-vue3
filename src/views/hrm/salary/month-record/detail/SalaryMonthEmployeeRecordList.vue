@@ -76,11 +76,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import type { SalaryOptionValueVO, SalaryOptionVO } from '@/api/hrm/salary/config/option'
+import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
 import { DeptSelect } from '@/views/system/dept/components'
-import { formatHrmMoney } from '@/views/hrm/utils'
+import { formatHrmMoney, getSalaryLeafOptions, getSalaryOptionValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryMonthEmployeeRecordList' })
 
@@ -101,7 +101,7 @@ const queryParams = reactive({
   deptId: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const optionColumns = computed(() => getLeafOptions(props.record.optionHeaders))
+const optionColumns = computed(() => getSalaryLeafOptions(props.record.optionHeaders))
 const summaryMap = computed<Record<number, number>>(() =>
   Object.fromEntries(
     summaryList.value
@@ -109,19 +109,6 @@ const summaryMap = computed<Record<number, number>>(() =>
       .map((option) => [option.code, Number(option.value || 0)])
   )
 )
-
-/** 获得工资表表头中的明细项，跳过空分类 */
-function getLeafOptions(options?: SalaryOptionVO[]) {
-  return (options || []).flatMap((category) => category.children || [])
-}
-
-/** 获得员工指定薪资项金额 */
-function getSalaryOptionValue(
-  employeeRecord: SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO,
-  optionCode: number
-) {
-  return employeeRecord.optionValues?.find((option) => option.code === optionCode)?.value
-}
 
 /** 查询员工工资明细 */
 async function getList() {

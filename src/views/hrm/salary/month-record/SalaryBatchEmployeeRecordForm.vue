@@ -22,13 +22,13 @@
       >
         <template #default="scope">
           <el-input-number
-            :model-value="getSalaryOptionValue(scope.row, option.code)"
+            :model-value="getSalaryOptionNumberValue(scope.row, option.code)"
             :controls="false"
             :max="100000000"
             :min="0"
             :precision="2"
             class="!w-1/1"
-            @update:model-value="(value) => updateSalaryOptionValue(scope.row, option.code, value)"
+            @update:model-value="(value) => handleOptionUpdate(scope.row, option.code, value)"
           />
         </template>
       </el-table-column>
@@ -51,6 +51,11 @@
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
 import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@/utils/constants'
+import {
+  getSalaryLeafOptions,
+  getSalaryOptionNumberValue,
+  updateSalaryOptionValue
+} from '@/views/hrm/utils'
 import type { SalaryOptionVO } from '@/api/hrm/salary/config/option'
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' })
@@ -89,7 +94,7 @@ async function open(
       monthRecordId: record.id
     })
     list.value = employeeRecords
-    editableOptions.value = getLeafOptions(record.optionHeaders).filter(
+    editableOptions.value = getSalaryLeafOptions(record.optionHeaders).filter(
       (option) => !HRM_SALARY_COMPUTED_OPTION_CODES.has(option.code)
     )
     edited.value = false
@@ -102,34 +107,13 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success']) // 定义 success 事件
 
-/** 获得工资表表头中的明细项，跳过空分类 */
-function getLeafOptions(options?: SalaryOptionVO[]) {
-  return (options || []).flatMap((category) => category.children || [])
-}
-
-/** 获得员工指定薪资项金额 */
-function getSalaryOptionValue(
-  record: SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO,
-  optionCode: number
-) {
-  return Number(record.optionValues?.find((option) => option.code === optionCode)?.value || 0)
-}
-
 /** 更新员工指定薪资项金额 */
-function updateSalaryOptionValue(
+function handleOptionUpdate(
   record: SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO,
   optionCode: number,
   value: number | null | undefined
 ) {
-  const optionValue = record.optionValues?.find((option) => option.code === optionCode)
-  if (optionValue) {
-    optionValue.value = Number(value || 0)
-  } else {
-    record.optionValues = [
-      ...(record.optionValues || []),
-      { code: optionCode, value: Number(value || 0) }
-    ]
-  }
+  updateSalaryOptionValue(record, optionCode, value)
   handleOptionChange(record.id)
 }
 
