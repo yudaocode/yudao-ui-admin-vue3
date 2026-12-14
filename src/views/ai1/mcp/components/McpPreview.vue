@@ -23,10 +23,10 @@
         </el-descriptions>
         <el-divider content-position="left">
           工具列表（允许 {{ preview.allowedTools?.length ?? 0 }} / 已发现
-          {{ preview.snapshotTools?.length ?? 0 }}）
+          {{ preview.toolSchemas?.length ?? 0 }}）
         </el-divider>
         <McpToolTable
-          :tools="preview.snapshotTools"
+          :tools="preview.toolSchemas"
           :allowed-tools="preview.allowedTools"
           show-allowed
           :empty-text="emptyText"

@@ -1160,6 +1160,30 @@ const remainingRouter: AppRouteRecordRaw[] = [
           activeMenu: '/ai1/skill'
         }
       },
+      {
+        path: 'agent/design',
+        component: () => import('@/views/ai1/agent/design/index.vue'),
+        name: 'AiAgentDesignCreate',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '编排 Agent',
+          activeMenu: '/ai1/agent'
+        }
+      },
+      {
+        path: 'agent/design/:id',
+        component: () => import('@/views/ai1/agent/design/index.vue'),
+        name: 'AiAgentDesign',
+        meta: {
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          title: '编排 Agent',
+          activeMenu: '/ai1/agent'
+        }
+      },
       // 市场：独立隐藏路由 {x}/market（创作类为 creation/{x}/market），入口为个人列表、创作页的右上按钮；
       // 页内不放返回按钮，activeMenu 指向实际入口菜单。管理页由后端菜单 {x}/manager 提供，这里不重复注册
       {
@@ -1193,6 +1217,17 @@ const remainingRouter: AppRouteRecordRaw[] = [
           noCache: true,
           hidden: true,
           activeMenu: '/ai1/mcp'
+        }
+      },
+      {
+        path: 'tool/market',
+        component: () => import('@/views/ai1/tool/market/index.vue'),
+        name: 'AiToolMarket',
+        meta: {
+          title: '工具市场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai1/tool'
         }
       },
       {

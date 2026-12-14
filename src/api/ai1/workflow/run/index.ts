@@ -5,6 +5,7 @@ export interface WorkflowRunVO {
   id: number // 运行编号
   workflowId: number // 工作流编号
   workflowName?: string | null // 当前工作流名称；已删除时为空
+  version?: number | null // 版本号：正式运行使用的工作流版本；为空表示草稿调试
   status: number // 运行状态，见 AiWorkflowRunStatusEnum
   userId?: number | null // 触发用户编号
   inputs?: Record<string, unknown> | null // 调用参数；分页不返回
@@ -44,6 +45,23 @@ export interface WorkflowRunDebugReqVO {
   inputs: Record<string, any> // 开始节点参数
 }
 
+// 单节点试跑：按当前画布只执行一个节点，上游输出手填；不落运行记录
+export interface WorkflowNodeDebugReqVO {
+  workflowId: number // 工作流编号，工作流需已保存
+  graph: string // 当前画布的图 JSON
+  nodeKey: string // 试跑的节点编号
+  state: Record<string, any> // 手填的上游输出：key 为节点编号，value 为该节点的输出
+}
+
+// 单节点试跑结果
+export interface WorkflowNodeDebugRespVO {
+  status: number // 节点状态，见 AiWorkflowNodeRunStatusEnum：成功或失败
+  inputs?: Record<string, unknown> | null // 解析引用后的输入
+  outputs?: Record<string, unknown> | null // 输出，仅成功时有值
+  errorMessage?: string | null // 失败原因
+  duration: number // 耗时，单位：毫秒
+}
+
 // 人工确认：提交表单值，第一个有效提交生效并从挂起处继续
 export interface WorkflowRunConfirmReqVO {
   runId: number // 运行编号
@@ -52,7 +70,7 @@ export interface WorkflowRunConfirmReqVO {
   values: Record<string, any> // 表单值，key 为字段名
 }
 
-// 手动运行：运行已保存的工作流定义
+// 正式运行：运行工作流的线上版本
 export interface WorkflowRunCreateReqVO {
   workflowId: number // 工作流编号
   inputs: Record<string, any> // 开始节点参数
@@ -65,7 +83,12 @@ export const WorkflowRunApi = {
     return await request.post({ url: `/ai1/workflow/run/debug`, data })
   },
 
-  // 手动运行已保存的工作流，返回运行编号
+  // 单节点试跑，同步返回这个节点的输入输出
+  debugWorkflowNode: async (data: WorkflowNodeDebugReqVO): Promise<WorkflowNodeDebugRespVO> => {
+    return await request.post({ url: `/ai1/workflow/run/debug-node`, data })
+  },
+
+  // 正式运行工作流的线上版本，返回运行编号
   createWorkflowRun: async (data: WorkflowRunCreateReqVO): Promise<number> => {
     return await request.post({ url: `/ai1/workflow/run/create`, data })
   },

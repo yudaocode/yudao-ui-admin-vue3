@@ -176,6 +176,20 @@
           />
         </div>
       </el-form-item>
+      <el-form-item label="工具" prop="toolIds">
+        <div class="w-1/1 flex items-center gap-12px">
+          <el-switch v-model="formData.toolEnabled" aria-label="启用工具" class="flex-shrink-0" />
+          <ToolSelect
+            v-model="formData.toolIds"
+            multiple
+            clearable
+            :disabled="!formData.toolEnabled"
+            aria-label="关联工具"
+            placeholder="请选择工具"
+            class="min-w-0 flex-1"
+          />
+        </div>
+      </el-form-item>
       <el-form-item label="知识库" prop="knowledgeBaseIds">
         <div class="w-1/1 flex items-center gap-12px">
           <el-switch
@@ -221,6 +235,37 @@
           placeholder="无（不使用沙箱）"
         />
       </el-form-item>
+      <el-form-item label="敏感词" prop="sensitiveWordConfigId">
+        <div class="w-1/1 flex items-center gap-12px">
+          <el-switch
+            v-model="formData.sensitiveFilterEnabled"
+            aria-label="开启敏感词过滤"
+            class="flex-shrink-0"
+          />
+          <SensitiveWordConfigSelect
+            v-model="formData.sensitiveWordConfigId"
+            clearable
+            :disabled="!formData.sensitiveFilterEnabled"
+            aria-label="敏感词配置"
+            placeholder="请选择敏感词配置"
+            class="min-w-0 flex-1"
+          />
+        </div>
+      </el-form-item>
+      <el-form-item prop="hookIds">
+        <template #label>
+          <Tooltip
+            title="Hook"
+            message="在每条回复的模型执行前后、每次工具执行前后依次调用，选择顺序就是执行顺序"
+          />
+        </template>
+        <HookSelect
+          v-model="formData.hookIds"
+          clearable
+          aria-label="Hook"
+          placeholder="无（不使用 Hook）"
+        />
+      </el-form-item>
       <el-row>
         <el-col :span="12">
           <el-form-item label="联网搜索" prop="webSearchEnabled">
@@ -246,9 +291,12 @@ import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import ModelProviderSelect from '@/views/ai1/model/components/ModelProviderSelect.vue'
 import SkillSelect from '@/views/ai1/skill/components/SkillSelect.vue'
 import McpSelect from '@/views/ai1/mcp/components/McpSelect.vue'
+import ToolSelect from '@/views/ai1/tool/components/ToolSelect.vue'
 import KnowledgeSelect from '@/views/ai1/knowledge/components/KnowledgeSelect.vue'
 import AgentSelect from '@/views/ai1/agent/components/AgentSelect.vue'
 import SandboxConfigSelect from '@/views/ai1/sandbox/components/SandboxConfigSelect.vue'
+import SensitiveWordConfigSelect from '@/views/ai1/safety/components/SensitiveWordConfigSelect.vue'
+import HookSelect from '@/views/ai1/hook/components/HookSelect.vue'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 
@@ -280,13 +328,18 @@ const createFormData = (): Partial<Agent> => ({
   skillIds: [],
   mcpEnabled: false,
   mcpIds: [],
+  toolEnabled: false,
+  toolIds: [],
   knowledgeEnabled: false,
   knowledgeBaseIds: [],
   webSearchEnabled: false,
   memoryEnabled: false,
   subAgentEnabled: false,
   subAgentIds: [],
-  sandboxConfigId: undefined // 默认「无」
+  sandboxConfigId: undefined, // 默认「无」
+  sensitiveFilterEnabled: false,
+  sensitiveWordConfigId: undefined,
+  hookIds: []
 })
 const formData = ref<Partial<Agent>>(createFormData())
 const formRules = reactive({
@@ -344,6 +397,7 @@ const submitForm = async () => {
   try {
     const data = { ...formData.value } as Agent
     data.sandboxConfigId = data.sandboxConfigId || undefined // 清空时按「无」提交
+    data.sensitiveWordConfigId = data.sensitiveWordConfigId || undefined // 清空时按未选择提交
     if (formType.value === 'create') {
       await AgentApi.createAgentMy(data)
       message.success(t('common.createSuccess'))

@@ -42,22 +42,9 @@
         <el-button @click="openMarket">
           <Icon icon="ep:shop" class="mr-5px" /> Skills 市场
         </el-button>
-        <el-button
-          type="success"
-          plain
-          :loading="importing"
-          @click="triggerImport"
-          v-hasPermi="['ai1:skill:create']"
-        >
-          <Icon icon="ep:upload" class="mr-5px" /> ZIP 导入
+        <el-button type="success" plain @click="openImport" v-hasPermi="['ai1:skill:create']">
+          <Icon icon="ep:upload" class="mr-5px" /> 导入
         </el-button>
-        <input
-          ref="importInputRef"
-          type="file"
-          accept=".zip,application/zip"
-          class="hidden"
-          @change="handleImportChange"
-        />
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -137,6 +124,9 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <SkillForm ref="formRef" @success="getList" />
+
+  <!-- 导入弹窗：上传 ZIP、从 Git 拉取 -->
+  <SkillImportDialog ref="importRef" @success="getList" />
 </template>
 
 <script setup lang="ts">
@@ -144,8 +134,9 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { SkillApi, SkillVO } from '@/api/ai1/skill'
 import SkillForm from '../SkillForm.vue'
+import SkillImportDialog from '../SkillImportDialog.vue'
 
-/** Skills 配置：我的 AI 技能的新增、ZIP 导入、维护；公开技能在独立的「Skills 市场」浏览 */
+/** Skills 配置：我的 AI 技能的新增、导入（ZIP、Git）、维护；公开技能在独立的「Skills 市场」浏览 */
 defineOptions({ name: 'AiSkillConfig' })
 
 const message = useMessage() // 消息弹窗
@@ -192,31 +183,10 @@ const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-const importInputRef = ref<HTMLInputElement>()
-const importing = ref(false)
-const triggerImport = () => {
-  importInputRef.value?.click()
-}
-const handleImportChange = async (event: Event) => {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = '' // 允许重复选择同一个文件
-  if (!file) {
-    return
-  }
-  if (!file.name.toLowerCase().endsWith('.zip')) {
-    message.warning('请选择 .zip 文件')
-    return
-  }
-  importing.value = true
-  try {
-    await SkillApi.importSkillMy(file)
-    message.success('导入成功')
-    await getList()
-  } finally {
-    importing.value = false
-  }
+/** 导入：上传 ZIP 或从 Git 拉取，一次导入一个技能；导入后默认私有 */
+const importRef = ref()
+const openImport = () => {
+  importRef.value.open()
 }
 
 /** 打开文件管理：能否修改以后端校验为准 */

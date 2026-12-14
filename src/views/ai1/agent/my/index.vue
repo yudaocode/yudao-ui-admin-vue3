@@ -46,8 +46,7 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <!-- TODO DONE @AI：是不是 index.vue 界面，有两种创建按钮？创建那，hover 上去可以有个智能创建？试试看？如果不太好看，我们就拆成两个按钮；每个 form 界面，聚焦自己的； -->
-        <!-- 新增：主按钮打开普通表单；悬停箭头可选「智能创建」，生成草稿后再打开新增表单 -->
+        <!-- 新增：主按钮进入编排台；悬停箭头可选「智能创建」，生成草稿后带着草稿进入编排台 -->
         <el-dropdown
           split-button
           type="primary"
@@ -137,9 +136,7 @@
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <AgentForm ref="formRef" @success="getList" />
-  <!-- 智能创建弹窗：生成草稿后交给表单弹窗新增 -->
+  <!-- 智能创建弹窗：生成草稿后交给编排台新增 -->
   <AgentDraftForm ref="draftFormRef" @success="handleDraftSuccess" />
 </template>
 
@@ -148,7 +145,6 @@ import { dateFormatter } from '@/utils/formatTime'
 import { AgentApi, Agent, AgentDraft } from '@/api/ai1/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import AgentForm from '../AgentForm.vue'
 import AgentDraftForm from '../AgentDraftForm.vue'
 
 /** Agent 配置：个人可新建、编辑、删除、对话；公开 Agent 在独立的「Agent 市场」浏览 */
@@ -194,10 +190,13 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 添加/修改操作 */
-const formRef = ref()
+/** 添加/修改操作：进入编排台 */
 const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
+  if (type === 'create') {
+    router.push({ name: 'AiAgentDesignCreate' })
+  } else {
+    router.push({ name: 'AiAgentDesign', params: { id } })
+  }
 }
 
 /** 智能创建操作 */
@@ -206,9 +205,9 @@ const openDraftForm = () => {
   draftFormRef.value.open()
 }
 
-/** 草稿生成成功：打开新增表单回填，确认后再保存 */
+/** 草稿生成成功：带着草稿进入编排台，检查后再保存 */
 const handleDraftSuccess = (draft: AgentDraft) => {
-  formRef.value.open('create', undefined, draft)
+  router.push({ name: 'AiAgentDesignCreate', state: { draft: { ...draft } } })
 }
 
 /** 开始对话 */

@@ -32,6 +32,36 @@ export interface SkillFileVO {
   children?: SkillFileVO[] // 子节点
 }
 
+/** AI 技能 ZIP 导入的解析结果 */
+export interface SkillImportPreviewVO {
+  name: string // 技能名称，取自 SKILL.md 头信息
+  description: string // 技能简介，取自 SKILL.md 头信息的 description
+  version: string // 版本，取自 SKILL.md 头信息的 version；没有写时为默认版本
+  fileCount: number // 文件数量
+  directoryCount: number // 目录数量
+  content: string // SKILL.md 的内容
+  exists: boolean // 我是否已有同名技能
+}
+
+/** AI 技能从 Git 导入的请求 */
+export interface SkillImportGitReqVO {
+  url: string // 仓库地址，只支持 http / https
+  branch?: string // 分支；为空时取仓库的默认分支
+  directory?: string // 子目录；为空表示仓库根目录
+  token?: string // 访问令牌；只用于本次拉取，不保存
+  overwrite?: boolean // 我已有同名技能时是否覆盖
+}
+
+/** AI 技能从 Git 导入的结果 */
+// TODO @AI：是不是要对称噢，VO 命名
+export interface SkillImportRespVO {
+  id: number // 技能编号
+  name: string // 技能名称
+  fileCount: number // 导入的文件数量
+  skippedCount: number // 没有导入的文件数量
+  skippedPaths?: string[] // 没有导入的文件路径，最多 50 条
+}
+
 // AI 技能 API
 export const SkillApi = {
   // 查询技能分页（控制台，ai1:skill:query）
@@ -64,11 +94,25 @@ export const SkillApi = {
     return await request.post({ url: `/ai1/skill/create-my`, data })
   },
 
-  // ZIP 导入我的技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md
-  importSkillMy: async (file: File): Promise<number> => {
+  // ZIP 导入我的技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md；overwrite 为 true 时覆盖我已有的同名技能
+  importSkillMy: async (file: File, overwrite?: boolean): Promise<number> => {
     const data = new FormData()
     data.append('file', file)
+    data.append('overwrite', String(!!overwrite))
     return await request.upload({ url: `/ai1/skill/import-my`, data })
+  },
+
+  // 解析我的技能 ZIP 包：导入前确认用，不落库
+  previewSkillImportMy: async (file: File): Promise<SkillImportPreviewVO> => {
+    const data = new FormData()
+    data.append('file', file)
+    const res = await request.upload({ url: `/ai1/skill/import-preview-my`, data })
+    return res.data
+  },
+
+  // 从 Git 导入我的技能：一次性拉取，仓库较大时耗时较长
+  importSkillGitMy: async (data: SkillImportGitReqVO): Promise<SkillImportRespVO> => {
+    return await request.post({ url: `/ai1/skill/import-git-my`, data, timeout: 150000 })
   },
 
   // AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库

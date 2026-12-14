@@ -63,7 +63,7 @@
       </el-table-column>
       <el-table-column label="允许 / 已发现工具" align="center" width="150">
         <template #default="scope">
-          {{ scope.row.allowedTools?.length ?? 0 }} / {{ scope.row.snapshotTools?.length ?? 0 }}
+          {{ scope.row.allowedTools?.length ?? 0 }} / {{ scope.row.toolSchemas?.length ?? 0 }}
         </template>
       </el-table-column>
       <el-table-column label="引用 Agent" align="center" min-width="180">

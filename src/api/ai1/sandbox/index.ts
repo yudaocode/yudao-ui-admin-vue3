@@ -2,6 +2,7 @@ import request from '@/config/axios'
 
 /** AI 沙箱后端参数 */
 export interface SandboxBackendConfig {
+  image?: string // 容器镜像，Docker 必填
   cpus?: number // CPU 上限，为空时默认 1
   memoryMb?: number // 内存上限，单位：MB；为空时默认 1024
   pidsLimit?: number // 进程数上限，为空时默认 256
@@ -12,14 +13,17 @@ export interface SandboxBackendConfig {
 export interface SandboxConfig {
   id?: number // 编号
   name: string // 配置名称
-  backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum：首版只接入 Docker
-  image?: string // 容器镜像
-  backendConfig?: SandboxBackendConfig // 后端参数
+  backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum：远程 Runner 首版未接入
+  backendConfig?: SandboxBackendConfig // 后端参数：Docker 的镜像与资源限制
   workspaceRoot?: string // 工作目录根
   idleTimeoutSeconds?: number // 闲置回收时间，单位：秒
   reuseEnabled?: boolean // 是否复用容器：同一用户、同一 Agent 的会话共用实例，各用会话子目录
   userIds?: number[] // 允许使用的用户编号；为空表示不授权任何用户
   status: number // 状态
+  shellEnabled?: boolean // 是否提供命令执行工具（Bash、BashOutput、KillShell）
+  readEnabled?: boolean // 是否提供文件读取工具（Read）
+  writeEnabled?: boolean // 是否提供文件写入工具（Write、Edit）
+  allowedShellCommands?: string[] // 允许执行的命令名；为空表示不限制
   agentNames?: string[] // 绑定的 Agent 名称
   activeInstanceCount?: number // 未回收的容器数量
   createTime?: Date // 创建时间

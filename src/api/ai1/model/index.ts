@@ -13,6 +13,8 @@ export interface ModelVO {
   sort: number // 排序
   status: number // 状态
   temperature?: number // 温度参数
+  topP?: number // 核采样参数 Top-P，为空时使用厂商默认值
+  topK?: number // Top-K 候选词采样参数，为空时使用厂商默认值
   contextTokens?: number // 上下文窗口 Token 数，对话模型必填
   maxOutputTokens?: number // 输出 Token 上限，对话模型必填
   inputModalities?: string[] // 输入模态数组
@@ -38,6 +40,14 @@ export interface ModelTestVO {
   message: string // 结果说明，失败时为根因
   elapsedMs?: number // 耗时，单位：毫秒
   dimension?: number // 向量维度，仅嵌入模型
+}
+
+/** AI 模型能力提示 */
+export interface ModelCapabilityHintVO {
+  platform?: string // 平台，参见 AiPlatformEnum 枚举；为空表示所有平台
+  level: number // 能力级别，参见 AiModelCapabilityEnum 枚举：1 必须、2 应当、3 可降级
+  feature: string // 能力编码，参见 AiModelCapabilityEnum 枚举
+  message: string // 提示内容
 }
 
 // AI 模型 API
@@ -81,5 +91,10 @@ export const ModelApi = {
   // 验证模型：按类型实际调用一次（对话、嵌入、重排），文字识别只校验配置
   testModel: async (id: number): Promise<ModelTestVO> => {
     return await request.post({ url: `/ai1/model/test?id=` + id })
+  },
+
+  // 查询模型能力提示列表：当前制品相对基准实现的能力差异，没有差异时为空
+  getModelCapabilityHintList: async (): Promise<ModelCapabilityHintVO[]> => {
+    return await request.get({ url: `/ai1/model/capability-hint-list` })
   }
 }

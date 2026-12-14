@@ -1,10 +1,12 @@
 import dayjs from 'dayjs'
 import { DICT_TYPE, getDictLabel } from '@/utils/dict'
+import type { Channel } from '@/api/ai1/channel'
 import type { Mcp } from '@/api/ai1/mcp'
 import type { SessionMessage, SessionMessageChunk } from '@/api/ai1/session/message'
 import type { SpeechVO } from '@/api/ai1/creation/speech'
 import type { VideoVO } from '@/api/ai1/creation/video'
 import {
+  AiChannelTypeEnum,
   AiMcpTransportEnum,
   AiPptLanguageEnum,
   AiReasoningLevelLabels,
@@ -204,6 +206,20 @@ export const getMusicTitle = (title?: string | null): string => title || '未命
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
 export const formatMcpDisplayUrl = (mcp: Pick<Mcp, 'transport' | 'url'>): string =>
   mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url || '-'
+
+// ========== 【消息渠道】相关 ==========
+
+/** 获得消息渠道的推送目标：邮件是「SMTP 主机 → 收件人」，其余是脱敏后的 Webhook 地址 */
+// TODO @AI：不用脱敏，先简洁一点；
+export const formatChannelTarget = (channel: Pick<Channel, 'type' | 'config'>): string => {
+  const config = channel.config || {}
+  if (channel.type === AiChannelTypeEnum.MAIL) {
+    const receivers = config.receivers || []
+    const target = receivers.length > 1 ? `${receivers[0]} 等 ${receivers.length} 人` : receivers[0]
+    return `${config.host ?? ''}:${config.port ?? ''} → ${target ?? ''}`
+  }
+  return config.webhookUrl ?? ''
+}
 
 // ========== 【思考配置】相关 ==========
 

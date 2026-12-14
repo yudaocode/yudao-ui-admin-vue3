@@ -382,6 +382,8 @@ export enum DICT_TYPE {
   AI_WRITE_TONE = 'ai1_write_tone', // AI 写作语气
   AI_WRITE_LANGUAGE = 'ai1_write_language', // AI 写作语言
   AI_MCP_CLIENT_NAME = 'ai1_mcp_client_name', // AI MCP Client 名字
+  AI_TOOL_TYPE = 'ai1_tool_type', // AI 工具类型
+  AI_TOOL_SCRIPT_LANG = 'ai1_tool_script_lang', // AI 工具脚本语言
   AI_REQUEST_LOG_BIZ_TYPE = 'ai1_request_log_biz_type', // AI 请求日志业务类型
   AI_REQUEST_LOG_STATUS = 'ai1_request_log_status', // AI 请求日志状态
   AI_AGENT_CATEGORY = 'ai1_agent_category', // AI Agent 分类
@@ -400,8 +402,19 @@ export enum DICT_TYPE {
   AI_KNOWLEDGE_DOCUMENT_SOURCE = 'ai1_knowledge_document_source', // AI 知识库文档来源
   AI_SANDBOX_BACKEND_TYPE = 'ai1_sandbox_backend_type', // AI 沙箱执行后端
   AI_SANDBOX_INSTANCE_STATUS = 'ai1_sandbox_instance_status', // AI 沙箱实例状态
+  AI_SENSITIVE_WORD_ACTION = 'ai1_sensitive_word_action', // AI 敏感词命中动作
+  AI_HOOK_TYPE = 'ai1_hook_type', // AI Hook 类型
+  AI_CHANNEL_TYPE = 'ai1_channel_type', // AI 消息渠道类型
+  AI_CHANNEL_HEALTH_STATUS = 'ai1_channel_health_status', // AI 消息渠道连接状态
+  AI_TOOL_CHOICE_STRATEGY = 'ai1_tool_choice_strategy', // AI 工具选择策略
+  AI_AGENT_MODE = 'ai1_agent_mode', // AI Agent 类型
+  AI_A2A_TYPE = 'ai1_a2a_type', // AI 远端 A2A 的连接方式
   AI_WORKFLOW_RUN_STATUS = 'ai1_workflow_run_status', // AI 工作流运行状态
   AI_WORKFLOW_NODE_RUN_STATUS = 'ai1_workflow_node_run_status', // AI 工作流节点运行状态
+  AI_AUTOMATION_TARGET_TYPE = 'ai1_automation_target_type', // AI 定时任务目标类型
+  AI_AUTOMATION_STATUS = 'ai1_automation_status', // AI 定时任务状态
+  AI_AUTOMATION_TRIGGER_MODE = 'ai1_automation_trigger_mode', // AI 定时任务触发方式
+  AI_AUTOMATION_LOG_STATUS = 'ai1_automation_log_status', // AI 定时任务执行状态
 
   // ========== IOT - 物联网模块  ==========
   IOT_NET_TYPE = 'iot_net_type', // IOT 联网方式

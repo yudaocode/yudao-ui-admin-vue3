@@ -42,7 +42,7 @@
             <template #meta>
               <el-tag size="small" type="info">{{ transportLabel(item.transport) }}</el-tag>
               <span class="flex items-center gap-2px">
-                <Icon icon="ep:tools" :size="12" /> {{ item.snapshotTools?.length ?? 0 }} 个 Tool
+                <Icon icon="ep:tools" :size="12" /> {{ item.toolSchemas?.length ?? 0 }} 个 Tool
               </span>
             </template>
             <template #actions>
@@ -66,7 +66,7 @@
 
   <!-- Tool 详情弹窗 -->
   <Dialog :title="detail?.name || 'MCP Tool'" v-model="detailVisible" width="720px">
-    <McpToolTable :tools="detail?.snapshotTools" :max-height="420" />
+    <McpToolTable :tools="detail?.toolSchemas" :max-height="420" />
     <template #footer>
       <el-button @click="detailVisible = false">关 闭</el-button>
     </template>

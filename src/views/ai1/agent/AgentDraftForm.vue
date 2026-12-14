@@ -1,4 +1,4 @@
-<!-- AI Agent 智能创建：根据一段描述生成草稿，成功后交由「新增 Agent」表单检查、保存 -->
+<!-- AI Agent 智能创建：根据一段描述生成草稿，成功后交由 Agent 编排台检查、保存 -->
 <template>
   <Dialog title="智能创建" v-model="dialogVisible" width="600px" @close="abort">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
@@ -24,7 +24,7 @@
         />
       </el-form-item>
       <div class="pl-90px text-12px text-[var(--el-text-color-secondary)]">
-        只生成名称、描述、欢迎语、预设问题和系统指令；生成后在新增表单中检查，点击「确定」才会保存。
+        只生成名称、描述、欢迎语、预设问题和系统指令；生成后在编排台中检查，点击「保存」才会保存。
       </div>
     </el-form>
     <template #footer>
