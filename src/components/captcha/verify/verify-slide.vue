@@ -3,7 +3,7 @@
  * VerifySlide
  * @description 滑块
  * */
-import { aesEncrypt } from '../utils/ase'
+import { aesEncrypt } from '../utils/aes'
 import { resetSize } from '../utils/util'
 import { getCode, reqCheck } from '@/api/login'
 

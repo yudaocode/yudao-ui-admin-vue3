@@ -4,7 +4,7 @@
  * @description 点选
  * */
 import { resetSize } from '../utils/util'
-import { aesEncrypt } from '../utils/ase'
+import { aesEncrypt } from '../utils/aes'
 import { getCode, reqCheck } from '@/api/login'
 import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
 
