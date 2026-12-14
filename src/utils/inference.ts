@@ -36,10 +36,6 @@ export const isEmpty = <T = unknown>(value?: T): boolean => {
   return false
 }
 
-export const isDate = (val: unknown): val is Date => {
-  return is(val, 'Date')
-}
-
 export const isNullOrUndefined = (val: unknown): val is null | undefined => {
   return val === undefined || val === null
 }

@@ -9,7 +9,7 @@ import { useAppStore } from '@/store/modules/app'
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
 import { safeJsonParse } from '@/utils'
 import { KeFuMessageContentTypeEnum } from '@/utils/constants'
-import { formatPast } from '@/utils/date'
+import { formatRelativeTime } from '@/utils/date'
 
 import { useEmoji } from './tools/emoji'
 
@@ -26,7 +26,7 @@ const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>())
 /** 计算消息最后发送时间距离现在过去了多久 */
 function calculationLastMessageTime() {
   kefuStore.getConversationList?.forEach((item) => {
-    lastMessageTimeMap.value.set(item.id, formatPast(item.lastMessageTime, 'YYYY-MM-DD'))
+    lastMessageTimeMap.value.set(item.id, formatRelativeTime(item.lastMessageTime, 'YYYY-MM-DD'))
   })
 }
 defineExpose({ calculationLastMessageTime })

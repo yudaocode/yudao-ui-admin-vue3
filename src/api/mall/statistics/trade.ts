@@ -18,7 +18,7 @@ export interface TradeTrendReqVO {
 
 /** 交易状况统计 Response VO */
 export interface TradeTrendSummaryRespVO {
-  date: Date // 日期
+  date: string // 日期
   turnoverPrice: number // 营业额
   orderPayPrice: number // 订单支付金额
   walletPayPrice: number // 余额支付金额

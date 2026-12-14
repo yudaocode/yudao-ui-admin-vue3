@@ -62,7 +62,7 @@ export interface MemberCountRespVO {
 
 /** 会员注册数量 Response VO */
 export interface MemberRegisterCountRespVO {
-  date: Date // 日期
+  date: string // 日期
   count: number // 数量
 }
 

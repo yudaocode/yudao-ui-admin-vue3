@@ -18,7 +18,6 @@ const analyseData = ref<MemberAnalyseRespVO>()
 async function handleTimeRangeChange(times: [dayjs.ConfigType, dayjs.ConfigType]) {
   loading.value = true
   // 查询数据
-  // times 为日期对象，由 getMemberAnalyse 内部统一格式化
   analyseData.value = await getMemberAnalyse({ times: times as unknown as string[] })
   loading.value = false
 }

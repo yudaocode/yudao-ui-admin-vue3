@@ -9,7 +9,7 @@ export interface ProductStatisticsReqVO {
 /** 商品统计 Response VO */
 export interface ProductStatisticsRespVO {
   id: number // 编号，主键自增
-  time: Date // 统计日期
+  time: string // 统计日期
   spuId: number // 商品SPU编号
   name: string // 商品名称
   picUrl: string // 商品封面图

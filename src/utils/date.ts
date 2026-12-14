@@ -84,26 +84,6 @@ export function getNowDateTime() {
 }
 
 /**
- * 获取当前日期是第几周
- * @param dateTime 当前传入的日期值
- * @returns 返回第几周数字值
- */
-export function getWeek(dateTime: Date): number {
-  const temptTime = new Date(dateTime.getTime())
-  // 周几
-  const weekday = temptTime.getDay() || 7
-  // 周1+5天=周六
-  temptTime.setDate(temptTime.getDate() - weekday + 1 + 5)
-  let firstDay = new Date(temptTime.getFullYear(), 0, 1)
-  const dayOfWeek = firstDay.getDay()
-  let spendDay = 1
-  if (dayOfWeek != 0) spendDay = 7 - dayOfWeek + 1
-  firstDay = new Date(temptTime.getFullYear(), 0, 1 + spendDay)
-  const d = Math.ceil((temptTime.valueOf() - firstDay.valueOf()) / 86400000)
-  return Math.ceil(d / 7)
-}
-
-/**
  * 将时间转换为 `几秒前`、`几分钟前`、`几小时前`、`几天前`
  * @param param 当前时间，new Date() 格式或者字符串时间格式
  * @param format 需要转换的时间格式字符串
@@ -114,7 +94,7 @@ export function getWeek(dateTime: Date): number {
  * @description param 3天：   60 * 60* 24 * 1000 * 3
  * @returns 返回拼接后的时间字符串
  */
-export function formatPast(param: string | Date, format = 'YYYY-MM-DD HH:mm:ss'): string {
+export function formatRelativeTime(param: string | Date, format = 'YYYY-MM-DD HH:mm:ss'): string {
   // 传入格式处理、存储转换值
   let t: any, s: number
   // 获取js 时间戳
@@ -147,24 +127,6 @@ export function formatPast(param: string | Date, format = 'YYYY-MM-DD HH:mm:ss')
     const date = typeof param === 'string' || 'object' ? new Date(param) : param
     return formatDate(date, format)
   }
-}
-
-/**
- * 时间问候语
- * @param param 当前时间，new Date() 格式
- * @description param 调用 `formatAxis(new Date())` 输出 `上午好`
- * @returns 返回拼接后的时间字符串
- */
-export function formatAxis(param: Date): string {
-  const hour: number = new Date(param).getHours()
-  if (hour < 6) return '凌晨好'
-  else if (hour < 9) return '早上好'
-  else if (hour < 12) return '上午好'
-  else if (hour < 14) return '中午好'
-  else if (hour < 17) return '下午好'
-  else if (hour < 19) return '傍晚好'
-  else if (hour < 22) return '晚上好'
-  else return '夜里好'
 }
 
 /**
@@ -297,11 +259,16 @@ export function addTime(param1: Date, param2: number): Date {
  * 日期转换
  * @param param 日期
  */
-export function convertDate(param: Date | string): Date {
+function convertDate(param: Date | string): Date {
   if (typeof param === 'string') {
     return new Date(param)
   }
   return param
+}
+
+/** 判断是否为 Date 对象 */
+export function isDate(value: any): value is Date {
+  return value instanceof Date
 }
 
 /**
@@ -331,21 +298,41 @@ export function getDayRange(
 }
 
 /**
- * 获取最近7天的开始时间、截止时间
+ * 获取最近 N 天的开始时间、截止时间，截止昨天
+ *
+ * @param days 天数，1 即昨天
  */
-export function getLast7Days(): [dayjs.ConfigType, dayjs.ConfigType] {
-  const lastWeekDay = dayjs().subtract(7, 'd')
-  const yesterday = dayjs().subtract(1, 'd')
-  return getDateRange(lastWeekDay, yesterday)
+export function getLastNDays(days: number): [string, string] {
+  const today = dayjs()
+  return getDateRange(today.subtract(days, 'd'), today.subtract(1, 'd'))
 }
 
-/**
- * 获取最近30天的开始时间、截止时间
- */
-export function getLast30Days(): [string, string] {
-  const lastMonthDay = dayjs().subtract(30, 'd')
-  const yesterday = dayjs().subtract(1, 'd')
-  return getDateRange(lastMonthDay, yesterday)
+/** 获取本周一，不随 dayjs 语言的周起始日变化 */
+function getWeekStart(today: dayjs.Dayjs): dayjs.Dayjs {
+  return today.subtract((today.day() + 6) % 7, 'd')
+}
+
+/** 获取从指定日期截止昨天的范围；起始日是今天时截止今天，避免逆序范围 */
+function getRangeUntilYesterday(beginDate: dayjs.Dayjs, today: dayjs.Dayjs): [string, string] {
+  return getDateRange(beginDate, beginDate.isSame(today, 'd') ? today : today.subtract(1, 'd'))
+}
+
+/** 获取本周的开始时间、截止时间，从周一截止昨天 */
+export function getThisWeekRange(): [string, string] {
+  const today = dayjs()
+  return getRangeUntilYesterday(getWeekStart(today), today)
+}
+
+/** 获取上周一至上周日的开始时间、截止时间 */
+export function getLastWeekRange(): [string, string] {
+  const weekStart = getWeekStart(dayjs())
+  return getDateRange(weekStart.subtract(7, 'd'), weekStart.subtract(1, 'd'))
+}
+
+/** 获取本月的开始时间、截止时间，从月初截止昨天 */
+export function getThisMonthRange(): [string, string] {
+  const today = dayjs()
+  return getRangeUntilYesterday(today.startOf('M'), today)
 }
 
 /** 日期范围选择器默认起止时间 */
