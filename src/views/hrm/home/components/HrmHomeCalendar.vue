@@ -158,15 +158,7 @@ async function refreshCalendar() {
       startDate: formatDate(month.startOf('month'), 'YYYY-MM-DD'),
       endDate: formatDate(month.endOf('month'), 'YYYY-MM-DD')
     })
-    const normalizedItems = items.map((item) => ({
-      ...item,
-      date: Array.isArray(item.date)
-        ? dayjs(new Date(item.date[0], item.date[1] - 1, item.date[2])).format('YYYY-MM-DD')
-        : item.date
-    }))
-    calendarItems.value = props.itemFilter
-      ? normalizedItems.filter(props.itemFilter)
-      : normalizedItems
+    calendarItems.value = props.itemFilter ? items.filter(props.itemFilter) : items
   } finally {
     loading.value = false
   }
