@@ -83,6 +83,7 @@
 </template>
 <script setup lang="ts">
 import type { AllowDropFunction, AllowDropType, NodeDropType, TreeInstance } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { handleTree } from '@/utils/tree'
 import { SkillFileApi, SkillFileVO } from '@/api/ai1/skill'
 import { AiSkillFileTypeEnum } from '@/views/ai1/utils/constants'

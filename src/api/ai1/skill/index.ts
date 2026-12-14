@@ -33,7 +33,7 @@ export interface SkillFileVO {
 }
 
 /** AI 技能 ZIP 导入的解析结果 */
-export interface SkillImportPreviewVO {
+export interface SkillImportZipPreviewRespVO {
   name: string // 技能名称，取自 SKILL.md 头信息
   description: string // 技能简介，取自 SKILL.md 头信息的 description
   version: string // 版本，取自 SKILL.md 头信息的 version；没有写时为默认版本
@@ -53,8 +53,7 @@ export interface SkillImportGitReqVO {
 }
 
 /** AI 技能从 Git 导入的结果 */
-// TODO @AI：是不是要对称噢，VO 命名
-export interface SkillImportRespVO {
+export interface SkillImportGitRespVO {
   id: number // 技能编号
   name: string // 技能名称
   fileCount: number // 导入的文件数量
@@ -95,23 +94,24 @@ export const SkillApi = {
   },
 
   // ZIP 导入我的技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md；overwrite 为 true 时覆盖我已有的同名技能
-  importSkillMy: async (file: File, overwrite?: boolean): Promise<number> => {
+  importSkillZipMy: async (file: File, overwrite?: boolean): Promise<number> => {
     const data = new FormData()
     data.append('file', file)
     data.append('overwrite', String(!!overwrite))
-    return await request.upload({ url: `/ai1/skill/import-my`, data })
+    const res = await request.upload({ url: `/ai1/skill/import-zip-my`, data })
+    return res.data
   },
 
   // 解析我的技能 ZIP 包：导入前确认用，不落库
-  previewSkillImportMy: async (file: File): Promise<SkillImportPreviewVO> => {
+  previewSkillZipImportMy: async (file: File): Promise<SkillImportZipPreviewRespVO> => {
     const data = new FormData()
     data.append('file', file)
-    const res = await request.upload({ url: `/ai1/skill/import-preview-my`, data })
+    const res = await request.upload({ url: `/ai1/skill/import-zip-preview-my`, data })
     return res.data
   },
 
   // 从 Git 导入我的技能：一次性拉取，仓库较大时耗时较长
-  importSkillGitMy: async (data: SkillImportGitReqVO): Promise<SkillImportRespVO> => {
+  importSkillGitMy: async (data: SkillImportGitReqVO): Promise<SkillImportGitRespVO> => {
     return await request.post({ url: `/ai1/skill/import-git-my`, data, timeout: 150000 })
   },
 

@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import { ElMessageBox } from 'element-plus'
 import { parseId } from '@/utils/id'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { SkillApi, SkillFileVO, SkillVO } from '@/api/ai1/skill'
