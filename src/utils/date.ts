@@ -344,7 +344,7 @@ export const DEFAULT_TIME_RANGE: [Date, Date] = [
 /**
  * 获取最近1年的开始时间、截止时间
  */
-export function getLast1Year(): [dayjs.ConfigType, dayjs.ConfigType] {
+export function getLast1Year(): [string, string] {
   const lastYearDay = dayjs().subtract(1, 'y')
   const yesterday = dayjs().subtract(1, 'd')
   return getDateRange(lastYearDay, yesterday)

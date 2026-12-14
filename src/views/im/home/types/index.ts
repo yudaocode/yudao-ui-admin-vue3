@@ -231,7 +231,7 @@ export interface GroupMember {
   displayUserName?: string // 该成员在群内自定义昵称（每个 member 一份；不与 nickname 合并，由消费方按需取舍）
   status?: number // 在群 / 退群状态，对齐 CommonStatusEnum
   role?: number // 成员角色，参见 ImGroupMemberRole 枚举：1=群主 2=管理员 3=普通成员
-  muteEndTime?: string // 禁言到期时间（ISO 字符串）
+  muteEndTime?: Date // 禁言到期时间
 
   // ========== 前端扩展字段 ==========
   isOwner?: boolean // 是否群主（前端从 Group.ownerUserId 计算）

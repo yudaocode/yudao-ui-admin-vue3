@@ -9,8 +9,8 @@ export interface OaScheduleVO {
   priority: number // 优先级
   title: string // 标题
   description?: string // 描述
-  startTime: string // 开始时间
-  endTime: string // 结束时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   remind: boolean // 是否提醒
   participantUserIds?: number[] // 参与人用户编号列表
   participantUserNames?: string[] // 参与人用户昵称列表

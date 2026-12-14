@@ -11,7 +11,7 @@ export interface MesCalHolidaySaveReqVO {
 /** MES 假期设置 Response VO */
 export interface MesCalHolidayRespVO {
   id: number // 编号
-  day?: number // 日期
+  day?: Date // 日期
   type?: number // 日期类型
   remark?: string // 备注
 }

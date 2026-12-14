@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { MemberAnalyseRespVO } from '@/api/mall/statistics/member'
 
-import dayjs from 'dayjs'
-
 import { getMemberAnalyse } from '@/api/mall/statistics/member'
 import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
@@ -15,11 +13,13 @@ const loading = ref(true)
 const analyseData = ref<MemberAnalyseRespVO>()
 
 /** 时间范围变化时，加载会员概览数据 */
-async function handleTimeRangeChange(times: [dayjs.ConfigType, dayjs.ConfigType]) {
+async function handleTimeRangeChange(times: [string, string]) {
   loading.value = true
-  // 查询数据
-  analyseData.value = await getMemberAnalyse({ times: times as unknown as string[] })
-  loading.value = false
+  try {
+    analyseData.value = await getMemberAnalyse({ times })
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 

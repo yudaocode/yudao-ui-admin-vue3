@@ -13,8 +13,8 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const iterationId = ref(0)
-const formData = ref<{ timeRange: string[] }>({ timeRange: [] })
-const formRules = reactive<FormRules<{ timeRange: string[] }>>({
+const formData = ref<{ timeRange: Date[] }>({ timeRange: [] })
+const formRules = reactive<FormRules<{ timeRange: Date[] }>>({
   timeRange: [{ required: true, message: '迭代周期不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
@@ -26,9 +26,7 @@ function open(iteration: PmsIterationRespVO) {
   iterationId.value = iteration.id
   resetForm()
   formData.value.timeRange =
-    iteration.startTime && iteration.endTime
-      ? [String(iteration.startTime), String(iteration.endTime)]
-      : []
+    iteration.startTime && iteration.endTime ? [iteration.startTime, iteration.endTime] : []
 }
 
 /** 提交表单 */
@@ -42,8 +40,8 @@ async function submitForm() {
     // 提交请求
     await startIteration({
       id: iterationId.value,
-      startTime: Number(formData.value.timeRange[0]),
-      endTime: Number(formData.value.timeRange[1])
+      startTime: formData.value.timeRange[0],
+      endTime: formData.value.timeRange[1]
     })
     message.success('迭代已开始')
     dialogVisible.value = false

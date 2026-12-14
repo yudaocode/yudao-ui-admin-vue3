@@ -20,7 +20,7 @@ export interface MesWmTransferSaveReqVO {
   destinationAddress?: string // 目的地
   carrier?: string // 承运商
   shippingNumber?: string // 运输单号
-  transferDate: string // 转移日期
+  transferDate: Date // 转移日期
   remark?: string // 备注
 }
 

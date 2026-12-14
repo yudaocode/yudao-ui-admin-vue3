@@ -179,8 +179,8 @@ function createDefaultFormData(): ScheduleApi.OaScheduleVO {
     priority: OA_PRIORITY.NORMAL,
     title: '',
     description: '',
-    startTime: '',
-    endTime: '',
+    startTime: undefined,
+    endTime: undefined,
     remind: false,
     participantUserIds: []
   }

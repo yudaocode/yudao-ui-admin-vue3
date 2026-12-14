@@ -7,8 +7,8 @@ export interface VehicleApplyVO {
   vehicleNo?: string // 车牌号
   userId?: number // 申请人编号
   deptId?: number // 申请部门编号
-  startTime?: string // 预计出车时间
-  endTime?: string // 预计回车时间
+  startTime?: Date // 预计出车时间
+  endTime?: Date // 预计回车时间
   startLocation?: string // 出车地点
   endLocation?: string // 预计回车地点
   reason?: string // 用车事由

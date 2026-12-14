@@ -256,7 +256,7 @@ defineExpose({ open })
             <el-date-picker
               v-model="formData.transferDate"
               type="date"
-              value-format="YYYY-MM-DD 00:00:00"
+              value-format="x"
               placeholder="请选择转移日期"
               class="!w-full"
               :disabled="isHeaderReadonly"
