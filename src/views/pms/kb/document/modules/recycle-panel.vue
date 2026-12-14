@@ -12,7 +12,7 @@ import {
 } from '@/api/pms/kb/recycle'
 import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
+import { formatKnowledgeFileSize } from '@/views/pms/kb/utils'
 
 import KnowledgeRecycleDetail from './recycle-detail.vue'
 

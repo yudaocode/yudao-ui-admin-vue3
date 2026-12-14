@@ -17,7 +17,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import { getPriorityName, getWorkItemTypeName } from '@/views/pms/pm/utils/format'
+import { getPriorityName, getWorkItemTypeName } from '@/views/pms/pm/utils'
 import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
 
 import { WorkItemDetail } from '../../detail/components'

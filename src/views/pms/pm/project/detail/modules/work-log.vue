@@ -9,7 +9,7 @@ import dayjs from 'dayjs'
 
 import { getProjectWorkItemWorkLogReport } from '@/api/pms/pm/workitem/worklog'
 import { defaultShortcuts } from '@/utils/date'
-import { formatDateWithWeekday } from '@/views/pms/pm/utils/format'
+import { formatDateWithWeekday } from '@/views/pms/pm/utils'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
 
 defineOptions({ name: 'PmsProjectWorkLog' })

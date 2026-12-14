@@ -4,7 +4,7 @@ import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 
 import { archiveProject, recycleProject } from '@/api/pms/pm/project'
 import { formatDate } from '@/utils/date'
-import { formatProjectOpenStatus, formatProjectType } from '@/views/pms/pm/utils/format'
+import { formatProjectOpenStatus, formatProjectType } from '@/views/pms/pm/utils'
 
 import { ProjectForm } from '../../components'
 

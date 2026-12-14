@@ -21,8 +21,12 @@ import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/const
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import { PmsWorkbenchTab, PmsWorkbenchTabOptions } from '@/views/pms/pm/utils/constants'
-import { getIterationStatusName, getPriorityName } from '@/views/pms/pm/utils/format'
+import {
+  getIterationStatusName,
+  getPriorityName,
+  PmsWorkbenchTab,
+  PmsWorkbenchTabOptions
+} from '@/views/pms/pm/utils'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
 
 import ProjectSelect from './modules/project-select.vue'

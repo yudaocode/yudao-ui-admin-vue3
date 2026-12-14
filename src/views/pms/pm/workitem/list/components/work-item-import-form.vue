@@ -5,7 +5,7 @@ import { getWorkItemImportTemplate } from '@/api/pms/pm/workitem'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import download from '@/utils/download'
 import { PmsWorkItemType } from '@/utils/constants'
-import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
+import { getWorkItemTypeName } from '@/views/pms/pm/utils'
 
 defineOptions({ name: 'PmsWorkItemImportForm' })
 const emit = defineEmits<{ success: [] }>()

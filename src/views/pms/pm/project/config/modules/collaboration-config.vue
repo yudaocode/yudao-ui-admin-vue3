@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { PmsWorkItemConfigurationOptions } from '@/views/pms/pm/utils/constants'
+import { PmsWorkItemConfigurationOptions } from '@/views/pms/pm/utils'
 import { WorkItemStatusList } from '@/views/pms/pm/workitem/status/components'
 
 defineOptions({ name: 'PmsProjectCollaborationConfig' })

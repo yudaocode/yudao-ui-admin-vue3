@@ -7,7 +7,7 @@ import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
   canManageKnowledgeContent
-} from '@/views/pms/kb/utils/permission'
+} from '@/views/pms/kb/utils'
 
 import { getKnowledgeTreeNodeIcon } from '../types'
 

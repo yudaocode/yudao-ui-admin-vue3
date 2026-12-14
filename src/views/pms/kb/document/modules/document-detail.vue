@@ -8,11 +8,12 @@ import { useUserStore } from '@/store/modules/user'
 import { formatDateTime } from '@/utils/date'
 import { PmsKnowledgeContentLevel, PmsKnowledgeDocumentType } from '@/utils/constants'
 import {
+  canDeleteKnowledgeContent,
+  canEditKnowledgeContent,
   formatKnowledgeFileSize,
   getKnowledgeDocumentStatusName,
   getKnowledgeDocumentStatusTagType
-} from '@/views/pms/kb/utils/format'
-import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
+} from '@/views/pms/kb/utils'
 
 import KnowledgeDocumentComment from './document-comment.vue'
 

@@ -39,7 +39,7 @@ import {
   getPriorityTagType,
   getWorkItemStatusTagType,
   getWorkItemTypeName
-} from '@/views/pms/pm/utils/format'
+} from '@/views/pms/pm/utils'
 import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
 
 import { WorkItemDetail } from '../../detail/components'

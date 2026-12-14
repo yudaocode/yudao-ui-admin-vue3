@@ -7,7 +7,7 @@ import { completeIteration, deleteIteration, getIterationPage } from '@/api/pms/
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { PmsIterationStatus } from '@/utils/constants'
-import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
+import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils'
 
 import IterationForm from './iteration-form.vue'
 import IterationStartForm from './iteration-start-form.vue'

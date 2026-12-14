@@ -19,7 +19,7 @@ import {
 } from '@/api/pms/pm/project/template'
 import { DICT_TYPE, CommonStatusEnum, PmsProjectType, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { getWorkItemTypeCode } from '@/views/pms/pm/utils/format'
+import { getWorkItemTypeCode } from '@/views/pms/pm/utils'
 
 defineOptions({ name: 'PmsProjectTemplateForm' })
 const emit = defineEmits<{ success: [] }>()

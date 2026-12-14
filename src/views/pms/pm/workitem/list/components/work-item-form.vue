@@ -15,7 +15,7 @@ import {
 import { getIntDictOptions } from '@/utils/dict'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import { getWorkItemTypeName } from '@/views/pms/pm/utils/format'
+import { getWorkItemTypeName } from '@/views/pms/pm/utils'
 
 import { WorkItemSelect } from '../../components'
 import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components'

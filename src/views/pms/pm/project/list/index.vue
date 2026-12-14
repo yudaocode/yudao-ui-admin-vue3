@@ -35,7 +35,7 @@ import {
   formatProjectType,
   formatProjectTypeShort,
   formatProjectWorkItemCounts
-} from '@/views/pms/pm/utils/format'
+} from '@/views/pms/pm/utils'
 
 import { ProjectForm } from '../components'
 import ProjectGroupList from './modules/group/project-group-list.vue'

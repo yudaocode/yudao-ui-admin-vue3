@@ -5,7 +5,7 @@ import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view
 
 import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { getKnowledgeObjectIcon, getKnowledgeObjectTypeName } from '@/views/pms/kb/utils/format'
+import { getKnowledgeObjectIcon, getKnowledgeObjectTypeName } from '@/views/pms/kb/utils'
 
 defineOptions({ name: 'PmsKnowledgeRecent' })
 

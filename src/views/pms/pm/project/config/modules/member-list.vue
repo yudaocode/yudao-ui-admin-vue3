@@ -4,7 +4,7 @@ import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 
 import { deleteProjectMember, getProjectMemberList } from '@/api/pms/pm/project/member'
-import { formatProjectMemberLevel } from '@/views/pms/pm/utils/format'
+import { formatProjectMemberLevel } from '@/views/pms/pm/utils'
 
 import ProjectMemberForm from './member-form.vue'
 

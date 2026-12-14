@@ -9,7 +9,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
 import { parseId } from '@/utils'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
+import { formatKnowledgeFileSize } from '@/views/pms/kb/utils'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsKnowledgeSearch' })

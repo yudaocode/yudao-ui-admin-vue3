@@ -13,7 +13,7 @@ import {
   formatKnowledgeFileSize,
   getKnowledgeObjectIcon,
   getKnowledgeObjectTypeName
-} from '@/views/pms/kb/utils/format'
+} from '@/views/pms/kb/utils'
 
 defineOptions({ name: 'PmsKnowledgeFavorite' })
 

@@ -12,7 +12,7 @@ import {
 } from '@/api/pms/pm/project/group'
 import { checkPermi } from '@/utils/permission'
 import { PmsProjectGroupType } from '@/utils/constants'
-import { getProjectGroupTypeName } from '@/views/pms/pm/utils/format'
+import { getProjectGroupTypeName } from '@/views/pms/pm/utils'
 
 import ProjectGroupForm from './project-group-form.vue'
 

@@ -27,8 +27,11 @@ import { formatDate, formatDateTime } from '@/utils/date'
 import { parseId, getAllPageItems } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
-import { PmsIterationOverviewCardOptions } from '@/views/pms/pm/utils/constants'
-import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils/format'
+import {
+  getIterationStatusName,
+  getIterationStatusTagType,
+  PmsIterationOverviewCardOptions
+} from '@/views/pms/pm/utils'
 import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
 
 defineOptions({ name: 'PmsIterationDetail' })

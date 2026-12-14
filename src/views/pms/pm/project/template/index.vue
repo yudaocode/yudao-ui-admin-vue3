@@ -11,7 +11,7 @@ import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/proj
 import { DICT_TYPE, PmsProjectType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatProjectType, getWorkItemTypeName } from '@/views/pms/pm/utils/format'
+import { formatProjectType, getWorkItemTypeName } from '@/views/pms/pm/utils'
 
 import ProjectTemplateForm from './modules/form.vue'
 

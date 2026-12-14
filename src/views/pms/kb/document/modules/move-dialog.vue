@@ -13,7 +13,7 @@ import { moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeRootId } from '@/utils/constants'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
-import { canManageKnowledgeContent } from '@/views/pms/kb/utils/permission'
+import { canManageKnowledgeContent } from '@/views/pms/kb/utils'
 
 interface TargetOption {
   value: string

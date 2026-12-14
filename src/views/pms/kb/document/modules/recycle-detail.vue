@@ -9,7 +9,7 @@ import { getKnowledgeContentRecyclePreview } from '@/api/pms/kb/recycle'
 import { FilePreview } from '@/components/file-preview'
 import { formatDate } from '@/utils/date'
 import { PmsKnowledgeObjectType } from '@/utils/constants'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils/format'
+import { formatKnowledgeFileSize } from '@/views/pms/kb/utils'
 
 type DetailNode = {
   key: string

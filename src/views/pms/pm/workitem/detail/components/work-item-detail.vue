@@ -25,7 +25,7 @@ import {
   getWorkItemDefectTypeName,
   getWorkItemStatusTagType,
   getWorkItemTypeName
-} from '@/views/pms/pm/utils/format'
+} from '@/views/pms/pm/utils'
 
 import { IterationSelect } from '../../../iteration/components'
 import { ProjectMemberSelect } from '../../../project/components'

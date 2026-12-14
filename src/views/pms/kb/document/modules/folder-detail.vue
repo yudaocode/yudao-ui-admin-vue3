@@ -6,7 +6,7 @@ import type { KnowledgeTreeNode } from '../types'
 import { deleteKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { formatDateTime } from '@/utils/date'
 import { PmsKnowledgeContentLevel } from '@/utils/constants'
-import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/views/pms/kb/utils/permission'
+import { canDeleteKnowledgeContent, canEditKnowledgeContent } from '@/views/pms/kb/utils'
 
 import { getKnowledgeTreeNodeIcon, getKnowledgeTreeNodeTypeName } from '../types'
 
