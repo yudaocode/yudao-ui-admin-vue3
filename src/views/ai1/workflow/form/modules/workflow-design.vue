@@ -9,7 +9,7 @@ import {
   validateWorkflowGraph,
   type WorkflowGraph,
   type WorkflowGraphError
-} from '../../utils/graph'
+} from '@/views/ai1/workflow/utils'
 
 defineOptions({ name: 'AiWorkflowDesign' })
 

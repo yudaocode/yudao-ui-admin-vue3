@@ -9,32 +9,30 @@ import { getSimpleKnowledgeList } from '@/api/ai1/knowledge'
 import { getSimpleAgentList } from '@/api/ai1/agent'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import {
-  WORKFLOW_LOOP_BODY_OFFSET,
-  WORKFLOW_TEMPLATE_OUTPUT_KEY,
-  createDefaultWorkflowGraph,
-  getWorkflowLoopStyle,
-  isVueFlowGraph,
-  nextEdgeId,
-  normalizeEdgeIds,
-  sortParentNodesFirst,
-  type WorkflowGraph,
-  type WorkflowGraphError,
-  type WorkflowGraphNode,
-  type WorkflowStartParameter
-} from '../../utils/graph'
-import {
   AiWorkflowNodeTypeLabels,
   WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS,
+  WORKFLOW_LOOP_BODY_OFFSET,
   WORKFLOW_LOOP_ITEM_FIELDS,
+  WORKFLOW_TEMPLATE_OUTPUT_KEY,
+  createDefaultWorkflowGraph,
   createWorkflowNodeConfig,
   getWorkflowCodeOutputFields,
   getWorkflowConfirmOutputFields,
   getWorkflowLoopOutputFields,
+  getWorkflowLoopStyle,
   getWorkflowNodeLabel,
+  isVueFlowGraph,
+  nextEdgeId,
   nextWorkflowNodeId,
+  normalizeEdgeIds,
+  sortParentNodesFirst,
   summarizeWorkflowExtraNode,
-  summarizeWorkflowNode
-} from '../../utils/node'
+  summarizeWorkflowNode,
+  type WorkflowGraph,
+  type WorkflowGraphError,
+  type WorkflowGraphNode,
+  type WorkflowStartParameter
+} from '@/views/ai1/workflow/utils'
 import { WorkflowNodeCard, LoopNodeCard } from '../../components'
 import LlmNodeForm from './node/llm-node-form.vue'
 import KnowledgeNodeForm from './node/knowledge-node-form.vue'

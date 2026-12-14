@@ -6,7 +6,7 @@ import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from './components'
-import { parseWorkflowGraph } from './utils/graph'
+import { parseWorkflowGraph } from '@/views/ai1/workflow/utils'
 
 defineOptions({ name: 'AiWorkflow' })
 

@@ -20,8 +20,7 @@ import { getDictObj } from '@/utils/dict'
 import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils'
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue'
-import { getWorkflowNodeLabel } from '../utils/node'
-import { parseWorkflowRunGraph } from '../utils/graph'
+import { getWorkflowNodeLabel, parseWorkflowRunGraph } from '@/views/ai1/workflow/utils'
 
 type NodeSummary = NonNullable<AiWorkflowRunRespVO['nodes']>[number] // 节点运行摘要
 

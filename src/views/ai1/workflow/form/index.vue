@@ -5,7 +5,7 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai1/workflow'
 import BasicInfo from './modules/basic-info.vue'
 import WorkflowDesign from './modules/workflow-design.vue'
-import { isVueFlowGraph } from '../utils/graph'
+import { isVueFlowGraph } from '@/views/ai1/workflow/utils'
 
 const router = useRouter()
 const { delView } = useTagsViewStore()

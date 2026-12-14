@@ -13,7 +13,7 @@ import {
   isImagePlatform,
   parseSize
 } from '@/views/ai1/creation/image/constants'
-import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '../../../utils/node'
+import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '@/views/ai1/workflow/utils'
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowImageNodeForm' })

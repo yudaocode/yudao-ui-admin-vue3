@@ -3,7 +3,7 @@
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
 import { DICT_TYPE, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { getDictObj } from '@/utils/dict'
-import { getConditionHandles } from '../utils/node'
+import { getConditionHandles } from '@/views/ai1/workflow/utils'
 
 defineOptions({ name: 'AiWorkflowNodeCard' })
 

@@ -1,6 +1,6 @@
 <!-- AI 工作流：JS 代码节点配置 -->
 <script setup lang="ts">
-import type { WorkflowNameValue } from '../../../utils/node'
+import type { WorkflowNameValue } from '@/views/ai1/workflow/utils'
 import NameValueList from './name-value-list.vue'
 import NodeReferenceTags from './node-reference-tags.vue'
 

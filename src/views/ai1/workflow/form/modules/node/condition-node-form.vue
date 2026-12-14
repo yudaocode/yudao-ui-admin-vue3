@@ -8,7 +8,7 @@ import {
   toConditionCaseHandle,
   type WorkflowCondition,
   type WorkflowConditionCase
-} from '../../../utils/node'
+} from '@/views/ai1/workflow/utils'
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowConditionNodeForm' })

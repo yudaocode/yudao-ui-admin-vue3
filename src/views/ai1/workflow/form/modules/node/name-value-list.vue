@@ -1,6 +1,6 @@
 <!-- AI 工作流：名称、值列表（HTTP 查询参数、请求头、表单字段，JS 代码的输入变量），值可以包含引用 -->
 <script setup lang="ts">
-import type { WorkflowNameValue } from '../../../utils/node'
+import type { WorkflowNameValue } from '@/views/ai1/workflow/utils'
 
 defineOptions({ name: 'AiWorkflowNameValueList' })
 

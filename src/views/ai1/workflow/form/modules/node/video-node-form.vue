@@ -16,7 +16,7 @@ import {
   VIDEO_ROLE_LABELS
 } from '@/views/ai1/utils'
 import { VideoParamsForm } from '@/views/ai1/creation/video/components'
-import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
+import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai1/workflow/utils'
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowVideoNodeForm' })

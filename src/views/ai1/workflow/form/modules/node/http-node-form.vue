@@ -4,7 +4,7 @@ import {
   WORKFLOW_HTTP_BODY_TYPES,
   WORKFLOW_HTTP_METHODS,
   type WorkflowNameValue
-} from '../../../utils/node'
+} from '@/views/ai1/workflow/utils'
 import NameValueList from './name-value-list.vue'
 import NodeReferenceTags from './node-reference-tags.vue'
 

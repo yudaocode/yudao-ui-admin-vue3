@@ -3,7 +3,7 @@
 import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK, type SpeechModel } from '@/views/ai1/utils'
-import { WORKFLOW_MEDIA_TIMEOUTS } from '../../../utils/node'
+import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai1/workflow/utils'
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowSpeechNodeForm' })
