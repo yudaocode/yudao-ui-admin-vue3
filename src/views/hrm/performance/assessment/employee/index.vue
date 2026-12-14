@@ -106,7 +106,7 @@ import { parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE } from '@/utils/constants'
 import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
-import { formatHrmPerformanceCycleType } from '@/views/hrm/utils/format'
+import { formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformanceAssessmentEmployee' })
 

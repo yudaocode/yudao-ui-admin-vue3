@@ -23,7 +23,7 @@ import { checkPermi } from '@/utils/permission'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsEntryAmount } from '@/views/fms/utils'
 import { UserSelect } from '@/views/system/user/components'
 
 import { buildVoucherListPrintHtml, FmsVoucherPrintForm } from '../components'
@@ -570,7 +570,7 @@ onMounted(() => {
             class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
           >
             <div v-for="entry in scope.row.entries" :key="entry.id">
-              {{ Number(entry.debitAmount) ? formatMoney(entry.debitAmount) : '' }}
+              {{ formatFmsEntryAmount(entry.debitAmount) }}
             </div>
           </div>
         </template>
@@ -581,7 +581,7 @@ onMounted(() => {
             class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
           >
             <div v-for="entry in scope.row.entries" :key="entry.id">
-              {{ Number(entry.creditAmount) ? formatMoney(entry.creditAmount) : '' }}
+              {{ formatFmsEntryAmount(entry.creditAmount) }}
             </div>
           </div>
         </template>

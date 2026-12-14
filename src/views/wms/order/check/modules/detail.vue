@@ -6,10 +6,10 @@ import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
 import { h } from 'vue'
 
 import { getCheckOrder } from '@/api/wms/order/check'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
@@ -17,7 +17,7 @@ import {
   roundPrice,
   sumPrice,
   sumQuantity
-} from '@/views/wms/utils/format'
+} from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsCheckOrderDetail' })
 
@@ -88,7 +88,7 @@ function getSummaries({ columns, data }: { columns: any[]; data: WmsCheckOrderDe
     if (column.property === 'differencePrice') {
       return renderLossText(
         sumPrice(data, (detail) => getDifferencePrice(detail)),
-        formatPrice
+        formatYuan
       )
     }
     return ''
@@ -135,14 +135,14 @@ defineExpose({ open })
           </span>
         </el-descriptions-item>
         <el-descriptions-item label="总金额">
-          {{ formatPrice(detailData.totalPrice) || '-' }}
+          {{ formatYuan(detailData.totalPrice) }}
         </el-descriptions-item>
         <el-descriptions-item label="实际金额">
-          {{ formatPrice(detailData.actualPrice) || '-' }}
+          {{ formatYuan(detailData.actualPrice) }}
         </el-descriptions-item>
         <el-descriptions-item label="实际盈亏金额">
           <span :class="getLossClass(getOrderDifferencePrice(detailData))">
-            {{ formatPrice(getOrderDifferencePrice(detailData)) || '-' }}
+            {{ formatYuan(getOrderDifferencePrice(detailData)) }}
           </span>
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
@@ -184,13 +184,13 @@ defineExpose({ open })
           <template #default="{ row }">{{ formatQuantity(row.quantity) || '-' }}</template>
         </el-table-column>
         <el-table-column align="right" label="单价(元)" prop="price" width="120">
-          <template #default="{ row }">{{ formatPrice(row.price) || '-' }}</template>
+          <template #default="{ row }">{{ formatYuan(row.price) }}</template>
         </el-table-column>
         <el-table-column align="right" label="实盘数量" prop="checkQuantity" width="120">
           <template #default="{ row }">{{ formatQuantity(row.checkQuantity) || '-' }}</template>
         </el-table-column>
         <el-table-column align="right" label="实际金额(元)" prop="actualPrice" width="140">
-          <template #default="{ row }">{{ formatPrice(getActualPrice(row)) || '-' }}</template>
+          <template #default="{ row }">{{ formatYuan(getActualPrice(row)) }}</template>
         </el-table-column>
         <el-table-column align="right" label="盈亏数量" prop="differenceQuantity" width="120">
           <template #default="{ row }">
@@ -202,7 +202,7 @@ defineExpose({ open })
         <el-table-column align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferencePrice(row))">{{
-              formatPrice(getDifferencePrice(row)) || '-'
+              formatYuan(getDifferencePrice(row))
             }}</span>
           </template>
         </el-table-column>

@@ -5,7 +5,7 @@ import { useClipboard } from '@vueuse/core'
 import { getDeviceMessagePage } from '@/api/iot/device/device'
 import { DICT_TYPE, IotDeviceMessageMethodEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { base64ToHex } from '@/views/iot/utils/raw'
+import { base64ToHex } from '@/views/iot/utils'
 
 const props = defineProps<{
   deviceId: number

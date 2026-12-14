@@ -2,6 +2,7 @@
 import type { PayOrderDetailsRespVO } from '@/api/pay/order'
 
 import { getOrderDetail } from '@/api/pay/order'
+import { formatFenToYuan, formatPercent } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -51,16 +52,22 @@ defineExpose({ open })
       </el-descriptions-item>
       <el-descriptions-item label="支付金额">
         <el-tag type="success" size="small">
-          ￥{{ (detailData.price! / 100.0).toFixed(2) }}
+          {{ detailData.price != null ? `￥${formatFenToYuan(detailData.price)}` : '' }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="手续费">
         <el-tag type="warning" size="small">
-          ￥{{ (detailData.channelFeePrice! / 100.0).toFixed(2) }}
+          {{
+            detailData.channelFeePrice != null
+              ? `￥${formatFenToYuan(detailData.channelFeePrice)}`
+              : ''
+          }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="手续费比例">
-        {{ detailData.channelFeeRate!.toFixed(2) }}%
+        {{
+          detailData.channelFeeRate != null ? `${formatPercent(detailData.channelFeeRate)}%` : ''
+        }}
       </el-descriptions-item>
       <el-descriptions-item label="支付时间">
         {{ formatDateTime(detailData.successTime) }}
@@ -96,7 +103,7 @@ defineExpose({ open })
       <el-descriptions-item label="渠道用户">{{ detailData.channelUserId }}</el-descriptions-item>
       <el-descriptions-item label="退款金额">
         <el-tag size="small" type="danger">
-          ￥{{ (detailData.refundPrice! / 100.0).toFixed(2) }}
+          {{ detailData.refundPrice != null ? `￥${formatFenToYuan(detailData.refundPrice)}` : '' }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="通知 URL">{{ detailData.notifyUrl }}</el-descriptions-item>

@@ -3,7 +3,7 @@
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
 import { getContractPageByBusiness, getContractPageByCustomer } from '@/api/crm/contract'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE, BizTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
@@ -106,7 +106,7 @@ watch(
         label="合同金额（元）"
         align="center"
         prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="开始时间"

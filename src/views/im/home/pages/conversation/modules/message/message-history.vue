@@ -5,14 +5,30 @@ import type {
   CardMessage,
   FaceMessage,
   MergeMessage
-} from '@/views/im/utils/message'
+} from '@/views/im/utils'
 import type { Message } from '@/views/im/home/types'
 import type { GroupMemberLite } from '../../../../components/group'
 import { compareId, isPositiveId } from '@/utils'
 
 import { computed, inject, ref, watch } from 'vue'
 import dayjs from 'dayjs'
-import { formatHistoryTime } from '@/views/im/utils/time'
+import {
+  formatHistoryTime,
+  isFriendChatTip,
+  isGroupNotification,
+  getClientConversationId,
+  getMemberDisplayName,
+  getSenderDisplayName,
+  getSenderRealNickname,
+  resolveFriendNotificationSegments,
+  resolveFriendNotificationText,
+  resolveGroupNotificationSegments,
+  buildFacePreviewText,
+  buildRecallTip,
+  buildRecallTipSegments,
+  parseMessage,
+  getCardLabelInfo
+} from '@/views/im/utils'
 
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -22,27 +38,9 @@ import { useMessageStore } from '../../../../store/message-store'
 import { useGroupStore } from '../../../../store/group-store'
 import { useFriendStore } from '../../../../store/friend-store'
 import { IM_MERGE_DETAIL_DIALOG_KEY } from './forward/keys'
-import {
-  getMemberDisplayName,
-  getSenderDisplayName,
-  getSenderRealNickname
-} from '@/views/im/utils/user'
-import {
-  resolveFriendNotificationSegments,
-  resolveFriendNotificationText,
-  resolveGroupNotificationSegments
-} from '@/views/im/utils/message'
-import {
-  buildFacePreviewText,
-  buildRecallTip,
-  buildRecallTipSegments
-} from '@/views/im/utils/conversation'
 import { useMessagePuller } from '@/views/im/home/composables/use-message-puller'
 import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
 import { ImConversationType, ImContentType } from '@/utils/constants'
-import { isFriendChatTip, isGroupNotification } from '@/views/im/utils/constants'
-import { parseMessage, getCardLabelInfo } from '@/views/im/utils/message'
-import { getClientConversationId } from '@/views/im/utils/db'
 import { UserAvatar } from '../../../../components/user'
 import { GroupMember } from '../../../../components/group'
 import MessageBubble from './message-bubble.vue'

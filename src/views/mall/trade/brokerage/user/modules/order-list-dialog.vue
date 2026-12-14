@@ -9,7 +9,7 @@ import type {
 import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
 import { DICT_TYPE, BrokerageRecordBizTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 /** 推广订单列表 */
@@ -137,7 +137,7 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column align="center" label="昵称" min-width="80px" prop="sourceUserNickname" />
         <el-table-column
-          :formatter="fenToYuanFormat"
+          :formatter="fenToYuanFormatter"
           align="center"
           label="佣金"
           min-width="100px"

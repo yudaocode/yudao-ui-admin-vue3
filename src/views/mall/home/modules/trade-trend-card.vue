@@ -6,7 +6,7 @@ import dayjs from 'dayjs'
 
 import { getOrderCountTrendComparison } from '@/api/mall/statistics/trade'
 import { CardTitle } from '@/components/card'
-import { fenToYuanNumber } from '@/utils'
+import { fenToYuan } from '@/utils'
 import { formatDate } from '@/utils/date'
 
 /** 交易量趋势 */
@@ -164,11 +164,11 @@ async function loadOrderCountTrendComparison(
   for (let item of list) {
     dates.push(item.value.date)
     if (series.length === 2) {
-      series[0].data.push(fenToYuanNumber(item?.value?.orderPayPrice || 0)) // 当前金额
+      series[0].data.push(fenToYuan(item?.value?.orderPayPrice || 0)) // 当前金额
       series[1].data.push(item?.value?.orderPayCount || 0) // 当前数量
     } else {
-      series[0].data.push(fenToYuanNumber(item?.reference?.orderPayPrice || 0)) // 对照金额
-      series[1].data.push(fenToYuanNumber(item?.value?.orderPayPrice || 0)) // 当前金额
+      series[0].data.push(fenToYuan(item?.reference?.orderPayPrice || 0)) // 对照金额
+      series[1].data.push(fenToYuan(item?.value?.orderPayPrice || 0)) // 当前金额
       series[2].data.push(item?.reference?.orderPayCount || 0) // 对照数量
       series[3].data.push(item?.value?.orderPayCount || 0) // 当前数量
     }

@@ -9,7 +9,7 @@ import {
   deleteReceivablePlan,
   getReceivablePlanPageByCustomer
 } from '@/api/crm/receivable/plan'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
 
 import ReceivablePlanForm from './form.vue'
@@ -119,7 +119,7 @@ watch(
         label="计划回款(元)"
         prop="price"
         width="120"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         :formatter="dateColumnFormatter"

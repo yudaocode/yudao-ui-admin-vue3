@@ -7,10 +7,12 @@ import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechVoiceLabel
-} from '@/views/ai1/utils/format'
+  getSpeechVoiceLabel,
+  canPlaySpeech,
+  downloadSpeech,
+  isSpeechRunning
+} from '@/views/ai1/utils'
 import { AiSpeechStatusEnum } from '@/utils/constants'
-import { canPlaySpeech, downloadSpeech, isSpeechRunning } from '@/views/ai1/utils/speech'
 
 defineOptions({ name: 'AiSpeechList' })
 

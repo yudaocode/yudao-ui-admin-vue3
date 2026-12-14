@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CardTarget } from '../../../utils/message'
+import type { CardTarget } from '../../../utils'
 import type { Conversation, FriendLite } from '../../types'
 import { computed, ref } from 'vue'
 import { Icon } from '@/components/icon'
@@ -15,11 +15,14 @@ import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { useMessageSender } from '../../composables/use-message-sender'
 import { ImConversationType, ImContentType } from '@/utils/constants'
-import { isGroupConversation } from '../../../utils/constants'
-import { getConversationKey } from '../../../utils/conversation'
-import { buildDefaultGroupName } from '../../../utils/group'
-import { serializeMessage } from '../../../utils/message'
-import { getGroupDisplayName, isGroupQuit } from '../../../utils/user'
+import {
+  isGroupConversation,
+  getConversationKey,
+  buildDefaultGroupName,
+  serializeMessage,
+  getGroupDisplayName,
+  isGroupQuit
+} from '../../../utils'
 
 defineOptions({ name: 'ImRecommendCardDialog' })
 

@@ -10,8 +10,7 @@ import {
   IotRuleSceneTriggerConditionParameterOperatorEnum,
   IotRuleSceneTriggerConditionTypeEnum
 } from '@/utils/constants'
-import { getConditionTypeOptions } from '@/views/iot/utils/constants'
-import { buildSubConditionRules } from '@/views/iot/utils/scene-rule'
+import { getConditionTypeOptions, buildSubConditionRules } from '@/views/iot/utils'
 
 import ValueInput from '../inputs/value-input.vue'
 import DeviceSelector from '../selectors/device-selector.vue'

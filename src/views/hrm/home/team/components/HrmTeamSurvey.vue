@@ -24,7 +24,7 @@ import {
   HrmTeamHomeAgeRangeType,
   HrmTeamHomeCompanyAgeRangeType
 } from '@/utils/constants'
-import { formatHrmAnalysisDictType, formatHrmAnalysisRangeType } from '@/views/hrm/utils/format'
+import { formatHrmAnalysisDictType, formatHrmAnalysisRangeType } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmTeamHomeSurvey' })
 

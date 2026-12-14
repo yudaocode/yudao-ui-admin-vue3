@@ -128,7 +128,7 @@ import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import * as TaskApi from '@/api/oa/task'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
-import { getTaskStatusProgress } from '@/views/oa/utils/format'
+import { getTaskStatusProgress } from '@/views/oa/utils'
 import OaTaskFeedbackForm from './OaTaskFeedbackForm.vue'
 
 defineOptions({ name: 'OaTaskDetail' })

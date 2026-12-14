@@ -30,7 +30,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateChannelListForm' })
 

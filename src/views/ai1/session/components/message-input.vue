@@ -1,7 +1,7 @@
 <!-- AI 会话的输入区：消息输入、会话模型、思考档位、联网搜索、附件、发送 / 停止 -->
 <script setup lang="ts">
 import { AiModelTypeEnum } from '@/utils/constants'
-import { getReasoningLevelLabel } from '@/views/ai1/utils/format'
+import { getReasoningLevelLabel } from '@/views/ai1/utils'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 import SessionFileUpload from './file-upload.vue'

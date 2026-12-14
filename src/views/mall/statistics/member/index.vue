@@ -19,7 +19,7 @@ import {
 import china from '@/assets/map/json/china.json'
 import { CardTitle, SummaryCard } from '@/components/card'
 import echarts from '@/plugins/echarts'
-import { stripAreaSuffix, fenToYuan, fenToYuanNumber, fenToYuanFormat } from '@/utils'
+import { stripAreaSuffix, formatFenToYuan, fenToYuan, fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -94,7 +94,7 @@ const areaChartOptions = reactive<EChartsOption>({
 会员数量：${params?.data?.userCount || 0}<br/>
 订单创建数量：${params?.data?.orderCreateUserCount || 0}<br/>
 订单支付数量：${params?.data?.orderPayUserCount || 0}<br/>
-订单支付金额：${fenToYuan(params?.data?.orderPayPrice || 0)}`
+订单支付金额：${formatFenToYuan(params?.data?.orderPayPrice || 0)}`
     }
   },
   visualMap: {
@@ -214,7 +214,7 @@ onMounted(async () => {
       <el-col v-loading="loading" :sm="6" :xs="12">
         <SummaryCard
           :decimals="2"
-          :value="fenToYuanNumber(summary?.rechargePrice || 0)"
+          :value="fenToYuan(summary?.rechargePrice || 0)"
           icon="fa-solid:money-check-alt"
           icon-bg-color="text-yellow-500"
           icon-color="bg-yellow-100"
@@ -225,7 +225,7 @@ onMounted(async () => {
       <el-col v-loading="loading" :sm="6" :xs="12">
         <SummaryCard
           :decimals="2"
-          :value="fenToYuanNumber(summary?.expensePrice || 0)"
+          :value="fenToYuan(summary?.expensePrice || 0)"
           icon="fa-solid:yen-sign"
           icon-bg-color="text-green-500"
           icon-color="bg-green-100"
@@ -287,7 +287,7 @@ onMounted(async () => {
                   sortable
                 />
                 <el-table-column
-                  :formatter="fenToYuanFormat"
+                  :formatter="fenToYuanFormatter"
                   align="center"
                   label="订单支付金额"
                   min-width="135"

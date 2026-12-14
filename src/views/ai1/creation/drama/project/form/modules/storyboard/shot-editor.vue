@@ -15,7 +15,7 @@ import {
   useDramaPreviousLastFrame
 } from '@/api/ai1/creation/drama/storyboard'
 import { isAiDramaRunning } from '@/utils/constants'
-import { getDramaStoryboardFrame, hasDramaArchive } from '@/views/ai1/utils/drama'
+import { getDramaStoryboardFrame, hasDramaArchive } from '@/views/ai1/utils'
 import { generateUUID } from '@/utils'
 
 import AssetImage from '../asset/asset-image.vue'

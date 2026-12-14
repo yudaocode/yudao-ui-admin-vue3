@@ -16,7 +16,7 @@ import {
 } from '@/api/erp/purchase/return'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 
 import PurchaseReturnItemForm from './item-form.vue'
 import PurchaseOrderReturnEnableList from './purchase-order-select.vue'
@@ -80,7 +80,7 @@ watch(
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =
       val.discountPercent != null
-        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
+        ? (multiplyAmount(totalPrice, percentToRatio(val.discountPercent)) ?? 0)
         : 0
     formData.value.discountPrice = discountPrice
     formData.value.totalPrice = totalPrice - discountPrice + val.otherPrice
@@ -285,11 +285,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="退款优惠" prop="discountPrice">
-            <el-input
-              disabled
-              v-model="formData.discountPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="formData.discountPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -297,7 +293,7 @@ defineExpose({ open })
             <el-input
               disabled
               :model-value="formData.totalPrice - formData.otherPrice"
-              :formatter="erpPriceInputFormatter"
+              :formatter="formatYuan"
             />
           </el-form-item>
         </el-col>
@@ -333,7 +329,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="应退金额" prop="totalPrice">
-            <el-input disabled v-model="formData.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
       </el-row>

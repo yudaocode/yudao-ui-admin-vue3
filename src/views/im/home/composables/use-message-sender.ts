@@ -1,8 +1,6 @@
-import type { QuoteMessage, TextMessage } from '../../utils/message'
-import type { DbClient } from '../../utils/db'
+import type { QuoteMessage, TextMessage, DbClient } from '../../utils'
 import type { Conversation, Message, MessageDO } from '../types'
 import { compareId } from '@/utils'
-import { maxImId } from '@/views/im/utils/pull'
 import { useConversationStore } from '../store/conversation-store'
 import { useMessageStore } from '../store/message-store'
 import {
@@ -17,10 +15,17 @@ import {
   recallGroupMessage as apiRecallGroupMessage
 } from '@/api/im/message/group'
 import { readChannelMessages as apiReadChannelMessages } from '@/api/im/message/channel'
-import { generateClientMessageId, serializeMessage, withQuotePayload } from '../../utils/message'
+import {
+  generateClientMessageId,
+  serializeMessage,
+  withQuotePayload,
+  MESSAGE_PRIVATE_READ_ENABLED,
+  MESSAGE_GROUP_READ_ENABLED,
+  getClientConversationId,
+  getDb,
+  maxImId
+} from '../../utils'
 import { ImContentType, ImMessageStatus, ImConversationType } from '@/utils/constants'
-import { MESSAGE_PRIVATE_READ_ENABLED, MESSAGE_GROUP_READ_ENABLED } from '../../utils/config'
-import { getClientConversationId, getDb } from '../../utils/db'
 
 /** 非文本消息的扩展选项（通用） */
 interface SendExtOptions {

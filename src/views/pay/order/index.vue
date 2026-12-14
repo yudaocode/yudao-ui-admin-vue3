@@ -5,6 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { PayOrderPageItemRespVO, PayOrderPageReqVO } from '@/api/pay/order'
 
 import { exportOrder, getOrderPage } from '@/api/pay/order'
+import { fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -199,17 +200,27 @@ onMounted(async () => {
         width="180"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="支付金额" align="center" prop="price" width="100">
-        <template #default="scope"> ￥{{ (scope.row.price! / 100).toFixed(2) }} </template>
-      </el-table-column>
-      <el-table-column label="退款金额" align="center" prop="refundPrice" width="100">
-        <template #default="scope"> ￥{{ (scope.row.refundPrice! / 100).toFixed(2) }} </template>
-      </el-table-column>
-      <el-table-column label="手续金额" align="center" prop="channelFeePrice" width="100">
-        <template #default="scope">
-          ￥{{ (scope.row.channelFeePrice! / 100).toFixed(2) }}
-        </template>
-      </el-table-column>
+      <el-table-column
+        label="支付金额"
+        align="center"
+        prop="price"
+        width="100"
+        :formatter="fenToYuanFormatter"
+      />
+      <el-table-column
+        label="退款金额"
+        align="center"
+        prop="refundPrice"
+        width="100"
+        :formatter="fenToYuanFormatter"
+      />
+      <el-table-column
+        label="手续金额"
+        align="center"
+        prop="channelFeePrice"
+        width="100"
+        :formatter="fenToYuanFormatter"
+      />
       <el-table-column label="订单号" align="left" width="300">
         <template #default="scope">
           <p class="order-font">

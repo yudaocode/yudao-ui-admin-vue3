@@ -4,7 +4,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 
 import { AiDramaStatusEnum } from '@/utils/constants'
-import { getVideoModelCapability } from '@/views/ai1/utils/video'
+import { getVideoModelCapability } from '@/views/ai1/utils'
 
 import {
   DRAMA_CANVAS_LABELS,

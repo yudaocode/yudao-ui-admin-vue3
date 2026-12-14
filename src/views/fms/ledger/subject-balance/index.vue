@@ -8,7 +8,7 @@ import { formatDate } from '@/utils/date'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_BALANCE_NODE_TYPE, FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
-import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
+import { buildPeriodFilename, formatFmsEntryAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsSubjectBalance' })
 
@@ -169,34 +169,50 @@ onMounted(() => {
       <el-table-column label="科目名称" prop="subjectName" min-width="150" />
       <el-table-column align="center" label="期初余额">
         <el-table-column align="right" label="借方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.openingDebitAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.openingDebitAmount)
+          }}</template>
         </el-table-column>
         <el-table-column align="right" label="贷方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.openingCreditAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.openingCreditAmount)
+          }}</template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="本期发生额">
         <el-table-column align="right" label="借方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.periodDebitAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.periodDebitAmount)
+          }}</template>
         </el-table-column>
         <el-table-column align="right" label="贷方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.periodCreditAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.periodCreditAmount)
+          }}</template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="本年累计发生额">
         <el-table-column align="right" label="借方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.yearDebitAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.yearDebitAmount)
+          }}</template>
         </el-table-column>
         <el-table-column align="right" label="贷方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.yearCreditAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.yearCreditAmount)
+          }}</template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="期末余额">
         <el-table-column align="right" label="借方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.endingDebitAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.endingDebitAmount)
+          }}</template>
         </el-table-column>
         <el-table-column align="right" label="贷方" width="125">
-          <template #default="scope">{{ formatMoney(scope.row.endingCreditAmount) }}</template>
+          <template #default="scope">{{
+            formatFmsEntryAmount(scope.row.endingCreditAmount)
+          }}</template>
         </el-table-column>
       </el-table-column>
     </el-table>

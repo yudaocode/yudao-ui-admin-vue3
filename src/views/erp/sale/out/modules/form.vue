@@ -12,7 +12,7 @@ import { getAccountSimpleList } from '@/api/erp/finance/account'
 import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { createSaleOut, getSaleOut, updateSaleOut } from '@/api/erp/sale/out'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 
 import SaleOutItemForm from './item-form.vue'
 import SaleOrderOutEnableList from './sale-order-select.vue'
@@ -73,7 +73,7 @@ watch(
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =
       val.discountPercent != null
-        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
+        ? (multiplyAmount(totalPrice, percentToRatio(val.discountPercent)) ?? 0)
         : 0
     formData.value.discountPrice = discountPrice
     formData.value.totalPrice = totalPrice - discountPrice + val.otherPrice
@@ -295,11 +295,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="收款优惠" prop="discountPrice">
-            <el-input
-              disabled
-              v-model="formData.discountPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="formData.discountPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -307,7 +303,7 @@ defineExpose({ open })
             <el-input
               disabled
               :model-value="formData.totalPrice - formData.otherPrice"
-              :formatter="erpPriceInputFormatter"
+              :formatter="formatYuan"
             />
           </el-form-item>
         </el-col>
@@ -343,7 +339,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="应收金额">
-            <el-input disabled v-model="formData.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
       </el-row>

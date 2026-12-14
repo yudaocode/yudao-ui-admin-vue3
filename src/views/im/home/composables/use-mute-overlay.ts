@@ -5,7 +5,7 @@ import { getCurrentUserId } from '@/utils/auth'
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'
 import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'
-import { isGroupQuit } from '../../utils/user'
+import { isGroupQuit } from '../../utils'
 
 export type MuteOverlayInfo = { text: string; icon: string }
 

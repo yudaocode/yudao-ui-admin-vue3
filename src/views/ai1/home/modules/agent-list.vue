@@ -2,7 +2,7 @@
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 
-import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai1/utils/format'
+import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai1/utils'
 
 import { getAvatarStyle } from '../utils'
 

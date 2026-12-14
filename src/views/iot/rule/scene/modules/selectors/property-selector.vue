@@ -20,7 +20,7 @@ import {
   getDataTypeName,
   getDataTypeTagType,
   THING_MODEL_GROUP_LABELS
-} from '@/views/iot/utils/constants'
+} from '@/views/iot/utils'
 
 /** 属性选择器组件 */
 defineOptions({ name: 'PropertySelector' })

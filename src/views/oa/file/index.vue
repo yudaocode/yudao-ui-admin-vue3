@@ -274,7 +274,7 @@ import OaFilePreview from './OaFilePreview.vue'
 import OaFilePermissionList from './OaFilePermissionList.vue'
 import OaFileStorage from './OaFileStorage.vue'
 import OaFileUpload from './OaFileUpload.vue'
-import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils/constants'
+import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
 
 import { downloadFileFromBlobPart } from '@/utils/download'
 

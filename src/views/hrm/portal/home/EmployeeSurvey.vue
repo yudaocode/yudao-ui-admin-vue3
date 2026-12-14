@@ -72,7 +72,7 @@
 import dayjs from 'dayjs'
 import type { HrmPortalEmployeeVO } from '@/api/hrm/portal/employee'
 import type { SalarySlipUnreadSummaryVO } from '@/api/hrm/portal/salary/slip'
-import { formatHrmDate } from '@/views/hrm/utils/format'
+import { formatHrmDate } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalEmployeeSurvey' })
 

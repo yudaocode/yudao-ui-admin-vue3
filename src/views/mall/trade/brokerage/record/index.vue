@@ -10,7 +10,7 @@ import type {
 import { getBrokerageRecordPage } from '@/api/mall/trade/brokerage/record'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'TradeBrokerageRecord' })
@@ -145,7 +145,7 @@ onMounted(() => {
         align="center"
         prop="price"
         min-width="60"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column label="说明" align="center" prop="description" min-width="120" />
       <el-table-column label="状态" align="center" prop="status" min-width="85">

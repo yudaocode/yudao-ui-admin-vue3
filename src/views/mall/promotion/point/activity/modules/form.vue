@@ -19,7 +19,7 @@ import {
   updatePointActivity
 } from '@/api/mall/promotion/point'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
@@ -119,7 +119,7 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.price = fenToYuanString(product.price) as any
+        product.price = fenToYuan(product.price)
       }
       config = product || config
     }

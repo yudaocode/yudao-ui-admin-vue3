@@ -14,7 +14,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { treeToList } from '@/utils/tree'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsReportFormulaForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -190,7 +190,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
       const amount = Number(item[field] || 0)
       return result + (item.operator === '-' ? -amount : amount)
     }, 0)
-    return formatMoney(total)
+    return formatFmsAmount(total)
   })
 }
 
@@ -248,16 +248,16 @@ defineExpose({ open })
           <template #default="scope">{{ getRuleName(scope.row.rules) }}</template>
         </el-table-column>
         <el-table-column v-if="formulaType === 'balance'" label="期末数" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.closingAmount) }}</template>
+          <template #default="scope">{{ formatFmsAmount(scope.row.closingAmount) }}</template>
         </el-table-column>
         <el-table-column v-if="formulaType === 'balance'" label="年初数" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.openingAmount) }}</template>
+          <template #default="scope">{{ formatFmsAmount(scope.row.openingAmount) }}</template>
         </el-table-column>
         <el-table-column v-if="formulaType !== 'balance'" label="本期金额" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.currentAmount) }}</template>
+          <template #default="scope">{{ formatFmsAmount(scope.row.currentAmount) }}</template>
         </el-table-column>
         <el-table-column v-if="formulaType !== 'balance'" label="本年累计金额" align="right">
-          <template #default="scope">{{ formatMoney(scope.row.yearAmount) }}</template>
+          <template #default="scope">{{ formatFmsAmount(scope.row.yearAmount) }}</template>
         </el-table-column>
         <el-table-column label="操作" width="80" align="center">
           <template #default="scope">

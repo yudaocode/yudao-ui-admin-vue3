@@ -13,7 +13,7 @@ import { ElTable } from 'element-plus'
 import { getCategoryList } from '@/api/mall/product/category'
 import { getSpuDetail, getSpuPage } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/image-viewer'
-import { fenToYuanFixed2, fenToYuanString } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 import { getPropertyList, SkuList } from '@/views/mall/product/spu/components'
@@ -133,11 +133,11 @@ async function expandChange(row: ProductSpuRespVO, expandedRows?: ProductSpuResp
   // 获取 SPU 详情
   const res = (await getSpuDetail(row.id as number)) as ProductSpuRespVO
   res.skus?.forEach((item: any) => {
-    item.price = fenToYuanFixed2(item.price)
-    item.marketPrice = fenToYuanFixed2(item.marketPrice)
-    item.costPrice = fenToYuanFixed2(item.costPrice)
-    item.firstBrokeragePrice = fenToYuanFixed2(item.firstBrokeragePrice)
-    item.secondBrokeragePrice = fenToYuanFixed2(item.secondBrokeragePrice)
+    item.price = formatFenToYuan(item.price)
+    item.marketPrice = formatFenToYuan(item.marketPrice)
+    item.costPrice = formatFenToYuan(item.costPrice)
+    item.firstBrokeragePrice = formatFenToYuan(item.firstBrokeragePrice)
+    item.secondBrokeragePrice = formatFenToYuan(item.secondBrokeragePrice)
   })
   propertyList.value = getPropertyList(res)
   spuData.value = res
@@ -307,7 +307,7 @@ onMounted(async () => {
         />
         <el-table-column align="center" label="商品售价" min-width="90" prop="price">
           <template #default="{ row }">
-            {{ fenToYuanString(row.price) }}
+            {{ formatFenToYuan(row.price) }}
           </template>
         </el-table-column>
         <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />

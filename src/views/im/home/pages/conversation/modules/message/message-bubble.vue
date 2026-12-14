@@ -9,16 +9,20 @@ import type {
   MergeMessage,
   TextMessage,
   VideoMessage
-} from '@/views/im/utils/message'
+} from '@/views/im/utils'
 import { computed, onBeforeUnmount } from 'vue'
 import { Icon } from '@/components/icon'
 import { formatFileSize } from '@/utils/file'
 import { formatSeconds } from '@/utils/date'
 
 import { ImContentType } from '@/utils/constants'
-import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
-import { parseMessage, parseTextSegments, getFileIconInfo } from '@/views/im/utils/message'
-import { summarizeMessageContent } from '@/views/im/utils/conversation'
+import {
+  MESSAGE_MERGE_PREVIEW_LINES,
+  parseMessage,
+  parseTextSegments,
+  getFileIconInfo,
+  summarizeMessageContent
+} from '@/views/im/utils'
 import { openSafeUrl } from '@/utils/url'
 import { CardBubble } from '@/views/im/home/components/card'
 import TipSegments from './tip-segments.vue'

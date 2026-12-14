@@ -14,7 +14,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 
 import BargainActivityForm from './modules/form.vue'
 
@@ -172,13 +172,13 @@ onMounted(async () => {
         label="起始价格"
         prop="bargainFirstPrice"
         min-width="100"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column
         label="砍价底价"
         prop="bargainMinPrice"
         min-width="100"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column label="总砍价人数" prop="recordUserCount" min-width="100" />
       <el-table-column label="成功砍价人数" prop="recordSuccessUserCount" min-width="110" />

@@ -6,7 +6,7 @@ import type { IotThingModelPageReqVO, IotThingModelRespVO } from '@/api/iot/thin
 import { deleteThingModel, getThingModelPage } from '@/api/iot/thing-model'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { getDataTypeOptionsLabel, IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
+import { getDataTypeOptionsLabel, IOT_PROVIDE_KEY } from '@/views/iot/utils'
 
 import { DataDefinition } from './components'
 import ThingModelForm from './modules/form.vue'

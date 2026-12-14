@@ -90,7 +90,7 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceConfirmationResult
 } from '@/utils/constants'
-import { formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
+import { formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceHandleForm' })
 

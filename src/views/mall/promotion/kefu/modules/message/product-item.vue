@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 
 defineOptions({ name: 'ProductItem' })
 defineProps({
@@ -59,7 +59,7 @@ function openDetail(spuId: number) {
         <span>销量: {{ salesCount || 0 }}</span>
       </div>
       <div class="flex justify-between items-center">
-        <span class="price">￥{{ fenToYuan(price) }}</span>
+        <span class="price">￥{{ formatFenToYuan(price) }}</span>
         <el-button size="small" text type="primary">详情</el-button>
       </div>
     </div>

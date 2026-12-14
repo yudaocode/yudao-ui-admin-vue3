@@ -8,7 +8,7 @@ import type {
   MergeMessage,
   TextMessage,
   VideoMessage
-} from '@/views/im/utils/message'
+} from '@/views/im/utils'
 
 import { computed } from 'vue'
 
@@ -19,16 +19,19 @@ import { formatFileSize } from '@/utils/file'
 import { formatSeconds } from '@/utils/date'
 import { openSafeUrl } from '@/utils/url'
 import { CardLineLabel } from '@/views/im/home/components/card'
-import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
-import { isFriendChatTip, isGroupNotification, isRtcCallTip } from '@/views/im/utils/constants'
-import { buildFacePreviewText, summarizeMessageContent } from '@/views/im/utils/conversation'
 import {
+  MESSAGE_MERGE_PREVIEW_LINES,
+  isFriendChatTip,
+  isGroupNotification,
+  isRtcCallTip,
+  buildFacePreviewText,
+  summarizeMessageContent,
   getFileIconInfo,
   parseMessage,
   parseRtcCallPayload,
   resolveFriendNotificationText,
   resolveGroupNotificationText
-} from '@/views/im/utils/message'
+} from '@/views/im/utils'
 
 defineOptions({ name: 'ImMessageContentPreview' })
 

@@ -9,7 +9,7 @@ import { PerformanceConfigObjectTypeEnum, BizTypeEnum } from '@/utils/constants'
 import { deletePerformanceConfig, getPerformanceConfigPage } from '@/api/crm/performance/config'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
 
@@ -260,14 +260,14 @@ onMounted(async () => {
         :label="item.label"
         align="right"
         :prop="item.prop"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         width="120"
       />
       <el-table-column
         label="年度目标"
         align="right"
         prop="yearTargetPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         width="140"
       />
       <el-table-column

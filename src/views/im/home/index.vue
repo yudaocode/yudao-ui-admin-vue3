@@ -22,9 +22,13 @@ import { useMessagePuller } from './composables/use-message-puller'
 import { useMessageSender } from './composables/use-message-sender'
 import { useVoicePlayer } from './composables/use-voice-player'
 import { ImConversationType } from '@/utils/constants'
-import { closeDb, initDb, StorageKeys } from '../utils/db'
-import { clearMessageSyncState } from '../utils/message-sync'
-import { clearResourceRequests } from '../utils/resource-request'
+import {
+  closeDb,
+  initDb,
+  StorageKeys,
+  clearMessageSyncState,
+  clearResourceRequests
+} from '../utils'
 import { UserInfoCard } from './components/user'
 import { GroupInfoCard } from './components/group'
 import { RtcCallContainer } from './components/rtc'

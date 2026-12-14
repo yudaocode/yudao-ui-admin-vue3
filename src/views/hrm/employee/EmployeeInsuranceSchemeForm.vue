@@ -23,7 +23,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import * as InsuranceEmployeeInfoApi from '@/api/hrm/insurance/employee-info'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeInsuranceSchemeForm' })
 

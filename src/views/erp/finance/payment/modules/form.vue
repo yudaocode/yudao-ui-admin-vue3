@@ -15,7 +15,7 @@ import {
 } from '@/api/erp/finance/payment'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 
 import FinancePaymentItemForm from './item-form.vue'
 
@@ -253,7 +253,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="合计付款" prop="totalPrice">
-            <el-input disabled v-model="formData.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -269,11 +269,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="实际付款">
-            <el-input
-              disabled
-              v-model="formData.paymentPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="formData.paymentPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
       </el-row>

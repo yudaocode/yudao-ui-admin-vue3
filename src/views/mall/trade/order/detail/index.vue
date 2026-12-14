@@ -8,7 +8,7 @@ import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderDetail, getOrderExpressTrackList, pickUpOrderById } from '@/api/mall/trade/order'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { fenToYuan, parseId } from '@/utils'
+import { formatFenToYuan, parseId } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
@@ -224,11 +224,11 @@ onMounted(async () => {
                 </template>
               </el-table-column>
               <el-table-column label="商品原价" prop="price" width="150">
-                <template #default="{ row }">{{ fenToYuan(row.price) }}元</template>
+                <template #default="{ row }">{{ formatFenToYuan(row.price) }}元</template>
               </el-table-column>
               <el-table-column label="数量" prop="count" width="100" />
               <el-table-column label="合计" prop="payPrice" width="150">
-                <template #default="{ row }">{{ fenToYuan(row.payPrice) }}元</template>
+                <template #default="{ row }">{{ formatFenToYuan(row.payPrice) }}元</template>
               </el-table-column>
               <el-table-column label="售后状态" prop="afterSaleStatus" width="120">
                 <template #default="{ row }">
@@ -247,36 +247,36 @@ onMounted(async () => {
     <el-descriptions :column="4">
       <!-- 第一层 -->
       <el-descriptions-item label="商品总额: ">
-        {{ fenToYuan(detailData.totalPrice!) }} 元
+        {{ formatFenToYuan(detailData.totalPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item label="运费金额: ">
-        {{ fenToYuan(detailData.deliveryPrice!) }} 元
+        {{ formatFenToYuan(detailData.deliveryPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item label="订单调价: ">
-        {{ fenToYuan(detailData.adjustPrice!) }} 元
+        {{ formatFenToYuan(detailData.adjustPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item v-for="item in 1" :key="item" label-class-name="no-colon" />
       <!-- 第二层 -->
       <el-descriptions-item>
         <template #label><span style="color: red">优惠劵优惠: </span></template>
-        {{ fenToYuan(detailData.couponPrice!) }} 元
+        {{ formatFenToYuan(detailData.couponPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><span style="color: red">VIP 优惠: </span></template>
-        {{ fenToYuan(detailData.vipPrice!) }} 元
+        {{ formatFenToYuan(detailData.vipPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><span style="color: red">活动优惠: </span></template>
-        {{ fenToYuan(detailData.discountPrice!) }} 元
+        {{ formatFenToYuan(detailData.discountPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><span style="color: red">积分抵扣: </span></template>
-        {{ fenToYuan(detailData.pointPrice!) }} 元
+        {{ formatFenToYuan(detailData.pointPrice!) }} 元
       </el-descriptions-item>
       <!-- 第三层 -->
       <el-descriptions-item v-for="item in 3" :key="item" label-class-name="no-colon" />
       <el-descriptions-item label="应付金额: ">
-        {{ fenToYuan(detailData.payPrice!) }} 元
+        {{ formatFenToYuan(detailData.payPrice!) }} 元
       </el-descriptions-item>
     </el-descriptions>
 

@@ -13,7 +13,7 @@ import {
 } from '@/api/mall/statistics/product'
 import { CardTitle, SummaryCard } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
-import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
+import { calculateRelativeRate, fenToYuan } from '@/utils'
 import download from '@/utils/download'
 import * as DateUtil from '@/utils/date'
 
@@ -143,8 +143,8 @@ async function loadProductStatisticsList() {
   const list: ProductStatisticsRespVO[] = await getProductStatisticsList({ times })
   // 处理数据
   for (let item of list) {
-    item.orderPayPrice = fenToYuanNumber(item.orderPayPrice)
-    item.afterSaleRefundPrice = fenToYuanNumber(item.afterSaleRefundPrice)
+    item.orderPayPrice = fenToYuan(item.orderPayPrice)
+    item.afterSaleRefundPrice = fenToYuan(item.afterSaleRefundPrice)
   }
   // 更新 Echarts 数据
   if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
@@ -252,7 +252,7 @@ async function handleExport() {
           icon-bg-color="text-green-500"
           prefix="￥"
           :decimals="2"
-          :value="fenToYuanNumber(trendSummary?.value?.orderPayPrice || 0)"
+          :value="fenToYuan(trendSummary?.value?.orderPayPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.orderPayPrice,
@@ -288,7 +288,7 @@ async function handleExport() {
           icon-bg-color="text-yellow-500"
           prefix="￥"
           :decimals="2"
-          :value="fenToYuanNumber(trendSummary?.value?.afterSaleRefundPrice || 0)"
+          :value="fenToYuan(trendSummary?.value?.afterSaleRefundPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.afterSaleRefundPrice,

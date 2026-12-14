@@ -15,6 +15,7 @@ import {
   OrderStatusEnum,
   OrderUpdateStatusList
 } from '@/utils/constants'
+import { formatYuan } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
@@ -22,12 +23,11 @@ import { UserSelectV2 } from '@/views/system/user/components'
 import { MerchantSelect } from '@/views/wms/md/merchant/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
-  formatPrice,
   formatQuantity,
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION
-} from '@/views/wms/utils/format'
+} from '@/views/wms/utils'
 
 import ReceiptOrderDetail from './modules/detail.vue'
 import ReceiptOrderForm from './modules/form.vue'
@@ -471,12 +471,12 @@ onMounted(handleRefresh)
             </el-table-column>
             <el-table-column align="right" label="单价(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(detailScope.row.price) || '-' }}
+                {{ formatYuan(detailScope.row.price) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="金额(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(getDetailTotalPrice(detailScope.row)) || '-' }}
+                {{ formatYuan(getDetailTotalPrice(detailScope.row)) }}
               </template>
             </el-table-column>
           </el-table>
@@ -538,7 +538,7 @@ onMounted(handleRefresh)
           </div>
           <div class="flex items-center justify-between">
             <span>金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
       </el-table-column>

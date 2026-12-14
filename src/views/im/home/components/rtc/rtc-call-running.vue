@@ -4,7 +4,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { Icon } from '@/components/icon'
 import UserAvatar from '../user/user-avatar.vue'
 import RtcCallParticipantTile from './rtc-call-participant-tile.vue'
-import { formatCallDuration } from '@/views/im/utils/time'
+import { formatCallDuration } from '@/views/im/utils'
 import { useMediaStreamElement } from '../../composables/use-media-stream-element'
 
 const props = defineProps<{

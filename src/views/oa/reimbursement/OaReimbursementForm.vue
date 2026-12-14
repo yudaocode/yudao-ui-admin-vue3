@@ -135,6 +135,7 @@
 import * as ReimbursementApi from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
+import { formatFenToYuan, yuanToFen } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -158,13 +159,13 @@ const formRules = reactive<FormRules>({
 })
 const formRef = ref()
 
-const totalPrice = computed(
-  () =>
-    (formData.value.items || []).reduce(
-      (total, item) => total + Math.round((item.price || 0) * 100),
-      0
-    ) / 100
-)
+const totalPrice = computed(() => {
+  const totalFen = (formData.value.items || []).reduce(
+    (total, item) => total + yuanToFen(item.price ?? 0),
+    0
+  )
+  return formatFenToYuan(totalFen)
+})
 const invoiceCount = computed(() =>
   (formData.value.items || []).reduce((total, item) => total + (item.invoiceCount || 0), 0)
 )

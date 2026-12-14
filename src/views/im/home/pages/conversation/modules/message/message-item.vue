@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CardMessage, MentionCandidate, TextMessage } from '@/views/im/utils/message'
+import type { CardMessage, MentionCandidate, TextMessage } from '@/views/im/utils'
 import type { Message } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
 import { computed, inject } from 'vue'
@@ -22,44 +22,36 @@ import {
   isGroupNotification,
   isMediaMessageType,
   isNormalMessage,
-  isRtcCallTip
-} from '@/views/im/utils/constants'
-import {
+  isRtcCallTip,
   MESSAGE_TIME_TIP_GAP_MS,
   MESSAGE_RECALL_WINDOW_MS,
   MESSAGE_PRIVATE_READ_ENABLED,
-  MESSAGE_GROUP_READ_ENABLED
-} from '@/views/im/utils/config'
-import { pinGroupMessage as apiPinGroupMessage, cancelMuteMember } from '@/api/im/group'
-import { removeGroupMember } from '@/api/im/group/member'
-import {
+  MESSAGE_GROUP_READ_ENABLED,
+  formatTimeTip,
   buildQuoteFromMessage,
   extractAddableFace,
   getQuoteFromMessage,
-  parseMessage
-} from '@/views/im/utils/message'
-import { buildRecallTipSegments } from '@/views/im/utils/conversation'
-import { formatTimeTip } from '@/views/im/utils/time'
+  parseMessage,
+  buildRecallTipSegments,
+  getMemberDisplayName,
+  getMentionCandidates,
+  getSenderDisplayName,
+  getSenderRealNickname,
+  isGroupQuit,
+  resolveFriendNotificationSegments,
+  resolveGroupNotificationSegments,
+  resolveRtcCallTipSegments,
+  resolveRtcCallPrivateBubbleText,
+  parseRtcCallPayload
+} from '@/views/im/utils'
+import { pinGroupMessage as apiPinGroupMessage, cancelMuteMember } from '@/api/im/group'
+import { removeGroupMember } from '@/api/im/group/member'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useGroupStore } from '../../../../store/group-store'
 import { useFriendStore } from '../../../../store/friend-store'
 import { useFaceStore } from '../../../../store/face-store'
-import {
-  getMemberDisplayName,
-  getMentionCandidates,
-  getSenderDisplayName,
-  getSenderRealNickname,
-  isGroupQuit
-} from '@/views/im/utils/user'
-import {
-  resolveFriendNotificationSegments,
-  resolveGroupNotificationSegments,
-  resolveRtcCallTipSegments,
-  resolveRtcCallPrivateBubbleText,
-  parseRtcCallPayload
-} from '@/views/im/utils/message'
 import { useImUiStore } from '../../../../store/ui-store'
 import { useMessageStore } from '../../../../store/message-store'
 import { useMessageSender } from '../../../../composables/use-message-sender'

@@ -5,7 +5,7 @@ import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { CrmBusinessPageReqVO, CrmBusinessRespVO } from '@/api/crm/business'
 
 import { deleteBusiness, exportBusiness, getBusinessPage } from '@/api/crm/business'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
@@ -191,7 +191,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         align="center"
         label="商机金额（元）"
         prop="totalPrice"

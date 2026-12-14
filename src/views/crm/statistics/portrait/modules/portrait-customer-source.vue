@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/portrait'
 
 import { getCustomerSource } from '@/api/crm/statistics/portrait'
-import { erpCalculatePercentage, getSumValue, isEmpty } from '@/utils'
+import { formatRatioAsPercent, getSumValue, isEmpty } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 
@@ -155,9 +155,8 @@ function calculateProportion(sourceList: CrmStatisticCustomerSourceRespVO[]) {
   const sumDealCount = getSumValue(list.map((item) => item.dealCount))
   list.forEach((item) => {
     item.sourcePortion =
-      item.customerCount === 0 ? 0 : erpCalculatePercentage(item.customerCount, sumCustomerCount)
-    item.dealPortion =
-      item.dealCount === 0 ? 0 : erpCalculatePercentage(item.dealCount, sumDealCount)
+      item.customerCount === 0 ? 0 : formatRatioAsPercent(item.customerCount, sumCustomerCount)
+    item.dealPortion = item.dealCount === 0 ? 0 : formatRatioAsPercent(item.dealCount, sumDealCount)
   })
 }
 

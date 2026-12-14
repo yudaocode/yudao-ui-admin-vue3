@@ -107,7 +107,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, getDateRangeFromArray } from '@/utils/date'
 import * as AttendanceHolidayApi from '@/api/hrm/attendance/holiday'
-import { formatHrmDate } from '@/views/hrm/utils/format'
+import { formatHrmDate } from '@/views/hrm/utils'
 import AttendanceHolidayForm from './AttendanceHolidayForm.vue'
 
 /** 考勤节假日列表 */

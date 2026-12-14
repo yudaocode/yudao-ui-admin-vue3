@@ -172,7 +172,7 @@ import {
   HrmPerformancePlanStatus
 } from '@/utils/constants'
 import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
-import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils/format'
+import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 import { PerformanceProcessRecordTimeline } from '../components'
 
 defineOptions({ name: 'HrmPerformanceAssessmentDetail' })

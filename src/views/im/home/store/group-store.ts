@@ -26,13 +26,6 @@ import {
   ImMessageStatus
 } from '@/utils/constants'
 import { getClientConversationId, getDb, initDb } from '../../utils/db'
-import { getGroupDisplayName } from '../../utils/user'
-import {
-  isResourceRequestPending,
-  ResourceRequestKey,
-  ResourceRequestMode,
-  runResourceRequest
-} from '../../utils/resource-request'
 import {
   enqueueConversationWrite,
   enqueueConversationWrites,
@@ -40,6 +33,13 @@ import {
   markRelationTerminated,
   reopenRelation
 } from '../../utils/message-sync'
+import {
+  isResourceRequestPending,
+  ResourceRequestKey,
+  ResourceRequestMode,
+  runResourceRequest
+} from '../../utils/resource-request'
+import { getGroupDisplayName } from '../../utils/user'
 
 /** 在群列表拉取期间合并一次群事件尾随刷新 */
 function queueGroupListRefreshAfterPending(fetch: () => Promise<unknown>): void {

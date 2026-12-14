@@ -6,7 +6,7 @@ import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
 import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiMusicManager' })

@@ -17,7 +17,7 @@ import {
   updateWarehouseDefaultStatus
 } from '@/api/erp/stock/warehouse'
 import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -195,13 +195,13 @@ onMounted(handleQuery)
         label="仓储费"
         align="center"
         prop="warehousePrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="搬运费"
         align="center"
         prop="truckagePrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="负责人" align="center" prop="principal" />
       <el-table-column label="备注" align="center" prop="remark" />

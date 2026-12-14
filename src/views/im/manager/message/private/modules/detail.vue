@@ -3,8 +3,7 @@ import type { ImPrivateMessageManagerRespVO } from '@/api/im/manager/message/pri
 
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils/config'
-import { formatJson } from '@/views/im/utils/message'
+import { MESSAGE_PRIVATE_READ_ENABLED, formatJson } from '@/views/im/utils'
 
 import { MessageContentPreview } from '../../components'
 

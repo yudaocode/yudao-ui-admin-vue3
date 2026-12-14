@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmReceivableRespVO } from '@/api/crm/receivable'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
 const { receivable } = defineProps<{ receivable: CrmReceivableRespVO }>()
@@ -30,13 +30,13 @@ const { receivable } = defineProps<{ receivable: CrmReceivableRespVO }>()
         {{ receivable.customerName }}
       </el-descriptions-item>
       <el-descriptions-item label="合同金额">
-        {{ erpPriceInputFormatter(receivable.contract?.totalPrice) }}
+        {{ formatYuan(receivable.contract?.totalPrice) }}
       </el-descriptions-item>
       <el-descriptions-item label="回款日期">
         {{ formatDateTime(receivable.returnTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="回款金额">
-        {{ erpPriceInputFormatter(receivable.price) }}
+        {{ formatYuan(receivable.price) }}
       </el-descriptions-item>
       <el-descriptions-item label="负责人">
         {{ receivable.ownerUserName }}

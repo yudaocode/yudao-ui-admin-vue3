@@ -8,11 +8,7 @@ import type {
 import { composeDramaProject } from '@/api/ai1/creation/drama/project'
 import { createDramaAudio } from '@/api/ai1/creation/drama/asset'
 import { AiDramaAudioTypeEnum, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
-import {
-  DRAMA_ASPECT_RATIOS,
-  DRAMA_TRANSITION_NONE,
-  DRAMA_TRANSITIONS
-} from '@/views/ai1/utils/drama'
+import { DRAMA_ASPECT_RATIOS, DRAMA_TRANSITION_NONE, DRAMA_TRANSITIONS } from '@/views/ai1/utils'
 
 import AudioGenerateForm from './audio-generate-form.vue'
 

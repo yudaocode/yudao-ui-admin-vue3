@@ -4,7 +4,7 @@ import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
 import { getProductStatisticsRankPage } from '@/api/mall/statistics/product'
 import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
-import { buildSortingField, fenToYuanFormat } from '@/utils'
+import { buildSortingField, fenToYuanFormatter } from '@/utils'
 
 /** 商品排行 */
 defineOptions({ name: 'ProductRank' })
@@ -88,7 +88,7 @@ onMounted(async () => {
         prop="orderPayPrice"
         min-width="105"
         sortable="custom"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column label="收藏数" prop="favoriteCount" min-width="90" sortable="custom" />
       <el-table-column

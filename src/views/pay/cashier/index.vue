@@ -11,7 +11,7 @@ import { Qrcode } from '@/components/qrcode'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils'
+import { formatFenToYuan, parseId } from '@/utils'
 
 // 导入图标
 import svg_alipay_pc from '@/assets/svgs/pay/icon/alipay_pc.svg'
@@ -373,7 +373,7 @@ onBeforeUnmount(() => {
       <el-descriptions-item label="商品标题">{{ payOrder.subject }}</el-descriptions-item>
       <el-descriptions-item label="商品内容">{{ payOrder.body }}</el-descriptions-item>
       <el-descriptions-item label="支付金额">
-        ￥{{ (payOrder.price / 100.0).toFixed(2) }}
+        ￥{{ formatFenToYuan(payOrder.price) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
         {{ formatDateTime(payOrder.createTime) }}

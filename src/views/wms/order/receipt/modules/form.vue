@@ -24,9 +24,9 @@ import {
   formatSumQuantity,
   multiplyPrice,
   PRICE_PRECISION,
-  QUANTITY_PRECISION
-} from '@/views/wms/utils/format'
-import { generateOrderNo } from '@/views/wms/utils/order'
+  QUANTITY_PRECISION,
+  generateOrderNo
+} from '@/views/wms/utils'
 
 type ReceiptOrderFormDetail = WmsReceiptOrderDetailRespVO
 type ReceiptOrderFormData = Omit<Partial<WmsReceiptOrderRespVO>, 'details'> & {

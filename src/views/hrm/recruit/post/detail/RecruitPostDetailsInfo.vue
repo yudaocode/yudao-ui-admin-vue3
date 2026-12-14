@@ -102,7 +102,7 @@
 import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import * as RecruitPostApi from '@/api/hrm/recruit/post'
-import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils/format'
+import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitPostDetailsInfo' })
 

@@ -6,7 +6,7 @@ import { deleteCurrency, getCurrencyList } from '@/api/fms/config/currency'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { formatExchangeRate } from '@/views/fms/utils/format'
+import { formatExchangeRate } from '@/views/fms/utils'
 
 import FmsCurrencyForm from './modules/form.vue'
 

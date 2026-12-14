@@ -7,8 +7,7 @@ import { useMessage } from '@/hooks/web/useMessage'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useMessageStore } from '@/views/im/home/store/message-store'
 import { useMessageMultiSelect } from '@/views/im/home/composables/use-message-multi-select'
-import { ImForwardMode, isNormalMessage } from '@/views/im/utils/constants'
-import { getClientConversationId } from '@/views/im/utils/db'
+import { ImForwardMode, isNormalMessage, getClientConversationId } from '@/views/im/utils'
 import { IM_FORWARD_DIALOG_KEY } from '../message/forward/keys'
 
 defineOptions({ name: 'ImMessageMultiSelectBar' })

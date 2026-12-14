@@ -2,7 +2,7 @@ import type { ComputedRef, Ref } from 'vue'
 import { computed } from 'vue'
 import { useRtcStore } from '../store/rtc-store'
 import { ImConversationType } from '@/utils/constants'
-import { getSenderAvatar, getSenderDisplayName } from '../../utils/user'
+import { getSenderAvatar, getSenderDisplayName } from '../../utils'
 
 /** 群通话成员视图模型：已加入 + 接入中；pending 头像 UI 半透明，joined 不透明 */
 export interface GroupCallMember {

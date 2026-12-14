@@ -31,14 +31,14 @@ import { useConversationStore } from './conversation-store'
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { runIncrementalPull } from '../../utils/pull'
-import { getCurrentUserId } from '@/utils/auth'
-import { getFriendDisplayName } from '../../utils/user'
 import {
   isResourceRequestPending,
   ResourceRequestMode,
   runResourceRequest,
   ResourceRequestKey
 } from '../../utils/resource-request'
+import { getCurrentUserId } from '@/utils/auth'
+import { getFriendDisplayName } from '../../utils/user'
 
 /** 在好友列表拉取期间合并一次关系事件尾随刷新 */
 function queueFriendListRefreshAfterPending(fetch: () => Promise<unknown>): void {

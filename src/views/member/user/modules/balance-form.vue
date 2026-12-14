@@ -5,7 +5,7 @@ import type { PayWalletUpdateBalanceReqVO } from '@/api/pay/wallet/balance'
 
 import { getUser } from '@/api/member/user'
 import { getWallet, updateWalletBalance } from '@/api/pay/wallet/balance'
-import { yuanToFen, fenToYuanString } from '@/utils'
+import { yuanToFen, formatFenToYuan } from '@/utils'
 
 defineOptions({ name: 'UpdateBalanceForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -29,7 +29,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 const balanceResult = computed(() =>
-  fenToYuanString(
+  formatFenToYuan(
     yuanToFen(formData.value.balance) +
       yuanToFen(formData.value.changeBalance) * formData.value.changeType
   )
@@ -46,7 +46,7 @@ async function open(id?: number) {
     const wallet = await getWallet({ userId: user.id! })
     formData.value.id = user.id
     formData.value.nickname = user.nickname
-    formData.value.balance = fenToYuanString(wallet.balance)
+    formData.value.balance = formatFenToYuan(wallet.balance)
     formData.value.changeType = 1 // 默认增加余额
     formData.value.changeBalance = 0 // 变动余额默认 0
   } finally {

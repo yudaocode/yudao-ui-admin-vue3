@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/funnel'
 
 import { getBusinessSummaryByStatus } from '@/api/crm/statistics/funnel'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 
 defineOptions({ name: 'FunnelBusiness' })
 
@@ -28,7 +28,7 @@ const echartsOption = reactive<EChartsOption>({
       return [
         data.statusName || params.name,
         `商机数：${data.businessCount || 0} 个`,
-        `商机金额：${erpPriceInputFormatter(data.totalPrice || 0)} 元`,
+        `商机金额：${formatYuan(data.totalPrice || 0)} 元`,
         `赢单率：${data.statusPercent || 0}%`
       ].join('<br/>')
     }
@@ -160,7 +160,7 @@ defineExpose({ loadData })
         label="商机总金额(元)"
         min-width="200"
         prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
     </el-table>
   </el-card>

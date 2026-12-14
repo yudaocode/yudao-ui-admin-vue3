@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 import type { TradeOrderDetailRespVO, TradeOrderUpdatePriceReqVO } from '@/api/mall/trade/order'
 
 import { updateOrderPrice } from '@/api/mall/trade/order'
-import { cloneDeep, yuanToFen, fenToYuanFixed2, fenToYuanString } from '@/utils'
+import { cloneDeep, yuanToFen, formatFenToYuan, fenToYuan, formatYuan } from '@/utils'
 
 defineOptions({ name: 'OrderUpdatePriceForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
@@ -33,7 +33,7 @@ watch(
     const numMatch = formData.value.payPrice.match(/\d+(\.\d+)?/)
     if (numMatch) {
       const payPriceNum = parseFloat(numMatch[0])
-      formData.value.newPayPrice = (payPriceNum + adjustPrice).toFixed(2) + '元'
+      formData.value.newPayPrice = formatYuan(payPriceNum + adjustPrice) + '元'
     }
   }
 )
@@ -45,8 +45,8 @@ async function open(row: TradeOrderDetailRespVO) {
   resetForm()
   formData.value.id = row.id!
   // 设置数据
-  formData.value.adjustPrice = Number(fenToYuanString(row.adjustPrice!))
-  formData.value.payPrice = fenToYuanFixed2(row.payPrice!) + '元'
+  formData.value.adjustPrice = fenToYuan(row.adjustPrice!)
+  formData.value.payPrice = formatFenToYuan(row.payPrice!) + '元'
   formData.value.newPayPrice = formData.value.payPrice
   dialogVisible.value = true
 }

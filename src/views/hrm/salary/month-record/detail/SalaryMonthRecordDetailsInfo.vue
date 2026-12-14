@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import type { SalaryMonthRecordVO } from '@/api/hrm/salary/month-record'
-import { formatHrmMoney, formatHrmYearMonth } from '@/views/hrm/utils/format'
+import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryMonthRecordDetailsInfo' })
 

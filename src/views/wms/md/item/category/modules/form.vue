@@ -13,7 +13,7 @@ import {
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { generateWmsCode } from '@/views/wms/utils/constants'
+import { generateWmsCode } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsItemCategoryForm' })
 const emit = defineEmits<{ success: [] }>()

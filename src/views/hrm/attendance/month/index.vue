@@ -117,7 +117,7 @@ import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
 import { DeptSelect } from '@/views/system/dept/components'
-import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 
 /** 月度考勤管理 */
 defineOptions({ name: 'HrmAttendanceMonth' })

@@ -10,7 +10,7 @@ import {
   getSessionMessageText,
   isSessionSummaryMessage,
   isSessionUserMessage
-} from '@/views/ai1/utils/session'
+} from '@/views/ai1/utils'
 
 import SessionMessageParts from './message-parts.vue'
 

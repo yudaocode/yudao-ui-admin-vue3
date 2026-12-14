@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -27,7 +27,7 @@ const activeNames = ref(['contractInfo', 'systemInfo'])
           <el-descriptions-item label="客户名称">{{ contract.customerName }}</el-descriptions-item>
           <el-descriptions-item label="商机名称">{{ contract.businessName }}</el-descriptions-item>
           <el-descriptions-item label="合同金额（元）">
-            {{ erpPriceInputFormatter(contract.totalPrice) }}
+            {{ formatYuan(contract.totalPrice) }}
           </el-descriptions-item>
           <el-descriptions-item label="下单时间">
             {{ formatDateTime(contract.orderDate) }}

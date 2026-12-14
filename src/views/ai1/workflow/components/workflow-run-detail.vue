@@ -17,7 +17,7 @@ import {
   isAiWorkflowWaiting
 } from '@/utils/constants'
 import { getDictObj } from '@/utils/dict'
-import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils/format'
+import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils'
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue'
 import { getWorkflowNodeLabel } from '../utils/node'

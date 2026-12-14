@@ -4,7 +4,7 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/projec
 
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import { formatDramaDuration } from '@/views/ai1/utils/format'
+import { formatDramaDuration } from '@/views/ai1/utils'
 
 import { DramaComposePanel } from '../../../components'
 

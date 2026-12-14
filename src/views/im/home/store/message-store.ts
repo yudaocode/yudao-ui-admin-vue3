@@ -1,7 +1,6 @@
 import type { DbClient, DbTransaction, MessageDOPageCursor } from '../../utils/db'
 import type { Conversation, ConversationDO, Message, MessageDO } from '../types'
 import { compareId } from '@/utils'
-import { maxImId } from '@/views/im/utils/pull'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
 import {
@@ -22,6 +21,14 @@ import {
   StorageKeys
 } from '../../utils/db'
 import {
+  enqueueConversationWrite,
+  enqueueConversationWrites,
+  isRelationTerminated,
+  MessageTerminalPriority,
+  reduceMessageState
+} from '../../utils/message-sync'
+import { maxImId } from '../../utils/pull'
+import {
   generateClientMessageId,
   parseMessage,
   parseRecallMessageId,
@@ -30,13 +37,6 @@ import {
 } from '../../utils/message'
 import { resolveConversationLastContent } from '../../utils/conversation'
 import { isGroupQuit, tryGetSenderDisplayName } from '../../utils/user'
-import {
-  enqueueConversationWrite,
-  enqueueConversationWrites,
-  isRelationTerminated,
-  MessageTerminalPriority,
-  reduceMessageState
-} from '../../utils/message-sync'
 import { useGroupStore } from './group-store'
 import { useConversationStore } from './conversation-store'
 

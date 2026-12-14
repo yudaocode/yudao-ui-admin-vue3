@@ -10,7 +10,7 @@ import { useConversationStore } from '../../store/conversation-store'
 import { useGroupStore } from '../../store/group-store'
 import { applyJoinGroup } from '@/api/im/group/request'
 import { ImConversationType, ImGroupAddSource } from '@/utils/constants'
-import { getGroupDisplayName } from '../../../utils/user'
+import { getGroupDisplayName } from '../../../utils'
 
 defineOptions({ name: 'ImGroupInfoCard' })
 

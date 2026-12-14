@@ -11,7 +11,7 @@ import {
   approveBrokerageWithdraw,
   getBrokerageWithdrawPage
 } from '@/api/mall/trade/brokerage/withdraw'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import {
   DICT_TYPE,
   BrokerageWithdrawStatusEnum,
@@ -214,8 +214,8 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="提现金额" align="left" prop="price" min-width="80px">
         <template #default="scope">
-          <div>金　额：￥{{ fenToYuan(scope.row.price) }}</div>
-          <div>手续费：￥{{ fenToYuan(scope.row.feePrice) }}</div>
+          <div>金　额：￥{{ formatFenToYuan(scope.row.price) }}</div>
+          <div>手续费：￥{{ formatFenToYuan(scope.row.feePrice) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="提现方式" align="left" prop="type" min-width="80px">

@@ -4,7 +4,7 @@ import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { cloneDeep, yuanToFen, fenToYuanFixed2, fenToYuanString, isEmpty } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan, formatFenToYuan, isEmpty } from '@/utils'
 
 import DeliveryForm from './modules/delivery-form.vue'
 import DescriptionForm from './modules/description-form.vue'
@@ -73,18 +73,18 @@ async function getDetail() {
       const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
       res.skus?.forEach((item: any) => {
         if (isDetail.value) {
-          item.price = fenToYuanFixed2(item.price)
-          item.marketPrice = fenToYuanFixed2(item.marketPrice)
-          item.costPrice = fenToYuanFixed2(item.costPrice)
-          item.firstBrokeragePrice = fenToYuanFixed2(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = fenToYuanFixed2(item.secondBrokeragePrice)
+          item.price = formatFenToYuan(item.price)
+          item.marketPrice = formatFenToYuan(item.marketPrice)
+          item.costPrice = formatFenToYuan(item.costPrice)
+          item.firstBrokeragePrice = formatFenToYuan(item.firstBrokeragePrice)
+          item.secondBrokeragePrice = formatFenToYuan(item.secondBrokeragePrice)
         } else {
           // 回显价格分转元
-          item.price = fenToYuanString(item.price)
-          item.marketPrice = fenToYuanString(item.marketPrice)
-          item.costPrice = fenToYuanString(item.costPrice)
-          item.firstBrokeragePrice = fenToYuanString(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = fenToYuanString(item.secondBrokeragePrice)
+          item.price = fenToYuan(item.price)
+          item.marketPrice = fenToYuan(item.marketPrice)
+          item.costPrice = fenToYuan(item.costPrice)
+          item.firstBrokeragePrice = fenToYuan(item.firstBrokeragePrice)
+          item.secondBrokeragePrice = fenToYuan(item.secondBrokeragePrice)
         }
       })
       formData.value = res

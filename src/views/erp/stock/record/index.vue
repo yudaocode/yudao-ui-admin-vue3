@@ -7,7 +7,7 @@ import type { ErpStockRecordPageReqVO, ErpStockRecordRespVO } from '@/api/erp/st
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStockRecord, getStockRecordPage } from '@/api/erp/stock/record'
-import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
+import { countFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -191,17 +191,12 @@ onMounted(async () => {
         :formatter="dateTimeColumnFormatter"
         width="180px"
       />
-      <el-table-column
-        label="出入库数量"
-        align="center"
-        prop="count"
-        :formatter="erpCountTableColumnFormatter"
-      />
+      <el-table-column label="出入库数量" align="center" prop="count" :formatter="countFormatter" />
       <el-table-column
         label="库存量"
         align="center"
         prop="totalCount"
-        :formatter="erpCountTableColumnFormatter"
+        :formatter="countFormatter"
       />
       <el-table-column label="操作人" align="center" prop="creatorName" />
     </el-table>

@@ -10,9 +10,9 @@ import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechVoiceLabel
-} from '@/views/ai1/utils/format'
-import { isSpeechRunning } from '@/views/ai1/utils/speech'
+  getSpeechVoiceLabel,
+  isSpeechRunning
+} from '@/views/ai1/utils'
 import { UserSelect } from '@/views/system/user/components'
 
 import SpeechDetail from './modules/detail.vue'

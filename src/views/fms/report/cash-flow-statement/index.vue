@@ -23,7 +23,7 @@ import {
 } from '@/views/fms/report/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_REPORT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsCashFlowStatement' })
 
@@ -415,7 +415,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
               class="w-full [&_.el-input__inner]:text-right"
             />
           </div>
-          <span v-else>{{ formatMoney(scope.row.yearAmount) }}</span>
+          <span v-else>{{ formatFmsAmount(scope.row.yearAmount) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -440,7 +440,7 @@ function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
               class="w-full [&_.el-input__inner]:text-right"
             />
           </div>
-          <span v-else>{{ formatMoney(scope.row.currentAmount) }}</span>
+          <span v-else>{{ formatFmsAmount(scope.row.currentAmount) }}</span>
         </template>
       </el-table-column>
     </el-table>

@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { WmsItemBrandSaveReqVO } from '@/api/wms/md/item/brand'
 
 import { createItemBrand, getItemBrand, updateItemBrand } from '@/api/wms/md/item/brand'
-import { generateWmsCode } from '@/views/wms/utils/constants'
+import { generateWmsCode } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsItemBrandForm' })
 const emit = defineEmits<{ success: [] }>()

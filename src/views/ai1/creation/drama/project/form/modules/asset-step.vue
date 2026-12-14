@@ -22,7 +22,7 @@ import {
   AiPlatformEnum,
   isAiDramaRunning
 } from '@/utils/constants'
-import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai1/utils/drama'
+import { getDramaProps, getSelectedImageUrl, hasDramaArchive } from '@/views/ai1/utils'
 
 import AssetImage from './asset/asset-image.vue'
 import CharacterDrawer from './asset/character-drawer.vue'

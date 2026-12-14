@@ -8,7 +8,7 @@ import {
   formatUsageDuration,
   formatUsageRate,
   formatUsageTokens
-} from '@/views/ai1/utils/format'
+} from '@/views/ai1/utils'
 
 /** AI 用量分析：汇总 */
 defineOptions({ name: 'AiUsageSummaryCard' })

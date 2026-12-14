@@ -170,7 +170,7 @@
 import { DICT_TYPE, HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/utils/constants'
 import type { PerformanceAssessmentQuotaVO } from '@/api/hrm/performance/assessment'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils/performance'
+import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
 

@@ -39,7 +39,7 @@
 
 <script lang="ts" setup>
 import * as InsuranceEmployeeInfoApi from '@/api/hrm/insurance/employee-info'
-import { formatHrmMonth, formatHrmYesNo } from '@/views/hrm/utils/format'
+import { formatHrmMonth, formatHrmYesNo } from '@/views/hrm/utils'
 import EmployeeInsuranceInfoForm from './EmployeeInsuranceInfoForm.vue'
 
 defineOptions({ name: 'HrmEmployeeInsuranceInfo' })

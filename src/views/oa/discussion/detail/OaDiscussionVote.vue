@@ -60,8 +60,9 @@
 <script setup lang="ts">
 import * as DiscussionApi from '@/api/oa/discussion'
 import * as DiscussionVoteApi from '@/api/oa/discussion/vote'
+import { formatRatioAsPercent } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import { getDiscussionVoteModeName } from '@/views/oa/utils/format'
+import { getDiscussionVoteModeName } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaDiscussionVote' })
 
@@ -105,7 +106,7 @@ const voteCount = computed(() =>
 
 /** 获得投票选项百分比 */
 function getVotePercentage(option: DiscussionVoteApi.OaVoteOptionVO) {
-  return voteCount.value > 0 ? Math.round(((option.voteCount || 0) / voteCount.value) * 100) : 0
+  return Number(formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0))
 }
 
 /** 提交投票 */

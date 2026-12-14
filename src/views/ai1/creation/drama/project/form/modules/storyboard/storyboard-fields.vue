@@ -12,8 +12,7 @@ import type {
 
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { getDramaProps } from '@/views/ai1/utils/drama'
-import { getVideoModelCapability } from '@/views/ai1/utils/video'
+import { getDramaProps, getVideoModelCapability } from '@/views/ai1/utils'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 defineOptions({ name: 'AiDramaStoryboardFields' })

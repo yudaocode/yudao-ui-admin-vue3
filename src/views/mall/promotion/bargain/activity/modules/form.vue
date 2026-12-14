@@ -18,7 +18,7 @@ import {
   updateBargainActivity
 } from '@/api/mall/promotion/bargain/bargain-activity'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
 
@@ -124,8 +124,8 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.bargainFirstPrice = Number(fenToYuanString(product.bargainFirstPrice))
-        product.bargainMinPrice = Number(fenToYuanString(product.bargainMinPrice))
+        product.bargainFirstPrice = fenToYuan(product.bargainFirstPrice)
+        product.bargainMinPrice = fenToYuan(product.bargainMinPrice)
       }
       config = product || config
     }
@@ -156,8 +156,8 @@ async function open(id?: number) {
     try {
       const data = (await getBargainActivity(id)) as BargainActivityRespVO
       // 用户每次砍价金额分转元, 分转元
-      data.randomMinPrice = Number(fenToYuanString(data.randomMinPrice))
-      data.randomMaxPrice = Number(fenToYuanString(data.randomMaxPrice))
+      data.randomMinPrice = fenToYuan(data.randomMinPrice)
+      data.randomMaxPrice = fenToYuan(data.randomMaxPrice)
       // 对齐活动商品处理结构
       await getSpuDetails(
         data.spuId!,

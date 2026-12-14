@@ -77,7 +77,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import type { HrmEmployeeVO } from '@/api/hrm/employee'
-import { formatHrmDateTime } from '@/views/hrm/utils/format'
+import { formatHrmDateTime } from '@/views/hrm/utils'
 import EmployeeChangeRecordList from './EmployeeChangeRecordList.vue'
 import EmployeeQuitInfo from './EmployeeQuitInfo.vue'
 

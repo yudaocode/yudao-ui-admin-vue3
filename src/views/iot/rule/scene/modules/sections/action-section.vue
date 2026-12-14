@@ -4,7 +4,7 @@ import type { IotSceneRuleAction } from '@/api/iot/rule/scene'
 import { useVModel } from '@vueuse/core'
 
 import { IotRuleSceneActionTypeEnum } from '@/utils/constants'
-import { getActionTypeLabel, getActionTypeOptions } from '@/views/iot/utils/constants'
+import { getActionTypeLabel, getActionTypeOptions } from '@/views/iot/utils'
 
 import AlertConfig from '../configs/alert-config.vue'
 import DeviceControlConfig from '../configs/device-control-config.vue'

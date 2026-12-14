@@ -22,7 +22,7 @@
 
 <script lang="ts" setup>
 import * as SalarySlipApi from '@/api/hrm/salary/slip'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalarySlipDetail' })
 

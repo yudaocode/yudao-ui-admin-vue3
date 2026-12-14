@@ -204,7 +204,7 @@ import {
   HrmPerformanceStageType
 } from '@/utils/constants'
 import type { PortalPerformanceAssessmentVO } from '@/api/hrm/portal/performance/assessment'
-import { formatHrmDate, formatHrmScore } from '@/views/hrm/utils/format'
+import { formatHrmDate, formatHrmScore } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTable' })
 

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { ImStatisticsManagerOverviewRespVO } from '@/api/im/manager/statistics'
 
+import { formatRatioAsPercent } from '@/utils'
+
 defineOptions({ name: 'ImStatisticsOverviewCards' })
 
 const props = withDefaults(
@@ -19,7 +21,7 @@ function calcRatio(today: number, yesterday: number): { label: string; cls: stri
   const diff = ((today - yesterday) / yesterday) * 100
   const sign = diff >= 0 ? '+' : ''
   return {
-    label: `${sign}${diff.toFixed(1)}%`,
+    label: `${sign}${formatRatioAsPercent(today - yesterday, yesterday, 1)}%`,
     cls: diff >= 0 ? 'text-green-500' : 'text-red-500'
   }
 }

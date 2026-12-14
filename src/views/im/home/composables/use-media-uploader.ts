@@ -1,11 +1,11 @@
-import type { DbClient } from '../../utils/db'
 import type {
+  DbClient,
   AudioMessage,
   FileMessage,
   ImageMessage,
   QuoteMessage,
   VideoMessage
-} from '../../utils/message'
+} from '../../utils'
 import type { Conversation, Message } from '../types'
 import { updateFile } from '@/api/infra/file'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -13,21 +13,19 @@ import { isOpenableUrl } from '@/utils/url'
 
 import { useMessageStore } from '../store/message-store'
 import { useMessageSender } from './use-message-sender'
-import { getDb } from '../../utils/db'
-import { ImMessageStatus, ImContentType } from '@/utils/constants'
 import {
+  getDb,
   MESSAGE_FILE_MAX_MB,
   MESSAGE_IMAGE_MAX_MB,
   MESSAGE_VIDEO_MAX_MB,
-  MESSAGE_VOICE_MAX_MB
-} from '../../utils/config'
-import {
+  MESSAGE_VOICE_MAX_MB,
   BLOB_URL_PREFIX,
   generateClientMessageId,
   parseMessage,
   serializeMessage,
   withQuotePayload
-} from '../../utils/message'
+} from '../../utils'
+import { ImMessageStatus, ImContentType } from '@/utils/constants'
 
 /** 单条媒体 payload 联合（覆盖 IMAGE / FILE / VOICE / VIDEO 四种） */
 type MediaPayload = ImageMessage | FileMessage | AudioMessage | VideoMessage

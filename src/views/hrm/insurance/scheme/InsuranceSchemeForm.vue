@@ -232,7 +232,7 @@ import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/ut
 import { getDictLabel } from '@/utils/dict'
 import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
 import * as InsuranceStandardApi from '@/api/hrm/insurance/standard'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmMoney } from '@/views/hrm/utils'
 import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' })

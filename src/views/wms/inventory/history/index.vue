@@ -8,11 +8,12 @@ import type {
 } from '@/api/wms/inventory/history'
 
 import { getInventoryHistoryPage } from '@/api/wms/inventory/history'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
+import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsInventoryHistory' })
 
@@ -216,14 +217,14 @@ onMounted(handleRefresh)
           </div>
           <div v-if="scope.row.price || scope.row.price === 0" class="flex justify-between">
             <span>单价：</span>
-            <span>{{ formatPrice(scope.row.price) }}</span>
+            <span>{{ formatYuan(scope.row.price) }}</span>
           </div>
           <div
             v-if="scope.row.totalPrice || scope.row.totalPrice === 0"
             class="flex justify-between"
           >
             <span>金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
       </el-table-column>

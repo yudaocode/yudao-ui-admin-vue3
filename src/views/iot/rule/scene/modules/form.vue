@@ -12,7 +12,7 @@ import { ElMessage } from 'element-plus'
 
 import { createSceneRule, updateSceneRule } from '@/api/iot/rule/scene'
 import { CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
-import { validateActionItem, validateTriggerItem } from '@/views/iot/utils/scene-rule'
+import { validateActionItem, validateTriggerItem } from '@/views/iot/utils'
 
 import ActionSection from './sections/action-section.vue'
 import BasicInfoSection from './sections/basic-info-section.vue'

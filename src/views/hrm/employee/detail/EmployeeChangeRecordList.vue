@@ -37,7 +37,7 @@
 import { dateColumnFormatter } from '@/utils/date'
 import type { HrmEmployeeVO } from '@/api/hrm/employee'
 import * as ChangeRecordApi from '@/api/hrm/employee/change-record'
-import { formatEmployeeChangeType } from '@/views/hrm/utils/format'
+import { formatEmployeeChangeType } from '@/views/hrm/utils'
 import EmployeeTransferForm from '../EmployeeTransferForm.vue'
 
 defineOptions({ name: 'HrmEmployeeChangeRecordList' })

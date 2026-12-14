@@ -5,7 +5,7 @@ import type { FormInstance, TableInstance } from 'element-plus'
 import type { WmsInventoryRespVO } from '@/api/wms/inventory'
 
 import { getInventoryPage } from '@/api/wms/inventory'
-import { formatQuantity } from '@/views/wms/utils/format'
+import { formatQuantity } from '@/views/wms/utils'
 
 /** 库存选择行 */
 export interface InventorySelectRow extends WmsInventoryRespVO {

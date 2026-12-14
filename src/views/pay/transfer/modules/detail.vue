@@ -2,6 +2,7 @@
 import type { PayTransferRespVO } from '@/api/pay/transfer'
 
 import { getTransfer } from '@/api/pay/transfer'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -45,7 +46,7 @@ defineExpose({ open })
       </el-descriptions-item>
       <el-descriptions-item label="转账金额">
         <el-tag type="success" size="small">
-          ￥{{ (detailData.price! / 100.0).toFixed(2) }}
+          {{ detailData.price != null ? `￥${formatFenToYuan(detailData.price)}` : '' }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="转账时间">

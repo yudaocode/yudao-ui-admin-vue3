@@ -11,11 +11,7 @@ import {
   AiVideoModeOptions,
   AiVideoTypeEnum
 } from '@/utils/constants'
-import {
-  getVideoInputRoles,
-  getVideoModelCapability,
-  isVideoModelOfType
-} from '@/views/ai1/utils/video'
+import { getVideoInputRoles, getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils'
 
 import VideoModelSelect from './model-select.vue'
 import { VideoParamsForm } from '../../components'

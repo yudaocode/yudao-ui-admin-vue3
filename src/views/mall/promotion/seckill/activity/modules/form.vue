@@ -23,7 +23,7 @@ import {
 } from '@/api/mall/promotion/seckill/seckill-activity'
 import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
@@ -136,7 +136,7 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.seckillPrice = Number(fenToYuanString(product.seckillPrice))
+        product.seckillPrice = fenToYuan(product.seckillPrice)
       }
       config = product || config
     }

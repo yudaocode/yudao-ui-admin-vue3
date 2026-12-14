@@ -20,7 +20,7 @@ import {
   MODBUS_WRITE_FUNCTION_CODES,
   parseHex,
   RAW_PAYLOAD_MAX_BYTES
-} from '@/views/iot/utils/raw'
+} from '@/views/iot/utils'
 
 import DeviceDetailsMessage from './message.vue'
 

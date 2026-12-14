@@ -7,7 +7,7 @@ import type { ErpPurchaseReturnPageReqVO, ErpPurchaseReturnRespVO } from '@/api/
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseReturnPage } from '@/api/erp/purchase/return'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseReturnRefundEnableList' })
@@ -169,19 +169,19 @@ defineExpose({ open })
           label="应退金额"
           align="center"
           prop="totalPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column
           label="已退金额"
           align="center"
           prop="refundPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column label="未退金额" align="center">
           <template #default="scope">
             <span v-if="scope.row.refundPrice === scope.row.totalPrice">0</span>
             <el-tag type="danger" v-else>
-              {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.refundPrice) }}
+              {{ formatYuan(scope.row.totalPrice - scope.row.refundPrice) }}
             </el-tag>
           </template>
         </el-table-column>

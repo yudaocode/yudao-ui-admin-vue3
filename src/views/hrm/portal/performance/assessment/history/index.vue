@@ -78,8 +78,12 @@
 
 <script lang="ts" setup>
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
-import { formatHrmDate, formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
+import {
+  checkHrmPortalAccess,
+  formatHrmScore,
+  formatHrmDate,
+  formatHrmDateTime
+} from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from '../detail/index.vue'
 
 defineOptions({ name: 'HrmPortalPerformanceHistory' })

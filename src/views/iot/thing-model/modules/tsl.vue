@@ -4,7 +4,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import { getThingModelTSLByProductId } from '@/api/iot/thing-model'
 import { CodeEditor, MODE } from '@/components/code-editor'
 import { JsonViewer } from '@/components/json-viewer'
-import { IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
+import { IOT_PROVIDE_KEY } from '@/views/iot/utils'
 
 defineOptions({ name: 'ThingModelTSL' })
 

@@ -4,7 +4,7 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { concatMusic, deleteMusicMy, getMusicMyPage } from '@/api/ai1/creation/music'
 import { isAiMusicRunning } from '@/utils/constants'
-import { getMusicTitle } from '@/views/ai1/utils/format'
+import { getMusicTitle } from '@/views/ai1/utils'
 
 import MusicCreatePanel from './modules/create-panel.vue'
 import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'

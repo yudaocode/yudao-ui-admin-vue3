@@ -11,8 +11,7 @@ import {
   IotRuleSceneTriggerTypeEnum,
   triggerTypeOptions
 } from '@/utils/constants'
-import { getTriggerTypeLabel } from '@/views/iot/utils/constants'
-import { buildMainConditionRules } from '@/views/iot/utils/scene-rule'
+import { getTriggerTypeLabel, buildMainConditionRules } from '@/views/iot/utils'
 
 import JsonParamsInput from '../inputs/json-params-input.vue'
 import ValueInput from '../inputs/value-input.vue'

@@ -7,7 +7,7 @@ import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 import { getDeviceMessagePairPage } from '@/api/iot/device/device'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
 import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
-import { getThingModelServiceCallTypeLabel } from '@/views/iot/utils/constants'
+import { getThingModelServiceCallTypeLabel } from '@/views/iot/utils'
 
 const props = defineProps<{
   deviceId: number

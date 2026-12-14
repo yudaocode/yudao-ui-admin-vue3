@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/product'
 
 import { getProductCategorySummary } from '@/api/crm/statistics/product'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 
 defineOptions({ name: 'CrmStatisticsProductCategorySummary' })
 
@@ -102,7 +102,7 @@ defineExpose({ loadData })
         align="right"
         prop="productTotalPrice"
         min-width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
     </el-table>
   </el-card>

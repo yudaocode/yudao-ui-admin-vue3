@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { PayWalletPageReqVO, PayWalletRespVO } from '@/api/pay/wallet/balance'
 
 import { getWalletPage } from '@/api/pay/wallet/balance'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -123,16 +123,16 @@ onMounted(handleRefresh)
         </template>
       </el-table-column>
       <el-table-column label="余额" align="center" prop="balance">
-        <template #default="{ row }"> {{ fenToYuan(row.balance) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.balance) }} 元</template>
       </el-table-column>
       <el-table-column label="累计支出" align="center" prop="totalExpense">
-        <template #default="{ row }"> {{ fenToYuan(row.totalExpense) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.totalExpense) }} 元</template>
       </el-table-column>
       <el-table-column label="累计充值" align="center" prop="totalRecharge">
-        <template #default="{ row }"> {{ fenToYuan(row.totalRecharge) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.totalRecharge) }} 元</template>
       </el-table-column>
       <el-table-column label="冻结金额" align="center" prop="freezePrice">
-        <template #default="{ row }"> {{ fenToYuan(row.freezePrice) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.freezePrice) }} 元</template>
       </el-table-column>
       <el-table-column
         label="创建时间"

@@ -16,9 +16,8 @@ import GroupDetail from './modules/group-detail.vue'
 import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
-import { getFriendDisplayName, getGroupDisplayName, isGroupQuit } from '../../../utils/user'
+import { getFriendDisplayName, getGroupDisplayName, isGroupQuit, StorageKeys } from '../../../utils'
 import { ImConversationType } from '@/utils/constants'
-import { StorageKeys } from '../../../utils/db'
 
 defineOptions({ name: 'ImContactPage' })
 

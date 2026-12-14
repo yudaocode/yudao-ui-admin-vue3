@@ -223,7 +223,7 @@ import {
   getMonthRange
 } from '@/utils/date'
 import * as WorkReportApi from '@/api/oa/workreport'
-import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils/format'
+import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils'
 import OaWorkReportForm from './OaWorkReportForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 

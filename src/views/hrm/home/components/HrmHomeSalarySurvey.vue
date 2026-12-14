@@ -44,7 +44,7 @@
 import type { EChartsOption } from 'echarts'
 import type { HrmHrHomeSalarySurveyVO } from '@/api/hrm/home'
 import { checkPermi } from '@/utils/permission'
-import { formatHrmMoneyWithThousands } from '@/views/hrm/utils/format'
+import { formatHrmMoneyWithThousands } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmHomeSalarySurvey' })
 

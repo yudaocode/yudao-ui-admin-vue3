@@ -66,7 +66,7 @@
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
 import type { SalaryMonthEmployeeRecordVO } from '@/api/hrm/salary/month-record/employee'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
-import { formatHrmMoney, formatHrmYearMonth } from '@/views/hrm/utils/format'
+import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeSalaryHistoryList' })
 

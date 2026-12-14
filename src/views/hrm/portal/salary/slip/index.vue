@@ -81,8 +81,7 @@
 <script lang="ts" setup>
 import * as SalarySlipApi from '@/api/hrm/portal/salary/slip'
 import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalSalarySlip' })
 

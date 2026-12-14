@@ -10,7 +10,7 @@ import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai
 import { useUpload } from '@/components/upload/use-upload'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum, AiMusicGenerateModeEnum, AiPlatformEnum } from '@/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicCreatePanel' })
 

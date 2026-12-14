@@ -14,7 +14,7 @@ import {
   updateDeliveryExpressTemplate
 } from '@/api/mall/trade/delivery/express-template'
 import { getAreaTree } from '@/api/system/area'
-import { cloneDeep, fenToYuan, yuanToFen } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { defaultProps } from '@/utils/tree'
@@ -78,11 +78,11 @@ async function open(id?: number) {
       columnTitle.value = getColumnTitle(formData.value.chargeMode)
       formData.value.charges.forEach((item) => {
         // 前端价格以元展示
-        item.startPrice = Number(fenToYuan(item.startPrice))
-        item.extraPrice = Number(fenToYuan(item.extraPrice))
+        item.startPrice = fenToYuan(item.startPrice)
+        item.extraPrice = fenToYuan(item.extraPrice)
       })
       formData.value.frees.forEach((item) => {
-        item.freePrice = Number(fenToYuan(item.freePrice))
+        item.freePrice = fenToYuan(item.freePrice)
       })
     }
   } finally {

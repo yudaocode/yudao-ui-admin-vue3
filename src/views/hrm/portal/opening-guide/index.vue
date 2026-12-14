@@ -29,7 +29,7 @@
 
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
-import { redirectBoundEmployeeFromOpeningGuide } from '@/views/hrm/utils/employee'
+import { redirectBoundEmployeeFromOpeningGuide } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalOpeningGuide' })
 

@@ -8,7 +8,7 @@ import {
   IotRuleSceneTriggerConditionParameterOperatorEnum,
   IotRuleSceneTriggerTypeEnum
 } from '@/utils/constants'
-import { getTriggerTypeLabel, isDeviceTrigger } from '@/views/iot/utils/constants'
+import { getTriggerTypeLabel, isDeviceTrigger } from '@/views/iot/utils'
 
 import DeviceTriggerConfig from '../configs/device-trigger-config.vue'
 import TimerConditionGroupConfig from '../configs/timer-condition-group-config.vue'

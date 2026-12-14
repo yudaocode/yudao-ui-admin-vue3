@@ -17,7 +17,7 @@ import {
 } from '@/views/fms/report/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_REPORT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsIncomeStatement' })
 
@@ -138,10 +138,10 @@ function openFormula(item: FmsReportItemRespVO) {
       </el-table-column>
       <el-table-column label="行次" width="90" prop="rowNo" align="center" />
       <el-table-column label="本年累计金额" min-width="180" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.yearAmount) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.yearAmount) }}</template>
       </el-table-column>
       <el-table-column label="本期金额" min-width="180" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.currentAmount) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.currentAmount) }}</template>
       </el-table-column>
     </el-table>
   </ContentWrap>

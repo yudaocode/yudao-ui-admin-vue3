@@ -35,7 +35,7 @@
 import type { HrmEmployeeFieldConfigVO } from '@/api/hrm/employee/config'
 import * as EmployeeApi from '@/api/hrm/portal/employee'
 import * as EmployeeFieldConfigApi from '@/api/hrm/portal/employee/field-config'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
+import { checkHrmPortalAccess } from '@/views/hrm/utils'
 import EmployeeBaseInfo from './EmployeeBaseInfo.vue'
 import EmployeeForm from './EmployeeForm.vue'
 import EmployeePostInfo from './EmployeePostInfo.vue'

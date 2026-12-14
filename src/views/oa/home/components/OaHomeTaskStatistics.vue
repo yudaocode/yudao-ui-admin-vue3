@@ -50,6 +50,7 @@
 import OaHomePanel from './OaHomePanel.vue'
 import { Echart } from '@/components/echart'
 import type { EChartsOption } from 'echarts'
+import { formatRatioAsPercent } from '@/utils'
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import * as TaskApi from '@/api/oa/task'
 
@@ -91,7 +92,7 @@ const rankingOptions = computed<EChartsOption>(() => ({
 
 /** 获得任务状态占比 */
 function getStatusPercentage(count: number) {
-  return taskTotal.value === 0 ? 0 : Math.round((count / taskTotal.value) * 100)
+  return Number(formatRatioAsPercent(count, taskTotal.value, 0))
 }
 
 /** 查询当前区块数据 */

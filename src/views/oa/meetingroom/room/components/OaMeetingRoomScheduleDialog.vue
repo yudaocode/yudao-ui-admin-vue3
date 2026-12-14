@@ -135,7 +135,7 @@
 import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_WEEKDAY_NAMES } from '@/views/oa/utils/constants'
+import { OA_WEEKDAY_NAMES } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaMeetingRoomScheduleDialog' })
 

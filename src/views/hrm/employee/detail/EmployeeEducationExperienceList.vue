@@ -66,7 +66,7 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
 import * as EducationExperienceApi from '@/api/hrm/employee/education-experience'
-import { formatEmployeeTeachingMethod } from '@/views/hrm/utils/format'
+import { formatEmployeeTeachingMethod } from '@/views/hrm/utils'
 import EmployeeEducationExperienceForm from './EmployeeEducationExperienceForm.vue'
 
 defineOptions({ name: 'HrmEmployeeEducationExperienceList' })

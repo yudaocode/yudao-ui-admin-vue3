@@ -55,10 +55,10 @@ import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components
 import { useFmsStore } from '@/views/fms/store/fms'
 import {
   formatPeriodLabel,
-  formatSubjectBalance as formatSubjectBalanceText,
   formatSubjectDisplay,
+  formatSubjectBalance as formatSubjectBalanceText,
   formatUppercaseMoney
-} from '@/views/fms/utils/format'
+} from '@/views/fms/utils'
 
 import { FmsVoucherPrintForm } from '../components'
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'

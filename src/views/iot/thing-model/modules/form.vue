@@ -20,7 +20,7 @@ import {
 } from '@/api/iot/thing-model'
 import { DICT_TYPE, IoTDataSpecsDataTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { IOT_PROVIDE_KEY } from '@/views/iot/utils/constants'
+import { IOT_PROVIDE_KEY } from '@/views/iot/utils'
 
 import ThingModelEvent from './event.vue'
 import ThingModelProperty from './property.vue'

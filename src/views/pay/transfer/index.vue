@@ -5,6 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { PayTransferPageReqVO, PayTransferRespVO } from '@/api/pay/transfer'
 
 import { exportTransfer, getTransferPage } from '@/api/pay/transfer'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -209,7 +210,7 @@ onMounted(handleRefresh)
       <el-table-column label="支付应用" align="center" prop="appName" min-width="100" />
       <el-table-column label="转账金额" align="center" prop="price">
         <template #default="scope">
-          <span>￥{{ (scope.row.price / 100.0).toFixed(2) }}</span>
+          <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="转账状态" align="center" prop="status" width="120">

@@ -251,7 +251,7 @@ import {
   isCompletionRateQuota,
   isHundred,
   validateAssessmentConfig
-} from '@/views/hrm/utils/performance'
+} from '@/views/hrm/utils'
 import PerformanceAssessmentDimensionForm from '../PerformanceAssessmentDimensionForm.vue'
 
 defineOptions({ name: 'HrmPerformanceAssessmentConfigEditor' })

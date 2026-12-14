@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MemberConfigSaveReqVO } from '@/api/member/config'
 
 import { getConfig, saveConfig } from '@/api/member/config'
+import { fenToYuan, yuanToFen } from '@/utils'
 
 defineOptions({ name: 'MemberConfig' })
 
@@ -22,9 +23,9 @@ const formRules = reactive<FormRules>({})
 const formRef = ref<FormInstance>()
 
 const computedPointTradeDeductUnitPrice = computed({
-  get: () => formData.value.pointTradeDeductUnitPrice / 100,
+  get: () => fenToYuan(formData.value.pointTradeDeductUnitPrice),
   set: (newValue?: number) => {
-    formData.value.pointTradeDeductUnitPrice = Math.round((newValue ?? 0) * 100)
+    formData.value.pointTradeDeductUnitPrice = yuanToFen(newValue ?? 0)
   }
 }) // 积分抵扣金额：接口单位是分，表单展示和输入单位是元
 

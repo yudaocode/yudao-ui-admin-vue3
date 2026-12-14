@@ -4,7 +4,7 @@ import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/ap
 import { getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
-import { resolveCallDuration } from '@/views/im/utils/time'
+import { resolveCallDuration } from '@/views/im/utils'
 
 defineOptions({ name: 'ImRtcCallDetail' })
 

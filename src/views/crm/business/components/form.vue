@@ -11,7 +11,7 @@ import { createBusiness, getBusiness, updateBusiness } from '@/api/crm/business'
 import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
 import { getSimpleCustomerList } from '@/api/crm/customer'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 
 import BusinessProductForm from './product-form.vue'
@@ -75,7 +75,7 @@ watch(
     const totalProductPrice = val.products.reduce((prev, curr) => prev + curr.totalPrice, 0)
     const discountPrice =
       val.discountPercent != null
-        ? (erpPriceMultiply(totalProductPrice, (val.discountPercent ?? 0) / 100.0) ?? 0)
+        ? (multiplyAmount(totalProductPrice, percentToRatio(val.discountPercent ?? 0)) ?? 0)
         : 0
     const totalPrice = totalProductPrice - discountPrice
     formData.value.totalProductPrice = totalProductPrice
@@ -257,11 +257,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="8">
           <el-form-item label="产品总金额" prop="totalProductPrice">
-            <el-input
-              disabled
-              v-model="formData.totalProductPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="formData.totalProductPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -282,7 +278,7 @@ defineExpose({ open })
               disabled
               v-model="formData.totalPrice"
               placeholder="请输入商机金额"
-              :formatter="erpPriceInputFormatter"
+              :formatter="formatYuan"
             />
           </el-form-item>
         </el-col>

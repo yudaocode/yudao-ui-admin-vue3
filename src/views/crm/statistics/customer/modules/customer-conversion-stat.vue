@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/statistics/customer'
 
 import { getContractSummary, getCustomerSummaryByDate } from '@/api/crm/statistics/customer'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter, formatRatioAsPercent } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
@@ -79,7 +79,7 @@ async function fetchAndFill() {
         return {
           name: item.time,
           value: item.customerCreateCount
-            ? ((item.customerDealCount / item.customerCreateCount) * 100).toFixed(2)
+            ? formatRatioAsPercent(item.customerDealCount, item.customerCreateCount)
             : 0
         }
       }
@@ -132,14 +132,14 @@ defineExpose({ loadData })
         align="center"
         prop="totalPrice"
         min-width="200"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="回款金额"
         align="center"
         prop="receivablePrice"
         min-width="200"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column align="center" label="客户来源" prop="source" width="100">
         <template #default="scope">

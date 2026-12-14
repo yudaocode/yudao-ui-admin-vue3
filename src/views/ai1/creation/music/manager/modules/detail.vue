@@ -5,7 +5,7 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import { getMusic } from '@/api/ai1/creation/music'
 import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatMusicDuration } from '@/views/ai1/utils/format'
+import { formatMusicDuration } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicDetail' })
 

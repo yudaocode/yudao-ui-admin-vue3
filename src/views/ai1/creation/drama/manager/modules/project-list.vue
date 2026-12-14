@@ -10,8 +10,7 @@ import {
   updateDramaProjectPublicStatus
 } from '@/api/ai1/creation/drama/project'
 import { UserSelect } from '@/views/system/user/components'
-import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
-import { formatDramaDuration } from '@/views/ai1/utils/format'
+import { DRAMA_ASPECT_RATIOS, formatDramaDuration } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiDramaProjectList' })
 

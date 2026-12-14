@@ -8,7 +8,13 @@ import { useMessage } from '@/hooks/web/useMessage'
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useFriendStore } from '../../../../store/friend-store'
 import { useImUiStore } from '../../../../store/ui-store'
-import { getMemberDisplayName, isGroupQuit } from '@/views/im/utils/user'
+import {
+  getMemberDisplayName,
+  isGroupQuit,
+  resolveCallEndReasonText,
+  getClientConversationId,
+  getGroupDisplayName
+} from '@/views/im/utils'
 import { useGroupStore } from '../../../../store/group-store'
 import MessageItem from './message-item.vue'
 import MessageInput from '../input/message-input.vue'
@@ -31,10 +37,7 @@ import { GroupMuteMemberDialog } from '../../../../components/group'
 import { RtcCallMemberPickerDialog, RtcGroupCallBanner } from '../../../../components/rtc'
 import { createCall, leaveCall } from '@/api/im/rtc'
 import { ImRtcCallMediaType, ImRtcCallStatus, ImConversationType } from '@/utils/constants'
-import { resolveCallEndReasonText } from '@/views/im/utils/message'
-import { getClientConversationId } from '@/views/im/utils/db'
 import { getCurrentUserId } from '@/utils/auth'
-import { getGroupDisplayName } from '@/views/im/utils/user'
 import { useRtcStore } from '../../../../store/rtc-store'
 import { useMessageStore } from '../../../../store/message-store'
 

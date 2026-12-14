@@ -186,7 +186,7 @@ import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-reco
 import { AreaCascader } from '@/views/system/area/components'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 import { HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
-import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
 import InsuranceAddEmployeeForm from './InsuranceAddEmployeeForm.vue'
 import InsuranceBatchEmployeeRecordForm from './InsuranceBatchEmployeeRecordForm.vue'
 import InsuranceEmployeeRecordForm from './InsuranceEmployeeRecordForm.vue'

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
-import { formatAmount } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsHomeMetricCards' })
 
@@ -71,7 +71,9 @@ function scrollCards(direction: -1 | 1) {
           @click="emit('select', metric)"
         >
           <div class="truncate text-15px font-600">{{ metric.name }}</div>
-          <div class="mt-10px truncate text-22px font-600">{{ formatAmount(metric.amount) }}</div>
+          <div class="mt-10px truncate text-22px font-600">{{
+            formatFmsAmount(metric.amount)
+          }}</div>
         </button>
       </div>
       <el-button circle :disabled="!canScrollRight" @click="scrollCards(1)">

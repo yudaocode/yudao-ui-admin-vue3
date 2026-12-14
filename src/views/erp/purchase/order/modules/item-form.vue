@@ -6,8 +6,7 @@ import type { PurchaseOrderItemVO } from '@/api/erp/purchase/order'
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getStockCount } from '@/api/erp/stock/stock'
-import { erpPriceInputFormatter, erpPriceMultiply, getSumValue } from '@/utils'
-import { erpCountInputFormatter } from '@/views/erp/utils/format'
+import { formatYuan, multiplyAmount, percentToRatio, getSumValue, formatCount } from '@/utils'
 
 const props = defineProps<{
   items: any[]
@@ -43,8 +42,8 @@ watch(
     }
     // 循环处理
     val.forEach((item) => {
-      item.totalProductPrice = erpPriceMultiply(item.productPrice, item.count)
-      item.taxPrice = erpPriceMultiply(item.totalProductPrice, item.taxPercent / 100.0)
+      item.totalProductPrice = multiplyAmount(item.productPrice, item.count)
+      item.taxPrice = multiplyAmount(item.totalProductPrice, percentToRatio(item.taxPercent))
       if (item.totalProductPrice != null) {
         item.totalPrice = item.totalProductPrice + (item.taxPrice || 0)
       } else {
@@ -66,8 +65,7 @@ function getSummaries(param: SummaryMethodProps) {
     }
     if (['count', 'totalProductPrice', 'taxPrice', 'totalPrice'].includes(column.property)) {
       const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] =
-        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
+      sums[index] = column.property === 'count' ? formatCount(sum) : formatYuan(sum)
     } else {
       sums[index] = ''
     }
@@ -172,7 +170,7 @@ onMounted(async () => {
       <el-table-column label="库存" min-width="100">
         <template #default="{ row }">
           <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.stockCount" :formatter="erpCountInputFormatter" />
+            <el-input disabled v-model="row.stockCount" :formatter="formatCount" />
           </el-form-item>
         </template>
       </el-table-column>
@@ -223,11 +221,7 @@ onMounted(async () => {
       <el-table-column label="金额" prop="totalProductPrice" fixed="right" min-width="100">
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.totalProductPrice`" class="mb-0px!">
-            <el-input
-              disabled
-              v-model="row.totalProductPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="row.totalProductPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>
@@ -248,7 +242,7 @@ onMounted(async () => {
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.taxPrice`" class="mb-0px!">
             <el-form-item :prop="`${$index}.taxPrice`" class="mb-0px!">
-              <el-input disabled v-model="row.taxPrice" :formatter="erpPriceInputFormatter" />
+              <el-input disabled v-model="row.taxPrice" :formatter="formatYuan" />
             </el-form-item>
           </el-form-item>
         </template>
@@ -256,7 +250,7 @@ onMounted(async () => {
       <el-table-column label="税额合计" prop="totalPrice" fixed="right" min-width="100">
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.totalPrice`" class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>

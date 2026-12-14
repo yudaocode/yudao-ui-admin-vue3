@@ -4,7 +4,7 @@ import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '@/views/mall/promotion/components/index'
 
 import { createImageViewer } from '@/components/image-viewer'
-import { fenToYuanString, isEmpty, get } from '@/utils'
+import { formatFenToYuan, isEmpty, get } from '@/utils'
 import { SkuList } from '@/views/mall/product/spu/components'
 
 defineOptions({ name: 'PromotionSpuAndSkuList' })
@@ -149,7 +149,7 @@ watch(
     <el-table-column :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
     <el-table-column align="center" label="商品售价" min-width="90" prop="price">
       <template #default="{ row }">
-        {{ fenToYuanString(row.price) }}
+        {{ formatFenToYuan(row.price) }}
       </template>
     </el-table-column>
     <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />

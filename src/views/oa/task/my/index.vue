@@ -147,7 +147,7 @@ import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { OaTaskDetail } from '../list/components'
 
-import { getTaskStatusProgress } from '@/views/oa/utils/format'
+import { getTaskStatusProgress } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaTaskMy' })
 

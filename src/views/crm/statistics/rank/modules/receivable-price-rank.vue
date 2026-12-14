@@ -6,7 +6,7 @@ import type { CrmStatisticsRankReqVO, CrmStatisticsRankRespVO } from '@/api/crm/
 import { clone } from 'lodash-es'
 
 import { getReceivablePriceRank } from '@/api/crm/statistics/rank'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 
 defineOptions({ name: 'ReceivablePriceRank' })
 
@@ -104,7 +104,7 @@ defineExpose({ loadData })
         align="center"
         prop="count"
         min-width="200"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
     </el-table>
   </el-card>

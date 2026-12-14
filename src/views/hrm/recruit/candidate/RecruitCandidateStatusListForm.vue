@@ -37,7 +37,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateStatusListForm' })
 

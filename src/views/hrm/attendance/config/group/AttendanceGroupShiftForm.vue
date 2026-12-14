@@ -93,7 +93,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceShift } from '@/api/hrm/attendance/group'
 import { HRM_WEEK_OPTIONS } from '@/utils/constants'
-import { formatHrmAttendanceShiftDuration } from '@/views/hrm/utils/format'
+import { formatHrmAttendanceShiftDuration } from '@/views/hrm/utils'
 
 /** 考勤组班次表单 */
 defineOptions({ name: 'HrmAttendanceGroupShiftForm' })

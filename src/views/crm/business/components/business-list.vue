@@ -8,7 +8,7 @@ import type { CrmContactBusinessReqVO } from '@/api/crm/contact'
 import { getBusinessPageByContact, getBusinessPageByCustomer } from '@/api/crm/business'
 import { createContactBusinessList, deleteContactBusinessList } from '@/api/crm/contact'
 import { BizTypeEnum } from '@/utils/constants'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 
 import BusinessForm from './form.vue'
 import BusinessListModal from './business-list-modal.vue'
@@ -167,12 +167,7 @@ watch(
           </el-link>
         </template>
       </el-table-column>
-      <el-table-column
-        label="商机金额"
-        align="center"
-        prop="price"
-        :formatter="erpPriceTableColumnFormatter"
-      />
+      <el-table-column label="商机金额" align="center" prop="price" :formatter="yuanFormatter" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <el-table-column label="商机组" align="center" prop="statusTypeName" />
       <el-table-column label="商机阶段" align="center" prop="statusName" />

@@ -6,7 +6,7 @@ import dayjs from 'dayjs'
 import { getMemberAnalyse } from '@/api/mall/statistics/member'
 import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
-import { calculateRelativeRate, fenToYuan } from '@/utils'
+import { calculateRelativeRate, formatFenToYuan } from '@/utils'
 
 /** 会员概览卡片 */
 defineOptions({ name: 'MemberFunnelCard' })
@@ -96,7 +96,7 @@ async function handleTimeRangeChange(times: [dayjs.ConfigType, dayjs.ConfigType]
               </div>
             </div>
             <div class="flex flex-col justify-center">
-              <div class="font-bold">客单价：{{ fenToYuan(analyseData?.atv || 0) }}</div>
+              <div class="font-bold">客单价：{{ formatFenToYuan(analyseData?.atv || 0) }}</div>
             </div>
           </div>
         </div>

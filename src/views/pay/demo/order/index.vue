@@ -5,6 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { PayDemoOrderCreateReqVO, PayDemoOrderRespVO } from '@/api/pay/demo/order'
 
 import { createDemoOrder, getDemoOrderPage, refundDemoOrder } from '@/api/pay/demo/order'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
@@ -153,12 +154,12 @@ onMounted(handleRefresh)
       <el-table-column label="商品名字" align="center" prop="spuName" />
       <el-table-column label="支付价格" align="center" prop="price">
         <template #default="scope">
-          <span>￥{{ (scope.row.price / 100.0).toFixed(2) }}</span>
+          <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="退款金额" align="center" prop="refundPrice">
         <template #default="scope">
-          <span>￥{{ (scope.row.refundPrice / 100.0).toFixed(2) }}</span>
+          <span>￥{{ formatFenToYuan(scope.row.refundPrice) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -231,7 +232,7 @@ onMounted(handleRefresh)
           <el-option v-for="item in spus" :key="item.id" :label="item.name" :value="item.id">
             <span style="float: left">{{ item.name }}</span>
             <span style="float: right; font-size: 13px; color: #8492a6">
-              ￥{{ (item.price / 100.0).toFixed(2) }}
+              ￥{{ formatFenToYuan(item.price) }}
             </span>
           </el-option>
         </el-select>

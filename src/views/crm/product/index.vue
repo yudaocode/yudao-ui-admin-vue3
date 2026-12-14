@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { CrmProductPageReqVO, CrmProductRespVO } from '@/api/crm/product'
 
 import { deleteProduct, exportProduct, getProductPage } from '@/api/crm/product'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -175,7 +175,7 @@ onMounted(() => {
         label="价格（元）"
         align="center"
         prop="price"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         width="100"
       />
       <el-table-column label="产品描述" align="center" prop="description" width="150" />

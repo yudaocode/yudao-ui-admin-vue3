@@ -7,7 +7,7 @@ import type { WmsMerchantSaveReqVO } from '@/api/wms/md/merchant'
 import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/merchant'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { generateWmsCode } from '@/views/wms/utils/constants'
+import { generateWmsCode } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsMerchantForm' })
 const emit = defineEmits<{ success: [] }>()

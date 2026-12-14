@@ -7,7 +7,7 @@ import type { ErpStockPageReqVO, ErpStockRespVO } from '@/api/erp/stock/stock'
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { exportStock, getStockPage } from '@/api/erp/stock/stock'
-import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
+import { countFormatter } from '@/utils'
 import download from '@/utils/download'
 import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
 
@@ -133,12 +133,7 @@ onMounted(async () => {
       <el-table-column label="产品名称" align="center" prop="productName" />
       <el-table-column label="产品单位" align="center" prop="unitName" />
       <el-table-column label="产品分类" align="center" prop="categoryName" />
-      <el-table-column
-        label="库存量"
-        align="center"
-        prop="count"
-        :formatter="erpCountTableColumnFormatter"
-      />
+      <el-table-column label="库存量" align="center" prop="count" :formatter="countFormatter" />
       <el-table-column label="仓库" align="center" prop="warehouseName" />
     </el-table>
     <!-- 分页 -->

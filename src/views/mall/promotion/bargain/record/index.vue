@@ -10,7 +10,7 @@ import type {
 import { getBargainRecordPage } from '@/api/mall/promotion/bargain/bargain-record'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 import BargainRecordListDialog from './modules/list-dialog.vue'
@@ -136,13 +136,13 @@ onMounted(() => {
         label="最低价"
         min-width="100"
         prop="activity.bargainMinPrice"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column
         label="当前价"
         min-width="100"
         prop="bargainPrice"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column label="总砍价次数" min-width="100" prop="activity.helpMaxCount" />
       <el-table-column label="剩余砍价次数" min-width="100" prop="helpCount" />

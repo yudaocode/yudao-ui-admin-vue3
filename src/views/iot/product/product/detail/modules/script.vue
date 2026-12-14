@@ -15,7 +15,7 @@ import {
   getUtf8ByteLength,
   parseHex,
   SCRIPT_CONTENT_MAX_BYTES
-} from '@/views/iot/utils/raw'
+} from '@/views/iot/utils'
 
 defineOptions({ name: 'ProductDetailsScript' })
 

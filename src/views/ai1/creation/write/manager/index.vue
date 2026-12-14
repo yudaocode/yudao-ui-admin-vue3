@@ -7,7 +7,7 @@ import * as UserApi from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatTokenCount } from '@/views/ai1/utils/format'
+import { formatTokenCount } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiWriteManager' })
 

@@ -23,7 +23,7 @@ import {
   ModbusRawDataTypeOptions
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { getByteOrderOptions } from '@/views/iot/utils/constants'
+import { getByteOrderOptions } from '@/views/iot/utils'
 
 defineOptions({ name: 'DeviceModbusPointForm' })
 

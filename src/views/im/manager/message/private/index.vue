@@ -12,7 +12,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
-import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils/config'
+import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import { MessageContentPreview } from '../components'

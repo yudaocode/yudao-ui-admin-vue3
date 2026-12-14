@@ -3,7 +3,7 @@ import type { EChartsOption } from 'echarts'
 
 import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
-import { formatAmount } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 /** 首页指标颜色 */
 const FMS_HOME_METRIC_COLORS = ['#4e80ee', '#f6bd16', '#5ad8a6', '#e8684a', '#9270ca']
@@ -22,7 +22,7 @@ const trendChartOptions = computed<EChartsOption>(() => {
     color: FMS_HOME_METRIC_COLORS,
     grid: { left: 16, right: 24, top: 48, bottom: 12, containLabel: true },
     legend: { top: 0 },
-    tooltip: { trigger: 'axis', valueFormatter: (value) => formatAmount(Number(value)) },
+    tooltip: { trigger: 'axis', valueFormatter: formatTooltipAmount },
     yAxis: {
       type: 'value',
       axisLabel: { formatter: (value: number) => formatCompactAmount(value) }
@@ -67,7 +67,7 @@ const trendChartOptions = computed<EChartsOption>(() => {
 const structureChartData = computed(() => buildStructureChartData()) // 科目构成图数据
 const structureChartOptions = computed<EChartsOption>(() => ({
   color: FMS_HOME_METRIC_COLORS,
-  tooltip: { trigger: 'item', valueFormatter: (value) => formatAmount(Number(value)) },
+  tooltip: { trigger: 'item', valueFormatter: formatTooltipAmount },
   legend: { bottom: 0 },
   series: [
     {
@@ -111,6 +111,11 @@ function buildStructureChartData() {
     })
   }
   return result
+}
+
+/** 格式化提示框金额，空值留白，不按 0 展示 */
+function formatTooltipAmount(value: unknown) {
+  return typeof value === 'number' || typeof value === 'string' ? formatFmsAmount(value) : ''
 }
 
 /** 格式化坐标轴金额 */

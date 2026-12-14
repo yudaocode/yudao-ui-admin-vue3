@@ -18,7 +18,7 @@ import {
   updateCombinationActivity
 } from '@/api/mall/promotion/combination/combination-activity'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, yuanToFen, fenToYuanString } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { getPropertyList } from '@/views/mall/product/spu/components'
@@ -114,7 +114,7 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.combinationPrice = Number(fenToYuanString(product.combinationPrice))
+        product.combinationPrice = fenToYuan(product.combinationPrice)
       }
       config = product || config
     }

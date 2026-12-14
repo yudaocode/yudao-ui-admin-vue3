@@ -7,8 +7,7 @@ import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getStockByProductAndWarehouse } from '@/api/erp/stock/stock'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
-import { erpPriceInputFormatter, erpPriceMultiply, getSumValue } from '@/utils'
-import { erpCountInputFormatter } from '@/views/erp/utils/format'
+import { formatYuan, multiplyAmount, getSumValue, formatCount } from '@/utils'
 
 const props = defineProps<{
   items: any[]
@@ -47,7 +46,7 @@ watch(
     }
     // 循环处理
     val.forEach((item) => {
-      item.totalPrice = erpPriceMultiply(item.productPrice, item.count)
+      item.totalPrice = multiplyAmount(item.productPrice, item.count)
     })
   },
   { deep: true }
@@ -64,8 +63,7 @@ function getSummaries(param: SummaryMethodProps) {
     }
     if (['count', 'totalPrice'].includes(column.property)) {
       const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] =
-        column.property === 'count' ? erpCountInputFormatter(sum) : erpPriceInputFormatter(sum)
+      sums[index] = column.property === 'count' ? formatCount(sum) : formatYuan(sum)
     } else {
       sums[index] = ''
     }
@@ -199,7 +197,7 @@ onMounted(async () => {
       <el-table-column label="库存" min-width="100">
         <template #default="{ row }">
           <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.stockCount" :formatter="erpCountInputFormatter" />
+            <el-input disabled v-model="row.stockCount" :formatter="formatCount" />
           </el-form-item>
         </template>
       </el-table-column>
@@ -246,7 +244,7 @@ onMounted(async () => {
       <el-table-column label="合计金额" prop="totalPrice" fixed="right" min-width="100">
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.totalPrice`" class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>

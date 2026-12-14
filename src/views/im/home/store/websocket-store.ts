@@ -30,24 +30,25 @@ import {
   ImWebSocketMessageType
 } from '@/utils/constants'
 import {
-  isFriendChatTip,
-  isFriendNotification,
-  isGroupRequestNotification,
-  isNormalMessage
-} from '../../utils/constants'
-import {
-  getPrivateMessagePeerId,
-  parseRtcCallPayload,
-  playAudioTip,
-  resolveCallEndReasonText
-} from '../../utils/message'
-import {
   MESSAGE_PRIVATE_READ_ENABLED,
   MESSAGE_GROUP_READ_ENABLED,
   WS_RECONNECT_BASE_MS,
   WS_RECONNECT_MAX_MS,
   WS_RECONNECT_JITTER_MS
 } from '../../utils/config'
+import {
+  isFriendChatTip,
+  isFriendNotification,
+  isGroupRequestNotification,
+  isNormalMessage
+} from '../../utils/constants'
+import { getDb } from '../../utils/db'
+import {
+  getPrivateMessagePeerId,
+  parseRtcCallPayload,
+  playAudioTip,
+  resolveCallEndReasonText
+} from '../../utils/message'
 import { useConversationStore } from './conversation-store'
 import { useMessageStore } from './message-store'
 import { useFriendStore } from './friend-store'
@@ -59,7 +60,6 @@ import { readPrivateMessages as apiReadPrivateMessages } from '@/api/im/message/
 import { readGroupMessages as apiReadGroupMessages } from '@/api/im/message/group'
 import { readChannelMessages as apiReadChannelMessages } from '@/api/im/message/channel'
 import { buildChannelConversationStub } from '../../utils/channel'
-import { getDb } from '../../utils/db'
 
 /** FRIEND_DELETE 帧 payload 是否带 clear=true：clear 语义是清会话本身，跳过气泡渲染 */
 const isFriendDeleteWithClear = (frame: ImPrivateMessageNotification): boolean => {

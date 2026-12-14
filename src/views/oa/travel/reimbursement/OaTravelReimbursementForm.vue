@@ -167,6 +167,7 @@ import type { TableColumnCtx } from 'element-plus'
 import * as TravelApi from '@/api/oa/travel/reimbursement'
 import type { TravelApplyVO } from '@/api/oa/travel/apply'
 import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
+import { formatFenToYuan, yuanToFen } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -203,11 +204,10 @@ const days = computed(() => {
   )
 }) // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
-const totalPrice = computed(() =>
-  (
-    formData.value.items.reduce((sum, item) => sum + Math.round((item.price || 0) * 100), 0) / 100
-  ).toFixed(2)
-) // 报销总金额，最终以服务端计算结果为准
+const totalPrice = computed(() => {
+  const totalFen = formData.value.items.reduce((sum, item) => sum + yuanToFen(item.price ?? 0), 0)
+  return formatFenToYuan(totalFen)
+}) // 报销总金额，最终以服务端计算结果为准
 
 /** 费用表合计，与单据头部使用同一金额 */
 function getSummaries({

@@ -8,7 +8,7 @@ import { inviteGroupMember } from '@/api/im/group/member'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { getCurrentUserId } from '@/utils/auth'
-import { GROUP_MAX_MEMBER } from '@/views/im/utils/config'
+import { GROUP_MAX_MEMBER } from '@/views/im/utils'
 import FriendPickerPanel from '../picker/friend-picker-panel.vue'
 
 defineOptions({ name: 'ImGroupMemberAddDialog' })

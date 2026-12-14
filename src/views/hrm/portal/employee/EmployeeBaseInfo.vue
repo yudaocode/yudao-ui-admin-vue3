@@ -162,7 +162,7 @@ import * as TrainingExperienceApi from '@/api/hrm/portal/employee/training-exper
 import * as WorkExperienceApi from '@/api/hrm/portal/employee/work-experience'
 import type { HrmPortalEmployeeVO } from '@/api/hrm/portal/employee'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatEmployeeIdType, formatHrmDate, formatHrmDateTime } from '@/views/hrm/utils/format'
+import { formatEmployeeIdType, formatHrmDate, formatHrmDateTime } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalEmployeeBaseInfo' })
 

@@ -6,6 +6,7 @@ import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
 
 import { getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
 import { useMessage } from '@/hooks/web/useMessage'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
@@ -125,7 +126,7 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column label="提现金额" align="center" prop="price" width="120">
         <template #default="scope">
-          <span>￥{{ (scope.row.price / 100.0).toFixed(2) }}</span>
+          <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="收款人姓名" align="center" prop="userName" min-width="150" />

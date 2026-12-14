@@ -9,7 +9,7 @@ import {
   getBrokerageUserPage,
   updateBrokerageEnabled
 } from '@/api/mall/trade/brokerage/user'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 
@@ -219,14 +219,14 @@ onMounted(() => {
         prop="brokerageOrderCount"
       />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="推广订单金额"
         min-width="110px"
         prop="brokerageOrderPrice"
       />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="已提现金额"
         min-width="100px"
@@ -234,14 +234,14 @@ onMounted(() => {
       />
       <el-table-column align="center" label="已提现次数" min-width="100px" prop="withdrawCount" />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="未提现金额"
         min-width="100px"
         prop="price"
       />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="冻结中佣金"
         min-width="100px"

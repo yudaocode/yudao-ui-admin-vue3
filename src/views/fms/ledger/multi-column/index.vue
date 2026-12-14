@@ -14,7 +14,7 @@ import { formatDate } from '@/utils/date'
 import { handleTree, treeToList } from '@/utils/tree'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
+import { buildPeriodFilename, formatFmsAmount, formatFmsEntryAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsMultiColumnLedger' })
 
@@ -164,14 +164,14 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="摘要" min-width="160" prop="digest" fixed="left" />
       <el-table-column align="right" label="借方" width="125">
-        <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
+        <template #default="scope">{{ formatFmsEntryAmount(scope.row.debitAmount) }}</template>
       </el-table-column>
       <el-table-column align="right" label="贷方" width="125">
-        <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
+        <template #default="scope">{{ formatFmsEntryAmount(scope.row.creditAmount) }}</template>
       </el-table-column>
       <el-table-column align="center" label="方向" prop="balanceDirection" width="70" />
       <el-table-column align="right" label="余额" width="130">
-        <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.balance) }}</template>
       </el-table-column>
       <el-table-column v-if="debitColumns.length" align="center" label="借方">
         <el-table-column
@@ -182,7 +182,7 @@ onMounted(() => {
           min-width="145"
         >
           <template #default="scope">
-            {{ formatMoney(scope.row.columnAmounts?.[column.subjectId]) }}
+            {{ formatFmsEntryAmount(scope.row.columnAmounts?.[column.subjectId]) }}
           </template>
         </el-table-column>
       </el-table-column>
@@ -195,7 +195,7 @@ onMounted(() => {
           min-width="145"
         >
           <template #default="scope">
-            {{ formatMoney(scope.row.columnAmounts?.[column.subjectId]) }}
+            {{ formatFmsEntryAmount(scope.row.columnAmounts?.[column.subjectId]) }}
           </template>
         </el-table-column>
       </el-table-column>

@@ -3,7 +3,7 @@
 import { useVModel } from '@vueuse/core'
 
 import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
-import { getDataTypeOptions } from '@/views/iot/utils/constants'
+import { getDataTypeOptions } from '@/views/iot/utils'
 
 import ThingModelStructDataSpecs from './struct.vue'
 

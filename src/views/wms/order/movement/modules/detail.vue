@@ -4,15 +4,10 @@ import type { WmsMovementOrderRespVO } from '@/api/wms/order/movement'
 import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
 
 import { getMovementOrder } from '@/api/wms/order/movement'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
+import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsMovementOrderDetail' })
 
@@ -88,7 +83,7 @@ defineExpose({ open })
           {{ formatQuantity(detailData.totalQuantity) || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="总金额">
-          {{ formatPrice(detailData.totalPrice) || '-' }}
+          {{ formatYuan(detailData.totalPrice) }}
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
           {{ formatDateTime(detailData.createTime, '-') }}
@@ -129,10 +124,10 @@ defineExpose({ open })
           <template #default="{ row }">{{ formatQuantity(row.quantity) || '-' }}</template>
         </el-table-column>
         <el-table-column align="right" label="单价(元)" prop="price" width="140">
-          <template #default="{ row }">{{ formatPrice(row.price) || '-' }}</template>
+          <template #default="{ row }">{{ formatYuan(row.price) }}</template>
         </el-table-column>
         <el-table-column align="right" label="金额(元)" prop="totalPrice" width="140">
-          <template #default="{ row }">{{ formatPrice(row.totalPrice) || '-' }}</template>
+          <template #default="{ row }">{{ formatYuan(row.totalPrice) }}</template>
         </el-table-column>
       </el-table>
     </div>

@@ -11,7 +11,7 @@ import { getPerformanceTargetSummary } from '@/api/crm/statistics/performance-ta
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { useUserStore } from '@/store/modules/user'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter, formatRatioAsPercent } from '@/utils'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'CrmStatisticsPerformanceTarget' })
@@ -168,16 +168,16 @@ function handleReset() {
 function getSummaries({ columns, data }: { columns: any[]; data: any[] }) {
   const targetTotal = data.reduce((sum, item) => sum + Number(item.targetPrice || 0), 0)
   const currentTotal = data.reduce((sum, item) => sum + Number(item.currentPrice || 0), 0)
-  const completionRate = targetTotal > 0 ? ((currentTotal / targetTotal) * 100).toFixed(2) : '0.00'
+  const completionRate = targetTotal > 0 ? formatRatioAsPercent(currentTotal, targetTotal) : '0.00'
   return columns.map((column, index) => {
     if (index === 0) {
       return '合计'
     }
     if (column.property === 'targetPrice') {
-      return erpPriceInputFormatter(targetTotal)
+      return formatYuan(targetTotal)
     }
     if (column.property === 'currentPrice') {
-      return erpPriceInputFormatter(currentTotal)
+      return formatYuan(currentTotal)
     }
     if (column.property === 'completionRate') {
       return `${completionRate}%`
@@ -289,14 +289,14 @@ onMounted(async () => {
         align="right"
         prop="targetPrice"
         min-width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="完成金额（元）"
         align="right"
         prop="currentPrice"
         min-width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="完成率" align="right" prop="completionRate" min-width="120">
         <template #default="{ row }"> {{ row.completionRate }}% </template>

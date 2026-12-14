@@ -7,8 +7,7 @@ import { ElMessage } from 'element-plus'
 import { Icon } from '@/components/icon'
 import { updateFile } from '@/api/infra/file'
 import { useFaceStore } from '@/views/im/home/store/face-store'
-import { IM_EMOJI_LIST } from '@/views/im/utils/emoji'
-import { probeImageSize } from '@/views/im/utils/image'
+import { IM_EMOJI_LIST, probeImageSize } from '@/views/im/utils'
 
 defineOptions({ name: 'ImFacePicker' })
 

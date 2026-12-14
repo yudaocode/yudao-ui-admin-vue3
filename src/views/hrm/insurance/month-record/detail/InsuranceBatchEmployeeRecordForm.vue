@@ -103,8 +103,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
 import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
-import { formatHrmRate } from '@/views/hrm/utils/format'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { formatHrmRate, useBatchOperation } from '@/views/hrm/utils'
 import { InsuranceSchemeSelect } from '../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' })

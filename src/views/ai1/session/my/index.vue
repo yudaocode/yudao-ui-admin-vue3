@@ -14,7 +14,7 @@ import type {
   SessionMessageAsk,
   SessionStreamHandlers
 } from '@/api/ai1/session/message'
-import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
+import type { AiSessionMessageItem } from '@/views/ai1/utils'
 
 import { useFullscreen } from '@vueuse/core'
 
@@ -47,14 +47,15 @@ import {
   AiSessionStreamEventEnum,
   AiSessionCompactionStatusEnum
 } from '@/utils/constants'
-import { getReasoningLevels, resolveReasoningLevel } from '@/views/ai1/utils/reasoning'
 import {
+  getReasoningLevels,
+  resolveReasoningLevel,
   getSessionMessageAsk,
   getSessionMessageText,
   AI_SESSION_UPDATE_KEY,
   getSessionSubAgents,
   isSessionSummaryMessage
-} from '@/views/ai1/utils/session'
+} from '@/views/ai1/utils'
 
 import SessionList from './modules/session-list.vue'
 import SessionMessageList from './modules/message-list.vue'

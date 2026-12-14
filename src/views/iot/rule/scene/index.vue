@@ -8,7 +8,7 @@ import { DICT_TYPE, CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/util
 import { CronUtils } from '@/utils/cron'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
-import { getActionTypeLabel, getTriggerTypeLabel } from '@/views/iot/utils/constants'
+import { getActionTypeLabel, getTriggerTypeLabel } from '@/views/iot/utils'
 
 import RuleSceneForm from './modules/form.vue'
 

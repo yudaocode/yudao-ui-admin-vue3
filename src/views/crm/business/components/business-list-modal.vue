@@ -5,7 +5,7 @@ import type { FormInstance, TableInstance } from 'element-plus'
 import type { CrmBusinessPageReqVO, CrmBusinessRespVO } from '@/api/crm/business'
 
 import { getBusinessPageByCustomer } from '@/api/crm/business'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 
 import BusinessForm from './form.vue'
 
@@ -143,7 +143,7 @@ defineExpose({ open })
           label="商机金额"
           align="center"
           prop="totalPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column label="客户名称" align="center" prop="customerName" />
         <el-table-column label="商机组" align="center" prop="statusTypeName" />

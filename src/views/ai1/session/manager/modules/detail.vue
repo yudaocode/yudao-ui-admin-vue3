@@ -8,9 +8,10 @@ import { getSessionMessagePage } from '@/api/ai1/session/message'
 import {
   formatSessionMessageExtraText,
   formatSessionMessageTokens,
-  getReasoningLevelLabel
-} from '@/views/ai1/utils/format'
-import { getSessionMessageText, getSessionSubAgents } from '@/views/ai1/utils/session'
+  getReasoningLevelLabel,
+  getSessionMessageText,
+  getSessionSubAgents
+} from '@/views/ai1/utils'
 
 /** AI 会话明细弹窗 */
 defineOptions({ name: 'AiSessionDetail' })

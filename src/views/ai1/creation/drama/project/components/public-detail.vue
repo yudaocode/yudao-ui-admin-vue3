@@ -4,7 +4,7 @@ import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
 
 import { getDramaProjectMarketDetail } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDramaDuration } from '@/views/ai1/utils/format'
+import { formatDramaDuration } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiDramaPublicDetail' })
 

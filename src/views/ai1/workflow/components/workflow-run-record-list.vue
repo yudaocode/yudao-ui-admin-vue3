@@ -5,7 +5,7 @@ import type { AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import { getWorkflowRunPage, stopWorkflowRun } from '@/api/ai1/workflow/run'
 import { DICT_TYPE, isAiWorkflowRunning, isAiWorkflowWaiting } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { formatWorkflowDuration } from '@/views/ai1/utils/format'
+import { formatWorkflowDuration } from '@/views/ai1/utils'
 import WorkflowRunDetail from './workflow-run-detail.vue'
 
 defineOptions({ name: 'AiWorkflowRunRecordList' })

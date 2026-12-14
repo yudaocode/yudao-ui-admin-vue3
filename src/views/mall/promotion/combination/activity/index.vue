@@ -12,7 +12,7 @@ import {
   deleteCombinationActivity,
   getCombinationActivityPage
 } from '@/api/mall/promotion/combination/combination-activity'
-import { fenToYuan, fenToYuanFormat } from '@/utils'
+import { formatFenToYuan, fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
@@ -92,7 +92,7 @@ async function handleClose(id: number) {
 /** 格式化拼团价：取活动商品的最低拼团价 */
 function formatCombinationPrice(products) {
   const combinationPrice = Math.min(...products.map((item) => item.combinationPrice))
-  return `￥${fenToYuan(combinationPrice)}`
+  return `￥${formatFenToYuan(combinationPrice)}`
 }
 
 /** 初始化 */
@@ -182,7 +182,7 @@ onMounted(async () => {
       </el-table-column>
       <el-table-column label="商品标题" min-width="300" prop="spuName" />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         label="原价"
         min-width="100"
         prop="marketPrice"

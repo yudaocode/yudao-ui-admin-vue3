@@ -7,7 +7,7 @@ import { getCurrentUserId } from '@/utils/auth'
 import { useImUiStore } from '../../store/ui-store'
 import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
-import { getFriendDisplayName } from '../../../utils/user'
+import { getFriendDisplayName } from '../../../utils'
 import { ImConversationType } from '@/utils/constants'
 import UserInfo from './user-info.vue'
 

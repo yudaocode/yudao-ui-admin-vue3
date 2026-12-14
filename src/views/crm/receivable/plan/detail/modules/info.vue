@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 
@@ -29,7 +29,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ receivablePlan.contractNo }}
           </el-descriptions-item>
           <el-descriptions-item label="计划回款金额">
-            {{ erpPriceInputFormatter(receivablePlan.price) }}
+            {{ formatYuan(receivablePlan.price) }}
           </el-descriptions-item>
           <el-descriptions-item label="计划回款日期">
             {{ formatDate(receivablePlan.returnTime, 'YYYY-MM-DD') }}
@@ -46,15 +46,15 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
           <el-descriptions-item label="备注">{{ receivablePlan.remark }}</el-descriptions-item>
           <el-descriptions-item label="实际回款金额">
             <el-text v-if="receivablePlan.receivable">
-              {{ erpPriceInputFormatter(receivablePlan.receivable.price) }}
+              {{ formatYuan(receivablePlan.receivable.price) }}
             </el-text>
-            <el-text v-else>{{ erpPriceInputFormatter(0) }}</el-text>
+            <el-text v-else>{{ formatYuan(0) }}</el-text>
           </el-descriptions-item>
           <el-descriptions-item label="未回款金额">
             <el-text v-if="receivablePlan.receivable">
-              {{ erpPriceInputFormatter(receivablePlan.price - receivablePlan.receivable.price) }}
+              {{ formatYuan(receivablePlan.price - receivablePlan.receivable.price) }}
             </el-text>
-            <el-text v-else>{{ erpPriceInputFormatter(receivablePlan.price) }}</el-text>
+            <el-text v-else>{{ formatYuan(receivablePlan.price) }}</el-text>
           </el-descriptions-item>
           <el-descriptions-item label="实际回款日期">
             {{ formatDate(receivablePlan.receivable?.returnTime, 'YYYY-MM-DD') }}

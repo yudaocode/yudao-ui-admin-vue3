@@ -1,14 +1,14 @@
 import type { CouponPageItemRespVO } from '@/api/mall/promotion/coupon/coupon'
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 
-import { fenToYuanFixed2 } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 /** 格式化【优惠金额/折扣】 */
 export function discountFormat(row: CouponTemplateRespVO | CouponPageItemRespVO) {
   if (row.discountType === PromotionDiscountTypeEnum.PRICE.type) {
-    return `￥${fenToYuanFixed2(row.discountPrice)}`
+    return `￥${formatFenToYuan(row.discountPrice)}`
   }
   if (row.discountType === PromotionDiscountTypeEnum.PERCENT.type) {
     return `${row.discountPercent}%`
@@ -57,5 +57,5 @@ export function remainedCountFormat(row: CouponTemplateRespVO) {
 
 /** 格式化【最低消费】 */
 export function usePriceFormat(row: CouponTemplateRespVO) {
-  return `￥${fenToYuanFixed2(row.usePrice)}`
+  return `￥${formatFenToYuan(row.usePrice)}`
 }

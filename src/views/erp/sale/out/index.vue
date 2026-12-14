@@ -18,8 +18,7 @@ import {
   updateSaleOutStatus
 } from '@/api/erp/sale/out'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
+import { formatYuan, yuanFormatter, countFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -346,25 +345,25 @@ onMounted(async () => {
         label="总数量"
         align="center"
         prop="totalCount"
-        :formatter="erpCountTableColumnFormatter"
+        :formatter="countFormatter"
       />
       <el-table-column
         label="应收金额"
         align="center"
         prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="已收金额"
         align="center"
         prop="receiptPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="未收金额" align="center">
         <template #default="scope">
           <span v-if="scope.row.receiptPrice === scope.row.totalPrice">0</span>
           <el-tag type="danger" v-else>
-            {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.receiptPrice) }}
+            {{ formatYuan(scope.row.totalPrice - scope.row.receiptPrice) }}
           </el-tag>
         </template>
       </el-table-column>

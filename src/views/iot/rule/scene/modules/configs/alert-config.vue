@@ -6,7 +6,7 @@ import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { useVModel } from '@vueuse/core'
 
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
-import { buildAlertConfigRules } from '@/views/iot/utils/scene-rule'
+import { buildAlertConfigRules } from '@/views/iot/utils'
 
 defineOptions({ name: 'AlertConfig' })
 

@@ -1,7 +1,12 @@
 <script lang="ts" setup>
 import type { Conversation } from '../../../../types'
 import { computed } from 'vue'
-import { formatConversationTime } from '@/views/im/utils/time'
+import {
+  formatConversationTime,
+  isNormalMessage,
+  getSenderDisplayName,
+  buildRecallTip
+} from '@/views/im/utils'
 
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
@@ -11,9 +16,6 @@ import { useGroupStore } from '../../../../store/group-store'
 import { useGroupRequestStore } from '../../../../store/group-request-store'
 import { useImUiStore } from '../../../../store/ui-store'
 import { ImConversationType, ImContentType } from '@/utils/constants'
-import { isNormalMessage } from '../../../../../utils/constants'
-import { getSenderDisplayName } from '@/views/im/utils/user'
-import { buildRecallTip } from '@/views/im/utils/conversation'
 import { UserAvatar } from '../../../../components/user'
 import { GroupAvatar } from '../../../../components/group'
 

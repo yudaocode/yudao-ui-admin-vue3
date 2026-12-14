@@ -2,7 +2,7 @@
  * WMS 展示格式化和表单配置
  */
 
-import { isNullOrUndefined } from '@/utils'
+import { formatCount, formatDecimal, formatYuan, isNullOrUndefined } from '@/utils'
 
 type DecimalValue = number | string | null | undefined
 
@@ -38,16 +38,9 @@ function sumDecimal<T>(list: T[], getter: (item: T) => DecimalValue) {
   }, 0)
 }
 
-/** 格式化数量 */
+/** 格式化数量，保留两位小数 */
 export function formatQuantity(value?: number | string | null) {
-  const decimalValue = toFiniteDecimal(value)
-  return decimalValue === undefined ? '' : decimalValue.toFixed(QUANTITY_PRECISION)
-}
-
-/** 格式化金额 */
-export function formatPrice(value?: number | string | null) {
-  const decimalValue = toFiniteDecimal(value)
-  return decimalValue === undefined ? '' : decimalValue.toFixed(PRICE_PRECISION)
+  return formatCount(value, QUANTITY_PRECISION)
 }
 
 /** 金额四舍五入 */
@@ -94,19 +87,17 @@ export function formatSumQuantity<T>(list: T[], getter: (item: T) => DecimalValu
 
 /** 格式化汇总金额 */
 export function formatSumPrice<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return formatPrice(sumPrice(list, getter))
+  return formatYuan(sumPrice(list, getter), PRICE_PRECISION)
 }
 
 /** 格式化重量 */
 export function formatWeight(value?: number | string | null) {
-  const decimalValue = toFiniteDecimal(value)
-  return decimalValue === undefined ? '' : decimalValue.toFixed(WEIGHT_PRECISION)
+  return formatDecimal(value, WEIGHT_PRECISION)
 }
 
 /** 格式化长宽高 */
 export function formatDimension(value?: number | string | null) {
-  const decimalValue = toFiniteDecimal(value)
-  return decimalValue === undefined ? '' : decimalValue.toFixed(DIMENSION_PRECISION)
+  return formatDecimal(value, DIMENSION_PRECISION)
 }
 
 /** 格式化长宽高组合 */

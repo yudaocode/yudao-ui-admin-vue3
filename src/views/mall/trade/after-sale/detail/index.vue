@@ -10,7 +10,7 @@ import {
   refuseAfterSale
 } from '@/api/mall/trade/after-sale'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { fenToYuan, parseId } from '@/utils'
+import { formatFenToYuan, parseId } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
@@ -172,7 +172,7 @@ onMounted(async () => {
         <DictTag :type="DICT_TYPE.TRADE_AFTER_SALE_WAY" :value="detailData.way!" />
       </el-descriptions-item>
       <el-descriptions-item label="退款金额: ">
-        {{ fenToYuan(detailData.refundPrice!) }}
+        {{ formatFenToYuan(detailData.refundPrice!) }}
       </el-descriptions-item>
       <el-descriptions-item label="退款原因: ">{{ detailData.applyReason }}</el-descriptions-item>
       <el-descriptions-item label="补充描述: ">
@@ -239,11 +239,11 @@ onMounted(async () => {
                 </template>
               </el-table-column>
               <el-table-column label="商品原价" prop="price" width="150">
-                <template #default="{ row }">{{ fenToYuan(row.price) }} 元</template>
+                <template #default="{ row }">{{ formatFenToYuan(row.price) }} 元</template>
               </el-table-column>
               <el-table-column label="数量" prop="count" width="100" />
               <el-table-column label="合计" prop="payPrice" width="150">
-                <template #default="{ row }">{{ fenToYuan(row.payPrice) }} 元</template>
+                <template #default="{ row }">{{ formatFenToYuan(row.payPrice) }} 元</template>
               </el-table-column>
             </el-table>
           </el-col>

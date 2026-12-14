@@ -14,7 +14,7 @@ import {
   getSeckillActivityPage
 } from '@/api/mall/promotion/seckill/seckill-activity'
 import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
-import { fenToYuan, fenToYuanFormat } from '@/utils'
+import { formatFenToYuan, fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
@@ -101,7 +101,7 @@ function formatConfigNames(configId) {
 /** 格式化秒杀价：取活动商品的最低秒杀价 */
 function formatSeckillPrice(products) {
   const seckillPrice = Math.min(...products.map((item) => item.seckillPrice))
-  return `￥${fenToYuan(seckillPrice)}`
+  return `￥${formatFenToYuan(seckillPrice)}`
 }
 
 /** 初始化 */
@@ -201,7 +201,7 @@ onMounted(async () => {
         label="原价"
         prop="marketPrice"
         min-width="100"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column label="原价" prop="marketPrice" min-width="100" />
       <el-table-column label="秒杀价" prop="seckillPrice" min-width="100">

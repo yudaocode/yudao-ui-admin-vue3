@@ -10,7 +10,7 @@ import {
   buildMindMapFileName,
   getMindMapExportScale,
   processMindMapContent
-} from '@/views/ai1/utils/mindmap'
+} from '@/views/ai1/utils'
 
 const md = markdownit()
 const message = useMessage()

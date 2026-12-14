@@ -5,9 +5,9 @@
   - text 段原样输出
 -->
 <script lang="ts" setup>
-import type { TipSegment } from '@/views/im/utils/message'
+import type { TipSegment } from '@/views/im/utils'
 import { IM_AT_ALL_USER_ID } from '@/utils/constants'
-import { openMentionUserInfoCardAtEvent } from '@/views/im/utils/user'
+import { openMentionUserInfoCardAtEvent } from '@/views/im/utils'
 
 defineOptions({ name: 'ImTipSegments' })
 

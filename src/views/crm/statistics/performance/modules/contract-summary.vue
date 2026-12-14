@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/performance'
 
 import { getContractSummary } from '@/api/crm/statistics/performance'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 
 defineOptions({ name: 'ContractSummary' })
 
@@ -107,7 +107,7 @@ function getSummaries({ columns, data }: { columns: any[]; data: any[] }) {
     }
     const values = data.map((item) => Number(item[column.property]) || 0)
     const total = values.reduce((sum, value) => sum + value, 0)
-    return column.property === 'contractCount' ? String(total) : erpPriceInputFormatter(total)
+    return column.property === 'contractCount' ? String(total) : formatYuan(total)
   })
 }
 
@@ -137,21 +137,21 @@ defineExpose({ loadData })
         align="right"
         prop="contractPrice"
         min-width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="回款金额（元）"
         align="right"
         prop="receivablePrice"
         min-width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="未回款金额（元）"
         align="right"
         prop="unreceivedPrice"
         min-width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
     </el-table>
   </el-card>

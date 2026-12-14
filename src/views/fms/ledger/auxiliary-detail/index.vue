@@ -16,7 +16,7 @@ import { FmsAuxiliaryTypeSelect } from '@/views/fms/config/auxiliary/components'
 import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
 import { FmsLedgerMonthRangePicker, FmsLedgerPrintButton } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { buildPeriodFilename, formatMoney } from '@/views/fms/utils/format'
+import { buildPeriodFilename, formatFmsAmount, formatFmsEntryAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsAuxiliaryDetailLedger' })
 
@@ -272,14 +272,14 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="摘要" min-width="180" prop="digest" />
         <el-table-column align="right" label="借方" width="140">
-          <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
+          <template #default="scope">{{ formatFmsEntryAmount(scope.row.debitAmount) }}</template>
         </el-table-column>
         <el-table-column align="right" label="贷方" width="140">
-          <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
+          <template #default="scope">{{ formatFmsEntryAmount(scope.row.creditAmount) }}</template>
         </el-table-column>
         <el-table-column align="center" label="方向" prop="balanceDirection" width="80" />
         <el-table-column align="right" label="余额" width="150">
-          <template #default="scope">{{ formatMoney(scope.row.balance) }}</template>
+          <template #default="scope">{{ formatFmsAmount(scope.row.balance) }}</template>
         </el-table-column>
       </el-table>
       <div

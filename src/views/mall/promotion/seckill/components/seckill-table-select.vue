@@ -5,7 +5,7 @@ import { CHANGE_EVENT } from 'element-plus'
 
 import { getCategoryList } from '@/api/mall/product/category'
 import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-activity'
-import { fenToYuan, fenToYuanFormat } from '@/utils'
+import { formatFenToYuan, fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
@@ -105,7 +105,7 @@ function handleReset() {
 /** 格式化秒杀价格：取活动商品的最低秒杀价 */
 function formatSeckillPrice(products) {
   const seckillPrice = Math.min(...products.map((item) => item.seckillPrice))
-  return `￥${fenToYuan(seckillPrice)}`
+  return `￥${formatFenToYuan(seckillPrice)}`
 }
 
 const isCheckAll = ref(false)
@@ -293,7 +293,7 @@ onMounted(async () => {
           label="原价"
           prop="marketPrice"
           min-width="100"
-          :formatter="fenToYuanFormat"
+          :formatter="fenToYuanFormatter"
         />
         <el-table-column label="拼团价" prop="seckillPrice" min-width="100">
           <template #default="scope">

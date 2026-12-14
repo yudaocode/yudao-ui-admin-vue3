@@ -92,12 +92,14 @@ import {
 } from '@/utils/constants'
 import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
 import * as PerformancePlanApi from '@/api/hrm/performance/plan'
-import { createDefaultAssessmentConfig } from '@/views/hrm/utils/performance'
+import {
+  createDefaultAssessmentConfig,
+  formatHrmPerformanceReviewStageName
+} from '@/views/hrm/utils'
 import PerformancePlanBasicForm from './PerformancePlanBasicForm.vue'
 import PerformancePlanIndicatorForm from './PerformancePlanIndicatorForm.vue'
 import PerformancePlanProcessForm from './PerformancePlanProcessForm.vue'
 import PerformancePlanResultForm from './PerformancePlanResultForm.vue'
-import { formatHrmPerformanceReviewStageName } from '@/views/hrm/utils/format'
 
 defineOptions({ name: 'HrmPerformancePlanForm' })
 

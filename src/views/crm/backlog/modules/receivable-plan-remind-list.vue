@@ -3,7 +3,7 @@
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { getReceivablePlanPage } from '@/api/crm/receivable/plan'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { ReceivableForm } from '@/views/crm/receivable/components'
@@ -123,7 +123,7 @@ onMounted(async () => {
         label="计划回款金额（元）"
         prop="price"
         width="160"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         :formatter="dateColumnFormatter"
@@ -155,9 +155,9 @@ onMounted(async () => {
       >
         <template #default="scope">
           <el-text v-if="scope.row.receivable">
-            {{ erpPriceInputFormatter(scope.row.receivable.price) }}
+            {{ formatYuan(scope.row.receivable.price) }}
           </el-text>
-          <el-text v-else>{{ erpPriceInputFormatter(0) }}</el-text>
+          <el-text v-else>{{ formatYuan(0) }}</el-text>
         </template>
       </el-table-column>
       <el-table-column
@@ -175,9 +175,9 @@ onMounted(async () => {
       >
         <template #default="scope">
           <el-text v-if="scope.row.receivable">
-            {{ erpPriceInputFormatter(scope.row.price - scope.row.receivable.price) }}
+            {{ formatYuan(scope.row.price - scope.row.receivable.price) }}
           </el-text>
-          <el-text v-else>{{ erpPriceInputFormatter(scope.row.price) }}</el-text>
+          <el-text v-else>{{ formatYuan(scope.row.price) }}</el-text>
         </template>
       </el-table-column>
       <el-table-column

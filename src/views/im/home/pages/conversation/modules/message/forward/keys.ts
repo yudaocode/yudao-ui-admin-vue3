@@ -1,6 +1,6 @@
 import type { InjectionKey } from 'vue'
 
-import type { ImForwardModeValue } from '@/views/im/utils/constants'
+import type { ImForwardModeValue } from '@/views/im/utils'
 import type { Conversation, Message } from '@/views/im/home/types'
 
 /** 打开转发弹窗 */

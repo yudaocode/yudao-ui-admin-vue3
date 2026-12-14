@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
+import { formatRatioAsPercent } from '@/utils'
 import { getInventorySummary } from '@/api/wms/home'
-import { formatQuantity } from '@/views/wms/utils/format'
+import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsHomeInventoryCharts' })
 
@@ -63,7 +64,7 @@ function formatGoodsLegend(name: string) {
   if (!total || !item) {
     return name
   }
-  return `${name}  ${((item.value / total) * 100).toFixed(1)}%`
+  return `${name}  ${formatRatioAsPercent(item.value, total, 1)}%`
 }
 
 /** 加载库存汇总数据 */

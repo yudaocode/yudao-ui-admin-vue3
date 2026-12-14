@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
 const { business } = defineProps<{
@@ -23,7 +23,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
           <el-descriptions-item label="商机姓名">{{ business.name }}</el-descriptions-item>
           <el-descriptions-item label="客户名称">{{ business.customerName }}</el-descriptions-item>
           <el-descriptions-item label="商机金额（元）">
-            {{ erpPriceInputFormatter(business.totalPrice) }}
+            {{ formatYuan(business.totalPrice) }}
           </el-descriptions-item>
           <el-descriptions-item label="预计成交日期">
             {{ formatDateTime(business.dealTime) }}

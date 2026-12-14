@@ -81,7 +81,7 @@ import {
   formatEmployeeContractStatus,
   formatEmployeeContractType,
   formatHrmDate
-} from '@/views/hrm/utils/format'
+} from '@/views/hrm/utils'
 import EmployeeContractForm from './EmployeeContractForm.vue'
 
 defineOptions({ name: 'HrmEmployeeContractList' })

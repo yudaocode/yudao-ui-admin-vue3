@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Icon } from '@/components/icon'
 
-import { getCardLabelInfo } from '@/views/im/utils/message'
+import { getCardLabelInfo } from '@/views/im/utils'
 
 defineOptions({ name: 'ImCardLineLabel' })
 

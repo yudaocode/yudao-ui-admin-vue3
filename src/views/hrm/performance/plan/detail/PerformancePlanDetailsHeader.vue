@@ -49,7 +49,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import type { PerformancePlanVO } from '@/api/hrm/performance/plan'
-import { formatHrmDateRange, formatHrmPerformancePlanCycle } from '@/views/hrm/utils/format'
+import { formatHrmDateRange, formatHrmPerformancePlanCycle } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformancePlanDetailsHeader' })
 

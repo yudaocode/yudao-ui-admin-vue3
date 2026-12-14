@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { CrmProductRespVO } from '@/api/crm/product'
 
 import { getSimpleProductList } from '@/api/crm/product'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+import { formatYuan, multiplyAmount } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 type BusinessProduct = {
@@ -52,7 +52,7 @@ watch(
     }
     val.forEach((item) => {
       if (item.businessPrice != null && item.count != null) {
-        item.totalPrice = erpPriceMultiply(item.businessPrice, item.count)
+        item.totalPrice = multiplyAmount(item.businessPrice, item.count)
       } else {
         item.totalPrice = undefined
       }
@@ -151,7 +151,7 @@ defineExpose({ validate })
       <el-table-column label="价格（元）" min-width="120">
         <template #default="{ row }">
           <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.productPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="row.productPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>
@@ -184,7 +184,7 @@ defineExpose({ validate })
       <el-table-column label="合计" prop="totalPrice" fixed="right" min-width="140">
         <template #default="{ row, $index }">
           <el-form-item :prop="`${$index}.totalPrice`" class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>

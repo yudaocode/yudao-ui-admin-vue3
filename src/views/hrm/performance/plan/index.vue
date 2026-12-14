@@ -209,7 +209,7 @@ import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import * as PerformancePlanApi from '@/api/hrm/performance/plan'
-import { formatHrmDateRange } from '@/views/hrm/utils/format'
+import { formatHrmDateRange } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformancePlan' })
 

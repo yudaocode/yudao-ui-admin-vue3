@@ -6,7 +6,7 @@ import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/tra
 
 import { getAfterSalePage } from '@/api/mall/trade/after-sale'
 import { createImageViewer } from '@/components/image-viewer'
-import { cloneDeep, fenToYuan } from '@/utils'
+import { cloneDeep, formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
@@ -243,7 +243,7 @@ onMounted(async () => {
       </el-table-column>
       <el-table-column align="center" label="订单金额" min-width="120" prop="refundPrice">
         <template #default="scope">
-          <span>{{ fenToYuan(scope.row.refundPrice) }} 元</span>
+          <span>{{ formatFenToYuan(scope.row.refundPrice) }} 元</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="买家" prop="user.nickname" />

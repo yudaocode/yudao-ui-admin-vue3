@@ -5,8 +5,12 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { WmsItemSaveReqVO, WmsItemSkuSaveReqVO } from '@/api/wms/md/item'
 
 import { createItem, getItem, updateItem } from '@/api/wms/md/item'
-import { generateWmsCode } from '@/views/wms/utils/constants'
-import { DIMENSION_PRECISION, PRICE_PRECISION, WEIGHT_PRECISION } from '@/views/wms/utils/format'
+import {
+  generateWmsCode,
+  DIMENSION_PRECISION,
+  PRICE_PRECISION,
+  WEIGHT_PRECISION
+} from '@/views/wms/utils'
 
 import { ItemBrandSelect } from '../brand/components'
 import { ItemCategorySelect } from '../category/components'

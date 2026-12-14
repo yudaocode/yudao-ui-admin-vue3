@@ -5,7 +5,7 @@ import { CHANGE_EVENT } from 'element-plus'
 
 import { getCategoryList } from '@/api/mall/product/category'
 import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combination-activity'
-import { fenToYuan, fenToYuanFormat } from '@/utils'
+import { formatFenToYuan, fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
@@ -107,7 +107,7 @@ function handleReset() {
 /** 格式化拼团价格：取活动商品的最低拼团价 */
 function formatCombinationPrice(products) {
   const combinationPrice = Math.min(...products.map((item) => item.combinationPrice))
-  return `￥${fenToYuan(combinationPrice)}`
+  return `￥${formatFenToYuan(combinationPrice)}`
 }
 
 const isCheckAll = ref(false)
@@ -295,7 +295,7 @@ onMounted(async () => {
           label="原价"
           prop="marketPrice"
           min-width="100"
-          :formatter="fenToYuanFormat"
+          :formatter="fenToYuanFormatter"
         />
         <el-table-column label="拼团价" prop="seckillPrice" min-width="100">
           <template #default="scope">

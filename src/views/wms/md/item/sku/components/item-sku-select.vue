@@ -5,7 +5,8 @@ import type { FormInstance, TableInstance } from 'element-plus'
 import type { WmsItemSkuPageReqVO, WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 
 import { getItemSkuPage } from '@/api/wms/md/item/sku'
-import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
+import { formatYuan } from '@/utils'
+import { formatDimensionText, formatWeight } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsItemSkuSelect' })
 const emit = defineEmits<{
@@ -292,9 +293,9 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column label="金额(元)" min-width="160">
           <template #default="{ row }">
-            <div v-if="row.costPrice !== undefined">成本价：{{ formatPrice(row.costPrice) }}</div>
+            <div v-if="row.costPrice !== undefined">成本价：{{ formatYuan(row.costPrice) }}</div>
             <div v-if="row.sellingPrice !== undefined">
-              销售价：{{ formatPrice(row.sellingPrice) }}
+              销售价：{{ formatYuan(row.sellingPrice) }}
             </div>
           </template>
         </el-table-column>

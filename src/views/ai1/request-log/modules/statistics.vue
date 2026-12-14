@@ -2,7 +2,7 @@
 import type { AiRequestLogStatisticsRespVO } from '@/api/ai1/request-log'
 
 import { getRequestLogStatistics } from '@/api/ai1/request-log'
-import { formatTokenCount } from '@/views/ai1/utils/format'
+import { formatTokenCount } from '@/views/ai1/utils'
 
 /** AI 请求日志的统计 */
 defineOptions({ name: 'AiRequestLogStatistics' })

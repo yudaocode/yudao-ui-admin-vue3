@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FaceMessage, QuoteMessage } from '@/views/im/utils/message'
+import type { FaceMessage, QuoteMessage } from '@/views/im/utils'
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation } from '@/views/im/home/types'
 import { parseId } from '@/utils'
@@ -11,7 +11,14 @@ import { updateFile } from '@/api/infra/file'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useGroupStore } from '@/views/im/home/store/group-store'
 import { useFriendStore } from '@/views/im/home/store/friend-store'
-import { getMemberDisplayName } from '@/views/im/utils/user'
+import {
+  getMemberDisplayName,
+  getConversationKey,
+  DANGEROUS_FILE_EXTENSIONS,
+  MESSAGE_GROUP_READ_ENABLED,
+  serializeMessage,
+  withQuotePayload
+} from '@/views/im/utils'
 import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
 import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
@@ -21,15 +28,12 @@ import {
 } from '@/views/im/home/composables/use-media-uploader'
 import { useMuteOverlay } from '@/views/im/home/composables/use-mute-overlay'
 import { isOpenableUrl } from '@/utils/url'
-import { getConversationKey } from '@/views/im/utils/conversation'
 import {
   ImConversationType,
   ImGroupMemberRole,
   ImContentType,
   IM_AT_ALL_USER_ID
 } from '@/utils/constants'
-import { DANGEROUS_FILE_EXTENSIONS, MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
-import { serializeMessage, withQuotePayload } from '@/views/im/utils/message'
 
 import { FacePicker } from '../../../../components/picker'
 import MentionPicker from './mention-picker.vue'

@@ -2,14 +2,27 @@ import type { PulledMessage } from '../store/message-store'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
-import type { DbClient } from '../../utils/db'
+import type { DbClient } from '../../utils'
 import type { Message } from '../types'
 import { watch } from 'vue'
 import { useConversationStore } from '../store/conversation-store'
 import { useMessageStore } from '../store/message-store'
 import { useImWebSocketStore } from '../store/websocket-store'
 import { useFriendStore } from '../store/friend-store'
-import { getFriendDisplayName, getGroupDisplayName } from '../../utils/user'
+import {
+  getFriendDisplayName,
+  getGroupDisplayName,
+  isFriendChatTip,
+  isFriendNotification,
+  MESSAGE_PRIVATE_PULL_SIZE,
+  MESSAGE_GROUP_PULL_SIZE,
+  MESSAGE_PRIVATE_READ_ENABLED,
+  runMinIdPull,
+  initDb,
+  buildChannelConversationStub,
+  generateClientMessageId,
+  getPrivateMessagePeerId
+} from '../../utils'
 import { useGroupStore } from '../store/group-store'
 import { useGroupRequestStore } from '../store/group-request-store'
 import { useRtcStore } from '../store/rtc-store'
@@ -24,16 +37,6 @@ import {
 } from '@/api/im/message/group'
 import { pullChannelMessageList as apiPullChannelMessageList } from '@/api/im/message/channel'
 import { ImConversationType, ImMessageStatus, ImContentType } from '@/utils/constants'
-import { isFriendChatTip, isFriendNotification } from '../../utils/constants'
-import {
-  MESSAGE_PRIVATE_PULL_SIZE,
-  MESSAGE_GROUP_PULL_SIZE,
-  MESSAGE_PRIVATE_READ_ENABLED
-} from '../../utils/config'
-import { buildChannelConversationStub } from '../../utils/channel'
-import { generateClientMessageId, getPrivateMessagePeerId } from '../../utils/message'
-import { runMinIdPull } from '../../utils/pull'
-import { initDb } from '../../utils/db'
 
 /** 三类消息 pull 接口返回的原始 VO 联合类型；runMinIdPull 只需 id 推进游标，具体分发在 applyPage 内按类型 cast */
 type PulledRawMessage = ImPrivateMessageRespVO | ImGroupMessageRespVO | ImChannelMessagePullRespVO

@@ -4,7 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ErpPurchaseInRespVO } from '@/api/erp/purchase/in'
 import type { ErpPurchaseReturnRespVO } from '@/api/erp/purchase/return'
 
-import { erpPriceInputFormatter, getSumValue } from '@/utils'
+import { formatYuan, getSumValue } from '@/utils'
 import { ErpBizType } from '@/utils/constants'
 
 import PurchaseInPaymentEnableList from './purchase-in-select.vue'
@@ -47,7 +47,7 @@ function getSummaries(param: SummaryMethodProps) {
     }
     if (['totalPrice', 'paidPrice', 'paymentPrice'].includes(column.property)) {
       const sum = getSumValue(data.map((item) => Number(item[column.property])))
-      sums[index] = erpPriceInputFormatter(sum)
+      sums[index] = formatYuan(sum)
     } else {
       sums[index] = ''
     }
@@ -138,14 +138,14 @@ defineExpose({ validate })
       <el-table-column label="应付金额" prop="totalPrice" fixed="right" min-width="100">
         <template #default="{ row }">
           <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="row.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>
       <el-table-column label="已付金额" prop="paidPrice" fixed="right" min-width="100">
         <template #default="{ row }">
           <el-form-item class="mb-0px!">
-            <el-input disabled v-model="row.paidPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="row.paidPrice" :formatter="formatYuan" />
           </el-form-item>
         </template>
       </el-table-column>

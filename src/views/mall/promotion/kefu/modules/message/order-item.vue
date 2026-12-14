@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 
-import { fenToYuan, isPlainObject, safeJsonParse } from '@/utils'
+import { formatFenToYuan, isPlainObject, safeJsonParse } from '@/utils'
 import ProductItem from '@/views/mall/promotion/kefu/modules/message/product-item.vue'
 
 defineOptions({ name: 'OrderItem' })
@@ -98,7 +98,7 @@ function formatOrderStatus(order: any) {
             共 {{ getMessageContent?.productCount }} 件商品,总金额:
           </div>
           <div class="discounts-money pay-color">
-            ￥{{ fenToYuan(getMessageContent?.payPrice) }}
+            ￥{{ formatFenToYuan(getMessageContent?.payPrice) }}
           </div>
         </div>
       </div>

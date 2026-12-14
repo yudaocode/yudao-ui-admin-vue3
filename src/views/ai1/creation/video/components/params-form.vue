@@ -1,7 +1,7 @@
 <!-- AI 视频：生成参数；按模型的表单能力展示，取值范围由服务端按模型校验 -->
 <script setup lang="ts">
 import type { AiVideoOptions } from '@/api/ai1/creation/video'
-import type { VideoModelCapability } from '@/views/ai1/utils/video'
+import type { VideoModelCapability } from '@/views/ai1/utils'
 
 import {
   AiVideoPromptExpansionModeOptions,

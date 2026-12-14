@@ -179,7 +179,7 @@ import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
-import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 
 /** 月度考勤详情 */
 defineOptions({ name: 'HrmAttendanceMonthDetail' })

@@ -9,7 +9,7 @@ import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum } from '@/utils/constants'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
-import { getMemberDisplayName, isGroupQuit } from '../../../utils/user'
+import { getMemberDisplayName, isGroupQuit } from '../../../utils'
 
 defineOptions({ name: 'ImGroupInfo' })
 

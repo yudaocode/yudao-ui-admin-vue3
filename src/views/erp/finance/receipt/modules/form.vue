@@ -15,7 +15,7 @@ import {
 } from '@/api/erp/finance/receipt'
 import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 
 import FinanceReceiptItemForm from './item-form.vue'
 
@@ -253,7 +253,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="合计收款" prop="totalPrice">
-            <el-input disabled v-model="formData.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -269,11 +269,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="实际收款">
-            <el-input
-              disabled
-              v-model="formData.receiptPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="formData.receiptPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
       </el-row>

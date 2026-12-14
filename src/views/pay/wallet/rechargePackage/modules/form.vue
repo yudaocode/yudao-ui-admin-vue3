@@ -9,7 +9,7 @@ import {
   getWalletRechargePackage,
   updateWalletRechargePackage
 } from '@/api/pay/wallet/recharge-package'
-import { fenToYuan, yuanToFen } from '@/utils'
+import { yuanToFen, fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -48,8 +48,8 @@ async function open(type: string, id?: number) {
   try {
     formData.value = await getWalletRechargePackage(id)
     // 金额由分转为元
-    formData.value.payPrice = Number(fenToYuan(formData.value.payPrice!))
-    formData.value.bonusPrice = Number(fenToYuan(formData.value.bonusPrice!))
+    formData.value.payPrice = fenToYuan(formData.value.payPrice!)
+    formData.value.bonusPrice = fenToYuan(formData.value.bonusPrice!)
   } finally {
     formLoading.value = false
   }

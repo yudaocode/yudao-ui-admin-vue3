@@ -166,7 +166,7 @@ import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { OaTaskDetail } from './components'
 import OaTaskForm from './OaTaskForm.vue'
 
-import { getTaskStatusProgress } from '@/views/oa/utils/format'
+import { getTaskStatusProgress } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaTaskList' })
 

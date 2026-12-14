@@ -6,7 +6,7 @@ import { useClipboard } from '@vueuse/core'
 import { getRequestLog } from '@/api/ai1/request-log'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatTokenCount } from '@/views/ai1/utils/format'
+import { formatTokenCount } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiRequestLogDetail' })
 

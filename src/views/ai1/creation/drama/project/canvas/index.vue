@@ -19,8 +19,7 @@ import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/creation/drama/canvas
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum } from '@/utils/constants'
-import { isVideoModelOfType } from '@/views/ai1/utils/video'
-import { getSelectedImageUrl } from '@/views/ai1/utils/drama'
+import { isVideoModelOfType, getSelectedImageUrl } from '@/views/ai1/utils'
 import {
   DRAMA_CANVAS_ADD_KINDS,
   DRAMA_CANVAS_ICONS,

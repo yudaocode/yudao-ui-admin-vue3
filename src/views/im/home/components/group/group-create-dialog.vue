@@ -6,7 +6,7 @@ import { useMessage } from '@/hooks/web/useMessage'
 import { createGroup } from '@/api/im/group'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
-import { buildDefaultGroupName } from '../../../utils/group'
+import { buildDefaultGroupName } from '../../../utils'
 import FriendPickerPanel from '../picker/friend-picker-panel.vue'
 
 defineOptions({ name: 'ImGroupCreateDialog' })

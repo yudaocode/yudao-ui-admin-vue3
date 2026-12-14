@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmReceivableRespVO } from '@/api/crm/receivable'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 
@@ -32,7 +32,7 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ formatDate(receivable.returnTime, 'YYYY-MM-DD') }}
           </el-descriptions-item>
           <el-descriptions-item label="回款金额">
-            {{ erpPriceInputFormatter(receivable.price) }}
+            {{ formatYuan(receivable.price) }}
           </el-descriptions-item>
           <el-descriptions-item label="回款方式">
             <DictTag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="receivable.returnType ?? ''" />

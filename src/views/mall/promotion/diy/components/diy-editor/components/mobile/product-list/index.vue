@@ -2,7 +2,7 @@
 import { ProductListProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 
 /** 商品栏 */
 defineOptions({ name: 'ProductList' })
@@ -114,7 +114,7 @@ onMounted(() => {
               class="text-12px"
               :style="{ color: property.fields.price.color }"
             >
-              ￥{{ fenToYuan(spu.price || 0) }}
+              ￥{{ formatFenToYuan(spu.price || 0) }}
             </span>
           </div>
         </div>

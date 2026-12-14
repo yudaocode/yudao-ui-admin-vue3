@@ -6,7 +6,7 @@ import { CHANGE_EVENT } from 'element-plus'
 import { getPointActivityPage } from '@/api/mall/promotion/point'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 /**
@@ -255,7 +255,7 @@ function calculateIsCheckAll() {
         </el-table-column>
         <el-table-column label="商品标题" min-width="300" prop="spuName" />
         <el-table-column
-          :formatter="fenToYuanFormat"
+          :formatter="fenToYuanFormatter"
           label="原价"
           min-width="100"
           prop="marketPrice"

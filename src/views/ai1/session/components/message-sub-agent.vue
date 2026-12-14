@@ -5,7 +5,7 @@ import type { SessionMessageNotice, SessionMessageToolCall } from '@/api/ai1/ses
 import { SilentRequestError } from '@/config/axios/service'
 import { stopSessionMessageMy } from '@/api/ai1/session/message'
 import { AiSessionMessageStatusEnum, AiToolCallStatusEnum } from '@/utils/constants'
-import { getSessionMessageStatusInfo } from '@/views/ai1/utils/session'
+import { getSessionMessageStatusInfo } from '@/views/ai1/utils'
 
 import SessionSubAgentDrawer from './sub-agent-drawer.vue'
 

@@ -23,7 +23,7 @@ import {
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getSimpleUserList } from '@/api/system/user'
 import { ExcelImportForm, formatExcelImportFailures } from '@/components/excel-import-form'
-import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
+import { formatYuan, multiplyAmount, percentToRatio } from '@/utils'
 
 import PurchaseOrderItemForm from './item-form.vue'
 
@@ -83,7 +83,7 @@ watch(
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =
       val.discountPercent != null
-        ? (erpPriceMultiply(totalPrice, val.discountPercent / 100.0) ?? 0)
+        ? (multiplyAmount(totalPrice, percentToRatio(val.discountPercent)) ?? 0)
         : 0
     formData.value.discountPrice = discountPrice
     formData.value.totalPrice = totalPrice - discountPrice
@@ -271,16 +271,12 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="付款优惠" prop="discountPrice">
-            <el-input
-              disabled
-              v-model="formData.discountPrice"
-              :formatter="erpPriceInputFormatter"
-            />
+            <el-input disabled v-model="formData.discountPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="优惠后金额">
-            <el-input disabled v-model="formData.totalPrice" :formatter="erpPriceInputFormatter" />
+            <el-input disabled v-model="formData.totalPrice" :formatter="formatYuan" />
           </el-form-item>
         </el-col>
         <el-col :span="8">

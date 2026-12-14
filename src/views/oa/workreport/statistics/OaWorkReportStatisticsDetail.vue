@@ -71,7 +71,7 @@
 import dayjs from 'dayjs'
 import { formatDate, dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
-import { getWorkReportWeekStart } from '@/views/oa/utils/format'
+import { getWorkReportWeekStart } from '@/views/oa/utils'
 import * as WorkReportApi from '@/api/oa/workreport'
 import OaWorkReportForm from '../OaWorkReportForm.vue'
 

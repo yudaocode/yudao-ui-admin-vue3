@@ -65,7 +65,7 @@
 
 <script lang="ts" setup>
 import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmMoney } from '@/views/hrm/utils'
 import InsuranceSchemeForm from './InsuranceSchemeForm.vue'
 
 defineOptions({ name: 'HrmInsuranceScheme' })

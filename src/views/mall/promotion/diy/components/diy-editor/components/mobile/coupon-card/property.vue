@@ -3,7 +3,7 @@ import { CouponCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
-import { fenToYuanFixed2 } from '@/utils'
+import { formatFenToYuan, percentToDiscount } from '@/utils'
 import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
@@ -51,11 +51,13 @@ watch(
         >
           <el-text size="large" truncated>{{ coupon.name }}</el-text>
           <el-text type="info" truncated>
-            <span v-if="coupon.usePrice > 0">满{{ fenToYuanFixed2(coupon.usePrice) }}元，</span>
+            <span v-if="coupon.usePrice > 0">满{{ formatFenToYuan(coupon.usePrice) }}元，</span>
             <span v-if="coupon.discountType === PromotionDiscountTypeEnum.PRICE.type">
-              减{{ fenToYuanFixed2(coupon.discountPrice) }}元
+              减{{ formatFenToYuan(coupon.discountPrice) }}元
             </span>
-            <span v-else> 打{{ coupon.discountPercent }}折 </span>
+            <span v-else-if="coupon.discountPercent != null">
+              打{{ percentToDiscount(coupon.discountPercent) }}折
+            </span>
           </el-text>
         </div>
         <el-form-item label-width="0">

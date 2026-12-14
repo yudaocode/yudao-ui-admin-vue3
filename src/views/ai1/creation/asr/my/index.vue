@@ -13,12 +13,7 @@ import { useUpload } from '@/components/upload/use-upload'
 import { DICT_TYPE, AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import {
-  convertToWav,
-  getAsrMaxSeconds,
-  startWavRecorder,
-  WavRecorder
-} from '@/views/ai1/utils/asr'
+import { convertToWav, getAsrMaxSeconds, startWavRecorder, WavRecorder } from '@/views/ai1/utils'
 
 import AsrHistoryDrawer from './modules/history-drawer.vue'
 

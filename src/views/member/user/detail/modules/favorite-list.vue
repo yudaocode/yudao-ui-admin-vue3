@@ -2,7 +2,7 @@
 import type { ProductFavoriteRespVO } from '@/api/mall/product/favorite'
 
 import { getFavoritePage } from '@/api/mall/product/favorite'
-import { fenToYuanFixed2 } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
@@ -55,7 +55,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column :show-overflow-tooltip="true" label="商品名称" min-width="300" prop="name" />
       <el-table-column align="center" label="商品售价" min-width="90" prop="price">
-        <template #default="{ row }"> {{ fenToYuanFixed2(row.price) }}元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.price) }}元</template>
       </el-table-column>
       <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
       <el-table-column

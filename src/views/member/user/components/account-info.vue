@@ -3,7 +3,7 @@ import type { MemberUserRespVO } from '@/api/member/user'
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 
 import { DescriptionsItemLabel } from '@/components/descriptions'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 
 withDefaults(defineProps<{ user: MemberUserRespVO; wallet: PayWalletRespVO; column?: number }>(), {
   column: 2
@@ -40,19 +40,19 @@ withDefaults(defineProps<{ user: MemberUserRespVO; wallet: PayWalletRespVO; colu
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_balance" label=" 当前余额 " />
       </template>
-      {{ fenToYuan(wallet.balance || 0) }}
+      {{ formatFenToYuan(wallet.balance || 0) }}
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_expenditure_balance" label=" 支出金额 " />
       </template>
-      {{ fenToYuan(wallet.totalExpense || 0) }}
+      {{ formatFenToYuan(wallet.totalExpense || 0) }}
     </el-descriptions-item>
     <el-descriptions-item>
       <template #label>
         <DescriptionsItemLabel icon="svg-icon:member_recharge_balance" label=" 充值金额 " />
       </template>
-      {{ fenToYuan(wallet.totalRecharge || 0) }}
+      {{ formatFenToYuan(wallet.totalRecharge || 0) }}
     </el-descriptions-item>
   </el-descriptions>
 </template>

@@ -64,7 +64,7 @@ async function getProductData() {
 /** 加载钱包充值数据 */
 async function getWalletRechargeData() {
   const paySummary = await getWalletRechargePrice()
-  data.rechargePrice.value = Number(fenToYuan(paySummary.rechargePrice || 0))
+  data.rechargePrice.value = fenToYuan(paySummary.rechargePrice || 0)
 }
 
 /**

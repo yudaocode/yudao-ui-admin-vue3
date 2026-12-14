@@ -2,6 +2,7 @@
 import type { PayRefundDetailsRespVO } from '@/api/pay/refund'
 
 import { getRefund } from '@/api/pay/refund'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -46,12 +47,12 @@ defineExpose({ open })
       <el-descriptions-item label="应用名称">{{ detailData.appName }}</el-descriptions-item>
       <el-descriptions-item label="支付金额">
         <el-tag type="success" size="small">
-          ￥{{ (detailData.payPrice! / 100.0).toFixed(2) }}
+          {{ detailData.payPrice != null ? `￥${formatFenToYuan(detailData.payPrice)}` : '' }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="退款金额">
         <el-tag size="small" type="danger">
-          ￥{{ (detailData.refundPrice! / 100.0).toFixed(2) }}
+          {{ detailData.refundPrice != null ? `￥${formatFenToYuan(detailData.refundPrice)}` : '' }}
         </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="退款状态">

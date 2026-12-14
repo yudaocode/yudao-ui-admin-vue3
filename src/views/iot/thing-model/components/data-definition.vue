@@ -2,7 +2,7 @@
 import type { IotThingModelRespVO, ThingModelProperty } from '@/api/iot/thing-model'
 
 import { IoTDataSpecsDataTypeEnum, IoTThingModelTypeEnum } from '@/utils/constants'
-import { getEventTypeLabel, getThingModelServiceCallTypeLabel } from '@/views/iot/utils/constants'
+import { getEventTypeLabel, getThingModelServiceCallTypeLabel } from '@/views/iot/utils'
 
 defineOptions({ name: 'DataDefinition' })
 

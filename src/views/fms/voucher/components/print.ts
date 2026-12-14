@@ -2,8 +2,12 @@ import type { FmsVoucherRespVO } from '@/api/fms/voucher'
 
 import dayjs from 'dayjs'
 
-import { formatMoney, formatSubjectDisplay, formatUppercaseMoney } from '@/views/fms/utils/format'
-import { escapeHtml } from '@/views/fms/utils/print'
+import {
+  formatSubjectDisplay,
+  formatFmsAmount,
+  formatUppercaseMoney,
+  escapeHtml
+} from '@/views/fms/utils'
 
 /** 凭证分录 */
 type VoucherEntry = FmsVoucherRespVO['entries'][number]
@@ -127,8 +131,8 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
         <tr>
           <td>${escapeHtml(entry?.digest)}</td>
           <td>${escapeHtml(entry ? formatSubject(entry) : '')}</td>
-          <td class="money">${entry?.debitAmount ? escapeHtml(formatMoney(entry.debitAmount)) : ''}</td>
-          <td class="money">${entry?.creditAmount ? escapeHtml(formatMoney(entry.creditAmount)) : ''}</td>
+          <td class="money">${entry?.debitAmount ? escapeHtml(formatFmsAmount(entry.debitAmount)) : ''}</td>
+          <td class="money">${entry?.creditAmount ? escapeHtml(formatFmsAmount(entry.creditAmount)) : ''}</td>
         </tr>
       `
     )
@@ -146,7 +150,7 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
       <table class="voucher-table">
         <thead><tr><th>摘要</th><th>会计科目</th><th>借方金额</th><th>贷方金额</th></tr></thead>
         <tbody>${entryRows}</tbody>
-        <tfoot><tr><td colspan="2">合计：${escapeHtml(formatUppercaseMoney(Number(voucher.debitAmount)))}</td><td class="money">${escapeHtml(formatMoney(voucher.debitAmount))}</td><td class="money">${escapeHtml(formatMoney(voucher.creditAmount))}</td></tr></tfoot>
+        <tfoot><tr><td colspan="2">合计：${escapeHtml(formatUppercaseMoney(Number(voucher.debitAmount)))}</td><td class="money">${escapeHtml(formatFmsAmount(voucher.debitAmount))}</td><td class="money">${escapeHtml(formatFmsAmount(voucher.creditAmount))}</td></tr></tfoot>
       </table>
       <div class="voucher-footer"><span>财务主管：</span><span>审核：${escapeHtml(voucher.reviewerUserName)}</span><span>出纳：</span><span>制单：${escapeHtml(voucher.creatorUserName)}</span></div>
     </section>
@@ -161,8 +165,8 @@ function buildVoucherListRowHtml(voucher: FmsVoucherRespVO) {
       <td>${escapeHtml(voucher.voucherWordName)}-${voucher.voucherNumber}</td>
       <td>${voucher.entries.map((entry) => `<div>${escapeHtml(entry.digest)}</div>`).join('')}</td>
       <td>${voucher.entries.map((entry) => `<div>${escapeHtml(formatSubject(entry))}</div>`).join('')}</td>
-      <td class="money">${voucher.entries.map((entry) => `<div>${entry.debitAmount ? escapeHtml(formatMoney(entry.debitAmount)) : ''}</div>`).join('')}</td>
-      <td class="money">${voucher.entries.map((entry) => `<div>${entry.creditAmount ? escapeHtml(formatMoney(entry.creditAmount)) : ''}</div>`).join('')}</td>
+      <td class="money">${voucher.entries.map((entry) => `<div>${entry.debitAmount ? escapeHtml(formatFmsAmount(entry.debitAmount)) : ''}</div>`).join('')}</td>
+      <td class="money">${voucher.entries.map((entry) => `<div>${entry.creditAmount ? escapeHtml(formatFmsAmount(entry.creditAmount)) : ''}</div>`).join('')}</td>
       <td>${escapeHtml(voucher.creatorUserName)}</td>
       <td>${escapeHtml(voucher.reviewerUserName)}</td>
     </tr>

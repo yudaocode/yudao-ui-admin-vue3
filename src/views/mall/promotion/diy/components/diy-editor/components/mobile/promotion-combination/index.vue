@@ -4,7 +4,7 @@ import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
 import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combination-activity'
 import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combination-activity'
-import { fenToYuan, parseId, isIdType } from '@/utils'
+import { formatFenToYuan, parseId, isIdType } from '@/utils'
 
 /** 拼团卡片 */
 defineOptions({ name: 'PromotionCombination' })
@@ -150,7 +150,7 @@ const calculateWidth = () => {
             class="text-16px"
             :style="{ color: property.fields.price.color }"
           >
-            ￥{{ fenToYuan(spu.price || Infinity) }}
+            ￥{{ formatFenToYuan(spu.price || Infinity) }}
           </span>
           <!-- 市场价 -->
           <span
@@ -158,7 +158,7 @@ const calculateWidth = () => {
             class="ml-4px text-10px line-through"
             :style="{ color: property.fields.marketPrice.color }"
           >
-            ￥{{ fenToYuan(spu.marketPrice) }}
+            ￥{{ formatFenToYuan(spu.marketPrice) }}
           </span>
         </div>
         <div class="text-12px">

@@ -11,7 +11,7 @@ import {
   deleteWalletRechargePackage,
   getWalletRechargePackagePage
 } from '@/api/pay/wallet/recharge-package'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -142,10 +142,10 @@ onMounted(handleRefresh)
       <el-table-column label="编号" align="center" prop="id" />
       <el-table-column label="套餐名" align="center" prop="name" />
       <el-table-column label="支付金额" align="center" prop="payPrice">
-        <template #default="{ row }"> {{ fenToYuan(row.payPrice) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.payPrice) }} 元</template>
       </el-table-column>
       <el-table-column label="赠送金额" align="center" prop="bonusPrice">
-        <template #default="{ row }"> {{ fenToYuan(row.bonusPrice) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.bonusPrice) }} 元</template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">

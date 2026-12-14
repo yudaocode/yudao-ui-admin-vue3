@@ -12,7 +12,7 @@ import type {
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getOrderPage, getOrderSummary } from '@/api/mall/trade/order'
 import { SummaryCard } from '@/components/card'
-import { fenToYuan, fenToYuanFixed2, fenToYuanFormat } from '@/utils'
+import { formatFenToYuan, fenToYuanFormatter, fenToYuan } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -347,7 +347,7 @@ onMounted(async () => {
         icon-bg-color="text-purple-500"
         prefix="￥"
         :decimals="2"
-        :value="Number(fenToYuan(summary?.orderPayPrice || 0))"
+        :value="fenToYuan(summary?.orderPayPrice || 0)"
       />
     </el-col>
     <el-col :sm="6" :xs="12" v-loading="loading">
@@ -367,7 +367,7 @@ onMounted(async () => {
         icon-bg-color="text-green-500"
         prefix="￥"
         :decimals="2"
-        :value="Number(fenToYuan(summary?.afterSalePrice || 0))"
+        :value="fenToYuan(summary?.afterSalePrice || 0)"
       />
     </el-col>
   </el-row>
@@ -401,7 +401,7 @@ onMounted(async () => {
               >
                 {{ property.propertyName }}: {{ property.valueName }}
               </el-tag>
-              <span>{{ fenToYuanFixed2(item.price) }} 元 x {{ item.count }}</span>
+              <span>{{ formatFenToYuan(item.price) }} 元 x {{ item.count }}</span>
             </div>
           </div>
         </template>
@@ -411,7 +411,7 @@ onMounted(async () => {
         align="center"
         prop="payPrice"
         min-width="110"
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
       />
       <el-table-column label="核销员" align="center" prop="storeStaffName" min-width="70" />
       <el-table-column label="核销门店" align="center" prop="pickUpStoreId" min-width="80">

@@ -2,8 +2,7 @@
 <script setup lang="ts">
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 
-import { formatMusicDuration } from '@/views/ai1/utils/format'
-import { downloadSpeech } from '@/views/ai1/utils/speech'
+import { formatMusicDuration, downloadSpeech } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiSpeechPlayer' })
 

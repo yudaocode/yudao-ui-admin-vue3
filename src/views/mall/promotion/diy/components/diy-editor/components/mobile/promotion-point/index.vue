@@ -3,7 +3,7 @@ import { PromotionPointProperty } from './config'
 import { getSpuList } from '@/api/mall/product/spu'
 import type { PointActivityRespVO } from '@/api/mall/promotion/point'
 import { getPointActivityListByIds, SpuExtension0 } from '@/api/mall/promotion/point'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 
 /** 积分商城卡片 */
 defineOptions({ name: 'PromotionPoint' })
@@ -149,7 +149,9 @@ const calculateWidth = () => {
             class="text-16px"
           >
             {{ spu.point }}积分
-            {{ !spu.pointPrice || spu.pointPrice === 0 ? '' : `+${fenToYuan(spu.pointPrice)}元` }}
+            {{
+              !spu.pointPrice || spu.pointPrice === 0 ? '' : `+${formatFenToYuan(spu.pointPrice)}元`
+            }}
           </span>
           <!-- 市场价 -->
           <span
@@ -157,7 +159,7 @@ const calculateWidth = () => {
             :style="{ color: property.fields.marketPrice.color }"
             class="ml-4px text-10px line-through"
           >
-            ￥{{ fenToYuan(spu.marketPrice) }}
+            ￥{{ formatFenToYuan(spu.marketPrice) }}
           </span>
         </div>
         <div class="text-12px">

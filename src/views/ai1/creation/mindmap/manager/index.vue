@@ -5,7 +5,7 @@ import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
 import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
 import * as UserApi from '@/api/system/user'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatTokenCount } from '@/views/ai1/utils/format'
+import { formatTokenCount } from '@/views/ai1/utils'
 
 import { MindMapRight } from '../components'
 

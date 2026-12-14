@@ -7,8 +7,7 @@ import type { ErpPurchaseOrderPageReqVO, ErpPurchaseOrderRespVO } from '@/api/er
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseOrderPage } from '@/api/erp/purchase/order'
-import { erpPriceTableColumnFormatter } from '@/utils'
-import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
+import { yuanFormatter, countFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseOrderReturnEnableList' })
@@ -171,31 +170,31 @@ defineExpose({ open })
           label="总数量"
           align="center"
           prop="totalCount"
-          :formatter="erpCountTableColumnFormatter"
+          :formatter="countFormatter"
         />
         <el-table-column
           label="入库数量"
           align="center"
           prop="inCount"
-          :formatter="erpCountTableColumnFormatter"
+          :formatter="countFormatter"
         />
         <el-table-column
           label="退货数量"
           align="center"
           prop="returnCount"
-          :formatter="erpCountTableColumnFormatter"
+          :formatter="countFormatter"
         />
         <el-table-column
           label="金额合计"
           align="center"
           prop="totalProductPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column
           label="含税金额"
           align="center"
           prop="totalPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
       </el-table>
       <!-- 分页 -->

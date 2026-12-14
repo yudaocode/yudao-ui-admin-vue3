@@ -30,7 +30,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
 import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidatePostListForm' })
 

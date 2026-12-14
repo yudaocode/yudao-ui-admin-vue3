@@ -13,7 +13,7 @@ import {
   AiVideoTypeEnum,
   AiWorkflowNodeTypeEnum
 } from '@/utils/constants'
-import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '@/views/ai1/utils/video'
+import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '@/views/ai1/utils'
 
 /** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
 export const AiWorkflowNodeTypeLabels: Record<string, string> = {

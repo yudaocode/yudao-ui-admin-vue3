@@ -6,6 +6,7 @@ import type {
   CrmStatisticsPerformanceRespVO
 } from '@/api/crm/statistics/performance'
 
+import { formatRatioAsPercent } from '@/utils'
 import { getContractPricePerformance } from '@/api/crm/statistics/performance'
 
 type TableColumn = { label: string; prop: string }
@@ -150,7 +151,7 @@ async function loadData() {
     )
     echartsOption.series[3]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
       s.lastMonthCount !== 0
-        ? (((s.currentMonthCount - s.lastMonthCount) / s.lastMonthCount) * 100).toFixed(2)
+        ? formatRatioAsPercent(s.currentMonthCount - s.lastMonthCount, s.lastMonthCount)
         : 'NULL'
     )
   }
@@ -160,7 +161,7 @@ async function loadData() {
     )
     echartsOption.series[4]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
       s.lastYearCount !== 0
-        ? (((s.currentMonthCount - s.lastYearCount) / s.lastYearCount) * 100).toFixed(2)
+        ? formatRatioAsPercent(s.currentMonthCount - s.lastYearCount, s.lastYearCount)
         : 'NULL'
     )
   }
@@ -194,11 +195,11 @@ function convertListData() {
     tableData[2]['prop' + index] = item.lastYearCount
     tableData[3]['prop' + index] =
       item.lastMonthCount !== 0
-        ? (((item.currentMonthCount - item.lastMonthCount) / item.lastMonthCount) * 100).toFixed(2)
+        ? formatRatioAsPercent(item.currentMonthCount - item.lastMonthCount, item.lastMonthCount)
         : 'NULL'
     tableData[4]['prop' + index] =
       item.lastYearCount !== 0
-        ? (((item.currentMonthCount - item.lastYearCount) / item.lastYearCount) * 100).toFixed(2)
+        ? formatRatioAsPercent(item.currentMonthCount - item.lastYearCount, item.lastYearCount)
         : 'NULL'
   })
 }

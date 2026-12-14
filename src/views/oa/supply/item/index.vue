@@ -103,7 +103,7 @@
         width="100"
         header-align="center"
         align="right"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="库存数量" width="100" align="center">
         <template #default="{ row }">
@@ -189,7 +189,7 @@
 
 <script setup lang="ts">
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import * as SupplyItemApi from '@/api/oa/supply/item'

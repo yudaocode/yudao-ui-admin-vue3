@@ -5,16 +5,11 @@ import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/deta
 
 import { getShipmentOrder } from '@/api/wms/order/shipment'
 import { Barcode, BarcodeFormatEnum } from '@/components/barcode'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
+import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsShipmentOrderPrint' })
 
@@ -102,7 +97,7 @@ defineExpose({ print })
         <div>客户：{{ printData.merchantName || '-' }}</div>
         <div>业务单号：{{ printData.bizOrderNo || '-' }}</div>
         <div>总数量：{{ formatQuantity(printData.totalQuantity) || '-' }}</div>
-        <div>总金额：{{ formatPrice(printData.totalPrice) || '-' }}</div>
+        <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
         <div class="col-span-3 grid grid-cols-2 gap-x-24px">
           <div>
             创建：{{ formatDateTime(printData.createTime, '-') }} /
@@ -139,10 +134,10 @@ defineExpose({ print })
               {{ formatQuantity(detail.quantity) || '-' }}
             </td>
             <td class="border border-solid border-#dcdfe6 p-8px text-right">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </td>
             <td class="border border-solid border-#dcdfe6 p-8px text-right">
-              {{ formatPrice(detail.totalPrice) || '-' }}
+              {{ formatYuan(detail.totalPrice) }}
             </td>
           </tr>
           <tr v-if="printRows.length">

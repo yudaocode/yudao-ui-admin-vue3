@@ -9,9 +9,10 @@ import {
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
-  getSpeechVoiceLabel
-} from '@/views/ai1/utils/format'
-import { canPlaySpeech, downloadSpeech } from '@/views/ai1/utils/speech'
+  getSpeechVoiceLabel,
+  canPlaySpeech,
+  downloadSpeech
+} from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiSpeechDetail' })
 

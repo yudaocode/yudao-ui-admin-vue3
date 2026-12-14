@@ -2,7 +2,7 @@
 import { ProductCardProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
-import { fenToYuan } from '../../../../../../../../../utils'
+import { formatFenToYuan } from '../../../../../../../../../utils'
 
 /** 商品卡片 */
 defineOptions({ name: 'ProductCard' })
@@ -118,7 +118,7 @@ const calculateWidth = () => {
             class="text-16px"
             :style="{ color: property.fields.price.color }"
           >
-            ￥{{ fenToYuan(spu.price as any) }}
+            ￥{{ formatFenToYuan(spu.price as any) }}
           </span>
           <!-- 市场价 -->
           <span
@@ -126,7 +126,7 @@ const calculateWidth = () => {
             class="ml-4px text-10px line-through"
             :style="{ color: property.fields.marketPrice.color }"
           >
-            ￥{{ fenToYuan(spu.marketPrice) }}
+            ￥{{ formatFenToYuan(spu.marketPrice) }}
           </span>
         </div>
         <div class="text-12px">

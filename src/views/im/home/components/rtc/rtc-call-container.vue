@@ -20,10 +20,13 @@ import {
 import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
 import { parseId } from '@/utils'
-import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '@/views/im/utils/config'
+import {
+  RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS,
+  ImRtcCallStage,
+  getSenderAvatar,
+  getSenderDisplayName
+} from '@/views/im/utils'
 import { ImRtcCallMediaType, ImConversationType } from '@/utils/constants'
-import { ImRtcCallStage } from '@/views/im/utils/constants'
-import { getSenderAvatar, getSenderDisplayName } from '@/views/im/utils/user'
 
 import { useLiveKitRoom } from '../../composables/use-livekit-room'
 import { useRtcStore } from '../../store/rtc-store'

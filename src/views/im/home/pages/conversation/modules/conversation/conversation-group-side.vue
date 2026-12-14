@@ -22,8 +22,7 @@ import {
   GroupRequestListDialog
 } from '../../../../components/group'
 import { RecommendCardDialog } from '../../../../components/user'
-import { toGroupCardTarget } from '@/views/im/utils/message'
-import { isGroupQuit } from '@/views/im/utils/user'
+import { toGroupCardTarget, isGroupQuit } from '@/views/im/utils'
 
 defineOptions({ name: 'ImConversationGroupSide' })
 

@@ -51,7 +51,7 @@
 <script lang="ts" setup>
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus, HrmPerformanceStageType } from '@/utils/constants'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
+import { checkHrmPortalAccess } from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from './detail/index.vue'
 import PerformanceTaskTable from './PerformanceTaskTable.vue'
 import PerformanceTaskTabs from './PerformanceTaskTabs.vue'

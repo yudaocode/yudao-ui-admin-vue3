@@ -8,7 +8,7 @@ import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { resolveCallDuration } from '@/views/im/utils/time'
+import { resolveCallDuration } from '@/views/im/utils'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import RtcCallDetail from './modules/detail.vue'

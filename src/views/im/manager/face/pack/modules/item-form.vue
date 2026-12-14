@@ -10,7 +10,7 @@ import {
 } from '@/api/im/manager/face/item'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { probeImageSize } from '@/views/im/utils/image'
+import { probeImageSize } from '@/views/im/utils'
 
 defineOptions({ name: 'ImManagerFacePackItemForm' })
 

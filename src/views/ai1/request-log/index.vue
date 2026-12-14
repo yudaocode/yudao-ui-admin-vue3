@@ -8,7 +8,7 @@ import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
-import { formatTokenCount } from '@/views/ai1/utils/format'
+import { formatTokenCount } from '@/views/ai1/utils'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 import RequestLogDetail from './modules/detail.vue'

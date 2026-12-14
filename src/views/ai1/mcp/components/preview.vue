@@ -2,7 +2,7 @@
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 
 import { DICT_TYPE, AiMcpTransportOptions } from '@/utils/constants'
-import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
+import { formatMcpDisplayUrl } from '@/views/ai1/utils'
 
 import McpToolTable from './tool-table.vue'
 

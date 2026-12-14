@@ -34,7 +34,7 @@ import {
   PerformanceAssessmentConfigEditor,
   PerformanceAssessmentTemplateSelect
 } from '@/views/hrm/performance/config/assessment-template/components'
-import { cloneAssessmentConfig, createDefaultAssessmentConfig } from '@/views/hrm/utils/performance'
+import { cloneAssessmentConfig, createDefaultAssessmentConfig } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformancePlanIndicatorForm' })
 

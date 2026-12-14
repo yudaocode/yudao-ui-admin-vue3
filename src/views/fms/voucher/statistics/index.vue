@@ -16,8 +16,13 @@ import { checkPermi } from '@/utils/permission'
 import { FmsPrintPreview } from '@/views/fms/components/print'
 import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { buildPeriodFilename, formatMoney, formatPeriodLabel } from '@/views/fms/utils/format'
-import { buildFmsTablePrintHtml } from '@/views/fms/utils/print'
+import {
+  buildPeriodFilename,
+  formatPeriodLabel,
+  formatFmsAmount,
+  formatFmsEntryAmount,
+  buildFmsTablePrintHtml
+} from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsVoucherStatistics' })
 
@@ -148,7 +153,7 @@ function getSummaries({
       (sum, item) => sum + Number(item[column.property as 'debitAmount' | 'creditAmount'] || 0),
       0
     )
-    return formatMoney(amount)
+    return formatFmsAmount(amount)
   })
 }
 
@@ -280,10 +285,10 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="科目名称" min-width="220" prop="subjectName" />
       <el-table-column align="right" label="借方金额" min-width="180" prop="debitAmount">
-        <template #default="scope">{{ formatMoney(scope.row.debitAmount) }}</template>
+        <template #default="scope">{{ formatFmsEntryAmount(scope.row.debitAmount) }}</template>
       </el-table-column>
       <el-table-column align="right" label="贷方金额" min-width="180" prop="creditAmount">
-        <template #default="scope">{{ formatMoney(scope.row.creditAmount) }}</template>
+        <template #default="scope">{{ formatFmsEntryAmount(scope.row.creditAmount) }}</template>
       </el-table-column>
     </el-table>
   </ContentWrap>

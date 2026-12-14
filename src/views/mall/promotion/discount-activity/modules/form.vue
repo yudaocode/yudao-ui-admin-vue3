@@ -18,7 +18,15 @@ import {
   updateDiscountActivity
 } from '@/api/mall/promotion/discount/discount-activity'
 import { useValidator } from '@/hooks/web/useValidator'
-import { cloneDeep, yuanToFen, erpCalculatePercentage, fenToYuan, debounce } from '@/utils'
+import {
+  basisPointsToPercent,
+  cloneDeep,
+  yuanToFen,
+  formatRatioAsPercent,
+  debounce,
+  fenToYuan,
+  percentToBasisPoints
+} from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { getPropertyList } from '@/views/mall/product/spu/components'
 
@@ -119,8 +127,8 @@ async function getSpuDetails(
     if (typeof products !== 'undefined') {
       const product = products.find((item) => item.skuId === sku.id)
       if (product) {
-        product.discountPercent = fenToYuan(product.discountPercent!) as any
-        product.discountPrice = fenToYuan(product.discountPrice!) as any
+        product.discountPercent = basisPointsToPercent(product.discountPercent)
+        product.discountPrice = fenToYuan(product.discountPrice!)
       }
       config = product || config
     }
@@ -183,7 +191,7 @@ async function submitForm() {
     // 获取折扣商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: DiscountActivityProductVO) => {
-      item.discountPercent = yuanToFen(item.discountPercent)
+      item.discountPercent = percentToBasisPoints(item.discountPercent)
       item.discountPrice = yuanToFen(item.discountPrice)
     })
     const data = cloneDeep(formData.value) as DiscountActivityRespVO
@@ -213,9 +221,8 @@ const handleSkuDiscountPriceChange = debounce((row: any) => {
   // 设置优惠类型：满减
   row.productConfig.discountType = PromotionDiscountTypeEnum.PRICE.type
   // 设置折扣
-  row.productConfig.discountPercent = erpCalculatePercentage(
-    row.price - yuanToFen(row.productConfig.discountPrice),
-    row.price
+  row.productConfig.discountPercent = Number(
+    formatRatioAsPercent(row.price - yuanToFen(row.productConfig.discountPrice), row.price)
   )
 }, 200)
 
@@ -228,10 +235,10 @@ const handleSkuDiscountPercentChange = debounce((row: any) => {
 
   // 设置优惠类型：折扣
   row.productConfig.discountType = PromotionDiscountTypeEnum.PERCENT.type
-  // 设置满减金额
-  row.productConfig.discountPrice = fenToYuan(
-    row.price - row.price * (row.productConfig.discountPercent / 100.0 || 0)
-  )
+  // 设置满减金额：与后端一致，先按基点算出应付金额并舍入到分，再与原价相减
+  const basisPoints = percentToBasisPoints(row.productConfig.discountPercent) || 0
+  const payPrice = Math.round((row.price * basisPoints) / 10000)
+  row.productConfig.discountPrice = fenToYuan(row.price - payPrice)
 }, 200)
 
 /** 重置表单 */
@@ -320,7 +327,7 @@ defineExpose({ open })
                 <template #default="{ row }">
                   <el-input-number
                     v-model="row.productConfig.discountPrice"
-                    :max="parseFloat(fenToYuan(row.price))"
+                    :max="fenToYuan(row.price)"
                     :min="0"
                     :precision="2"
                     :step="0.1"

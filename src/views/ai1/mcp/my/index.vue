@@ -6,7 +6,7 @@ import { DICT_TYPE, AiMcpTransportOptions } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteMcpMy, getMcpMyPage } from '@/api/ai1/mcp'
-import { formatMcpDisplayUrl } from '@/views/ai1/utils/format'
+import { formatMcpDisplayUrl } from '@/views/ai1/utils'
 
 import McpForm from './modules/form.vue'
 

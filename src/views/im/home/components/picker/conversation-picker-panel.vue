@@ -6,7 +6,7 @@ import { useMessage } from '@/hooks/web/useMessage'
 
 import UserAvatar from '../user/user-avatar.vue'
 import GroupAvatar from '../group/group-avatar.vue'
-import { filterConversationsByKeyword, getConversationKey } from '../../../utils/conversation'
+import { filterConversationsByKeyword, getConversationKey } from '../../../utils'
 import { ImConversationType } from '@/utils/constants'
 
 defineOptions({ name: 'ImConversationPickerPanel' })

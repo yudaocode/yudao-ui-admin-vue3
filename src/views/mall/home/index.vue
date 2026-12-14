@@ -6,7 +6,7 @@ import type { TradeOrderSummaryRespVO } from '@/api/mall/statistics/trade'
 
 import { getUserCountComparison } from '@/api/mall/statistics/member'
 import { getOrderComparison } from '@/api/mall/statistics/trade'
-import { fenToYuanNumber } from '@/utils'
+import { fenToYuan } from '@/utils'
 import { MemberFunnelCard, MemberTerminalCard } from '@/views/mall/statistics/member/components'
 
 import ComparisonCard from './modules/comparison-card.vue'
@@ -51,8 +51,8 @@ onMounted(async () => {
           title="销售额"
           prefix="￥"
           :decimals="2"
-          :value="fenToYuanNumber(orderComparison?.value?.orderPayPrice || 0)"
-          :reference="fenToYuanNumber(orderComparison?.reference?.orderPayPrice || 0)"
+          :value="fenToYuan(orderComparison?.value?.orderPayPrice || 0)"
+          :reference="fenToYuan(orderComparison?.reference?.orderPayPrice || 0)"
         />
       </el-col>
       <el-col :md="6" :sm="12" :xs="24" :loading="loading">

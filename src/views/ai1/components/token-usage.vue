@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatTokenCount } from '@/views/ai1/utils/format'
+import { formatTokenCount } from '@/views/ai1/utils'
 
 /** AI 本次生成的 Token 用量 */
 defineOptions({ name: 'AiTokenUsage' })

@@ -98,7 +98,7 @@ import {
   formatHrmPerformancePlanCycle,
   formatHrmPerformanceQuotaSettingType,
   formatHrmPerformanceRaterType
-} from '@/views/hrm/utils/format'
+} from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformancePlanDetailsInfo' })
 

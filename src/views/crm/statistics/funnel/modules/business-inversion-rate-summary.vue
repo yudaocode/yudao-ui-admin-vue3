@@ -11,7 +11,7 @@ import {
   getBusinessInversionRateSummaryByDate,
   getBusinessPageByDate
 } from '@/api/crm/statistics/funnel'
-import { erpCalculatePercentage, erpPriceTableColumnFormatter } from '@/utils'
+import { formatRatioAsPercent, yuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BusinessSummary' })
@@ -151,7 +151,7 @@ async function fetchAndFill() {
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = businessSummaryByDate.map(
       (s: CrmStatisticsBusinessInversionRateSummaryByDateRespVO) =>
-        erpCalculatePercentage(s.businessWinCount, s.businessCount)
+        Number(formatRatioAsPercent(s.businessWinCount, s.businessCount))
     )
   }
   if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
@@ -237,7 +237,7 @@ defineExpose({ loadData })
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         align="center"
         label="商机金额（元）"
         prop="totalPrice"

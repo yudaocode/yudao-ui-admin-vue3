@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmBusinessRespVO } from '@/api/crm/business'
 
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatPercent, formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const { business } = defineProps<{
@@ -35,35 +35,33 @@ const { business } = defineProps<{
         align="center"
         prop="productPrice"
         min-width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="商机价格（元）"
         align="center"
         prop="businessPrice"
         min-width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         align="center"
         label="数量"
         prop="count"
         min-width="100px"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="合计金额（元）"
         align="center"
         prop="totalPrice"
         min-width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
     </el-table>
     <el-row class="mt-10px" justify="end">
-      <el-col :span="3"> 整单折扣：{{ erpPriceInputFormatter(business.discountPercent) }}% </el-col>
-      <el-col :span="4">
-        产品总金额：{{ erpPriceInputFormatter(business.totalProductPrice) }} 元
-      </el-col>
+      <el-col :span="3"> 整单折扣：{{ formatPercent(business.discountPercent) }}% </el-col>
+      <el-col :span="4"> 产品总金额：{{ formatYuan(business.totalProductPrice) }} 元 </el-col>
     </el-row>
   </ContentWrap>
 </template>

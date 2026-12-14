@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { MaterialMessage } from '@/views/im/utils/message'
+import type { MaterialMessage } from '@/views/im/utils'
 import { computed, ref } from 'vue'
 import { Icon } from '@/components/icon'
 import { getChannelMaterial } from '@/api/im/channel/material'
-import { parseMessage } from '@/views/im/utils/message'
+import { parseMessage } from '@/views/im/utils'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useChannelStore } from '@/views/im/home/store/channel-store'
 import { ImConversationType } from '@/utils/constants'

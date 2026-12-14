@@ -13,7 +13,7 @@ import {
 } from '@/api/crm/performance/config'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { defaultProps, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'CrmPerformanceConfigForm' })
@@ -63,7 +63,7 @@ const userList = ref<UserSimpleRespVO[]>([])
 const yearTargetPrice = computed(() =>
   monthFields.reduce((sum, item) => sum + Number(formData.value[item.prop] || 0), 0)
 )
-const yearTargetPriceText = computed(() => erpPriceInputFormatter(yearTargetPrice.value))
+const yearTargetPriceText = computed(() => formatYuan(yearTargetPrice.value))
 
 /** 构建表单默认值，年份取当前年 */
 function buildDefaultData() {

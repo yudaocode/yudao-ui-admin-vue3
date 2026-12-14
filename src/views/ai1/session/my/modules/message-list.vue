@@ -1,6 +1,6 @@
 <!-- AI 会话消息列表 -->
 <script setup lang="ts">
-import type { AiSessionMessageItem } from '@/views/ai1/utils/session'
+import type { AiSessionMessageItem } from '@/views/ai1/utils'
 import type { AiSessionMessageAnswerReqVO, SessionMessageAsk } from '@/api/ai1/session/message'
 
 import { useClipboard } from '@vueuse/core'
@@ -12,13 +12,14 @@ import {
   AiSessionMessageStatusEnum,
   AiSessionSourceTypeEnum
 } from '@/utils/constants'
-import { formatTokenCount, getSessionKnowledgeLabel } from '@/views/ai1/utils/format'
 import {
+  formatTokenCount,
+  getSessionKnowledgeLabel,
   getSessionMessageText,
   getSessionWebPages,
   isSessionSummaryMessage,
   isSessionUserMessage
-} from '@/views/ai1/utils/session'
+} from '@/views/ai1/utils'
 
 import { SessionMessageParts, SessionMessageFiles, SessionMessageSummary } from '../../components'
 

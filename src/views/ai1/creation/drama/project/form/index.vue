@@ -8,7 +8,7 @@ import { parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE, AiDramaStepEnum } from '@/utils/constants'
-import { getDramaStep, hasDramaRunning } from '@/views/ai1/utils/drama'
+import { getDramaStep, hasDramaRunning } from '@/views/ai1/utils'
 
 import IdeaStep from './modules/idea-step.vue'
 import ScriptStep from './modules/script-step.vue'

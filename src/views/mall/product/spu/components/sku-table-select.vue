@@ -4,7 +4,7 @@ import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 import { ElTable } from 'element-plus'
 
 import { getSpuDetail } from '@/api/mall/product/spu'
-import { fenToYuan } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 
 defineOptions({ name: 'SkuTableSelect' })
 
@@ -83,7 +83,7 @@ defineExpose({ open })
       </el-table-column>
       <el-table-column align="center" label="销售价(元)" min-width="80">
         <template #default="{ row }">
-          {{ fenToYuan(row.price) }}
+          {{ formatFenToYuan(row.price) }}
         </template>
       </el-table-column>
     </el-table>

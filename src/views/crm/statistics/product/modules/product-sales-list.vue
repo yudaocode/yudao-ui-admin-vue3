@@ -5,7 +5,7 @@ import type {
 } from '@/api/crm/statistics/product'
 
 import { getProductSalesList } from '@/api/crm/statistics/product'
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 
 enum ProductSalesRowTypeEnum {
   DETAIL = 'detail',
@@ -285,7 +285,7 @@ defineExpose({ loadData })
       <el-table-column label="销售单价（元）" align="right" prop="productPrice" min-width="140">
         <template #default="{ row }">
           <span v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">
-            {{ erpPriceInputFormatter(row.productPrice) }}
+            {{ formatYuan(row.productPrice) }}
           </span>
         </template>
       </el-table-column>
@@ -297,7 +297,7 @@ defineExpose({ loadData })
         min-width="160"
       >
         <template #default="{ row }">
-          {{ erpPriceInputFormatter(row.productTotalPrice) }}
+          {{ formatYuan(row.productTotalPrice) }}
         </template>
       </el-table-column>
     </el-table>

@@ -2,7 +2,7 @@
 import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargain-help'
 
 import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargain-help'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 /** 助力列表 */
@@ -69,7 +69,7 @@ defineExpose({ open })
           label="砍价金额"
           prop="reducePrice"
           min-width="100px"
-          :formatter="fenToYuanFormat"
+          :formatter="fenToYuanFormatter"
         />
         <el-table-column
           label="助力时间"

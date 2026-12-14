@@ -20,7 +20,7 @@ import {
 } from '@/views/fms/report/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_REPORT_TYPE } from '@/utils/constants'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsBalanceSheet' })
 
@@ -154,10 +154,10 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
         <template #default="scope">{{ scope.row.assetRowNo || '' }}</template>
       </el-table-column>
       <el-table-column label="期末余额" width="140" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.assetClosingAmount) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.assetClosingAmount) }}</template>
       </el-table-column>
       <el-table-column label="年初余额" width="140" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.assetOpeningAmount) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.assetOpeningAmount) }}</template>
       </el-table-column>
       <el-table-column label="负债和所有者权益" min-width="250">
         <template #default="scope">
@@ -190,10 +190,14 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
         <template #default="scope">{{ scope.row.liabilityRowNo || '' }}</template>
       </el-table-column>
       <el-table-column label="期末余额" width="140" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.liabilityClosingAmount) }}</template>
+        <template #default="scope">{{
+          formatFmsAmount(scope.row.liabilityClosingAmount)
+        }}</template>
       </el-table-column>
       <el-table-column label="年初余额" width="140" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.liabilityOpeningAmount) }}</template>
+        <template #default="scope">{{
+          formatFmsAmount(scope.row.liabilityOpeningAmount)
+        }}</template>
       </el-table-column>
     </el-table>
   </ContentWrap>

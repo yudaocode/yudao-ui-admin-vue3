@@ -7,7 +7,7 @@ import type { ErpPurchaseInPageReqVO, ErpPurchaseInRespVO } from '@/api/erp/purc
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getPurchaseInPage } from '@/api/erp/purchase/in'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'PurchaseInPaymentEnableList' })
@@ -169,19 +169,19 @@ defineExpose({ open })
           label="应付金额"
           align="center"
           prop="totalPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column
           label="已付金额"
           align="center"
           prop="paymentPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column label="未付金额" align="center">
           <template #default="scope">
             <span v-if="scope.row.paymentPrice === scope.row.totalPrice">0</span>
             <el-tag type="danger" v-else>
-              {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.paymentPrice) }}
+              {{ formatYuan(scope.row.totalPrice - scope.row.paymentPrice) }}
             </el-tag>
           </template>
         </el-table-column>

@@ -179,7 +179,7 @@
 import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
 import * as SalarySlipTemplateApi from '@/api/hrm/salary/slip/template'
 import { DeptSelect } from '@/views/system/dept/components'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmMoney } from '@/views/hrm/utils'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 import SalarySlipTemplateForm from '../template/SalarySlipTemplateForm.vue'
 import SalarySlipTemplateOptionEditor from '../template/SalarySlipTemplateOptionEditor.vue'

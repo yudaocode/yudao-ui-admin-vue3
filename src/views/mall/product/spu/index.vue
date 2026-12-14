@@ -13,7 +13,7 @@ import {
   updateSpuStatus
 } from '@/api/mall/product/spu'
 import { createImageViewer } from '@/components/image-viewer'
-import { fenToYuan, parseId } from '@/utils'
+import { formatFenToYuan, parseId } from '@/utils'
 import { ProductSpuStatusEnum } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -314,12 +314,12 @@ onMounted(async () => {
                   </el-col>
                   <el-col :span="8">
                     <el-form-item label="市场价:">
-                      <span>{{ fenToYuan(row.marketPrice) }}</span>
+                      <span>{{ formatFenToYuan(row.marketPrice) }}</span>
                     </el-form-item>
                   </el-col>
                   <el-col :span="8">
                     <el-form-item label="成本价:">
-                      <span>{{ fenToYuan(row.costPrice) }}</span>
+                      <span>{{ formatFenToYuan(row.costPrice) }}</span>
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -365,7 +365,7 @@ onMounted(async () => {
         </template>
       </el-table-column>
       <el-table-column align="center" label="价格" min-width="160" prop="price">
-        <template #default="{ row }"> ¥ {{ fenToYuan(row.price) }}</template>
+        <template #default="{ row }"> ¥ {{ formatFenToYuan(row.price) }}</template>
       </el-table-column>
       <el-table-column align="center" label="销量" min-width="90" prop="salesCount" />
       <el-table-column align="center" label="库存" min-width="90" prop="stock" />

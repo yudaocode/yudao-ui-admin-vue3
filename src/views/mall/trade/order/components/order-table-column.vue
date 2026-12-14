@@ -5,7 +5,7 @@ import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/
 import type { TradeOrderDetailRespVO, TradeOrderItemRespVO } from '@/api/mall/trade/order'
 
 import { createImageViewer } from '@/components/image-viewer'
-import { fenToYuanFixed2 } from '@/utils'
+import { formatFenToYuan } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -232,7 +232,7 @@ onUnmounted(() => {
         </el-table-column>
         <el-table-column label="商品原价*数量" prop="price" width="150">
           <template #default="{ row }">
-            {{ fenToYuanFixed2(row.price) }} 元 / {{ row.count }}
+            {{ formatFenToYuan(row.price) }} 元 / {{ row.count }}
           </template>
         </el-table-column>
         <el-table-column label="售后状态" prop="afterSaleStatus" width="120">
@@ -245,7 +245,7 @@ onUnmounted(() => {
         </el-table-column>
         <el-table-column align="center" label="实际支付" min-width="120" prop="payPrice">
           <template #default>
-            {{ fenToYuanFixed2(scope.row.payPrice) + '元' }}
+            {{ formatFenToYuan(scope.row.payPrice) + '元' }}
           </template>
         </el-table-column>
         <el-table-column label="买家/收货人" min-width="160">

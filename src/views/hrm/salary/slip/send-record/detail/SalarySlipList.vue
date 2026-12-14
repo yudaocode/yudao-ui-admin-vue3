@@ -122,8 +122,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import * as SalarySlipApi from '@/api/hrm/salary/slip'
 import { DeptSelect } from '@/views/system/dept/components'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { useBatchOperation, formatHrmMoney } from '@/views/hrm/utils'
 import SalarySlipDetail from './SalarySlipDetail.vue'
 
 defineOptions({ name: 'HrmSalarySlipList' })

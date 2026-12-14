@@ -20,7 +20,7 @@ import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE } from '@/utils
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { formatAmount, formatQuantity } from '@/views/fms/utils/format'
+import { formatFmsAmount, formatFmsQuantity } from '@/views/fms/utils'
 
 import FmsInitialAssistForm from './modules/assist-form.vue'
 import FmsInitialBalanceImportForm from './modules/import-form.vue'
@@ -585,7 +585,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
               @change="handleAmountChange(scope.row)"
             />
             <span v-else>
-              {{ formatQuantity(scope.row.openingQuantity, scope.row.quantityAccounting) }}
+              {{ formatFmsQuantity(scope.row.openingQuantity, scope.row.quantityAccounting) }}
             </span>
           </template>
         </el-table-column>
@@ -596,7 +596,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
               v-model="scope.row.openingAmount"
               @change="handleAmountChange(scope.row)"
             />
-            <span v-else>{{ formatAmount(scope.row.openingAmount) }}</span>
+            <span v-else>{{ formatFmsAmount(scope.row.openingAmount) }}</span>
           </template>
         </el-table-column>
       </el-table-column>
@@ -612,7 +612,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
                 @change="handleAmountChange(scope.row)"
               />
               <span v-else>
-                {{ formatQuantity(scope.row.yearDebitQuantity, scope.row.quantityAccounting) }}
+                {{ formatFmsQuantity(scope.row.yearDebitQuantity, scope.row.quantityAccounting) }}
               </span>
             </template>
           </el-table-column>
@@ -623,7 +623,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
                 v-model="scope.row.yearDebitAmount"
                 @change="handleAmountChange(scope.row)"
               />
-              <span v-else>{{ formatAmount(scope.row.yearDebitAmount) }}</span>
+              <span v-else>{{ formatFmsAmount(scope.row.yearDebitAmount) }}</span>
             </template>
           </el-table-column>
         </el-table-column>
@@ -637,7 +637,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
                 @change="handleAmountChange(scope.row)"
               />
               <span v-else>
-                {{ formatQuantity(scope.row.yearCreditQuantity, scope.row.quantityAccounting) }}
+                {{ formatFmsQuantity(scope.row.yearCreditQuantity, scope.row.quantityAccounting) }}
               </span>
             </template>
           </el-table-column>
@@ -648,18 +648,18 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
                 v-model="scope.row.yearCreditAmount"
                 @change="handleAmountChange(scope.row)"
               />
-              <span v-else>{{ formatAmount(scope.row.yearCreditAmount) }}</span>
+              <span v-else>{{ formatFmsAmount(scope.row.yearCreditAmount) }}</span>
             </template>
           </el-table-column>
         </el-table-column>
         <el-table-column label="年初余额" align="center">
           <el-table-column align="right" label="数量" min-width="135">
             <template #default="scope">
-              {{ formatQuantity(scope.row.yearOpeningQuantity, scope.row.quantityAccounting) }}
+              {{ formatFmsQuantity(scope.row.yearOpeningQuantity, scope.row.quantityAccounting) }}
             </template>
           </el-table-column>
           <el-table-column align="right" label="金额" min-width="145">
-            <template #default="scope">{{ formatAmount(scope.row.yearOpeningAmount) }}</template>
+            <template #default="scope">{{ formatFmsAmount(scope.row.yearOpeningAmount) }}</template>
           </el-table-column>
         </el-table-column>
         <el-table-column
@@ -676,7 +676,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
                 @change="handleProfitLossAmountChange"
               />
               <span v-else>
-                {{ formatQuantity(scope.row.profitLossQuantity, scope.row.quantityAccounting) }}
+                {{ formatFmsQuantity(scope.row.profitLossQuantity, scope.row.quantityAccounting) }}
               </span>
             </template>
           </el-table-column>
@@ -687,7 +687,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
                 v-model="scope.row.profitLossAmount"
                 @change="handleProfitLossAmountChange"
               />
-              <span v-else>{{ formatAmount(scope.row.profitLossAmount) }}</span>
+              <span v-else>{{ formatFmsAmount(scope.row.profitLossAmount) }}</span>
             </template>
           </el-table-column>
         </el-table-column>

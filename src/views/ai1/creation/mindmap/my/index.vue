@@ -1,7 +1,7 @@
 <!-- 思维导图创作页 -->
 <script lang="ts" setup>
 import type { AiMindMapGenerateReqVO } from '@/api/ai1/creation/mindmap'
-import type { MindMapStatus } from '@/views/ai1/utils/mindmap'
+import type { MindMapStatus } from '@/views/ai1/utils'
 
 import { generateMindMap } from '@/api/ai1/creation/mindmap'
 import { MindMapContentExample } from '@/utils/constants'

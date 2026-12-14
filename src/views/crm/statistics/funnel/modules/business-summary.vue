@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/statistics/funnel'
 
 import { getBusinessPageByDate, getBusinessSummaryByDate } from '@/api/crm/statistics/funnel'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'BusinessSummary' })
@@ -190,7 +190,7 @@ defineExpose({ loadData })
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         align="center"
         label="商机金额（元）"
         prop="totalPrice"

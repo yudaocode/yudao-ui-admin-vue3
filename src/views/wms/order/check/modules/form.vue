@@ -20,10 +20,10 @@ import {
 } from '@/api/wms/order/check'
 import { ItemSkuSelect } from '@/views/wms/md/item/sku/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { formatYuan } from '@/utils'
 import { OrderStatusEnum, OrderUpdateStatusList } from '@/utils/constants'
 import {
   dividePrice,
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
@@ -33,9 +33,9 @@ import {
   QUANTITY_PRECISION,
   roundPrice,
   sumPrice,
-  sumQuantity
-} from '@/views/wms/utils/format'
-import { generateOrderNo } from '@/views/wms/utils/order'
+  sumQuantity,
+  generateOrderNo
+} from '@/views/wms/utils'
 
 type CheckOrderFormDetail = WmsCheckOrderDetailRespVO & {
   actualPrice?: number
@@ -351,7 +351,7 @@ function getDetailSummaries({ columns, data }: { columns: any[]; data: CheckOrde
       return renderLossText(totalQuantity.value, formatQuantity)
     }
     if (column.property === 'differencePrice') {
-      return renderLossText(differencePrice.value, formatPrice)
+      return renderLossText(differencePrice.value, formatYuan)
     }
     return ''
   })
@@ -524,7 +524,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="实际金额">
-            <el-input :model-value="formatPrice(actualPrice)" disabled />
+            <el-input :model-value="formatYuan(actualPrice)" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="16">
@@ -640,7 +640,7 @@ defineExpose({ open })
         <el-table-column align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferencePrice(row))">{{
-              formatPrice(getDifferencePrice(row))
+              formatYuan(getDifferencePrice(row))
             }}</span>
           </template>
         </el-table-column>

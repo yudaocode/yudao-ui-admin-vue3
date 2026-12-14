@@ -92,7 +92,7 @@ import {
   formatEmployeeQuitType,
   formatHrmDate,
   formatHrmDateTime
-} from '@/views/hrm/utils/format'
+} from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalEmployeePostInfo' })
 

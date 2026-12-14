@@ -12,7 +12,7 @@ import {
   getReceivablePage,
   submitReceivable
 } from '@/api/crm/receivable'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
@@ -257,7 +257,7 @@ onMounted(async () => {
         label="回款金额(元)"
         prop="price"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column align="center" label="回款方式" prop="returnType" width="130px">
         <template #default="scope">
@@ -270,7 +270,7 @@ onMounted(async () => {
         label="合同金额（元）"
         prop="contract.totalPrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />

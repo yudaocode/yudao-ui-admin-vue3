@@ -161,8 +161,12 @@ import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
 import { PerformanceProcessRecordTimeline } from '@/views/hrm/performance/assessment/components'
-import { formatHrmDate, formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
-import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
+import {
+  formatHrmDate,
+  formatHrmDateTime,
+  formatHrmScore,
+  isCompletionRateQuota
+} from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
 

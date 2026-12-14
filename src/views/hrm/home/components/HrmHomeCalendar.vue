@@ -105,7 +105,7 @@ import * as PersonalNoteApi from '@/api/hrm/employee/personal-note'
 import type { HrmHomeCalendarItemVO } from '@/api/hrm/home'
 import { formatDate } from '@/utils/date'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
-import { getHrmLunarDateInfo } from '@/views/hrm/utils/format'
+import { getHrmLunarDateInfo } from '@/views/hrm/utils/lunar'
 import PersonalNoteForm from './PersonalNoteForm.vue'
 
 defineOptions({ name: 'HrmHomeCalendar' })

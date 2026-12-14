@@ -87,7 +87,7 @@
 import { DICT_TYPE, HrmSalaryChangeRecordStatus, HrmSalaryRecordType } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
 import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryChangeRecordList' })
 

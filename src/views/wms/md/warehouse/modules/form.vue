@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { WmsWarehouseSaveReqVO } from '@/api/wms/md/warehouse'
 
 import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/wms/md/warehouse'
-import { generateWmsCode } from '@/views/wms/utils/constants'
+import { generateWmsCode } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsWarehouseForm' })
 const emit = defineEmits<{ success: [] }>()

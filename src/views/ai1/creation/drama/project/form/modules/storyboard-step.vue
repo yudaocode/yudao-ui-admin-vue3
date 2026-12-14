@@ -19,7 +19,7 @@ import {
   AiPlatformEnum,
   AiVideoTypeEnum
 } from '@/utils/constants'
-import { getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils/video'
+import { getVideoModelCapability, isVideoModelOfType } from '@/views/ai1/utils'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 import StoryboardForm from './storyboard/storyboard-form.vue'

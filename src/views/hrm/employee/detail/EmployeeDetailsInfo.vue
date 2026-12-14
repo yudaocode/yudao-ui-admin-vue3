@@ -76,7 +76,7 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import * as EmployeeApi from '@/api/hrm/employee'
-import { formatEmployeeIdType, formatHrmDateTime } from '@/views/hrm/utils/format'
+import { formatEmployeeIdType, formatHrmDateTime } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeDetailsInfo' })
 

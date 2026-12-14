@@ -109,7 +109,7 @@ import {
   formatHrmInsuranceProjectName,
   formatHrmMoney,
   formatHrmRate
-} from '@/views/hrm/utils/format'
+} from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmInsuranceMonthEmployeeDetail' })
 

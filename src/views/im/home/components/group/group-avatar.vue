@@ -5,8 +5,12 @@ import { computed, ref, watch } from 'vue'
 import UserAvatar from '../user/user-avatar.vue'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
-import { buildGroupAvatar, getCachedGroupAvatar, setCachedGroupAvatar } from '../../../utils/group'
-import { getMemberDisplayName } from '../../../utils/user'
+import {
+  buildGroupAvatar,
+  getCachedGroupAvatar,
+  setCachedGroupAvatar,
+  getMemberDisplayName
+} from '../../../utils'
 
 defineOptions({ name: 'ImGroupAvatar' })
 

@@ -10,7 +10,7 @@ import { createDramaProject, updateDramaProjectMy } from '@/api/ai1/creation/dra
 import { generateDramaScript } from '@/api/ai1/creation/drama/script'
 import { getSimpleSkillList } from '@/api/ai1/skill'
 import { getSimpleModelList } from '@/api/ai1/model'
-import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils/drama'
+import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 import { readJsonField, useScriptCreate } from './use-script-create'

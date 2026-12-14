@@ -7,7 +7,7 @@ import { useIntervalFn } from '@vueuse/core'
 import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai1/creation/speech'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum } from '@/utils/constants'
-import { buildSpeechModels, isSpeechRunning, SpeechModel } from '@/views/ai1/utils/speech'
+import { buildSpeechModels, isSpeechRunning, SpeechModel } from '@/views/ai1/utils'
 
 import SpeechCreatePanel from './modules/create-panel.vue'
 import SpeechList from './modules/list.vue'

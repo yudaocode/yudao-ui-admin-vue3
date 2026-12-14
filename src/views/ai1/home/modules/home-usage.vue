@@ -6,10 +6,11 @@ import type { AiUsageMyRespVO } from '@/api/ai1/usage'
 
 import dayjs from 'dayjs'
 
+import { formatRatioAsPercent } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { getUsageMy } from '@/api/ai1/usage'
 import { AI_HOME_USAGE_DAYS } from '@/utils/constants'
-import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/views/ai1/utils/format'
+import { formatHomeAgentName, formatHomeDelta, formatHomeTokens } from '@/views/ai1/utils'
 
 import { CHART_COLORS } from '../utils'
 
@@ -158,7 +159,7 @@ const agentShares = computed(() => {
   return top.map((item, index) => ({
     ...item,
     color: CHART_COLORS[index],
-    percent: `${((item.messageCount / total) * 100).toFixed(1)}%`
+    percent: `${formatRatioAsPercent(item.messageCount, total, 1)}%`
   }))
 }) // Agent 消息占比：前几个单独展示，其余合并为「其他」
 

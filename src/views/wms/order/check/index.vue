@@ -11,19 +11,19 @@ import {
   OrderStatusEnum,
   OrderUpdateStatusList
 } from '@/utils/constants'
+import { formatYuan } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDateTime, defaultShortcuts } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
 import {
-  formatPrice,
   formatQuantity,
   getLossClass,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
   roundPrice
-} from '@/views/wms/utils/format'
+} from '@/views/wms/utils'
 
 import CheckOrderDetail from './modules/detail.vue'
 import CheckOrderForm from './modules/form.vue'
@@ -467,12 +467,12 @@ onMounted(handleRefresh)
             </el-table-column>
             <el-table-column align="right" label="单价(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(detailScope.row.price) }}
+                {{ formatYuan(detailScope.row.price) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="实际金额(元)" width="140">
               <template #default="detailScope">
-                {{ formatPrice(getDetailActualPrice(detailScope.row)) }}
+                {{ formatYuan(getDetailActualPrice(detailScope.row)) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="盈亏数量" width="120">
@@ -485,7 +485,7 @@ onMounted(handleRefresh)
             <el-table-column align="right" label="实际盈亏金额(元)" width="160">
               <template #default="detailScope">
                 <span :class="getLossClass(getDetailDifferencePrice(detailScope.row))">
-                  {{ formatPrice(getDetailDifferencePrice(detailScope.row)) }}
+                  {{ formatYuan(getDetailDifferencePrice(detailScope.row)) }}
                 </span>
               </template>
             </el-table-column>
@@ -530,16 +530,16 @@ onMounted(handleRefresh)
           </div>
           <div class="flex items-center justify-between">
             <span>总金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span>实际金额：</span>
-            <span>{{ formatPrice(scope.row.actualPrice) }}</span>
+            <span>{{ formatYuan(scope.row.actualPrice) }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span>盈亏金额：</span>
             <span :class="getLossClass(getDifferencePrice(scope.row))">{{
-              formatPrice(getDifferencePrice(scope.row))
+              formatYuan(getDifferencePrice(scope.row))
             }}</span>
           </div>
         </template>

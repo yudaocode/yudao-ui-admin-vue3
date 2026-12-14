@@ -83,7 +83,7 @@
 
 <script lang="ts" setup>
 import * as SalaryGroupApi from '@/api/hrm/salary/config/group'
-import { formatSalaryGroupScope } from '@/views/hrm/utils/format'
+import { formatSalaryGroupScope } from '@/views/hrm/utils'
 import SalaryGroupForm from './SalaryGroupForm.vue'
 
 defineOptions({ name: 'HrmSalaryGroup' })

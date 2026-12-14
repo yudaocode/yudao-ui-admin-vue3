@@ -11,7 +11,7 @@ import {
 } from '@/api/mall/promotion/point'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { fenToYuanFormat } from '@/utils'
+import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 import PointActivityForm from './modules/form.vue'
@@ -157,7 +157,7 @@ onMounted(async () => {
       </el-table-column>
       <el-table-column label="商品标题" min-width="300" prop="spuName" />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         label="原价"
         min-width="100"
         prop="marketPrice"

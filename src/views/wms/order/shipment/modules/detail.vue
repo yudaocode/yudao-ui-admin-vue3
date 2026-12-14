@@ -4,15 +4,10 @@ import type { WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
 import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
 
 import { getShipmentOrder } from '@/api/wms/order/shipment'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import {
-  formatPrice,
-  formatQuantity,
-  formatSumPrice,
-  formatSumQuantity,
-  multiplyPrice
-} from '@/views/wms/utils/format'
+import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsShipmentOrderDetail' })
 
@@ -98,7 +93,7 @@ defineExpose({ open })
           {{ formatQuantity(detailData.totalQuantity) || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="总金额">
-          {{ formatPrice(detailData.totalPrice) || '-' }}
+          {{ formatYuan(detailData.totalPrice) }}
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
           {{ formatDateTime(detailData.createTime, '-') }}
@@ -143,12 +138,12 @@ defineExpose({ open })
         <el-table-column align="center" label="单位" prop="unit" width="100" />
         <el-table-column align="right" label="单价" prop="price" width="140">
           <template #default="scope">
-            {{ formatPrice(scope.row.price) || '-' }}
+            {{ formatYuan(scope.row.price) }}
           </template>
         </el-table-column>
         <el-table-column align="right" label="总价" prop="totalPrice" width="140">
           <template #default="scope">
-            {{ formatPrice(scope.row.totalPrice) || '-' }}
+            {{ formatYuan(scope.row.totalPrice) }}
           </template>
         </el-table-column>
       </el-table>

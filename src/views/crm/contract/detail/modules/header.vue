@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmContractRespVO } from '@/api/crm/contract'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'ContractDetailsHeader' })
@@ -31,13 +31,13 @@ defineProps<{ contract: CrmContractRespVO }>()
         {{ contract.customerName }}
       </el-descriptions-item>
       <el-descriptions-item label="合同金额（元）">
-        {{ erpPriceInputFormatter(contract.totalPrice) }}
+        {{ formatYuan(contract.totalPrice) }}
       </el-descriptions-item>
       <el-descriptions-item label="下单时间">
         {{ formatDateTime(contract.orderDate) }}
       </el-descriptions-item>
       <el-descriptions-item label="回款金额（元）">
-        {{ erpPriceInputFormatter(contract.totalReceivablePrice) }}
+        {{ formatYuan(contract.totalReceivablePrice) }}
       </el-descriptions-item>
       <el-descriptions-item label="负责人">
         {{ contract.ownerUserName }}

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImForwardModeValue } from '@/views/im/utils/constants'
+import type { ImForwardModeValue } from '@/views/im/utils'
 import type { Conversation, FriendLite, Message } from '@/views/im/home/types'
 import { computed, reactive, ref } from 'vue'
 import { Icon } from '@/components/icon'
@@ -14,19 +14,21 @@ import {
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useFriendStore } from '@/views/im/home/store/friend-store'
 import { useGroupStore } from '@/views/im/home/store/group-store'
-import { getGroupDisplayName, isGroupQuit } from '@/views/im/utils/user'
-import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
-import { useMessageMultiSelect } from '@/views/im/home/composables/use-message-multi-select'
-import { ImConversationType, ImContentType } from '@/utils/constants'
-import { ImForwardMode } from '@/views/im/utils/constants'
-import { MESSAGE_MERGE_PREVIEW_LINES } from '@/views/im/utils/config'
-import { getConversationKey, summarizeMessageContent } from '@/views/im/utils/conversation'
-import { buildDefaultGroupName } from '@/views/im/utils/group'
 import {
+  getGroupDisplayName,
+  isGroupQuit,
+  ImForwardMode,
+  MESSAGE_MERGE_PREVIEW_LINES,
+  getConversationKey,
+  summarizeMessageContent,
+  buildDefaultGroupName,
   buildMergeMessagePayload,
   removeQuotePayload,
   serializeMessage
-} from '@/views/im/utils/message'
+} from '@/views/im/utils'
+import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
+import { useMessageMultiSelect } from '@/views/im/home/composables/use-message-multi-select'
+import { ImConversationType, ImContentType } from '@/utils/constants'
 
 defineOptions({ name: 'ImMessageForwardDialog' })
 

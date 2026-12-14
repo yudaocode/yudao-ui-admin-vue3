@@ -201,7 +201,7 @@ import {
   formatWorkReportWeek,
   getWorkReportWeekStart,
   getWorkReportWeekOptions
-} from '@/views/oa/utils/format'
+} from '@/views/oa/utils'
 import * as WorkReportApi from '@/api/oa/workreport'
 import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 

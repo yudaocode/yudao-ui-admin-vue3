@@ -15,7 +15,7 @@ import {
 } from '@/api/mall/statistics/trade'
 import { CardTitle, SummaryCard } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
-import { calculateRelativeRate, fenToYuanNumber } from '@/utils'
+import { calculateRelativeRate, fenToYuan } from '@/utils'
 import download from '@/utils/download'
 import * as DateUtil from '@/utils/date'
 
@@ -117,10 +117,10 @@ async function loadTradeStatisticsList() {
   const list = await getTradeStatisticsList({ times })
   // 处理数据
   for (let item of list) {
-    item.turnoverPrice = fenToYuanNumber(item.turnoverPrice)
-    item.orderPayPrice = fenToYuanNumber(item.orderPayPrice)
-    item.rechargePrice = fenToYuanNumber(item.rechargePrice)
-    item.expensePrice = fenToYuanNumber(item.expensePrice)
+    item.turnoverPrice = fenToYuan(item.turnoverPrice)
+    item.orderPayPrice = fenToYuan(item.orderPayPrice)
+    item.rechargePrice = fenToYuan(item.rechargePrice)
+    item.expensePrice = fenToYuan(item.expensePrice)
   }
   // 更新 Echarts 数据
   if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
@@ -186,7 +186,7 @@ onMounted(async () => {
           title="昨日支付金额"
           prefix="￥"
           :decimals="2"
-          :value="fenToYuanNumber(summary?.value?.yesterdayPayPrice || 0)"
+          :value="fenToYuan(summary?.value?.yesterdayPayPrice || 0)"
           :percent="
             calculateRelativeRate(
               summary?.value?.yesterdayPayPrice,
@@ -201,7 +201,7 @@ onMounted(async () => {
           title="本月支付金额"
           prefix="￥"
           :decimals="2"
-          :value="fenToYuanNumber(summary?.value?.monthPayPrice || 0)"
+          :value="fenToYuan(summary?.value?.monthPayPrice || 0)"
           :percent="
             calculateRelativeRate(summary?.value?.monthPayPrice, summary?.reference?.monthPayPrice)
           "
@@ -237,7 +237,7 @@ onMounted(async () => {
             icon-bg-color="text-blue-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.turnoverPrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.turnoverPrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.turnoverPrice,
@@ -255,7 +255,7 @@ onMounted(async () => {
             icon-bg-color="text-purple-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.orderPayPrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.orderPayPrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.orderPayPrice,
@@ -273,7 +273,7 @@ onMounted(async () => {
             icon-bg-color="text-yellow-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.rechargePrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.rechargePrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.rechargePrice,
@@ -291,7 +291,7 @@ onMounted(async () => {
             icon-bg-color="text-green-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.expensePrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.expensePrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.expensePrice,
@@ -309,7 +309,7 @@ onMounted(async () => {
             icon-bg-color="text-cyan-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.walletPayPrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.walletPayPrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.walletPayPrice,
@@ -327,7 +327,7 @@ onMounted(async () => {
             icon-bg-color="text-yellow-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.brokerageSettlementPrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.brokerageSettlementPrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.brokerageSettlementPrice,
@@ -345,7 +345,7 @@ onMounted(async () => {
             icon-bg-color="text-blue-500"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuanNumber(trendSummary?.value?.afterSaleRefundPrice || 0)"
+            :value="fenToYuan(trendSummary?.value?.afterSaleRefundPrice || 0)"
             :percent="
               calculateRelativeRate(
                 trendSummary?.value?.afterSaleRefundPrice,

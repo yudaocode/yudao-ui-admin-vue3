@@ -4,7 +4,7 @@ import type { FormInstance } from 'element-plus'
 
 import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '@/api/mall/trade/config'
 
-import { cloneDeep } from '@/utils'
+import { cloneDeep, fenToYuan, yuanToFen } from '@/utils'
 
 import { getConfig, updateConfig } from '@/api/mall/trade/config'
 import { DICT_TYPE } from '@/utils/constants'
@@ -66,8 +66,8 @@ async function submitForm() {
     // 提交请求
     const data = cloneDeep(unref(formData.value)) as TradeConfigSaveReqVO
     // 金额放大
-    data.deliveryExpressFreePrice = data.deliveryExpressFreePrice * 100
-    data.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice * 100
+    data.deliveryExpressFreePrice = yuanToFen(data.deliveryExpressFreePrice)
+    data.brokerageWithdrawMinPrice = yuanToFen(data.brokerageWithdrawMinPrice)
     await updateConfig(data)
     message.success('保存成功')
   } finally {
@@ -83,8 +83,8 @@ async function loadConfig() {
     if (data != null) {
       formData.value = data
       // 金额缩小
-      formData.value.deliveryExpressFreePrice = data.deliveryExpressFreePrice / 100
-      formData.value.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice / 100
+      formData.value.deliveryExpressFreePrice = fenToYuan(data.deliveryExpressFreePrice)
+      formData.value.brokerageWithdrawMinPrice = fenToYuan(data.brokerageWithdrawMinPrice)
     }
   } finally {
     formLoading.value = false

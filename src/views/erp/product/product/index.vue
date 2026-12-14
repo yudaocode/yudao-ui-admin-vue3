@@ -18,7 +18,7 @@ import {
   importProductTemplate
 } from '@/api/erp/product/product'
 import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -186,20 +186,15 @@ onMounted(async () => {
         label="采购价格"
         align="center"
         prop="purchasePrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="销售价格"
         align="center"
         prop="salePrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
-      <el-table-column
-        label="最低价格"
-        align="center"
-        prop="minPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
+      <el-table-column label="最低价格" align="center" prop="minPrice" :formatter="yuanFormatter" />
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />

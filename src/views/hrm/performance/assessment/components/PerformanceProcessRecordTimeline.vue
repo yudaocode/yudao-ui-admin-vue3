@@ -37,7 +37,7 @@
 import type { PerformanceProcessRecordVO } from '@/api/hrm/performance/assessment'
 import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
-import { formatHrmDateTime } from '@/views/hrm/utils/format'
+import { formatHrmDateTime } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformanceProcessRecordTimeline' })
 

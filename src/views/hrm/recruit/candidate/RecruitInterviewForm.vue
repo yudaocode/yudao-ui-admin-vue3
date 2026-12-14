@@ -87,7 +87,7 @@ import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/ut
 import { getIntDictOptions } from '@/utils/dict'
 import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitInterviewForm' })
 

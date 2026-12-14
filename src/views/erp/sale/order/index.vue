@@ -16,8 +16,7 @@ import {
   updateSaleOrderStatus
 } from '@/api/erp/sale/order'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceTableColumnFormatter } from '@/utils'
-import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
+import { yuanFormatter, countFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -322,37 +321,37 @@ onMounted(async () => {
         label="总数量"
         align="center"
         prop="totalCount"
-        :formatter="erpCountTableColumnFormatter"
+        :formatter="countFormatter"
       />
       <el-table-column
         label="出库数量"
         align="center"
         prop="outCount"
-        :formatter="erpCountTableColumnFormatter"
+        :formatter="countFormatter"
       />
       <el-table-column
         label="退货数量"
         align="center"
         prop="returnCount"
-        :formatter="erpCountTableColumnFormatter"
+        :formatter="countFormatter"
       />
       <el-table-column
         label="金额合计"
         align="center"
         prop="totalProductPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="含税金额"
         align="center"
         prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="收取订金"
         align="center"
         prop="depositPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="状态" align="center" fixed="right" width="90" prop="status">
         <template #default="scope">

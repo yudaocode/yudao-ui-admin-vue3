@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { CrmProductRespVO } from '@/api/crm/product'
 
-import { erpPriceInputFormatter } from '@/utils'
+import { formatYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { ProductForm } from '@/views/crm/product/components'
 
@@ -40,7 +40,7 @@ function handleEdit() {
         <DictTag :type="DICT_TYPE.CRM_PRODUCT_UNIT" :value="product.unit ?? ''" />
       </el-descriptions-item>
       <el-descriptions-item label="产品价格">
-        {{ erpPriceInputFormatter(product.price) }} 元
+        {{ formatYuan(product.price) }} 元
       </el-descriptions-item>
       <el-descriptions-item label="产品编码">{{ product.no }}</el-descriptions-item>
     </el-descriptions>

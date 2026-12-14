@@ -7,7 +7,7 @@ import type { ErpSaleOutPageReqVO, ErpSaleOutRespVO } from '@/api/erp/sale/out'
 
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSaleOutPage } from '@/api/erp/sale/out'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'SaleOutReceiptEnableList' })
@@ -169,19 +169,19 @@ defineExpose({ open })
           label="应收金额"
           align="center"
           prop="totalPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column
           label="已收金额"
           align="center"
           prop="receiptPrice"
-          :formatter="erpPriceTableColumnFormatter"
+          :formatter="yuanFormatter"
         />
         <el-table-column label="未收金额" align="center">
           <template #default="scope">
             <span v-if="scope.row.receiptPrice === scope.row.totalPrice">0</span>
             <el-tag type="danger" v-else>
-              {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.receiptPrice) }}
+              {{ formatYuan(scope.row.totalPrice - scope.row.receiptPrice) }}
             </el-tag>
           </template>
         </el-table-column>

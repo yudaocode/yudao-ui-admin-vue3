@@ -7,8 +7,8 @@ import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 
 import { deleteItem, exportItem, getItemPage } from '@/api/wms/md/item'
 import download from '@/utils/download'
-import { isNullOrUndefined } from '@/utils'
-import { formatDimensionText, formatPrice, formatWeight } from '@/views/wms/utils/format'
+import { isNullOrUndefined, formatYuan } from '@/utils'
+import { formatDimensionText, formatWeight } from '@/views/wms/utils'
 
 import { ItemBrandSelect } from './brand/components'
 import { ItemCategoryTree } from './category/components'
@@ -242,10 +242,10 @@ onMounted(handleRefresh)
           <el-table-column label="金额(元)" min-width="140">
             <template #default="scope">
               <div v-if="!isNullOrUndefined(scope.row.costPrice)">
-                成本价：{{ formatPrice(scope.row.costPrice) }}
+                成本价：{{ formatYuan(scope.row.costPrice) }}
               </div>
               <div v-if="!isNullOrUndefined(scope.row.sellingPrice)">
-                销售价：{{ formatPrice(scope.row.sellingPrice) }}
+                销售价：{{ formatYuan(scope.row.sellingPrice) }}
               </div>
             </template>
           </el-table-column>

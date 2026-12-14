@@ -80,7 +80,7 @@ import type { SalaryOptionValueVO, SalaryOptionVO } from '@/api/hrm/salary/confi
 import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
 import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
 import { DeptSelect } from '@/views/system/dept/components'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryMonthEmployeeRecordList' })
 

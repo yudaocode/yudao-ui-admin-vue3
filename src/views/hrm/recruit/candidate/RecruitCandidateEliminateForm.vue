@@ -37,7 +37,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 import { RecruitEliminateReasonSelect } from '@/views/hrm/recruit/setting/eliminate/components'
 
 defineOptions({ name: 'HrmRecruitCandidateEliminateForm' })

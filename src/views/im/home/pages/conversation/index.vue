@@ -7,9 +7,12 @@ import { useConversationStore } from '../../store/conversation-store'
 import { useGroupStore } from '../../store/group-store'
 import { useImUiStore } from '../../store/ui-store'
 import { ImConversationType } from '@/utils/constants'
-import { StorageKeys } from '../../../utils/db'
-import { filterConversationsByKeyword, getConversationKey } from '../../../utils/conversation'
-import { getGroupDisplayName } from '../../../utils/user'
+import {
+  StorageKeys,
+  filterConversationsByKeyword,
+  getConversationKey,
+  getGroupDisplayName
+} from '../../../utils'
 import { ResizableAside } from '../../components'
 import { FriendAddDialog } from '../../components/friend'
 import { GroupCreateDialog } from '../../components/group'

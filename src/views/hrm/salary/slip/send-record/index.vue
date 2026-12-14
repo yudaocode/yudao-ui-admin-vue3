@@ -75,7 +75,7 @@
 import type { FormInstance } from 'element-plus'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
-import { formatHrmYearMonth } from '@/views/hrm/utils/format'
+import { formatHrmYearMonth } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalarySlipSendRecord' })
 

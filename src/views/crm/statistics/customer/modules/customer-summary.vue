@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/statistics/customer'
 
 import { getCustomerSummaryByDate, getCustomerSummaryByUser } from '@/api/crm/statistics/customer'
-import { erpCalculatePercentage, erpPriceTableColumnFormatter } from '@/utils'
+import { formatRatioAsPercent, yuanFormatter } from '@/utils'
 
 defineOptions({ name: 'CustomerSummary' })
 
@@ -149,7 +149,7 @@ defineExpose({ loadData })
       <el-table-column label="成交客户数" align="right" prop="customerDealCount" min-width="200" />
       <el-table-column label="客户成交率(%)" align="right" min-width="200">
         <template #default="scope">
-          {{ erpCalculatePercentage(scope.row.customerDealCount, scope.row.customerCreateCount) }}
+          {{ formatRatioAsPercent(scope.row.customerDealCount, scope.row.customerCreateCount) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -157,23 +157,23 @@ defineExpose({ loadData })
         align="right"
         prop="contractPrice"
         min-width="200"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="回款金额"
         align="right"
         prop="receivablePrice"
         min-width="200"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="未回款金额" align="right" min-width="200">
         <template #default="scope">
-          {{ erpCalculatePercentage(scope.row.receivablePrice, scope.row.contractPrice) }}
+          {{ formatRatioAsPercent(scope.row.receivablePrice, scope.row.contractPrice) }}
         </template>
       </el-table-column>
       <el-table-column label="回款完成率(%)" align="right" min-width="200" fixed="right">
         <template #default="scope">
-          {{ erpCalculatePercentage(scope.row.receivablePrice, scope.row.contractPrice) }}
+          {{ formatRatioAsPercent(scope.row.receivablePrice, scope.row.contractPrice) }}
         </template>
       </el-table-column>
     </el-table>

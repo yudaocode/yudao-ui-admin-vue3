@@ -170,7 +170,7 @@ import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/emp
 import type { SalaryOptionVO } from '@/api/hrm/salary/config/option'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmSalaryEmployeeChangeType, HrmSalaryMonthStatus } from '@/utils/constants'
-import { formatHrmDateRange, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils/format'
+import { formatHrmDateRange, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 import SalaryBatchEmployeeRecordForm from './SalaryBatchEmployeeRecordForm.vue'
 import SalaryMonthComputeForm from './SalaryMonthComputeForm.vue'
 import SalaryPayrollReadinessAlert from './SalaryPayrollReadinessAlert.vue'

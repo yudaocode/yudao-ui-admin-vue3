@@ -3,7 +3,7 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { playMusic } from '@/api/ai1/creation/music'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils/format'
+import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicPlayer' })
 

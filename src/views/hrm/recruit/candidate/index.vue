@@ -463,7 +463,7 @@ import RecruitCandidatePostListForm from './RecruitCandidatePostListForm.vue'
 import RecruitCandidateStatusListForm from './RecruitCandidateStatusListForm.vue'
 import RecruitInterviewForm from './RecruitInterviewForm.vue'
 import RecruitInterviewResultForm from './RecruitInterviewResultForm.vue'
-import { useBatchOperation } from '@/views/hrm/utils/batch'
+import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidate' })
 

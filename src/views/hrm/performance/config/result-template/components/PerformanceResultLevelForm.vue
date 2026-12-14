@@ -83,7 +83,7 @@ import {
   isValidPerformanceCoefficient,
   isValidPerformanceScore,
   isSameNumber
-} from '@/views/hrm/utils/performance'
+} from '@/views/hrm/utils'
 
 /** 绩效结果等级表单 */
 defineOptions({ name: 'HrmPerformanceResultLevelForm' })

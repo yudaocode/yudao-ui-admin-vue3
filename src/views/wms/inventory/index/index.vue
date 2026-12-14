@@ -6,7 +6,7 @@ import type { WmsInventoryPageReqVO, WmsInventoryRespVO } from '@/api/wms/invent
 
 import { getInventoryPage } from '@/api/wms/inventory'
 import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
-import { formatQuantity } from '@/views/wms/utils/format'
+import { formatQuantity } from '@/views/wms/utils'
 
 defineOptions({ name: 'WmsInventory' })
 

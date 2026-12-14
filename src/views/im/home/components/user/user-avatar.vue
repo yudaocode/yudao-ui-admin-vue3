@@ -6,7 +6,7 @@ import { computed } from 'vue'
 
 import { useImUiStore } from '../../store/ui-store'
 import { ImFriendAddSource } from '@/utils/constants'
-import { getAvatarBgColor, getAvatarText } from '../../../utils/user'
+import { getAvatarBgColor, getAvatarText } from '../../../utils'
 
 defineOptions({ name: 'ImUserAvatar', inheritAttrs: false })
 

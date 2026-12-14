@@ -97,7 +97,7 @@
 
 <script lang="ts" setup>
 import * as AttendanceGroupApi from '@/api/hrm/attendance/group'
-import { formatHrmAttendanceWeeks } from '@/views/hrm/utils/format'
+import { formatHrmAttendanceWeeks } from '@/views/hrm/utils'
 import AttendanceGroupForm from './AttendanceGroupForm.vue'
 
 /** 考勤组列表 */

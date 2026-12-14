@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 defineOptions({ name: 'FmsClosingSchemeCard' })
 
@@ -50,7 +50,7 @@ const emit = defineEmits<{
     <div
       class="min-h-82px rounded-5px bg-[var(--el-bg-color)] p-16px shadow-[var(--el-box-shadow-lighter)]"
     >
-      <div class="text-18px font-600">{{ formatMoney(balance) }}</div>
+      <div class="text-18px font-600">{{ formatFmsAmount(balance) }}</div>
       <div
         class="mt-8px min-h-24px flex items-center justify-between text-12px text-[var(--el-text-color-secondary)]"
       >

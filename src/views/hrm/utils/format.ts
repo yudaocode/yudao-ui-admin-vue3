@@ -1,5 +1,4 @@
 import dayjs from 'dayjs'
-import { SolarDay } from 'tyme4ts'
 import {
   AGE_UNLIMITED_VALUE,
   DICT_TYPE,
@@ -28,29 +27,6 @@ import type { InsuranceSchemeProjectVO } from '@/api/hrm/insurance/scheme'
 import type { PerformancePlanVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
 import type { SalaryGroupVO } from '@/api/hrm/salary/config/group'
 
-/** 格式化 HRM 金额 */
-export function formatHrmMoney(value?: number | null): string {
-  return Number(value || 0).toFixed(2)
-}
-
-/** 格式化带千分位的 HRM 金额 */
-export function formatHrmMoneyWithThousands(value?: number | null): string {
-  return Number(value || 0).toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })
-}
-
-/** 格式化 HRM 比例 */
-export function formatHrmRate(value?: number | null): string {
-  return value === undefined || value === null ? '-' : `${Number(value).toFixed(2)}%`
-}
-
-/** 格式化 HRM 绩效分数 */
-export function formatHrmScore(value?: number | null): string {
-  return value === undefined || value === null ? '-' : Number(value).toFixed(2)
-}
-
 /** 格式化 HRM 参保项目名称 */
 export function formatHrmInsuranceProjectName(project: InsuranceSchemeProjectVO): string {
   if (
@@ -60,14 +36,6 @@ export function formatHrmInsuranceProjectName(project: InsuranceSchemeProjectVO)
     return project.name || '-'
   }
   return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type) || '-'
-}
-
-/** 格式化 HRM 天数 */
-export function formatHrmDays(value?: number | null): string {
-  return Number(value || 0)
-    .toFixed(2)
-    .replace(/\.00$/, '')
-    .replace(/(\.\d)0$/, '$1')
 }
 
 /** 格式化薪资组适用范围 */
@@ -89,11 +57,6 @@ export function formatHrmMonth(value?: dayjs.ConfigType): string {
     return '-'
   }
   return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM') : '-'
-}
-
-/** 格式化 HRM 系数 */
-export function formatHrmCoefficient(value?: number | null): string {
-  return value === undefined || value === null ? '-' : Number(value).toFixed(2)
 }
 
 /** 格式化 HRM 分析项的字典分类 */
@@ -170,32 +133,6 @@ export function formatHrmDateTime(value?: dayjs.ConfigType): string {
     return '-'
   }
   return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD HH:mm:ss') : '-'
-}
-
-export interface HrmLunarDateInfo {
-  dayText: string
-  monthDayText: string
-}
-
-/** 获得 HRM 日历农历信息 */
-export function getHrmLunarDateInfo(value: string): HrmLunarDateInfo {
-  const [year, month, day] = value.split('-').map(Number)
-  if (!year || !month || !day) {
-    return { dayText: '', monthDayText: '' }
-  }
-  try {
-    const solarDay = SolarDay.fromYmd(year, month, day)
-    const lunarDay = solarDay.getLunarDay()
-    const lunarFestival = lunarDay.getFestival()
-    const solarFestival = solarDay.getFestival()
-    const lunarDayName = lunarDay.getName()
-    return {
-      dayText: lunarFestival?.getName() || solarFestival?.getName() || lunarDayName,
-      monthDayText: `${lunarDay.getLunarMonth().getName()}${lunarDayName}`
-    }
-  } catch {
-    return { dayText: '', monthDayText: '' }
-  }
 }
 
 /** 格式化 HRM 日期范围 */

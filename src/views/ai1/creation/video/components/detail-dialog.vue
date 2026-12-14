@@ -5,8 +5,7 @@ import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import { getVideo, getVideoDetail } from '@/api/ai1/creation/video'
 import { DICT_TYPE, AiVideoStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatVideoOptions } from '@/views/ai1/utils/format'
-import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '@/views/ai1/utils/video'
+import { formatVideoOptions, VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiVideoDetailDialog' })
 

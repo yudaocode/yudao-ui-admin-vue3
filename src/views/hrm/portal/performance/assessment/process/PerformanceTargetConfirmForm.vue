@@ -71,7 +71,7 @@
 
 <script lang="ts" setup>
 import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
+import { isCompletionRateQuota } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' })
 

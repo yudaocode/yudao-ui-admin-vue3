@@ -16,8 +16,7 @@ import {
   updateStockInStatus
 } from '@/api/erp/stock/in'
 import { getSimpleUserList } from '@/api/system/user'
-import { erpPriceTableColumnFormatter } from '@/utils'
-import { erpCountTableColumnFormatter } from '@/views/erp/utils/format'
+import { yuanFormatter, countFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
@@ -299,18 +298,8 @@ onMounted(async () => {
         width="120px"
       />
       <el-table-column label="创建人" align="center" prop="creatorName" />
-      <el-table-column
-        label="数量"
-        align="center"
-        prop="totalCount"
-        :formatter="erpCountTableColumnFormatter"
-      />
-      <el-table-column
-        label="金额"
-        align="center"
-        prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
+      <el-table-column label="数量" align="center" prop="totalCount" :formatter="countFormatter" />
+      <el-table-column label="金额" align="center" prop="totalPrice" :formatter="yuanFormatter" />
       <el-table-column label="状态" align="center" fixed="right" width="90" prop="status">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />

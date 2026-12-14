@@ -7,7 +7,7 @@ import dayjs from 'dayjs'
 import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
 import { getAccountSet } from '@/api/fms/config/account-set'
 import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
+import { formatFmsAmount } from '@/views/fms/utils'
 
 import ClosingSchemeList from './modules/scheme-list.vue'
 import ClosingStatusCard from './modules/status-card.vue'
@@ -230,7 +230,7 @@ watch(accountSetId, init, { immediate: true })
       <el-col :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="损益结转"
-          :value="formatMoney(overview.profitLossBalance)"
+          :value="formatFmsAmount(overview.profitLossBalance)"
           :tag-type="
             overview.profitLossVoucherGenerated && overview.profitLossBalance === 0
               ? 'success'
@@ -270,7 +270,7 @@ watch(accountSetId, init, { immediate: true })
       <el-col :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="资产负债平衡"
-          :value="`差额 ${formatMoney(overview.balanceSheetDifference)}`"
+          :value="`差额 ${formatFmsAmount(overview.balanceSheetDifference)}`"
           :tag-type="
             overview.balanceSheetProfitLossTransferred &&
             overview.balanceSheetBalanced &&

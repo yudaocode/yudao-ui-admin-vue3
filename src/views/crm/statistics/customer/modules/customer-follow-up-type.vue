@@ -9,7 +9,7 @@ import type {
 import { sumBy } from 'lodash-es'
 
 import { getFollowUpSummaryByType } from '@/api/crm/statistics/customer'
-import { erpCalculatePercentage } from '@/utils'
+import { formatRatioAsPercent } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 
@@ -75,7 +75,7 @@ async function fetchAndFill() {
   list.value = followUpSummaryByType.map((row: CrmStatisticsFollowUpSummaryByTypeRespVO) => {
     return {
       ...row,
-      portion: erpCalculatePercentage(row.followUpRecordCount, totalCount)
+      portion: formatRatioAsPercent(row.followUpRecordCount, totalCount)
     }
   })
 }

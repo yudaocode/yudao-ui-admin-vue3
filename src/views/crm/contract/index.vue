@@ -12,7 +12,7 @@ import {
   submitContract
 } from '@/api/crm/contract'
 import { getSimpleCustomerList } from '@/api/crm/customer'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
@@ -269,7 +269,7 @@ onMounted(async () => {
         label="合同金额（元）"
         prop="totalPrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         align="center"
@@ -310,17 +310,17 @@ onMounted(async () => {
         label="已回款金额（元）"
         prop="totalReceivablePrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         align="center"
         label="未回款金额（元）"
         prop="totalReceivablePrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       >
         <template #default="scope">
-          {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.totalReceivablePrice) }}
+          {{ formatYuan(scope.row.totalPrice - scope.row.totalReceivablePrice) }}
         </template>
       </el-table-column>
       <el-table-column

@@ -9,26 +9,25 @@ import type {
   MessageDO
 } from '../types'
 import { compareId, debounce } from '@/utils'
-import { maxImId } from '@/views/im/utils/pull'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { store } from '@/store'
 
 import { CONVERSATION_RECENT_FORWARD_MAX } from '../../utils/config'
-import {
-  IM_AT_ALL_USER_ID,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus
-} from '@/utils/constants'
 import { isNormalMessage } from '../../utils/constants'
 import { getClientConversationId, getDb, initDb, StorageKeys } from '../../utils/db'
-import { runIncrementalPull } from '../../utils/pull'
 import {
   enqueueConversationWrite,
   enqueueConversationWrites,
   enqueueConversationBarrier,
   isRelationTerminated
 } from '../../utils/message-sync'
+import { runIncrementalPull, maxImId } from '../../utils/pull'
+import {
+  IM_AT_ALL_USER_ID,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus
+} from '@/utils/constants'
 import { useMessageStore } from './message-store'
 import { pullMyConversationReadList as apiPullMyConversationReadList } from '@/api/im/conversation/read'
 

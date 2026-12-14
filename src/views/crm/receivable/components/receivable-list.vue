@@ -4,7 +4,7 @@ import type { CrmReceivablePageReqVO, CrmReceivableRespVO } from '@/api/crm/rece
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { deleteReceivable, getReceivablePageByCustomer } from '@/api/crm/receivable'
-import { erpPriceTableColumnFormatter } from '@/utils'
+import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
 
@@ -131,7 +131,7 @@ defineExpose({ createReceivable })
         align="center"
         label="回款金额(元)"
         prop="price"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column align="center" label="负责人" prop="ownerUserName" />
       <el-table-column align="center" label="备注" prop="remark" />
