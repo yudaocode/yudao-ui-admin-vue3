@@ -157,22 +157,3 @@ export function stripAreaSuffix(areaName: string) {
     .replace('自治区', '')
     .replace('省', '')
 }
-
-/**
- * 把对象转为 FormData
- *
- * 与上游不同：值为 undefined、null 的字段跳过，不写入 'undefined'、'null' 字符串；
- * 0、false、'' 照常写入；Blob / File 原样写入（File 保留文件名），其它值按字符串写入，
- * 不展开嵌套对象或数组，需要时请先自行 JSON.stringify
- */
-export function objToFormData(obj: Recordable): FormData {
-  const formData = new FormData()
-  Object.keys(obj).forEach((key) => {
-    const value = obj[key]
-    if (value === undefined || value === null) {
-      return
-    }
-    formData.append(key, value instanceof Blob ? value : String(value))
-  })
-  return formData
-}
