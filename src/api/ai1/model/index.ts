@@ -42,14 +42,6 @@ export interface ModelTestVO {
   dimension?: number // 向量维度，仅嵌入模型
 }
 
-/** AI 模型能力提示 */
-export interface ModelCapabilityHintVO {
-  platform?: string // 平台，参见 AiPlatformEnum 枚举；为空表示所有平台
-  level: number // 能力级别，参见 AiModelCapabilityEnum 枚举：1 必须、2 应当、3 可降级
-  feature: string // 能力编码，参见 AiModelCapabilityEnum 枚举
-  message: string // 提示内容
-}
-
 // AI 模型 API
 export const ModelApi = {
   // 查询模型分页
@@ -91,10 +83,5 @@ export const ModelApi = {
   // 验证模型：按类型实际调用一次（对话、嵌入、重排），文字识别只校验配置
   testModel: async (id: number): Promise<ModelTestVO> => {
     return await request.post({ url: `/ai1/model/test?id=` + id })
-  },
-
-  // 查询模型能力提示列表：当前制品相对基准实现的能力差异，没有差异时为空
-  getModelCapabilityHintList: async (): Promise<ModelCapabilityHintVO[]> => {
-    return await request.get({ url: `/ai1/model/capability-hint-list` })
   }
 }

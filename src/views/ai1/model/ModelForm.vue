@@ -17,18 +17,6 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item v-if="platformCapabilityHints.length > 0" label="能力提示">
-        <div class="w-1/1 flex flex-col gap-8px">
-          <el-alert
-            v-for="hint in platformCapabilityHints"
-            :key="`${hint.platform}-${hint.feature}`"
-            :title="hint.message"
-            :type="getCapabilityHintType(hint.level)"
-            :closable="false"
-            show-icon
-          />
-        </div>
-      </el-form-item>
       <el-form-item label="模型类型" prop="type">
         <el-select
           v-model="formData.type"
@@ -255,7 +243,7 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import { ModelApi, ModelCapabilityHintVO, ModelReasoningLevelVO, ModelVO } from '@/api/ai1/model'
+import { ModelApi, ModelReasoningLevelVO, ModelVO } from '@/api/ai1/model'
 import ModelProviderSelect from '@/views/ai1/model/components/ModelProviderSelect.vue'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
@@ -307,30 +295,6 @@ const formRules = reactive({
   maxOutputTokens: [{ required: true, message: '输出 Token 上限不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
-
-const capabilityHints = ref<ModelCapabilityHintVO[]>([]) // 当前制品的能力提示，只有存在差异时才有
-const platformCapabilityHints = computed(() => {
-  if (formData.value.type !== AiModelTypeEnum.CHAT) {
-    return []
-  }
-  return capabilityHints.value.filter(
-    (hint) => !hint.platform || hint.platform === formData.value.platform
-  )
-}) // 对话模型所选平台的能力提示：平台匹配的，加上适用于所有平台的
-
-/** 加载能力提示；失败时不展示 */
-const loadCapabilityHints = async () => {
-  try {
-    capabilityHints.value = await ModelApi.getModelCapabilityHintList()
-  } catch {
-    capabilityHints.value = []
-  }
-}
-
-/** 能力级别对应的提示样式：一级是必须项未通过，用错误色 */
-const getCapabilityHintType = (level: number) => {
-  return level === 1 ? 'error' : level === 2 ? 'warning' : 'info'
-}
 
 // 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig
 interface ReasoningRow {
@@ -463,7 +427,6 @@ const open = async (
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  loadCapabilityHints()
   if (!id && defaults) {
     formData.value.providerId = defaults.providerId as any
     formData.value.platform = defaults.platform as any
