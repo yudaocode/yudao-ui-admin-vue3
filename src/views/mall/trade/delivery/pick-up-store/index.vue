@@ -1,5 +1,5 @@
 <!-- 自提门店列表页 -->
-<script lang="ts" name="DeliveryPickUpStore" setup>
+<script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
 import type {
@@ -17,6 +17,8 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import DeliveryPickUpStoreBindForm from './modules/bind-form.vue'
 import DeliveryPickUpStoreForm from './modules/form.vue'
+
+defineOptions({ name: 'DeliveryPickUpStore' })
 
 const message = useMessage()
 const { t } = useI18n()

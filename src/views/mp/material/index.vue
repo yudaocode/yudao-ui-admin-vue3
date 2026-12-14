@@ -1,5 +1,5 @@
 <!-- 公众号素材列表页 -->
-<script lang="ts" setup name="MpMaterial">
+<script lang="ts" setup>
 import type { MpMaterialPageReqVO, MpMaterialRespVO } from '@/api/mp/material'
 
 import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
@@ -11,6 +11,8 @@ import UploadFile from './modules/upload-file.vue'
 import UploadVideo from './modules/upload-video.vue'
 import VideoTable from './modules/video-table.vue'
 import VoiceTable from './modules/voice-table.vue'
+
+defineOptions({ name: 'MpMaterial' })
 
 const message = useMessage()
 
