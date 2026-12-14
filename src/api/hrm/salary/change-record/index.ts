@@ -7,7 +7,7 @@ export interface SalaryChangeRecordVO {
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
   changeReason?: number // 调薪原因
-  effectTime?: number // 生效时间
+  effectTime?: Date // 生效时间
   beforeTotal?: number // 调整前转正工资
   afterTotal?: number // 调整后转正工资
   probationBeforeTotal?: number // 调整前试用期工资

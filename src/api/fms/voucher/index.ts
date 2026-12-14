@@ -62,7 +62,7 @@ export interface FmsVoucherSaveReqVO {
   accountSetId: number // 账套编号
   voucherWordId: number // 凭证字编号
   voucherNumber: number // 凭证号
-  voucherTime: number // 凭证日期
+  voucherTime: Date | number // 凭证日期
   attachmentCount: number // 附单据张数
   entries: FmsVoucherEntrySaveReqVO[] // 凭证分录数组
 }

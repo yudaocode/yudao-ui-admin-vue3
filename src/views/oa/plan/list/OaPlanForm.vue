@@ -236,8 +236,8 @@ function createDefaultFormData(): PlanApi.OaPlanVO {
     label: '',
     content: '',
     summary: undefined,
-    startTime: '',
-    endTime: '',
+    startTime: Date.now(),
+    endTime: Date.now(),
     fileUrls: []
   }
 }

@@ -3,7 +3,7 @@ import request from '@/config/axios'
 /** MES 假期设置新增/修改 Request VO */
 export interface MesCalHolidaySaveReqVO {
   id?: number // 编号
-  day: number // 日期
+  day: Date | number // 日期
   type: number // 日期类型
   remark?: string // 备注
 }

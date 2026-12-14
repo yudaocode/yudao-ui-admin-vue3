@@ -753,7 +753,7 @@ function openEntryForm(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
   if (!candidate.id) {
     return
   }
-  const entryTime = candidate.entryTime ? Number(candidate.entryTime) : Date.now()
+  const entryTime = candidate.entryTime || Date.now()
   employeeFormRef.value?.open('candidate', undefined, {
     candidateId: candidate.id,
     name: candidate.name,

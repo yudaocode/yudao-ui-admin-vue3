@@ -139,11 +139,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await AttendanceLeaveApi.createMyAttendanceLeave({
-      ...formData.value,
-      startTime: Number(formData.value.startTime),
-      endTime: Number(formData.value.endTime)
-    })
+    await AttendanceLeaveApi.createMyAttendanceLeave(formData.value)
     message.success('请假申请已提交')
     dialogVisible.value = false
     // 发送操作成功的事件

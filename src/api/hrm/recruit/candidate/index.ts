@@ -27,7 +27,7 @@ export interface HrmRecruitCandidateVO {
   status?: number // 候选人状态
   eliminate?: string // 淘汰原因
   statusUpdateTime?: Date // 状态更新时间
-  entryTime?: number | Date // 入职时间
+  entryTime?: Date // 入职时间
   resumeUrls: string[] // 简历附件地址数组
   interviewId?: number // 当前面试编号
   interviewType?: number // 面试方式

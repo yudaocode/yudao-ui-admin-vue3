@@ -17,7 +17,7 @@ export interface TravelReimbursementVO {
   creatorName?: string // 申请人姓名
   deptId?: number // 申请部门编号
   deptName?: string // 申请部门名称
-  createTime?: string | number // 创建时间
+  createTime?: Date // 创建时间
   remark?: string // 备注
   items: TravelReimbursementItemVO[] // 明细
   fileUrls: string[] // 附件地址列表

@@ -26,7 +26,7 @@ export interface HrmEmployeeVO {
   entryStatus?: number // 入职状态
   status?: number // 员工状态
   type?: number // 聘用形式
-  entryTime?: number // 入职时间
+  entryTime?: Date | number // 入职时间
   probation?: number // 试用期，单位月
   regularTime?: Date // 转正时间
   leaveTime?: Date // 离职时间
@@ -37,7 +37,7 @@ export interface HrmEmployeeVO {
   workDetailAddress?: string // 工作详细地址
   channelId?: number // 招聘渠道编号
   channelName?: string // 招聘渠道名称
-  companyAgeStartTime?: number // 司龄开始时间
+  companyAgeStartTime?: Date | number // 司龄开始时间
   companyAge?: number // 司龄，单位年
   candidateId?: number // 招聘候选人编号
   salaryCardNumber?: string // 银行卡号
@@ -79,7 +79,7 @@ export interface HrmEmployeeRegularReqVO {
   newPostLevel?: string // 新职级；未填写表示不变
   newWorkAddress?: string // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
-  effectTime?: number // 生效时间
+  effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
 
@@ -92,7 +92,7 @@ export interface HrmEmployeeTransferReqVO {
   newPostLevel?: string // 新岗位职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: number // 生效时间
+  effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
 
@@ -105,7 +105,7 @@ export interface HrmEmployeePromoteReqVO {
   newPostLevel?: string // 新岗位职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: number // 生效时间
+  effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
 
@@ -118,7 +118,7 @@ export interface HrmEmployeeDemoteReqVO {
   newPostLevel?: string // 新岗位职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: number // 生效时间
+  effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
 
@@ -132,7 +132,7 @@ export interface HrmEmployeeConvertToFullTimeReqVO {
   newPostLevel?: string // 新职级；未填写表示不变
   newWorkAddress?: string // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
-  effectTime?: number // 生效时间
+  effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
 
@@ -145,7 +145,7 @@ export interface HrmEmployeeCreateFromUserReqVO {
   leaderEmployeeId?: number // 直属上级员工编号
   type: number // 聘用形式
   status?: number // 非正式员工状态
-  entryTime: number // 入职时间
+  entryTime: Date | number // 入职时间
   probation?: number // 试用期，单位月
   postName?: string // 职位名称
   postLevel?: string // 岗位职级
@@ -180,7 +180,7 @@ export interface HrmEmployeeImportResponse {
 export interface HrmEmployeeQuitReqVO {
   employeeId?: number // 员工编号
   planQuitTime?: Date // 计划离职时间
-  applyQuitTime?: number // 申请离职时间
+  applyQuitTime?: Date | number // 申请离职时间
   salarySettlementTime?: Date // 薪资结算时间
   type?: number // 离职类型
   reason?: number // 离职原因

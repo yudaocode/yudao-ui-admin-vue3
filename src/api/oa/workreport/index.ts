@@ -16,8 +16,8 @@ export interface OaWorkReportVO {
   status?: number // 汇报状态
   title?: string // 汇报标题
   periodKey?: string // 汇报周期标识
-  startTime: string | number // 周期开始时间
-  endTime: string | number // 周期结束时间
+  startTime: Date | number // 周期开始时间
+  endTime: Date | number // 周期结束时间
   summary?: string // 工作总结
   plan?: string // 工作计划补充说明
   problem?: string // 问题与协调事项
@@ -29,8 +29,8 @@ export interface OaWorkReportVO {
   userName?: string // 汇报人昵称
   deptId?: number // 汇报人部门编号
   deptName?: string // 汇报人部门名称
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 export interface OaWorkReportStatisticsReportVO {

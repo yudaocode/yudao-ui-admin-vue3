@@ -3,7 +3,7 @@ import request from '@/config/axios'
 // HRM 员工个人备忘 VO
 export interface HrmEmployeePersonalNoteVO {
   content: string // 备忘内容
-  reminderTime: number // 提醒时间
+  reminderTime: Date | number // 提醒时间
 }
 
 // 创建员工个人备忘

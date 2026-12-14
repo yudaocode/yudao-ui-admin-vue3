@@ -239,7 +239,7 @@ async function open(type: string, id?: number, reportType: number = OA_WORK_REPO
     formLoading.value = true
     try {
       formData.value = await WorkReportApi.getWorkReport(id)
-      periodValue.value = formData.value.startTime
+      periodValue.value = Number(formData.value.startTime)
       reportWeek.value = formatWorkReportWeek(periodValue.value)
       weekOptions.value = getWorkReportWeekOptions(Number(reportWeek.value.split('-')[0]))
     } finally {
@@ -355,8 +355,8 @@ function createDefaultFormData(
   return {
     type: reportType,
     title: '',
-    startTime: '',
-    endTime: '',
+    startTime: Date.now(),
+    endTime: Date.now(),
     summary: '',
     plan: '',
     problem: '',

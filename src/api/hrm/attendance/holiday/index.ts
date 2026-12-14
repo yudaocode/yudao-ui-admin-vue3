@@ -3,7 +3,7 @@ import request from '@/config/axios'
 // HRM 考勤节假日 VO
 export interface HrmAttendanceHolidayVO {
   id?: number // 节假日编号
-  date?: number // 日期
+  date?: Date // 日期
   type: number // 日期类型
   createTime?: Date // 创建时间
 }
