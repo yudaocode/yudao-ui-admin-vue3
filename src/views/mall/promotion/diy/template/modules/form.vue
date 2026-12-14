@@ -1,6 +1,6 @@
 <!-- 装修模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { DiyTemplateUpdateReqVO } from '@/api/mall/promotion/diy/template'
+import type { DiyTemplateSaveReqVO } from '@/api/mall/promotion/diy/template'
 
 import {
   createDiyTemplate,
@@ -18,7 +18,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}装修模板`)
 const formLoading = ref(false)
-const formData = ref<Partial<DiyTemplateUpdateReqVO> & { previewPicUrls: string[] }>({
+const formData = ref<Partial<DiyTemplateSaveReqVO> & { previewPicUrls: string[] }>({
   id: undefined,
   name: undefined,
   remark: undefined,
@@ -54,7 +54,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as DiyTemplateUpdateReqVO
+    const data = formData.value as DiyTemplateSaveReqVO
     if (formType.value === 'create') {
       await createDiyTemplate(data)
       message.success(t('common.createSuccess'))

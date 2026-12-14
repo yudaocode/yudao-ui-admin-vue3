@@ -6,20 +6,9 @@ export interface MemberLevelListReqVO {
   status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** 会员等级创建 Request VO */
-export interface MemberLevelCreateReqVO {
-  name: string // 等级名称
-  experience: number // 升级经验
-  level: number // 等级
-  discountPercent: number // 享受折扣
-  icon?: string // 等级图标
-  backgroundUrl?: string // 等级背景图
-  status: number // 状态，参见 CommonStatusEnum 枚举
-}
-
-/** 会员等级更新 Request VO */
-export interface MemberLevelUpdateReqVO {
-  id: number // 编号
+/** 会员等级创建/修改 Request VO */
+export interface MemberLevelSaveReqVO {
+  id?: number // 编号
   name: string // 等级名称
   experience: number // 升级经验
   level: number // 等级
@@ -50,12 +39,12 @@ export interface MemberLevelSimpleRespVO {
 }
 
 /** 新增会员等级 */
-export const createLevel = async (data: MemberLevelCreateReqVO) => {
+export const createLevel = async (data: MemberLevelSaveReqVO) => {
   return await request.post<number>({ url: '/member/level/create', data })
 }
 
 /** 更新会员等级 */
-export const updateLevel = async (data: MemberLevelUpdateReqVO) => {
+export const updateLevel = async (data: MemberLevelSaveReqVO) => {
   return await request.put<boolean>({ url: '/member/level/update', data })
 }
 

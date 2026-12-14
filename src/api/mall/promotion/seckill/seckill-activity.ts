@@ -59,8 +59,9 @@ export interface SeckillActivityDetailRespVO {
   products: SeckillProductRespVO[] // 秒杀商品
 }
 
-/** 秒杀活动创建 Request VO */
-export interface SeckillActivityCreateReqVO {
+/** 秒杀活动保存 Request VO */
+export interface SeckillActivitySaveReqVO {
+  id?: number // 秒杀活动id
   spuId: number // 秒杀活动商品 id
   name: string // 秒杀活动名称
   remark?: string // 备注
@@ -70,29 +71,14 @@ export interface SeckillActivityCreateReqVO {
   configIds: number[] // 秒杀时段 id
   totalLimitCount?: number // 总限购数量
   singleLimitCount?: number // 单次限购数量
-  products?: SeckillProductBaseVO[] // 秒杀商品
+  products?: SeckillProductSaveReqVO[] // 秒杀商品
 }
 
-/** SeckillProductBaseVO */
-export interface SeckillProductBaseVO {
+/** 秒杀参与商品保存 Request VO */
+export interface SeckillProductSaveReqVO {
   skuId: number // 商品 SKU 编号
   seckillPrice: number // 秒杀金额，单位：分
   stock: number // 秒杀库存
-}
-
-/** 秒杀活动更新 Request VO */
-export interface SeckillActivityUpdateReqVO {
-  spuId: number // 秒杀活动商品 id
-  name: string // 秒杀活动名称
-  remark?: string // 备注
-  startTime: Date // 活动开始时间
-  endTime: Date // 活动结束时间
-  sort: number // 排序
-  configIds: number[] // 秒杀时段 id
-  totalLimitCount?: number // 总限购数量
-  singleLimitCount?: number // 单次限购数量
-  id?: number // 秒杀活动id
-  products?: SeckillProductBaseVO[] // 秒杀商品
 }
 
 export interface SpuExtension extends ProductSpuRespVO {
@@ -101,7 +87,7 @@ export interface SpuExtension extends ProductSpuRespVO {
 
 // 扩展 Sku 配置
 export type SkuExtension = ProductSkuRespVO & {
-  productConfig: SeckillProductBaseVO & { spuId?: number } // spuId 沿用原提交结构（后端不接收）
+  productConfig: SeckillProductSaveReqVO & { spuId?: number } // spuId 沿用原提交结构（后端不接收）
 }
 
 /** 查询秒杀活动分页 */
@@ -127,12 +113,12 @@ export const getSeckillActivity = async (id: number) => {
 }
 
 /** 新增秒杀活动 */
-export const createSeckillActivity = async (data: SeckillActivityCreateReqVO) => {
+export const createSeckillActivity = async (data: SeckillActivitySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/seckill-activity/create', data })
 }
 
 /** 更新秒杀活动 */
-export const updateSeckillActivity = async (data: SeckillActivityUpdateReqVO) => {
+export const updateSeckillActivity = async (data: SeckillActivitySaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/seckill-activity/update', data })
 }
 

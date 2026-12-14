@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MemberTagUpdateReqVO } from '@/api/member/tag'
+import type { MemberTagSaveReqVO } from '@/api/member/tag'
 
 import { createTag, getMemberTag, updateTag } from '@/api/member/tag'
 
@@ -15,12 +15,12 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}会员标签`)
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑
-const defaultData: Partial<MemberTagUpdateReqVO> = {
+const defaultData: Partial<MemberTagSaveReqVO> = {
   id: undefined,
   name: undefined
 }
-const formData = ref<Partial<MemberTagUpdateReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules<MemberTagUpdateReqVO>>({
+const formData = ref<Partial<MemberTagSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<MemberTagSaveReqVO>>({
   name: [{ required: true, message: '标签名称不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
@@ -48,7 +48,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as MemberTagUpdateReqVO
+    const data = formData.value as MemberTagSaveReqVO
     if (formType.value === 'create') {
       await createTag(data)
       message.success(t('common.createSuccess'))

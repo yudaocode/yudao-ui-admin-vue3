@@ -6,14 +6,9 @@ export interface MemberTagPageReqVO extends PageParam {
   createTime?: string[] // 创建时间
 }
 
-/** 会员标签创建 Request VO */
-export interface MemberTagCreateReqVO {
-  name: string // 标签名称
-}
-
-/** 会员标签更新 Request VO */
-export interface MemberTagUpdateReqVO {
-  id: number // 编号
+/** 会员标签创建/修改 Request VO */
+export interface MemberTagSaveReqVO {
+  id?: number // 编号
   name: string // 标签名称
 }
 
@@ -25,12 +20,12 @@ export interface MemberTagRespVO {
 }
 
 /** 新增会员标签 */
-export const createTag = async (data: MemberTagCreateReqVO) => {
+export const createTag = async (data: MemberTagSaveReqVO) => {
   return await request.post<number>({ url: '/member/tag/create', data })
 }
 
 /** 更新会员标签 */
-export const updateTag = async (data: MemberTagUpdateReqVO) => {
+export const updateTag = async (data: MemberTagSaveReqVO) => {
   return await request.put<boolean>({ url: '/member/tag/update', data })
 }
 

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MemberGroupUpdateReqVO } from '@/api/member/group'
+import type { MemberGroupSaveReqVO } from '@/api/member/group'
 
 import { createGroup, getGroup, updateGroup } from '@/api/member/group'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -17,14 +17,14 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}用户分组`)
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑
-const defaultData: Partial<MemberGroupUpdateReqVO> = {
+const defaultData: Partial<MemberGroupSaveReqVO> = {
   id: undefined,
   name: undefined,
   remark: undefined,
   status: CommonStatusEnum.ENABLE
 }
-const formData = ref<Partial<MemberGroupUpdateReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules<MemberGroupUpdateReqVO>>({
+const formData = ref<Partial<MemberGroupSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<MemberGroupSaveReqVO>>({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
@@ -53,7 +53,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as MemberGroupUpdateReqVO
+    const data = formData.value as MemberGroupSaveReqVO
     if (formType.value === 'create') {
       await createGroup(data)
       message.success(t('common.createSuccess'))

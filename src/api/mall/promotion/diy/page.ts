@@ -16,21 +16,13 @@ export interface DiyPageRespVO {
   createTime: Date // 创建时间
 }
 
-/** 装修页面创建 Request VO */
-export interface DiyPageCreateReqVO {
+/** 装修页面创建/修改 Request VO */
+export interface DiyPageSaveReqVO {
+  id?: number // 装修页面编号
   templateId?: number // 装修模板编号
   name: string // 页面名称
   remark?: string // 备注
   previewPicUrls?: string[] // 预览图
-}
-
-/** 装修页面更新 Request VO */
-export interface DiyPageUpdateReqVO {
-  templateId?: number // 装修模板编号
-  name: string // 页面名称
-  remark?: string // 备注
-  previewPicUrls?: string[] // 预览图
-  id: number // 装修页面编号
 }
 
 /** 装修页面属性 Response VO */
@@ -60,12 +52,12 @@ export const getDiyPage = async (id: number) => {
 }
 
 /** 新增装修页面 */
-export const createDiyPage = async (data: DiyPageCreateReqVO) => {
+export const createDiyPage = async (data: DiyPageSaveReqVO) => {
   return await request.post<number>({ url: '/promotion/diy-page/create', data })
 }
 
 /** 更新装修页面 */
-export const updateDiyPage = async (data: DiyPageUpdateReqVO) => {
+export const updateDiyPage = async (data: DiyPageSaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/diy-page/update', data })
 }
 

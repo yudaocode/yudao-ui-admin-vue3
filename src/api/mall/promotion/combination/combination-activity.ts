@@ -59,8 +59,9 @@ export interface CombinationActivityRespVO {
   combinationPrice: number // 拼团金额，单位：分
 }
 
-/** 拼团活动创建 Request VO */
-export interface CombinationActivityCreateReqVO {
+/** 拼团活动保存 Request VO */
+export interface CombinationActivitySaveReqVO {
+  id?: number // 活动编号
   name: string // 拼团名称
   spuId: number // 商品 SPU 编号
   totalLimitCount: number // 总限购数量
@@ -70,29 +71,14 @@ export interface CombinationActivityCreateReqVO {
   userSize: number // 开团人数
   virtualGroup: boolean // 虚拟成团
   limitDuration: number // 限制时长（小时）
-  products?: CombinationProductBaseVO[] // 拼团商品
+  products?: CombinationProductSaveReqVO[] // 拼团商品
 }
 
-/** CombinationProductBaseVO */
-export interface CombinationProductBaseVO {
+/** 拼团商品保存 Request VO */
+export interface CombinationProductSaveReqVO {
   spuId: number // 商品 SPU 编号
   skuId: number // 商品 SKU 编号
   combinationPrice: number // 拼团价格，单位：分
-}
-
-/** 拼团活动更新 Request VO */
-export interface CombinationActivityUpdateReqVO {
-  name: string // 拼团名称
-  spuId: number // 商品 SPU 编号
-  totalLimitCount: number // 总限购数量
-  singleLimitCount: number // 单次限购数量
-  startTime: Date // 活动时间
-  endTime: Date // 活动时间
-  userSize: number // 开团人数
-  virtualGroup: boolean // 虚拟成团
-  limitDuration: number // 限制时长（小时）
-  id: number // 活动编号
-  products?: CombinationProductBaseVO[] // 拼团商品
 }
 
 export interface SpuExtension extends ProductSpuRespVO {
@@ -101,7 +87,7 @@ export interface SpuExtension extends ProductSpuRespVO {
 
 // 扩展 Sku 配置
 export type SkuExtension = ProductSkuRespVO & {
-  productConfig: CombinationProductBaseVO
+  productConfig: CombinationProductSaveReqVO
 }
 
 /** 查询拼团活动分页 */
@@ -127,12 +113,12 @@ export const getCombinationActivityListByIds = (ids: number[]) => {
 }
 
 /** 新增拼团活动 */
-export const createCombinationActivity = async (data: CombinationActivityCreateReqVO) => {
+export const createCombinationActivity = async (data: CombinationActivitySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/combination-activity/create', data })
 }
 
 /** 更新拼团活动 */
-export const updateCombinationActivity = async (data: CombinationActivityUpdateReqVO) => {
+export const updateCombinationActivity = async (data: CombinationActivitySaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/combination-activity/update', data })
 }
 

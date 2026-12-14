@@ -1,6 +1,6 @@
 <!-- 装修页面新增和编辑表单 -->
 <script lang="ts" setup>
-import type { DiyPageUpdateReqVO } from '@/api/mall/promotion/diy/page'
+import type { DiyPageSaveReqVO } from '@/api/mall/promotion/diy/page'
 
 import { createDiyPage, getDiyPage, updateDiyPage } from '@/api/mall/promotion/diy/page'
 
@@ -14,7 +14,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}装修页面`)
 const formLoading = ref(false)
-const formData = ref<Partial<DiyPageUpdateReqVO> & { previewPicUrls: string[] }>({
+const formData = ref<Partial<DiyPageSaveReqVO> & { previewPicUrls: string[] }>({
   id: undefined,
   name: undefined,
   remark: undefined,
@@ -50,7 +50,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as DiyPageUpdateReqVO
+    const data = formData.value as DiyPageSaveReqVO
     if (formType.value === 'create') {
       await createDiyPage(data)
       message.success(t('common.createSuccess'))

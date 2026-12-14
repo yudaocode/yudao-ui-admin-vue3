@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { ProductBrandUpdateReqVO } from '@/api/mall/product/brand'
+import type { ProductBrandSaveReqVO } from '@/api/mall/product/brand'
 
 import { createBrand, getBrand, updateBrand } from '@/api/mall/product/brand'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -18,7 +18,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}品牌`)
 const formLoading = ref(false)
-const formData = ref<Partial<ProductBrandUpdateReqVO>>({
+const formData = ref<Partial<ProductBrandSaveReqVO>>({
   id: undefined,
   name: '',
   picUrl: '',
@@ -26,7 +26,7 @@ const formData = ref<Partial<ProductBrandUpdateReqVO>>({
   status: CommonStatusEnum.ENABLE,
   description: ''
 })
-const formRules = reactive<FormRules<ProductBrandUpdateReqVO>>({
+const formRules = reactive<FormRules<ProductBrandSaveReqVO>>({
   name: [{ required: true, message: '品牌名称不能为空', trigger: 'blur' }],
   picUrl: [{ required: true, message: '品牌图片不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '品牌排序不能为空', trigger: 'blur' }]
@@ -57,7 +57,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as ProductBrandUpdateReqVO
+    const data = formData.value as ProductBrandSaveReqVO
     if (formType.value === 'create') {
       await createBrand(data)
       message.success(t('common.createSuccess'))

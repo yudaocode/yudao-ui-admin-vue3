@@ -4,8 +4,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type {
   SeckillActivityRespVO,
-  SeckillActivityUpdateReqVO,
-  SeckillProductBaseVO,
+  SeckillActivitySaveReqVO,
+  SeckillProductSaveReqVO,
   SkuExtension,
   SpuExtension
 } from '@/api/mall/promotion/seckill/seckill-activity'
@@ -112,7 +112,7 @@ async function selectSpu(spuId: number, skuIds: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIds: number[] | undefined,
-  products?: SeckillProductBaseVO[]
+  products?: SeckillProductSaveReqVO[]
 ) {
   const spuProperties: SpuProperty<SpuExtension>[] = []
   const res = (await getSpuList([spuId])) as SpuExtension[]
@@ -194,7 +194,7 @@ async function submitForm() {
     products.forEach((item: SkuExtension['productConfig']) => {
       item.seckillPrice = yuanToFen(item.seckillPrice)
     })
-    const data = formData.value as SeckillActivityUpdateReqVO
+    const data = formData.value as SeckillActivitySaveReqVO
     data.products = products
     // 提交请求
     if (formType.value === 'create') {

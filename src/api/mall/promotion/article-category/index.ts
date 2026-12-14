@@ -23,21 +23,13 @@ export interface ArticleCategorySimpleRespVO {
   name: string // 文章分类名称
 }
 
-/** 文章分类创建 Request VO */
-export interface ArticleCategoryCreateReqVO {
+/** 文章分类创建/修改 Request VO */
+export interface ArticleCategorySaveReqVO {
+  id?: number // 文章分类编号
   name: string // 文章分类名称
   picUrl?: string // 图标地址
   status: number // 状态，参见 CommonStatusEnum 枚举
   sort: number // 排序
-}
-
-/** 文章分类更新 Request VO */
-export interface ArticleCategoryUpdateReqVO {
-  name: string // 文章分类名称
-  picUrl?: string // 图标地址
-  status: number // 状态，参见 CommonStatusEnum 枚举
-  sort: number // 排序
-  id: number // 文章分类编号
 }
 
 /** 查询文章分类分页 */
@@ -63,12 +55,12 @@ export const getArticleCategory = async (id: number) => {
 }
 
 /** 新增文章分类 */
-export const createArticleCategory = async (data: ArticleCategoryCreateReqVO) => {
+export const createArticleCategory = async (data: ArticleCategorySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/article-category/create', data })
 }
 
 /** 更新文章分类 */
-export const updateArticleCategory = async (data: ArticleCategoryUpdateReqVO) => {
+export const updateArticleCategory = async (data: ArticleCategorySaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/article-category/update', data })
 }
 

@@ -3,9 +3,9 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type {
-  DeliveryExpressTemplateChargeBaseVO,
-  DeliveryExpressTemplateFreeBaseVO,
-  DeliveryExpressTemplateUpdateReqVO
+  DeliveryExpressTemplateChargeSaveReqVO,
+  DeliveryExpressTemplateFreeSaveReqVO,
+  DeliveryExpressTemplateSaveReqVO
 } from '@/api/mall/trade/delivery/express-template'
 
 import {
@@ -34,10 +34,10 @@ const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}快递运费模板`)
 const formLoading = ref(false)
 const formData = ref<
-  Partial<DeliveryExpressTemplateUpdateReqVO> & {
+  Partial<DeliveryExpressTemplateSaveReqVO> & {
     chargeMode: number
-    charges: DeliveryExpressTemplateChargeBaseVO[]
-    frees: DeliveryExpressTemplateFreeBaseVO[]
+    charges: DeliveryExpressTemplateChargeSaveReqVO[]
+    frees: DeliveryExpressTemplateFreeSaveReqVO[]
   }
 >({
   id: undefined,
@@ -53,7 +53,7 @@ const columnTitle = ref({
   freeCountTitle: '包邮件数'
 })
 const columnTitleMap = new Map<number, typeof columnTitle.value>()
-const formRules = reactive<FormRules<DeliveryExpressTemplateUpdateReqVO>>({
+const formRules = reactive<FormRules<DeliveryExpressTemplateSaveReqVO>>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
   chargeMode: [{ required: true, message: '配送计费方式不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '分类排序不能为空', trigger: 'blur' }]
@@ -109,10 +109,10 @@ async function submitForm() {
       item.freePrice = yuanToFen(item.freePrice)
     })
     if (formType.value === 'create') {
-      await createDeliveryExpressTemplate(data as DeliveryExpressTemplateUpdateReqVO)
+      await createDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      await updateDeliveryExpressTemplate(data as DeliveryExpressTemplateUpdateReqVO)
+      await updateDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

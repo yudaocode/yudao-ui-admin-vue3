@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { DeliveryPickUpStoreUpdateReqVO } from '@/api/mall/trade/delivery/pick-up-store'
+import type { DeliveryPickUpStoreSaveReqVO } from '@/api/mall/trade/delivery/pick-up-store'
 
 import {
   createDeliveryPickUpStore,
@@ -23,7 +23,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}自提门店`)
 const formLoading = ref(false)
-const formData = ref<Partial<DeliveryPickUpStoreUpdateReqVO>>({
+const formData = ref<Partial<DeliveryPickUpStoreSaveReqVO>>({
   id: undefined,
   name: '',
   phone: '',
@@ -37,7 +37,7 @@ const formData = ref<Partial<DeliveryPickUpStoreUpdateReqVO>>({
   longitude: undefined,
   status: CommonStatusEnum.ENABLE
 })
-const formRules = reactive<FormRules<DeliveryPickUpStoreUpdateReqVO>>({
+const formRules = reactive<FormRules<DeliveryPickUpStoreSaveReqVO>>({
   name: [{ required: true, message: '门店名称不能为空', trigger: 'blur' }],
   logo: [{ required: true, message: '门店 logo 不能为空', trigger: 'blur' }],
   phone: [
@@ -81,10 +81,10 @@ async function submitForm() {
     // 提交请求
     const data = formData.value
     if (formType.value === 'create') {
-      await createDeliveryPickUpStore(data as DeliveryPickUpStoreUpdateReqVO)
+      await createDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      await updateDeliveryPickUpStore(data as DeliveryPickUpStoreUpdateReqVO)
+      await updateDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
-/** 满减送活动创建 Request VO */
-export interface RewardActivityCreateReqVO {
+/** 满减送活动新增/修改 Request VO */
+export interface RewardActivitySaveReqVO {
+  id?: number // 活动编号
   name: string // 活动标题
   startTime: Date // 开始时间
   endTime: Date // 结束时间
@@ -19,19 +20,6 @@ export interface RewardActivityRuleVO {
   freeDelivery: boolean // 是否包邮
   point: number // 赠送的积分
   giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
-}
-
-/** 满减送活动更新 Request VO */
-export interface RewardActivityUpdateReqVO {
-  name: string // 活动标题
-  startTime: Date // 开始时间
-  endTime: Date // 结束时间
-  remark?: string // 备注
-  conditionType: number // 条件类型
-  productScope: number // 商品范围
-  productScopeValues?: number[] // 商品范围编号的数组
-  rules?: RewardActivityRuleVO[]
-  id: number // 活动编号
 }
 
 /** 满减送活动分页 Request VO */
@@ -56,12 +44,12 @@ export interface RewardActivityRespVO {
 }
 
 /** 新增满减送活动 */
-export const createRewardActivity = async (data: RewardActivityCreateReqVO) => {
+export const createRewardActivity = async (data: RewardActivitySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/reward-activity/create', data })
 }
 
 /** 更新满减送活动 */
-export const updateRewardActivity = async (data: RewardActivityUpdateReqVO) => {
+export const updateRewardActivity = async (data: RewardActivitySaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/reward-activity/update', data })
 }
 

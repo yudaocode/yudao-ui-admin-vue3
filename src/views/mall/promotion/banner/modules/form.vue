@@ -1,6 +1,6 @@
 <!-- Banner 新增和编辑表单 -->
 <script lang="ts" setup>
-import type { BannerUpdateReqVO } from '@/api/mall/promotion/banner'
+import type { BannerSaveReqVO } from '@/api/mall/promotion/banner'
 
 import { createBanner, getBanner, updateBanner } from '@/api/mall/promotion/banner'
 import { DICT_TYPE } from '@/utils/constants'
@@ -15,7 +15,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'} Banner`)
 const formLoading = ref(false)
-const formData = ref<Partial<BannerUpdateReqVO>>({
+const formData = ref<Partial<BannerSaveReqVO>>({
   id: undefined,
   title: undefined,
   picUrl: undefined,
@@ -59,7 +59,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as BannerUpdateReqVO
+    const data = formData.value as BannerSaveReqVO
     if (formType.value === 'create') {
       await createBanner(data)
       message.success(t('common.createSuccess'))

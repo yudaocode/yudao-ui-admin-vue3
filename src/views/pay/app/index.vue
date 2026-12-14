@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { PayAppPageItemRespVO, PayAppPageReqVO } from '@/api/pay/app'
+import type { PayAppRespVO, PayAppPageReqVO } from '@/api/pay/app'
 
 import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
 import { DICT_TYPE, CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
@@ -21,7 +21,7 @@ const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<PayAppPageItemRespVO[]>([])
+const list = ref<PayAppRespVO[]>([])
 const queryParams = reactive<PayAppPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -94,7 +94,7 @@ async function handleDelete(id: number) {
 }
 
 /** 更新支付应用状态 */
-async function handleStatusChange(row: PayAppPageItemRespVO) {
+async function handleStatusChange(row: PayAppRespVO) {
   const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {
     await message.confirm('确认要"' + text + '""' + row.name + '"应用吗?')
@@ -114,7 +114,7 @@ function isChannelExists(channelCodes: string[] | undefined, channelCode: string
 }
 
 /** 新增或编辑支付渠道 */
-function handleChannelForm(row: PayAppPageItemRespVO, channelCode: string) {
+function handleChannelForm(row: PayAppRespVO, channelCode: string) {
   if (channelCode.indexOf('alipay_') === 0) {
     alipayFormRef.value?.open(row.id, channelCode)
     return

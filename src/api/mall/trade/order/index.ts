@@ -63,13 +63,13 @@ export interface TradeOrderPageItemRespVO {
   vipPrice: number // VIP 减免金额
   brokerageUserId?: number // 推广人编号
   receiverAreaName: string // 收件人地区名字
-  items: TradeOrderPageItemItemRespVO[] // 订单项列表
+  items: TradeOrderItemRespVO[] // 订单项列表
   user: MemberUserRespVO // 用户信息
   brokerageUser?: MemberUserRespVO // 推广人信息
 }
 
-/** 交易订单的分页项的订单项目 */
-export interface TradeOrderPageItemItemRespVO {
+/** 交易订单项 Response VO */
+export interface TradeOrderItemRespVO {
   id: number // 编号
   userId: number // 用户编号
   orderId: number // 订单编号
@@ -147,30 +147,11 @@ export interface TradeOrderDetailRespVO {
   pointPrice: number // 积分抵扣的金额
   vipPrice: number // VIP 减免金额
   brokerageUserId?: number // 推广人编号
-  items?: TradeOrderDetailItemRespVO[]
+  items?: TradeOrderItemRespVO[]
   user?: MemberUserRespVO
   brokerageUser?: MemberUserRespVO
   logs?: TradeOrderDetailOrderLogRespVO[]
   receiverAreaName: string // 收件人地区名字
-}
-
-/** 交易订单的详情的订单项目 */
-export interface TradeOrderDetailItemRespVO {
-  id: number // 编号
-  userId: number // 用户编号
-  orderId: number // 订单编号
-  spuId: number // 商品 SPU 编号
-  spuName: string // 商品 SPU 名称
-  skuId: number // 商品 SKU 编号
-  picUrl: string // 商品图片
-  count: number // 购买数量
-  price: number // 商品原价（单）
-  discountPrice: number // 商品优惠（总）
-  payPrice: number // 商品实付金额（总）
-  orderPartPrice: number // 子订单分摊金额（总）
-  orderDividePrice: number // 分摊后子订单实付金额（总）
-  afterSaleStatus: number // 售后状态
-  properties?: ProductPropertyValueDetailRespVO[]
 }
 
 /** 交易订单的操作日志 */
@@ -178,6 +159,52 @@ export interface TradeOrderDetailOrderLogRespVO {
   content: string // 操作详情
   createTime: Date // 创建时间
   userType: number // 用户类型
+}
+
+/** 交易订单 Response VO */
+export interface TradeOrderRespVO {
+  id: number // 订单编号
+  no: string // 订单流水号
+  createTime: Date // 下单时间
+  type: number // 订单类型
+  terminal: number // 订单来源
+  userId: number // 用户编号
+  userIp: string // 用户 IP
+  userRemark: string // 用户备注
+  status: number // 订单状态
+  productCount: number // 购买的商品数量
+  finishTime?: Date // 订单完成时间
+  cancelTime?: Date // 订单取消时间
+  cancelType?: number // 取消类型
+  remark?: string // 商家备注
+  payOrderId: number // 支付订单编号
+  payStatus: boolean // 是否已支付
+  payTime?: Date // 付款时间
+  payChannelCode: string // 支付渠道
+  totalPrice: number // 商品原价（总）
+  discountPrice: number // 订单优惠（总）
+  deliveryPrice: number // 运费金额
+  adjustPrice: number // 订单调价（总）
+  payPrice: number // 应付金额（总）
+  deliveryType?: number // 配送方式
+  pickUpStoreId?: number // 自提门店
+  pickUpVerifyCode?: number // 自提核销码
+  deliveryTemplateId?: number // 配送模板编号
+  logisticsId?: number // 发货物流公司编号
+  logisticsNo?: string // 发货物流单号
+  deliveryTime?: Date // 发货时间
+  receiveTime?: Date // 收货时间
+  receiverName: string // 收件人名称
+  receiverMobile: string // 收件人手机
+  receiverAreaId: number // 收件人地区编号
+  receiverDetailAddress: string // 收件人详细地址
+  afterSaleStatus?: number // 售后状态
+  refundPrice: number // 退款金额
+  couponId?: number // 优惠券编号
+  couponPrice: number // 优惠券减免金额
+  pointPrice: number // 积分抵扣的金额
+  vipPrice: number // VIP 减免金额
+  brokerageUserId?: number // 推广人编号
 }
 
 /** 订单发货 Request VO */

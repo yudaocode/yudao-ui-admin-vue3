@@ -18,23 +18,14 @@ export interface SeckillConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 秒杀时段创建 Request VO */
-export interface SeckillConfigCreateReqVO {
+/** 秒杀时段保存 Request VO */
+export interface SeckillConfigSaveReqVO {
+  id?: number // 编号
   name: string // 秒杀时段名称
   startTime: string // 开始时间点
   endTime: string // 结束时间点
   sliderPicUrls: string[] // 秒杀轮播图
   status: number // 状态
-}
-
-/** 秒杀时段更新 Request VO */
-export interface SeckillConfigUpdateReqVO {
-  name: string // 秒杀时段名称
-  startTime: string // 开始时间点
-  endTime: string // 结束时间点
-  sliderPicUrls: string[] // 秒杀轮播图
-  status: number // 状态
-  id: number // 编号
 }
 
 /** 秒杀时段更新状态 Request VO */
@@ -62,12 +53,12 @@ export const getSeckillConfig = async (id: number) => {
 }
 
 /** 新增秒杀时段 */
-export const createSeckillConfig = async (data: SeckillConfigCreateReqVO) => {
+export const createSeckillConfig = async (data: SeckillConfigSaveReqVO) => {
   return await request.post<number>({ url: '/promotion/seckill-config/create', data })
 }
 
 /** 更新秒杀时段 */
-export const updateSeckillConfig = async (data: SeckillConfigUpdateReqVO) => {
+export const updateSeckillConfig = async (data: SeckillConfigSaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/seckill-config/update', data })
 }
 

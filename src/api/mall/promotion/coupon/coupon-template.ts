@@ -1,7 +1,8 @@
 import request from '@/config/axios'
 
-/** 优惠券模板创建 Request VO */
-export interface CouponTemplateCreateReqVO {
+/** 优惠券模板创建/修改 Request VO */
+export interface CouponTemplateSaveReqVO {
+  id?: number // 模板编号，修改时必填
   name: string // 优惠券名
   description?: string // 优惠券说明
   totalCount: number // 发行总量
@@ -19,28 +20,6 @@ export interface CouponTemplateCreateReqVO {
   discountPercent?: number // 折扣百分比
   discountPrice?: number // 优惠金额
   discountLimitPrice?: number // 折扣上限
-}
-
-/** 优惠券模板更新 Request VO */
-export interface CouponTemplateUpdateReqVO {
-  name: string // 优惠券名
-  description?: string // 优惠券说明
-  totalCount: number // 发行总量
-  takeLimitCount: number // 每人限领个数
-  takeType: number // 领取方式
-  usePrice: number // 是否设置满多少金额可用
-  productScope: number // 商品范围
-  productScopeValues?: number[] // 商品范围编号的数组
-  validityType: number // 生效日期类型
-  validStartTime?: Date // 固定日期 - 生效开始时间
-  validEndTime?: Date // 固定日期 - 生效结束时间
-  fixedStartTerm?: number // 领取日期 - 开始天数
-  fixedEndTerm?: number // 领取日期 - 结束天数
-  discountType: number // 优惠类型
-  discountPercent?: number // 折扣百分比
-  discountPrice?: number // 优惠金额
-  discountLimitPrice?: number // 折扣上限
-  id: number // 模板编号
 }
 
 /** 优惠券模板更新状态 Request VO */
@@ -87,12 +66,12 @@ export interface CouponTemplatePageReqVO extends PageParam {
 }
 
 /** 新增优惠券模板 */
-export const createCouponTemplate = async (data: CouponTemplateCreateReqVO) => {
+export const createCouponTemplate = async (data: CouponTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/promotion/coupon-template/create', data })
 }
 
 /** 更新优惠券模板 */
-export const updateCouponTemplate = async (data: CouponTemplateUpdateReqVO) => {
+export const updateCouponTemplate = async (data: CouponTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/coupon-template/update', data })
 }
 

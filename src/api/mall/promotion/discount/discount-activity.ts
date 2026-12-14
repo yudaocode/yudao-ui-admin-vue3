@@ -29,22 +29,13 @@ export interface DiscountActivityProductVO {
   discountPrice?: number // 优惠金额
 }
 
-/** 限时折扣活动创建 Request VO */
-export interface DiscountActivityCreateReqVO {
+/** 限时折扣活动新增/修改 Request VO */
+export interface DiscountActivitySaveReqVO {
+  id?: number // 活动编号
   name: string // 活动标题
   startTime: Date // 开始时间
   endTime: Date // 结束时间
   remark?: string // 备注
-  products: DiscountActivityProductVO[]
-}
-
-/** 限时折扣活动更新 Request VO */
-export interface DiscountActivityUpdateReqVO {
-  name: string // 活动标题
-  startTime: Date // 开始时间
-  endTime: Date // 结束时间
-  remark?: string // 备注
-  id: number // 活动编号
   products: DiscountActivityProductVO[]
 }
 
@@ -73,12 +64,12 @@ export const getDiscountActivity = async (id: number) => {
 }
 
 /** 新增限时折扣活动 */
-export const createDiscountActivity = async (data: DiscountActivityCreateReqVO) => {
+export const createDiscountActivity = async (data: DiscountActivitySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/discount-activity/create', data })
 }
 
 /** 更新限时折扣活动 */
-export const updateDiscountActivity = async (data: DiscountActivityUpdateReqVO) => {
+export const updateDiscountActivity = async (data: DiscountActivitySaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/discount-activity/update', data })
 }
 

@@ -20,8 +20,9 @@ export interface BannerRespVO {
   createTime: Date // 创建时间
 }
 
-/** Banner 创建 Request VO */
-export interface BannerCreateReqVO {
+/** Banner 创建/修改 Request VO */
+export interface BannerSaveReqVO {
+  id?: number // Banner 编号
   title: string // 标题
   url: string // 跳转链接
   picUrl: string // 图片地址
@@ -29,18 +30,6 @@ export interface BannerCreateReqVO {
   sort: number // 排序
   status: number // 状态
   memo?: string // 备注
-}
-
-/** Banner 更新 Request VO */
-export interface BannerUpdateReqVO {
-  title: string // 标题
-  url: string // 跳转链接
-  picUrl: string // 图片地址
-  position: number // position
-  sort: number // 排序
-  status: number // 状态
-  memo?: string // 备注
-  id: number // banner 编号
 }
 
 /** 查询 Banner 分页 */
@@ -54,12 +43,12 @@ export const getBanner = async (id: number) => {
 }
 
 /** 新增 Banner */
-export const createBanner = async (data: BannerCreateReqVO) => {
+export const createBanner = async (data: BannerSaveReqVO) => {
   return await request.post<number>({ url: '/promotion/banner/create', data })
 }
 
 /** 更新 Banner */
-export const updateBanner = async (data: BannerUpdateReqVO) => {
+export const updateBanner = async (data: BannerSaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/banner/update', data })
 }
 

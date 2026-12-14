@@ -1,7 +1,7 @@
 <!-- 文章新增和编辑表单 -->
 <script lang="ts" setup>
 import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
-import type { ArticleUpdateReqVO } from '@/api/mall/promotion/article'
+import type { ArticleSaveReqVO } from '@/api/mall/promotion/article'
 import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 
 import { getSimpleSpuList } from '@/api/mall/product/spu'
@@ -21,7 +21,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}文章`)
 const formLoading = ref(false)
-const formData = ref<Partial<ArticleUpdateReqVO>>({
+const formData = ref<Partial<ArticleSaveReqVO>>({
   id: undefined,
   categoryId: undefined,
   title: undefined,
@@ -80,7 +80,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as ArticleUpdateReqVO
+    const data = formData.value as ArticleSaveReqVO
     if (formType.value === 'create') {
       await createArticle(data)
       message.success(t('common.createSuccess'))

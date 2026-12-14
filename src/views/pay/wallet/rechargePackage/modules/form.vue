@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { WalletRechargePackageUpdateReqVO } from '@/api/pay/wallet/recharge-package'
+import type { WalletRechargePackageSaveReqVO } from '@/api/pay/wallet/recharge-package'
 
 import {
   createWalletRechargePackage,
@@ -22,15 +22,15 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}充值套餐`)
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑
-const defaultData: Partial<WalletRechargePackageUpdateReqVO> = {
+const defaultData: Partial<WalletRechargePackageSaveReqVO> = {
   id: undefined,
   name: undefined,
   payPrice: undefined,
   bonusPrice: undefined,
   status: undefined
 }
-const formData = ref<Partial<WalletRechargePackageUpdateReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules<WalletRechargePackageUpdateReqVO>>({
+const formData = ref<Partial<WalletRechargePackageSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<WalletRechargePackageSaveReqVO>>({
   name: [{ required: true, message: '套餐名不能为空', trigger: 'blur' }],
   payPrice: [{ required: true, message: '支付金额不能为空', trigger: 'blur' }],
   bonusPrice: [{ required: true, message: '赠送金额不能为空', trigger: 'blur' }],
@@ -68,7 +68,7 @@ async function submitForm() {
       ...formData.value,
       payPrice: yuanToFen(formData.value.payPrice!),
       bonusPrice: yuanToFen(formData.value.bonusPrice!)
-    } as WalletRechargePackageUpdateReqVO
+    } as WalletRechargePackageSaveReqVO
     if (formType.value === 'create') {
       await createWalletRechargePackage(data)
       message.success(t('common.createSuccess'))

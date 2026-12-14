@@ -1,6 +1,6 @@
 <!-- 满减送活动新增和编辑表单 -->
 <script lang="ts" setup>
-import type { RewardActivityUpdateReqVO } from '@/api/mall/promotion/reward/reward-activity'
+import type { RewardActivitySaveReqVO } from '@/api/mall/promotion/reward/reward-activity'
 
 import {
   createRewardActivity,
@@ -26,7 +26,7 @@ const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}满减送活动`)
 const formLoading = ref(false)
 /** 表单数据：后端 VO + 仅前端使用的活动时间段、商品/分类选择 */
-type RewardActivityFormData = Partial<RewardActivityUpdateReqVO> & {
+type RewardActivityFormData = Partial<RewardActivitySaveReqVO> & {
   startAndEndTime?: Date[]
   productSpuIds: number[]
   productCategoryIds: number[]
@@ -111,10 +111,10 @@ async function submitForm() {
     setProductScopeValues(data)
     // 提交请求
     if (formType.value === 'create') {
-      await createRewardActivity(data as RewardActivityUpdateReqVO)
+      await createRewardActivity(data as RewardActivitySaveReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      await updateRewardActivity(data as RewardActivityUpdateReqVO)
+      await updateRewardActivity(data as RewardActivitySaveReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

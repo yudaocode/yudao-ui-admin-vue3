@@ -2,7 +2,7 @@
 import type { TableColumnCtx, TableInstance } from 'element-plus'
 
 import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
-import type { TradeOrderDetailItemRespVO, TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+import type { TradeOrderDetailRespVO, TradeOrderItemRespVO } from '@/api/mall/trade/order'
 
 import { createImageViewer } from '@/components/image-viewer'
 import { fenToYuanFixed2 } from '@/utils'
@@ -10,8 +10,8 @@ import { DICT_TYPE, DeliveryTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 interface SpanMethodProps {
-  row: TradeOrderDetailItemRespVO
-  column: TableColumnCtx<TradeOrderDetailItemRespVO>
+  row: TradeOrderItemRespVO
+  column: TableColumnCtx<TradeOrderItemRespVO>
   rowIndex: number
   columnIndex: number
 }

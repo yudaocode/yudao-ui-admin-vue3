@@ -1,6 +1,6 @@
 <!-- 文章分类新增和编辑表单 -->
 <script lang="ts" setup>
-import type { ArticleCategoryUpdateReqVO } from '@/api/mall/promotion/article-category'
+import type { ArticleCategorySaveReqVO } from '@/api/mall/promotion/article-category'
 
 import {
   createArticleCategory,
@@ -20,7 +20,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}文章分类`)
 const formLoading = ref(false)
-const formData = ref<Partial<ArticleCategoryUpdateReqVO>>({
+const formData = ref<Partial<ArticleCategorySaveReqVO>>({
   id: undefined as number | undefined,
   name: undefined as string | undefined,
   picUrl: undefined as string | undefined,
@@ -58,7 +58,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as ArticleCategoryUpdateReqVO
+    const data = formData.value as ArticleCategorySaveReqVO
     if (formType.value === 'create') {
       await createArticleCategory(data)
       message.success(t('common.createSuccess'))

@@ -1,6 +1,6 @@
 <!-- 优惠券模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { CouponTemplateUpdateReqVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { CouponTemplateSaveReqVO } from '@/api/mall/promotion/coupon/coupon-template'
 
 import {
   createCouponTemplate,
@@ -25,7 +25,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 /** 表单数据：后端 VO（金额以元展示）+ 仅前端使用的有效期区间、商品/分类选择 */
-type CouponTemplateFormData = Partial<CouponTemplateUpdateReqVO> & {
+type CouponTemplateFormData = Partial<CouponTemplateSaveReqVO> & {
   validTimes?: Date[]
   productSpuIds?: number[]
   productCategoryIds?: number | number[]
@@ -133,7 +133,7 @@ async function submitForm() {
           : undefined,
       totalCount: formData.value.takeType === 1 ? formData.value.totalCount : -1,
       takeLimitCount: formData.value.takeType === 1 ? formData.value.takeLimitCount : -1
-    } as unknown as CouponTemplateUpdateReqVO
+    } as unknown as CouponTemplateSaveReqVO
 
     // 设置商品范围
     setProductScopeValues(data)
@@ -204,7 +204,7 @@ async function getProductScope() {
 }
 
 /** 设置商品范围 */
-function setProductScopeValues(data: CouponTemplateUpdateReqVO) {
+function setProductScopeValues(data: CouponTemplateSaveReqVO) {
   switch (formData.value.productScope) {
     case PromotionProductScopeEnum.SPU.scope:
       data.productScopeValues = formData.value.productSpuIds

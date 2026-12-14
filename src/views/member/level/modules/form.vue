@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MemberLevelUpdateReqVO } from '@/api/member/level'
+import type { MemberLevelSaveReqVO } from '@/api/member/level'
 
 import { createLevel, getLevel, updateLevel } from '@/api/member/level'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -18,7 +18,7 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}会员等级`)
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑
-const defaultData: Partial<MemberLevelUpdateReqVO> = {
+const defaultData: Partial<MemberLevelSaveReqVO> = {
   id: undefined,
   name: undefined,
   experience: undefined,
@@ -28,8 +28,8 @@ const defaultData: Partial<MemberLevelUpdateReqVO> = {
   backgroundUrl: undefined,
   status: CommonStatusEnum.ENABLE
 }
-const formData = ref<Partial<MemberLevelUpdateReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules<MemberLevelUpdateReqVO>>({
+const formData = ref<Partial<MemberLevelSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<MemberLevelSaveReqVO>>({
   name: [{ required: true, message: '等级名称不能为空', trigger: 'blur' }],
   experience: [{ required: true, message: '升级经验不能为空', trigger: 'blur' }],
   level: [{ required: true, message: '等级不能为空', trigger: 'blur' }],
@@ -61,7 +61,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as MemberLevelUpdateReqVO
+    const data = formData.value as MemberLevelSaveReqVO
     if (formType.value === 'create') {
       await createLevel(data)
       message.success(t('common.createSuccess'))

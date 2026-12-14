@@ -1,6 +1,6 @@
 <!-- 秒杀时段新增和编辑表单 -->
 <script setup lang="ts">
-import type { SeckillConfigUpdateReqVO } from '@/api/mall/promotion/seckill/seckill-config'
+import type { SeckillConfigSaveReqVO } from '@/api/mall/promotion/seckill/seckill-config'
 
 import {
   createSeckillConfig,
@@ -20,7 +20,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}秒杀时段`)
 const formLoading = ref(false)
-const formData = ref<Partial<SeckillConfigUpdateReqVO>>({
+const formData = ref<Partial<SeckillConfigSaveReqVO>>({
   id: undefined as number | undefined,
   name: undefined as string | undefined,
   startTime: undefined as string | undefined,
@@ -64,7 +64,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as SeckillConfigUpdateReqVO
+    const data = formData.value as SeckillConfigSaveReqVO
     if (formType.value === 'create') {
       await createSeckillConfig(data)
       message.success(t('common.createSuccess'))

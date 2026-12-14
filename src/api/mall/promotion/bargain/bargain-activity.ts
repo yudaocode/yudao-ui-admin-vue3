@@ -53,8 +53,9 @@ export interface BargainActivityRespVO {
   createTime: Date // 创建时间
 }
 
-/** 砍价活动创建 Request VO */
-export interface BargainActivityCreateReqVO {
+/** 砍价活动保存 Request VO */
+export interface BargainActivitySaveReqVO {
+  id?: number // 活动编号
   name: string // 砍价活动名称
   spuId: number // 商品 SPU 编号
   skuId: number // 商品 SKU 编号
@@ -68,24 +69,6 @@ export interface BargainActivityCreateReqVO {
   bargainCount: number // 最大帮砍次数
   randomMinPrice: number // 用户每次砍价的最小金额
   randomMaxPrice: number // 用户每次砍价的最大金额
-}
-
-/** 砍价活动更新 Request VO */
-export interface BargainActivityUpdateReqVO {
-  name: string // 砍价活动名称
-  spuId: number // 商品 SPU 编号
-  skuId: number // 商品 SKU 编号
-  bargainFirstPrice: number // 砍价起始价格
-  bargainMinPrice: number // 砍价底价
-  stock: number // 活动库存
-  totalLimitCount: number // 总限购数量
-  startTime: Date // 活动开始时间
-  endTime: Date // 活动结束时间
-  helpMaxCount: number // 最大助力次数
-  bargainCount: number // 最大帮砍次数
-  randomMinPrice: number // 用户每次砍价的最小金额
-  randomMaxPrice: number // 用户每次砍价的最大金额
-  id: number // 活动编号
 }
 
 // 砍价活动所需属性。选择的商品和属性的时候使用方便使用活动的通用封装
@@ -122,12 +105,12 @@ export const getBargainActivity = async (id: number) => {
 }
 
 /** 新增砍价活动 */
-export const createBargainActivity = async (data: BargainActivityCreateReqVO) => {
+export const createBargainActivity = async (data: BargainActivitySaveReqVO) => {
   return await request.post<number>({ url: '/promotion/bargain-activity/create', data })
 }
 
 /** 更新砍价活动 */
-export const updateBargainActivity = async (data: BargainActivityUpdateReqVO) => {
+export const updateBargainActivity = async (data: BargainActivitySaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/bargain-activity/update', data })
 }
 

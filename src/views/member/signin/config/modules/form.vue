@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { MemberSignInConfigUpdateReqVO } from '@/api/member/signin/config'
+import type { MemberSignInConfigSaveReqVO } from '@/api/member/signin/config'
 
 import { createSignInConfig, getSignInConfig, updateSignInConfig } from '@/api/member/signin/config'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -17,15 +17,15 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}签到规则`)
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑
-const defaultData: Partial<MemberSignInConfigUpdateReqVO> = {
+const defaultData: Partial<MemberSignInConfigSaveReqVO> = {
   id: undefined,
   day: undefined,
   point: 0,
   experience: 0,
   status: CommonStatusEnum.ENABLE
 }
-const formData = ref<Partial<MemberSignInConfigUpdateReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules<MemberSignInConfigUpdateReqVO>>({
+const formData = ref<Partial<MemberSignInConfigSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<MemberSignInConfigSaveReqVO>>({
   day: [{ required: true, message: '签到天数不能空', trigger: 'blur' }],
   point: [
     { required: true, message: '奖励积分不能空', trigger: 'blur' },
@@ -72,7 +72,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as MemberSignInConfigUpdateReqVO
+    const data = formData.value as MemberSignInConfigSaveReqVO
     if (formType.value === 'create') {
       await createSignInConfig(data)
       message.success(t('common.createSuccess'))

@@ -20,19 +20,12 @@ export interface DiyTemplateRespVO {
   usedTime?: Date // 使用时间
 }
 
-/** 装修模板创建 Request VO */
-export interface DiyTemplateCreateReqVO {
+/** 装修模板创建/修改 Request VO */
+export interface DiyTemplateSaveReqVO {
+  id?: number // 装修模板编号
   name: string // 模板名称
   remark?: string // 备注
   previewPicUrls?: string[] // 预览图
-}
-
-/** 装修模板更新 Request VO */
-export interface DiyTemplateUpdateReqVO {
-  name: string // 模板名称
-  remark?: string // 备注
-  previewPicUrls?: string[] // 预览图
-  id: number // 装修模板编号
 }
 
 /** 装修模板属性 Response VO */
@@ -65,12 +58,12 @@ export const getDiyTemplate = async (id: number) => {
 }
 
 /** 新增装修模板 */
-export const createDiyTemplate = async (data: DiyTemplateCreateReqVO) => {
+export const createDiyTemplate = async (data: DiyTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/promotion/diy-template/create', data })
 }
 
 /** 更新装修模板 */
-export const updateDiyTemplate = async (data: DiyTemplateUpdateReqVO) => {
+export const updateDiyTemplate = async (data: DiyTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/diy-template/update', data })
 }
 

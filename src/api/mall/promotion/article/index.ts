@@ -30,8 +30,9 @@ export interface ArticleRespVO {
   createTime: Date // 创建时间
 }
 
-/** 文章管理创建 Request VO */
-export interface ArticleCreateReqVO {
+/** 文章管理创建/修改 Request VO */
+export interface ArticleSaveReqVO {
+  id?: number // 文章编号
   categoryId: number // 文章分类编号
   spuId: number // 关联商品编号
   title: string // 文章标题
@@ -43,22 +44,6 @@ export interface ArticleCreateReqVO {
   recommendHot: boolean // 是否热门(小程序)
   recommendBanner: boolean // 是否轮播图(小程序)
   content: string // 文章内容
-}
-
-/** 文章管理更新 Request VO */
-export interface ArticleUpdateReqVO {
-  categoryId: number // 文章分类编号
-  spuId: number // 关联商品编号
-  title: string // 文章标题
-  author?: string // 文章作者
-  picUrl: string // 文章封面图片地址
-  introduction?: string // 文章简介
-  sort: number // 排序
-  status: number // 状态
-  recommendHot: boolean // 是否热门(小程序)
-  recommendBanner: boolean // 是否轮播图(小程序)
-  content: string // 文章内容
-  id: number // 文章编号
 }
 
 /** 查询文章分页 */
@@ -72,12 +57,12 @@ export const getArticle = async (id: number) => {
 }
 
 /** 新增文章 */
-export const createArticle = async (data: ArticleCreateReqVO) => {
+export const createArticle = async (data: ArticleSaveReqVO) => {
   return await request.post<number>({ url: '/promotion/article/create', data })
 }
 
 /** 更新文章 */
-export const updateArticle = async (data: ArticleUpdateReqVO) => {
+export const updateArticle = async (data: ArticleSaveReqVO) => {
   return await request.put<boolean>({ url: '/promotion/article/update', data })
 }
 

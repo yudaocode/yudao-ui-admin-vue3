@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { DeliveryExpressUpdateReqVO } from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressSaveReqVO } from '@/api/mall/trade/delivery/express'
 
 import {
   createDeliveryExpress,
@@ -22,7 +22,7 @@ const dialogVisible = ref(false)
 const formType = ref('') // 表单类型：create 新增；update 编辑
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}快递公司`)
 const formLoading = ref(false)
-const formData = ref<Partial<DeliveryExpressUpdateReqVO>>({
+const formData = ref<Partial<DeliveryExpressSaveReqVO>>({
   id: undefined,
   code: '',
   name: '',
@@ -30,7 +30,7 @@ const formData = ref<Partial<DeliveryExpressUpdateReqVO>>({
   sort: 0,
   status: CommonStatusEnum.ENABLE
 })
-const formRules = reactive<FormRules<DeliveryExpressUpdateReqVO>>({
+const formRules = reactive<FormRules<DeliveryExpressSaveReqVO>>({
   code: [{ required: true, message: '快递编码不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
   logo: [{ required: true, message: '分类图片不能为空', trigger: 'blur' }],
@@ -65,10 +65,10 @@ async function submitForm() {
     // 提交请求
     const data = formData.value
     if (formType.value === 'create') {
-      await createDeliveryExpress(data as DeliveryExpressUpdateReqVO)
+      await createDeliveryExpress(data as DeliveryExpressSaveReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      await updateDeliveryExpress(data as DeliveryExpressUpdateReqVO)
+      await updateDeliveryExpress(data as DeliveryExpressSaveReqVO)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

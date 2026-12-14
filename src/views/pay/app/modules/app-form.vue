@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { PayAppUpdateReqVO } from '@/api/pay/app'
+import type { PayAppSaveReqVO } from '@/api/pay/app'
 
 import { createApp, getApp, updateApp } from '@/api/pay/app'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -18,7 +18,7 @@ const dialogVisible = ref(false)
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}支付应用`)
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 编辑
-const defaultData: Partial<PayAppUpdateReqVO> = {
+const defaultData: Partial<PayAppSaveReqVO> = {
   id: undefined,
   name: undefined,
   appKey: undefined,
@@ -28,8 +28,8 @@ const defaultData: Partial<PayAppUpdateReqVO> = {
   refundNotifyUrl: undefined,
   transferNotifyUrl: undefined
 }
-const formData = ref<Partial<PayAppUpdateReqVO>>({ ...defaultData })
-const formRules = reactive<FormRules<PayAppUpdateReqVO>>({
+const formData = ref<Partial<PayAppSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<PayAppSaveReqVO>>({
   name: [{ required: true, message: '应用名不能为空', trigger: 'blur' }],
   appKey: [{ required: true, message: '应用标识不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }],
@@ -61,7 +61,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as PayAppUpdateReqVO
+    const data = formData.value as PayAppSaveReqVO
     if (formType.value === 'create') {
       await createApp(data)
       message.success(t('common.createSuccess'))

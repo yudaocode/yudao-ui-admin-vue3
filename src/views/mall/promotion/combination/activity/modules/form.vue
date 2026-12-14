@@ -4,7 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import type {
   CombinationActivityRespVO,
-  CombinationProductBaseVO,
+  CombinationProductSaveReqVO,
   SkuExtension,
   SpuExtension
 } from '@/api/mall/promotion/combination/combination-activity'
@@ -91,7 +91,7 @@ async function selectSpu(spuId: number, skuIds: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIds: number[] | undefined,
-  products?: CombinationProductBaseVO[]
+  products?: CombinationProductSaveReqVO[]
 ) {
   const spuProperties: SpuProperty<SpuExtension>[] = []
   const res = (await getSpuList([spuId])) as SpuExtension[]
@@ -106,7 +106,7 @@ async function getSpuDetails(
   const selectSkus =
     typeof skuIds === 'undefined' ? spu?.skus : spu?.skus?.filter((sku) => skuIds.includes(sku.id!))
   selectSkus?.forEach((sku) => {
-    let config: CombinationProductBaseVO = {
+    let config: CombinationProductSaveReqVO = {
       spuId: spu.id!,
       skuId: sku.id!,
       combinationPrice: 0
@@ -183,7 +183,7 @@ async function submitForm() {
     }
     // 获得拼团商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
-    products.forEach((item: CombinationProductBaseVO) => {
+    products.forEach((item: CombinationProductSaveReqVO) => {
       item.combinationPrice = yuanToFen(item.combinationPrice)
     })
     const data = cloneDeep(formData.value) as CombinationActivityRespVO
