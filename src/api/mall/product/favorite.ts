@@ -39,7 +39,7 @@ export interface ProductFavoriteRespVO {
 
 /** 查询商品收藏分页 */
 export const getFavoritePage = async (params: ProductFavoritePageReqVO) => {
-  return await request.get<PageResult<ProductFavoriteRespVO[]>>({
+  return await request.get<PageResult<ProductFavoriteRespVO>>({
     url: '/product/favorite/page',
     params
   })

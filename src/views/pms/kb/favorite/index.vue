@@ -10,7 +10,8 @@ import {
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { formatKnowledgeFileSize, getKnowledgeObjectIcon } from '@/views/pms/kb/utils'
+import { formatFileSize } from '@/utils/file'
+import { getKnowledgeObjectIcon } from '@/views/pms/kb/utils'
 
 defineOptions({ name: 'PmsKnowledgeFavorite' })
 
@@ -106,7 +107,7 @@ onMounted(() => {
             <span v-if="scope.row.fileType">{{ scope.row.fileType.toUpperCase() }}</span>
             <span v-if="scope.row.fileType && scope.row.fileSize != null"> · </span>
             <span v-if="scope.row.fileSize != null">
-              {{ formatKnowledgeFileSize(scope.row.fileSize) }}
+              {{ formatFileSize(scope.row.fileSize) }}
             </span>
           </div>
         </template>

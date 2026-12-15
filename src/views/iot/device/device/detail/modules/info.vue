@@ -47,14 +47,9 @@ async function copyToClipboard(text: string) {
 
 /** 查看设备认证信息 */
 async function handleAuthInfoDialogOpen() {
-  try {
-    authInfo.value = await getDeviceAuthInfo(device.id)
-    // 显示设备认证信息弹框
-    authDialogVisible.value = true
-  } catch (error) {
-    console.error('获取设备认证信息出错：', error)
-    message.error('获取设备认证信息失败，请检查网络连接或联系管理员')
-  }
+  authInfo.value = await getDeviceAuthInfo(device.id)
+  // 显示设备认证信息弹框
+  authDialogVisible.value = true
 }
 
 /** 关闭设备认证信息弹窗 */

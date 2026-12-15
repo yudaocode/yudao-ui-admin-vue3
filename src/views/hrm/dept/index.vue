@@ -101,8 +101,9 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import * as EmployeeApi from '@/api/hrm/employee'
-import * as DeptApi from '@/api/system/dept'
+import type { HrmEmployeeDeptStatisticsRespVO } from '@/api/hrm/employee'
+import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
+import { DeptSimpleRespVO, getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'HrmDept' })
@@ -113,9 +114,9 @@ interface EmployeeStatistics {
   nonFullTimeCount: number
 }
 
-type SimpleDeptTreeNode = DeptApi.DeptSimpleRespVO & { children?: SimpleDeptTreeNode[] }
+type SimpleDeptTreeNode = DeptSimpleRespVO & { children?: SimpleDeptTreeNode[] }
 
-interface DeptTreeNode extends DeptApi.DeptSimpleRespVO {
+interface DeptTreeNode extends DeptSimpleRespVO {
   children?: DeptTreeNode[]
   directStatistics: EmployeeStatistics
   totalStatistics: EmployeeStatistics
@@ -143,8 +144,8 @@ async function getList() {
   loading.value = true
   try {
     const [deptList, statisticsList] = await Promise.all([
-      DeptApi.getSimpleDeptList(),
-      EmployeeApi.getEmployeeDeptStatistics()
+      getSimpleDeptList(),
+      getEmployeeDeptStatistics()
     ])
     deptTree.value = buildDeptTree(deptList, statisticsList)
   } finally {
@@ -175,8 +176,8 @@ function openDetail(id: number) {
 
 /** 构建包含直属与下级人数统计的组织树 */
 function buildDeptTree(
-  deptList: DeptApi.DeptSimpleRespVO[],
-  statisticsList: EmployeeApi.HrmEmployeeDeptStatisticsVO[]
+  deptList: DeptSimpleRespVO[],
+  statisticsList: HrmEmployeeDeptStatisticsRespVO[]
 ): DeptTreeNode[] {
   function buildNode(dept: SimpleDeptTreeNode): DeptTreeNode {
     const children = (dept.children || []).map(buildNode)

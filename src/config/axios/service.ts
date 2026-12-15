@@ -42,6 +42,20 @@ export class SilentRequestError extends Error {
     this.name = 'SilentRequestError'
   }
 }
+
+/** 是否为明确的附件响应 */
+const isAttachment = (response: AxiosResponse) =>
+  /^\s*attachment/i.test(String(response.headers['content-disposition'] ?? ''))
+
+/** 是否为 CommonResult 失败响应：code 为非成功整数，msg 为字符串，只含 code、msg、空 data */
+const isErrorResult = (result: any) =>
+  Number.isInteger(result?.code) &&
+  result.code !== 0 &&
+  result.code !== result_code &&
+  typeof result.msg === 'string' &&
+  result.data == null &&
+  Object.keys(result).every((key) => ['code', 'msg', 'data'].includes(key))
+
 // Axios 无感知刷新令牌，参考 https://www.dashingdog.cn/article/11 与 https://segmentfault.com/a/1190000020210980 实现
 // 请求队列
 let requestList: any[] = []
@@ -174,16 +188,18 @@ service.interceptors.response.use(
     // 不依赖 XHR 对象；配置未设置时回退读取 XHR 的 responseType
     const responseType = config.responseType || response.request?.responseType
     if (responseType === 'blob' || responseType === 'arraybuffer') {
-      // 注意：如果导出的响应为 json，说明可能失败了，不直接返回进行下载
-      if (response.data.type !== 'application/json') {
+      // 注意：如果导出的响应为 json，说明可能失败了，不直接返回进行下载。
+      // 认证、鉴权过滤器写出的类型带 charset（application/json;charset=UTF-8），按包含判断
+      const dataType = String(response.data?.type ?? '').toLowerCase()
+      if (!dataType.includes('application/json') || isAttachment(response)) {
         return response.data
       }
-      try {
-        data = await new Response(response.data).json()
-      } catch (error) {
-        throw withMessage(error as Error)
-      }
+      const result = await new Response(response.data).json().catch(() => undefined)
       throwIfRequestCanceled(config)
+      if (!isErrorResult(result)) {
+        return response.data
+      }
+      data = result
     }
     const code = data.code ?? result_code
     // 获取错误信息

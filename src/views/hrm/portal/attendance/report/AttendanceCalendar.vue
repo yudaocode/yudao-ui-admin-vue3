@@ -83,7 +83,7 @@
 
 <script lang="ts" setup>
 import { formatDate } from '@/utils/date'
-import type { HrmAttendanceDailyDetailVO } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 
 defineOptions({ name: 'HrmPortalAttendanceCalendar' })
 
@@ -91,7 +91,7 @@ const props = defineProps<{
   selectedMonth: Date
   calendarDate: Date
   loading: boolean
-  dailyDetails?: HrmAttendanceDailyDetailVO[]
+  dailyDetails?: HrmAttendanceDailyDetailRespVO[]
 }>()
 
 const dailyDetailMap = computed(
@@ -110,7 +110,7 @@ function getDailyDetail(date: string) {
 }
 
 /** 是否为异常考勤 */
-function isAbnormal(detail?: HrmAttendanceDailyDetailVO) {
+function isAbnormal(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return false
   }
@@ -123,7 +123,7 @@ function isAbnormal(detail?: HrmAttendanceDailyDetailVO) {
 }
 
 /** 获取日期状态样式 */
-function getDayStatusClass(detail?: HrmAttendanceDailyDetailVO) {
+function getDayStatusClass(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return ''
   }
@@ -137,7 +137,7 @@ function getDayStatusClass(detail?: HrmAttendanceDailyDetailVO) {
 }
 
 /** 获取日期标签类型 */
-function getDayTagType(detail?: HrmAttendanceDailyDetailVO) {
+function getDayTagType(detail?: HrmAttendanceDailyDetailRespVO) {
   if (isAbnormal(detail)) {
     return 'danger'
   }
@@ -153,7 +153,7 @@ function getClockStatusName(status?: number) {
 }
 
 /** 获取每日考勤标记 */
-function getDailyBadges(detail?: HrmAttendanceDailyDetailVO) {
+function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return []
   }

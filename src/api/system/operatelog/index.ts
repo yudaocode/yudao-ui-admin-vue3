@@ -31,7 +31,7 @@ export interface OperateLogRespVO {
 
 /** 查询操作日志分页 */
 export const getOperateLogPage = async (params: OperateLogPageReqVO) => {
-  return await request.get<PageResult<OperateLogRespVO[]>>({
+  return await request.get<PageResult<OperateLogRespVO>>({
     url: '/system/operate-log/page',
     params
   })

@@ -22,13 +22,12 @@ import {
   KnowledgeParseEngineEnum
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-
 import {
   getDefaultParseConfig,
   KnowledgeDelimiterPresets,
   KnowledgeImportResultOptions,
   KnowledgeRegexPresets
-} from '../../../../constants'
+} from '@/views/ai1/utils'
 
 const props = defineProps({
   modelValue: {

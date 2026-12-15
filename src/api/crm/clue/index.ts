@@ -76,7 +76,7 @@ export interface CrmClueTransferReqVO {
 
 /** 查询线索分页 */
 export const getCluePage = async (params: CrmCluePageReqVO) => {
-  return await request.get<PageResult<CrmClueRespVO[]>>({ url: `/crm/clue/page`, params })
+  return await request.get<PageResult<CrmClueRespVO>>({ url: `/crm/clue/page`, params })
 }
 
 /** 查询线索 */

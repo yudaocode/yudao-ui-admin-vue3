@@ -45,7 +45,7 @@ async function handleRefresh() {
     // 处理掉全部的状态，不传就是全部
     const queryData = data.status === '0' ? (({ status: _status, ...rest }) => rest)(data) : data
     // 执行查询
-    const res = await getAfterSalePage(queryData as unknown as AfterSalePageReqVO)
+    const res = await getAfterSalePage(queryData as AfterSalePageReqVO)
     list.value = res.list as AfterSaleRespPageItemVO[]
     total.value = res.total
   } finally {

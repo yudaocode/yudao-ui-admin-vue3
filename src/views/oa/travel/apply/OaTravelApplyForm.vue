@@ -162,7 +162,8 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import * as TravelApi from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
 import { AreaCascader } from '@/views/system/area/components'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -175,7 +176,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<TravelApi.TravelApplyVO>({
+const formData = ref<OaTravelApplyRespVO>({
   status: BpmProcessInstanceStatus.NOT_START,
   items: [],
   fileUrls: []
@@ -217,7 +218,7 @@ async function open(type: string, id?: number) {
   if (!id) return
   formLoading.value = true
   try {
-    formData.value = await TravelApi.getTravelApply(id)
+    formData.value = await getTravelApply(id)
   } finally {
     formLoading.value = false
   }
@@ -238,9 +239,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await TravelApi.updateTravelApply(formData.value)
+      await updateTravelApply(formData.value)
     } else {
-      formData.value.id = await TravelApi.createTravelApply(formData.value)
+      formData.value.id = await createTravelApply(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

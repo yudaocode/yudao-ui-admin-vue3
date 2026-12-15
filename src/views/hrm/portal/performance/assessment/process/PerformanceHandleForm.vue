@@ -85,7 +85,15 @@
 <script lang="ts" setup>
 import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type {
+  PerformanceHandleStageReqVO,
+  HrmPerformanceAssessmentRespVO
+} from '@/api/hrm/portal/performance/assessment'
+import {
+  getPerformanceAssessment,
+  handlePerformanceAssessmentAppeal,
+  handlePerformanceAssessmentResultAudit
+} from '@/api/hrm/portal/performance/assessment'
 import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceConfirmationResult
@@ -102,7 +110,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>({}) // 详情数据
+const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
 const reviewStageIds = ref<number[]>([]) // 评分阶段编号
 const comment = ref('') // 处理意见
 const title = computed(() => (props.mode === 'appeal' ? '绩效申诉确认' : '绩效结果审核')) // 弹窗标题
@@ -131,7 +139,7 @@ async function open(assessmentId?: number, stageId?: number) {
   comment.value = ''
   try {
     // 获取表单数据
-    detail.value = await PerformanceAssessmentApi.getPerformanceAssessment(assessmentId, stageId)
+    detail.value = await getPerformanceAssessment(assessmentId, stageId)
     const latestStage = completedReviewStages.value[completedReviewStages.value.length - 1]
     reviewStageIds.value = latestStage?.id ? [latestStage.id] : []
   } finally {
@@ -155,7 +163,7 @@ async function submitForm(pass: boolean) {
   // 提交请求
   submitting.value = true
   try {
-    const data: PerformanceAssessmentApi.PerformanceHandleStageReqVO = {
+    const data: PerformanceHandleStageReqVO = {
       assessmentId: detail.value.id,
       stageId: detail.value.currentStage.id,
       pass: pass ? HrmPerformanceConfirmationResult.PASS : HrmPerformanceConfirmationResult.REJECT,
@@ -163,9 +171,9 @@ async function submitForm(pass: boolean) {
       reviewStageIds: !pass && props.mode === 'result-audit' ? reviewStageIds.value : undefined
     }
     if (props.mode === 'appeal') {
-      await PerformanceAssessmentApi.handlePerformanceAssessmentAppeal(data)
+      await handlePerformanceAssessmentAppeal(data)
     } else {
-      await PerformanceAssessmentApi.handlePerformanceAssessmentResultAudit(data)
+      await handlePerformanceAssessmentResultAudit(data)
     }
     message.success(`${title.value}处理成功`)
     dialogVisible.value = false

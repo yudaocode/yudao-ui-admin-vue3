@@ -64,7 +64,7 @@ export interface DeliveryPickUpBindReqVO {
 
 /** 查询自提门店分页 */
 export const getDeliveryPickUpStorePage = async (params: DeliveryPickUpStorePageReqVO) => {
-  return await request.get<PageResult<DeliveryPickUpStoreRespVO[]>>({
+  return await request.get<PageResult<DeliveryPickUpStoreRespVO>>({
     url: '/trade/delivery/pick-up-store/page',
     params
   })

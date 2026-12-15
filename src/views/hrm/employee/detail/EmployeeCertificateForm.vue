@@ -72,7 +72,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as CertificateApi from '@/api/hrm/employee/certificate'
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+import {
+  createEmployeeCertificate,
+  updateEmployeeCertificate
+} from '@/api/hrm/employee/certificate'
 
 defineOptions({ name: 'HrmEmployeeCertificateForm' })
 
@@ -80,7 +84,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<CertificateApi.HrmEmployeeCertificateVO>({}) // 表单数据
+const formData = ref<HrmEmployeeCertificateRespVO>({}) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '证书名称不能为空', trigger: 'blur' }],
   startTime: [{ validator: validateTimeRange, trigger: 'change' }],
@@ -103,7 +107,7 @@ function validateTimeRange(_rule: unknown, _value: unknown, callback: (error?: E
 }
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: CertificateApi.HrmEmployeeCertificateVO) {
+function open(employeeId: number, row?: HrmEmployeeCertificateRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置表单数据
@@ -129,9 +133,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await CertificateApi.updateEmployeeCertificate(formData.value)
+      await updateEmployeeCertificate(formData.value)
     } else {
-      await CertificateApi.createEmployeeCertificate(formData.value)
+      await createEmployeeCertificate(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

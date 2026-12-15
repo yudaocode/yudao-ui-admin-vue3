@@ -87,9 +87,9 @@ async function handleRefresh() {
   loading.value = true
   try {
     // 统计
-    summary.value = await getOrderSummary(unref(queryParams) as unknown as TradeOrderPageReqVO)
+    summary.value = await getOrderSummary(unref(queryParams) as TradeOrderPageReqVO)
     // 分页
-    const data = await getOrderPage(unref(queryParams) as unknown as TradeOrderPageReqVO)
+    const data = await getOrderPage(unref(queryParams) as TradeOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {

@@ -92,7 +92,7 @@ export interface ErpSaleOutItemSaveReqVO {
 
 /** 查询销售出库分页 */
 export const getSaleOutPage = async (params: ErpSaleOutPageReqVO) => {
-  return await request.get<PageResult<ErpSaleOutRespVO[]>>({ url: `/erp/sale-out/page`, params })
+  return await request.get<PageResult<ErpSaleOutRespVO>>({ url: `/erp/sale-out/page`, params })
 }
 
 /** 查询销售出库 */

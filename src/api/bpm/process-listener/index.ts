@@ -33,7 +33,7 @@ export interface BpmProcessListenerRespVO {
 
 /** 查询流程监听器分页 */
 export const getProcessListenerPage = async (params: BpmProcessListenerPageReqVO) => {
-  return await request.get<PageResult<BpmProcessListenerRespVO[]>>({
+  return await request.get<PageResult<BpmProcessListenerRespVO>>({
     url: `/bpm/process-listener/page`,
     params
   })

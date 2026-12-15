@@ -52,7 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ResignApplyApi from '@/api/oa/resign'
+import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
@@ -67,7 +68,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<ResignApplyApi.ResignApplyVO>({ hasPendingReimbursement: false })
+const formData = ref<OaResignApplyRespVO>({ hasPendingReimbursement: false })
 const formRules = reactive<FormRules>({
   unfinishedWork: [{ required: true, message: '未完成事宜不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -90,7 +91,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await ResignApplyApi.getResignApply(id)
+      formData.value = await getResignApply(id)
     } finally {
       formLoading.value = false
     }
@@ -109,10 +110,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await ResignApplyApi.createResignApply(formData.value)
+      await createResignApply(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await ResignApplyApi.updateResignApply(formData.value)
+      await updateResignApply(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

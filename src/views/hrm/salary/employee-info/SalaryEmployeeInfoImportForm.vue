@@ -4,10 +4,9 @@
     <el-upload
       ref="uploadRef"
       v-model:file-list="fileList"
-      :action="importUrl"
       :auto-upload="false"
       :disabled="formLoading"
-      :headers="uploadHeaders"
+      :http-request="uploadRequest"
       :limit="1"
       :before-upload="beforeUpload"
       :on-error="submitFormError"
@@ -43,8 +42,14 @@
 <script lang="ts" setup>
 import type { UploadRawFile, UploadUserFile } from 'element-plus'
 
-import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
-import { getAccessToken, getTenantId } from '@/utils/auth'
+import type { SalaryEmployeeInfoImportResponse } from '@/api/hrm/salary/employee-info'
+import {
+  getChangeSalaryImportTemplate,
+  getFixSalaryImportTemplate,
+  importChangeSalary,
+  importFixSalary
+} from '@/api/hrm/salary/employee-info'
+import { createUploadRequest } from '@/components/upload/use-upload'
 import download from '@/utils/download'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoImportForm' })
@@ -54,17 +59,15 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
 const formLoading = ref(false) // 表单提交中
 const uploadRef = ref() // 文件上传组件
-const uploadHeaders = ref() // 上传请求头
 const fileList = ref<UploadUserFile[]>([]) // 上传文件列表
 const importType = ref<'fix' | 'change'>('fix') // 导入类型
 const dialogTitle = computed(() => `薪资档案${importType.value === 'fix' ? '定薪' : '调薪'}导入`) // 弹窗标题
 
-/** 导入地址 */
-const importUrl = computed(
-  () =>
-    import.meta.env.VITE_BASE_URL +
-    import.meta.env.VITE_API_URL +
-    `/hrm/salary/employee-info/import-${importType.value}`
+/** 按导入类型上传文件 */
+const uploadRequest = createUploadRequest((file, onUploadProgress) =>
+  importType.value === 'fix'
+    ? importFixSalary(file, onUploadProgress)
+    : importChangeSalary(file, onUploadProgress)
 )
 
 /** 打开弹窗 */
@@ -84,22 +87,13 @@ async function submitForm() {
     message.error('请上传文件')
     return
   }
-  uploadHeaders.value = {
-    Authorization: 'Bearer ' + getAccessToken(),
-    'tenant-id': getTenantId()
-  }
   // 提交请求
   formLoading.value = true
   uploadRef.value!.submit()
 }
 
 /** 处理导入成功 */
-function submitFormSuccess(response: SalaryEmployeeInfoApi.SalaryEmployeeInfoImportResponse) {
-  if (response.code !== 0) {
-    message.error(response.msg)
-    resetForm()
-    return
-  }
+function submitFormSuccess(response: SalaryEmployeeInfoImportResponse) {
   const data = response.data
   const successJobNumbers = data.successJobNumbers as string[]
   const failureEntries = Object.entries(data.failureJobNumbers) as Array<[string, string]>
@@ -126,7 +120,6 @@ function submitFormSuccess(response: SalaryEmployeeInfoApi.SalaryEmployeeInfoImp
 
 /** 处理导入失败 */
 function submitFormError() {
-  message.error('上传失败，请您重新上传！')
   formLoading.value = false
 }
 
@@ -158,8 +151,8 @@ function beforeUpload(file: UploadRawFile) {
 async function importTemplate() {
   const res =
     importType.value === 'fix'
-      ? await SalaryEmployeeInfoApi.getFixSalaryImportTemplate()
-      : await SalaryEmployeeInfoApi.getChangeSalaryImportTemplate()
+      ? await getFixSalaryImportTemplate()
+      : await getChangeSalaryImportTemplate()
   download.excel(
     res,
     importType.value === 'fix' ? '薪资档案定薪导入模板.xls' : '薪资档案调薪导入模板.xls'

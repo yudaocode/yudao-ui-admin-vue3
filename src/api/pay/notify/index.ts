@@ -49,5 +49,5 @@ export async function getNotifyTaskDetail(id: number) {
 
 /** 查询回调通知分页 */
 export async function getNotifyTaskPage(params: PayNotifyTaskPageReqVO) {
-  return await request.get<PageResult<PayNotifyTaskRespVO[]>>({ url: '/pay/notify/page', params })
+  return await request.get<PageResult<PayNotifyTaskRespVO>>({ url: '/pay/notify/page', params })
 }

@@ -93,8 +93,9 @@
 
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import type { VehicleVO } from '@/api/oa/vehicle'
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import { createVehicleApply, getVehicleApply, updateVehicleApply } from '@/api/oa/vehicle/apply'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { OaVehicleSelect } from '@/views/oa/vehicle/components'
 
 defineOptions({ name: 'OaVehicleApplyForm' })
@@ -105,7 +106,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<VehicleApplyApi.VehicleApplyVO>({ fileUrls: [] })
+const formData = ref<OaVehicleApplyRespVO>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   vehicleId: [{ required: true, message: '车辆不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '预计出车时间不能为空', trigger: 'change' }],
@@ -126,7 +127,7 @@ async function open(type: string, id?: number) {
   try {
     // 修改时加载原单据及附件
     if (id) {
-      formData.value = await VehicleApplyApi.getVehicleApply(id)
+      formData.value = await getVehicleApply(id)
     }
   } finally {
     formLoading.value = false
@@ -135,7 +136,7 @@ async function open(type: string, id?: number) {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 回填选中的车牌号 */
-function handleVehicleSelected(vehicle?: VehicleVO) {
+function handleVehicleSelected(vehicle?: OaVehicleRespVO) {
   formData.value.vehicleNo = vehicle?.no
 }
 
@@ -155,10 +156,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await VehicleApplyApi.createVehicleApply(formData.value)
+      await createVehicleApply(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await VehicleApplyApi.updateVehicleApply(formData.value)
+      await updateVehicleApply(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

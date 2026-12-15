@@ -51,9 +51,12 @@
 </template>
 
 <script setup lang="ts">
-import * as PermissionApi from '@/api/oa/file/permission'
-import * as UserApi from '@/api/system/user'
-import * as DeptApi from '@/api/system/dept'
+import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
+import { deleteFilePermission, getFilePermissionList } from '@/api/oa/file/permission'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import { getSimpleDeptList } from '@/api/system/dept'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
@@ -65,10 +68,10 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const loading = ref(false)
 const nodeId = ref(0)
-const list = ref<PermissionApi.OaFilePermissionVO[]>([])
+const list = ref<OaFilePermissionRespVO[]>([])
 const formRef = ref()
-const userList = ref<UserApi.UserSimpleRespVO[]>([])
-const deptList = ref<DeptApi.DeptSimpleRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const deptList = ref<DeptSimpleRespVO[]>([])
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -78,9 +81,9 @@ async function open(id: number) {
   loading.value = true
   try {
     const [permissions, users, depts] = await Promise.all([
-      PermissionApi.getFilePermissionList(id),
-      UserApi.getSimpleUserList(),
-      DeptApi.getSimpleDeptList()
+      getFilePermissionList(id),
+      getSimpleUserList(),
+      getSimpleDeptList()
     ])
     list.value = permissions
     userList.value = users
@@ -95,21 +98,21 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getList() {
   loading.value = true
   try {
-    list.value = await PermissionApi.getFilePermissionList(nodeId.value)
+    list.value = await getFilePermissionList(nodeId.value)
   } finally {
     loading.value = false
   }
 }
 
 /** 获得共享对象名称 */
-function getSubjectName(row: PermissionApi.OaFilePermissionVO) {
+function getSubjectName(row: OaFilePermissionRespVO) {
   return row.subjectType === OA_FILE_SUBJECT_TYPE.USER
     ? userList.value.find((item) => item.id === row.subjectId)?.nickname
     : deptList.value.find((item) => item.id === row.subjectId)?.name
 }
 
 /** 打开新增、修改表单 */
-function openForm(type: string, row?: PermissionApi.OaFilePermissionVO) {
+function openForm(type: string, row?: OaFilePermissionRespVO) {
   formRef.value.open(type, nodeId.value, row)
 }
 
@@ -127,7 +130,7 @@ async function handleDelete(id: number) {
     await message.delConfirm('是否取消该共享权限？')
     // 发起取消共享
     loading.value = true
-    await PermissionApi.deleteFilePermission(id)
+    await deleteFilePermission(id)
     message.success('取消成功')
     await handleSuccess()
   } catch {

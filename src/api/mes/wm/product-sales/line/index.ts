@@ -40,7 +40,7 @@ export interface MesWmProductSalesLineRespVO {
 
 /** 查询销售出库单行分页 */
 export const getProductSalesLinePage = async (params: MesWmProductSalesLinePageReqVO) => {
-  return await request.get<PageResult<MesWmProductSalesLineRespVO[]>>({
+  return await request.get<PageResult<MesWmProductSalesLineRespVO>>({
     url: '/mes/wm/product-sales-line/page',
     params
   })

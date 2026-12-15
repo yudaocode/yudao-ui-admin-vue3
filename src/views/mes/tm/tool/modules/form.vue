@@ -117,7 +117,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesTmToolSaveReqVO
+    const data = formData.value as MesTmToolSaveReqVO
     if (formType.value === 'create') {
       await createTool(data)
       message.success(t('common.createSuccess'))

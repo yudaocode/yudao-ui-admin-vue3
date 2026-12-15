@@ -159,7 +159,15 @@
 import { DICT_TYPE, HrmPerformanceStageType } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type {
+  HrmPortalPerformanceAssessmentRespVO,
+  HrmPerformanceProcessRecordRespVO,
+  HrmPerformanceAssessmentRespVO
+} from '@/api/hrm/portal/performance/assessment'
+import {
+  getPerformanceAssessment,
+  getPerformanceAssessmentProcessRecordList
+} from '@/api/hrm/portal/performance/assessment'
 import { PerformanceProcessRecordTimeline } from '@/views/hrm/performance/assessment/components'
 import {
   formatHrmDate,
@@ -174,14 +182,12 @@ const message = useMessage()
 const drawerVisible = ref(false)
 const loading = ref(false)
 const activeTab = ref('detail')
-const assessment = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>()
-const recordList = ref<PerformanceAssessmentApi.PerformanceRecordVO[]>([])
+const assessment = ref<HrmPerformanceAssessmentRespVO>()
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([])
 
 /** 打开绩效考核详情 */
 async function open(
-  row:
-    | PerformanceAssessmentApi.PortalPerformanceAssessmentSummaryVO
-    | PerformanceAssessmentApi.PortalPerformanceAssessmentVO,
+  row: HrmPortalPerformanceAssessmentRespVO | HrmPerformanceAssessmentRespVO,
   taskType?: number
 ) {
   if (!row.id) {
@@ -189,7 +195,7 @@ async function open(
   }
   let stageId: number | undefined
   if (taskType !== undefined) {
-    const task = row as PerformanceAssessmentApi.PortalPerformanceAssessmentVO
+    const task = row as HrmPerformanceAssessmentRespVO
     stageId =
       taskType === HrmPerformanceStageType.OTHER_SCORE
         ? task.currentReviewStage?.id
@@ -204,8 +210,8 @@ async function open(
   loading.value = true
   try {
     const [assessmentData, records] = await Promise.all([
-      PerformanceAssessmentApi.getPerformanceAssessment(row.id, stageId),
-      PerformanceAssessmentApi.getPerformanceAssessmentProcessRecordList(row.id, stageId)
+      getPerformanceAssessment(row.id, stageId),
+      getPerformanceAssessmentProcessRecordList(row.id, stageId)
     ])
     assessment.value = assessmentData
     recordList.value = records

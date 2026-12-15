@@ -100,8 +100,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import type { HrmEmployeeRegularReqVO, HrmEmployeeVO } from '@/api/hrm/employee'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRegularReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { regularEmployee } from '@/api/hrm/employee'
 import { HrmEmployeeChangeReason, HrmEmployeeChangeReasonOptions } from '@/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from './components'
@@ -118,11 +118,11 @@ const formRules: FormRules = {
   effectTime: [{ required: true, message: '请选择生效日期', trigger: 'change' }]
 }
 const formRef = ref<FormInstance>()
-const employee = ref<HrmEmployeeVO>()
+const employee = ref<HrmEmployeeRespVO>()
 const changeReasonOptions = HrmEmployeeChangeReasonOptions
 
 /** 打开弹窗 */
-function open(row: HrmEmployeeVO) {
+function open(row: HrmEmployeeRespVO) {
   dialogVisible.value = true
   employee.value = row
   resetForm(row)
@@ -140,7 +140,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await EmployeeApi.regularEmployee(formData.value)
+    await regularEmployee(formData.value)
     message.success('转正办理成功')
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -151,7 +151,7 @@ async function submitForm() {
 }
 
 /** 重置表单 */
-function resetForm(row: HrmEmployeeVO) {
+function resetForm(row: HrmEmployeeRespVO) {
   formData.value = {
     employeeId: row.id,
     reason: HrmEmployeeChangeReason.ORGANIZATION_ADJUSTMENT,

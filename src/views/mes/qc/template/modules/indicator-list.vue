@@ -90,7 +90,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesQcTemplateIndicatorSaveReqVO
+    const data = formData.value as MesQcTemplateIndicatorSaveReqVO
     if (formType.value === 'update') {
       await updateTemplateIndicator(data)
       message.success(t('common.updateSuccess'))

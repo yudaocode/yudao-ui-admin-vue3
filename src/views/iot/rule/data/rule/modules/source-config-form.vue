@@ -100,8 +100,11 @@ async function handleMethodChange(row: any, _index: number) {
   // 需要标识符时加载物模型
   if (shouldShowIdentifierSelect(row) && row.productId) {
     row.identifierLoading = true
-    await loadThingModel(row.productId)
-    row.identifierLoading = false
+    try {
+      await loadThingModel(row.productId)
+    } finally {
+      row.identifierLoading = false
+    }
   }
 }
 

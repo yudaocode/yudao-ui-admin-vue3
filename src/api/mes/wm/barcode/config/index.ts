@@ -38,7 +38,7 @@ export interface MesWmBarcodeConfigRespVO {
 
 /** 查询条码配置分页 */
 export const getBarcodeConfigPage = async (params: MesWmBarcodeConfigPageReqVO) => {
-  return await request.get<PageResult<MesWmBarcodeConfigRespVO[]>>({
+  return await request.get<PageResult<MesWmBarcodeConfigRespVO>>({
     url: '/mes/wm/barcode-config/page',
     params
   })

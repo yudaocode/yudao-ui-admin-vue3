@@ -178,7 +178,11 @@ import dayjs from 'dayjs'
 import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
+import type {
+  HrmAttendanceDailyDetailRespVO,
+  HrmAttendanceMonthDetailRespVO
+} from '@/api/hrm/attendance/statistics'
+import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
 import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 
 /** 月度考勤详情 */
@@ -186,7 +190,7 @@ defineOptions({ name: 'HrmAttendanceMonthDetail' })
 
 const route = useRoute() // 当前路由
 const loading = ref(false) // 详情的加载中
-const detail = ref<AttendanceStatisticsApi.HrmAttendanceMonthDetailVO>() // 月度考勤详情
+const detail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选
 const leaveTypeFilter = ref<string>() // 请假类型筛选
 const employeeId = computed(() => parseId(route.params.employeeId)) // 员工编号
@@ -238,7 +242,7 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    detail.value = await AttendanceStatisticsApi.getAttendanceMonthDetail({
+    detail.value = await getAttendanceMonthDetail({
       employeeId: employeeId.value,
       year: year.value,
       month: month.value
@@ -249,7 +253,7 @@ async function getDetail() {
 }
 
 /** 判断每日考勤明细是否符合筛选条件 */
-function isDailyDetailVisible(item: AttendanceStatisticsApi.HrmAttendanceDailyDetailVO) {
+function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
   switch (dailyStatusFilter.value) {
     case 'attendance':
       return item.clockList?.length > 0

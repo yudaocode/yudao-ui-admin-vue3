@@ -66,7 +66,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesDvSubjectSaveReqVO
+    const data = formData.value as MesDvSubjectSaveReqVO
     if (formType.value === 'update') {
       await updateSubject(data)
       message.success(t('common.updateSuccess'))

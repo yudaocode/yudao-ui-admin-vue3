@@ -19,7 +19,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
 
 defineOptions({ name: 'HrmInsuranceSchemeSelect' })
 
@@ -41,11 +42,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [scheme: InsuranceSchemeApi.InsuranceSchemeVO | undefined]
+  change: [scheme: HrmInsuranceSchemeRespVO | undefined]
 }>() // 定义 modelValue 更新和 change 事件
 
 const loading = ref(false) // 参保方案列表的加载中
-const schemeList = ref<(InsuranceSchemeApi.InsuranceSchemeVO & { id: number })[]>([]) // 参保方案列表
+const schemeList = ref<(HrmInsuranceSchemeRespVO & { id: number })[]>([]) // 参保方案列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -63,10 +64,9 @@ function handleChange(value: number | undefined) {
 async function getSchemeList() {
   loading.value = true
   try {
-    const data = await InsuranceSchemeApi.getInsuranceSchemeSimpleList()
+    const data = await getInsuranceSchemeSimpleList()
     schemeList.value = data.filter(
-      (scheme): scheme is InsuranceSchemeApi.InsuranceSchemeVO & { id: number } =>
-        scheme.id !== undefined
+      (scheme): scheme is HrmInsuranceSchemeRespVO & { id: number } => scheme.id !== undefined
     )
   } finally {
     loading.value = false

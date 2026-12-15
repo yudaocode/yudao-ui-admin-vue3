@@ -58,7 +58,7 @@ export const getPackageLine = async (id: number) => {
 
 /** 查询装箱明细分页 */
 export const getPackageLinePage = async (params: MesWmPackageLinePageReqVO) => {
-  return await request.get<PageResult<MesWmPackageLineRespVO[]>>({
+  return await request.get<PageResult<MesWmPackageLineRespVO>>({
     url: '/mes/wm/package-line/page',
     params
   })

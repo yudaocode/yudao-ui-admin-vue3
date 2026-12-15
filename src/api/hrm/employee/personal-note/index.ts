@@ -1,13 +1,13 @@
 import request from '@/config/axios'
 
 // HRM 员工个人备忘 VO
-export interface HrmEmployeePersonalNoteVO {
+export interface HrmEmployeePersonalNoteCreateReqVO {
   content: string // 备忘内容
   reminderTime: Date | number // 提醒时间
 }
 
 // 创建员工个人备忘
-export const createEmployeePersonalNote = async (data: HrmEmployeePersonalNoteVO) => {
+export const createEmployeePersonalNote = async (data: HrmEmployeePersonalNoteCreateReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/personal-note/create', data })
 }
 

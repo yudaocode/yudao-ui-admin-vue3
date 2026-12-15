@@ -172,7 +172,7 @@ export interface BpmProcessInstanceCopyRespVO {
 
 /** 查询我的流程实例分页 */
 export const getProcessInstanceMyPage = async (params: BpmProcessInstancePageReqVO) => {
-  return await request.get<PageResult<BpmProcessInstanceRespVO[]>>({
+  return await request.get<PageResult<BpmProcessInstanceRespVO>>({
     url: '/bpm/process-instance/my-page',
     params
   })
@@ -180,7 +180,7 @@ export const getProcessInstanceMyPage = async (params: BpmProcessInstancePageReq
 
 /** 查询管理流程实例分页 */
 export const getProcessInstanceManagerPage = async (params: BpmProcessInstancePageReqVO) => {
-  return await request.get<PageResult<BpmProcessInstanceRespVO[]>>({
+  return await request.get<PageResult<BpmProcessInstanceRespVO>>({
     url: '/bpm/process-instance/manager-page',
     params
   })
@@ -221,7 +221,7 @@ export const getProcessInstance = async (id: string) => {
 
 /** 查询抄送流程分页 */
 export const getProcessInstanceCopyPage = async (params: BpmProcessInstanceCopyPageReqVO) => {
-  return await request.get<PageResult<BpmProcessInstanceCopyRespVO[]>>({
+  return await request.get<PageResult<BpmProcessInstanceCopyRespVO>>({
     url: '/bpm/process-instance/copy/page',
     params
   })
@@ -241,11 +241,6 @@ export const getNextApprovalNodes = async (params: BpmApprovalDetailReqVO) => {
     url: '/bpm/process-instance/get-next-approval-nodes',
     params
   })
-}
-
-/** 查询表单字段权限（后端暂无 get-form-fields-permission 接口，沿用现有写法） */
-export const getFormFieldsPermission = async (params: any) => {
-  return await request.get({ url: '/bpm/process-instance/get-form-fields-permission', params })
 }
 
 /** 查询流程实例的 BPMN 模型视图 */

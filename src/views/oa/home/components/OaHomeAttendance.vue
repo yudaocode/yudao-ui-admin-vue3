@@ -31,7 +31,8 @@
 </template>
 
 <script setup lang="ts">
-import * as AttendanceApi from '@/api/oa/attendance'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import { clockAttendance, getMyTodayAttendanceList } from '@/api/oa/attendance'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
@@ -43,7 +44,7 @@ const message = useMessage() // 消息弹窗
 const loading = ref(false) // 区块加载中
 const loadError = ref(false) // 区块加载失败
 const clockLoading = ref(false) // 打卡提交中
-const attendance = ref<AttendanceApi.OaAttendanceVO>() // 今日最近打卡
+const attendance = ref<OaAttendanceRespVO>() // 今日最近打卡
 const attendanceText = computed(() => {
   if (!attendance.value?.type) {
     return '未打卡'
@@ -64,7 +65,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    attendance.value = (await AttendanceApi.getMyTodayAttendanceList()).slice(-1)[0]
+    attendance.value = (await getMyTodayAttendanceList()).slice(-1)[0]
   } catch {
     loadError.value = true
   } finally {
@@ -77,7 +78,7 @@ async function handleClock() {
   if (clockLoading.value) return
   clockLoading.value = true
   try {
-    await AttendanceApi.clockAttendance()
+    await clockAttendance()
     message.success('打卡成功')
     await getList()
   } finally {

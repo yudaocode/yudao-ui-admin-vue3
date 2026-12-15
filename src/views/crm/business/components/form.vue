@@ -132,7 +132,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as CrmBusinessSaveReqVO
+    const data = formData.value as CrmBusinessSaveReqVO
     if (formType.value === 'create') {
       await createBusiness(data)
       message.success(t('common.createSuccess'))

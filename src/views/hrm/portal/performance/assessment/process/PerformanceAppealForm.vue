@@ -43,8 +43,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import type { PerformanceAssessmentStageVO } from '@/api/hrm/performance/assessment'
+import {
+  getPerformanceAssessment,
+  submitPerformanceAssessmentAppeal
+} from '@/api/hrm/portal/performance/assessment'
+import type { HrmPerformanceAssessmentStageRespVO } from '@/api/hrm/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmPortalPerformanceAppealForm' })
@@ -53,7 +56,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
 const formRef = ref<FormInstance>() // 表单 Ref
-const completedReviewStages = ref<PerformanceAssessmentStageVO[]>([]) // 已完成的评分阶段
+const completedReviewStages = ref<HrmPerformanceAssessmentStageRespVO[]>([]) // 已完成的评分阶段
 interface AppealFormData {
   assessmentId?: number
   appealReason: string
@@ -79,7 +82,7 @@ async function open(assessmentId: number) {
   formData.value.assessmentId = assessmentId
   try {
     // 获取表单数据
-    const assessment = await PerformanceAssessmentApi.getPerformanceAssessment(assessmentId)
+    const assessment = await getPerformanceAssessment(assessmentId)
     completedReviewStages.value = (assessment.reviewStages || []).filter(
       (stage) => stage.id != null && stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED
     )
@@ -103,7 +106,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await PerformanceAssessmentApi.submitPerformanceAssessmentAppeal({
+    await submitPerformanceAssessmentAppeal({
       assessmentId: formData.value.assessmentId,
       appealReason: formData.value.appealReason,
       appealFileUrls: formData.value.appealFileUrls,

@@ -15,7 +15,8 @@
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import SalaryMonthEmployeeRecordList from './SalaryMonthEmployeeRecordList.vue'
 import SalaryMonthRecordDetailsInfo from './SalaryMonthRecordDetailsInfo.vue'
@@ -28,7 +29,7 @@ const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
 const recordId = parseId(route.params.id) as number // 月度工资表编号
 const loading = ref(true) // 详情加载中
-const record = ref<SalaryMonthRecordApi.SalaryMonthRecordVO>({}) // 月度工资表
+const record = ref<HrmSalaryMonthRecordRespVO>({}) // 月度工资表
 
 /** 关闭详情 */
 function close() {
@@ -40,7 +41,7 @@ function close() {
 async function getRecord() {
   loading.value = true
   try {
-    const data = await SalaryMonthRecordApi.getSalaryMonthRecord(recordId)
+    const data = await getSalaryMonthRecord(recordId)
     if (!data || data.status !== HrmSalaryMonthStatus.HISTORY) {
       message.warning('历史工资表不存在')
       close()

@@ -29,7 +29,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import * as PersonalNoteApi from '@/api/hrm/employee/personal-note'
+import type { HrmEmployeePersonalNoteCreateReqVO } from '@/api/hrm/employee/personal-note'
+import { createEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
 import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'HrmHomePersonalNoteForm' })
@@ -38,7 +39,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const submitting = ref(false) // 提交中
 const formRef = ref<FormInstance>() // 表单 Ref
-const formData = reactive<PersonalNoteApi.HrmEmployeePersonalNoteVO>({
+const formData = reactive<HrmEmployeePersonalNoteCreateReqVO>({
   content: '',
   reminderTime: new Date().getTime()
 })
@@ -69,7 +70,7 @@ async function submitForm() {
   // 提交请求
   submitting.value = true
   try {
-    await PersonalNoteApi.createEmployeePersonalNote(formData)
+    await createEmployeePersonalNote(formData)
     message.success('新增备忘成功')
     dialogVisible.value = false
     // 发送操作成功的事件

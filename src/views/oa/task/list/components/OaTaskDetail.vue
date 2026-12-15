@@ -125,7 +125,8 @@
 
 <script setup lang="ts">
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
-import * as TaskApi from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { getTask as getTaskApi } from '@/api/oa/task'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 
 import { getTaskStatusProgress } from '@/views/oa/utils'
@@ -135,7 +136,7 @@ defineOptions({ name: 'OaTaskDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否显示
 const loading = ref(false) // 详情加载中
-const task = ref<TaskApi.OaTaskVO>() // 任务详情
+const task = ref<OaTaskRespVO>() // 任务详情
 const detailMode = ref('published') // 详情场景
 const feedbackFormRef = ref<InstanceType<typeof OaTaskFeedbackForm>>() // 反馈表单 Ref
 
@@ -154,7 +155,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getTask(id: number) {
   loading.value = true
   try {
-    task.value = await TaskApi.getTask(id)
+    task.value = await getTaskApi(id)
   } finally {
     loading.value = false
   }

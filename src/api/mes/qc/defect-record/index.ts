@@ -34,7 +34,7 @@ export interface MesQcDefectRecordRespVO {
 
 /** 查询质检缺陷记录分页 */
 export const getDefectRecordPage = async (params: MesQcDefectRecordPageReqVO) => {
-  return await request.get<PageResult<MesQcDefectRecordRespVO[]>>({
+  return await request.get<PageResult<MesQcDefectRecordRespVO>>({
     url: `/mes/qc/defect-record/page`,
     params
   })

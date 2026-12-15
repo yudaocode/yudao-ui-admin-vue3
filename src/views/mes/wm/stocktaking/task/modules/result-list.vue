@@ -141,7 +141,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       taskId: props.taskId
-    } as unknown as MesWmStockTakingTaskResultSaveReqVO
+    } as MesWmStockTakingTaskResultSaveReqVO
     if (dialogFormType.value === 'create') {
       await createStockTakingResult(data)
       message.success(t('common.createSuccess'))

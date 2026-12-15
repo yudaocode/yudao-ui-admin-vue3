@@ -91,7 +91,12 @@ import {
   HrmSalaryTaxType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as SalaryTaxRuleApi from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import {
+  createSalaryTaxRule,
+  getSalaryTaxRule,
+  updateSalaryTaxRule
+} from '@/api/hrm/salary/config/tax-rule'
 
 defineOptions({ name: 'HrmSalaryTaxRuleForm' })
 
@@ -101,7 +106,7 @@ const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中
 const formType = ref('') // 表单类型
-const formData = ref<SalaryTaxRuleApi.SalaryTaxRuleVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryTaxRuleRespVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '个税类型不能为空', trigger: 'change' }],
@@ -146,7 +151,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单引用
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryTaxRuleApi.SalaryTaxRuleVO {
+function createDefaultFormData(): HrmSalaryTaxRuleRespVO {
   return {
     id: undefined,
     name: '',
@@ -168,7 +173,7 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       // 获取表单数据
-      formData.value = await SalaryTaxRuleApi.getSalaryTaxRule(id)
+      formData.value = await getSalaryTaxRule(id)
     } finally {
       formLoading.value = false
     }
@@ -207,10 +212,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await SalaryTaxRuleApi.createSalaryTaxRule(formData.value)
+      await createSalaryTaxRule(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await SalaryTaxRuleApi.updateSalaryTaxRule(formData.value)
+      await updateSalaryTaxRule(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

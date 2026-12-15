@@ -34,7 +34,7 @@ export interface ArticleCategorySaveReqVO {
 
 /** 查询文章分类分页 */
 export const getArticleCategoryPage = async (params: ArticleCategoryPageReqVO) => {
-  return await request.get<PageResult<ArticleCategoryRespVO[]>>({
+  return await request.get<PageResult<ArticleCategoryRespVO>>({
     url: '/promotion/article-category/page',
     params
   })

@@ -54,7 +54,7 @@ async function handleItemSelected(rows: MesMdItemRespVO[]) {
       itemId: props.itemId,
       bomItemId: item.id,
       quantity: 1
-    } as unknown as MesMdProductBomSaveReqVO)
+    } as MesMdProductBomSaveReqVO)
   }
   message.success(t('common.createSuccess'))
   await handleRefresh()
@@ -124,7 +124,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdProductBomSaveReqVO
+    const data = formData.value as MesMdProductBomSaveReqVO
     if (data.id) {
       await updateProductBom(data)
       message.success(t('common.updateSuccess'))

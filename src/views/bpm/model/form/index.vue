@@ -201,13 +201,24 @@ async function validateAllSteps() {
   }
 }
 
+/** 校验所有步骤，未通过时提示原因并返回 false */
+async function checkAllSteps() {
+  try {
+    await validateAllSteps()
+    return true
+  } catch (error) {
+    message.warning(error instanceof Error ? error.message : '请完善所有步骤的必填信息')
+    return false
+  }
+}
+
 /** 保存流程模型 */
 async function handleSave() {
   if (saveLoading.value) return
   saveLoading.value = true
   try {
     // 保存前校验所有步骤的数据
-    await validateAllSteps()
+    if (!(await checkAllSteps())) return
 
     // 更新表单数据
     const modelData = {
@@ -240,9 +251,6 @@ async function handleSave() {
     if (actionType !== 'update') {
       await router.push({ name: 'BpmModel' })
     }
-  } catch (error: any) {
-    console.error('保存失败:', error)
-    message.warning(error.message || '请完善所有步骤的必填信息')
   } finally {
     saveLoading.value = false
   }
@@ -256,7 +264,7 @@ async function handleDeploy() {
       await message.confirm('是否确认发布该流程？')
     }
     // 校验所有步骤
-    await validateAllSteps()
+    if (!(await checkAllSteps())) return
 
     // 更新表单数据
     const modelData = {
@@ -275,10 +283,7 @@ async function handleDeploy() {
     message.success('发布成功')
     // 返回列表页
     await router.push({ name: 'BpmModel' })
-  } catch (error: any) {
-    console.error('发布失败:', error)
-    message.warning(error.message || '发布失败')
-  }
+  } catch {}
 }
 
 /** 步骤切换处理 */

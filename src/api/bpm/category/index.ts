@@ -31,7 +31,7 @@ export interface BpmCategoryRespVO {
 
 /** 查询流程分类分页 */
 export const getCategoryPage = async (params: BpmCategoryPageReqVO) => {
-  return await request.get<PageResult<BpmCategoryRespVO[]>>({ url: `/bpm/category/page`, params })
+  return await request.get<PageResult<BpmCategoryRespVO>>({ url: `/bpm/category/page`, params })
 }
 
 /** 查询流程分类精简列表 */

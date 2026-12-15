@@ -274,56 +274,61 @@ const save = async () => {
   }
   saving.value = true
   try {
-    // 先提交正在编辑的单元格，再按表格当前的内容刷新图表数据后取快照
-    await frameRef.value!.endEditing()
-    syncChartData()
-    const snapshot = frameRef.value!.getSnapshot()
-    const summary = frameRef.value!.summarize(snapshot)
-    debug.lastSummary = summary
-    const broken = checkContract(summary)[0]
-    if (broken) {
-      message.error(`${broken}，没有保存`)
-      return
-    }
-    // 合并的动态单元格后端只支持纵向扩展、不分组：不允许保存
-    const unsupported = findMergedLayoutCell(snapshot)
-    if (unsupported) {
-      message.warning(
-        `${unsupported} 是合并的动态单元格，只支持纵向扩展、不分组，请改为纵向、关闭分组或取消合并后再保存`
-      )
-      return
-    }
-    setViewConfig(snapshot, viewConfig.value)
-    const setParams: Record<string, Record<string, any>> = {}
-    for (const item of dataSet.value) {
-      if (item.unavailable) {
-        // 不可选的数据集：保存的查询参数原样带回
-        if (savedSetParam[item.code] !== undefined) setParams[item.code] = savedSetParam[item.code]
-      } else if (item.dataSetParams?.length) {
-        // 查看设置里填了默认值的参数用默认值，其余同旧报表用数据集的示例值
-        setParams[item.code] = Object.fromEntries(
-          item.dataSetParams.map((param) => [
-            param.name,
-            viewConfig.value.params?.[item.code]?.[param.name]?.defaultValue ?? param.sampleValue
-          ])
-        )
+    let payload: AjDocumentDesignReqVO
+    try {
+      // 先提交正在编辑的单元格，再按表格当前的内容刷新图表数据后取快照
+      await frameRef.value!.endEditing()
+      syncChartData()
+      const snapshot = frameRef.value!.getSnapshot()
+      const summary = frameRef.value!.summarize(snapshot)
+      debug.lastSummary = summary
+      const broken = checkContract(summary)[0]
+      if (broken) {
+        message.error(`${broken}，没有保存`)
+        return
       }
-    }
-    const payload: AjDocumentDesignReqVO = {
-      reportId,
-      reportCode,
-      setCodes: dataSet.value.map((item) => item.code),
-      setParam: JSON.stringify(setParams),
-      content: JSON.stringify(snapshot),
-      version: excelVersion
+      // 合并的动态单元格后端只支持纵向扩展、不分组：不允许保存
+      const unsupported = findMergedLayoutCell(snapshot)
+      if (unsupported) {
+        message.warning(
+          `${unsupported} 是合并的动态单元格，只支持纵向扩展、不分组，请改为纵向、关闭分组或取消合并后再保存`
+        )
+        return
+      }
+      setViewConfig(snapshot, viewConfig.value)
+      const setParams: Record<string, Record<string, any>> = {}
+      for (const item of dataSet.value) {
+        if (item.unavailable) {
+          // 不可选的数据集：保存的查询参数原样带回
+          if (savedSetParam[item.code] !== undefined)
+            setParams[item.code] = savedSetParam[item.code]
+        } else if (item.dataSetParams?.length) {
+          // 查看设置里填了默认值的参数用默认值，其余同旧报表用数据集的示例值
+          setParams[item.code] = Object.fromEntries(
+            item.dataSetParams.map((param) => [
+              param.name,
+              viewConfig.value.params?.[item.code]?.[param.name]?.defaultValue ?? param.sampleValue
+            ])
+          )
+        }
+      }
+      payload = {
+        reportId,
+        reportCode,
+        setCodes: dataSet.value.map((item) => item.code),
+        setParam: JSON.stringify(setParams),
+        content: JSON.stringify(snapshot),
+        version: excelVersion
+      }
+    } catch (error) {
+      // 工作台未就绪等本地错误
+      if (error instanceof Error) message.error(error.message)
+      return
     }
     debug.lastPayload = payload
     // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖、不更新本地版本号
     excelVersion = await designDocument(payload)
     message.success('保存成功')
-  } catch (error) {
-    // 接口错误宿主已提示；表格未就绪等本地错误在此提示
-    if (error instanceof Error) message.error(error.message)
   } finally {
     saving.value = false
   }

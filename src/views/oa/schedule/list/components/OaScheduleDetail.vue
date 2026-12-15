@@ -62,7 +62,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ScheduleApi from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { getSchedule, updateScheduleReadStatus } from '@/api/oa/schedule'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
@@ -71,7 +72,7 @@ defineOptions({ name: 'OaScheduleDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const detailLoading = ref(false) // 详情加载中
-const detail = ref<ScheduleApi.OaScheduleVO>() // 日程详情
+const detail = ref<OaScheduleRespVO>() // 日程详情
 const userStore = useUserStoreWithOut() // 当前用户信息
 const emit = defineEmits(['edit']) // 修改日程事件
 
@@ -90,7 +91,7 @@ async function open(id: number) {
   detailLoading.value = true
   try {
     // 查询并展示详情，关闭弹窗时不继续标记已读
-    const data = await ScheduleApi.getSchedule(id)
+    const data = await getSchedule(id)
     if (!dialogVisible.value) return
     detail.value = data
     await nextTick()
@@ -99,8 +100,8 @@ async function open(id: number) {
       (item) => item.userId === userStore.getUser.id
     )
     if (dialogVisible.value && participant && !participant.readStatus) {
-      await ScheduleApi.updateScheduleReadStatus(id)
-      detail.value = await ScheduleApi.getSchedule(id)
+      await updateScheduleReadStatus(id)
+      detail.value = await getSchedule(id)
     }
   } finally {
     detailLoading.value = false

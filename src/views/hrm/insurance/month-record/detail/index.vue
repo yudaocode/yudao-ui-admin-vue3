@@ -181,8 +181,13 @@ import { parseId, isPositiveId } from '@/utils'
 
 import type { FormInstance } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as InsuranceMonthRecordApi from '@/api/hrm/insurance/month-record'
-import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+import { getInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import {
+  getInsuranceMonthEmployeeRecordPage,
+  stopInsuranceMonthEmployeeRecordList
+} from '@/api/hrm/insurance/month-record/employee'
 import { AreaCascader } from '@/views/system/area/components'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 import { HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
@@ -202,10 +207,10 @@ const id = parseId(route.params.id) as number
 
 const recordLoading = ref(true)
 const loading = ref(true)
-const monthRecord = ref<InsuranceMonthRecordApi.InsuranceMonthRecordVO>({})
-const list = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]>([])
+const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({})
+const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
 const total = ref(0)
-const selectedRecords = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]>([])
+const selectedRecords = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
 const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL)
 const queryParams = reactive({
   pageNo: 1,
@@ -244,7 +249,7 @@ function close() {
 async function getMonthRecord() {
   recordLoading.value = true
   try {
-    const data = await InsuranceMonthRecordApi.getInsuranceMonthRecord(id)
+    const data = await getInsuranceMonthRecord(id)
     if (!data) {
       message.warning('月度社保表不存在')
       close()
@@ -260,8 +265,7 @@ async function getMonthRecord() {
 async function getList() {
   loading.value = true
   try {
-    const data =
-      await InsuranceMonthEmployeeRecordApi.getInsuranceMonthEmployeeRecordPage(queryParams)
+    const data = await getInsuranceMonthEmployeeRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
     selectedRecords.value = []
@@ -291,9 +295,7 @@ function handleStatusChange(status: number) {
 }
 
 /** 选择员工月度社保记录 */
-function handleSelectionChange(
-  rows: InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO[]
-) {
+function handleSelectionChange(rows: HrmInsuranceMonthEmployeeRecordRespVO[]) {
   selectedRecords.value = rows
 }
 
@@ -303,7 +305,7 @@ async function handleStop(ids: number[]) {
     return
   }
   await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
-  await InsuranceMonthEmployeeRecordApi.stopInsuranceMonthEmployeeRecordList({ ids })
+  await stopInsuranceMonthEmployeeRecordList({ ids })
   message.success('停止参保成功')
   await refreshData()
 }

@@ -53,7 +53,7 @@ export interface MesProAndonRecordRespVO {
 
 /** 查询安灯呼叫记录分页 */
 export const getAndonRecordPage = async (params: MesProAndonRecordPageReqVO) => {
-  return await request.get<PageResult<MesProAndonRecordRespVO[]>>({
+  return await request.get<PageResult<MesProAndonRecordRespVO>>({
     url: `/mes/pro/andon-record/page`,
     params
   })

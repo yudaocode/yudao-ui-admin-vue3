@@ -19,7 +19,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as RecruitPostApi from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
 defineOptions({ name: 'HrmRecruitPostSelect' })
 
@@ -41,21 +42,21 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [post: RecruitPostApi.HrmRecruitPostVO | undefined]
+  change: [post: HrmRecruitPostRespVO | undefined]
 }>() // 定义 modelValue 更新和 change 事件
 
-const postList = ref<RecruitPostApi.HrmRecruitPostVO[]>([]) // 招聘职位列表
-const selectedPost = ref<RecruitPostApi.HrmRecruitPostVO>() // 当前回显的停止招聘职位
+const postList = ref<HrmRecruitPostRespVO[]>([]) // 招聘职位列表
+const selectedPost = ref<HrmRecruitPostRespVO>() // 当前回显的停止招聘职位
 const loading = ref(false) // 招聘职位列表的加载中
 const postOptions = computed(() => {
   const options = postList.value.filter(
-    (post): post is RecruitPostApi.HrmRecruitPostVO & { id: number } => post.id !== undefined
+    (post): post is HrmRecruitPostRespVO & { id: number } => post.id !== undefined
   )
   const currentPost = selectedPost.value
   if (currentPost?.id === undefined || options.some((post) => post.id === currentPost.id)) {
     return options
   }
-  return [currentPost as RecruitPostApi.HrmRecruitPostVO & { id: number }, ...options]
+  return [currentPost as HrmRecruitPostRespVO & { id: number }, ...options]
 })
 const selectValue = computed({
   get: () => props.modelValue,
@@ -63,7 +64,7 @@ const selectValue = computed({
 })
 
 /** 格式化招聘职位选项 */
-function formatPostLabel(post: RecruitPostApi.HrmRecruitPostVO) {
+function formatPostLabel(post: HrmRecruitPostRespVO) {
   return post.deptName ? `${post.postName}（${post.deptName}）` : post.postName
 }
 
@@ -74,7 +75,7 @@ async function ensureSelectedPost() {
   if (postId === undefined || postList.value.some((post) => post.id === postId)) {
     return
   }
-  const post = await RecruitPostApi.getRecruitPost(postId)
+  const post = await getRecruitPost(postId)
   if (props.modelValue === postId && post?.id === postId) {
     selectedPost.value = post
   }
@@ -92,7 +93,7 @@ function handleChange(value: number | undefined) {
 async function getPostList() {
   loading.value = true
   try {
-    postList.value = await RecruitPostApi.getRecruitPostSimpleList()
+    postList.value = await getRecruitPostSimpleList()
     await ensureSelectedPost()
   } finally {
     loading.value = false

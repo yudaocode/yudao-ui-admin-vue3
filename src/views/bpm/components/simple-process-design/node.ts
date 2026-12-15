@@ -1,8 +1,8 @@
 import { BpmTaskStatusEnum } from '@/utils/constants'
-import * as RoleApi from '@/api/system/role'
-import * as DeptApi from '@/api/system/dept'
-import * as PostApi from '@/api/system/post'
-import * as UserApi from '@/api/system/user'
+import type { RoleRespVO } from '@/api/system/role'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { PostSimpleRespVO } from '@/api/system/post'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import {
   SimpleFlowNode,
@@ -189,10 +189,10 @@ export type CopyTaskFormType = {
  * @description 节点表单数据。 用于审批节点、抄送节点
  */
 export function useNodeForm(nodeType: NodeType) {
-  const roleOptions = inject<Ref<RoleApi.RoleRespVO[]>>('roleList', ref([]))
-  const postOptions = inject<Ref<PostApi.PostSimpleRespVO[]>>('postList', ref([]))
-  const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList', ref([]))
-  const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList', ref([]))
+  const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([]))
+  const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([]))
+  const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([]))
+  const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([]))
   const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>('userGroupList', ref([]))
   const deptTreeOptions = inject('deptTree', ref())
   const formFields = inject<Ref<string[]>>('formFields', ref([]))

@@ -3,7 +3,7 @@ import type { JobLogRespVO } from '@/api/infra/job-log'
 
 import { getJobLog } from '@/api/infra/job-log'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateRangeText } from '@/utils/date'
 
 defineOptions({ name: 'JobLogDetail' })
 
@@ -48,7 +48,7 @@ defineExpose({ open })
         {{ detailData.executeIndex }}
       </el-descriptions-item>
       <el-descriptions-item label="执行时间">
-        {{ formatDateTime(detailData.beginTime) + ' ~ ' + formatDateTime(detailData.endTime) }}
+        {{ formatDateRangeText(detailData.beginTime, detailData.endTime, 'YYYY-MM-DD HH:mm:ss') }}
       </el-descriptions-item>
       <el-descriptions-item label="执行时长">
         {{ detailData.duration + ' 毫秒' }}

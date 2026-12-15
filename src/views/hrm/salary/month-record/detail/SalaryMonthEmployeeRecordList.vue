@@ -77,20 +77,22 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
-import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import { getSalaryMonthOptionSummary } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney, getSalaryLeafOptions, getSalaryOptionValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryMonthEmployeeRecordList' })
 
 const props = defineProps<{
-  record: SalaryMonthRecordApi.SalaryMonthRecordVO
+  record: HrmSalaryMonthRecordRespVO
 }>()
 
 const loading = ref(false)
 const total = ref(0)
-const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([])
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([])
 const summaryList = ref<SalaryOptionValueVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
@@ -114,7 +116,7 @@ const summaryMap = computed<Record<number, number>>(() =>
 async function getList() {
   loading.value = true
   try {
-    const data = await SalaryMonthEmployeeRecordApi.getSalaryMonthEmployeeRecordPage(queryParams)
+    const data = await getSalaryMonthEmployeeRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -124,7 +126,7 @@ async function getList() {
 
 /** 查询工资项汇总 */
 async function getSummary() {
-  summaryList.value = await SalaryMonthRecordApi.getSalaryMonthOptionSummary(queryParams)
+  summaryList.value = await getSalaryMonthOptionSummary(queryParams)
 }
 
 /** 搜索 */

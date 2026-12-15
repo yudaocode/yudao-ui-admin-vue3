@@ -38,7 +38,7 @@ export interface SocialClientRespVO {
 
 /** 查询社交客户端分页 */
 export const getSocialClientPage = async (params: SocialClientPageReqVO) => {
-  return await request.get<PageResult<SocialClientRespVO[]>>({
+  return await request.get<PageResult<SocialClientRespVO>>({
     url: '/system/social-client/page',
     params
   })

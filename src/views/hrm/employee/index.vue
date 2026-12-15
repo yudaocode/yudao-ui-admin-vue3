@@ -387,7 +387,16 @@ import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO, HrmEmployeeStatusCountRespVO } from '@/api/hrm/employee'
+import {
+  cancelEmployeeQuit,
+  deleteEmployee,
+  deleteEmployeeList,
+  exportEmployee,
+  getEmployeePage,
+  getEmployeeStatusCount,
+  sendEmployeeProfileFillMessage
+} from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import EmployeeDemoteForm from './EmployeeDemoteForm.vue'
@@ -411,8 +420,8 @@ const employeePath = route.path // 缓存页面只响应自身路由
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<EmployeeApi.HrmEmployeeVO[]>([])
-const statusCounts = ref<EmployeeApi.HrmEmployeeStatusCountVO[]>([])
+const list = ref<HrmEmployeeRespVO[]>([])
+const statusCounts = ref<HrmEmployeeStatusCountRespVO[]>([])
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME))
 const showMoreQuery = ref(false)
 const queryParams = reactive({
@@ -494,7 +503,7 @@ const statusTabOptions = computed(() => {
 async function getList() {
   loading.value = true
   try {
-    const data = await EmployeeApi.getEmployeePage(queryParams)
+    const data = await getEmployeePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -509,7 +518,7 @@ async function getStatusCounts() {
     surveyType:
       queryParams.surveyType === HrmEmployeeSurveyType.ENTRY ? undefined : queryParams.surveyType
   }
-  statusCounts.value = await EmployeeApi.getEmployeeStatusCount(params)
+  statusCounts.value = await getEmployeeStatusCount(params)
 }
 
 /** 刷新列表和状态统计 */
@@ -640,7 +649,7 @@ function openRehire(id?: number) {
 const insuranceSchemeFormRef = ref<InstanceType<typeof EmployeeInsuranceSchemeForm>>()
 
 /** 获得员工的更多操作 */
-function getEmployeeMoreActions(employee: EmployeeApi.HrmEmployeeVO) {
+function getEmployeeMoreActions(employee: HrmEmployeeRespVO) {
   const actions: Array<{ command: string; label: string }> = []
   if (checkPermi(['hrm:insurance:employee-info:update']) && isEmployeeInsuranceEligible(employee)) {
     actions.push({ command: 'insurance-scheme', label: '设置参保方案' })
@@ -692,12 +701,12 @@ const fullTimeFormRef = ref<InstanceType<typeof EmployeeFullTimeForm>>()
 const quitFormRef = ref<InstanceType<typeof EmployeeQuitForm>>()
 
 /** 办理员工离职 */
-function openQuit(employee: EmployeeApi.HrmEmployeeVO) {
+function openQuit(employee: HrmEmployeeRespVO) {
   quitFormRef.value?.open(employee)
 }
 
 /** 员工更多操作 */
-async function handleMoreCommand(command: string, employee: EmployeeApi.HrmEmployeeVO) {
+async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
   if (!employee.id) {
     return
   }
@@ -761,7 +770,7 @@ async function handleMoreCommand(command: string, employee: EmployeeApi.HrmEmplo
           }
         }
       )
-      await EmployeeApi.cancelEmployeeQuit({ employeeId: employee.id, reason: value })
+      await cancelEmployeeQuit({ employeeId: employee.id, reason: value })
       message.success('已取消离职')
       await handleEmployeeChanged()
     } catch {}
@@ -781,10 +790,10 @@ async function handleEmployeeChanged() {
 }
 
 const checkedIds = ref<number[]>([])
-const checkedEmployees = ref<EmployeeApi.HrmEmployeeVO[]>([])
+const checkedEmployees = ref<HrmEmployeeRespVO[]>([])
 
 /** 表格选择变化操作 */
-function handleSelectionChange(rows: EmployeeApi.HrmEmployeeVO[]) {
+function handleSelectionChange(rows: HrmEmployeeRespVO[]) {
   checkedEmployees.value = rows
   checkedIds.value = rows.map((row) => row.id).filter((id): id is number => id !== undefined)
 }
@@ -798,7 +807,7 @@ async function handleExport() {
     await message.exportConfirm()
     exportLoading.value = true
     // 发起导出
-    const data = await EmployeeApi.exportEmployee(queryParams)
+    const data = await exportEmployee(queryParams)
     download.excel(data, '员工档案.xlsx')
   } catch {
   } finally {
@@ -815,7 +824,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await EmployeeApi.deleteEmployee(id)
+    await deleteEmployee(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await handleEmployeeChanged()
@@ -842,7 +851,7 @@ async function handleBatchDelete() {
     )
     batchDeleteLoading.value = true
     // 发起删除
-    await EmployeeApi.deleteEmployeeList(ids)
+    await deleteEmployeeList(ids)
     message.success(t('common.delSuccess'))
     await handleEmployeeChanged()
   } catch {
@@ -886,7 +895,7 @@ async function handleSendArchiveFillMessage() {
       '发送填写档案通知',
       { confirmButtonText: '发送', cancelButtonText: '取消', type: 'info' }
     )
-    const result = await EmployeeApi.sendEmployeeProfileFillMessage([...checkedIds.value])
+    const result = await sendEmployeeProfileFillMessage([...checkedIds.value])
     message.success(
       `通知发送完成：成功 ${result.successCount} 人，跳过 ${result.skippedCount} 人，失败 ${result.failureCount} 人`
     )
@@ -894,7 +903,7 @@ async function handleSendArchiveFillMessage() {
 }
 
 /** 员工是否允许配置参保方案 */
-function isEmployeeInsuranceEligible(employee: EmployeeApi.HrmEmployeeVO) {
+function isEmployeeInsuranceEligible(employee: HrmEmployeeRespVO) {
   return (
     (employee.status === HrmEmployeeStatus.REGULAR ||
       employee.status === HrmEmployeeStatus.PROBATION) &&

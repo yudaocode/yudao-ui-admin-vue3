@@ -44,7 +44,7 @@ export interface MesWmProductIssueRespVO {
 
 /** 查询领料出库单分页 */
 export const getProductIssuePage = async (params: MesWmProductIssuePageReqVO) => {
-  return await request.get<PageResult<MesWmProductIssueRespVO[]>>({
+  return await request.get<PageResult<MesWmProductIssueRespVO>>({
     url: '/mes/wm/product-issue/page',
     params
   })

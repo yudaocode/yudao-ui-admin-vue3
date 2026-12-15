@@ -149,7 +149,7 @@ export interface IotDataSinkRespVO {
 
 /** 查询数据目的分页 */
 export const getDataSinkPage = async (params: IotDataSinkPageReqVO) => {
-  return await request.get<PageResult<IotDataSinkRespVO[]>>({ url: `/iot/data-sink/page`, params })
+  return await request.get<PageResult<IotDataSinkRespVO>>({ url: `/iot/data-sink/page`, params })
 }
 
 /** 查询数据目的 */

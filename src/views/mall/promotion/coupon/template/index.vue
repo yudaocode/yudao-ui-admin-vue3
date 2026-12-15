@@ -21,7 +21,7 @@ import {
   takeLimitCountFormat,
   totalCountFormat,
   validityTypeFormat
-} from '@/views/mall/promotion/coupon/formatter'
+} from '@/views/mall/utils'
 
 import CouponTemplateForm from './modules/form.vue'
 

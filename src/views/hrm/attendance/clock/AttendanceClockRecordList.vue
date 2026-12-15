@@ -180,7 +180,13 @@ import { DICT_TYPE, HrmAttendanceClockSource } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate, dateTimeColumnFormatter, getMonthRange } from '@/utils/date'
-import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
+import {
+  deleteAttendanceClock,
+  deleteAttendanceClockList,
+  exportAttendanceClock,
+  getAttendanceClockPage
+} from '@/api/hrm/attendance/clock'
 import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockForm from './AttendanceClockForm.vue'
 
@@ -193,7 +199,7 @@ const loading = ref(false)
 const exportLoading = ref(false)
 const batchDeleteLoading = ref(false)
 const total = ref(0)
-const list = ref<AttendanceClockApi.HrmAttendanceClockVO[]>([])
+const list = ref<HrmAttendanceClockRespVO[]>([])
 const checkedIds = ref<number[]>([])
 const month = ref(formatDate(new Date(), 'YYYY-MM'))
 const queryFormRef = ref()
@@ -221,7 +227,7 @@ watch(
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceClockApi.getAttendanceClockPage(queryParams)
+    const data = await getAttendanceClockPage(queryParams)
     list.value = data.list
     total.value = data.total
     checkedIds.value = []
@@ -257,7 +263,7 @@ async function handleExport() {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await AttendanceClockApi.exportAttendanceClock(queryParams)
+    const data = await exportAttendanceClock(queryParams)
     download.excel(data, '打卡记录.xls')
   } catch {
   } finally {
@@ -266,12 +272,12 @@ async function handleExport() {
 }
 
 /** 选中行操作 */
-function handleSelectionChange(rows: AttendanceClockApi.HrmAttendanceClockVO[]) {
+function handleSelectionChange(rows: HrmAttendanceClockRespVO[]) {
   checkedIds.value = rows.map((row) => row.id!)
 }
 
 /** 是否为管理员补录 */
-function isManualClock(row: AttendanceClockApi.HrmAttendanceClockVO) {
+function isManualClock(row: HrmAttendanceClockRespVO) {
   return row.sourceType === HrmAttendanceClockSource.MANUAL
 }
 
@@ -284,7 +290,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AttendanceClockApi.deleteAttendanceClock(id)
+    await deleteAttendanceClock(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -304,7 +310,7 @@ async function handleBatchDelete() {
     // 发起批量删除
     batchDeleteLoading.value = true
     // 发起删除
-    await AttendanceClockApi.deleteAttendanceClockList(checkedIds.value)
+    await deleteAttendanceClockList(checkedIds.value)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

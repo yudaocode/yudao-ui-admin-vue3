@@ -48,13 +48,14 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { formatDate } from '@/utils/date'
-import * as AttendanceApi from '@/api/oa/attendance'
+import type { OaAttendanceMonthReportRespVO } from '@/api/oa/attendance'
+import { getAttendanceMonthReport } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceMonthReport' })
 
 const loading = ref(true)
-const list = ref<AttendanceApi.OaAttendanceMonthReportVO[]>([])
+const list = ref<OaAttendanceMonthReportRespVO[]>([])
 const queryParams = reactive({
   month: formatDate(new Date(), 'YYYY-MM'),
   userId: undefined as number | undefined
@@ -67,7 +68,7 @@ async function getList() {
   try {
     // 转换月份为后端需要的年份和月份
     const monthDate = dayjs(queryParams.month)
-    list.value = await AttendanceApi.getAttendanceMonthReport({
+    list.value = await getAttendanceMonthReport({
       year: monthDate.year(),
       month: monthDate.month() + 1,
       userId: queryParams.userId

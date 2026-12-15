@@ -55,7 +55,7 @@ export const updateRewardActivity = async (data: RewardActivitySaveReqVO) => {
 
 /** 查询满减送活动分页 */
 export const getRewardActivityPage = async (params: RewardActivityPageReqVO) => {
-  return await request.get<PageResult<RewardActivityRespVO[]>>({
+  return await request.get<PageResult<RewardActivityRespVO>>({
     url: '/promotion/reward-activity/page',
     params
   })

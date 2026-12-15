@@ -42,11 +42,11 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 
 defineOptions({ name: 'HrmRecruitCandidateInterviewList' })
 
 defineProps<{
-  interviewList: RecruitInterviewApi.HrmRecruitInterviewVO[]
+  interviewList: HrmRecruitInterviewRespVO[]
 }>()
 </script>

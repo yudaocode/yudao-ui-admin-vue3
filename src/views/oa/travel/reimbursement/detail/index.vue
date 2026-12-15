@@ -58,7 +58,8 @@
 </template>
 
 <script setup lang="ts">
-import * as TravelApi from '@/api/oa/travel/reimbursement'
+import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
+import { getTravelReimbursement } from '@/api/oa/travel/reimbursement'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -66,7 +67,7 @@ defineOptions({ name: 'OaTravelReimbursementDetail' })
 
 const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
 const loading = ref(false) // 详情加载中
-const detail = ref<TravelApi.TravelReimbursementVO>({ items: [], fileUrls: [] }) // 差旅报销信息
+const detail = ref<OaTravelReimbursementRespVO>({ items: [], fileUrls: [] }) // 差旅报销信息
 
 /** 查询详情 */
 async function getInfo() {
@@ -74,7 +75,7 @@ async function getInfo() {
   if (!props.id) return
   loading.value = true
   try {
-    detail.value = await TravelApi.getTravelReimbursement(props.id as number)
+    detail.value = await getTravelReimbursement(props.id as number)
   } finally {
     loading.value = false
   }

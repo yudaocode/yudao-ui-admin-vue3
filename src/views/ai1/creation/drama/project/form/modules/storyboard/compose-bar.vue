@@ -3,8 +3,7 @@
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { formatDramaDuration } from '@/views/ai1/utils'
+import { formatDate, formatSeconds } from '@/utils/date'
 
 import { DramaComposePanel } from '../../../components'
 
@@ -37,7 +36,7 @@ const summary = computed(() => {
     return `视频已完成 ${successCount.value} / ${props.detail.storyboards.length} 镜`
   }
   return [
-    project.value.composeDuration ? formatDramaDuration(project.value.composeDuration) : '',
+    project.value.composeDuration ? formatSeconds(project.value.composeDuration) : '',
     project.value.composeAspectRatio,
     project.value.composeStoryboardCount ? `${project.value.composeStoryboardCount} 镜` : '',
     project.value.composeFinishTime

@@ -176,8 +176,14 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
-import * as SalarySlipTemplateApi from '@/api/hrm/salary/slip/template'
+import type { HrmSalarySlipSendEmployeeRespVO } from '@/api/hrm/salary/slip/send-record'
+import { getSalarySlipSendEmployeePage, sendSalarySlip } from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipTemplateRespVO } from '@/api/hrm/salary/slip/template'
+import {
+  createSalarySlipTemplate,
+  deleteSalarySlipTemplate,
+  getSalarySlipTemplateList
+} from '@/api/hrm/salary/slip/template'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
@@ -196,11 +202,11 @@ const employeeLoading = ref(false)
 const employeeLoaded = ref(false)
 const employeeTotal = ref(0)
 const monthRecordId = ref<number>()
-const employeeList = ref<SalarySlipSendRecordApi.SalarySlipSendEmployeeVO[]>([]) // 待发员工
+const employeeList = ref<HrmSalarySlipSendEmployeeRespVO[]>([]) // 待发员工
 const selectedEmployeeIdSet = ref<Set<number>>(new Set())
-const templateList = ref<SalarySlipTemplateApi.SalarySlipTemplateVO[]>([])
+const templateList = ref<HrmSalarySlipTemplateRespVO[]>([])
 const selectedTemplateId = ref<number>()
-const sendTemplate = ref<SalarySlipTemplateApi.SalarySlipTemplateVO>() // 本次发放的模板快照
+const sendTemplate = ref<HrmSalarySlipTemplateRespVO>() // 本次发放的模板快照
 const templateFormRef = ref<InstanceType<typeof SalarySlipTemplateForm>>()
 const templateEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>()
 const employeeTableRef = ref()
@@ -239,7 +245,7 @@ async function loadTemplates(preferredId?: number) {
   templateLoading.value = true
   try {
     const currentTemplateId = preferredId || selectedTemplateId.value
-    templateList.value = await SalarySlipTemplateApi.getSalarySlipTemplateList()
+    templateList.value = await getSalarySlipTemplateList()
     selectedTemplateId.value =
       templateList.value.find((template) => template.id === currentTemplateId)?.id ||
       templateList.value.find((template) => template.defaultStatus)?.id ||
@@ -278,7 +284,7 @@ async function loadEmployees() {
       monthRecordId: monthRecordId.value,
       ...queryParams
     }
-    const data = await SalarySlipSendRecordApi.getSalarySlipSendEmployeePage(params)
+    const data = await getSalarySlipSendEmployeePage(params)
     employeeList.value = data.list
     employeeTotal.value = data.total
     await nextTick()
@@ -316,7 +322,7 @@ function resetQueryParams() {
 }
 
 /** 选择发放员工 */
-function handleSelectionChange(rows: SalarySlipSendRecordApi.SalarySlipSendEmployeeVO[]) {
+function handleSelectionChange(rows: HrmSalarySlipSendEmployeeRespVO[]) {
   employeeList.value.forEach((row) => selectedEmployeeIdSet.value.delete(row.employeeId))
   rows.forEach((row) => selectedEmployeeIdSet.value.add(row.employeeId))
   selectedEmployeeIdSet.value = new Set(selectedEmployeeIdSet.value)
@@ -333,7 +339,7 @@ async function submitForm(all: boolean) {
   sendLoading.value = true
   try {
     // 提交请求
-    await SalarySlipSendRecordApi.sendSalarySlip({
+    await sendSalarySlip({
       monthRecordId: monthRecordId.value,
       hideEmpty: Boolean(sendTemplate.value.hideEmpty),
       options: getTemplateOptions(),
@@ -388,7 +394,7 @@ async function handleSaveAsTemplate() {
       message.warning('模板名称不能超过 64 个字符')
       return
     }
-    const id = await SalarySlipTemplateApi.createSalarySlipTemplate({
+    const id = await createSalarySlipTemplate({
       name,
       hideEmpty: Boolean(sendTemplate.value.hideEmpty),
       options: getTemplateOptions()
@@ -405,7 +411,7 @@ async function handleDeleteTemplate(id?: number) {
   }
   try {
     await message.delConfirm()
-    await SalarySlipTemplateApi.deleteSalarySlipTemplate(id)
+    await deleteSalarySlipTemplate(id)
     message.success(t('common.delSuccess'))
     await loadTemplates()
   } catch {}

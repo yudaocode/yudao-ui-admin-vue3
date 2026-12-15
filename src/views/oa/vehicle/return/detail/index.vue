@@ -40,7 +40,8 @@
 </template>
 
 <script setup lang="ts">
-import * as VehicleReturnApi from '@/api/oa/vehicle/return'
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import { getVehicleReturn } from '@/api/oa/vehicle/return'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -49,7 +50,7 @@ defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const { query } = useRoute() // 查询参数
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<VehicleReturnApi.VehicleReturnVO>({ fileUrls: [] }) // 申请详情
+const detailData = ref<OaVehicleReturnRespVO>({ fileUrls: [] }) // 申请详情
 
 /** 获得申请详情 */
 async function getInfo() {
@@ -59,7 +60,7 @@ async function getInfo() {
   detailData.value = { fileUrls: [] }
   try {
     // 查询申请详情，BPM 通过业务编号传入 id
-    detailData.value = await VehicleReturnApi.getVehicleReturn(id as number)
+    detailData.value = await getVehicleReturn(id as number)
   } finally {
     detailLoading.value = false
   }

@@ -54,7 +54,7 @@ export const getUser = (id: number) => {
 
 /** 查询公众号粉丝分页 */
 export const getUserPage = (query: MpUserPageReqVO) => {
-  return request.get<PageResult<MpUserRespVO[]>>({
+  return request.get<PageResult<MpUserRespVO>>({
     url: '/mp/user/page',
     params: query
   })

@@ -37,7 +37,7 @@ export async function getWallet(params: PayWalletUserReqVO) {
 
 /** 查询会员钱包分页 */
 export async function getWalletPage(params: PayWalletPageReqVO) {
-  return await request.get<PageResult<PayWalletRespVO[]>>({ url: '/pay/wallet/page', params })
+  return await request.get<PageResult<PayWalletRespVO>>({ url: '/pay/wallet/page', params })
 }
 
 /** 更新会员用户余额 */

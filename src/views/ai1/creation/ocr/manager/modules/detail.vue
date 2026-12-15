@@ -4,7 +4,7 @@ import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 
 import { getOcr } from '@/api/ai1/creation/ocr'
 import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 
 defineOptions({ name: 'AiOcrDetail' })
 
@@ -33,14 +33,6 @@ async function open(id: number) {
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
-/** 识别耗时：毫秒转秒 */
-function formatOcrDuration(duration?: number) {
-  if (duration === undefined || duration === null) {
-    return '-'
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`
-}
 </script>
 
 <template>
@@ -66,7 +58,7 @@ function formatOcrDuration(duration?: number) {
         {{ detailData.modelName || detailData.model || '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="耗时">
-        {{ formatOcrDuration(detailData.duration) }}
+        {{ formatMsDuration(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
         {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}

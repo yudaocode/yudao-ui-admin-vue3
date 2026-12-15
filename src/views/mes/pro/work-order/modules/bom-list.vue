@@ -136,7 +136,7 @@ async function submitForm() {
   await formRef.value!.validate()
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesProWorkOrderBomSaveReqVO
+    const data = formData.value as MesProWorkOrderBomSaveReqVO
     if (bomFormType.value === 'create') {
       await createWorkOrderBom(data)
       message.success(t('common.createSuccess'))

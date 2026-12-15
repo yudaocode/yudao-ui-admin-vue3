@@ -26,8 +26,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { HrmEmployeeVO } from '@/api/hrm/employee'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import {
+  addPerformancePlanEmployees,
+  getPerformancePlanUnassignedEmployeeIdList
+} from '@/api/hrm/performance/assessment'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmPerformancePlanAssessmentAddForm' })
@@ -54,9 +57,7 @@ async function open(id: number) {
   formRef.value?.resetFields()
   try {
     // 获取可添加员工编号
-    selectableEmployeeIds.value = new Set(
-      await PerformanceAssessmentApi.getPerformancePlanUnassignedEmployeeIdList(id)
-    )
+    selectableEmployeeIds.value = new Set(await getPerformancePlanUnassignedEmployeeIdList(id))
   } finally {
     formLoading.value = false
   }
@@ -64,7 +65,7 @@ async function open(id: number) {
 defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 /** 判断员工是否允许加入当前计划 */
-function isEmployeeSelectable(employee: HrmEmployeeVO) {
+function isEmployeeSelectable(employee: HrmEmployeeRespVO) {
   return !!employee.id && selectableEmployeeIds.value.has(employee.id)
 }
 
@@ -80,7 +81,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await PerformanceAssessmentApi.addPerformancePlanEmployees({
+    await addPerformancePlanEmployees({
       planId: planId.value,
       employeeIds: formData.value.employeeIds
     })

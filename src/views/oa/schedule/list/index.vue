@@ -171,7 +171,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as ScheduleApi from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { deleteSchedule, getSchedulePage } from '@/api/oa/schedule'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { OaScheduleForm, OaScheduleDetail } from './components'
@@ -183,7 +184,7 @@ const { t } = useI18n()
 const userStore = useUserStoreWithOut()
 
 const loading = ref(true)
-const list = ref<ScheduleApi.OaScheduleVO[]>([])
+const list = ref<OaScheduleRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   includeMine: true,
@@ -201,7 +202,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await ScheduleApi.getSchedulePage(queryParams)
+    const data = await getSchedulePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -235,7 +236,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ScheduleApi.deleteSchedule(id)
+    await deleteSchedule(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -33,7 +33,7 @@ export interface MesDvRepairLineRespVO {
 
 /** 查询维修工单行分页 */
 export const getRepairLinePage = async (params: MesDvRepairLinePageReqVO) => {
-  return await request.get<PageResult<MesDvRepairLineRespVO[]>>({
+  return await request.get<PageResult<MesDvRepairLineRespVO>>({
     url: `/mes/dv/repair-line/page`,
     params
   })

@@ -30,7 +30,7 @@ export interface MesProRouteRespVO {
 
 /** 查询工艺路线分页 */
 export const getRoutePage = async (params: MesProRoutePageReqVO) => {
-  return await request.get<PageResult<MesProRouteRespVO[]>>({ url: `/mes/pro/route/page`, params })
+  return await request.get<PageResult<MesProRouteRespVO>>({ url: `/mes/pro/route/page`, params })
 }
 
 /** 查询工艺路线精简列表 */

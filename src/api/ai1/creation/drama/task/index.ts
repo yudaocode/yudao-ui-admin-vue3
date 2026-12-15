@@ -38,7 +38,7 @@ export interface AiDramaTaskRespVO {
 
 /** 查询生成任务分页：由角色形象、场景、视觉资产、镜头视频、成片的状态汇总 */
 export const getDramaTaskPage = async (params: AiDramaTaskPageReqVO) => {
-  return await request.get<PageResult<AiDramaTaskRespVO[]>>({ url: `/ai1/drama/task/page`, params })
+  return await request.get<PageResult<AiDramaTaskRespVO>>({ url: `/ai1/drama/task/page`, params })
 }
 
 /** 重新提交生成任务：只支持已失败的任务；使用上次的模型 */

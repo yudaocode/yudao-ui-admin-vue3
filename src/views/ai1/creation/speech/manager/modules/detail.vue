@@ -5,8 +5,8 @@ import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import { getSpeech } from '@/api/ai1/creation/speech'
 import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/file'
 import {
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -91,7 +91,7 @@ function stopPlay() {
         formatSpeechSpeed(detailData.speed)
       }}</el-descriptions-item>
       <el-descriptions-item label="音频大小">
-        {{ formatSpeechSize(detailData.audioSize) }}
+        {{ formatFileSize(detailData.audioSize) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
         {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}

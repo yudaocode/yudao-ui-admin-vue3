@@ -2,8 +2,8 @@
 import { SimpleFlowNode, NodeType, FieldPermissionType, START_USER_BUTTON_SETTING } from '../consts'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsPermission } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
-import * as UserApi from '@/api/system/user'
-import * as DeptApi from '@/api/system/dept'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 defineOptions({
   name: 'StartUserNodeConfig'
 })
@@ -15,8 +15,8 @@ const props = defineProps({
 })
 const startUserIds = inject<Ref<any[]>>('startUserIds') // 可发起流程的用户编号
 const startDeptIds = inject<Ref<any[]>>('startDeptIds') // 可发起流程的部门编号
-const userOptions = inject<Ref<UserApi.UserSimpleRespVO[]>>('userList')
-const deptOptions = inject<Ref<DeptApi.DeptSimpleRespVO[]>>('deptList')
+const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList')
+const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList')
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_TASK_NODE)

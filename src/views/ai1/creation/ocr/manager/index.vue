@@ -5,7 +5,7 @@ import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
 import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
 import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import OcrDetail from './modules/detail.vue'
@@ -51,14 +51,6 @@ function handleQuery() {
 function handleReset() {
   queryFormRef.value.resetFields()
   handleQuery()
-}
-
-/** 识别耗时：毫秒转秒 */
-function formatOcrDuration(duration?: number) {
-  if (duration === undefined || duration === null) {
-    return '-'
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`
 }
 
 const detailRef = ref()
@@ -183,7 +175,7 @@ onMounted(() => {
         <template #default="{ row }">{{ row.modelName || row.model || '-' }}</template>
       </el-table-column>
       <el-table-column label="耗时" align="center" prop="duration" width="100">
-        <template #default="{ row }">{{ formatOcrDuration(row.duration) }}</template>
+        <template #default="{ row }">{{ formatMsDuration(row.duration) }}</template>
       </el-table-column>
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">

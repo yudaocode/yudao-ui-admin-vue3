@@ -109,7 +109,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       noticeId: props.noticeId
-    } as unknown as MesWmSalesNoticeLineSaveReqVO
+    } as MesWmSalesNoticeLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createSalesNoticeLine(data)
       message.success(t('common.createSuccess'))

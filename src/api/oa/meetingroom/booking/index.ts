@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface MeetingRoomBookingVO {
+export interface OaMeetingRoomBookingRespVO {
   id?: number // 编号
   no?: string // 预定单号
   roomId?: number // 会议室编号
@@ -28,49 +28,70 @@ export interface MeetingRoomBookingVO {
   createTime?: Date // 创建时间
 }
 
+// 会议室预定新增/修改 Request VO
+export interface OaMeetingRoomBookingSaveReqVO {
+  id?: number // 编号
+  roomId?: number // 会议室编号
+  title?: string // 会议主题
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
+  moderatorUserId?: number // 主持人编号
+  attendeeUserIds: number[] // 参会人编号
+  reminderType?: number // 提醒方式
+  description?: string // 会议内容
+  remark?: string // 备注
+  fileUrls: string[] // 附件
+}
+
 // 查询会议室预定分页
 export const getMeetingRoomBookingPage = (params: PageParam) => {
-  return request.get({ url: '/oa/meeting-room-booking/page', params })
+  return request.get<PageResult<OaMeetingRoomBookingRespVO>>({
+    url: '/oa/meeting-room-booking/page',
+    params
+  })
 }
 
 // 查询会议室预定详情
 export const getMeetingRoomBooking = (id: number) => {
-  return request.get({ url: '/oa/meeting-room-booking/get', params: { id } })
+  return request.get<OaMeetingRoomBookingRespVO>({
+    url: '/oa/meeting-room-booking/get',
+    params: { id }
+  })
 }
 
 // 新增会议室预定
-export const createMeetingRoomBooking = (data: MeetingRoomBookingVO) => {
-  return request.post({ url: '/oa/meeting-room-booking/create', data })
+export const createMeetingRoomBooking = (data: OaMeetingRoomBookingSaveReqVO) => {
+  return request.post<number>({ url: '/oa/meeting-room-booking/create', data })
 }
 
 // 修改会议室预定
-export const updateMeetingRoomBooking = (data: MeetingRoomBookingVO) => {
-  return request.put({ url: '/oa/meeting-room-booking/update', data })
+export const updateMeetingRoomBooking = (data: OaMeetingRoomBookingSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/meeting-room-booking/update', data })
 }
 
 // 删除会议室预定
 export const deleteMeetingRoomBooking = (id: number) => {
-  return request.delete({ url: '/oa/meeting-room-booking/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/meeting-room-booking/delete', params: { id } })
 }
 
 // 提交会议室预定
 export const submitMeetingRoomBooking = (id: number) => {
-  return request.put({ url: '/oa/meeting-room-booking/submit', params: { id } })
+  return request.put<boolean>({ url: '/oa/meeting-room-booking/submit', params: { id } })
 }
 
 // 取消会议室预定
 export const cancelMeetingRoomBooking = (id: number) => {
-  return request.put({ url: '/oa/meeting-room-booking/cancel', params: { id } })
+  return request.put<boolean>({ url: '/oa/meeting-room-booking/cancel', params: { id } })
 }
 
 // 开始使用会议室预定
 export const startMeetingRoomBooking = (id: number) => {
-  return request.put({ url: '/oa/meeting-room-booking/start', params: { id } })
+  return request.put<boolean>({ url: '/oa/meeting-room-booking/start', params: { id } })
 }
 
 // 完成使用会议室预定
 export const finishMeetingRoomBooking = (id: number) => {
-  return request.put({ url: '/oa/meeting-room-booking/finish', params: { id } })
+  return request.put<boolean>({ url: '/oa/meeting-room-booking/finish', params: { id } })
 }
 
 // 查询会议室日程
@@ -79,7 +100,7 @@ export const getMeetingRoomBookingSchedule = (
   startTime: string,
   endTime: string
 ) => {
-  return request.get({
+  return request.get<OaMeetingRoomBookingRespVO[]>({
     url: '/oa/meeting-room-booking/schedule',
     params: { roomId, startTime, endTime }
   })

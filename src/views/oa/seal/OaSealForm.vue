@@ -158,7 +158,8 @@
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as SealApi from '@/api/oa/seal'
+import type { OaSealRespVO } from '@/api/oa/seal'
+import { createSeal, getSeal, updateSeal } from '@/api/oa/seal'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
@@ -171,7 +172,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<SealApi.SealVO>({ picUrl: '' })
+const formData = ref<OaSealRespVO>({ picUrl: '' })
 const formRules = reactive<FormRules>({
   deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
   name: [{ required: true, message: '印章名称不能为空', trigger: 'blur' }],
@@ -193,7 +194,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SealApi.getSeal(id)
+      formData.value = await getSeal(id)
     } finally {
       formLoading.value = false
     }
@@ -211,10 +212,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await SealApi.createSeal(formData.value)
+      await createSeal(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await SealApi.updateSeal(formData.value)
+      await updateSeal(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

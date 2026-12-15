@@ -64,7 +64,7 @@ export interface WmsItemRespVO {
 
 /** 查询商品分页 */
 export const getItemPage = async (params: WmsItemPageReqVO) => {
-  return await request.get<PageResult<WmsItemRespVO[]>>({ url: '/wms/item/page', params })
+  return await request.get<PageResult<WmsItemRespVO>>({ url: '/wms/item/page', params })
 }
 
 /** 查询商品精简列表 */

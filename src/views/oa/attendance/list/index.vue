@@ -129,7 +129,8 @@
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as AttendanceApi from '@/api/oa/attendance'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import { deleteAttendance, getAttendancePage } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaAttendanceForm from './OaAttendanceForm.vue'
 
@@ -139,7 +140,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref<AttendanceApi.OaAttendanceVO[]>([])
+const list = ref<OaAttendanceRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -155,7 +156,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceApi.getAttendancePage(queryParams)
+    const data = await getAttendancePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -187,7 +188,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AttendanceApi.deleteAttendance(id)
+    await deleteAttendance(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

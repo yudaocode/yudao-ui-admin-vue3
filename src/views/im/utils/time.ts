@@ -89,9 +89,12 @@ export function formatMergeItemTime(timestamp: number): string {
   return dayjs(timestamp).format('MM-DD HH:mm')
 }
 
-/** RTC 通话时长（秒）→ "00:06" / "1:23:45" */
-export function formatCallDuration(seconds: number | undefined): string {
-  const total = Math.max(0, Math.floor(seconds || 0))
+/** RTC 通话时长（秒）：不足 1 小时为 mm:ss（00:06），满 1 小时为 h:mm:ss（1:23:45）；为空返回空串 */
+export function formatCallDuration(seconds?: number | null): string {
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) {
+    return ''
+  }
+  const total = Math.max(0, Math.floor(seconds))
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
@@ -99,7 +102,7 @@ export function formatCallDuration(seconds: number | undefined): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`
 }
 
-/** 接通到结束的通话时长；任一时间缺失返回空串 */
+/** 接通到结束的通话时长；任一时间缺失或结束早于接通返回空串 */
 export function resolveCallDuration(
   acceptTime: Date | string | undefined,
   endTime: Date | string | undefined
@@ -108,5 +111,5 @@ export function resolveCallDuration(
     return ''
   }
   const seconds = Math.floor((new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000)
-  return seconds > 0 ? formatCallDuration(seconds) : ''
+  return seconds >= 0 ? formatCallDuration(seconds) : ''
 }

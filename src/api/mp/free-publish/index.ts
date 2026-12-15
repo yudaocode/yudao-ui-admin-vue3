@@ -35,7 +35,7 @@ export interface MpFreePublishItem {
 
 /** 查询已发布的图文分页 */
 export const getFreePublishPage = (query: MpFreePublishPageReqVO) => {
-  return request.get<PageResult<MpFreePublishItem[]>>({
+  return request.get<PageResult<MpFreePublishItem>>({
     url: '/mp/free-publish/page',
     params: query
   })

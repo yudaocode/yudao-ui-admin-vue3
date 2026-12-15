@@ -21,8 +21,8 @@ import { useValidator } from '@/hooks/web/useValidator'
 import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
-import { getPropertyList } from '@/views/mall/product/spu/components'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
+import { getPropertyList } from '@/views/mall/utils'
 
 defineOptions({ name: 'PromotionCombinationActivityForm' })
 const emit = defineEmits<{ success: [] }>()

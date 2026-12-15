@@ -115,7 +115,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdVendorSaveReqVO
+    const data = formData.value as MesMdVendorSaveReqVO
     if (formType.value === 'create') {
       await createVendor(data)
       message.success(t('common.createSuccess'))

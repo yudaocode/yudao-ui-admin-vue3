@@ -76,7 +76,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesDvMachineryTypeSaveReqVO
+    const data = formData.value as MesDvMachineryTypeSaveReqVO
     if (formType.value === 'create') {
       await createMachineryType(data)
       message.success(t('common.createSuccess'))

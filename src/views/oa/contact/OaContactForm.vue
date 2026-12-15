@@ -88,7 +88,8 @@
 <script setup lang="ts">
 import { OaContactCategorySelect } from './components'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as ContactApi from '@/api/oa/contact'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import { createContact, getContact, updateContact } from '@/api/oa/contact'
 
 defineOptions({ name: 'OaContactForm' })
 
@@ -99,7 +100,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ContactApi.OaContactVO>(createDefaultFormData())
+const formData = ref<OaContactRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '姓名不能为空', trigger: 'blur' }],
   mobile: [{ required: true, message: '手机号码不能为空', trigger: 'blur' }],
@@ -121,7 +122,7 @@ async function open(type: string, id?: number) {
   try {
     // 修改时，设置数据
     if (id) {
-      formData.value = await ContactApi.getContact(id)
+      formData.value = await getContact(id)
     }
   } finally {
     formLoading.value = false
@@ -141,10 +142,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await ContactApi.createContact(formData.value)
+      await createContact(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await ContactApi.updateContact(formData.value)
+      await updateContact(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -162,7 +163,7 @@ function resetForm() {
 }
 
 /** 创建联系人默认表单数据 */
-function createDefaultFormData(): ContactApi.OaContactVO {
+function createDefaultFormData(): OaContactRespVO {
   return {
     categoryId: undefined,
     name: '',

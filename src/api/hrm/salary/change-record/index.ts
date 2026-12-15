@@ -2,7 +2,7 @@ import request from '@/config/axios'
 import type { SalaryOptionValueVO } from '../config/option'
 
 // 员工调薪记录 VO
-export interface SalaryChangeRecordVO {
+export interface HrmSalaryChangeRecordRespVO {
   id?: number // 调薪记录编号
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
@@ -21,7 +21,7 @@ export interface SalaryChangeRecordVO {
 
 // 获得员工调薪记录
 export const getSalaryChangeRecord = async (id: number) => {
-  return await request.get<SalaryChangeRecordVO>({
+  return await request.get<HrmSalaryChangeRecordRespVO>({
     url: '/hrm/salary/change-record/get',
     params: { id }
   })
@@ -29,7 +29,7 @@ export const getSalaryChangeRecord = async (id: number) => {
 
 // 获得员工调薪记录列表
 export const getSalaryChangeRecordList = async (employeeId: number) => {
-  return await request.get<SalaryChangeRecordVO[]>({
+  return await request.get<HrmSalaryChangeRecordRespVO[]>({
     url: '/hrm/salary/change-record/list',
     params: { employeeId }
   })

@@ -70,7 +70,7 @@ async function init() {
   queryParams.accountSetId = accountSetId.value
   const [wordList, subjectList, accountingMonth] = await Promise.all([
     getSimpleVoucherWordList(accountSetId.value),
-    getSimpleSubjectList(accountSetId.value),
+    getSimpleSubjectList({ accountSetId: accountSetId.value }),
     fmsStore.loadCurrentMonth()
   ])
   voucherWords.value = wordList

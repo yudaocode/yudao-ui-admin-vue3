@@ -41,12 +41,12 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 
 defineOptions({ name: 'HrmRecruitCandidateDetailsHeader' })
 
 defineProps<{
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO
+  candidate: HrmRecruitCandidateRespVO
   loading: boolean
 }>()
 </script>

@@ -36,7 +36,7 @@ export interface MailLogRespVO {
 
 /** 查询邮件日志分页 */
 export const getMailLogPage = async (params: MailLogPageReqVO) => {
-  return await request.get<PageResult<MailLogRespVO[]>>({ url: '/system/mail-log/page', params })
+  return await request.get<PageResult<MailLogRespVO>>({ url: '/system/mail-log/page', params })
 }
 
 /** 查询邮件日志 */

@@ -71,19 +71,22 @@ async function getOrderByPickUpVerifyCodeClick() {
 /** 查询核销码对应的订单 */
 async function loadOrderByPickUpVerifyCode() {
   formLoading.value = true
-  const data = await getOrderByPickUpVerifyCode(formData.value.pickUpVerifyCode)
-  formLoading.value = false
-  if (data?.deliveryType !== DeliveryTypeEnum.PICK_UP.type) {
-    message.error('未查询到订单')
-    return
+  try {
+    const data = await getOrderByPickUpVerifyCode(formData.value.pickUpVerifyCode)
+    if (data?.deliveryType !== DeliveryTypeEnum.PICK_UP.type) {
+      message.error('未查询到订单')
+      return
+    }
+    if (data?.status !== TradeOrderStatusEnum.UNDELIVERED.status) {
+      message.error('订单不是待核销状态')
+      return
+    }
+    orderDetails.value = data
+    // 显示详情对话框
+    detailDialogVisible.value = true
+  } finally {
+    formLoading.value = false
   }
-  if (data?.status !== TradeOrderStatusEnum.UNDELIVERED.status) {
-    message.error('订单不是待核销状态')
-    return
-  }
-  orderDetails.value = data
-  // 显示详情对话框
-  detailDialogVisible.value = true
 }
 
 defineExpose({ open })

@@ -53,7 +53,7 @@ export interface AjDocumentImportRespVO {
 
 /** 查询数据报表分页 */
 export const getDocumentPage = async (params: AjReportPageReqVO) => {
-  return await request.get<PageResult<AjReportRespVO[]>>({
+  return await request.get<PageResult<AjReportRespVO>>({
     url: '/report/aj/document/page',
     params
   })

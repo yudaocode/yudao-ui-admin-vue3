@@ -259,7 +259,13 @@
 <script setup lang="ts">
 import { DeptSelect } from '@/views/system/dept/components'
 import { OaSealSelect } from '../components'
-import * as SealApplyApi from '@/api/oa/seal/apply'
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import {
+  cancelSealApply,
+  deleteSealApply,
+  getSealApplyPage,
+  submitSealApply
+} from '@/api/oa/seal/apply'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -272,7 +278,7 @@ const message = useMessage()
 const router = useRouter()
 
 const loading = ref(false)
-const list = ref<SealApplyApi.SealApplyVO[]>([])
+const list = ref<OaSealApplyRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -296,7 +302,7 @@ const detailRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await SealApplyApi.getSealApplyPage(queryParams)
+    const data = await getSealApplyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -327,7 +333,7 @@ function openDetail(id: number) {
 }
 
 /** 查看审批进度操作 */
-function handleProcessDetail(row: SealApplyApi.SealApplyVO) {
+function handleProcessDetail(row: OaSealApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId }
@@ -340,7 +346,7 @@ async function handleSubmit(id: number) {
     // 提交的二次确认
     await message.confirm('确认提交用印申请？')
     // 发起提交
-    await SealApplyApi.submitSealApply(id)
+    await submitSealApply(id)
     message.success('提交成功')
     // 刷新列表
     await getList()
@@ -353,7 +359,7 @@ async function handleCancel(id: number) {
     // 撤销的二次确认
     await message.confirm('确认撤销用印申请？')
     // 发起撤销
-    await SealApplyApi.cancelSealApply(id)
+    await cancelSealApply(id)
     message.success('撤销成功')
     // 刷新列表
     await getList()
@@ -366,7 +372,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.confirm('确认删除用印申请？')
     // 发起删除
-    await SealApplyApi.deleteSealApply(id)
+    await deleteSealApply(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

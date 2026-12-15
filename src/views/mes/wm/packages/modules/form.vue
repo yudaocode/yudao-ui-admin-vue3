@@ -93,7 +93,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesWmPackageSaveReqVO
+    const data = formData.value as MesWmPackageSaveReqVO
     if (formType.value === 'create') {
       const res = await createPackage(data)
       message.success('新增成功')
@@ -122,7 +122,7 @@ async function handleFinish() {
     // 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
       await formRef.value!.validate()
-      const data = formData.value as unknown as MesWmPackageSaveReqVO
+      const data = formData.value as MesWmPackageSaveReqVO
       await updatePackage(data)
     }
     await finishPackage(formData.value.id!)

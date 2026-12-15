@@ -64,7 +64,7 @@ export interface ProductCommentReplyReqVO {
 
 /** 查询商品评价分页 */
 export const getCommentPage = async (params: ProductCommentPageReqVO) => {
-  return await request.get<PageResult<ProductCommentRespVO[]>>({
+  return await request.get<PageResult<ProductCommentRespVO>>({
     url: '/product/comment/page',
     params
   })

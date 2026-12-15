@@ -50,7 +50,7 @@ export const clearMemoryMy = async (agentId: number) => {
 
 /** 查询长期记忆分页 */
 export const getMemoryPage = async (params: AiAgentMemoryPageReqVO) => {
-  return await request.get<PageResult<AiAgentMemoryRespVO[]>>({
+  return await request.get<PageResult<AiAgentMemoryRespVO>>({
     url: '/ai1/agent/memory/page',
     params
   })

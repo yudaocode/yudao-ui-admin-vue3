@@ -55,7 +55,7 @@ export interface MesMdItemImportRespVO {
 
 /** 查询物料产品分页 */
 export const getItemPage = async (params: MesMdItemPageReqVO) => {
-  return await request.get<PageResult<MesMdItemRespVO[]>>({ url: `/mes/md/item/page`, params })
+  return await request.get<PageResult<MesMdItemRespVO>>({ url: `/mes/md/item/page`, params })
 }
 
 /** 查询物料产品 */

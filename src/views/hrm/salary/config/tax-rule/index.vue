@@ -89,7 +89,8 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@/utils/constants'
-import * as SalaryTaxRuleApi from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import { deleteSalaryTaxRule, getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
 import SalaryTaxRuleForm from './SalaryTaxRuleForm.vue'
 
 defineOptions({ name: 'HrmSalaryTaxRule' })
@@ -97,14 +98,14 @@ defineOptions({ name: 'HrmSalaryTaxRule' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(false) // 列表加载中
-const list = ref<SalaryTaxRuleApi.SalaryTaxRuleVO[]>([]) // 计税规则列表
+const list = ref<HrmSalaryTaxRuleRespVO[]>([]) // 计税规则列表
 const formRef = ref<InstanceType<typeof SalaryTaxRuleForm>>() // 计税规则表单
 
 /** 查询计税规则列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await SalaryTaxRuleApi.getSalaryTaxRuleList()
+    list.value = await getSalaryTaxRuleList()
   } finally {
     loading.value = false
   }
@@ -124,7 +125,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SalaryTaxRuleApi.deleteSalaryTaxRule(id)
+    await deleteSalaryTaxRule(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

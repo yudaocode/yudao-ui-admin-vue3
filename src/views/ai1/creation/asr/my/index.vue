@@ -12,7 +12,7 @@ import { getSimpleModelList } from '@/api/ai1/model'
 import { useUpload } from '@/components/upload/use-upload'
 import { DICT_TYPE, AiAsrStatusEnum, AiModelTypeEnum } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/date'
+import { formatDate, formatMsDuration } from '@/utils/date'
 import { convertToWav, getAsrMaxSeconds, startWavRecorder, WavRecorder } from '@/views/ai1/utils'
 
 import AsrHistoryDrawer from './modules/history-drawer.vue'
@@ -75,8 +75,8 @@ const resultMeta = computed(() => {
   if (!current) {
     return ''
   }
-  const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
-  return `${current.modelName || ''}${duration}`
+  const duration = formatMsDuration(current.duration)
+  return `${current.modelName || ''}${duration ? ` · ${duration}` : ''}`
 }) // 结果说明：识别模型、耗时
 /** 释放本地预览地址 */
 function revokeObjectUrl() {

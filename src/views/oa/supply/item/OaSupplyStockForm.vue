@@ -29,14 +29,15 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyItemApi from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { stockInSupplyItem } from '@/api/oa/supply/item'
 
 defineOptions({ name: 'OaSupplyStockForm' })
 
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
-const item = ref<SupplyItemApi.SupplyItemVO>({}) // 入库物品
+const item = ref<OaSupplyItemRespVO>({}) // 入库物品
 const formData = ref({ quantity: undefined as number | undefined }) // 表单数据
 const formRules = reactive({
   quantity: [{ required: true, message: '入库数量不能为空', trigger: 'blur' }]
@@ -44,7 +45,7 @@ const formRules = reactive({
 const formRef = ref() // 表单引用
 
 /** 打开弹窗 */
-function open(row: SupplyItemApi.SupplyItemVO) {
+function open(row: OaSupplyItemRespVO) {
   item.value = row
   formData.value = { quantity: undefined }
   formRef.value?.resetFields()
@@ -59,7 +60,7 @@ async function submitForm() {
   await formRef.value.validate()
   formLoading.value = true
   try {
-    await SupplyItemApi.stockInSupplyItem(item.value.id!, formData.value.quantity!)
+    await stockInSupplyItem(item.value.id!, formData.value.quantity!)
     message.success('入库成功')
     dialogVisible.value = false
     emit('success')

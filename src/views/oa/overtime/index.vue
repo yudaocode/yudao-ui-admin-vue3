@@ -127,7 +127,8 @@
 </template>
 
 <script setup lang="ts">
-import * as OvertimeApplyApi from '@/api/oa/overtime'
+import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
+import { getOvertimeApplyPage, submitOvertimeApply } from '@/api/oa/overtime'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -140,7 +141,7 @@ const router = useRouter() // 路由
 const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表的加载中
-const list = ref<OvertimeApplyApi.OvertimeApplyVO[]>([]) // 列表的数据
+const list = ref<OaOvertimeApplyRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总条数
 const queryParams = reactive({
   pageNo: 1,
@@ -156,7 +157,7 @@ const detailRef = ref() // 详情 Ref
 async function getList() {
   loading.value = true
   try {
-    const data = await OvertimeApplyApi.getOvertimeApplyPage(queryParams)
+    const data = await getOvertimeApplyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -202,7 +203,7 @@ async function handleSubmit(id: number) {
     // 提交二次确认
     await message.confirm('确认提交申请？')
     // 发起审批
-    await OvertimeApplyApi.submitOvertimeApply(id, {})
+    await submitOvertimeApply(id, {})
     message.success('提交成功')
     // 刷新列表
     await getList()

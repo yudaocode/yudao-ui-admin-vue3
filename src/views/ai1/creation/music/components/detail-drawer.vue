@@ -7,8 +7,8 @@ import { useClipboard } from '@vueuse/core'
 import { getMusicDetail } from '@/api/ai1/creation/music'
 import { DICT_TYPE, AiMusicGenerateModeEnum, AiMusicStatusEnum } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/date'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
+import { formatDate, formatSeconds } from '@/utils/date'
+import { getMusicTitle } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicDetailDrawer' })
 
@@ -33,7 +33,7 @@ const sourceText = computed(() => {
   }
   const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode) || '-'
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    const start = formatMusicDuration(item.extendSeconds)
+    const start = formatSeconds(item.extendSeconds)
     return `${mode} · 续写自 #${item.refMusicId}，从 ${start} 起`
   }
   if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
@@ -103,7 +103,7 @@ async function copyLink() {
             <div class="mt-8px text-13px">{{ detailData.userNickname || '' }}</div>
             <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
               {{ formatDate(detailData.createTime, 'YYYY-MM-DD HH:mm') }} · {{ detailData.model }} ·
-              {{ formatMusicDuration(detailData.duration) }}
+              {{ formatSeconds(detailData.duration) }}
             </div>
             <div class="mt-10px flex flex-wrap gap-8px">
               <el-button

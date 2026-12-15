@@ -35,7 +35,7 @@ export interface JobRespVO {
 
 /** 查询定时任务分页 */
 export const getJobPage = async (params: JobPageReqVO) => {
-  return await request.get<PageResult<JobRespVO[]>>({ url: '/infra/job/page', params })
+  return await request.get<PageResult<JobRespVO>>({ url: '/infra/job/page', params })
 }
 
 /** 查询定时任务 */

@@ -37,5 +37,5 @@ export interface WmsItemSkuRespVO {
 
 /** 查询商品 SKU 分页 */
 export const getItemSkuPage = async (params: WmsItemSkuPageReqVO) => {
-  return await request.get<PageResult<WmsItemSkuRespVO[]>>({ url: '/wms/item-sku/page', params })
+  return await request.get<PageResult<WmsItemSkuRespVO>>({ url: '/wms/item-sku/page', params })
 }

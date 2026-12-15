@@ -2,10 +2,10 @@
 import type { AiUsageReqVO, AiUsageSummaryRespVO } from '@/api/ai1/usage'
 
 import { getUsageSummary } from '@/api/ai1/usage'
+import { formatMsDuration } from '@/utils/date'
 import {
   formatUsageCacheCoverage,
   formatUsageCount,
-  formatUsageDuration,
   formatUsageRate,
   formatUsageTokens
 } from '@/views/ai1/utils'
@@ -64,7 +64,7 @@ const cards = computed<{ label: string; value: string; tip: string; description:
     },
     {
       label: '成功平均响应',
-      value: formatUsageDuration(s?.avgDuration),
+      value: formatMsDuration(s?.avgDuration),
       tip: '仅统计成功请求耗时',
       description: '只取成功请求的平均耗时'
     },

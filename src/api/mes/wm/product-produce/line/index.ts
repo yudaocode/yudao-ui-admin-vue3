@@ -27,7 +27,7 @@ export interface MesWmProductProduceLineRespVO {
 
 /** 查询生产入库单行分页 */
 export const getProductProduceLinePage = async (params: MesWmProductProduceLinePageReqVO) => {
-  return request.get<PageResult<MesWmProductProduceLineRespVO[]>>({
+  return request.get<PageResult<MesWmProductProduceLineRespVO>>({
     url: '/mes/wm/product-produce-line/page',
     params
   })

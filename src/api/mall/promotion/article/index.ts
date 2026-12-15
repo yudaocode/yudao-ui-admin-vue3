@@ -48,7 +48,7 @@ export interface ArticleSaveReqVO {
 
 /** 查询文章分页 */
 export const getArticlePage = async (params: ArticlePageReqVO) => {
-  return await request.get<PageResult<ArticleRespVO[]>>({ url: '/promotion/article/page', params })
+  return await request.get<PageResult<ArticleRespVO>>({ url: '/promotion/article/page', params })
 }
 
 /** 查询文章 */

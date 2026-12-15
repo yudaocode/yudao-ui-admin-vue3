@@ -4,7 +4,7 @@ import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 
 import { getAsr } from '@/api/ai1/creation/asr'
 import { DICT_TYPE, AiAsrStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 
 defineOptions({ name: 'AiAsrDetail' })
 
@@ -33,14 +33,6 @@ async function open(id: number) {
   }
 }
 
-/** 识别耗时：毫秒转秒 */
-function formatAsrDuration(duration?: number) {
-  if (duration === undefined || duration === null) {
-    return '-'
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`
-}
-
 defineExpose({ open })
 </script>
 
@@ -67,7 +59,7 @@ defineExpose({ open })
         {{ detailData.modelName || detailData.model || '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="耗时">
-        {{ formatAsrDuration(detailData.duration) }}
+        {{ formatMsDuration(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
         {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}

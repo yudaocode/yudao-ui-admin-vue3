@@ -41,9 +41,11 @@
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as EmployeeApi from '@/api/hrm/employee'
-import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
-import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { getEmployee } from '@/api/hrm/employee'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import EmployeeDetailsHeader from '@/views/hrm/employee/detail/EmployeeDetailsHeader.vue'
 import SalaryEmployeeInfoForm from '../SalaryEmployeeInfoForm.vue'
 import SalaryChangeRecordList from './SalaryChangeRecordList.vue'
@@ -57,8 +59,8 @@ const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
 const id = parseId(route.params.id) as number // 员工编号
 const loading = ref(false) // 详情加载中
-const employee = ref<EmployeeApi.HrmEmployeeVO>({} as EmployeeApi.HrmEmployeeVO) // 员工档案
-const salaryEmployee = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoVO>({}) // 薪资档案
+const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO) // 员工档案
+const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({}) // 薪资档案
 const activeTab = ref('salaryEmployee') // 当前页签
 const employeeInfoFormRef = ref<InstanceType<typeof SalaryEmployeeInfoForm>>() // 定薪/调薪表单
 const changeRecordListRef = ref<InstanceType<typeof SalaryChangeRecordList>>() // 定薪/调薪记录
@@ -74,8 +76,8 @@ async function getData() {
   loading.value = true
   try {
     const [employeeData, salaryEmployeeData] = await Promise.all([
-      EmployeeApi.getEmployee(id),
-      SalaryEmployeeInfoApi.getSalaryEmployeeInfo(id)
+      getEmployee(id),
+      getSalaryEmployeeInfo(id)
     ])
     if (!employeeData) {
       message.warning('员工档案不存在')
@@ -90,7 +92,7 @@ async function getData() {
 }
 
 /** 打开定薪/调薪表单 */
-function openSetSalary(record?: SalaryChangeRecordApi.SalaryChangeRecordVO) {
+function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
   employeeInfoFormRef.value?.open(id, record?.id)
 }
 

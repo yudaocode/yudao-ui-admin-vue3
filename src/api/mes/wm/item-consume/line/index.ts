@@ -23,7 +23,7 @@ export interface MesWmItemConsumeLineRespVO {
 
 /** 按报工编号查询物料消耗记录行分页 */
 export const getItemConsumeLinePage = async (params: MesWmItemConsumeLinePageReqVO) => {
-  return request.get<PageResult<MesWmItemConsumeLineRespVO[]>>({
+  return request.get<PageResult<MesWmItemConsumeLineRespVO>>({
     url: '/mes/wm/item-consume-line/page',
     params
   })

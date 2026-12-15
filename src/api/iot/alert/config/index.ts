@@ -41,7 +41,7 @@ export interface IotAlertConfigRespVO {
 
 /** 查询告警配置分页 */
 export const getAlertConfigPage = async (params: IotAlertConfigPageReqVO) => {
-  return await request.get<PageResult<IotAlertConfigRespVO[]>>({
+  return await request.get<PageResult<IotAlertConfigRespVO>>({
     url: `/iot/alert-config/page`,
     params
   })

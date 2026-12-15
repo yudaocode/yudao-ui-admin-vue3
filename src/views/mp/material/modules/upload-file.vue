@@ -3,7 +3,10 @@ import type { UploadProps, UploadUserFile } from 'element-plus'
 
 import type { UploadData } from './upload'
 
-import { HEADERS, UPLOAD_URL, UploadType, beforeImageUpload, beforeVoiceUpload } from './upload'
+import { uploadPermanentMaterial } from '@/api/mp/material'
+import { createUploadRequest } from '@/components/upload/use-upload'
+
+import { UploadType, beforeImageUpload, beforeVoiceUpload } from './upload'
 
 const props = defineProps<{ type: UploadType }>()
 const emit = defineEmits<{ uploaded: [] }>()
@@ -23,13 +26,13 @@ const uploadData: UploadData = reactive({
 
 const onBeforeUpload = props.type === UploadType.Image ? beforeImageUpload : beforeVoiceUpload // 上传前检查
 
-/** 上传成功处理 */
-const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
-  if (res.code !== 0) {
-    message.alertError('上传出错：' + res.msg)
-    return false
-  }
+/** 上传素材 */
+const uploadRequest = createUploadRequest((file, onUploadProgress) =>
+  uploadPermanentMaterial({ ...uploadData, file }, onUploadProgress)
+)
 
+/** 上传成功处理 */
+const onUploadSuccess: UploadProps['onSuccess'] = () => {
   // 清空上传时的各种数据
   fileList.value = []
   uploadData.title = ''
@@ -38,22 +41,14 @@ const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
   message.notifySuccess('上传成功')
   emit('uploaded')
 }
-
-/** 上传失败处理 */
-function onUploadError(err: Error) {
-  message.error('上传失败: ' + err.message)
-}
 </script>
 
 <template>
   <el-upload
-    :action="UPLOAD_URL"
-    :headers="HEADERS"
+    :http-request="uploadRequest"
     multiple
     :limit="1"
     :file-list="fileList"
-    :data="uploadData"
-    :on-error="onUploadError"
     :before-upload="onBeforeUpload"
     :on-success="onUploadSuccess"
   >

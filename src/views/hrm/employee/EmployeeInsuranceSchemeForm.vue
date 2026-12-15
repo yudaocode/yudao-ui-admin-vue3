@@ -21,7 +21,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as InsuranceEmployeeInfoApi from '@/api/hrm/insurance/employee-info'
+import { updateEmployeeScheme } from '@/api/hrm/insurance/employee-info'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 import { useBatchOperation } from '@/views/hrm/utils'
 
@@ -63,9 +63,7 @@ async function submitForm() {
   try {
     const schemeId = formData.value.schemeId as number
     const success = await executeBatch(
-      employeeIds.value.map((employeeId) =>
-        InsuranceEmployeeInfoApi.updateEmployeeScheme(employeeId, schemeId)
-      )
+      employeeIds.value.map((employeeId) => updateEmployeeScheme(employeeId, schemeId))
     )
     if (success) {
       dialogVisible.value = false

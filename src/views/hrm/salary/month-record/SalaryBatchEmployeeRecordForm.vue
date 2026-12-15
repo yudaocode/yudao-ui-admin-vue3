@@ -48,15 +48,19 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
-import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import {
+  getSalaryMonthEmployeeRecordList,
+  updateSalaryMonthEmployeeRecordList
+} from '@/api/hrm/salary/month-record/employee'
 import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@/utils/constants'
 import {
   getSalaryLeafOptions,
   getSalaryOptionNumberValue,
   updateSalaryOptionValue
 } from '@/views/hrm/utils'
-import type { SalaryOptionVO } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' })
 
@@ -66,12 +70,12 @@ const { t } = useI18n() // 国际化
 const loading = ref(false) // 数据加载中
 const edited = ref(false) // 是否存在未保存修改
 const editedEmployeeIdSet = ref<Set<number>>(new Set()) // 已修改员工编号
-const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([]) // 员工工资列表
-const editableOptions = ref<SalaryOptionVO[]>([]) // 可编辑薪资项
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工工资列表
+const editableOptions = ref<HrmSalaryOptionRespVO[]>([]) // 可编辑薪资项
 
 /** 打开弹窗 */
 async function open(
-  record: SalaryMonthRecordApi.SalaryMonthRecordVO,
+  record: HrmSalaryMonthRecordRespVO,
   queryParams: {
     employeeChangeType?: number
     employeeName?: string
@@ -86,7 +90,7 @@ async function open(
   loading.value = true
   try {
     // 批量编辑按当前筛选条件取全量数据，不复用主表的分页参数
-    const employeeRecords = await SalaryMonthEmployeeRecordApi.getSalaryMonthEmployeeRecordList({
+    const employeeRecords = await getSalaryMonthEmployeeRecordList({
       employeeChangeType: queryParams.employeeChangeType,
       employeeName: queryParams.employeeName,
       jobNumber: queryParams.jobNumber,
@@ -109,7 +113,7 @@ const emit = defineEmits(['success']) // 定义 success 事件
 
 /** 更新员工指定薪资项金额 */
 function handleOptionUpdate(
-  record: SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO,
+  record: HrmSalaryMonthEmployeeRecordRespVO,
   optionCode: number,
   value: number | null | undefined
 ) {
@@ -158,7 +162,7 @@ async function submitForm() {
   // 提交请求
   loading.value = true
   try {
-    await SalaryMonthEmployeeRecordApi.updateSalaryMonthEmployeeRecordList(
+    await updateSalaryMonthEmployeeRecordList(
       list.value
         .filter((item) => item.id && editedEmployeeIdSet.value.has(item.id))
         .map((item) => ({

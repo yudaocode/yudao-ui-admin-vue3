@@ -133,7 +133,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesWmStockTakingTaskSaveReqVO
+    const data = formData.value as MesWmStockTakingTaskSaveReqVO
     if (formType.value === 'create') {
       const res = await createStockTaking(data)
       message.success(t('common.createSuccess'))
@@ -161,7 +161,7 @@ async function handleSubmit() {
     formLoading.value = true
     // 1. 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesWmStockTakingTaskSaveReqVO
+      const data = formData.value as MesWmStockTakingTaskSaveReqVO
       await updateStockTaking(data)
     }
     // 2. 提交任务

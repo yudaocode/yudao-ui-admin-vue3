@@ -82,7 +82,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesWmStockTakingPlanSaveReqVO
+    const data = formData.value as MesWmStockTakingPlanSaveReqVO
     if (formType.value === 'create') {
       const res = await createStockTakingPlan(data)
       message.success(t('common.createSuccess'))

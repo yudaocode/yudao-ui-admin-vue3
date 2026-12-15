@@ -171,7 +171,18 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformancePlanStatus
 } from '@/utils/constants'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceAssessmentStageRespVO,
+  HrmPerformanceProcessRecordRespVO
+} from '@/api/hrm/performance/assessment'
+import {
+  getPerformanceAssessment,
+  getPerformanceAssessmentArchive,
+  getPerformanceAssessmentArchiveProcessRecordList,
+  getPerformanceAssessmentProcessRecordList
+} from '@/api/hrm/performance/assessment'
 import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 import { PerformanceProcessRecordTimeline } from '../components'
 
@@ -202,8 +213,8 @@ const planId = parseId(route.query.planId)
 const archived = route.query.archived === 'true'
 const loading = ref(false)
 const recordLoading = ref(false)
-const detail = ref<PerformanceAssessmentApi.PerformanceAssessmentVO>({})
-const processRecordList = ref<PerformanceAssessmentApi.PerformanceProcessRecordVO[]>([])
+const detail = ref<HrmPerformanceAssessmentRespVO>({})
+const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([])
 const activeTab = ref('score')
 const stageList = computed(() =>
   [...(detail.value.stages || [])].sort((first, second) => (first.sort || 0) - (second.sort || 0))
@@ -255,12 +266,12 @@ async function getDetail() {
   try {
     const [assessment, records] = archived
       ? await Promise.all([
-          PerformanceAssessmentApi.getPerformanceAssessmentArchive(assessmentId),
-          PerformanceAssessmentApi.getPerformanceAssessmentArchiveProcessRecordList(assessmentId)
+          getPerformanceAssessmentArchive(assessmentId),
+          getPerformanceAssessmentArchiveProcessRecordList(assessmentId)
         ])
       : await Promise.all([
-          PerformanceAssessmentApi.getPerformanceAssessment(assessmentId),
-          PerformanceAssessmentApi.getPerformanceAssessmentProcessRecordList(assessmentId)
+          getPerformanceAssessment(assessmentId),
+          getPerformanceAssessmentProcessRecordList(assessmentId)
         ])
     detail.value = assessment
     processRecordList.value = records
@@ -271,9 +282,7 @@ async function getDetail() {
 }
 
 /** 构建指标评分明细 */
-function buildQuotaScoreRows(
-  quota: PerformanceAssessmentApi.PerformanceAssessmentQuotaVO
-): PerformanceScoreRow[] {
+function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO): PerformanceScoreRow[] {
   const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
     stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id)
   )
@@ -288,8 +297,8 @@ function buildQuotaScoreRows(
 
 /** 构建一行指标评分 */
 function buildScoreRow(
-  quota: PerformanceAssessmentApi.PerformanceAssessmentQuotaVO,
-  stage?: PerformanceAssessmentApi.PerformanceAssessmentStageVO,
+  quota: HrmPerformanceAssessmentQuotaRespVO,
+  stage?: HrmPerformanceAssessmentStageRespVO,
   score?: number,
   comment?: string
 ): PerformanceScoreRow {

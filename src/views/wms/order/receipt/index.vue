@@ -133,7 +133,7 @@ function getReceiptOrderDeleteTip(status?: number) {
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getReceiptOrderPage(queryParams as unknown as WmsReceiptOrderPageReqVO)
+    const data = await getReceiptOrderPage(queryParams as WmsReceiptOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -214,7 +214,7 @@ async function handleExport() {
     await message.exportConfirm()
     exportLoading.value = true
     // 发起导出
-    const data = await exportReceiptOrder(queryParams as unknown as WmsReceiptOrderPageReqVO)
+    const data = await exportReceiptOrder(queryParams as WmsReceiptOrderPageReqVO)
     download.excel(data, '入库单.xls')
   } catch {
   } finally {

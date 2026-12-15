@@ -166,7 +166,8 @@ import type { FormRules } from 'element-plus'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import * as VehicleApi from '@/api/oa/vehicle'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
 
 defineOptions({ name: 'OaVehicleForm' })
 
@@ -176,7 +177,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<VehicleApi.VehicleVO>({ picUrl: '' })
+const formData = ref<OaVehicleRespVO>({ picUrl: '' })
 
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
@@ -199,7 +200,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await VehicleApi.getVehicle(id)
+      formData.value = await getVehicle(id)
     } finally {
       formLoading.value = false
     }
@@ -217,10 +218,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await VehicleApi.createVehicle(formData.value)
+      await createVehicle(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await VehicleApi.updateVehicle(formData.value)
+      await updateVehicle(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

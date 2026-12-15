@@ -6,8 +6,8 @@ import { deleteSpeech, getSpeechPage } from '@/api/ai1/creation/speech'
 import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { formatFileSize } from '@/utils/file'
 import {
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -188,7 +188,7 @@ onMounted(() => {
         <template #default="{ row }">{{ formatSpeechSpeed(row.speed) }}</template>
       </el-table-column>
       <el-table-column label="音频大小" align="center" prop="audioSize" width="100">
-        <template #default="{ row }">{{ formatSpeechSize(row.audioSize) }}</template>
+        <template #default="{ row }">{{ formatFileSize(row.audioSize) }}</template>
       </el-table-column>
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">

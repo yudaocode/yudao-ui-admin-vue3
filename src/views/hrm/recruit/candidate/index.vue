@@ -448,8 +448,17 @@ import {
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
+import type {
+  HrmRecruitCandidateRespVO,
+  HrmRecruitStatusCountRespVO
+} from '@/api/hrm/recruit/candidate'
+import {
+  deleteRecruitCandidate,
+  getRecruitCandidatePage,
+  getRecruitCandidateStatusCount,
+  updateRecruitCandidateStatus
+} from '@/api/hrm/recruit/candidate'
+import { getRecruitInterview } from '@/api/hrm/recruit/interview'
 import { UserSelect } from '@/views/system/user/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import EmployeeForm from '@/views/hrm/employee/EmployeeForm.vue'
@@ -474,8 +483,8 @@ const route = useRoute()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<RecruitCandidateApi.HrmRecruitCandidateVO[]>([])
-const statusCounts = ref<RecruitCandidateApi.HrmRecruitCandidateStatusCountVO[]>([])
+const list = ref<HrmRecruitCandidateRespVO[]>([])
+const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([])
 const activeStatus = ref('all')
 const showMoreQuery = ref(false)
 const selectedIds = ref<number[]>([])
@@ -590,7 +599,7 @@ const hasBatchOperations = computed(
 async function getList() {
   loading.value = true
   try {
-    const data = await RecruitCandidateApi.getRecruitCandidatePage(queryParams)
+    const data = await getRecruitCandidatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -600,7 +609,7 @@ async function getList() {
 
 /** 查询候选人状态统计 */
 async function getStatusCounts() {
-  statusCounts.value = await RecruitCandidateApi.getRecruitCandidateStatusCount(queryParams)
+  statusCounts.value = await getRecruitCandidateStatusCount(queryParams)
 }
 
 /** 刷新列表和状态统计 */
@@ -641,7 +650,7 @@ function isCandidateSelectable() {
 }
 
 /** 表格选中项变化 */
-function handleSelectionChange(rows: RecruitCandidateApi.HrmRecruitCandidateVO[]) {
+function handleSelectionChange(rows: HrmRecruitCandidateRespVO[]) {
   selectedIds.value = rows.map((row) => row.id!)
 }
 
@@ -682,30 +691,30 @@ function openBatchInterview() {
 const interviewResultFormRef = ref<InstanceType<typeof RecruitInterviewResultForm>>()
 
 /** 登记面试结果 */
-async function openInterviewResult(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+async function openInterviewResult(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.interviewId) {
     message.warning('请先安排面试')
     return
   }
-  const interview = await RecruitInterviewApi.getRecruitInterview(candidate.interviewId)
+  const interview = await getRecruitInterview(candidate.interviewId)
   interviewResultFormRef.value?.open(interview)
 }
 
 /** 更改面试安排 */
-async function openInterviewChange(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+async function openInterviewChange(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id || !candidate.interviewId) {
     return
   }
-  const interview = await RecruitInterviewApi.getRecruitInterview(candidate.interviewId)
+  const interview = await getRecruitInterview(candidate.interviewId)
   interviewFormRef.value?.open('update', candidate.id, interview)
 }
 
 /** 取消面试 */
-async function openInterviewCancel(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+async function openInterviewCancel(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.interviewId) {
     return
   }
-  const interview = await RecruitInterviewApi.getRecruitInterview(candidate.interviewId)
+  const interview = await getRecruitInterview(candidate.interviewId)
   interviewResultFormRef.value?.open(interview, HrmRecruitInterviewResult.CANCELED)
 }
 
@@ -736,7 +745,7 @@ function openBatchChannelForm() {
 const eliminateFormRef = ref<InstanceType<typeof RecruitCandidateEliminateForm>>()
 
 /** 淘汰操作 */
-function openEliminateForm(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+function openEliminateForm(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id) {
     return
   }
@@ -749,7 +758,7 @@ function openBatchEliminateForm() {
 }
 
 /** 候选人转员工 */
-function openEntryForm(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+function openEntryForm(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id) {
     return
   }
@@ -787,7 +796,7 @@ function openCleanForm() {
 
 /** 获得候选人的主操作 */
 function getPrimaryAction(
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO
+  candidate: HrmRecruitCandidateRespVO
 ): { command: string; label: string } | undefined {
   // 重新安排已取消的当前轮次面试
   if (
@@ -837,10 +846,7 @@ function getPrimaryAction(
 }
 
 /** 候选人的主操作 */
-async function handlePrimaryAction(
-  command: string,
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO
-) {
+async function handlePrimaryAction(command: string, candidate: HrmRecruitCandidateRespVO) {
   // 登记结果
   if (command === 'interview-result') {
     await openInterviewResult(candidate)
@@ -868,7 +874,7 @@ async function handlePrimaryAction(
 }
 
 /** 获得候选人的更多操作 */
-function getMoreActions(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+function getMoreActions(candidate: HrmRecruitCandidateRespVO) {
   const actions: Array<{ command: string; label: string }> = []
   if (
     checkPermi(['hrm:recruit:interview:update']) &&
@@ -914,7 +920,7 @@ function getMoreActions(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
 }
 
 /** 获得候选人的操作 */
-function getCandidateActions(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+function getCandidateActions(candidate: HrmRecruitCandidateRespVO) {
   return {
     primary: getPrimaryAction(candidate),
     more: getMoreActions(candidate)
@@ -922,10 +928,7 @@ function getCandidateActions(candidate: RecruitCandidateApi.HrmRecruitCandidateV
 }
 
 /** 候选人的更多操作 */
-async function handleMoreCommand(
-  command: string,
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO
-) {
+async function handleMoreCommand(command: string, candidate: HrmRecruitCandidateRespVO) {
   // 初选通过
   if (command === 'primary-pass') {
     await handleStatus(candidate, HrmRecruitCandidateStatus.PRIMARY_PASS)
@@ -969,19 +972,19 @@ async function handleMoreCommand(
 
 /** 修改候选人状态 */
 async function handleStatus(
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO,
+  candidate: HrmRecruitCandidateRespVO,
   status: HrmRecruitCandidateStatusValue
 ) {
   if (!candidate.id) {
     return
   }
-  await RecruitCandidateApi.updateRecruitCandidateStatus({ id: candidate.id, status })
+  await updateRecruitCandidateStatus({ id: candidate.id, status })
   message.success(t('common.updateSuccess'))
   await refreshList()
 }
 
 /** 确认入职 */
-async function handleConfirmEntry(candidate: RecruitCandidateApi.HrmRecruitCandidateVO) {
+async function handleConfirmEntry(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.employeeId) {
     return
   }
@@ -997,7 +1000,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await RecruitCandidateApi.deleteRecruitCandidate(id)
+    await deleteRecruitCandidate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await refreshList()
@@ -1012,9 +1015,7 @@ async function handleBatchDelete() {
   try {
     // 删除的二次确认
     await message.confirm(`确认删除选中的 ${selectedIds.value.length} 位候选人吗？`)
-    const hasSuccess = await executeBatch(
-      selectedIds.value.map((id) => RecruitCandidateApi.deleteRecruitCandidate(id))
-    )
+    const hasSuccess = await executeBatch(selectedIds.value.map((id) => deleteRecruitCandidate(id)))
     if (!hasSuccess) {
       return
     }

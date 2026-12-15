@@ -65,7 +65,11 @@
 import dayjs from 'dayjs'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
-import * as AttendanceStatisticsApi from '@/api/hrm/portal/attendance/statistics'
+import type { HrmAttendanceMonthDetailRespVO } from '@/api/hrm/portal/attendance/statistics'
+import {
+  exportAttendanceMonthDetail,
+  getAttendanceMonthDetail
+} from '@/api/hrm/portal/attendance/statistics'
 import { checkHrmPortalAccess, formatHrmDays } from '@/views/hrm/utils'
 import AttendanceCalendar from './AttendanceCalendar.vue'
 import AttendanceLeaveList from './AttendanceLeaveList.vue'
@@ -83,11 +87,11 @@ const selectedMonth = ref(
     : new Date()
 )
 const calendarDate = ref(selectedMonth.value) // 日历日期
-const monthDetail = ref<AttendanceStatisticsApi.AttendanceMonthDetailVO>() // 月度考勤详情
+const monthDetail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
 const leaveListRef = ref<InstanceType<typeof AttendanceLeaveList>>() // 请假列表 Ref
 const attendanceCycle = computed(() => {
   const month = dayjs(selectedMonth.value)
-  return `${formatDate(month, 'MM')}月01日~${formatDate(month, 'MM')}月${formatDate(
+  return `${formatDate(month, 'MM')}月01日 至 ${formatDate(month, 'MM')}月${formatDate(
     month.endOf('month'),
     'DD'
   )}日`
@@ -118,10 +122,7 @@ async function loadData() {
   loading.value = true
   try {
     const month = dayjs(selectedMonth.value)
-    monthDetail.value = await AttendanceStatisticsApi.getAttendanceMonthDetail(
-      month.year(),
-      month.month() + 1
-    )
+    monthDetail.value = await getAttendanceMonthDetail(month.year(), month.month() + 1)
   } finally {
     loading.value = false
   }
@@ -144,10 +145,7 @@ async function handleExport() {
   try {
     exportLoading.value = true
     // 发起导出
-    const data = await AttendanceStatisticsApi.exportAttendanceMonthDetail(
-      month.year(),
-      month.month() + 1
-    )
+    const data = await exportAttendanceMonthDetail(month.year(), month.month() + 1)
     download.excel(data, `${formatDate(month, 'YYYY年MM月')}个人考勤日报.xls`)
   } finally {
     exportLoading.value = false

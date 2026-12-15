@@ -3,6 +3,7 @@ import type { AiModelProviderConnectRespVO } from '@/api/ai1/model/provider'
 
 import { testModelProvider } from '@/api/ai1/model/provider'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 
 /** AI 模型供应商连通测试结果弹窗 */
 defineOptions({ name: 'AiModelProviderTestForm' })
@@ -42,7 +43,9 @@ defineExpose({ open })
         <!-- 测试明细 -->
         <el-descriptions :column="2" :label-width="100" border class="mt-12px">
           <el-descriptions-item label="模型供应商">{{ providerName }}</el-descriptions-item>
-          <el-descriptions-item label="耗时">{{ result.elapsedMs }} ms</el-descriptions-item>
+          <el-descriptions-item label="耗时">{{
+            formatMsDuration(result.elapsedMs)
+          }}</el-descriptions-item>
           <el-descriptions-item label="HTTP 状态码">
             {{ result.httpCode === 0 ? '0（网络异常，未收到响应）' : result.httpCode }}
           </el-descriptions-item>

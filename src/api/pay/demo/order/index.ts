@@ -29,7 +29,7 @@ export async function createDemoOrder(data: PayDemoOrderCreateReqVO) {
 
 /** 查询示例订单分页 */
 export async function getDemoOrderPage(params: PageParam) {
-  return await request.get<PageResult<PayDemoOrderRespVO[]>>({
+  return await request.get<PageResult<PayDemoOrderRespVO>>({
     url: '/pay/demo-order/page',
     params
   })

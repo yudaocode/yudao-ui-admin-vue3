@@ -9,8 +9,8 @@
 
 <script setup lang="ts">
 import type { UploadRequestOptions } from 'element-plus'
-import * as NodeApi from '@/api/oa/file/node'
-import * as FileApi from '@/api/infra/file'
+import { createFileNode } from '@/api/oa/file/node'
+import { updateFile } from '@/api/infra/file'
 import { OA_FILE_NODE_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaFileUpload' })
@@ -28,7 +28,7 @@ async function handleUpload(options: UploadRequestOptions) {
   uploadLoading.value = true
   try {
     // 上传文件，获得平台文件地址
-    const result = await FileApi.updateFile({
+    const result = await updateFile({
       file: options.file,
       directory: 'oa/file'
     })
@@ -36,7 +36,7 @@ async function handleUpload(options: UploadRequestOptions) {
       throw new Error('上传失败')
     }
     // 登记云盘节点，分类由后端根据文件扩展名计算
-    await NodeApi.createFileNode({
+    await createFileNode({
       parentId,
       type: OA_FILE_NODE_TYPE.FILE,
       name: options.file.name,

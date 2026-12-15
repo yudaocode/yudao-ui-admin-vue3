@@ -36,7 +36,7 @@ export interface MesWmProductReceiptLineRespVO {
 
 /** 查询产品收货单行分页 */
 export const getProductReceiptLinePage = async (params: MesWmProductReceiptLinePageReqVO) => {
-  return await request.get<PageResult<MesWmProductReceiptLineRespVO[]>>({
+  return await request.get<PageResult<MesWmProductReceiptLineRespVO>>({
     url: '/mes/wm/product-receipt-line/page',
     params
   })

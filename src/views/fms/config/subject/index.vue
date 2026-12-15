@@ -44,7 +44,9 @@ async function handleRefresh() {
   }
   loading.value = true
   try {
-    list.value = handleTree(await getSubjectList(accountSetId.value, subjectType.value))
+    list.value = handleTree(
+      await getSubjectList({ accountSetId: accountSetId.value, type: subjectType.value })
+    )
     selectedRows.value = []
   } finally {
     loading.value = false
@@ -158,7 +160,7 @@ async function handleExport() {
   try {
     await message.exportConfirm()
     exportLoading.value = true
-    const data = await exportSubject(accountSetId.value, subjectType.value)
+    const data = await exportSubject({ accountSetId: accountSetId.value, type: subjectType.value })
     download.excel(data, '科目设置.xlsx')
   } catch {
   } finally {

@@ -152,7 +152,13 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyApplyApi from '@/api/oa/supply/apply'
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import {
+  cancelSupplyApply,
+  deleteSupplyApply,
+  getSupplyApplyPage,
+  submitSupplyApply
+} from '@/api/oa/supply/apply'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -165,7 +171,7 @@ defineOptions({ name: 'OaSupplyApply' })
 const message = useMessage()
 const router = useRouter()
 const loading = ref(true)
-const list = ref<SupplyApplyApi.SupplyApplyVO[]>([])
+const list = ref<OaSupplyApplyRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -183,7 +189,7 @@ const detailRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await SupplyApplyApi.getSupplyApplyPage(queryParams)
+    const data = await getSupplyApplyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -207,7 +213,7 @@ function resetQuery() {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await SupplyApplyApi.deleteSupplyApply(id)
+    await deleteSupplyApply(id)
     message.success('删除成功')
     await getList()
   } catch {}
@@ -217,7 +223,7 @@ async function handleDelete(id: number) {
 async function handleSubmit(id: number) {
   try {
     await message.confirm('确定提交该领用申请吗？')
-    await SupplyApplyApi.submitSupplyApply(id)
+    await submitSupplyApply(id)
     message.success('提交成功')
     await getList()
   } catch {}
@@ -227,7 +233,7 @@ async function handleSubmit(id: number) {
 async function handleCancel(id: number) {
   try {
     await message.confirm('确定取消该领用申请吗？')
-    await SupplyApplyApi.cancelSupplyApply(id)
+    await cancelSupplyApply(id)
     message.success('取消成功')
     await getList()
   } catch {}

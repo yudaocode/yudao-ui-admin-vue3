@@ -255,7 +255,7 @@ export const getSessionMessageList = async (sessionId: number) => {
 
 /** 查询会话消息分页 */
 export const getSessionMessagePage = async (params: AiSessionMessagePageReqVO) => {
-  return await request.get<PageResult<AiSessionMessageRespVO[]>>({
+  return await request.get<PageResult<AiSessionMessageRespVO>>({
     url: '/ai1/session/message/page',
     params
   })

@@ -46,7 +46,7 @@ export interface IotDeviceModbusPointRespVO {
 
 /** 查询设备 Modbus 点位配置分页 */
 export const getDeviceModbusPointPage = async (params: IotDeviceModbusPointPageReqVO) => {
-  return await request.get<PageResult<IotDeviceModbusPointRespVO[]>>({
+  return await request.get<PageResult<IotDeviceModbusPointRespVO>>({
     url: `/iot/device-modbus-point/page`,
     params
   })

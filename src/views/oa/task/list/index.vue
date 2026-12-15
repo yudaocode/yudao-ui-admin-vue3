@@ -161,7 +161,8 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
-import * as TaskApi from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { OaTaskDetail } from './components'
 import OaTaskForm from './OaTaskForm.vue'
@@ -172,7 +173,7 @@ defineOptions({ name: 'OaTaskList' })
 
 const message = useMessage()
 const loading = ref(true)
-const list = ref<TaskApi.OaTaskVO[]>([])
+const list = ref<OaTaskRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -191,7 +192,7 @@ const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
 async function getList() {
   loading.value = true
   try {
-    const data = await TaskApi.getPublishedTaskPage(queryParams)
+    const data = await getPublishedTaskPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -225,7 +226,7 @@ function openDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await TaskApi.deleteTask(id)
+    await deleteTask(id)
     message.success('删除成功')
     await getList()
   } catch {}

@@ -1,9 +1,9 @@
 import request from '@/config/axios'
-import type { HrmAttendanceClockVO } from '@/api/hrm/attendance/clock'
-import type { HrmAttendanceLeaveVO } from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 
 // HRM 月度考勤汇总 VO
-export interface HrmAttendanceMonthRecordVO {
+export interface HrmAttendanceMonthRecordRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
   jobNumber?: string // 工号
@@ -36,8 +36,8 @@ export interface HrmAttendanceMonthRecordVO {
 }
 
 // HRM 每日打卡概况 VO
-export interface HrmAttendanceDailyOverviewVO {
-  clocks: HrmAttendanceClockVO[] // 打卡记录
+export interface HrmAttendanceDailyOverviewRespVO {
+  clocks: HrmAttendanceClockRespVO[] // 打卡记录
   attendanceResult?: string // 考勤结果
   overviews: HrmAttendanceDailyOverviewItemVO[] // 打卡概况展示项
 }
@@ -51,7 +51,7 @@ export interface HrmAttendanceDailyOverviewItemVO {
 }
 
 // HRM 月度每日考勤概览 VO
-export interface HrmAttendanceMonthDailyOverviewVO {
+export interface HrmAttendanceMonthDailyOverviewRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
   jobNumber?: string // 工号
@@ -60,11 +60,11 @@ export interface HrmAttendanceMonthDailyOverviewVO {
   postName?: string // 职位名称
   year: number // 年份
   month: number // 月份
-  dailyClockMap: Record<string, HrmAttendanceDailyOverviewVO> // 每日打卡概况
+  dailyClockMap: Record<string, HrmAttendanceDailyOverviewRespVO> // 每日打卡概况
 }
 
 // HRM 每日考勤明细 VO
-export interface HrmAttendanceDailyDetailVO {
+export interface HrmAttendanceDailyDetailRespVO {
   employeeId: number // 员工编号
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
@@ -88,21 +88,29 @@ export interface HrmAttendanceDailyDetailVO {
   lateMinutes?: number // 迟到分钟数
   earlyCount: number // 早退次数
   earlyMinutes?: number // 早退分钟数
-  clockList: HrmAttendanceClockVO[] // 打卡记录
+  clockList: HrmAttendanceClockRespVO[] // 打卡记录
 }
 
 // HRM 月度考勤详情 VO
-export interface HrmAttendanceMonthDetailVO {
-  summary: HrmAttendanceMonthRecordVO // 月度汇总
-  dailyDetails: HrmAttendanceDailyDetailVO[] // 每日明细
-  leaves: HrmAttendanceLeaveVO[] // 请假记录
+export interface HrmAttendanceMonthDetailRespVO {
+  summary: HrmAttendanceMonthRecordRespVO // 月度汇总
+  dailyDetails: HrmAttendanceDailyDetailRespVO[] // 每日明细
+  leaves: HrmAttendanceLeaveRespVO[] // 请假记录
+}
+
+// HRM 员工月度考勤汇总分页 Request VO
+export interface HrmAttendanceMonthRecordPageReqVO extends PageParam {
+  search?: string // 员工姓名或工号，模糊匹配
+  employeeId?: number // 员工编号
+  deptIds?: number[] // 部门编号数组
+  year: number // 年份
+  month: number // 月份
+  fullAttendance?: boolean // 是否全勤
 }
 
 // 获得月度考勤汇总分页
-export const getAttendanceMonthRecordPage = async (
-  params: PageParam & { year: number; month: number }
-) => {
-  return await request.get<PageResult<HrmAttendanceMonthRecordVO[]>>({
+export const getAttendanceMonthRecordPage = async (params: HrmAttendanceMonthRecordPageReqVO) => {
+  return await request.get<PageResult<HrmAttendanceMonthRecordRespVO>>({
     url: '/hrm/attendance/statistics/month-record-page',
     params
   })
@@ -110,9 +118,9 @@ export const getAttendanceMonthRecordPage = async (
 
 // 获得月度打卡概况分页
 export const getAttendanceMonthDailyOverviewPage = async (
-  params: PageParam & { year: number; month: number }
+  params: HrmAttendanceMonthRecordPageReqVO
 ) => {
-  return await request.get<PageResult<HrmAttendanceMonthDailyOverviewVO[]>>({
+  return await request.get<PageResult<HrmAttendanceMonthDailyOverviewRespVO>>({
     url: '/hrm/attendance/statistics/month-daily-page',
     params
   })
@@ -124,7 +132,7 @@ export const getAttendanceMonthDetail = async (params: {
   year: number
   month: number
 }) => {
-  return await request.get<HrmAttendanceMonthDetailVO>({
+  return await request.get<HrmAttendanceMonthDetailRespVO>({
     url: '/hrm/attendance/statistics/month-detail',
     params
   })
@@ -135,16 +143,14 @@ export const getAttendanceDailyDetail = async (params: {
   employeeId: number
   attendanceTime: string
 }) => {
-  return await request.get<HrmAttendanceDailyDetailVO>({
+  return await request.get<HrmAttendanceDailyDetailRespVO>({
     url: '/hrm/attendance/statistics/daily-detail',
     params
   })
 }
 
 // 导出月度考勤汇总
-export const exportAttendanceMonthRecord = async (
-  params: PageParam & { year: number; month: number }
-) => {
+export const exportAttendanceMonthRecord = async (params: HrmAttendanceMonthRecordPageReqVO) => {
   return await request.download({
     url: '/hrm/attendance/statistics/month-record-export-excel',
     params
@@ -153,7 +159,7 @@ export const exportAttendanceMonthRecord = async (
 
 // 导出月度打卡概况
 export const exportAttendanceMonthDailyOverview = async (
-  params: PageParam & { year: number; month: number }
+  params: HrmAttendanceMonthRecordPageReqVO
 ) => {
   return await request.download({
     url: '/hrm/attendance/statistics/month-daily-export-excel',

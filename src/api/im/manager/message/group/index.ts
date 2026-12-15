@@ -30,7 +30,7 @@ export interface ImGroupMessageManagerRespVO {
 
 /** 查询群聊消息分页 */
 export const getManagerGroupMessagePage = async (params: ImGroupMessageManagerPageReqVO) => {
-  return await request.get<PageResult<ImGroupMessageManagerRespVO[]>>({
+  return await request.get<PageResult<ImGroupMessageManagerRespVO>>({
     url: '/im/manager/message/group/page',
     params
   })

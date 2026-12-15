@@ -87,7 +87,7 @@ async function submitForm() {
       ...formData.value,
       transferId: props.transferId,
       lineId: currentLineId.value
-    } as unknown as MesWmTransferDetailSaveReqVO
+    } as MesWmTransferDetailSaveReqVO
     if (formType.value === 'create') {
       await createTransferDetail(data)
       message.success(t('common.createSuccess'))

@@ -182,7 +182,7 @@ export type ThingModelPropertyDataSpecs = ThingModelProperty | DataSpecsEnumOrBo
 
 /** 查询产品物模型分页 */
 export const getThingModelPage = async (params: IotThingModelPageReqVO) => {
-  return await request.get<PageResult<IotThingModelRespVO[]>>({
+  return await request.get<PageResult<IotThingModelRespVO>>({
     url: `/iot/thing-model/page`,
     params
   })

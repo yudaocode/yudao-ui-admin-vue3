@@ -35,8 +35,11 @@ async function loadPurchaseSummary() {
 /** 初始化 */
 onMounted(async () => {
   loading.value = true
-  await Promise.all([loadSaleSummary(), loadPurchaseSummary()])
-  loading.value = false
+  try {
+    await Promise.all([loadSaleSummary(), loadPurchaseSummary()])
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 

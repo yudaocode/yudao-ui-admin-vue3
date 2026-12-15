@@ -42,7 +42,7 @@ export interface PayAppRespVO {
 
 /** 查询支付应用分页 */
 export async function getAppPage(params: PayAppPageReqVO) {
-  return await request.get<PageResult<PayAppRespVO[]>>({ url: '/pay/app/page', params })
+  return await request.get<PageResult<PayAppRespVO>>({ url: '/pay/app/page', params })
 }
 
 /** 查询支付应用 */

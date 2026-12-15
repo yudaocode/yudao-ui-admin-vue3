@@ -87,7 +87,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as ProviderApi from '@/api/oa/mail/provider'
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import { deleteMailProvider, getMailProviderList } from '@/api/oa/mail/provider'
 import MailProviderForm from './MailProviderForm.vue'
 
 defineOptions({ name: 'OaMailProvider' })
@@ -96,7 +97,7 @@ const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 列表加载状态
-const list = ref<ProviderApi.MailProviderVO[]>([]) // 邮箱服务配置列表
+const list = ref<OaMailProviderRespVO[]>([]) // 邮箱服务配置列表
 
 const queryParams = reactive({
   name: '',
@@ -108,7 +109,7 @@ const queryFormRef = ref() // 搜索的表单
 async function getList() {
   loading.value = true
   try {
-    const data = await ProviderApi.getMailProviderList()
+    const data = await getMailProviderList()
     list.value = data.filter(
       (item) =>
         item.name.toLowerCase().includes(queryParams.name.trim().toLowerCase()) &&
@@ -142,7 +143,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ProviderApi.deleteMailProvider(id)
+    await deleteMailProvider(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

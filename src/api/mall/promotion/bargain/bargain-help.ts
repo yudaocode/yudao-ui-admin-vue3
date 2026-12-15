@@ -19,7 +19,7 @@ export interface BargainHelpRespVO {
 
 /** 查询砍价助力分页 */
 export const getBargainHelpPage = async (params: BargainHelpPageReqVO) => {
-  return await request.get<PageResult<BargainHelpRespVO[]>>({
+  return await request.get<PageResult<BargainHelpRespVO>>({
     url: '/promotion/bargain-help/page',
     params
   })

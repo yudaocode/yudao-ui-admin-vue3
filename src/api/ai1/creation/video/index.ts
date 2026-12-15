@@ -92,12 +92,12 @@ export const generateVideo = async (data: AiVideoGenerateReqVO) => {
 
 /** 查询【我的】视频分页 */
 export const getVideoMyPage = async (params: AiVideoMyPageReqVO) => {
-  return await request.get<PageResult<AiVideoRespVO[]>>({ url: '/ai1/video/my-page', params })
+  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai1/video/my-page', params })
 }
 
 /** 查询视频市场分页：同租户已公开、已完成的视频 */
 export const getVideoMarketPage = async (params: AiVideoPublicPageReqVO) => {
-  return await request.get<PageResult<AiVideoRespVO[]>>({ url: '/ai1/video/market-page', params })
+  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai1/video/market-page', params })
 }
 
 /** 查询视频详情：本人的视频，或已公开、已完成的视频 */
@@ -112,7 +112,7 @@ export const deleteVideoMy = async (id: number) => {
 
 /** 查询视频分页 */
 export const getVideoPage = async (params: AiVideoPageReqVO) => {
-  return await request.get<PageResult<AiVideoRespVO[]>>({ url: '/ai1/video/page', params })
+  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai1/video/page', params })
 }
 
 /** 查询视频：不存在（例如已删除）时返回空 */

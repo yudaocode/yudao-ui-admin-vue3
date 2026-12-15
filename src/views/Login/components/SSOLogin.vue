@@ -40,7 +40,7 @@
 </template>
 <script lang="ts" setup>
 import LoginFormTitle from './LoginFormTitle.vue'
-import * as OAuth2Api from '@/api/login/oauth2'
+import { authorize, getAuthorize } from '@/api/login/oauth2'
 import { LoginStateEnum, useLoginState } from './useLogin'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
@@ -104,7 +104,7 @@ const init = async () => {
   }
 
   // 获取授权页的基本信息
-  const data = await OAuth2Api.getAuthorize(queryParams.clientId)
+  const data = await getAuthorize(queryParams.clientId)
   client.value = data.client
   // 解析 scope
   let scopes
@@ -160,7 +160,7 @@ const handleAuthorize = async (approved) => {
 
 /** 调用授权 API 接口 */
 const doAuthorize = (autoApprove, checkedScopes, uncheckedScopes) => {
-  return OAuth2Api.authorize(
+  return authorize(
     queryParams.responseType,
     queryParams.clientId,
     queryParams.redirectUri,

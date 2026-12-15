@@ -44,7 +44,8 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyIssueApi from '@/api/oa/supply/issue'
+import type { SupplyApplyItemVO } from '@/api/oa/supply/issue'
+import { returnSupplyApplyItem } from '@/api/oa/supply/issue'
 import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyReturnForm' })
@@ -52,7 +53,7 @@ defineOptions({ name: 'OaSupplyReturnForm' })
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单提交中，禁用提交按钮
-const item = ref<SupplyIssueApi.SupplyApplyItemVO>({}) // 申请明细
+const item = ref<SupplyApplyItemVO>({}) // 申请明细
 const formData = ref({
   quantity: undefined as number | undefined,
   returnRemark: ''
@@ -63,7 +64,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref() // 表单引用
 
 /** 打开弹窗 */
-function open(row: SupplyIssueApi.SupplyApplyItemVO) {
+function open(row: SupplyApplyItemVO) {
   dialogVisible.value = true
   resetForm()
   // 设置当前归还明细，默认归还剩余数量
@@ -82,7 +83,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await SupplyIssueApi.returnSupplyApplyItem(
+    await returnSupplyApplyItem(
       item.value.id!,
       formData.value.quantity!,
       formData.value.returnRemark

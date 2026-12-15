@@ -1,5 +1,6 @@
 <!-- 知识库文档搜索页 -->
 <script lang="ts" setup>
+import { formatFileSize } from '@/utils/file'
 import type { FormInstance } from 'element-plus'
 
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
@@ -9,7 +10,6 @@ import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
 import { parseId } from '@/utils'
 import { KnowledgeLibrarySelect } from '@/views/pms/kb/library/components'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'PmsKnowledgeSearch' })
@@ -145,7 +145,7 @@ onMounted(() => {
             v-if="scope.row.fileSize !== undefined && scope.row.fileSize !== null"
             class="ml-4px text-12px text-[var(--el-text-color-secondary)]"
           >
-            （{{ formatKnowledgeFileSize(scope.row.fileSize) }}）
+            （{{ formatFileSize(scope.row.fileSize) }}）
           </span>
           <div
             v-if="scope.row.contentSummary"

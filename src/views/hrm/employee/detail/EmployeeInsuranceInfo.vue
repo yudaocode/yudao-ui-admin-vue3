@@ -38,7 +38,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as InsuranceEmployeeInfoApi from '@/api/hrm/insurance/employee-info'
+import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
+import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import { formatHrmMonth, formatHrmYesNo } from '@/views/hrm/utils'
 import EmployeeInsuranceInfoForm from './EmployeeInsuranceInfoForm.vue'
 
@@ -49,13 +50,13 @@ const props = defineProps<{
 }>()
 
 const loading = ref(true) // 社保资料的加载中
-const insuranceInfo = ref<InsuranceEmployeeInfoApi.HrmInsuranceEmployeeInfoVO>() // 社保资料
+const insuranceInfo = ref<HrmInsuranceEmployeeInfoRespVO>() // 社保资料
 
 /** 获取社保资料 */
 async function getInsuranceInfo() {
   loading.value = true
   try {
-    insuranceInfo.value = await InsuranceEmployeeInfoApi.getInsuranceEmployeeInfo(props.employeeId)
+    insuranceInfo.value = await getInsuranceEmployeeInfo(props.employeeId)
   } finally {
     loading.value = false
   }

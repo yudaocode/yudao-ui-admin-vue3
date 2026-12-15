@@ -127,7 +127,7 @@ export interface GiveCouponTemplate {
 
 /** 查询商品 SPU 分页 */
 export const getSpuPage = async (params: ProductSpuPageReqVO) => {
-  return await request.get<PageResult<ProductSpuRespVO[]>>({ url: '/product/spu/page', params })
+  return await request.get<PageResult<ProductSpuRespVO>>({ url: '/product/spu/page', params })
 }
 
 /** 查询商品 SPU 各 Tab 数量（支持按 name/categoryId/createTime 筛选） */

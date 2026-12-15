@@ -42,7 +42,7 @@ export interface FmsAuxiliaryItemImportRespVO {
 
 /** 查询辅助核算项目分页 */
 export const getAuxiliaryItemPage = async (params: FmsAuxiliaryItemPageReqVO) => {
-  return await request.get<PageResult<FmsAuxiliaryItemRespVO[]>>({
+  return await request.get<PageResult<FmsAuxiliaryItemRespVO>>({
     url: '/fms/config/auxiliary-item/page',
     params
   })

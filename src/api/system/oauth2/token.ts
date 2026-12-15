@@ -21,7 +21,7 @@ export interface OAuth2AccessTokenRespVO {
 
 /** 查询访问令牌分页 */
 export const getOAuth2TokenPage = async (params: OAuth2AccessTokenPageReqVO) => {
-  return await request.get<PageResult<OAuth2AccessTokenRespVO[]>>({
+  return await request.get<PageResult<OAuth2AccessTokenRespVO>>({
     url: '/system/oauth2-token/page',
     params
   })

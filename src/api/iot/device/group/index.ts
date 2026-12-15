@@ -26,7 +26,7 @@ export interface IotDeviceGroupRespVO {
 
 /** 查询设备分组分页 */
 export const getDeviceGroupPage = async (params: IotDeviceGroupPageReqVO) => {
-  return await request.get<PageResult<IotDeviceGroupRespVO[]>>({
+  return await request.get<PageResult<IotDeviceGroupRespVO>>({
     url: `/iot/device-group/page`,
     params
   })

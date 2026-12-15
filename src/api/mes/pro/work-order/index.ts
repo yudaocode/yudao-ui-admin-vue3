@@ -69,7 +69,7 @@ export interface MesProWorkOrderRespVO {
 
 /** 查询生产工单分页 */
 export const getWorkOrderPage = async (params: MesProWorkOrderPageReqVO) => {
-  return await request.get<PageResult<MesProWorkOrderRespVO[]>>({
+  return await request.get<PageResult<MesProWorkOrderRespVO>>({
     url: `/mes/pro/work-order/page`,
     params
   })

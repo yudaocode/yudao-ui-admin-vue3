@@ -26,7 +26,7 @@ export interface ImSensitiveWordRespVO {
 
 /** 查询敏感词分页 */
 export const getManagerSensitiveWordPage = async (params: ImSensitiveWordPageReqVO) => {
-  return await request.get<PageResult<ImSensitiveWordRespVO[]>>({
+  return await request.get<PageResult<ImSensitiveWordRespVO>>({
     url: '/im/manager/sensitive-word/page',
     params
   })

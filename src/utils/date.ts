@@ -77,6 +77,23 @@ export function formatDateTime(time?: dayjs.ConfigType, emptyText = ''): string 
 }
 
 /**
+ * 格式化起止日期，用「 至 」连接；起止都为空时返回空串
+ *
+ * @param start 开始时间，规则同 formatDate
+ * @param end 结束时间，规则同 formatDate
+ * @param format 格式，默认 `YYYY-MM-DD`
+ */
+export function formatDateRangeText(
+  start?: dayjs.ConfigType,
+  end?: dayjs.ConfigType,
+  format = 'YYYY-MM-DD'
+): string {
+  const startText = formatDate(start, format)
+  const endText = formatDate(end, format)
+  return startText || endText ? `${startText} 至 ${endText}` : ''
+}
+
+/**
  * 获取当前的日期+时间
  */
 export function getNowDateTime() {
@@ -157,17 +174,33 @@ export function formatDuration(ms: number): string {
 }
 
 /**
- * 将秒数格式化为 mm:ss，适用于音视频时长、倒计时等
+ * 将秒数格式化为 mm:ss（分钟累计，不进位到小时），适用于音视频时长、倒计时等
  *
- * @param seconds 秒数
+ * @param seconds 秒数；空值和非有限值返回空串，0 返回 00:00
  */
-export function formatSeconds(seconds: number): string {
-  const s = Math.max(0, Math.floor(seconds || 0))
+export function formatSeconds(seconds?: number | null): string {
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) {
+    return ''
+  }
+  const s = Math.max(0, Math.floor(seconds))
   const mm = Math.floor(s / 60)
     .toString()
     .padStart(2, '0')
   const ss = (s % 60).toString().padStart(2, '0')
   return `${mm}:${ss}`
+}
+
+/**
+ * 格式化毫秒耗时：不足 1 秒显示整数毫秒（120 ms），否则按秒保留 2 位小数（1.00 s）
+ *
+ * @param ms 毫秒；空值和非有限值返回空串，0 返回 0 ms
+ */
+export function formatMsDuration(ms?: number | null): string {
+  if (ms === undefined || ms === null || !Number.isFinite(ms)) {
+    return ''
+  }
+  const rounded = Math.round(ms)
+  return rounded < 1000 ? `${rounded} ms` : `${(ms / 1000).toFixed(2)} s`
 }
 
 /**

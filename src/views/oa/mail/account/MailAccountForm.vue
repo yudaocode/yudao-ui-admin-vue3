@@ -59,7 +59,8 @@
 </template>
 <script setup lang="ts">
 import { getIntDictOptions } from '@/utils/dict'
-import * as AccountApi from '@/api/oa/mail/account'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { MailProviderSelect } from '../provider/components'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import type { FormRules } from 'element-plus'
@@ -73,7 +74,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('create')
-const formData = ref<AccountApi.MailAccountVO>({
+const formData = ref<OaMailAccountRespVO>({
   providerId: undefined,
   mail: '',
   username: '',
@@ -111,7 +112,7 @@ async function open(type: string, id?: number) {
   try {
     if (id) {
       // 修改时，设置数据；密码不回显
-      formData.value = { ...(await AccountApi.getMailAccount(id)), password: '' }
+      formData.value = { ...(await getMailAccount(id)), password: '' }
     }
   } finally {
     formLoading.value = false
@@ -136,10 +137,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await AccountApi.createMailAccount(formData.value)
+      await createMailAccount(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await AccountApi.updateMailAccount(formData.value)
+      await updateMailAccount(formData.value)
       message.success(t('common.updateSuccess'))
     }
     formData.value.password = ''

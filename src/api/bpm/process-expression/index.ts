@@ -26,7 +26,7 @@ export interface BpmProcessExpressionRespVO {
 
 /** 查询流程表达式分页 */
 export const getProcessExpressionPage = async (params: BpmProcessExpressionPageReqVO) => {
-  return await request.get<PageResult<BpmProcessExpressionRespVO[]>>({
+  return await request.get<PageResult<BpmProcessExpressionRespVO>>({
     url: `/bpm/process-expression/page`,
     params
   })
@@ -52,9 +52,4 @@ export const updateProcessExpression = async (data: BpmProcessExpressionSaveReqV
 /** 删除流程表达式 */
 export const deleteProcessExpression = async (id: number) => {
   return await request.delete<boolean>({ url: `/bpm/process-expression/delete?id=` + id })
-}
-
-/** 导出流程表达式 Excel（后端暂无 export-excel 接口，保留现有调用） */
-export const exportProcessExpression = async (params: BpmProcessExpressionPageReqVO) => {
-  return await request.download({ url: `/bpm/process-expression/export-excel`, params })
 }

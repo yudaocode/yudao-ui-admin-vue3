@@ -68,7 +68,11 @@
 
 <script lang="ts" setup>
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import {
+  deleteSalaryChangeTemplate,
+  getSalaryChangeTemplateList
+} from '@/api/hrm/salary/config/change-template'
 import SalaryChangeTemplateForm from './SalaryChangeTemplateForm.vue'
 
 defineOptions({ name: 'HrmSalaryChangeTemplate' })
@@ -76,14 +80,14 @@ defineOptions({ name: 'HrmSalaryChangeTemplate' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(false) // 列表的加载中
-const list = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO[]>([]) // 列表的数据
+const list = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 列表的数据
 const formRef = ref<InstanceType<typeof SalaryChangeTemplateForm>>() // 表单 Ref
 
 /** 查询调薪模板列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await SalaryChangeTemplateApi.getSalaryChangeTemplateList()
+    list.value = await getSalaryChangeTemplateList()
   } finally {
     loading.value = false
   }
@@ -100,7 +104,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SalaryChangeTemplateApi.deleteSalaryChangeTemplate(id)
+    await deleteSalaryChangeTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

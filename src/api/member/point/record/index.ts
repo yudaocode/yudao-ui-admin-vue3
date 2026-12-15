@@ -24,7 +24,7 @@ export interface MemberPointRecordRespVO {
 
 /** 查询用户积分记录分页 */
 export const getPointRecordPage = async (params: MemberPointRecordPageReqVO) => {
-  return await request.get<PageResult<MemberPointRecordRespVO[]>>({
+  return await request.get<PageResult<MemberPointRecordRespVO>>({
     url: '/member/point/record/page',
     params
   })

@@ -1,5 +1,11 @@
 import request from '@/config/axios'
 
+/** FMS 科目列表 Request VO */
+export interface FmsSubjectListReqVO {
+  accountSetId: number // 账套编号
+  type?: number // 科目类型，参见 FmsSubjectTypeEnum 枚举
+}
+
 /** FMS 科目新增/修改 Request VO */
 export interface FmsSubjectSaveReqVO {
   id?: number // 科目编号
@@ -69,19 +75,13 @@ export interface FmsSubjectImportRespVO {
 }
 
 /** 查询科目列表 */
-export const getSubjectList = async (accountSetId: number, type?: number) => {
-  return await request.get<FmsSubjectRespVO[]>({
-    url: '/fms/config/subject/list',
-    params: { accountSetId, type }
-  })
+export const getSubjectList = async (params: FmsSubjectListReqVO) => {
+  return await request.get<FmsSubjectRespVO[]>({ url: '/fms/config/subject/list', params })
 }
 
 /** 查询科目精简列表 */
-export const getSimpleSubjectList = async (accountSetId: number, type?: number) => {
-  return await request.get<FmsSubjectRespVO[]>({
-    url: '/fms/config/subject/simple-list',
-    params: { accountSetId, type }
-  })
+export const getSimpleSubjectList = async (params: FmsSubjectListReqVO) => {
+  return await request.get<FmsSubjectRespVO[]>({ url: '/fms/config/subject/simple-list', params })
 }
 
 /** 查询科目 */
@@ -124,11 +124,8 @@ export const updateSubjectStatus = async (data: FmsSubjectStatusReqVO) => {
 }
 
 /** 导出科目 Excel */
-export const exportSubject = async (accountSetId: number, type?: number) => {
-  return await request.download<Blob>({
-    url: '/fms/config/subject/export-excel',
-    params: { accountSetId, type }
-  })
+export const exportSubject = async (params: FmsSubjectListReqVO) => {
+  return await request.download<Blob>({ url: '/fms/config/subject/export-excel', params })
 }
 
 /** 下载科目导入模板 */

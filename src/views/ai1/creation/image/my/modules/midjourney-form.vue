@@ -12,7 +12,6 @@ import {
   optimizePrompt
 } from '@/api/ai1/creation/image'
 import { AiImageInputRoleEnum, AiImageModeEnum, ImageHotEnglishWords } from '@/utils/constants'
-
 import {
   buildMidjourneyPrompt,
   getMjVersion,
@@ -24,7 +23,7 @@ import {
   MJ_MODES,
   MJ_RATIOS,
   MJ_VERSIONS
-} from '../../constants'
+} from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiImageMidjourneyForm' })
 

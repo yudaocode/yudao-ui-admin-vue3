@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import * as DiscussionApi from '@/api/oa/discussion'
+import { getDiscussionPage } from '@/api/oa/discussion'
 
 defineOptions({ name: 'OaHomeDiscussionCount' })
 
@@ -35,7 +35,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    count.value = (await DiscussionApi.getDiscussionPage({ pageNo: 1, pageSize: 1 })).total
+    count.value = (await getDiscussionPage({ pageNo: 1, pageSize: 1 })).total
   } catch {
     loadError.value = true
   } finally {

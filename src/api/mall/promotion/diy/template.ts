@@ -46,7 +46,7 @@ export interface DiyTemplatePropertyUpdateRequestVO {
 
 /** 查询装修模板分页 */
 export const getDiyTemplatePage = async (params: DiyTemplatePageReqVO) => {
-  return await request.get<PageResult<DiyTemplateRespVO[]>>({
+  return await request.get<PageResult<DiyTemplateRespVO>>({
     url: '/promotion/diy-template/page',
     params
   })

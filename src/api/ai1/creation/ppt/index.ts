@@ -97,7 +97,7 @@ export const updateSlideImageMy = async (data: AiPptSlideImageReqVO) => {
 
 /** 查询【我的】PPT 分页 */
 export const getPptMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiPptRespVO[]>>({ url: '/ai1/ppt/my-page', params })
+  return await request.get<PageResult<AiPptRespVO>>({ url: '/ai1/ppt/my-page', params })
 }
 
 /** 查询【我的】PPT */
@@ -121,7 +121,7 @@ export const deletePptMy = async (id: number) => {
 
 /** 查询 PPT 分页 */
 export const getPptPage = async (params: AiPptPageReqVO) => {
-  return await request.get<PageResult<AiPptRespVO[]>>({ url: '/ai1/ppt/page', params })
+  return await request.get<PageResult<AiPptRespVO>>({ url: '/ai1/ppt/page', params })
 }
 
 /** 查询 PPT */

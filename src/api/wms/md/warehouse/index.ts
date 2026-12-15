@@ -27,7 +27,7 @@ export interface WmsWarehouseRespVO {
 
 /** 查询仓库分页 */
 export const getWarehousePage = async (params: WmsWarehousePageReqVO) => {
-  return await request.get<PageResult<WmsWarehouseRespVO[]>>({ url: '/wms/warehouse/page', params })
+  return await request.get<PageResult<WmsWarehouseRespVO>>({ url: '/wms/warehouse/page', params })
 }
 
 /** 查询仓库精简列表 */

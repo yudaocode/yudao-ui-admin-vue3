@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { PmsWorkItemImportRespVO } from '@/api/pms/pm/workitem'
 
-import { getWorkItemImportTemplate } from '@/api/pms/pm/workitem'
-import { getAccessToken, getTenantId } from '@/utils/auth'
+import { getWorkItemImportTemplate, importWorkItemList } from '@/api/pms/pm/workitem'
+import { createUploadRequest } from '@/components/upload/use-upload'
 import download from '@/utils/download'
 import { DICT_TYPE, PmsWorkItemType } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
@@ -10,30 +10,20 @@ import { getDictLabel } from '@/utils/dict'
 defineOptions({ name: 'PmsWorkItemImportForm' })
 const emit = defineEmits<{ success: [] }>()
 
-/** 上传组件收到的通用响应外壳，data 为导入结果 */
-interface WorkItemImportResponse {
-  code: number
-  msg: string
-  data: PmsWorkItemImportRespVO
-}
-
 const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const uploadRef = ref()
-const uploadHeaders = ref()
 const files = ref([])
 const projectId = ref(0)
 const workItemType = ref<number>(PmsWorkItemType.TASK)
 const workItemTypeName = computed(() =>
   getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItemType.value)
 )
-const importUrl = computed(
-  () =>
-    import.meta.env.VITE_BASE_URL +
-    import.meta.env.VITE_API_URL +
-    `/pms/pm/work-item/import?projectId=${projectId.value}&type=${workItemType.value}`
+/** 上传导入文件 */
+const uploadRequest = createUploadRequest((file, onUploadProgress) =>
+  importWorkItemList(projectId.value, workItemType.value, file, onUploadProgress)
 )
 
 /** 打开表单 */
@@ -51,22 +41,13 @@ function submitForm() {
     message.error('请上传文件')
     return
   }
-  uploadHeaders.value = {
-    Authorization: 'Bearer ' + getAccessToken(),
-    'tenant-id': getTenantId()
-  }
   // 提交请求
   formLoading.value = true
   uploadRef.value?.submit()
 }
 
 /** 处理导入成功 */
-function submitFormSuccess(response: WorkItemImportResponse) {
-  if (response.code !== 0) {
-    message.error(response.msg)
-    resetForm()
-    return
-  }
+function submitFormSuccess(response: IResponse<PmsWorkItemImportRespVO>) {
   const failureEntries = Object.entries(response.data.failureReasons)
   const failureText = failureEntries.map(([row, reason]) => `第 ${row} 行：${reason}`).join('；')
   message.alert(
@@ -81,7 +62,6 @@ function submitFormSuccess(response: WorkItemImportResponse) {
 
 /** 处理导入失败 */
 function submitFormError() {
-  message.error('上传失败，请重新上传')
   formLoading.value = false
 }
 
@@ -111,10 +91,9 @@ defineExpose({ open })
     <el-upload
       ref="uploadRef"
       v-model:file-list="files"
-      :action="importUrl"
       :auto-upload="false"
       :disabled="formLoading"
-      :headers="uploadHeaders"
+      :http-request="uploadRequest"
       :limit="1"
       :on-error="submitFormError"
       :on-exceed="handleExceed"

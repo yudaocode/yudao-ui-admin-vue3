@@ -77,11 +77,14 @@ async function handleGetUser() {
     return
   }
   formLoading.value = true
-  bindUser.value = await getBrokerageUser(formData.value.bindUserId)
-  if (!bindUser.value) {
-    message.warning('推广员不存在')
+  try {
+    bindUser.value = await getBrokerageUser(formData.value.bindUserId)
+    if (!bindUser.value) {
+      message.warning('推广员不存在')
+    }
+  } finally {
+    formLoading.value = false
   }
-  formLoading.value = false
 }
 
 defineExpose({ open })

@@ -47,7 +47,7 @@ export interface AiWorkflowValidateRespVO {
 
 /** 查询 AI 工作流分页 */
 export const getWorkflowPage = async (params: AiWorkflowPageReqVO) => {
-  return await request.get<PageResult<AiWorkflowRespVO[]>>({ url: '/ai1/workflow/page', params })
+  return await request.get<PageResult<AiWorkflowRespVO>>({ url: '/ai1/workflow/page', params })
 }
 
 /** 查询 AI 工作流 */

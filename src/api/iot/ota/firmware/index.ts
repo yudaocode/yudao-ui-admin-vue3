@@ -41,7 +41,7 @@ export interface IotOtaFirmwareRespVO {
 
 /** 查询 OTA 固件分页 */
 export const getOtaFirmwarePage = async (params: IotOtaFirmwarePageReqVO) => {
-  return await request.get<PageResult<IotOtaFirmwareRespVO[]>>({
+  return await request.get<PageResult<IotOtaFirmwareRespVO>>({
     url: `/iot/ota/firmware/page`,
     params
   })

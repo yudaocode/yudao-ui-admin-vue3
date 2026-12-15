@@ -19,7 +19,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as RecruitChannelApi from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+import { getRecruitChannel, getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
 
 defineOptions({ name: 'HrmRecruitChannelSelect' })
 
@@ -43,15 +44,15 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [channel: RecruitChannelApi.HrmRecruitChannelVO | undefined]
+  change: [channel: HrmRecruitChannelRespVO | undefined]
 }>() // 定义 modelValue 更新和 change 事件
 
-const channelList = ref<RecruitChannelApi.HrmRecruitChannelVO[]>([]) // 招聘渠道列表
-const selectedChannel = ref<RecruitChannelApi.HrmRecruitChannelVO>() // 当前回显的停用招聘渠道
+const channelList = ref<HrmRecruitChannelRespVO[]>([]) // 招聘渠道列表
+const selectedChannel = ref<HrmRecruitChannelRespVO>() // 当前回显的停用招聘渠道
 const loading = ref(false) // 招聘渠道列表的加载中
 const channelOptions = computed(() => {
   const options = channelList.value.filter(
-    (channel): channel is RecruitChannelApi.HrmRecruitChannelVO & { id: number } =>
+    (channel): channel is HrmRecruitChannelRespVO & { id: number } =>
       channel.id !== undefined && !props.excludeIds.includes(channel.id)
   )
   const currentChannel = selectedChannel.value
@@ -62,7 +63,7 @@ const channelOptions = computed(() => {
   ) {
     return options
   }
-  return [currentChannel as RecruitChannelApi.HrmRecruitChannelVO & { id: number }, ...options]
+  return [currentChannel as HrmRecruitChannelRespVO & { id: number }, ...options]
 })
 const selectValue = computed({
   get: () => props.modelValue,
@@ -76,7 +77,7 @@ async function ensureSelectedChannel() {
   if (channelId == null || channelList.value.some((channel) => channel.id === channelId)) {
     return
   }
-  const channel = await RecruitChannelApi.getRecruitChannel(channelId)
+  const channel = await getRecruitChannel(channelId)
   if (props.modelValue === channelId && channel?.id === channelId) {
     selectedChannel.value = channel
   }
@@ -94,7 +95,7 @@ function handleChange(value: number | undefined) {
 async function getChannelList() {
   loading.value = true
   try {
-    channelList.value = await RecruitChannelApi.getRecruitChannelSimpleList()
+    channelList.value = await getRecruitChannelSimpleList()
     await ensureSelectedChannel()
   } finally {
     loading.value = false

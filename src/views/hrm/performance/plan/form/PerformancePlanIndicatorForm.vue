@@ -28,8 +28,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
-import type { PerformancePlanVO } from '@/api/hrm/performance/plan'
+import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import {
   PerformanceAssessmentConfigEditor,
   PerformanceAssessmentTemplateSelect
@@ -42,7 +42,7 @@ defineProps<{
   disabled: boolean
 }>()
 
-const model = defineModel<PerformancePlanVO>({ required: true }) // 绩效计划表单数据
+const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
 const templateLoading = ref(false)
 const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEditor>>()
 const assessmentConfig = computed({
@@ -60,8 +60,7 @@ async function handleAssessmentTemplateChange(templateId?: number) {
   }
   templateLoading.value = true
   try {
-    const template =
-      await PerformanceAssessmentTemplateApi.getPerformanceAssessmentTemplate(templateId)
+    const template = await getPerformanceAssessmentTemplate(templateId)
     if (model.value.assessmentTemplateId !== templateId) {
       return
     }

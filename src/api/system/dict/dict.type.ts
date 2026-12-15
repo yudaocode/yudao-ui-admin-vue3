@@ -41,7 +41,7 @@ export const getSimpleDictTypeList = async () => {
 
 /** 查询字典类型分页 */
 export const getDictTypePage = async (params: DictTypePageReqVO) => {
-  return await request.get<PageResult<DictTypeRespVO[]>>({ url: '/system/dict-type/page', params })
+  return await request.get<PageResult<DictTypeRespVO>>({ url: '/system/dict-type/page', params })
 }
 
 /** 查询字典类型详情 */

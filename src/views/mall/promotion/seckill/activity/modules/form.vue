@@ -24,7 +24,7 @@ import {
 import { getSeckillConfigList } from '@/api/mall/promotion/seckill/seckill-config'
 import { useValidator } from '@/hooks/web/useValidator'
 import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
-import { getPropertyList } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/utils'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
 

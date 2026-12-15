@@ -27,7 +27,7 @@ export interface ImFriendRequestManagerRespVO {
 
 /** 查询好友申请分页 */
 export const getManagerFriendRequestPage = async (params: ImFriendRequestManagerPageReqVO) => {
-  return await request.get<PageResult<ImFriendRequestManagerRespVO[]>>({
+  return await request.get<PageResult<ImFriendRequestManagerRespVO>>({
     url: '/im/manager/friend-request/page',
     params
   })

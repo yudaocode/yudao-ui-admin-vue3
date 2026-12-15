@@ -56,7 +56,7 @@ export interface AiSandboxConfigTestRespVO {
 
 /** 查询沙箱配置分页 */
 export const getSandboxConfigPage = async (params: AiSandboxConfigPageReqVO) => {
-  return await request.get<PageResult<AiSandboxConfigRespVO[]>>({
+  return await request.get<PageResult<AiSandboxConfigRespVO>>({
     url: '/ai1/sandbox/page',
     params
   })

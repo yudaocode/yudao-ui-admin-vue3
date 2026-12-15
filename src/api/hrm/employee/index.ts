@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 // HRM 员工档案 VO
-export interface HrmEmployeeVO {
+export interface HrmEmployeeRespVO {
   id?: number // 员工编号
   name: string // 员工姓名
   jobNumber?: string // 工号
@@ -51,14 +51,92 @@ export interface HrmEmployeeVO {
   createTime?: Date // 创建时间
 }
 
+// HRM 员工确认入职 Request VO
+export interface HrmEmployeeConfirmEntryReqVO {
+  id?: number // 员工编号
+  name: string // 员工姓名
+  jobNumber?: string // 工号
+  userId?: number // 后台用户编号
+  mobile?: string // 手机号
+  country?: string // 国家或地区
+  nation?: string // 民族
+  idType?: number // 证件类型
+  idNumber?: string // 证件号码
+  sex?: number // 性别
+  email?: string // 邮箱
+  nativePlace?: string // 籍贯
+  birthday?: Date // 出生时间
+  age?: number // 年龄
+  address?: string // 户籍地址
+  highestEducation?: number // 最高学历
+  deptId?: number // 部门编号
+  leaderEmployeeId?: number // 直属上级员工编号
+  entryStatus?: number // 入职状态
+  status?: number // 员工状态
+  type?: number // 聘用形式
+  entryTime?: Date | number // 入职时间
+  probation?: number // 试用期，单位月
+  regularTime?: Date // 转正时间
+  leaveTime?: Date // 离职时间
+  postName?: string // 职位名称
+  postLevel?: string // 岗位职级
+  workCity?: string // 工作城市
+  workAddress?: string // 工作地点
+  workDetailAddress?: string // 工作详细地址
+  channelId?: number // 招聘渠道编号
+  companyAgeStartTime?: Date | number // 司龄开始时间
+  companyAge?: number // 司龄，单位年
+  candidateId?: number // 招聘候选人编号
+  remark?: string // 备注
+}
+
+// HRM 员工档案新增/修改 Request VO
+export interface HrmEmployeeSaveReqVO {
+  id?: number // 员工编号
+  name: string // 员工姓名
+  jobNumber?: string // 工号
+  userId?: number // 后台用户编号
+  mobile?: string // 手机号
+  country?: string // 国家或地区
+  nation?: string // 民族
+  idType?: number // 证件类型
+  idNumber?: string // 证件号码
+  sex?: number // 性别
+  email?: string // 邮箱
+  nativePlace?: string // 籍贯
+  birthday?: Date // 出生时间
+  age?: number // 年龄
+  address?: string // 户籍地址
+  highestEducation?: number // 最高学历
+  deptId?: number // 部门编号
+  leaderEmployeeId?: number // 直属上级员工编号
+  entryStatus?: number // 入职状态
+  status?: number // 员工状态
+  type?: number // 聘用形式
+  entryTime?: Date | number // 入职时间
+  probation?: number // 试用期，单位月
+  regularTime?: Date // 转正时间
+  leaveTime?: Date // 离职时间
+  postName?: string // 职位名称
+  postLevel?: string // 岗位职级
+  workCity?: string // 工作城市
+  workAddress?: string // 工作地点
+  workDetailAddress?: string // 工作详细地址
+  channelId?: number // 招聘渠道编号
+  companyAgeStartTime?: Date | number // 司龄开始时间
+  companyAge?: number // 司龄，单位年
+  candidateId?: number // 招聘候选人编号
+  remark?: string // 备注
+}
+
 // HRM 员工状态数量 VO
-export interface HrmEmployeeStatusCountVO {
+export interface HrmEmployeeStatusCountRespVO {
   status: number // 状态页签
   count: number // 数量
 }
 
 // HRM 员工部门统计 VO
-export interface HrmEmployeeDeptStatisticsVO {
+export interface HrmEmployeeDeptStatisticsRespVO {
   deptId: number // 部门编号
   activeCount: number // 在职员工人数
   fullTimeCount: number // 全职员工人数
@@ -66,7 +144,7 @@ export interface HrmEmployeeDeptStatisticsVO {
 }
 
 // HRM 员工再入职 Request VO
-export interface HrmEmployeeRehireReqVO extends HrmEmployeeVO {
+export interface HrmEmployeeRehireReqVO extends HrmEmployeeRespVO {
   employeeId?: number // 员工编号
 }
 
@@ -193,27 +271,52 @@ export interface HrmEmployeeCancelQuitReqVO {
   reason: string // 取消原因
 }
 
+// HRM 员工档案分页 Request VO
+export interface HrmEmployeePageReqVO extends PageParam {
+  ids?: number[] // 员工编号列表
+  search?: string // 员工姓名、工号或手机号，模糊匹配
+  name?: string // 员工姓名，模糊匹配
+  jobNumber?: string // 工号，模糊匹配
+  mobile?: string // 手机号，模糊匹配
+  deptId?: number // 部门编号
+  deptIds?: number[] // 部门编号数组
+  leaderEmployeeId?: number // 直属上级员工编号
+  sex?: number // 性别
+  entryTime?: string[] // 入职时间范围
+  postName?: string // 职位名称，模糊匹配
+  regularTime?: string[] // 转正时间范围
+  workAddress?: string // 工作地点，模糊匹配
+  channelId?: number // 招聘渠道编号
+  type?: number // 聘用形式，参见 HrmEmployeeTypeEnum 枚举
+  entryStatus?: number // 入职状态，参见 HrmEmployeeEntryStatusEnum 枚举
+  status?: number // 员工状态，参见 HrmEmployeeStatusEnum 枚举
+  statusCategory?: number // 员工状态分类，参见 HrmEmployeeStatusTabEnum 枚举
+  surveyType?: number // 首页人事概况筛选类型，参见 HrmEmployeeSurveyTypeEnum 枚举
+  todoType?: number // 首页待办筛选类型，参见 HrmEmployeeTodoTypeEnum 枚举
+  sortingFields?: { field: string; order: string }[] // 排序字段
+}
+
 // 查询员工档案分页
-export const getEmployeePage = async (params: PageParam) => {
-  return await request.get<PageResult<HrmEmployeeVO[]>>({ url: '/hrm/employee/page', params })
+export const getEmployeePage = async (params: HrmEmployeePageReqVO) => {
+  return await request.get<PageResult<HrmEmployeeRespVO>>({ url: '/hrm/employee/page', params })
 }
 
 // 查询员工档案详情
 export const getEmployee = async (id: number) => {
-  return await request.get<HrmEmployeeVO>({ url: '/hrm/employee/get?id=' + id })
+  return await request.get<HrmEmployeeRespVO>({ url: '/hrm/employee/get?id=' + id })
 }
 
 // 查询指定员工列表
 export const getEmployeeList = async (ids: number[]) => {
-  return await request.get<HrmEmployeeVO[]>({
+  return await request.get<HrmEmployeeRespVO[]>({
     url: '/hrm/employee/list',
     params: { ids: ids.join(',') }
   })
 }
 
 // 查询员工精简分页
-export const getEmployeeSimplePage = async (params: PageParam) => {
-  return await request.get<PageResult<HrmEmployeeVO[]>>({
+export const getEmployeeSimplePage = async (params: HrmEmployeePageReqVO) => {
+  return await request.get<PageResult<HrmEmployeeRespVO>>({
     url: '/hrm/employee/simple-page',
     params
   })
@@ -221,15 +324,15 @@ export const getEmployeeSimplePage = async (params: PageParam) => {
 
 // 查询指定员工精简列表
 export const getEmployeeSimpleList = async (ids: number[]) => {
-  return await request.get<HrmEmployeeVO[]>({
+  return await request.get<HrmEmployeeRespVO[]>({
     url: '/hrm/employee/simple-list',
     params: { ids: ids.join(',') }
   })
 }
 
 // 查询员工状态数量
-export const getEmployeeStatusCount = async (params: PageParam) => {
-  return await request.get<HrmEmployeeStatusCountVO[]>({
+export const getEmployeeStatusCount = async (params: HrmEmployeePageReqVO) => {
+  return await request.get<HrmEmployeeStatusCountRespVO[]>({
     url: '/hrm/employee/status-count',
     params
   })
@@ -237,13 +340,13 @@ export const getEmployeeStatusCount = async (params: PageParam) => {
 
 // 查询员工部门统计
 export const getEmployeeDeptStatistics = async () => {
-  return await request.get<HrmEmployeeDeptStatisticsVO[]>({
+  return await request.get<HrmEmployeeDeptStatisticsRespVO[]>({
     url: '/hrm/employee/dept-statistics'
   })
 }
 
 // 新增员工档案
-export const createEmployee = async (data: HrmEmployeeVO) => {
+export const createEmployee = async (data: HrmEmployeeSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/create', data })
 }
 
@@ -266,12 +369,12 @@ export const sendEmployeeProfileFillMessage = async (employeeIds: number[]) => {
 }
 
 // 修改员工档案
-export const updateEmployee = async (data: HrmEmployeeVO) => {
+export const updateEmployee = async (data: HrmEmployeeSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/update', data })
 }
 
 // 确认员工入职
-export const confirmEmployeeEntry = async (data: HrmEmployeeVO) => {
+export const confirmEmployeeEntry = async (data: HrmEmployeeConfirmEntryReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/employee/confirm-entry',
     data
@@ -335,7 +438,7 @@ export const deleteEmployeeList = async (ids: number[]) => {
 }
 
 // 导出员工档案
-export const exportEmployee = async (params: PageParam) => {
+export const exportEmployee = async (params: HrmEmployeePageReqVO) => {
   return await request.download({ url: '/hrm/employee/export-excel', params })
 }
 

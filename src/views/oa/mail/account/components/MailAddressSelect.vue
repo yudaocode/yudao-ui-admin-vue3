@@ -19,13 +19,14 @@
   </el-select>
 </template>
 <script setup lang="ts">
-import * as AccountApi from '@/api/oa/mail/account'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import { getSimpleMailAccountList } from '@/api/oa/mail/account'
 
 defineOptions({ name: 'OaMailAddressSelect' })
 
 const modelValue = defineModel<string[]>() // 选中的邮箱地址
 const loading = ref(false) // 列表加载中
-const accounts = ref<AccountApi.MailAccountVO[]>([]) // 当前租户邮箱及归属人
+const accounts = ref<OaMailAccountRespVO[]>([]) // 当前租户邮箱及归属人
 // 回复、草稿中的外部地址也需要正常回显
 const options = computed(() => {
   const addresses = new Map<string, string>()
@@ -46,7 +47,7 @@ const options = computed(() => {
 async function getList() {
   loading.value = true
   try {
-    accounts.value = await AccountApi.getSimpleMailAccountList()
+    accounts.value = await getSimpleMailAccountList()
   } finally {
     loading.value = false
   }

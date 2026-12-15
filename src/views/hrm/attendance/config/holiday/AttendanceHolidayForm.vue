@@ -38,7 +38,12 @@
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as AttendanceHolidayApi from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
+import {
+  createAttendanceHoliday,
+  getAttendanceHoliday,
+  updateAttendanceHoliday
+} from '@/api/hrm/attendance/holiday'
 
 /** 考勤节假日表单 */
 defineOptions({ name: 'HrmAttendanceHolidayForm' })
@@ -50,7 +55,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<AttendanceHolidayApi.HrmAttendanceHolidayVO>({
+const formData = ref<HrmAttendanceHolidayRespVO>({
   id: undefined,
   date: undefined,
   type: HrmAttendanceHolidayType.REST
@@ -71,7 +76,7 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       // 获取表单数据
-      formData.value = await AttendanceHolidayApi.getAttendanceHoliday(id)
+      formData.value = await getAttendanceHoliday(id)
     } finally {
       formLoading.value = false
     }
@@ -91,10 +96,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await AttendanceHolidayApi.createAttendanceHoliday(formData.value)
+      await createAttendanceHoliday(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await AttendanceHolidayApi.updateAttendanceHoliday(formData.value)
+      await updateAttendanceHoliday(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

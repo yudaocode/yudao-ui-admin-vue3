@@ -41,7 +41,7 @@ export interface MesWmMiscReceiptRespVO {
 
 /** 查询杂项入库单分页 */
 export const getMiscReceiptPage = async (params: MesWmMiscReceiptPageReqVO) => {
-  return await request.get<PageResult<MesWmMiscReceiptRespVO[]>>({
+  return await request.get<PageResult<MesWmMiscReceiptRespVO>>({
     url: '/mes/wm/misc-receipt/page',
     params
   })

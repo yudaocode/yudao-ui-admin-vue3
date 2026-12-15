@@ -39,7 +39,7 @@ export interface ApiErrorLogRespVO {
 
 /** 查询 API 错误日志分页 */
 export const getApiErrorLogPage = async (params: ApiErrorLogPageReqVO) => {
-  return await request.get<PageResult<ApiErrorLogRespVO[]>>({
+  return await request.get<PageResult<ApiErrorLogRespVO>>({
     url: '/infra/api-error-log/page',
     params
   })

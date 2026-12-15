@@ -40,7 +40,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
+import type { AssessmentTemplateVO } from '@/api/hrm/performance/config/assessment-template'
+import {
+  createPerformanceAssessmentTemplate,
+  getPerformanceAssessmentTemplate,
+  updatePerformanceAssessmentTemplate
+} from '@/api/hrm/performance/config/assessment-template'
 import { HrmPerformanceScoreCalculation, HrmPerformanceUpperLimitType } from '@/utils/constants'
 import { PerformanceAssessmentConfigEditor } from './components'
 
@@ -53,7 +58,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<PerformanceAssessmentTemplateApi.AssessmentTemplateVO>(createDefaultFormData())
+const formData = ref<AssessmentTemplateVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [
     { required: true, message: '考核模板名称不能为空', trigger: 'blur' },
@@ -77,7 +82,7 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       // 获取表单数据
-      formData.value = await PerformanceAssessmentTemplateApi.getPerformanceAssessmentTemplate(id)
+      formData.value = await getPerformanceAssessmentTemplate(id)
     } finally {
       formLoading.value = false
     }
@@ -98,10 +103,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await PerformanceAssessmentTemplateApi.createPerformanceAssessmentTemplate(formData.value)
+      await createPerformanceAssessmentTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await PerformanceAssessmentTemplateApi.updatePerformanceAssessmentTemplate(formData.value)
+      await updatePerformanceAssessmentTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -119,7 +124,7 @@ function resetForm() {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): PerformanceAssessmentTemplateApi.AssessmentTemplateVO {
+function createDefaultFormData(): AssessmentTemplateVO {
   return {
     id: undefined,
     name: '',

@@ -78,7 +78,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    await createTeamMember(formData.value as unknown as MesCalTeamMemberSaveReqVO)
+    await createTeamMember(formData.value as MesCalTeamMemberSaveReqVO)
     message.success('添加成功')
     dialogVisible.value = false
     // 刷新列表

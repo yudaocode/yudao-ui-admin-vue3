@@ -72,17 +72,13 @@ async function handlePropertyPost() {
     return
   }
 
-  try {
-    await sendDeviceMessage({
-      deviceId: props.device.id,
-      method: IotDeviceMessageMethodEnum.PROPERTY_POST.method,
-      params: data
-    })
-    message.success('属性上报成功')
-    deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
-  } catch (error) {
-    message.error('属性上报失败')
-  }
+  await sendDeviceMessage({
+    deviceId: props.device.id,
+    method: IotDeviceMessageMethodEnum.PROPERTY_POST.method,
+    params: data
+  })
+  message.success('属性上报成功')
+  deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
 }
 
 /** 模拟事件上报 */
@@ -100,38 +96,30 @@ async function handleEventPost(eventItem: IotThingModelRespVO) {
     return
   }
 
-  try {
-    await sendDeviceMessage({
-      deviceId: props.device.id,
-      method: IotDeviceMessageMethodEnum.EVENT_POST.method,
-      params: {
-        identifier: String(eventItem.identifier),
-        value: eventParams,
-        time: Date.now()
-      }
-    })
-    message.success(`事件【${String(eventItem.name)}】上报成功`)
-    deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
-  } catch (error) {
-    message.error(`事件【${String(eventItem.name)}】上报失败`)
-  }
+  await sendDeviceMessage({
+    deviceId: props.device.id,
+    method: IotDeviceMessageMethodEnum.EVENT_POST.method,
+    params: {
+      identifier: String(eventItem.identifier),
+      value: eventParams,
+      time: Date.now()
+    }
+  })
+  message.success(`事件【${String(eventItem.name)}】上报成功`)
+  deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
 }
 
 /** 模拟设备状态 */
 async function handleDeviceState(state: number) {
-  try {
-    await sendDeviceMessage({
-      deviceId: props.device.id,
-      method: IotDeviceMessageMethodEnum.STATE_UPDATE.method,
-      params: {
-        state: state
-      }
-    })
-    message.success(`设备${state === DeviceStateEnum.ONLINE ? '上线' : '下线'}成功`)
-    deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
-  } catch (error) {
-    message.error(`设备${state === DeviceStateEnum.ONLINE ? '上线' : '下线'}失败`)
-  }
+  await sendDeviceMessage({
+    deviceId: props.device.id,
+    method: IotDeviceMessageMethodEnum.STATE_UPDATE.method,
+    params: {
+      state: state
+    }
+  })
+  message.success(`设备${state === DeviceStateEnum.ONLINE ? '上线' : '下线'}成功`)
+  deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
 }
 
 /** 模拟属性设置 */
@@ -148,17 +136,13 @@ async function handlePropertySet() {
     return
   }
 
-  try {
-    await sendDeviceMessage({
-      deviceId: props.device.id,
-      method: IotDeviceMessageMethodEnum.PROPERTY_SET.method,
-      params: data
-    })
-    message.success('属性设置成功')
-    deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
-  } catch (error) {
-    message.error('属性设置失败')
-  }
+  await sendDeviceMessage({
+    deviceId: props.device.id,
+    method: IotDeviceMessageMethodEnum.PROPERTY_SET.method,
+    params: data
+  })
+  message.success('属性设置成功')
+  deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
 }
 
 /** 模拟服务调用 */
@@ -176,20 +160,16 @@ async function handleServiceInvoke(serviceItem: IotThingModelRespVO) {
     return
   }
 
-  try {
-    await sendDeviceMessage({
-      deviceId: props.device.id,
-      method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,
-      params: {
-        identifier: String(serviceItem.identifier),
-        inputParams: serviceParams
-      }
-    })
-    message.success(`服务【${String(serviceItem.name)}】调用成功`)
-    deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
-  } catch (error) {
-    message.error(`服务【${String(serviceItem.name)}】调用失败`)
-  }
+  await sendDeviceMessage({
+    deviceId: props.device.id,
+    method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,
+    params: {
+      identifier: String(serviceItem.identifier),
+      inputParams: serviceParams
+    }
+  })
+  message.success(`服务【${String(serviceItem.name)}】调用成功`)
+  deviceMessageRef.value!.refresh(deviceMessageRefreshDelay)
 }
 
 // ========== 透传下发 ==========

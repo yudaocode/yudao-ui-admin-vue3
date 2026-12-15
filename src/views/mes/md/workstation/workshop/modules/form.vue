@@ -93,7 +93,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdWorkshopSaveReqVO
+    const data = formData.value as MesMdWorkshopSaveReqVO
     if (formType.value === 'create') {
       await createWorkshop(data)
       message.success(t('common.createSuccess'))

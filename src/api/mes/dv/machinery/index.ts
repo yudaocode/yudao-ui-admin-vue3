@@ -53,7 +53,7 @@ export interface MesDvMachineryImportRespVO {
 
 /** 查询设备分页 */
 export const getMachineryPage = async (params: MesDvMachineryPageReqVO) => {
-  return await request.get<PageResult<MesDvMachineryRespVO[]>>({
+  return await request.get<PageResult<MesDvMachineryRespVO>>({
     url: `/mes/dv/machinery/page`,
     params
   })

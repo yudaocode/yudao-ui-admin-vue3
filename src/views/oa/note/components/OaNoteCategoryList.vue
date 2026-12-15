@@ -25,7 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import * as NoteCategoryApi from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+import { deleteNoteCategory, getNoteCategoryList } from '@/api/oa/note/category'
 import OaNoteCategoryForm from './OaNoteCategoryForm.vue'
 
 defineOptions({ name: 'OaNoteCategoryList' })
@@ -35,7 +36,7 @@ const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 列表弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<NoteCategoryApi.OaNoteCategoryVO[]>([]) // 目录列表
+const list = ref<OaNoteCategoryRespVO[]>([]) // 目录列表
 const formRef = ref<InstanceType<typeof OaNoteCategoryForm>>() // 表单 Ref
 const emit = defineEmits<{ success: [] }>() // 目录变更通知
 
@@ -50,7 +51,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getList() {
   loading.value = true
   try {
-    list.value = await NoteCategoryApi.getNoteCategoryList()
+    list.value = await getNoteCategoryList()
   } finally {
     loading.value = false
   }
@@ -75,7 +76,7 @@ async function handleDelete(id: number) {
       '删除目录会同时删除目录内的笔记，所有共享接收人也将无法查看，是否继续？'
     )
     // 发起删除
-    await NoteCategoryApi.deleteNoteCategory(id)
+    await deleteNoteCategory(id)
     message.success(t('common.delSuccess'))
     // 刷新目录列表并通知父组件
     await getList()

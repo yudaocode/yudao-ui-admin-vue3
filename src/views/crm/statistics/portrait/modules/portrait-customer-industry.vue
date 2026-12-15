@@ -116,29 +116,36 @@ const echartsOption2 = reactive<EChartsOption>({
 async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const industryList = await getCustomerIndustry(props.queryParams)
-  // 2.1 更新 Echarts 数据
-  if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
-    echartsOption.series[0]['data'] = industryList.map((r: CrmStatisticCustomerIndustryRespVO) => {
-      return {
-        name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
-        value: r.customerCount
-      }
-    })
+  try {
+    const industryList = await getCustomerIndustry(props.queryParams)
+    // 2.1 更新 Echarts 数据
+    if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
+      echartsOption.series[0]['data'] = industryList.map(
+        (r: CrmStatisticCustomerIndustryRespVO) => {
+          return {
+            name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
+            value: r.customerCount
+          }
+        }
+      )
+    }
+    // 2.2 更新 Echarts2 数据
+    if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
+      echartsOption2.series[0]['data'] = industryList.map(
+        (r: CrmStatisticCustomerIndustryRespVO) => {
+          return {
+            name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
+            value: r.dealCount
+          }
+        }
+      )
+    }
+    // 3. 计算比例
+    calculateProportion(industryList)
+    list.value = industryList
+  } finally {
+    loading.value = false
   }
-  // 2.2 更新 Echarts2 数据
-  if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
-    echartsOption2.series[0]['data'] = industryList.map((r: CrmStatisticCustomerIndustryRespVO) => {
-      return {
-        name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
-        value: r.dealCount
-      }
-    })
-  }
-  // 3. 计算比例
-  calculateProportion(industryList)
-  list.value = industryList
-  loading.value = false
 }
 
 /** 计算比例 */

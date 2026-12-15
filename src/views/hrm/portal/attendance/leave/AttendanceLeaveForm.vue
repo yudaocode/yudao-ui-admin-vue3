@@ -78,7 +78,8 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import * as AttendanceLeaveApi from '@/api/hrm/portal/attendance/leave'
+import type { HrmAttendanceLeaveCreateReqVO } from '@/api/hrm/portal/attendance/leave'
+import { createMyAttendanceLeave } from '@/api/hrm/portal/attendance/leave'
 
 defineOptions({ name: 'HrmPortalAttendanceLeaveForm' })
 
@@ -86,7 +87,7 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
 const formRef = ref<FormInstance>() // 表单 Ref
-const formData = ref<AttendanceLeaveApi.HrmAttendanceLeaveCreateVO>({
+const formData = ref<HrmAttendanceLeaveCreateReqVO>({
   type: undefined,
   startTime: undefined,
   endTime: undefined,
@@ -139,7 +140,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await AttendanceLeaveApi.createMyAttendanceLeave(formData.value)
+    await createMyAttendanceLeave(formData.value)
     message.success('请假申请已提交')
     dialogVisible.value = false
     // 发送操作成功的事件

@@ -82,7 +82,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryGroupApi from '@/api/hrm/salary/config/group'
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import { deleteSalaryGroup, getSalaryGroupPage } from '@/api/hrm/salary/config/group'
 import { formatSalaryGroupScope } from '@/views/hrm/utils'
 import SalaryGroupForm from './SalaryGroupForm.vue'
 
@@ -93,7 +94,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表加载中
 const total = ref(0) // 列表总数
-const list = ref<SalaryGroupApi.SalaryGroupVO[]>([]) // 薪资组列表
+const list = ref<HrmSalaryGroupRespVO[]>([]) // 薪资组列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
@@ -104,7 +105,7 @@ const formRef = ref<InstanceType<typeof SalaryGroupForm>>() // 薪资组表单
 async function getList() {
   loading.value = true
   try {
-    const data = await SalaryGroupApi.getSalaryGroupPage(queryParams)
+    const data = await getSalaryGroupPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -123,7 +124,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SalaryGroupApi.deleteSalaryGroup(id)
+    await deleteSalaryGroup(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

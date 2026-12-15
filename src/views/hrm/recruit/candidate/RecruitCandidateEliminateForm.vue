@@ -36,7 +36,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import { eliminateRecruitCandidate } from '@/api/hrm/recruit/candidate'
 import { useBatchOperation } from '@/views/hrm/utils'
 import { RecruitEliminateReasonSelect } from '@/views/hrm/recruit/setting/eliminate/components'
 
@@ -89,7 +89,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (!batchMode.value) {
-      await RecruitCandidateApi.eliminateRecruitCandidate({
+      await eliminateRecruitCandidate({
         id: candidateIds.value[0],
         eliminate: formData.eliminate,
         remark: formData.remark
@@ -98,7 +98,7 @@ async function submitForm() {
     } else {
       const hasSuccess = await executeBatch(
         candidateIds.value.map((id) =>
-          RecruitCandidateApi.eliminateRecruitCandidate({
+          eliminateRecruitCandidate({
             id,
             eliminate: formData.eliminate,
             remark: formData.remark

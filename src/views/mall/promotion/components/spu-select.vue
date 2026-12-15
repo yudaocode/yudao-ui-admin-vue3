@@ -16,7 +16,8 @@ import { createImageViewer } from '@/components/image-viewer'
 import { formatFenToYuan } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { defaultProps, handleTree } from '@/utils/tree'
-import { getPropertyList, SkuList } from '@/views/mall/product/spu/components'
+import { SkuList } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/utils'
 
 defineOptions({ name: 'PromotionSpuSelect' })
 

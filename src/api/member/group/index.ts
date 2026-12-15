@@ -57,5 +57,5 @@ export const getSimpleGroupList = async () => {
 
 /** 查询用户分组分页 */
 export const getGroupPage = async (params: MemberGroupPageReqVO) => {
-  return await request.get<PageResult<MemberGroupRespVO[]>>({ url: '/member/group/page', params })
+  return await request.get<PageResult<MemberGroupRespVO>>({ url: '/member/group/page', params })
 }

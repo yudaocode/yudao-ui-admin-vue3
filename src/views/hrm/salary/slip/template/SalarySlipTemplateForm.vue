@@ -47,8 +47,16 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import * as SalarySlipTemplateApi from '@/api/hrm/salary/slip/template'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
+import type {
+  HrmSalarySlipTemplateRespVO,
+  SalarySlipTemplateOptionVO
+} from '@/api/hrm/salary/slip/template'
+import {
+  createSalarySlipTemplate,
+  getSalarySlipTemplate,
+  updateSalarySlipTemplate
+} from '@/api/hrm/salary/slip/template'
 import {
   HrmSalaryOptionCategoryCode,
   HrmSalaryOptionCode,
@@ -65,14 +73,14 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formLoading = ref(false)
-const formData = ref<SalarySlipTemplateApi.SalarySlipTemplateVO>({
+const formData = ref<HrmSalarySlipTemplateRespVO>({
   id: undefined,
   name: '',
   hideEmpty: false,
   options: []
 })
-const salaryOptionList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 可选薪资项
-const salaryOptionAllList = ref<SalaryOptionApi.SalaryOptionVO[]>([])
+const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]) // 可选薪资项
+const salaryOptionAllList = ref<HrmSalaryOptionRespVO[]>([])
 const selectedCodes = ref<number[]>([])
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }]
@@ -100,7 +108,7 @@ async function open(type: string, id?: number) {
 
     // 2. 修改时加载工资条模板
     if (id) {
-      formData.value = await SalarySlipTemplateApi.getSalarySlipTemplate(id)
+      formData.value = await getSalarySlipTemplate(id)
       formData.value.options = (formData.value.options || []).map((item) => ({
         ...item,
         parentCode:
@@ -139,10 +147,10 @@ async function submitForm() {
   try {
     formData.value.options = optionEditorRef.value?.getNormalizedOptions() || []
     if (formType.value === 'update') {
-      await SalarySlipTemplateApi.updateSalarySlipTemplate(formData.value)
+      await updateSalarySlipTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     } else {
-      formData.value.id = await SalarySlipTemplateApi.createSalarySlipTemplate(formData.value)
+      formData.value.id = await createSalarySlipTemplate(formData.value)
       message.success(t('common.createSuccess'))
     }
     dialogVisible.value = false
@@ -208,7 +216,7 @@ function ensureSalaryOptionCategory(categoryCode: number) {
 }
 
 /** 同步已删除的薪资项 */
-function handleOptionRemove(option: SalarySlipTemplateApi.SalarySlipTemplateOptionVO) {
+function handleOptionRemove(option: SalarySlipTemplateOptionVO) {
   if (option.type === HrmSalarySlipTemplateOptionType.ITEM && option.code !== undefined) {
     selectedCodes.value = selectedCodes.value.filter((code) => code !== option.code)
   }

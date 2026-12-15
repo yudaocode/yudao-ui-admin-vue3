@@ -237,7 +237,7 @@ export interface TradeOrderUpdateAddressReqVO {
 
 /** 查询交易订单分页 */
 export const getOrderPage = async (params: TradeOrderPageReqVO) => {
-  return await request.get<PageResult<TradeOrderPageItemRespVO[]>>({
+  return await request.get<PageResult<TradeOrderPageItemRespVO>>({
     url: '/trade/order/page',
     params
   })

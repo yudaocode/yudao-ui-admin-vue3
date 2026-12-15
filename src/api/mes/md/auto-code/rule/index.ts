@@ -39,7 +39,7 @@ export interface MesMdAutoCodeRuleRespVO {
 
 /** 查询编码规则分页 */
 export const getAutoCodeRulePage = async (params: MesMdAutoCodeRulePageReqVO) => {
-  return await request.get<PageResult<MesMdAutoCodeRuleRespVO[]>>({
+  return await request.get<PageResult<MesMdAutoCodeRuleRespVO>>({
     url: `/mes/md/auto-code-rule/page`,
     params
   })

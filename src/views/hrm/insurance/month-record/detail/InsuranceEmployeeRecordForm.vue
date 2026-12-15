@@ -109,8 +109,17 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
-import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
-import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeRecordRespVO,
+  InsuranceMonthEmployeeProjectUpdateReqVO
+} from '@/api/hrm/insurance/month-record/employee'
+import {
+  getInsuranceMonthEmployeeRecord,
+  updateInsuranceMonthEmployeeRecord
+} from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { formatHrmRate } from '@/views/hrm/utils'
 import { InsuranceSchemeSelect } from '../../scheme/components'
 
@@ -121,18 +130,18 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO>({
+const formData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
   socialSecurityProjectList: [],
   providentFundProjectList: []
 })
-const projectList = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectVO[]>([])
+const projectList = ref<HrmInsuranceMonthEmployeeProjectRespVO[]>([])
 const formRules = reactive<FormRules>({
   schemeId: [{ required: true, message: '请选择社保方案', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(row: InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO) {
+async function open(row: HrmInsuranceMonthEmployeeRecordRespVO) {
   if (!row.id) {
     return
   }
@@ -140,7 +149,7 @@ async function open(row: InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeR
   formLoading.value = true
   try {
     // 获取表单数据
-    const detail = await InsuranceMonthEmployeeRecordApi.getInsuranceMonthEmployeeRecord(row.id)
+    const detail = await getInsuranceMonthEmployeeRecord(row.id)
     formData.value = { ...detail }
     projectList.value = [
       ...(detail.socialSecurityProjectList || []),
@@ -167,7 +176,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await InsuranceMonthEmployeeRecordApi.updateInsuranceMonthEmployeeRecord({
+    await updateInsuranceMonthEmployeeRecord({
       id: formData.value.id,
       schemeId: formData.value.schemeId,
       projects: buildProjectUpdateList()
@@ -182,12 +191,12 @@ async function submitForm() {
 }
 
 /** 切换参保方案 */
-async function handleSchemeChange(scheme?: InsuranceSchemeApi.InsuranceSchemeVO) {
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   if (!scheme?.id) {
     projectList.value = []
     return
   }
-  const detail = await InsuranceSchemeApi.getInsuranceScheme(scheme.id)
+  const detail = await getInsuranceScheme(scheme.id)
   formData.value.schemeType = detail.type
   projectList.value = (detail.projectList || []).map((project) => ({
     ...project,
@@ -196,7 +205,7 @@ async function handleSchemeChange(scheme?: InsuranceSchemeApi.InsuranceSchemeVO)
 }
 
 /** 构建参保项目修改参数 */
-function buildProjectUpdateList(): InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectUpdateReqVO[] {
+function buildProjectUpdateList(): InsuranceMonthEmployeeProjectUpdateReqVO[] {
   return projectList.value.map((project) => ({
     schemeProjectId: project.schemeProjectId!,
     ...(formData.value.schemeType === HrmInsuranceSchemeType.PROPORTION

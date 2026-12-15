@@ -33,7 +33,7 @@ export interface BrokerageRecordRespVO {
 
 /** 查询佣金记录分页 */
 export const getBrokerageRecordPage = async (params: BrokerageRecordPageReqVO) => {
-  return await request.get<PageResult<BrokerageRecordRespVO[]>>({
+  return await request.get<PageResult<BrokerageRecordRespVO>>({
     url: '/trade/brokerage-record/page',
     params
   })

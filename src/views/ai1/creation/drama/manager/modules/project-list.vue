@@ -4,13 +4,13 @@ import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
 
 import { DICT_TYPE, AiDramaStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
 import {
   getDramaProjectPage,
   updateDramaProjectPublicStatus
 } from '@/api/ai1/creation/drama/project'
 import { UserSelect } from '@/views/system/user/components'
-import { DRAMA_ASPECT_RATIOS, formatDramaDuration } from '@/views/ai1/utils'
+import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiDramaProjectList' })
 
@@ -201,7 +201,7 @@ onMounted(() => {
             target="_blank"
           >
             <Icon icon="ep:video-play" class="mr-4px" />
-            {{ formatDramaDuration(row.composeDuration) }}
+            {{ formatSeconds(row.composeDuration) }}
           </el-link>
           <DictTag
             v-else-if="row.composeStatus"

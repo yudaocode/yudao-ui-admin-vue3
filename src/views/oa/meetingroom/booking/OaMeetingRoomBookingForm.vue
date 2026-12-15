@@ -103,11 +103,16 @@
 <script setup lang="ts">
 import { OaMeetingRoomSelectDialog } from '../room/components'
 import type { FormRules } from 'element-plus'
-import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import {
+  createMeetingRoomBooking,
+  getMeetingRoomBooking,
+  updateMeetingRoomBooking
+} from '@/api/oa/meetingroom/booking'
 import { DICT_TYPE, OaMeetingRoomReminderType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
-import type { MeetingRoomVO } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 
 defineOptions({ name: 'OaMeetingRoomBookingForm' })
 
@@ -117,7 +122,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<MeetingRoomBookingApi.MeetingRoomBookingVO>({
+const formData = ref<OaMeetingRoomBookingRespVO>({
   attendeeUserIds: [],
   fileUrls: []
 })
@@ -157,7 +162,7 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     if (id) {
-      formData.value = await MeetingRoomBookingApi.getMeetingRoomBooking(id)
+      formData.value = await getMeetingRoomBooking(id)
     }
   } finally {
     formLoading.value = false
@@ -168,7 +173,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const emit = defineEmits(['success'])
 
 /** 选择会议室，回显名称和位置 */
-function handleRoomSelect(room: MeetingRoomVO) {
+function handleRoomSelect(room: OaMeetingRoomRespVO) {
   formData.value.roomId = room.id
   formData.value.roomLocation = room.location
   formData.value.roomName = room.name
@@ -183,10 +188,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await MeetingRoomBookingApi.createMeetingRoomBooking(formData.value)
+      await createMeetingRoomBooking(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await MeetingRoomBookingApi.updateMeetingRoomBooking(formData.value)
+      await updateMeetingRoomBooking(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

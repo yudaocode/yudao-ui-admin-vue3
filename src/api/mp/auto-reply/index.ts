@@ -102,7 +102,7 @@ export const getAutoReply = (id: number) => {
 
 /** 查询公众号自动回复分页 */
 export const getAutoReplyPage = (query: MpAutoReplyPageReqVO) => {
-  return request.get<PageResult<MpAutoReplyRespVO[]>>({
+  return request.get<PageResult<MpAutoReplyRespVO>>({
     url: '/mp/auto-reply/page',
     params: query
   })

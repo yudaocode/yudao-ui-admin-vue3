@@ -36,14 +36,15 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
-import * as AnnouncementApi from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { getAnnouncement, updateAnnouncementReadStatus } from '@/api/oa/announcement'
 import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaAnnouncementDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 详情的加载中
-const announcement = ref<AnnouncementApi.OaAnnouncementVO>() // 公告详情
+const announcement = ref<OaAnnouncementRespVO>() // 公告详情
 
 const emit = defineEmits<{ read: [id: number] }>() // 定义 read 事件，用于同步列表阅读状态
 
@@ -54,11 +55,11 @@ async function open(id: number, markAsRead = false) {
   loading.value = true
   try {
     // 查询公告详情
-    const data: AnnouncementApi.OaAnnouncementVO = await AnnouncementApi.getAnnouncement(id)
+    const data: OaAnnouncementRespVO = await getAnnouncement(id)
     announcement.value = data
     // 接收人阅读未读公告时，同步阅读状态
     if (markAsRead && !data.readStatus) {
-      await AnnouncementApi.updateAnnouncementReadStatus(id)
+      await updateAnnouncementReadStatus(id)
       data.readStatus = true
       emit('read', id)
     }

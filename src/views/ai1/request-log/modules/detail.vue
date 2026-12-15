@@ -5,7 +5,7 @@ import { useClipboard } from '@vueuse/core'
 
 import { getRequestLog } from '@/api/ai1/request-log'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateRangeText, formatDateTime, formatMsDuration } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiRequestLogDetail' })
@@ -89,10 +89,10 @@ defineExpose({ open })
         {{ detailData.model }}
       </el-descriptions-item>
       <el-descriptions-item label="请求时间" :span="2">
-        {{ formatDateTime(detailData.beginTime) }} ~ {{ formatDateTime(detailData.endTime) }}
+        {{ formatDateRangeText(detailData.beginTime, detailData.endTime, 'YYYY-MM-DD HH:mm:ss') }}
       </el-descriptions-item>
       <el-descriptions-item label="请求耗时" :span="2">
-        {{ detailData.duration }} ms
+        {{ formatMsDuration(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.errorMessage" label="错误信息" :span="2">
         <span class="whitespace-pre-wrap break-all text-[var(--el-color-danger)]">

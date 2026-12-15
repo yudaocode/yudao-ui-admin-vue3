@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { formatFileSize } from '@/utils/file'
 import type {
   PmsKnowledgeRecycleDetailRespVO,
   PmsKnowledgeRecycleRespVO
@@ -12,7 +13,6 @@ import {
 } from '@/api/pms/kb/recycle'
 import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils'
 
 import KnowledgeRecycleDetail from './recycle-detail.vue'
 
@@ -140,7 +140,7 @@ onMounted(() => {
           width="120"
         >
           <template #default="scope">
-            {{ formatKnowledgeFileSize(scope.row.fileSize) }}
+            {{ formatFileSize(scope.row.fileSize) }}
           </template>
         </el-table-column>
         <el-table-column

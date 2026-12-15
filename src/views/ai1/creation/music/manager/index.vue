@@ -5,8 +5,8 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
 import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
+import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
+import { getMusicTitle } from '@/views/ai1/utils'
 import { UserSelect } from '@/views/system/user/components'
 
 defineOptions({ name: 'AiMusicManager' })
@@ -263,7 +263,7 @@ onDeactivated(stopPlay)
       </el-table-column>
       <el-table-column label="模型" align="center" prop="model" min-width="120" />
       <el-table-column label="时长" align="center" prop="duration" width="80">
-        <template #default="{ row }">{{ formatMusicDuration(row.duration) }}</template>
+        <template #default="{ row }">{{ formatSeconds(row.duration) }}</template>
       </el-table-column>
       <el-table-column label="是否公开" align="center" prop="publicStatus" width="90">
         <template #default="{ row }">

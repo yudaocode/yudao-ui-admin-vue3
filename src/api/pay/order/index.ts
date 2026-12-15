@@ -122,7 +122,7 @@ export interface PayOrderSubmitRespVO {
 
 /** 查询支付订单分页 */
 export async function getOrderPage(params: PayOrderPageReqVO) {
-  return await request.get<PageResult<PayOrderPageItemRespVO[]>>({ url: '/pay/order/page', params })
+  return await request.get<PageResult<PayOrderPageItemRespVO>>({ url: '/pay/order/page', params })
 }
 
 /** 查询支付订单 */

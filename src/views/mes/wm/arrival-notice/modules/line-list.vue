@@ -112,7 +112,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       noticeId: props.noticeId
-    } as unknown as MesWmArrivalNoticeLineSaveReqVO
+    } as MesWmArrivalNoticeLineSaveReqVO
     if (lineFormType.value === 'update') {
       await updateArrivalNoticeLine(data)
       message.success(t('common.updateSuccess'))

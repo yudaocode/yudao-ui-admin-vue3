@@ -70,7 +70,8 @@ import { OaNoteCategorySelect } from './components'
 import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as NoteApi from '@/api/oa/note'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import { createNote, getNote, updateNote } from '@/api/oa/note'
 
 defineOptions({ name: 'OaNoteForm' })
 
@@ -81,7 +82,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<NoteApi.OaNoteVO>(createDefaultFormData())
+const formData = ref<OaNoteRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '笔记类型不能为空', trigger: 'change' }],
   priority: [{ required: true, message: '优先级不能为空', trigger: 'change' }],
@@ -115,7 +116,7 @@ async function open(type: string, id?: number, categoryId?: number) {
   try {
     // 修改时，加载笔记详情
     if (id) {
-      formData.value = await NoteApi.getNote(id)
+      formData.value = await getNote(id)
     }
   } finally {
     formLoading.value = false
@@ -135,10 +136,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await NoteApi.createNote(formData.value)
+      await createNote(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await NoteApi.updateNote(formData.value)
+      await updateNote(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -156,7 +157,7 @@ function resetForm() {
 }
 
 /** 创建笔记默认表单数据 */
-function createDefaultFormData(): NoteApi.OaNoteVO {
+function createDefaultFormData(): OaNoteRespVO {
   return {
     type: OA_NOTE_TYPE.MINE,
     priority: OA_PRIORITY.NORMAL,

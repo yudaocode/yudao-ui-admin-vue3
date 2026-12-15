@@ -83,7 +83,7 @@ async function handleTeamsSelected(rows: MesCalTeamRespVO[]) {
       await createPlanTeam({
         planId: props.planId,
         teamId: team.id
-      } as unknown as MesCalPlanTeamSaveReqVO)
+      } as MesCalPlanTeamSaveReqVO)
     }
     message.success(`成功添加 ${newTeams.length} 个班组`)
     await handleRefresh()

@@ -27,7 +27,7 @@ export const deleteKnowledgeFavorite = async (type: number, entityId: number) =>
 
 /** 查询我的关注分页 */
 export const getKnowledgeFavoritePage = async (params: PmsKnowledgeFavoritePageReqVO) => {
-  return await request.get<PageResult<PmsKnowledgeInteractionItemRespVO[]>>({
+  return await request.get<PageResult<PmsKnowledgeInteractionItemRespVO>>({
     url: '/pms/kb/favorite/page',
     params
   })

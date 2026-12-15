@@ -117,13 +117,12 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
 import { useIcon } from '@/hooks/web/useIcon'
 
-import { sendSmsCode, smsResetPassword } from '@/api/login'
+import { getTenantIdByName, sendSmsCode, smsResetPassword } from '@/api/login'
 import { Verify } from '@/components/captcha'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
 import * as authUtil from '@/utils/auth'
-import * as LoginApi from '@/api/login'
 import { useValidator } from '@/hooks/web/useValidator'
 defineOptions({ name: 'ForgetPasswordForm' })
 const verify = ref()
@@ -230,7 +229,7 @@ watch(
 
 const getTenantId = async () => {
   if (resetPasswordData.tenantEnable === 'true') {
-    const res = await LoginApi.getTenantIdByName(resetPasswordData.tenantName)
+    const res = await getTenantIdByName(resetPasswordData.tenantName)
     if (res == null) {
       message.error(t('login.invalidTenantName'))
       throw t('login.invalidTenantName')

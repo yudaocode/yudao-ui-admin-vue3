@@ -84,7 +84,7 @@ export interface MesQcIpqcRespVO {
 
 /** 查询过程检验单分页 */
 export const getIpqcPage = async (params: MesQcIpqcPageReqVO) => {
-  return await request.get<PageResult<MesQcIpqcRespVO[]>>({ url: `/mes/qc/ipqc/page`, params })
+  return await request.get<PageResult<MesQcIpqcRespVO>>({ url: `/mes/qc/ipqc/page`, params })
 }
 
 /** 查询过程检验单 */

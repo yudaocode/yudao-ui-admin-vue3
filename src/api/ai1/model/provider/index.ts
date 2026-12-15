@@ -61,7 +61,7 @@ export interface AiModelProviderImportModelsReqVO {
 
 /** 查询模型供应商分页 */
 export const getModelProviderPage = async (params: AiModelProviderPageReqVO) => {
-  return await request.get<PageResult<AiModelProviderRespVO[]>>({
+  return await request.get<PageResult<AiModelProviderRespVO>>({
     url: '/ai1/model-provider/page',
     params
   })

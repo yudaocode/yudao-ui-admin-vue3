@@ -133,7 +133,7 @@ function getShipmentOrderDeleteTip(status?: number) {
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getShipmentOrderPage(queryParams as unknown as WmsShipmentOrderPageReqVO)
+    const data = await getShipmentOrderPage(queryParams as WmsShipmentOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -214,7 +214,7 @@ async function handleExport() {
     await message.exportConfirm()
     exportLoading.value = true
     // 发起导出
-    const data = await exportShipmentOrder(queryParams as unknown as WmsShipmentOrderPageReqVO)
+    const data = await exportShipmentOrder(queryParams as WmsShipmentOrderPageReqVO)
     download.excel(data, '出库单.xls')
   } catch {
   } finally {

@@ -149,7 +149,12 @@ import { useIcon } from '@/hooks/web/useIcon'
 
 import * as authUtil from '@/utils/auth'
 import { buildSocialRedirectUri } from '@/utils/social'
-import * as LoginApi from '@/api/login'
+import {
+  getTenantByWebsite as getTenantByWebsiteApi,
+  getTenantIdByName,
+  login,
+  socialAuthRedirect
+} from '@/api/login'
 import { useValidator } from '@/hooks/web/useValidator'
 import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './useLogin'
 
@@ -217,7 +222,7 @@ const getCode = async () => {
 // 获取租户 ID
 const getTenantId = async () => {
   if (loginData.tenantEnable === 'true') {
-    const res = await LoginApi.getTenantIdByName(loginData.loginForm.tenantName)
+    const res = await getTenantIdByName(loginData.loginForm.tenantName)
     authUtil.setTenantId(res)
   }
 }
@@ -242,7 +247,7 @@ const getLoginFormCache = () => {
 const getTenantByWebsite = async () => {
   if (loginData.tenantEnable === 'true') {
     const website = location.host
-    const res = await LoginApi.getTenantByWebsite(website)
+    const res = await getTenantByWebsiteApi(website)
     if (res) {
       loginData.loginForm.tenantName = res.name
       authUtil.setTenantId(res.id)
@@ -265,7 +270,7 @@ const handleLogin = async (params: any) => {
     }
     const loginDataLoginForm = { ...loginData.loginForm }
     loginDataLoginForm.captchaVerification = params.captchaVerification
-    const res = await LoginApi.login(loginDataLoginForm)
+    const res = await login(loginDataLoginForm)
     if (!res) {
       return
     }
@@ -313,7 +318,7 @@ const doSocialLogin = async (type: number) => {
         try {
           const data = await message.prompt('请输入租户名称', t('common.reminder'))
           if (data?.action !== 'confirm') throw 'cancel'
-          const res = await LoginApi.getTenantIdByName(data.value)
+          const res = await getTenantIdByName(data.value)
           authUtil.setTenantId(res)
         } catch (error) {
           if (error === 'cancel') return
@@ -331,7 +336,7 @@ const doSocialLogin = async (type: number) => {
     })
 
     // 进行跳转
-    window.location.href = await LoginApi.socialAuthRedirect(type, encodeURIComponent(redirectUri))
+    window.location.href = await socialAuthRedirect(type, encodeURIComponent(redirectUri))
   }
 }
 // 取消记住我时，立即清除已缓存的登录信息

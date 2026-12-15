@@ -76,7 +76,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesQcTemplateSaveReqVO
+    const data = formData.value as MesQcTemplateSaveReqVO
     if (formType.value === 'create') {
       await createTemplate(data)
       message.success(t('common.createSuccess'))

@@ -33,7 +33,7 @@ const formData = ref({
   content: undefined as string | undefined,
   picUrls: [] as string[],
   fileUrls: [] as string[],
-  nextTime: undefined,
+  nextTime: undefined as Date | undefined,
   businesses: [] as FollowUpBusiness[],
   contacts: [] as FollowUpContact[]
 })
@@ -68,7 +68,7 @@ async function submitForm() {
       ...formData.value,
       contactIds: formData.value.contacts.map((item) => item.id),
       businessIds: formData.value.businesses.map((item) => item.id)
-    } as unknown as CrmFollowUpRecordSaveReqVO
+    } as CrmFollowUpRecordSaveReqVO
     await createFollowUpRecord(data)
     message.success(t('common.createSuccess'))
     dialogVisible.value = false

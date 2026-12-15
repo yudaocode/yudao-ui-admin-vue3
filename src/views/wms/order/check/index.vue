@@ -154,7 +154,7 @@ function getDetailDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getCheckOrderPage(queryParams as unknown as WmsCheckOrderPageReqVO)
+    const data = await getCheckOrderPage(queryParams as WmsCheckOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -222,7 +222,7 @@ async function handleExport() {
     await message.exportConfirm()
     exportLoading.value = true
     // 发起导出
-    const data = await exportCheckOrder(queryParams as unknown as WmsCheckOrderPageReqVO)
+    const data = await exportCheckOrder(queryParams as WmsCheckOrderPageReqVO)
     download.excel(data, '盘库单.xls')
   } catch {
   } finally {

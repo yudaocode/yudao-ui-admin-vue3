@@ -134,7 +134,7 @@ function getMovementOrderDeleteTip(status?: number) {
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getMovementOrderPage(queryParams as unknown as WmsMovementOrderPageReqVO)
+    const data = await getMovementOrderPage(queryParams as WmsMovementOrderPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -210,7 +210,7 @@ async function handleExport() {
     await message.exportConfirm()
     exportLoading.value = true
     // 发起导出
-    const data = await exportMovementOrder(queryParams as unknown as WmsMovementOrderPageReqVO)
+    const data = await exportMovementOrder(queryParams as WmsMovementOrderPageReqVO)
     download.excel(data, '移库单.xls')
   } catch {
   } finally {

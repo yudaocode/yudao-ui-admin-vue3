@@ -101,8 +101,8 @@
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
-import * as PersonalNoteApi from '@/api/hrm/employee/personal-note'
-import type { HrmHomeCalendarItemVO } from '@/api/hrm/home'
+import { deleteEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
+import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import { formatDate } from '@/utils/date'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { getHrmLunarDateInfo } from '@/views/hrm/utils/lunar'
@@ -114,13 +114,13 @@ const props = defineProps<{
   getCalendarItems: (params: {
     startDate: string
     endDate: string
-  }) => Promise<HrmHomeCalendarItemVO[]>
-  itemFilter?: (item: HrmHomeCalendarItemVO) => boolean
-  isItemClickable?: (item: HrmHomeCalendarItemVO) => boolean
-  showItemTime?: (item: HrmHomeCalendarItemVO) => boolean
+  }) => Promise<HrmHomeCalendarItemRespVO[]>
+  itemFilter?: (item: HrmHomeCalendarItemRespVO) => boolean
+  isItemClickable?: (item: HrmHomeCalendarItemRespVO) => boolean
+  showItemTime?: (item: HrmHomeCalendarItemRespVO) => boolean
 }>()
 const emit = defineEmits<{
-  'item-click': [item: HrmHomeCalendarItemVO]
+  'item-click': [item: HrmHomeCalendarItemRespVO]
 }>() // 定义 item-click 事件
 
 dayjs.locale('zh-cn')
@@ -129,7 +129,7 @@ const message = useMessage() // 消息弹窗
 const loading = ref(false) // 加载中
 const calendarDate = ref(new Date()) // 日历日期
 const selectedDate = ref(formatDate(new Date(), 'YYYY-MM-DD')) // 选中日期
-const calendarItems = ref<HrmHomeCalendarItemVO[]>([]) // 日历事项列表
+const calendarItems = ref<HrmHomeCalendarItemRespVO[]>([]) // 日历事项列表
 const showAllEvents = ref(false) // 是否展示全部事项
 const personalNoteFormRef = ref<InstanceType<typeof PersonalNoteForm>>() // 个人备忘表单 Ref
 const calendarDateSet = computed(() => new Set(calendarItems.value.map((item) => item.date))) // 日历日期集合
@@ -172,17 +172,17 @@ function selectDate(date: string) {
 }
 
 /** 是否可打开日历事项 */
-function canOpenItem(item: HrmHomeCalendarItemVO) {
+function canOpenItem(item: HrmHomeCalendarItemRespVO) {
   return props.isItemClickable?.(item) === true
 }
 
 /** 是否展示事项时间 */
-function shouldShowItemTime(item: HrmHomeCalendarItemVO) {
+function shouldShowItemTime(item: HrmHomeCalendarItemRespVO) {
   return !!item.eventTime && (props.showItemTime ? props.showItemTime(item) : true)
 }
 
 /** 日历事项点击操作 */
-function handleItemClick(item: HrmHomeCalendarItemVO) {
+function handleItemClick(item: HrmHomeCalendarItemRespVO) {
   if (canOpenItem(item)) {
     emit('item-click', item)
   }
@@ -191,7 +191,7 @@ function handleItemClick(item: HrmHomeCalendarItemVO) {
 /** 删除个人备忘 */
 async function handleDeletePersonalNote(id: number) {
   await message.delConfirm()
-  await PersonalNoteApi.deleteEmployeePersonalNote(id)
+  await deleteEmployeePersonalNote(id)
   message.success('删除成功')
   await refreshCalendar()
 }

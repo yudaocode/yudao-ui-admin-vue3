@@ -5,7 +5,7 @@ import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
 import { deleteAsr, getAsrPage } from '@/api/ai1/creation/asr'
 import { DICT_TYPE, AiAsrStatusEnum } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import AsrDetail from './modules/detail.vue'
@@ -69,14 +69,6 @@ async function handleDelete(id: number) {
     // 刷新列表
     await handleRefresh()
   } catch {}
-}
-
-/** 识别耗时：毫秒转秒 */
-function formatAsrDuration(duration?: number) {
-  if (duration === undefined || duration === null) {
-    return '-'
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`
 }
 
 /** 初始化 */
@@ -170,7 +162,7 @@ onMounted(() => {
         <template #default="{ row }">{{ row.modelName || row.model || '-' }}</template>
       </el-table-column>
       <el-table-column label="耗时" align="center" prop="duration" width="100">
-        <template #default="{ row }">{{ formatAsrDuration(row.duration) }}</template>
+        <template #default="{ row }">{{ formatMsDuration(row.duration) }}</template>
       </el-table-column>
       <el-table-column label="识别文本" prop="originalText" min-width="240">
         <template #default="{ row }">

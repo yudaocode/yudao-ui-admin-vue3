@@ -116,11 +116,6 @@ const handleExceed: UploadProps['onExceed'] = (): void => {
   message.error(`上传文件数量不能超过${limit.value}个!`)
 }
 
-/** 上传失败提示 */
-const excelUploadError: UploadProps['onError'] = (): void => {
-  message.error('导入数据失败，请您重新上传！')
-}
-
 /** 删除文件 */
 const handleRemove = (file: UploadFile) => {
   const index = fileList.value.findIndex((item) => item.uid === file.uid)
@@ -201,7 +196,6 @@ const emitUpdateModelValue = () => {
       :http-request="customRequest"
       :limit="limit"
       :multiple="maxNumber !== 1"
-      :on-error="excelUploadError"
       :on-exceed="handleExceed"
       :on-remove="handleRemove"
       :on-success="handleFileSuccess"

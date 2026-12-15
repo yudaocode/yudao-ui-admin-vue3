@@ -26,7 +26,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
+import type { HrmSalaryPayrollReadinessRespVO } from '@/api/hrm/salary/month-record'
+import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
 import SalaryPayrollReadinessEmployeeList from './SalaryPayrollReadinessEmployeeList.vue'
 
 defineOptions({ name: 'HrmSalaryPayrollReadinessAlert' })
@@ -35,7 +36,7 @@ const props = defineProps<{
   monthRecordId?: number
 }>()
 
-const readiness = ref<SalaryMonthRecordApi.SalaryPayrollReadinessVO>() // 核算准备
+const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
 const noSalaryGroupDialogVisible = ref(false) // 未加入薪资组员工弹窗
 const noSalaryDialogVisible = ref(false) // 未设置薪资档案员工弹窗
 
@@ -45,7 +46,7 @@ async function refresh() {
     readiness.value = undefined
     return
   }
-  readiness.value = await SalaryMonthRecordApi.getSalaryPayrollReadiness(props.monthRecordId)
+  readiness.value = await getSalaryPayrollReadiness(props.monthRecordId)
 }
 defineExpose({ refresh }) // 提供 refresh 方法，用于刷新核算准备状态
 </script>

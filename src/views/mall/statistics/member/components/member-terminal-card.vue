@@ -42,18 +42,21 @@ const terminalChartOptions = reactive<EChartsOption>({
 /** 按照终端，加载会员统计列表 */
 async function loadMemberTerminalStatisticsList() {
   loading.value = true
-  const list = await getMemberTerminalStatisticsList()
-  const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
-  terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
-    const userCount = list.find(
-      (item: MemberTerminalStatisticsRespVO) => item.terminal === dictData.value
-    )?.userCount
-    return {
-      name: dictData.label,
-      value: userCount || 0
-    }
-  })
-  loading.value = false
+  try {
+    const list = await getMemberTerminalStatisticsList()
+    const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
+    terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
+      const userCount = list.find(
+        (item: MemberTerminalStatisticsRespVO) => item.terminal === dictData.value
+      )?.userCount
+      return {
+        name: dictData.label,
+        value: userCount || 0
+      }
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
 /** 初始化 */

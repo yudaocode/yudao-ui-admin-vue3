@@ -8,7 +8,7 @@ import { exportJobLog, getJobLogPage } from '@/api/infra/job-log'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
-import { formatDateTime } from '@/utils/date'
+import { formatDateRangeText } from '@/utils/date'
 import { parseId } from '@/utils'
 
 import JobLogDetail from './modules/detail.vue'
@@ -167,7 +167,7 @@ onMounted(handleQuery)
       <el-table-column label="执行时间" align="center" width="170s">
         <template #default="scope">
           <span>{{
-            formatDateTime(scope.row.beginTime) + ' ~ ' + formatDateTime(scope.row.endTime)
+            formatDateRangeText(scope.row.beginTime, scope.row.endTime, 'YYYY-MM-DD HH:mm:ss')
           }}</span>
         </template>
       </el-table-column>

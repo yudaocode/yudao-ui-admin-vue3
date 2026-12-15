@@ -31,7 +31,7 @@ export interface MesQcDefectRespVO {
 
 /** 查询缺陷类型分页 */
 export const getDefectPage = async (params: MesQcDefectPageReqVO) => {
-  return await request.get<PageResult<MesQcDefectRespVO[]>>({ url: `/mes/qc/defect/page`, params })
+  return await request.get<PageResult<MesQcDefectRespVO>>({ url: `/mes/qc/defect/page`, params })
 }
 
 /** 查询缺陷类型精简列表 */

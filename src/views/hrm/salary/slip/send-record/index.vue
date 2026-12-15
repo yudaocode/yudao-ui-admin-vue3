@@ -74,7 +74,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
+import {
+  deleteSalarySlipSendRecord,
+  getSalarySlipSendRecordPage
+} from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalarySlipSendRecord' })
@@ -84,7 +88,7 @@ const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由
 const loading = ref(false) // 列表加载中
 const total = ref(0) // 列表总数
-const list = ref<SalarySlipSendRecordApi.SalarySlipSendRecordVO[]>([]) // 发放记录列表
+const list = ref<HrmSalarySlipSendRecordRespVO[]>([]) // 发放记录列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -103,7 +107,7 @@ async function getList() {
       year,
       month
     }
-    const data = await SalarySlipSendRecordApi.getSalarySlipSendRecordPage(params)
+    const data = await getSalarySlipSendRecordPage(params)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -139,7 +143,7 @@ async function handleDeleteRecord(id?: number) {
   }
   try {
     await message.delConfirm('删除后，本次发放的工资条将同时删除，是否继续？')
-    await SalarySlipSendRecordApi.deleteSalarySlipSendRecord(id)
+    await deleteSalarySlipSendRecord(id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

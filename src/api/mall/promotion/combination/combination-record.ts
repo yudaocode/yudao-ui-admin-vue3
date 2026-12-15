@@ -40,7 +40,7 @@ export interface CombinationRecordSummaryVO {
 
 /** 查询拼团记录分页 */
 export const getCombinationRecordPage = async (params: CombinationRecordReqPageVO) => {
-  return await request.get<PageResult<CombinationRecordPageItemRespVO[]>>({
+  return await request.get<PageResult<CombinationRecordPageItemRespVO>>({
     url: '/promotion/combination-record/page',
     params
   })

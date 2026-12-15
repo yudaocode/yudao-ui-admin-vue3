@@ -33,7 +33,7 @@ export interface MesMdWorkshopRespVO {
 
 /** 查询车间分页 */
 export const getWorkshopPage = async (params: MesMdWorkshopPageReqVO) => {
-  return await request.get<PageResult<MesMdWorkshopRespVO[]>>({
+  return await request.get<PageResult<MesMdWorkshopRespVO>>({
     url: `/mes/md-workshop/page`,
     params
   })

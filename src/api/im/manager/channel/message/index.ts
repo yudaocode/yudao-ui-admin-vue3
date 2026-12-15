@@ -42,7 +42,7 @@ export const deleteManagerChannelMessage = async (id: number) => {
 
 /** 查询频道消息分页 */
 export const getManagerChannelMessagePage = async (params: ImChannelMessagePageReqVO) => {
-  return await request.get<PageResult<ImChannelMessageRespVO[]>>({
+  return await request.get<PageResult<ImChannelMessageRespVO>>({
     url: '/im/manager/channel-message/page',
     params
   })

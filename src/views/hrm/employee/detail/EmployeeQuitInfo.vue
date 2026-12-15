@@ -39,7 +39,8 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as QuitInfoApi from '@/api/hrm/employee/quit-info'
+import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
+import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import {
   formatEmployeeQuitReason,
   formatEmployeeQuitType,
@@ -57,13 +58,13 @@ const emit = defineEmits<{
 }>() // 定义 edit 事件，用于编辑离职信息
 
 const loading = ref(false) // 详情的加载中
-const quitInfo = ref<QuitInfoApi.HrmEmployeeQuitInfoVO>() // 离职信息
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
 
 /** 获取离职信息 */
 async function getQuitInfo() {
   loading.value = true
   try {
-    quitInfo.value = await QuitInfoApi.getEmployeeQuitInfo(props.employeeId)
+    quitInfo.value = await getEmployeeQuitInfo(props.employeeId)
   } finally {
     loading.value = false
   }

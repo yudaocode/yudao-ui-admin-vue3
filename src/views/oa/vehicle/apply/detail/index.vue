@@ -37,7 +37,8 @@
 </template>
 
 <script setup lang="ts">
-import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import { getVehicleApply } from '@/api/oa/vehicle/apply'
 import { getDictLabel } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -47,7 +48,7 @@ defineOptions({ name: 'OaVehicleApplyBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const { query } = useRoute() // 查询参数
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<VehicleApplyApi.VehicleApplyVO>({ fileUrls: [] }) // 申请详情
+const detailData = ref<OaVehicleApplyRespVO>({ fileUrls: [] }) // 申请详情
 
 /** 获得申请详情 */
 async function getInfo() {
@@ -57,7 +58,7 @@ async function getInfo() {
   detailData.value = { fileUrls: [] }
   try {
     // 查询申请详情，BPM 通过业务编号传入 id
-    detailData.value = await VehicleApplyApi.getVehicleApply(id as number)
+    detailData.value = await getVehicleApply(id as number)
   } finally {
     detailLoading.value = false
   }

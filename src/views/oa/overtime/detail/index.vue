@@ -39,7 +39,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as OvertimeApplyApi from '@/api/oa/overtime'
+import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
+import { getOvertimeApply } from '@/api/oa/overtime'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -48,7 +49,7 @@ defineOptions({ name: 'OaOvertimeApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 加班申请编号，BPM 通过业务编号传入
 const route = useRoute() // 路由参数
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<OvertimeApplyApi.OvertimeApplyVO>({}) // 详情数据
+const detailData = ref<OaOvertimeApplyRespVO>({}) // 详情数据
 
 /** 查询详情 */
 async function getInfo() {
@@ -56,7 +57,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await OvertimeApplyApi.getOvertimeApply(id)
+    detailData.value = await getOvertimeApply(id)
   } finally {
     detailLoading.value = false
   }

@@ -53,7 +53,7 @@ export interface ErpImportRespVO {
 
 /** 查询产品分页 */
 export const getProductPage = async (params: ErpProductPageReqVO) => {
-  return await request.get<PageResult<ErpProductRespVO[]>>({ url: `/erp/product/page`, params })
+  return await request.get<PageResult<ErpProductRespVO>>({ url: `/erp/product/page`, params })
 }
 
 /** 查询产品精简列表 */

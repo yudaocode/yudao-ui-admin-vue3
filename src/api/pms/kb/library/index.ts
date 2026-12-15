@@ -39,7 +39,7 @@ export interface PmsKnowledgeLibraryPageReqVO extends PageParam {
 
 /** 查询知识库分页 */
 export const getKnowledgeLibraryPage = async (params: PmsKnowledgeLibraryPageReqVO) => {
-  return await request.get<PageResult<PmsKnowledgeLibraryRespVO[]>>({
+  return await request.get<PageResult<PmsKnowledgeLibraryRespVO>>({
     url: '/pms/kb/library/page',
     params
   })

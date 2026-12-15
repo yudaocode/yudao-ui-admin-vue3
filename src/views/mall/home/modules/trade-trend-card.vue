@@ -156,28 +156,31 @@ async function loadOrderCountTrendComparison(
   endTime: dayjs.ConfigType
 ) {
   loading.value = true
-  // 查询数据
-  const list = await getOrderCountTrendComparison(timeRangeType.value, beginTime, endTime)
-  // 处理数据
-  const dates: string[] = []
-  const series = [...timeRange.get(timeRangeType.value).series]
-  for (let item of list) {
-    dates.push(item.value.date)
-    if (series.length === 2) {
-      series[0].data.push(fenToYuan(item?.value?.orderPayPrice || 0)) // 当前金额
-      series[1].data.push(item?.value?.orderPayCount || 0) // 当前数量
-    } else {
-      series[0].data.push(fenToYuan(item?.reference?.orderPayPrice || 0)) // 对照金额
-      series[1].data.push(fenToYuan(item?.value?.orderPayPrice || 0)) // 当前金额
-      series[2].data.push(item?.reference?.orderPayCount || 0) // 对照数量
-      series[3].data.push(item?.value?.orderPayCount || 0) // 当前数量
+  try {
+    // 查询数据
+    const list = await getOrderCountTrendComparison(timeRangeType.value, beginTime, endTime)
+    // 处理数据
+    const dates: string[] = []
+    const series = [...timeRange.get(timeRangeType.value).series]
+    for (let item of list) {
+      dates.push(item.value.date)
+      if (series.length === 2) {
+        series[0].data.push(fenToYuan(item?.value?.orderPayPrice || 0)) // 当前金额
+        series[1].data.push(item?.value?.orderPayCount || 0) // 当前数量
+      } else {
+        series[0].data.push(fenToYuan(item?.reference?.orderPayPrice || 0)) // 对照金额
+        series[1].data.push(fenToYuan(item?.value?.orderPayPrice || 0)) // 当前金额
+        series[2].data.push(item?.reference?.orderPayCount || 0) // 对照数量
+        series[3].data.push(item?.value?.orderPayCount || 0) // 当前数量
+      }
     }
+    eChartOptions.xAxis!['data'] = dates
+    eChartOptions.series = series
+    // legend 在 4 个切换到 2 个的时候，还是显示成 4 个，需要手动配置一下
+    ;(eChartOptions.legend as Record<string, unknown>)['data'] = series.map((item) => item.name)
+  } finally {
+    loading.value = false
   }
-  eChartOptions.xAxis!['data'] = dates
-  eChartOptions.series = series
-  // legend 在 4 个切换到 2 个的时候，还是显示成 4 个，需要手动配置一下
-  ;(eChartOptions.legend as Record<string, unknown>)['data'] = series.map((item) => item.name)
-  loading.value = false
 }
 
 /** 初始化 */

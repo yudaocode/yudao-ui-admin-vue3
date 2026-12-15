@@ -40,7 +40,7 @@ export interface PayTransferRespVO {
 
 /** 查询转账单分页 */
 export async function getTransferPage(params: PayTransferPageReqVO) {
-  return await request.get<PageResult<PayTransferRespVO[]>>({ url: '/pay/transfer/page', params })
+  return await request.get<PageResult<PayTransferRespVO>>({ url: '/pay/transfer/page', params })
 }
 
 /** 查询转账单 */

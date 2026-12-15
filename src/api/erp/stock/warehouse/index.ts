@@ -43,7 +43,7 @@ export interface ErpImportRespVO {
 
 /** 查询仓库分页 */
 export const getWarehousePage = async (params: ErpWarehousePageReqVO) => {
-  return await request.get<PageResult<ErpWarehouseRespVO[]>>({ url: `/erp/warehouse/page`, params })
+  return await request.get<PageResult<ErpWarehouseRespVO>>({ url: `/erp/warehouse/page`, params })
 }
 
 /** 查询仓库精简列表 */

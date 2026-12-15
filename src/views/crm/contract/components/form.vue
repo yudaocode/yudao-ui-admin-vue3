@@ -127,7 +127,7 @@ async function submitForm() {
   productFormRef.value!.validate()
   try {
     // 提交请求
-    const data = unref(formData.value) as unknown as CrmContractSaveReqVO
+    const data = unref(formData.value) as CrmContractSaveReqVO
     if (formType.value === 'create') {
       await createContract(data)
       message.success(t('common.createSuccess'))

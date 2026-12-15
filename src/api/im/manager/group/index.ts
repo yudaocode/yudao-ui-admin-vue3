@@ -50,7 +50,7 @@ export interface ImGroupMemberManagerRespVO {
 
 /** 查询群分页 */
 export const getManagerGroupPage = async (params: ImGroupManagerPageReqVO) => {
-  return await request.get<PageResult<ImGroupManagerRespVO[]>>({
+  return await request.get<PageResult<ImGroupManagerRespVO>>({
     url: '/im/manager/group/page',
     params
   })

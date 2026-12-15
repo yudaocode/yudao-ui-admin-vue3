@@ -178,7 +178,7 @@ async function submitForm() {
   await formRef.value!.validate()
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesProWorkOrderSaveReqVO
+    const data = formData.value as MesProWorkOrderSaveReqVO
     if (formType.value === 'create') {
       const res = await createWorkOrder(data)
       message.success('新增成功')
@@ -210,7 +210,7 @@ async function handleConfirm() {
     formLoading.value = true
     // 1. 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesProWorkOrderSaveReqVO
+      const data = formData.value as MesProWorkOrderSaveReqVO
       await updateWorkOrder(data)
     }
     // 2. 确认工单

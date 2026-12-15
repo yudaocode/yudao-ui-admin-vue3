@@ -33,7 +33,7 @@ export interface MesDvCheckRecordLineRespVO {
 
 /** 查询设备点检记录明细分页 */
 export const getCheckRecordLinePage = async (params: MesDvCheckRecordLinePageReqVO) => {
-  return await request.get<PageResult<MesDvCheckRecordLineRespVO[]>>({
+  return await request.get<PageResult<MesDvCheckRecordLineRespVO>>({
     url: `/mes/dv/check-record-line/page`,
     params
   })

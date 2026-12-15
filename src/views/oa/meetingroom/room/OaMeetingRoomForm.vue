@@ -164,7 +164,8 @@
 <script setup lang="ts">
 import type { UserRespVO } from '@/api/system/user'
 import type { FormRules } from 'element-plus'
-import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -177,7 +178,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<MeetingRoomApi.MeetingRoomVO>({
+const formData = ref<OaMeetingRoomRespVO>({
   equipments: [],
   bookingUserIds: [],
   fileUrls: []
@@ -206,7 +207,7 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     if (id) {
-      formData.value = await MeetingRoomApi.getMeetingRoom(id)
+      formData.value = await getMeetingRoom(id)
     }
   } finally {
     formLoading.value = false
@@ -230,10 +231,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await MeetingRoomApi.createMeetingRoom(formData.value)
+      await createMeetingRoom(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await MeetingRoomApi.updateMeetingRoom(formData.value)
+      await updateMeetingRoom(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

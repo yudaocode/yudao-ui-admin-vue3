@@ -67,7 +67,8 @@
 import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as AnnouncementApi from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/oa/announcement'
 
 defineOptions({ name: 'OaAnnouncementForm' })
 
@@ -78,7 +79,7 @@ const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<AnnouncementApi.OaAnnouncementVO>({
+const formData = ref<OaAnnouncementRespVO>({
   type: OA_ANNOUNCEMENT_TYPE.ANNOUNCEMENT,
   priority: OA_PRIORITY.NORMAL,
   title: '',
@@ -110,7 +111,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await AnnouncementApi.getAnnouncement(id)
+      formData.value = await getAnnouncement(id)
     } finally {
       formLoading.value = false
     }
@@ -129,10 +130,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await AnnouncementApi.createAnnouncement(formData.value)
+      await createAnnouncement(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await AnnouncementApi.updateAnnouncement(formData.value)
+      await updateAnnouncement(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

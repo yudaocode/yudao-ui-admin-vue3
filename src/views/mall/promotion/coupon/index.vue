@@ -8,7 +8,7 @@ import { deleteCoupon, getCouponPage } from '@/api/mall/promotion/coupon/coupon'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { discountFormat } from '@/views/mall/promotion/coupon/formatter'
+import { discountFormat } from '@/views/mall/utils'
 
 defineOptions({ name: 'PromotionCoupon' })
 

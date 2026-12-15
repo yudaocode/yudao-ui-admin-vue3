@@ -20,7 +20,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as TemplateApi from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { getSimpleTemplateList } from '@/api/oa/officialdoc/template'
 
 defineOptions({ name: 'OaOfficialDocTemplateSelect' })
 
@@ -45,7 +46,7 @@ const emit = defineEmits<{
   change: [value: number | undefined]
 }>()
 
-const templates = ref<TemplateApi.OfficialDocTemplateVO[]>([]) // 套红模板列表
+const templates = ref<OaOfficialDocTemplateRespVO[]>([]) // 套红模板列表
 const loading = ref(false) // 列表的加载中
 
 /** 选中变化 */
@@ -58,7 +59,7 @@ function handleChange(value: unknown) {
 async function getList() {
   loading.value = true
   try {
-    templates.value = await TemplateApi.getSimpleTemplateList()
+    templates.value = await getSimpleTemplateList()
   } finally {
     loading.value = false
   }

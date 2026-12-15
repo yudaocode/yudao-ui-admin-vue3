@@ -58,7 +58,7 @@ export const getSimpleNotifyTemplateList = async () => {
 
 /** 查询站内信模版分页 */
 export const getNotifyTemplatePage = async (params: NotifyTemplatePageReqVO) => {
-  return await request.get<PageResult<NotifyTemplateRespVO[]>>({
+  return await request.get<PageResult<NotifyTemplateRespVO>>({
     url: '/system/notify-template/page',
     params
   })

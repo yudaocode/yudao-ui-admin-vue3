@@ -38,7 +38,7 @@
         <el-table-column label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
         <el-table-column label="考核周期" min-width="210">
           <template #default="scope">
-            {{ formatHrmDate(scope.row.startTime) }} 至 {{ formatHrmDate(scope.row.endTime) }}
+            {{ formatHrmDateRange(scope.row.startTime, scope.row.endTime) }}
           </template>
         </el-table-column>
         <el-table-column label="绩效得分" width="110" align="center">
@@ -77,11 +77,12 @@
 </template>
 
 <script lang="ts" setup>
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type { HrmPortalPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import { getPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
 import {
   checkHrmPortalAccess,
   formatHrmScore,
-  formatHrmDate,
+  formatHrmDateRange,
   formatHrmDateTime
 } from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from '../detail/index.vue'
@@ -92,7 +93,7 @@ const router = useRouter() // 路由
 const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
-const list = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentSummaryVO[]>([]) // 列表数据
+const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 列表数据
 const queryFormRef = ref() // 搜索表单 Ref
 const queryParams = reactive({
   pageNo: 1,
@@ -106,7 +107,7 @@ const detailRef = ref<InstanceType<typeof PerformanceAssessmentDetail>>() // 详
 async function getList() {
   loading.value = true
   try {
-    const data = await PerformanceAssessmentApi.getPerformanceAssessmentPage(queryParams)
+    const data = await getPerformanceAssessmentPage(queryParams)
     list.value = data.list || []
     total.value = data.total || 0
   } finally {
@@ -127,7 +128,7 @@ function resetQuery() {
 }
 
 /** 打开绩效档案详情 */
-function openDetail(row: PerformanceAssessmentApi.PortalPerformanceAssessmentSummaryVO) {
+function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
   detailRef.value?.open(row)
 }
 

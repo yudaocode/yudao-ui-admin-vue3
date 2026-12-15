@@ -90,17 +90,17 @@ export interface AiSkillFileContentReqVO {
 
 /** 查询技能分页（控制台） */
 export const getSkillPage = async (params: AiSkillPageReqVO) => {
-  return await request.get<PageResult<AiSkillRespVO[]>>({ url: '/ai1/skill/page', params })
+  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai1/skill/page', params })
 }
 
 /** 查询【我的】技能分页 */
 export const getSkillMyPage = async (params: AiSkillPageReqVO) => {
-  return await request.get<PageResult<AiSkillRespVO[]>>({ url: '/ai1/skill/my-page', params })
+  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai1/skill/my-page', params })
 }
 
 /** 查询技能市场分页 */
 export const getSkillMarketPage = async (params: AiSkillPageReqVO) => {
-  return await request.get<PageResult<AiSkillRespVO[]>>({ url: '/ai1/skill/market-page', params })
+  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai1/skill/market-page', params })
 }
 
 /** 查询技能：本人的、公开的，或拥有发布权限的管理员可看 */

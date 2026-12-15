@@ -199,7 +199,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as ReceiveApi from '@/api/oa/officialdoc/receive'
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import { createReceive, getReceive, updateReceive } from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -218,7 +219,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ReceiveApi.OfficialDocReceiveVO>({
+const formData = ref<OaOfficialDocReceiveRespVO>({
   id: undefined,
   title: '',
   documentNo: '',
@@ -256,7 +257,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await ReceiveApi.getReceive(id)
+      formData.value = await getReceive(id)
     } finally {
       formLoading.value = false
     }
@@ -276,10 +277,10 @@ async function submitForm() {
   try {
     const data = formData.value
     if (formType.value === 'create') {
-      await ReceiveApi.createReceive(data)
+      await createReceive(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ReceiveApi.updateReceive(data)
+      await updateReceive(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

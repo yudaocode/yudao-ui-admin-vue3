@@ -23,7 +23,8 @@
 
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import * as NoteCategoryApi from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+import { createNoteCategory, getNoteCategory, updateNoteCategory } from '@/api/oa/note/category'
 
 defineOptions({ name: 'OaNoteCategoryForm' })
 
@@ -34,7 +35,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<NoteCategoryApi.OaNoteCategoryVO>({
+const formData = ref<OaNoteCategoryRespVO>({
   id: undefined,
   name: '',
   sort: 0
@@ -56,7 +57,7 @@ async function open(type: string, id?: number) {
   if (id !== undefined) {
     formLoading.value = true
     try {
-      formData.value = await NoteCategoryApi.getNoteCategory(id)
+      formData.value = await getNoteCategory(id)
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -79,10 +80,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await NoteCategoryApi.createNoteCategory(formData.value)
+      await createNoteCategory(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await NoteCategoryApi.updateNoteCategory(formData.value)
+      await updateNoteCategory(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

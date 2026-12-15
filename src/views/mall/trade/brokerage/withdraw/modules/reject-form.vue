@@ -36,7 +36,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as BrokerageWithdrawRejectReqVO
+    const data = formData.value as BrokerageWithdrawRejectReqVO
     await rejectBrokerageWithdraw(data)
     message.success('驳回成功')
     dialogVisible.value = false

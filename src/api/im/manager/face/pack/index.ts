@@ -28,7 +28,7 @@ export interface ImFacePackRespVO {
 
 /** 查询表情包分页 */
 export const getManagerFacePackPage = async (params: ImFacePackPageReqVO) => {
-  return await request.get<PageResult<ImFacePackRespVO[]>>({
+  return await request.get<PageResult<ImFacePackRespVO>>({
     url: '/im/manager/face-pack/page',
     params
   })

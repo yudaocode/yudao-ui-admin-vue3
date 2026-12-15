@@ -41,7 +41,7 @@ export interface MesWmReturnSalesRespVO {
 
 /** 查询销售退货单分页 */
 export const getReturnSalesPage = async (params: MesWmReturnSalesPageReqVO) => {
-  return await request.get<PageResult<MesWmReturnSalesRespVO[]>>({
+  return await request.get<PageResult<MesWmReturnSalesRespVO>>({
     url: '/mes/wm/return-sales/page',
     params
   })

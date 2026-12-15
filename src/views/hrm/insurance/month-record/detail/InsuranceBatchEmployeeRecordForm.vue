@@ -101,8 +101,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
-import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
-import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  InsuranceMonthEmployeeProjectUpdateReqVO
+} from '@/api/hrm/insurance/month-record/employee'
+import { updateInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { formatHrmRate, useBatchOperation } from '@/views/hrm/utils'
 import { InsuranceSchemeSelect } from '../../scheme/components'
 
@@ -114,7 +119,7 @@ const dialogVisible = ref(false)
 const formLoading = ref(false)
 const formData = ref({ ids: [] as number[], schemeId: undefined as number | undefined })
 const schemeType = ref<number>()
-const projectList = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectVO[]>([])
+const projectList = ref<HrmInsuranceMonthEmployeeProjectRespVO[]>([])
 const formRules = reactive<FormRules>({
   schemeId: [{ required: true, message: '请选择社保方案', trigger: 'change' }]
 })
@@ -151,7 +156,7 @@ async function submitForm() {
     const projects = buildProjectUpdateList()
     const hasSuccess = await executeBatch(
       formData.value.ids.map((id) =>
-        InsuranceMonthEmployeeRecordApi.updateInsuranceMonthEmployeeRecord({
+        updateInsuranceMonthEmployeeRecord({
           id,
           schemeId,
           projects
@@ -169,13 +174,13 @@ async function submitForm() {
 }
 
 /** 切换参保方案 */
-async function handleSchemeChange(scheme?: InsuranceSchemeApi.InsuranceSchemeVO) {
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   if (!scheme?.id) {
     projectList.value = []
     schemeType.value = undefined
     return
   }
-  const detail = await InsuranceSchemeApi.getInsuranceScheme(scheme.id)
+  const detail = await getInsuranceScheme(scheme.id)
   schemeType.value = detail.type
   projectList.value = (detail.projectList || []).map((project) => ({
     ...project,
@@ -184,7 +189,7 @@ async function handleSchemeChange(scheme?: InsuranceSchemeApi.InsuranceSchemeVO)
 }
 
 /** 构建参保项目修改参数 */
-function buildProjectUpdateList(): InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeProjectUpdateReqVO[] {
+function buildProjectUpdateList(): InsuranceMonthEmployeeProjectUpdateReqVO[] {
   return projectList.value.map((project) => ({
     schemeProjectId: project.schemeProjectId!,
     ...(schemeType.value === HrmInsuranceSchemeType.PROPORTION

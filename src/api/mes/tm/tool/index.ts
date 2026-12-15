@@ -48,7 +48,7 @@ export interface MesTmToolRespVO {
 
 /** 查询工具分页 */
 export const getToolPage = async (params: MesTmToolPageReqVO) => {
-  return await request.get<PageResult<MesTmToolRespVO[]>>({ url: `/mes/tm/tool/page`, params })
+  return await request.get<PageResult<MesTmToolRespVO>>({ url: `/mes/tm/tool/page`, params })
 }
 
 /** 查询工具 */

@@ -49,7 +49,20 @@
 </template>
 
 <script lang="ts" setup>
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type {
+  HrmPortalPerformanceTaskCountRespVO,
+  HrmPerformanceAssessmentRespVO
+} from '@/api/hrm/portal/performance/assessment'
+import {
+  confirmPerformanceAssessmentResult,
+  getPerformanceAssessmentAppealTaskPage,
+  getPerformanceAssessmentFillQuotaTaskPage,
+  getPerformanceAssessmentResultAuditTaskPage,
+  getPerformanceAssessmentResultConfirmationTaskPage,
+  getPerformanceAssessmentReviewTaskPage,
+  getPerformanceAssessmentTargetConfirmationTaskPage,
+  getPerformanceAssessmentTaskCount
+} from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus, HrmPerformanceStageType } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from './detail/index.vue'
@@ -70,13 +83,13 @@ const loading = ref(false) // 加载中
 const activeTab = ref<number>(HrmPerformanceStageType.FILL_QUOTA) // 当前页签
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING) // 当前状态
 const keyword = ref('') // 搜索关键字
-const list = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO[]>([]) // 列表数据
+const list = ref<HrmPerformanceAssessmentRespVO[]>([]) // 列表数据
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
 })
-const taskCount = ref<PerformanceAssessmentApi.PortalPerformanceTaskCountVO>({
+const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   fillPendingCount: 0,
   fillCompletedCount: 0,
   targetPendingCount: 0,
@@ -189,7 +202,7 @@ const statusTabs = computed(() => {
 })
 
 /** 打开详情 */
-function openDetail(row: PerformanceAssessmentApi.PortalPerformanceAssessmentVO) {
+function openDetail(row: HrmPerformanceAssessmentRespVO) {
   detailRef.value?.open(row, activeTab.value)
 }
 
@@ -200,7 +213,7 @@ async function confirmResult(id?: number) {
   }
   try {
     await message.confirm('确认当前绩效结果？确认后将进入后续流程。')
-    await PerformanceAssessmentApi.confirmPerformanceAssessmentResult({
+    await confirmPerformanceAssessmentResult({
       assessmentId: id,
       pass: 1,
       comment: '结果确认'
@@ -213,21 +226,21 @@ async function confirmResult(id?: number) {
 /** 获取任务分页 */
 async function getTaskPage(params: PageParam & { search?: string; stageStatus?: number }) {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
-    return await PerformanceAssessmentApi.getPerformanceAssessmentFillQuotaTaskPage(params)
+    return await getPerformanceAssessmentFillQuotaTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.TARGET_CONFIRM) {
-    return await PerformanceAssessmentApi.getPerformanceAssessmentTargetConfirmationTaskPage(params)
+    return await getPerformanceAssessmentTargetConfirmationTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.OTHER_SCORE) {
-    return await PerformanceAssessmentApi.getPerformanceAssessmentReviewTaskPage(params)
+    return await getPerformanceAssessmentReviewTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.RESULT_AUDIT) {
-    return await PerformanceAssessmentApi.getPerformanceAssessmentResultAuditTaskPage(params)
+    return await getPerformanceAssessmentResultAuditTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.RESULT_CONFIRM) {
-    return await PerformanceAssessmentApi.getPerformanceAssessmentResultConfirmationTaskPage(params)
+    return await getPerformanceAssessmentResultConfirmationTaskPage(params)
   }
-  return await PerformanceAssessmentApi.getPerformanceAssessmentAppealTaskPage(params)
+  return await getPerformanceAssessmentAppealTaskPage(params)
 }
 
 /** 查询列表 */
@@ -249,9 +262,7 @@ async function getList() {
 
 /** 获取任务数量 */
 async function getTaskCount() {
-  taskCount.value = await PerformanceAssessmentApi.getPerformanceAssessmentTaskCount(
-    keyword.value.trim() || undefined
-  )
+  taskCount.value = await getPerformanceAssessmentTaskCount(keyword.value.trim() || undefined)
 }
 
 /** 加载页面数据 */

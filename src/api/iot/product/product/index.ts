@@ -84,7 +84,7 @@ export interface IotProductScriptDebugRespVO {
 
 /** 查询产品分页 */
 export const getProductPage = async (params: IotProductPageReqVO) => {
-  return await request.get<PageResult<IotProductRespVO[]>>({ url: `/iot/product/page`, params })
+  return await request.get<PageResult<IotProductRespVO>>({ url: `/iot/product/page`, params })
 }
 
 /** 查询产品 */

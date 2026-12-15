@@ -152,7 +152,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as IotDeviceSaveReqVO
+    const data = formData.value as IotDeviceSaveReqVO
     if (formType.value === 'create') {
       await createDevice(data)
       message.success(t('common.createSuccess'))

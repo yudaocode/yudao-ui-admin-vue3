@@ -54,7 +54,7 @@ export const getPerformanceResultTemplate = async (id: number) => {
 
 // 获得绩效结果模板分页
 export const getPerformanceResultTemplatePage = async (params: PageParam) => {
-  return await request.get<PageResult<ResultTemplateVO[]>>({
+  return await request.get<PageResult<ResultTemplateVO>>({
     url: '/hrm/performance/result-template/page',
     params
   })

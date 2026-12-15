@@ -41,26 +41,18 @@ function handleForm(type: string, id?: number) {
 
 /** 发布产品 */
 async function confirmPublish(id: number) {
-  try {
-    await updateProductStatus(id, ProductStatusEnum.PUBLISHED)
-    message.success('发布成功')
-    formRef.value!.close() // 关闭弹框
-    emit('refresh')
-  } catch (error) {
-    message.error('发布失败')
-  }
+  await updateProductStatus(id, ProductStatusEnum.PUBLISHED)
+  message.success('发布成功')
+  formRef.value!.close() // 关闭弹框
+  emit('refresh')
 }
 
 /** 撤销发布产品 */
 async function confirmUnpublish(id: number) {
-  try {
-    await updateProductStatus(id, ProductStatusEnum.UNPUBLISHED)
-    message.success('撤销发布成功')
-    formRef.value!.close() // 关闭弹框
-    emit('refresh')
-  } catch (error) {
-    message.error('撤销发布失败')
-  }
+  await updateProductStatus(id, ProductStatusEnum.UNPUBLISHED)
+  message.success('撤销发布成功')
+  formRef.value!.close() // 关闭弹框
+  emit('refresh')
 }
 </script>
 

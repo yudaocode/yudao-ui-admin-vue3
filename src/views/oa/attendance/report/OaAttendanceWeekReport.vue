@@ -95,13 +95,14 @@ import OaAttendanceForm from '../list/OaAttendanceForm.vue'
 import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import * as AttendanceApi from '@/api/oa/attendance'
+import type { OaAttendanceWeekReportRespVO } from '@/api/oa/attendance'
+import { getAttendanceWeekReport } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaAttendanceWeekReport' })
 
 const loading = ref(true)
-const list = ref<AttendanceApi.OaAttendanceWeekReportVO[]>([])
+const list = ref<OaAttendanceWeekReportRespVO[]>([])
 const queryParams = reactive({
   startDate: getWeekStartDate(dayjs()),
   userId: undefined as number | undefined
@@ -127,7 +128,7 @@ const weekDays = computed(() => {
 async function getList() {
   loading.value = true
   try {
-    list.value = await AttendanceApi.getAttendanceWeekReport({
+    list.value = await getAttendanceWeekReport({
       startDate: getWeekStartDate(dayjs(queryParams.startDate)),
       userId: queryParams.userId
     })
@@ -172,7 +173,7 @@ function getWeekStartDate(date: dayjs.Dayjs) {
 
 /** 获得打卡展示文案 */
 function getClockText(
-  attendance: AttendanceApi.OaAttendanceWeekReportVO['dailyAttendances'][number] | undefined,
+  attendance: OaAttendanceWeekReportRespVO['dailyAttendances'][number] | undefined,
   attendanceType: number
 ) {
   const isClockIn = attendanceType === OA_ATTENDANCE_TYPE.CLOCK_IN

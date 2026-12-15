@@ -4,7 +4,7 @@ import type { AiKnowledgeDocumentRespVO } from '@/api/ai1/knowledge/document'
 
 import { useRoute, useRouter } from 'vue-router'
 
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import {
   deleteKnowledgeDocument,
   deleteKnowledgeDocumentList,
@@ -18,15 +18,11 @@ import {
   KnowledgeDocumentProcessStatusEnum
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { formatFileSize } from '@/utils/file'
+import { isKnowledgeDocumentProcessing, isKnowledgeDocumentUnfinished } from '@/views/ai1/utils'
 
 import KnowledgeDocumentPreview from './modules/preview.vue'
 import KnowledgeDocumentImages from './modules/images.vue'
-import {
-  formatDuration,
-  formatFileSize,
-  isKnowledgeDocumentProcessing,
-  isKnowledgeDocumentUnfinished
-} from '../../constants'
 
 defineOptions({ name: 'KnowledgeDocument' })
 
@@ -320,7 +316,7 @@ onBeforeUnmount(() => {
         </template>
       </el-table-column>
       <el-table-column label="耗时" align="center" width="90">
-        <template #default="scope">{{ formatDuration(scope.row.processDuration) }}</template>
+        <template #default="scope">{{ formatMsDuration(scope.row.processDuration) }}</template>
       </el-table-column>
       <el-table-column label="失败原因" prop="processErrorMessage" min-width="160">
         <template #default="scope">

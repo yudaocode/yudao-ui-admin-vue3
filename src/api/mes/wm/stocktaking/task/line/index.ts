@@ -63,7 +63,7 @@ export interface StockTakingTaskLineSimpleVO {
 
 /** 查询盘点任务行分页 */
 export const getStockTakingTaskLinePage = async (params: MesWmStockTakingTaskLinePageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingTaskLineRespVO[]>>({
+  return await request.get<PageResult<MesWmStockTakingTaskLineRespVO>>({
     url: '/mes/wm/stocktaking-task-line/page',
     params
   })

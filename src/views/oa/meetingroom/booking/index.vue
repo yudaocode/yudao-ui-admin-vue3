@@ -283,7 +283,15 @@
 </template>
 
 <script setup lang="ts">
-import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import {
+  cancelMeetingRoomBooking,
+  deleteMeetingRoomBooking,
+  finishMeetingRoomBooking,
+  getMeetingRoomBookingPage,
+  startMeetingRoomBooking,
+  submitMeetingRoomBooking
+} from '@/api/oa/meetingroom/booking'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { getIntDictOptions } from '@/utils/dict'
@@ -298,7 +306,7 @@ const message = useMessage()
 const { t } = useI18n()
 const router = useRouter()
 const loading = ref(true)
-const list = ref<MeetingRoomBookingApi.MeetingRoomBookingVO[]>([])
+const list = ref<OaMeetingRoomBookingRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -323,7 +331,7 @@ const detailRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await MeetingRoomBookingApi.getMeetingRoomBookingPage(queryParams)
+    const data = await getMeetingRoomBookingPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -354,7 +362,7 @@ async function handleDelete(id: number) {
     // 1. 删除确认
     await message.delConfirm()
     // 2. 发起删除
-    await MeetingRoomBookingApi.deleteMeetingRoomBooking(id)
+    await deleteMeetingRoomBooking(id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}
@@ -371,7 +379,7 @@ async function handleSubmit(id: number) {
     // 1. 操作确认
     await message.confirm('确定提交这条会议室预定吗？')
     // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.submitMeetingRoomBooking(id)
+    await submitMeetingRoomBooking(id)
     message.success('提交成功')
     await getList()
   } catch {}
@@ -383,7 +391,7 @@ async function handleCancel(id: number) {
     // 1. 操作确认
     await message.confirm('确定取消这条会议室预定吗？')
     // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.cancelMeetingRoomBooking(id)
+    await cancelMeetingRoomBooking(id)
     message.success('取消成功')
     await getList()
   } catch {}
@@ -395,7 +403,7 @@ async function handleStart(id: number) {
     // 1. 操作确认
     await message.confirm('确定开始使用这条会议室预定吗？')
     // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.startMeetingRoomBooking(id)
+    await startMeetingRoomBooking(id)
     message.success('开始使用成功')
     await getList()
   } catch {}
@@ -407,7 +415,7 @@ async function handleFinish(id: number) {
     // 1. 操作确认
     await message.confirm('确定完成使用这条会议室预定吗？')
     // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.finishMeetingRoomBooking(id)
+    await finishMeetingRoomBooking(id)
     message.success('完成使用成功')
     await getList()
   } catch {}

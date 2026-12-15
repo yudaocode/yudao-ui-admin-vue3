@@ -178,13 +178,16 @@ async function loadMemberTerminalStatisticsList() {
 /** 初始化 */
 onMounted(async () => {
   loading.value = true
-  await Promise.all([
-    loadMemberSummary(),
-    loadMemberTerminalStatisticsList(),
-    loadMemberAreaStatisticsList(),
-    loadMemberSexStatisticsList()
-  ])
-  loading.value = false
+  try {
+    await Promise.all([
+      loadMemberSummary(),
+      loadMemberTerminalStatisticsList(),
+      loadMemberAreaStatisticsList(),
+      loadMemberSexStatisticsList()
+    ])
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 

@@ -43,7 +43,7 @@ export interface MesProWorkOrderItemRespVO {
 
 /** 查询工单 BOM 分页 */
 export const getWorkOrderBomPage = async (params: MesProWorkOrderBomPageReqVO) => {
-  return await request.get<PageResult<MesProWorkOrderBomRespVO[]>>({
+  return await request.get<PageResult<MesProWorkOrderBomRespVO>>({
     url: `/mes/pro/work-order-bom/page`,
     params
   })

@@ -79,7 +79,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
-import * as InsuranceEmployeeInfoApi from '@/api/hrm/insurance/employee-info'
+import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
+import {
+  getInsuranceEmployeeInfo,
+  saveInsuranceEmployeeInfo
+} from '@/api/hrm/insurance/employee-info'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 
 defineOptions({ name: 'HrmEmployeeInsuranceInfoForm' })
@@ -88,7 +92,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<InsuranceEmployeeInfoApi.HrmInsuranceEmployeeInfoVO>(createDefaultFormData())
+const formData = ref<HrmInsuranceEmployeeInfoRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   firstSocialSecurity: [
     { required: true, message: '请选择是否本地首次缴纳社保', trigger: 'change' }
@@ -100,7 +104,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 初始化员工参保信息 */
-function createDefaultFormData(): InsuranceEmployeeInfoApi.HrmInsuranceEmployeeInfoVO {
+function createDefaultFormData(): HrmInsuranceEmployeeInfoRespVO {
   return {
     id: undefined,
     employeeId: undefined,
@@ -121,7 +125,7 @@ async function open(employeeId: number) {
   formLoading.value = true
   try {
     // 获取表单数据
-    const data = await InsuranceEmployeeInfoApi.getInsuranceEmployeeInfo(employeeId)
+    const data = await getInsuranceEmployeeInfo(employeeId)
     formData.value = {
       ...createDefaultFormData(),
       ...(data || {}),
@@ -145,7 +149,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await InsuranceEmployeeInfoApi.saveInsuranceEmployeeInfo(formData.value)
+    await saveInsuranceEmployeeInfo(formData.value)
     message.success('保存成功')
     dialogVisible.value = false
     // 发送操作成功的事件

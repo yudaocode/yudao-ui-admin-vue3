@@ -56,7 +56,7 @@ export interface AjDataSourceTypeRespVO {
 
 /** 查询数据源分页 */
 export const getDataSourcePage = async (params: AjDataSourcePageReqVO) => {
-  return await request.get<PageResult<AjDataSourceRespVO[]>>({
+  return await request.get<PageResult<AjDataSourceRespVO>>({
     url: '/report/aj/data-source/page',
     params
   })

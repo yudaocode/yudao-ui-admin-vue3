@@ -71,7 +71,7 @@ export interface AiModelTestRespVO {
 
 /** 查询模型分页 */
 export const getModelPage = async (params: AiModelPageReqVO) => {
-  return await request.get<PageResult<AiModelRespVO[]>>({ url: '/ai1/model/page', params })
+  return await request.get<PageResult<AiModelRespVO>>({ url: '/ai1/model/page', params })
 }
 
 /** 查询模型精简列表 */

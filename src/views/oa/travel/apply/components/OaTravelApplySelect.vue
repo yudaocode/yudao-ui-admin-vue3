@@ -93,8 +93,8 @@
 </template>
 
 <script setup lang="ts">
-import type { TravelApplyVO } from '@/api/oa/travel/apply'
-import * as TravelApi from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { getApprovedTravelApplyList } from '@/api/oa/travel/apply'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
@@ -104,7 +104,7 @@ defineOptions({ name: 'OaTravelApplySelect' })
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<TravelApplyVO[]>([]) // 当前页申请列表
+const list = ref<OaTravelApplyRespVO[]>([]) // 当前页申请列表
 const total = ref(0) // 总条数
 const queryParams = reactive({
   pageNo: 1,
@@ -115,7 +115,7 @@ const queryParams = reactive({
 }) // 查询参数
 const queryFormRef = ref() // 搜索表单
 const selectedId = ref<number>() // 选中申请编号
-const selectedApply = ref<TravelApplyVO>() // 待确认的申请，取消不修改主表单
+const selectedApply = ref<OaTravelApplyRespVO>() // 待确认的申请，取消不修改主表单
 
 /** 打开弹窗 */
 async function open(id?: number) {
@@ -134,7 +134,7 @@ async function getList() {
   loading.value = true
   try {
     // 1. 查询可选申请，按单号、事由及报销状态筛选
-    const applies: TravelApplyVO[] = await TravelApi.getApprovedTravelApplyList()
+    const applies: OaTravelApplyRespVO[] = await getApprovedTravelApplyList()
     const filteredList = applies.filter(
       (item) =>
         (!queryParams.no || (item.no || '').includes(queryParams.no)) &&
@@ -166,18 +166,18 @@ function resetQuery() {
 }
 
 /** 选中申请 */
-function handleSelect(row: TravelApplyVO) {
+function handleSelect(row: OaTravelApplyRespVO) {
   selectedId.value = row.id
   selectedApply.value = row
 }
 
 /** 双击申请直接确认 */
-function handleConfirmRow(row: TravelApplyVO) {
+function handleConfirmRow(row: OaTravelApplyRespVO) {
   handleSelect(row)
   submitForm()
 }
 
-const emit = defineEmits<{ select: [apply: TravelApplyVO] }>() // 确认选中的申请
+const emit = defineEmits<{ select: [apply: OaTravelApplyRespVO] }>() // 确认选中的申请
 
 /** 确认选择 */
 function submitForm() {

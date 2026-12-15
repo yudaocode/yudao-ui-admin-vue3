@@ -119,8 +119,12 @@ import type { FormInstance, FormRules } from 'element-plus'
 
 import { DICT_TYPE, HrmEmployeeIdType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { HrmEmployeeFieldConfigVO } from '@/api/hrm/employee/config'
-import * as EmployeeApi from '@/api/hrm/portal/employee'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import type {
+  HrmPortalEmployeeRespVO,
+  HrmPortalEmployeeUpdateReqVO
+} from '@/api/hrm/portal/employee'
+import { updateEmployee } from '@/api/hrm/portal/employee'
 
 defineOptions({ name: 'HrmPortalEmployeeForm' })
 
@@ -129,7 +133,7 @@ const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
 const formRef = ref<FormInstance>() // 表单 Ref
 const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
-const formData = ref<EmployeeApi.HrmPortalEmployeeUpdateReqVO>({}) // 表单数据
+const formData = ref<HrmPortalEmployeeUpdateReqVO>({}) // 表单数据
 const formRules: FormRules = {
   name: [{ required: true, message: '姓名不能为空', trigger: 'blur' }],
   mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
@@ -143,14 +147,11 @@ const idTypeOptions = [
   { label: '其他', value: HrmEmployeeIdType.OTHER }
 ]
 /** 打开弹窗 */
-function open(
-  employee: Partial<EmployeeApi.HrmPortalEmployeeVO>,
-  fields: HrmEmployeeFieldConfigVO[]
-) {
+function open(employee: Partial<HrmPortalEmployeeRespVO>, fields: HrmEmployeeFieldConfigRespVO[]) {
   editableFields.value = new Set(
     fields.filter((field) => field.editable).map((field) => field.name)
   )
-  const employeeFormData: EmployeeApi.HrmPortalEmployeeUpdateReqVO = {
+  const employeeFormData: HrmPortalEmployeeUpdateReqVO = {
     name: employee.name || '',
     mobile: employee.mobile,
     country: employee.country,
@@ -188,7 +189,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await EmployeeApi.updateEmployee(formData.value)
+    await updateEmployee(formData.value)
     message.success('保存成功')
     dialogVisible.value = false
     // 发送操作成功的事件

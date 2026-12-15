@@ -11,8 +11,7 @@ import {
 } from '@/utils/constants'
 import { downloadImageByCanvas } from '@/utils/download'
 import { formatDate } from '@/utils/date'
-
-import { isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '../constants'
+import { isMjGridButton, isMjHiddenButton, isMjInpaintButton } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiImageCard' })
 

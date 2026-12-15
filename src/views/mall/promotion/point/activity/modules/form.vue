@@ -20,7 +20,7 @@ import {
 } from '@/api/mall/promotion/point'
 import { useValidator } from '@/hooks/web/useValidator'
 import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
-import { getPropertyList } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/utils'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
 

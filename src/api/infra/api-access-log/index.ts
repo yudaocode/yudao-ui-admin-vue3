@@ -37,7 +37,7 @@ export interface ApiAccessLogRespVO {
 
 /** 查询 API 访问日志分页 */
 export const getApiAccessLogPage = async (params: ApiAccessLogPageReqVO) => {
-  return await request.get<PageResult<ApiAccessLogRespVO[]>>({
+  return await request.get<PageResult<ApiAccessLogRespVO>>({
     url: '/infra/api-access-log/page',
     params
   })

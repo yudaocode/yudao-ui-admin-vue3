@@ -92,7 +92,7 @@ export type SkuExtension = ProductSkuRespVO & {
 
 /** 查询拼团活动分页 */
 export const getCombinationActivityPage = async (params: CombinationActivityPageReqVO) => {
-  return await request.get<PageResult<CombinationActivityPageItemRespVO[]>>({
+  return await request.get<PageResult<CombinationActivityPageItemRespVO>>({
     url: '/promotion/combination-activity/page',
     params
   })

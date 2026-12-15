@@ -115,7 +115,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdClientSaveReqVO
+    const data = formData.value as MesMdClientSaveReqVO
     if (formType.value === 'create') {
       await createClient(data)
       message.success(t('common.createSuccess'))

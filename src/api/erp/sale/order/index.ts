@@ -96,6 +96,7 @@ export interface SaleOrderItemVO {
   orderItemId?: number
   productId?: number
   productName?: string
+  productUnitId?: number
   productUnitName?: string
   productBarCode?: string
   productPrice?: number
@@ -138,7 +139,7 @@ export interface ErpImportRespVO {
 
 /** 查询销售订单分页 */
 export const getSaleOrderPage = async (params: ErpSaleOrderPageReqVO) => {
-  return await request.get<PageResult<ErpSaleOrderRespVO[]>>({ url: `/erp/sale-order/page`, params })
+  return await request.get<PageResult<ErpSaleOrderRespVO>>({ url: `/erp/sale-order/page`, params })
 }
 
 /** 查询销售订单 */

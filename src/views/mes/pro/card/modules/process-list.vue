@@ -127,7 +127,7 @@ async function submitProcessForm() {
   processFormLoading.value = true
   try {
     // 提交请求
-    const data = processFormData.value as unknown as MesProCardProcessSaveReqVO
+    const data = processFormData.value as MesProCardProcessSaveReqVO
     if (processFormData.value.id) {
       await updateCardProcess(data)
       message.success(t('common.updateSuccess'))

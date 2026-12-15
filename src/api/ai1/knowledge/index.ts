@@ -90,12 +90,12 @@ export interface AiKnowledgeUpdateSearchConfigReqVO {
 
 /** 查询知识库分页（控制台） */
 export const getKnowledgePage = async (params: AiKnowledgePageReqVO) => {
-  return await request.get<PageResult<AiKnowledgeRespVO[]>>({ url: '/ai1/knowledge/page', params })
+  return await request.get<PageResult<AiKnowledgeRespVO>>({ url: '/ai1/knowledge/page', params })
 }
 
 /** 查询【我的】知识库分页 */
 export const getKnowledgeMyPage = async (params: AiKnowledgePageReqVO) => {
-  return await request.get<PageResult<AiKnowledgeRespVO[]>>({
+  return await request.get<PageResult<AiKnowledgeRespVO>>({
     url: '/ai1/knowledge/my-page',
     params
   })
@@ -103,7 +103,7 @@ export const getKnowledgeMyPage = async (params: AiKnowledgePageReqVO) => {
 
 /** 查询知识库市场分页：只返回摘要 */
 export const getKnowledgeMarketPage = async (params: AiKnowledgePageReqVO) => {
-  return await request.get<PageResult<AiKnowledgeRespVO[]>>({
+  return await request.get<PageResult<AiKnowledgeRespVO>>({
     url: '/ai1/knowledge/market-page',
     params
   })

@@ -135,7 +135,7 @@
           </el-table-column>
           <el-table-column label="大小" width="110">
             <template #default="{ row }">
-              {{ row.type === OA_FILE_NODE_TYPE.FILE ? formatFileSize(row.size || 0) : '' }}
+              {{ row.type === OA_FILE_NODE_TYPE.FILE ? formatFileSize(row.size) : '' }}
             </template>
           </el-table-column>
           <el-table-column
@@ -263,8 +263,15 @@ import {
   OA_FILE_PERMISSION_LEVEL
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as NodeApi from '@/api/oa/file/node'
-import * as FavoriteApi from '@/api/oa/file/favorite'
+import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+import {
+  deleteFileNode,
+  getFileNode,
+  getFileNodePage,
+  recycleFileNode,
+  restoreFileNode
+} from '@/api/oa/file/node'
+import { createFileFavorite, deleteFileFavorite } from '@/api/oa/file/favorite'
 import { useUserStore } from '@/store/modules/user'
 import { formatFileSize, getFileIcon } from '@/utils/file'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -294,7 +301,7 @@ const fileCategoryIcons: Record<number, string> = {
 const message = useMessage() // 消息提示
 const userStore = useUserStore() // 当前用户
 const loading = ref(false) // 列表加载中
-const list = ref<NodeApi.OaFileNodeVO[]>([]) // 文件列表
+const list = ref<OaFileNodeRespVO[]>([]) // 文件列表
 const total = ref(0) // 总数
 const storageRef = ref() // 云盘概览 Ref
 const formRef = ref() // 节点表单
@@ -328,7 +335,7 @@ const canCreate = computed(
 )
 
 /** 打开节点表单 */
-function openForm(type: string, row?: NodeApi.OaFileNodeVO) {
+function openForm(type: string, row?: OaFileNodeRespVO) {
   formRef.value.open(type, row?.parentId ?? currentParentId.value, row)
 }
 
@@ -354,7 +361,7 @@ async function getList() {
       (scope.value === OA_FILE_SCOPE.FAVORITE && currentParentId.value === OA_FILE_PARENT_ID_ROOT)
         ? undefined
         : currentParentId.value
-    const data = await NodeApi.getFileNodePage({ ...queryParams, scope: scope.value, parentId })
+    const data = await getFileNodePage({ ...queryParams, scope: scope.value, parentId })
     list.value = data.list
     total.value = data.total
   } finally {
@@ -399,7 +406,7 @@ function resetQuery() {
 }
 
 /** 打开文件或目录 */
-function handleOpen(row: NodeApi.OaFileNodeVO) {
+function handleOpen(row: OaFileNodeRespVO) {
   if (row.type === OA_FILE_NODE_TYPE.FILE) {
     previewRef.value.open(row)
     return
@@ -427,12 +434,12 @@ function handlePath(index: number) {
 }
 
 /** 判断本人节点 */
-function isOwner(row: NodeApi.OaFileNodeVO) {
+function isOwner(row: OaFileNodeRespVO) {
   return row.creator === String(userStore.getUser.id)
 }
 
 /** 执行更多操作 */
-function handleCommand(command: string, row: NodeApi.OaFileNodeVO) {
+function handleCommand(command: string, row: OaFileNodeRespVO) {
   switch (command) {
     case 'favorite':
       handleFavorite(row)
@@ -449,12 +456,12 @@ function handleCommand(command: string, row: NodeApi.OaFileNodeVO) {
 }
 
 /** 获得授权地址后按云盘当前名称下载文件 */
-async function handleDownload(row: NodeApi.OaFileNodeVO) {
+async function handleDownload(row: OaFileNodeRespVO) {
   if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
     message.warning('当前仅具有查看文件信息的权限')
     return
   }
-  const data = await NodeApi.getFileNode(row.id!)
+  const data = await getFileNode(row.id!)
   if (!data.url) {
     message.warning('当前文件不可下载')
     return
@@ -472,41 +479,41 @@ async function handleDownload(row: NodeApi.OaFileNodeVO) {
 }
 
 /** 收藏或取消收藏 */
-async function handleFavorite(row: NodeApi.OaFileNodeVO) {
+async function handleFavorite(row: OaFileNodeRespVO) {
   if (row.favorite) {
-    await FavoriteApi.deleteFileFavorite(row.id!)
+    await deleteFileFavorite(row.id!)
   } else {
-    await FavoriteApi.createFileFavorite(row.id!)
+    await createFileFavorite(row.id!)
   }
   await handleSuccess()
 }
 
 /** 移入回收站 */
-async function handleRecycle(row: NodeApi.OaFileNodeVO) {
+async function handleRecycle(row: OaFileNodeRespVO) {
   try {
     // 移入回收站的二次确认
     await message.delConfirm('是否将“' + row.name + '”移入回收站？')
     // 发起回收并刷新列表与概览
-    await NodeApi.recycleFileNode(row.id!)
+    await recycleFileNode(row.id!)
     message.success('已移入回收站')
     await handleSuccess()
   } catch {}
 }
 
 /** 恢复节点 */
-async function handleRestore(row: NodeApi.OaFileNodeVO) {
-  await NodeApi.restoreFileNode(row.id!)
+async function handleRestore(row: OaFileNodeRespVO) {
+  await restoreFileNode(row.id!)
   message.success('恢复成功')
   await handleSuccess()
 }
 
 /** 彻底删除业务记录 */
-async function handleDelete(row: NodeApi.OaFileNodeVO) {
+async function handleDelete(row: OaFileNodeRespVO) {
   try {
     // 彻底删除的二次确认
     await message.delConfirm('彻底删除“' + row.name + '”及其全部子文件后将无法恢复，是否继续？')
     // 发起删除并刷新列表与概览
-    await NodeApi.deleteFileNode(row.id!)
+    await deleteFileNode(row.id!)
     message.success('删除成功')
     await handleSuccess()
   } catch {}

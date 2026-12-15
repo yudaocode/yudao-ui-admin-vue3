@@ -44,7 +44,7 @@ export interface MesMdWorkstationRespVO {
 
 /** 查询工作站分页 */
 export const getWorkstationPage = async (params: MesMdWorkstationPageReqVO) => {
-  return await request.get<PageResult<MesMdWorkstationRespVO[]>>({
+  return await request.get<PageResult<MesMdWorkstationRespVO>>({
     url: `/mes/md-workstation/page`,
     params
   })

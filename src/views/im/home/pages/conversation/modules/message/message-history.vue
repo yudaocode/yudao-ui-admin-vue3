@@ -61,7 +61,7 @@ const groupStore = useGroupStore()
 const friendStore = useFriendStore()
 const openMergeDetail = inject(IM_MERGE_DETAIL_DIALOG_KEY)
 const voicePlayer = useVoicePlayer()
-const { loadEarlierMessages } = useMessagePuller()
+const { fetchEarlierMessages, saveEarlierMessages } = useMessagePuller()
 
 const visible = ref(false)
 
@@ -313,19 +313,23 @@ async function loadEarlier() {
       .sort(compareId)[0]
     const maxId = earliestId
 
-    const pageLength = await loadEarlierMessages(
+    const messages = await fetchEarlierMessages(
       requestedType,
       requestedTargetId,
       maxId,
       HISTORY_PAGE_SIZE
     )
+    try {
+      await saveEarlierMessages(requestedType, requestedTargetId, messages)
+    } catch (error) {
+      console.warn('[IM MessageHistory] 历史消息写入失败', error)
+      messageApi.warning('历史消息加载失败，请重试')
+      return
+    }
     // 返回数量 < limit 视为到顶；请求或落库失败时保留入口供重试
-    if (pageLength < HISTORY_PAGE_SIZE) {
+    if (messages.length < HISTORY_PAGE_SIZE) {
       hasMore.value = false
     }
-  } catch (error) {
-    console.warn('[IM MessageHistory] 历史消息加载失败', error)
-    messageApi.warning('历史消息加载失败，请重试')
   } finally {
     loadingMore.value = false
   }

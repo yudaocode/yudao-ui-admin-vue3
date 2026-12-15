@@ -69,7 +69,8 @@
 </template>
 
 <script setup lang="ts">
-import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import { getMeetingRoomBooking } from '@/api/oa/meetingroom/booking'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -78,7 +79,7 @@ defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const route = useRoute() // 路由
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<MeetingRoomBookingApi.MeetingRoomBookingVO>({
+const detailData = ref<OaMeetingRoomBookingRespVO>({
   attendeeUserIds: [],
   fileUrls: []
 }) // 预定详情
@@ -89,7 +90,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await MeetingRoomBookingApi.getMeetingRoomBooking(id as number)
+    detailData.value = await getMeetingRoomBooking(id as number)
   } finally {
     detailLoading.value = false
   }

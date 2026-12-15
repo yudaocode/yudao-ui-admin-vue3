@@ -133,7 +133,7 @@ async function submitForm() {
           : undefined,
       totalCount: formData.value.takeType === 1 ? formData.value.totalCount : -1,
       takeLimitCount: formData.value.takeType === 1 ? formData.value.takeLimitCount : -1
-    } as unknown as CouponTemplateSaveReqVO
+    } as CouponTemplateSaveReqVO
 
     // 设置商品范围
     setProductScopeValues(data)

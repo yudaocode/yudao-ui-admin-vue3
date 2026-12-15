@@ -36,7 +36,7 @@ export const deleteTeamMember = async (id: number) => {
 
 /** 查询班组成员分页 */
 export const getTeamMemberPage = async (params: MesCalTeamMemberPageReqVO) => {
-  return await request.get<PageResult<MesCalTeamMemberRespVO[]>>({
+  return await request.get<PageResult<MesCalTeamMemberRespVO>>({
     url: `/mes/cal/team-member/page`,
     params
   })

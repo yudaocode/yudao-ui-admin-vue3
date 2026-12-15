@@ -6,6 +6,7 @@
  !-->
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+import { looseEqual } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'WidgetText' })
 
@@ -119,7 +120,7 @@ const getConditionalStyle = () => {
       break
     case '=':
     case '==':
-      conditionMet = value == conditionValue // 使用非严格相等
+      conditionMet = looseEqual(value, conditionValue) // 使用非严格相等（同 ==）
       break
     case '>=':
       conditionMet = Number(value) >= Number(conditionValue)

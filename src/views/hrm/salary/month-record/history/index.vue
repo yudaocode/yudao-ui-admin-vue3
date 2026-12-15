@@ -69,8 +69,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
-import type { SalaryMonthRecordVO } from '@/api/hrm/salary/month-record'
+import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 
@@ -79,7 +79,7 @@ defineOptions({ name: 'HrmSalaryHistory' })
 const router = useRouter() // 路由
 const loading = ref(false) // 列表加载中
 const total = ref(0) // 列表总数
-const list = ref<SalaryMonthRecordVO[]>([]) // 历史工资表列表
+const list = ref<HrmSalaryMonthRecordRespVO[]>([]) // 历史工资表列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -96,7 +96,7 @@ async function getList() {
       year: queryParams.year ? Number(queryParams.year) : undefined,
       status: HrmSalaryMonthStatus.HISTORY
     }
-    const data = await SalaryMonthRecordApi.getSalaryMonthRecordPage(params)
+    const data = await getSalaryMonthRecordPage(params)
     list.value = data.list
     total.value = data.total
   } finally {

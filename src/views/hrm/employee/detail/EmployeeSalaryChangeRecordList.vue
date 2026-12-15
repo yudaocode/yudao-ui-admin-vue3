@@ -42,7 +42,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE, HrmSalaryRecordType } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
-import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+import { getSalaryChangeRecordList } from '@/api/hrm/salary/change-record'
 import { formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeSalaryChangeRecordList' })
@@ -52,13 +53,13 @@ const props = defineProps<{
 }>()
 
 const loading = ref(true) // 列表的加载中
-const list = ref<SalaryChangeRecordApi.SalaryChangeRecordVO[]>([]) // 列表的数据
+const list = ref<HrmSalaryChangeRecordRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await SalaryChangeRecordApi.getSalaryChangeRecordList(props.employeeId)
+    list.value = await getSalaryChangeRecordList(props.employeeId)
   } finally {
     loading.value = false
   }

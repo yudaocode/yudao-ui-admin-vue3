@@ -4,8 +4,7 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { getMusic } from '@/api/ai1/creation/music'
 import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { formatMusicDuration } from '@/views/ai1/utils'
+import { formatDateTime, formatSeconds } from '@/utils/date'
 
 defineOptions({ name: 'AiMusicDetail' })
 
@@ -93,7 +92,7 @@ function stopPlay() {
         {{ detailData.clipId || '-' }}
       </el-descriptions-item>
       <el-descriptions-item label="时长">
-        {{ formatMusicDuration(detailData.duration) }}
+        {{ formatSeconds(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item label="播放次数">{{ detailData.playCount ?? 0 }}</el-descriptions-item>
       <el-descriptions-item label="是否公开">
@@ -103,7 +102,7 @@ function stopPlay() {
         <template v-if="detailData.refMusicId">
           {{ detailData.refMusicId }}
           <span v-if="detailData.extendSeconds !== undefined && detailData.extendSeconds !== null">
-            （从 {{ formatMusicDuration(detailData.extendSeconds) }} 续写）
+            （从 {{ formatSeconds(detailData.extendSeconds) }} 续写）
           </span>
         </template>
         <template v-else>-</template>
@@ -159,7 +158,7 @@ function stopPlay() {
             >下载</el-link
           >
           <span class="text-[var(--el-text-color-secondary)]">
-            {{ formatMusicDuration(detailData.duration) }}
+            {{ formatSeconds(detailData.duration) }}
           </span>
         </div>
         <span v-else>-</span>

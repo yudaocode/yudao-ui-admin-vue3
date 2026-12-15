@@ -164,8 +164,16 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import type { TableColumnCtx } from 'element-plus'
-import * as TravelApi from '@/api/oa/travel/reimbursement'
-import type { TravelApplyVO } from '@/api/oa/travel/apply'
+import type {
+  OaTravelReimbursementRespVO,
+  TravelReimbursementItemVO
+} from '@/api/oa/travel/reimbursement'
+import {
+  createTravelReimbursement,
+  getTravelReimbursement,
+  updateTravelReimbursement
+} from '@/api/oa/travel/reimbursement'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
 import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
 import { formatFenToYuan, yuanToFen } from '@/utils'
 import { getIntDictOptions } from '@/utils/dict'
@@ -179,7 +187,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<TravelApi.TravelReimbursementVO>({
+const formData = ref<OaTravelReimbursementRespVO>({
   status: BpmProcessInstanceStatus.NOT_START,
   items: [],
   fileUrls: []
@@ -210,18 +218,14 @@ const totalPrice = computed(() => {
 }) // 报销总金额，最终以服务端计算结果为准
 
 /** 费用表合计，与单据头部使用同一金额 */
-function getSummaries({
-  columns
-}: {
-  columns: TableColumnCtx<TravelApi.TravelReimbursementItemVO>[]
-}) {
+function getSummaries({ columns }: { columns: TableColumnCtx<TravelReimbursementItemVO>[] }) {
   return columns.map((column, index) =>
     index === 0 ? '合计' : column.property === 'price' ? totalPrice.value : ''
   )
 }
 
 /** 选择关联单据，仅带入事由及出差日期，仍允许独立修改 */
-function handleApplySelect(apply: TravelApplyVO) {
+function handleApplySelect(apply: OaTravelApplyRespVO) {
   formData.value.travelApplyId = apply.id
   formData.value.travelApplyNo = apply.no
   formData.value.reason = apply.reason
@@ -248,7 +252,7 @@ async function open(type: string, id?: number) {
   if (!id) return
   formLoading.value = true
   try {
-    formData.value = await TravelApi.getTravelReimbursement(id)
+    formData.value = await getTravelReimbursement(id)
     // TODO DONE @AI：详情直接回填，明细由接口保证，附件空值由上传组件处理。
   } finally {
     formLoading.value = false
@@ -274,9 +278,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await TravelApi.updateTravelReimbursement(formData.value)
+      await updateTravelReimbursement(formData.value)
     } else {
-      formData.value.id = await TravelApi.createTravelReimbursement(formData.value)
+      formData.value.id = await createTravelReimbursement(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

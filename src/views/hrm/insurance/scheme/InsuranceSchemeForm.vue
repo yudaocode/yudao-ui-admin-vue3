@@ -230,16 +230,28 @@ import type {
 } from 'element-plus'
 import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
-import * as InsuranceStandardApi from '@/api/hrm/insurance/standard'
+import type {
+  HrmInsuranceSchemeProjectRespVO,
+  HrmInsuranceSchemeRespVO
+} from '@/api/hrm/insurance/scheme'
+import {
+  createInsuranceScheme,
+  getInsuranceScheme,
+  updateInsuranceScheme
+} from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceStandardTypeRespVO } from '@/api/hrm/insurance/standard'
+import {
+  getInsuranceStandardProjectList,
+  getInsuranceStandardTypeList
+} from '@/api/hrm/insurance/standard'
 import { formatHrmMoney } from '@/views/hrm/utils'
 import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' })
 
 interface ProjectSummaryParam {
-  columns: TableColumnCtx<InsuranceSchemeApi.InsuranceSchemeProjectVO>[]
-  data: InsuranceSchemeApi.InsuranceSchemeProjectVO[]
+  columns: TableColumnCtx<HrmInsuranceSchemeProjectRespVO>[]
+  data: HrmInsuranceSchemeProjectRespVO[]
 }
 
 type ProjectSectionKey = 'social' | 'providentFund'
@@ -264,8 +276,8 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('')
 const standardLoading = ref(false)
-const insuranceTypeList = ref<InsuranceStandardApi.InsuranceStandardTypeVO[]>([]) // 标准参保方案列表
-const formData = ref<InsuranceSchemeApi.InsuranceSchemeVO>(createDefaultFormData())
+const insuranceTypeList = ref<HrmInsuranceStandardTypeRespVO[]>([]) // 标准参保方案列表
+const formData = ref<HrmInsuranceSchemeRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
   areaId: [{ required: true, message: '参保城市不能为空', trigger: 'change' }],
@@ -305,7 +317,7 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     // 获取表单数据
-    formData.value = await InsuranceSchemeApi.getInsuranceScheme(id)
+    formData.value = await getInsuranceScheme(id)
     if (formData.value.areaId) {
       await getInsuranceTypeList(formData.value.areaId)
     }
@@ -328,11 +340,11 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await InsuranceSchemeApi.createInsuranceScheme(formData.value)
+      await createInsuranceScheme(formData.value)
       message.success(t('common.createSuccess'))
     } else {
       await message.confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？')
-      await InsuranceSchemeApi.updateInsuranceScheme(formData.value)
+      await updateInsuranceScheme(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -379,7 +391,7 @@ function addCustomProject(key: ProjectSectionKey, type: number) {
 }
 
 /** 删除参保项目 */
-function removeProject(project: InsuranceSchemeApi.InsuranceSchemeProjectVO) {
+function removeProject(project: HrmInsuranceSchemeProjectRespVO) {
   const index = formData.value.projectList?.indexOf(project) ?? -1
   if (index >= 0) {
     formData.value.projectList?.splice(index, 1)
@@ -400,7 +412,7 @@ function isProjectTypeUsed(type: number) {
 async function getInsuranceTypeList(areaId: number) {
   standardLoading.value = true
   try {
-    const data = await InsuranceStandardApi.getInsuranceStandardTypeList(areaId)
+    const data = await getInsuranceStandardTypeList(areaId)
     if (formData.value.areaId !== areaId) {
       return
     }
@@ -435,7 +447,7 @@ async function handleHouseTypeChange(typeCode?: string) {
   }
   standardLoading.value = true
   try {
-    const projects = await InsuranceStandardApi.getInsuranceStandardProjectList({
+    const projects = await getInsuranceStandardProjectList({
       areaId,
       typeCode
     })
@@ -475,7 +487,7 @@ function resetStandardProjectValues() {
 /** 校验参保项目 */
 function validateProjectList(
   _rule: unknown,
-  value: InsuranceSchemeApi.InsuranceSchemeProjectVO[] | undefined,
+  value: HrmInsuranceSchemeProjectRespVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!value?.some((project) => isSocialProject(project.type))) {
@@ -490,10 +502,7 @@ function validateProjectList(
 }
 
 /** 计算项目缴纳金额 */
-function calculateAmount(
-  project: InsuranceSchemeApi.InsuranceSchemeProjectVO,
-  type: 'corporate' | 'personal'
-) {
+function calculateAmount(project: HrmInsuranceSchemeProjectRespVO, type: 'corporate' | 'personal') {
   const proportion = type === 'corporate' ? project.corporateRate : project.personalRate
   return Number(project.baseAmount || 0) * Number(proportion || 0) * 0.01
 }
@@ -514,9 +523,7 @@ function getProjectSummaries({ columns, data }: ProjectSummaryParam) {
           total +
           (formData.value.type === HrmInsuranceSchemeType.PROPORTION
             ? calculateAmount(project, type)
-            : Number(
-                project[column.property as keyof InsuranceSchemeApi.InsuranceSchemeProjectVO] || 0
-              )),
+            : Number(project[column.property as keyof HrmInsuranceSchemeProjectRespVO] || 0)),
         0
       )
     )
@@ -547,7 +554,7 @@ function isProvidentFundProject(type?: number) {
 }
 
 /** 创建参保项目 */
-function createProject(type: number): InsuranceSchemeApi.InsuranceSchemeProjectVO {
+function createProject(type: number): HrmInsuranceSchemeProjectRespVO {
   return {
     type,
     name: isCustomProject(type) ? '' : getProjectTypeName(type),
@@ -560,7 +567,7 @@ function createProject(type: number): InsuranceSchemeApi.InsuranceSchemeProjectV
 }
 
 /** 创建表单默认数据 */
-function createDefaultFormData(): InsuranceSchemeApi.InsuranceSchemeVO {
+function createDefaultFormData(): HrmInsuranceSchemeRespVO {
   return {
     id: undefined,
     name: '',

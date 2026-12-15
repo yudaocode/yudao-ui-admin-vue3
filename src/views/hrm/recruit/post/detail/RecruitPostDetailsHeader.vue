@@ -43,13 +43,13 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as RecruitPostApi from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { formatRecruitPostProgress } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitPostDetailsHeader' })
 
 defineProps<{
-  post: RecruitPostApi.HrmRecruitPostVO
+  post: HrmRecruitPostRespVO
   loading: boolean
 }>()
 </script>

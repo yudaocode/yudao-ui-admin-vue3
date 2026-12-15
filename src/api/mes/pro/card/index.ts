@@ -41,7 +41,7 @@ export interface MesProCardRespVO {
 
 /** 查询生产流转卡分页 */
 export const getCardPage = async (params: MesProCardPageReqVO) => {
-  return await request.get<PageResult<MesProCardRespVO[]>>({ url: `/mes/pro/card/page`, params })
+  return await request.get<PageResult<MesProCardRespVO>>({ url: `/mes/pro/card/page`, params })
 }
 
 /** 查询生产流转卡 */

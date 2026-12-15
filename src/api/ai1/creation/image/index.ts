@@ -182,12 +182,12 @@ export interface AiImageRespVO {
 
 /** 查询【我的】绘图分页 */
 export const getImagePageMy = async (params: PageParam) => {
-  return await request.get<PageResult<AiImageRespVO[]>>({ url: `/ai1/image/my-page`, params })
+  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai1/image/my-page`, params })
 }
 
 /** 查询图片市场分页 */
 export const getImageMarketPage = async (params: AiImagePublicPageReqVO) => {
-  return await request.get<PageResult<AiImageRespVO[]>>({ url: `/ai1/image/market-page`, params })
+  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai1/image/market-page`, params })
 }
 
 /** 查询图片市场详情 */
@@ -250,7 +250,7 @@ export const midjourneyModal = async (data: AiMidjourneyModalReqVO) => {
 
 /** 查询绘画分页 */
 export const getImagePage = async (params: AiImagePageReqVO) => {
-  return await request.get<PageResult<AiImageRespVO[]>>({ url: `/ai1/image/page`, params })
+  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai1/image/page`, params })
 }
 
 /** 查询绘画：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */

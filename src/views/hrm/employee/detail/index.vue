@@ -121,9 +121,10 @@ import { parseId, isPositiveId } from '@/utils'
 import { ElMessageBox } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { checkPermi } from '@/utils/permission'
-import type { OperateLogRespVO } from '@/api/system/operatelog'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
 import EmployeeDemoteForm from '../EmployeeDemoteForm.vue'
 import EmployeeForm from '../EmployeeForm.vue'
 import EmployeeFullTimeForm from '../EmployeeFullTimeForm.vue'
@@ -153,8 +154,8 @@ const { delView } = useTagsViewStore()
 
 const employeeId = parseId(route.params.id) as number
 const detailLoading = ref(true)
-const employee = ref<EmployeeApi.HrmEmployeeVO>({} as EmployeeApi.HrmEmployeeVO)
-const logList = ref<OperateLogRespVO[]>([])
+const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO)
+const logList = ref<HrmOperateLogRespVO[]>([])
 const activeTab = ref('post')
 const changeableEntryStatuses: number[] = [
   HrmEmployeeEntryStatus.ACTIVE,
@@ -223,7 +224,7 @@ function close() {
 async function getEmployeeData() {
   detailLoading.value = true
   try {
-    const data = await EmployeeApi.getEmployee(employeeId)
+    const data = await getEmployee(employeeId)
     if (!data) {
       message.warning('员工档案不存在')
       close()
@@ -311,7 +312,7 @@ async function handleCancelQuit() {
         }
       }
     )
-    await EmployeeApi.cancelEmployeeQuit({ employeeId, reason: value })
+    await cancelEmployeeQuit({ employeeId, reason: value })
     message.success('已取消离职')
     await handleEmployeeQuitSuccess()
   } catch {}
@@ -322,7 +323,7 @@ async function handleDelete() {
   // 删除的二次确认
   await message.delConfirm(`确认删除员工“${employee.value.name}”的档案吗？`)
   // 发起删除
-  await EmployeeApi.deleteEmployee(employeeId)
+  await deleteEmployee(employeeId)
   message.success('删除成功')
   close()
 }

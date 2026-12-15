@@ -2,7 +2,8 @@
 <script setup lang="ts">
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 
-import { formatMusicDuration, downloadSpeech } from '@/views/ai1/utils'
+import { formatSeconds } from '@/utils/date'
+import { downloadSpeech } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiSpeechPlayer' })
 
@@ -138,7 +139,7 @@ onDeactivated(() => audioRef.value?.pause())
     <!-- 进度 -->
     <div class="min-w-0 flex flex-1 items-center gap-10px">
       <span class="w-44px text-right text-12px text-[var(--el-text-color-secondary)]">
-        {{ formatMusicDuration(currentTime) }}
+        {{ formatSeconds(currentTime) }}
       </span>
       <el-slider
         v-model="sliderValue"
@@ -151,7 +152,7 @@ onDeactivated(() => audioRef.value?.pause())
         @change="handleSeek"
       />
       <span class="w-44px text-12px text-[var(--el-text-color-secondary)]">
-        {{ duration ? formatMusicDuration(duration) : '' }}
+        {{ duration ? formatSeconds(duration) : '' }}
       </span>
     </div>
 

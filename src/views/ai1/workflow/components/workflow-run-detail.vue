@@ -1,7 +1,7 @@
 <!-- AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询、等待确认时每 5 秒轮询，终态停止 -->
 <script setup lang="ts">
 import type { TableInstance } from 'element-plus'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 import type { AiWorkflowNodeRunRespVO, AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
 import {
   getWorkflowRun,
@@ -17,7 +17,7 @@ import {
   isAiWorkflowWaiting
 } from '@/utils/constants'
 import { getDictObj } from '@/utils/dict'
-import { formatWorkflowDuration, formatWorkflowJson } from '@/views/ai1/utils'
+import { formatWorkflowJson } from '@/views/ai1/utils'
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue'
 import { getWorkflowNodeLabel, parseWorkflowRunGraph } from '@/views/ai1/workflow/utils'
@@ -316,7 +316,7 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
           <span class="text-[var(--el-text-color-secondary)]">#{{ run.workflowId }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="耗时">
-          {{ formatWorkflowDuration(run.duration) }}
+          {{ formatMsDuration(run.duration) }}
         </el-descriptions-item>
         <el-descriptions-item label="开始时间">{{
           formatDateTime(run.startTime)
@@ -470,7 +470,7 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
         </el-table-column>
         <el-table-column label="耗时" width="90" align="right">
           <template #default="{ row }">
-            {{ formatWorkflowDuration(row.duration) }}
+            {{ formatMsDuration(row.duration) }}
             <div v-if="row.retryCount" class="text-12px text-[var(--el-color-warning)]">
               重试 {{ row.retryCount }} 次
             </div>

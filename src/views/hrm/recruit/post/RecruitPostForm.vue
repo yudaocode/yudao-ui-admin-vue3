@@ -290,8 +290,9 @@ import {
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
-import * as RecruitPostApi from '@/api/hrm/recruit/post'
-import * as RecruitPostTypeApi from '@/api/hrm/recruit/post/type'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import { createRecruitPost, getRecruitPost, updateRecruitPost } from '@/api/hrm/recruit/post'
+import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
 import type { FormInstance, FormRules } from 'element-plus'
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -306,7 +307,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<RecruitPostApi.HrmRecruitPostVO>({
+const formData = ref<HrmRecruitPostRespVO>({
   id: undefined,
   postName: '',
   deptId: undefined,
@@ -383,11 +384,11 @@ async function open(type: string, id?: number) {
   try {
     // 加载招聘职位类型树
     postTypeTree.value = handleTree(
-      await RecruitPostTypeApi.getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE })
+      await getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE })
     )
     // 修改时，设置表单数据
     if (id) {
-      const data = await RecruitPostApi.getRecruitPost(id)
+      const data = await getRecruitPost(id)
       // 将后端特殊值转换为表单的“面议”和“不限”选中状态
       salaryNegotiable.value =
         data.salaryUnit === SALARY_NEGOTIABLE_UNIT_VALUE ||
@@ -441,7 +442,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data: RecruitPostApi.HrmRecruitPostVO = {
+    const data: HrmRecruitPostRespVO = {
       ...formData.value,
       minSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.minSalary,
       maxSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.maxSalary,
@@ -450,10 +451,10 @@ async function submitForm() {
       maxAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.maxAge
     }
     if (formType.value === 'create') {
-      await RecruitPostApi.createRecruitPost(data)
+      await createRecruitPost(data)
       message.success(t('common.createSuccess'))
     } else {
-      await RecruitPostApi.updateRecruitPost(data)
+      await updateRecruitPost(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

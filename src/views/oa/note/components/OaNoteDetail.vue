@@ -40,13 +40,14 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as NoteApi from '@/api/oa/note'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import { getNote } from '@/api/oa/note'
 
 defineOptions({ name: 'OaNoteDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否显示
 const loading = ref(false) // 详情加载中
-const note = ref<NoteApi.OaNoteVO>() // 笔记详情
+const note = ref<OaNoteRespVO>() // 笔记详情
 
 /** 打开笔记详情 */
 async function open(id: number) {
@@ -55,7 +56,7 @@ async function open(id: number) {
   loading.value = true
   try {
     // 查询详情，由后端校验当前用户是否有权访问
-    note.value = await NoteApi.getNote(id)
+    note.value = await getNote(id)
   } finally {
     loading.value = false
   }

@@ -73,7 +73,7 @@ export interface MesQcOqcRespVO {
 
 /** 查询出货检验单分页 */
 export const getOqcPage = async (params: MesQcOqcPageReqVO) => {
-  return await request.get<PageResult<MesQcOqcRespVO[]>>({ url: `/mes/qc/oqc/page`, params })
+  return await request.get<PageResult<MesQcOqcRespVO>>({ url: `/mes/qc/oqc/page`, params })
 }
 
 /** 查询出货检验单 */

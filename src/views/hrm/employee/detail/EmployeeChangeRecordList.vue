@@ -35,20 +35,21 @@
 
 <script lang="ts" setup>
 import { dateColumnFormatter } from '@/utils/date'
-import type { HrmEmployeeVO } from '@/api/hrm/employee'
-import * as ChangeRecordApi from '@/api/hrm/employee/change-record'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeeChangeRecordRespVO } from '@/api/hrm/employee/change-record'
+import { getEmployeeChangeRecordList } from '@/api/hrm/employee/change-record'
 import { formatEmployeeChangeType } from '@/views/hrm/utils'
 import EmployeeTransferForm from '../EmployeeTransferForm.vue'
 
 defineOptions({ name: 'HrmEmployeeChangeRecordList' })
 
 const props = defineProps<{
-  employee: HrmEmployeeVO
+  employee: HrmEmployeeRespVO
   employeeId: number
 }>()
 
 const loading = ref(true) // 列表的加载中
-const list = ref<ChangeRecordApi.HrmEmployeeChangeRecordVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeChangeRecordRespVO[]>([]) // 列表的数据
 
 const emit = defineEmits<{
   success: []
@@ -58,7 +59,7 @@ const emit = defineEmits<{
 async function getList() {
   loading.value = true
   try {
-    list.value = await ChangeRecordApi.getEmployeeChangeRecordList(props.employeeId)
+    list.value = await getEmployeeChangeRecordList(props.employeeId)
   } finally {
     loading.value = false
   }

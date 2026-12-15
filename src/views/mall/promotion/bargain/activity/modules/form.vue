@@ -19,8 +19,8 @@ import {
 } from '@/api/mall/promotion/bargain/bargain-activity'
 import { useValidator } from '@/hooks/web/useValidator'
 import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
-import { getPropertyList } from '@/views/mall/product/spu/components'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
+import { getPropertyList } from '@/views/mall/utils'
 
 defineOptions({ name: 'PromotionBargainActivityForm' })
 const emit = defineEmits<{ success: [] }>()

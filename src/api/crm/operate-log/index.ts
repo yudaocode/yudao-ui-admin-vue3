@@ -22,7 +22,7 @@ export interface CrmOperateLogRespVO {
 
 /** 查询操作日志分页 */
 export const getOperateLogPage = async (params: CrmOperateLogPageReqVO) => {
-  return await request.get<PageResult<CrmOperateLogRespVO[]>>({
+  return await request.get<PageResult<CrmOperateLogRespVO>>({
     url: `/crm/operate-log/page`,
     params
   })

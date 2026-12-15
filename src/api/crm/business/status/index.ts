@@ -65,7 +65,7 @@ export const DEFAULT_STATUSES = [
 
 /** 查询商机状态分页 */
 export const getBusinessStatusPage = async (params: PageParam) => {
-  return await request.get<PageResult<CrmBusinessStatusRespVO[]>>({
+  return await request.get<PageResult<CrmBusinessStatusRespVO>>({
     url: `/crm/business-status/page`,
     params
   })

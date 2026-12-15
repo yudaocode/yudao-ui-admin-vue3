@@ -39,7 +39,7 @@ export interface SocialUserUnbindReqVO {
 
 /** 查询社交用户分页 */
 export const getSocialUserPage = async (params: SocialUserPageReqVO) => {
-  return await request.get<PageResult<SocialUserRespVO[]>>({
+  return await request.get<PageResult<SocialUserRespVO>>({
     url: '/system/social-user/page',
     params
   })

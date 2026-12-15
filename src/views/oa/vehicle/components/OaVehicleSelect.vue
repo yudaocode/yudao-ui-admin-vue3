@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { useFormItem } from 'element-plus'
-import type { VehicleVO } from '@/api/oa/vehicle'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import OaVehicleSelectDialog from './OaVehicleSelectDialog.vue'
 
 defineOptions({ name: 'OaVehicleSelect' })
@@ -38,7 +38,7 @@ defineOptions({ name: 'OaVehicleSelect' })
 const props = withDefaults(
   defineProps<{
     modelValue?: number // 车辆编号
-    selectedVehicle?: VehicleVO // 编辑时回显的车辆
+    selectedVehicle?: OaVehicleRespVO // 编辑时回显的车辆
     disabled?: boolean // 是否禁用
     clearable?: boolean // 是否允许清空
     placeholder?: string // 占位文本
@@ -52,11 +52,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: VehicleVO | undefined]
+  change: [item: OaVehicleRespVO | undefined]
 }>()
 
 const { formItem } = useFormItem() // 所属表单项
-const currentVehicle = ref<VehicleVO>() // 本次选中的车辆
+const currentVehicle = ref<OaVehicleRespVO>() // 本次选中的车辆
 const selectedItem = computed(() =>
   currentVehicle.value?.id === props.modelValue
     ? currentVehicle.value
@@ -73,7 +73,7 @@ function openSelect() {
 }
 
 /** 确认选择 */
-function handleSelected(item: VehicleVO) {
+function handleSelected(item: OaVehicleRespVO) {
   currentVehicle.value = item
   emit('update:modelValue', item.id)
   emit('change', item)

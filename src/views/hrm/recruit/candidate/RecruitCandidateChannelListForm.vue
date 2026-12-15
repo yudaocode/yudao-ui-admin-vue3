@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import { updateRecruitCandidateChannel } from '@/api/hrm/recruit/candidate'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import { useBatchOperation } from '@/views/hrm/utils'
 
@@ -70,7 +70,7 @@ async function submitForm() {
   try {
     const hasSuccess = await executeBatch(
       candidateIds.value.map((id) =>
-        RecruitCandidateApi.updateRecruitCandidateChannel({ id, channelId: formData.channelId! })
+        updateRecruitCandidateChannel({ id, channelId: formData.channelId! })
       )
     )
     if (!hasSuccess) {

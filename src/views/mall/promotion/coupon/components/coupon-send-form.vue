@@ -9,7 +9,7 @@ import {
   remainedCountFormat,
   usePriceFormat,
   validityTypeFormat
-} from '@/views/mall/promotion/coupon/formatter'
+} from '@/views/mall/utils'
 
 defineOptions({ name: 'PromotionCouponSendForm' })
 

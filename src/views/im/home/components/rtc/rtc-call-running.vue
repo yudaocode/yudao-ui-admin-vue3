@@ -75,7 +75,7 @@ onUnmounted(() => {
 
 const formattedDuration = computed(() =>
   formatCallDuration(Math.floor((now.value - props.startedAt) / 1000))
-) // 通话时长 MM:SS / HH:MM:SS
+) // 通话时长：mm:ss，满 1 小时为 h:mm:ss
 </script>
 
 <template>

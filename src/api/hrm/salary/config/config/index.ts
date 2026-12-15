@@ -14,7 +14,7 @@ export interface SalaryConfigUpdateReqVO {
 }
 
 // 计薪配置 VO
-export interface SalaryConfigVO {
+export interface HrmSalaryConfigRespVO {
   id: number // 配置编号
   cycleStartDay?: number // 计薪周期开始日
   cycleEndDay?: number // 计薪周期结束日
@@ -36,5 +36,5 @@ export const updateSalaryConfig = async (data: SalaryConfigUpdateReqVO) => {
 
 // 获得计薪配置
 export const getSalaryConfig = async () => {
-  return await request.get<SalaryConfigVO>({ url: '/hrm/salary/config/get' })
+  return await request.get<HrmSalaryConfigRespVO>({ url: '/hrm/salary/config/get' })
 }

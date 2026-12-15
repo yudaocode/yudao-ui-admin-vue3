@@ -91,7 +91,7 @@ export const getBusinessInversionRateSummaryByDate = async (params: CrmStatistic
 
 /** 查询商机分页（按日期） */
 export const getBusinessPageByDate = async (params: CrmStatisticsFunnelReqVO) => {
-  return await request.get<PageResult<CrmBusinessRespVO[]>>({
+  return await request.get<PageResult<CrmBusinessRespVO>>({
     url: '/crm/statistics-funnel/get-business-page-by-date',
     params
   })

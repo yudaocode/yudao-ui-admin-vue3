@@ -26,7 +26,7 @@ export interface PayDemoWithdrawRespVO {
 
 /** 查询示例提现单分页 */
 export async function getDemoWithdrawPage(params: PageParam) {
-  return await request.get<PageResult<PayDemoWithdrawRespVO[]>>({
+  return await request.get<PageResult<PayDemoWithdrawRespVO>>({
     url: '/pay/demo-withdraw/page',
     params
   })

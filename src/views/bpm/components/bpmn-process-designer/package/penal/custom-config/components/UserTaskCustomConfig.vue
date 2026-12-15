@@ -165,7 +165,8 @@ import {
   ApproveType,
   ButtonSetting
 } from '@/views/bpm/components/simple-process-design/consts'
-import * as UserApi from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'
 import FieldsPermissionSetting from '@/views/bpm/components/simple-process-design/nodes-config/components/fields-permission-setting.vue'
 import { BpmModelFormType } from '@/utils/constants'
@@ -478,10 +479,10 @@ function useButtonsSetting() {
 
 // DONE @lesan：这个页面，有一些 idea 红色报错，咱要不要 fix 下！
 
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
+const userOptions = ref<UserSimpleRespVO[]>([])
 onMounted(async () => {
   // 获得用户列表
-  userOptions.value = await UserApi.getSimpleUserList()
+  userOptions.value = await getSimpleUserList()
 })
 </script>
 

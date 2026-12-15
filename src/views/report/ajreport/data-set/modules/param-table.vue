@@ -3,7 +3,7 @@
 import type { AjDataSetParam } from '@/api/report/ajreport/data-set'
 import { verifyDataSetParam } from '@/api/report/ajreport/data-set'
 import { checkPermi } from '@/utils/permission'
-import { AJ_PERMISSION } from '@/utils/constants'
+import { AJ_DATA_SET_PERMISSION } from '@/utils/constants'
 import {
   AJ_EDITOR_MODE,
   AJ_PARAM_TYPE_OPTIONS,
@@ -23,7 +23,7 @@ const params = defineModel<ParamRow[]>({ required: true }) // 参数列表，由
 
 const message = useMessage()
 
-const hasScript = computed(() => checkPermi([AJ_PERMISSION.DATA_SET_SCRIPT])) // 有脚本权限才能新增、修改 JS 校验规则
+const hasScript = computed(() => checkPermi([AJ_DATA_SET_PERMISSION.SCRIPT])) // 有脚本权限才能新增、修改 JS 校验规则
 
 /**
  * 没有脚本权限时，带校验规则的参数不能改名、改类型、删除：后端按「参数名 + 规则 + 是否 sql 片段」比对脚本，改了保存会被拒。

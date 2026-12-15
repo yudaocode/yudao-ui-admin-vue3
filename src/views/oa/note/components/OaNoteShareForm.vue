@@ -16,7 +16,8 @@
 </template>
 
 <script setup lang="ts">
-import * as NoteApi from '@/api/oa/note'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import { getNote, updateNoteShare } from '@/api/oa/note'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaNoteShareForm' })
@@ -38,7 +39,7 @@ async function open(id: number) {
   formLoading.value = true
   try {
     // 获取最新共享关系，不使用列表中的旧接收人
-    const note: NoteApi.OaNoteVO = await NoteApi.getNote(id)
+    const note: OaNoteRespVO = await getNote(id)
     noteId.value = id
     title.value = note.title
     receiverUserIds.value = note.receiverUserIds || []
@@ -54,7 +55,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 仅提交接收人，避免覆盖笔记正文和其他字段
-    await NoteApi.updateNoteShare(noteId.value, receiverUserIds.value)
+    await updateNoteShare(noteId.value, receiverUserIds.value)
     message.success('共享设置成功')
     dialogVisible.value = false
     emit('success')

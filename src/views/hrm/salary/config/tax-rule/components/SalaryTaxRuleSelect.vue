@@ -19,7 +19,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryTaxRuleApi from '@/api/hrm/salary/config/tax-rule'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
 
 defineOptions({ name: 'HrmSalaryTaxRuleSelect' })
 
@@ -41,11 +42,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [taxRule: SalaryTaxRuleApi.SalaryTaxRuleVO | undefined]
+  change: [taxRule: HrmSalaryTaxRuleRespVO | undefined]
 }>() // 定义 modelValue 更新和 change 事件
 
 const loading = ref(false) // 计税规则列表的加载中
-const taxRuleOptions = ref<(SalaryTaxRuleApi.SalaryTaxRuleVO & { id: number })[]>([]) // 计税规则列表
+const taxRuleOptions = ref<(HrmSalaryTaxRuleRespVO & { id: number })[]>([]) // 计税规则列表
 
 /** 当前选中的计税规则 */
 const selectValue = computed({
@@ -65,10 +66,9 @@ function handleChange(value: number | undefined) {
 async function getTaxRuleList() {
   loading.value = true
   try {
-    const data = await SalaryTaxRuleApi.getSalaryTaxRuleList()
+    const data = await getSalaryTaxRuleList()
     taxRuleOptions.value = data.filter(
-      (taxRule): taxRule is SalaryTaxRuleApi.SalaryTaxRuleVO & { id: number } =>
-        taxRule.id !== undefined
+      (taxRule): taxRule is HrmSalaryTaxRuleRespVO & { id: number } => taxRule.id !== undefined
     )
   } finally {
     loading.value = false

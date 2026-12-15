@@ -38,7 +38,7 @@ export interface IotDeviceOpcUaPointRespVO {
 
 /** 查询设备 OPC UA 点位配置分页 */
 export const getDeviceOpcUaPointPage = async (params: IotDeviceOpcUaPointPageReqVO) => {
-  return await request.get<PageResult<IotDeviceOpcUaPointRespVO[]>>({
+  return await request.get<PageResult<IotDeviceOpcUaPointRespVO>>({
     url: `/iot/device-opc-ua-point/page`,
     params
   })

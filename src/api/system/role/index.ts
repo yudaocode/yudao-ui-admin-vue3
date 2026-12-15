@@ -34,7 +34,7 @@ export interface RoleRespVO {
 
 /** 查询角色分页 */
 export const getRolePage = async (params: RolePageReqVO) => {
-  return await request.get<PageResult<RoleRespVO[]>>({ url: '/system/role/page', params })
+  return await request.get<PageResult<RoleRespVO>>({ url: '/system/role/page', params })
 }
 
 /** 查询角色精简列表 */

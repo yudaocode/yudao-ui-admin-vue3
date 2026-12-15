@@ -122,7 +122,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as DiscussionApi from '@/api/oa/discussion'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { deleteDiscussion, getDiscussionManagePage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
@@ -138,7 +139,7 @@ const userStore = useUserStoreWithOut()
 const currentUserId = userStore.getUser.id
 const isSuperAdmin = userStore.getRoles.includes('super_admin') // 管理员可查询全部讨论
 const loading = ref(true)
-const list = ref<DiscussionApi.OaDiscussionVO[]>([])
+const list = ref<OaDiscussionRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -154,7 +155,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await DiscussionApi.getDiscussionManagePage(queryParams)
+    const data = await getDiscussionManagePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -203,7 +204,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await DiscussionApi.deleteDiscussion(id)
+    await deleteDiscussion(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

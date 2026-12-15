@@ -97,7 +97,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as ErpStockCheckSaveReqVO
+    const data = formData.value as ErpStockCheckSaveReqVO
     if (formType.value === 'create') {
       await createStockCheck(data)
       message.success(t('common.createSuccess'))

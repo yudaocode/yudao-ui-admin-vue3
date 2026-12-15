@@ -51,7 +51,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value
   const [subjectList, accountingMonth] = await Promise.all([
-    getSimpleSubjectList(accountSetId.value),
+    getSimpleSubjectList({ accountSetId: accountSetId.value }),
     fmsStore.loadCurrentMonth()
   ])
   subjects.value = handleTree(subjectList)

@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 // HRM 员工材料附件 VO
-export interface HrmEmployeeFileVO {
+export interface HrmEmployeeFileRespVO {
   id?: number // 附件编号
   employeeId: number // 员工编号
   type: number // 附件类型
@@ -11,7 +11,7 @@ export interface HrmEmployeeFileVO {
 
 // 查询员工材料附件列表
 export const getEmployeeFileList = async (employeeId: number) => {
-  return await request.get<HrmEmployeeFileVO[]>({
+  return await request.get<HrmEmployeeFileRespVO[]>({
     url: '/hrm/employee/file/list',
     params: { employeeId }
   })

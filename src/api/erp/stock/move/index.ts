@@ -91,7 +91,7 @@ export interface ErpImportRespVO {
 
 /** 查询库存调拨单分页 */
 export const getStockMovePage = async (params: ErpStockMovePageReqVO) => {
-  return await request.get<PageResult<ErpStockMoveRespVO[]>>({ url: `/erp/stock-move/page`, params })
+  return await request.get<PageResult<ErpStockMoveRespVO>>({ url: `/erp/stock-move/page`, params })
 }
 
 /** 查询库存调拨单 */

@@ -53,7 +53,7 @@ export interface WmsMerchantRespVO {
 
 /** 查询往来企业分页 */
 export const getMerchantPage = async (params: WmsMerchantPageReqVO) => {
-  return await request.get<PageResult<WmsMerchantRespVO[]>>({ url: '/wms/merchant/page', params })
+  return await request.get<PageResult<WmsMerchantRespVO>>({ url: '/wms/merchant/page', params })
 }
 
 /** 查询往来企业精简列表 */

@@ -163,7 +163,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       transferId: props.transferId
-    } as unknown as MesWmTransferLineSaveReqVO
+    } as MesWmTransferLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createTransferLine(data)
       message.success(t('common.createSuccess'))

@@ -8,8 +8,8 @@ import {
   AiMusicStatusEnum,
   isAiMusicRunning
 } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
+import { formatDate, formatSeconds } from '@/utils/date'
+import { getMusicTitle } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicList' })
 
@@ -56,7 +56,7 @@ function getModeTag(
 function getDescription(item: AiMusicRespVO) {
   let text: string
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`
+    text = `续写自 #${item.refMusicId}，${formatSeconds(item.extendSeconds)} 起`
   } else if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
     text = `合并：#${item.refMusicId} 与原曲`
   } else {
@@ -163,7 +163,7 @@ function getDescription(item: AiMusicRespVO) {
             {{ item.errorMessage || '生成失败' }}
           </div>
           <div v-else class="text-[var(--el-text-color-secondary)]">
-            {{ formatMusicDuration(item.duration) }}
+            {{ formatSeconds(item.duration) }}
             <span class="ml-8px">
               <Icon icon="ep:headset" class="mr-2px" />{{ item.playCount || 0 }}
             </span>

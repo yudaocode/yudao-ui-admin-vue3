@@ -44,7 +44,7 @@ export interface MesWmTransferRespVO {
 
 /** 查询转移单分页 */
 export const getTransferPage = async (params: MesWmTransferPageReqVO) => {
-  return await request.get<PageResult<MesWmTransferRespVO[]>>({
+  return await request.get<PageResult<MesWmTransferRespVO>>({
     url: '/mes/wm/transfer/page',
     params
   })

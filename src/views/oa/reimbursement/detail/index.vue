@@ -63,7 +63,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as ReimbursementApi from '@/api/oa/reimbursement'
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import { getReimbursement } from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -73,7 +74,7 @@ defineOptions({ name: 'OaReimbursementDetail' })
 const props = defineProps<{ id?: number | string }>() // 费用报销编号，BPM 通过业务编号传入
 const route = useRoute()
 const detailLoading = ref(false)
-const detailData = ref<ReimbursementApi.ReimbursementVO>({ items: [], fileUrls: [] })
+const detailData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
 
 /** 查询详情 */
 async function getInfo() {
@@ -81,7 +82,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await ReimbursementApi.getReimbursement(id)
+    detailData.value = await getReimbursement(id)
   } finally {
     detailLoading.value = false
   }

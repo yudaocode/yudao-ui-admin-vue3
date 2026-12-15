@@ -75,13 +75,13 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { formatEmployeeIdType, formatHrmDateTime } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeDetailsInfo' })
 
 defineProps<{
-  employee: EmployeeApi.HrmEmployeeVO
+  employee: HrmEmployeeRespVO
 }>()
 
 const activeNames = ref(['basicInfo', 'systemInfo']) // 默认展开的折叠面板

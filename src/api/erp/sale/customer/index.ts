@@ -55,7 +55,7 @@ export interface ErpImportRespVO {
 
 /** 查询客户分页 */
 export const getCustomerPage = async (params: ErpCustomerPageReqVO) => {
-  return await request.get<PageResult<ErpCustomerRespVO[]>>({ url: `/erp/customer/page`, params })
+  return await request.get<PageResult<ErpCustomerRespVO>>({ url: `/erp/customer/page`, params })
 }
 
 /** 查询客户精简列表 */

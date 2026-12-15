@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 // HRM 考勤请假 VO
-export interface HrmAttendanceLeaveVO {
+export interface HrmAttendanceLeaveRespVO {
   id?: number // 请假记录编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -22,22 +22,33 @@ export interface HrmAttendanceLeaveVO {
   createTime?: Date // 创建时间
 }
 
+// HRM 请假记录分页 Request VO
+export interface HrmAttendanceLeavePageReqVO extends PageParam {
+  employeeId?: number // 员工编号
+  deptIds?: number[] // 部门编号数组
+  employeeKeyword?: string // 员工姓名或工号
+  types?: string[] // 请假类型数组
+  startTime?: string[] // 开始时间
+  approvalStatus?: number // 审批状态
+  sortingFields?: { field: string; order: string }[] // 排序字段
+}
+
 // 获得请假分页
-export const getAttendanceLeavePage = async (params: PageParam) => {
-  return await request.get<PageResult<HrmAttendanceLeaveVO[]>>({
+export const getAttendanceLeavePage = async (params: HrmAttendanceLeavePageReqVO) => {
+  return await request.get<PageResult<HrmAttendanceLeaveRespVO>>({
     url: '/hrm/attendance/leave/page',
     params
   })
 }
 
 // 导出请假
-export const exportAttendanceLeave = async (params: PageParam) => {
+export const exportAttendanceLeave = async (params: HrmAttendanceLeavePageReqVO) => {
   return await request.download({ url: '/hrm/attendance/leave/export-excel', params })
 }
 
 // 获得请假详情
 export const getAttendanceLeave = async (id: number) => {
-  return await request.get<HrmAttendanceLeaveVO>({
+  return await request.get<HrmAttendanceLeaveRespVO>({
     url: '/hrm/attendance/leave/get?id=' + id
   })
 }

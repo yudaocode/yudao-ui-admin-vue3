@@ -36,7 +36,7 @@ import {
   type HrmRecruitCandidateStatusValue
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import { updateRecruitCandidateStatus } from '@/api/hrm/recruit/candidate'
 import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateStatusListForm' })
@@ -107,9 +107,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const hasSuccess = await executeBatch(
-      candidateIds.value.map((id) =>
-        RecruitCandidateApi.updateRecruitCandidateStatus({ id, status: formData.status! })
-      )
+      candidateIds.value.map((id) => updateRecruitCandidateStatus({ id, status: formData.status! }))
     )
     if (!hasSuccess) {
       return

@@ -17,12 +17,12 @@
 </template>
 
 <script setup lang="ts">
-import type { MailAccountVO } from '@/api/oa/mail/account'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
 
 defineOptions({ name: 'OaMailAccountSelect' })
 
 defineProps<{
-  accounts: MailAccountVO[]
+  accounts: OaMailAccountRespVO[]
   disabled?: boolean
 }>()
 

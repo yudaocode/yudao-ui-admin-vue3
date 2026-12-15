@@ -68,7 +68,7 @@ export const getProperty = async (id: number) => {
 
 /** 查询属性项分页 */
 export const getPropertyPage = async (params: ProductPropertyPageReqVO) => {
-  return await request.get<PageResult<ProductPropertyRespVO[]>>({
+  return await request.get<PageResult<ProductPropertyRespVO>>({
     url: '/product/property/page',
     params
   })
@@ -81,7 +81,7 @@ export const getSimplePropertyList = async () => {
 
 /** 查询属性值分页 */
 export const getPropertyValuePage = async (params: ProductPropertyValuePageReqVO) => {
-  return await request.get<PageResult<ProductPropertyValueRespVO[]>>({
+  return await request.get<PageResult<ProductPropertyValueRespVO>>({
     url: '/product/property/value/page',
     params
   })

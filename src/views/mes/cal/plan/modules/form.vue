@@ -110,7 +110,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesCalPlanSaveReqVO
+    const data = formData.value as MesCalPlanSaveReqVO
     if (formType.value === 'create') {
       await createPlan(data)
       message.success(t('common.createSuccess'))
@@ -132,7 +132,7 @@ async function handleConfirm() {
     // 1. 先校验并保存表单
     await formRef.value!.validate()
     formLoading.value = true
-    const data = formData.value as unknown as MesCalPlanSaveReqVO
+    const data = formData.value as MesCalPlanSaveReqVO
     await updatePlan(data)
     // 2. 再确认计划
     await message.confirm('确认该排班计划？确认后将不可修改或删除。')

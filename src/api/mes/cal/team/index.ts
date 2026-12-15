@@ -28,7 +28,7 @@ export interface MesCalTeamRespVO {
 
 /** 查询班组分页 */
 export const getTeamPage = async (params: MesCalTeamPageReqVO) => {
-  return await request.get<PageResult<MesCalTeamRespVO[]>>({ url: `/mes/cal/team/page`, params })
+  return await request.get<PageResult<MesCalTeamRespVO>>({ url: `/mes/cal/team/page`, params })
 }
 
 /** 查询班组 */

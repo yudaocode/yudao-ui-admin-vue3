@@ -11,7 +11,7 @@
       <el-table-column label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
       <el-table-column label="考核周期" min-width="210">
         <template #default="scope">
-          {{ formatHrmDate(scope.row.startTime) }} 至 {{ formatHrmDate(scope.row.endTime) }}
+          {{ formatHrmDateRange(scope.row.startTime, scope.row.endTime) }}
         </template>
       </el-table-column>
       <el-table-column label="当前阶段" width="130" align="center">
@@ -203,8 +203,8 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType
 } from '@/utils/constants'
-import type { PortalPerformanceAssessmentVO } from '@/api/hrm/portal/performance/assessment'
-import { formatHrmDate, formatHrmScore } from '@/views/hrm/utils'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import { formatHrmDateRange, formatHrmScore } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTable' })
 
@@ -212,11 +212,11 @@ defineProps<{
   activeTab: number
   activeStatus: number
   loading: boolean
-  list: PortalPerformanceAssessmentVO[]
+  list: HrmPerformanceAssessmentRespVO[]
 }>()
 
 const emit = defineEmits<{
-  detail: [row: PortalPerformanceAssessmentVO]
+  detail: [row: HrmPerformanceAssessmentRespVO]
   quota: [id?: number]
   'result-confirm': [id?: number]
   appeal: [id?: number]

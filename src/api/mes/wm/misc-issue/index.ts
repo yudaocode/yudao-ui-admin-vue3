@@ -41,7 +41,7 @@ export interface MesWmMiscIssueRespVO {
 
 /** 查询杂项出库单分页 */
 export const getMiscIssuePage = async (params: MesWmMiscIssuePageReqVO) => {
-  return await request.get<PageResult<MesWmMiscIssueRespVO[]>>({
+  return await request.get<PageResult<MesWmMiscIssueRespVO>>({
     url: '/mes/wm/misc-issue/page',
     params
   })
@@ -85,9 +85,4 @@ export const cancelMiscIssue = async (id: number) => {
 /** 导出杂项出库单 Excel */
 export const exportMiscIssue = async (params: MesWmMiscIssuePageReqVO) => {
   return await request.download({ url: '/mes/wm/misc-issue/export-excel', params })
-}
-
-/** 校验杂项出库单数量 */
-export const checkMiscIssueQuantity = async (id: number) => {
-  return await request.get({ url: '/mes/wm/misc-issue/check-quantity?id=' + id })
 }

@@ -52,7 +52,11 @@
 <script lang="ts" setup>
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as AttendanceLeaveApi from '@/api/hrm/portal/attendance/leave'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/portal/attendance/leave'
+import {
+  cancelMyAttendanceLeave,
+  getMyAttendanceLeaveList
+} from '@/api/hrm/portal/attendance/leave'
 import AttendanceLeaveForm from '../leave/AttendanceLeaveForm.vue'
 
 defineOptions({ name: 'HrmPortalAttendanceLeaveList' })
@@ -60,7 +64,7 @@ defineOptions({ name: 'HrmPortalAttendanceLeaveList' })
 const message = useMessage() // 消息弹窗
 const router = useRouter() // 路由
 const loading = ref(false) // 加载中
-const list = ref<AttendanceLeaveApi.HrmAttendanceLeaveVO[]>([]) // 列表数据
+const list = ref<HrmAttendanceLeaveRespVO[]>([]) // 列表数据
 const formRef = ref<InstanceType<typeof AttendanceLeaveForm>>() // 表单 Ref
 
 const emit = defineEmits<{
@@ -71,7 +75,7 @@ const emit = defineEmits<{
 async function getList() {
   loading.value = true
   try {
-    list.value = await AttendanceLeaveApi.getMyAttendanceLeaveList()
+    list.value = await getMyAttendanceLeaveList()
   } finally {
     loading.value = false
   }
@@ -93,7 +97,7 @@ async function handleCancel(id?: number) {
       message.warning('请输入取消原因')
       return
     }
-    await AttendanceLeaveApi.cancelMyAttendanceLeave(id, value)
+    await cancelMyAttendanceLeave(id, value)
     message.success('请假申请已取消')
     await getList()
     emit('changed')

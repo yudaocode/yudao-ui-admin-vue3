@@ -90,8 +90,19 @@ import {
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
 } from '@/utils/constants'
-import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
-import * as PerformancePlanApi from '@/api/hrm/performance/plan'
+import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
+import type {
+  HrmPerformancePlanRespVO,
+  PerformanceHandlerStageVO,
+  PerformanceReviewStageVO,
+  PerformanceScopeVO
+} from '@/api/hrm/performance/plan'
+import {
+  createPerformancePlan,
+  getPerformancePlan,
+  updatePerformancePlan
+} from '@/api/hrm/performance/plan'
 import {
   createDefaultAssessmentConfig,
   formatHrmPerformanceReviewStageName
@@ -111,9 +122,9 @@ const { delView } = useTagsViewStore() // 页签操作
 
 const formLoading = ref(false) // 表单加载中
 const currentStep = ref(0) // 当前步骤
-const formData = ref<PerformancePlanApi.PerformancePlanVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData()) // 表单数据
 const customDateRange = ref<string[]>([]) // 自定义考核日期范围
-const resultTemplateList = ref<PerformanceResultTemplateApi.ResultTemplateVO[]>([]) // 结果模板列表
+const resultTemplateList = ref<ResultTemplateVO[]>([]) // 结果模板列表
 const formRef = ref<FormInstance>() // 表单 Ref
 const indicatorFormRef = ref<InstanceType<typeof PerformancePlanIndicatorForm>>() // 指标设置表单 Ref
 const resultFormRef = ref<InstanceType<typeof PerformancePlanResultForm>>() // 结果设置表单 Ref
@@ -161,7 +172,7 @@ const steps = [
 /** 校验评分阶段 */
 function validateReviewStages(
   _: unknown,
-  value: PerformancePlanApi.PerformanceReviewStageVO[] | undefined,
+  value: PerformanceReviewStageVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!value?.length) {
@@ -232,7 +243,7 @@ function validateTargetConfirmation(_: unknown, __: unknown, callback: (error?: 
 /** 校验考评范围 */
 function validateScopes(
   _: unknown,
-  value: PerformancePlanApi.PerformanceScopeVO[] | undefined,
+  value: PerformanceScopeVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!value?.length || value.length > 3) {
@@ -259,7 +270,7 @@ function validateScopes(
 /** 校验处理节点 */
 function validateHandlerStages(
   enabled: boolean,
-  value: PerformancePlanApi.PerformanceHandlerStageVO[] | undefined,
+  value: PerformanceHandlerStageVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!enabled) {
@@ -437,10 +448,10 @@ async function submitForm() {
 
     // 2. 新增或修改 KPI 考核计划
     if (formData.value.id) {
-      await PerformancePlanApi.updatePerformancePlan(formData.value)
+      await updatePerformancePlan(formData.value)
       message.success(t('common.updateSuccess'))
     } else {
-      await PerformancePlanApi.createPerformancePlan(formData.value)
+      await createPerformancePlan(formData.value)
       message.success(t('common.createSuccess'))
     }
     close()
@@ -464,10 +475,9 @@ async function initForm() {
   formLoading.value = true
   try {
     // 1. 加载模板选项
-    resultTemplateList.value =
-      await PerformanceResultTemplateApi.getPerformanceResultTemplateSimpleList({
-        status: CommonStatusEnum.ENABLE
-      })
+    resultTemplateList.value = await getPerformanceResultTemplateSimpleList({
+      status: CommonStatusEnum.ENABLE
+    })
 
     // 2. 修改或查看时加载 KPI 考核详情
     if (route.query.type !== 'update' && !viewMode.value) {
@@ -479,7 +489,7 @@ async function initForm() {
       close()
       return
     }
-    const data = await PerformancePlanApi.getPerformancePlan(id)
+    const data = await getPerformancePlan(id)
     if (!data) {
       message.error('KPI 考核不存在')
       close()
@@ -576,7 +586,7 @@ function fillCycleDates() {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): PerformancePlanApi.PerformancePlanVO {
+function createDefaultFormData(): HrmPerformancePlanRespVO {
   return {
     id: undefined,
     name: '',
@@ -607,7 +617,7 @@ function createDefaultFormData(): PerformancePlanApi.PerformancePlanVO {
 }
 
 /** 创建默认考评范围 */
-function createDefaultPlanScope(): PerformancePlanApi.PerformanceScopeVO {
+function createDefaultPlanScope(): PerformanceScopeVO {
   return {
     type: HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
     employeeIds: [],
@@ -616,7 +626,7 @@ function createDefaultPlanScope(): PerformancePlanApi.PerformanceScopeVO {
 }
 
 /** 创建默认评分流程 */
-function createDefaultReviewStages(): PerformancePlanApi.PerformanceReviewStageVO[] {
+function createDefaultReviewStages(): PerformanceReviewStageVO[] {
   return [
     {
       name: '员工自评',
@@ -640,7 +650,7 @@ function createDefaultReviewStages(): PerformancePlanApi.PerformanceReviewStageV
 }
 
 /** 创建默认处理节点 */
-function createDefaultHandlerStage(): PerformancePlanApi.PerformanceHandlerStageVO {
+function createDefaultHandlerStage(): PerformanceHandlerStageVO {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
     level: 1

@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OaScheduleVO {
+export interface OaScheduleRespVO {
   id?: number // 日程编号
   creator?: string // 创建人用户编号
   creatorName?: string // 创建人用户昵称
@@ -23,42 +23,55 @@ export interface OaScheduleVO {
   }[] // 参与人阅读信息，仅详情返回
 }
 
+// OA 日程新增/修改 Request VO
+export interface OaScheduleSaveReqVO {
+  id?: number // 日程编号
+  type: number // 日程类型
+  priority: number // 优先级
+  title: string // 标题
+  description?: string // 描述
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
+  remind: boolean // 是否提醒
+  participantUserIds?: number[] // 参与人用户编号列表
+}
+
 // 查询所选范围内的日程分页
 export const getSchedulePage = (params: PageParam) => {
-  return request.get({ url: '/oa/schedule/page', params })
+  return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/page', params })
 }
 
 // 查询我的日程分页
 export const getMySchedulePage = (params: PageParam) => {
-  return request.get({ url: '/oa/schedule/my-page', params })
+  return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/my-page', params })
 }
 
 // 查询共享给我的日程分页
 export const getReceivedSchedulePage = (params: PageParam) => {
-  return request.get({ url: '/oa/schedule/received-page', params })
+  return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/received-page', params })
 }
 
 // 查询日程详情
 export const getSchedule = (id: number) => {
-  return request.get({ url: '/oa/schedule/get', params: { id } })
+  return request.get<OaScheduleRespVO>({ url: '/oa/schedule/get', params: { id } })
 }
 
 // 标记本人已阅读日程
 export const updateScheduleReadStatus = (id: number) => {
-  return request.put({ url: '/oa/schedule/update-read-status', params: { id } })
+  return request.put<boolean>({ url: '/oa/schedule/update-read-status', params: { id } })
 }
 
 // 新增日程
-export const createSchedule = (data: OaScheduleVO) => {
-  return request.post({ url: '/oa/schedule/create', data })
+export const createSchedule = (data: OaScheduleSaveReqVO) => {
+  return request.post<number>({ url: '/oa/schedule/create', data })
 }
 
 // 修改日程
-export const updateSchedule = (data: OaScheduleVO) => {
-  return request.put({ url: '/oa/schedule/update', data })
+export const updateSchedule = (data: OaScheduleSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/schedule/update', data })
 }
 
 // 删除日程
 export const deleteSchedule = (id: number) => {
-  return request.delete({ url: '/oa/schedule/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/schedule/delete', params: { id } })
 }

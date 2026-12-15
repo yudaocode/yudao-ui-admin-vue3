@@ -170,7 +170,8 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import dayjs from 'dayjs'
-import * as ScheduleApi from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { getSchedulePage } from '@/api/oa/schedule'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
 import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
@@ -215,11 +216,11 @@ const visibleDates = computed(() =>
 const calendarTitle = computed(() =>
   calendarView.value === 'month'
     ? formatDate(calendarDate.value, 'YYYY 年 MM 月')
-    : `${calendarRange.value[0].slice(0, 10)} ~ ${calendarRange.value[1].slice(0, 10)}`
+    : `${calendarRange.value[0].slice(0, 10)} 至 ${calendarRange.value[1].slice(0, 10)}`
 )
-const calendarList = ref<ScheduleApi.OaScheduleVO[]>([])
+const calendarList = ref<OaScheduleRespVO[]>([])
 const calendarScheduleMap = computed(() => {
-  const result = new Map<string, ScheduleApi.OaScheduleVO[]>()
+  const result = new Map<string, OaScheduleRespVO[]>()
   // 跨天日程分别归入覆盖的每个自然日
   calendarList.value.forEach((schedule) => {
     let currentDate = dayjs(schedule.startTime).startOf('day')
@@ -253,8 +254,8 @@ async function getCalendarList() {
   const params = { ...queryParams, overlapTime: [...calendarRange.value] }
   calendarLoading.value = true
   try {
-    calendarList.value = await getAllPageItems<ScheduleApi.OaScheduleVO>((pageNo, pageSize) =>
-      ScheduleApi.getSchedulePage({ ...params, pageNo, pageSize })
+    calendarList.value = await getAllPageItems<OaScheduleRespVO>((pageNo, pageSize) =>
+      getSchedulePage({ ...params, pageNo, pageSize })
     )
   } finally {
     calendarLoading.value = false

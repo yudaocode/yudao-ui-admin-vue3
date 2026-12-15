@@ -52,14 +52,14 @@
 
 <script setup lang="ts">
 import { MailAccountSelect } from '../../account/components'
-import type { MailAccountVO } from '@/api/oa/mail/account'
-import type { MailFolderVO } from '@/api/oa/mail/folder'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
 
 defineOptions({ name: 'OaMailFolderList' })
 
 defineProps<{
-  accounts: MailAccountVO[]
-  folders: MailFolderVO[]
+  accounts: OaMailAccountRespVO[]
+  folders: OaMailFolderRespVO[]
   folderKey: string
   syncing: boolean
   composing: boolean

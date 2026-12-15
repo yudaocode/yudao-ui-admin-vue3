@@ -42,7 +42,7 @@ export interface CrmFollowUpRecordSaveReqVO {
 
 /** 查询跟进记录分页 */
 export const getFollowUpRecordPage = async (params: CrmFollowUpRecordPageReqVO) => {
-  return await request.get<PageResult<CrmFollowUpRecordRespVO[]>>({
+  return await request.get<PageResult<CrmFollowUpRecordRespVO>>({
     url: `/crm/follow-up-record/page`,
     params
   })

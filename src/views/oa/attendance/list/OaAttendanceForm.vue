@@ -51,7 +51,8 @@
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import * as AttendanceApi from '@/api/oa/attendance'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import { getAttendance, updateAttendance } from '@/api/oa/attendance'
 import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceForm' })
@@ -60,7 +61,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<AttendanceApi.OaAttendanceVO>({
+const formData = ref<OaAttendanceRespVO>({
   id: 0,
   userId: 0,
   type: OA_ATTENDANCE_TYPE.CLOCK_IN,
@@ -94,7 +95,7 @@ async function open(id: number) {
   // 修改时，设置数据
   formLoading.value = true
   try {
-    formData.value = await AttendanceApi.getAttendance(id)
+    formData.value = await getAttendance(id)
   } finally {
     formLoading.value = false
   }
@@ -112,7 +113,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await AttendanceApi.updateAttendance(formData.value)
+    await updateAttendance(formData.value)
     message.success('修改成功')
     dialogVisible.value = false
     // 发送操作成功的事件

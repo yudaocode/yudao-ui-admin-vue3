@@ -37,12 +37,12 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 
 defineOptions({ name: 'HrmEmployeeDetailsHeader' })
 
 defineProps<{
-  employee: EmployeeApi.HrmEmployeeVO
+  employee: HrmEmployeeRespVO
   loading: boolean
 }>()
 </script>

@@ -41,7 +41,7 @@ export interface MailAccountSimpleRespVO {
 
 /** 查询邮箱账号分页 */
 export const getMailAccountPage = async (params: MailAccountPageReqVO) => {
-  return await request.get<PageResult<MailAccountRespVO[]>>({
+  return await request.get<PageResult<MailAccountRespVO>>({
     url: '/system/mail-account/page',
     params
   })

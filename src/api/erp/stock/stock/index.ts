@@ -20,7 +20,7 @@ export interface ErpStockRespVO {
 
 /** 查询产品库存分页 */
 export const getStockPage = async (params: ErpStockPageReqVO) => {
-  return await request.get<PageResult<ErpStockRespVO[]>>({ url: `/erp/stock/page`, params })
+  return await request.get<PageResult<ErpStockRespVO>>({ url: `/erp/stock/page`, params })
 }
 
 /** 查询产品库存 */

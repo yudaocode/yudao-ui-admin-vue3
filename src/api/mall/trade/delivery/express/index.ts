@@ -45,7 +45,7 @@ export interface DeliveryExpressExportReqVO {
 
 /** 查询快递公司分页 */
 export const getDeliveryExpressPage = async (params: DeliveryExpressPageReqVO) => {
-  return await request.get<PageResult<DeliveryExpressRespVO[]>>({
+  return await request.get<PageResult<DeliveryExpressRespVO>>({
     url: '/trade/delivery/express/page',
     params
   })

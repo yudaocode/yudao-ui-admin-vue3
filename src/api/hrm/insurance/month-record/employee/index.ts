@@ -1,8 +1,8 @@
 import request from '@/config/axios'
-import type { HrmEmployeeVO } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 
 // 员工月度社保项目 VO
-export interface InsuranceMonthEmployeeProjectVO {
+export interface HrmInsuranceMonthEmployeeProjectRespVO {
   schemeProjectId?: number // 来源社保方案项目编号
   type?: number // 项目类型
   name?: string // 项目名称
@@ -14,7 +14,7 @@ export interface InsuranceMonthEmployeeProjectVO {
 }
 
 // 员工月度社保 VO
-export interface InsuranceMonthEmployeeRecordVO {
+export interface HrmInsuranceMonthEmployeeRecordRespVO {
   id?: number // 员工月度社保记录编号
   monthRecordId?: number // 月度社保表编号
   employeeId?: number // 员工编号
@@ -45,8 +45,8 @@ export interface InsuranceMonthEmployeeRecordVO {
   corporateInsuranceAmount?: number // 公司社保金额
   corporateProvidentFundAmount?: number // 公司公积金金额
   status?: number // 参保状态
-  socialSecurityProjectList: InsuranceMonthEmployeeProjectVO[] // 社保项目
-  providentFundProjectList: InsuranceMonthEmployeeProjectVO[] // 公积金项目
+  socialSecurityProjectList: HrmInsuranceMonthEmployeeProjectRespVO[] // 社保项目
+  providentFundProjectList: HrmInsuranceMonthEmployeeProjectRespVO[] // 公积金项目
   createTime?: Date // 创建时间
 }
 
@@ -78,7 +78,7 @@ export interface InsuranceMonthEmployeeCreateListReqVO {
 
 // 查询员工月度社保分页
 export const getInsuranceMonthEmployeeRecordPage = async (params: PageParam) => {
-  return await request.get<PageResult<InsuranceMonthEmployeeRecordVO[]>>({
+  return await request.get<PageResult<HrmInsuranceMonthEmployeeRecordRespVO>>({
     url: '/hrm/insurance/month-employee-record/page',
     params
   })
@@ -86,7 +86,7 @@ export const getInsuranceMonthEmployeeRecordPage = async (params: PageParam) => 
 
 // 查询员工月度社保详情
 export const getInsuranceMonthEmployeeRecord = async (id: number) => {
-  return await request.get<InsuranceMonthEmployeeRecordVO>({
+  return await request.get<HrmInsuranceMonthEmployeeRecordRespVO>({
     url: '/hrm/insurance/month-employee-record/get?id=' + id
   })
 }
@@ -123,7 +123,7 @@ export const createInsuranceMonthEmployeeRecordList = async (
 
 // 查询本月未参保员工
 export const getUninsuredEmployeeList = async (monthRecordId: number) => {
-  return await request.get<HrmEmployeeVO[]>({
+  return await request.get<HrmEmployeeRespVO[]>({
     url:
       '/hrm/insurance/month-employee-record/uninsured-employee-list?monthRecordId=' + monthRecordId
   })

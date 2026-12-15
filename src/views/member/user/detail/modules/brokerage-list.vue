@@ -27,7 +27,7 @@ async function handleRefresh() {
   loading.value = true
   try {
     queryParams.bindUserId = bindUserId
-    const data = await getBrokerageUserPage(queryParams as unknown as BrokerageUserPageReqVO)
+    const data = await getBrokerageUserPage(queryParams as BrokerageUserPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {

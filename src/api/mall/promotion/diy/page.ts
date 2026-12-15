@@ -43,7 +43,7 @@ export interface DiyPagePropertyUpdateRequestVO {
 
 /** 查询装修页面分页 */
 export const getDiyPagePage = async (params: DiyPagePageReqVO) => {
-  return await request.get<PageResult<DiyPageRespVO[]>>({ url: '/promotion/diy-page/page', params })
+  return await request.get<PageResult<DiyPageRespVO>>({ url: '/promotion/diy-page/page', params })
 }
 
 /** 查询装修页面 */

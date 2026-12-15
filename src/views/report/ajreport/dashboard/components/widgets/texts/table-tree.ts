@@ -8,6 +8,7 @@
  *   挂在环下的节点（不在环上）随子树显示、不升为根；都不丢行、不死循环
  * - 重复编号：首次出现的行拥有这个键，子节点只挂在它下面；后出现的按自己的父节点挂成叶子
  */
+import { jsonValueToString } from '@/views/report/ajreport/utils'
 
 /** 树形配置：节点编号字段、父节点字段 */
 export interface TableTreeConfig {
@@ -32,7 +33,7 @@ export interface TableTreeRow {
 const ROOT_PARENT_VALUES = new Set(['', '0'])
 
 const toKey = (value: unknown) =>
-  value === null || value === undefined ? '' : String(value).trim()
+  value === null || value === undefined ? '' : jsonValueToString(value).trim()
 
 /** 按配置取树形设置：两个字段都填了才开启，否则为 undefined（旧大屏没有这两项，按平铺显示） */
 export const getTableTreeConfig = (setup: Record<string, any>): TableTreeConfig | undefined => {

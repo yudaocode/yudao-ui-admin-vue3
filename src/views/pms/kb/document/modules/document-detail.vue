@@ -8,10 +8,10 @@ import { useUserStore } from '@/store/modules/user'
 import { formatDateTime } from '@/utils/date'
 import { getDictLabel } from '@/utils/dict'
 import { DICT_TYPE, PmsKnowledgeContentLevel, PmsKnowledgeDocumentType } from '@/utils/constants'
+import { formatFileSize } from '@/utils/file'
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
-  formatKnowledgeFileSize,
   getKnowledgeDocumentStatusTagType
 } from '@/views/pms/kb/utils'
 
@@ -178,7 +178,7 @@ async function handleDelete() {
           v-if="document.fileSize !== undefined"
           class="text-12px text-[var(--el-text-color-secondary)]"
         >
-          {{ formatKnowledgeFileSize(document.fileSize) }}
+          {{ formatFileSize(document.fileSize) }}
         </span>
         <el-link
           v-if="document.downloadStatus"

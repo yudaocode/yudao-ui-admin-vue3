@@ -112,7 +112,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdItemSaveReqVO
+    const data = formData.value as MesMdItemSaveReqVO
     if (formType.value === 'create') {
       const id = await createItem(data)
       message.success(t('common.createSuccess'))

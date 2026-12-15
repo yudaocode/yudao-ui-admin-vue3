@@ -54,7 +54,7 @@ export const getProductBom = async (id: number) => {
 
 /** 查询产品BOM分页 */
 export const getProductBomPage = async (params: MesMdProductBomPageReqVO) => {
-  return await request.get<PageResult<MesMdProductBomRespVO[]>>({
+  return await request.get<PageResult<MesMdProductBomRespVO>>({
     url: `/mes/md/product-bom/page`,
     params
   })

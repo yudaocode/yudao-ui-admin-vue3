@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { formatFileSize } from '@/utils/file'
 import type {
   PmsKnowledgeRecycleDetailRespVO,
   PmsKnowledgeRecyclePreviewRespVO,
@@ -9,7 +10,6 @@ import { getKnowledgeContentRecyclePreview } from '@/api/pms/kb/recycle'
 import { FilePreview } from '@/components/file-preview'
 import { formatDate } from '@/utils/date'
 import { PmsKnowledgeObjectType } from '@/utils/constants'
-import { formatKnowledgeFileSize } from '@/views/pms/kb/utils'
 
 type DetailNode = {
   key: string
@@ -189,7 +189,7 @@ onMounted(() => openNode(nodes.value[0]?.key || ''))
               v-if="preview.fileSize !== undefined && preview.fileSize !== null"
               class="text-12px text-[var(--el-text-color-secondary)]"
             >
-              {{ formatKnowledgeFileSize(preview.fileSize) }}
+              {{ formatFileSize(preview.fileSize) }}
             </span>
           </div>
           <FilePreview

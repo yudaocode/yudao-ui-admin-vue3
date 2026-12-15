@@ -115,7 +115,11 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
-import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import {
+  exportAttendanceMonthRecord,
+  getAttendanceMonthRecordPage
+} from '@/api/hrm/attendance/statistics'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 
@@ -127,7 +131,7 @@ const router = useRouter()
 const loading = ref(false)
 const exportLoading = ref(false)
 const total = ref(0)
-const list = ref<AttendanceStatisticsApi.HrmAttendanceMonthRecordVO[]>([])
+const list = ref<HrmAttendanceMonthRecordRespVO[]>([])
 const queryFormRef = ref()
 const queryParams = reactive({
   pageNo: 1,
@@ -142,7 +146,7 @@ const queryParams = reactive({
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceStatisticsApi.getAttendanceMonthRecordPage(getQueryParams())
+    const data = await getAttendanceMonthRecordPage(getQueryParams())
     list.value = data.list
     total.value = data.total
   } finally {
@@ -169,7 +173,7 @@ async function handleExport() {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await AttendanceStatisticsApi.exportAttendanceMonthRecord(getQueryParams())
+    const data = await exportAttendanceMonthRecord(getQueryParams())
     download.excel(data, '员工月度考勤汇总.xls')
   } catch {
   } finally {
@@ -178,7 +182,7 @@ async function handleExport() {
 }
 
 /** 打开月度考勤详情 */
-function openDetail(row: AttendanceStatisticsApi.HrmAttendanceMonthRecordVO) {
+function openDetail(row: HrmAttendanceMonthRecordRespVO) {
   router.push({
     name: 'HrmAttendanceMonthDetail',
     params: {

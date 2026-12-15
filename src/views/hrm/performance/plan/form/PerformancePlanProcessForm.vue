@@ -268,7 +268,7 @@
 <script lang="ts" setup>
 import type {
   PerformanceHandlerStageVO,
-  PerformancePlanVO,
+  HrmPerformancePlanRespVO,
   PerformanceReviewStageVO
 } from '@/api/hrm/performance/plan'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
@@ -289,7 +289,7 @@ const props = defineProps<{
   disabled: boolean
 }>()
 
-const model = defineModel<PerformancePlanVO>({ required: true }) // 绩效计划表单数据
+const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
 const targetConfirmationStage = computed(() => model.value.targetConfirmationStage || {})
 const reviewWeightTotal = computed(() =>
   Number(

@@ -45,7 +45,7 @@ export const generateSpeech = async (data: AiSpeechGenerateReqVO) => {
 
 /** 查询【我的】语音分页 */
 export const getSpeechMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiSpeechRespVO[]>>({ url: '/ai1/speech/my-page', params })
+  return await request.get<PageResult<AiSpeechRespVO>>({ url: '/ai1/speech/my-page', params })
 }
 
 /** 查询【我的】语音：生成中的会同步一次结果 */
@@ -60,7 +60,7 @@ export const deleteSpeechMy = async (id: number) => {
 
 /** 查询语音分页 */
 export const getSpeechPage = async (params: AiSpeechPageReqVO) => {
-  return await request.get<PageResult<AiSpeechRespVO[]>>({ url: '/ai1/speech/page', params })
+  return await request.get<PageResult<AiSpeechRespVO>>({ url: '/ai1/speech/page', params })
 }
 
 /** 查询语音：不存在时返回空 */

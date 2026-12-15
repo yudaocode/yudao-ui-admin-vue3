@@ -80,7 +80,7 @@ async function handleDelete(id: number) {
 
 /** 从回款计划创建回款 */
 function createReceivable(planData: any) {
-  const data = planData as unknown as CrmReceivablePlanRespVO
+  const data = planData as CrmReceivablePlanRespVO
   formRef.value?.open('create', undefined, data)
 }
 

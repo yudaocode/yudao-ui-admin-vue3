@@ -18,7 +18,11 @@
 </template>
 
 <script lang="ts" setup>
-import * as PerformanceAssessmentTemplateApi from '@/api/hrm/performance/config/assessment-template'
+import type { AssessmentTemplateVO } from '@/api/hrm/performance/config/assessment-template'
+import {
+  getPerformanceAssessmentTemplate,
+  getPerformanceAssessmentTemplateSimpleList
+} from '@/api/hrm/performance/config/assessment-template'
 
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateSelect' })
 
@@ -44,14 +48,11 @@ const emit = defineEmits<{
 }>() // 定义 modelValue 更新和 change 事件
 
 const loading = ref(false) // 选项的加载中
-const templateList = ref<PerformanceAssessmentTemplateApi.AssessmentTemplateVO[]>([]) // 模板列表
-const selectedTemplate = ref<PerformanceAssessmentTemplateApi.AssessmentTemplateVO>() // 当前回显的停用模板
+const templateList = ref<AssessmentTemplateVO[]>([]) // 模板列表
+const selectedTemplate = ref<AssessmentTemplateVO>() // 当前回显的停用模板
 const templateOptions = computed(() => {
   const options = templateList.value.filter(
-    (
-      template
-    ): template is PerformanceAssessmentTemplateApi.AssessmentTemplateVO & { id: number } =>
-      template.id !== undefined
+    (template): template is AssessmentTemplateVO & { id: number } => template.id !== undefined
   )
   const currentTemplate = selectedTemplate.value
   if (
@@ -60,10 +61,7 @@ const templateOptions = computed(() => {
   ) {
     return options
   }
-  return [
-    currentTemplate as PerformanceAssessmentTemplateApi.AssessmentTemplateVO & { id: number },
-    ...options
-  ]
+  return [currentTemplate as AssessmentTemplateVO & { id: number }, ...options]
 })
 const selectValue = computed({
   get: () => props.modelValue,
@@ -80,8 +78,7 @@ async function ensureSelectedTemplate() {
   if (templateId == null || templateList.value.some((template) => template.id === templateId)) {
     return
   }
-  const template =
-    await PerformanceAssessmentTemplateApi.getPerformanceAssessmentTemplate(templateId)
+  const template = await getPerformanceAssessmentTemplate(templateId)
   if (props.modelValue === templateId && template?.id === templateId) {
     selectedTemplate.value = template
   }
@@ -91,8 +88,7 @@ async function ensureSelectedTemplate() {
 async function getTemplateList() {
   loading.value = true
   try {
-    templateList.value =
-      await PerformanceAssessmentTemplateApi.getPerformanceAssessmentTemplateSimpleList()
+    templateList.value = await getPerformanceAssessmentTemplateSimpleList()
     await ensureSelectedTemplate()
   } finally {
     loading.value = false

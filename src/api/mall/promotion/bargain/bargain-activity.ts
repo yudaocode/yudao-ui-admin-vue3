@@ -91,7 +91,7 @@ export type SkuExtension = ProductSkuRespVO & {
 
 /** 查询砍价活动分页 */
 export const getBargainActivityPage = async (params: BargainActivityPageReqVO) => {
-  return await request.get<PageResult<BargainActivityPageItemRespVO[]>>({
+  return await request.get<PageResult<BargainActivityPageItemRespVO>>({
     url: '/promotion/bargain-activity/page',
     params
   })

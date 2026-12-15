@@ -181,7 +181,11 @@ import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { dateColumnFormatter } from '@/utils/date'
-import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import {
+  getSalaryEmployeeInfoPage,
+  getSalaryEmployeeInfoStatusCount
+} from '@/api/hrm/salary/employee-info'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils'
 import SalaryEmployeeInfoBatchForm from './SalaryEmployeeInfoBatchForm.vue'
@@ -193,7 +197,7 @@ defineOptions({ name: 'HrmSalaryEmployeeInfo' })
 const router = useRouter()
 const loading = ref(false)
 const total = ref(0)
-const list = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoVO[]>([])
+const list = ref<HrmSalaryEmployeeInfoRespVO[]>([])
 const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE))
 const statusCountMap = ref<Record<number, number>>({})
 const selectedEmployeeIds = ref<number[]>([])
@@ -252,8 +256,8 @@ async function getList() {
   loading.value = true
   try {
     const [data, statusCounts] = await Promise.all([
-      SalaryEmployeeInfoApi.getSalaryEmployeeInfoPage(queryParams),
-      SalaryEmployeeInfoApi.getSalaryEmployeeInfoStatusCount(queryParams)
+      getSalaryEmployeeInfoPage(queryParams),
+      getSalaryEmployeeInfoStatusCount(queryParams)
     ])
     list.value = data.list
     total.value = data.total
@@ -288,7 +292,7 @@ function handleStatusTabChange() {
 }
 
 /** 处理表格选择 */
-function handleSelectionChange(rows: SalaryEmployeeInfoApi.SalaryEmployeeInfoVO[]) {
+function handleSelectionChange(rows: HrmSalaryEmployeeInfoRespVO[]) {
   selectedEmployeeIds.value = rows
     .map((row) => row.employeeId)
     .filter((employeeId): employeeId is number => employeeId !== undefined)
@@ -303,7 +307,7 @@ function openDetail(employeeId?: number) {
 }
 
 /** 获得员工当前工资合计 */
-function getSalaryTotal(salaryEmployee: SalaryEmployeeInfoApi.SalaryEmployeeInfoVO) {
+function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
   return salaryEmployee.status === HrmEmployeeStatus.PROBATION
     ? salaryEmployee.probationSalary
     : salaryEmployee.regularSalary

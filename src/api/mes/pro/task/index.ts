@@ -90,7 +90,7 @@ export interface MesProTaskRespVO {
 
 /** 查询生产任务分页 */
 export const getTaskPage = async (params: MesProTaskPageReqVO) => {
-  return await request.get<PageResult<MesProTaskRespVO[]>>({ url: `/mes/pro/task/page`, params })
+  return await request.get<PageResult<MesProTaskRespVO>>({ url: `/mes/pro/task/page`, params })
 }
 
 /** 查询生产任务 */

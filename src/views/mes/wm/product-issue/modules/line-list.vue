@@ -118,7 +118,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       issueId: props.issueId
-    } as unknown as MesWmProductIssueLineSaveReqVO
+    } as MesWmProductIssueLineSaveReqVO
     if (lineFormType.value === 'update') {
       await updateProductIssueLine(data)
       message.success(t('common.updateSuccess'))

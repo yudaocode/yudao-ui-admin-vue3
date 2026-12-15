@@ -31,7 +31,7 @@ export interface MesDvMaintenRecordLineRespVO {
 
 /** 查询设备保养记录明细分页 */
 export const getMaintenRecordLinePage = async (params: MesDvMaintenRecordLinePageReqVO) => {
-  return await request.get<PageResult<MesDvMaintenRecordLineRespVO[]>>({
+  return await request.get<PageResult<MesDvMaintenRecordLineRespVO>>({
     url: `/mes/dv/mainten-record-line/page`,
     params
   })

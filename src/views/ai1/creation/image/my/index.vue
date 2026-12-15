@@ -5,13 +5,13 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 
 import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum, AiImagePlatformEnum } from '@/utils/constants'
-
 import {
   DOU_BAO_UNREGISTERED,
   IMAGE_MODEL_CAPABILITIES,
   getImageModelCapability,
   isImagePlatform
-} from '../constants'
+} from '@/views/ai1/utils'
+
 import ImageDrawForm from './modules/draw-form.vue'
 import ImageMidjourneyForm from './modules/midjourney-form.vue'
 import ImageWorks from './modules/works.vue'

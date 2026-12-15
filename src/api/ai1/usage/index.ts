@@ -121,5 +121,5 @@ export const getUsageTrendList = async (params: AiUsageReqVO) => {
 
 /** 查询用量明细分页 */
 export const getUsagePage = async (params: AiUsageReqVO) => {
-  return await request.get<PageResult<AiUsageDetailRespVO[]>>({ url: '/ai1/usage/page', params })
+  return await request.get<PageResult<AiUsageDetailRespVO>>({ url: '/ai1/usage/page', params })
 }

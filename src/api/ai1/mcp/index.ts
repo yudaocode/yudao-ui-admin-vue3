@@ -72,17 +72,17 @@ export interface AiMcpConnectRespVO {
 
 /** 查询 MCP 分页：不含请求头、环境变量 */
 export const getMcpPage = async (params: AiMcpPageReqVO) => {
-  return await request.get<PageResult<AiMcpRespVO[]>>({ url: '/ai1/mcp/page', params })
+  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai1/mcp/page', params })
 }
 
 /** 查询【我的】MCP 分页 */
 export const getMcpMyPage = async (params: AiMcpPageReqVO) => {
-  return await request.get<PageResult<AiMcpRespVO[]>>({ url: '/ai1/mcp/my-page', params })
+  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai1/mcp/my-page', params })
 }
 
 /** 查询 MCP 市场分页：不含连接配置 */
 export const getMcpMarketPage = async (params: AiMcpPageReqVO) => {
-  return await request.get<PageResult<AiMcpRespVO[]>>({ url: '/ai1/mcp/market-page', params })
+  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai1/mcp/market-page', params })
 }
 
 /** 查询 MCP：不含请求头、环境变量 */

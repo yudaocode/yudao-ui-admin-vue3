@@ -20,14 +20,15 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as NoteCategoryApi from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
 
 defineOptions({ name: 'OaNoteCategorySelect' })
 
 const props = withDefaults(
   defineProps<{
     modelValue?: number
-    categories?: NoteCategoryApi.OaNoteCategoryVO[]
+    categories?: OaNoteCategoryRespVO[]
     disabled?: boolean
     clearable?: boolean
     filterable?: boolean
@@ -36,7 +37,7 @@ const props = withDefaults(
   { disabled: false, clearable: true, filterable: true, placeholder: '请选择分类' }
 )
 const emit = defineEmits<{ 'update:modelValue': [value: number | undefined] }>() // 选中分类变更事件
-const categoryList = ref<NoteCategoryApi.OaNoteCategoryVO[]>([]) // 分类列表
+const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 分类列表
 const loading = ref(false) // 分类加载中
 
 /** 选中变化 */
@@ -50,7 +51,7 @@ async function getCategoryList() {
   if (props.categories !== undefined) return
   loading.value = true
   try {
-    categoryList.value = await NoteCategoryApi.getSimpleNoteCategoryList()
+    categoryList.value = await getSimpleNoteCategoryList()
   } finally {
     loading.value = false
   }

@@ -100,12 +100,12 @@ export interface CrmCustomerImportRespVO {
 
 /** 查询客户分页 */
 export const getCustomerPage = async (params: CrmCustomerPageReqVO) => {
-  return await request.get<PageResult<CrmCustomerRespVO[]>>({ url: `/crm/customer/page`, params })
+  return await request.get<PageResult<CrmCustomerRespVO>>({ url: `/crm/customer/page`, params })
 }
 
 /** 查询待进入公海的客户分页 */
 export const getPutPoolRemindCustomerPage = async (params: CrmCustomerPageReqVO) => {
-  return await request.get<PageResult<CrmCustomerRespVO[]>>({
+  return await request.get<PageResult<CrmCustomerRespVO>>({
     url: `/crm/customer/put-pool-remind-page`,
     params
   })

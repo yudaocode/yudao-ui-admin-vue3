@@ -73,7 +73,7 @@ export const generateMindMap = ({
 
 /** 查询思维导图分页 */
 export const getMindMapPage = async (params: AiMindMapPageReqVO) => {
-  return await request.get<PageResult<AiMindMapRespVO[]>>({ url: `/ai1/mind-map/page`, params })
+  return await request.get<PageResult<AiMindMapRespVO>>({ url: `/ai1/mind-map/page`, params })
 }
 
 /** 删除思维导图 */

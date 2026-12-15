@@ -62,7 +62,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as WorkExperienceApi from '@/api/hrm/employee/work-experience'
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
+import {
+  createEmployeeWorkExperience,
+  updateEmployeeWorkExperience
+} from '@/api/hrm/employee/work-experience'
 
 defineOptions({ name: 'HrmEmployeeWorkExperienceForm' })
 
@@ -70,7 +74,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<WorkExperienceApi.HrmEmployeeWorkExperienceVO>({}) // 表单数据
+const formData = ref<HrmEmployeeWorkExperienceRespVO>({}) // 表单数据
 const formRules = reactive<FormRules>({
   workUnit: [{ required: true, message: '工作单位不能为空', trigger: 'blur' }],
   postName: [{ required: true, message: '职务不能为空', trigger: 'blur' }],
@@ -112,7 +116,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 const dialogTitle = computed(() => (formData.value.id ? '修改工作经历' : '新增工作经历')) // 弹窗的标题
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: WorkExperienceApi.HrmEmployeeWorkExperienceVO) {
+function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置表单数据
@@ -138,9 +142,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await WorkExperienceApi.updateEmployeeWorkExperience(formData.value)
+      await updateEmployeeWorkExperience(formData.value)
     } else {
-      await WorkExperienceApi.createEmployeeWorkExperience(formData.value)
+      await createEmployeeWorkExperience(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

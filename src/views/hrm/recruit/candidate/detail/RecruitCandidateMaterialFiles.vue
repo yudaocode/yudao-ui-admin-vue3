@@ -23,7 +23,7 @@
 </template>
 
 <script lang="ts" setup>
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { getFileNameFromUrl } from '@/utils/file'
 import { downloadFileFromUrl } from '@/utils/download'
 import { openSafeUrl } from '@/utils/url'
@@ -31,7 +31,7 @@ import { openSafeUrl } from '@/utils/url'
 defineOptions({ name: 'HrmRecruitCandidateMaterialFiles' })
 
 defineProps<{
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO
+  candidate: HrmRecruitCandidateRespVO
 }>()
 
 /** 下载材料附件 */

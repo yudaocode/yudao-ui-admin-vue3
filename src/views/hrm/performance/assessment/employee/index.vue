@@ -105,7 +105,16 @@ import { parseId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE } from '@/utils/constants'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
+import type {
+  HrmPerformanceArchiveEmployeeRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformancePlanRespVO
+} from '@/api/hrm/performance/assessment'
+import {
+  deletePerformanceArchiveRecords,
+  getPerformanceArchivePlanSimpleList,
+  getPerformanceAssessmentArchivePage
+} from '@/api/hrm/performance/assessment'
 import { formatHrmPerformanceCycleType } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformanceAssessmentEmployee' })
@@ -118,14 +127,14 @@ const { delView } = useTagsViewStore() // 页签操作
 const employeeId = parseId(route.params.employeeId) as number // 员工编号
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
-const list = ref<PerformanceAssessmentApi.PerformanceAssessmentVO[]>([]) // 列表数据
-const planList = ref<PerformanceAssessmentApi.PerformanceArchivePlanVO[]>([]) // 绩效计划列表
-const employee = ref<PerformanceAssessmentApi.PerformanceArchiveEmployeeVO>({
+const list = ref<HrmPerformanceAssessmentRespVO[]>([]) // 列表数据
+const planList = ref<HrmPerformancePlanRespVO[]>([]) // 绩效计划列表
+const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
   employeeId,
   employeeName: '',
   assessmentCount: 0
 })
-const selectedRows = ref<PerformanceAssessmentApi.PerformanceAssessmentVO[]>([]) // 选中的数据
+const selectedRows = ref<HrmPerformanceAssessmentRespVO[]>([]) // 选中的数据
 const selectedIds = computed(() =>
   selectedRows.value.map((row) => row.id).filter((id): id is number => id !== undefined)
 )
@@ -146,7 +155,7 @@ function close() {
 async function getList() {
   loading.value = true
   try {
-    const data = await PerformanceAssessmentApi.getPerformanceAssessmentArchivePage(queryParams)
+    const data = await getPerformanceAssessmentArchivePage(queryParams)
     list.value = data.list
     total.value = data.total
     const assessment = data.list[0]
@@ -166,7 +175,7 @@ async function getList() {
 
 /** 查询归档计划 */
 async function getPlanList() {
-  planList.value = await PerformanceAssessmentApi.getPerformanceArchivePlanSimpleList()
+  planList.value = await getPerformanceArchivePlanSimpleList()
 }
 
 /** 搜索 */
@@ -194,7 +203,7 @@ function openAssessmentDetail(id?: number) {
 }
 
 /** 选择考核记录 */
-function handleSelectionChange(rows: PerformanceAssessmentApi.PerformanceAssessmentVO[]) {
+function handleSelectionChange(rows: HrmPerformanceAssessmentRespVO[]) {
   selectedRows.value = rows
 }
 
@@ -207,7 +216,7 @@ async function handleDelete(ids: number[]) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PerformanceAssessmentApi.deletePerformanceArchiveRecords(ids)
+    await deletePerformanceArchiveRecords(ids)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

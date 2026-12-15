@@ -5,7 +5,7 @@ import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
 import { getRequestLogPage } from '@/api/ai1/request-log'
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { formatTokenCount } from '@/views/ai1/utils'
@@ -234,7 +234,7 @@ onMounted(() => {
         <template #default="scope">{{ formatTokenCount(scope.row.totalTokens) }}</template>
       </el-table-column>
       <el-table-column label="耗时" align="center" prop="duration" width="100">
-        <template #default="scope">{{ scope.row.duration }} ms</template>
+        <template #default="scope">{{ formatMsDuration(scope.row.duration) }}</template>
       </el-table-column>
       <el-table-column
         label="请求时间"

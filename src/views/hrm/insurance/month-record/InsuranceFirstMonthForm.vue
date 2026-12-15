@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as InsuranceMonthRecordApi from '@/api/hrm/insurance/month-record'
+import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
 
 defineOptions({ name: 'HrmInsuranceFirstMonthForm' })
 
@@ -63,7 +63,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const [year, month] = formData.value.yearMonth.split('-').map(Number)
-    await InsuranceMonthRecordApi.createFirstInsuranceMonthRecord({ year, month })
+    await createFirstInsuranceMonthRecord({ year, month })
     message.success('创建成功')
     dialogVisible.value = false
     // 发送操作成功的事件

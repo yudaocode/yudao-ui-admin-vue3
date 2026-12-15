@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import { updateRecruitCandidatePost } from '@/api/hrm/recruit/candidate'
 import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
 import { useBatchOperation } from '@/views/hrm/utils'
 
@@ -69,9 +69,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const hasSuccess = await executeBatch(
-      candidateIds.value.map((id) =>
-        RecruitCandidateApi.updateRecruitCandidatePost({ id, postId: formData.postId! })
-      )
+      candidateIds.value.map((id) => updateRecruitCandidatePost({ id, postId: formData.postId! }))
     )
     if (!hasSuccess) {
       return

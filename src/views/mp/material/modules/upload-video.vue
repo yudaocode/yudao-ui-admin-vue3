@@ -9,7 +9,10 @@ import type {
 
 import type { UploadData } from './upload'
 
-import { HEADERS, UPLOAD_URL, UploadType, beforeVideoUpload } from './upload'
+import { uploadPermanentMaterial } from '@/api/mp/material'
+import { createUploadRequest } from '@/components/upload/use-upload'
+
+import { UploadType, beforeVideoUpload } from './upload'
 
 const props = withDefaults(defineProps<{ modelValue?: boolean }>(), { modelValue: false })
 const emit = defineEmits<{
@@ -57,13 +60,13 @@ function submitVideo() {
   })
 }
 
-/** 上传成功处理 */
-const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
+/** 上传视频素材 */
+const uploadRequest = createUploadRequest((file, onUploadProgress) =>
+  uploadPermanentMaterial({ ...uploadData, file }, onUploadProgress)
+)
 
+/** 上传成功处理 */
+const onUploadSuccess: UploadProps['onSuccess'] = () => {
   // 清空上传时的各种数据
   fileList.value = []
   uploadData.title = ''
@@ -73,24 +76,16 @@ const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
   message.notifySuccess('上传成功')
   emit('uploaded')
 }
-
-/** 上传失败处理 */
-function onUploadError(err: Error) {
-  message.error(`上传失败: ${err.message}`)
-}
 </script>
 
 <template>
   <el-dialog title="新建视频" v-model="showDialog" width="600px">
     <el-upload
-      :action="UPLOAD_URL"
-      :headers="HEADERS"
+      :http-request="uploadRequest"
       multiple
       :limit="1"
       :file-list="fileList"
-      :data="uploadData"
       :before-upload="beforeVideoUpload"
-      :on-error="onUploadError"
       :on-success="onUploadSuccess"
       ref="uploadVideoRef"
       :auto-upload="false"

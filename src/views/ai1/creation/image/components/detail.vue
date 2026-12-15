@@ -10,8 +10,7 @@ import {
   AiImagePlatformEnum
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-
-import { AiImageInputRoleLabels } from '../constants'
+import { AiImageInputRoleLabels } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiImageDetail' })
 

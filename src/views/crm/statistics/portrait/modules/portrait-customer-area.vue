@@ -87,16 +87,19 @@ const echartsOption2 = reactive<EChartsOption>({
 async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const areaList = await getCustomerArea(props.queryParams)
-  areaStatisticsList.value = areaList.map((item: CrmStatisticCustomerAreaRespVO) => {
-    return {
-      ...item,
-      areaName: stripAreaSuffix(item.areaName)
-    }
-  })
-  buildLeftMap()
-  buildRightMap()
-  loading.value = false
+  try {
+    const areaList = await getCustomerArea(props.queryParams)
+    areaStatisticsList.value = areaList.map((item: CrmStatisticCustomerAreaRespVO) => {
+      return {
+        ...item,
+        areaName: stripAreaSuffix(item.areaName)
+      }
+    })
+    buildLeftMap()
+    buildRightMap()
+  } finally {
+    loading.value = false
+  }
 }
 
 /** 填充全部客户地图 */

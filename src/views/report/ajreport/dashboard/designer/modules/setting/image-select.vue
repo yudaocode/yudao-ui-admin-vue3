@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
-import * as FileApi from '@/api/infra/file'
+import { getFilePage } from '@/api/infra/file'
 import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'ImageSelect' })
@@ -83,7 +83,7 @@ const handleSizeChange = (val) => {
 const handleQueryPageList = async () => {
   let data
   try {
-    data = await FileApi.getFilePage({
+    data = await getFilePage({
       pageNo: queryParams.pageNo,
       pageSize: queryParams.pageSize,
       type: 'image' // 只查图片；分页参数类型 PageParam 里没有这一项

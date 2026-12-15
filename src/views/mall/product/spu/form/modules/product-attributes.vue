@@ -89,9 +89,11 @@ async function handleInputConfirm(index: number, propertyId: number) {
       attributeList.value[index]!.values = values
       message.success(t('common.createSuccess'))
       emit('success', attributeList.value)
-    } catch {
-      message.error('添加失败，请重试')
+    } finally {
+      attributeIndex.value = null
+      inputValue.value = ''
     }
+    return
   }
   attributeIndex.value = null
   inputValue.value = ''

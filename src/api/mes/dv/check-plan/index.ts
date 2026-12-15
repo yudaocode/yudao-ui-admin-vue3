@@ -40,7 +40,7 @@ export interface MesDvCheckPlanRespVO {
 
 /** 查询点检保养方案分页 */
 export const getCheckPlanPage = async (params: MesDvCheckPlanPageReqVO) => {
-  return await request.get<PageResult<MesDvCheckPlanRespVO[]>>({
+  return await request.get<PageResult<MesDvCheckPlanRespVO>>({
     url: `/mes/dv/check-plan/page`,
     params
   })

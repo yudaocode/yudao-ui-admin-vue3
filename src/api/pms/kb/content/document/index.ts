@@ -105,7 +105,7 @@ export const moveKnowledgeDocument = async (data: PmsKnowledgeDocumentMoveReqVO)
 export const getKnowledgeDocumentSearchPage = async (
   params: PmsKnowledgeDocumentSearchPageReqVO
 ) => {
-  return await request.get<PageResult<PmsKnowledgeDocumentRespVO[]>>({
+  return await request.get<PageResult<PmsKnowledgeDocumentRespVO>>({
     url: '/pms/kb/document/search-page',
     params
   })

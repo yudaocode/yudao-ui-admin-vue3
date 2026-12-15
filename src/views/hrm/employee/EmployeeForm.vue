@@ -401,9 +401,17 @@ import {
   HrmEmployeeType
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import * as EmployeeApi from '@/api/hrm/employee'
-import * as EmployeeConfigApi from '@/api/hrm/employee/config'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import {
+  confirmEmployeeEntry,
+  createEmployee,
+  getEmployee,
+  rehireEmployee,
+  updateEmployee
+} from '@/api/hrm/employee'
+import { getEmployeeCreateFieldConfigList } from '@/api/hrm/employee/config'
+import type { HrmRecruitCandidateEntryReqVO } from '@/api/hrm/recruit/candidate'
+import { convertRecruitCandidateToEmployee } from '@/api/hrm/recruit/candidate'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
@@ -418,7 +426,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；candidate - 候选人转员工
-const formData = ref<EmployeeApi.HrmEmployeeVO>(createDefaultFormData())
+const formData = ref<HrmEmployeeRespVO>(createDefaultFormData())
 const formRules: FormRules = {
   name: [{ required: true, message: '员工姓名不能为空', trigger: 'blur' }],
   jobNumber: [
@@ -485,7 +493,7 @@ const nonFormalStatusOptions = computed(() =>
 )
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): EmployeeApi.HrmEmployeeVO {
+function createDefaultFormData(): HrmEmployeeRespVO {
   return {
     id: undefined,
     name: '',
@@ -538,8 +546,8 @@ function isFieldVisible(name: string) {
 /** 加载新建员工字段配置 */
 async function loadCreateFieldConfig() {
   const [activeFields, pendingEntryFields] = await Promise.all([
-    EmployeeConfigApi.getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
-    EmployeeConfigApi.getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY)
+    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
+    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY)
   ])
   createFieldVisibleMap.value = {
     [HrmEmployeeEntryStatus.ACTIVE]: new Set(
@@ -552,7 +560,7 @@ async function loadCreateFieldConfig() {
 }
 
 /** 打开弹窗 */
-async function open(type: string, id?: number, defaultData?: Partial<EmployeeApi.HrmEmployeeVO>) {
+async function open(type: string, id?: number, defaultData?: Partial<HrmEmployeeRespVO>) {
   dialogVisible.value = true
   dialogTitle.value =
     type === 'confirm'
@@ -568,7 +576,7 @@ async function open(type: string, id?: number, defaultData?: Partial<EmployeeApi
   formLoading.value = true
   try {
     const [employee] = await Promise.all([
-      id ? EmployeeApi.getEmployee(id) : Promise.resolve(undefined),
+      id ? getEmployee(id) : Promise.resolve(undefined),
       type !== 'update' ? loadCreateFieldConfig() : Promise.resolve()
     ])
     if (employee) {
@@ -649,24 +657,22 @@ async function submitForm() {
   try {
     const submitData = buildSubmitData()
     if (formType.value === 'create') {
-      await EmployeeApi.createEmployee(submitData)
+      await createEmployee(submitData)
       message.success(t('common.createSuccess'))
     } else if (formType.value === 'candidate') {
-      await RecruitCandidateApi.convertRecruitCandidateToEmployee(
-        submitData as RecruitCandidateApi.HrmRecruitCandidateEntryReqVO
-      )
+      await convertRecruitCandidateToEmployee(submitData as HrmRecruitCandidateEntryReqVO)
       message.success(t('common.createSuccess'))
     } else if (formType.value === 'confirm') {
-      await EmployeeApi.confirmEmployeeEntry(submitData)
+      await confirmEmployeeEntry(submitData)
       message.success('已确认入职')
     } else if (formType.value === 'rehire') {
-      await EmployeeApi.rehireEmployee({
+      await rehireEmployee({
         ...submitData,
         employeeId: formData.value.id
       })
       message.success('再入职办理成功')
     } else {
-      await EmployeeApi.updateEmployee(formData.value)
+      await updateEmployee(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -687,7 +693,7 @@ function buildSubmitData() {
   if (!visibleFields) {
     return formData.value
   }
-  const submitData: Partial<EmployeeApi.HrmEmployeeVO> = {}
+  const submitData: Partial<HrmEmployeeRespVO> = {}
   Object.entries(formData.value).forEach(([name, value]) => {
     if (visibleFields.has(name)) {
       submitData[name] = value
@@ -698,7 +704,7 @@ function buildSubmitData() {
   } else if (formType.value === 'candidate') {
     submitData.candidateId = formData.value.candidateId
   }
-  return submitData as EmployeeApi.HrmEmployeeVO
+  return submitData as HrmEmployeeRespVO
 }
 
 /** 重置表单 */

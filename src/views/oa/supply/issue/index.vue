@@ -150,7 +150,8 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyIssueApi from '@/api/oa/supply/issue'
+import type { SupplyApplyItemVO } from '@/api/oa/supply/issue'
+import { getSupplyApplyItemPage } from '@/api/oa/supply/issue'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -160,7 +161,7 @@ import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
 defineOptions({ name: 'OaSupplyIssue' })
 
 const loading = ref(true) // 列表加载中
-const list = ref<SupplyIssueApi.SupplyApplyItemVO[]>([]) // 列表数据
+const list = ref<SupplyApplyItemVO[]>([]) // 列表数据
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -177,7 +178,7 @@ const queryFormRef = ref() // 搜索表单
 async function getList() {
   loading.value = true
   try {
-    const data = await SupplyIssueApi.getSupplyApplyItemPage(queryParams)
+    const data = await getSupplyApplyItemPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -199,13 +200,13 @@ function resetQuery() {
 
 /** 发放操作 */
 const issueFormRef = ref() // 发放表单
-function openIssueForm(row: SupplyIssueApi.SupplyApplyItemVO) {
+function openIssueForm(row: SupplyApplyItemVO) {
   issueFormRef.value.open(row)
 }
 
 /** 归还操作 */
 const returnFormRef = ref() // 归还表单
-function openReturnForm(row: SupplyIssueApi.SupplyApplyItemVO) {
+function openReturnForm(row: SupplyApplyItemVO) {
   returnFormRef.value.open(row)
 }
 

@@ -150,10 +150,19 @@ import {
   HrmSalaryRecordType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
-import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
+import { getSalaryChangeRecord } from '@/api/hrm/salary/change-record'
+import type { SalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
+import {
+  getSalaryAdjustmentMinEffectDate,
+  getSalaryEmployeeInfo,
+  updateSalaryEmployeeInfo
+} from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryOptionRespVO, SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import type {
+  HrmSalaryChangeOptionVO,
+  HrmSalaryChangeTemplateRespVO
+} from '@/api/hrm/salary/config/change-template'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { SalaryChangeTemplateSelect } from '../config/change-template/components'
 
@@ -164,15 +173,15 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('定薪/调薪')
 const formLoading = ref(false)
-const salaryOptionList = ref<SalaryOptionApi.SalaryOptionVO[]>([])
-const salaryTemplateList = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO[]>([])
+const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([])
+const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([])
 const selectedTemplateId = ref<number>()
 const minEffectDate = ref<string>()
-let salaryDraftMap = new Map<number, SalaryOptionApi.SalaryOptionValueVO>() // 正式工资草稿
-let probationDraftMap = new Map<number, SalaryOptionApi.SalaryOptionValueVO>() // 试用期工资草稿
+let salaryDraftMap = new Map<number, SalaryOptionValueVO>() // 正式工资草稿
+let probationDraftMap = new Map<number, SalaryOptionValueVO>() // 试用期工资草稿
 const beforeTotal = ref(0) // 调整前正式工资
 const probationBeforeTotal = ref(0) // 调整前试用期工资
-const formData = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateReqVO>({
+const formData = ref<SalaryEmployeeInfoUpdateReqVO>({
   employeeId: undefined,
   recordType: HrmSalaryRecordType.FIXED,
   changeReason: HrmSalaryChangeReason.ENTRY_SALARY,
@@ -234,7 +243,7 @@ async function open(employeeId?: number, recordId?: number) {
     dialogTitle.value = '编辑定薪调薪记录'
     selectedTemplateId.value = undefined
     // 获取表单数据
-    const record = await SalaryChangeRecordApi.getSalaryChangeRecord(recordId)
+    const record = await getSalaryChangeRecord(recordId)
     beforeTotal.value = record.beforeTotal || 0
     probationBeforeTotal.value = record.probationBeforeTotal || 0
     formData.value = {
@@ -268,7 +277,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await SalaryEmployeeInfoApi.updateSalaryEmployeeInfo(formData.value)
+    await updateSalaryEmployeeInfo(formData.value)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -281,9 +290,9 @@ async function submitForm() {
 /** 加载薪资项和调薪模板 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    SalaryOptionApi.getSalaryOptionSimpleList(true),
+    getSalaryOptionSimpleList(true),
     templateSelectRef.value?.init(),
-    SalaryEmployeeInfoApi.getSalaryAdjustmentMinEffectDate()
+    getSalaryAdjustmentMinEffectDate()
   ])
   salaryOptionList.value = options.filter(
     (item) => item.parentCode !== HrmSalaryOptionCategoryCode.ROOT && item.calculateEnabled
@@ -294,7 +303,7 @@ async function loadSimpleData() {
 }
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateReqVO {
+function createDefaultFormData(): SalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,
@@ -313,9 +322,7 @@ async function loadSalaryEmployee() {
   }
   formLoading.value = true
   try {
-    const salaryEmployee = await SalaryEmployeeInfoApi.getSalaryEmployeeInfo(
-      formData.value.employeeId
-    )
+    const salaryEmployee = await getSalaryEmployeeInfo(formData.value.employeeId)
     if (salaryEmployee?.id) {
       formData.value.recordType = HrmSalaryRecordType.CHANGE
       beforeTotal.value = salaryEmployee.regularSalary || 0
@@ -356,8 +363,8 @@ function selectDefaultTemplate() {
 
 /** 重置薪资项草稿 */
 function resetDraftMaps(
-  salaryOptions: SalaryOptionApi.SalaryOptionValueVO[] = [],
-  probationSalaryOptions: SalaryOptionApi.SalaryOptionValueVO[] = []
+  salaryOptions: SalaryOptionValueVO[] = [],
+  probationSalaryOptions: SalaryOptionValueVO[] = []
 ) {
   salaryDraftMap = new Map(
     salaryOptions
@@ -386,7 +393,7 @@ function syncDraftMaps() {
 }
 
 /** 获得已选模板的薪资项定义 */
-function getSelectedOptionDefinitions(): SalaryChangeTemplateApi.HrmSalaryChangeOptionVO[] {
+function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
   const template = salaryTemplateList.value.find((item) => item.id === selectedTemplateId.value)
   if (template?.options?.length) {
     const enabledOptions = new Map(salaryOptionList.value.map((item) => [item.code, item]))
@@ -398,7 +405,7 @@ function getSelectedOptionDefinitions(): SalaryChangeTemplateApi.HrmSalaryChange
 }
 
 /** 构建已选模板的薪资项 */
-function buildSelectedOptions(draftMap: Map<number, SalaryOptionApi.SalaryOptionValueVO>) {
+function buildSelectedOptions(draftMap: Map<number, SalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter((item) => item.code !== undefined)
     .map((item) => {

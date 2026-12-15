@@ -39,7 +39,7 @@ export interface PmsKnowledgeLibraryTemplatePageReqVO extends PageParam {
 export const getKnowledgeLibraryTemplatePage = async (
   params: PmsKnowledgeLibraryTemplatePageReqVO
 ) => {
-  return await request.get<PageResult<PmsKnowledgeLibraryTemplateRespVO[]>>({
+  return await request.get<PageResult<PmsKnowledgeLibraryTemplateRespVO>>({
     url: '/pms/kb/library-template/page',
     params
   })

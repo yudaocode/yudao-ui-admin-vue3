@@ -64,7 +64,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { deleteInsuranceScheme, getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
 import { formatHrmMoney } from '@/views/hrm/utils'
 import InsuranceSchemeForm from './InsuranceSchemeForm.vue'
 
@@ -74,14 +75,14 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<InsuranceSchemeApi.InsuranceSchemeVO[]>([]) // 参保方案列表
+const list = ref<HrmInsuranceSchemeRespVO[]>([]) // 参保方案列表
 const formRef = ref<InstanceType<typeof InsuranceSchemeForm>>() // 参保方案表单 Ref
 
 /** 获得参保方案列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await InsuranceSchemeApi.getInsuranceSchemeList()
+    list.value = await getInsuranceSchemeList()
   } finally {
     loading.value = false
   }
@@ -101,7 +102,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await InsuranceSchemeApi.deleteInsuranceScheme(id)
+    await deleteInsuranceScheme(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -120,7 +120,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesQcOqcSaveReqVO
+    const data = formData.value as MesQcOqcSaveReqVO
     if (formType.value === 'create') {
       await createOqc(data)
       message.success(t('common.createSuccess'))
@@ -145,7 +145,7 @@ async function handleFinish() {
     await message.confirm('是否完成出货检验单编制？【完成后将不能更改】')
     formLoading.value = true
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesQcOqcSaveReqVO
+      const data = formData.value as MesQcOqcSaveReqVO
       await updateOqc(data)
     }
     await finishOqc(formData.value.id!)

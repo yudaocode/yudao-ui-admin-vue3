@@ -10,7 +10,8 @@ import { extendMusic, generateLyric, generateMusic, uploadMusic } from '@/api/ai
 import { useUpload } from '@/components/upload/use-upload'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum, AiMusicGenerateModeEnum, AiPlatformEnum } from '@/utils/constants'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
+import { formatSeconds } from '@/utils/date'
+import { getMusicTitle } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicCreatePanel' })
 
@@ -289,7 +290,7 @@ function handleUploadError() {
           <div class="min-w-0 flex-1">
             <div class="truncate font-bold">{{ getMusicTitle(extendSource.title) }}</div>
             <div class="text-12px text-[var(--el-text-color-secondary)]">
-              {{ extendSource.model }} · 时长 {{ formatMusicDuration(extendSource.duration) }}
+              {{ extendSource.model }} · 时长 {{ formatSeconds(extendSource.duration) }}
             </div>
           </div>
         </div>

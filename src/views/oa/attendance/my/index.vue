@@ -118,16 +118,17 @@
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import * as AttendanceApi from '@/api/oa/attendance'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import { clockAttendance, getMyAttendancePage, getMyTodayAttendanceList } from '@/api/oa/attendance'
 
 defineOptions({ name: 'OaAttendanceMy' })
 
 const message = useMessage() // 消息弹窗
 
 const clockLoading = ref(false) // 打卡的加载中
-const todayAttendanceList = ref<AttendanceApi.OaAttendanceVO[]>([]) // 今日考勤记录
+const todayAttendanceList = ref<OaAttendanceRespVO[]>([]) // 今日考勤记录
 const loading = ref(true) // 列表的加载中
-const list = ref<AttendanceApi.OaAttendanceVO[]>([]) // 列表的数据
+const list = ref<OaAttendanceRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总条数
 const queryParams = reactive({
   pageNo: 1,
@@ -150,14 +151,14 @@ const clockButtonText = computed(() => {
 
 /** 查询今日考勤 */
 async function getTodayAttendanceList() {
-  todayAttendanceList.value = await AttendanceApi.getMyTodayAttendanceList()
+  todayAttendanceList.value = await getMyTodayAttendanceList()
 }
 
 /** 查询我的考勤列表 */
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceApi.getMyAttendancePage(queryParams)
+    const data = await getMyAttendancePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -182,7 +183,7 @@ async function handleClock() {
   clockLoading.value = true
   try {
     // 发起打卡
-    await AttendanceApi.clockAttendance()
+    await clockAttendance()
     message.success('打卡成功')
     // 刷新今日考勤和考勤记录
     await Promise.all([getTodayAttendanceList(), getList()])

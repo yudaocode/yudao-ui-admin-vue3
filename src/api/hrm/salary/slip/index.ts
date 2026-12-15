@@ -1,18 +1,18 @@
 import request from '@/config/axios'
 
 // 工资条薪资项 VO
-export interface SalarySlipOptionVO {
+export interface HrmSalarySlipOptionRespVO {
   name?: string // 工资项名称
   type?: number // 工资项类型
   code?: number // 工资项编码
   value?: number // 工资项金额
   remark?: string // 备注
   sort?: number // 排序
-  children?: SalarySlipOptionVO[] // 子工资条项
+  children?: HrmSalarySlipOptionRespVO[] // 子工资条项
 }
 
 // 工资条 VO
-export interface SalarySlipVO {
+export interface HrmSalarySlipRespVO {
   id?: number // 工资条编号
   sendRecordId?: number // 工资条发放记录编号
   monthEmployeeRecordId?: number // 员工月度工资记录编号
@@ -28,7 +28,7 @@ export interface SalarySlipVO {
   readStatus?: number // 查看状态
   realPaySalary?: number // 实发工资
   remark?: string // 备注
-  options?: SalarySlipOptionVO[] // 工资条项
+  options?: HrmSalarySlipOptionRespVO[] // 工资条项
   createTime?: Date // 创建时间
 }
 
@@ -40,12 +40,15 @@ export interface SalarySlipRemarkReqVO {
 
 // 获得工资条分页
 export const getSalarySlipPage = async (params: PageParam) => {
-  return await request.get<PageResult<SalarySlipVO[]>>({ url: '/hrm/salary/slip/page', params })
+  return await request.get<PageResult<HrmSalarySlipRespVO>>({
+    url: '/hrm/salary/slip/page',
+    params
+  })
 }
 
 // 获得工资条详情
 export const getSalarySlip = async (id: number) => {
-  return await request.get<SalarySlipVO>({ url: '/hrm/salary/slip/get?id=' + id })
+  return await request.get<HrmSalarySlipRespVO>({ url: '/hrm/salary/slip/get?id=' + id })
 }
 
 // 修改工资条备注

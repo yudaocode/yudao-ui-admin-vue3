@@ -4,7 +4,7 @@
       <el-descriptions-item label="姓名">{{ currentUser?.userName }}</el-descriptions-item>
       <el-descriptions-item label="部门">{{ currentUser?.deptName }}</el-descriptions-item>
       <el-descriptions-item label="统计周期">
-        {{ formatDate(queryParams.startTime, 'YYYY-MM-DD') }} ~
+        {{ formatDate(queryParams.startTime, 'YYYY-MM-DD') }} 至
         {{ formatDate(queryParams.endTime, 'YYYY-MM-DD') }}
       </el-descriptions-item>
     </el-descriptions>
@@ -72,15 +72,15 @@ import dayjs from 'dayjs'
 import { formatDate, dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getWorkReportWeekStart } from '@/views/oa/utils'
-import * as WorkReportApi from '@/api/oa/workreport'
+import type { OaWorkReportStatisticsReqVO, OaWorkReportUserStatisticsVO } from '@/api/oa/workreport'
 import OaWorkReportForm from '../OaWorkReportForm.vue'
 
 defineOptions({ name: 'OaWorkReportStatisticsDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否显示
 const detailTab = ref('submitted') // 汇报明细当前 Tab
-const currentUser = ref<WorkReportApi.OaWorkReportUserStatisticsVO>() // 当前查看的员工
-const queryParams = ref<WorkReportApi.OaWorkReportStatisticsReqVO>({
+const currentUser = ref<OaWorkReportUserStatisticsVO>() // 当前查看的员工
+const queryParams = ref<OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
   startTime: '',
   endTime: '',
@@ -111,9 +111,9 @@ const missingRows = computed(() =>
 
 /** 打开弹窗 */
 function open(
-  user: WorkReportApi.OaWorkReportUserStatisticsVO,
+  user: OaWorkReportUserStatisticsVO,
   tab: string,
-  params: WorkReportApi.OaWorkReportStatisticsReqVO
+  params: OaWorkReportStatisticsReqVO
 ) {
   // 1. 回填员工及统计条件
   currentUser.value = user

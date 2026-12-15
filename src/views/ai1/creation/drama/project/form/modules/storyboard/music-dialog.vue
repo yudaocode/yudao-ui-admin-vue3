@@ -13,6 +13,7 @@ import {
   AiPlatformEnum,
   isAiMusicRunning
 } from '@/utils/constants'
+import { formatSeconds } from '@/utils/date'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 defineOptions({ name: 'AiDramaMusicDialog' })
@@ -183,9 +184,7 @@ defineExpose({ open })
         </template>
       </el-table-column>
       <el-table-column label="时长" width="80" align="center">
-        <template #default="{ row }">{{
-          row.duration ? `${Math.round(row.duration)} 秒` : ''
-        }}</template>
+        <template #default="{ row }">{{ formatSeconds(row.duration) }}</template>
       </el-table-column>
       <el-table-column label="操作" width="100" align="right">
         <template #default="{ row }">

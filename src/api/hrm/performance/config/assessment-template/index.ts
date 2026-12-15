@@ -81,7 +81,7 @@ export const getPerformanceAssessmentTemplate = async (id: number) => {
 
 // 获得绩效考核模板分页
 export const getPerformanceAssessmentTemplatePage = async (params: PageParam) => {
-  return await request.get<PageResult<AssessmentTemplateVO[]>>({
+  return await request.get<PageResult<AssessmentTemplateVO>>({
     url: '/hrm/performance/assessment-template/page',
     params
   })

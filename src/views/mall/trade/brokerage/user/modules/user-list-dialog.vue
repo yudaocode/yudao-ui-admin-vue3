@@ -33,7 +33,7 @@ async function open(bindUserId: any) {
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getBrokerageUserPage(queryParams as unknown as BrokerageUserPageReqVO)
+    const data = await getBrokerageUserPage(queryParams as BrokerageUserPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {

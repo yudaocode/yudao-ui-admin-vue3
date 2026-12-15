@@ -138,7 +138,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdWorkstationSaveReqVO
+    const data = formData.value as MesMdWorkstationSaveReqVO
     if (formType.value === 'create') {
       await createWorkstation(data)
       message.success(t('common.createSuccess'))

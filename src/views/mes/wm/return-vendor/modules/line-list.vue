@@ -130,7 +130,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       returnId: props.returnId
-    } as unknown as MesWmReturnVendorLineSaveReqVO
+    } as MesWmReturnVendorLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createReturnVendorLine(data)
       message.success(t('common.createSuccess'))

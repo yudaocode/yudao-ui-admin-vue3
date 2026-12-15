@@ -52,7 +52,7 @@ export interface MesWmStockTakingTaskResultRespVO {
 
 /** 查询盘点结果分页 */
 export const getStockTakingResultPage = async (params: MesWmStockTakingTaskResultPageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingTaskResultRespVO[]>>({
+  return await request.get<PageResult<MesWmStockTakingTaskResultRespVO>>({
     url: '/mes/wm/stocktaking-task-result/page',
     params
   })

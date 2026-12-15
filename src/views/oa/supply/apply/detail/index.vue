@@ -58,7 +58,8 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyApplyApi from '@/api/oa/supply/apply'
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import { getSupplyApply } from '@/api/oa/supply/apply'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 
@@ -67,7 +68,7 @@ defineOptions({ name: 'OaSupplyApplyBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const route = useRoute() // 路由
 const detailLoading = ref(false) // 详情加载中
-const detailData = ref<SupplyApplyApi.SupplyApplyVO>({ items: [], fileUrls: [] }) // 申请详情
+const detailData = ref<OaSupplyApplyRespVO>({ items: [], fileUrls: [] }) // 申请详情
 
 /** 获得申请详情 */
 async function getInfo() {
@@ -75,7 +76,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await SupplyApplyApi.getSupplyApply(id as number)
+    detailData.value = await getSupplyApply(id as number)
   } finally {
     detailLoading.value = false
   }

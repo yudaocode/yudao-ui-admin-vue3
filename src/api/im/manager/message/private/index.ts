@@ -28,7 +28,7 @@ export interface ImPrivateMessageManagerRespVO {
 
 /** 查询私聊消息分页 */
 export const getManagerPrivateMessagePage = async (params: ImPrivateMessageManagerPageReqVO) => {
-  return await request.get<PageResult<ImPrivateMessageManagerRespVO[]>>({
+  return await request.get<PageResult<ImPrivateMessageManagerRespVO>>({
     url: '/im/manager/message/private/page',
     params
   })

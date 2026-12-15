@@ -1,3 +1,13 @@
+/** 数据集权限码 */
+export const AJ_DATA_SET_PERMISSION = {
+  QUERY: 'report:aj:data-set:query',
+  CREATE: 'report:aj:data-set:create',
+  UPDATE: 'report:aj:data-set:update',
+  DELETE: 'report:aj:data-set:delete',
+  COPY: 'report:aj:data-set:copy',
+  SCRIPT: 'report:aj:data-set:script' // 脚本权限：JS 校验规则、JS/Groovy 数据转换
+} as const
+
 /** 数据集类型取值；下拉、展示用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TYPE */
 export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
 
@@ -118,7 +128,6 @@ export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'
 
 /** 权限码 */
 export const AJ_PERMISSION = {
-  DATA_SET_SCRIPT: 'report:aj:data-set:script',
   // 文档域：Excel、Word、PDF 共用一组权限
   DOCUMENT: {
     query: 'report:aj:document:query',
@@ -148,4 +157,4 @@ export const AJ_PERMISSION = {
     design: 'report:aj:print:design',
     share: 'report:aj:print:share'
   }
-}
+} as const

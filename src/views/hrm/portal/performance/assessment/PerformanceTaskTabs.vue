@@ -42,13 +42,13 @@
 
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
-import type { PortalPerformanceTaskCountVO } from '@/api/hrm/portal/performance/assessment'
+import type { HrmPortalPerformanceTaskCountRespVO } from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceStageType } from '@/utils/constants'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTabs' })
 
 const props = defineProps<{
-  taskCount: PortalPerformanceTaskCountVO
+  taskCount: HrmPortalPerformanceTaskCountRespVO
   statusTabs: Array<{ label: string; name: number; count: number }>
 }>()
 

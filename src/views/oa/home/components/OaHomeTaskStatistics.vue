@@ -52,7 +52,8 @@ import { Echart } from '@/components/echart'
 import type { EChartsOption } from 'echarts'
 import { formatRatioAsPercent } from '@/utils'
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
-import * as TaskApi from '@/api/oa/task'
+import type { OaTaskRankingRespVO } from '@/api/oa/task'
+import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
 
 defineOptions({ name: 'OaHomeTaskStatistics' })
 
@@ -62,7 +63,7 @@ const { push } = useRouter() // 路由跳转
 const rankingLoading = ref(false) // 排行加载中
 const rankingError = ref(false) // 排行加载失败
 const statusCountMap = ref<Record<number, number>>({}) // 状态与任务数量
-const taskRankings = ref<TaskApi.OaTaskRankingVO[]>([]) // 任务完成排行
+const taskRankings = ref<OaTaskRankingRespVO[]>([]) // 任务完成排行
 const taskStatuses = computed(() =>
   Object.values(OA_TASK_STATUS).map((status) => ({
     status,
@@ -101,7 +102,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    statusCountMap.value = await TaskApi.getTaskStatusCount()
+    statusCountMap.value = await getTaskStatusCount()
   } catch {
     loadError.value = true
   } finally {
@@ -114,7 +115,7 @@ async function getRankingList() {
   rankingLoading.value = true
   rankingError.value = false
   try {
-    taskRankings.value = await TaskApi.getCompletedTaskRanking()
+    taskRankings.value = await getCompletedTaskRanking()
   } catch {
     rankingError.value = true
   } finally {

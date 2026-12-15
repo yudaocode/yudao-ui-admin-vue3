@@ -28,7 +28,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import {
+  createSalaryChangeTemplate,
+  getSalaryChangeTemplate,
+  updateSalaryChangeTemplate
+} from '@/api/hrm/salary/config/change-template'
 import { SalaryChangeOptionSelect } from '../option/components'
 
 defineOptions({ name: 'HrmSalaryChangeTemplateForm' })
@@ -39,7 +44,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO>(createDefaultFormData())
+const formData = ref<HrmSalaryChangeTemplateRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }]
 })
@@ -56,7 +61,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SalaryChangeTemplateApi.getSalaryChangeTemplate(id)
+      formData.value = await getSalaryChangeTemplate(id)
     } finally {
       formLoading.value = false
     }
@@ -77,10 +82,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await SalaryChangeTemplateApi.createSalaryChangeTemplate(formData.value)
+      await createSalaryChangeTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await SalaryChangeTemplateApi.updateSalaryChangeTemplate(formData.value)
+      await updateSalaryChangeTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -92,7 +97,7 @@ async function submitForm() {
 }
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryChangeTemplateApi.HrmSalaryChangeTemplateVO {
+function createDefaultFormData(): HrmSalaryChangeTemplateRespVO {
   return {
     name: '',
     defaultStatus: false,

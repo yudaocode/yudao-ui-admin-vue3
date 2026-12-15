@@ -104,7 +104,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesWmTransferSaveReqVO
+    const data = formData.value as MesWmTransferSaveReqVO
     if (formType.value === 'create') {
       const id = await createTransfer(data)
       message.success('新增成功')
@@ -133,7 +133,7 @@ async function handleSubmit() {
     formLoading.value = true
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesWmTransferSaveReqVO
+      const data = formData.value as MesWmTransferSaveReqVO
       await updateTransfer(data)
     }
     // 提交转移单

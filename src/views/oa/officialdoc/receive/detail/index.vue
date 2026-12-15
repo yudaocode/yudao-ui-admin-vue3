@@ -90,7 +90,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as ReceiveApi from '@/api/oa/officialdoc/receive'
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import { getReceive } from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import OaOfficialDocSendDetail from '../../send/OaOfficialDocSendDetail.vue'
@@ -101,7 +102,7 @@ defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
 const props = defineProps<{ id?: number | string }>()
 const route = useRoute() // 路由参数
 const loading = ref(false) // 详情加载状态
-const detail = ref<ReceiveApi.OfficialDocReceiveVO>({}) // 公文详情
+const detail = ref<OaOfficialDocReceiveRespVO>({}) // 公文详情
 
 /** 查询详情 */
 async function getInfo() {
@@ -109,7 +110,7 @@ async function getInfo() {
   if (!id) return
   loading.value = true
   try {
-    detail.value = await ReceiveApi.getReceive(id)
+    detail.value = await getReceive(id)
   } finally {
     loading.value = false
   }

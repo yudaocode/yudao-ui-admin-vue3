@@ -55,5 +55,5 @@ export const getLeave = async (id: number) => {
 
 /** 查询请假申请分页 */
 export const getLeavePage = async (params: BpmOALeavePageReqVO) => {
-  return await request.get<PageResult<BpmOALeaveRespVO[]>>({ url: '/bpm/oa/leave/page', params })
+  return await request.get<PageResult<BpmOALeaveRespVO>>({ url: '/bpm/oa/leave/page', params })
 }

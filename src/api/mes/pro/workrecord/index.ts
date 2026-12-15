@@ -35,7 +35,7 @@ export interface MesProWorkRecordRespVO {
 
 /** 查询工作记录流水分页 */
 export const getWorkRecordLogPage = async (params: MesProWorkRecordLogPageReqVO) => {
-  return await request.get<PageResult<MesProWorkRecordLogRespVO[]>>({
+  return await request.get<PageResult<MesProWorkRecordLogRespVO>>({
     url: `/mes/pro/workrecord/log/page`,
     params
   })

@@ -68,11 +68,6 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   return isValidType && isValidSize
 }
 
-/** 上传失败提示 */
-const uploadError = () => {
-  message.notifyError('图片上传失败，请您重新上传！')
-}
-
 // ========== 单图 ==========
 
 /** 单图地址 */
@@ -179,7 +174,6 @@ const handleExceed = () => {
       :http-request="customRequest"
       :limit="limit"
       :multiple="true"
-      :on-error="uploadError"
       :on-exceed="handleExceed"
       :on-success="multipleUploadSuccess"
       list-type="picture-card"
@@ -220,7 +214,6 @@ const handleExceed = () => {
       :drag="drag"
       :http-request="customRequest"
       :multiple="false"
-      :on-error="uploadError"
       :on-success="singleUploadSuccess"
       :show-file-list="false"
     >

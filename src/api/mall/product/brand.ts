@@ -56,7 +56,7 @@ export const getBrand = async (id: number) => {
 
 /** 查询品牌分页 */
 export const getBrandPage = async (params: ProductBrandPageReqVO) => {
-  return await request.get<PageResult<ProductBrandRespVO[]>>({ url: '/product/brand/page', params })
+  return await request.get<PageResult<ProductBrandRespVO>>({ url: '/product/brand/page', params })
 }
 
 /** 查询品牌精简列表 */

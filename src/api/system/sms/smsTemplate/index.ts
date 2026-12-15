@@ -61,7 +61,7 @@ export const getSimpleSmsTemplateList = async () => {
 
 /** 查询短信模板分页 */
 export const getSmsTemplatePage = async (params: SmsTemplatePageReqVO) => {
-  return await request.get<PageResult<SmsTemplateRespVO[]>>({
+  return await request.get<PageResult<SmsTemplateRespVO>>({
     url: '/system/sms-template/page',
     params
   })

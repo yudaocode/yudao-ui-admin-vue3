@@ -56,7 +56,7 @@ export interface PmsProjectTemplateRespVO {
 
 /** 查询项目模板分页 */
 export const getProjectTemplatePage = async (params: PmsProjectTemplatePageReqVO) => {
-  return await request.get<PageResult<PmsProjectTemplateRespVO[]>>({
+  return await request.get<PageResult<PmsProjectTemplateRespVO>>({
     url: '/pms/pm/project-template/page',
     params
   })

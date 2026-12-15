@@ -1,8 +1,10 @@
+import type { AxiosRequestConfig } from 'axios'
+
 import request from '@/config/axios'
 import type { SalaryOptionValueVO } from '../config/option'
 
 // 员工薪资信息 VO
-export interface SalaryEmployeeInfoVO {
+export interface HrmSalaryEmployeeInfoRespVO {
   id?: number // 员工薪资信息编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -69,14 +71,14 @@ export interface SalaryEmployeeInfoImportResponse {
 }
 
 // 员工状态数量 VO
-export interface SalaryEmployeeStatusCountVO {
+export interface HrmEmployeeStatusCountRespVO {
   status: number // 状态页签
   count: number // 数量
 }
 
 // 获得员工薪资信息分页
 export const getSalaryEmployeeInfoPage = async (params: PageParam) => {
-  return await request.get<PageResult<SalaryEmployeeInfoVO[]>>({
+  return await request.get<PageResult<HrmSalaryEmployeeInfoRespVO>>({
     url: '/hrm/salary/employee-info/page',
     params
   })
@@ -84,7 +86,7 @@ export const getSalaryEmployeeInfoPage = async (params: PageParam) => {
 
 // 获得员工薪资信息状态数量
 export const getSalaryEmployeeInfoStatusCount = async (params: PageParam) => {
-  return await request.get<SalaryEmployeeStatusCountVO[]>({
+  return await request.get<HrmEmployeeStatusCountRespVO[]>({
     url: '/hrm/salary/employee-info/status-count',
     params
   })
@@ -92,7 +94,7 @@ export const getSalaryEmployeeInfoStatusCount = async (params: PageParam) => {
 
 // 获得员工薪资信息
 export const getSalaryEmployeeInfo = async (employeeId: number) => {
-  return await request.get<SalaryEmployeeInfoVO>({
+  return await request.get<HrmSalaryEmployeeInfoRespVO>({
     url: '/hrm/salary/employee-info/get',
     params: { employeeId }
   })
@@ -126,4 +128,28 @@ export const getFixSalaryImportTemplate = async () => {
 // 下载调薪导入模板
 export const getChangeSalaryImportTemplate = async () => {
   return await request.download({ url: '/hrm/salary/employee-info/get-change-import-template' })
+}
+
+// 导入薪资档案定薪
+export const importFixSalary = async (
+  file: File,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress']
+) => {
+  return await request.upload<SalaryEmployeeInfoImportResponse>({
+    url: '/hrm/salary/employee-info/import-fix',
+    data: { file },
+    onUploadProgress
+  })
+}
+
+// 导入薪资档案调薪
+export const importChangeSalary = async (
+  file: File,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress']
+) => {
+  return await request.upload<SalaryEmployeeInfoImportResponse>({
+    url: '/hrm/salary/employee-info/import-change',
+    data: { file },
+    onUploadProgress
+  })
 }

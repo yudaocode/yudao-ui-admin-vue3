@@ -83,7 +83,7 @@ export interface HrmTeamHomeStatisticsRespVO {
 }
 
 // HRM 首页日历事项 VO
-export interface HrmHomeCalendarItemVO {
+export interface HrmHomeCalendarItemRespVO {
   personalNoteId?: number // 员工个人备忘编号
   type: number // 事项类型
   typeName: string // 事项类型名称
@@ -100,7 +100,7 @@ export const getHrHomeStatisticsSummary = async () => {
 
 // 获得 HR 工作台日历
 export const getHrHomeCalendar = async (params: { startDate: string; endDate: string }) => {
-  return await request.get<HrmHomeCalendarItemVO[]>({
+  return await request.get<HrmHomeCalendarItemRespVO[]>({
     url: '/hrm/home/hr-calendar',
     params
   })
@@ -115,7 +115,7 @@ export const getTeamHomeStatisticsSummary = async () => {
 
 // 获得 HRM 团队工作台日历
 export const getTeamHomeCalendar = async (params: { startDate: string; endDate: string }) => {
-  return await request.get<HrmHomeCalendarItemVO[]>({
+  return await request.get<HrmHomeCalendarItemRespVO[]>({
     url: '/hrm/home/team-calendar',
     params
   })

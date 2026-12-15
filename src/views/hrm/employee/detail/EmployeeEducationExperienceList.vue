@@ -65,7 +65,11 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
-import * as EducationExperienceApi from '@/api/hrm/employee/education-experience'
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
+import {
+  deleteEmployeeEducationExperience,
+  getEmployeeEducationExperienceList
+} from '@/api/hrm/employee/education-experience'
 import { formatEmployeeTeachingMethod } from '@/views/hrm/utils'
 import EmployeeEducationExperienceForm from './EmployeeEducationExperienceForm.vue'
 
@@ -77,13 +81,13 @@ const props = defineProps<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<EducationExperienceApi.HrmEmployeeEducationExperienceVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeEducationExperienceRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await EducationExperienceApi.getEmployeeEducationExperienceList(props.employeeId)
+    list.value = await getEmployeeEducationExperienceList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -92,7 +96,7 @@ async function getList() {
 const formRef = ref<InstanceType<typeof EmployeeEducationExperienceForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(row?: EducationExperienceApi.HrmEmployeeEducationExperienceVO) {
+function openForm(row?: HrmEmployeeEducationExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -105,7 +109,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await EducationExperienceApi.deleteEmployeeEducationExperience(id)
+    await deleteEmployeeEducationExperience(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

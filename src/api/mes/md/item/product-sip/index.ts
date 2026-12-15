@@ -55,7 +55,7 @@ export const getProductSip = async (id: number) => {
 
 /** 查询产品SIP分页 */
 export const getProductSipPage = async (params: MesMdProductSipPageReqVO) => {
-  return await request.get<PageResult<MesMdProductSipRespVO[]>>({
+  return await request.get<PageResult<MesMdProductSipRespVO>>({
     url: `/mes/md/product-sip/page`,
     params
   })

@@ -157,7 +157,8 @@ import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { formatDate, dateTimeColumnFormatter, getMonthRange } from '@/utils/date'
 import download from '@/utils/download'
 import { buildSortingField } from '@/utils'
-import * as AttendanceLeaveApi from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import { exportAttendanceLeave, getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
 import { DeptSelect } from '@/views/system/dept/components'
 
 /** 请假记录 */
@@ -168,7 +169,7 @@ const router = useRouter()
 const loading = ref(true)
 const exportLoading = ref(false)
 const total = ref(0)
-const list = ref<AttendanceLeaveApi.HrmAttendanceLeaveVO[]>([])
+const list = ref<HrmAttendanceLeaveRespVO[]>([])
 const queryFormRef = ref<FormInstance>()
 const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const queryParams = reactive({
@@ -187,7 +188,7 @@ const queryParams = reactive({
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceLeaveApi.getAttendanceLeavePage(getQueryParams())
+    const data = await getAttendanceLeavePage(getQueryParams())
     list.value = data.list
     total.value = data.total
   } finally {
@@ -233,7 +234,7 @@ async function handleExport() {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await AttendanceLeaveApi.exportAttendanceLeave(getQueryParams())
+    const data = await exportAttendanceLeave(getQueryParams())
     download.excel(data, '请假记录.xls')
   } catch {
   } finally {

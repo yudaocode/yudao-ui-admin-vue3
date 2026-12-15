@@ -55,7 +55,7 @@ export interface CrmPerformanceConfigSaveReqVO {
 
 /** 查询业绩目标分页 */
 export const getPerformanceConfigPage = async (params: CrmPerformanceConfigPageReqVO) => {
-  return await request.get<PageResult<CrmPerformanceConfigRespVO[]>>({
+  return await request.get<PageResult<CrmPerformanceConfigRespVO>>({
     url: '/crm/performance-config/page',
     params
   })

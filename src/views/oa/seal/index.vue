@@ -227,7 +227,8 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import OaSealDetail from './OaSealDetail.vue'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
-import * as SealApi from '@/api/oa/seal'
+import type { OaSealRespVO } from '@/api/oa/seal'
+import { deleteSeal, getSealPage } from '@/api/oa/seal'
 import OaSealForm from './OaSealForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -238,7 +239,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(false)
-const list = ref<SealApi.SealVO[]>([])
+const list = ref<OaSealRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -262,7 +263,7 @@ const detailRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await SealApi.getSealPage(queryParams)
+    const data = await getSealPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -298,7 +299,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SealApi.deleteSeal(id)
+    await deleteSeal(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

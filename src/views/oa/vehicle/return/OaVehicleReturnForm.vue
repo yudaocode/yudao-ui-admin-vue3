@@ -97,8 +97,10 @@
 
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import * as VehicleReturnApi from '@/api/oa/vehicle/return'
-import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import { createVehicleReturn, getVehicleReturn, updateVehicleReturn } from '@/api/oa/vehicle/return'
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import { getVehicleApply } from '@/api/oa/vehicle/apply'
 import { formatDateTime } from '@/utils/date'
 import { OaVehicleApplySelect } from '../apply/components'
 import { BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
@@ -111,7 +113,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<VehicleReturnApi.VehicleReturnVO>({
+const formData = ref<OaVehicleReturnRespVO>({
   id: undefined,
   no: '',
   applyId: undefined,
@@ -144,14 +146,14 @@ async function open(type: string, id?: number, applyId?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await VehicleReturnApi.getVehicleReturn(id)
+      formData.value = await getVehicleReturn(id)
     } finally {
       formLoading.value = false
     }
   } else if (applyId) {
     // 从用车申请发起还车时，回填关联申请
     formData.value.applyId = applyId
-    handleApplyChange(await VehicleApplyApi.getVehicleApply(applyId))
+    handleApplyChange(await getVehicleApply(applyId))
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
@@ -159,7 +161,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 const emit = defineEmits(['success'])
 
 /** 切换申请时带入计划值，还车人可按实际行程修改 */
-function handleApplyChange(apply?: VehicleApplyApi.VehicleApplyVO) {
+function handleApplyChange(apply?: OaVehicleApplyRespVO) {
   formData.value.actualStartTime = apply?.startTime ? formatDateTime(apply.startTime) : undefined
   formData.value.startLocation = apply?.startLocation || ''
   formData.value.reason = apply?.reason || ''
@@ -175,10 +177,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await VehicleReturnApi.createVehicleReturn(formData.value)
+      await createVehicleReturn(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await VehicleReturnApi.updateVehicleReturn(formData.value)
+      await updateVehicleReturn(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

@@ -31,13 +31,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { SalaryMonthRecordVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryMonthRecordDetailsInfo' })
 
 defineProps<{
-  record: SalaryMonthRecordVO
+  record: HrmSalaryMonthRecordRespVO
   loading: boolean
 }>()
 </script>

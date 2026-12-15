@@ -135,7 +135,7 @@ export interface AiKnowledgeChunkSearchFailure {
 
 /** 查询分段分页 */
 export const getKnowledgeChunkPage = async (params: AiKnowledgeChunkPageReqVO) => {
-  return await request.get<PageResult<AiKnowledgeChunkRespVO[]>>({
+  return await request.get<PageResult<AiKnowledgeChunkRespVO>>({
     url: '/ai1/knowledge/chunk/page',
     params
   })

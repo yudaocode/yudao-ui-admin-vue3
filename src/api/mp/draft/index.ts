@@ -39,7 +39,7 @@ export interface MpDraftCreateReq {
 
 /** 查询草稿分页 */
 export const getDraftPage = (query: MpDraftPageReqVO) => {
-  return request.get<PageResult<MpDraftItem[]>>({
+  return request.get<PageResult<MpDraftItem>>({
     url: '/mp/draft/page',
     params: query
   })

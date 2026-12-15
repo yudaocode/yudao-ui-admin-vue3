@@ -34,7 +34,7 @@ export interface MesWmReturnVendorLineRespVO {
 
 /** 查询供应商退货单行分页 */
 export const getReturnVendorLinePage = async (params: MesWmReturnVendorLinePageReqVO) => {
-  return await request.get<PageResult<MesWmReturnVendorLineRespVO[]>>({
+  return await request.get<PageResult<MesWmReturnVendorLineRespVO>>({
     url: '/mes/wm/return-vendor-line/page',
     params
   })

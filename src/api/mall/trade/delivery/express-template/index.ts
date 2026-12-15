@@ -78,7 +78,7 @@ export interface DeliveryExpressTemplateSaveReqVO {
 
 /** 查询快递运费模板分页 */
 export const getDeliveryExpressTemplatePage = async (params: DeliveryExpressTemplatePageReqVO) => {
-  return await request.get<PageResult<DeliveryExpressTemplateRespVO[]>>({
+  return await request.get<PageResult<DeliveryExpressTemplateRespVO>>({
     url: '/trade/delivery/express-template/page',
     params
   })

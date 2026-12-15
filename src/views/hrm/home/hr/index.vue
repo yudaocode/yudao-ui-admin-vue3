@@ -16,7 +16,7 @@
         <HrmHomeTodoSurvey :survey="summary?.todoSurvey" />
         <HrmHomeCalendar
           ref="calendarRef"
-          :get-calendar-items="HomeApi.getHrHomeCalendar"
+          :get-calendar-items="getHrHomeCalendar"
           :is-item-clickable="isCalendarItemClickable"
           @item-click="openCalendarItem"
         />
@@ -26,7 +26,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as HomeApi from '@/api/hrm/home'
+import type { HrmHomeCalendarItemRespVO, HrmHrHomeStatisticsRespVO } from '@/api/hrm/home'
+import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import {
   HrmHomeCalendar,
@@ -40,26 +41,26 @@ defineOptions({ name: 'HrmHrHome' })
 
 const router = useRouter()
 const loading = ref(false)
-const summary = ref<HomeApi.HrmHrHomeStatisticsRespVO>()
+const summary = ref<HrmHrHomeStatisticsRespVO>()
 const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 获得首页统计汇总 */
 async function getSummary() {
   loading.value = true
   try {
-    summary.value = await HomeApi.getHrHomeStatisticsSummary()
+    summary.value = await getHrHomeStatisticsSummary()
   } finally {
     loading.value = false
   }
 }
 
 /** 日历事项是否支持跳转详情 */
-function isCalendarItemClickable(item: HomeApi.HrmHomeCalendarItemVO) {
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
   return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
 }
 
 /** 打开日历事项详情 */
-function openCalendarItem(item: HomeApi.HrmHomeCalendarItemVO) {
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
   if (!item.typeId) {
     return
   }

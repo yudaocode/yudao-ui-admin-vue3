@@ -74,7 +74,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmEmployeeTeachingMethodOptions } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as EducationExperienceApi from '@/api/hrm/employee/education-experience'
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
+import {
+  createEmployeeEducationExperience,
+  updateEmployeeEducationExperience
+} from '@/api/hrm/employee/education-experience'
 
 defineOptions({ name: 'HrmEmployeeEducationExperienceForm' })
 
@@ -82,7 +86,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<EducationExperienceApi.HrmEmployeeEducationExperienceVO>({}) // 表单数据
+const formData = ref<HrmEmployeeEducationExperienceRespVO>({}) // 表单数据
 const formRules = reactive<FormRules>({
   education: [{ required: true, message: '学历不能为空', trigger: 'change' }],
   graduateSchool: [{ required: true, message: '毕业院校不能为空', trigger: 'blur' }],
@@ -125,7 +129,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 const dialogTitle = computed(() => (formData.value.id ? '修改教育经历' : '新增教育经历')) // 弹窗的标题
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: EducationExperienceApi.HrmEmployeeEducationExperienceVO) {
+function open(employeeId: number, row?: HrmEmployeeEducationExperienceRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置表单数据
@@ -151,9 +155,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await EducationExperienceApi.updateEmployeeEducationExperience(formData.value)
+      await updateEmployeeEducationExperience(formData.value)
     } else {
-      await EducationExperienceApi.createEmployeeEducationExperience(formData.value)
+      await createEmployeeEducationExperience(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

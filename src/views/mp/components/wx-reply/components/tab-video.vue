@@ -2,16 +2,13 @@
 import type { UploadRawFile } from 'element-plus'
 
 import type { Reply } from './types'
+import type { MpMaterialUploadRespVO } from '@/api/mp/material'
 
-import { getAccessToken } from '@/utils/auth'
+import { uploadTemporaryMaterial } from '@/api/mp/material'
+import { createUploadRequest } from '@/components/upload/use-upload'
 import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 import { UploadType, useBeforeUpload } from '@/views/mp/hooks/use-upload'
-
-const message = useMessage()
-
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-temporary'
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
 
 const props = defineProps<{
   modelValue: Reply
@@ -38,13 +35,13 @@ function beforeVideoUpload(rawFile: UploadRawFile) {
   return useBeforeUpload(UploadType.Video, 10)(rawFile)
 }
 
-/** 上传成功后选中素材 */
-function onUploadSuccess(res: any) {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
+/** 上传临时素材 */
+const uploadRequest = createUploadRequest((file, onUploadProgress) =>
+  uploadTemporaryMaterial({ ...uploadData, file }, onUploadProgress)
+)
 
+/** 上传成功后选中素材 */
+function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {
   // 清空上传时的各种数据
   fileList.value = []
   uploadData.title = ''
@@ -103,12 +100,10 @@ function selectMaterial(item: any) {
           <!-- 文件上传 -->
           <el-col :span="12">
             <el-upload
-              :action="UPLOAD_URL"
-              :headers="HEADERS"
+              :http-request="uploadRequest"
               multiple
               :limit="1"
               :file-list="fileList"
-              :data="uploadData"
               :before-upload="beforeVideoUpload"
               :on-success="onUploadSuccess"
             >

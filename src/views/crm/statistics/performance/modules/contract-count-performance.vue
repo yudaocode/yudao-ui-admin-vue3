@@ -134,42 +134,47 @@ const echartsOption = reactive<EChartsOption>({
 async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const performanceList = await getContractCountPerformance(props.queryParams)
+  try {
+    const performanceList = await getContractCountPerformance(props.queryParams)
 
-  // 2.1 更新 Echarts 数据
-  if (echartsOption.xAxis && echartsOption.xAxis['data']) {
-    echartsOption.xAxis['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) => s.time)
-  }
-  if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
-    echartsOption.series[0]['data'] = performanceList.map(
-      (s: CrmStatisticsPerformanceRespVO) => s.currentMonthCount
-    )
-  }
-  if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
-    echartsOption.series[1]['data'] = performanceList.map(
-      (s: CrmStatisticsPerformanceRespVO) => s.lastMonthCount
-    )
-    echartsOption.series[3]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
-      s.lastMonthCount !== 0
-        ? formatRatioAsPercent(s.currentMonthCount - s.lastMonthCount, s.lastMonthCount)
-        : 'NULL'
-    )
-  }
-  if (echartsOption.series && echartsOption.series[2] && echartsOption.series[2]['data']) {
-    echartsOption.series[2]['data'] = performanceList.map(
-      (s: CrmStatisticsPerformanceRespVO) => s.lastYearCount
-    )
-    echartsOption.series[4]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
-      s.lastYearCount !== 0
-        ? formatRatioAsPercent(s.currentMonthCount - s.lastYearCount, s.lastYearCount)
-        : 'NULL'
-    )
-  }
+    // 2.1 更新 Echarts 数据
+    if (echartsOption.xAxis && echartsOption.xAxis['data']) {
+      echartsOption.xAxis['data'] = performanceList.map(
+        (s: CrmStatisticsPerformanceRespVO) => s.time
+      )
+    }
+    if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
+      echartsOption.series[0]['data'] = performanceList.map(
+        (s: CrmStatisticsPerformanceRespVO) => s.currentMonthCount
+      )
+    }
+    if (echartsOption.series && echartsOption.series[1] && echartsOption.series[1]['data']) {
+      echartsOption.series[1]['data'] = performanceList.map(
+        (s: CrmStatisticsPerformanceRespVO) => s.lastMonthCount
+      )
+      echartsOption.series[3]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
+        s.lastMonthCount !== 0
+          ? formatRatioAsPercent(s.currentMonthCount - s.lastMonthCount, s.lastMonthCount)
+          : 'NULL'
+      )
+    }
+    if (echartsOption.series && echartsOption.series[2] && echartsOption.series[2]['data']) {
+      echartsOption.series[2]['data'] = performanceList.map(
+        (s: CrmStatisticsPerformanceRespVO) => s.lastYearCount
+      )
+      echartsOption.series[4]['data'] = performanceList.map((s: CrmStatisticsPerformanceRespVO) =>
+        s.lastYearCount !== 0
+          ? formatRatioAsPercent(s.currentMonthCount - s.lastYearCount, s.lastYearCount)
+          : 'NULL'
+      )
+    }
 
-  // 2.2 更新列表数据
-  list.value = performanceList
-  convertListData()
-  loading.value = false
+    // 2.2 更新列表数据
+    list.value = performanceList
+    convertListData()
+  } finally {
+    loading.value = false
+  }
 }
 
 const columnsData = reactive<TableColumn[]>([]) // 转置表格：首列为指标，之后每月一列

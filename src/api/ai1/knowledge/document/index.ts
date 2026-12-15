@@ -160,7 +160,7 @@ export interface AiKnowledgeDocumentUpdateReqVO extends AiKnowledgeChunkRuleReqV
 
 /** 查询文档分页 */
 export const getKnowledgeDocumentPage = async (params: AiKnowledgeDocumentPageReqVO) => {
-  return await request.get<PageResult<AiKnowledgeDocumentRespVO[]>>({
+  return await request.get<PageResult<AiKnowledgeDocumentRespVO>>({
     url: '/ai1/knowledge/document/page',
     params
   })

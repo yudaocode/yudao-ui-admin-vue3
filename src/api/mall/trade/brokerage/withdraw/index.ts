@@ -42,7 +42,7 @@ export interface BrokerageWithdrawRejectReqVO {
 
 /** 查询佣金提现分页 */
 export const getBrokerageWithdrawPage = async (params: BrokerageWithdrawPageReqVO) => {
-  return await request.get<PageResult<BrokerageWithdrawRespVO[]>>({
+  return await request.get<PageResult<BrokerageWithdrawRespVO>>({
     url: '/trade/brokerage-withdraw/page',
     params
   })

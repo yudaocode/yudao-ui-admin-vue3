@@ -27,7 +27,7 @@ import {
   type PrintSampleData
 } from '../runtime/print-sample'
 import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/print-data-set'
-import { AJ_PERMISSION } from '@/utils/constants'
+import { AJ_DATA_SET_PERMISSION, AJ_PERMISSION } from '@/utils/constants'
 
 /**
  * 打印模板设计器：需要模板设计权限（隐藏路由不挂权限，进入后先用宿主的 checkPermi 校验，没有权限不取详情、不加载画布）。
@@ -40,8 +40,8 @@ defineOptions({ name: 'ReportAjPrintDesigner' })
 
 const DESIGN_PERMISSION = AJ_PERMISSION.PRINT.design
 /** 未保存的数据集试查走数据集测试预览：要能读取定义（查询），并能测试预览（新增或修改） */
-const DATA_SET_QUERY_PERMISSION = 'report:aj:data-set:query'
-const DATA_SET_TEST_PERMISSIONS = ['report:aj:data-set:create', 'report:aj:data-set:update']
+const DATA_SET_QUERY_PERMISSION = AJ_DATA_SET_PERMISSION.QUERY
+const DATA_SET_TEST_PERMISSIONS = [AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE]
 
 const route = useRoute()
 const router = useRouter()

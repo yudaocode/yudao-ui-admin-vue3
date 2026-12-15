@@ -31,7 +31,7 @@ export interface MesProAndonConfigRespVO {
 
 /** 查询安灯呼叫配置分页 */
 export const getAndonConfigPage = async (params: MesProAndonConfigPageReqVO) => {
-  return await request.get<PageResult<MesProAndonConfigRespVO[]>>({
+  return await request.get<PageResult<MesProAndonConfigRespVO>>({
     url: `/mes/pro/andon-config/page`,
     params
   })

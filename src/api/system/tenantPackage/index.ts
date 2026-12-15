@@ -35,7 +35,7 @@ export interface TenantPackageSimpleRespVO {
 
 /** 查询租户套餐分页 */
 export const getTenantPackagePage = async (params: TenantPackagePageReqVO) => {
-  return await request.get<PageResult<TenantPackageRespVO[]>>({
+  return await request.get<PageResult<TenantPackageRespVO>>({
     url: '/system/tenant-package/page',
     params
   })

@@ -141,7 +141,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       issueId: props.issueId
-    } as unknown as MesWmMiscIssueLineSaveReqVO
+    } as MesWmMiscIssueLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createMiscIssueLine(data)
       message.success(t('common.createSuccess'))

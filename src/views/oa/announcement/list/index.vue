@@ -166,7 +166,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as AnnouncementApi from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from './components'
 import OaAnnouncementForm from './OaAnnouncementForm.vue'
@@ -177,7 +178,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([])
+const list = ref<OaAnnouncementRespVO[]>([])
 const total = ref(0)
 const formRef = ref<InstanceType<typeof OaAnnouncementForm>>()
 const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
@@ -195,7 +196,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await AnnouncementApi.getPublishedAnnouncementPage(queryParams)
+    const data = await getPublishedAnnouncementPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -221,7 +222,7 @@ function openForm(type: string, id?: number) {
 }
 
 /** 打开公告详情 */
-function openDetail(announcement: AnnouncementApi.OaAnnouncementVO) {
+function openDetail(announcement: OaAnnouncementRespVO) {
   if (!announcement.id) return
   detailRef.value?.open(announcement.id, false)
 }
@@ -233,7 +234,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 删除本人发布的公告
-    await AnnouncementApi.deleteAnnouncement(id)
+    await deleteAnnouncement(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

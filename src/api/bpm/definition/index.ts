@@ -35,7 +35,7 @@ export const getProcessDefinition = async (id?: string, key?: string) => {
 
 /** 查询流程定义分页 */
 export const getProcessDefinitionPage = async (params: BpmProcessDefinitionPageReqVO) => {
-  return await request.get<PageResult<BpmProcessDefinitionRespVO[]>>({
+  return await request.get<PageResult<BpmProcessDefinitionRespVO>>({
     url: '/bpm/process-definition/page',
     params
   })

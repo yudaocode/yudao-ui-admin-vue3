@@ -49,7 +49,8 @@
 
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
-import * as ScheduleApi from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { getMySchedulePage } from '@/api/oa/schedule'
 import dayjs from 'dayjs'
 import { formatDate, getMonthRange } from '@/utils/date'
 
@@ -58,7 +59,7 @@ defineOptions({ name: 'OaHomeCalendar' })
 const loading = ref(false) // 区块加载中
 const loadError = ref(false) // 区块加载失败
 const { push } = useRouter() // 路由跳转
-const schedules = ref<ScheduleApi.OaScheduleVO[]>([]) // 当前月份日程
+const schedules = ref<OaScheduleRespVO[]>([]) // 当前月份日程
 const selectedDate = ref(new Date()) // 当前选中日期
 const selectedDateKey = computed(() => dayjs(selectedDate.value).format('YYYY-MM-DD')) // 选中日期标识
 const selectedSchedules = computed(() =>
@@ -83,10 +84,10 @@ async function getList() {
       pageSize: 200,
       startTime: getMonthRange(selectedDate.value)
     }
-    const list: ScheduleApi.OaScheduleVO[] = []
+    const list: OaScheduleRespVO[] = []
     let total = 0
     do {
-      const data = await ScheduleApi.getMySchedulePage(queryParams)
+      const data = await getMySchedulePage(queryParams)
       list.push(...data.list)
       total = data.total
       queryParams.pageNo++

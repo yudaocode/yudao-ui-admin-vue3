@@ -1,3 +1,5 @@
+import type { AxiosRequestConfig } from 'axios'
+
 import request from '@/config/axios'
 
 /** 公众号素材的分页 Request VO */
@@ -51,7 +53,7 @@ export interface MpMaterialUploadRespVO {
 
 /** 查询素材分页 */
 export const getMaterialPage = (query: MpMaterialPageReqVO) => {
-  return request.get<PageResult<MpMaterialRespVO[]>>({
+  return request.get<PageResult<MpMaterialRespVO>>({
     url: '/mp/material/page',
     params: query
   })
@@ -64,10 +66,26 @@ export const deletePermanentMaterial = (id: number) => {
   })
 }
 
+/** 上传临时素材 */
+export const uploadTemporaryMaterial = (
+  data: MpMaterialUploadTemporaryReqVO & { file: File },
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress']
+) => {
+  return request.upload<IResponse<MpMaterialUploadRespVO>>({
+    url: '/mp/material/upload-temporary',
+    data,
+    onUploadProgress
+  })
+}
+
 /** 上传永久素材 */
-export const uploadPermanentMaterial = (data: MpMaterialUploadPermanentReqVO & { file: File }) => {
+export const uploadPermanentMaterial = (
+  data: MpMaterialUploadPermanentReqVO & { file: File },
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress']
+) => {
   return request.upload<IResponse<MpMaterialUploadRespVO>>({
     url: '/mp/material/upload-permanent',
-    data
+    data,
+    onUploadProgress
   })
 }

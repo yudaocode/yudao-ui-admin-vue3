@@ -147,7 +147,7 @@ export const deleteDramaProjectMy = async (id: number) => {
 
 /** 查询【我的】项目分页 */
 export const getDramaProjectMyPage = async (params: AiDramaProjectMyPageReqVO) => {
-  return await request.get<PageResult<AiDramaProjectRespVO[]>>({
+  return await request.get<PageResult<AiDramaProjectRespVO>>({
     url: `/ai1/drama/project/my-page`,
     params
   })
@@ -167,7 +167,7 @@ export const composeDramaProject = async (data: AiDramaComposeReqVO) => {
 
 /** 查询短剧市场分页：同租户已公开、成片已完成的项目 */
 export const getDramaProjectMarketPage = async (params: AiDramaProjectPublicPageReqVO) => {
-  return await request.get<PageResult<AiDramaPublicRespVO[]>>({
+  return await request.get<PageResult<AiDramaPublicRespVO>>({
     url: `/ai1/drama/project/market-page`,
     params
   })
@@ -182,7 +182,7 @@ export const getDramaProjectMarketDetail = async (id: number) => {
 
 /** 查询项目分页：用于【短剧制作管理】 */
 export const getDramaProjectPage = async (params: AiDramaProjectPageReqVO) => {
-  return await request.get<PageResult<AiDramaProjectRespVO[]>>({
+  return await request.get<PageResult<AiDramaProjectRespVO>>({
     url: `/ai1/drama/project/page`,
     params
   })

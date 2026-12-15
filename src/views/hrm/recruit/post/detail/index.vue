@@ -30,9 +30,10 @@ import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { OperateLogRespVO } from '@/api/system/operatelog'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import * as RecruitPostApi from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import { getRecruitPost } from '@/api/hrm/recruit/post'
 import RecruitPostForm from '@/views/hrm/recruit/post/RecruitPostForm.vue'
 import { HrmBizType } from '@/utils/constants'
 import RecruitPostDetailsHeader from './RecruitPostDetailsHeader.vue'
@@ -46,7 +47,7 @@ const { currentRoute, push } = useRouter()
 const { delView } = useTagsViewStore()
 const postId = parseId(route.params.id) as number
 const loading = ref(true)
-const post = ref<RecruitPostApi.HrmRecruitPostVO>({} as RecruitPostApi.HrmRecruitPostVO)
+const post = ref<HrmRecruitPostRespVO>({} as HrmRecruitPostRespVO)
 
 /** 关闭窗口 */
 function close() {
@@ -58,7 +59,7 @@ function close() {
 async function getPost() {
   loading.value = true
   try {
-    const data = await RecruitPostApi.getRecruitPost(postId)
+    const data = await getRecruitPost(postId)
     if (!data) {
       message.warning('招聘职位不存在')
       close()
@@ -71,7 +72,7 @@ async function getPost() {
   }
 }
 
-const logList = ref<OperateLogRespVO[]>([])
+const logList = ref<HrmOperateLogRespVO[]>([])
 
 /** 获取操作日志 */
 async function getOperateLog() {

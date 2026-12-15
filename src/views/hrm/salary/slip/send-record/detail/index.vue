@@ -15,7 +15,8 @@
 import { parseId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as SalarySlipSendRecordApi from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
+import { getSalarySlipSendRecord } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils'
 import SalarySlipList from './SalarySlipList.vue'
 
@@ -26,7 +27,7 @@ const { currentRoute, push } = useRouter() // 路由操作
 const { delView } = useTagsViewStore() // 视图操作
 const recordId = parseId(route.params.id) as number // 发放记录编号
 const loading = ref(false) // 详情加载中
-const record = ref<SalarySlipSendRecordApi.SalarySlipSendRecordVO>({}) // 发放记录
+const record = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
 
 /** 关闭详情 */
 function close() {
@@ -38,7 +39,7 @@ function close() {
 async function getRecord() {
   loading.value = true
   try {
-    record.value = await SalarySlipSendRecordApi.getSalarySlipSendRecord(recordId)
+    record.value = await getSalarySlipSendRecord(recordId)
   } finally {
     loading.value = false
   }

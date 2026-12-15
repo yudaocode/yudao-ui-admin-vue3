@@ -78,10 +78,12 @@ import { parseId } from '@/utils'
 
 import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
 import { useUserStore } from '@/store/modules/user'
-import * as SendApi from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import { getSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as TemplateApi from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { getTemplate } from '@/api/oa/officialdoc/template'
 import { OaOfficialDocPreview } from '../../components'
 
 defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
@@ -91,8 +93,8 @@ const userStore = useUserStore()
 const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>()
 const route = useRoute()
 const loading = ref(false)
-const detail = ref<SendApi.OfficialDocSendVO>({})
-const template = ref<TemplateApi.OfficialDocTemplateVO>() // 套红模板
+const detail = ref<OaOfficialDocSendRespVO>({})
+const template = ref<OaOfficialDocTemplateRespVO>() // 套红模板
 
 /** 查询详情 */
 async function getInfo() {
@@ -100,9 +102,9 @@ async function getInfo() {
   if (!id) return
   loading.value = true
   try {
-    detail.value = await SendApi.getSend(id)
+    detail.value = await getSend(id)
     template.value = detail.value.templateId
-      ? await TemplateApi.getTemplate(detail.value.templateId)
+      ? await getTemplate(detail.value.templateId)
       : undefined
   } finally {
     loading.value = false

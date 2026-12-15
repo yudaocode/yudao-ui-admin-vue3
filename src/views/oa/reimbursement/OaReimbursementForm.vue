@@ -132,7 +132,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ReimbursementApi from '@/api/oa/reimbursement'
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import { createReimbursement, getReimbursement, updateReimbursement } from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
 import type { FormRules } from 'element-plus'
 import { formatFenToYuan, yuanToFen } from '@/utils'
@@ -148,7 +149,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<ReimbursementApi.ReimbursementVO>({ items: [], fileUrls: [] })
+const formData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
 const formRules = reactive<FormRules>({
   customerName: [{ required: true, message: '相关客户不能为空', trigger: 'blur' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -190,7 +191,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await ReimbursementApi.getReimbursement(id)
+      formData.value = await getReimbursement(id)
     } finally {
       formLoading.value = false
     }
@@ -209,10 +210,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await ReimbursementApi.createReimbursement(formData.value)
+      await createReimbursement(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await ReimbursementApi.updateReimbursement(formData.value)
+      await updateReimbursement(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

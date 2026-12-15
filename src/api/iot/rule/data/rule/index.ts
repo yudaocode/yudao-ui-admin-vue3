@@ -38,7 +38,7 @@ export interface IotDataRuleRespVO {
 
 /** 查询数据流转规则分页 */
 export const getDataRulePage = async (params: IotDataRulePageReqVO) => {
-  return await request.get<PageResult<IotDataRuleRespVO[]>>({ url: `/iot/data-rule/page`, params })
+  return await request.get<PageResult<IotDataRuleRespVO>>({ url: `/iot/data-rule/page`, params })
 }
 
 /** 查询数据流转规则 */

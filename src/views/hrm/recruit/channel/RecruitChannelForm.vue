@@ -41,7 +41,12 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as RecruitChannelApi from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+import {
+  createRecruitChannel,
+  getRecruitChannel,
+  updateRecruitChannel
+} from '@/api/hrm/recruit/channel'
 import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'HrmRecruitChannelForm' })
@@ -53,7 +58,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<RecruitChannelApi.HrmRecruitChannelVO>({
+const formData = ref<HrmRecruitChannelRespVO>({
   id: undefined,
   name: '',
   sort: 0,
@@ -75,7 +80,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await RecruitChannelApi.getRecruitChannel(id)
+      formData.value = await getRecruitChannel(id)
     } finally {
       formLoading.value = false
     }
@@ -99,10 +104,10 @@ async function submitForm() {
     delete data.status
     delete data.createTime
     if (formType.value === 'create') {
-      await RecruitChannelApi.createRecruitChannel(data)
+      await createRecruitChannel(data)
       message.success(t('common.createSuccess'))
     } else {
-      await RecruitChannelApi.updateRecruitChannel(data)
+      await updateRecruitChannel(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

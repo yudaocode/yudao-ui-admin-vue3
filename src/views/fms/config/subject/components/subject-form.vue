@@ -150,7 +150,7 @@ async function open(
     const [financeParameter, parentUsage, subjects] = await Promise.all([
       getFinanceParameter(accountSetId),
       parent ? getSubjectUsage(accountSetId, parent.id) : undefined,
-      getSubjectList(accountSetId, subjectType)
+      getSubjectList({ accountSetId, type: subjectType })
     ])
     subjectCodeRule.value = financeParameter?.subjectCodeRule || ''
     subjectCandidates.value = subjects

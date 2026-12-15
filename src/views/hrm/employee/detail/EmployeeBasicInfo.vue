@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmEmployeeVO } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import EmployeeCertificateList from './EmployeeCertificateList.vue'
 import EmployeeContactList from './EmployeeContactList.vue'
 import EmployeeDetailsInfo from './EmployeeDetailsInfo.vue'
@@ -29,7 +29,7 @@ import EmployeeWorkExperienceList from './EmployeeWorkExperienceList.vue'
 defineOptions({ name: 'HrmEmployeeBasicInfo' })
 
 defineProps<{
-  employee: HrmEmployeeVO
+  employee: HrmEmployeeRespVO
   employeeId: number
 }>()
 </script>

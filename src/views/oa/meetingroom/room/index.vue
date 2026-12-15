@@ -179,7 +179,8 @@
 </template>
 
 <script setup lang="ts">
-import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -192,7 +193,7 @@ defineOptions({ name: 'OaMeetingRoom' })
 const message = useMessage()
 const { t } = useI18n()
 const loading = ref(true)
-const list = ref<MeetingRoomApi.MeetingRoomVO[]>([])
+const list = ref<OaMeetingRoomRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -211,7 +212,7 @@ const scheduleRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await MeetingRoomApi.getMeetingRoomPage(queryParams)
+    const data = await getMeetingRoomPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -242,7 +243,7 @@ async function handleDelete(id: number) {
     // 1. 删除确认
     await message.delConfirm()
     // 2. 发起删除
-    await MeetingRoomApi.deleteMeetingRoom(id)
+    await deleteMeetingRoom(id)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

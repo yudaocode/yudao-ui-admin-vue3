@@ -215,8 +215,16 @@
 import { parseId } from '@/utils'
 import { DICT_TYPE, OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as NoteApi from '@/api/oa/note'
-import * as NoteCategoryApi from '@/api/oa/note/category'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import {
+  deleteNote,
+  deleteReceivedNote,
+  getMyNotePage,
+  getReceivedNotePage,
+  updateNoteFavorite
+} from '@/api/oa/note'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+import { getNoteCategoryList } from '@/api/oa/note/category'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import OaNoteForm from './OaNoteForm.vue'
 import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
@@ -228,9 +236,9 @@ const shareFormRef = ref<InstanceType<typeof OaNoteShareForm>>()
 const selectedIds = ref<number[]>([])
 const deleteLoading = ref(false) // 批量删除中
 const loading = ref(true)
-const list = ref<NoteApi.OaNoteVO[]>([])
+const list = ref<OaNoteRespVO[]>([])
 const total = ref(0)
-const categoryList = ref<NoteCategoryApi.OaNoteCategoryVO[]>([])
+const categoryList = ref<OaNoteCategoryRespVO[]>([])
 const detailRef = ref<InstanceType<typeof OaNoteDetail>>()
 const formRef = ref<InstanceType<typeof OaNoteForm>>()
 const categoryDialogRef = ref<InstanceType<typeof OaNoteCategoryList>>()
@@ -253,9 +261,7 @@ async function getList() {
   loading.value = true
   try {
     const getPage =
-      activeScene.value === OA_NOTE_SCENE_TYPE.MINE
-        ? NoteApi.getMyNotePage
-        : NoteApi.getReceivedNotePage
+      activeScene.value === OA_NOTE_SCENE_TYPE.MINE ? getMyNotePage : getReceivedNotePage
     const data = await getPage(queryParams)
     list.value = data.list
     total.value = data.total
@@ -266,7 +272,7 @@ async function getList() {
 
 /** 查询笔记目录 */
 async function getCategoryList() {
-  categoryList.value = await NoteCategoryApi.getNoteCategoryList()
+  categoryList.value = await getNoteCategoryList()
 }
 
 /** 搜索按钮操作 */
@@ -317,14 +323,14 @@ function openDetail(id: number) {
 }
 
 /** 修改收藏状态 */
-async function handleFavorite(note: NoteApi.OaNoteVO) {
+async function handleFavorite(note: OaNoteRespVO) {
   if (!note.id) return
-  await NoteApi.updateNoteFavorite(note.id, !note.favorite)
+  await updateNoteFavorite(note.id, !note.favorite)
   await getList()
 }
 
 /** 表格多选变更 */
-function handleSelectionChange(notes: NoteApi.OaNoteVO[]) {
+function handleSelectionChange(notes: OaNoteRespVO[]) {
   selectedIds.value = notes.map((note) => note.id!).filter((id) => id !== undefined)
 }
 
@@ -341,7 +347,7 @@ async function handleDeleteList() {
   }
   deleteLoading.value = true
   try {
-    const results = await Promise.allSettled(ids.map((id) => NoteApi.deleteNote(id)))
+    const results = await Promise.allSettled(ids.map((id) => deleteNote(id)))
     const successCount = results.filter((result) => result.status === 'fulfilled').length
     const failedCount = results.length - successCount
     if (failedCount) {
@@ -363,7 +369,7 @@ async function handleDelete(id: number) {
       '共享笔记仅退出本人访问，其他接收人仍可查看；非共享笔记将被删除，是否继续？'
     )
     // 发起删除
-    await NoteApi.deleteNote(id)
+    await deleteNote(id)
     message.success('删除成功')
     // 刷新列表
     await getList()
@@ -374,7 +380,7 @@ async function handleDelete(id: number) {
 async function handleDeleteReceived(id: number) {
   try {
     await message.delConfirm('确认移除这条共享笔记？笔记正文和其他接收人不受影响。')
-    await NoteApi.deleteReceivedNote(id)
+    await deleteReceivedNote(id)
     message.success('移除成功')
     await getList()
   } catch {}

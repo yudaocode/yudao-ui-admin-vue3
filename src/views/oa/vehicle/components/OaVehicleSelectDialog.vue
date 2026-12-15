@@ -108,20 +108,20 @@
 </template>
 
 <script setup lang="ts">
-import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
-import type { VehicleVO } from '@/api/oa/vehicle'
+import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaVehicleSelectDialog' })
 
 const emit = defineEmits<{
-  selected: [item: VehicleVO]
+  selected: [item: OaVehicleRespVO]
 }>()
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表的加载中
-const list = ref<VehicleVO[]>([]) // 车辆列表
+const list = ref<OaVehicleRespVO[]>([]) // 车辆列表
 const total = ref(0) // 列表的总条数
 const queryParams = reactive({
   pageNo: 1,
@@ -132,10 +132,10 @@ const queryParams = reactive({
   category: undefined as string | undefined
 })
 const queryFormRef = ref() // 搜索的表单
-const selectedItem = ref<VehicleVO>() // 当前选中的车辆，翻页时保留
+const selectedItem = ref<OaVehicleRespVO>() // 当前选中的车辆，翻页时保留
 
 /** 打开弹窗，恢复当前车辆选择 */
-function open(item?: VehicleVO) {
+function open(item?: OaVehicleRespVO) {
   dialogVisible.value = true
   queryParams.pageNo = 1
   queryParams.no = undefined
@@ -151,7 +151,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getList() {
   loading.value = true
   try {
-    const data = await VehicleApplyApi.getAvailableVehiclePage(queryParams)
+    const data = await getAvailableVehiclePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -172,7 +172,7 @@ function resetQuery() {
 }
 
 /** 选择车辆 */
-function handleSelect(item: VehicleVO) {
+function handleSelect(item: OaVehicleRespVO) {
   selectedItem.value = item
 }
 

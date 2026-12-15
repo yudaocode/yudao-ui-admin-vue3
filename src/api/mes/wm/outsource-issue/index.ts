@@ -39,7 +39,7 @@ export interface MesWmOutsourceIssueRespVO {
 
 /** 查询外协发料单分页 */
 export const getOutsourceIssuePage = async (params: MesWmOutsourceIssuePageReqVO) => {
-  return await request.get<PageResult<MesWmOutsourceIssueRespVO[]>>({
+  return await request.get<PageResult<MesWmOutsourceIssueRespVO>>({
     url: '/mes/wm/outsource-issue/page',
     params
   })

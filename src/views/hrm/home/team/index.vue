@@ -17,7 +17,7 @@
       <el-col :lg="8" :md="24">
         <HrmHomeCalendar
           ref="calendarRef"
-          :get-calendar-items="HomeApi.getTeamHomeCalendar"
+          :get-calendar-items="getTeamHomeCalendar"
           :is-item-clickable="isCalendarItemClickable"
           @item-click="openCalendarItem"
         />
@@ -27,7 +27,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as HomeApi from '@/api/hrm/home'
+import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/api/hrm/home'
+import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { HrmHomeCalendar } from '../components'
 import { HrmTeamOverview, HrmTeamSurvey } from './components'
@@ -36,26 +37,26 @@ defineOptions({ name: 'HrmTeamHome' })
 
 const router = useRouter()
 const loading = ref(false)
-const summary = ref<HomeApi.HrmTeamHomeStatisticsRespVO>()
+const summary = ref<HrmTeamHomeStatisticsRespVO>()
 const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 获得团队工作台统计 */
 async function getSummary() {
   loading.value = true
   try {
-    summary.value = await HomeApi.getTeamHomeStatisticsSummary()
+    summary.value = await getTeamHomeStatisticsSummary()
   } finally {
     loading.value = false
   }
 }
 
 /** 团队日历中的员工事项支持跳转详情 */
-function isCalendarItemClickable(item: HomeApi.HrmHomeCalendarItemVO) {
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
   return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
 }
 
 /** 打开下属员工档案 */
-function openCalendarItem(item: HomeApi.HrmHomeCalendarItemVO) {
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
   if (item.typeId) {
     router.push({ name: 'HrmEmployeeDetail', params: { id: item.typeId } })
   }

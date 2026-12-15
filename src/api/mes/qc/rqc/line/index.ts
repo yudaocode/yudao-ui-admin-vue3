@@ -29,7 +29,7 @@ export interface MesQcRqcLineRespVO {
 
 /** 查询退货检验单行分页 */
 export const getRqcLinePage = async (params: MesQcRqcLinePageReqVO) => {
-  return await request.get<PageResult<MesQcRqcLineRespVO[]>>({
+  return await request.get<PageResult<MesQcRqcLineRespVO>>({
     url: `/mes/qc/rqc/line/page`,
     params
   })

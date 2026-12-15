@@ -208,7 +208,16 @@
 import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as PerformancePlanApi from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import {
+  archivePerformancePlan,
+  deletePerformancePlan,
+  getPerformancePlanPage,
+  getPerformancePlanStatusCount,
+  openPerformancePlanScoring,
+  startPerformancePlanInterview,
+  terminatePerformancePlan
+} from '@/api/hrm/performance/plan'
 import { formatHrmDateRange } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformancePlan' })
@@ -218,7 +227,7 @@ const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由操作
 const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<PerformancePlanApi.PerformancePlanVO[]>([]) // 列表的数据
+const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表的数据
 const statusCount = ref<Record<number, number>>({}) // 状态数量
 const queryFormRef = ref() // 搜索的表单
 const queryParams = reactive({
@@ -254,7 +263,7 @@ const statusTabs = computed(() => [
 async function getList() {
   loading.value = true
   try {
-    const data = await PerformancePlanApi.getPerformancePlanPage(queryParams)
+    const data = await getPerformancePlanPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -264,7 +273,7 @@ async function getList() {
 
 /** 查询状态统计 */
 async function getStatusCount() {
-  statusCount.value = await PerformancePlanApi.getPerformancePlanStatusCount(queryParams)
+  statusCount.value = await getPerformancePlanStatusCount(queryParams)
 }
 
 /** 刷新列表和状态统计 */
@@ -308,7 +317,7 @@ function openDetail(id?: number, tab?: 'employees') {
 }
 
 /** 获得阶段人数列表 */
-function getStageCountList(plan: PerformancePlanApi.PerformancePlanVO) {
+function getStageCountList(plan: HrmPerformancePlanRespVO) {
   return Object.entries(plan.stageCountMap || {})
     .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
     .filter((item) => item.count > 0)
@@ -317,7 +326,7 @@ function getStageCountList(plan: PerformancePlanApi.PerformancePlanVO) {
 
 /** 执行绩效计划操作 */
 async function handleAction(
-  plan: PerformancePlanApi.PerformancePlanVO,
+  plan: HrmPerformancePlanRespVO,
   action: 'score' | 'interview' | 'archive' | 'terminate'
 ) {
   const actionName = {
@@ -329,13 +338,13 @@ async function handleAction(
   try {
     await message.confirm(`确认${actionName}“${plan.name}”？`)
     if (action === 'score') {
-      await PerformancePlanApi.openPerformancePlanScoring(plan.id!)
+      await openPerformancePlanScoring(plan.id!)
     } else if (action === 'interview') {
-      await PerformancePlanApi.startPerformancePlanInterview(plan.id!)
+      await startPerformancePlanInterview(plan.id!)
     } else if (action === 'archive') {
-      await PerformancePlanApi.archivePerformancePlan(plan.id!)
+      await archivePerformancePlan(plan.id!)
     } else {
-      await PerformancePlanApi.terminatePerformancePlan(plan.id!)
+      await terminatePerformancePlan(plan.id!)
     }
     message.success(t('common.updateSuccess'))
     await refresh()
@@ -343,12 +352,12 @@ async function handleAction(
 }
 
 /** 删除绩效计划 */
-async function handleDelete(plan: PerformancePlanApi.PerformancePlanVO) {
+async function handleDelete(plan: HrmPerformancePlanRespVO) {
   try {
     // 删除的二次确认
     await message.delConfirm(`确认删除绩效计划“${plan.name}”？`)
     // 发起删除
-    await PerformancePlanApi.deletePerformancePlan(plan.id!)
+    await deletePerformancePlan(plan.id!)
     message.success(t('common.delSuccess'))
     await refresh()
   } catch {}

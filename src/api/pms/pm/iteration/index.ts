@@ -87,7 +87,7 @@ export interface PmsIterationOverviewRespVO {
 
 /** 查询项目迭代分页 */
 export const getIterationPage = async (params: PmsIterationPageReqVO) => {
-  return await request.get<PageResult<PmsIterationRespVO[]>>({
+  return await request.get<PageResult<PmsIterationRespVO>>({
     url: '/pms/pm/iteration/page',
     params
   })

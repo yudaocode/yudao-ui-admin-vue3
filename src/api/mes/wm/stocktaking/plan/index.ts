@@ -45,7 +45,7 @@ export const updateStockTakingPlanStatus = async (id: number, status: number) =>
 
 /** 查询盘点方案分页 */
 export const getStockTakingPlanPage = async (params: MesWmStockTakingPlanPageReqVO) => {
-  return await request.get<PageResult<MesWmStockTakingPlanRespVO[]>>({
+  return await request.get<PageResult<MesWmStockTakingPlanRespVO>>({
     url: '/mes/wm/stocktaking-plan/page',
     params
   })

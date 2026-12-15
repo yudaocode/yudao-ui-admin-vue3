@@ -43,7 +43,8 @@
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
 import { OaAnnouncementDetail } from '@/views/oa/announcement/list/components'
-import * as AnnouncementApi from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 
@@ -52,7 +53,7 @@ defineOptions({ name: 'OaHomeAnnouncement' })
 const { push } = useRouter()
 const loading = ref(false) // 区块加载中
 const loadError = ref(false)
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([])
+const list = ref<OaAnnouncementRespVO[]>([])
 
 const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
 
@@ -70,9 +71,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    list.value = (
-      await AnnouncementApi.getReceivedAnnouncementPage({ pageNo: 1, pageSize: 5 })
-    ).list
+    list.value = (await getReceivedAnnouncementPage({ pageNo: 1, pageSize: 5 })).list
   } catch {
     loadError.value = true
   } finally {

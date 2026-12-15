@@ -105,8 +105,9 @@
 import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as DiscussionApi from '@/api/oa/discussion'
-import * as DiscussionVoteApi from '@/api/oa/discussion/vote'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
+import type { OaVoteOptionRespVO } from '@/api/oa/discussion/vote'
 
 defineOptions({ name: 'OaDiscussionForm' })
 
@@ -117,7 +118,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const isUpdate = ref(false) // 是否修改
-const formData = ref<DiscussionApi.OaDiscussionVO>(createDefaultFormData()) // 表单数据
+const formData = ref<OaDiscussionRespVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '讨论类型不能为空', trigger: 'change' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -137,7 +138,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await DiscussionApi.getDiscussion(id)
+      formData.value = await getDiscussion(id)
     } finally {
       formLoading.value = false
     }
@@ -182,7 +183,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data: DiscussionApi.OaDiscussionVO = {
+    const data: OaDiscussionRespVO = {
       ...formData.value,
       voteMultiple:
         formData.value.type === OA_DISCUSSION_TYPE.VOTE ? formData.value.voteMultiple : undefined,
@@ -193,10 +194,10 @@ async function submitForm() {
       voteOptions: formData.value.type === OA_DISCUSSION_TYPE.VOTE ? formData.value.voteOptions : []
     }
     if (!isUpdate.value) {
-      await DiscussionApi.createDiscussion(data)
+      await createDiscussion(data)
       message.success('发布成功')
     } else {
-      await DiscussionApi.updateDiscussion(data)
+      await updateDiscussion(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -214,21 +215,21 @@ function resetForm() {
 }
 
 /** 创建讨论默认表单数据 */
-function createDefaultFormData(): DiscussionApi.OaDiscussionVO {
+function createDefaultFormData(): OaDiscussionRespVO {
   return {
     type: OA_DISCUSSION_TYPE.DISCUSSION,
     title: '',
     content: '',
     fileUrls: [],
     voteMultiple: false,
-    voteStartTime: '',
-    voteEndTime: '',
+    voteStartTime: undefined,
+    voteEndTime: undefined,
     voteOptions: createDefaultVoteOptions()
   }
 }
 
 /** 创建默认投票选项 */
-function createDefaultVoteOptions(): DiscussionVoteApi.OaVoteOptionVO[] {
+function createDefaultVoteOptions(): OaVoteOptionRespVO[] {
   return [
     { title: '', color: '#409EFF', sort: 0 },
     { title: '', color: '#67C23A', sort: 1 }

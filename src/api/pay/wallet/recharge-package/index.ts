@@ -28,7 +28,7 @@ export interface WalletRechargePackageRespVO {
 
 /** 查询钱包充值套餐分页 */
 export async function getWalletRechargePackagePage(params: WalletRechargePackagePageReqVO) {
-  return await request.get<PageResult<WalletRechargePackageRespVO[]>>({
+  return await request.get<PageResult<WalletRechargePackageRespVO>>({
     url: '/pay/wallet-recharge-package/page',
     params
   })

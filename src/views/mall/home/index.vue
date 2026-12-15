@@ -34,8 +34,11 @@ async function loadUserCountComparison() {
 /** 初始化 */
 onMounted(async () => {
   loading.value = true
-  await Promise.all([loadOrderComparison(), loadUserCountComparison()])
-  loading.value = false
+  try {
+    await Promise.all([loadOrderComparison(), loadUserCountComparison()])
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 

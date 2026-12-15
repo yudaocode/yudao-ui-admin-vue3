@@ -73,7 +73,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as SealApplyApi from '@/api/oa/seal/apply'
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import { getSealApply } from '@/api/oa/seal/apply'
 import { formatDateTime } from '@/utils/date'
 import {
   DICT_TYPE,
@@ -87,7 +88,7 @@ defineOptions({ name: 'OaSealApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 用印申请编号，BPM 通过业务编号传入
 const route = useRoute() // 路由参数
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<SealApplyApi.SealApplyVO>({}) // 详情数据
+const detailData = ref<OaSealApplyRespVO>({}) // 详情数据
 
 /** 查询详情 */
 async function getInfo() {
@@ -97,7 +98,7 @@ async function getInfo() {
   detailLoading.value = true
   try {
     // 查询用印申请详情
-    detailData.value = await SealApplyApi.getSealApply(id)
+    detailData.value = await getSealApply(id)
   } finally {
     detailLoading.value = false
   }

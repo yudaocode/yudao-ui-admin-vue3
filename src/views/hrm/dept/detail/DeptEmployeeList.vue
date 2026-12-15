@@ -74,7 +74,8 @@
 import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { getEmployeePage } from '@/api/hrm/employee'
 
 defineOptions({ name: 'HrmDeptEmployeeList' })
 
@@ -85,7 +86,7 @@ const props = defineProps<{
 const router = useRouter() // 路由
 const loading = ref(true) // 员工列表加载中
 const total = ref(0) // 员工总数
-const list = ref<EmployeeApi.HrmEmployeeVO[]>([]) // 员工列表
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -99,7 +100,7 @@ const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 async function getList() {
   loading.value = true
   try {
-    const data = await EmployeeApi.getEmployeePage(queryParams)
+    const data = await getEmployeePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

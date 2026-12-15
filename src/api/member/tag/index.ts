@@ -46,5 +46,5 @@ export const getSimpleTagList = async () => {
 
 /** 查询会员标签分页 */
 export const getTagPage = async (params: MemberTagPageReqVO) => {
-  return await request.get<PageResult<MemberTagRespVO[]>>({ url: '/member/tag/page', params })
+  return await request.get<PageResult<MemberTagRespVO>>({ url: '/member/tag/page', params })
 }

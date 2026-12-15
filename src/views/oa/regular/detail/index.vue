@@ -52,7 +52,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as RegularApplyApi from '@/api/oa/regular'
+import type { OaRegularApplyRespVO } from '@/api/oa/regular'
+import { getRegularApply } from '@/api/oa/regular'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -61,7 +62,7 @@ defineOptions({ name: 'OaRegularApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 转正申请编号，BPM 通过业务编号传入
 const route = useRoute() // 路由参数
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<RegularApplyApi.RegularApplyVO>({}) // 详情数据
+const detailData = ref<OaRegularApplyRespVO>({}) // 详情数据
 
 /** 查询详情 */
 async function getInfo() {
@@ -69,7 +70,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await RegularApplyApi.getRegularApply(id)
+    detailData.value = await getRegularApply(id)
   } finally {
     detailLoading.value = false
   }

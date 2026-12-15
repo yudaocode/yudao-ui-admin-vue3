@@ -28,7 +28,7 @@ import {
   percentToBasisPoints
 } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
-import { getPropertyList } from '@/views/mall/product/spu/components'
+import { getPropertyList } from '@/views/mall/utils'
 
 import { SpuAndSkuList, SpuSelect } from '../../components'
 

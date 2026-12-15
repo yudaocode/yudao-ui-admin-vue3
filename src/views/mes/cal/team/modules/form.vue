@@ -78,7 +78,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesCalTeamSaveReqVO
+    const data = formData.value as MesCalTeamSaveReqVO
     if (formType.value === 'create') {
       await createTeam(data)
       message.success('新增成功')

@@ -86,7 +86,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesCalPlanShiftSaveReqVO
+    const data = formData.value as MesCalPlanShiftSaveReqVO
     if (dialogType.value === 'create') {
       await createPlanShift(data)
       message.success(t('common.createSuccess'))

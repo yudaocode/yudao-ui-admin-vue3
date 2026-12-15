@@ -35,10 +35,12 @@ import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { OperateLogRespVO } from '@/api/system/operatelog'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import { getRecruitCandidate } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
+import { getRecruitInterviewListByCandidate } from '@/api/hrm/recruit/interview'
 import RecruitCandidateForm from '@/views/hrm/recruit/candidate/RecruitCandidateForm.vue'
 import { HrmBizType } from '@/utils/constants'
 import RecruitCandidateDetailsHeader from './RecruitCandidateDetailsHeader.vue'
@@ -55,9 +57,7 @@ const { delView } = useTagsViewStore()
 const candidateId = parseId(route.params.id) as number
 const loading = ref(true)
 const activeTab = ref('detail')
-const candidate = ref<RecruitCandidateApi.HrmRecruitCandidateVO>(
-  {} as RecruitCandidateApi.HrmRecruitCandidateVO
-)
+const candidate = ref<HrmRecruitCandidateRespVO>({} as HrmRecruitCandidateRespVO)
 
 /** 关闭窗口 */
 function close() {
@@ -69,7 +69,7 @@ function close() {
 async function getCandidate() {
   loading.value = true
   try {
-    const data = await RecruitCandidateApi.getRecruitCandidate(candidateId)
+    const data = await getRecruitCandidate(candidateId)
     if (!data) {
       message.warning('招聘候选人不存在')
       close()
@@ -82,14 +82,14 @@ async function getCandidate() {
   }
 }
 
-const interviewList = ref<RecruitInterviewApi.HrmRecruitInterviewVO[]>([])
+const interviewList = ref<HrmRecruitInterviewRespVO[]>([])
 
 /** 获取面试记录 */
 async function getInterviewList() {
-  interviewList.value = await RecruitInterviewApi.getRecruitInterviewListByCandidate(candidateId)
+  interviewList.value = await getRecruitInterviewListByCandidate(candidateId)
 }
 
-const logList = ref<OperateLogRespVO[]>([])
+const logList = ref<HrmOperateLogRespVO[]>([])
 
 /** 获取操作日志 */
 async function getOperateLog() {

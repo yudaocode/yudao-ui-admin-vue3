@@ -39,7 +39,10 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import {
+  eliminateRecruitCandidate,
+  getCleanRecruitCandidateIdList
+} from '@/api/hrm/recruit/candidate'
 import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateCleanForm' })
@@ -89,10 +92,7 @@ async function submitForm() {
   // 查询并确认清理
   formLoading.value = true
   try {
-    const ids = await RecruitCandidateApi.getCleanRecruitCandidateIdList(
-      formData.statuses,
-      formData.days
-    )
+    const ids = await getCleanRecruitCandidateIdList(formData.statuses, formData.days)
     if (!ids.length) {
       message.warning('暂无可清理候选人')
       return
@@ -101,7 +101,7 @@ async function submitForm() {
     // 提交请求
     const hasSuccess = await executeBatch(
       ids.map((id) =>
-        RecruitCandidateApi.eliminateRecruitCandidate({
+        eliminateRecruitCandidate({
           id,
           eliminate: '长期未跟进',
           remark: `状态持续 ${formData.days} 天，由一键清理操作淘汰`

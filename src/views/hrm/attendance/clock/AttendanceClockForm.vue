@@ -90,7 +90,16 @@ import dayjs from 'dayjs'
 import { DICT_TYPE, HrmAttendanceClockType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import * as AttendanceClockApi from '@/api/hrm/attendance/clock'
+import type {
+  HrmAttendanceClockRespVO,
+  HrmAttendanceClockShiftRespVO
+} from '@/api/hrm/attendance/clock'
+import {
+  createAttendanceClock,
+  getAttendanceClock,
+  getAttendanceClockShift,
+  updateAttendanceClock
+} from '@/api/hrm/attendance/clock'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 /** 打卡记录表单 */
@@ -104,8 +113,8 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const shiftLoading = ref(false)
-const shiftInfo = ref<AttendanceClockApi.HrmAttendanceClockShiftVO>() // 员工当天实际班次
-const formData = ref<AttendanceClockApi.HrmAttendanceClockVO>({
+const shiftInfo = ref<HrmAttendanceClockShiftRespVO>() // 员工当天实际班次
+const formData = ref<HrmAttendanceClockRespVO>({
   id: undefined,
   employeeId: undefined,
   type: HrmAttendanceClockType.ON_DUTY,
@@ -131,7 +140,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await AttendanceClockApi.getAttendanceClock(id)
+      formData.value = await getAttendanceClock(id)
       await loadShift()
     } finally {
       formLoading.value = false
@@ -174,10 +183,10 @@ async function submitForm() {
     formData.value.attendanceTime = dayjs(attendanceTime).valueOf()
     formData.value.clockTime = clockTime.getTime()
     if (formType.value === 'create') {
-      await AttendanceClockApi.createAttendanceClock(formData.value)
+      await createAttendanceClock(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await AttendanceClockApi.updateAttendanceClock(formData.value)
+      await updateAttendanceClock(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -215,7 +224,7 @@ async function loadShift(applyDefaultTime = false) {
   }
   shiftLoading.value = true
   try {
-    shiftInfo.value = await AttendanceClockApi.getAttendanceClockShift({
+    shiftInfo.value = await getAttendanceClockShift({
       employeeId: formData.value.employeeId,
       attendanceTime: formatDate(formData.value.attendanceTime, 'YYYY-MM-DD HH:mm:ss')
     })

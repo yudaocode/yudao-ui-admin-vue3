@@ -17,9 +17,12 @@ const loading = ref(false)
 // 查询文章列表
 const queryArticleList = async (title?: string) => {
   loading.value = true
-  const { list } = await getArticlePage({ title, pageSize: 10 })
-  articles.value = list
-  loading.value = false
+  try {
+    const { list } = await getArticlePage({ title, pageSize: 10 })
+    articles.value = list
+  } finally {
+    loading.value = false
+  }
 }
 
 // 初始化

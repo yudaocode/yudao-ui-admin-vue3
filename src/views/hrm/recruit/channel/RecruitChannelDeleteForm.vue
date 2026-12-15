@@ -32,7 +32,8 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import * as RecruitChannelApi from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
 import type { FormInstance, FormRules } from 'element-plus'
 import { RecruitChannelSelect } from './components'
 
@@ -54,7 +55,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-function open(channel: RecruitChannelApi.HrmRecruitChannelVO) {
+function open(channel: HrmRecruitChannelRespVO) {
   if (!channel.id) {
     return
   }
@@ -80,7 +81,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await RecruitChannelApi.deleteRecruitChannel({
+    await deleteRecruitChannel({
       id: formData.value.id,
       transferChannelId: formData.value.transferChannelId
     })

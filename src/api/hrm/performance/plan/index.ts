@@ -40,7 +40,7 @@ export interface PerformanceResultConfigVO {
 }
 
 // 绩效计划 VO
-export interface PerformancePlanVO {
+export interface HrmPerformancePlanRespVO {
   id?: number // 绩效计划编号
   name: string // 计划名称
   cycleType?: number // 考核周期类型
@@ -81,13 +81,42 @@ export interface PerformancePlanVO {
   createTime?: Date // 创建时间
 }
 
+// HRM 绩效计划保存 Request VO
+export interface HrmPerformancePlanSaveReqVO {
+  id?: number // 绩效计划编号
+  name: string // 计划名称
+  cycleType?: number // 考核周期类型
+  cycle?: string // 考核周期
+  quarter?: number // 季度
+  startTime?: Date | number // 开始时间
+  endTime?: Date | number // 结束时间
+  description?: string // 考核说明
+  scopes?: PerformanceScopeVO[] // 考评范围列表
+  assessmentTemplateId?: number // 考核模板编号
+  assessmentConfig?: AssessmentConfigVO // 考核配置快照
+  resultTemplateId?: number // 结果模板编号
+  resultConfig?: PerformanceResultConfigVO // 结果配置快照
+  quotaSettingType?: number // 指标制定方式
+  targetConfirmation?: boolean // 是否开启目标确认
+  targetConfirmationStage?: PerformanceHandlerStageVO // 目标确认节点
+  reviewStages?: PerformanceReviewStageVO[] // 评分阶段列表
+  resultAudit?: boolean // 是否开启结果审核
+  resultAuditStages?: PerformanceHandlerStageVO[] // 结果审核节点列表
+  resultConfirmation?: boolean // 是否开启结果确认
+  appealStages?: PerformanceHandlerStageVO[] // 申诉确认节点列表
+  appealTimeoutDays?: number // 申诉超期天数
+  appealTimeoutAction?: number // 申诉超期处理动作
+  syncToSalary?: boolean // 是否同步薪资
+  paidForMonth?: string // 计薪月份
+}
+
 // 创建绩效计划
-export const createPerformancePlan = async (data: PerformancePlanVO) => {
+export const createPerformancePlan = async (data: HrmPerformancePlanSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/performance/plan/create', data })
 }
 
 // 修改绩效计划
-export const updatePerformancePlan = async (data: PerformancePlanVO) => {
+export const updatePerformancePlan = async (data: HrmPerformancePlanSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/performance/plan/update', data })
 }
 
@@ -98,12 +127,12 @@ export const deletePerformancePlan = async (id: number) => {
 
 // 获得绩效计划详情
 export const getPerformancePlan = async (id: number) => {
-  return await request.get<PerformancePlanVO>({ url: '/hrm/performance/plan/get?id=' + id })
+  return await request.get<HrmPerformancePlanRespVO>({ url: '/hrm/performance/plan/get?id=' + id })
 }
 
 // 获得绩效计划分页
 export const getPerformancePlanPage = async (params: PageParam) => {
-  return await request.get<PageResult<PerformancePlanVO[]>>({
+  return await request.get<PageResult<HrmPerformancePlanRespVO>>({
     url: '/hrm/performance/plan/page',
     params
   })

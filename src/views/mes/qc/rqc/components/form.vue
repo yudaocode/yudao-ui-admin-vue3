@@ -116,7 +116,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesQcRqcSaveReqVO
+    const data = formData.value as MesQcRqcSaveReqVO
     if (formType.value === 'create') {
       const res = await createRqc(data)
       message.success(t('common.createSuccess'))
@@ -143,7 +143,7 @@ async function handleFinish() {
     await message.confirm('是否完成退货检验单编制？【完成后将不能更改】')
     formLoading.value = true
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesQcRqcSaveReqVO
+      const data = formData.value as MesQcRqcSaveReqVO
       await updateRqc(data)
     }
     await finishRqc(formData.value.id!)

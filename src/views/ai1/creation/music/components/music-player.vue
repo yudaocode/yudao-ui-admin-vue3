@@ -3,7 +3,8 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { playMusic } from '@/api/ai1/creation/music'
-import { formatMusicDuration, getMusicTitle } from '@/views/ai1/utils'
+import { formatSeconds } from '@/utils/date'
+import { getMusicTitle } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiMusicPlayer' })
 
@@ -189,7 +190,7 @@ onDeactivated(() => audioRef.value?.pause())
     <!-- 进度 -->
     <div class="min-w-0 flex flex-1 items-center gap-10px">
       <span class="w-44px text-right text-12px text-[var(--el-text-color-secondary)]">
-        {{ formatMusicDuration(currentTime) }}
+        {{ formatSeconds(currentTime) }}
       </span>
       <el-slider
         v-model="sliderValue"
@@ -201,7 +202,7 @@ onDeactivated(() => audioRef.value?.pause())
         @change="handleSeek"
       />
       <span class="w-44px text-12px text-[var(--el-text-color-secondary)]">
-        {{ formatMusicDuration(duration || current?.duration) }}
+        {{ formatSeconds(duration || current?.duration) }}
       </span>
     </div>
 

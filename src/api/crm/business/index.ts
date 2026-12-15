@@ -84,12 +84,12 @@ export interface CrmBusinessUpdateStatusReqVO {
 
 /** 查询商机分页 */
 export const getBusinessPage = async (params: CrmBusinessPageReqVO) => {
-  return await request.get<PageResult<CrmBusinessRespVO[]>>({ url: `/crm/business/page`, params })
+  return await request.get<PageResult<CrmBusinessRespVO>>({ url: `/crm/business/page`, params })
 }
 
 /** 查询指定客户的商机分页 */
 export const getBusinessPageByCustomer = async (params: CrmBusinessPageReqVO) => {
-  return await request.get<PageResult<CrmBusinessRespVO[]>>({
+  return await request.get<PageResult<CrmBusinessRespVO>>({
     url: `/crm/business/page-by-customer`,
     params
   })
@@ -132,7 +132,7 @@ export const exportBusiness = async (params: CrmBusinessPageReqVO) => {
 
 /** 查询指定联系人的商机分页 */
 export const getBusinessPageByContact = async (params: CrmBusinessPageReqVO) => {
-  return await request.get<PageResult<CrmBusinessRespVO[]>>({
+  return await request.get<PageResult<CrmBusinessRespVO>>({
     url: `/crm/business/page-by-contact`,
     params
   })

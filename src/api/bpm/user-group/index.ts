@@ -55,7 +55,7 @@ export const getUserGroup = async (id: number) => {
 
 /** 查询用户组分页 */
 export const getUserGroupPage = async (params: BpmUserGroupPageReqVO) => {
-  return await request.get<PageResult<BpmUserGroupRespVO[]>>({
+  return await request.get<PageResult<BpmUserGroupRespVO>>({
     url: '/bpm/user-group/page',
     params
   })

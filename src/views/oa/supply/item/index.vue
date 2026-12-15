@@ -192,7 +192,8 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as SupplyItemApi from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { deleteSupplyItem, getSupplyItemPage } from '@/api/oa/supply/item'
 import OaSupplyItemForm from './OaSupplyItemForm.vue'
 import OaSupplyStockForm from './OaSupplyStockForm.vue'
 
@@ -201,7 +202,7 @@ defineOptions({ name: 'OaSupplyItem' })
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表加载中
-const list = ref<SupplyItemApi.SupplyItemVO[]>([]) // 列表数据
+const list = ref<OaSupplyItemRespVO[]>([]) // 列表数据
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -220,7 +221,7 @@ const stockFormRef = ref() // 入库表单
 async function getList() {
   loading.value = true
   try {
-    const data = await SupplyItemApi.getSupplyItemPage(queryParams)
+    const data = await getSupplyItemPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -251,7 +252,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SupplyItemApi.deleteSupplyItem(id)
+    await deleteSupplyItem(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

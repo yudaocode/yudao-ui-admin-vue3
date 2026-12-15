@@ -38,7 +38,7 @@ async function handleRefresh() {
   loading.value = true
   try {
     queryParams.userIds = userId
-    const data = await getCouponPage(queryParams as unknown as CouponPageReqVO)
+    const data = await getCouponPage(queryParams as CouponPageReqVO)
     list.value = data.list
     total.value = data.total
   } finally {

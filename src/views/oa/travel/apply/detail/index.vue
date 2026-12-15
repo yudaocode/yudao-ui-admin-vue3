@@ -73,7 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import * as TravelApi from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { getTravelApply } from '@/api/oa/travel/apply'
 import { AreaCascader } from '@/views/system/area/components'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -82,7 +83,7 @@ defineOptions({ name: 'OaTravelApplyDetail' })
 
 const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
 const loading = ref(false)
-const detail = ref<TravelApi.TravelApplyVO>({ items: [], fileUrls: [] })
+const detail = ref<OaTravelApplyRespVO>({ items: [], fileUrls: [] })
 
 /** 查询详情 */
 async function getInfo() {
@@ -90,7 +91,7 @@ async function getInfo() {
   if (!props.id) return
   loading.value = true
   try {
-    detail.value = await TravelApi.getTravelApply(props.id as number)
+    detail.value = await getTravelApply(props.id as number)
   } finally {
     loading.value = false
   }

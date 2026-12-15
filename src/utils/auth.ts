@@ -97,7 +97,7 @@ export const getTenantId = () => {
   return wsCache.get(CACHE_KEY.TenantId)
 }
 
-export const setTenantId = (tenantId: number) => {
+export const setTenantId = (tenantId: number | null) => {
   wsCache.set(CACHE_KEY.TenantId, tenantId)
 }
 

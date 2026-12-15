@@ -81,7 +81,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesDvCheckPlanSaveReqVO
+    const data = formData.value as MesDvCheckPlanSaveReqVO
     if (formType.value === 'create') {
       await createCheckPlan(data)
       message.success(t('common.createSuccess'))

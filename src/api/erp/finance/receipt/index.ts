@@ -71,7 +71,7 @@ export interface ErpFinanceReceiptItemSaveReqVO {
 
 /** 查询收款单分页 */
 export const getFinanceReceiptPage = async (params: ErpFinanceReceiptPageReqVO) => {
-  return await request.get<PageResult<ErpFinanceReceiptRespVO[]>>({ url: `/erp/finance-receipt/page`, params })
+  return await request.get<PageResult<ErpFinanceReceiptRespVO>>({ url: `/erp/finance-receipt/page`, params })
 }
 
 /** 查询收款单 */

@@ -36,13 +36,14 @@ import { parseId } from '@/utils'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as AttendanceLeaveApi from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
 
 defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' })
 
 const props = defineProps<{ id: string }>() // 组件属性
 const loading = ref(false) // 加载中
-const leave = ref<AttendanceLeaveApi.HrmAttendanceLeaveVO>() // 请假详情
+const leave = ref<HrmAttendanceLeaveRespVO>() // 请假详情
 
 /** 获取请假详情 */
 async function getLeave() {
@@ -52,7 +53,7 @@ async function getLeave() {
   }
   loading.value = true
   try {
-    leave.value = await AttendanceLeaveApi.getAttendanceLeave(id)
+    leave.value = await getAttendanceLeave(id)
   } finally {
     loading.value = false
   }

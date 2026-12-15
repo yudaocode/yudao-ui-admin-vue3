@@ -160,7 +160,8 @@
 </template>
 
 <script setup lang="ts">
-import * as SealApplyApi from '@/api/oa/seal/apply'
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
 import { OaSealSelect } from '@/views/oa/seal/components'
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@/utils/constants'
@@ -175,7 +176,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<SealApplyApi.SealApplyVO>({ fileUrls: [] })
+const formData = ref<OaSealApplyRespVO>({ fileUrls: [] })
 const formRules = reactive<FormRules>({
   sealId: [{ required: true, message: '印章不能为空', trigger: 'change' }],
   reason: [{ required: true, message: '用印事由不能为空', trigger: 'blur' }],
@@ -197,7 +198,7 @@ async function open(type: string, id?: number) {
   try {
     // 修改时，设置数据
     if (id) {
-      formData.value = await SealApplyApi.getSealApply(id)
+      formData.value = await getSealApply(id)
     }
   } finally {
     formLoading.value = false
@@ -215,10 +216,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      formData.value.id = await SealApplyApi.createSealApply(formData.value)
+      formData.value.id = await createSealApply(formData.value)
       formType.value = 'update'
     } else {
-      await SealApplyApi.updateSealApply(formData.value)
+      await updateSealApply(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

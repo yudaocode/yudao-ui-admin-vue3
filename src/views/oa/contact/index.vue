@@ -311,8 +311,19 @@
 import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@/utils/constants'
 import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as ContactApi from '@/api/oa/contact'
-import * as ContactCategoryApi from '@/api/oa/contact/category'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import {
+  deleteContact,
+  deleteReceivedContact,
+  getContact,
+  getMyContactPage,
+  getReceivedContactPage,
+  getSharedContactPage,
+  handleContactShare,
+  shareContact
+} from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import { getContactCategoryList } from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaContactForm from './OaContactForm.vue'
@@ -327,10 +338,10 @@ const alphabetOptions = [
 const message = useMessage()
 const currentUserId = useUserStore().getUser.id
 const loading = ref(true)
-const list = ref<ContactApi.OaContactVO[]>([])
+const list = ref<OaContactRespVO[]>([])
 const total = ref(0)
 const activeCategory = ref('all') // 左侧当前选中的分类
-const categoryList = ref<ContactCategoryApi.OaContactCategoryVO[]>([])
+const categoryList = ref<OaContactCategoryRespVO[]>([])
 const categoryDialogRef = ref<InstanceType<typeof OaContactCategoryList>>()
 const detailRef = ref<InstanceType<typeof OaContactDetail>>()
 const formRef = ref<InstanceType<typeof OaContactForm>>()
@@ -364,10 +375,10 @@ async function getList() {
   try {
     const getPage =
       activeScene.value === OA_CONTACT_SCENE_TYPE.MINE
-        ? ContactApi.getMyContactPage
+        ? getMyContactPage
         : activeScene.value === OA_CONTACT_SCENE_TYPE.RECEIVED
-          ? ContactApi.getReceivedContactPage
-          : ContactApi.getSharedContactPage
+          ? getReceivedContactPage
+          : getSharedContactPage
     const data = await getPage(queryParams)
     list.value = data.list
     total.value = data.total
@@ -378,7 +389,7 @@ async function getList() {
 
 /** 查询联系人分类列表 */
 async function getCategoryList() {
-  categoryList.value = await ContactCategoryApi.getContactCategoryList()
+  categoryList.value = await getContactCategoryList()
 }
 
 /** 联系人分类变更操作 */
@@ -423,7 +434,7 @@ function resetQuery() {
 }
 
 /** 判断是否为联系人创建人 */
-function isContactOwner(contact: ContactApi.OaContactVO) {
+function isContactOwner(contact: OaContactRespVO) {
   return contact.ownerUserId === currentUserId
 }
 
@@ -441,9 +452,9 @@ async function handleDelete(id: number, received: boolean) {
     )
     // 发起删除
     if (received) {
-      await ContactApi.deleteReceivedContact(id)
+      await deleteReceivedContact(id)
     } else {
-      await ContactApi.deleteContact(id)
+      await deleteContact(id)
     }
     message.success('删除成功')
     // 刷新列表
@@ -452,7 +463,7 @@ async function handleDelete(id: number, received: boolean) {
 }
 
 /** 打开共享表单 */
-async function openShareForm(contact: ContactApi.OaContactVO) {
+async function openShareForm(contact: OaContactRespVO) {
   shareContactId.value = contact.id
   shareUserIds.value = []
   sharedUserIds.value = []
@@ -460,7 +471,7 @@ async function openShareForm(contact: ContactApi.OaContactVO) {
   shareLoading.value = true
   try {
     // 查询最新共享关系，回显已有接收人，避免使用列表中的旧数据
-    const detail = await ContactApi.getContact(contact.id!)
+    const detail = await getContact(contact.id!)
     sharedUserIds.value = (detail.shares || []).map((share) => share.userId)
     shareUserIds.value = [...sharedUserIds.value]
   } catch {
@@ -476,7 +487,7 @@ async function submitShare() {
   // 提交共享请求
   shareLoading.value = true
   try {
-    await ContactApi.shareContact(shareContactId.value, shareUserIds.value)
+    await shareContact(shareContactId.value, shareUserIds.value)
     message.success('共享成功')
     shareDialogVisible.value = false
     await getList()
@@ -486,7 +497,7 @@ async function submitShare() {
 }
 
 /** 打开共享处理表单 */
-function openHandleForm(contact: ContactApi.OaContactVO) {
+function openHandleForm(contact: OaContactRespVO) {
   handleContactId.value = contact.id
   handleCategoryId.value = contact.sharedCategoryId
   handleDialogTitle.value = contact.handleStatus ? '移动联系人分类' : '处理共享联系人'
@@ -499,7 +510,7 @@ async function submitHandle() {
   // 提交共享处理请求
   handleLoading.value = true
   try {
-    await ContactApi.handleContactShare(handleContactId.value, handleCategoryId.value)
+    await handleContactShare(handleContactId.value, handleCategoryId.value)
     message.success('处理成功')
     handleDialogVisible.value = false
     await getCategoryList()

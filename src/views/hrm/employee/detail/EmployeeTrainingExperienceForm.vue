@@ -70,7 +70,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as TrainingExperienceApi from '@/api/hrm/employee/training-experience'
+import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
+import {
+  createEmployeeTrainingExperience,
+  updateEmployeeTrainingExperience
+} from '@/api/hrm/employee/training-experience'
 
 defineOptions({ name: 'HrmEmployeeTrainingExperienceForm' })
 
@@ -78,7 +82,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<TrainingExperienceApi.HrmEmployeeTrainingExperienceVO>({}) // 表单数据
+const formData = ref<HrmEmployeeTrainingExperienceRespVO>({}) // 表单数据
 const formRules = reactive<FormRules>({
   course: [{ required: true, message: '培训课程不能为空', trigger: 'blur' }],
   startTime: [
@@ -118,7 +122,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 const dialogTitle = computed(() => (formData.value.id ? '修改培训经历' : '新增培训经历')) // 弹窗的标题
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: TrainingExperienceApi.HrmEmployeeTrainingExperienceVO) {
+function open(employeeId: number, row?: HrmEmployeeTrainingExperienceRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置表单数据
@@ -144,9 +148,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await TrainingExperienceApi.updateEmployeeTrainingExperience(formData.value)
+      await updateEmployeeTrainingExperience(formData.value)
     } else {
-      await TrainingExperienceApi.createEmployeeTrainingExperience(formData.value)
+      await createEmployeeTrainingExperience(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

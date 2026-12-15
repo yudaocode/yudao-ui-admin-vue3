@@ -70,15 +70,15 @@
 
 <script lang="ts" setup>
 import dayjs from 'dayjs'
-import type { HrmPortalEmployeeVO } from '@/api/hrm/portal/employee'
-import type { SalarySlipUnreadSummaryVO } from '@/api/hrm/portal/salary/slip'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
 import { formatHrmDate } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalEmployeeSurvey' })
 
 const props = defineProps<{
-  employee?: HrmPortalEmployeeVO
-  salarySlipSummary?: SalarySlipUnreadSummaryVO
+  employee?: HrmPortalEmployeeRespVO
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
 }>()
 
 const router = useRouter() // 路由

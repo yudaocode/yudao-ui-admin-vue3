@@ -58,7 +58,7 @@ export const getForm = async (id: number) => {
 
 /** 查询动态表单分页 */
 export const getFormPage = async (params: BpmFormPageReqVO) => {
-  return await request.get<PageResult<BpmFormRespVO[]>>({
+  return await request.get<PageResult<BpmFormRespVO>>({
     url: '/bpm/form/page',
     params
   })

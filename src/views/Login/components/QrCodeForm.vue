@@ -26,7 +26,7 @@
 </template>
 <script lang="ts" setup>
 import logoImg from '@/assets/imgs/logo.png'
-import * as LoginApi from '@/api/login'
+import { createQrcode as createQrcodeApi, pollQrcode } from '@/api/login'
 import { AuthQrcodeStatusEnum } from '@/utils/constants'
 import type { AuthQrcodeCreateRespVO } from '@/api/login'
 import { setToken } from '@/utils/auth'
@@ -65,14 +65,14 @@ const createQrcode = async () => {
   error.value = ''
   loading.value = true
   try {
-    const ticket = await LoginApi.createQrcode()
+    const ticket = await createQrcodeApi()
     if (stopped) return
     qrcode.value = ticket
     loading.value = false
 
     const poll = async () => {
       try {
-        const result = await LoginApi.pollQrcode({
+        const result = await pollQrcode({
           qrcodeId: ticket.qrcodeId,
           secret: ticket.secret
         })

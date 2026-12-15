@@ -172,9 +172,6 @@ async function handleSubmit() {
     // 关闭抽屉并触发成功事件
     drawerVisible.value = false
     emit('success')
-  } catch (error) {
-    console.error('保存失败:', error)
-    ElMessage.error(formData.value.id ? '更新失败' : '创建失败')
   } finally {
     submitLoading.value = false
   }

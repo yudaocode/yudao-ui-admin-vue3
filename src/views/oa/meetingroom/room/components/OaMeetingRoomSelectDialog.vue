@@ -87,8 +87,8 @@
 </template>
 
 <script setup lang="ts">
-import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
-import type { MeetingRoomVO } from '@/api/oa/meetingroom/room'
+import { getBookableMeetingRoomPage } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import OaMeetingRoomScheduleDialog from './OaMeetingRoomScheduleDialog.vue'
@@ -98,10 +98,10 @@ defineOptions({ name: 'OaMeetingRoomSelectDialog' })
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<MeetingRoomVO[]>([]) // 列表的数据
+const list = ref<OaMeetingRoomRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总条数
 const selectedId = ref<number>() // 当前选中会议室
-const selectedRoom = ref<MeetingRoomVO>() // 已选会议室，翻页时保留
+const selectedRoom = ref<OaMeetingRoomRespVO>() // 已选会议室，翻页时保留
 const scheduleRef = ref() // 预定信息弹窗引用
 const queryParams = reactive({
   name: '',
@@ -127,7 +127,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getList() {
   loading.value = true
   try {
-    const data = await MeetingRoomApi.getBookableMeetingRoomPage(queryParams)
+    const data = await getBookableMeetingRoomPage(queryParams)
     list.value = data.list
     total.value = data.total
     const room = list.value.find((item) => item.id === selectedId.value)
@@ -152,12 +152,12 @@ function resetQuery() {
 }
 
 /** 选中会议室 */
-function handleSelect(room: MeetingRoomVO) {
+function handleSelect(room: OaMeetingRoomRespVO) {
   selectedId.value = room.id
   selectedRoom.value = room
 }
 
-const emit = defineEmits<{ select: [room: MeetingRoomVO] }>() // 选择成功回调
+const emit = defineEmits<{ select: [room: OaMeetingRoomRespVO] }>() // 选择成功回调
 
 /** 确认选择 */
 function submitForm() {

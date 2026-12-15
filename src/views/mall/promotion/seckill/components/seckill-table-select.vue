@@ -8,7 +8,7 @@ import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-act
 import { formatFenToYuan, fenToYuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
+import { formatDateRangeText, dateTimeColumnFormatter } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 
 type SeckillActivityVO = Required<SeckillActivityRespVO>
@@ -274,8 +274,7 @@ onMounted(async () => {
         <el-table-column label="活动名称" prop="name" min-width="140" />
         <el-table-column label="活动时间" min-width="210">
           <template #default="scope">
-            {{ formatDate(scope.row.startTime, 'YYYY-MM-DD') }}
-            ~ {{ formatDate(scope.row.endTime, 'YYYY-MM-DD') }}
+            {{ formatDateRangeText(scope.row.startTime, scope.row.endTime) }}
           </template>
         </el-table-column>
         <el-table-column label="商品图片" prop="spuName" min-width="80">

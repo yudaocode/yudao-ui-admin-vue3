@@ -2,7 +2,7 @@ import request from '@/config/axios'
 import type { SalaryOptionValueVO } from '../../config/option'
 
 // 员工月度工资 VO
-export interface SalaryMonthEmployeeRecordVO {
+export interface HrmSalaryMonthEmployeeRecordRespVO {
   id?: number // 员工月度工资记录编号
   monthRecordId?: number // 月度工资表编号
   employeeId?: number // 员工编号
@@ -23,6 +23,12 @@ export interface SalaryMonthEmployeeRecordVO {
   optionValues?: SalaryOptionValueVO[] // 工资项值
 }
 
+// HRM 员工工资项修改 Request VO
+export interface HrmSalaryMonthEmployeeRecordUpdateReqVO {
+  id?: number // 员工月度工资记录编号
+  optionValues?: SalaryOptionValueVO[] // 工资项值
+}
+
 // 绩效系数查询 Request VO
 export interface PerformanceCoefficientReqVO {
   year: number // 年份
@@ -31,7 +37,9 @@ export interface PerformanceCoefficientReqVO {
 }
 
 // 批量修改员工月度工资
-export const updateSalaryMonthEmployeeRecordList = async (data: SalaryMonthEmployeeRecordVO[]) => {
+export const updateSalaryMonthEmployeeRecordList = async (
+  data: HrmSalaryMonthEmployeeRecordUpdateReqVO[]
+) => {
   return await request.put<boolean>({
     url: '/hrm/salary/month-employee-record/update-list',
     data
@@ -40,7 +48,7 @@ export const updateSalaryMonthEmployeeRecordList = async (data: SalaryMonthEmplo
 
 // 获得员工月度工资分页
 export const getSalaryMonthEmployeeRecordPage = async (params: PageParam) => {
-  return await request.get<PageResult<SalaryMonthEmployeeRecordVO[]>>({
+  return await request.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>({
     url: '/hrm/salary/month-employee-record/page',
     params
   })
@@ -48,7 +56,7 @@ export const getSalaryMonthEmployeeRecordPage = async (params: PageParam) => {
 
 // 获得指定员工的月度工资分页
 export const getSalaryEmployeeMonthRecordPage = async (params: PageParam) => {
-  return await request.get<PageResult<SalaryMonthEmployeeRecordVO[]>>({
+  return await request.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>({
     url: '/hrm/salary/month-employee-record/employee-page',
     params
   })
@@ -65,7 +73,7 @@ export const getSalaryMonthEmployeeRecordList = async (params: {
   employeeChangeType?: number
   salarySlipSent?: boolean
 }) => {
-  return await request.get<SalaryMonthEmployeeRecordVO[]>({
+  return await request.get<HrmSalaryMonthEmployeeRecordRespVO[]>({
     url: '/hrm/salary/month-employee-record/list',
     params
   })

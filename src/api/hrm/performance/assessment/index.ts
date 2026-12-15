@@ -1,13 +1,13 @@
 import request from '@/config/axios'
 
 // 绩效归档计划精简 VO
-export interface PerformanceArchivePlanVO {
+export interface HrmPerformancePlanRespVO {
   id: number // 绩效计划编号
   name: string // 绩效计划名称
 }
 
 // 员工绩效考核指标评分 VO
-export interface PerformanceAssessmentQuotaScoreVO {
+export interface HrmPerformanceAssessmentQuotaScoreRespVO {
   id?: number // 评分编号
   assessmentStageId?: number // 考核阶段编号
   assessmentQuotaId?: number // 考核指标编号
@@ -16,7 +16,7 @@ export interface PerformanceAssessmentQuotaScoreVO {
 }
 
 // 员工绩效考核阶段 VO
-export interface PerformanceAssessmentStageVO {
+export interface HrmPerformanceAssessmentStageRespVO {
   id?: number // 考核阶段编号
   assessmentId?: number // 员工绩效考核编号
   type?: number // 业务阶段类型
@@ -40,11 +40,11 @@ export interface PerformanceAssessmentStageVO {
   canHandle?: boolean // 是否可处理
   canScore?: boolean // 是否可评分
   actualValueEditable?: boolean // 是否可录入完成率指标实际值
-  quotaScoreList?: PerformanceAssessmentQuotaScoreVO[] // 指标评分列表
+  quotaScoreList?: HrmPerformanceAssessmentQuotaScoreRespVO[] // 指标评分列表
 }
 
 // 员工绩效考核指标 VO
-export interface PerformanceAssessmentQuotaVO {
+export interface HrmPerformanceAssessmentQuotaRespVO {
   id?: number // 考核指标编号
   assessmentId?: number // 员工绩效考核编号
   dimensionId?: number // 考核维度编号
@@ -67,7 +67,7 @@ export interface PerformanceAssessmentQuotaVO {
 }
 
 // 员工绩效考核维度 VO
-export interface PerformanceAssessmentDimensionVO {
+export interface HrmPerformanceAssessmentDimensionRespVO {
   id?: number // 考核维度编号
   assessmentId?: number // 员工绩效考核编号
   name?: string // 维度名称
@@ -79,7 +79,7 @@ export interface PerformanceAssessmentDimensionVO {
 }
 
 // 员工绩效考核 VO
-export interface PerformanceAssessmentVO {
+export interface HrmPerformanceAssessmentRespVO {
   id?: number // 员工绩效考核编号
   planId?: number // 绩效计划编号
   name?: string // 绩效计划名称
@@ -125,17 +125,17 @@ export interface PerformanceAssessmentVO {
   appealTime?: Date // 申诉完成时间
   appealComment?: string // 申诉审批意见
   archiveTime?: Date // 归档时间
-  dimensions?: PerformanceAssessmentDimensionVO[] // 指标维度列表
-  quotas?: PerformanceAssessmentQuotaVO[] // 指标列表
-  reviewStages?: PerformanceAssessmentStageVO[] // 评分阶段列表
-  currentReviewStage?: PerformanceAssessmentStageVO // 当前评分阶段
-  stages?: PerformanceAssessmentStageVO[] // 运行阶段列表
-  currentStage?: PerformanceAssessmentStageVO // 当前待处理阶段
+  dimensions?: HrmPerformanceAssessmentDimensionRespVO[] // 指标维度列表
+  quotas?: HrmPerformanceAssessmentQuotaRespVO[] // 指标列表
+  reviewStages?: HrmPerformanceAssessmentStageRespVO[] // 评分阶段列表
+  currentReviewStage?: HrmPerformanceAssessmentStageRespVO // 当前评分阶段
+  stages?: HrmPerformanceAssessmentStageRespVO[] // 运行阶段列表
+  currentStage?: HrmPerformanceAssessmentStageRespVO // 当前待处理阶段
   createTime?: Date // 创建时间
 }
 
 // 员工绩效档案 VO
-export interface PerformanceArchiveEmployeeVO {
+export interface HrmPerformanceArchiveEmployeeRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
   jobNumber?: string // 工号
@@ -170,7 +170,7 @@ export interface PerformanceScorePreviewVO {
   stageResultLevel?: string // 当前阶段结果等级
   cumulativeScore?: number // 当前累计得分
   cumulativeResultLevel?: string // 当前累计结果等级，全部评分阶段完成时返回
-  quotaScores?: PerformanceAssessmentQuotaScoreVO[] // 本阶段指标得分，完成率指标由后端计算
+  quotaScores?: HrmPerformanceAssessmentQuotaScoreRespVO[] // 本阶段指标得分，完成率指标由后端计算
 }
 
 // 绩效评分驳回 Request VO
@@ -181,7 +181,7 @@ export interface PerformanceReviewRejectReqVO {
 }
 
 // 绩效流程记录 VO
-export interface PerformanceProcessRecordVO {
+export interface HrmPerformanceProcessRecordRespVO {
   title?: string // 记录标题
   content?: string // 记录内容
   source?: 'ACTION' | 'BUSINESS' | 'STAGE' // 记录来源
@@ -209,7 +209,7 @@ export const removePerformancePlanEmployees = async (data: {
 
 // 获得员工绩效考核分页
 export const getPerformanceAssessmentPage = async (params: PageParam) => {
-  return await request.get<PageResult<PerformanceAssessmentVO[]>>({
+  return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/page',
     params
   })
@@ -225,14 +225,14 @@ export const getPerformancePlanUnassignedEmployeeIdList = async (planId: number)
 
 // 获得员工绩效考核详情
 export const getPerformanceAssessment = async (id: number) => {
-  return await request.get<PerformanceAssessmentVO>({
+  return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/performance/assessment/get?id=' + id
   })
 }
 
 // 获得绩效流程记录列表
 export const getPerformanceAssessmentProcessRecordList = async (id: number) => {
-  return await request.get<PerformanceProcessRecordVO[]>({
+  return await request.get<HrmPerformanceProcessRecordRespVO[]>({
     url: '/hrm/performance/assessment/process-record-list',
     params: { id }
   })
@@ -240,7 +240,7 @@ export const getPerformanceAssessmentProcessRecordList = async (id: number) => {
 
 // 获得绩效归档分页
 export const getPerformanceAssessmentArchivePage = async (params: PageParam) => {
-  return await request.get<PageResult<PerformanceAssessmentVO[]>>({
+  return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/archive-page',
     params
   })
@@ -250,7 +250,7 @@ export const getPerformanceAssessmentArchivePage = async (params: PageParam) => 
 export const getPerformanceArchiveEmployeePage = async (
   params: PageParam & { search?: string }
 ) => {
-  return await request.get<PageResult<PerformanceArchiveEmployeeVO[]>>({
+  return await request.get<PageResult<HrmPerformanceArchiveEmployeeRespVO>>({
     url: '/hrm/performance/assessment/archive-employee-page',
     params
   })
@@ -258,14 +258,14 @@ export const getPerformanceArchiveEmployeePage = async (
 
 // 获得绩效归档详情
 export const getPerformanceAssessmentArchive = async (id: number) => {
-  return await request.get<PerformanceAssessmentVO>({
+  return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/performance/assessment/archive-get?id=' + id
   })
 }
 
 // 获得绩效归档流程记录列表
 export const getPerformanceAssessmentArchiveProcessRecordList = async (id: number) => {
-  return await request.get<PerformanceProcessRecordVO[]>({
+  return await request.get<HrmPerformanceProcessRecordRespVO[]>({
     url: '/hrm/performance/assessment/archive-process-record-list',
     params: { id }
   })
@@ -273,7 +273,7 @@ export const getPerformanceAssessmentArchiveProcessRecordList = async (id: numbe
 
 // 获得绩效归档计划精简列表
 export const getPerformanceArchivePlanSimpleList = async () => {
-  return await request.get<PerformanceArchivePlanVO[]>({
+  return await request.get<HrmPerformancePlanRespVO[]>({
     url: '/hrm/performance/assessment/archive-plan-simple-list'
   })
 }

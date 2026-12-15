@@ -54,7 +54,7 @@ export const recognizeOcr = async (data: AiOcrRecognizeReqVO) => {
 
 /** 查询【我的】识别记录分页 */
 export const getOcrMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiOcrRespVO[]>>({ url: '/ai1/ocr/my-page', params })
+  return await request.get<PageResult<AiOcrRespVO>>({ url: '/ai1/ocr/my-page', params })
 }
 
 /** 查询【我的】识别记录 */
@@ -69,7 +69,7 @@ export const deleteOcrMy = async (id: number) => {
 
 /** 查询识别记录分页 */
 export const getOcrPage = async (params: AiOcrPageReqVO) => {
-  return await request.get<PageResult<AiOcrRespVO[]>>({ url: '/ai1/ocr/page', params })
+  return await request.get<PageResult<AiOcrRespVO>>({ url: '/ai1/ocr/page', params })
 }
 
 /** 查询识别记录：不存在时返回空 */

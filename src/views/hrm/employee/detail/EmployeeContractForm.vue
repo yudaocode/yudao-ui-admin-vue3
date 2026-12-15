@@ -108,7 +108,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as ContractApi from '@/api/hrm/employee/contract'
+import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
+import { createEmployeeContract, updateEmployeeContract } from '@/api/hrm/employee/contract'
 import {
   HrmEmployeeContractStatus,
   HrmEmployeeContractStatusOptions,
@@ -123,7 +124,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<ContractApi.HrmEmployeeContractVO & { fileUrls: string[] }>({ fileUrls: [] }) // 表单数据
+const formData = ref<HrmEmployeeContractRespVO & { fileUrls: string[] }>({ fileUrls: [] }) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '合同类型不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
@@ -152,7 +153,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 const dialogTitle = computed(() => (formData.value.id ? '修改合同' : '新增合同')) // 弹窗的标题
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: ContractApi.HrmEmployeeContractVO) {
+function open(employeeId: number, row?: HrmEmployeeContractRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置表单数据
@@ -187,9 +188,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await ContractApi.updateEmployeeContract(formData.value)
+      await updateEmployeeContract(formData.value)
     } else {
-      await ContractApi.createEmployeeContract(formData.value)
+      await createEmployeeContract(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

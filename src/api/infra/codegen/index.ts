@@ -164,7 +164,7 @@ export const getCodegenTableList = async (dataSourceConfigId: number) => {
 
 /** 查询表定义分页 */
 export const getCodegenTablePage = async (params: CodegenTablePageReqVO) => {
-  return await request.get<PageResult<CodegenTableRespVO[]>>({
+  return await request.get<PageResult<CodegenTableRespVO>>({
     url: '/infra/codegen/table/page',
     params
   })

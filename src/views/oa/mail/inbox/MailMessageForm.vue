@@ -80,18 +80,24 @@
 </template>
 <script setup lang="ts">
 import type { UploadUserFile } from 'element-plus'
-import * as MessageApi from '@/api/oa/mail/message'
+import type { MailMessageVO } from '@/api/oa/mail/message'
+import {
+  deleteMailMessage,
+  getMailMessageCompose,
+  saveMailMessageDraft,
+  sendMailMessage
+} from '@/api/oa/mail/message'
 import { MailAddressSelect } from '../account/components'
 
 defineOptions({ name: 'OaMailMessageForm' })
 
-const props = defineProps<{ data: MessageApi.MailMessageVO }>()
+const props = defineProps<{ data: MailMessageVO }>()
 const emit = defineEmits(['success', 'close'])
 const message = useMessage()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
 const formRef = ref()
-const formData = ref<MessageApi.MailMessageVO>({ ...props.data })
+const formData = ref<MailMessageVO>({ ...props.data })
 const wordCount = computed(() => {
   const text = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
     .textContent
@@ -128,7 +134,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const result = await MessageApi.sendMailMessage(buildFormData())
+    const result = await sendMailMessage(buildFormData())
     message.alert(result)
     // 发送操作成功的事件
     emit('success')
@@ -142,11 +148,11 @@ async function handleSaveDraft() {
   // 提交草稿并保留编号，后续保存更新同一封草稿
   formLoading.value = true
   try {
-    const draftId: number = await MessageApi.saveMailMessageDraft(buildFormData())
+    const draftId: number = await saveMailMessageDraft(buildFormData())
     formData.value.draftId = draftId
     fileList.value = []
     formData.value.attachmentParts = undefined
-    formData.value = await MessageApi.getMailMessageCompose(draftId, 'draft')
+    formData.value = await getMailMessageCompose(draftId, 'draft')
     message.success('保存成功')
   } finally {
     formLoading.value = false
@@ -160,7 +166,7 @@ async function handleDelete() {
   await message.confirm('确认将这封草稿移至已删除？')
   formLoading.value = true
   try {
-    await MessageApi.deleteMailMessage(formData.value.draftId)
+    await deleteMailMessage(formData.value.draftId)
     message.success('删除成功')
     emit('success')
   } finally {

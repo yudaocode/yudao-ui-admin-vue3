@@ -43,7 +43,11 @@
 
 <script lang="ts" setup>
 import { dateColumnFormatter } from '@/utils/date'
-import * as TrainingExperienceApi from '@/api/hrm/employee/training-experience'
+import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
+import {
+  deleteEmployeeTrainingExperience,
+  getEmployeeTrainingExperienceList
+} from '@/api/hrm/employee/training-experience'
 import EmployeeTrainingExperienceForm from './EmployeeTrainingExperienceForm.vue'
 
 defineOptions({ name: 'HrmEmployeeTrainingExperienceList' })
@@ -54,13 +58,13 @@ const props = defineProps<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<TrainingExperienceApi.HrmEmployeeTrainingExperienceVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeTrainingExperienceRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await TrainingExperienceApi.getEmployeeTrainingExperienceList(props.employeeId)
+    list.value = await getEmployeeTrainingExperienceList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -69,7 +73,7 @@ async function getList() {
 const formRef = ref<InstanceType<typeof EmployeeTrainingExperienceForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(row?: TrainingExperienceApi.HrmEmployeeTrainingExperienceVO) {
+function openForm(row?: HrmEmployeeTrainingExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -82,7 +86,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await TrainingExperienceApi.deleteEmployeeTrainingExperience(id)
+    await deleteEmployeeTrainingExperience(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

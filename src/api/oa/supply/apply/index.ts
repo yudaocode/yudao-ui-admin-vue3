@@ -1,9 +1,9 @@
 import request from '@/config/axios'
 import type { SupplyApplyItemVO } from '../issue'
 
-export interface SupplyApplyVO {
+export interface OaSupplyApplyRespVO {
   id?: number // 编号
-  applyTime?: string // 领用日期
+  applyTime?: Date | string // 领用日期
   useType?: number // 使用类型
   pickupMethod?: number // 领取方式
   reason?: string // 申请事由
@@ -20,37 +20,49 @@ export interface SupplyApplyVO {
   items?: SupplyApplyItemVO[] // 领用明细
 }
 
+// 用品领用申请新增/修改 Request VO
+export interface OaSupplyApplySaveReqVO {
+  id?: number // 编号
+  applyTime?: Date | string // 领用日期
+  useType?: number // 使用类型
+  pickupMethod?: number // 领取方式
+  reason?: string // 申请事由
+  fileUrls: string[] // 附件地址列表
+  remark?: string // 备注
+  items?: SupplyApplyItemVO[] // 领用明细
+}
+
 // 查询本人领用申请分页
 export const getSupplyApplyPage = (params: PageParam) => {
-  return request.get({ url: '/oa/supply-apply/page', params })
+  return request.get<PageResult<OaSupplyApplyRespVO>>({ url: '/oa/supply-apply/page', params })
 }
 
 // 查询领用申请详情
 export const getSupplyApply = (id: number) => {
-  return request.get({ url: '/oa/supply-apply/get', params: { id } })
+  return request.get<OaSupplyApplyRespVO>({ url: '/oa/supply-apply/get', params: { id } })
 }
 
 // 新增领用申请
-export const createSupplyApply = (data: SupplyApplyVO) => {
-  return request.post({ url: '/oa/supply-apply/create', data })
+export const createSupplyApply = (data: OaSupplyApplySaveReqVO) => {
+  return request.post<number>({ url: '/oa/supply-apply/create', data })
 }
 
 // 修改领用申请
-export const updateSupplyApply = (data: SupplyApplyVO) => {
-  return request.put({ url: '/oa/supply-apply/update', data })
+export const updateSupplyApply = (data: OaSupplyApplySaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/supply-apply/update', data })
 }
 
 // 删除领用申请
 export const deleteSupplyApply = (id: number) => {
-  return request.delete({ url: '/oa/supply-apply/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/supply-apply/delete', params: { id } })
 }
 
 // 提交领用申请
 export const submitSupplyApply = (id: number) => {
-  return request.put({ url: '/oa/supply-apply/submit', params: { id } })
+  return request.put<boolean>({ url: '/oa/supply-apply/submit', params: { id } })
 }
 
 // 取消领用申请
 export const cancelSupplyApply = (id: number) => {
-  return request.put({ url: '/oa/supply-apply/cancel', params: { id } })
+  return request.put<boolean>({ url: '/oa/supply-apply/cancel', params: { id } })
 }

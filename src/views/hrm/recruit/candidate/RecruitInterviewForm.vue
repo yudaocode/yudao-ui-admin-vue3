@@ -85,7 +85,8 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
+import { createRecruitInterview, updateRecruitInterview } from '@/api/hrm/recruit/interview'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { useBatchOperation } from '@/views/hrm/utils'
 
@@ -102,7 +103,7 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref<FormType>('create') // 表单的类型：create - 新增；update - 修改；batch - 批量新增
 const candidateIds = ref<number[]>([])
-const formData = ref<RecruitInterviewApi.HrmRecruitInterviewVO>({
+const formData = ref<HrmRecruitInterviewRespVO>({
   id: undefined,
   candidateId: 0,
   type: HrmRecruitInterviewType.VIDEO,
@@ -123,7 +124,7 @@ const formRef = ref<FormInstance>()
 function open(
   type: FormType,
   candidateIdOrIds: number | number[],
-  interview?: RecruitInterviewApi.HrmRecruitInterviewVO,
+  interview?: HrmRecruitInterviewRespVO,
   createTitle = '安排面试'
 ) {
   const isBatch = Array.isArray(candidateIdOrIds)
@@ -156,19 +157,19 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'update') {
-      await RecruitInterviewApi.updateRecruitInterview(formData.value)
+      await updateRecruitInterview(formData.value)
       message.success(t('common.updateSuccess'))
     } else if (formType.value === 'batch') {
       const hasSuccess = await executeBatch(
         candidateIds.value.map((candidateId) =>
-          RecruitInterviewApi.createRecruitInterview({ ...formData.value, candidateId })
+          createRecruitInterview({ ...formData.value, candidateId })
         )
       )
       if (!hasSuccess) {
         return
       }
     } else {
-      await RecruitInterviewApi.createRecruitInterview({
+      await createRecruitInterview({
         ...formData.value,
         candidateId: candidateIds.value[0]
       })

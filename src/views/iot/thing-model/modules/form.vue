@@ -6,6 +6,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import type {
   IotThingModelSaveReqVO,
   ThingModelEvent as IotThingModelEvent,
+  ThingModelParam as IotThingModelParam,
   ThingModelProperty as IotThingModelProperty,
   ThingModelService as IotThingModelService
 } from '@/api/iot/thing-model'
@@ -84,16 +85,16 @@ async function open(type: string, id?: number) {
       // 情况二：服务初始化
       if (isEmpty(formData.value.service)) {
         formData.value.service = {
-          inputParams: [],
-          outputParams: []
-        } as unknown as IotThingModelService
+          inputParams: [] as IotThingModelParam[],
+          outputParams: [] as IotThingModelParam[]
+        } as IotThingModelService
       } else {
         formData.value.service!.inputParams ??= []
         formData.value.service!.outputParams ??= []
       }
       // 情况三：事件初始化
       if (isEmpty(formData.value.event)) {
-        formData.value.event = { outputParams: [] } as unknown as IotThingModelEvent
+        formData.value.event = { outputParams: [] as IotThingModelParam[] } as IotThingModelEvent
       } else {
         formData.value.event!.outputParams ??= []
       }

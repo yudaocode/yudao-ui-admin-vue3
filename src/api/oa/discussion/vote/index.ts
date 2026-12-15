@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OaVoteOptionVO {
+export interface OaVoteOptionRespVO {
   id?: number // 投票选项编号
   title: string // 选项标题
   color?: string // 选项颜色
@@ -12,5 +12,8 @@ export interface OaVoteOptionVO {
 
 // 参与讨论投票
 export const voteDiscussion = (discussionId: number, optionIds: number[]) => {
-  return request.post({ url: '/oa/discussion-vote/create', data: { discussionId, optionIds } })
+  return request.post<boolean>({
+    url: '/oa/discussion-vote/create',
+    data: { discussionId, optionIds }
+  })
 }

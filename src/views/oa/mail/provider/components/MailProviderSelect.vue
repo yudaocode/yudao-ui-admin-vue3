@@ -13,7 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ProviderApi from '@/api/oa/mail/provider'
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
 
 defineOptions({ name: 'OaMailProviderSelect' })
 
@@ -26,7 +27,7 @@ const props = withDefaults(
   { disabled: false, clearable: true }
 )
 const emit = defineEmits<{ 'update:modelValue': [value: number | undefined] }>()
-const list = ref<ProviderApi.MailProviderVO[]>([]) // 启用的邮箱服务配置
+const list = ref<OaMailProviderRespVO[]>([]) // 启用的邮箱服务配置
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -34,6 +35,6 @@ const selectValue = computed({
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await ProviderApi.getSimpleMailProviderList()
+  list.value = await getSimpleMailProviderList()
 })
 </script>

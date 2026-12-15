@@ -152,10 +152,12 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as SendApi from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import { createSend, getSend, updateSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as TemplateApi from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { getTemplate } from '@/api/oa/officialdoc/template'
 import { formatDateTime } from '@/utils/date'
 import { OaOfficialDocTemplateSelect } from '../template/components'
 import { useUserStore } from '@/store/modules/user'
@@ -173,7 +175,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<SendApi.OfficialDocSendVO>({
+const formData = ref<OaOfficialDocSendRespVO>({
   year: new Date().getFullYear(),
   sequence: undefined,
   secrecyLevel: 0,
@@ -198,7 +200,7 @@ const formRules = reactive<FormRules>({
   mainDeptIds: [{ required: true, message: '主送部门不能为空', trigger: 'change' }]
 })
 const formRef = ref()
-const selectedTemplate = ref<TemplateApi.OfficialDocTemplateVO>() // 当前模板详情，用于文号和预览
+const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详情，用于文号和预览
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -210,9 +212,9 @@ async function open(type: string, id?: number) {
   try {
     // 修改时，设置数据
     if (id) {
-      formData.value = await SendApi.getSend(id)
+      formData.value = await getSend(id)
       if (formData.value.templateId) {
-        selectedTemplate.value = await TemplateApi.getTemplate(formData.value.templateId)
+        selectedTemplate.value = await getTemplate(formData.value.templateId)
       }
     }
   } finally {
@@ -233,10 +235,10 @@ async function submitForm() {
   try {
     // 1. 保存表单
     if (formType.value === 'create') {
-      formData.value.id = await SendApi.createSend(formData.value)
+      formData.value.id = await createSend(formData.value)
       formType.value = 'update'
     } else {
-      await SendApi.updateSend(formData.value)
+      await updateSend(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false
@@ -275,7 +277,7 @@ async function handleTemplateChange() {
   if (!templateId) return
   formLoading.value = true
   try {
-    const template = await TemplateApi.getTemplate(templateId)
+    const template = await getTemplate(templateId)
     selectedTemplate.value = template
     formData.value.noPrefix = template.noPrefix
   } finally {

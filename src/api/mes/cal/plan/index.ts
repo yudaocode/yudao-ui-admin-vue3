@@ -44,7 +44,7 @@ export interface MesCalPlanRespVO {
 
 /** 查询排班计划分页 */
 export const getPlanPage = async (params: MesCalPlanPageReqVO) => {
-  return await request.get<PageResult<MesCalPlanRespVO[]>>({ url: `/mes/cal/plan/page`, params })
+  return await request.get<PageResult<MesCalPlanRespVO>>({ url: `/mes/cal/plan/page`, params })
 }
 
 /** 查询排班计划 */

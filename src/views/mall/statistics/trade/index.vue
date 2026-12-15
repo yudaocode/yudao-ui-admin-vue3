@@ -88,15 +88,18 @@ const lineChartOptions = reactive<EChartsOption>({
 /** 查询交易状况 */
 async function getTradeTrendData() {
   trendLoading.value = true
-  // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
-  const times = shortcutDateRangePicker.value.times
-  if (DateUtil.isSameDay(times[0], times[1])) {
-    // 前天
-    times[0] = DateUtil.formatDateTime(dayjs(times[0]).subtract(1, 'd'))
+  try {
+    // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
+    const times = shortcutDateRangePicker.value.times
+    if (DateUtil.isSameDay(times[0], times[1])) {
+      // 前天
+      times[0] = DateUtil.formatDateTime(dayjs(times[0]).subtract(1, 'd'))
+    }
+    // 查询数据
+    await Promise.all([loadTradeStatisticsAnalyse(), loadTradeStatisticsList()])
+  } finally {
+    trendLoading.value = false
   }
-  // 查询数据
-  await Promise.all([loadTradeStatisticsAnalyse(), loadTradeStatisticsList()])
-  trendLoading.value = false
 }
 
 /** 查询交易统计 */

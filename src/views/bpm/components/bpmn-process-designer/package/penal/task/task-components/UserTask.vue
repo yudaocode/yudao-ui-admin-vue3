@@ -218,10 +218,13 @@ import {
   MULTI_LEVEL_DEPT
 } from '@/views/bpm/components/simple-process-design/consts'
 import { defaultProps, handleTree } from '@/utils/tree'
-import * as RoleApi from '@/api/system/role'
-import * as DeptApi from '@/api/system/dept'
-import * as PostApi from '@/api/system/post'
-import * as UserApi from '@/api/system/user'
+import type { RoleRespVO } from '@/api/system/role'
+import { getSimpleRoleList } from '@/api/system/role'
+import { getSimpleDeptList } from '@/api/system/dept'
+import type { PostSimpleRespVO } from '@/api/system/post'
+import { getSimplePostList } from '@/api/system/post'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import ProcessExpressionDialog from './ProcessExpressionDialog.vue'
@@ -248,10 +251,10 @@ const userTaskForm = ref<UserTaskForm>({
 const bpmnElement = ref()
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-const roleOptions = ref<RoleApi.RoleRespVO[]>([])
+const roleOptions = ref<RoleRespVO[]>([])
 const deptTreeOptions = ref()
-const postOptions = ref<PostApi.PostSimpleRespVO[]>([])
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
+const postOptions = ref<PostSimpleRespVO[]>([])
+const userOptions = ref<UserSimpleRespVO[]>([])
 const userGroupOptions = ref<BpmUserGroupRespVO[]>([])
 
 const { formFieldOptions } = useFormFieldsPermission(FieldPermissionType.READ)
@@ -455,14 +458,14 @@ watch(
 
 onMounted(async () => {
   // 获得角色列表
-  roleOptions.value = await RoleApi.getSimpleRoleList()
+  roleOptions.value = await getSimpleRoleList()
   // 获得部门列表
-  const deptOptions = await DeptApi.getSimpleDeptList()
+  const deptOptions = await getSimpleDeptList()
   deptTreeOptions.value = handleTree(deptOptions, 'id')
   // 获得岗位列表
-  postOptions.value = await PostApi.getSimplePostList()
+  postOptions.value = await getSimplePostList()
   // 获得用户列表
-  userOptions.value = await UserApi.getSimpleUserList()
+  userOptions.value = await getSimpleUserList()
   // 获得用户组列表
   userGroupOptions.value = await getSimpleUserGroupList()
 })

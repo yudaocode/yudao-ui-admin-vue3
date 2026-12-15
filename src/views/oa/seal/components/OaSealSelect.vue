@@ -22,15 +22,15 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as SealApplyApi from '@/api/oa/seal/apply'
-import type { SealVO } from '@/api/oa/seal'
+import { getSealPage } from '@/api/oa/seal/apply'
+import type { OaSealRespVO } from '@/api/oa/seal'
 
 defineOptions({ name: 'OaSealSelect' })
 
 const props = withDefaults(
   defineProps<{
     modelValue?: number
-    selectedSeal?: SealVO
+    selectedSeal?: OaSealRespVO
     disabled?: boolean
     clearable?: boolean
     placeholder?: string
@@ -46,9 +46,9 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<SealVO[]>([]) // 可申请的印章列表
+const list = ref<OaSealRespVO[]>([]) // 可申请的印章列表
 const loading = ref(false) // 列表的加载中
-const currentSeal = ref<SealVO>() // 已选印章，用于搜索结果之外的回显
+const currentSeal = ref<OaSealRespVO>() // 已选印章，用于搜索结果之外的回显
 const options = computed(() => {
   const selected = currentSeal.value
   if (
@@ -72,7 +72,7 @@ async function getList(name: string) {
   loading.value = true
   try {
     const params = { pageNo: 1, pageSize: 20, name }
-    const data = await SealApplyApi.getSealPage(params)
+    const data = await getSealPage(params)
     list.value = data.list
   } finally {
     loading.value = false

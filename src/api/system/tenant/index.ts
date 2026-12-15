@@ -40,7 +40,7 @@ export interface TenantRespVO {
 
 /** 查询租户分页 */
 export const getTenantPage = async (params: TenantPageReqVO) => {
-  return await request.get<PageResult<TenantRespVO[]>>({ url: '/system/tenant/page', params })
+  return await request.get<PageResult<TenantRespVO>>({ url: '/system/tenant/page', params })
 }
 
 /** 查询租户 */

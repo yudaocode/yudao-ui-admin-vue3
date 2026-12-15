@@ -43,7 +43,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as LeaveApplyApi from '@/api/oa/leave'
+import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
+import { getLeaveApply } from '@/api/oa/leave'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -52,7 +53,7 @@ defineOptions({ name: 'OaLeaveApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 请假申请编号，BPM 通过业务编号传入
 const route = useRoute() // 路由参数
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<LeaveApplyApi.LeaveApplyVO>({ fileUrls: [] }) // 详情数据
+const detailData = ref<OaLeaveApplyRespVO>({ fileUrls: [] }) // 详情数据
 
 /** 查询详情 */
 async function getInfo() {
@@ -60,7 +61,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await LeaveApplyApi.getLeaveApply(id)
+    detailData.value = await getLeaveApply(id)
   } finally {
     detailLoading.value = false
   }

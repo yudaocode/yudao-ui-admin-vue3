@@ -137,7 +137,8 @@
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import type { FormRules } from 'element-plus'
-import * as SupplyItemApi from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supply/item'
 import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaSupplyItemForm' })
@@ -148,7 +149,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<SupplyItemApi.SupplyItemVO>({})
+const formData = ref<OaSupplyItemRespVO>({})
 const formRules = reactive<FormRules>({
   stockQuantity: [{ required: true, message: '库存数量不能为空', trigger: 'change' }],
   minStockQuantity: [{ required: true, message: '最低库存预警不能为空', trigger: 'change' }],
@@ -171,7 +172,7 @@ async function open(type: string, id?: number, category?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SupplyItemApi.getSupplyItem(id)
+      formData.value = await getSupplyItem(id)
     } finally {
       formLoading.value = false
     }
@@ -190,10 +191,10 @@ async function submitForm() {
   try {
     const data = formData.value
     if (formType.value === 'create') {
-      await SupplyItemApi.createSupplyItem(data)
+      await createSupplyItem(data)
       message.success(t('common.createSuccess'))
     } else {
-      await SupplyItemApi.updateSupplyItem(data)
+      await updateSupplyItem(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

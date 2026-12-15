@@ -75,11 +75,7 @@ async function handleConfigPush() {
     })
 
     message.success('配置推送成功！')
-  } catch (error) {
-    if (error !== 'cancel') {
-      message.error('配置推送失败！')
-      console.error('配置推送错误:', error)
-    }
+  } catch {
   } finally {
     pushLoading.value = false
   }

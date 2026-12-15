@@ -38,7 +38,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as ContactApi from '@/api/hrm/employee/contact'
+import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
+import { createEmployeeContact, updateEmployeeContact } from '@/api/hrm/employee/contact'
 
 defineOptions({ name: 'HrmEmployeeContactForm' })
 
@@ -46,7 +47,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
-const formData = ref<ContactApi.HrmEmployeeContactVO>({}) // 表单数据
+const formData = ref<HrmEmployeeContactRespVO>({}) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '联系人不能为空', trigger: 'blur' }]
 }) // 表单校验规则
@@ -54,7 +55,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 const dialogTitle = computed(() => (formData.value.id ? '修改联系人' : '新增联系人')) // 弹窗的标题
 
 /** 打开弹窗 */
-function open(employeeId: number, row?: ContactApi.HrmEmployeeContactVO) {
+function open(employeeId: number, row?: HrmEmployeeContactRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置表单数据
@@ -80,9 +81,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formData.value.id) {
-      await ContactApi.updateEmployeeContact(formData.value)
+      await updateEmployeeContact(formData.value)
     } else {
-      await ContactApi.createEmployeeContact(formData.value)
+      await createEmployeeContact(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

@@ -65,7 +65,7 @@ export interface MpMessageRespVO {
 
 /** 查询公众号消息分页 */
 export const getMessagePage = (query: MpMessagePageReqVO) => {
-  return request.get<PageResult<MpMessageRespVO[]>>({
+  return request.get<PageResult<MpMessageRespVO>>({
     url: '/mp/message/page',
     params: query
   })

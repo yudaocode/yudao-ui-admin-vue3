@@ -88,7 +88,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesWmWarehouseSaveReqVO
+    const data = formData.value as MesWmWarehouseSaveReqVO
     if (formType.value === 'create') {
       await createWarehouse(data)
       message.success(t('common.createSuccess'))

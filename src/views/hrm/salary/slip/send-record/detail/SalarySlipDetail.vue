@@ -21,17 +21,18 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalarySlipApi from '@/api/hrm/salary/slip'
+import type { HrmSalarySlipOptionRespVO, HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
+import { getSalarySlip } from '@/api/hrm/salary/slip'
 import { formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalarySlipDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const loading = ref(false) // 详情的加载中
-const detail = ref<SalarySlipApi.SalarySlipVO>({}) // 工资条明细
+const detail = ref<HrmSalarySlipRespVO>({}) // 工资条明细
 
 /** 获得工资条项行键 */
-function getOptionRowKey(option: SalarySlipApi.SalarySlipOptionVO) {
+function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {
   return option.code !== undefined ? `option-${option.code}` : `category-${option.sort}`
 }
 
@@ -45,7 +46,7 @@ async function open(id?: number) {
   detail.value = {}
   try {
     // 获取详情数据
-    detail.value = await SalarySlipApi.getSalarySlip(id)
+    detail.value = await getSalarySlip(id)
   } finally {
     loading.value = false
   }

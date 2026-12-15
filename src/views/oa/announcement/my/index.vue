@@ -181,7 +181,12 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as AnnouncementApi from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import {
+  deleteReceivedAnnouncement,
+  forwardAnnouncement,
+  getReceivedAnnouncementPage
+} from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from '../list/components'
 
@@ -191,7 +196,7 @@ const message = useMessage()
 const { t } = useI18n()
 
 const loading = ref(true)
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([])
+const list = ref<OaAnnouncementRespVO[]>([])
 const total = ref(0)
 const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
 const queryParams = reactive({
@@ -209,7 +214,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await AnnouncementApi.getReceivedAnnouncementPage(queryParams)
+    const data = await getReceivedAnnouncementPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -230,7 +235,7 @@ function resetQuery() {
 }
 
 /** 打开公告详情 */
-function openDetail(announcement: AnnouncementApi.OaAnnouncementVO) {
+function openDetail(announcement: OaAnnouncementRespVO) {
   if (!announcement.id) return
   detailRef.value?.open(announcement.id, true)
 }
@@ -245,7 +250,7 @@ function handleRead(id: number) {
 
 const forwardingIds = ref<number[]>([]) // 正在确认或提交转发的公告编号
 /** 转发公告 */
-async function handleForward(announcement: AnnouncementApi.OaAnnouncementVO) {
+async function handleForward(announcement: OaAnnouncementRespVO) {
   if (!announcement.id || announcement.forwarded || forwardingIds.value.includes(announcement.id)) {
     return
   }
@@ -254,7 +259,7 @@ async function handleForward(announcement: AnnouncementApi.OaAnnouncementVO) {
     // 转发的二次确认
     await message.confirm('确定将该公告转发给自己的下属吗？')
     // 发起转发
-    const count = await AnnouncementApi.forwardAnnouncement(announcement.id)
+    const count = await forwardAnnouncement(announcement.id)
     // 更新当前公告的转发状态
     if (count > 0) {
       message.success(`已转发给 ${count} 位下属`)
@@ -277,7 +282,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 仅移除自己的接收关系，不影响公告和其他接收人
-    await AnnouncementApi.deleteReceivedAnnouncement(id)
+    await deleteReceivedAnnouncement(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

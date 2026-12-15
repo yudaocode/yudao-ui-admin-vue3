@@ -35,7 +35,7 @@ export interface MesDvSubjectRespVO {
 
 /** 查询点检保养项目分页 */
 export const getSubjectPage = async (params: MesDvSubjectPageReqVO) => {
-  return await request.get<PageResult<MesDvSubjectRespVO[]>>({
+  return await request.get<PageResult<MesDvSubjectRespVO>>({
     url: `/mes/dv/subject/page`,
     params
   })

@@ -39,7 +39,7 @@ export interface MesWmReturnIssueRespVO {
 
 /** 查询生产退料单分页 */
 export const getReturnIssuePage = async (params: MesWmReturnIssuePageReqVO) => {
-  return await request.get<PageResult<MesWmReturnIssueRespVO[]>>({
+  return await request.get<PageResult<MesWmReturnIssueRespVO>>({
     url: '/mes/wm/return-issue/page',
     params
   })

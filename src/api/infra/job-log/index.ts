@@ -26,7 +26,7 @@ export interface JobLogRespVO {
 
 /** 查询定时任务日志分页 */
 export const getJobLogPage = async (params: JobLogPageReqVO) => {
-  return await request.get<PageResult<JobLogRespVO[]>>({ url: '/infra/job-log/page', params })
+  return await request.get<PageResult<JobLogRespVO>>({ url: '/infra/job-log/page', params })
 }
 
 /** 查询定时任务日志 */

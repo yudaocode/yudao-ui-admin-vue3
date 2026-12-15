@@ -75,7 +75,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdAutoCodeRuleSaveReqVO
+    const data = formData.value as MesMdAutoCodeRuleSaveReqVO
     if (formType.value === 'create') {
       await createAutoCodeRule(data)
       message.success(t('common.createSuccess'))

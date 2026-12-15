@@ -7,30 +7,30 @@ interface DownloadOptions<T = string> {
 const DEFAULT_FILENAME = 'downloaded_file'
 
 /** 按指定 MIME 重新包装为 Blob 后下载 */
-const download0 = (data: Blob, fileName: string, mineType: string) => {
-  downloadFileFromBlobPart({ fileName, source: new Blob([data], { type: mineType }) })
+const downloadByMimeType = (data: Blob, fileName: string, mimeType: string) => {
+  downloadFileFromBlobPart({ fileName, source: new Blob([data], { type: mimeType }) })
 }
 
 const download = {
   // 下载文件方法
-  file: (data: Blob, fileName: string, mineType = 'application/octet-stream') => {
-    download0(data, fileName, mineType)
+  file: (data: Blob, fileName: string, mimeType = 'application/octet-stream') => {
+    downloadByMimeType(data, fileName, mimeType)
   },
   // 下载 Excel 方法
   excel: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/vnd.ms-excel')
+    downloadByMimeType(data, fileName, 'application/vnd.ms-excel')
   },
   // 下载 Zip 方法
   zip: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/zip')
+    downloadByMimeType(data, fileName, 'application/zip')
   },
   // 下载 Json 方法
   json: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/json')
+    downloadByMimeType(data, fileName, 'application/json')
   },
   // 下载 PPTX 方法
   pptx: (data: Blob, fileName: string) => {
-    download0(
+    downloadByMimeType(
       data,
       fileName,
       'application/vnd.openxmlformats-officedocument.presentationml.presentation'
@@ -38,7 +38,7 @@ const download = {
   },
   // 下载 PDF 方法
   pdf: (data: Blob, fileName: string) => {
-    download0(data, fileName, 'application/pdf')
+    downloadByMimeType(data, fileName, 'application/pdf')
   }
 }
 

@@ -163,7 +163,8 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
-import * as PlanApi from '@/api/oa/plan'
+import type { OaPlanRespVO } from '@/api/oa/plan'
+import { deletePlan, getPlanPage } from '@/api/oa/plan'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import OaPlanForm from './OaPlanForm.vue'
 
@@ -172,7 +173,7 @@ defineOptions({ name: 'OaPlanList' })
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表加载中
-const list = ref<PlanApi.OaPlanVO[]>([]) // 工作计划列表
+const list = ref<OaPlanRespVO[]>([]) // 工作计划列表
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -190,7 +191,7 @@ const formRef = ref<InstanceType<typeof OaPlanForm>>() // 工作计划表单 Ref
 async function getList() {
   loading.value = true
   try {
-    const data = await PlanApi.getPlanPage(queryParams)
+    const data = await getPlanPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -221,7 +222,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PlanApi.deletePlan(id)
+    await deletePlan(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

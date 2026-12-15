@@ -106,7 +106,8 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, getDateRangeFromArray } from '@/utils/date'
-import * as AttendanceHolidayApi from '@/api/hrm/attendance/holiday'
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
+import { deleteAttendanceHoliday, getAttendanceHolidayPage } from '@/api/hrm/attendance/holiday'
 import { formatHrmDate } from '@/views/hrm/utils'
 import AttendanceHolidayForm from './AttendanceHolidayForm.vue'
 
@@ -118,7 +119,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总数
-const list = ref<AttendanceHolidayApi.HrmAttendanceHolidayVO[]>([]) // 列表的数据
+const list = ref<HrmAttendanceHolidayRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -135,7 +136,7 @@ async function getList() {
       ...queryParams,
       date: getDateRangeFromArray(queryParams.date)
     }
-    const data = await AttendanceHolidayApi.getAttendanceHolidayPage(params)
+    const data = await getAttendanceHolidayPage(params)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -171,7 +172,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AttendanceHolidayApi.deleteAttendanceHoliday(id)
+    await deleteAttendanceHoliday(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import * as RecruitConfigApi from '@/api/hrm/recruit/config'
+import { getRecruitEliminateReasonList, saveRecruitEliminateReason } from '@/api/hrm/recruit/config'
 
 defineOptions({ name: 'HrmRecruitEliminateReason' })
 
@@ -60,7 +60,7 @@ const reasonList = ref<string[]>([]) // 淘汰原因列表
 async function getReasonList() {
   loading.value = true
   try {
-    reasonList.value = await RecruitConfigApi.getRecruitEliminateReasonList()
+    reasonList.value = await getRecruitEliminateReasonList()
   } finally {
     loading.value = false
   }
@@ -96,7 +96,7 @@ async function saveReasonList() {
   // 提交请求
   saving.value = true
   try {
-    await RecruitConfigApi.saveRecruitEliminateReason(reasons)
+    await saveRecruitEliminateReason(reasons)
     message.success(t('common.updateSuccess'))
     await getReasonList()
   } finally {

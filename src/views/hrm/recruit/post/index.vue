@@ -195,7 +195,12 @@ import {
   type HrmRecruitPostStatusValue
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as RecruitPostApi from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO, HrmRecruitStatusCountRespVO } from '@/api/hrm/recruit/post'
+import {
+  getRecruitPostPage,
+  getRecruitPostStatusCount,
+  updateRecruitPostStatus
+} from '@/api/hrm/recruit/post'
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
@@ -213,8 +218,8 @@ const { t } = useI18n()
 
 const loading = ref(true)
 const total = ref(0)
-const list = ref<RecruitPostApi.HrmRecruitPostVO[]>([])
-const statusCounts = ref<RecruitPostApi.HrmRecruitPostStatusCountVO[]>([])
+const list = ref<HrmRecruitPostRespVO[]>([])
+const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([])
 const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING))
 const queryParams = reactive({
   pageNo: 1,
@@ -241,7 +246,7 @@ const statusTabOptions = computed(() => {
 async function getList() {
   loading.value = true
   try {
-    const data = await RecruitPostApi.getRecruitPostPage(queryParams)
+    const data = await getRecruitPostPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -251,7 +256,7 @@ async function getList() {
 
 /** 查询招聘职位状态统计 */
 async function getStatusCounts() {
-  statusCounts.value = await RecruitPostApi.getRecruitPostStatusCount(queryParams)
+  statusCounts.value = await getRecruitPostStatusCount(queryParams)
 }
 
 /** 刷新列表和状态统计 */
@@ -297,12 +302,12 @@ function openDetail(id: number) {
 }
 
 /** 是否正在招聘 */
-function isRecruiting(post: RecruitPostApi.HrmRecruitPostVO) {
+function isRecruiting(post: HrmRecruitPostRespVO) {
   return post.status === HrmRecruitPostStatus.RECRUITING
 }
 
 /** 修改招聘职位状态 */
-async function handleStatus(row: RecruitPostApi.HrmRecruitPostVO) {
+async function handleStatus(row: HrmRecruitPostRespVO) {
   if (!row.id) {
     return
   }
@@ -328,13 +333,13 @@ async function handleStatus(row: RecruitPostApi.HrmRecruitPostVO) {
     } catch {
       return
     }
-    await RecruitPostApi.updateRecruitPostStatus({
+    await updateRecruitPostStatus({
       id: row.id,
       status: HrmRecruitPostStatus.STOPPED,
       stopReason
     })
   } else {
-    await RecruitPostApi.updateRecruitPostStatus({
+    await updateRecruitPostStatus({
       id: row.id,
       status: HrmRecruitPostStatus.RECRUITING
     })

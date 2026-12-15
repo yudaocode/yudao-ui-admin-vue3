@@ -34,7 +34,7 @@ export interface BannerSaveReqVO {
 
 /** 查询 Banner 分页 */
 export const getBannerPage = async (params: BannerPageReqVO) => {
-  return await request.get<PageResult<BannerRespVO[]>>({ url: '/promotion/banner/page', params })
+  return await request.get<PageResult<BannerRespVO>>({ url: '/promotion/banner/page', params })
 }
 
 /** 查询 Banner */

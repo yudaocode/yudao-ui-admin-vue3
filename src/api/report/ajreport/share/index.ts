@@ -52,7 +52,7 @@ export const createShare = async (data: AjShareCreateReqVO) => {
 
 /** 查询分享分页 */
 export const getSharePage = async (params: AjSharePageReqVO) => {
-  return await request.get<PageResult<AjShareRespVO[]>>({ url: '/report/aj/share/page', params })
+  return await request.get<PageResult<AjShareRespVO>>({ url: '/report/aj/share/page', params })
 }
 
 /** 延期分享 */

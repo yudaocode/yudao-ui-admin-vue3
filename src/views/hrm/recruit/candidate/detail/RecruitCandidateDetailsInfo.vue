@@ -92,12 +92,12 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 
 defineOptions({ name: 'HrmRecruitCandidateDetailsInfo' })
 
 defineProps<{
-  candidate: RecruitCandidateApi.HrmRecruitCandidateVO
+  candidate: HrmRecruitCandidateRespVO
 }>()
 
 const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折叠面板

@@ -201,15 +201,20 @@
   </ContentWrap>
 </template>
 <script setup lang="ts">
-import * as DiscussionApi from '@/api/oa/discussion'
-import * as DiscussionLikeApi from '@/api/oa/discussion/like'
-import * as DiscussionReplyApi from '@/api/oa/discussion/reply'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
+import type { OaDiscussionReplyRespVO } from '@/api/oa/discussion/reply'
+import {
+  createDiscussionReply,
+  deleteDiscussionReply,
+  getDiscussionReplyPage
+} from '@/api/oa/discussion/reply'
 import { formatDateTime } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 
 defineOptions({ name: 'OaDiscussionReply' })
 
-const props = defineProps<{ detail: DiscussionApi.OaDiscussionVO }>()
+const props = defineProps<{ detail: OaDiscussionRespVO }>()
 const detail = toRef(props, 'detail') // 讨论详情
 const emit = defineEmits<{ success: [] }>() // 回复操作成功
 const message = useMessage() // 消息提示
@@ -220,14 +225,14 @@ const userStore = useUserStoreWithOut() // 用户信息 Store
 const currentUserId = userStore.getUser.id // 当前用户编号
 const isSuperAdmin = userStore.getRoles.includes('super_admin') // 是否为超级管理员
 const replyLoading = ref(false) // 回复加载中
-const replyList = ref<DiscussionReplyApi.OaDiscussionReplyVO[]>([]) // 回复列表
+const replyList = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
 const replyTotal = ref(0) // 回复总数
 const replyContent = ref('') // 回复内容
 const replyVisible = ref(false) // 主回复输入框是否显示
 const replyInputRef = ref() // 主回复输入框
 const replyRootId = ref<number>() // 被回复对象所属楼层
 const expandedReplies = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
-const replyTarget = ref<DiscussionReplyApi.OaDiscussionReplyVO>() // 被回复对象
+const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象
 const replyScope = ref('all') // 回复查看范围
 const replySortOrder = ref('asc') // 回复时间排序
 const replyQueryParams = reactive({
@@ -262,7 +267,7 @@ async function getReplyList() {
   if (!replyQueryParams.discussionId) return
   replyLoading.value = true
   try {
-    const data = await DiscussionReplyApi.getDiscussionReplyPage(replyQueryParams)
+    const data = await getDiscussionReplyPage(replyQueryParams)
     replyList.value = data.list
     replyTotal.value = data.total
   } finally {
@@ -290,19 +295,19 @@ function handleReplySortChange() {
 }
 
 /** 点赞回复 */
-async function handleReplyLike(reply: DiscussionReplyApi.OaDiscussionReplyVO) {
+async function handleReplyLike(reply: OaDiscussionReplyRespVO) {
   // 发起点赞或取消点赞
   if (reply.liked) {
-    await DiscussionLikeApi.deleteDiscussionLike(undefined, reply.id)
+    await deleteDiscussionLike(undefined, reply.id)
   } else {
-    await DiscussionLikeApi.createDiscussionLike(undefined, reply.id)
+    await createDiscussionLike(undefined, reply.id)
   }
   // 刷新回复列表
   await getReplyList()
 }
 
 /** 设置回复对象 */
-function handleReply(reply: DiscussionReplyApi.OaDiscussionReplyVO, rootId: number) {
+function handleReply(reply: OaDiscussionReplyRespVO, rootId: number) {
   handleCancelReply()
   replyRootId.value = rootId
   inlineContent.value = ''
@@ -310,19 +315,17 @@ function handleReply(reply: DiscussionReplyApi.OaDiscussionReplyVO, rootId: numb
 }
 
 /** 获得楼层内的回复，保持父子关系顺序 */
-function getChildReplies(
-  reply: DiscussionReplyApi.OaDiscussionReplyVO
-): DiscussionReplyApi.OaDiscussionReplyVO[] {
+function getChildReplies(reply: OaDiscussionReplyRespVO): OaDiscussionReplyRespVO[] {
   return (reply.children || []).flatMap((child) => [child, ...getChildReplies(child)])
 }
 
 /** 发表主回复或楼层内回复 */
-async function submitReply(target?: DiscussionReplyApi.OaDiscussionReplyVO) {
+async function submitReply(target?: OaDiscussionReplyRespVO) {
   if (submitLoading.value) return
   submitLoading.value = true
   try {
     // 提交回复
-    await DiscussionReplyApi.createDiscussionReply({
+    await createDiscussionReply({
       discussionId: detail.value.id!,
       parentId: target?.id || 0,
       content: target ? inlineContent.value : replyContent.value
@@ -351,7 +354,7 @@ async function handleDeleteReply(id: number) {
   try {
     // 删除的二次确认
     await message.delConfirm()
-    await DiscussionReplyApi.deleteDiscussionReply(id)
+    await deleteDiscussionReply(id)
     message.success(t('common.delSuccess'))
     replyTarget.value = undefined
     await getReplyList()

@@ -47,7 +47,7 @@ export interface FileConfigRespVO {
 
 /** 查询文件配置分页 */
 export const getFileConfigPage = async (params: FileConfigPageReqVO) => {
-  return await request.get<PageResult<FileConfigRespVO[]>>({
+  return await request.get<PageResult<FileConfigRespVO>>({
     url: '/infra/file-config/page',
     params
   })

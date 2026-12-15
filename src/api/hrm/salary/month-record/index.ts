@@ -1,8 +1,8 @@
 import request from '@/config/axios'
-import type { SalaryOptionValueVO, SalaryOptionVO } from '../config/option'
+import type { SalaryOptionValueVO, HrmSalaryOptionRespVO } from '../config/option'
 
 // 月度工资表 VO
-export interface SalaryMonthRecordVO {
+export interface HrmSalaryMonthRecordRespVO {
   id?: number // 月度工资表编号
   title?: string // 标题
   year?: number // 年份
@@ -18,7 +18,7 @@ export interface SalaryMonthRecordVO {
   corporateInsuranceAmount?: number // 公司社保
   corporateProvidentFundAmount?: number // 公司公积金
   status?: number // 工资表状态
-  optionHeaders?: SalaryOptionVO[] // 工资项表头
+  optionHeaders?: HrmSalaryOptionRespVO[] // 工资项表头
   createTime?: Date // 创建时间
 }
 
@@ -36,7 +36,7 @@ export interface SalaryPayrollReadinessEmployeeVO {
 }
 
 // 薪资核算就绪状态 VO
-export interface SalaryPayrollReadinessVO {
+export interface HrmSalaryPayrollReadinessRespVO {
   monthRecordId?: number // 月度工资表编号
   title?: string // 工资表标题
   year?: number // 年份
@@ -76,7 +76,7 @@ export const deleteSalaryMonthRecord = async (id: number) => {
 
 // 获得月度工资表分页
 export const getSalaryMonthRecordPage = async (params: PageParam) => {
-  return await request.get<PageResult<SalaryMonthRecordVO[]>>({
+  return await request.get<PageResult<HrmSalaryMonthRecordRespVO>>({
     url: '/hrm/salary/month-record/page',
     params
   })
@@ -84,17 +84,19 @@ export const getSalaryMonthRecordPage = async (params: PageParam) => {
 
 // 获得月度工资表详情
 export const getSalaryMonthRecord = async (id: number) => {
-  return await request.get<SalaryMonthRecordVO>({ url: '/hrm/salary/month-record/get?id=' + id })
+  return await request.get<HrmSalaryMonthRecordRespVO>({
+    url: '/hrm/salary/month-record/get?id=' + id
+  })
 }
 
 // 获得最近月度工资表
 export const getLastSalaryMonthRecord = async () => {
-  return await request.get<SalaryMonthRecordVO>({ url: '/hrm/salary/month-record/last' })
+  return await request.get<HrmSalaryMonthRecordRespVO>({ url: '/hrm/salary/month-record/last' })
 }
 
 // 获得薪资核算就绪状态
 export const getSalaryPayrollReadiness = async (monthRecordId?: number) => {
-  return await request.get<SalaryPayrollReadinessVO>({
+  return await request.get<HrmSalaryPayrollReadinessRespVO>({
     url: '/hrm/salary/month-record/payroll-readiness',
     params: { monthRecordId }
   })

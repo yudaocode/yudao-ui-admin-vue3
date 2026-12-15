@@ -65,7 +65,7 @@ export const getAccount = async (id: number) => {
 
 /** 查询公众号账号分页 */
 export const getAccountPage = async (query: MpAccountPageReqVO) => {
-  return request.get<PageResult<MpAccountRespVO[]>>({ url: '/mp/account/page', params: query })
+  return request.get<PageResult<MpAccountRespVO>>({ url: '/mp/account/page', params: query })
 }
 
 /** 查询公众号账号精简列表 */

@@ -2,12 +2,11 @@
 import type { AiUsageDetailRespVO, AiUsageReqVO } from '@/api/ai1/usage'
 
 import { getUsagePage } from '@/api/ai1/usage'
-import { dateTimeColumnFormatter } from '@/utils/date'
+import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { AiUsageDimensionEnum } from '@/utils/constants'
 import {
   formatUsageCacheCoverage,
   formatUsageCount,
-  formatUsageDuration,
   formatUsageRate,
   formatUsageTokens
 } from '@/views/ai1/utils'
@@ -137,7 +136,7 @@ defineExpose({ loadData })
         </template>
       </el-table-column>
       <el-table-column label="成功平均响应" align="center" width="120">
-        <template #default="scope">{{ formatUsageDuration(scope.row.avgDuration) }}</template>
+        <template #default="scope">{{ formatMsDuration(scope.row.avgDuration) }}</template>
       </el-table-column>
       <el-table-column
         label="最近使用"

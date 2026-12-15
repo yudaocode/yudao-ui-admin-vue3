@@ -132,7 +132,8 @@
 </template>
 
 <script setup lang="ts">
-import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import { getMeetingRoomBookingSchedule } from '@/api/oa/meetingroom/booking'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { OA_WEEKDAY_NAMES } from '@/views/oa/utils'
@@ -144,7 +145,7 @@ withDefaults(defineProps<{ showBookings?: boolean }>(), { showBookings: true })
 const dialogVisible = ref(false) // 弹窗是否展示
 const dialogTitle = ref('') // 弹窗标题
 const loading = ref(false) // 日程加载中
-const list = ref<MeetingRoomBookingApi.MeetingRoomBookingVO[]>([]) // 五天内的有效预定
+const list = ref<OaMeetingRoomBookingRespVO[]>([]) // 五天内的有效预定
 const dates = ref<number[]>([]) // 日期选项
 const selectedDate = ref(0) // 当前日期零点
 
@@ -195,7 +196,7 @@ async function open(roomId: number, roomName: string) {
   // 2. 查询五天内的有效预定，供时段占用和当日列表展示
   loading.value = true
   try {
-    list.value = await MeetingRoomBookingApi.getMeetingRoomBookingSchedule(
+    list.value = await getMeetingRoomBookingSchedule(
       roomId,
       formatDateTime(startTime),
       formatDateTime(startTime.getTime() + 5 * 24 * 60 * 60 * 1000)

@@ -47,15 +47,10 @@ export interface MesWmMiscIssueLineRespVO {
 
 /** 查询杂项出库单行分页 */
 export const getMiscIssueLinePage = async (params: MesWmMiscIssueLinePageReqVO) => {
-  return await request.get<PageResult<MesWmMiscIssueLineRespVO[]>>({
+  return await request.get<PageResult<MesWmMiscIssueLineRespVO>>({
     url: '/mes/wm/misc-issue-line/page',
     params
   })
-}
-
-/** 查询杂项出库单行列表 */
-export const getMiscIssueLineListByIssueId = async (issueId: number) => {
-  return await request.get({ url: '/mes/wm/misc-issue-line/list-by-issue-id?issueId=' + issueId })
 }
 
 /** 查询杂项出库单行 */

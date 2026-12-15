@@ -31,7 +31,7 @@ export interface ImGroupRequestManagerRespVO {
 
 /** 查询加群申请分页 */
 export const getManagerGroupRequestPage = async (params: ImGroupRequestManagerPageReqVO) => {
-  return await request.get<PageResult<ImGroupRequestManagerRespVO[]>>({
+  return await request.get<PageResult<ImGroupRequestManagerRespVO>>({
     url: '/im/manager/group-request/page',
     params
   })

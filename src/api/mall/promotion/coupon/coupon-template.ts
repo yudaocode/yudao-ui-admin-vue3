@@ -99,7 +99,7 @@ export const getCouponTemplate = async (id: number) => {
 
 /** 查询优惠券模板分页 */
 export const getCouponTemplatePage = async (params: CouponTemplatePageReqVO) => {
-  return await request.get<PageResult<CouponTemplateRespVO[]>>({
+  return await request.get<PageResult<CouponTemplateRespVO>>({
     url: '/promotion/coupon-template/page',
     params
   })

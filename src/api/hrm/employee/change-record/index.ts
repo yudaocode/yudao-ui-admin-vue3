@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 // HRM 员工异动记录 VO
-export interface HrmEmployeeChangeRecordVO {
+export interface HrmEmployeeChangeRecordRespVO {
   id?: number // 异动记录编号
   employeeId?: number // 员工编号
   type?: number // 异动类型
@@ -28,7 +28,7 @@ export interface HrmEmployeeChangeRecordVO {
 
 // 查询员工异动记录列表
 export const getEmployeeChangeRecordList = async (employeeId: number) => {
-  return await request.get<HrmEmployeeChangeRecordVO[]>({
+  return await request.get<HrmEmployeeChangeRecordRespVO[]>({
     url: '/hrm/employee/change-record/list',
     params: { employeeId }
   })

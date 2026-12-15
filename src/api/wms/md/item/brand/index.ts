@@ -23,7 +23,7 @@ export interface WmsItemBrandRespVO {
 
 /** 查询商品品牌分页 */
 export const getItemBrandPage = async (params: WmsItemBrandPageReqVO) => {
-  return await request.get<PageResult<WmsItemBrandRespVO[]>>({ url: '/wms/item-brand/page', params })
+  return await request.get<PageResult<WmsItemBrandRespVO>>({ url: '/wms/item-brand/page', params })
 }
 
 /** 查询商品品牌精简列表 */

@@ -5,6 +5,8 @@
  * xl/worksheets/sheet1.xml），用不压缩（store）的 ZIP 打包，CRC32 自己算。
  * 字符串用 inlineStr，数字用数值单元格，布尔用 b 单元格，null / undefined 不写单元格。
  */
+import { jsonValueToString } from '@/views/report/ajreport/utils'
+
 const encoder = new TextEncoder()
 
 // ---------- CRC32 ----------
@@ -77,7 +79,7 @@ function cellXml(ref: string, value: unknown) {
   if (typeof value === 'boolean') {
     return `<c r="${ref}" t="b"><v>${value ? 1 : 0}</v></c>`
   }
-  const text = value instanceof Date ? value.toISOString() : String(value)
+  const text = value instanceof Date ? value.toISOString() : jsonValueToString(value)
   return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(text)}</t></is></c>`
 }
 

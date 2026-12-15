@@ -35,7 +35,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as ContactApi from '@/api/hrm/employee/contact'
+import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
+import { deleteEmployeeContact, getEmployeeContactList } from '@/api/hrm/employee/contact'
 import EmployeeContactForm from './EmployeeContactForm.vue'
 
 defineOptions({ name: 'HrmEmployeeContactList' })
@@ -46,13 +47,13 @@ const props = defineProps<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<ContactApi.HrmEmployeeContactVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeContactRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await ContactApi.getEmployeeContactList(props.employeeId)
+    list.value = await getEmployeeContactList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -61,7 +62,7 @@ async function getList() {
 const formRef = ref<InstanceType<typeof EmployeeContactForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(row?: ContactApi.HrmEmployeeContactVO) {
+function openForm(row?: HrmEmployeeContactRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -74,7 +75,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ContactApi.deleteEmployeeContact(id)
+    await deleteEmployeeContact(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

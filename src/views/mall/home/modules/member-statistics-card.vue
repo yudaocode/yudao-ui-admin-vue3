@@ -66,15 +66,18 @@ const lineChartOptions = reactive<EChartsOption>({
 /** 加载会员注册量数据 */
 async function loadMemberRegisterCountList() {
   loading.value = true
-  // 查询最近一月数据
-  const beginTime = dayjs().subtract(30, 'd').startOf('d')
-  const endTime = dayjs().endOf('d')
-  const list = await getMemberRegisterCountList(beginTime, endTime)
-  // 更新 Echarts 数据
-  if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
-    lineChartOptions.dataset['source'] = list
+  try {
+    // 查询最近一月数据
+    const beginTime = dayjs().subtract(30, 'd').startOf('d')
+    const endTime = dayjs().endOf('d')
+    const list = await getMemberRegisterCountList(beginTime, endTime)
+    // 更新 Echarts 数据
+    if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
+      lineChartOptions.dataset['source'] = list
+    }
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 
 /** 初始化 */

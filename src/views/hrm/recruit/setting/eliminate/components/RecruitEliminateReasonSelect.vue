@@ -16,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import * as RecruitConfigApi from '@/api/hrm/recruit/config'
+import { getRecruitEliminateReasonList } from '@/api/hrm/recruit/config'
 
 defineOptions({ name: 'HrmRecruitEliminateReasonSelect' })
 
@@ -59,7 +59,7 @@ function handleChange(value: string | undefined) {
 async function getReasonList() {
   loading.value = true
   try {
-    reasonList.value = await RecruitConfigApi.getRecruitEliminateReasonList()
+    reasonList.value = await getRecruitEliminateReasonList()
   } finally {
     loading.value = false
   }

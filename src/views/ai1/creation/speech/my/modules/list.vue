@@ -3,8 +3,8 @@
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 
 import { formatDate } from '@/utils/date'
+import { formatFileSize } from '@/utils/file'
 import {
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -97,7 +97,7 @@ const emit = defineEmits<{
             {{ item.errorMessage || '生成失败' }}
           </div>
           <div v-else class="text-[var(--el-text-color-secondary)]">
-            {{ formatSpeechSize(item.audioSize) }}
+            {{ formatFileSize(item.audioSize) }}
             <span class="ml-8px">{{ formatDate(item.createTime, 'YYYY-MM-DD HH:mm') }}</span>
           </div>
         </div>

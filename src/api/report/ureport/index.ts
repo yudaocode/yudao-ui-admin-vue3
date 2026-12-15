@@ -18,7 +18,7 @@ const headers = { isVisitTenant: false }
 
 /** 查询 UReport2 报表模板分页 */
 export const getUReportFilePage = async (params: UReport2FilePageReqVO) => {
-  return await request.get<PageResult<UReport2FileRespVO[]>>({
+  return await request.get<PageResult<UReport2FileRespVO>>({
     url: '/report/ureport2/file/page',
     params,
     headers

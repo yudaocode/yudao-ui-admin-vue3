@@ -2,6 +2,7 @@
  * 二维码组件（widgetQrcode.vue）的取值与颜色换算，都是不依赖组件实例的纯函数。
  * 宿主 Qrcode 用的 qrcode 库只接受十六进制颜色，配置面板的取色器（带透明度）给的是 rgba()，这里统一换成 #rrggbbaa
  */
+import { jsonValueToString } from '@/views/report/ajreport/utils'
 
 /** 十六进制颜色：#rgb、#rgba、#rrggbb、#rrggbbaa（qrcode 库支持的写法） */
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
@@ -43,5 +44,5 @@ export const toQrcodeColor = (color: unknown, fallback: string): string => {
 export const toQrcodeText = (value: unknown): string => {
   if (value === null || value === undefined) return ''
   if (typeof value === 'object') return JSON.stringify(value)
-  return String(value).trim()
+  return jsonValueToString(value).trim()
 }

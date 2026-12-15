@@ -14,6 +14,7 @@ import {
 import { isEmpty, jsonParseObject } from '@/utils'
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '@/api/ai1/mcp'
 import { checkPermi } from '@/utils/permission'
+import { formatMsDuration } from '@/utils/date'
 
 defineOptions({ name: 'AiMcpForm' })
 
@@ -480,7 +481,9 @@ function resetForm() {
             <el-descriptions-item label="服务版本">
               {{ testResult.serverVersion || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="耗时">{{ testResult.elapsedMs }} ms</el-descriptions-item>
+            <el-descriptions-item label="耗时">{{
+              formatMsDuration(testResult.elapsedMs)
+            }}</el-descriptions-item>
             <el-descriptions-item label="发现工具">
               {{ testResult.toolCount }} 个
             </el-descriptions-item>

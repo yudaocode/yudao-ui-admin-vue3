@@ -2,15 +2,12 @@
 import type { UploadFiles, UploadProps, UploadRawFile } from 'element-plus'
 
 import type { NewsItem } from './types'
+import type { MpMaterialUploadRespVO } from '@/api/mp/material'
 
-import { getAccessToken } from '@/utils/auth'
+import { uploadPermanentMaterial } from '@/api/mp/material'
+import { createUploadRequest } from '@/components/upload/use-upload'
 import { WxMaterialSelect } from '@/views/mp/components/wx-material-select'
 import { UploadType, useBeforeUpload } from '@/views/mp/hooks/use-upload'
-
-const message = useMessage()
-
-const UPLOAD_URL = import.meta.env.VITE_BASE_URL + '/admin-api/mp/material/upload-permanent' // 上传永久素材的地址
-const HEADERS = { Authorization: 'Bearer ' + getAccessToken() }
 
 const props = defineProps<{
   modelValue: NewsItem
@@ -53,24 +50,19 @@ function onMaterialSelected(item: any) {
 const onBeforeUpload: UploadProps['beforeUpload'] = (rawFile: UploadRawFile) =>
   useBeforeUpload(UploadType.Image, 2)(rawFile)
 
-/** 上传封面成功 */
-const onUploadSuccess: UploadProps['onSuccess'] = (res: any) => {
-  if (res.code !== 0) {
-    message.error('上传出错：' + res.msg)
-    return false
-  }
+/** 上传封面为永久素材 */
+const uploadRequest = createUploadRequest((file, onUploadProgress) =>
+  uploadPermanentMaterial({ ...uploadData, file }, onUploadProgress)
+)
 
+/** 上传封面成功 */
+function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {
   // 重置上传文件的表单
   fileList.value = []
 
   // 设置草稿的封面字段
   newsItem.value.thumbMediaId = res.data.mediaId
   newsItem.value.thumbUrl = res.data.url
-}
-
-/** 上传封面失败 */
-function onUploadError(err: Error) {
-  message.error('上传失败: ' + err.message)
 }
 </script>
 
@@ -92,14 +84,11 @@ function onUploadError(err: Error) {
       />
       <div class="thumb-but">
         <el-upload
-          :action="UPLOAD_URL"
-          :headers="HEADERS"
+          :http-request="uploadRequest"
           multiple
           :limit="1"
           :file-list="fileList"
-          :data="uploadData"
           :before-upload="onBeforeUpload"
-          :on-error="onUploadError"
           :on-success="onUploadSuccess"
         >
           <template #trigger>

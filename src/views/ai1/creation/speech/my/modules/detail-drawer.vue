@@ -8,8 +8,8 @@ import { getSpeechMy } from '@/api/ai1/creation/speech'
 import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
+import { formatFileSize } from '@/utils/file'
 import {
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -147,7 +147,7 @@ async function copyText() {
             formatSpeechSpeed(detailData.speed)
           }}</el-descriptions-item>
           <el-descriptions-item label="音频大小">
-            {{ formatSpeechSize(detailData.audioSize) }}
+            {{ formatFileSize(detailData.audioSize) }}
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
             {{ formatDateTime(detailData.createTime) }}

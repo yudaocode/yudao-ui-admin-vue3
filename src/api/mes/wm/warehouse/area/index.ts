@@ -52,7 +52,7 @@ export interface MesWmWarehouseAreaRespVO {
 
 /** 查询库位分页 */
 export const getWarehouseAreaPage = async (params: MesWmWarehouseAreaPageReqVO) => {
-  return await request.get<PageResult<MesWmWarehouseAreaRespVO[]>>({
+  return await request.get<PageResult<MesWmWarehouseAreaRespVO>>({
     url: '/mes/wm/warehouse-area/page',
     params
   })

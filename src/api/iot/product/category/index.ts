@@ -27,7 +27,7 @@ export interface IotProductCategoryRespVO {
 
 /** 查询产品分类分页 */
 export const getProductCategoryPage = async (params: IotProductCategoryPageReqVO) => {
-  return await request.get<PageResult<IotProductCategoryRespVO[]>>({
+  return await request.get<PageResult<IotProductCategoryRespVO>>({
     url: `/iot/product-category/page`,
     params
   })

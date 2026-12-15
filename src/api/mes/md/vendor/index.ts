@@ -71,7 +71,7 @@ export interface MesMdVendorImportRespVO {
 
 /** 查询供应商分页 */
 export const getVendorPage = async (params: MesMdVendorPageReqVO) => {
-  return await request.get<PageResult<MesMdVendorRespVO[]>>({ url: `/mes/md-vendor/page`, params })
+  return await request.get<PageResult<MesMdVendorRespVO>>({ url: `/mes/md-vendor/page`, params })
 }
 
 /** 查询供应商 */

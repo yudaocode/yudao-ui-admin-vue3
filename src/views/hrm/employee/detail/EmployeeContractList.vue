@@ -76,7 +76,8 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
 import { dateColumnFormatter } from '@/utils/date'
 import { openSafeUrl } from '@/utils/url'
-import * as ContractApi from '@/api/hrm/employee/contract'
+import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
+import { deleteEmployeeContract, getEmployeeContractList } from '@/api/hrm/employee/contract'
 import {
   formatEmployeeContractStatus,
   formatEmployeeContractType,
@@ -92,13 +93,13 @@ const props = defineProps<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<ContractApi.HrmEmployeeContractVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeContractRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await ContractApi.getEmployeeContractList(props.employeeId)
+    list.value = await getEmployeeContractList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -107,7 +108,7 @@ async function getList() {
 const formRef = ref<InstanceType<typeof EmployeeContractForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(row?: ContractApi.HrmEmployeeContractVO) {
+function openForm(row?: HrmEmployeeContractRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -120,7 +121,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ContractApi.deleteEmployeeContract(id)
+    await deleteEmployeeContract(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

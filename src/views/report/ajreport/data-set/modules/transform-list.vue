@@ -3,7 +3,7 @@
 import type { AjDataSetTransform } from '@/api/report/ajreport/data-set'
 import { checkPermi } from '@/utils/permission'
 import {
-  AJ_PERMISSION,
+  AJ_DATA_SET_PERMISSION,
   AJ_SCRIPT_TRANSFORM_TYPES,
   AJ_TRANSFORM_STAGE,
   AJ_TRANSFORM_TYPE,
@@ -26,7 +26,7 @@ const transforms = defineModel<TransformRow[]>({ required: true }) // 转换列�
 
 const message = useMessage()
 
-const hasScript = computed(() => checkPermi([AJ_PERMISSION.DATA_SET_SCRIPT])) // 有脚本权限才能新增、修改、删除 JS/Groovy 转换
+const hasScript = computed(() => checkPermi([AJ_DATA_SET_PERMISSION.SCRIPT])) // 有脚本权限才能新增、修改、删除 JS/Groovy 转换
 
 const isScriptTransform = (item: AjDataSetTransform) =>
   AJ_SCRIPT_TRANSFORM_TYPES.includes(item.type)

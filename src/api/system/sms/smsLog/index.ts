@@ -40,7 +40,7 @@ export interface SmsLogRespVO {
 
 /** 查询短信日志分页 */
 export const getSmsLogPage = async (params: SmsLogPageReqVO) => {
-  return await request.get<PageResult<SmsLogRespVO[]>>({ url: '/system/sms-log/page', params })
+  return await request.get<PageResult<SmsLogRespVO>>({ url: '/system/sms-log/page', params })
 }
 
 /** 导出短信日志 Excel */

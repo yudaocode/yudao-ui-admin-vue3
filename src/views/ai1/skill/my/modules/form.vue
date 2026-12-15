@@ -70,7 +70,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as AiSkillRespVO
+    const data = formData.value as AiSkillRespVO
     if (formType.value === 'create') {
       await createSkillMy(data)
       message.success(t('common.createSuccess'))

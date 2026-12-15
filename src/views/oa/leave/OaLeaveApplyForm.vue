@@ -75,7 +75,8 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import * as LeaveApplyApi from '@/api/oa/leave'
+import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
+import { createLeaveApply, getLeaveApply, updateLeaveApply } from '@/api/oa/leave'
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -89,7 +90,7 @@ const dialogVisible = ref(false) // 弹窗是否展示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<LeaveApplyApi.LeaveApplyVO>({ fileUrls: [] }) // 表单数据
+const formData = ref<OaLeaveApplyRespVO>({ fileUrls: [] }) // 表单数据
 const formRules = reactive<FormRules>({
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
   urgency: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
@@ -121,7 +122,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await LeaveApplyApi.getLeaveApply(id)
+      formData.value = await getLeaveApply(id)
     } finally {
       formLoading.value = false
     }
@@ -140,10 +141,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await LeaveApplyApi.createLeaveApply(formData.value)
+      await createLeaveApply(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await LeaveApplyApi.updateLeaveApply(formData.value)
+      await updateLeaveApply(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

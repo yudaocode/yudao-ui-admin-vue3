@@ -58,15 +58,16 @@
   </el-card>
 </template>
 <script setup lang="ts">
-import * as DiscussionApi from '@/api/oa/discussion'
-import * as DiscussionVoteApi from '@/api/oa/discussion/vote'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { OaVoteOptionRespVO } from '@/api/oa/discussion/vote'
+import { voteDiscussion } from '@/api/oa/discussion/vote'
 import { formatRatioAsPercent } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getDiscussionVoteModeName } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaDiscussionVote' })
 
-const props = defineProps<{ detail: DiscussionApi.OaDiscussionVO }>()
+const props = defineProps<{ detail: OaDiscussionRespVO }>()
 const detail = toRef(props, 'detail') // 讨论详情
 const emit = defineEmits<{ success: [] }>() // 投票成功
 const message = useMessage() // 消息提示
@@ -105,7 +106,7 @@ const voteCount = computed(() =>
 ) // 投票总票数
 
 /** 获得投票选项百分比 */
-function getVotePercentage(option: DiscussionVoteApi.OaVoteOptionVO) {
+function getVotePercentage(option: OaVoteOptionRespVO) {
   return Number(formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0))
 }
 
@@ -125,7 +126,7 @@ async function submitVote() {
   // 提交投票
   submitLoading.value = true
   try {
-    await DiscussionVoteApi.voteDiscussion(detail.value.id, optionIds)
+    await voteDiscussion(detail.value.id, optionIds)
     message.success('投票成功')
     // 刷新投票结果
     emit('success')

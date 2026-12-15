@@ -90,7 +90,7 @@ async function submitForm() {
       ...formData.value,
       receiptId: props.receiptId,
       lineId: currentLineId.value
-    } as unknown as MesWmOutsourceReceiptDetailSaveReqVO
+    } as MesWmOutsourceReceiptDetailSaveReqVO
     if (formType.value === 'create') {
       await createOutsourceReceiptDetail(data)
       message.success(t('common.createSuccess'))

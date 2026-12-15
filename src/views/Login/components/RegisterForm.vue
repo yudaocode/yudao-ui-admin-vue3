@@ -100,7 +100,11 @@ import LoginFormTitle from './LoginFormTitle.vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'
 import * as authUtil from '@/utils/auth'
-import * as LoginApi from '@/api/login'
+import {
+  getTenantByWebsite as getTenantByWebsiteApi,
+  getTenantIdByName,
+  register
+} from '@/api/login'
 import { LoginStateEnum, resolveLoginRedirect, useLoginState, useFormValid } from './useLogin'
 
 defineOptions({ name: 'RegisterForm' })
@@ -191,7 +195,7 @@ const handleRegister = async (params: any) => {
       return
     }
 
-    const res = await LoginApi.register(registerData.registerForm)
+    const res = await register(registerData.registerForm)
     if (!res) {
       return
     }
@@ -241,7 +245,7 @@ const getCode = async () => {
 // 获取租户 ID
 const getTenantId = async () => {
   if (registerData.tenantEnable === 'true') {
-    const res = await LoginApi.getTenantIdByName(registerData.registerForm.tenantName)
+    const res = await getTenantIdByName(registerData.registerForm.tenantName)
     authUtil.setTenantId(res)
   }
 }
@@ -250,7 +254,7 @@ const getTenantId = async () => {
 const getTenantByWebsite = async () => {
   if (registerData.tenantEnable === 'true') {
     const website = location.host
-    const res = await LoginApi.getTenantByWebsite(website)
+    const res = await getTenantByWebsiteApi(website)
     if (res) {
       registerData.registerForm.tenantName = res.name
       authUtil.setTenantId(res.id)

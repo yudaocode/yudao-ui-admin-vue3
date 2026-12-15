@@ -51,7 +51,7 @@ async function handleRefresh() {
     if (props.userId) {
       queryData.userId = props.userId
     }
-    const res = await getAfterSalePage(queryData as unknown as AfterSalePageReqVO)
+    const res = await getAfterSalePage(queryData as AfterSalePageReqVO)
     list.value = res.list as AfterSaleRespPageItemVO[]
     total.value = res.total
   } finally {

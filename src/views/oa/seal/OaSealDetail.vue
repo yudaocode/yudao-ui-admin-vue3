@@ -46,7 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import * as SealApi from '@/api/oa/seal'
+import type { OaSealRespVO } from '@/api/oa/seal'
+import { getSeal } from '@/api/oa/seal'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -54,7 +55,7 @@ defineOptions({ name: 'OaSealDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<SealApi.SealVO>({}) // 详情数据
+const detailData = ref<OaSealRespVO>({}) // 详情数据
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -63,7 +64,7 @@ async function open(id: number) {
   detailLoading.value = true
   detailData.value = {}
   try {
-    detailData.value = await SealApi.getSeal(id)
+    detailData.value = await getSeal(id)
   } finally {
     detailLoading.value = false
   }

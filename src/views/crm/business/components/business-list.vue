@@ -44,7 +44,7 @@ async function handleRefresh() {
     // 置空参数
     queryParams.customerId = undefined
     queryParams.contactId = undefined
-    let data: PageResult<CrmBusinessRespVO[]> = { list: [], total: 0 }
+    let data: PageResult<CrmBusinessRespVO> = { list: [], total: 0 }
     switch (props.bizType) {
       case BizTypeEnum.CRM_CUSTOMER:
         queryParams.customerId = props.bizId

@@ -1,3 +1,5 @@
+import type { AxiosRequestConfig } from 'axios'
+
 import request from '@/config/axios'
 import type { PmsWorkItemLabelRespVO } from './label'
 import type { PmsWorkItemStatusRespVO } from './status'
@@ -137,7 +139,7 @@ export interface PmsWorkItemImportRespVO {
 
 /** 查询工作项分页 */
 export const getWorkItemPage = async (params: PmsWorkItemPageReqVO) => {
-  return await request.get<PageResult<PmsWorkItemRespVO[]>>({
+  return await request.get<PageResult<PmsWorkItemRespVO>>({
     url: '/pms/pm/work-item/page',
     params
   })
@@ -232,4 +234,19 @@ export const exportWorkItemList = async (params: PmsWorkItemPageReqVO) => {
 /** 下载工作项导入模板 */
 export const getWorkItemImportTemplate = async () => {
   return await request.download<Blob>({ url: '/pms/pm/work-item/get-import-template' })
+}
+
+/** 导入工作项 */
+export const importWorkItemList = async (
+  projectId: number,
+  type: number,
+  file: File,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress']
+) => {
+  return await request.upload<IResponse<PmsWorkItemImportRespVO>>({
+    url: '/pms/pm/work-item/import',
+    params: { projectId, type },
+    data: { file },
+    onUploadProgress
+  })
 }

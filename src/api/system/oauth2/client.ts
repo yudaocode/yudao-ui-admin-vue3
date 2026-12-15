@@ -49,7 +49,7 @@ export interface OAuth2ClientRespVO {
 
 /** 查询 OAuth2 客户端分页 */
 export const getOAuth2ClientPage = async (params: OAuth2ClientPageReqVO) => {
-  return await request.get<PageResult<OAuth2ClientRespVO[]>>({
+  return await request.get<PageResult<OAuth2ClientRespVO>>({
     url: '/system/oauth2-client/page',
     params
   })

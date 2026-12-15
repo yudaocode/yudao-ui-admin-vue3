@@ -116,29 +116,32 @@ const echartsOption2 = reactive<EChartsOption>({
 async function loadData() {
   // 1. 加载统计数据
   loading.value = true
-  const levelList = await getCustomerLevel(props.queryParams)
-  // 2.1 更新 Echarts 数据
-  if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
-    echartsOption.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
-      return {
-        name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
-        value: r.customerCount
-      }
-    })
+  try {
+    const levelList = await getCustomerLevel(props.queryParams)
+    // 2.1 更新 Echarts 数据
+    if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
+      echartsOption.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
+        return {
+          name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
+          value: r.customerCount
+        }
+      })
+    }
+    // 2.2 更新 Echarts2 数据
+    if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
+      echartsOption2.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
+        return {
+          name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
+          value: r.dealCount
+        }
+      })
+    }
+    // 3. 计算比例
+    calculateProportion(levelList)
+    list.value = levelList
+  } finally {
+    loading.value = false
   }
-  // 2.2 更新 Echarts2 数据
-  if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
-    echartsOption2.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
-      return {
-        name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
-        value: r.dealCount
-      }
-    })
-  }
-  // 3. 计算比例
-  calculateProportion(levelList)
-  list.value = levelList
-  loading.value = false
 }
 
 /** 计算比例 */

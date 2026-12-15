@@ -138,7 +138,11 @@
 import dayjs from 'dayjs'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
-import * as AttendanceStatisticsApi from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceMonthDailyOverviewRespVO } from '@/api/hrm/attendance/statistics'
+import {
+  exportAttendanceMonthDailyOverview,
+  getAttendanceMonthDailyOverviewPage
+} from '@/api/hrm/attendance/statistics'
 import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockDailyDetail from './AttendanceClockDailyDetail.vue'
 
@@ -149,7 +153,7 @@ const message = useMessage()
 const loading = ref(false)
 const exportLoading = ref(false)
 const total = ref(0)
-const list = ref<AttendanceStatisticsApi.HrmAttendanceMonthDailyOverviewVO[]>([])
+const list = ref<HrmAttendanceMonthDailyOverviewRespVO[]>([])
 const queryFormRef = ref()
 const queryParams = reactive({
   pageNo: 1,
@@ -176,7 +180,7 @@ const dayColumns = computed(() => {
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceStatisticsApi.getAttendanceMonthDailyOverviewPage(getQueryParams())
+    const data = await getAttendanceMonthDailyOverviewPage(getQueryParams())
     list.value = data.list
     total.value = data.total
   } finally {
@@ -203,7 +207,7 @@ async function handleExport() {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
-    const data = await AttendanceStatisticsApi.exportAttendanceMonthDailyOverview(getQueryParams())
+    const data = await exportAttendanceMonthDailyOverview(getQueryParams())
     download.excel(data, '员工月度打卡概况.xls')
   } catch {
   } finally {
@@ -212,10 +216,7 @@ async function handleExport() {
 }
 
 /** 打开每日考勤详情 */
-function openDailyDetail(
-  row: AttendanceStatisticsApi.HrmAttendanceMonthDailyOverviewVO,
-  attendanceDate: string
-) {
+function openDailyDetail(row: HrmAttendanceMonthDailyOverviewRespVO, attendanceDate: string) {
   dailyDetailRef.value?.open(row.employeeId, attendanceDate)
 }
 

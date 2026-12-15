@@ -25,33 +25,37 @@
 </template>
 
 <script lang="ts" setup>
-import * as EmployeeConfigApi from '@/api/hrm/employee/config'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import {
+  getEmployeeArchiveFieldConfigList,
+  saveEmployeeArchiveFieldConfig
+} from '@/api/hrm/employee/config'
 
 defineOptions({ name: 'HrmEmployeeArchiveFieldConfig' })
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<EmployeeConfigApi.HrmEmployeeFieldConfigVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await EmployeeConfigApi.getEmployeeArchiveFieldConfigList()
+    list.value = await getEmployeeArchiveFieldConfigList()
   } finally {
     loading.value = false
   }
 }
 
 /** 切换显示状态 */
-function handleVisibleChange(field: EmployeeConfigApi.HrmEmployeeFieldConfigVO) {
+function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO) {
   if (!field.visible) {
     field.editable = false
   }
 }
 
 /** 切换编辑状态 */
-function handleEditableChange(field: EmployeeConfigApi.HrmEmployeeFieldConfigVO) {
+function handleEditableChange(field: HrmEmployeeFieldConfigRespVO) {
   if (field.editable) {
     field.visible = true
   }
@@ -60,7 +64,7 @@ function handleEditableChange(field: EmployeeConfigApi.HrmEmployeeFieldConfigVO)
 /** 保存字段配置 */
 async function submitForm() {
   // 提交请求
-  await EmployeeConfigApi.saveEmployeeArchiveFieldConfig(list.value)
+  await saveEmployeeArchiveFieldConfig(list.value)
   message.success('保存成功')
   await getList()
 }

@@ -41,7 +41,7 @@ export interface MesQcTemplateIndicatorRespVO {
 
 /** 查询质检方案-检测指标项分页 */
 export const getTemplateIndicatorPage = async (params: MesQcTemplateIndicatorPageReqVO) => {
-  return await request.get<PageResult<MesQcTemplateIndicatorRespVO[]>>({
+  return await request.get<PageResult<MesQcTemplateIndicatorRespVO>>({
     url: `/mes/qc/template/indicator/page`,
     params
   })

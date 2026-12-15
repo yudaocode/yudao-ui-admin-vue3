@@ -50,7 +50,7 @@ export interface MesProCardProcessRespVO {
 
 /** 查询流转卡工序记录分页 */
 export const getCardProcessPage = async (params: MesProCardProcessPageReqVO) => {
-  return await request.get<PageResult<MesProCardProcessRespVO[]>>({
+  return await request.get<PageResult<MesProCardProcessRespVO>>({
     url: `/mes/pro/card-process/page`,
     params
   })

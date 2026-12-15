@@ -93,9 +93,9 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import * as EmployeeApi from '@/api/hrm/employee'
-import type { HrmEmployeeVO } from '@/api/hrm/employee'
-import * as QuitInfoApi from '@/api/hrm/employee/quit-info'
+import { quitEmployee } from '@/api/hrm/employee'
+import type { HrmEmployeeQuitReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import {
   HrmEmployeeQuitReason,
   HrmEmployeeQuitReasonOptions,
@@ -110,7 +110,7 @@ const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formData = ref<EmployeeApi.HrmEmployeeQuitReqVO>({}) // 表单数据
+const formData = ref<HrmEmployeeQuitReqVO>({}) // 表单数据
 const formRules: FormRules = {
   planQuitTime: [
     { required: true, message: '请选择计划离职时间', trigger: 'change' },
@@ -162,7 +162,7 @@ const formRules: FormRules = {
   ]
 } // 表单校验规则
 const formRef = ref<FormInstance>() // 表单 Ref
-const employee = ref<HrmEmployeeVO>() // 员工信息
+const employee = ref<HrmEmployeeRespVO>() // 员工信息
 
 const quitTypeOptions = HrmEmployeeQuitTypeOptions // 离职类型选项
 const quitReasonOptions = HrmEmployeeQuitReasonOptions // 离职原因选项
@@ -171,7 +171,7 @@ const filteredQuitReasonOptions = computed(() =>
 )
 
 /** 打开弹窗 */
-async function open(row: HrmEmployeeVO) {
+async function open(row: HrmEmployeeRespVO) {
   dialogVisible.value = true
   employee.value = row
   resetForm(row.id)
@@ -179,7 +179,7 @@ async function open(row: HrmEmployeeVO) {
     formLoading.value = true
     try {
       // 获取表单数据
-      const quitInfo = await QuitInfoApi.getEmployeeQuitInfo(row.id)
+      const quitInfo = await getEmployeeQuitInfo(row.id)
       if (quitInfo) {
         formData.value = {
           ...formData.value,
@@ -210,7 +210,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await EmployeeApi.quitEmployee(formData.value)
+    await quitEmployee(formData.value)
     message.success('离职信息保存成功')
     dialogVisible.value = false
     // 发送操作成功的事件

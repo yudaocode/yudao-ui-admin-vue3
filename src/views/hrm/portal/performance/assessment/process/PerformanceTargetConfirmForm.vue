@@ -70,7 +70,11 @@
 </template>
 
 <script lang="ts" setup>
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import {
+  confirmPerformanceAssessmentTarget,
+  getPerformanceAssessment
+} from '@/api/hrm/portal/performance/assessment'
 import { isCompletionRateQuota } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' })
@@ -79,7 +83,7 @@ const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>({}) // 详情数据
+const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
 const comment = ref('') // 处理意见
 
 /** 打开弹窗 */
@@ -92,7 +96,7 @@ async function open(assessmentId?: number, stageId?: number) {
   comment.value = ''
   try {
     // 获取表单数据
-    detail.value = await PerformanceAssessmentApi.getPerformanceAssessment(assessmentId, stageId)
+    detail.value = await getPerformanceAssessment(assessmentId, stageId)
   } finally {
     loading.value = false
   }
@@ -113,7 +117,7 @@ async function submitConfirm(pass: number) {
   // 提交请求
   submitting.value = true
   try {
-    await PerformanceAssessmentApi.confirmPerformanceAssessmentTarget({
+    await confirmPerformanceAssessmentTarget({
       assessmentId: detail.value.id,
       pass,
       comment: comment.value.trim() || (pass === 1 ? '指标确认通过' : undefined)

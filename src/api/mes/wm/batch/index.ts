@@ -62,7 +62,7 @@ export const getBatch = async (id: number) => {
 
 /** 查询批次分页 */
 export const getBatchPage = async (params: MesWmBatchPageReqVO) => {
-  return await request.get<PageResult<MesWmBatchRespVO[]>>({ url: `/mes/wm/batch/page`, params })
+  return await request.get<PageResult<MesWmBatchRespVO>>({ url: `/mes/wm/batch/page`, params })
 }
 
 /** 批次向前追溯 */

@@ -68,7 +68,7 @@ export interface WmsReceiptOrderRespVO {
 
 /** 查询入库单分页 */
 export const getReceiptOrderPage = async (params: WmsReceiptOrderPageReqVO) => {
-  return await request.get<PageResult<WmsReceiptOrderRespVO[]>>({ url: '/wms/receipt-order/page', params })
+  return await request.get<PageResult<WmsReceiptOrderRespVO>>({ url: '/wms/receipt-order/page', params })
 }
 
 /** 查询入库单 */

@@ -128,12 +128,12 @@ export interface BpmTaskResubmitReqVO {
 
 /** 查询待办任务分页 */
 export const getTaskTodoPage = async (params: BpmTaskPageReqVO) => {
-  return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/todo-page', params })
+  return await request.get<PageResult<BpmTaskRespVO>>({ url: '/bpm/task/todo-page', params })
 }
 
 /** 查询退回修改中的任务分页（待我修改） */
 export const getTaskRevisionPage = async (params: BpmTaskPageReqVO) => {
-  return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/revision-page', params })
+  return await request.get<PageResult<BpmTaskRespVO>>({ url: '/bpm/task/revision-page', params })
 }
 
 /** 退回修改后重新提交 */
@@ -143,12 +143,12 @@ export const resubmitTask = async (data: BpmTaskResubmitReqVO) => {
 
 /** 查询已办任务分页 */
 export const getTaskDonePage = async (params: BpmTaskPageReqVO) => {
-  return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/done-page', params })
+  return await request.get<PageResult<BpmTaskRespVO>>({ url: '/bpm/task/done-page', params })
 }
 
 /** 查询全部任务分页 */
 export const getTaskManagerPage = async (params: BpmTaskPageReqVO) => {
-  return await request.get<PageResult<BpmTaskRespVO[]>>({ url: '/bpm/task/manager-page', params })
+  return await request.get<PageResult<BpmTaskRespVO>>({ url: '/bpm/task/manager-page', params })
 }
 
 /** 通过任务 */
@@ -209,11 +209,6 @@ export const copyTask = async (data: BpmTaskCopyReqVO) => {
 /** 撤回任务 */
 export const withdrawTask = async (taskId: string) => {
   return await request.put<boolean>({ url: '/bpm/task/withdraw', params: { taskId } })
-}
-
-/** 查询我的待办任务（后端暂无 my-todo 接口，沿用现有写法） */
-export const myTodoTask = async (processInstanceId: string) => {
-  return await request.get({ url: '/bpm/task/my-todo?processInstanceId=' + processInstanceId })
 }
 
 /** 查询指定父级任务的子任务列表 */

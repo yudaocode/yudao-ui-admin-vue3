@@ -29,7 +29,7 @@ export interface MesQcIpqcLineRespVO {
 
 /** 查询过程检验单行分页 */
 export const getIpqcLinePage = async (params: MesQcIpqcLinePageReqVO) => {
-  return await request.get<PageResult<MesQcIpqcLineRespVO[]>>({
+  return await request.get<PageResult<MesQcIpqcLineRespVO>>({
     url: `/mes/qc/ipqc/line/page`,
     params
   })

@@ -85,7 +85,7 @@ async function open(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO, typ
   rules.value = type === 'balance' ? FMS_FORMULA_RULE.BALANCE : FMS_FORMULA_RULE.DEBIT_AMOUNT
   formulaList.value = parseFormula(item.formula)
   try {
-    subjects.value = treeToList(await getSimpleSubjectList(accountSetId))
+    subjects.value = treeToList(await getSimpleSubjectList({ accountSetId }))
   } finally {
     loading.value = false
   }

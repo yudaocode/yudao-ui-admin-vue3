@@ -44,7 +44,7 @@ export interface MesWmBarcodeRespVO {
 
 /** 查询条码分页 */
 export const getBarcodePage = async (params: MesWmBarcodePageReqVO) => {
-  return await request.get<PageResult<MesWmBarcodeRespVO[]>>({
+  return await request.get<PageResult<MesWmBarcodeRespVO>>({
     url: '/mes/wm/barcode/page',
     params
   })

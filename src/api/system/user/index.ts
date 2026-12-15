@@ -93,7 +93,7 @@ export const getSimpleUserListByNickname = async (nickname: string) => {
 
 /** 查询用户分页 */
 export const getUserPage = async (params: UserPageReqVO) => {
-  return await request.get<PageResult<UserRespVO[]>>({ url: '/system/user/page', params })
+  return await request.get<PageResult<UserRespVO>>({ url: '/system/user/page', params })
 }
 
 /** 查询用户列表 */

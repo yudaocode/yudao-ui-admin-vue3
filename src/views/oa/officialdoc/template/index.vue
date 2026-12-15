@@ -101,7 +101,8 @@
   <OaOfficialDocTemplateForm ref="formRef" @success="getList" />
 </template>
 <script setup lang="ts">
-import * as TemplateApi from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { deleteTemplate, getTemplatePage } from '@/api/oa/officialdoc/template'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -113,7 +114,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表加载中
-const list = ref<TemplateApi.OfficialDocTemplateVO[]>([]) // 列表数据
+const list = ref<OaOfficialDocTemplateRespVO[]>([]) // 列表数据
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -127,7 +128,7 @@ const queryFormRef = ref() // 搜索表单
 async function getList() {
   loading.value = true
   try {
-    const data = await TemplateApi.getTemplatePage(queryParams)
+    const data = await getTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -159,7 +160,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await TemplateApi.deleteTemplate(id)
+    await deleteTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

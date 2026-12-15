@@ -87,7 +87,7 @@ export interface MesProFeedbackRespVO {
 
 /** 查询生产报工分页 */
 export const getFeedbackPage = async (params: MesProFeedbackPageReqVO) => {
-  return await request.get<PageResult<MesProFeedbackRespVO[]>>({
+  return await request.get<PageResult<MesProFeedbackRespVO>>({
     url: `/mes/pro/feedback/page`,
     params
   })

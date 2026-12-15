@@ -28,8 +28,8 @@
 </template>
 
 <script setup lang="ts">
-import * as TaskApi from '@/api/oa/task'
-import * as AnnouncementApi from '@/api/oa/announcement'
+import { getTaskStatusCount } from '@/api/oa/task'
+import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
 import { checkPermi } from '@/utils/permission'
 import { OA_TASK_STATUS } from '@/utils/constants'
 
@@ -49,7 +49,7 @@ async function getUnreadCount() {
   unreadError.value = false
   try {
     const queryParams = { pageNo: 1, pageSize: 1, readStatus: false }
-    unreadCount.value = (await AnnouncementApi.getReceivedAnnouncementPage(queryParams)).total
+    unreadCount.value = (await getReceivedAnnouncementPage(queryParams)).total
   } catch {
     unreadError.value = true
   } finally {
@@ -63,7 +63,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    count.value = (await TaskApi.getTaskStatusCount())[OA_TASK_STATUS.NEW] || 0
+    count.value = (await getTaskStatusCount())[OA_TASK_STATUS.NEW] || 0
   } catch {
     loadError.value = true
   } finally {

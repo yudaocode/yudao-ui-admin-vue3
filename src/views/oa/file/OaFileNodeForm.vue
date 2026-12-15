@@ -32,7 +32,14 @@
 
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import * as NodeApi from '@/api/oa/file/node'
+import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+import {
+  copyFileNode,
+  createFileNode,
+  getFileDirectoryList,
+  updateFileNodeName,
+  updateFileNodeParent
+} from '@/api/oa/file/node'
 import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@/utils/constants'
 import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
@@ -45,7 +52,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）目录加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新建文件夹；rename - 重命名；move - 移动；copy - 复制
-const formData = ref<NodeApi.OaFileNodeVO>({
+const formData = ref<OaFileNodeRespVO>({
   id: undefined,
   name: '',
   parentId: OA_FILE_PARENT_ID_ROOT,
@@ -59,7 +66,7 @@ const formRef = ref() // 表单 Ref
 const directoryList = ref<Tree[]>([]) // 可移动的目录树
 
 /** 打开弹窗 */
-async function open(type: string, parentId: number, row?: NodeApi.OaFileNodeVO) {
+async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
   dialogVisible.value = true
   dialogTitle.value =
     { create: '新建文件夹', move: '移动', copy: '复制', rename: '重命名' }[type] || ''
@@ -73,7 +80,7 @@ async function open(type: string, parentId: number, row?: NodeApi.OaFileNodeVO) 
   // 加载目标目录，移除当前节点的整棵子树，避免移动到自身及下级目录
   formLoading.value = true
   try {
-    const list = await NodeApi.getFileDirectoryList()
+    const list = await getFileDirectoryList()
     directoryList.value = [
       { id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', children: handleTree(list) }
     ]
@@ -100,16 +107,16 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await NodeApi.createFileNode(formData.value)
+      await createFileNode(formData.value)
       message.success(t('common.createSuccess'))
     } else if (formType.value === 'move') {
-      await NodeApi.updateFileNodeParent(formData.value.id!, formData.value.parentId)
+      await updateFileNodeParent(formData.value.id!, formData.value.parentId)
       message.success('移动成功')
     } else if (formType.value === 'copy') {
-      await NodeApi.copyFileNode(formData.value.id!, formData.value.parentId)
+      await copyFileNode(formData.value.id!, formData.value.parentId)
       message.success('复制成功')
     } else {
-      await NodeApi.updateFileNodeName(formData.value.id!, formData.value.name)
+      await updateFileNodeName(formData.value.id!, formData.value.name)
       message.success('重命名成功')
     }
     dialogVisible.value = false

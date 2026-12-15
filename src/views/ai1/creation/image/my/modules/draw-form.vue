@@ -7,8 +7,7 @@ import { PropType } from 'vue'
 
 import { drawImage, optimizePrompt } from '@/api/ai1/creation/image'
 import { AiImageInputRoleEnum, ImageHotWords } from '@/utils/constants'
-
-import { getSizeRatio, ImageModelCapability, parseSize } from '../../constants'
+import { getSizeRatio, ImageModelCapability, parseSize } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiImageDrawForm' })
 

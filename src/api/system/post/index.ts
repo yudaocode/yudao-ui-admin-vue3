@@ -36,7 +36,7 @@ export interface PostSimpleRespVO {
 
 /** 查询岗位分页 */
 export const getPostPage = async (params: PostPageReqVO) => {
-  return await request.get<PageResult<PostRespVO[]>>({ url: '/system/post/page', params })
+  return await request.get<PageResult<PostRespVO>>({ url: '/system/post/page', params })
 }
 
 /** 查询岗位精简列表 */

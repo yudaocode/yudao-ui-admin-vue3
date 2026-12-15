@@ -115,8 +115,9 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import * as SupplyApplyApi from '@/api/oa/supply/apply'
-import type { SupplyItemVO } from '@/api/oa/supply/item'
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
@@ -126,7 +127,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formData = ref<SupplyApplyApi.SupplyApplyVO>({ items: [], fileUrls: [] })
+const formData = ref<OaSupplyApplyRespVO>({ items: [], fileUrls: [] })
 const formRules = reactive({
   applyTime: [{ required: true, message: '领用日期不能为空', trigger: 'change' }],
   useType: [{ required: true, message: '使用类型不能为空', trigger: 'change' }],
@@ -144,7 +145,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await SupplyApplyApi.getSupplyApply(id)
+      formData.value = await getSupplyApply(id)
     } finally {
       formLoading.value = false
     }
@@ -153,7 +154,7 @@ async function open(type: string, id?: number) {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 选择领用物品 */
-function handleSelectItem(item: SupplyItemVO) {
+function handleSelectItem(item: OaSupplyItemRespVO) {
   if (formData.value.items!.some((row) => row.itemId === item.id)) {
     message.warning('该物品已添加')
     return
@@ -187,9 +188,9 @@ async function submitForm() {
   try {
     // 保存成功后记录申请编号
     if (formData.value.id) {
-      await SupplyApplyApi.updateSupplyApply(formData.value)
+      await updateSupplyApply(formData.value)
     } else {
-      formData.value.id = await SupplyApplyApi.createSupplyApply(formData.value)
+      formData.value.id = await createSupplyApply(formData.value)
     }
     message.success('保存成功')
     dialogVisible.value = false

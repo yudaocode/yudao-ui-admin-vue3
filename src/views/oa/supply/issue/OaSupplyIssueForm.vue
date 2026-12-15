@@ -40,7 +40,8 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyIssueApi from '@/api/oa/supply/issue'
+import type { SupplyApplyItemVO } from '@/api/oa/supply/issue'
+import { issueSupplyApplyItem } from '@/api/oa/supply/issue'
 import type { FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyIssueForm' })
@@ -48,15 +49,15 @@ defineOptions({ name: 'OaSupplyIssueForm' })
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单提交中，禁用提交按钮
-const item = ref<SupplyIssueApi.SupplyApplyItemVO>({}) // 申请明细
-const formData = ref<SupplyIssueApi.SupplyApplyItemVO>({}) // 表单数据
+const item = ref<SupplyApplyItemVO>({}) // 申请明细
+const formData = ref<SupplyApplyItemVO>({}) // 表单数据
 const formRules = reactive<FormRules>({
   issuedQuantity: [{ required: true, message: '实发数量不能为空', trigger: 'blur' }]
 }) // 表单校验
 const formRef = ref() // 表单引用
 
 /** 打开弹窗 */
-function open(row: SupplyIssueApi.SupplyApplyItemVO) {
+function open(row: SupplyApplyItemVO) {
   dialogVisible.value = true
   resetForm()
   // 设置当前发放明细，默认按申请数量发放
@@ -76,7 +77,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await SupplyIssueApi.issueSupplyApplyItem(formData.value)
+    await issueSupplyApplyItem(formData.value)
     message.success('发放成功')
     dialogVisible.value = false
     // 发送操作成功的事件

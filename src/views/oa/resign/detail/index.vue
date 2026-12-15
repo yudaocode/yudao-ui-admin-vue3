@@ -41,7 +41,8 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import * as ResignApplyApi from '@/api/oa/resign'
+import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import { getResignApply } from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -51,7 +52,7 @@ defineOptions({ name: 'OaResignApplyDetail' })
 const props = defineProps<{ id?: number | string }>() // 离职申请编号，BPM 通过业务编号传入
 const route = useRoute()
 const detailLoading = ref(false)
-const detailData = ref<ResignApplyApi.ResignApplyVO>({ hasPendingReimbursement: false })
+const detailData = ref<OaResignApplyRespVO>({ hasPendingReimbursement: false })
 
 /** 查询详情 */
 async function getInfo() {
@@ -59,7 +60,7 @@ async function getInfo() {
   if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await ResignApplyApi.getResignApply(id)
+    detailData.value = await getResignApply(id)
   } finally {
     detailLoading.value = false
   }

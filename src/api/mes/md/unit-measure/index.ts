@@ -34,7 +34,7 @@ export interface MesMdUnitMeasureRespVO {
 
 /** 查询计量单位分页 */
 export const getUnitMeasurePage = async (params: MesMdUnitMeasurePageReqVO) => {
-  return await request.get<PageResult<MesMdUnitMeasureRespVO[]>>({
+  return await request.get<PageResult<MesMdUnitMeasureRespVO>>({
     url: `/mes/md/unit-measure/page`,
     params
   })

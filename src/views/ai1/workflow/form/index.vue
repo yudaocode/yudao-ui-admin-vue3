@@ -135,29 +135,29 @@ async function handleSave() {
   if (checkGraphUnreadable()) {
     return
   }
+  // 保存前校验所有步骤的数据
   try {
-    // 保存前校验所有步骤的数据
     await validateAllSteps()
-
-    // 更新表单数据
-    const data = {
-      ...formData.value,
-      graph: JSON.stringify(workflowData.value)
-    }
-    if (actionType === 'update') {
-      await updateWorkflow(data)
-    } else {
-      await createWorkflow(data)
-    }
-
-    // 保存成功，提示并跳转到列表页
-    message.success('保存成功')
-    delView(unref(router.currentRoute))
-    await router.push({ name: 'AiWorkflow' })
-  } catch (error: any) {
-    console.error('保存失败:', error)
-    message.warning(error.message || '请完善所有步骤的必填信息')
+  } catch (error) {
+    message.warning(error instanceof Error ? error.message : '请完善所有步骤的必填信息')
+    return
   }
+
+  // 更新表单数据
+  const data = {
+    ...formData.value,
+    graph: JSON.stringify(workflowData.value)
+  }
+  if (actionType === 'update') {
+    await updateWorkflow(data)
+  } else {
+    await createWorkflow(data)
+  }
+
+  // 保存成功，提示并跳转到列表页
+  message.success('保存成功')
+  delView(unref(router.currentRoute))
+  await router.push({ name: 'AiWorkflow' })
 }
 
 /** 步骤切换处理 */

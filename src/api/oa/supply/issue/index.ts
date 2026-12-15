@@ -26,15 +26,18 @@ export interface SupplyApplyItemVO {
 
 // 查询领用发放分页
 export const getSupplyApplyItemPage = (params: PageParam) => {
-  return request.get({ url: '/oa/supply-issue/page', params })
+  return request.get<PageResult<SupplyApplyItemVO>>({ url: '/oa/supply-issue/page', params })
 }
 
 // 发放用品
 export const issueSupplyApplyItem = (data: SupplyApplyItemVO) => {
-  return request.put({ url: '/oa/supply-issue/issue', data })
+  return request.put<boolean>({ url: '/oa/supply-issue/issue', data })
 }
 
 // 确认归还用品
 export const returnSupplyApplyItem = (id: number, quantity: number, returnRemark?: string) => {
-  return request.put({ url: '/oa/supply-issue/return', data: { id, quantity, returnRemark } })
+  return request.put<boolean>({
+    url: '/oa/supply-issue/return',
+    data: { id, quantity, returnRemark }
+  })
 }

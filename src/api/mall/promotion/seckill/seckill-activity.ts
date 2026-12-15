@@ -92,7 +92,7 @@ export type SkuExtension = ProductSkuRespVO & {
 
 /** 查询秒杀活动分页 */
 export const getSeckillActivityPage = async (params: SeckillActivityPageReqVO) => {
-  return await request.get<PageResult<SeckillActivityRespVO[]>>({
+  return await request.get<PageResult<SeckillActivityRespVO>>({
     url: '/promotion/seckill-activity/page',
     params
   })

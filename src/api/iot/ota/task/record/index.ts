@@ -35,7 +35,7 @@ export const getOtaTaskRecordStatusStatistics = async (firmwareId?: number, task
 
 /** 查询 OTA 升级记录分页 */
 export const getOtaTaskRecordPage = async (params: IotOtaTaskRecordPageReqVO) => {
-  return await request.get<PageResult<IotOtaTaskRecordRespVO[]>>({
+  return await request.get<PageResult<IotOtaTaskRecordRespVO>>({
     url: `/iot/ota/task/record/page`,
     params
   })

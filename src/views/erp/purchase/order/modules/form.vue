@@ -144,7 +144,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as ErpPurchaseOrderSaveReqVO
+    const data = formData.value as ErpPurchaseOrderSaveReqVO
     if (formType.value === 'create') {
       await createPurchaseOrder(data)
       message.success(t('common.createSuccess'))

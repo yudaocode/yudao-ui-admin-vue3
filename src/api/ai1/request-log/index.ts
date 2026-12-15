@@ -54,7 +54,7 @@ export interface AiRequestLogStatisticsRespVO {
 
 /** 查询请求日志分页 */
 export const getRequestLogPage = async (params: AiRequestLogPageReqVO) => {
-  return await request.get<PageResult<AiRequestLogRespVO[]>>({
+  return await request.get<PageResult<AiRequestLogRespVO>>({
     url: '/ai1/request-log/page',
     params
   })

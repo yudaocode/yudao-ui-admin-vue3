@@ -119,7 +119,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesQcIqcSaveReqVO
+    const data = formData.value as MesQcIqcSaveReqVO
     if (formType.value === 'create') {
       await createIqc(data)
       message.success(t('common.createSuccess'))
@@ -146,7 +146,7 @@ async function handleFinish() {
     formLoading.value = true
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesQcIqcSaveReqVO
+      const data = formData.value as MesQcIqcSaveReqVO
       await updateIqc(data)
     }
     // 2. 完成检验单

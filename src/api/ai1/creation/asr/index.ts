@@ -47,7 +47,7 @@ export const recognizeAsr = async (data: AiAsrRecognizeReqVO) => {
 
 /** 查询【我的】识别记录分页 */
 export const getAsrMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiAsrRespVO[]>>({ url: '/ai1/asr/my-page', params })
+  return await request.get<PageResult<AiAsrRespVO>>({ url: '/ai1/asr/my-page', params })
 }
 
 /** 查询【我的】识别记录 */
@@ -62,7 +62,7 @@ export const deleteAsrMy = async (id: number) => {
 
 /** 查询识别记录分页 */
 export const getAsrPage = async (params: AiAsrPageReqVO) => {
-  return await request.get<PageResult<AiAsrRespVO[]>>({ url: '/ai1/asr/page', params })
+  return await request.get<PageResult<AiAsrRespVO>>({ url: '/ai1/asr/page', params })
 }
 
 /** 查询识别记录：不存在时返回空 */

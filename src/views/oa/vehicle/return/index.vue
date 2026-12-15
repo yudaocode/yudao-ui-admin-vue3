@@ -195,7 +195,13 @@
 
 <script setup lang="ts">
 import { DeptSelect } from '@/views/system/dept/components'
-import * as VehicleReturnApi from '@/api/oa/vehicle/return'
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import {
+  cancelVehicleReturn,
+  deleteVehicleReturn,
+  getVehicleReturnPage,
+  submitVehicleReturn
+} from '@/api/oa/vehicle/return'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -208,7 +214,7 @@ const router = useRouter()
 const message = useMessage()
 const { t } = useI18n()
 const loading = ref(true)
-const list = ref<VehicleReturnApi.VehicleReturnVO[]>([])
+const list = ref<OaVehicleReturnRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -226,7 +232,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await VehicleReturnApi.getVehicleReturnPage(queryParams)
+    const data = await getVehicleReturnPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -253,7 +259,7 @@ function openForm(type: string, id?: number) {
 }
 
 /** 审批进度 */
-function handleProcessDetail(row: VehicleReturnApi.VehicleReturnVO) {
+function handleProcessDetail(row: OaVehicleReturnRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId }
@@ -272,7 +278,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await VehicleReturnApi.deleteVehicleReturn(id)
+    await deleteVehicleReturn(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -285,7 +291,7 @@ async function handleSubmit(id: number) {
     // 操作的二次确认
     await message.confirm('确认提交还车申请？')
     // 提交申请并发起审批
-    await VehicleReturnApi.submitVehicleReturn(id)
+    await submitVehicleReturn(id)
     message.success('提交成功')
     // 刷新列表
     await getList()
@@ -298,7 +304,7 @@ async function handleCancel(id: number) {
     // 操作的二次确认
     await message.confirm('确认取消还车申请？')
     // 发起取消
-    await VehicleReturnApi.cancelVehicleReturn(id)
+    await cancelVehicleReturn(id)
     message.success('取消成功')
     // 刷新列表
     await getList()

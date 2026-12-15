@@ -99,7 +99,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesProCardSaveReqVO
+    const data = formData.value as MesProCardSaveReqVO
     if (formType.value === 'create') {
       const res = await createCard(data)
       message.success('新增成功')
@@ -129,7 +129,7 @@ async function handleSubmit() {
     formLoading.value = true
     // 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesProCardSaveReqVO
+      const data = formData.value as MesProCardSaveReqVO
       await updateCard(data)
     }
     // 提交流转卡

@@ -119,7 +119,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesWmMiscReceiptLineSaveReqVO
+    const data = formData.value as MesWmMiscReceiptLineSaveReqVO
     if (lineFormType.value === 'create') {
       await createMiscReceiptLine(data)
       message.success('新增成功')

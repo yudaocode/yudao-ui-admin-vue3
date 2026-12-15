@@ -38,7 +38,7 @@ export interface MesWmOutsourceReceiptRespVO {
 
 /** 查询外协入库单分页 */
 export const getOutsourceReceiptPage = async (params: MesWmOutsourceReceiptPageReqVO) => {
-  return await request.get<PageResult<MesWmOutsourceReceiptRespVO[]>>({
+  return await request.get<PageResult<MesWmOutsourceReceiptRespVO>>({
     url: '/mes/wm/outsource-receipt/page',
     params
   })

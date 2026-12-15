@@ -86,7 +86,12 @@
 <script lang="ts" setup>
 import { DICT_TYPE, HrmSalaryChangeRecordStatus, HrmSalaryRecordType } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
-import * as SalaryChangeRecordApi from '@/api/hrm/salary/change-record'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+import {
+  cancelSalaryChangeRecord,
+  deleteSalaryChangeRecord,
+  getSalaryChangeRecordList
+} from '@/api/hrm/salary/change-record'
 import { formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmSalaryChangeRecordList' })
@@ -96,27 +101,27 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'edit', record: SalaryChangeRecordApi.SalaryChangeRecordVO): void
+  (e: 'edit', record: HrmSalaryChangeRecordRespVO): void
   (e: 'change'): void
 }>() // 定义 edit/change 事件
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(false) // 列表加载中
-const recordList = ref<SalaryChangeRecordApi.SalaryChangeRecordVO[]>([]) // 定薪/调薪记录
+const recordList = ref<HrmSalaryChangeRecordRespVO[]>([]) // 定薪/调薪记录
 
 /** 查询定薪/调薪记录 */
 async function getList() {
   loading.value = true
   try {
-    recordList.value = await SalaryChangeRecordApi.getSalaryChangeRecordList(props.employeeId)
+    recordList.value = await getSalaryChangeRecordList(props.employeeId)
   } finally {
     loading.value = false
   }
 }
 
 /** 判断定薪/调薪记录是否允许编辑 */
-function canEditRecord(record: SalaryChangeRecordApi.SalaryChangeRecordVO) {
+function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
   if (record.recordType !== HrmSalaryRecordType.FIXED) {
     return record.status !== HrmSalaryChangeRecordStatus.EFFECTIVE
   }
@@ -134,7 +139,7 @@ async function handleCancel(recordId?: number) {
   }
   try {
     await message.confirm('确认取消该待生效的薪资调整吗？')
-    await SalaryChangeRecordApi.cancelSalaryChangeRecord(recordId)
+    await cancelSalaryChangeRecord(recordId)
     message.success(t('common.updateSuccess'))
     await getList()
     emit('change')
@@ -150,7 +155,7 @@ async function handleDelete(recordId?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SalaryChangeRecordApi.deleteSalaryChangeRecord(recordId)
+    await deleteSalaryChangeRecord(recordId)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

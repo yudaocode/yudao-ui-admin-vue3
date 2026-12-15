@@ -88,7 +88,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as SalaryConfigApi from '@/api/hrm/salary/config/config'
+import {
+  createSalaryConfig,
+  getSalaryConfig,
+  updateSalaryConfig
+} from '@/api/hrm/salary/config/config'
 import {
   HrmSalarySocialSecurityMonthType,
   HrmSalarySocialSecurityMonthTypeOptions
@@ -129,7 +133,7 @@ function getCycleEndDay(cycleStartDay: number) {
 async function loadConfig() {
   loading.value = true
   try {
-    const data = await SalaryConfigApi.getSalaryConfig()
+    const data = await getSalaryConfig()
     initialized.value = Boolean(data?.startYear && data?.startMonth)
     if (data) {
       formData.value = {
@@ -165,13 +169,13 @@ async function submitForm() {
   loading.value = true
   try {
     if (initialized.value) {
-      await SalaryConfigApi.updateSalaryConfig({
+      await updateSalaryConfig({
         socialSecurityMonthType: formData.value.socialSecurityMonthType
       })
       message.success(t('common.updateSuccess'))
     } else {
       const [startYear, startMonth] = formData.value.startYearMonth.split('-').map(Number)
-      await SalaryConfigApi.createSalaryConfig({
+      await createSalaryConfig({
         cycleStartDay: formData.value.cycleStartDay,
         socialSecurityMonthType: formData.value.socialSecurityMonthType,
         startYear,

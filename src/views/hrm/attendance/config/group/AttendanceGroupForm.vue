@@ -301,7 +301,19 @@ import {
   HrmAttendanceMisscardDeductMethod
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as AttendanceGroupApi from '@/api/hrm/attendance/group'
+import type {
+  HrmAttendanceDeductRule,
+  HrmAttendanceGroupRespVO,
+  HrmAttendancePoint,
+  HrmAttendanceShift,
+  HrmAttendanceSpecialDate,
+  HrmAttendanceWifi
+} from '@/api/hrm/attendance/group'
+import {
+  createAttendanceGroup,
+  getAttendanceGroup,
+  updateAttendanceGroup
+} from '@/api/hrm/attendance/group'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import {
@@ -320,8 +332,8 @@ defineOptions({ name: 'HrmAttendanceGroupForm' })
 const { t } = useI18n()
 const message = useMessage()
 
-type AttendanceGroupFormData = AttendanceGroupApi.HrmAttendanceGroupVO & {
-  deductRule: AttendanceGroupApi.HrmAttendanceDeductRule
+type AttendanceGroupFormData = HrmAttendanceGroupRespVO & {
+  deductRule: HrmAttendanceDeductRule
 }
 
 const dialogVisible = ref(false)
@@ -374,7 +386,7 @@ async function open(type: string, id?: number) {
   formLoading.value = true
   try {
     // 获取表单数据
-    const data = await AttendanceGroupApi.getAttendanceGroup(id)
+    const data = await getAttendanceGroup(id)
     formData.value = {
       ...createDefaultFormData(),
       ...data
@@ -407,10 +419,10 @@ async function submitForm() {
       wifis: formData.value.openWifiCard ? formData.value.wifis : []
     }
     if (formType.value === 'create') {
-      await AttendanceGroupApi.createAttendanceGroup(data)
+      await createAttendanceGroup(data)
       message.success(t('common.createSuccess'))
     } else {
-      await AttendanceGroupApi.updateAttendanceGroup(data)
+      await updateAttendanceGroup(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -428,7 +440,7 @@ function openShiftForm(index?: number) {
 }
 
 /** 保存班次 */
-function handleShiftConfirm(shift: AttendanceGroupApi.HrmAttendanceShift) {
+function handleShiftConfirm(shift: HrmAttendanceShift) {
   const duplicatedWeek = formData.value.shifts?.some(
     (item, index) =>
       index !== currentShiftIndex.value && item.weeks.some((week) => shift.weeks.includes(week))
@@ -458,7 +470,7 @@ function openSpecialDateForm(index?: number) {
 }
 
 /** 保存特殊日期 */
-function handleSpecialDateConfirm(specialDate: AttendanceGroupApi.HrmAttendanceSpecialDate) {
+function handleSpecialDateConfirm(specialDate: HrmAttendanceSpecialDate) {
   const duplicatedDate = formData.value.specialDates?.some(
     (item, index) =>
       index !== currentSpecialDateIndex.value && Number(item.date) === Number(specialDate.date)
@@ -480,7 +492,7 @@ function removeSpecialDate(index: number) {
 }
 
 /** 格式化打卡地点经纬度 */
-function formatPointCoordinate(point: AttendanceGroupApi.HrmAttendancePoint) {
+function formatPointCoordinate(point: HrmAttendancePoint) {
   if (point.longitude === undefined || point.latitude === undefined) {
     return '-'
   }
@@ -494,7 +506,7 @@ function openPointForm(index?: number) {
 }
 
 /** 保存打卡地点 */
-function handlePointConfirm(point: AttendanceGroupApi.HrmAttendancePoint) {
+function handlePointConfirm(point: HrmAttendancePoint) {
   if (currentPointIndex.value === undefined) {
     formData.value.points?.push(point)
   } else {
@@ -514,7 +526,7 @@ function openWifiForm(index?: number) {
 }
 
 /** 保存打卡 WiFi */
-function handleWifiConfirm(wifi: AttendanceGroupApi.HrmAttendanceWifi) {
+function handleWifiConfirm(wifi: HrmAttendanceWifi) {
   if (currentWifiIndex.value === undefined) {
     formData.value.wifis?.push(wifi)
   } else {
@@ -622,7 +634,7 @@ function createDefaultFormData(): AttendanceGroupFormData {
 }
 
 /** 创建默认扣款规则 */
-function createDefaultDeductRule(): AttendanceGroupApi.HrmAttendanceDeductRule {
+function createDefaultDeductRule(): HrmAttendanceDeductRule {
   return {
     lateMethod: HrmAttendanceLateEarlyDeductMethod.FIXED_MONTH,
     lateDeductMoney: 0,

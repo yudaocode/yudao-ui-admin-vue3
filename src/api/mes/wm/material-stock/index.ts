@@ -48,7 +48,7 @@ export interface MesWmMaterialStockRespVO {
 
 /** 查询库存台账分页 */
 export const getMaterialStockPage = async (params: MesWmMaterialStockPageReqVO) => {
-  return await request.get<PageResult<MesWmMaterialStockRespVO[]>>({
+  return await request.get<PageResult<MesWmMaterialStockRespVO>>({
     url: '/mes/wm/material-stock/page',
     params
   })

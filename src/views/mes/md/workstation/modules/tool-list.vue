@@ -74,7 +74,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdWorkstationToolSaveReqVO
+    const data = formData.value as MesMdWorkstationToolSaveReqVO
     if (data.id) {
       await updateWorkstationTool(data)
       message.success(t('common.updateSuccess'))

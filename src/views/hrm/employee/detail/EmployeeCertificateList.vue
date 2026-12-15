@@ -53,7 +53,11 @@
 
 <script lang="ts" setup>
 import { dateColumnFormatter } from '@/utils/date'
-import * as CertificateApi from '@/api/hrm/employee/certificate'
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+import {
+  deleteEmployeeCertificate,
+  getEmployeeCertificateList
+} from '@/api/hrm/employee/certificate'
 import EmployeeCertificateForm from './EmployeeCertificateForm.vue'
 
 defineOptions({ name: 'HrmEmployeeCertificateList' })
@@ -64,13 +68,13 @@ const props = defineProps<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<CertificateApi.HrmEmployeeCertificateVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeCertificateRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await CertificateApi.getEmployeeCertificateList(props.employeeId)
+    list.value = await getEmployeeCertificateList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -79,7 +83,7 @@ async function getList() {
 const formRef = ref<InstanceType<typeof EmployeeCertificateForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(row?: CertificateApi.HrmEmployeeCertificateVO) {
+function openForm(row?: HrmEmployeeCertificateRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -92,7 +96,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await CertificateApi.deleteEmployeeCertificate(id)
+    await deleteEmployeeCertificate(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

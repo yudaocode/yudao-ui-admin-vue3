@@ -92,7 +92,7 @@ export interface ErpSaleReturnItemSaveReqVO {
 
 /** 查询销售退货分页 */
 export const getSaleReturnPage = async (params: ErpSaleReturnPageReqVO) => {
-  return await request.get<PageResult<ErpSaleReturnRespVO[]>>({ url: `/erp/sale-return/page`, params })
+  return await request.get<PageResult<ErpSaleReturnRespVO>>({ url: `/erp/sale-return/page`, params })
 }
 
 /** 查询销售退货 */

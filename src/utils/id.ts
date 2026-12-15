@@ -38,11 +38,7 @@ export function compareId(a?: number | string | null, b?: number | string | null
   return x < y ? -1 : 1
 }
 
-/**
- * 生成 UUID v4，36 位带连字符
- *
- * 与 Vben buildUUID 不同：保留连字符，不去掉成 32 位
- */
+/** 生成 36 位带连字符的 UUID v4 */
 export function generateUUID(): string {
   if (typeof crypto === 'object') {
     if (typeof crypto.randomUUID === 'function') {

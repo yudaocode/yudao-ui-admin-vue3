@@ -35,7 +35,8 @@
 
 <script setup lang="ts">
 import { useFormItem } from 'element-plus'
-import * as VehicleApplyApi from '@/api/oa/vehicle/apply'
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import { getVehicleApply } from '@/api/oa/vehicle/apply'
 import OaVehicleApplySelectDialog from './OaVehicleApplySelectDialog.vue'
 
 defineOptions({ name: 'OaVehicleApplySelect' })
@@ -58,11 +59,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  change: [item: VehicleApplyApi.VehicleApplyVO | undefined]
+  change: [item: OaVehicleApplyRespVO | undefined]
 }>()
 
 const { formItem } = useFormItem() // 所属表单项
-const selectedItem = ref<VehicleApplyApi.VehicleApplyVO>() // 当前选中的申请
+const selectedItem = ref<OaVehicleApplyRespVO>() // 当前选中的申请
 const selectDialogRef = ref() // 选择弹窗 Ref
 
 /** 打开选择弹窗 */
@@ -72,7 +73,7 @@ function openSelect() {
 }
 
 /** 确认选择 */
-function handleSelected(item: VehicleApplyApi.VehicleApplyVO) {
+function handleSelected(item: OaVehicleApplyRespVO) {
   selectedItem.value = item
   emit('update:modelValue', item.id)
   emit('change', item)
@@ -93,7 +94,7 @@ watch(
       selectedItem.value = undefined
     } else if (selectedItem.value?.id !== id) {
       selectedItem.value = undefined
-      const item = await VehicleApplyApi.getVehicleApply(id)
+      const item = await getVehicleApply(id)
       // 编辑对象切换时，不回填上一次请求的结果
       if (props.modelValue === id) {
         selectedItem.value = item

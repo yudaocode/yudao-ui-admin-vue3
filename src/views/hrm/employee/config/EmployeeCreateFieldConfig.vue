@@ -20,12 +20,16 @@
 </template>
 
 <script lang="ts" setup>
-import * as EmployeeConfigApi from '@/api/hrm/employee/config'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import {
+  getEmployeeCreateFieldConfigList,
+  saveEmployeeCreateFieldConfig
+} from '@/api/hrm/employee/config'
 import { HrmEmployeeEntryStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeCreateFieldConfig' })
 
-type EmployeeCreateFieldConfigVO = EmployeeConfigApi.HrmEmployeeFieldConfigVO & {
+type EmployeeCreateFieldConfigVO = HrmEmployeeFieldConfigRespVO & {
   activeVisible: boolean
   activeVisibleLocked: boolean
   pendingEntryVisible: boolean
@@ -41,8 +45,8 @@ async function getList() {
   loading.value = true
   try {
     const [activeFields, pendingEntryFields] = await Promise.all([
-      EmployeeConfigApi.getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
-      EmployeeConfigApi.getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY)
+      getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
+      getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY)
     ])
     const pendingEntryFieldMap = new Map(pendingEntryFields.map((field) => [field.name, field]))
     list.value = activeFields.map((field) => {
@@ -63,11 +67,11 @@ async function getList() {
 /** 保存字段配置 */
 async function submitForm() {
   // 两组配置写同一张表，依次保存避免并发替换互相加锁；前一组失败时不再保存后一组
-  await EmployeeConfigApi.saveEmployeeCreateFieldConfig(
+  await saveEmployeeCreateFieldConfig(
     HrmEmployeeEntryStatus.ACTIVE,
     getVisibleFields('activeVisible')
   )
-  await EmployeeConfigApi.saveEmployeeCreateFieldConfig(
+  await saveEmployeeCreateFieldConfig(
     HrmEmployeeEntryStatus.PENDING_ENTRY,
     getVisibleFields('pendingEntryVisible')
   )

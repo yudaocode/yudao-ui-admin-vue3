@@ -48,8 +48,6 @@ async function openByBusiness(bizId: number, bizType: number, bizCode?: string, 
     } else {
       message.warning('未找到对应条码数据')
     }
-  } catch {
-    if (loadingRequest === request) message.error('加载条码数据失败')
   } finally {
     if (loadingRequest === request) loading.value = false
   }
@@ -166,22 +164,18 @@ async function handleGenerate() {
     message.warning('缺少业务类型或业务编号，无法生成条码')
     return
   }
-  try {
-    // 调用创建接口（后端会自动根据条码配置生成 content）
-    await createBarcode({
-      bizType,
-      bizId,
-      bizCode: bizCode || '',
-      bizName: bizName || ''
-    } as MesWmBarcodeSaveReqVO)
-    message.success('条码生成成功')
-    // 重新加载条码数据
-    const data = await getBarcodeByBusiness(bizType, bizId)
-    if (data) {
-      barcodeData.value = { ...data }
-    }
-  } catch (error: any) {
-    message.error(error?.message || '条码生成失败，请重试')
+  // 调用创建接口（后端会自动根据条码配置生成 content）
+  await createBarcode({
+    bizType,
+    bizId,
+    bizCode: bizCode || '',
+    bizName: bizName || ''
+  } as MesWmBarcodeSaveReqVO)
+  message.success('条码生成成功')
+  // 重新加载条码数据
+  const data = await getBarcodeByBusiness(bizType, bizId)
+  if (data) {
+    barcodeData.value = { ...data }
   }
 }
 

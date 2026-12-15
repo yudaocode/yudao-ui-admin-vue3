@@ -40,7 +40,7 @@ export interface CrmProductRespVO {
 
 /** 查询产品分页 */
 export const getProductPage = async (params: CrmProductPageReqVO) => {
-  return await request.get<PageResult<CrmProductRespVO[]>>({ url: `/crm/product/page`, params })
+  return await request.get<PageResult<CrmProductRespVO>>({ url: `/crm/product/page`, params })
 }
 
 /** 查询产品精简列表 */

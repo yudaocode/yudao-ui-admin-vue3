@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OaContactVO {
+export interface OaContactRespVO {
   id?: number // 联系人编号
   ownerUserId?: number // 创建人用户编号
   ownerUserName?: string // 创建人用户昵称
@@ -25,6 +25,21 @@ export interface OaContactVO {
   createTime?: Date // 创建时间
 }
 
+// OA 外部联系人新增/修改 Request VO
+export interface OaContactSaveReqVO {
+  id?: number // 联系人编号
+  categoryId?: number // 分类编号
+  name: string // 姓名
+  sex?: number // 性别
+  mobile?: string // 手机号码
+  email?: string // 邮箱
+  address?: string // 地址
+  companyName?: string // 公司名称
+  companyPhone?: string // 公司电话
+  avatar?: string // 头像地址
+  remark?: string // 备注
+}
+
 export interface OaContactShareVO {
   creatorName?: string // 实际共享人昵称
   id: number // 共享记录编号
@@ -39,50 +54,50 @@ export interface OaContactShareVO {
 
 // 查询我的联系人分页
 export const getMyContactPage = (params: PageParam) => {
-  return request.get({ url: '/oa/contact/my-page', params })
+  return request.get<PageResult<OaContactRespVO>>({ url: '/oa/contact/my-page', params })
 }
 
 // 查询共享给我的联系人分页
 export const getReceivedContactPage = (params: PageParam) => {
-  return request.get({ url: '/oa/contact/received-page', params })
+  return request.get<PageResult<OaContactRespVO>>({ url: '/oa/contact/received-page', params })
 }
 
 // 查询我共享的联系人分页
 export const getSharedContactPage = (params: PageParam) => {
-  return request.get({ url: '/oa/contact/shared-page', params })
+  return request.get<PageResult<OaContactRespVO>>({ url: '/oa/contact/shared-page', params })
 }
 
 // 查询联系人详情
-export const getContact = (id: number): Promise<OaContactVO> => {
-  return request.get({ url: '/oa/contact/get', params: { id } })
+export const getContact = (id: number) => {
+  return request.get<OaContactRespVO>({ url: '/oa/contact/get', params: { id } })
 }
 
 // 新增联系人
-export const createContact = (data: OaContactVO) => {
-  return request.post({ url: '/oa/contact/create', data })
+export const createContact = (data: OaContactSaveReqVO) => {
+  return request.post<number>({ url: '/oa/contact/create', data })
 }
 
 // 修改联系人
-export const updateContact = (data: OaContactVO) => {
-  return request.put({ url: '/oa/contact/update', data })
+export const updateContact = (data: OaContactSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/contact/update', data })
 }
 
 // 删除联系人
 export const deleteContact = (id: number) => {
-  return request.delete({ url: '/oa/contact/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/contact/delete', params: { id } })
 }
 
 // 删除接收到的共享联系人
 export const deleteReceivedContact = (contactId: number) => {
-  return request.delete({ url: '/oa/contact/delete-received', params: { contactId } })
+  return request.delete<boolean>({ url: '/oa/contact/delete-received', params: { contactId } })
 }
 
 // 共享联系人
 export const shareContact = (contactId: number, userIds: number[]) => {
-  return request.post({ url: '/oa/contact/share', data: { contactId, userIds } })
+  return request.post<boolean>({ url: '/oa/contact/share', data: { contactId, userIds } })
 }
 
 // 处理联系人共享
 export const handleContactShare = (contactId: number, categoryId?: number) => {
-  return request.put({ url: '/oa/contact/handle-share', data: { contactId, categoryId } })
+  return request.put<boolean>({ url: '/oa/contact/handle-share', data: { contactId, categoryId } })
 }

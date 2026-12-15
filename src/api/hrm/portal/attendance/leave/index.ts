@@ -1,10 +1,10 @@
 import request from '@/config/axios'
-import type { HrmAttendanceLeaveVO } from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 
-export type { HrmAttendanceLeaveVO } from '@/api/hrm/attendance/leave'
+export type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 
 // HRM 员工请假申请创建 VO
-export interface HrmAttendanceLeaveCreateVO {
+export interface HrmAttendanceLeaveCreateReqVO {
   type?: string // 请假类型
   startTime?: Date // 请假开始时间
   endTime?: Date // 请假结束时间
@@ -15,13 +15,13 @@ export interface HrmAttendanceLeaveCreateVO {
 
 // 获得我的请假申请列表
 export const getMyAttendanceLeaveList = async () => {
-  return await request.get<HrmAttendanceLeaveVO[]>({
+  return await request.get<HrmAttendanceLeaveRespVO[]>({
     url: '/hrm/portal/attendance/leave/list'
   })
 }
 
 // 创建我的请假申请
-export const createMyAttendanceLeave = async (data: HrmAttendanceLeaveCreateVO) => {
+export const createMyAttendanceLeave = async (data: HrmAttendanceLeaveCreateReqVO) => {
   return await request.post<number>({
     url: '/hrm/portal/attendance/leave/create',
     data

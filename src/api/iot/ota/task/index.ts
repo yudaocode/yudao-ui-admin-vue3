@@ -30,7 +30,7 @@ export interface IotOtaTaskRespVO {
 
 /** 查询 OTA 升级任务分页 */
 export const getOtaTaskPage = async (params: IotOtaTaskPageReqVO) => {
-  return await request.get<PageResult<IotOtaTaskRespVO[]>>({ url: `/iot/ota/task/page`, params })
+  return await request.get<PageResult<IotOtaTaskRespVO>>({ url: `/iot/ota/task/page`, params })
 }
 
 /** 查询 OTA 升级任务 */

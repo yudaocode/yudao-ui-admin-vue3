@@ -96,7 +96,7 @@ export interface AiAgentUpdateStatusReqVO {
 
 /** 查询【我的】Agent 分页 */
 export const getAgentMyPage = async (params: AiAgentPageReqVO) => {
-  return await request.get<PageResult<AiAgentRespVO[]>>({ url: '/ai1/agent/my-page', params })
+  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai1/agent/my-page', params })
 }
 
 /** 查询【我的】Agent */
@@ -138,7 +138,7 @@ export const generateAgentDraft = async (
 
 /** 查询 Agent 市场分页 */
 export const getAgentMarketPage = async (params: AiAgentPageReqVO) => {
-  return await request.get<PageResult<AiAgentRespVO[]>>({ url: '/ai1/agent/market-page', params })
+  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai1/agent/market-page', params })
 }
 
 /** 查询可用 Agent 精简列表 */
@@ -148,7 +148,7 @@ export const getSimpleAgentList = async () => {
 
 /** 查询 Agent 分页 */
 export const getAgentPage = async (params: AiAgentPageReqVO) => {
-  return await request.get<PageResult<AiAgentRespVO[]>>({ url: '/ai1/agent/page', params })
+  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai1/agent/page', params })
 }
 
 /** 查询 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */

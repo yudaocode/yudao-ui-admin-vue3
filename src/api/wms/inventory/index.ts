@@ -37,7 +37,7 @@ export interface WmsInventoryRespVO {
 
 /** 查询库存统计分页 */
 export const getInventoryPage = async (params: WmsInventoryPageReqVO) => {
-  return await request.get<PageResult<WmsInventoryRespVO[]>>({ url: '/wms/inventory/page', params })
+  return await request.get<PageResult<WmsInventoryRespVO>>({ url: '/wms/inventory/page', params })
 }
 
 /** 查询库存统计列表 */

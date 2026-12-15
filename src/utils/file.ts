@@ -163,18 +163,20 @@ export const getAcceptString = (accepts: string[]): string => {
 /**
  * 格式化文件大小
  *
- * @param bytes 文件大小（字节）
- * @param digits 保留的小数位，末尾的 0 会去掉
- * @returns 格式化后的文件大小字符串
+ * @param bytes 文件大小（字节）；空值、负数和非有限值返回空串，0 返回 0 B
+ * @returns 不足 1 KB 显示整数字节，KB 及以上保留 2 位小数，如 512 B、1.50 KB
  */
-export const formatFileSize = (bytes: number, digits = 2): string => {
-  if (bytes === 0) {
-    return '0 B'
+export const formatFileSize = (bytes?: number | null): string => {
+  if (bytes === undefined || bytes === null || !Number.isFinite(bytes) || bytes < 0) {
+    return ''
   }
   const k = 1024
+  if (bytes < k) {
+    return `${Math.round(bytes)} B`
+  }
   const unitArr = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-  const index = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${Number.parseFloat((bytes / k ** index).toFixed(digits))} ${unitArr[index]}`
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), unitArr.length - 1)
+  return `${(bytes / k ** index).toFixed(2)} ${unitArr[index]}`
 }
 
 /**

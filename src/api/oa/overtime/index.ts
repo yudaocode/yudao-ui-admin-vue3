@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OvertimeApplyVO {
+export interface OaOvertimeApplyRespVO {
   id?: number // 编号
   title?: string // 标题
   urgency?: number // 紧急程度
@@ -17,24 +17,35 @@ export interface OvertimeApplyVO {
   startUserSelectAssignees?: Record<string, number[]> // 发起人自选审批人
 }
 
+// 加班申请新增/修改 Request VO
+export interface OaOvertimeApplySaveReqVO {
+  id?: number // 编号
+  title?: string // 标题
+  urgency?: number // 紧急程度
+  type?: number // 加班类型
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
+  reason?: string // 申请原因
+}
+
 // 创建加班申请草稿
-export const createOvertimeApply = (data: OvertimeApplyVO) => {
-  return request.post({ url: '/oa/overtime-apply/create', data })
+export const createOvertimeApply = (data: OaOvertimeApplySaveReqVO) => {
+  return request.post<number>({ url: '/oa/overtime-apply/create', data })
 }
 
 // 查询本人加班申请分页
 export const getOvertimeApplyPage = (params: PageParam) => {
-  return request.get({ url: '/oa/overtime-apply/page', params })
+  return request.get<PageResult<OaOvertimeApplyRespVO>>({ url: '/oa/overtime-apply/page', params })
 }
 
 // 查询加班申请详情
 export const getOvertimeApply = (id: number) => {
-  return request.get({ url: '/oa/overtime-apply/get', params: { id } })
+  return request.get<OaOvertimeApplyRespVO>({ url: '/oa/overtime-apply/get', params: { id } })
 }
 
 // 修改加班申请草稿
-export const updateOvertimeApply = (data: OvertimeApplyVO) => {
-  return request.put({ url: '/oa/overtime-apply/update', data })
+export const updateOvertimeApply = (data: OaOvertimeApplySaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/overtime-apply/update', data })
 }
 
 // 提交加班申请
@@ -42,5 +53,8 @@ export const submitOvertimeApply = (
   id: number,
   startUserSelectAssignees: Record<string, number[]>
 ) => {
-  return request.post({ url: '/oa/overtime-apply/submit', data: { id, startUserSelectAssignees } })
+  return request.post<boolean>({
+    url: '/oa/overtime-apply/submit',
+    data: { id, startUserSelectAssignees }
+  })
 }

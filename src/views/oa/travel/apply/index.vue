@@ -189,7 +189,13 @@
 <script setup lang="ts">
 import OaTravelApplyForm from './OaTravelApplyForm.vue'
 import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
-import * as TravelApi from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import {
+  cancelTravelApply,
+  deleteTravelApply,
+  getTravelApplyPage,
+  submitTravelApply
+} from '@/api/oa/travel/apply'
 import { DeptSelect } from '@/views/system/dept/components'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
@@ -200,7 +206,7 @@ defineOptions({ name: 'OaTravelApply' })
 const message = useMessage()
 const router = useRouter()
 const loading = ref(false)
-const list = ref<TravelApi.TravelApplyVO[]>([])
+const list = ref<OaTravelApplyRespVO[]>([])
 const total = ref(0)
 const formRef = ref()
 const detailRef = ref()
@@ -219,7 +225,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await TravelApi.getTravelApplyPage(queryParams)
+    const data = await getTravelApplyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -250,7 +256,7 @@ function openUpdate(id: number) {
 }
 
 /** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: TravelApi.TravelApplyVO) {
+function isEditable(row: OaTravelApplyRespVO) {
   return [
     BpmProcessInstanceStatus.NOT_START,
     BpmProcessInstanceStatus.REJECT,
@@ -262,7 +268,7 @@ function isEditable(row: TravelApi.TravelApplyVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await TravelApi.deleteTravelApply(id)
+    await deleteTravelApply(id)
     message.success('删除成功')
     await getList()
   } catch {}
@@ -274,7 +280,7 @@ async function handleSubmit(id: number) {
     // 提交的二次确认
     await message.confirm('确认提交出差申请？')
     // 发起提交
-    await TravelApi.submitTravelApply(id)
+    await submitTravelApply(id)
     message.success('提交成功')
     // 刷新列表
     await getList()
@@ -287,7 +293,7 @@ async function handleCancel(id: number) {
     // 撤回的二次确认
     await message.confirm('确认撤回当前单据？')
     // 发起撤回
-    await TravelApi.cancelTravelApply(id)
+    await cancelTravelApply(id)
     message.success('撤回成功')
     // 刷新列表
     await getList()
@@ -295,7 +301,7 @@ async function handleCancel(id: number) {
 }
 
 /** 查看审批进度 */
-function openProcess(row: TravelApi.TravelApplyVO) {
+function openProcess(row: OaTravelApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId }

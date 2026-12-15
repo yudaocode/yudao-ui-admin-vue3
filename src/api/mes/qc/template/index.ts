@@ -31,7 +31,7 @@ export interface MesQcTemplateRespVO {
 
 /** 查询质检方案分页 */
 export const getTemplatePage = async (params: MesQcTemplatePageReqVO) => {
-  return await request.get<PageResult<MesQcTemplateRespVO[]>>({
+  return await request.get<PageResult<MesQcTemplateRespVO>>({
     url: `/mes/qc/template/page`,
     params
   })

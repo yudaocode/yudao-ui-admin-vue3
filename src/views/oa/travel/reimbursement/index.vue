@@ -195,7 +195,13 @@
 <script setup lang="ts">
 import OaTravelReimbursementForm from './OaTravelReimbursementForm.vue'
 import OaTravelReimbursementDetail from './OaTravelReimbursementDetail.vue'
-import * as TravelApi from '@/api/oa/travel/reimbursement'
+import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
+import {
+  cancelTravelReimbursement,
+  deleteTravelReimbursement,
+  getTravelReimbursementPage,
+  submitTravelReimbursement
+} from '@/api/oa/travel/reimbursement'
 import { DeptSelect } from '@/views/system/dept/components'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
@@ -206,7 +212,7 @@ defineOptions({ name: 'OaTravelReimbursement' })
 const message = useMessage()
 const router = useRouter()
 const loading = ref(false)
-const list = ref<TravelApi.TravelReimbursementVO[]>([])
+const list = ref<OaTravelReimbursementRespVO[]>([])
 const total = ref(0)
 const formRef = ref()
 const detailRef = ref()
@@ -225,7 +231,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await TravelApi.getTravelReimbursementPage(queryParams)
+    const data = await getTravelReimbursementPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -256,7 +262,7 @@ function openUpdate(id: number) {
 }
 
 /** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: TravelApi.TravelReimbursementVO) {
+function isEditable(row: OaTravelReimbursementRespVO) {
   return [
     BpmProcessInstanceStatus.NOT_START,
     BpmProcessInstanceStatus.REJECT,
@@ -268,7 +274,7 @@ function isEditable(row: TravelApi.TravelReimbursementVO) {
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
-    await TravelApi.deleteTravelReimbursement(id)
+    await deleteTravelReimbursement(id)
     message.success('删除成功')
     await getList()
   } catch {}
@@ -280,7 +286,7 @@ async function handleSubmit(id: number) {
     // 提交的二次确认
     await message.confirm('确认提交差旅报销申请？')
     // 发起提交
-    await TravelApi.submitTravelReimbursement(id)
+    await submitTravelReimbursement(id)
     message.success('提交成功')
     // 刷新列表
     await getList()
@@ -293,7 +299,7 @@ async function handleCancel(id: number) {
     // 撤回的二次确认
     await message.confirm('确认撤回当前单据？')
     // 发起撤回
-    await TravelApi.cancelTravelReimbursement(id)
+    await cancelTravelReimbursement(id)
     message.success('撤回成功')
     // 刷新列表
     await getList()
@@ -301,7 +307,7 @@ async function handleCancel(id: number) {
 }
 
 /** 查看审批进度 */
-function openProcess(row: TravelApi.TravelReimbursementVO) {
+function openProcess(row: OaTravelReimbursementRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId }

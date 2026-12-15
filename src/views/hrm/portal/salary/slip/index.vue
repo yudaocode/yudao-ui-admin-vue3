@@ -79,7 +79,12 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalarySlipApi from '@/api/hrm/portal/salary/slip'
+import type {
+  HrmPortalSalarySlipRespVO,
+  HrmSalarySlipOptionRespVO,
+  SalarySlipListReqVO
+} from '@/api/hrm/portal/salary/slip'
+import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
 import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
 
@@ -90,7 +95,7 @@ const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
 const monthRange = ref<string[]>([]) // 月份范围
 const sort = ref(HrmSalarySlipSort.RECENT_SEND) // 排序方式
-const slips = ref<SalarySlipApi.SalarySlipVO[]>([]) // 工资条列表
+const slips = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
 const hasFilter = computed(
   () => monthRange.value.length > 0 || sort.value !== HrmSalarySlipSort.RECENT_SEND
 )
@@ -99,7 +104,7 @@ const hasFilter = computed(
 async function loadSlips() {
   loading.value = true
   try {
-    const params: SalarySlipApi.SalarySlipListReqVO = {}
+    const params: SalarySlipListReqVO = {}
     if (monthRange.value.length === 2) {
       params.startMonth = monthRange.value[0]
       params.endMonth = monthRange.value[1]
@@ -109,11 +114,11 @@ async function loadSlips() {
       params.orderType = sortOption.orderType
       params.order = sortOption.order
     }
-    const data = (await SalarySlipApi.getSalarySlipList(params)) || []
+    const data = (await getSalarySlipList(params)) || []
     slips.value = data
     const unreadIds = data.filter((slip) => slip.readStatus === 0).map((slip) => slip.id)
     if (unreadIds.length) {
-      await SalarySlipApi.markSalarySlipRead(unreadIds)
+      await markSalarySlipRead(unreadIds)
     }
   } finally {
     loading.value = false
@@ -128,7 +133,7 @@ function resetFilter() {
 }
 
 /** 构建工资条展示行 */
-function buildSlipRow(slip: SalarySlipApi.SalarySlipVO) {
+function buildSlipRow(slip: HrmPortalSalarySlipRespVO) {
   return getLeafOptions(slip.options).reduce<Record<string, string | number>>(
     (row, option) => {
       row[`option${option.code}`] = option.value || 0
@@ -139,8 +144,8 @@ function buildSlipRow(slip: SalarySlipApi.SalarySlipVO) {
 }
 
 /** 获取工资条末级项目 */
-function getLeafOptions(options: SalarySlipApi.SalarySlipOptionVO[]) {
-  const result: SalarySlipApi.SalarySlipOptionVO[] = []
+function getLeafOptions(options: HrmSalarySlipOptionRespVO[]) {
+  const result: HrmSalarySlipOptionRespVO[] = []
   options.forEach((option) => {
     if (option.children?.length) {
       result.push(...getLeafOptions(option.children))

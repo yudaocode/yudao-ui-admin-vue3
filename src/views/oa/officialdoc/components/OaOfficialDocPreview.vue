@@ -37,15 +37,15 @@
   </article>
 </template>
 <script setup lang="ts">
-import type { OfficialDocSendVO } from '@/api/oa/officialdoc/send'
-import type { OfficialDocTemplateVO } from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { formatDate } from '@/utils/date'
 import { OaOfficialDocSeparatorType } from '@/utils/constants'
 
 defineOptions({ name: 'OaOfficialDocPreview' })
 
 defineProps<{
-  document: OfficialDocSendVO
-  template?: OfficialDocTemplateVO
+  document: OaOfficialDocSendRespVO
+  template?: OaOfficialDocTemplateRespVO
 }>()
 </script>

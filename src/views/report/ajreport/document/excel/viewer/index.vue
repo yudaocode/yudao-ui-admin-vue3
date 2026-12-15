@@ -515,14 +515,26 @@ const renderPage = async () => {
   return await createSheet(data, currentViewConfig)
 }
 
-/** 按最近一次成功预览的查询参数生成导出文件：服务端按保存的模板和查询参数生成，不提交当前表格的数据 */
-const fetchExportFile = async (exportType: string) => {
+/**
+ * 按最近一次成功预览的查询参数生成导出文件：服务端按保存的模板和查询参数生成，不提交当前表格的数据。
+ * 没有预览结果、匿名接口失败时在这里提示并返回 undefined（匿名接口不走统一请求客户端）
+ */
+const fetchExportFile = async (exportType: string): Promise<Blob | undefined> => {
   // 按钮在 outputReady 之前已禁用；这里再拦一次，不用空参数或模板参数导出
-  if (!outputReady.value) throw new Error('还没有预览结果，请先查询')
+  if (!outputReady.value) {
+    message.error('还没有预览结果，请先查询')
+    return
+  }
   const data = { setParam: JSON.stringify(output.value!.setParam), exportType }
-  return props.shareToken
-    ? await withShareToken((token) => exportShareDocument(token, data))
-    : await exportDocument({ reportCode: currentReportCode.value, ...data })
+  if (!props.shareToken) {
+    return await exportDocument({ reportCode: currentReportCode.value, ...data })
+  }
+  try {
+    return await withShareToken((token) => exportShareDocument(token, data))
+  } catch (error) {
+    // 用户已离开页面时不再提示过期的错误
+    if (!unmounted && error instanceof Error) message.error(error.message)
+  }
 }
 
 /**
@@ -564,18 +576,26 @@ const handleExport = async (exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.
   exporting.value = true
   try {
     if (browser) {
-      // download.excel 的类型是 .xls 的 application/vnd.ms-excel，浏览器编码的 xlsx 用自己的类型
-      const encoded = await encodeBrowserXlsx()
-      if (!encoded) return
-      download.file(encoded.blob, fileName, XLSX_MIME_TYPE)
-      if (encoded.warnings.length) {
-        message.notifyWarning(
-          `文件已导出，但以下内容可能没有保留：${encoded.warnings.join('；')}`
-        )
+      try {
+        // download.excel 的类型是 .xls 的 application/vnd.ms-excel，浏览器编码的 xlsx 用自己的类型
+        const encoded = await encodeBrowserXlsx()
+        if (!encoded) return
+        download.file(encoded.blob, fileName, XLSX_MIME_TYPE)
+        if (encoded.warnings.length) {
+          message.notifyWarning(
+            `文件已导出，但以下内容可能没有保留：${encoded.warnings.join('；')}`
+          )
+        }
+      } catch (error) {
+        // 用户已离开页面时不再提示过期的导出错误
+        if (!unmounted && error instanceof Error) {
+          message.error(`导出失败：${error.message}；可以改用服务端处理再试`)
+        }
       }
       return
     }
     const blob = await fetchExportFile(exportType)
+    if (!blob) return
     if (isPdf) {
       download.pdf(blob, fileName)
     } else if (isWord) {
@@ -583,13 +603,6 @@ const handleExport = async (exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.
       download.file(blob, fileName, DOCX_MIME_TYPE)
     } else {
       download.excel(blob, fileName)
-    }
-  } catch (error) {
-    // 用户已离开页面时不再提示过期的导出错误
-    if (unmounted) return
-    // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
-    if (error instanceof Error) {
-      message.error(browser ? `导出失败：${error.message}；可以改用服务端处理再试` : error.message)
     }
   } finally {
     exporting.value = false
@@ -613,7 +626,7 @@ const handlePrint = async () => {
   try {
     const blob = await fetchExportFile(AJ_EXCEL_EXPORT_TYPE.PDF)
     // 生成 PDF 期间已离开页面：不再创建 iframe 与 PDF 地址
-    if (unmounted) return
+    if (!blob || unmounted) return
     removePrintFrame()
     printUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
     const frame = document.createElement('iframe')
@@ -629,9 +642,6 @@ const handlePrint = async () => {
     frame.src = printUrl
     document.body.appendChild(frame)
     printFrame = frame
-  } catch (error) {
-    // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
-    if (error instanceof Error) message.error(error.message)
   } finally {
     exporting.value = false
   }

@@ -3,7 +3,8 @@
 import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/ai1/creation/write'
 
 import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
-import * as UserApi from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -26,7 +27,7 @@ const queryParams = reactive<AiWritePageReqVO>({
   createTime: undefined
 })
 const queryFormRef = ref()
-const userList = ref<UserApi.UserSimpleRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -92,7 +93,7 @@ async function handleDelete(id: number) {
 onMounted(async () => {
   handleRefresh()
   // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
+  userList.value = await getSimpleUserList()
 })
 </script>
 

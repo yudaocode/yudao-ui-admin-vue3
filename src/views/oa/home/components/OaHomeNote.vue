@@ -38,7 +38,8 @@
 
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
-import * as NoteApi from '@/api/oa/note'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import { createNote, getMyNotePage } from '@/api/oa/note'
 import { formatDate } from '@/utils/date'
 import { OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 
@@ -47,7 +48,7 @@ defineOptions({ name: 'OaHomeNote' })
 const { push } = useRouter() // 路由跳转
 const loading = ref(false) // 区块加载中
 const loadError = ref(false) // 区块加载失败
-const list = ref<NoteApi.OaNoteVO[]>([]) // 笔记列表
+const list = ref<OaNoteRespVO[]>([]) // 笔记列表
 const message = useMessage() // 消息弹窗
 const quickNote = ref('') // 快捷笔记内容
 const saving = ref(false) // 笔记保存中
@@ -58,7 +59,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    list.value = (await NoteApi.getMyNotePage({ pageNo: 1, pageSize: 5 })).list
+    list.value = (await getMyNotePage({ pageNo: 1, pageSize: 5 })).list
   } catch {
     loadError.value = true
   } finally {
@@ -80,7 +81,7 @@ async function createQuickNote() {
   }
   saving.value = true
   try {
-    await NoteApi.createNote({
+    await createNote({
       type: OA_NOTE_TYPE.MINE,
       priority: OA_PRIORITY.NORMAL,
       title: content,

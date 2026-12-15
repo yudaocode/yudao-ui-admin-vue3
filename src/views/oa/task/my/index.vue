@@ -142,7 +142,8 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
-import * as TaskApi from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { deleteReceivedTask, getReceivedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { OaTaskDetail } from '../list/components'
@@ -153,7 +154,7 @@ defineOptions({ name: 'OaTaskMy' })
 
 const message = useMessage()
 const loading = ref(true)
-const list = ref<TaskApi.OaTaskVO[]>([])
+const list = ref<OaTaskRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -172,7 +173,7 @@ const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
 async function getList() {
   loading.value = true
   try {
-    const data = await TaskApi.getReceivedTaskPage(queryParams)
+    const data = await getReceivedTaskPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -201,7 +202,7 @@ function openDetail(id: number) {
 async function handleDelete(id: number) {
   try {
     await message.confirm('确认从“我的任务”中删除该任务吗？该操作不会影响其他接收人。')
-    await TaskApi.deleteReceivedTask(id)
+    await deleteReceivedTask(id)
     message.success('删除成功')
     await getList()
   } catch {}

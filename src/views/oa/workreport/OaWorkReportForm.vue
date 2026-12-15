@@ -202,7 +202,8 @@ import {
   getWorkReportWeekStart,
   getWorkReportWeekOptions
 } from '@/views/oa/utils'
-import * as WorkReportApi from '@/api/oa/workreport'
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/workreport'
 import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaWorkReportForm' })
@@ -217,7 +218,7 @@ const formType = ref('') // 表单类型：create - 新增；update - 修改；d
 const reportWeek = ref('') // 当前汇报周次
 const weekOptions = ref(getWorkReportWeekOptions(dayjs().year())) // 周次选项
 const periodValue = ref<string | number>() // 当前选择的汇报周期
-const formData = ref<WorkReportApi.OaWorkReportVO>(createDefaultFormData()) // 表单数据
+const formData = ref<OaWorkReportRespVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '汇报类型不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
@@ -238,7 +239,7 @@ async function open(type: string, id?: number, reportType: number = OA_WORK_REPO
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await WorkReportApi.getWorkReport(id)
+      formData.value = await getWorkReport(id)
       periodValue.value = Number(formData.value.startTime)
       reportWeek.value = formatWorkReportWeek(periodValue.value)
       weekOptions.value = getWorkReportWeekOptions(Number(reportWeek.value.split('-')[0]))
@@ -277,9 +278,9 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      formData.value.id = await WorkReportApi.createWorkReport(formData.value)
+      formData.value.id = await createWorkReport(formData.value)
     } else {
-      await WorkReportApi.updateWorkReport(formData.value)
+      await updateWorkReport(formData.value)
     }
     dialogVisible.value = false
     message.success('保存成功')
@@ -350,9 +351,7 @@ function resetForm(reportType: number) {
 }
 
 /** 创建工作汇报默认表单数据 */
-function createDefaultFormData(
-  reportType: number = OA_WORK_REPORT_TYPE.DAILY
-): WorkReportApi.OaWorkReportVO {
+function createDefaultFormData(reportType: number = OA_WORK_REPORT_TYPE.DAILY): OaWorkReportRespVO {
   return {
     type: reportType,
     title: '',

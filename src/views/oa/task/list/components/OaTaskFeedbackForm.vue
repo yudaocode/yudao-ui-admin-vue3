@@ -40,14 +40,15 @@
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as TaskApi from '@/api/oa/task'
+import type { OaTaskFeedbackReqVO, OaTaskRespVO } from '@/api/oa/task'
+import { feedbackTask } from '@/api/oa/task'
 
 defineOptions({ name: 'OaTaskFeedbackForm' })
 
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
 const formLoading = ref(false) // 表单提交中
-const formData = ref<TaskApi.OaTaskFeedbackReqVO>({
+const formData = ref<OaTaskFeedbackReqVO>({
   taskId: 0,
   publisher: false,
   status: OA_TASK_STATUS.NEW,
@@ -62,7 +63,7 @@ const statusOptions = ref([...getIntDictOptions(DICT_TYPE.OA_TASK_STATUS)]) // �
 const emit = defineEmits<{ success: [] }>()
 
 /** 打开反馈表单 */
-async function open(task: TaskApi.OaTaskVO, mode: string) {
+async function open(task: OaTaskRespVO, mode: string) {
   const status = (mode === 'published' ? task.status : task.receiverStatus) ?? OA_TASK_STATUS.NEW
   if (task.canceled || (mode !== 'published' && status >= OA_TASK_STATUS.SUBMITTED)) return
   formData.value = { taskId: task.id!, publisher: mode === 'published', status, content: '' }
@@ -86,7 +87,7 @@ async function submitForm() {
   // 保存成功后关闭弹窗，并通知详情刷新；失败时保留输入内容
   formLoading.value = true
   try {
-    await TaskApi.feedbackTask(formData.value)
+    await feedbackTask(formData.value)
     message.success('反馈成功')
     dialogVisible.value = false
     emit('success')

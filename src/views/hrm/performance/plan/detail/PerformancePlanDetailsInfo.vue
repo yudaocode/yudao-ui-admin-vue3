@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformancePlanVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { formatDateTime } from '@/utils/date'
 import {
   formatHrmDate,
@@ -103,7 +103,7 @@ import {
 defineOptions({ name: 'HrmPerformancePlanDetailsInfo' })
 
 defineProps<{
-  plan: PerformancePlanVO
+  plan: HrmPerformancePlanRespVO
 }>()
 
 const activeNames = ref(['basicInfo', 'reviewStages']) // 默认展开的折叠面板

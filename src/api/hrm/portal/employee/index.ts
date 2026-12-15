@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 // HRM 员工端员工档案 VO
-export interface HrmPortalEmployeeVO {
+export interface HrmPortalEmployeeRespVO {
   id: number // 员工档案编号
   name?: string // 员工姓名
   avatar?: string // 员工头像
@@ -64,7 +64,7 @@ export const getEmployeeBindStatus = async () => {
 
 // 获得当前员工档案
 export const getEmployee = async () => {
-  return await request.get<HrmPortalEmployeeVO>({ url: '/hrm/portal/employee/get' })
+  return await request.get<HrmPortalEmployeeRespVO>({ url: '/hrm/portal/employee/get' })
 }
 
 // 修改当前员工档案

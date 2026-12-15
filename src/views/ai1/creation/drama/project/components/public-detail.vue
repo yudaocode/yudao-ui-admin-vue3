@@ -1,10 +1,10 @@
 <!-- AI 短剧：公开项目详情 -->
 <script setup lang="ts">
+import { formatSeconds } from '@/utils/date'
 import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
 
 import { getDramaProjectMarketDetail } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDramaDuration } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiDramaPublicDetail' })
 
@@ -41,7 +41,7 @@ function handleDownload() {
         <el-descriptions :column="2" border label-width="90px" class="mt-12px">
           <el-descriptions-item label="作者">{{ detail.userNickname || '-' }}</el-descriptions-item>
           <el-descriptions-item label="时长">{{
-            formatDramaDuration(detail.composeDuration)
+            formatSeconds(detail.composeDuration)
           }}</el-descriptions-item>
           <el-descriptions-item label="画风">
             <DictTag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />

@@ -165,7 +165,7 @@ import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
 import { useIcon } from '@/hooks/web/useIcon'
 
-import * as LoginApi from '@/api/login'
+import { getTenantIdByName, login, socialLogin } from '@/api/login'
 import * as authUtil from '@/utils/auth'
 import { ThemeSwitch } from '@/layout/components/theme-switch'
 import { LocaleDropdown } from '@/layout/components/locale-dropdown'
@@ -239,7 +239,7 @@ const getCode = async () => {
 //获取租户ID
 const getTenantId = async () => {
   if (loginData.tenantEnable) {
-    const res = await LoginApi.getTenantIdByName(loginData.loginForm.tenantName)
+    const res = await getTenantIdByName(loginData.loginForm.tenantName)
     authUtil.setTenantId(res)
   }
 }
@@ -276,7 +276,7 @@ clearSocialCallback(router.options.history)
 // 尝试登录: 当账号已经绑定，socialLogin会直接获得token
 const tryLogin = async () => {
   try {
-    const res = await LoginApi.socialLogin(socialType, socialCode, socialState)
+    const res = await socialLogin(socialType, socialCode, socialState)
     authUtil.setToken(res)
 
     // redirect 可能带 query、hash，所以使用字符串跳转；只接受站内绝对路径
@@ -301,7 +301,7 @@ const handleLogin = async (params) => {
     let redirect = socialRedirect
 
     const loginDataLoginForm = { ...loginData.loginForm }
-    const res = await LoginApi.login({
+    const res = await login({
       // 账号密码登录
       username: loginDataLoginForm.username,
       password: loginDataLoginForm.password,

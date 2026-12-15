@@ -9,6 +9,7 @@ import { getOcrModelList, recognizeOcr } from '@/api/ai1/creation/ocr'
 import { useUpload } from '@/components/upload/use-upload'
 import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+import { formatMsDuration } from '@/utils/date'
 
 import OcrImagePane from './modules/image-pane.vue'
 import OcrHistoryDrawer from './modules/history-drawer.vue'
@@ -69,8 +70,8 @@ const resultMeta = computed(() => {
   if (!current) {
     return ''
   }
-  const duration = current.duration ? ` · ${(current.duration / 1000).toFixed(1)} 秒` : ''
-  return `${current.modelName || ''}${duration}`
+  const duration = formatMsDuration(current.duration)
+  return `${current.modelName || ''}${duration ? ` · ${duration}` : ''}`
 }) // 结果说明：识别服务、耗时
 /** 释放本地预览地址 */
 function revokeObjectUrl() {

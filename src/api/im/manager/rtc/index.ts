@@ -43,7 +43,7 @@ export interface ImRtcParticipantManagerRespVO {
 
 /** 查询通话记录分页 */
 export const getManagerRtcCallPage = async (params: ImRtcCallManagerPageReqVO) => {
-  return await request.get<PageResult<ImRtcCallManagerRespVO[]>>({
+  return await request.get<PageResult<ImRtcCallManagerRespVO>>({
     url: '/im/manager/rtc/page',
     params
   })

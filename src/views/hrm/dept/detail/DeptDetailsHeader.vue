@@ -32,12 +32,12 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as DeptApi from '@/api/system/dept'
+import type { DeptRespVO } from '@/api/system/dept'
 
 defineOptions({ name: 'HrmDeptDetailsHeader' })
 
 defineProps<{
-  dept: DeptApi.DeptRespVO
+  dept: DeptRespVO
   parentDeptName?: string
   leaderUserName?: string
   statistics: {

@@ -9,6 +9,7 @@ import type {
   AjDashboardGetDataReqVO,
   AjDashboardDataRespVO
 } from '@/api/report/ajreport/dashboard'
+import { looseEqual } from '@/views/report/ajreport/utils'
 
 /** 字段名 -> 用途（xAxis、yAxis、name、value 等，见 designer/utils/chartProperties） */
 type ChartProperties = Record<string, string>
@@ -434,7 +435,10 @@ function stackMoreShowFn(chartProperties: ChartProperties, data: ChartRow[]) {
     const name = names[i]
     for (let j = 0; j < axisList.length; j++) {
       const date = axisList[j]
-      const find = data.find((item) => item[xAxisField] == date && item[yAxisField] == name)
+      // 按 == 匹配：同一列可能混有数字与数字字符串、null 与缺省值
+      const find = data.find(
+        (item) => looseEqual(item[xAxisField], date) && looseEqual(item[yAxisField], name)
+      )
       if (find) {
         list.push({ data: find[bar], display1: find[display1], display2: find[display2] })
       } else {

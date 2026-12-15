@@ -66,14 +66,18 @@
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
-import * as InsuranceRecordApi from '@/api/hrm/portal/insurance/record'
+import type {
+  HrmPortalInsuranceRecordRespVO,
+  InsuranceSchemeProjectVO
+} from '@/api/hrm/portal/insurance/record'
+import { getInsuranceRecord } from '@/api/hrm/portal/insurance/record'
 import { formatHrmMoney, formatHrmRate } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalInsuranceRecordDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 加载中
-const record = ref<InsuranceRecordApi.InsuranceRecordVO>() // 记录详情
+const record = ref<HrmPortalInsuranceRecordRespVO>() // 记录详情
 const personalTotal = computed(
   () =>
     (record.value?.personalInsuranceAmount || 0) + (record.value?.personalProvidentFundAmount || 0)
@@ -85,13 +89,13 @@ const corporateTotal = computed(
 )
 
 /** 打开社保记录详情 */
-async function open(summary: InsuranceRecordApi.InsuranceRecordVO) {
+async function open(summary: HrmPortalInsuranceRecordRespVO) {
   record.value = { ...summary, projects: [] }
   dialogVisible.value = true
   loading.value = true
   try {
     // 获取详情数据
-    record.value = await InsuranceRecordApi.getInsuranceRecord(summary.id)
+    record.value = await getInsuranceRecord(summary.id)
   } finally {
     loading.value = false
   }
@@ -103,8 +107,8 @@ function projectSummary({
   columns,
   data
 }: {
-  columns: TableColumnCtx<InsuranceRecordApi.InsuranceSchemeProjectVO>[]
-  data: InsuranceRecordApi.InsuranceSchemeProjectVO[]
+  columns: TableColumnCtx<InsuranceSchemeProjectVO>[]
+  data: InsuranceSchemeProjectVO[]
 }) {
   return columns.map((column, index) => {
     if (index === 0) {

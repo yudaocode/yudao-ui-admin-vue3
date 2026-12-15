@@ -84,7 +84,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       receiptId: props.receiptId
-    } as unknown as MesWmItemReceiptDetailSaveReqVO
+    } as MesWmItemReceiptDetailSaveReqVO
     if (formType.value === 'create') {
       await createItemReceiptDetail(data)
       message.success(t('common.createSuccess'))

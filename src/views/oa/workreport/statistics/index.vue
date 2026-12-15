@@ -170,7 +170,12 @@
 import type { FormInstance } from 'element-plus'
 import dayjs from 'dayjs'
 import { getDateRange } from '@/utils/date'
-import * as WorkReportApi from '@/api/oa/workreport'
+import type {
+  OaWorkReportStatisticsReqVO,
+  OaWorkReportStatisticsRespVO,
+  OaWorkReportUserStatisticsVO
+} from '@/api/oa/workreport'
+import { getWorkReportStatistics } from '@/api/oa/workreport'
 import { DeptTreeSelect } from '@/views/system/dept/components'
 import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import OaWorkReportStatisticsDetail from './OaWorkReportStatisticsDetail.vue'
@@ -181,7 +186,7 @@ const loading = ref(false) // 统计加载中
 const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
 const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>()
 const reportDate = ref<[string, string]>(getDefaultReportDate(activeType.value)) // 统计日期范围
-const queryParams = reactive<WorkReportApi.OaWorkReportStatisticsReqVO>({
+const queryParams = reactive<OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
   startTime: '',
   endTime: '',
@@ -190,7 +195,7 @@ const queryParams = reactive<WorkReportApi.OaWorkReportStatisticsReqVO>({
   deptId: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const statistics = ref<WorkReportApi.OaWorkReportStatisticsVO>({
+const statistics = ref<OaWorkReportStatisticsRespVO>({
   userCount: 0,
   expectedCount: 0,
   submittedCount: 0,
@@ -244,7 +249,7 @@ async function getStatistics() {
     )
 
     // 2. 查询并更新工作汇报统计结果
-    statistics.value = await WorkReportApi.getWorkReportStatistics(queryParams)
+    statistics.value = await getWorkReportStatistics(queryParams)
   } finally {
     loading.value = false
   }
@@ -278,7 +283,7 @@ function handleDeptNodeClick(deptId?: number) {
 }
 
 /** 打开员工汇报明细 */
-function openStatisticsDetail(user: WorkReportApi.OaWorkReportUserStatisticsVO, tab: string) {
+function openStatisticsDetail(user: OaWorkReportUserStatisticsVO, tab: string) {
   statisticsDetailRef.value?.open(user, tab, queryParams)
 }
 

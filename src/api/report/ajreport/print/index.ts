@@ -51,7 +51,7 @@ export interface AjPrintDataReqVO {
 
 /** 查询打印模板分页：与大屏、文档共用列表的查询条件、返回字段；备注在 description */
 export const getPrintPage = async (params: AjReportPageReqVO) => {
-  return await request.get<PageResult<AjReportRespVO[]>>({
+  return await request.get<PageResult<AjReportRespVO>>({
     url: '/report/aj/print/page',
     params
   })

@@ -90,7 +90,7 @@ export interface ErpImportRespVO {
 
 /** 查询其它入库单分页 */
 export const getStockInPage = async (params: ErpStockInPageReqVO) => {
-  return await request.get<PageResult<ErpStockInRespVO[]>>({ url: `/erp/stock-in/page`, params })
+  return await request.get<PageResult<ErpStockInRespVO>>({ url: `/erp/stock-in/page`, params })
 }
 
 /** 查询其它入库单 */

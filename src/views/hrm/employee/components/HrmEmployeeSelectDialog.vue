@@ -100,12 +100,13 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'HrmEmployeeSelectDialog' })
 
-type EmployeeSelectRow = EmployeeApi.HrmEmployeeVO & {
+type EmployeeSelectRow = HrmEmployeeRespVO & {
   id: number
   disabled?: boolean
 }
@@ -115,7 +116,7 @@ const props = withDefaults(
     title?: string
     multiple?: boolean
     entryStatus?: number
-    selectable?: (employee: EmployeeApi.HrmEmployeeVO) => boolean
+    selectable?: (employee: HrmEmployeeRespVO) => boolean
   }>(),
   {
     title: '选择员工',
@@ -124,7 +125,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  selected: [rows: EmployeeApi.HrmEmployeeVO[]]
+  selected: [rows: HrmEmployeeRespVO[]]
 }>() // 定义 selected 事件，用于返回选中的员工
 
 const message = useMessage()
@@ -153,9 +154,7 @@ const disabledIds = ref<number[]>([])
 // ==================== 员工查询 ====================
 
 /** 转换员工选择行数据 */
-function convertEmployeeSelectRow(
-  employee?: EmployeeApi.HrmEmployeeVO
-): EmployeeSelectRow | undefined {
+function convertEmployeeSelectRow(employee?: HrmEmployeeRespVO): EmployeeSelectRow | undefined {
   if (!employee || employee.id == null) {
     return undefined
   }
@@ -183,7 +182,7 @@ function convertEmployeeSelectRow(
 async function getList() {
   loading.value = true
   try {
-    const data = await EmployeeApi.getEmployeeSimplePage(queryParams)
+    const data = await getEmployeeSimplePage(queryParams)
     list.value = data.list
       .map(convertEmployeeSelectRow)
       .filter((item): item is EmployeeSelectRow => !!item)
@@ -289,7 +288,7 @@ async function open(selectedIds: number[] = [], selectedDisabledIds: number[] = 
   loading.value = true
   try {
     const selectedRows = enabledSelectedIds.length
-      ? await EmployeeApi.getEmployeeSimpleList(enabledSelectedIds)
+      ? await getEmployeeSimpleList(enabledSelectedIds)
       : []
     selectedRows.map(convertEmployeeSelectRow).forEach((row) => {
       if (row) {

@@ -47,7 +47,7 @@ export interface Demo03Grade {
 
 /** 查询学生分页 */
 export const getDemo03StudentPage = async (params: Demo03StudentInnerPageReqVO) => {
-  return await request.get<PageResult<Demo03StudentInnerRespVO[]>>({
+  return await request.get<PageResult<Demo03StudentInnerRespVO>>({
     url: `/infra/demo03-student-inner/page`,
     params
   })

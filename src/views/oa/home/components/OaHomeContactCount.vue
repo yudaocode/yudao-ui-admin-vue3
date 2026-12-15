@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import * as ContactApi from '@/api/oa/contact'
+import { getMyContactPage } from '@/api/oa/contact'
 
 defineOptions({ name: 'OaHomeContactCount' })
 
@@ -35,7 +35,7 @@ async function getList() {
   loading.value = true
   loadError.value = false
   try {
-    count.value = (await ContactApi.getMyContactPage({ pageNo: 1, pageSize: 1 })).total
+    count.value = (await getMyContactPage({ pageNo: 1, pageSize: 1 })).total
   } catch {
     loadError.value = true
   } finally {

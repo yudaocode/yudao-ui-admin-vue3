@@ -36,7 +36,7 @@ export interface SeckillConfigUpdateStatusReqVO {
 
 /** 查询秒杀时段分页 */
 export const getSeckillConfigPage = async (params: SeckillConfigPageReqVO) => {
-  return await request.get<PageResult<SeckillConfigRespVO[]>>({
+  return await request.get<PageResult<SeckillConfigRespVO>>({
     url: '/promotion/seckill-config/page',
     params
   })

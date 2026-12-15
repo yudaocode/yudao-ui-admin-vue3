@@ -34,7 +34,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ContactApi from '@/api/oa/contact'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import { getContact } from '@/api/oa/contact'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 defineOptions({ name: 'OaContactShareDetail' })
@@ -42,7 +43,7 @@ defineOptions({ name: 'OaContactShareDetail' })
 const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('共享接收人') // 弹窗标题
 const loading = ref(false) // 共享明细加载中
-const detailData = ref<ContactApi.OaContactVO>() // 联系人共享明细
+const detailData = ref<OaContactRespVO>() // 联系人共享明细
 
 /** 打开共享接收人明细 */
 async function open(id: number, name: string) {
@@ -51,7 +52,7 @@ async function open(id: number, name: string) {
   detailData.value = undefined
   loading.value = true
   try {
-    detailData.value = await ContactApi.getContact(id)
+    detailData.value = await getContact(id)
   } finally {
     loading.value = false
   }

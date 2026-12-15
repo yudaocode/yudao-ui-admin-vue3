@@ -186,10 +186,16 @@
 <script lang="ts" setup>
 import { useDebounceFn } from '@vueuse/core'
 import type {
-  PerformanceAssessmentQuotaVO,
+  HrmPerformanceAssessmentQuotaRespVO,
   PerformanceScorePreviewVO
 } from '@/api/hrm/performance/assessment'
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import {
+  getPerformanceAssessment,
+  previewPerformanceAssessmentScore,
+  rejectPerformanceAssessmentReviewStage,
+  scorePerformanceAssessment
+} from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus, HrmPerformanceRaterType } from '@/utils/constants'
 import { isCompletionRateQuota, isValidActualValue } from '@/views/hrm/utils'
 
@@ -199,7 +205,7 @@ const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>({}) // 详情数据
+const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
 const scorePreview = ref<PerformanceScorePreviewVO>() // 分数预览
 let cancelPreview: (() => void) | undefined // 取消进行中的试算回调
@@ -252,7 +258,7 @@ async function open(assessmentId?: number, stageId?: number) {
   detail.value = {} // 清空上次打开的数据，使其未返回的试算结果失效
   try {
     // 获取表单数据
-    detail.value = await PerformanceAssessmentApi.getPerformanceAssessment(assessmentId, stageId)
+    detail.value = await getPerformanceAssessment(assessmentId, stageId)
     stageComment.value = detail.value.currentReviewStage?.comment || ''
     const scoreMap = new Map(
       (detail.value.currentReviewStage?.quotaScoreList || []).map((score) => [
@@ -273,7 +279,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开组件
 const emit = defineEmits(['success']) // 定义组件事件
 
 /** 判断指标是否已填写完整：手工指标需评分，录入阶段的完成率指标需合法实际值 */
-function isQuotaFilled(quota: PerformanceAssessmentQuotaVO) {
+function isQuotaFilled(quota: HrmPerformanceAssessmentQuotaRespVO) {
   if (isCompletionRateQuota(quota.scoreType)) {
     return !actualValueEditable.value || isValidActualValue(quota.actualValue)
   }
@@ -318,7 +324,7 @@ async function previewScore() {
   }
   const previewKey = buildPreviewKey()
   try {
-    const result = await PerformanceAssessmentApi.previewPerformanceAssessmentScore({
+    const result = await previewPerformanceAssessmentScore({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       quotas: quotaList
@@ -354,7 +360,7 @@ async function rejectPreviousStage() {
       return
     }
     submitting.value = true
-    await PerformanceAssessmentApi.rejectPerformanceAssessmentReviewStage({
+    await rejectPerformanceAssessmentReviewStage({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       reason
@@ -391,7 +397,7 @@ async function submitReview() {
   // 提交请求
   submitting.value = true
   try {
-    await PerformanceAssessmentApi.scorePerformanceAssessment({
+    await scorePerformanceAssessment({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       comment: stageComment.value.trim(),

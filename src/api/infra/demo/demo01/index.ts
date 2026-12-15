@@ -30,7 +30,7 @@ export interface Demo01ContactRespVO {
 
 /** 查询示例联系人分页 */
 export const getDemo01ContactPage = async (params: Demo01ContactPageReqVO) => {
-  return await request.get<PageResult<Demo01ContactRespVO[]>>({
+  return await request.get<PageResult<Demo01ContactRespVO>>({
     url: `/infra/demo01-contact/page`,
     params
   })

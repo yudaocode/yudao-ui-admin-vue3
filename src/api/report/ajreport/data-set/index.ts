@@ -93,7 +93,7 @@ export interface AjDataSetTestReqVO {
 }
 
 /** 数据集测试预览 Response VO */
-export interface AjDataSetTestRespVO extends PageResult<Record<string, any>[]> {
+export interface AjDataSetTestRespVO extends PageResult<Record<string, any>> {
   columns?: string[] // SQL 结果集的列名，仅关系型数据源返回，零行时也返回
 }
 
@@ -124,7 +124,7 @@ export interface AjDataSetImportRespVO {
 
 /** 查询数据集分页 */
 export const getDataSetPage = async (params: AjDataSetPageReqVO) => {
-  return await request.get<PageResult<AjDataSetRespVO[]>>({
+  return await request.get<PageResult<AjDataSetRespVO>>({
     url: '/report/aj/data-set/page',
     params
   })

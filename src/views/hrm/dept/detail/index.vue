@@ -49,9 +49,10 @@
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as EmployeeApi from '@/api/hrm/employee'
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
+import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
+import type { DeptRespVO } from '@/api/system/dept'
+import { getDept, getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
 import DeptDetailsHeader from './DeptDetailsHeader.vue'
 import DeptDetailsInfo from './DeptDetailsInfo.vue'
 import DeptEmployeeList from './DeptEmployeeList.vue'
@@ -64,7 +65,7 @@ const { currentRoute, push } = useRouter()
 const { delView } = useTagsViewStore()
 const deptId = parseId(route.params.id) as number
 const loading = ref(true)
-const dept = ref<DeptApi.DeptRespVO>({} as DeptApi.DeptRespVO)
+const dept = ref<DeptRespVO>({} as DeptRespVO)
 const parentDeptName = ref<string>()
 const leaderUserName = ref<string>()
 const statistics = ref({
@@ -85,10 +86,10 @@ async function getData() {
   loading.value = true
   try {
     const [deptData, deptList, userList, statisticsList] = await Promise.all([
-      DeptApi.getDept(deptId),
-      DeptApi.getSimpleDeptList(),
-      UserApi.getSimpleUserList(),
-      EmployeeApi.getEmployeeDeptStatistics()
+      getDept(deptId),
+      getSimpleDeptList(),
+      getSimpleUserList(),
+      getEmployeeDeptStatistics()
     ])
     if (!deptData) {
       message.warning('部门不存在')

@@ -120,7 +120,8 @@ import type { FormInstance, TableInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as SalarySlipApi from '@/api/hrm/salary/slip'
+import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
+import { getSalarySlipPage, updateSalarySlipRemark } from '@/api/hrm/salary/slip'
 import { DeptSelect } from '@/views/system/dept/components'
 import { useBatchOperation, formatHrmMoney } from '@/views/hrm/utils'
 import SalarySlipDetail from './SalarySlipDetail.vue'
@@ -135,8 +136,8 @@ const message = useMessage()
 const { executeBatch } = useBatchOperation()
 const loading = ref(false)
 const total = ref(0)
-const list = ref<SalarySlipApi.SalarySlipVO[]>([])
-const selectedRows = ref<SalarySlipApi.SalarySlipVO[]>([])
+const list = ref<HrmSalarySlipRespVO[]>([])
+const selectedRows = ref<HrmSalarySlipRespVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -154,7 +155,7 @@ const detailRef = ref<InstanceType<typeof SalarySlipDetail>>()
 async function getList() {
   loading.value = true
   try {
-    const data = await SalarySlipApi.getSalarySlipPage(queryParams)
+    const data = await getSalarySlipPage(queryParams)
     list.value = data.list
     total.value = data.total
     selectedRows.value = []
@@ -177,7 +178,7 @@ function resetQuery() {
 }
 
 /** 选择工资条 */
-function handleSelectionChange(rows: SalarySlipApi.SalarySlipVO[]) {
+function handleSelectionChange(rows: HrmSalarySlipRespVO[]) {
   selectedRows.value = rows
 }
 
@@ -197,8 +198,8 @@ async function handleBatchRemark(clear: boolean) {
     }
     const success = await executeBatch(
       selectedRows.value
-        .filter((item): item is SalarySlipApi.SalarySlipVO & { id: number } => !!item.id)
-        .map((item) => SalarySlipApi.updateSalarySlipRemark({ id: item.id, remark }))
+        .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
+        .map((item) => updateSalarySlipRemark({ id: item.id, remark }))
     )
     if (success) {
       await getList()

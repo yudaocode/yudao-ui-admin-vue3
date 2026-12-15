@@ -117,7 +117,8 @@ import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import * as PlanApi from '@/api/oa/plan'
+import type { OaPlanRespVO } from '@/api/oa/plan'
+import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
 
 defineOptions({ name: 'OaPlanForm' })
 
@@ -127,7 +128,7 @@ const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('create') // 表单类型：create - 新增；update - 修改
-const formData = ref<PlanApi.OaPlanVO>(createDefaultFormData()) // 表单数据
+const formData = ref<OaPlanRespVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '计划类型不能为空', trigger: 'change' }],
   status: [{ required: true, message: '计划状态不能为空', trigger: 'change' }],
@@ -169,7 +170,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await PlanApi.getPlan(id)
+      formData.value = await getPlan(id)
       formData.value.fileUrls ??= []
     } finally {
       formLoading.value = false
@@ -192,10 +193,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await PlanApi.createPlan(formData.value)
+      await createPlan(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await PlanApi.updatePlan(formData.value)
+      await updatePlan(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -228,7 +229,7 @@ function resetForm() {
 }
 
 /** 创建工作计划默认表单数据 */
-function createDefaultFormData(): PlanApi.OaPlanVO {
+function createDefaultFormData(): OaPlanRespVO {
   return {
     type: OA_PLAN_TYPE.DAY,
     status: OA_PLAN_STATUS.UNFINISHED,

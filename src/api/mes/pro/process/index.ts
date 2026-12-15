@@ -31,7 +31,7 @@ export interface MesProProcessRespVO {
 
 /** 查询生产工序分页 */
 export const getProcessPage = async (params: MesProProcessPageReqVO) => {
-  return await request.get<PageResult<MesProProcessRespVO[]>>({
+  return await request.get<PageResult<MesProProcessRespVO>>({
     url: `/mes/pro/process/page`,
     params
   })

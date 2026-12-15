@@ -83,7 +83,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = { ...formData.value } as unknown as PayChannelRespVO
+    const data = { ...formData.value } as PayChannelRespVO
     data.config = JSON.stringify(formData.value.config)
     if (!data.id) {
       await createChannel(data)

@@ -63,8 +63,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
-import type { SalaryMonthEmployeeRecordVO } from '@/api/hrm/salary/month-record/employee'
+import { getSalaryEmployeeMonthRecordPage } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 
@@ -76,7 +76,7 @@ const props = defineProps<{
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<SalaryMonthEmployeeRecordVO[]>([]) // 列表的数据
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
@@ -91,7 +91,7 @@ async function getList() {
       employeeId: props.employeeId,
       monthRecordStatus: HrmSalaryMonthStatus.HISTORY
     }
-    const data = await SalaryMonthEmployeeRecordApi.getSalaryEmployeeMonthRecordPage(params)
+    const data = await getSalaryEmployeeMonthRecordPage(params)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -100,10 +100,10 @@ async function getList() {
 }
 
 const detailVisible = ref(false) // 工资明细弹窗是否展示
-const detail = ref<SalaryMonthEmployeeRecordVO>() // 工资明细
+const detail = ref<HrmSalaryMonthEmployeeRecordRespVO>() // 工资明细
 
 /** 打开详情 */
-function openDetail(row: SalaryMonthEmployeeRecordVO) {
+function openDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
   detail.value = row
   detailVisible.value = true
 }

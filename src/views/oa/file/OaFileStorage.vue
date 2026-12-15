@@ -32,16 +32,17 @@
 </template>
 
 <script setup lang="ts">
-import * as NodeApi from '@/api/oa/file/node'
+import type { OaFileStorageRespVO } from '@/api/oa/file/node'
+import { getFileStorage } from '@/api/oa/file/node'
 import { formatFileSize } from '@/utils/file'
 
 defineOptions({ name: 'OaFileStorage' })
 
-const storage = ref<NodeApi.OaFileStorageVO>() // 云盘容量与共享统计
+const storage = ref<OaFileStorageRespVO>() // 云盘容量与共享统计
 
 /** 查询云盘概览 */
 async function getStorage() {
-  storage.value = await NodeApi.getFileStorage()
+  storage.value = await getFileStorage()
 }
 defineExpose({ getStorage }) // 文件发生变化时，由列表刷新概览
 

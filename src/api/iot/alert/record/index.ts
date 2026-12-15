@@ -32,7 +32,7 @@ export interface IotAlertRecordRespVO {
 
 /** 查询告警记录分页 */
 export const getAlertRecordPage = async (params: IotAlertRecordPageReqVO) => {
-  return await request.get<PageResult<IotAlertRecordRespVO[]>>({
+  return await request.get<PageResult<IotAlertRecordRespVO>>({
     url: `/iot/alert-record/page`,
     params
   })

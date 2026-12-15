@@ -222,7 +222,13 @@ import {
   getDateRange,
   getMonthRange
 } from '@/utils/date'
-import * as WorkReportApi from '@/api/oa/workreport'
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+import {
+  cancelWorkReport,
+  deleteWorkReport,
+  getWorkReportPage,
+  submitWorkReport
+} from '@/api/oa/workreport'
 import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils'
 import OaWorkReportForm from './OaWorkReportForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -233,7 +239,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const loading = ref(true)
-const list = ref<WorkReportApi.OaWorkReportVO[]>([])
+const list = ref<OaWorkReportRespVO[]>([])
 const total = ref(0)
 const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
 const queryParams = reactive({
@@ -276,7 +282,7 @@ async function getList() {
   try {
     const { reportWeek, reportMonth, ...filters } = queryParams
     const params = { ...filters, periodTime }
-    const data = await WorkReportApi.getWorkReportPage(params)
+    const data = await getWorkReportPage(params)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -306,16 +312,16 @@ function resetQuery() {
 }
 
 /** 提交或取消提交工作汇报 */
-async function handleStatusChange(row: WorkReportApi.OaWorkReportVO) {
+async function handleStatusChange(row: OaWorkReportRespVO) {
   const isDraft = row.status === OA_WORK_REPORT_STATUS.DRAFT
   try {
     // 1. 确认汇报状态操作
     await message.confirm(isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？')
     // 2. 更新状态并刷新列表，不发起审批
     if (isDraft) {
-      await WorkReportApi.submitWorkReport(row.id!)
+      await submitWorkReport(row.id!)
     } else {
-      await WorkReportApi.cancelWorkReport(row.id!)
+      await cancelWorkReport(row.id!)
     }
     message.success(isDraft ? '提交成功' : '取消提交成功')
     await getList()
@@ -333,7 +339,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await WorkReportApi.deleteWorkReport(id)
+    await deleteWorkReport(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

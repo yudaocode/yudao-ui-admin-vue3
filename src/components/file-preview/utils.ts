@@ -183,6 +183,10 @@ export const FILE_PREVIEW_MESSAGES = {
 
 export type FilePreviewMessages = (typeof FILE_PREVIEW_MESSAGES)['zh-CN']
 
+/** 是否为英文界面：项目语言为 en，也兼容 en-US 等 en 开头的值 */
+export const isEnglishLocale = (locale?: string) =>
+  !!locale && locale.toLowerCase().startsWith('en')
+
 /** 按项目语言获取提示文案 */
-export const getFilePreviewMessages = (lang?: string): FilePreviewMessages =>
-  lang === 'en' ? FILE_PREVIEW_MESSAGES.en : FILE_PREVIEW_MESSAGES['zh-CN']
+export const getFilePreviewMessages = (locale?: string): FilePreviewMessages =>
+  isEnglishLocale(locale) ? FILE_PREVIEW_MESSAGES.en : FILE_PREVIEW_MESSAGES['zh-CN']

@@ -34,7 +34,7 @@ export interface NotifyMessageRespVO {
 
 /** 查询站内信分页 */
 export const getNotifyMessagePage = async (params: NotifyMessagePageReqVO) => {
-  return await request.get<PageResult<NotifyMessageRespVO[]>>({
+  return await request.get<PageResult<NotifyMessageRespVO>>({
     url: '/system/notify-message/page',
     params
   })
@@ -42,7 +42,7 @@ export const getNotifyMessagePage = async (params: NotifyMessagePageReqVO) => {
 
 /** 查询我的站内信分页 */
 export const getMyNotifyMessagePage = async (params: NotifyMessageMyPageReqVO) => {
-  return await request.get<PageResult<NotifyMessageRespVO[]>>({
+  return await request.get<PageResult<NotifyMessageRespVO>>({
     url: '/system/notify-message/my-page',
     params
   })

@@ -126,8 +126,12 @@ import {
   HrmSalaryOptionCategoryCode
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
+import type { SalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
+import {
+  getSalaryAdjustmentMinEffectDate,
+  updateSalaryEmployeeInfoList
+} from '@/api/hrm/salary/employee-info'
+import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' })
@@ -136,8 +140,7 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const minEffectDate = ref<string>()
-const formData =
-  ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData())
+const formData = ref<SalaryEmployeeInfoUpdateListReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   employeeIds: [
     {
@@ -158,7 +161,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoApi.SalaryEmployeeInfoUpdateListReqVO {
+function createDefaultFormData(): SalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
     deptIds: [],
@@ -188,8 +191,8 @@ async function open(employeeIds: number[]) {
   formLoading.value = true
   try {
     const [options, adjustmentMinEffectDate] = await Promise.all([
-      SalaryOptionApi.getSalaryOptionSimpleList(true),
-      SalaryEmployeeInfoApi.getSalaryAdjustmentMinEffectDate()
+      getSalaryOptionSimpleList(true),
+      getSalaryAdjustmentMinEffectDate()
     ])
     formData.value.salaryOptions = options
       .filter((option) => option.parentCode === HrmSalaryOptionCategoryCode.BASIC_SALARY)
@@ -210,7 +213,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = await SalaryEmployeeInfoApi.updateSalaryEmployeeInfoList(formData.value)
+    const data = await updateSalaryEmployeeInfoList(formData.value)
     const successCount = data.successEmployeeIds.length
     const failureCount = Object.keys(data.failureEmployeeReasons).length
     const content = `批量调薪完成：成功 ${successCount} 人，失败 ${failureCount} 人`

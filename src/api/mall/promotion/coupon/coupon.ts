@@ -45,7 +45,7 @@ export const deleteCoupon = async (id: number) => {
 
 /** 查询优惠券分页 */
 export const getCouponPage = async (params: CouponPageReqVO) => {
-  return await request.get<PageResult<CouponPageItemRespVO[]>>({
+  return await request.get<PageResult<CouponPageItemRespVO>>({
     url: '/promotion/coupon/page',
     params
   })

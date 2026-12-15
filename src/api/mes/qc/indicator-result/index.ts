@@ -67,7 +67,7 @@ export interface QcIndicatorResultDetailVO {
 
 /** 查询检验结果分页 */
 export const getIndicatorResultPage = async (params: MesQcIndicatorResultPageReqVO) => {
-  return await request.get<PageResult<MesQcIndicatorResultRespVO[]>>({
+  return await request.get<PageResult<MesQcIndicatorResultRespVO>>({
     url: `/mes/qc/indicator-result/page`,
     params
   })

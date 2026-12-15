@@ -149,7 +149,7 @@ export interface IotDeviceImportRespVO {
 
 /** 查询设备分页 */
 export const getDevicePage = async (params: IotDevicePageReqVO) => {
-  return await request.get<PageResult<IotDeviceRespVO[]>>({ url: `/iot/device/page`, params })
+  return await request.get<PageResult<IotDeviceRespVO>>({ url: `/iot/device/page`, params })
 }
 
 /** 查询设备 */
@@ -259,7 +259,7 @@ export const getDeviceAuthInfo = async (id: number) => {
 
 /** 查询设备消息分页 */
 export const getDeviceMessagePage = async (params: IotDeviceMessagePageReqVO) => {
-  return await request.get<PageResult<IotDeviceMessageRespVO[]>>({
+  return await request.get<PageResult<IotDeviceMessageRespVO>>({
     url: `/iot/device/message/page`,
     params
   })
@@ -267,7 +267,7 @@ export const getDeviceMessagePage = async (params: IotDeviceMessagePageReqVO) =>
 
 /** 查询设备消息对分页 */
 export const getDeviceMessagePairPage = async (params: IotDeviceMessagePageReqVO) => {
-  return await request.get<PageResult<IotDeviceMessageRespPairVO[]>>({
+  return await request.get<PageResult<IotDeviceMessageRespPairVO>>({
     url: `/iot/device/message/pair-page`,
     params
   })
@@ -298,7 +298,7 @@ export const getSubDeviceList = async (gatewayId: number) => {
 
 /** 查询未绑定网关的子设备分页 */
 export const getUnboundSubDevicePage = async (params: IotDevicePageReqVO) => {
-  return await request.get<PageResult<IotDeviceRespVO[]>>({
+  return await request.get<PageResult<IotDeviceRespVO>>({
     url: `/iot/device/unbound-sub-device-page`,
     params
   })

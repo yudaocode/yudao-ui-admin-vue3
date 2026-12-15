@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OfficialDocSendVO {
+export interface OaOfficialDocSendRespVO {
   id?: number // 编号
   templateId?: number // 套红模板编号
   title?: string // 公文标题
@@ -10,7 +10,7 @@ export interface OfficialDocSendVO {
   secrecyLevel?: number // 密级
   urgencyLevel?: number // 紧急程度
   disclosureType?: number // 公开类别
-  issueTime?: string // 发文日期
+  issueTime?: Date | string // 发文日期
   sendDeptId?: number // 发文部门编号
   mainDeptIds?: number[] // 主送部门编号列表
   copyDeptIds?: number[] // 抄送部门编号列表
@@ -31,37 +31,61 @@ export interface OfficialDocSendVO {
   createTime?: Date // 创建时间
 }
 
+// 公文发文新增/修改 Request VO
+export interface OaOfficialDocSendSaveReqVO {
+  id?: number // 编号
+  templateId?: number // 套红模板编号
+  title?: string // 公文标题
+  noPrefix?: string // 字号
+  year?: number // 年份
+  sequence?: number // 第几号文
+  secrecyLevel?: number // 密级
+  urgencyLevel?: number // 紧急程度
+  disclosureType?: number // 公开类别
+  issueTime?: Date | string // 发文日期
+  sendDeptId?: number // 发文部门编号
+  mainDeptIds?: number[] // 主送部门编号列表
+  copyDeptIds?: number[] // 抄送部门编号列表
+  content?: string // 公文正文
+  fileUrls?: string[] // 附件地址列表
+  formalFileUrl?: string // 正式公文地址
+  remark?: string // 附注
+}
+
 // 查询公文发文分页
 export const getSendPage = (params: PageParam) => {
-  return request.get({ url: '/oa/officialdoc-send/page', params })
+  return request.get<PageResult<OaOfficialDocSendRespVO>>({
+    url: '/oa/officialdoc-send/page',
+    params
+  })
 }
 
 // 查询公文发文
 export const getSend = (id: number) => {
-  return request.get({ url: '/oa/officialdoc-send/get', params: { id } })
+  return request.get<OaOfficialDocSendRespVO>({ url: '/oa/officialdoc-send/get', params: { id } })
 }
 
 // 新增公文发文
-export const createSend = (data: OfficialDocSendVO) => {
-  return request.post({ url: '/oa/officialdoc-send/create', data })
+export const createSend = (data: OaOfficialDocSendSaveReqVO) => {
+  return request.post<number>({ url: '/oa/officialdoc-send/create', data })
 }
 
 // 修改公文发文
-export const updateSend = (data: OfficialDocSendVO) => {
-  return request.put({ url: '/oa/officialdoc-send/update', data })
+export const updateSend = (data: OaOfficialDocSendSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/officialdoc-send/update', data })
 }
 
 // 删除公文发文
 export const deleteSend = (id: number) => {
-  return request.delete({ url: '/oa/officialdoc-send/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/officialdoc-send/delete', params: { id } })
 }
 
 // 提交公文发文
 export const submitSend = (id: number) => {
-  return request.post({ url: '/oa/officialdoc-send/submit', params: { id } })
+  return request.post<boolean>({ url: '/oa/officialdoc-send/submit', params: { id } })
 }
 
 // 撤销公文发文
 export const cancelSend = (id: number) => {
-  return request.put({ url: '/oa/officialdoc-send/cancel', params: { id } })
+  return request.put<boolean>({ url: '/oa/officialdoc-send/cancel', params: { id } })
 }

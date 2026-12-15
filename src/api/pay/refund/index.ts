@@ -82,7 +82,7 @@ export interface PayRefundDetailsRespVO {
 
 /** 查询退款订单分页 */
 export async function getRefundPage(params: PayRefundPageReqVO) {
-  return await request.get<PageResult<PayRefundPageItemRespVO[]>>({
+  return await request.get<PageResult<PayRefundPageItemRespVO>>({
     url: '/pay/refund/page',
     params
   })

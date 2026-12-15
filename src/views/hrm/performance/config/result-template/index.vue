@@ -101,7 +101,12 @@
 
 <script lang="ts" setup>
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
+import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import {
+  deletePerformanceResultTemplate,
+  deletePerformanceResultTemplateList,
+  getPerformanceResultTemplatePage
+} from '@/api/hrm/performance/config/result-template'
 import PerformanceResultTemplateForm from './PerformanceResultTemplateForm.vue'
 
 defineOptions({ name: 'HrmPerformanceResultTemplate' })
@@ -110,7 +115,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
-const list = ref<PerformanceResultTemplateApi.ResultTemplateVO[]>([]) // 列表数据
+const list = ref<ResultTemplateVO[]>([]) // 列表数据
 const checkedIds = ref<number[]>([]) // 选中的编号
 const queryFormRef = ref() // 搜索表单 Ref
 const formRef = ref() // 表单 Ref
@@ -124,7 +129,7 @@ const queryParams = reactive({
 async function getList() {
   loading.value = true
   try {
-    const data = await PerformanceResultTemplateApi.getPerformanceResultTemplatePage(queryParams)
+    const data = await getPerformanceResultTemplatePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -153,7 +158,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PerformanceResultTemplateApi.deletePerformanceResultTemplate(id)
+    await deletePerformanceResultTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -161,7 +166,7 @@ async function handleDelete(id?: number) {
 }
 
 /** 处理表格多选 */
-function handleRowCheckboxChange(rows: PerformanceResultTemplateApi.ResultTemplateVO[]) {
+function handleRowCheckboxChange(rows: ResultTemplateVO[]) {
   checkedIds.value = rows.map((row) => row.id).filter((id): id is number => !!id)
 }
 
@@ -169,7 +174,7 @@ function handleRowCheckboxChange(rows: PerformanceResultTemplateApi.ResultTempla
 async function handleDeleteBatch() {
   try {
     await message.delConfirm()
-    await PerformanceResultTemplateApi.deletePerformanceResultTemplateList(checkedIds.value)
+    await deletePerformanceResultTemplateList(checkedIds.value)
     checkedIds.value = []
     message.success(t('common.delSuccess'))
     await getList()

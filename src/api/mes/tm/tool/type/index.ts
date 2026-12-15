@@ -32,7 +32,7 @@ export interface MesTmToolTypeRespVO {
 
 /** 查询工具类型分页 */
 export const getToolTypePage = async (params: MesTmToolTypePageReqVO) => {
-  return await request.get<PageResult<MesTmToolTypeRespVO[]>>({
+  return await request.get<PageResult<MesTmToolTypeRespVO>>({
     url: `/mes/tm/tool-type/page`,
     params
   })

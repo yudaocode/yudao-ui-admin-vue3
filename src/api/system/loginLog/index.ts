@@ -24,7 +24,7 @@ export interface LoginLogRespVO {
 
 /** 查询登录日志分页 */
 export const getLoginLogPage = async (params: LoginLogPageReqVO) => {
-  return await request.get<PageResult<LoginLogRespVO[]>>({ url: '/system/login-log/page', params })
+  return await request.get<PageResult<LoginLogRespVO>>({ url: '/system/login-log/page', params })
 }
 
 /** 导出登录日志 Excel */

@@ -58,7 +58,7 @@ export const createBrokerageUser = async (data: BrokerageUserCreateReqVO) => {
 
 /** 查询分销用户分页 */
 export const getBrokerageUserPage = async (params: BrokerageUserPageReqVO) => {
-  return await request.get<PageResult<BrokerageUserRespVO[]>>({
+  return await request.get<PageResult<BrokerageUserRespVO>>({
     url: '/trade/brokerage-user/page',
     params
   })

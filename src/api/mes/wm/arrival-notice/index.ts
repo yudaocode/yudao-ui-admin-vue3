@@ -42,7 +42,7 @@ export interface MesWmArrivalNoticeRespVO {
 
 /** 查询到货通知单分页 */
 export const getArrivalNoticePage = async (params: MesWmArrivalNoticePageReqVO) => {
-  return await request.get<PageResult<MesWmArrivalNoticeRespVO[]>>({
+  return await request.get<PageResult<MesWmArrivalNoticeRespVO>>({
     url: '/mes/wm/arrival-notice/page',
     params
   })

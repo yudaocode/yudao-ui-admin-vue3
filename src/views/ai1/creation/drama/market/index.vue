@@ -3,7 +3,8 @@
 import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
 
 import { getDramaProjectMarketPage } from '@/api/ai1/creation/drama/project'
-import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES, formatDramaDuration } from '@/views/ai1/utils'
+import { formatSeconds } from '@/utils/date'
+import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai1/utils'
 
 import { DramaProjectPublicDetail } from '../project/components'
 
@@ -126,7 +127,7 @@ onMounted(() => {
             <span
               class="absolute bottom-6px right-6px rounded-4px bg-black/60 px-6px text-12px text-white"
             >
-              {{ formatDramaDuration(item.composeDuration) }}
+              {{ formatSeconds(item.composeDuration) }}
             </span>
           </div>
           <div class="p-10px">

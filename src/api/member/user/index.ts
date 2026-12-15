@@ -99,12 +99,12 @@ export const getUser = async (id: number) => {
 
 /** 查询会员用户分页 */
 export const getUserPage = async (params: MemberUserPageReqVO) => {
-  return await request.get<PageResult<MemberUserRespVO[]>>({ url: '/member/user/page', params })
+  return await request.get<PageResult<MemberUserRespVO>>({ url: '/member/user/page', params })
 }
 
 /** 查询可选择的会员分页 */
 export const getUserSelectPage = async (params: MemberUserPageReqVO) => {
-  return await request.get<PageResult<MemberUserRespVO[]>>({
+  return await request.get<PageResult<MemberUserRespVO>>({
     url: '/member/user/select-page',
     params
   })

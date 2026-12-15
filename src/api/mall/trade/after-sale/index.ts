@@ -115,7 +115,7 @@ export interface AfterSaleRefuseReqVO {
 
 /** 查询售后订单分页 */
 export const getAfterSalePage = async (params: AfterSalePageReqVO) => {
-  return await request.get<PageResult<AfterSaleRespPageItemVO[]>>({
+  return await request.get<PageResult<AfterSaleRespPageItemVO>>({
     url: '/trade/after-sale/page',
     params
   })

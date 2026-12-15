@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OfficialDocReceiveVO {
+export interface OaOfficialDocReceiveRespVO {
   id?: number // 编号
   sendId?: number // 来源发文编号
   sendDeptName?: string // 发文部门
@@ -8,12 +8,12 @@ export interface OfficialDocReceiveVO {
   signerName?: string // 签发人
   disclosureType?: number // 公开类别
   receiveType?: number // 收文类型
-  receiveTime?: string // 收文时间
+  receiveTime?: Date | string // 收文时间
   receiveDeptId?: number // 收文部门编号
   handlerUserId?: number // 主办人用户编号
   instruction?: string // 领导批示
   result?: string // 办理结果
-  deadlineTime?: string // 办理期限
+  deadlineTime?: Date | string // 办理期限
   summary?: string // 内容摘要
   remark?: string // 备注
   fileUrls?: string[] // 附件地址列表
@@ -32,42 +32,68 @@ export interface OfficialDocReceiveVO {
   createTime?: Date // 创建时间
 }
 
+// 公文收文新增/修改 Request VO
+export interface OaOfficialDocReceiveSaveReqVO {
+  id?: number // 编号
+  receiveType?: number // 收文类型
+  receiveTime?: Date | string // 收文时间
+  receiveDeptId?: number // 收文部门编号
+  handlerUserId?: number // 主办人用户编号
+  instruction?: string // 领导批示
+  result?: string // 办理结果
+  deadlineTime?: Date | string // 办理期限
+  summary?: string // 内容摘要
+  remark?: string // 备注
+  fileUrls?: string[] // 附件地址列表
+  title?: string // 公文标题
+  documentNo?: string // 来文字号
+  secrecyLevel?: number // 密级
+  urgencyLevel?: number // 紧急程度
+  formalFileUrl?: string // 正式公文地址
+}
+
 // 查询公文收文分页
 export const getReceivePage = (params: PageParam) => {
-  return request.get({ url: '/oa/officialdoc-receive/page', params })
+  return request.get<PageResult<OaOfficialDocReceiveRespVO>>({
+    url: '/oa/officialdoc-receive/page',
+    params
+  })
 }
 
 // 查询公文收文
 export const getReceive = (id: number) => {
-  return request.get({ url: '/oa/officialdoc-receive/get', params: { id } })
+  return request.get<OaOfficialDocReceiveRespVO>({
+    url: '/oa/officialdoc-receive/get',
+    params: { id }
+  })
 }
 
 // 新增公文收文
-export const createReceive = (data: OfficialDocReceiveVO) => {
-  return request.post({ url: '/oa/officialdoc-receive/create', data })
+export const createReceive = (data: OaOfficialDocReceiveSaveReqVO) => {
+  return request.post<number>({ url: '/oa/officialdoc-receive/create', data })
 }
 
 // 修改公文收文
-export const updateReceive = (data: OfficialDocReceiveVO) => {
-  return request.put({ url: '/oa/officialdoc-receive/update', data })
+export const updateReceive = (data: OaOfficialDocReceiveSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/officialdoc-receive/update', data })
 }
 
 // 删除公文收文
 export const deleteReceive = (id: number) => {
-  return request.delete({ url: '/oa/officialdoc-receive/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/officialdoc-receive/delete', params: { id } })
 }
 
 // 提交公文收文
 export const submitReceive = (id: number) => {
-  return request.post({ url: '/oa/officialdoc-receive/submit', params: { id } })
+  return request.post<boolean>({ url: '/oa/officialdoc-receive/submit', params: { id } })
 }
 
 // 撤销公文收文
 export const cancelReceive = (id: number) => {
-  return request.put({ url: '/oa/officialdoc-receive/cancel', params: { id } })
+  return request.put<boolean>({ url: '/oa/officialdoc-receive/cancel', params: { id } })
 }
 
 // 签收公文收文
 export const claimReceive = (id: number) => {
-  return request.put({ url: '/oa/officialdoc-receive/claim', params: { id } })
+  return request.put<boolean>({ url: '/oa/officialdoc-receive/claim', params: { id } })
 }

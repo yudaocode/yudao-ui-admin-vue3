@@ -84,7 +84,14 @@
 
 <script lang="ts" setup>
 import type { UploadUserFile } from 'element-plus'
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import {
+  computeSalaryMonthRecordWithImport,
+  getSalaryAdditionalDeductionImportTemplate,
+  getSalaryAttendanceImportTemplate,
+  getSalaryCumulativeTaxImportTemplate,
+  getSalaryPayrollReadiness
+} from '@/api/hrm/salary/month-record'
 import download from '@/utils/download'
 
 defineOptions({ name: 'HrmSalaryMonthComputeForm' })
@@ -94,7 +101,7 @@ const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 弹窗是否显示
 const formLoading = ref(false) // 表单加载中
-const currentRecord = ref<SalaryMonthRecordApi.SalaryMonthRecordVO>() // 当前工资表
+const currentRecord = ref<HrmSalaryMonthRecordRespVO>() // 当前工资表
 const payrollEmployeeCount = ref(0) // 当前可计薪人数
 const syncInsuranceData = ref(true) // 是否同步社保数据
 const syncAttendanceData = ref(false) // 是否同步考勤数据
@@ -103,7 +110,7 @@ const cumulativeTaxFiles = ref<UploadUserFile[]>([]) // 上月个税累计文件
 const additionalDeductionFiles = ref<UploadUserFile[]>([]) // 专项附加扣除文件
 
 /** 打开弹窗 */
-function open(record: SalaryMonthRecordApi.SalaryMonthRecordVO) {
+function open(record: HrmSalaryMonthRecordRespVO) {
   currentRecord.value = record
   payrollEmployeeCount.value = record.employeeCount || 0
   attendanceFiles.value = []
@@ -120,7 +127,7 @@ const emit = defineEmits(['success']) // 定义 success 事件
 
 /** 查询当前可计薪人数 */
 async function getPayrollEmployeeCount() {
-  const readiness = await SalaryMonthRecordApi.getSalaryPayrollReadiness(currentRecord.value?.id)
+  const readiness = await getSalaryPayrollReadiness(currentRecord.value?.id)
   payrollEmployeeCount.value = readiness.payrollEmployeeCount || 0
 }
 
@@ -128,16 +135,16 @@ async function getPayrollEmployeeCount() {
 async function downloadTemplate(type: 'attendance' | 'cumulativeTax' | 'additionalDeduction') {
   const monthRecordId = currentRecord.value?.id
   if (type === 'attendance') {
-    const data = await SalaryMonthRecordApi.getSalaryAttendanceImportTemplate(monthRecordId)
+    const data = await getSalaryAttendanceImportTemplate(monthRecordId)
     download.excel(data, '月度工资考勤导入模板.xls')
     return
   }
   if (type === 'cumulativeTax') {
-    const data = await SalaryMonthRecordApi.getSalaryCumulativeTaxImportTemplate(monthRecordId)
+    const data = await getSalaryCumulativeTaxImportTemplate(monthRecordId)
     download.excel(data, '月度工资上月个税累计导入模板.xls')
     return
   }
-  const data = await SalaryMonthRecordApi.getSalaryAdditionalDeductionImportTemplate(monthRecordId)
+  const data = await getSalaryAdditionalDeductionImportTemplate(monthRecordId)
   download.excel(data, '月度工资专项附加扣除导入模板.xls')
 }
 
@@ -164,7 +171,7 @@ async function submitForm() {
     appendFile(formData, 'attendanceFile', attendanceFiles.value)
     appendFile(formData, 'cumulativeTaxFile', cumulativeTaxFiles.value)
     appendFile(formData, 'additionalDeductionFile', additionalDeductionFiles.value)
-    await SalaryMonthRecordApi.computeSalaryMonthRecordWithImport(formData)
+    await computeSalaryMonthRecordWithImport(formData)
     message.success(t('common.updateSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件

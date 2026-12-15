@@ -8,8 +8,7 @@ import {
 } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { getKnowledgeDocument, getKnowledgeDocumentProcessList } from '@/api/ai1/knowledge/document'
-
-import { KnowledgeImportResultOptions } from '../../../../constants'
+import { KnowledgeImportResultOptions } from '@/views/ai1/utils'
 
 const props = defineProps({
   modelValue: {

@@ -36,7 +36,7 @@ export interface MesWmSalesNoticeLineRespVO {
 
 /** 查询发货通知单行分页 */
 export const getSalesNoticeLinePage = async (params: MesWmSalesNoticeLinePageReqVO) => {
-  return await request.get<PageResult<MesWmSalesNoticeLineRespVO[]>>({
+  return await request.get<PageResult<MesWmSalesNoticeLineRespVO>>({
     url: '/mes/wm/sales-notice-line/page',
     params
   })

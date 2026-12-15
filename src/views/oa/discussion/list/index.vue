@@ -89,7 +89,8 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as DiscussionApi from '@/api/oa/discussion'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { getDiscussionPage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
@@ -97,7 +98,7 @@ import { UserSelectV2 } from '@/views/system/user/components'
 defineOptions({ name: 'OaDiscussionList' })
 
 const loading = ref(true)
-const list = ref<DiscussionApi.OaDiscussionVO[]>([])
+const list = ref<OaDiscussionRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
@@ -113,7 +114,7 @@ const queryFormRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await DiscussionApi.getDiscussionPage(queryParams)
+    const data = await getDiscussionPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {

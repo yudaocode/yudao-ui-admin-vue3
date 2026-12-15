@@ -36,7 +36,7 @@ export interface ImChannelMaterialRespVO {
 
 /** 查询素材分页 */
 export const getManagerChannelMaterialPage = async (params: ImChannelMaterialPageReqVO) => {
-  return await request.get<PageResult<ImChannelMaterialRespVO[]>>({
+  return await request.get<PageResult<ImChannelMaterialRespVO>>({
     url: '/im/manager/channel-material/page',
     params
   })

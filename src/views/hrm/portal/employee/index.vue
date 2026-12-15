@@ -32,9 +32,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmEmployeeFieldConfigVO } from '@/api/hrm/employee/config'
-import * as EmployeeApi from '@/api/hrm/portal/employee'
-import * as EmployeeFieldConfigApi from '@/api/hrm/portal/employee/field-config'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import { getEmployee as getEmployeeApi } from '@/api/hrm/portal/employee'
+import { getEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { checkHrmPortalAccess } from '@/views/hrm/utils'
 import EmployeeBaseInfo from './EmployeeBaseInfo.vue'
 import EmployeeForm from './EmployeeForm.vue'
@@ -46,8 +47,8 @@ const router = useRouter() // 路由
 const accessible = ref(false) // 是否允许访问员工端
 const loading = ref(false) // 页面加载中
 const activeTab = ref('base') // 当前页签
-const employee = ref<EmployeeApi.HrmPortalEmployeeVO>({} as EmployeeApi.HrmPortalEmployeeVO) // 当前员工档案
-const fieldConfigList = ref<HrmEmployeeFieldConfigVO[]>([]) // 员工档案字段配置
+const employee = ref<HrmPortalEmployeeRespVO>({} as HrmPortalEmployeeRespVO) // 当前员工档案
+const fieldConfigList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段配置
 const baseInfoRef = ref<InstanceType<typeof EmployeeBaseInfo>>() // 基本信息 Ref
 const postInfoRef = ref<InstanceType<typeof EmployeePostInfo>>() // 岗位信息 Ref
 const employeeFormRef = ref<InstanceType<typeof EmployeeForm>>() // 员工档案表单 Ref
@@ -57,8 +58,8 @@ async function getEmployee() {
   loading.value = true
   try {
     const [employeeData, fields] = await Promise.all([
-      EmployeeApi.getEmployee(),
-      EmployeeFieldConfigApi.getEmployeeFieldConfigList()
+      getEmployeeApi(),
+      getEmployeeFieldConfigList()
     ])
     employee.value = employeeData
     fieldConfigList.value = fields

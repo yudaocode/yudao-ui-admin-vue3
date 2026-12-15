@@ -115,7 +115,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as ErpFinanceReceiptSaveReqVO
+    const data = formData.value as ErpFinanceReceiptSaveReqVO
     if (formType.value === 'create') {
       await createFinanceReceipt(data)
       message.success(t('common.createSuccess'))

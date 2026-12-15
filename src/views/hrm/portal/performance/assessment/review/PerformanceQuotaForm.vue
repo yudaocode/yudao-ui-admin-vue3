@@ -168,8 +168,12 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE, HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/utils/constants'
-import type { PerformanceAssessmentQuotaVO } from '@/api/hrm/performance/assessment'
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
+import type { HrmPerformanceAssessmentQuotaRespVO } from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import {
+  fillPerformanceAssessmentQuota,
+  getPerformanceAssessment
+} from '@/api/hrm/portal/performance/assessment'
 import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
@@ -180,14 +184,14 @@ interface DimensionGroup {
   name: string
   weight: number
   allowEdit?: boolean
-  quotas: PerformanceAssessmentQuotaVO[]
+  quotas: HrmPerformanceAssessmentQuotaRespVO[]
 }
 
 const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
 const submitting = ref(false) // 提交中
-const detail = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>({}) // 详情数据
+const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>()
   for (const dimension of detail.value.dimensions || []) {
@@ -227,7 +231,7 @@ async function open(assessmentId?: number) {
   loading.value = true
   try {
     // 获取表单数据
-    detail.value = await PerformanceAssessmentApi.getPerformanceAssessment(assessmentId)
+    detail.value = await getPerformanceAssessment(assessmentId)
   } finally {
     loading.value = false
   }
@@ -260,7 +264,7 @@ function addQuota(group: DimensionGroup) {
 }
 
 /** 删除指标 */
-function removeQuota(quota: PerformanceAssessmentQuotaVO) {
+function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const index = detail.value.quotas?.indexOf(quota) ?? -1
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1)
@@ -310,7 +314,7 @@ async function submitQuota() {
   // 提交请求
   submitting.value = true
   try {
-    await PerformanceAssessmentApi.fillPerformanceAssessmentQuota({
+    await fillPerformanceAssessmentQuota({
       assessmentId: detail.value.id,
       quotas: (detail.value.quotas || []).map(
         ({

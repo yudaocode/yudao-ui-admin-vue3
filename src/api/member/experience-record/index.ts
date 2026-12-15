@@ -31,7 +31,7 @@ export const getExperienceRecord = async (id: number) => {
 
 /** 查询会员经验记录分页 */
 export const getExperienceRecordPage = async (params: MemberExperienceRecordPageReqVO) => {
-  return await request.get<PageResult<MemberExperienceRecordRespVO[]>>({
+  return await request.get<PageResult<MemberExperienceRecordRespVO>>({
     url: '/member/experience-record/page',
     params
   })

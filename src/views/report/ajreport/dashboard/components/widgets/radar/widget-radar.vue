@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { Echart } from '@/components/echart'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+import { looseEqual } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'WidgetRadar' })
 
@@ -193,7 +194,7 @@ function staticDataFn(val) {
     const values = new Array(radarKeys.length).fill(0)
     for (const j in radarKeys) {
       for (const k in val) {
-        if (val[k].name == name[i]) {
+        if (looseEqual(val[k].name, name[i])) {
           values[j] = val[k][radarKeys[j]]
         }
       }
@@ -275,7 +276,7 @@ function renderingFn(val) {
     const values = new Array(radarKeys.length).fill(0)
     for (const j in radarKeys) {
       for (const k in val.value) {
-        if (val.value[k][val.name] == name[i]) {
+        if (looseEqual(val.value[k][val.name], name[i])) {
           values[j] = val.value[k][radarKeys[j]]
         }
       }

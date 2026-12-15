@@ -91,7 +91,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as CrmReceivablePlanSaveReqVO
+    const data = formData.value as CrmReceivablePlanSaveReqVO
     if (formType.value === 'create') {
       await createReceivablePlan(data)
       message.success(t('common.createSuccess'))

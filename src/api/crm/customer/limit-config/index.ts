@@ -32,7 +32,7 @@ export interface CrmCustomerLimitConfigSaveReqVO {
 
 /** 查询客户限制配置分页 */
 export const getCustomerLimitConfigPage = async (params: CrmCustomerLimitConfigPageReqVO) => {
-  return await request.get<PageResult<CrmCustomerLimitConfigRespVO[]>>({
+  return await request.get<PageResult<CrmCustomerLimitConfigRespVO>>({
     url: `/crm/customer-limit-config/page`,
     params
   })

@@ -96,7 +96,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as AttendanceGroupApi from '@/api/hrm/attendance/group'
+import type { HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
+import { deleteAttendanceGroup, getAttendanceGroupPage } from '@/api/hrm/attendance/group'
 import { formatHrmAttendanceWeeks } from '@/views/hrm/utils'
 import AttendanceGroupForm from './AttendanceGroupForm.vue'
 
@@ -108,7 +109,7 @@ const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总页数
-const list = ref<AttendanceGroupApi.HrmAttendanceGroupVO[]>([]) // 列表的数据
+const list = ref<HrmAttendanceGroupRespVO[]>([]) // 列表的数据
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -120,7 +121,7 @@ const queryFormRef = ref() // 搜索的表单
 async function getList() {
   loading.value = true
   try {
-    const data = await AttendanceGroupApi.getAttendanceGroupPage(queryParams)
+    const data = await getAttendanceGroupPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -161,7 +162,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await AttendanceGroupApi.deleteAttendanceGroup(id)
+    await deleteAttendanceGroup(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

@@ -67,7 +67,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesWmBarcodeConfigSaveReqVO
+    const data = formData.value as MesWmBarcodeConfigSaveReqVO
     if (formType.value === 'update') {
       await updateBarcodeConfig(data)
       message.success(t('common.updateSuccess'))

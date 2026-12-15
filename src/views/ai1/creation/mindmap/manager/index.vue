@@ -3,7 +3,8 @@
 import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
 
 import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
-import * as UserApi from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils'
 
@@ -25,7 +26,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref()
-const userList = ref<UserApi.UserSimpleRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -82,7 +83,7 @@ async function openPreview(row: AiMindMapRespVO) {
 onMounted(async () => {
   handleRefresh()
   // 获得用户列表
-  userList.value = await UserApi.getSimpleUserList()
+  userList.value = await getSimpleUserList()
 })
 </script>
 

@@ -59,12 +59,12 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaNoteCategoryVO } from '@/api/oa/note/category'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 
 defineOptions({ name: 'OaNoteSidebar' })
 
 defineProps<{
-  categories: OaNoteCategoryVO[] // 本人的分类列表
+  categories: OaNoteCategoryRespVO[] // 本人的分类列表
   categoryId?: number // 当前分类编号
   type?: number // 当前笔记类型
 }>()

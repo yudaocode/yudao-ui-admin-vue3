@@ -31,7 +31,12 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
+import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import {
+  createPerformanceResultTemplate,
+  getPerformanceResultTemplate,
+  updatePerformanceResultTemplate
+} from '@/api/hrm/performance/config/result-template'
 import { PerformanceResultLevelForm } from './components'
 
 /** 绩效结果模板表单 */
@@ -43,7 +48,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<PerformanceResultTemplateApi.ResultTemplateVO>({
+const formData = ref<ResultTemplateVO>({
   id: undefined,
   name: '',
   levels: []
@@ -64,7 +69,7 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       // 获取表单数据
-      formData.value = await PerformanceResultTemplateApi.getPerformanceResultTemplate(id)
+      formData.value = await getPerformanceResultTemplate(id)
     } finally {
       formLoading.value = false
     }
@@ -85,10 +90,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await PerformanceResultTemplateApi.createPerformanceResultTemplate(formData.value)
+      await createPerformanceResultTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await PerformanceResultTemplateApi.updatePerformanceResultTemplate(formData.value)
+      await updatePerformanceResultTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

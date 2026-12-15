@@ -41,7 +41,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryCardApi from '@/api/hrm/employee/salary-card'
+import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
+import { deleteEmployeeSalaryCard, getEmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
 import EmployeeSalaryCardForm from './EmployeeSalaryCardForm.vue'
 
 defineOptions({ name: 'HrmEmployeeSalaryCardInfo' })
@@ -53,13 +54,13 @@ const props = defineProps<{
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 工资卡的加载中
-const salaryCard = ref<SalaryCardApi.HrmEmployeeSalaryCardVO>() // 工资卡
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO>() // 工资卡
 
 /** 获取工资卡 */
 async function getSalaryCard() {
   loading.value = true
   try {
-    salaryCard.value = await SalaryCardApi.getEmployeeSalaryCard(props.employeeId)
+    salaryCard.value = await getEmployeeSalaryCard(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -78,7 +79,7 @@ async function handleDelete() {
     // 删除的二次确认
     await message.delConfirm('确定删除当前员工的工资卡信息吗？')
     // 发起删除
-    await SalaryCardApi.deleteEmployeeSalaryCard(props.employeeId)
+    await deleteEmployeeSalaryCard(props.employeeId)
     message.success('工资卡删除成功')
     await getSalaryCard()
   } catch {}

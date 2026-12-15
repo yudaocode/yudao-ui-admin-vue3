@@ -70,7 +70,7 @@ export interface MesQcRqcRespVO {
 
 /** 查询退货检验单分页 */
 export const getRqcPage = async (params: MesQcRqcPageReqVO) => {
-  return await request.get<PageResult<MesQcRqcRespVO[]>>({ url: `/mes/qc/rqc/page`, params })
+  return await request.get<PageResult<MesQcRqcRespVO>>({ url: `/mes/qc/rqc/page`, params })
 }
 
 /** 查询退货检验单 */

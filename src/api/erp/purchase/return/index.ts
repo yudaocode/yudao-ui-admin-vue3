@@ -90,7 +90,7 @@ export interface ErpPurchaseReturnItemSaveReqVO {
 
 /** 查询采购退货分页 */
 export const getPurchaseReturnPage = async (params: ErpPurchaseReturnPageReqVO) => {
-  return await request.get<PageResult<ErpPurchaseReturnRespVO[]>>({ url: `/erp/purchase-return/page`, params })
+  return await request.get<PageResult<ErpPurchaseReturnRespVO>>({ url: `/erp/purchase-return/page`, params })
 }
 
 /** 查询采购退货 */

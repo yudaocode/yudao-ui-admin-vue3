@@ -92,7 +92,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import type { HrmEmployeeTransferReqVO, HrmEmployeeVO } from '@/api/hrm/employee'
+import type { HrmEmployeeTransferReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 import {
   HrmEmployeeChangeReason,
@@ -121,7 +121,7 @@ const formRules: FormRules = {
   effectTime: [{ required: true, message: '请选择生效日期', trigger: 'change' }]
 }
 const formRef = ref<FormInstance>()
-const employee = ref<HrmEmployeeVO>()
+const employee = ref<HrmEmployeeRespVO>()
 const changeReasonOptions = computed(() =>
   HrmEmployeeChangeReasonOptions.filter((item) =>
     props.changeType === HrmEmployeeChangeType.DEMOTION
@@ -131,7 +131,7 @@ const changeReasonOptions = computed(() =>
 )
 
 /** 打开弹窗 */
-function open(row: HrmEmployeeVO) {
+function open(row: HrmEmployeeRespVO) {
   dialogVisible.value = true
   employee.value = row
   resetForm(row)
@@ -160,7 +160,7 @@ async function submitForm() {
 }
 
 /** 重置表单 */
-function resetForm(row: HrmEmployeeVO) {
+function resetForm(row: HrmEmployeeRespVO) {
   formData.value = {
     employeeId: row.id,
     reason:

@@ -11,7 +11,7 @@ import {
   getSandboxConfigPage,
   updateSandboxConfigStatus
 } from '@/api/ai1/sandbox'
-import * as UserApi from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 
 import SandboxForm from './modules/form.vue'
 
@@ -112,7 +112,7 @@ function openSession(row: AiSandboxConfigRespVO) {
 /** 初始化 */
 onMounted(async () => {
   handleRefresh()
-  const users = await UserApi.getSimpleUserList()
+  const users = await getSimpleUserList()
   userMap.value = new Map(users.map((user) => [user.id, user.nickname]))
 })
 </script>

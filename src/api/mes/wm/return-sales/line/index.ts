@@ -39,7 +39,7 @@ export interface MesWmReturnSalesLineRespVO {
 
 /** 查询销售退货单行分页 */
 export const getReturnSalesLinePage = async (params: MesWmReturnSalesLinePageReqVO) => {
-  return await request.get<PageResult<MesWmReturnSalesLineRespVO[]>>({
+  return await request.get<PageResult<MesWmReturnSalesLineRespVO>>({
     url: '/mes/wm/return-sales-line/page',
     params
   })

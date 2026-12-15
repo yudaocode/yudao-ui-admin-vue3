@@ -22,7 +22,8 @@
 
 <script setup lang="ts">
 import { FilePreview } from '@/components/file-preview'
-import * as NodeApi from '@/api/oa/file/node'
+import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+import { getFileNode } from '@/api/oa/file/node'
 import { OA_FILE_PERMISSION_LEVEL } from '@/utils/constants'
 
 defineOptions({ name: 'OaFilePreview' })
@@ -36,7 +37,7 @@ const fileType = ref('') // 文件扩展名
 const fileUrl = ref('') // 后端授权的临时文件地址
 
 /** 打开文件预览 */
-async function open(row: NodeApi.OaFileNodeVO) {
+async function open(row: OaFileNodeRespVO) {
   // 预览沿用下载权限，不能通过列表中的原始地址绕过后端校验
   if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
     message.warning('当前仅具有查看文件信息的权限')
@@ -49,7 +50,7 @@ async function open(row: NodeApi.OaFileNodeVO) {
   fileUrl.value = ''
   loading.value = true
   try {
-    const data = await NodeApi.getFileNode(row.id!)
+    const data = await getFileNode(row.id!)
     if (!data.url) {
       message.warning('当前文件不可预览或下载')
       dialogVisible.value = false
@@ -70,7 +71,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 /** 下载当前文件 */
 async function handleDownload() {
   // 下载时重新查询详情，避免沿用已过期的临时地址或已撤销的共享权限
-  const data = await NodeApi.getFileNode(fileId.value!)
+  const data = await getFileNode(fileId.value!)
   if (!data.url) {
     message.warning('当前文件不可下载')
     return

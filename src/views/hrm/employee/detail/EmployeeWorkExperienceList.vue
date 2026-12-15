@@ -43,7 +43,11 @@
 
 <script lang="ts" setup>
 import { dateColumnFormatter } from '@/utils/date'
-import * as WorkExperienceApi from '@/api/hrm/employee/work-experience'
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
+import {
+  deleteEmployeeWorkExperience,
+  getEmployeeWorkExperienceList
+} from '@/api/hrm/employee/work-experience'
 import EmployeeWorkExperienceForm from './EmployeeWorkExperienceForm.vue'
 
 defineOptions({ name: 'HrmEmployeeWorkExperienceList' })
@@ -54,13 +58,13 @@ const props = defineProps<{
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
-const list = ref<WorkExperienceApi.HrmEmployeeWorkExperienceVO[]>([]) // 列表的数据
+const list = ref<HrmEmployeeWorkExperienceRespVO[]>([]) // 列表的数据
 
 /** 查询列表 */
 async function getList() {
   loading.value = true
   try {
-    list.value = await WorkExperienceApi.getEmployeeWorkExperienceList(props.employeeId)
+    list.value = await getEmployeeWorkExperienceList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -69,7 +73,7 @@ async function getList() {
 const formRef = ref<InstanceType<typeof EmployeeWorkExperienceForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(row?: WorkExperienceApi.HrmEmployeeWorkExperienceVO) {
+function openForm(row?: HrmEmployeeWorkExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -82,7 +86,7 @@ async function handleDelete(id?: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await WorkExperienceApi.deleteEmployeeWorkExperience(id)
+    await deleteEmployeeWorkExperience(id)
     message.success('删除成功')
     // 刷新列表
     await getList()

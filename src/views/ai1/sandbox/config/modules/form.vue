@@ -4,13 +4,15 @@ import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/
 
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, AiSandboxBackendTypeEnum } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 import {
   createSandboxConfig,
   getSandboxConfig,
   testSandboxConfig,
   updateSandboxConfig
 } from '@/api/ai1/sandbox'
-import * as UserApi from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 
 defineOptions({ name: 'AiSandboxForm' })
 
@@ -74,7 +76,7 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref()
-const userList = ref<UserApi.UserSimpleRespVO[]>([]) // 可选用户：本租户
+const userList = ref<UserSimpleRespVO[]>([]) // 可选用户：本租户
 const testLoading = ref(false)
 const testResult = ref<AiSandboxConfigTestRespVO>()
 
@@ -85,7 +87,7 @@ async function open(type: string, id?: number) {
   resetForm()
   formLoading.value = true
   try {
-    userList.value = await UserApi.getSimpleUserList()
+    userList.value = await getSimpleUserList()
     // 修改时，设置数据
     if (id) {
       const data = await getSandboxConfig(id)
@@ -362,7 +364,7 @@ function resetForm() {
         <el-alert
           :type="testResult.success ? 'success' : 'error'"
           :title="testResult.success ? '测试通过' : '测试未通过'"
-          :description="`${testResult.message}（耗时 ${testResult.elapsedMs} ms）`"
+          :description="`${testResult.message}（耗时 ${formatMsDuration(testResult.elapsedMs)}）`"
           :closable="false"
           show-icon
         />

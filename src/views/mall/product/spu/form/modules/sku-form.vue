@@ -7,7 +7,8 @@ import type { PropertyAndValues, RuleConfig } from '@/views/mall/product/spu/com
 
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
-import { getPropertyList, SkuList } from '@/views/mall/product/spu/components/index'
+import { SkuList } from '@/views/mall/product/spu/components/index'
+import { getPropertyList } from '@/views/mall/utils'
 
 import ProductAttributes from './product-attributes.vue'
 import ProductPropertyAddForm from './product-property-add-form.vue'

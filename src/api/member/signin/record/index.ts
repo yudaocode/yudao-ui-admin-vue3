@@ -20,7 +20,7 @@ export interface MemberSignInRecordRespVO {
 
 /** 查询签到记录分页 */
 export const getSignInRecordPage = async (params: MemberSignInRecordPageReqVO) => {
-  return await request.get<PageResult<MemberSignInRecordRespVO[]>>({
+  return await request.get<PageResult<MemberSignInRecordRespVO>>({
     url: '/member/sign-in/record/page',
     params
   })

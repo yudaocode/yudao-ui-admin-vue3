@@ -67,7 +67,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as SalaryGroupApi from '@/api/hrm/salary/config/group'
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import { createSalaryGroup, getSalaryGroup, updateSalaryGroup } from '@/api/hrm/salary/config/group'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { SalaryTaxRuleSelect } from '../tax-rule/components'
@@ -81,7 +82,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<SalaryGroupApi.SalaryGroupVO>({
+const formData = ref<HrmSalaryGroupRespVO>({
   id: undefined,
   name: '',
   taxRuleId: undefined,
@@ -118,7 +119,7 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       // 获取表单数据
-      formData.value = await SalaryGroupApi.getSalaryGroup(id)
+      formData.value = await getSalaryGroup(id)
     } finally {
       formLoading.value = false
     }
@@ -136,10 +137,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await SalaryGroupApi.createSalaryGroup(formData.value)
+      await createSalaryGroup(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await SalaryGroupApi.updateSalaryGroup(formData.value)
+      await updateSalaryGroup(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

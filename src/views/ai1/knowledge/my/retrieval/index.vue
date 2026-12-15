@@ -12,8 +12,8 @@ import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { DICT_TYPE, AiModelTypeEnum, KnowledgeRetrievalModeEnum } from '@/utils/constants'
 import { getIntDictOptions, getDictLabel } from '@/utils/dict'
-
-import { getDefaultSearchConfig } from '../../constants'
+import { formatMsDuration } from '@/utils/date'
+import { getDefaultSearchConfig } from '@/views/ai1/utils'
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
 
@@ -425,7 +425,7 @@ onMounted(async () => {
                 v-if="compare[column.mode].resp?.diagnostics?.costMs?.total != null"
                 class="ml-auto text-12px text-gray-400"
               >
-                {{ compare[column.mode].resp!.diagnostics!.costMs!.total }} ms
+                {{ formatMsDuration(compare[column.mode].resp!.diagnostics!.costMs!.total) }}
               </span>
             </div>
             <el-alert
@@ -482,7 +482,7 @@ onMounted(async () => {
         <el-tag type="info">融合 {{ resp.diagnostics.fusedCount ?? 0 }} 条</el-tag>
         <el-tag type="info">重排 {{ resp.diagnostics.rerankCount ?? 0 }} 条</el-tag>
         <el-tag v-for="(cost, name) in stageCosts" :key="name" type="success">
-          {{ name }} {{ cost }} ms
+          {{ name }} {{ formatMsDuration(cost) }}
         </el-tag>
       </div>
       <el-alert

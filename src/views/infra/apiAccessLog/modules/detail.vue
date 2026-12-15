@@ -2,7 +2,7 @@
 import type { ApiAccessLogRespVO } from '@/api/infra/api-access-log'
 
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateRangeText } from '@/utils/date'
 
 defineOptions({ name: 'ApiAccessLogDetail' })
 
@@ -51,7 +51,7 @@ defineExpose({ open })
         {{ detailData.responseBody }}
       </el-descriptions-item>
       <el-descriptions-item label="请求时间">
-        {{ formatDateTime(detailData.beginTime) }} ~ {{ formatDateTime(detailData.endTime) }}
+        {{ formatDateRangeText(detailData.beginTime, detailData.endTime, 'YYYY-MM-DD HH:mm:ss') }}
       </el-descriptions-item>
       <el-descriptions-item label="请求耗时">{{ detailData.duration }} ms</el-descriptions-item>
       <el-descriptions-item label="操作结果">

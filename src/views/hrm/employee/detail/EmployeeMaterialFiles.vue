@@ -34,7 +34,8 @@
 <script lang="ts" setup>
 import { HrmEmployeeFileGroups } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
-import * as EmployeeFileApi from '@/api/hrm/employee/file'
+import type { HrmEmployeeFileRespVO } from '@/api/hrm/employee/file'
+import { getEmployeeFileList, saveEmployeeFiles } from '@/api/hrm/employee/file'
 
 defineOptions({ name: 'HrmEmployeeMaterialFiles' })
 
@@ -50,7 +51,7 @@ const canUpdate = checkPermi(['hrm:employee:update']) // 是否可编辑材料�
 const fileTypes = ['png', 'jpg', 'jpeg', 'pdf', 'doc', 'docx', 'xls', 'xlsx'] // 支持的文件类型
 const loading = ref(false) // 列表的加载中
 const saving = ref(false) // 保存按钮的加载中
-const fileList = ref<EmployeeFileApi.HrmEmployeeFileVO[]>([]) // 材料附件列表
+const fileList = ref<HrmEmployeeFileRespVO[]>([]) // 材料附件列表
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const selectedType = ref<number>() // 当前附件类型
@@ -65,7 +66,7 @@ function getFileUrls(type: number) {
 async function getFileList() {
   loading.value = true
   try {
-    fileList.value = await EmployeeFileApi.getEmployeeFileList(props.employeeId)
+    fileList.value = await getEmployeeFileList(props.employeeId)
   } finally {
     loading.value = false
   }
@@ -87,7 +88,7 @@ async function saveFiles() {
   // 提交请求
   saving.value = true
   try {
-    await EmployeeFileApi.saveEmployeeFiles({
+    await saveEmployeeFiles({
       employeeId: props.employeeId,
       type: selectedType.value,
       fileUrls: dialogFileUrls.value

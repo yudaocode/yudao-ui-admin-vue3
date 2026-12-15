@@ -50,7 +50,7 @@ export interface CrmReceivableSaveReqVO {
 
 /** 查询回款分页 */
 export const getReceivablePage = async (params: CrmReceivablePageReqVO) => {
-  return await request.get<PageResult<CrmReceivableRespVO[]>>({
+  return await request.get<PageResult<CrmReceivableRespVO>>({
     url: `/crm/receivable/page`,
     params
   })
@@ -58,7 +58,7 @@ export const getReceivablePage = async (params: CrmReceivablePageReqVO) => {
 
 /** 查询指定客户的回款分页 */
 export const getReceivablePageByCustomer = async (params: CrmReceivablePageReqVO) => {
-  return await request.get<PageResult<CrmReceivableRespVO[]>>({
+  return await request.get<PageResult<CrmReceivableRespVO>>({
     url: `/crm/receivable/page-by-customer`,
     params
   })

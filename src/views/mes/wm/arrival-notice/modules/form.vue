@@ -89,7 +89,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesWmArrivalNoticeSaveReqVO
+    const data = formData.value as MesWmArrivalNoticeSaveReqVO
     if (formType.value === 'create') {
       const res = await createArrivalNotice(data)
       message.success('新增成功')
@@ -119,7 +119,7 @@ async function handleSubmit() {
     formLoading.value = true
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesWmArrivalNoticeSaveReqVO
+      const data = formData.value as MesWmArrivalNoticeSaveReqVO
       await updateArrivalNotice(data)
     }
     // 2. 提交通知单

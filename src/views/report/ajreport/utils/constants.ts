@@ -181,16 +181,14 @@ export const resolveShareUrl = (router: Router, url: string | undefined) => {
 export const getReportPermission = (
   reportType: string | undefined,
   action: 'query' | 'design' | 'share'
-) => {
-  const group =
-    reportType === AJ_REPORT_TYPE.EXCEL ||
-    reportType === AJ_REPORT_TYPE.WORD ||
-    reportType === AJ_REPORT_TYPE.PDF
-      ? AJ_PERMISSION.DOCUMENT
-      : reportType === AJ_REPORT_TYPE.PRINT
-        ? AJ_PERMISSION.PRINT
-        : AJ_PERMISSION.DASHBOARD
-  return group[action]
+): string => {
+  if (reportType && AJ_DOCUMENT_TYPES.includes(reportType)) {
+    return AJ_PERMISSION.DOCUMENT[action]
+  }
+  if (reportType === AJ_REPORT_TYPE.PRINT) {
+    return AJ_PERMISSION.PRINT[action]
+  }
+  return AJ_PERMISSION.DASHBOARD[action]
 }
 
 /**

@@ -153,7 +153,12 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import {
+  createRecruitCandidate,
+  getRecruitCandidate,
+  updateRecruitCandidate
+} from '@/api/hrm/recruit/candidate'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
 
@@ -166,7 +171,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<RecruitCandidateApi.HrmRecruitCandidateVO>({
+const formData = ref<HrmRecruitCandidateRespVO>({
   id: undefined,
   name: '',
   mobile: '',
@@ -209,7 +214,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await RecruitCandidateApi.getRecruitCandidate(id)
+      formData.value = await getRecruitCandidate(id)
       formData.value.resumeUrls ??= []
     } finally {
       formLoading.value = false
@@ -232,10 +237,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await RecruitCandidateApi.createRecruitCandidate(formData.value)
+      await createRecruitCandidate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await RecruitCandidateApi.updateRecruitCandidate(formData.value)
+      await updateRecruitCandidate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

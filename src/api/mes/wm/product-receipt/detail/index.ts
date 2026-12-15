@@ -36,11 +36,6 @@ export interface MesWmProductReceiptDetailRespVO {
   createTime: Date // 创建时间
 }
 
-/** 查询产品入库单明细列表 */
-export const getProductReceiptDetailList = async (params: any) => {
-  return await request.get({ url: '/mes/wm/product-receipt-detail/list', params })
-}
-
 /** 查询产品收货单明细列表（按行编号） */
 export const getProductReceiptDetailListByLineId = async (lineId: number) => {
   return await request.get<MesWmProductReceiptDetailRespVO[]>({

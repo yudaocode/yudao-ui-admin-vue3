@@ -104,7 +104,7 @@ export const writeStream = ({
 
 /** 查询写作分页 */
 export const getWritePage = async (params: AiWritePageReqVO) => {
-  return await request.get<PageResult<AiWriteRespVO[]>>({ url: `/ai1/write/page`, params })
+  return await request.get<PageResult<AiWriteRespVO>>({ url: `/ai1/write/page`, params })
 }
 
 /** 删除写作 */

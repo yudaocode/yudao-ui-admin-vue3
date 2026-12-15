@@ -431,19 +431,28 @@ export const useMessagePuller = () => {
     return pullPromise
   }
 
-  /** 拉取并持久化一页更早的会话消息 */
-  const loadEarlierMessages = async (
+  /** 拉取一页更早的会话消息 */
+  const fetchEarlierMessages = async (
     conversationType: number,
     targetId: number,
     maxId: number | undefined,
     limit: number
-  ): Promise<number> => {
-    const db = await initDb()
-    // 私聊和群聊接口参数不同，但统一复用当前 puller 的字段转换规则
-    const messages =
+  ) => {
+    return (
       (conversationType === ImConversationType.GROUP
         ? await apiGetGroupMessageList({ groupId: targetId, maxId, limit })
         : await apiGetPrivateMessageList({ receiverId: targetId, maxId, limit })) || []
+    )
+  }
+
+  /** 持久化一页更早的会话消息 */
+  const saveEarlierMessages = async (
+    conversationType: number,
+    targetId: number,
+    messages: Awaited<ReturnType<typeof fetchEarlierMessages>>
+  ) => {
+    const db = await initDb()
+    // 私聊和群聊接口参数不同，但统一复用当前 puller 的字段转换规则
     const converted =
       conversationType === ImConversationType.GROUP
         ? (messages as ImGroupMessageRespVO[]).map((message) =>
@@ -454,7 +463,6 @@ export const useMessagePuller = () => {
           )
     // Store 负责去重、升序合并与落库，主聊天面板会同步看到新增的历史消息
     await messageStore.prependMessageList(conversationType, targetId, converted, db)
-    return messages.length
   }
 
   /**
@@ -474,5 +482,5 @@ export const useMessagePuller = () => {
     }
   )
 
-  return { pullOnce, cancelPull, loadEarlierMessages }
+  return { pullOnce, cancelPull, fetchEarlierMessages, saveEarlierMessages }
 }

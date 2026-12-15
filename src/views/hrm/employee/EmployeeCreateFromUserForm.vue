@@ -144,8 +144,8 @@ import {
   HrmEmployeeType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type * as UserApi from '@/api/system/user'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { UserRespVO } from '@/api/system/user'
+import { createEmployeeList, getBoundUserIdList } from '@/api/hrm/employee'
 import type { HrmEmployeeCreateFromUserReqVO } from '@/api/hrm/employee'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -179,7 +179,7 @@ async function open() {
   loading.value = true
   try {
     // 获取已绑定用户编号
-    boundUserIds.value = await EmployeeApi.getBoundUserIdList()
+    boundUserIds.value = await getBoundUserIdList()
   } finally {
     loading.value = false
   }
@@ -189,7 +189,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开组件
 const emit = defineEmits<{ success: [] }>()
 
 /** 根据系统用户选择结果生成可编辑的员工行 */
-function handleUserChange(value: UserApi.UserRespVO | UserApi.UserRespVO[] | undefined) {
+function handleUserChange(value: UserRespVO | UserRespVO[] | undefined) {
   const users = Array.isArray(value) ? value : value ? [value] : []
   const oldRows = new Map(formData.employees.map((row) => [row.userId, row]))
   formData.employees = users.map((user, index) => {
@@ -250,7 +250,7 @@ async function submitForm() {
   // 提交请求
   loading.value = true
   try {
-    const result = await EmployeeApi.createEmployeeList(formData.employees)
+    const result = await createEmployeeList(formData.employees)
     message.success(`已创建 ${result.length} 份员工档案，开通通知将在事务提交后发送`)
     dialogVisible.value = false
     // 发送操作成功的事件

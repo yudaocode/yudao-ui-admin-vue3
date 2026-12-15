@@ -94,7 +94,8 @@
 import { DICT_TYPE, OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as ScheduleApi from '@/api/oa/schedule'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { createSchedule, getSchedule, updateSchedule } from '@/api/oa/schedule'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaScheduleForm' })
@@ -106,7 +107,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ScheduleApi.OaScheduleVO>(createDefaultFormData())
+const formData = ref<OaScheduleRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '日程类型不能为空', trigger: 'change' }],
   priority: [{ required: true, message: '优先级不能为空', trigger: 'change' }],
@@ -127,7 +128,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await ScheduleApi.getSchedule(id)
+      formData.value = await getSchedule(id)
     } finally {
       formLoading.value = false
     }
@@ -152,10 +153,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await ScheduleApi.createSchedule(formData.value)
+      await createSchedule(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await ScheduleApi.updateSchedule(formData.value)
+      await updateSchedule(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -173,7 +174,7 @@ function resetForm() {
 }
 
 /** 创建日程默认表单数据 */
-function createDefaultFormData(): ScheduleApi.OaScheduleVO {
+function createDefaultFormData(): OaScheduleRespVO {
   return {
     type: OA_SCHEDULE_TYPE.REMINDER,
     priority: OA_PRIORITY.NORMAL,

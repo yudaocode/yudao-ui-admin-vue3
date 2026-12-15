@@ -25,6 +25,7 @@ import {
   isGroupNotification,
   isRtcCallTip,
   buildFacePreviewText,
+  formatCallDuration,
   summarizeMessageContent,
   getFileIconInfo,
   getImageUrl,
@@ -147,7 +148,7 @@ const rtcCallTipText = computed(() => {
   }
   const duration = payload.durationSeconds ?? 0
   if (duration > 0) {
-    segments.push(`时长 ${formatSeconds(duration)}`)
+    segments.push(`时长 ${formatCallDuration(duration)}`)
   }
   return segments.join('，')
 })
@@ -179,7 +180,7 @@ const rtcCallTipText = computed(() => {
   <!-- 语音：图标 + 时长 -->
   <span v-else-if="isVoice && voicePayload" class="inline-flex gap-1.5 items-center">
     <Icon icon="ant-design:audio-outlined" :size="16" color="#606266" />
-    <span>{{ formatSeconds(voicePayload.duration ?? 0) }}</span>
+    <span>{{ formatSeconds(voicePayload.duration) }}</span>
   </span>
 
   <!-- 视频：封面缩略图 + 时长 + 大小；封面缺失时降级图标占位 -->

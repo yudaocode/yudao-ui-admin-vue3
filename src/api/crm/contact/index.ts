@@ -88,12 +88,12 @@ export interface CrmContactBusiness2ReqVO {
 
 /** 查询联系人分页 */
 export const getContactPage = async (params: CrmContactPageReqVO) => {
-  return await request.get<PageResult<CrmContactRespVO[]>>({ url: `/crm/contact/page`, params })
+  return await request.get<PageResult<CrmContactRespVO>>({ url: `/crm/contact/page`, params })
 }
 
 /** 查询指定客户的联系人分页 */
 export const getContactPageByCustomer = async (params: CrmContactPageReqVO) => {
-  return await request.get<PageResult<CrmContactRespVO[]>>({
+  return await request.get<PageResult<CrmContactRespVO>>({
     url: `/crm/contact/page-by-customer`,
     params
   })
@@ -101,7 +101,7 @@ export const getContactPageByCustomer = async (params: CrmContactPageReqVO) => {
 
 /** 查询指定商机的联系人分页 */
 export const getContactPageByBusiness = async (params: CrmContactPageReqVO) => {
-  return await request.get<PageResult<CrmContactRespVO[]>>({
+  return await request.get<PageResult<CrmContactRespVO>>({
     url: `/crm/contact/page-by-business`,
     params
   })

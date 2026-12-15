@@ -30,7 +30,7 @@ export interface ErpImportRespVO {
 
 /** 查询产品单位分页 */
 export const getProductUnitPage = async (params: ErpProductUnitPageReqVO) => {
-  return await request.get<PageResult<ErpProductUnitRespVO[]>>({ url: `/erp/product-unit/page`, params })
+  return await request.get<PageResult<ErpProductUnitRespVO>>({ url: `/erp/product-unit/page`, params })
 }
 
 /** 查询产品单位精简列表 */

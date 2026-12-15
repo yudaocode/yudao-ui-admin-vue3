@@ -34,7 +34,8 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as SalaryEmployeeInfoApi from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeSalaryInfo' })
@@ -44,13 +45,13 @@ const props = defineProps<{
 }>()
 
 const loading = ref(true) // 薪资档案的加载中
-const salaryInfo = ref<SalaryEmployeeInfoApi.SalaryEmployeeInfoVO>() // 薪资档案
+const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO>() // 薪资档案
 
 /** 获取薪资档案 */
 async function getSalaryInfo() {
   loading.value = true
   try {
-    salaryInfo.value = await SalaryEmployeeInfoApi.getSalaryEmployeeInfo(props.employeeId)
+    salaryInfo.value = await getSalaryEmployeeInfo(props.employeeId)
   } finally {
     loading.value = false
   }

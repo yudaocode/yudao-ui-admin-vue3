@@ -45,7 +45,7 @@ export interface Demo03Grade {
 
 /** 查询学生分页 */
 export const getDemo03StudentPage = async (params: Demo03StudentErpPageReqVO) => {
-  return await request.get<PageResult<Demo03StudentErpRespVO[]>>({
+  return await request.get<PageResult<Demo03StudentErpRespVO>>({
     url: `/infra/demo03-student-erp/page`,
     params
   })
@@ -87,7 +87,7 @@ export const exportDemo03Student = async (params: Demo03StudentErpPageReqVO) => 
 
 /** 查询学生课程分页 */
 export const getDemo03CoursePage = async (params: PageParam & { studentId: number }) => {
-  return await request.get<PageResult<Demo03Course[]>>({
+  return await request.get<PageResult<Demo03Course>>({
     url: `/infra/demo03-student-erp/demo03-course/page`,
     params
   })
@@ -126,7 +126,7 @@ export const getDemo03Course = async (id: number) => {
 
 /** 查询学生班级分页 */
 export const getDemo03GradePage = async (params: PageParam & { studentId: number }) => {
-  return await request.get<PageResult<Demo03Grade[]>>({
+  return await request.get<PageResult<Demo03Grade>>({
     url: `/infra/demo03-student-erp/demo03-grade/page`,
     params
   })

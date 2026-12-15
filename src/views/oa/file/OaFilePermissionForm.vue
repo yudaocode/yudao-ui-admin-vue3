@@ -92,7 +92,8 @@
 import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormRules } from 'element-plus'
-import * as PermissionApi from '@/api/oa/file/permission'
+import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
+import { saveFilePermission } from '@/api/oa/file/permission'
 import { UserSelect } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 
@@ -104,7 +105,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<PermissionApi.OaFilePermissionVO>({
+const formData = ref<OaFilePermissionRespVO>({
   id: undefined,
   nodeId: 0,
   subjectType: OA_FILE_SUBJECT_TYPE.USER,
@@ -121,7 +122,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref()
 
 /** 打开弹窗 */
-async function open(type: string, nodeId: number, row?: PermissionApi.OaFilePermissionVO) {
+async function open(type: string, nodeId: number, row?: OaFilePermissionRespVO) {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type) + '共享'
   formType.value = type
@@ -149,7 +150,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await PermissionApi.saveFilePermission(formData.value)
+    await saveFilePermission(formData.value)
     message.success(
       t(formType.value === 'create' ? 'common.createSuccess' : 'common.updateSuccess')
     )

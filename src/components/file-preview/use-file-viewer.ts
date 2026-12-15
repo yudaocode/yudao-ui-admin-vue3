@@ -18,6 +18,7 @@ import { FileViewerLoadError, loadFileViewerEngine } from './file-viewer'
 import {
   describeErrorSafely,
   getFilePreviewMessages,
+  isEnglishLocale,
   resolveFileExtension,
   resolveFileName,
   RESTRICTED_UNSUPPORTED_EXTENSIONS
@@ -120,7 +121,7 @@ export function useFileViewer(
     const allowed = props.downloadable
     return {
       theme: appStore.getIsDark ? 'dark' : 'light',
-      locale: localeStore.getCurrentLocale.lang === 'en' ? 'en-US' : 'zh-CN',
+      locale: isEnglishLocale(localeStore.getCurrentLocale.lang) ? 'en-US' : 'zh-CN',
       toolbar: {
         download: allowed,
         print: allowed,

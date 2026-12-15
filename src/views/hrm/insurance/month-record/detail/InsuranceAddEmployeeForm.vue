@@ -25,8 +25,11 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
-import * as EmployeeApi from '@/api/hrm/employee'
+import {
+  createInsuranceMonthEmployeeRecordList,
+  getUninsuredEmployeeList
+} from '@/api/hrm/insurance/month-record/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmInsuranceAddEmployeeForm' })
@@ -52,7 +55,7 @@ async function open(recordId: number) {
   formLoading.value = true
   try {
     // 获取可添加员工
-    const employeeList = await InsuranceMonthEmployeeRecordApi.getUninsuredEmployeeList(recordId)
+    const employeeList = await getUninsuredEmployeeList(recordId)
     selectableEmployeeIds.value = new Set(
       employeeList.map((employee) => employee.id).filter((id): id is number => id !== undefined)
     )
@@ -77,7 +80,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await InsuranceMonthEmployeeRecordApi.createInsuranceMonthEmployeeRecordList({
+    await createInsuranceMonthEmployeeRecordList({
       monthRecordId: monthRecordId.value,
       employeeIds: formData.value.employeeIds
     })
@@ -91,7 +94,7 @@ async function submitForm() {
 }
 
 /** 员工是否可添加到本月社保表 */
-function isEmployeeSelectable(employee: EmployeeApi.HrmEmployeeVO) {
+function isEmployeeSelectable(employee: HrmEmployeeRespVO) {
   return employee.id !== undefined && selectableEmployeeIds.value.has(employee.id)
 }
 </script>

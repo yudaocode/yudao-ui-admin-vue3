@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 // 月度社保表 VO
-export interface InsuranceMonthRecordVO {
+export interface HrmInsuranceMonthRecordRespVO {
   id?: number // 月度社保表编号
   title?: string // 标题
   year?: number // 年份
@@ -39,19 +39,21 @@ export const deleteInsuranceMonthRecord = async (id: number) => {
 
 // 查询月度社保表详情
 export const getInsuranceMonthRecord = async (id: number) => {
-  return await request.get<InsuranceMonthRecordVO>({
+  return await request.get<HrmInsuranceMonthRecordRespVO>({
     url: '/hrm/insurance/month-record/get?id=' + id
   })
 }
 
 // 查询最近月度社保表
 export const getLastInsuranceMonthRecord = async () => {
-  return await request.get<InsuranceMonthRecordVO>({ url: '/hrm/insurance/month-record/last' })
+  return await request.get<HrmInsuranceMonthRecordRespVO>({
+    url: '/hrm/insurance/month-record/last'
+  })
 }
 
 // 查询月度社保表列表
 export const getInsuranceMonthRecordList = async (year?: number) => {
-  return await request.get<InsuranceMonthRecordVO[]>({
+  return await request.get<HrmInsuranceMonthRecordRespVO[]>({
     url: '/hrm/insurance/month-record/list',
     params: { year }
   })

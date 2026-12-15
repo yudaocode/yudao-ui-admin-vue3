@@ -3,7 +3,7 @@ import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-te
 
 import { formatFenToYuan } from '@/utils'
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
+import { formatDateRangeText } from '@/utils/date'
 
 /** 格式化【优惠金额/折扣】 */
 export function discountFormat(row: CouponTemplateRespVO | CouponPageItemRespVO) {
@@ -31,7 +31,7 @@ export function takeLimitCountFormat(row: CouponTemplateRespVO) {
 /** 格式化【有效期限】 */
 export function validityTypeFormat(row: CouponTemplateRespVO) {
   if (row.validityType === CouponTemplateValidityTypeEnum.DATE.type) {
-    return `${formatDateTime(row.validStartTime)} 至 ${formatDateTime(row.validEndTime)}`
+    return formatDateRangeText(row.validStartTime, row.validEndTime, 'YYYY-MM-DD HH:mm:ss')
   }
   if (row.validityType === CouponTemplateValidityTypeEnum.TERM.type) {
     return `领取后第 ${row.fixedStartTerm} - ${row.fixedEndTerm} 天内可用`

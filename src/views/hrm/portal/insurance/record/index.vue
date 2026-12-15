@@ -90,7 +90,8 @@
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import * as InsuranceRecordApi from '@/api/hrm/portal/insurance/record'
+import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
+import { getInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
 import InsuranceRecordDetail from './InsuranceRecordDetail.vue'
 
@@ -101,8 +102,8 @@ const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
 const year = ref(formatDate(new Date(), 'YYYY')) // 年份
 const firstYear = ref<number>() // 首个参保年份
-const allRecords = ref<InsuranceRecordApi.InsuranceRecordVO[]>([]) // 全部参保记录
-const records = ref<InsuranceRecordApi.InsuranceRecordVO[]>([]) // 参保记录列表
+const allRecords = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 全部参保记录
+const records = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 参保记录列表
 const detailRef = ref<InstanceType<typeof InsuranceRecordDetail>>() // 详情组件 Ref
 
 /** 加载参保记录 */
@@ -119,7 +120,7 @@ function isYearDisabled(date: Date) {
 async function init() {
   loading.value = true
   try {
-    allRecords.value = (await InsuranceRecordApi.getInsuranceRecordList()) || []
+    allRecords.value = (await getInsuranceRecordList()) || []
     const years = allRecords.value.map((record) => record.year)
     if (years.length) {
       firstYear.value = Math.min(...years)
@@ -132,22 +133,22 @@ async function init() {
 }
 
 /** 计算个人缴纳合计 */
-function personalTotal(record?: InsuranceRecordApi.InsuranceRecordVO) {
+function personalTotal(record?: HrmPortalInsuranceRecordRespVO) {
   return (record?.personalInsuranceAmount || 0) + (record?.personalProvidentFundAmount || 0)
 }
 
 /** 计算公司缴纳合计 */
-function corporateTotal(record?: InsuranceRecordApi.InsuranceRecordVO) {
+function corporateTotal(record?: HrmPortalInsuranceRecordRespVO) {
   return (record?.corporateInsuranceAmount || 0) + (record?.corporateProvidentFundAmount || 0)
 }
 
 /** 计算参保记录合计 */
-function recordTotal(record?: InsuranceRecordApi.InsuranceRecordVO) {
+function recordTotal(record?: HrmPortalInsuranceRecordRespVO) {
   return personalTotal(record) + corporateTotal(record)
 }
 
 /** 打开详情 */
-function openDetail(record: InsuranceRecordApi.InsuranceRecordVO) {
+function openDetail(record: HrmPortalInsuranceRecordRespVO) {
   detailRef.value?.open(record)
 }
 

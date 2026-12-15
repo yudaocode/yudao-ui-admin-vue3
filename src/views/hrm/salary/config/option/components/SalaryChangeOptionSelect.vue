@@ -18,14 +18,15 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryChangeTemplateApi from '@/api/hrm/salary/config/change-template'
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
+import type { HrmSalaryChangeOptionVO } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
+import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
 
 defineOptions({ name: 'HrmSalaryChangeOptionSelect' })
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: SalaryChangeTemplateApi.HrmSalaryChangeOptionVO[]
+    modelValue?: HrmSalaryChangeOptionVO[]
     disabled?: boolean
     placeholder?: string
   }>(),
@@ -37,11 +38,11 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  'update:modelValue': [value: SalaryChangeTemplateApi.HrmSalaryChangeOptionVO[]]
+  'update:modelValue': [value: HrmSalaryChangeOptionVO[]]
 }>() // 定义 modelValue 更新事件
 
 const loading = ref(false) // 调薪项列表的加载中
-const optionList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 调薪项列表
+const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 调薪项列表
 
 /** 已选调薪项编码 */
 const selectedCodes = computed({
@@ -66,7 +67,7 @@ async function init(selectAll: boolean) {
   if (optionList.value.length === 0) {
     loading.value = true
     try {
-      optionList.value = await SalaryOptionApi.getSalaryOptionSimpleList(true)
+      optionList.value = await getSalaryOptionSimpleList(true)
     } finally {
       loading.value = false
     }

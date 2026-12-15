@@ -118,7 +118,7 @@ async function submitForm() {
     const data = {
       ...formData.value,
       packageId: props.packageId
-    } as unknown as MesWmPackageLineSaveReqVO
+    } as MesWmPackageLineSaveReqVO
     if (lineFormType.value === 'update') {
       await updatePackageLine(data)
       message.success(t('common.updateSuccess'))

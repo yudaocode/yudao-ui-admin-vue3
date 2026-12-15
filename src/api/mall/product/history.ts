@@ -22,7 +22,7 @@ export interface ProductBrowseHistoryRespVO {
 
 /** 查询商品浏览记录分页 */
 export const getBrowseHistoryPage = async (params: ProductBrowseHistoryPageReqVO) => {
-  return await request.get<PageResult<ProductBrowseHistoryRespVO[]>>({
+  return await request.get<PageResult<ProductBrowseHistoryRespVO>>({
     url: '/product/browse-history/page',
     params
   })

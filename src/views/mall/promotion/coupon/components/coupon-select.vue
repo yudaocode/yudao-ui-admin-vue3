@@ -12,7 +12,7 @@ import {
   remainedCountFormat,
   takeLimitCountFormat,
   validityTypeFormat
-} from '@/views/mall/promotion/coupon/formatter'
+} from '@/views/mall/utils'
 
 defineOptions({ name: 'CouponSelect' })
 

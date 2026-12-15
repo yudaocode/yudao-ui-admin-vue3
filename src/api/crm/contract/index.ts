@@ -87,12 +87,12 @@ export interface CrmContractTransferReqVO {
 
 /** 查询合同分页 */
 export const getContractPage = async (params: CrmContractPageReqVO) => {
-  return await request.get<PageResult<CrmContractRespVO[]>>({ url: `/crm/contract/page`, params })
+  return await request.get<PageResult<CrmContractRespVO>>({ url: `/crm/contract/page`, params })
 }
 
 /** 查询指定客户的合同分页 */
 export const getContractPageByCustomer = async (params: CrmContractPageReqVO) => {
-  return await request.get<PageResult<CrmContractRespVO[]>>({
+  return await request.get<PageResult<CrmContractRespVO>>({
     url: `/crm/contract/page-by-customer`,
     params
   })
@@ -100,7 +100,7 @@ export const getContractPageByCustomer = async (params: CrmContractPageReqVO) =>
 
 /** 查询指定商机的合同分页 */
 export const getContractPageByBusiness = async (params: CrmContractPageReqVO) => {
-  return await request.get<PageResult<CrmContractRespVO[]>>({
+  return await request.get<PageResult<CrmContractRespVO>>({
     url: `/crm/contract/page-by-business`,
     params
   })

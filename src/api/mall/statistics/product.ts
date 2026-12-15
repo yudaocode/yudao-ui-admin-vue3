@@ -45,7 +45,7 @@ export const exportProductStatistics = async (params: ProductStatisticsReqVO) =>
 
 /** 查询商品统计排行榜分页（商品维度） */
 export const getProductStatisticsRankPage = async (params: any) => {
-  return await request.get<PageResult<ProductStatisticsRespVO[]>>({
+  return await request.get<PageResult<ProductStatisticsRespVO>>({
     url: `/statistics/product/rank-page`,
     params
   })

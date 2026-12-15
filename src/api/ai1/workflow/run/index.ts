@@ -110,7 +110,7 @@ export const getWorkflowRunNode = async (runId: number, nodeKey: string, iterati
 
 /** 查询 AI 工作流运行分页 */
 export const getWorkflowRunPage = async (params: AiWorkflowRunPageReqVO) => {
-  return await request.get<PageResult<AiWorkflowRunRespVO[]>>({
+  return await request.get<PageResult<AiWorkflowRunRespVO>>({
     url: '/ai1/workflow/run/page',
     params
   })

@@ -55,7 +55,7 @@ export interface ErpImportRespVO {
 
 /** 查询供应商分页 */
 export const getSupplierPage = async (params: ErpSupplierPageReqVO) => {
-  return await request.get<PageResult<ErpSupplierRespVO[]>>({ url: `/erp/supplier/page`, params })
+  return await request.get<PageResult<ErpSupplierRespVO>>({ url: `/erp/supplier/page`, params })
 }
 
 /** 查询供应商精简列表 */

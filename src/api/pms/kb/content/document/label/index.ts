@@ -55,7 +55,7 @@ export const deleteKnowledgeDocumentLabel = async (id: number) => {
 export const getKnowledgeDocumentPageByLabel = async (
   params: PmsKnowledgeDocumentLabelPageReqVO
 ) => {
-  return await request.get<PageResult<PmsKnowledgeDocumentRespVO[]>>({
+  return await request.get<PageResult<PmsKnowledgeDocumentRespVO>>({
     url: '/pms/kb/document-label/document-page',
     params
   })

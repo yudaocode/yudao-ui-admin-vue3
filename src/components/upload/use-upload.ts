@@ -2,11 +2,39 @@ import type { AxiosProgressEvent, AxiosRequestConfig } from 'axios'
 import type { UploadProgressEvent, UploadRequestHandler } from 'element-plus'
 
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
 
-import * as FileApi from '@/api/infra/file'
+import type { FilePresignedUrlRespVO } from '@/api/infra/file'
+import { createFile as createFileApi, getFilePresignedUrl, updateFile } from '@/api/infra/file'
 
 /** 上传进度回调，与 Axios 的 onUploadProgress 一致 */
 export type UploadProgressHandler = AxiosRequestConfig['onUploadProgress']
+
+/**
+ * 生成 el-upload 的 http-request：用传入的上传方法发送原始文件，Axios 上传进度转给 on-progress，
+ * 成功结果交给 on-success，失败交给 on-error
+ *
+ * @param upload 上传方法，业务传入已有的 API 方法
+ */
+export const createUploadRequest = (
+  upload: (file: File, onUploadProgress: UploadProgressHandler) => Promise<unknown>
+): UploadRequestHandler => {
+  return (options) =>
+    upload(options.file, (event: AxiosProgressEvent) => {
+      // 部分环境的 Axios 进度事件不带原生 event，这里补一个，避免取不到时报错
+      const nativeEvent: ProgressEvent =
+        event.event ??
+        new ProgressEvent('progress', {
+          lengthComputable: event.total !== undefined,
+          loaded: event.loaded,
+          total: event.total ?? 0
+        })
+      const progressEvent: UploadProgressEvent = Object.assign(nativeEvent, {
+        percent: event.progress ? event.progress * 100 : 0
+      })
+      options.onProgress(progressEvent) // 触发 el-upload 的 on-progress
+    })
+}
 
 /**
  * 获得上传 URL
@@ -38,14 +66,20 @@ export const useUpload = (
       // 1.1 生成文件名称
       const fileName = file.name
       // 1.2 获取文件预签名地址
-      const presignedInfo = await FileApi.getFilePresignedUrl(fileName, directory)
+      const presignedInfo = await getFilePresignedUrl(fileName, directory)
       // 1.3 上传文件（不能使用 ElUpload 的 ajaxUpload 方法的原因：其使用的是 FormData 上传，Minio 不支持）
-      await axios.put(presignedInfo.uploadUrl, file, {
-        headers: {
-          'Content-Type': file.type || 'application/octet-stream'
-        },
-        onUploadProgress
-      })
+      // 直传不经过请求层，失败时在这里提示
+      await axios
+        .put(presignedInfo.uploadUrl, file, {
+          headers: {
+            'Content-Type': file.type || 'application/octet-stream'
+          },
+          onUploadProgress
+        })
+        .catch((error) => {
+          ElMessage.error('上传失败，请您重新上传！')
+          throw error
+        })
       // 1.4. 记录文件信息到后端（默认异步；waitForFileRecord 时等登记完成）
       const record = createFile(presignedInfo, file)
       if (waitForFileRecord) {
@@ -54,23 +88,11 @@ export const useUpload = (
       return presignedInfo.url
     }
     // 模式二：后端上传（业务码非 0 时请求层已经拒绝）
-    const res = await FileApi.updateFile({ file, directory }, onUploadProgress)
+    const res = await updateFile({ file, directory }, onUploadProgress)
     return res.data
   }
   // el-upload 的 http-request 适配：传入原始文件，进度转给 on-progress，返回的地址交给 on-success
-  const customRequest: UploadRequestHandler = (options) => {
-    return httpRequest(options.file, (event: AxiosProgressEvent) => {
-      // 部分环境的 Axios 进度事件不带原生 event，这里补一个，避免取不到时报错
-      const progressEvent = (event.event ??
-        new ProgressEvent('progress', {
-          lengthComputable: event.total !== undefined,
-          loaded: event.loaded,
-          total: event.total ?? 0
-        })) as UploadProgressEvent
-      progressEvent.percent = event.progress ? event.progress * 100 : 0
-      options.onProgress(progressEvent) // 触发 el-upload 的 on-progress
-    })
-  }
+  const customRequest = createUploadRequest(httpRequest)
 
   return {
     uploadUrl,
@@ -84,7 +106,7 @@ export const useUpload = (
  * @param vo 文件预签名信息
  * @param file 文件
  */
-function createFile(vo: FileApi.FilePresignedUrlRespVO, file: File) {
+function createFile(vo: FilePresignedUrlRespVO, file: File) {
   const fileVo = {
     configId: vo.configId,
     url: vo.url,
@@ -93,7 +115,7 @@ function createFile(vo: FileApi.FilePresignedUrlRespVO, file: File) {
     type: file.type || 'application/octet-stream',
     size: file.size
   }
-  return FileApi.createFile(fileVo)
+  return createFileApi(fileVo)
 }
 
 /**

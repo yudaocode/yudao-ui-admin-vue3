@@ -70,7 +70,7 @@ export interface IotSceneRuleRespVO {
 
 /** 查询场景联动分页 */
 export const getSceneRulePage = async (params: IotSceneRulePageReqVO) => {
-  return await request.get<PageResult<IotSceneRuleRespVO[]>>({
+  return await request.get<PageResult<IotSceneRuleRespVO>>({
     url: `/iot/scene-rule/page`,
     params
   })

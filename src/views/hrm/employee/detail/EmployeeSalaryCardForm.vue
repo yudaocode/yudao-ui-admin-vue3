@@ -45,7 +45,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as SalaryCardApi from '@/api/hrm/employee/salary-card'
+import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
+import { getEmployeeSalaryCard, saveEmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
 import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmEmployeeSalaryCardForm' })
@@ -54,14 +55,14 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<SalaryCardApi.HrmEmployeeSalaryCardVO>(createDefaultFormData())
+const formData = ref<HrmEmployeeSalaryCardRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   bankCardNumber: [{ required: true, message: '银行卡号不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryCardApi.HrmEmployeeSalaryCardVO {
+function createDefaultFormData(): HrmEmployeeSalaryCardRespVO {
   return {
     id: undefined,
     employeeId: undefined,
@@ -80,7 +81,7 @@ async function open(employeeId: number) {
   formLoading.value = true
   try {
     // 获取表单数据
-    const data = await SalaryCardApi.getEmployeeSalaryCard(employeeId)
+    const data = await getEmployeeSalaryCard(employeeId)
     formData.value = { ...createDefaultFormData(), ...(data || {}), employeeId }
   } finally {
     formLoading.value = false
@@ -99,7 +100,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await SalaryCardApi.saveEmployeeSalaryCard(formData.value)
+    await saveEmployeeSalaryCard(formData.value)
     message.success('保存成功')
     dialogVisible.value = false
     // 发送操作成功的事件

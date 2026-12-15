@@ -46,7 +46,8 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO, SalaryOptionSaveReqVO } from '@/api/hrm/salary/config/option'
+import { createSalaryOption, getSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionForm' })
@@ -56,14 +57,14 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中
-const optionList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 工资项列表
+const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 工资项列表
 const categoryList = computed(() =>
   optionList.value.filter(
     (item) =>
       item.parentCode === HrmSalaryOptionCategoryCode.ROOT && !item.systemFlag && item.enabled
   )
 ) // 可新增薪资项的分类列表
-const formData = ref<SalaryOptionApi.SalaryOptionSaveReqVO>(createDefaultFormData()) // 表单数据
+const formData = ref<SalaryOptionSaveReqVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   parentCode: [{ required: true, message: '工资项分类不能为空', trigger: 'change' }],
   name: [{ required: true, message: '工资项名称不能为空', trigger: 'blur' }]
@@ -71,7 +72,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单引用
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): SalaryOptionApi.SalaryOptionSaveReqVO {
+function createDefaultFormData(): SalaryOptionSaveReqVO {
   return {
     parentCode: undefined,
     name: '',
@@ -86,7 +87,7 @@ async function open(parentCode: number) {
   resetForm()
   formData.value.parentCode = parentCode
   // 加载薪资项分类
-  optionList.value = await SalaryOptionApi.getSalaryOptionList()
+  optionList.value = await getSalaryOptionList()
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
@@ -99,7 +100,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    await SalaryOptionApi.createSalaryOption(formData.value)
+    await createSalaryOption(formData.value)
     message.success(t('common.createSuccess'))
     dialogVisible.value = false
     // 发送操作成功的事件

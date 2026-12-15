@@ -70,7 +70,7 @@ export interface MesMdClientImportRespVO {
 
 /** 查询客户分页 */
 export const getClientPage = async (params: MesMdClientPageReqVO) => {
-  return await request.get<PageResult<MesMdClientRespVO[]>>({ url: `/mes/md-client/page`, params })
+  return await request.get<PageResult<MesMdClientRespVO>>({ url: `/mes/md-client/page`, params })
 }
 
 /** 查询客户 */

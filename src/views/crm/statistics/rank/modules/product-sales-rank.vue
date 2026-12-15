@@ -65,14 +65,17 @@ const echartsOption = reactive<EChartsOption>({
 async function loadData() {
   // 1. 加载排行数据
   loading.value = true
-  const rankingList = await getProductSalesRank(props.queryParams)
-  // 2.1 更新 Echarts 数据
-  if (echartsOption.dataset && echartsOption.dataset['source']) {
-    echartsOption.dataset['source'] = clone(rankingList).reverse()
+  try {
+    const rankingList = await getProductSalesRank(props.queryParams)
+    // 2.1 更新 Echarts 数据
+    if (echartsOption.dataset && echartsOption.dataset['source']) {
+      echartsOption.dataset['source'] = clone(rankingList).reverse()
+    }
+    // 2.2 更新列表数据
+    list.value = rankingList
+  } finally {
+    loading.value = false
   }
-  // 2.2 更新列表数据
-  list.value = rankingList
-  loading.value = false
 }
 
 /** 初始化 */

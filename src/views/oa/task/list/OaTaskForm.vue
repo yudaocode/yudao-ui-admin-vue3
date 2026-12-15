@@ -124,7 +124,8 @@ import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import * as TaskApi from '@/api/oa/task'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { createTask, getTask, updateTask } from '@/api/oa/task'
 import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaTaskForm' })
@@ -135,7 +136,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<TaskApi.OaTaskVO>(createDefaultFormData())
+const formData = ref<OaTaskRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   title: [{ required: true, message: '任务标题不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '任务类型不能为空', trigger: 'change' }],
@@ -159,7 +160,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      const task = await TaskApi.getTask(id)
+      const task = await getTask(id)
       formData.value = {
         ...task,
         receiverUserIds: task.receivers?.map((receiver) => receiver.userId) || []
@@ -184,10 +185,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await TaskApi.createTask(formData.value)
+      await createTask(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await TaskApi.updateTask(formData.value)
+      await updateTask(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
@@ -204,7 +205,7 @@ function resetForm() {
 }
 
 /** 创建任务默认表单数据 */
-function createDefaultFormData(): TaskApi.OaTaskVO {
+function createDefaultFormData(): OaTaskRespVO {
   const startTime = dayjs().second(0).millisecond(0)
   return {
     type: OA_TASK_TYPE.WORK,

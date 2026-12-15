@@ -27,7 +27,7 @@ export interface NoticeRespVO {
 
 /** 查询通知公告分页 */
 export const getNoticePage = async (params: NoticePageReqVO) => {
-  return await request.get<PageResult<NoticeRespVO[]>>({ url: '/system/notice/page', params })
+  return await request.get<PageResult<NoticeRespVO>>({ url: '/system/notice/page', params })
 }
 
 /** 查询通知公告 */

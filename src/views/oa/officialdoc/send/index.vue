@@ -166,7 +166,8 @@
   <OaOfficialDocSendDetail ref="detailRef" />
 </template>
 <script setup lang="ts">
-import * as SendApi from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import { cancelSend, deleteSend, getSendPage, submitSend } from '@/api/oa/officialdoc/send'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -180,7 +181,7 @@ const router = useRouter() // 路由
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表加载中
-const list = ref<SendApi.OfficialDocSendVO[]>([]) // 列表数据
+const list = ref<OaOfficialDocSendRespVO[]>([]) // 列表数据
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -195,7 +196,7 @@ const queryFormRef = ref() // 搜索表单
 async function getList() {
   loading.value = true
   try {
-    const data = await SendApi.getSendPage(queryParams)
+    const data = await getSendPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -225,7 +226,7 @@ function openForm(type: string, id?: number) {
 async function handleSubmit(id: number) {
   try {
     await message.confirm('确认提交当前公文？')
-    await SendApi.submitSend(id)
+    await submitSend(id)
     message.success('提交成功')
     await getList()
   } catch {}
@@ -237,7 +238,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await SendApi.deleteSend(id)
+    await deleteSend(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -251,7 +252,7 @@ function openDetail(id: number) {
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: SendApi.OfficialDocSendVO) {
+function handleProcessDetail(row: OaOfficialDocSendRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId }
@@ -264,7 +265,7 @@ async function handleCancel(id: number) {
     // 撤销的二次确认
     await message.confirm('确认撤销审批吗？')
     // 发起撤销
-    await SendApi.cancelSend(id)
+    await cancelSend(id)
     message.success('撤销成功')
     // 刷新列表
     await getList()

@@ -53,7 +53,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmRecruitInterviewResult } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
+import type {
+  HrmRecruitInterviewRespVO,
+  HrmRecruitInterviewResultReqVO
+} from '@/api/hrm/recruit/interview'
+import { updateRecruitInterviewResult } from '@/api/hrm/recruit/interview'
 
 defineOptions({ name: 'HrmRecruitInterviewResultForm' })
 
@@ -64,7 +68,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const cancelMode = ref(false) // 是否取消面试
-const formData = ref<RecruitInterviewApi.HrmRecruitInterviewResultReqVO>({
+const formData = ref<HrmRecruitInterviewResultReqVO>({
   id: 0,
   result: HrmRecruitInterviewResult.PASS,
   evaluate: '',
@@ -94,7 +98,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
 function open(
-  interview: RecruitInterviewApi.HrmRecruitInterviewVO,
+  interview: HrmRecruitInterviewRespVO,
   result: number = HrmRecruitInterviewResult.PASS
 ) {
   cancelMode.value = result === HrmRecruitInterviewResult.CANCELED
@@ -118,7 +122,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const canceled = formData.value.result === HrmRecruitInterviewResult.CANCELED
-    await RecruitInterviewApi.updateRecruitInterviewResult({
+    await updateRecruitInterviewResult({
       id: formData.value.id,
       result: formData.value.result,
       evaluate: canceled ? '' : formData.value.evaluate,
@@ -134,7 +138,7 @@ async function submitForm() {
 }
 
 /** 重置表单 */
-function resetForm(interview: RecruitInterviewApi.HrmRecruitInterviewVO, result: number) {
+function resetForm(interview: HrmRecruitInterviewRespVO, result: number) {
   formData.value = {
     id: interview.id!,
     result,

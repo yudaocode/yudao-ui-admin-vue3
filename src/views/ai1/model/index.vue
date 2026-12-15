@@ -6,6 +6,7 @@ import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 import { deleteModel, getModelPage, testModel } from '@/api/ai1/model'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { formatMsDuration } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 
 import ModelForm from './modules/model-form.vue'
@@ -109,7 +110,8 @@ async function handleTest(row: AiModelRespVO) {
   testingId.value = row.id
   try {
     const result = await testModel(row.id!)
-    const detail = `${result.message}${result.elapsedMs !== undefined ? `（${result.elapsedMs}ms）` : ''}`
+    const elapsed = formatMsDuration(result.elapsedMs)
+    const detail = `${result.message}${elapsed ? `（${elapsed}）` : ''}`
     if (result.success) {
       message.success(detail)
     } else {

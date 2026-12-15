@@ -61,13 +61,24 @@
   </div>
 </template>
 <script setup lang="ts">
-import * as AccountApi from '@/api/oa/mail/account'
-import * as MessageApi from '@/api/oa/mail/message'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import { getMailAccountList } from '@/api/oa/mail/account'
+import type { MailMessageVO } from '@/api/oa/mail/message'
+import {
+  deleteMailMessage,
+  getMailMessage,
+  getMailMessageCompose,
+  getMailMessagePage,
+  restoreMailMessage,
+  syncMailMessageList,
+  updateMailMessageRead
+} from '@/api/oa/mail/message'
 import MailMessageForm from './MailMessageForm.vue'
 import { MailFolderList } from './components'
 import MailMessageList from './MailMessageList.vue'
 import MailMessageDetail from './MailMessageDetail.vue'
-import * as FolderApi from '@/api/oa/mail/folder'
+import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
+import { getMailFolderList } from '@/api/oa/mail/folder'
 import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils'
 import { CommonStatusEnum, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 
@@ -79,12 +90,12 @@ const loading = ref(false)
 const detailLoading = ref(false)
 const syncing = ref(false)
 const operating = ref(false) // 远端操作中
-const accounts = ref<AccountApi.MailAccountVO[]>([]) // 本人邮箱账号
-const folders = ref<FolderApi.MailFolderVO[]>([]) // 已同步的文件夹
-const list = ref<MessageApi.MailMessageVO[]>([]) // 当前页索引
+const accounts = ref<OaMailAccountRespVO[]>([]) // 本人邮箱账号
+const folders = ref<OaMailFolderRespVO[]>([]) // 已同步的文件夹
+const list = ref<MailMessageVO[]>([]) // 当前页索引
 const total = ref(0)
-const detail = ref<MessageApi.MailMessageVO>()
-const composeData = ref<MessageApi.MailMessageVO>()
+const detail = ref<MailMessageVO>()
+const composeData = ref<MailMessageVO>()
 const composeKey = ref(0) // 表单重新初始化标识
 const listError = ref('')
 const detailError = ref('')
@@ -119,7 +130,7 @@ async function getList(keepDetail = false) {
   if (!queryParams.accountId) return
   loading.value = true
   try {
-    const data = await MessageApi.getMailMessagePage({
+    const data = await getMailMessagePage({
       ...queryParams,
       readStatus: filter.value === 'unread' ? false : undefined,
       hasAttach: filter.value === 'attach' ? true : undefined
@@ -159,7 +170,7 @@ async function handleAccountChange() {
   filter.value = 'all'
   const accountId = queryParams.accountId
   if (accountId) {
-    folders.value = await FolderApi.getMailFolderList(accountId)
+    folders.value = await getMailFolderList(accountId)
   }
   handleQuery()
 }
@@ -169,8 +180,8 @@ async function handleSync() {
   if (!queryParams.accountId) return
   syncing.value = true
   try {
-    const count = await MessageApi.syncMailMessageList(queryParams.accountId)
-    folders.value = await FolderApi.getMailFolderList(queryParams.accountId)
+    const count = await syncMailMessageList(queryParams.accountId)
+    folders.value = await getMailFolderList(queryParams.accountId)
     message.success(`同步成功，共 ${count} 封邮件`)
     // 同步后保留当前页；只有搜索、筛选和切换文件夹时回到第一页
     await getList()
@@ -180,7 +191,7 @@ async function handleSync() {
 }
 
 /** 点击邮件读取正文，成功后同步已读状态 */
-async function handleDetail(row: MessageApi.MailMessageVO) {
+async function handleDetail(row: MailMessageVO) {
   if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS) {
     detail.value = row
     await openForm(OA_MAIL_COMPOSE_MODE.DRAFT)
@@ -190,21 +201,21 @@ async function handleDetail(row: MessageApi.MailMessageVO) {
   detailError.value = ''
   detail.value = undefined
   try {
-    const data = await MessageApi.getMailMessage(row.id!)
+    const data = await getMailMessage(row.id!)
     detail.value = data
     // 正文读取成功才标记已读，远端更新失败时保留正文和原状态
     if (!data.readStatus) {
       try {
-        await MessageApi.updateMailMessageRead(data.id!, true)
+        await updateMailMessageRead(data.id!, true)
         data.readStatus = true
         row.readStatus = true
-        folders.value = await FolderApi.getMailFolderList(data.accountId)
+        folders.value = await getMailFolderList(data.accountId)
         // 未读列表移除已读邮件，但保留正在阅读的正文
         if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.UNREAD || filter.value === 'unread') {
           await getList(true)
         }
       } catch {
-        message.error('正文已加载，已读状态更新失败，请重试')
+        // 已读状态更新失败时保留已加载的正文
       }
     }
   } catch {
@@ -229,7 +240,7 @@ async function openForm(mode: string) {
   } else if (detail.value) {
     detailLoading.value = true
     try {
-      composeData.value = await MessageApi.getMailMessageCompose(detail.value.id!, mode)
+      composeData.value = await getMailMessageCompose(detail.value.id!, mode)
     } finally {
       detailLoading.value = false
     }
@@ -243,12 +254,12 @@ async function handleRead() {
   const current = detail.value
   operating.value = true
   try {
-    await MessageApi.updateMailMessageRead(current.id!, !current.readStatus)
+    await updateMailMessageRead(current.id!, !current.readStatus)
     current.readStatus = !current.readStatus
     const row = list.value.find((mail) => mail.id === current.id)
     if (row) row.readStatus = current.readStatus
     message.success('修改成功')
-    folders.value = await FolderApi.getMailFolderList(current.accountId)
+    folders.value = await getMailFolderList(current.accountId)
     if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.UNREAD || filter.value === 'unread') {
       await getList()
     }
@@ -268,7 +279,7 @@ async function handleDelete() {
   )
   operating.value = true
   try {
-    await MessageApi.deleteMailMessage(id)
+    await deleteMailMessage(id)
     message.success('删除成功')
     await handleSync()
   } finally {
@@ -281,7 +292,7 @@ async function handleRestore() {
   if (!detail.value) return
   operating.value = true
   try {
-    await MessageApi.restoreMailMessage(detail.value.id!)
+    await restoreMailMessage(detail.value.id!)
     message.success('已恢复到收件箱')
     await handleSync()
   } finally {
@@ -297,7 +308,7 @@ function handleComposeSuccess() {
 
 /** 初始化 */
 onMounted(async () => {
-  accounts.value = await AccountApi.getMailAccountList(CommonStatusEnum.ENABLE)
+  accounts.value = await getMailAccountList(CommonStatusEnum.ENABLE)
   queryParams.accountId = (
     accounts.value.find((account) => account.defaultStatus) || accounts.value[0]
   )?.id

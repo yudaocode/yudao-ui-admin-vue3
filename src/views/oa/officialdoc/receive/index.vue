@@ -208,7 +208,14 @@
   <OaOfficialDocReceiveDetail ref="detailRef" />
 </template>
 <script setup lang="ts">
-import * as ReceiveApi from '@/api/oa/officialdoc/receive'
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import {
+  cancelReceive,
+  claimReceive,
+  deleteReceive,
+  getReceivePage,
+  submitReceive
+} from '@/api/oa/officialdoc/receive'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '@/utils/constants'
@@ -224,7 +231,7 @@ const { t } = useI18n() // 国际化
 const userStore = useUserStore() // 当前用户
 
 const loading = ref(true) // 列表加载中
-const list = ref<ReceiveApi.OfficialDocReceiveVO[]>([]) // 列表数据
+const list = ref<OaOfficialDocReceiveRespVO[]>([]) // 列表数据
 const total = ref(0) // 列表总数
 const queryParams = reactive({
   pageNo: 1,
@@ -239,7 +246,7 @@ const queryFormRef = ref() // 搜索表单
 async function getList() {
   loading.value = true
   try {
-    const data = await ReceiveApi.getReceivePage(queryParams)
+    const data = await getReceivePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -269,7 +276,7 @@ function openForm(type: string, id?: number) {
 async function handleSubmit(id: number) {
   try {
     await message.confirm('确认提交当前公文？')
-    await ReceiveApi.submitReceive(id)
+    await submitReceive(id)
     message.success('提交成功')
     await getList()
   } catch {}
@@ -281,7 +288,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await ReceiveApi.deleteReceive(id)
+    await deleteReceive(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()
@@ -295,7 +302,7 @@ function openDetail(id: number) {
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: ReceiveApi.OfficialDocReceiveVO) {
+function handleProcessDetail(row: OaOfficialDocReceiveRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId }
@@ -308,7 +315,7 @@ async function handleCancel(id: number) {
     // 撤销的二次确认
     await message.confirm('确认撤销审批吗？')
     // 发起撤销
-    await ReceiveApi.cancelReceive(id)
+    await cancelReceive(id)
     message.success('撤销成功')
     // 刷新列表
     await getList()
@@ -317,7 +324,7 @@ async function handleCancel(id: number) {
 
 /** 签收公文 */
 async function handleClaim(id: number) {
-  await ReceiveApi.claimReceive(id)
+  await claimReceive(id)
   message.success('签收成功')
   await getList()
 }

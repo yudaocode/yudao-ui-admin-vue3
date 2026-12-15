@@ -219,7 +219,7 @@ async function submitForm() {
   await formRef.value!.validate()
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesProFeedbackSaveReqVO
+    const data = formData.value as MesProFeedbackSaveReqVO
     alignQuantity(data)
     if (formType.value === 'create') {
       const res = await createFeedback(data)
@@ -248,7 +248,7 @@ async function handleSubmit() {
   try {
     await message.confirm('确认提交该报工单？【提交后将不能修改】')
     formLoading.value = true
-    const data = formData.value as unknown as MesProFeedbackSaveReqVO
+    const data = formData.value as MesProFeedbackSaveReqVO
     alignQuantity(data)
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {

@@ -244,13 +244,31 @@ import { OperateLog } from '@/components/operate-log'
 import { parseId } from '@/utils'
 
 import type { TableInstance } from 'element-plus'
-import type { OperateLogRespVO } from '@/api/system/operatelog'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE, HrmBizType, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import * as PerformancePlanApi from '@/api/hrm/performance/plan'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import {
+  archivePerformancePlan,
+  deletePerformancePlan,
+  getPerformancePlan,
+  getPerformancePlanLevelCount,
+  getPerformancePlanStageCount,
+  openPerformancePlanScoring,
+  startPerformancePlan,
+  startPerformancePlanInterview,
+  terminatePerformancePlan
+} from '@/api/hrm/performance/plan'
+import type {
+  HrmPerformanceAssessmentRespVO,
+  PerformanceStageCountVO
+} from '@/api/hrm/performance/assessment'
+import {
+  getPerformanceAssessmentPage,
+  removePerformancePlanEmployees
+} from '@/api/hrm/performance/assessment'
 import { DeptSelect } from '@/views/system/dept/components'
 import PerformancePlanAssessmentAddForm from '../PerformancePlanAssessmentAddForm.vue'
 import PerformancePlanDetailsHeader from './PerformancePlanDetailsHeader.vue'
@@ -267,13 +285,13 @@ const { delView } = useTagsViewStore()
 const id = parseId(route.params.id) as number
 const loading = ref(false)
 const employeeLoading = ref(false)
-const plan = ref<PerformancePlanApi.PerformancePlanVO>({ name: '' })
-const employeeList = ref<PerformanceAssessmentApi.PerformanceAssessmentVO[]>([])
+const plan = ref<HrmPerformancePlanRespVO>({ name: '' })
+const employeeList = ref<HrmPerformanceAssessmentRespVO[]>([])
 const employeeTotal = ref(0)
 const levelList = ref<string[]>([])
-const stageCountList = ref<PerformanceAssessmentApi.PerformanceStageCountVO[]>([])
+const stageCountList = ref<PerformanceStageCountVO[]>([])
 const selectedEmployeeIds = ref<number[]>([])
-const logList = ref<OperateLogRespVO[]>([])
+const logList = ref<HrmOperateLogRespVO[]>([])
 const logLoading = ref(true)
 const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details')
 const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>()
@@ -346,7 +364,7 @@ function openAssessmentDetail(assessmentId?: number) {
 async function getPlan() {
   loading.value = true
   try {
-    const data = await PerformancePlanApi.getPerformancePlan(id)
+    const data = await getPerformancePlan(id)
     if (!data) {
       close()
       return
@@ -361,7 +379,7 @@ async function getPlan() {
 async function getEmployeeList() {
   employeeLoading.value = true
   try {
-    const data = await PerformanceAssessmentApi.getPerformanceAssessmentPage(employeeQuery)
+    const data = await getPerformanceAssessmentPage(employeeQuery)
     employeeList.value = data.list
     employeeTotal.value = data.total
     selectedEmployeeIds.value = []
@@ -374,8 +392,8 @@ async function getEmployeeList() {
 /** 获得参评员工统计 */
 async function getEmployeeStatistics() {
   const [stageCounts, levelCounts] = await Promise.all([
-    PerformancePlanApi.getPerformancePlanStageCount(id),
-    PerformancePlanApi.getPerformancePlanLevelCount(id)
+    getPerformancePlanStageCount(id),
+    getPerformancePlanLevelCount(id)
   ])
   stageCountList.value = stageCounts
   levelList.value = levelCounts
@@ -416,7 +434,7 @@ function resetEmployeeQuery() {
 }
 
 /** 处理参评员工选择 */
-function handleEmployeeSelectionChange(rows: PerformanceAssessmentApi.PerformanceAssessmentVO[]) {
+function handleEmployeeSelectionChange(rows: HrmPerformanceAssessmentRespVO[]) {
   selectedEmployeeIds.value = rows
     .map((row) => row.employeeId)
     .filter((employeeId): employeeId is number => !!employeeId)
@@ -426,7 +444,7 @@ function handleEmployeeSelectionChange(rows: PerformanceAssessmentApi.Performanc
 async function handleRemoveEmployees() {
   try {
     await message.confirm(`确认移除选中的 ${selectedEmployeeIds.value.length} 名参评员工？`)
-    await PerformanceAssessmentApi.removePerformancePlanEmployees({
+    await removePerformancePlanEmployees({
       planId: id,
       employeeIds: selectedEmployeeIds.value
     })
@@ -447,15 +465,15 @@ async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' |
   try {
     await message.confirm(`确认${actionName}？`)
     if (action === 'start') {
-      await PerformancePlanApi.startPerformancePlan(id)
+      await startPerformancePlan(id)
     } else if (action === 'open') {
-      await PerformancePlanApi.openPerformancePlanScoring(id)
+      await openPerformancePlanScoring(id)
     } else if (action === 'interview') {
-      await PerformancePlanApi.startPerformancePlanInterview(id)
+      await startPerformancePlanInterview(id)
     } else if (action === 'archive') {
-      await PerformancePlanApi.archivePerformancePlan(id)
+      await archivePerformancePlan(id)
     } else {
-      await PerformancePlanApi.terminatePerformancePlan(id)
+      await terminatePerformancePlan(id)
     }
     message.success(t('common.updateSuccess'))
     if (action === 'terminate') {
@@ -472,7 +490,7 @@ async function handleDelete() {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PerformancePlanApi.deletePerformancePlan(id)
+    await deletePerformancePlan(id)
     message.success(t('common.delSuccess'))
     close()
   } catch {}

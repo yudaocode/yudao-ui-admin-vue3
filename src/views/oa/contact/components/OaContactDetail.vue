@@ -32,14 +32,15 @@
 </template>
 
 <script setup lang="ts">
-import * as ContactApi from '@/api/oa/contact'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import { getContact } from '@/api/oa/contact'
 import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaContactDetail' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 详情加载中
-const detailData = ref<ContactApi.OaContactVO>({ name: '' }) // 联系人详情
+const detailData = ref<OaContactRespVO>({ name: '' }) // 联系人详情
 
 /** 打开详情 */
 async function open(id: number) {
@@ -47,7 +48,7 @@ async function open(id: number) {
   detailData.value = { name: '' }
   loading.value = true
   try {
-    detailData.value = await ContactApi.getContact(id)
+    detailData.value = await getContact(id)
   } finally {
     loading.value = false
   }

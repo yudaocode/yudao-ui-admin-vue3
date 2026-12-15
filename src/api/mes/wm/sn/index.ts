@@ -53,7 +53,7 @@ export const generateSnCodes = async (data: MesWmSnGenerateReqVO) => {
 
 /** 查询 SN 码分组分页 */
 export const getSnGroupPage = async (params: MesWmSnPageReqVO) => {
-  return await request.get<PageResult<MesWmSnGroupRespVO[]>>({
+  return await request.get<PageResult<MesWmSnGroupRespVO>>({
     url: `/mes/wm/sn/group-page`,
     params
   })

@@ -39,7 +39,7 @@ export interface FilePresignedUrlRespVO {
 
 /** 查询文件分页 */
 export const getFilePage = async (params: FilePageReqVO) => {
-  return await request.get<PageResult<FileRespVO[]>>({ url: '/infra/file/page', params })
+  return await request.get<PageResult<FileRespVO>>({ url: '/infra/file/page', params })
 }
 
 /** 删除文件 */

@@ -87,5 +87,5 @@ export const getSessionMyList = async (agentId?: number) => {
 
 /** 查询会话分页 */
 export const getSessionPage = async (params: AiSessionPageReqVO) => {
-  return await request.get<PageResult<AiSessionRespVO[]>>({ url: '/ai1/session/page', params })
+  return await request.get<PageResult<AiSessionRespVO>>({ url: '/ai1/session/page', params })
 }

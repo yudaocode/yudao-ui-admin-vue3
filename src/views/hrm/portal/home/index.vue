@@ -9,7 +9,7 @@
       <el-col :span="8">
         <HrmHomeCalendar
           ref="calendarRef"
-          :get-calendar-items="HomeCalendarApi.getEmployeeHomeCalendar"
+          :get-calendar-items="getEmployeeHomeCalendar"
           :show-item-time="isCalendarItemTimeVisible"
         />
       </el-col>
@@ -18,10 +18,12 @@
 </template>
 
 <script lang="ts" setup>
-import * as EmployeeApi from '@/api/hrm/portal/employee'
-import * as HomeCalendarApi from '@/api/hrm/portal/home/calendar'
-import * as SalarySlipApi from '@/api/hrm/portal/salary/slip'
-import type { HrmHomeCalendarItemVO } from '@/api/hrm/home'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import { getEmployee } from '@/api/hrm/portal/employee'
+import { getEmployeeHomeCalendar } from '@/api/hrm/portal/home/calendar'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
+import { getUnreadSalarySlipSummary } from '@/api/hrm/portal/salary/slip'
+import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import { HrmHomeCalendar } from '@/views/hrm/home/components'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/views/hrm/utils'
@@ -33,12 +35,12 @@ const router = useRouter()
 const accessible = ref(false)
 const initialized = ref(false) // 是否已完成首次访问检查
 const loading = ref(false)
-const employee = ref<EmployeeApi.HrmPortalEmployeeVO>()
-const salarySlipSummary = ref<SalarySlipApi.SalarySlipUnreadSummaryVO>()
+const employee = ref<HrmPortalEmployeeRespVO>()
+const salarySlipSummary = ref<HrmPortalSalarySlipUnreadSummaryRespVO>()
 const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 员工端仅为个人备忘展示具体时间 */
-function isCalendarItemTimeVisible(item: HrmHomeCalendarItemVO) {
+function isCalendarItemTimeVisible(item: HrmHomeCalendarItemRespVO) {
   return item.type === HrmHomeCalendarItemType.NOTE
 }
 
@@ -47,8 +49,8 @@ async function refreshAll() {
   loading.value = true
   try {
     const [employeeData, salarySummary] = await Promise.all([
-      EmployeeApi.getEmployee(),
-      SalarySlipApi.getUnreadSalarySlipSummary(),
+      getEmployee(),
+      getUnreadSalarySlipSummary(),
       calendarRef.value?.refresh()
     ])
     employee.value = employeeData

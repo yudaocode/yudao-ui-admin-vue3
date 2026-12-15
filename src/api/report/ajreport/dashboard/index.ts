@@ -77,11 +77,11 @@ export interface AjDashboardGetDataReqVO {
 export type AjDashboardDataRespVO = Record<string, any>[]
 
 /** 表格分页取数结果 */
-export type AjDashboardDataPageRespVO = PageResult<AjDashboardDataRespVO>
+export type AjDashboardDataPageRespVO = PageResult<Record<string, any>>
 
 /** 查询大屏分页 */
 export const getDashboardPage = async (params: AjReportPageReqVO) => {
-  return await request.get<PageResult<AjReportRespVO[]>>({
+  return await request.get<PageResult<AjReportRespVO>>({
     url: '/report/aj/dashboard/page',
     params
   })

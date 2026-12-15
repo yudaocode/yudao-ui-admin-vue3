@@ -107,10 +107,6 @@ export function formatUsageTokens(value?: number | null) {
   return abbreviateTokens(value, String)
 }
 
-/** 格式化用量耗时（毫秒）：缺失时为空，否则按秒保留 2 位小数 */
-export const formatUsageDuration = (value?: number | null) =>
-  value === undefined || value === null ? '' : `${(value / 1000).toFixed(2)}s`
-
 /**
  * 格式化用量百分比（0~100）：最多 1 位小数，如 37.5%、40%；缺失或非有限值为空，显式 0 显示 0%；
  * 非零但不足 0.1% 显示 <0.1%，接近但不足 100% 显示 >99.9%，避免四舍五入成 0% / 100%
@@ -188,17 +184,6 @@ export function getSessionKnowledgeLabel(chunks?: SessionMessageChunk[]) {
 
 // ========== 【音乐】相关 ==========
 
-/** 格式化音乐时长（秒）为 mm:ss；为空时返回空串 */
-export function formatMusicDuration(seconds?: number | null): string {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
-    return ''
-  }
-  const total = Math.max(0, Math.floor(seconds))
-  const minute = Math.floor(total / 60)
-  const second = total % 60
-  return `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`
-}
-
 /** 音乐名称为空时的展示文案 */
 export const getMusicTitle = (title?: string | null): string => title || '未命名歌曲'
 
@@ -219,17 +204,6 @@ export function getReasoningLevelLabel(level?: string) {
   return Object.prototype.hasOwnProperty.call(AI_REASONING_LEVEL_LABELS, level)
     ? AI_REASONING_LEVEL_LABELS[level]
     : level
-}
-
-// ========== 【短剧】相关 ==========
-
-/** 格式化时长：秒 → m:ss */
-export function formatDramaDuration(seconds?: number) {
-  if (seconds === undefined || seconds === null) {
-    return ''
-  }
-  const total = Math.round(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
 // ========== 【视频】相关 ==========
@@ -258,20 +232,6 @@ export function formatVideoOptions(video: AiVideoRespVO) {
 export const getSpeechFormatLabel = (format?: string) =>
   format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase()
 
-/** 音频大小 */
-export function formatSpeechSize(size?: number) {
-  if (!size && size !== 0) {
-    return ''
-  }
-  if (size < 1024) {
-    return `${size} B`
-  }
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`
-  }
-  return `${(size / 1024 / 1024).toFixed(2)} MB`
-}
-
 /** 语速：保留 2 位小数，去掉末尾的 0 */
 export const formatSpeechSpeed = (speed?: number) => `${Number((speed ?? 1).toFixed(2))}x`
 
@@ -283,14 +243,6 @@ export function getSpeechVoiceLabel(speech: AiSpeechRespVO) {
 }
 
 // ========== 【工作流】相关 ==========
-
-/** 工作流耗时：毫秒 → 1.23 s / 120 ms；为空返回空串 */
-export function formatWorkflowDuration(duration?: number | null) {
-  if (duration === null || duration === undefined) {
-    return ''
-  }
-  return duration >= 1000 ? `${(duration / 1000).toFixed(2)} s` : `${duration} ms`
-}
 
 /** 工作流输入输出：为空返回空串，字符串原样展示，其它格式化为 JSON */
 export function formatWorkflowJson(value: unknown) {

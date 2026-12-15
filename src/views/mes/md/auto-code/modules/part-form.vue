@@ -79,7 +79,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdAutoCodePartSaveReqVO
+    const data = formData.value as MesMdAutoCodePartSaveReqVO
     if (formType.value === 'update') {
       await updateAutoCodePart(data)
       message.success(t('common.updateSuccess'))

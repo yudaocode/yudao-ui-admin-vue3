@@ -41,7 +41,7 @@ export interface SmsChannelSimpleRespVO {
 
 /** 查询短信渠道分页 */
 export const getSmsChannelPage = async (params: SmsChannelPageReqVO) => {
-  return await request.get<PageResult<SmsChannelRespVO[]>>({
+  return await request.get<PageResult<SmsChannelRespVO>>({
     url: '/system/sms-channel/page',
     params
   })

@@ -30,7 +30,7 @@ export interface ImChannelRespVO {
 
 /** 查询频道分页 */
 export const getManagerChannelPage = async (params: ImChannelPageReqVO) => {
-  return await request.get<PageResult<ImChannelRespVO[]>>({
+  return await request.get<PageResult<ImChannelRespVO>>({
     url: '/im/manager/channel/page',
     params
   })

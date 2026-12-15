@@ -65,7 +65,7 @@ export const getTag = (id: number) => {
 
 /** 查询公众号标签分页 */
 export const getTagPage = (query: MpTagPageReqVO) => {
-  return request.get<PageResult<MpTagRespVO[]>>({
+  return request.get<PageResult<MpTagRespVO>>({
     url: '/mp/tag/page',
     params: query
   })

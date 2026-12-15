@@ -62,7 +62,7 @@ export const getSimpleMailTemplateList = async () => {
 
 /** 查询邮件模版分页 */
 export const getMailTemplatePage = async (params: MailTemplatePageReqVO) => {
-  return await request.get<PageResult<MailTemplateRespVO[]>>({
+  return await request.get<PageResult<MailTemplateRespVO>>({
     url: '/system/mail-template/page',
     params
   })

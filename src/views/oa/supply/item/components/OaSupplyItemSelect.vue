@@ -42,18 +42,18 @@
 </template>
 
 <script setup lang="ts">
-import * as SupplyItemApi from '@/api/oa/supply/item'
-import type { SupplyItemVO } from '@/api/oa/supply/item'
+import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaSupplyItemSelect' })
 
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<SupplyItemVO[]>([]) // 物品列表
+const list = ref<OaSupplyItemRespVO[]>([]) // 物品列表
 const total = ref(0) // 列表总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10, name: '' }) // 查询条件
-const emit = defineEmits<{ select: [item: SupplyItemVO] }>() // 选择结果
+const emit = defineEmits<{ select: [item: OaSupplyItemRespVO] }>() // 选择结果
 
 /** 打开弹窗 */
 function open() {
@@ -67,7 +67,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getList() {
   loading.value = true
   try {
-    const data = await SupplyItemApi.getSupplyItemSelectPage(queryParams)
+    const data = await getSupplyItemSelectPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -82,7 +82,7 @@ function handleQuery() {
 }
 
 /** 选择物品 */
-function handleSelect(item: SupplyItemVO) {
+function handleSelect(item: OaSupplyItemRespVO) {
   emit('select', item)
   dialogVisible.value = false
 }

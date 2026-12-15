@@ -25,7 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import * as ContactCategoryApi from '@/api/oa/contact/category'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import { deleteContactCategory, getContactCategoryList } from '@/api/oa/contact/category'
 import OaContactCategoryForm from './OaContactCategoryForm.vue'
 
 defineOptions({ name: 'OaContactCategoryList' })
@@ -35,7 +36,7 @@ const { t } = useI18n() // 国际化
 
 const dialogVisible = ref(false) // 列表弹窗是否展示
 const loading = ref(false) // 列表加载中
-const list = ref<ContactCategoryApi.OaContactCategoryVO[]>([]) // 分类列表
+const list = ref<OaContactCategoryRespVO[]>([]) // 分类列表
 const formRef = ref<InstanceType<typeof OaContactCategoryForm>>() // 表单 Ref
 const emit = defineEmits<{ success: [] }>() // 分类变更通知
 
@@ -50,7 +51,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 async function getList() {
   loading.value = true
   try {
-    list.value = await ContactCategoryApi.getContactCategoryList()
+    list.value = await getContactCategoryList()
   } finally {
     loading.value = false
   }
@@ -73,7 +74,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm('删除分类后，原分类下的联系人将变为未分类，是否继续？')
     // 发起删除
-    await ContactCategoryApi.deleteContactCategory(id)
+    await deleteContactCategory(id)
     message.success(t('common.delSuccess'))
     // 刷新分类列表并通知父组件
     await getList()

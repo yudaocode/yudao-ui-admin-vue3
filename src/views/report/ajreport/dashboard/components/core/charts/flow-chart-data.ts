@@ -2,6 +2,7 @@
  * 桑基图（widget-sankey）、矩形树图（widget-treemap）的数据整形，都是不依赖组件实例的纯函数。
  * 静态数据直接是这里的行；动态数据由 chartData.ts 按字段用途换成同名的行后再整形，两边规则一致。
  */
+import { jsonValueToString } from '@/views/report/ajreport/utils'
 
 /** 桑基图的一行：源节点、目标节点、数值 */
 export interface SankeyRow {
@@ -32,7 +33,7 @@ export interface TreemapNode {
 
 /** 名称：转成字符串并去掉首尾空格；null、undefined 为空串（统计图族 statChartData.ts 同口径复用） */
 export const toName = (value: unknown) =>
-  value === null || value === undefined ? '' : String(value).trim()
+  value === null || value === undefined ? '' : jsonValueToString(value).trim()
 
 /** 数值：只认数字和数字字符串（含 0、"0"）；空串、布尔、数组、对象等为 NaN（statChartData.ts 同口径复用） */
 export const toNumber = (value: unknown) => {

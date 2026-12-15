@@ -77,7 +77,7 @@ export type SkuExtension = ProductSkuRespVO & {
 
 /** 查询积分商城活动分页 */
 export const getPointActivityPage = async (params: PointActivityPageReqVO) => {
-  return await request.get<PageResult<PointActivityRespVO[]>>({
+  return await request.get<PageResult<PointActivityRespVO>>({
     url: '/promotion/point-activity/page',
     params
   })

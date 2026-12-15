@@ -69,7 +69,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdWorkstationMachineSaveReqVO
+    const data = formData.value as MesMdWorkstationMachineSaveReqVO
     await createWorkstationMachine(data)
     message.success(t('common.createSuccess'))
     dialogVisible.value = false

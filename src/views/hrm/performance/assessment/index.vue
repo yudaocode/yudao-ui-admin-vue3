@@ -87,7 +87,11 @@
 
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceArchiveEmployeeRespVO } from '@/api/hrm/performance/assessment'
+import {
+  deletePerformanceArchiveEmployeeRecords,
+  getPerformanceArchiveEmployeePage
+} from '@/api/hrm/performance/assessment'
 
 defineOptions({ name: 'HrmPerformanceAssessment' })
 
@@ -96,8 +100,8 @@ const { t } = useI18n() // 国际化
 const { push } = useRouter() // 路由操作
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
-const list = ref<PerformanceAssessmentApi.PerformanceArchiveEmployeeVO[]>([]) // 列表数据
-const selectedRows = ref<PerformanceAssessmentApi.PerformanceArchiveEmployeeVO[]>([]) // 选中的数据
+const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 列表数据
+const selectedRows = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 选中的数据
 const selectedEmployeeIds = computed(() => selectedRows.value.map((row) => row.employeeId)) // 选中的员工编号
 const queryFormRef = ref() // 搜索表单 Ref
 const queryParams = reactive({
@@ -110,7 +114,7 @@ const queryParams = reactive({
 async function getList() {
   loading.value = true
   try {
-    const data = await PerformanceAssessmentApi.getPerformanceArchiveEmployeePage(queryParams)
+    const data = await getPerformanceArchiveEmployeePage(queryParams)
     list.value = data.list
     total.value = data.total
     selectedRows.value = []
@@ -132,7 +136,7 @@ function resetQuery() {
 }
 
 /** 选择员工 */
-function handleSelectionChange(rows: PerformanceAssessmentApi.PerformanceArchiveEmployeeVO[]) {
+function handleSelectionChange(rows: HrmPerformanceArchiveEmployeeRespVO[]) {
   selectedRows.value = rows
 }
 
@@ -150,7 +154,7 @@ async function handleDelete(employeeIds: number[]) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await PerformanceAssessmentApi.deletePerformanceArchiveEmployeeRecords(employeeIds)
+    await deletePerformanceArchiveEmployeeRecords(employeeIds)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

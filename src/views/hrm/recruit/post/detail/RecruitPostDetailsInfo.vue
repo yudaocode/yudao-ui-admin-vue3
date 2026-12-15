@@ -101,13 +101,13 @@
 <script lang="ts" setup>
 import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import * as RecruitPostApi from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitPostDetailsInfo' })
 
 defineProps<{
-  post: RecruitPostApi.HrmRecruitPostVO
+  post: HrmRecruitPostRespVO
 }>()
 
 const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠面板

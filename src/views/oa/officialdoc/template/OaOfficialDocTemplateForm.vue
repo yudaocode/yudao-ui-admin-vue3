@@ -85,7 +85,8 @@
   </Dialog>
 </template>
 <script setup lang="ts">
-import * as TemplateApi from '@/api/oa/officialdoc/template'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { createTemplate, getTemplate, updateTemplate } from '@/api/oa/officialdoc/template'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, OaOfficialDocSeparatorType } from '@/utils/constants'
 
@@ -100,7 +101,7 @@ const dialogVisible = ref(false) // 弹窗是否展示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<TemplateApi.OfficialDocTemplateVO>({
+const formData = ref<OaOfficialDocTemplateRespVO>({
   id: undefined,
   name: '',
   authorityName: '',
@@ -132,7 +133,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await TemplateApi.getTemplate(id)
+      formData.value = await getTemplate(id)
     } finally {
       formLoading.value = false
     }
@@ -151,10 +152,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await TemplateApi.createTemplate(formData.value)
+      await createTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await TemplateApi.updateTemplate(formData.value)
+      await updateTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

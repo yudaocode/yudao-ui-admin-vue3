@@ -125,12 +125,12 @@ export const generateLyric = async (prompt: string) => {
 
 /** 查询【我的】音乐分页 */
 export const getMusicMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiMusicRespVO[]>>({ url: '/ai1/music/my-page', params })
+  return await request.get<PageResult<AiMusicRespVO>>({ url: '/ai1/music/my-page', params })
 }
 
 /** 查询音乐市场分页：同租户已公开、已完成的音乐 */
 export const getMusicMarketPage = async (params: AiMusicPublicPageReqVO) => {
-  return await request.get<PageResult<AiMusicRespVO[]>>({ url: '/ai1/music/market-page', params })
+  return await request.get<PageResult<AiMusicRespVO>>({ url: '/ai1/music/market-page', params })
 }
 
 /** 查询音乐详情：本人的音乐，或已公开、已完成的音乐 */
@@ -155,7 +155,7 @@ export const playMusic = async (id: number) => {
 
 /** 查询音乐分页 */
 export const getMusicPage = async (params: AiMusicPageReqVO) => {
-  return await request.get<PageResult<AiMusicRespVO[]>>({ url: `/ai1/music/page`, params })
+  return await request.get<PageResult<AiMusicRespVO>>({ url: `/ai1/music/page`, params })
 }
 
 /** 查询音乐：不存在（例如已删除）时返回空 */

@@ -52,7 +52,8 @@
 import { getIntDictOptions } from '@/utils/dict'
 import { isServerHost } from '@/utils/validator'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import * as ProviderApi from '@/api/oa/mail/provider'
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import { createMailProvider, getMailProvider, updateMailProvider } from '@/api/oa/mail/provider'
 
 defineOptions({ name: 'OaMailProviderForm' })
 
@@ -67,7 +68,7 @@ const protocols = [
   { key: 'imap' as const, label: 'IMAP 收信配置' },
   { key: 'smtp' as const, label: 'SMTP 发信配置' }
 ] // 协议分组
-const formData = ref<ProviderApi.MailProviderVO>({
+const formData = ref<OaMailProviderRespVO>({
   name: '',
   imap: {
     host: '',
@@ -104,7 +105,7 @@ async function open(type: string, id?: number) {
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await ProviderApi.getMailProvider(id)
+      formData.value = await getMailProvider(id)
     } finally {
       formLoading.value = false
     }
@@ -129,10 +130,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     if (formType.value === 'create') {
-      await ProviderApi.createMailProvider(formData.value)
+      await createMailProvider(formData.value)
       message.success(t('common.createSuccess'))
     } else {
-      await ProviderApi.updateMailProvider(formData.value)
+      await updateMailProvider(formData.value)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

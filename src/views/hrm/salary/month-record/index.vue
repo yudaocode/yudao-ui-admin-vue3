@@ -165,8 +165,19 @@
 
 <script lang="ts" setup>
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
-import * as SalaryMonthRecordApi from '@/api/hrm/salary/month-record'
-import * as SalaryMonthEmployeeRecordApi from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import {
+  createNextSalaryMonthRecord,
+  deleteSalaryMonthRecord,
+  getLastSalaryMonthRecord,
+  getSalaryMonthOptionSummary,
+  getSalaryMonthRecord
+} from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import {
+  getSalaryMonthEmployeeChangeCount,
+  getSalaryMonthEmployeeRecordPage
+} from '@/api/hrm/salary/month-record/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmSalaryEmployeeChangeType, HrmSalaryMonthStatus } from '@/utils/constants'
 import {
@@ -186,10 +197,10 @@ defineOptions({ name: 'HrmSalaryMonthRecord' })
 const message = useMessage()
 const pageLoading = ref(false)
 const createLoading = ref(false)
-const record = ref<SalaryMonthRecordApi.SalaryMonthRecordVO>({}) // 工资表
+const record = ref<HrmSalaryMonthRecordRespVO>({}) // 工资表
 const loading = ref(false) // 员工工资加载中
 const total = ref(0)
-const list = ref<SalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecordVO[]>([])
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([])
 const employeeChangeCount = ref<Record<number, number>>({})
 const summaryList = ref<SalaryOptionValueVO[]>([])
 const queryParams = reactive({
@@ -229,7 +240,7 @@ async function getRecord() {
   if (!record.value.id) {
     return
   }
-  record.value = await SalaryMonthRecordApi.getSalaryMonthRecord(record.value.id)
+  record.value = await getSalaryMonthRecord(record.value.id)
 }
 
 /** 查询员工工资明细 */
@@ -241,7 +252,7 @@ async function getList() {
   }
   loading.value = true
   try {
-    const data = await SalaryMonthEmployeeRecordApi.getSalaryMonthEmployeeRecordPage(queryParams)
+    const data = await getSalaryMonthEmployeeRecordPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -255,8 +266,7 @@ async function getEmployeeChangeCount() {
     employeeChangeCount.value = {}
     return
   }
-  employeeChangeCount.value =
-    await SalaryMonthEmployeeRecordApi.getSalaryMonthEmployeeChangeCount(queryParams)
+  employeeChangeCount.value = await getSalaryMonthEmployeeChangeCount(queryParams)
 }
 
 /** 刷新工资表 */
@@ -299,7 +309,7 @@ function openBatchEdit() {
 async function handleCreate() {
   createLoading.value = true
   try {
-    await SalaryMonthRecordApi.createNextSalaryMonthRecord()
+    await createNextSalaryMonthRecord()
     message.success('新建成功')
     await init()
   } finally {
@@ -313,7 +323,7 @@ async function handleCreateNext() {
     await message.confirm(
       '新建下月工资表后，当前工资表将归入历史工资且不可修改。请确认要新建下月工资表吗？'
     )
-    await SalaryMonthRecordApi.createNextSalaryMonthRecord()
+    await createNextSalaryMonthRecord()
     message.success('新建成功')
     await init()
   } catch {}
@@ -337,7 +347,7 @@ async function handleDelete() {
       '删除当前工资表后，上月工资表将恢复为当前工资表且支持修改。请确认要删除当前工资表吗？'
     )
     // 发起删除
-    await SalaryMonthRecordApi.deleteSalaryMonthRecord(record.value.id)
+    await deleteSalaryMonthRecord(record.value.id)
     message.success('删除成功')
     await init()
   } catch {}
@@ -349,7 +359,7 @@ async function getSummary() {
     summaryList.value = []
     return
   }
-  summaryList.value = await SalaryMonthRecordApi.getSalaryMonthOptionSummary(queryParams)
+  summaryList.value = await getSalaryMonthOptionSummary(queryParams)
 }
 
 /** 计算工资项合计行 */
@@ -373,7 +383,7 @@ async function getReadiness() {
 async function init() {
   pageLoading.value = true
   try {
-    record.value = (await SalaryMonthRecordApi.getLastSalaryMonthRecord()) || {}
+    record.value = (await getLastSalaryMonthRecord()) || {}
     queryParams.monthRecordId = record.value.id
     queryParams.pageNo = 1
     if (!record.value.id) {

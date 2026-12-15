@@ -84,7 +84,7 @@ export interface PmsProjectOverviewRespVO {
 
 /** 查询项目分页 */
 export const getProjectPage = async (params: PmsProjectPageReqVO) => {
-  return await request.get<PageResult<PmsProjectRespVO[]>>({ url: '/pms/pm/project/page', params })
+  return await request.get<PageResult<PmsProjectRespVO>>({ url: '/pms/pm/project/page', params })
 }
 
 /** 查询星标项目列表 */

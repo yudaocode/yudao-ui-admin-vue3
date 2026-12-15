@@ -86,13 +86,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformancePlanVO, PerformanceScopeVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanRespVO, PerformanceScopeVO } from '@/api/hrm/performance/plan'
 import { HrmPerformanceCycleType, HrmPerformanceCycleTypeOptions } from '@/utils/constants'
 import PerformancePlanScopeForm from './PerformancePlanScopeForm.vue'
 
 defineOptions({ name: 'HrmPerformancePlanBasicForm' })
 
-const model = defineModel<PerformancePlanVO>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true
 })
 const customDateRange = defineModel<string[]>('customDateRange', {

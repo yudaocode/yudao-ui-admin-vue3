@@ -102,8 +102,9 @@
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
-import * as InsuranceMonthEmployeeRecordApi from '@/api/hrm/insurance/month-record/employee'
-import type { InsuranceSchemeProjectVO } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
 import {
   formatHrmDate,
   formatHrmInsuranceProjectName,
@@ -117,19 +118,19 @@ defineProps<{
   editable?: boolean
 }>()
 
-type DetailProject = InsuranceSchemeProjectVO & { totalAmount: number }
+type DetailProject = HrmInsuranceSchemeProjectRespVO & { totalAmount: number }
 interface SummaryParam {
   columns: TableColumnCtx<DetailProject>[]
   data: DetailProject[]
 }
 
 const emit = defineEmits<{
-  edit: [detail: InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO]
+  edit: [detail: HrmInsuranceMonthEmployeeRecordRespVO]
 }>() // 定义 edit 事件，用于打开编辑
 
 const drawerVisible = ref(false) // 抽屉的是否展示
 const loading = ref(false) // 详情的加载中
-const detail = ref<InsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecordVO>() // 员工月度社保详情
+const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>() // 员工月度社保详情
 const projects = computed<DetailProject[]>(() => {
   if (!detail.value) {
     return []
@@ -152,7 +153,7 @@ async function open(id?: number) {
   detail.value = undefined
   try {
     // 获取详情数据
-    detail.value = await InsuranceMonthEmployeeRecordApi.getInsuranceMonthEmployeeRecord(id)
+    detail.value = await getInsuranceMonthEmployeeRecord(id)
   } finally {
     loading.value = false
   }

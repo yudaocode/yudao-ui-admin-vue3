@@ -3,10 +3,14 @@ import SimpleProcessModel from './simple-process-model.vue'
 import { SimpleFlowNode, NodeType, NodeId, NODE_DEFAULT_TEXT } from './consts'
 import { getForm } from '@/api/bpm/form'
 import { handleTree } from '@/utils/tree'
-import * as RoleApi from '@/api/system/role'
-import * as DeptApi from '@/api/system/dept'
-import * as PostApi from '@/api/system/post'
-import * as UserApi from '@/api/system/user'
+import type { RoleRespVO } from '@/api/system/role'
+import { getSimpleRoleList } from '@/api/system/role'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import { getSimpleDeptList } from '@/api/system/dept'
+import type { PostSimpleRespVO } from '@/api/system/post'
+import { getSimplePostList } from '@/api/system/post'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import { BpmModelFormType } from '@/utils/constants'
@@ -74,10 +78,10 @@ watch(
   { immediate: true }
 )
 
-const roleOptions = ref<RoleApi.RoleRespVO[]>([])
-const postOptions = ref<PostApi.PostSimpleRespVO[]>([])
-const userOptions = ref<UserApi.UserSimpleRespVO[]>([])
-const deptOptions = ref<DeptApi.DeptSimpleRespVO[]>([])
+const roleOptions = ref<RoleRespVO[]>([])
+const postOptions = ref<PostSimpleRespVO[]>([])
+const userOptions = ref<UserSimpleRespVO[]>([])
+const deptOptions = ref<DeptSimpleRespVO[]>([])
 const deptTreeOptions = ref()
 const userGroupOptions = ref<BpmUserGroupRespVO[]>([])
 
@@ -186,13 +190,13 @@ onMounted(async () => {
     //   }
     // }
     // 获得角色列表
-    roleOptions.value = await RoleApi.getSimpleRoleList()
+    roleOptions.value = await getSimpleRoleList()
     // 获得岗位列表
-    postOptions.value = await PostApi.getSimplePostList()
+    postOptions.value = await getSimplePostList()
     // 获得用户列表
-    userOptions.value = await UserApi.getSimpleUserList()
+    userOptions.value = await getSimpleUserList()
     // 获得部门列表
-    deptOptions.value = await DeptApi.getSimpleDeptList()
+    deptOptions.value = await getSimpleDeptList()
     deptTreeOptions.value = handleTree(deptOptions.value, 'id')
     // 获取用户组列表
     userGroupOptions.value = await getSimpleUserGroupList()

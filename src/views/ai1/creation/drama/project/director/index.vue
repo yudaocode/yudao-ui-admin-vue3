@@ -17,7 +17,7 @@ import type {
 
 import { until } from '@vueuse/core'
 
-import * as FileApi from '@/api/infra/file'
+import { updateFile } from '@/api/infra/file'
 import { getDramaDirector, saveDramaDirector } from '@/api/ai1/creation/drama/canvas'
 import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
 
@@ -716,7 +716,7 @@ async function handleSaveReference() {
   referenceSaving.value = true
   try {
     const file = new File([videoBlob.value!], `${filename()}-白模预演.mp4`, { type: 'video/mp4' })
-    const { data: fileUrl } = await FileApi.updateFile({ file })
+    const { data: fileUrl } = await updateFile({ file })
     await createDramaMotionReference({
       projectId: props.detail.project.id,
       name: `${title.value.slice(0, 40)} · 白模预演`,

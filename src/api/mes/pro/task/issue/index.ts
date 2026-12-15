@@ -54,7 +54,7 @@ export interface MesProTaskIssueRespVO {
 
 /** 查询生产任务投料分页 */
 export const getTaskIssuePage = async (params: MesProTaskIssuePageReqVO) => {
-  return await request.get<PageResult<MesProTaskIssueRespVO[]>>({
+  return await request.get<PageResult<MesProTaskIssueRespVO>>({
     url: `/mes/pro/task-issue/page`,
     params
   })

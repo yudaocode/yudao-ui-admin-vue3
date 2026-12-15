@@ -96,7 +96,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    const data = formData.value as unknown as MesWmProductReceiptSaveReqVO
+    const data = formData.value as MesWmProductReceiptSaveReqVO
     if (formType.value === 'create') {
       const res = await createProductReceipt(data)
       message.success('新增成功')
@@ -126,7 +126,7 @@ async function handleSubmit() {
     formLoading.value = true
     // 1. 表单有修改时，先保存
     if (JSON.stringify(formData.value) !== originalFormData.value) {
-      const data = formData.value as unknown as MesWmProductReceiptSaveReqVO
+      const data = formData.value as MesWmProductReceiptSaveReqVO
       await updateProductReceipt(data)
     }
     // 2. 提交入库单

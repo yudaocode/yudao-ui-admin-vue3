@@ -34,7 +34,7 @@ export interface ConfigRespVO {
 
 /** 查询参数配置分页 */
 export const getConfigPage = async (params: ConfigPageReqVO) => {
-  return await request.get<PageResult<ConfigRespVO[]>>({ url: '/infra/config/page', params })
+  return await request.get<PageResult<ConfigRespVO>>({ url: '/infra/config/page', params })
 }
 
 /** 查询参数配置 */

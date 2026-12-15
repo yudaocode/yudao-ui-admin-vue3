@@ -48,7 +48,7 @@ export interface HrmAttendanceDeductRule {
 }
 
 // HRM 考勤组 VO
-export interface HrmAttendanceGroupVO {
+export interface HrmAttendanceGroupRespVO {
   id?: number // 考勤组编号
   name: string // 考勤组名称
   openWifiCard?: boolean // 是否启用 WiFi 打卡
@@ -67,9 +67,25 @@ export interface HrmAttendanceGroupVO {
   createTime?: Date // 创建时间
 }
 
+// HRM 考勤组保存 Request VO
+export interface HrmAttendanceGroupSaveReqVO {
+  id?: number // 考勤组编号
+  name: string // 考勤组名称
+  openWifiCard?: boolean // 是否启用 WiFi 打卡
+  openPointCard?: boolean // 是否启用定位打卡
+  rest?: boolean // 是否法定节假日休息
+  specialDates?: HrmAttendanceSpecialDate[] // 特殊日期配置数组
+  deptIds?: number[] // 适用部门编号数组
+  employeeIds?: number[] // 适用员工编号数组
+  shifts?: HrmAttendanceShift[] // 班次配置
+  points?: HrmAttendancePoint[] // 打卡地点数组
+  wifis?: HrmAttendanceWifi[] // 打卡 WiFi 数组
+  deductRule?: HrmAttendanceDeductRule // 扣款规则
+}
+
 // 获得考勤组分页
 export const getAttendanceGroupPage = async (params: PageParam) => {
-  return await request.get<PageResult<HrmAttendanceGroupVO[]>>({
+  return await request.get<PageResult<HrmAttendanceGroupRespVO>>({
     url: '/hrm/attendance/group/page',
     params
   })
@@ -77,25 +93,25 @@ export const getAttendanceGroupPage = async (params: PageParam) => {
 
 // 获得考勤组详情
 export const getAttendanceGroup = async (id: number) => {
-  return await request.get<HrmAttendanceGroupVO>({
+  return await request.get<HrmAttendanceGroupRespVO>({
     url: '/hrm/attendance/group/get?id=' + id
   })
 }
 
 // 获得员工所在考勤组
 export const getMyAttendanceGroup = async (employeeId: number) => {
-  return await request.get<HrmAttendanceGroupVO>({
+  return await request.get<HrmAttendanceGroupRespVO>({
     url: '/hrm/attendance/group/my?employeeId=' + employeeId
   })
 }
 
 // 创建考勤组
-export const createAttendanceGroup = async (data: HrmAttendanceGroupVO) => {
+export const createAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/attendance/group/create', data })
 }
 
 // 修改考勤组
-export const updateAttendanceGroup = async (data: HrmAttendanceGroupVO) => {
+export const updateAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/group/update', data })
 }
 

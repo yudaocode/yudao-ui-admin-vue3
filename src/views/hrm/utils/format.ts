@@ -20,15 +20,15 @@ import {
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/date'
-import type { HrmRecruitPostVO } from '@/api/hrm/recruit/post'
+import { formatDate, formatDateTime } from '@/utils/date'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import type { HrmAttendanceShift, HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
-import type { InsuranceSchemeProjectVO } from '@/api/hrm/insurance/scheme'
-import type { PerformancePlanVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
-import type { SalaryGroupVO } from '@/api/hrm/salary/config/group'
+import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
+import type { HrmPerformancePlanRespVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 
 /** 格式化 HRM 参保项目名称 */
-export function formatHrmInsuranceProjectName(project: InsuranceSchemeProjectVO): string {
+export function formatHrmInsuranceProjectName(project: HrmInsuranceSchemeProjectRespVO): string {
   if (
     project.type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||
     project.type === HrmInsuranceProjectType.CUSTOM_PROVIDENT_FUND
@@ -39,7 +39,7 @@ export function formatHrmInsuranceProjectName(project: InsuranceSchemeProjectVO)
 }
 
 /** 格式化薪资组适用范围 */
-export function formatSalaryGroupScope(salaryGroup: SalaryGroupVO): string {
+export function formatSalaryGroupScope(salaryGroup: HrmSalaryGroupRespVO): string {
   return [...(salaryGroup.deptNames || []), ...(salaryGroup.employeeNames || [])].join('、')
 }
 
@@ -51,12 +51,9 @@ export function formatHrmYearMonth(year?: number | null, month?: number | null):
   return `${year}-${String(month).padStart(2, '0')}`
 }
 
-/** 格式化 HRM 月份 */
+/** 格式化 HRM 月份；数字 0 视为空 */
 export function formatHrmMonth(value?: dayjs.ConfigType): string {
-  if (!value) {
-    return ''
-  }
-  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM') : ''
+  return value ? formatDate(value, 'YYYY-MM') : ''
 }
 
 /** 格式化 HRM 分析项的字典分类 */
@@ -119,31 +116,24 @@ export function formatHrmAttendanceShiftDuration(shift: HrmAttendanceShift): str
   return `${Math.floor(duration / 60)} 小时 ${duration % 60} 分钟`
 }
 
-/** 格式化 HRM 日期 */
+/** 格式化 HRM 日期；数字 0 视为空 */
 export function formatHrmDate(value?: dayjs.ConfigType): string {
-  if (!value) {
-    return ''
-  }
-  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD') : ''
+  return value ? formatDate(value) : ''
 }
 
-/** 格式化 HRM 日期时间 */
+/** 格式化 HRM 日期时间；数字 0 视为空 */
 export function formatHrmDateTime(value?: dayjs.ConfigType): string {
-  if (!value) {
-    return ''
-  }
-  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD HH:mm:ss') : ''
+  return value ? formatDateTime(value) : ''
 }
 
-/** 格式化 HRM 日期范围 */
+/** 格式化 HRM 日期范围，用「 至 」连接；数字 0 视为空，起止都为空时返回空串 */
 export function formatHrmDateRange(
   startDate?: dayjs.ConfigType,
   endDate?: dayjs.ConfigType
 ): string {
-  if (!startDate && !endDate) {
-    return ''
-  }
-  return `${formatHrmDate(startDate)} 至 ${formatHrmDate(endDate)}`
+  const startText = formatHrmDate(startDate)
+  const endText = formatHrmDate(endDate)
+  return startText || endText ? `${startText} 至 ${endText}` : ''
 }
 
 /** 格式化绩效评分人层级 */
@@ -172,7 +162,7 @@ export function formatHrmPerformanceReviewStageName(stage: PerformanceReviewStag
 }
 
 /** 格式化绩效计划周期 */
-export function formatHrmPerformancePlanCycle(plan: PerformancePlanVO): string {
+export function formatHrmPerformancePlanCycle(plan: HrmPerformancePlanRespVO): string {
   return [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : ''].filter(Boolean).join(' / ')
 }
 
@@ -190,7 +180,7 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
 }
 
 /** 格式化绩效申诉超期处理方式 */
-export function formatHrmPerformanceAppealTimeout(plan: PerformancePlanVO): string {
+export function formatHrmPerformanceAppealTimeout(plan: HrmPerformancePlanRespVO): string {
   if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
     return ''
   }
@@ -257,7 +247,7 @@ export function formatHrmYesNo(value?: boolean | null): string {
 }
 
 /** 格式化招聘职位薪资范围 */
-export function formatRecruitPostSalary(post: HrmRecruitPostVO): string {
+export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
   if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) {
     return '面议'
   }
@@ -275,7 +265,7 @@ export function formatRecruitPostSalary(post: HrmRecruitPostVO): string {
 }
 
 /** 格式化招聘职位年龄要求 */
-export function formatRecruitPostAge(post: HrmRecruitPostVO): string {
+export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
   if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) {
     return '不限'
   }
@@ -294,14 +284,14 @@ export function formatRecruitPostAge(post: HrmRecruitPostVO): string {
 }
 
 /** 格式化招聘职位进度百分比 */
-export function formatRecruitPostSchedule(post: HrmRecruitPostVO): string {
+export function formatRecruitPostSchedule(post: HrmRecruitPostRespVO): string {
   return post.recruitSchedule === undefined || post.recruitSchedule === null
     ? ''
     : `${post.recruitSchedule}%`
 }
 
 /** 格式化招聘职位进度 */
-export function formatRecruitPostProgress(post: HrmRecruitPostVO): string {
+export function formatRecruitPostProgress(post: HrmRecruitPostRespVO): string {
   const joinedCount = post.hasEntryNum ?? 0
   const recruitCount = post.recruitNum ?? 0
   if (!recruitCount) {

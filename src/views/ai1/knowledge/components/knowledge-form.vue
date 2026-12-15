@@ -14,8 +14,11 @@ import {
   KnowledgeRetrievalModeEnum
 } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
-
-import { getDefaultDedupConfig, getDefaultParseConfig, getDefaultSearchConfig } from '../constants'
+import {
+  getDefaultDedupConfig,
+  getDefaultParseConfig,
+  getDefaultSearchConfig
+} from '@/views/ai1/utils'
 
 defineOptions({ name: 'KnowledgeForm' })
 

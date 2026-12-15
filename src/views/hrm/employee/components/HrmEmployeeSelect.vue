@@ -30,12 +30,13 @@
 
 <script lang="ts" setup>
 import { CircleClose, Search } from '@element-plus/icons-vue'
-import * as EmployeeApi from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { getEmployeeSimpleList } from '@/api/hrm/employee'
 import HrmEmployeeSelectDialog from './HrmEmployeeSelectDialog.vue'
 
 defineOptions({ name: 'HrmEmployeeSelect', inheritAttrs: false })
 
-type EmployeeSelectItem = EmployeeApi.HrmEmployeeVO & { id: number }
+type EmployeeSelectItem = HrmEmployeeRespVO & { id: number }
 
 const attrs = useAttrs() // 透传属性
 const props = withDefaults(
@@ -47,7 +48,7 @@ const props = withDefaults(
     entryStatus?: number
     clearable?: boolean
     placeholder?: string
-    selectable?: (employee: EmployeeApi.HrmEmployeeVO) => boolean
+    selectable?: (employee: HrmEmployeeRespVO) => boolean
     title?: string
   }>(),
   {
@@ -62,7 +63,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  change: [value: EmployeeApi.HrmEmployeeVO | EmployeeApi.HrmEmployeeVO[] | undefined]
+  change: [value: HrmEmployeeRespVO | HrmEmployeeRespVO[] | undefined]
 }>() // 定义 modelValue 更新和 change 事件
 
 const dialogRef = ref<InstanceType<typeof HrmEmployeeSelectDialog>>() // 员工选择弹窗 Ref
@@ -97,7 +98,7 @@ async function resolveItems(value: number | number[] | undefined) {
     return
   }
   try {
-    const items = await EmployeeApi.getEmployeeSimpleList(ids)
+    const items = await getEmployeeSimpleList(ids)
     const itemMap = new Map(items.map((item) => [item.id, item]))
     selectedItems.value = ids
       .map((id) => itemMap.get(id))
@@ -127,7 +128,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 处理员工选择结果 */
-function handleSelected(rows: EmployeeApi.HrmEmployeeVO[]) {
+function handleSelected(rows: HrmEmployeeRespVO[]) {
   const selectedRows = rows.filter((item): item is EmployeeSelectItem => item.id != null)
   selectedItems.value = selectedRows
   if (props.multiple) {

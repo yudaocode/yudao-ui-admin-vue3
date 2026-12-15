@@ -127,7 +127,7 @@ export interface FmsVoucherImportRespVO {
 
 /** 查询凭证分页 */
 export const getVoucherPage = async (params: FmsVoucherPageReqVO) => {
-  return await request.get<PageResult<FmsVoucherRespVO[]>>({ url: '/fms/voucher/page', params })
+  return await request.get<PageResult<FmsVoucherRespVO>>({ url: '/fms/voucher/page', params })
 }
 
 /** 查询待打印凭证列表 */

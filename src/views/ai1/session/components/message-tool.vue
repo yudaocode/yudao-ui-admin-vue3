@@ -3,6 +3,7 @@
 import type { SessionMessageToolCall } from '@/api/ai1/session/message'
 
 import { AiToolCallStatusEnum } from '@/utils/constants'
+import { formatMsDuration } from '@/utils/date'
 
 defineOptions({ name: 'AiSessionMessageTool' })
 
@@ -42,7 +43,7 @@ const costText = computed(() => {
   if (!startTime || !endTime) {
     return ''
   }
-  return `${((endTime - startTime) / 1000).toFixed(2)} s`
+  return formatMsDuration(endTime - startTime)
 })
 </script>
 

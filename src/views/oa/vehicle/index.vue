@@ -215,7 +215,8 @@
 
 <script setup lang="ts">
 import { dateTimeColumnFormatter } from '@/utils/date'
-import * as VehicleApi from '@/api/oa/vehicle'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import { deleteVehicle, getVehiclePage } from '@/api/oa/vehicle'
 import OaVehicleForm from './OaVehicleForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE } from '@/utils/constants'
@@ -226,7 +227,7 @@ defineOptions({ name: 'OaVehicle' })
 const message = useMessage()
 const { t } = useI18n()
 const loading = ref(false)
-const list = ref<VehicleApi.VehicleVO[]>([])
+const list = ref<OaVehicleRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({
   // 搜索参数
@@ -250,7 +251,7 @@ const formRef = ref()
 async function getList() {
   loading.value = true
   try {
-    const data = await VehicleApi.getVehiclePage(queryParams)
+    const data = await getVehiclePage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -281,7 +282,7 @@ async function handleDelete(id: number) {
     // 删除的二次确认
     await message.delConfirm()
     // 发起删除
-    await VehicleApi.deleteVehicle(id)
+    await deleteVehicle(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
     await getList()

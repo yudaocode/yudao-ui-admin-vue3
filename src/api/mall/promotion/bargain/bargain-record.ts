@@ -28,7 +28,7 @@ export interface BargainRecordPageItemRespVO {
 
 /** 查询砍价记录分页 */
 export const getBargainRecordPage = async (params: BargainRecordPageReqVO) => {
-  return await request.get<PageResult<BargainRecordPageItemRespVO[]>>({
+  return await request.get<PageResult<BargainRecordPageItemRespVO>>({
     url: '/promotion/bargain-record/page',
     params
   })

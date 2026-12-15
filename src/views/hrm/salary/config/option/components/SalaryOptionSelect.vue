@@ -18,7 +18,8 @@
 </template>
 
 <script lang="ts" setup>
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
+import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionSelect' })
@@ -44,7 +45,7 @@ const emit = defineEmits<{
 }>() // 定义 modelValue 更新和 change 事件
 
 const loading = ref(false) // 薪资项列表的加载中
-const optionList = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 薪资项列表
+const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 薪资项列表
 const selectableOptionList = computed(() =>
   optionList.value.filter((option) => option.parentCode !== HrmSalaryOptionCategoryCode.ROOT)
 )
@@ -61,7 +62,7 @@ async function init() {
   if (optionList.value.length === 0) {
     loading.value = true
     try {
-      optionList.value = await SalaryOptionApi.getSalaryOptionSimpleList(props.adjustable)
+      optionList.value = await getSalaryOptionSimpleList(props.adjustable)
     } finally {
       loading.value = false
     }

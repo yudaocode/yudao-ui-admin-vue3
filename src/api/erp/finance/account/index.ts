@@ -31,7 +31,7 @@ export interface ErpAccountSaveReqVO {
 
 /** 查询结算账户分页 */
 export const getAccountPage = async (params: ErpAccountPageReqVO) => {
-  return await request.get<PageResult<ErpAccountRespVO[]>>({ url: `/erp/account/page`, params })
+  return await request.get<PageResult<ErpAccountRespVO>>({ url: `/erp/account/page`, params })
 }
 
 /** 查询结算账户精简列表 */

@@ -154,14 +154,15 @@ import { getIntDictOptions } from '@/utils/dict'
 import dayjs from 'dayjs'
 import type { Dayjs } from 'dayjs'
 import type { FormInstance, FormRules } from 'element-plus'
-import * as PlanApi from '@/api/oa/plan'
+import type { OaPlanReportRespVO } from '@/api/oa/plan'
+import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
 import { getDateRange } from '@/utils/date'
 
 defineOptions({ name: 'OaPlanReport' })
 
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表加载中
-const list = ref<PlanApi.OaPlanReportVO[]>([]) // 工作计划报表列表
+const list = ref<OaPlanReportRespVO[]>([]) // 工作计划报表列表
 const total = ref(0) // 列表总数
 const periodDate = ref(dayjs().format('YYYY-MM-DD')) // 统计日期，周计划归一到周一，月计划归一到月初
 const queryParams = reactive({
@@ -185,7 +186,7 @@ const commentFormRules = reactive<FormRules>({
 async function getList() {
   loading.value = true
   try {
-    const data = await PlanApi.getPlanReportPage(queryParams)
+    const data = await getPlanReportPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -275,7 +276,7 @@ async function submitComment() {
   // 2. 提交请求，禁用按钮避免重复点评
   commentLoading.value = true
   try {
-    await PlanApi.addPlanComment(commentFormData.value.id, commentFormData.value.comment.trim())
+    await addPlanComment(commentFormData.value.id, commentFormData.value.comment.trim())
     message.success('点评成功')
     commentDialogVisible.value = false
     // 3. 刷新报表

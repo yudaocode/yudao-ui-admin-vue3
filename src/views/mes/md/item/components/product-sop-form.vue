@@ -106,7 +106,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    const data = formData.value as unknown as MesMdProductSopSaveReqVO
+    const data = formData.value as MesMdProductSopSaveReqVO
     if (data.id) {
       await updateProductSop(data)
       message.success(t('common.updateSuccess'))

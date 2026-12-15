@@ -20,7 +20,7 @@ export interface PayWalletTransactionRespVO {
 
 /** 查询钱包流水分页 */
 export async function getWalletTransactionPage(params: PayWalletTransactionPageReqVO) {
-  return await request.get<PageResult<PayWalletTransactionRespVO[]>>({
+  return await request.get<PageResult<PayWalletTransactionRespVO>>({
     url: '/pay/wallet-transaction/page',
     params
   })

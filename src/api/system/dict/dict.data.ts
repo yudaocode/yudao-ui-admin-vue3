@@ -50,17 +50,12 @@ export const getSimpleDictDataList = async () => {
 
 /** 查询字典数据分页 */
 export const getDictDataPage = async (params: DictDataPageReqVO) => {
-  return await request.get<PageResult<DictDataRespVO[]>>({ url: '/system/dict-data/page', params })
+  return await request.get<PageResult<DictDataRespVO>>({ url: '/system/dict-data/page', params })
 }
 
 /** 查询字典数据 */
 export const getDictData = async (id: number) => {
   return await request.get<DictDataRespVO>({ url: '/system/dict-data/get?id=' + id })
-}
-
-/** 根据字典类型查询字典数据 */
-export const getDictDataByType = (dictType: string) => {
-  return request.get({ url: '/system/dict-data/type?type=' + dictType })
 }
 
 /** 新增字典数据 */

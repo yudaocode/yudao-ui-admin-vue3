@@ -41,7 +41,7 @@ export interface MesWmItemReceiptRespVO {
 
 /** 查询采购入库单分页 */
 export const getItemReceiptPage = async (params: MesWmItemReceiptPageReqVO) => {
-  return await request.get<PageResult<MesWmItemReceiptRespVO[]>>({
+  return await request.get<PageResult<MesWmItemReceiptRespVO>>({
     url: '/mes/wm/item-receipt/page',
     params
   })

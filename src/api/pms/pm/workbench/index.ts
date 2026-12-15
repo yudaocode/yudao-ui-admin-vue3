@@ -63,7 +63,7 @@ export const getWorkbenchCount = async (params: PmsWorkbenchPageReqVO) => {
 
 /** 查询我负责的工作项分页 */
 export const getWorkbenchWorkItemPage = async (params: PmsWorkbenchPageReqVO) => {
-  return await request.get<PageResult<PmsWorkbenchWorkItemRespVO[]>>({
+  return await request.get<PageResult<PmsWorkbenchWorkItemRespVO>>({
     url: '/pms/pm/workbench/work-item-page',
     params
   })
@@ -71,7 +71,7 @@ export const getWorkbenchWorkItemPage = async (params: PmsWorkbenchPageReqVO) =>
 
 /** 查询我负责的迭代分页 */
 export const getWorkbenchIterationPage = async (params: PmsWorkbenchPageReqVO) => {
-  return await request.get<PageResult<PmsWorkbenchIterationRespVO[]>>({
+  return await request.get<PageResult<PmsWorkbenchIterationRespVO>>({
     url: '/pms/pm/workbench/iteration-page',
     params
   })
