@@ -216,13 +216,12 @@ const open = async (type: string, id?: number) => {
     try {
       const data = await ChannelApi.getChannelMy(id)
       // 已删除或不属于自己的渠道返回空
-      // TODO @AI：不用这个吧？参考下别的模块的风格噢？
+      // TODO @AI：不用这个吧？参考下别的模块的风格噢？看看 agents md 里的规范？
       if (!data) {
-        message.error('渠道不存在')
         dialogVisible.value = false
         return
       }
-      formData.value = data
+      formData.value = { ...data, config: data.config ?? {} }
     } finally {
       formLoading.value = false
     }
