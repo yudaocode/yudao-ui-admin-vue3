@@ -52,8 +52,9 @@ export const getWorkflowSimpleList = async (): Promise<WorkflowVO[]> => {
   return await request.get({ url: '/ai1/workflow/simple-list' })
 }
 
-export const getWorkflow = async (id) => {
-  return await request.get({ url: '/ai1/workflow/get?id=' + id })
+// 获得工作流；copy 为 true 时读取复制的来源：自己的返回草稿，他人已公开的返回线上版本的图
+export const getWorkflow = async (id, copy?: boolean) => {
+  return await request.get({ url: '/ai1/workflow/get', params: { id, copy } })
 }
 
 // 获得线上版本的图（JSON 字符串）；还没有发布时为空
@@ -71,11 +72,6 @@ export const updateWorkflow = async (data) => {
 
 export const deleteWorkflow = async (id) => {
   return await request.delete({ url: '/ai1/workflow/delete?id=' + id })
-}
-
-// 复制工作流：自己的复制草稿，他人已公开的复制线上版本；返回新工作流的编号
-export const copyWorkflow = async (id: number): Promise<number> => {
-  return await request.post({ url: '/ai1/workflow/copy?id=' + id })
 }
 
 // 发布工作流：完整校验草稿后保存为新版本；返回新的版本号

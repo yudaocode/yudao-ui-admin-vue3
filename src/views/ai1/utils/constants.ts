@@ -850,8 +850,16 @@ export const AiUsageGranularityEnum = {
  */
 export const AiSandboxBackendTypeEnum = {
   RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
-  RUNNER_REMOTE: 2, // 远程 Runner：由远程主机上的 Runner 服务执行；首版未接入，不能保存
+  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 主机执行，SFTP 同步工作文件；同受 runner-enabled 开关控制
   DOCKER: 10 // Docker：Linux 容器
+} as const
+
+/**
+ * AI 沙箱远程 Runner 的 SSH 认证方式
+ */
+export const AiSandboxSshAuthTypeEnum = {
+  PASSWORD: 'password', // 口令
+  PRIVATE_KEY: 'privateKey' // 私钥
 } as const
 
 /**
@@ -905,15 +913,6 @@ export const AiChannelTypeEnum = {
   DING_TALK: 2, // 钉钉：群自定义机器人 Webhook
   WE_COM: 3, // 企业微信：群机器人 Webhook
   MAIL: 4 // 邮件：SMTP
-} as const
-
-/**
- * AI 消息渠道连接状态的枚举，与后端 AiChannelHealthStatusEnum 一致
- */
-export const AiChannelHealthStatusEnum = {
-  UNCHECKED: 0, // 未检测：新建，或凭证变更后还没有检测
-  HEALTHY: 1, // 健康
-  UNHEALTHY: 2 // 异常
 } as const
 
 /**

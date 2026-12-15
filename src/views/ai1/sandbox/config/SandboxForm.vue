@@ -20,9 +20,15 @@
           <el-tooltip placement="top" :trigger="['hover', 'focus']">
             <template #content>
               <div class="max-w-320px leading-20px">
+                <!-- TODO @AI：类似这种提示，是不是界面不要有噢？其它地方也看看呢。 -->
                 <template v-if="isDocker">命令与文件读写都在容器内以非 root 用户执行。</template>
+                <template v-else-if="isRemote">
+                  远程 Runner 经 SSH 在远程 Linux 主机的临时目录执行命令，执行前后通过 SFTP
+                  同步本地持久目录中的工作文件与技能；文件工具和面板访问本地持久目录。须由部署管理员开启
+                  yudao.ai1.sandbox.runner-enabled，远端不可用时直接报错，不回退本机执行。
+                </template>
                 <template v-else>
-                  Runner 在服务所在主机上直接执行（Linux、macOS 用 bash，Windows 用
+                  本机 Runner 在服务所在主机上直接执行（Linux、macOS 用 bash，Windows 用
                   cmd.exe），不做容器隔离；须由部署管理员开启
                   yudao.ai1.sandbox.runner-enabled，只授权给受信用户。
                 </template>
@@ -44,13 +50,106 @@
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item v-if="isDocker" label="容器镜像" prop="image">
+      <el-form-item v-if="isDocker" label="容器镜像" prop="backendConfig.image">
         <el-input
-          v-model="formData.image"
+          v-model="formData.backendConfig!.image"
           placeholder="需提供 /bin/sh、sleep 与 realpath，建议带 digest 固定版本，例如：python:3.12-slim"
           maxlength="255"
         />
       </el-form-item>
+      <template v-if="isRemote">
+        <el-row>
+          <el-col :span="16">
+            <el-form-item label="远程主机" prop="backendConfig.host">
+              <el-input
+                v-model="formData.backendConfig!.host"
+                placeholder="Linux 主机的域名或 IP，例如：10.0.0.8"
+                maxlength="255"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="端口" prop="backendConfig.port" label-width="60px">
+              <el-input-number
+                v-model="formData.backendConfig!.port"
+                :min="1"
+                :max="65535"
+                :precision="0"
+                controls-position="right"
+                class="!w-1/1"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="用户名" prop="backendConfig.username">
+          <el-input
+            v-model="formData.backendConfig!.username"
+            placeholder="SSH 登录用户，建议使用专用的非 root 用户"
+            maxlength="64"
+          />
+        </el-form-item>
+        <el-form-item label="认证方式" prop="backendConfig.authType">
+          <el-radio-group v-model="formData.backendConfig!.authType">
+            <el-radio :value="AiSandboxSshAuthTypeEnum.PASSWORD">口令</el-radio>
+            <el-radio :value="AiSandboxSshAuthTypeEnum.PRIVATE_KEY">私钥</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item
+          v-if="isPasswordAuth"
+          label="口令"
+          prop="backendConfig.password"
+          :required="!credentialReusable"
+        >
+          <el-input
+            v-model="formData.backendConfig!.password"
+            type="password"
+            show-password
+            autocomplete="new-password"
+            :placeholder="credentialReusable ? '留空沿用已保存的口令' : '请输入 SSH 口令'"
+            maxlength="256"
+          />
+        </el-form-item>
+        <el-form-item
+          v-else
+          label="私钥"
+          prop="backendConfig.privateKey"
+          :required="!credentialReusable"
+        >
+          <el-input
+            v-model="formData.backendConfig!.privateKey"
+            type="textarea"
+            :rows="4"
+            autocomplete="off"
+            :placeholder="
+              credentialReusable
+                ? '留空沿用已保存的私钥'
+                : '粘贴无口令保护的私钥，以 -----BEGIN 开头的完整内容'
+            "
+            maxlength="16384"
+          />
+        </el-form-item>
+        <el-form-item label="主机指纹" prop="backendConfig.hostKeyFingerprint">
+          <template #label>
+            <span>主机指纹</span>
+            <el-tooltip placement="top" :trigger="['hover', 'focus']">
+              <template #content>
+                <div class="max-w-320px leading-20px">
+                  连接时校验远程主机的公钥，不一致即拒绝连接。可在远程主机执行 ssh-keygen -lf
+                  /etc/ssh/ssh_host_ed25519_key.pub 获取 SHA256: 开头的指纹。编辑时修改主机、端口、用户名、认证方式或指纹，须重新填写口令或私钥
+                </div>
+              </template>
+              <span tabindex="0" aria-label="主机指纹说明" class="ml-1px cursor-help">
+                <Icon icon="ep:question-filled" class="relative top-1px" />
+              </span>
+            </el-tooltip>
+          </template>
+          <el-input
+            v-model="formData.backendConfig!.hostKeyFingerprint"
+            placeholder="例如：SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"
+            maxlength="64"
+          />
+        </el-form-item>
+      </template>
       <el-form-item label="工作目录根" prop="workspaceRoot">
         <template #label>
           <span>工作目录根</span>
@@ -61,6 +160,8 @@
                 下直属的真实目录（不能是符号链接、不能嵌套）；在其下建「租户/实例编号」等会话目录<template
                   v-if="isDocker"
                   >，挂载到容器的 /workspace</template
+                ><template v-else-if="isRemote"
+                  >，作为本地持久目录，执行命令时经 SFTP 与远端临时目录同步</template
                 >；修改只影响之后新建的实例
               </div>
             </template>
@@ -164,6 +265,57 @@
           </el-col>
         </el-row>
       </template>
+      <el-form-item label="提供的工具" required>
+        <template #label>
+          <span>提供的工具</span>
+          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <template #content>
+              <div class="max-w-320px leading-20px">
+                按需关闭 Agent
+                用不到的工具：命令执行（Bash、BashOutput、KillShell）、文件读取（Read）、文件写入（Write、Edit）。关闭文件读取后，技能不再同步到沙箱，改由
+                read_skill 读取。修改后，进行中的回复下一次调用工具时即生效
+              </div>
+            </template>
+            <span tabindex="0" aria-label="提供的工具说明" class="ml-1px cursor-help">
+              <Icon icon="ep:question-filled" class="relative top-1px" />
+            </span>
+          </el-tooltip>
+        </template>
+        <el-checkbox v-model="formData.shellEnabled">命令执行</el-checkbox>
+        <el-checkbox v-model="formData.readEnabled">文件读取</el-checkbox>
+        <el-checkbox v-model="formData.writeEnabled">文件写入</el-checkbox>
+      </el-form-item>
+      <el-form-item v-if="formData.shellEnabled" label="允许的命令" prop="allowedShellCommands">
+        <template #label>
+          <span>允许的命令</span>
+          <el-tooltip placement="top" :trigger="['hover', 'focus']">
+            <template #content>
+              <div class="max-w-320px leading-20px">
+                只填命令名（例如：python3、ls），不带路径与参数；为空表示不限制。命令行里用
+                ;、&amp;&amp;、| 等连接的每一段都要在列表里，cd、export
+                等内建命令也需要填写，不允许命令替换。这只是对模型的约束，不是安全边界：加入
+                bash、sh、env、xargs 这类可以再执行其它命令的程序，等于不限制
+              </div>
+            </template>
+            <span tabindex="0" aria-label="允许的命令说明" class="ml-1px cursor-help">
+              <Icon icon="ep:question-filled" class="relative top-1px" />
+            </span>
+          </el-tooltip>
+        </template>
+        <el-select
+          v-model="formData.allowedShellCommands"
+          multiple
+          filterable
+          allow-create
+          default-first-option
+          clearable
+          :reserve-keyword="false"
+          :multiple-limit="50"
+          placeholder="输入命令名后回车；为空表示不限制"
+          no-data-text="输入命令名后回车"
+          class="!w-1/1"
+        />
+      </el-form-item>
       <el-form-item label="可用用户" prop="userIds">
         <template #label>
           <span>可用用户</span>
@@ -228,11 +380,16 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { SandboxApi, SandboxConfig, SandboxConfigTest } from '@/api/ai1/sandbox'
-import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
+import {
+  SandboxApi,
+  SandboxBackendConfig,
+  SandboxConfig,
+  SandboxConfigTest
+} from '@/api/ai1/sandbox'
+import { AiSandboxBackendTypeEnum, AiSandboxSshAuthTypeEnum } from '@/views/ai1/utils/constants'
 import * as UserApi from '@/api/system/user'
 
-/** AI 沙箱配置表单：Docker 与 Runner（宿主机执行），执行后端创建后不能修改 */
+/** AI 沙箱配置表单：Docker、本机 Runner（宿主机执行）与远程 Runner（SSH），执行后端创建后不能修改 */
 defineOptions({ name: 'AiSandboxForm' })
 
 const { t } = useI18n() // 国际化
@@ -246,25 +403,74 @@ const createFormData = (): SandboxConfig => ({
   id: undefined,
   name: '',
   backendType: AiSandboxBackendTypeEnum.DOCKER,
-  image: undefined,
   workspaceRoot: undefined,
   idleTimeoutSeconds: 1200,
   reuseEnabled: false,
   backendConfig: {
+    image: undefined,
     cpus: undefined,
     memoryMb: undefined,
     pidsLimit: undefined,
-    networkEnabled: false
+    networkEnabled: false,
+    host: undefined,
+    port: 22,
+    username: undefined,
+    authType: AiSandboxSshAuthTypeEnum.PASSWORD,
+    password: undefined,
+    privateKey: undefined,
+    hostKeyFingerprint: undefined
   },
   userIds: [],
-  status: CommonStatusEnum.DISABLE // 新增默认关闭：选择可用用户、测试通过后再开启
+  status: CommonStatusEnum.DISABLE, // 新增默认关闭：选择可用用户、测试通过后再开启
+  shellEnabled: true,
+  readEnabled: true,
+  writeEnabled: true,
+  allowedShellCommands: []
 })
 const formData = ref<SandboxConfig>(createFormData())
 const isDocker = computed(() => formData.value.backendType === AiSandboxBackendTypeEnum.DOCKER)
+const isRemote = computed(
+  () => formData.value.backendType === AiSandboxBackendTypeEnum.RUNNER_REMOTE
+)
+const isPasswordAuth = computed(
+  () => formData.value.backendConfig!.authType === AiSandboxSshAuthTypeEnum.PASSWORD
+)
+const savedConnection = ref<SandboxBackendConfig>() // 编辑远程 Runner 时已保存的连接，不含口令、私钥
+/** 编辑时主机、端口、用户名、认证方式、指纹都未改，口令或私钥才能留空沿用 */
+const credentialReusable = computed(() => {
+  const saved = savedConnection.value
+  const current = formData.value.backendConfig!
+  return (
+    !!saved &&
+    (['host', 'port', 'username', 'authType', 'hostKeyFingerprint'] as const).every(
+      (key) => String(current[key] ?? '').trim() === String(saved[key] ?? '').trim()
+    )
+  )
+})
 const formRules = reactive({
   name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
   backendType: [{ required: true, message: '执行后端不能为空', trigger: 'change' }],
-  image: [{ required: true, message: '容器镜像不能为空', trigger: 'blur' }],
+  'backendConfig.image': [{ required: true, message: '容器镜像不能为空', trigger: 'blur' }],
+  'backendConfig.host': [
+    { required: true, whitespace: true, message: '远程主机不能为空', trigger: 'blur' },
+    { pattern: /^\s*[A-Za-z0-9._:-]+\s*$/, message: '远程主机只能是主机名或 IP', trigger: 'blur' }
+  ],
+  'backendConfig.port': [{ required: true, message: 'SSH 端口不能为空', trigger: 'blur' }],
+  'backendConfig.username': [
+    { required: true, whitespace: true, message: 'SSH 用户名不能为空', trigger: 'blur' }
+  ],
+  'backendConfig.authType': [{ required: true, message: '认证方式不能为空', trigger: 'change' }],
+  // 口令、私钥是否必填由表单项的 required 按 credentialReusable 切换
+  'backendConfig.password': [{ required: true, message: 'SSH 口令不能为空', trigger: 'blur' }],
+  'backendConfig.privateKey': [{ required: true, message: 'SSH 私钥不能为空', trigger: 'blur' }],
+  'backendConfig.hostKeyFingerprint': [
+    { required: true, whitespace: true, message: '主机指纹不能为空', trigger: 'blur' },
+    {
+      pattern: /^\s*SHA256:[A-Za-z0-9+/]{43}=?\s*$/,
+      message: '主机指纹应为 SHA256: 开头的 OpenSSH 指纹',
+      trigger: 'blur'
+    }
+  ],
   workspaceRoot: [
     { required: true, message: '工作目录根不能为空', trigger: 'blur' },
     {
@@ -280,6 +486,21 @@ const formRules = reactive({
     }
   ],
   idleTimeoutSeconds: [{ required: true, message: '闲置回收时间不能为空', trigger: 'blur' }],
+  allowedShellCommands: [
+    {
+      validator: (_rule: any, value: string[], callback: any) => {
+        const invalid = value?.find((command) => !/^[A-Za-z0-9._+-]{1,64}$/.test(command))
+        if (invalid !== undefined) {
+          callback(
+            new Error(`「${invalid}」不是命令名：只能由字母、数字、点、下划线、加号、减号组成`)
+          )
+        } else {
+          callback()
+        }
+      },
+      trigger: 'change'
+    }
+  ],
   userIds: [
     {
       validator: (_rule: any, value: number[], callback: any) => {
@@ -299,6 +520,25 @@ const userList = ref<UserApi.UserVO[]>([]) // 可选用户：本租户
 const testLoading = ref(false) // 测试中
 const testResult = ref<SandboxConfigTest>() // 测试结果
 
+/** 切换执行后端、认证方式时，清掉不再使用的口令、私钥 */
+watch(
+  [() => formData.value.backendType, () => formData.value.backendConfig!.authType],
+  () => {
+    formData.value.backendConfig!.password = undefined
+    formData.value.backendConfig!.privateKey = undefined
+  }
+)
+
+/** 配置修改后，旧测试结果不再适用：清掉结果并取消进行中的测试 */
+watch(
+  formData,
+  () => {
+    testResult.value = undefined
+    SandboxApi.cancelTestSandboxConfig()
+  },
+  { deep: true }
+)
+
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
@@ -313,8 +553,17 @@ const open = async (type: string, id?: number) => {
       const data = await SandboxApi.getSandboxConfig(id)
       formData.value = {
         ...data,
-        backendConfig: { ...createFormData().backendConfig, ...data.backendConfig },
-        userIds: data.userIds ?? []
+        backendConfig: {
+          ...createFormData().backendConfig,
+          ...data.backendConfig,
+          password: undefined,
+          privateKey: undefined
+        },
+        userIds: data.userIds ?? [],
+        allowedShellCommands: data.allowedShellCommands ?? []
+      }
+      if (data.backendType === AiSandboxBackendTypeEnum.RUNNER_REMOTE) {
+        savedConnection.value = { ...formData.value.backendConfig }
       }
     }
   } finally {
@@ -323,17 +572,51 @@ const open = async (type: string, id?: number) => {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-/** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，Runner 验证宿主 Shell 可执行；不保存 */
+/** 按执行后端组装请求：只带该后端的参数；口令、私钥只带当前认证方式的一项，留空不带 */
+const buildRequestData = (): SandboxConfig => {
+  const { backendConfig, ...data } = formData.value
+  const config = backendConfig!
+  if (isDocker.value) {
+    const { image, cpus, memoryMb, pidsLimit, networkEnabled } = config
+    return { ...data, backendConfig: { image, cpus, memoryMb, pidsLimit, networkEnabled } }
+  }
+  if (isRemote.value) {
+    return {
+      ...data,
+      backendConfig: {
+        host: config.host?.trim(),
+        port: config.port,
+        username: config.username?.trim(),
+        authType: config.authType,
+        password: isPasswordAuth.value ? config.password || undefined : undefined,
+        privateKey: isPasswordAuth.value ? undefined : config.privateKey || undefined,
+        hostKeyFingerprint: config.hostKeyFingerprint?.trim()
+      }
+    }
+  }
+  return data
+}
+
+/** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，本机 Runner 验证宿主 Shell 可执行，远程 Runner 验证 SSH 连接与 SFTP 读写；不保存 */
 const handleTest = async () => {
-  await formRef.value.validateField(
-    isDocker.value
-      ? ['name', 'backendType', 'image', 'workspaceRoot', 'idleTimeoutSeconds']
-      : ['name', 'backendType', 'workspaceRoot']
-  )
+  const fields = ['name', 'backendType', 'workspaceRoot']
+  if (isDocker.value) {
+    fields.push('backendConfig.image', 'idleTimeoutSeconds')
+  } else if (isRemote.value) {
+    fields.push(
+      'backendConfig.host',
+      'backendConfig.port',
+      'backendConfig.username',
+      'backendConfig.authType',
+      isPasswordAuth.value ? 'backendConfig.password' : 'backendConfig.privateKey',
+      'backendConfig.hostKeyFingerprint'
+    )
+  }
+  await formRef.value.validateField(fields)
   testLoading.value = true
   testResult.value = undefined
   try {
-    testResult.value = await SandboxApi.testSandboxConfig({ ...formData.value })
+    testResult.value = await SandboxApi.testSandboxConfig(buildRequestData())
   } finally {
     testLoading.value = false
   }
@@ -347,7 +630,11 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value }
+    const data = buildRequestData()
+    // 关闭命令执行时不保留命令限制
+    if (!data.shellEnabled) {
+      data.allowedShellCommands = []
+    }
     if (formType.value === 'create') {
       await SandboxApi.createSandboxConfig(data)
       message.success(t('common.createSuccess'))
@@ -366,6 +653,7 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = createFormData()
+  savedConnection.value = undefined
   testResult.value = undefined
   formRef.value?.resetFields()
 }

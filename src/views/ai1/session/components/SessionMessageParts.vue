@@ -8,16 +8,20 @@
         :reasoning="part.text"
         :active="generating && isLastPart(part)"
       />
-      <!-- 向用户提问：ask_question 登记成功的片段 -->
+      <!-- 向用户提问：ask_question 登记成功的片段；工具调用确认由下面的工具调用展示 -->
       <SessionMessageAsk
-        v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall?.ask"
+        v-else-if="
+          part.type === AiSessionMessagePartTypeEnum.TOOL &&
+          part.toolCall?.ask &&
+          !part.toolCall.ask.confirm
+        "
         :ask="part.toolCall.ask"
         :answerable="answerable"
         :expired="askExpired"
         :submitting="submitting"
         @submit="(answers) => emit('answer', part.toolCall!.ask!, answers)"
       />
-      <!-- 计划进度：只在最新一份清单的位置展示，之前的清单已被覆盖 -->
+      <!-- 任务进度：只在最新一份清单的位置展示，之前的清单已被覆盖 -->
       <template v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall?.todos">
         <SessionMessageTodo v-if="part === latestTodoPart" :todos="part.toolCall.todos" />
       </template>
@@ -37,6 +41,10 @@
       <SessionMessageTool
         v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall"
         :tool-call="part.toolCall"
+        :confirmable="toolConfirmable && answerable"
+        :confirm-expired="askExpired"
+        :confirming="confirmingPartId === part.id || (submitting && !!part.toolCall.ask?.confirm)"
+        @confirm="(approved) => emit('confirm-tool', part, approved)"
       />
       <!-- 正文 -->
       <MarkdownView
@@ -70,16 +78,19 @@ const props = defineProps<{
   answerable?: boolean // 提问是否可以回答
   askExpired?: boolean // 提问是否已失效
   submitting?: boolean // 回答是否正在提交
+  toolConfirmable?: boolean // 待确认的工具调用是否可以在这里允许、拒绝；还需所在回复可以回答（answerable）
+  confirmingPartId?: string // 正在提交确认的片段编号
 }>()
 
 const emit = defineEmits<{
   answer: [ask: SessionMessageAskType, answers: SessionMessageAskAnswer[]] // 回答提问
+  'confirm-tool': [part: SessionMessagePart, approved: boolean] // 允许、拒绝待确认的工具调用
 }>()
 
 /** 是否最后一个片段 */
 const isLastPart = (part: SessionMessagePart) => props.parts[props.parts.length - 1] === part
 
-/** 最新一份计划清单所在的片段 */
+/** 最新一份任务清单所在的片段 */
 const latestTodoPart = computed(() =>
   [...props.parts].reverse().find((part) => part.toolCall?.todos)
 )

@@ -158,8 +158,29 @@ const checkGraphUnreadable = () => {
   return graphUnreadable.value
 }
 
-const actionType = route.params.type as string // 路由中的操作类型；update 时加载已保存的工作流
-/** 初始化数据：修改时加载工作流与图，完成后进入第一步 */
+/**
+ * 复制：在新增的默认值上带入来源的名称（加后缀）、备注和画布；标识由用户填写，保存时按新增创建
+ *
+ * @return 是否读取成功；失败时请求层已提示，返回列表页
+ */
+const loadCopyData = async (copyId: string) => {
+  let workflow: WorkflowVO
+  try {
+    workflow = await WorkflowApi.getWorkflow(copyId, true)
+  } catch {
+    delView(unref(router.currentRoute))
+    await router.push({ name: 'AiWorkflow' })
+    return false
+  }
+  formData.value.name =
+    workflow.name.slice(0, NAME_MAX_LENGTH - COPY_NAME_SUFFIX.length) + COPY_NAME_SUFFIX
+  formData.value.remark = workflow.remark
+  loadWorkflowGraph(workflow.graph)
+  checkGraphUnreadable()
+  return true
+}
+
+/** 初始化数据：修改时加载工作流与图；新建（含复制）时先填写基本信息 */
 const initData = async () => {
   // 编辑情况下，需要加载工作流配置
   if (actionType === 'update') {
@@ -167,6 +188,8 @@ const initData = async () => {
     formData.value = await WorkflowApi.getWorkflow(workflowId)
     loadWorkflowGraph(formData.value.graph)
     checkGraphUnreadable()
+  } else if (route.query.copyId && !(await loadCopyData(route.query.copyId as string))) {
+    return
   }
 
   // 设置当前步骤

@@ -405,7 +405,6 @@ export enum DICT_TYPE {
   AI_SENSITIVE_WORD_ACTION = 'ai1_sensitive_word_action', // AI 敏感词命中动作
   AI_HOOK_TYPE = 'ai1_hook_type', // AI Hook 类型
   AI_CHANNEL_TYPE = 'ai1_channel_type', // AI 消息渠道类型
-  AI_CHANNEL_HEALTH_STATUS = 'ai1_channel_health_status', // AI 消息渠道连接状态
   AI_TOOL_CHOICE_STRATEGY = 'ai1_tool_choice_strategy', // AI 工具选择策略
   AI_AGENT_MODE = 'ai1_agent_mode', // AI Agent 类型
   AI_A2A_TYPE = 'ai1_a2a_type', // AI 远端 A2A 的连接方式

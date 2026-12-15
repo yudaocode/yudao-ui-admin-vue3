@@ -74,7 +74,22 @@
           <dict-tag :type="DICT_TYPE.AI_SANDBOX_BACKEND_TYPE" :value="scope.row.backendType" />
         </template>
       </el-table-column>
-      <el-table-column label="镜像" align="center" prop="image" min-width="180" />
+      <!-- TODO @AI：名字要区分开么？根据选择么？ -->
+      <el-table-column label="镜像 / 主机" align="center" min-width="180">
+        <template #default="scope">
+          <template
+            v-if="
+              scope.row.backendType === AiSandboxBackendTypeEnum.RUNNER_REMOTE &&
+              scope.row.backendConfig?.host
+            "
+          >
+            {{ scope.row.backendConfig?.username }}@{{ scope.row.backendConfig?.host }}:{{
+              scope.row.backendConfig?.port
+            }}
+          </template>
+          <template v-else>{{ scope.row.backendConfig?.image }}</template>
+        </template>
+      </el-table-column>
       <el-table-column label="可用用户" align="center" min-width="180">
         <template #default="scope">
           <template v-if="scope.row.userIds?.length">
@@ -200,10 +215,11 @@ import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import { CommonStatusEnum } from '@/utils/constants'
 import { SandboxApi, SandboxConfig } from '@/api/ai1/sandbox'
+import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
 import * as UserApi from '@/api/system/user'
 import SandboxForm from './SandboxForm.vue'
 
-/** AI 沙箱配置：管理员登记执行后端（首版只接入 Docker），Agent 选择后在会话内执行命令、读写文件 */
+/** AI 沙箱配置：管理员登记执行后端（Docker、本机 Runner、远程 Runner），Agent 选择后在会话内执行命令、读写文件 */
 defineOptions({ name: 'AiSandboxConfigList' })
 
 const emit = defineEmits<{

@@ -7,14 +7,21 @@ export interface SandboxBackendConfig {
   memoryMb?: number // 内存上限，单位：MB；为空时默认 1024
   pidsLimit?: number // 进程数上限，为空时默认 256
   networkEnabled?: boolean // 是否允许外网，默认禁止
+  host?: string // 远程主机，远程 Runner 必填
+  port?: number // SSH 端口，默认 22
+  username?: string // SSH 用户名，远程 Runner 必填
+  authType?: string // 认证方式，参见 AiSandboxSshAuthTypeEnum
+  password?: string // SSH 口令，只提交不回显；编辑时留空沿用
+  privateKey?: string // SSH 私钥，只提交不回显；编辑时留空沿用
+  hostKeyFingerprint?: string // 主机公钥指纹，远程 Runner 必填，格式：SHA256:...
 }
 
 /** AI 沙箱配置信息 */
 export interface SandboxConfig {
   id?: number // 编号
   name: string // 配置名称
-  backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum：远程 Runner 首版未接入
-  backendConfig?: SandboxBackendConfig // 后端参数：Docker 的镜像与资源限制
+  backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum
+  backendConfig?: SandboxBackendConfig // 后端参数：Docker 的镜像与资源限制，远程 Runner 的 SSH 连接
   workspaceRoot?: string // 工作目录根
   idleTimeoutSeconds?: number // 闲置回收时间，单位：秒
   reuseEnabled?: boolean // 是否复用容器：同一用户、同一 Agent 的会话共用实例，各用会话子目录
@@ -82,5 +89,10 @@ export const SandboxApi = {
   // 按表单测试沙箱配置：不保存配置
   testSandboxConfig: async (data: SandboxConfig): Promise<SandboxConfigTest> => {
     return await request.post({ url: `/ai1/sandbox/test`, data })
+  },
+
+  // 取消进行中的沙箱配置测试
+  cancelTestSandboxConfig: () => {
+    request.cancelRequest(`/ai1/sandbox/test`)
   }
 }
