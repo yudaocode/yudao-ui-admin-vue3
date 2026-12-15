@@ -251,10 +251,12 @@ function close() {
 
 /** 初始化 */
 onMounted(async () => {
+  const id = parseId(route.params.id)
+  if (!id) return
   loading.value = true
   try {
     // 加载迭代及所属项目
-    iteration.value = await getIteration(parseId(route.params.id) as number)
+    iteration.value = await getIteration(id)
     project.value = await getProject(iteration.value.projectId)
     // 加载迭代统计和事项
     await loadData()

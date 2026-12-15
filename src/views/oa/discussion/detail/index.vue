@@ -107,7 +107,9 @@ const replyRef = ref<InstanceType<typeof OaDiscussionReply>>() // 回复区域
 
 /** 查询讨论详情，只有进入页面时记录访问 */
 async function getDetail(visit = false) {
-  detail.value = await getDiscussion(parseId(route.params.id) as number, visit)
+  const id = parseId(route.params.id)
+  if (!id) return
+  detail.value = await getDiscussion(id, visit)
 }
 
 /** 点赞或取消点赞 */

@@ -72,6 +72,7 @@ async function handleDelete(id: number) {
 
 /** 初始化 */
 onMounted(async () => {
+  if (!queryParams.propertyId) return
   await handleRefresh()
   // 加载属性项选项
   propertyOptions.value.push(await getProperty(queryParams.propertyId))

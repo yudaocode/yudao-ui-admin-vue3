@@ -101,10 +101,12 @@ async function submitForm() {
 
 /** 编辑：只提交修改了的字段，保存后关闭编辑页，返回详情 */
 async function submitUpdateForm() {
+  const id = parseId(query.id)
+  if (!id) return
   formLoading.value = true
   try {
     // 1. 只传业务编号和修改了的字段，流程信息由后端从请假申请中读取
-    const data: Record<string, any> = { id: parseId(query.id) }
+    const data: Record<string, any> = { id }
     ;(Object.keys(formData.value) as (keyof typeof formData.value)[]).forEach((field) => {
       if (formData.value[field] !== originalData.value[field]) {
         data[field] = formData.value[field]
@@ -195,7 +197,8 @@ async function getDetail(id: number) {
 onMounted(async () => {
   // 编辑：只加载请假数据，不需要流程信息
   if (isUpdate) {
-    await getDetail(parseId(query.id) as number)
+    const id = parseId(query.id)
+    if (id) await getDetail(id)
     return
   }
   // TODO @小北：这里可以简化，统一通过 getApprovalDetail 处理么？
@@ -208,9 +211,8 @@ onMounted(async () => {
   processDefinitionId.value = processDefinitionDetail.id
 
   // 如果有业务编号，说明是重新发起，需要加载原有数据
-  if (query.id) {
-    await getDetail(parseId(query.id) as number)
-  }
+  const sourceId = parseId(query.id)
+  if (sourceId) await getDetail(sourceId)
 
   // 审批相关：加载最新的审批详情，主要用于节点预测
   await getApprovalDetail()

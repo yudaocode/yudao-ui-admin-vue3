@@ -11,6 +11,7 @@ import {
   updateCustomerDealStatus
 } from '@/api/crm/customer'
 import { getOperateLogPage } from '@/api/crm/operate-log'
+import { parseId } from '@/utils'
 import { BizTypeEnum } from '@/utils/constants'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -142,12 +143,13 @@ function handleClose() {
 
 /** 初始化 */
 onMounted(() => {
-  if (!params.id) {
+  const id = parseId(params.id)
+  if (!id) {
     message.warning('参数错误，客户不能为空！')
     handleClose()
     return
   }
-  customerId.value = params.id as unknown as number
+  customerId.value = id
   getDetail()
 })
 </script>

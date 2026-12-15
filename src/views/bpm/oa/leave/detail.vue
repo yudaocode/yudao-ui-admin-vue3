@@ -34,9 +34,11 @@ function handleUpdate() {
 
 /** 加载请假详情 */
 async function getDetail() {
+  const id = parseId(props.id || query.id)
+  if (!id) return
   detailLoading.value = true
   try {
-    detailData.value = await getLeave(parseId(props.id || query.id)!)
+    detailData.value = await getLeave(id)
   } finally {
     detailLoading.value = false
   }

@@ -4,7 +4,7 @@ import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { cloneDeep, yuanToFen, fenToYuan, formatFenToYuan, isEmpty } from '@/utils'
+import { cloneDeep, yuanToFen, fenToYuan, formatFenToYuan, isEmpty, parseId } from '@/utils'
 
 import DeliveryForm from './modules/delivery-form.vue'
 import DescriptionForm from './modules/description-form.vue'
@@ -66,31 +66,37 @@ async function getDetail() {
   if ('ProductSpuDetail' === name) {
     isDetail.value = true
   }
-  const id = params.id as unknown as number
-  if (id) {
-    formLoading.value = true
-    try {
-      const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
-      res.skus?.forEach((item: any) => {
-        if (isDetail.value) {
-          item.price = formatFenToYuan(item.price)
-          item.marketPrice = formatFenToYuan(item.marketPrice)
-          item.costPrice = formatFenToYuan(item.costPrice)
-          item.firstBrokeragePrice = formatFenToYuan(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = formatFenToYuan(item.secondBrokeragePrice)
-        } else {
-          // 回显价格分转元
-          item.price = fenToYuan(item.price)
-          item.marketPrice = fenToYuan(item.marketPrice)
-          item.costPrice = fenToYuan(item.costPrice)
-          item.firstBrokeragePrice = fenToYuan(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = fenToYuan(item.secondBrokeragePrice)
-        }
-      })
-      formData.value = res
-    } finally {
-      formLoading.value = false
-    }
+  // 新增
+  if (params.id === undefined) return
+  // 编辑、详情
+  const id = parseId(params.id)
+  if (!id) {
+    message.warning('参数错误，商品不能为空！')
+    close()
+    return
+  }
+  formLoading.value = true
+  try {
+    const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
+    res.skus?.forEach((item: any) => {
+      if (isDetail.value) {
+        item.price = formatFenToYuan(item.price)
+        item.marketPrice = formatFenToYuan(item.marketPrice)
+        item.costPrice = formatFenToYuan(item.costPrice)
+        item.firstBrokeragePrice = formatFenToYuan(item.firstBrokeragePrice)
+        item.secondBrokeragePrice = formatFenToYuan(item.secondBrokeragePrice)
+      } else {
+        // 回显价格分转元
+        item.price = fenToYuan(item.price)
+        item.marketPrice = fenToYuan(item.marketPrice)
+        item.costPrice = fenToYuan(item.costPrice)
+        item.firstBrokeragePrice = fenToYuan(item.firstBrokeragePrice)
+        item.secondBrokeragePrice = fenToYuan(item.secondBrokeragePrice)
+      }
+    })
+    formData.value = res
+  } finally {
+    formLoading.value = false
   }
 }
 
@@ -130,8 +136,7 @@ async function submitForm() {
     deepCopyFormData.sliderPicUrls = newSliderPicUrls
     // 提交请求
     const data = deepCopyFormData as ProductSpuSaveReqVO
-    const id = params.id as unknown as number
-    if (!id) {
+    if (params.id === undefined) {
       await createSpu(data)
       message.success(t('common.createSuccess'))
     } else {

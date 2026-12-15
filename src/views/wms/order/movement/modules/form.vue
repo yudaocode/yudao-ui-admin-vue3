@@ -27,7 +27,9 @@ import {
   generateOrderNo
 } from '@/views/wms/utils'
 
-type MovementOrderFormDetail = WmsMovementOrderDetailRespVO & { availableQuantity?: number }
+type MovementOrderFormDetail = Partial<WmsMovementOrderDetailRespVO> & {
+  availableQuantity?: number
+}
 type MovementOrderFormData = Omit<Partial<WmsMovementOrderRespVO>, 'details'> & {
   details?: MovementOrderFormDetail[]
 }
@@ -112,7 +114,7 @@ function buildDetail(inventory: InventorySelectRow): MovementOrderFormDetail {
     availableQuantity: inventory.availableQuantity,
     price: undefined,
     totalPrice: undefined
-  } as unknown as MovementOrderFormDetail
+  }
 }
 
 /** 补全明细的金额 */
@@ -187,7 +189,7 @@ function refreshTargetToDetails() {
 }
 
 /** 明细数量变化 */
-function handleDetailQuantityChange(detail: WmsMovementOrderDetailRespVO) {
+function handleDetailQuantityChange(detail: MovementOrderFormDetail) {
   if (detail.price !== undefined && detail.price !== null) {
     detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
     return
@@ -196,12 +198,12 @@ function handleDetailQuantityChange(detail: WmsMovementOrderDetailRespVO) {
 }
 
 /** 明细单价变化 */
-function handleDetailPriceChange(detail: WmsMovementOrderDetailRespVO) {
+function handleDetailPriceChange(detail: MovementOrderFormDetail) {
   detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
 }
 
 /** 明细金额变化 */
-function handleDetailTotalPriceChange(detail: WmsMovementOrderDetailRespVO) {
+function handleDetailTotalPriceChange(detail: MovementOrderFormDetail) {
   detail.price = dividePrice(detail.totalPrice, detail.quantity)
 }
 

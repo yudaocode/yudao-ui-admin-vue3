@@ -15,6 +15,11 @@ import {
 import { ItemBrandSelect } from '../brand/components'
 import { ItemCategorySelect } from '../category/components'
 
+/** 商品表单 */
+type ItemFormData = Omit<Partial<WmsItemSaveReqVO>, 'skus'> & {
+  skus?: Partial<WmsItemSkuSaveReqVO>[]
+}
+
 defineOptions({ name: 'WmsItemForm' })
 const emit = defineEmits<{ success: [] }>()
 
@@ -25,7 +30,7 @@ const dialogVisible = ref(false)
 const formType = ref<'create' | 'update'>('create')
 const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}商品`)
 const formLoading = ref(false)
-const formData = ref<Partial<WmsItemSaveReqVO>>({
+const formData = ref<ItemFormData>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -63,7 +68,7 @@ async function open(id?: number) {
 }
 
 /** 构建空规格 */
-function buildEmptySku(): WmsItemSkuSaveReqVO {
+function buildEmptySku(): Partial<WmsItemSkuSaveReqVO> {
   return {
     id: undefined,
     name: undefined,
@@ -76,7 +81,7 @@ function buildEmptySku(): WmsItemSkuSaveReqVO {
     netWeight: undefined,
     costPrice: undefined,
     sellingPrice: undefined
-  } as unknown as WmsItemSkuSaveReqVO
+  }
 }
 
 /** 添加规格 */

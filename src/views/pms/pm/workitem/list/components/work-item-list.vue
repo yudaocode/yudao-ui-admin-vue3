@@ -90,9 +90,7 @@ const queryParams = reactive({
   iterationId: props.iterationId,
   iterationIds: [] as number[],
   excludedIterationIds: [] as number[],
-  assigneeUserIds: route.query.assigneeUserId
-    ? [parseId(route.query.assigneeUserId) as number]
-    : ([] as number[]),
+  assigneeUserIds: [parseId(route.query.assigneeUserId)].filter((id) => id !== undefined),
   labelIds: [] as number[],
   rootOnly: true,
   lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE as number

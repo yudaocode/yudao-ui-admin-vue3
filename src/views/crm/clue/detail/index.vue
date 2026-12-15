@@ -5,6 +5,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 
 import { getClue, transformClue } from '@/api/crm/clue'
 import { getOperateLogPage } from '@/api/crm/operate-log'
+import { parseId } from '@/utils'
 import { BizTypeEnum } from '@/utils/constants'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -75,12 +76,13 @@ function handleClose() {
 
 /** 初始化 */
 onMounted(() => {
-  if (!params.id) {
+  const id = parseId(params.id)
+  if (!id) {
     message.warning('参数错误，线索不能为空！')
     handleClose()
     return
   }
-  clueId.value = params.id as unknown as number
+  clueId.value = id
   getDetail()
 })
 </script>

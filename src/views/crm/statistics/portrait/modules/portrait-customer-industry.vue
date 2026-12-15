@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/portrait'
 
 import { getCustomerIndustry } from '@/api/crm/statistics/portrait'
-import { formatRatioAsPercent, getSumValue, isEmpty } from '@/utils'
+import { formatRatioAsPercent, getSumValue } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 
@@ -16,7 +16,12 @@ defineOptions({ name: 'PortraitCustomerIndustry' })
 const props = defineProps<{ queryParams: CrmStatisticsPortraitReqVO }>()
 
 const loading = ref(false)
-const list = ref<CrmStatisticCustomerIndustryRespVO[]>([])
+const list = ref<
+  (CrmStatisticCustomerIndustryRespVO & {
+    industryPortion: number | string // 行业占比
+    dealPortion: number | string // 成交占比
+  })[]
+>([])
 
 const echartsOption = reactive<EChartsOption>({
   title: {
@@ -141,8 +146,7 @@ async function loadData() {
       )
     }
     // 3. 计算比例
-    calculateProportion(industryList)
-    list.value = industryList
+    list.value = calculateProportion(industryList)
   } finally {
     loading.value = false
   }
@@ -150,21 +154,14 @@ async function loadData() {
 
 /** 计算比例 */
 function calculateProportion(sourceList: CrmStatisticCustomerIndustryRespVO[]) {
-  if (isEmpty(sourceList)) {
-    return
-  }
-  // 这里类型丢失了所以重新搞个变量
-  const list = sourceList as unknown as (CrmStatisticCustomerIndustryRespVO & {
-    industryPortion?: number | string
-    dealPortion?: number | string
-  })[]
-  const sumCustomerCount = getSumValue(list.map((item) => item.customerCount))
-  const sumDealCount = getSumValue(list.map((item) => item.dealCount))
-  list.forEach((item) => {
-    item.industryPortion =
-      item.customerCount === 0 ? 0 : formatRatioAsPercent(item.customerCount, sumCustomerCount)
-    item.dealPortion = item.dealCount === 0 ? 0 : formatRatioAsPercent(item.dealCount, sumDealCount)
-  })
+  const sumCustomerCount = getSumValue(sourceList.map((item) => item.customerCount))
+  const sumDealCount = getSumValue(sourceList.map((item) => item.dealCount))
+  return sourceList.map((item) => ({
+    ...item,
+    industryPortion:
+      item.customerCount === 0 ? 0 : formatRatioAsPercent(item.customerCount, sumCustomerCount),
+    dealPortion: item.dealCount === 0 ? 0 : formatRatioAsPercent(item.dealCount, sumDealCount)
+  }))
 }
 
 /** 初始化 */

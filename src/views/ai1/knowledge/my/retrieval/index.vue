@@ -13,6 +13,7 @@ import { ModelSelect } from '@/views/ai1/model/components'
 import { DICT_TYPE, AiModelTypeEnum, KnowledgeRetrievalModeEnum } from '@/utils/constants'
 import { getIntDictOptions, getDictLabel } from '@/utils/dict'
 import { formatMsDuration } from '@/utils/date'
+import { parseId } from '@/utils'
 import { getDefaultSearchConfig } from '@/views/ai1/utils'
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
@@ -238,12 +239,13 @@ async function loadKnowledge() {
 /** 初始化 **/
 onMounted(async () => {
   // 如果知识库 ID 不存在，显示错误提示并关闭页面
-  if (!route.query.knowledgeId) {
+  const id = parseId(route.query.knowledgeId)
+  if (!id) {
     message.error('知识库 ID 不存在，无法进行召回测试')
     router.back()
     return
   }
-  knowledgeId.value = Number(route.query.knowledgeId)
+  knowledgeId.value = id
   await loadKnowledge()
 })
 </script>

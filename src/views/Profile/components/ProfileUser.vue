@@ -57,7 +57,7 @@ defineOptions({ name: 'ProfileUser' })
 
 const { t } = useI18n()
 const userStore = useUserStore()
-const userInfo = ref({} as ProfileVO)
+const userInfo = ref<Partial<ProfileVO>>({})
 
 const getUserInfo = async () => {
   const users = await getUserProfile()

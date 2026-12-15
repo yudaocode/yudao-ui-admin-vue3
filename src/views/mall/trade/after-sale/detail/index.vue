@@ -25,10 +25,9 @@ const { params } = useRoute()
 const { push, currentRoute } = useRouter()
 const { delView } = useTagsViewStore()
 
-const detailData = ref<AfterSaleDetailRespVO>({
-  order: {},
+const detailData = ref<Partial<AfterSaleDetailRespVO>>({
   logs: []
-} as unknown as AfterSaleDetailRespVO)
+})
 const updateAuditReasonFormRef = ref() // 拒绝售后表单 Ref
 
 /** 获得 userType 颜色 */
@@ -66,7 +65,7 @@ async function agree() {
   try {
     // 二次确认
     await message.confirm('是否同意售后？')
-    await agreeAfterSale(detailData.value.id)
+    await agreeAfterSale(detailData.value.id!)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()
@@ -83,7 +82,7 @@ async function receive() {
   try {
     // 二次确认
     await message.confirm('是否确认收货？')
-    await receiveAfterSale(detailData.value.id)
+    await receiveAfterSale(detailData.value.id!)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()
@@ -95,7 +94,7 @@ async function refuse() {
   try {
     // 二次确认
     await message.confirm('是否拒绝收货？')
-    await refuseAfterSale(detailData.value.id)
+    await refuseAfterSale(detailData.value.id!)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()
@@ -107,7 +106,7 @@ async function refund() {
   try {
     // 二次确认
     await message.confirm('是否确认退款？')
-    await refundAfterSale(detailData.value.id)
+    await refundAfterSale(detailData.value.id!)
     // 提示成功
     message.success(t('common.success'))
     await getDetail()

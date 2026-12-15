@@ -37,7 +37,7 @@ const title = computed(() => {
 const formLoading = ref(false)
 const formType = ref('')
 const isDetail = computed(() => formType.value === 'detail')
-const formData = ref<MesProTaskRespVO>({} as MesProTaskRespVO)
+const formData = ref<MesProTaskSaveReqVO>({})
 const formRules = reactive<FormRules>({
   workstationId: [{ required: true, message: '工作站不能为空', trigger: 'change' }],
   quantity: [
@@ -93,7 +93,7 @@ async function submitForm() {
   await formRef.value!.validate()
   formLoading.value = true
   try {
-    const data = formData.value as MesProTaskSaveReqVO
+    const data = formData.value
     if (formType.value === 'create') {
       await createTask(data)
       message.success(t('common.createSuccess'))
@@ -145,9 +145,8 @@ function resetForm() {
     duration: 1,
     endTime: undefined,
     colorCode: undefined,
-    status: undefined,
     remark: undefined
-  } as unknown as MesProTaskRespVO
+  }
   formRef.value?.resetFields()
 }
 

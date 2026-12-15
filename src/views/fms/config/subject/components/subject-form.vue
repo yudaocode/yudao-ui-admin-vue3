@@ -42,8 +42,9 @@ type SubjectAuxiliaryMappingFormData = Omit<
 }
 
 /** 科目表单数据：提交字段加上详情回显和页面初始化用到的响应字段 */
-type SubjectFormData = Omit<FmsSubjectSaveReqVO, 'auxiliaryMappings'> &
+type SubjectFormData = Omit<FmsSubjectSaveReqVO, 'auxiliaryMappings' | 'category'> &
   Partial<Pick<FmsSubjectRespVO, 'auxiliaryTypeNames' | 'children' | 'createTime'>> & {
+    category?: number // 科目类别
     auxiliaryMappings?: SubjectAuxiliaryMappingFormData[]
   }
 
@@ -275,7 +276,7 @@ function createEmptyFormData(
     name: '',
     parentId: FMS_SUBJECT_PARENT_ID_ROOT,
     type,
-    category: undefined as unknown as number,
+    category: undefined,
     balanceDirection: FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
     auxiliaryTypeIds: [],
     auxiliaryTypeNames: [],

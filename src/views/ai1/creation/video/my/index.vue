@@ -5,6 +5,7 @@ import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import { deleteVideoMy, getVideoDetail, getVideoMyPage } from '@/api/ai1/creation/video'
 import { DICT_TYPE, isAiVideoRunning } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { parseId } from '@/utils'
 
 import { setPendingSameId, takePendingSameId } from '../same'
 import VideoCreatePanel from './modules/create-panel.vue'
@@ -75,7 +76,7 @@ async function handleSame(item: AiVideoRespVO) {
  * 地址上残留的 ?sameId= 只转为交接编号并清除，由清除后可见的工作台实例带入
  */
 async function applyPendingSame() {
-  const querySameId = Number(route.query.sameId)
+  const querySameId = parseId(route.query.sameId)
   if (querySameId) {
     setPendingSameId(querySameId)
     await replace({ query: { ...route.query, sameId: undefined } })
@@ -128,7 +129,7 @@ function stopPolling() {
 onMounted(() => {
   getMyList()
   startPolling()
-  const id = Number(route.query.id)
+  const id = parseId(route.query.id)
   if (id) {
     detailRef.value?.open(id)
   }

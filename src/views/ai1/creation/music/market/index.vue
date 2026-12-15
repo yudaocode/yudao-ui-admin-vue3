@@ -3,6 +3,7 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { getMusicMarketPage } from '@/api/ai1/creation/music'
+import { parseId } from '@/utils'
 
 import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
 
@@ -59,7 +60,7 @@ function handleDetail(item: AiMusicRespVO) {
 /** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） **/
 onMounted(() => {
   handleRefresh()
-  const id = Number(route.query.id)
+  const id = parseId(route.query.id)
   if (id) {
     detailRef.value?.open(id)
   }

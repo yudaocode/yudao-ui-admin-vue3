@@ -37,7 +37,7 @@ import {
   generateOrderNo
 } from '@/views/wms/utils'
 
-type CheckOrderFormDetail = WmsCheckOrderDetailRespVO & {
+type CheckOrderFormDetail = Partial<WmsCheckOrderDetailRespVO> & {
   actualPrice?: number
   availableQuantity?: number
 }
@@ -197,7 +197,7 @@ function buildDetail(inventory: CheckInventoryRow): CheckOrderFormDetail {
     availableQuantity: inventory.availableQuantity,
     price: inventory.price,
     actualPrice: multiplyPrice(inventory.availableQuantity, inventory.price)
-  } as unknown as CheckOrderFormDetail
+  }
 }
 
 /** 补全明细的金额 */
@@ -305,7 +305,7 @@ function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): CheckOrderFormDetail {
     availableQuantity: 0,
     price: sku.costPrice,
     actualPrice: 0
-  } as unknown as CheckOrderFormDetail
+  }
 }
 
 /** 移除盘库单明细 */

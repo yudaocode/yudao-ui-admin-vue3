@@ -17,6 +17,7 @@ import {
 } from '@/components/form-create'
 import { useFcDesigner } from '@/plugins/formCreate/designer'
 import { useTagsViewStore } from '@/store/modules/tagsView'
+import { parseId } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -76,6 +77,8 @@ const formRef = ref<FormInstance>()
 
 /** 打开保存弹窗 */
 function handleSave() {
+  if (query.id === undefined && route.query.type === 'copy') return
+  if (query.id !== undefined && !parseId(query.id)) return
   dialogVisible.value = true
 }
 
@@ -114,11 +117,14 @@ function close() {
 /** 初始化 */
 onMounted(async () => {
   // 场景一：新增表单
-  const id = query.id as unknown as number
+  if (query.id === undefined) return
+  // 场景二：修改表单
+  const id = parseId(query.id)
   if (!id) {
+    message.warning('参数错误，表单不能为空！')
+    close()
     return
   }
-  // 场景二：修改表单
   const data = await getForm(id)
   formData.value = data
   setConfAndFields(designer, data.conf, data.fields)

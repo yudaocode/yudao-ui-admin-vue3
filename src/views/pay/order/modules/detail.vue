@@ -10,9 +10,7 @@ defineOptions({ name: 'PayOrderDetail' })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref<PayOrderDetailsRespVO>({
-  extension: {}
-} as PayOrderDetailsRespVO)
+const detailData = ref<Partial<PayOrderDetailsRespVO>>({})
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -20,9 +18,6 @@ async function open(id: number) {
   dialogVisible.value = true
   try {
     detailData.value = await getOrderDetail(id)
-    if (!detailData.value.extension) {
-      detailData.value.extension = {} as NonNullable<PayOrderDetailsRespVO['extension']>
-    }
   } finally {
     detailLoading.value = false
   }

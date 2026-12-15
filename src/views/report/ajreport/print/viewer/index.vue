@@ -10,6 +10,7 @@ import { getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/p
 import { getSharePrint, getSharePrintData } from '@/api/report/ajreport/share/access'
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import { AJ_SHARE_LINK_INVALID_CODE } from '@/utils/constants'
+import { parseId } from '@/utils'
 import { PrintPreview } from '../components'
 import { validatePrintContent, type PrintContent } from '../runtime/template-safety'
 import { parsePrintSample, summarizePrintSample, type PrintSampleData } from '../runtime/print-sample'
@@ -121,7 +122,7 @@ const fetchDataSetData = async () => {
 
 /** 加载模板 */
 const loadTemplate = async () => {
-  const id = Number(route.query.id)
+  const id = parseId(route.query.id)
   if (!id) {
     loadError.value = '缺少模板编号'
     return

@@ -498,6 +498,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
+  if (!id) return
   getData()
 })
 </script>

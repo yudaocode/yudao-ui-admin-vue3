@@ -109,6 +109,7 @@ const canCreateDocument = computed(
 
 /** 加载知识库页面数据 */
 async function getPageData() {
+  if (!libraryId.value) return
   loading.value = true
   try {
     // 并行加载页面所需数据

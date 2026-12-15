@@ -13,7 +13,7 @@ const props = withDefaults(
   { loading: false }
 )
 
-const o = computed(() => props.overview ?? ({} as ImStatisticsManagerOverviewRespVO)) // 概览数据兜底，避免 loading 阶段 overview 未就绪时取值报错
+const o = computed<Partial<ImStatisticsManagerOverviewRespVO>>(() => props.overview ?? {}) // 概览数据兜底，避免 loading 阶段 overview 未就绪时取值报错
 
 /** 计算环比 */
 function calcRatio(today: number, yesterday: number): { label: string; cls: string } {

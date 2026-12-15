@@ -1,6 +1,7 @@
 <!-- 工作流新增和编辑页 -->
 <script setup lang="ts">
 import { useTagsViewStore } from '@/store/modules/tagsView'
+import { parseId } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai1/workflow'
 import BasicInfo from './modules/basic-info.vue'
@@ -91,8 +92,12 @@ const actionType = route.params.type as string // 路由中的操作类型；upd
 async function initData() {
   // 编辑情况下，需要加载工作流配置
   if (actionType === 'update') {
-    // 路由参数按原值传递，不转数字（避免大编号丢精度）
-    const workflowId = route.params.id as unknown as number
+    const workflowId = parseId(route.params.id)
+    if (!workflowId) {
+      message.warning('参数错误，工作流不能为空！')
+      handleBack()
+      return
+    }
     formData.value = await getWorkflow(workflowId)
     loadWorkflowGraph(formData.value.graph)
     checkGraphUnreadable()

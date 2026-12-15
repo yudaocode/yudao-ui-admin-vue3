@@ -4,6 +4,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { getOperateLogPage } from '@/api/crm/operate-log'
+import { parseId } from '@/utils'
 import { BizTypeEnum } from '@/utils/constants'
 import { getReceivablePlan } from '@/api/crm/receivable/plan'
 import { OperateLog } from '@/components/operate-log'
@@ -63,12 +64,13 @@ function handleClose() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!params.id) {
+  const id = parseId(params.id)
+  if (!id) {
     message.warning('参数错误，回款计划不能为空！')
     handleClose()
     return
   }
-  receivablePlanId.value = params.id as unknown as number
+  receivablePlanId.value = id
   await getDetail(receivablePlanId.value)
 })
 </script>

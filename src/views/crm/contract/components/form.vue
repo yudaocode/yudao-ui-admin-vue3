@@ -166,7 +166,7 @@ async function handleBusinessChange(businessId?: number) {
   formData.value.products = (business.products ?? []).map((item) => ({
     ...item,
     contractPrice: item.businessPrice
-  })) as unknown as ContractProduct[]
+  }))
 }
 
 defineExpose({ open })

@@ -43,12 +43,13 @@ async function loadProcessList() {
 
 /** 刷新列表 */
 async function getBomList() {
-  if (!activeProcessId.value) return
+  const processId = parseId(activeProcessId.value)
+  if (processId === undefined) return
   loading.value = true
   try {
     bomList.value = await getRouteProductBomList({
       routeId: props.routeId,
-      processId: activeProcessId.value as unknown as number,
+      processId,
       productId: props.productId
     })
   } finally {

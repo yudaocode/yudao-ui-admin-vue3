@@ -9,7 +9,7 @@ defineOptions({ name: 'WmBatchDetail' })
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formData = ref<MesWmBatchRespVO>({} as MesWmBatchRespVO)
+const formData = ref<Partial<MesWmBatchRespVO>>({})
 
 /** 打开弹窗 */
 async function open(id: number) {

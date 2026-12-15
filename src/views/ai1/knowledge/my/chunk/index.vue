@@ -3,6 +3,7 @@
 import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
 
 import { getIntDictOptions } from '@/utils/dict'
+import { parseId } from '@/utils'
 import {
   deleteKnowledgeChunk,
   getKnowledgeChunkPage,
@@ -102,14 +103,15 @@ function handleBack() {
 /** 初始化 */
 onMounted(async () => {
   // 如果文档 ID 不存在，显示错误提示并返回
-  if (!route.query.documentId) {
+  const documentId = parseId(route.query.documentId)
+  if (!documentId) {
     message.error('文档 ID 不存在，无法查看分段列表')
     await router.push({ name: 'AiKnowledgeDocument' })
     return
   }
   // 读取路由参数：chunkId 来自召回测试等页面，用于定位到该分段
-  queryParams.documentId = Number(route.query.documentId)
-  queryParams.id = route.query.chunkId ? Number(route.query.chunkId) : undefined
+  queryParams.documentId = documentId
+  queryParams.id = parseId(route.query.chunkId)
   // 获得所属文档：用于展示文档名称、返回文档列表
   try {
     const document = await getKnowledgeDocument(queryParams.documentId)

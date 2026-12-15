@@ -6,7 +6,7 @@ import { formatDateTime } from '@/utils/date'
 defineOptions({ name: 'SystemOperateLogDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref({} as OperateLogRespVO) // 直接使用列表行数据
+const detailData = ref<Partial<OperateLogRespVO>>({}) // 直接使用列表行数据
 
 /** 打开弹窗 */
 function open(row: OperateLogRespVO) {

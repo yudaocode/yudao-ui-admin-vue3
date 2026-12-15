@@ -37,7 +37,7 @@ const { delView } = useTagsViewStore()
 const id = ref<number>() // 支付单号
 const returnUrl = ref<string | undefined>(undefined) // 支付完的回调地址
 const loading = ref(false)
-const payOrder = ref<PayOrderRespVO>({} as PayOrderRespVO)
+const payOrder = ref<Partial<PayOrderRespVO>>({})
 const channelsAlipay = [
   {
     name: '支付宝 PC 网站支付',

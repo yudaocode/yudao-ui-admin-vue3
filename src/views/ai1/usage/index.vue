@@ -3,6 +3,7 @@
 import type { AiUsageReqVO } from '@/api/ai1/usage'
 
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
+import { parseId } from '@/utils'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum } from '@/utils/constants'
@@ -60,7 +61,7 @@ function handleReset() {
 /** 初始化：默认近 7 天；支持路由参数 agentId 预选 Agent */
 onMounted(() => {
   queryParams.beginTime = getDefaultTimes()
-  const agentId = Number(route.query.agentId)
+  const agentId = parseId(route.query.agentId)
   if (agentId) {
     queryParams.agentId = agentId
   }

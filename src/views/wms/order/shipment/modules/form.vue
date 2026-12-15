@@ -29,7 +29,9 @@ import {
   generateOrderNo
 } from '@/views/wms/utils'
 
-type ShipmentOrderFormDetail = WmsShipmentOrderDetailRespVO & { availableQuantity?: number }
+type ShipmentOrderFormDetail = Partial<WmsShipmentOrderDetailRespVO> & {
+  availableQuantity?: number
+}
 type ShipmentOrderFormData = Omit<Partial<WmsShipmentOrderRespVO>, 'details'> & {
   details?: ShipmentOrderFormDetail[]
 }
@@ -115,7 +117,7 @@ function buildDetail(inventory: InventorySelectRow): ShipmentOrderFormDetail {
     availableQuantity: inventory.availableQuantity,
     price: undefined,
     totalPrice: undefined
-  } as unknown as ShipmentOrderFormDetail
+  }
 }
 
 /** 补全明细的金额 */
@@ -172,7 +174,7 @@ function handleWarehouseChange() {
 }
 
 /** 明细数量变化 */
-function handleDetailQuantityChange(detail: WmsShipmentOrderDetailRespVO) {
+function handleDetailQuantityChange(detail: ShipmentOrderFormDetail) {
   if (detail.price !== undefined && detail.price !== null) {
     detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
     return
@@ -181,12 +183,12 @@ function handleDetailQuantityChange(detail: WmsShipmentOrderDetailRespVO) {
 }
 
 /** 明细单价变化 */
-function handleDetailPriceChange(detail: WmsShipmentOrderDetailRespVO) {
+function handleDetailPriceChange(detail: ShipmentOrderFormDetail) {
   detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
 }
 
 /** 明细金额变化 */
-function handleDetailTotalPriceChange(detail: WmsShipmentOrderDetailRespVO) {
+function handleDetailTotalPriceChange(detail: ShipmentOrderFormDetail) {
   detail.price = dividePrice(detail.totalPrice, detail.quantity)
 }
 

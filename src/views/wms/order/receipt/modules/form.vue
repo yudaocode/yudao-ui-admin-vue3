@@ -28,9 +28,8 @@ import {
   generateOrderNo
 } from '@/views/wms/utils'
 
-type ReceiptOrderFormDetail = WmsReceiptOrderDetailRespVO
 type ReceiptOrderFormData = Omit<Partial<WmsReceiptOrderRespVO>, 'details'> & {
-  details?: ReceiptOrderFormDetail[]
+  details?: Partial<WmsReceiptOrderDetailRespVO>[]
 }
 
 defineOptions({ name: 'WmsReceiptOrderForm' })
@@ -98,7 +97,7 @@ async function open(id?: number) {
 }
 
 /** 构建入库明细 */
-function buildDetail(sku: WmsItemSkuRespVO): ReceiptOrderFormDetail {
+function buildDetail(sku: WmsItemSkuRespVO): Partial<WmsReceiptOrderDetailRespVO> {
   return {
     id: undefined,
     itemId: sku.itemId,
@@ -111,7 +110,7 @@ function buildDetail(sku: WmsItemSkuRespVO): ReceiptOrderFormDetail {
     quantity: undefined,
     price: undefined,
     totalPrice: undefined
-  } as unknown as ReceiptOrderFormDetail
+  }
 }
 
 /** 补全明细的金额 */
@@ -156,7 +155,7 @@ function handleRemoveDetail(index: number) {
 }
 
 /** 明细数量变化 */
-function handleDetailQuantityChange(detail: WmsReceiptOrderDetailRespVO) {
+function handleDetailQuantityChange(detail: Partial<WmsReceiptOrderDetailRespVO>) {
   if (detail.price !== undefined && detail.price !== null) {
     detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
     return
@@ -165,12 +164,12 @@ function handleDetailQuantityChange(detail: WmsReceiptOrderDetailRespVO) {
 }
 
 /** 明细单价变化 */
-function handleDetailPriceChange(detail: WmsReceiptOrderDetailRespVO) {
+function handleDetailPriceChange(detail: Partial<WmsReceiptOrderDetailRespVO>) {
   detail.totalPrice = multiplyPrice(detail.quantity, detail.price)
 }
 
 /** 明细金额变化 */
-function handleDetailTotalPriceChange(detail: WmsReceiptOrderDetailRespVO) {
+function handleDetailTotalPriceChange(detail: Partial<WmsReceiptOrderDetailRespVO>) {
   detail.price = dividePrice(detail.totalPrice, detail.quantity)
 }
 

@@ -228,6 +228,7 @@ async function handleDelete(ids: number[]) {
 
 /** 初始化 */
 onMounted(() => {
+  if (!employeeId) return
   Promise.all([getList(), getPlanList()])
 })
 </script>

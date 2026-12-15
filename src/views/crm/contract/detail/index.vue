@@ -5,6 +5,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 
 import { getContract } from '@/api/crm/contract'
 import { getOperateLogPage } from '@/api/crm/operate-log'
+import { parseId } from '@/utils'
 import { BizTypeEnum } from '@/utils/constants'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -80,13 +81,13 @@ function handleClose() {
 
 /** 初始化 */
 onMounted(async () => {
-  const id = props.id || route.params.id
+  const id = parseId(props.id || route.params.id)
   if (!id) {
     message.warning('参数错误，合同不能为空！')
     handleClose()
     return
   }
-  contractId.value = id as unknown as number
+  contractId.value = id
   await getDetail()
 })
 </script>

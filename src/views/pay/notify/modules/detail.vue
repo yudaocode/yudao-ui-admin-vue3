@@ -9,9 +9,9 @@ defineOptions({ name: 'PayNotifyDetail' })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref<PayNotifyTaskDetailRespVO>({
+const detailData = ref<Partial<PayNotifyTaskDetailRespVO>>({
   logs: []
-} as unknown as PayNotifyTaskDetailRespVO)
+})
 
 /** 打开弹窗 */
 async function open(id: number) {

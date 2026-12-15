@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/portrait'
 
 import { getCustomerLevel } from '@/api/crm/statistics/portrait'
-import { formatRatioAsPercent, getSumValue, isEmpty } from '@/utils'
+import { formatRatioAsPercent, getSumValue } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 
@@ -16,7 +16,12 @@ defineOptions({ name: 'PortraitCustomerLevel' })
 const props = defineProps<{ queryParams: CrmStatisticsPortraitReqVO }>()
 
 const loading = ref(false)
-const list = ref<CrmStatisticCustomerLevelRespVO[]>([])
+const list = ref<
+  (CrmStatisticCustomerLevelRespVO & {
+    levelPortion: number | string // 级别占比
+    dealPortion: number | string // 成交占比
+  })[]
+>([])
 
 const echartsOption = reactive<EChartsOption>({
   title: {
@@ -137,8 +142,7 @@ async function loadData() {
       })
     }
     // 3. 计算比例
-    calculateProportion(levelList)
-    list.value = levelList
+    list.value = calculateProportion(levelList)
   } finally {
     loading.value = false
   }
@@ -146,21 +150,14 @@ async function loadData() {
 
 /** 计算比例 */
 function calculateProportion(levelList: CrmStatisticCustomerLevelRespVO[]) {
-  if (isEmpty(levelList)) {
-    return
-  }
-  // 这里类型丢失了所以重新搞个变量
-  const list = levelList as unknown as (CrmStatisticCustomerLevelRespVO & {
-    levelPortion?: number | string
-    dealPortion?: number | string
-  })[]
-  const sumCustomerCount = getSumValue(list.map((item) => item.customerCount))
-  const sumDealCount = getSumValue(list.map((item) => item.dealCount))
-  list.forEach((item) => {
-    item.levelPortion =
-      item.customerCount === 0 ? 0 : formatRatioAsPercent(item.customerCount, sumCustomerCount)
-    item.dealPortion = item.dealCount === 0 ? 0 : formatRatioAsPercent(item.dealCount, sumDealCount)
-  })
+  const sumCustomerCount = getSumValue(levelList.map((item) => item.customerCount))
+  const sumDealCount = getSumValue(levelList.map((item) => item.dealCount))
+  return levelList.map((item) => ({
+    ...item,
+    levelPortion:
+      item.customerCount === 0 ? 0 : formatRatioAsPercent(item.customerCount, sumCustomerCount),
+    dealPortion: item.dealCount === 0 ? 0 : formatRatioAsPercent(item.dealCount, sumDealCount)
+  }))
 }
 
 /** 初始化 */

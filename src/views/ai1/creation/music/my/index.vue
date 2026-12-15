@@ -4,6 +4,7 @@ import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { concatMusic, deleteMusicMy, getMusicMyPage } from '@/api/ai1/creation/music'
 import { isAiMusicRunning } from '@/utils/constants'
+import { parseId } from '@/utils'
 import { getMusicTitle } from '@/views/ai1/utils'
 
 import MusicCreatePanel from './modules/create-panel.vue'
@@ -138,7 +139,7 @@ function stopPolling() {
 onMounted(() => {
   getMyList()
   startPolling()
-  const id = Number(route.query.id)
+  const id = parseId(route.query.id)
   if (id) {
     detailRef.value?.open(id)
   }

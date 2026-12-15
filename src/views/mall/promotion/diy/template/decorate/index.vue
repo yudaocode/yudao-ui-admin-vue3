@@ -36,7 +36,7 @@ const templateItems = reactive([
 ])
 
 const formLoading = ref(false)
-const formData = ref<DiyTemplatePropertyRespVO>()
+const formData = ref<Partial<DiyTemplatePropertyRespVO>>()
 const formRef = ref()
 const currentFormData = ref<DiyTemplatePropertyRespVO | DiyPagePropertyRespVO>({
   property: ''
@@ -86,7 +86,7 @@ function handleTemplateItemChange(val: number) {
   libs.value = PAGE_LIBS
   currentFormData.value = (
     isEmpty(data)
-      ? formData.value!.pages.find(
+      ? formData.value!.pages?.find(
           (page: DiyPagePropertyRespVO) => page.name === templateItems[val].name
         )
       : data
@@ -131,13 +131,11 @@ function resetForm() {
   formData.value = {
     id: undefined,
     name: '',
-    used: false,
-    usedTime: undefined,
     remark: '',
     previewPicUrls: [],
     property: '',
     pages: []
-  } as unknown as DiyTemplatePropertyRespVO
+  }
   formRef.value?.resetFields()
 }
 

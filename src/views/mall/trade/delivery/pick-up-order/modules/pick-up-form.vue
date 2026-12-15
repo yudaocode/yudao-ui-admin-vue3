@@ -23,7 +23,7 @@ const formData = ref({
   pickUpVerifyCode: '' // 核销码
 })
 const formRef = ref<FormInstance>()
-const orderDetails = ref<TradeOrderDetailRespVO>({} as TradeOrderDetailRespVO)
+const orderDetails = ref<Partial<TradeOrderDetailRespVO>>({})
 
 /** 打开弹窗：传入核销码时直接查询订单，否则显示核销码输入框 */
 async function open(pickUpVerifyCode?: string) {

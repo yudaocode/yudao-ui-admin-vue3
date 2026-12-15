@@ -10,7 +10,7 @@ defineOptions({ name: 'PayRefundDetail' })
 
 const dialogVisible = ref(false)
 const detailLoading = ref(false)
-const detailData = ref<PayRefundDetailsRespVO>({} as PayRefundDetailsRespVO)
+const detailData = ref<Partial<PayRefundDetailsRespVO>>({})
 
 /** 打开弹窗 */
 async function open(id: number) {

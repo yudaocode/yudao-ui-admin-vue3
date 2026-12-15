@@ -35,10 +35,10 @@ const { delView } = useTagsViewStore()
 const { push, currentRoute } = useRouter()
 
 const id = parseId(params.id || props.id)
-const detailData = ref<TradeOrderDetailRespVO>({
+const detailData = ref<Partial<TradeOrderDetailRespVO>>({
   items: [],
   logs: []
-} as unknown as TradeOrderDetailRespVO) // 订单详情
+}) // 订单详情
 const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
 const expressTrackList = ref<Array<{ time?: Date | string; content?: string }>>([])
 const pickUpStore = ref<DeliveryPickUpStoreRespVO>()
@@ -76,24 +76,38 @@ async function getDetail() {
   }
 }
 
+/** 订单详情是否已加载，未加载时不打开操作弹窗 */
+// TODO @AI：感觉这个不太合理，类似这种，应该 id 不存在的时候，disabled 下更合理噢；写到 agents md 里，其它类似也处理下；包括 admin uniapp、vue3、vben
+function isDetailLoaded(data: Partial<TradeOrderDetailRespVO>): data is TradeOrderDetailRespVO {
+  return data.id !== undefined
+}
+
 /** 商家备注 */
 function remark() {
-  updateRemarkForm.value?.open(detailData.value)
+  if (isDetailLoaded(detailData.value)) {
+    updateRemarkForm.value?.open(detailData.value)
+  }
 }
 
 /** 订单发货 */
 function delivery() {
-  deliveryFormRef.value?.open(detailData.value)
+  if (isDetailLoaded(detailData.value)) {
+    deliveryFormRef.value?.open(detailData.value)
+  }
 }
 
 /** 修改收货地址 */
 function updateAddress() {
-  updateAddressFormRef.value?.open(detailData.value)
+  if (isDetailLoaded(detailData.value)) {
+    updateAddressFormRef.value?.open(detailData.value)
+  }
 }
 
 /** 订单调价 */
 function updatePrice() {
-  updatePriceFormRef.value?.open(detailData.value)
+  if (isDetailLoaded(detailData.value)) {
+    updatePriceFormRef.value?.open(detailData.value)
+  }
 }
 
 /** 核销 */

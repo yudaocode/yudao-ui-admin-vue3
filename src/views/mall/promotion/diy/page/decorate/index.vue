@@ -19,7 +19,7 @@ const { delView } = useTagsViewStore()
 const route = useRoute()
 const reload = inject<() => void>('reload') // 布局提供的无感刷新
 
-const formData = ref<DiyPagePropertyRespVO>()
+const formData = ref<Partial<DiyPagePropertyRespVO>>()
 const formRef = ref()
 
 /** 加载装修页面详情 */
@@ -55,7 +55,7 @@ function resetForm() {
     remark: '',
     previewPicUrls: [],
     property: ''
-  } as unknown as DiyPagePropertyRespVO
+  }
   formRef.value?.resetFields()
 }
 

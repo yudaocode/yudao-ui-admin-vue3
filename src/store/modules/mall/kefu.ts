@@ -71,7 +71,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
           return a.adminPinned ? -1 : 1
         }
         // 按照最后消息时间排序，最近的会在前面
-        return (b.lastMessageTime as unknown as number) - (a.lastMessageTime as unknown as number)
+        return Number(b.lastMessageTime) - Number(a.lastMessageTime)
       })
     }
   }

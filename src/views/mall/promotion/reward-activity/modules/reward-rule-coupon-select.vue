@@ -7,7 +7,7 @@ import { useVModel } from '@vueuse/core'
 
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { DICT_TYPE, CouponTemplateTakeTypeEnum } from '@/utils/constants'
-import { isEmpty } from '@/utils'
+import { isEmpty, parseId } from '@/utils'
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 import { discountFormat } from '@/views/mall/utils'
 
@@ -56,8 +56,11 @@ async function initGiveCouponList() {
   if (isEmpty(rewardRule.value) || isEmpty(rewardRule.value.giveCouponTemplateCounts)) {
     return
   }
-  const tempLateIds = Object.keys(rewardRule.value.giveCouponTemplateCounts!)
-  const data = await getCouponTemplateList(tempLateIds as unknown as number[])
+  const templateIds = Object.keys(rewardRule.value.giveCouponTemplateCounts!)
+    .map((id) => parseId(id))
+    .filter((id) => id !== undefined)
+  if (!templateIds.length) return
+  const data = await getCouponTemplateList(templateIds)
   if (!data) {
     return
   }

@@ -9,7 +9,7 @@ import {
   getSimpleDataSetList,
   testDataSet
 } from '@/api/report/ajreport/data-set'
-import { uniqueByField } from '@/utils'
+import { parseId, uniqueByField } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import PropertyPanel from './modules/property-panel.vue'
 import {
@@ -374,7 +374,7 @@ const loadTemplate = async () => {
     errorMessage.value = '没有打印模板设计权限，不能打开设计器'
     return
   }
-  const id = Number(route.query.id)
+  const id = parseId(route.query.id)
   if (!id) {
     errorMessage.value = '缺少模板编号'
     return

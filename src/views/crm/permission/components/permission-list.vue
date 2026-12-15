@@ -87,7 +87,7 @@ async function handleDelete() {
   }
   await message.delConfirm()
   // 发起删除
-  const ids = multipleSelection.value?.map((item) => item.id) as unknown as number[]
+  const ids = multipleSelection.value.map((item) => item.id)
   await deletePermissionList(ids)
   message.success('移除团队成员成功！')
   await handleRefresh()

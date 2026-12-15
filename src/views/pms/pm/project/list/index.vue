@@ -21,6 +21,7 @@ import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/proje
 import { getProjectGroupList, moveProjectToGroup } from '@/api/pms/pm/project/group'
 import { exitProject } from '@/api/pms/pm/project/member'
 import { Echart } from '@/components/echart'
+import { parseId } from '@/utils'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import {
@@ -259,7 +260,10 @@ async function handleProjectCommand(command: string, project: PmsProjectRespVO) 
     return
   }
   if (command.startsWith('group:')) {
-    await handleMoveGroup(project.id, command.substring('group:'.length) as unknown as number)
+    const groupId = parseId(command.substring('group:'.length))
+    if (groupId !== undefined) {
+      await handleMoveGroup(project.id, groupId)
+    }
     return
   }
   try {

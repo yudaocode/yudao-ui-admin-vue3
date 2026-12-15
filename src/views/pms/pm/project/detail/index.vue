@@ -56,9 +56,11 @@ const generalTabs: ProjectDetailTab[] = ['overview', 'task', 'gantt']
 
 /** 加载项目详情 */
 async function loadProject() {
+  const id = parseId(route.params.id)
+  if (!id) return
   loading.value = true
   try {
-    project.value = await getProject(parseId(route.params.id) as number)
+    project.value = await getProject(id)
     initActiveTab()
   } finally {
     loading.value = false

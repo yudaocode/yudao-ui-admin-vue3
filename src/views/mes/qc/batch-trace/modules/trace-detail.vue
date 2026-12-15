@@ -7,7 +7,7 @@ import BatchTraceDetailList from './trace-list.vue'
 defineOptions({ name: 'BatchTraceDetail' })
 
 const dialogVisible = ref(false)
-const detailData = ref<MesWmBatchRespVO>({} as MesWmBatchRespVO)
+const detailData = ref<Partial<MesWmBatchRespVO>>({})
 
 /** 打开弹窗 */
 async function open(data: MesWmBatchRespVO) {
