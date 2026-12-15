@@ -18,15 +18,10 @@ import {
 import { getWorkItem, updateWorkItem, updateWorkItemStatus } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
-import {
-  getIterationStatusName,
-  getPriorityName,
-  PmsWorkbenchTab,
-  PmsWorkbenchTabOptions
-} from '@/views/pms/pm/utils'
+import { PmsWorkbenchTab, PmsWorkbenchTabOptions } from '@/views/pms/pm/utils'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
 
 import ProjectSelect from './modules/project-select.vue'
@@ -420,9 +415,11 @@ onBeforeUnmount(() => {
             link
             @click="startQuickEdit(scope.row, 'priority')"
           >
-            {{ getPriorityName(scope.row.priority) }}
+            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority) }}
           </el-button>
-          <span v-else>{{ getPriorityName(scope.row.priority) }}</span>
+          <span v-else>{{
+            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority)
+          }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="状态" width="140">
@@ -478,7 +475,7 @@ onBeforeUnmount(() => {
           >
             {{ scope.row.assigneeUserName || '未分配' }}
           </el-button>
-          <span v-else>{{ scope.row.assigneeUserName || '-' }}</span>
+          <span v-else>{{ scope.row.assigneeUserName }}</span>
         </template>
       </el-table-column>
       <el-table-column label="创建人" min-width="120" prop="creatorUserName" />
@@ -504,7 +501,7 @@ onBeforeUnmount(() => {
           >
             {{ formatDateTime(scope.row.endTime) || '未设置' }}
           </el-button>
-          <span v-else>{{ formatDateTime(scope.row.endTime) || '-' }}</span>
+          <span v-else>{{ formatDateTime(scope.row.endTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="创建日期" width="180">
@@ -523,7 +520,9 @@ onBeforeUnmount(() => {
         </template>
       </el-table-column>
       <el-table-column align="center" label="状态" width="120">
-        <template #default="scope">{{ getIterationStatusName(scope.row.status) }}</template>
+        <template #default="scope">{{
+          getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, scope.row.status)
+        }}</template>
       </el-table-column>
       <el-table-column label="所属项目" min-width="180" prop="projectName" />
       <el-table-column align="center" label="开始日期" width="180">

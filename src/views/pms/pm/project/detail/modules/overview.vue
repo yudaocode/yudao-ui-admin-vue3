@@ -12,13 +12,9 @@ import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
 import { useUserStore } from '@/store/modules/user'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
-import { PmsIterationStatus, PmsProjectType } from '@/utils/constants'
-import {
-  formatProjectCompletionRate,
-  getIterationStatusName,
-  getIterationStatusTagType,
-  getWorkItemTypeName
-} from '@/views/pms/pm/utils'
+import { DICT_TYPE, PmsIterationStatus, PmsProjectType } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatProjectCompletionRate, getIterationStatusTagType } from '@/views/pms/pm/utils'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
 
 defineOptions({ name: 'PmsProjectOverview' })
@@ -164,10 +160,10 @@ onMounted(() => {
         <div class="min-h-178px rounded-4px bg-[var(--el-fill-color-light)] p-18px">
           <div class="flex items-center gap-12px">
             <el-avatar :size="40">
-              {{ latestAnnouncement.creatorUserName?.slice(0, 1) || '-' }}
+              {{ latestAnnouncement.creatorUserName?.slice(0, 1) }}
             </el-avatar>
             <div>
-              <div class="font-600">{{ latestAnnouncement.creatorUserName || '-' }}</div>
+              <div class="font-600">{{ latestAnnouncement.creatorUserName }}</div>
               <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
                 发布于 {{ formatDateTime(latestAnnouncement.createTime) }}
               </div>
@@ -207,15 +203,15 @@ onMounted(() => {
           <div class="flex items-center justify-between gap-8px">
             <span class="truncate font-500">{{ iteration.name }}</span>
             <el-tag :type="getIterationStatusTagType(iteration.status)" size="small">
-              {{ getIterationStatusName(iteration.status) }}
+              {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
             </el-tag>
           </div>
           <div
             class="mt-6px flex items-center gap-10px text-12px text-[var(--el-text-color-secondary)]"
           >
             <span>
-              {{ formatDate(iteration.startTime, 'YYYY-MM-DD') || '--' }} 至
-              {{ formatDate(iteration.endTime, 'YYYY-MM-DD') || '--' }}
+              {{ formatDate(iteration.startTime, 'YYYY-MM-DD') }} 至
+              {{ formatDate(iteration.endTime, 'YYYY-MM-DD') }}
             </span>
             <span v-if="iteration.progress !== undefined">完成 {{ iteration.progress }}%</span>
           </div>
@@ -286,7 +282,7 @@ onMounted(() => {
         <div class="min-w-0 flex-1">
           <div class="truncate">{{ item.name }}</div>
           <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
-            #{{ item.serialNumber }} · {{ getWorkItemTypeName(item.type) }}
+            #{{ item.serialNumber }} · {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
           </div>
         </div>
         <el-progress :percentage="item.progress" :show-text="false" :stroke-width="6" />

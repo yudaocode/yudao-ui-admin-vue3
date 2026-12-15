@@ -78,7 +78,7 @@ function startReply(
 ) {
   replyMainId.value = mainComment.id
   replyUserId.value = targetComment.userId
-  replyUserName.value = targetComment.userName || '-'
+  replyUserName.value = targetComment.userName ?? ''
   replyContent.value = ''
 }
 
@@ -201,7 +201,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
       </el-avatar>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-10px">
-          <span class="font-500">{{ comment.userName || '-' }}</span>
+          <span class="font-500">{{ comment.userName }}</span>
           <span class="text-12px text-[var(--el-text-color-secondary)]">
             {{ formatDateTime(comment.createTime) }}
           </span>
@@ -259,7 +259,7 @@ watch(() => props.workItemId, loadCommentList, { immediate: true })
           </el-avatar>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-10px">
-              <span class="font-500">{{ reply.userName || '-' }}</span>
+              <span class="font-500">{{ reply.userName }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">
                 {{ formatDateTime(reply.createTime) }}
               </span>

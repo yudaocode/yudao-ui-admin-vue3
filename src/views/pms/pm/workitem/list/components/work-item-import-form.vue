@@ -4,8 +4,8 @@ import type { PmsWorkItemImportRespVO } from '@/api/pms/pm/workitem'
 import { getWorkItemImportTemplate } from '@/api/pms/pm/workitem'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import download from '@/utils/download'
-import { PmsWorkItemType } from '@/utils/constants'
-import { getWorkItemTypeName } from '@/views/pms/pm/utils'
+import { DICT_TYPE, PmsWorkItemType } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 
 defineOptions({ name: 'PmsWorkItemImportForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -26,7 +26,9 @@ const uploadHeaders = ref()
 const files = ref([])
 const projectId = ref(0)
 const workItemType = ref<number>(PmsWorkItemType.TASK)
-const workItemTypeName = computed(() => getWorkItemTypeName(workItemType.value))
+const workItemTypeName = computed(() =>
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItemType.value)
+)
 const importUrl = computed(
   () =>
     import.meta.env.VITE_BASE_URL +

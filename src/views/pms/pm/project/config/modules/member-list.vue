@@ -4,7 +4,8 @@ import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
 
 import { deleteProjectMember, getProjectMemberList } from '@/api/pms/pm/project/member'
-import { formatProjectMemberLevel } from '@/views/pms/pm/utils'
+import { getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
 
 import ProjectMemberForm from './member-form.vue'
 
@@ -79,7 +80,7 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column label="项目级别" min-width="160">
         <template #default="scope">
-          {{ formatProjectMemberLevel(scope.row.level) }}
+          {{ getDictLabel(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL, scope.row.level) }}
         </template>
       </el-table-column>
       <el-table-column

@@ -6,8 +6,9 @@ import type { PmsIterationPageReqVO, PmsIterationRespVO } from '@/api/pms/pm/ite
 import { completeIteration, deleteIteration, getIterationPage } from '@/api/pms/pm/iteration'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import { PmsIterationStatus } from '@/utils/constants'
-import { getIterationStatusName, getIterationStatusTagType } from '@/views/pms/pm/utils'
+import { DICT_TYPE, PmsIterationStatus } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { getIterationStatusTagType } from '@/views/pms/pm/utils'
 
 import IterationForm from './iteration-form.vue'
 import IterationStartForm from './iteration-start-form.vue'
@@ -242,7 +243,7 @@ defineExpose({ refresh: handleRefresh })
     <el-table-column align="center" label="状态" width="100">
       <template #default="scope">
         <el-tag :type="getIterationStatusTagType(scope.row.status)">
-          {{ getIterationStatusName(scope.row.status) }}
+          {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, scope.row.status) }}
         </el-tag>
       </template>
     </el-table-column>

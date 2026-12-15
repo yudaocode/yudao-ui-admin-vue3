@@ -22,16 +22,12 @@ import {
   PmsWorkItemStatusType,
   PmsWorkItemType
 } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { parseId, getAllPageItems } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
-import {
-  getIterationStatusName,
-  getIterationStatusTagType,
-  PmsIterationOverviewCardOptions
-} from '@/views/pms/pm/utils'
+import { getIterationStatusTagType, PmsIterationOverviewCardOptions } from '@/views/pms/pm/utils'
 import { WorkItemAllList, WorkItemList } from '@/views/pms/pm/workitem/list/components'
 
 defineOptions({ name: 'PmsIterationDetail' })
@@ -282,7 +278,7 @@ onMounted(async () => {
               {{ iteration?.name || '迭代详情' }}
             </h2>
             <el-tag v-if="iteration" :type="getIterationStatusTagType(iteration.status)">
-              {{ getIterationStatusName(iteration.status) }}
+              {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
             </el-tag>
           </div>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
@@ -356,16 +352,16 @@ onMounted(async () => {
               <el-card header="迭代信息" shadow="never">
                 <el-descriptions :column="2" border>
                   <el-descriptions-item label="状态">
-                    {{ getIterationStatusName(iteration?.status) }}
+                    {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration?.status) }}
                   </el-descriptions-item>
                   <el-descriptions-item label="负责人">
                     {{ iteration?.ownerUserName || '未设置' }}
                   </el-descriptions-item>
                   <el-descriptions-item label="开始时间">
-                    {{ formatDate(iteration?.startTime, 'YYYY-MM-DD') || '--' }}
+                    {{ formatDate(iteration?.startTime, 'YYYY-MM-DD') }}
                   </el-descriptions-item>
                   <el-descriptions-item label="结束时间">
-                    {{ formatDate(iteration?.endTime, 'YYYY-MM-DD') || '--' }}
+                    {{ formatDate(iteration?.endTime, 'YYYY-MM-DD') }}
                   </el-descriptions-item>
                   <el-descriptions-item label="迭代目标" :span="2">
                     {{ iteration?.target || '未设置' }}

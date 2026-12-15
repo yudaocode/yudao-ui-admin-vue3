@@ -16,16 +16,11 @@ import {
   PmsWorkItemLifecycleStatus,
   PmsWorkItemType
 } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { getFileNameFromUrl } from '@/utils/file'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import {
-  getPriorityName,
-  getWorkItemDefectTypeName,
-  getWorkItemStatusTagType,
-  getWorkItemTypeName
-} from '@/views/pms/pm/utils'
+import { formatWorkHours, getWorkItemStatusTagType } from '@/views/pms/pm/utils'
 
 import { IterationSelect } from '../../../iteration/components'
 import { ProjectMemberSelect } from '../../../project/components'
@@ -62,7 +57,9 @@ const activeTab = ref('comment')
 const expandedPanels = ref(['basic'])
 const workItemFormRef = ref<InstanceType<typeof WorkItemForm>>()
 const workItemActivityRef = ref<InstanceType<typeof WorkItemActivity>>()
-const workItemTypeName = computed(() => getWorkItemTypeName(workItem.value?.type || 0))
+const workItemTypeName = computed(() =>
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItem.value?.type || 0)
+)
 const canUpdate = computed(() => editable.value && checkPermi(['pms:pm:work-item:update'])) // 可编辑且有更新权限时允许更新工作项
 const inlineEditingField = ref<InlineEditField>()
 
@@ -434,13 +431,13 @@ defineExpose({ open })
                     link
                     @click="startInlineEditing('priority')"
                   >
-                    {{ getPriorityName(workItem?.priority) }}
+                    {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, workItem?.priority) }}
                   </el-button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
                   >
-                    {{ getPriorityName(workItem?.priority) }}
+                    {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, workItem?.priority) }}
                   </strong>
                 </div>
                 <div
@@ -513,7 +510,7 @@ defineExpose({ open })
                 >
                   <span class="text-[var(--el-text-color-secondary)]">缺陷类型</span>
                   <strong class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]">
-                    {{ getWorkItemDefectTypeName(workItem.defectType) }}
+                    {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE, workItem.defectType) }}
                   </strong>
                 </div>
                 <div
@@ -564,13 +561,13 @@ defineExpose({ open })
                     link
                     @click="startInlineEditing('estimatedHours')"
                   >
-                    {{ workItem?.estimatedHours == null ? '-' : `${workItem.estimatedHours} 小时` }}
+                    {{ formatWorkHours(workItem?.estimatedHours) || '未设置' }}
                   </el-button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
                   >
-                    {{ workItem?.estimatedHours == null ? '-' : `${workItem.estimatedHours} 小时` }}
+                    {{ formatWorkHours(workItem?.estimatedHours) }}
                   </strong>
                 </div>
                 <div
@@ -595,13 +592,13 @@ defineExpose({ open })
                     link
                     @click="startInlineEditing('startTime')"
                   >
-                    {{ formatDateTime(workItem?.startTime) || '-' }}
+                    {{ formatDateTime(workItem?.startTime) || '未设置' }}
                   </el-button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
                   >
-                    {{ formatDateTime(workItem?.startTime) || '-' }}
+                    {{ formatDateTime(workItem?.startTime) }}
                   </strong>
                 </div>
                 <div
@@ -626,13 +623,13 @@ defineExpose({ open })
                     link
                     @click="startInlineEditing('endTime')"
                   >
-                    {{ formatDateTime(workItem?.endTime) || '-' }}
+                    {{ formatDateTime(workItem?.endTime) || '未设置' }}
                   </el-button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]"
                   >
-                    {{ formatDateTime(workItem?.endTime) || '-' }}
+                    {{ formatDateTime(workItem?.endTime) }}
                   </strong>
                 </div>
                 <div
@@ -640,7 +637,7 @@ defineExpose({ open })
                 >
                   <span class="text-[var(--el-text-color-secondary)]">创建时间</span>
                   <strong class="min-w-0 truncate font-500 text-[var(--el-text-color-regular)]">
-                    {{ formatDateTime(workItem?.createTime) || '-' }}
+                    {{ formatDateTime(workItem?.createTime) }}
                   </strong>
                 </div>
               </div>

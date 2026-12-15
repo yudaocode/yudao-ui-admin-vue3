@@ -26,7 +26,7 @@ import {
   PmsWorkItemLifecycleStatus,
   PmsWorkItemStatusType
 } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { parseId, getAllPageItems } from '@/utils'
@@ -35,10 +35,8 @@ import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
 import {
   getPriorityColor,
-  getPriorityName,
   getPriorityTagType,
-  getWorkItemStatusTagType,
-  getWorkItemTypeName
+  getWorkItemStatusTagType
 } from '@/views/pms/pm/utils'
 import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
 
@@ -104,7 +102,7 @@ const formRef = ref<InstanceType<typeof WorkItemForm>>()
 const detailRef = ref<InstanceType<typeof WorkItemDetail>>()
 const statusListRef = ref<InstanceType<typeof WorkItemStatusList>>()
 const importFormRef = ref<InstanceType<typeof WorkItemImportForm>>()
-const workItemTypeName = computed(() => getWorkItemTypeName(props.type))
+const workItemTypeName = computed(() => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, props.type))
 const normalizedSearchKeyword = computed(() => searchKeyword.value.trim().toLowerCase())
 const filteredWorkItemList = computed(() =>
   normalizedSearchKeyword.value
@@ -604,7 +602,7 @@ defineExpose({ refresh: handleRefresh })
       <el-table-column align="center" label="优先级" width="90">
         <template #default="scope">
           <el-tag :type="getPriorityTagType(scope.row.priority)">
-            {{ getPriorityName(scope.row.priority) }}
+            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority) }}
           </el-tag>
         </template>
       </el-table-column>
@@ -779,7 +777,7 @@ defineExpose({ refresh: handleRefresh })
                     :style="{ color: getPriorityColor(element.priority) }"
                   >
                     <span class="h-8px w-8px rounded-full bg-current"></span>
-                    {{ getPriorityName(element.priority) }}
+                    {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, element.priority) }}
                   </span>
                   <el-tag :type="getWorkItemStatusTagType(element.status)" size="small">
                     {{ element.statusName }}

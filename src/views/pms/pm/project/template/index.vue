@@ -9,9 +9,8 @@ import type {
 
 import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/project/template'
 import { DICT_TYPE, PmsProjectType } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { formatProjectType, getWorkItemTypeName } from '@/views/pms/pm/utils'
 
 import ProjectTemplateForm from './modules/form.vue'
 
@@ -140,12 +139,14 @@ onMounted(handleRefresh)
     <el-table v-loading="loading" :data="list">
       <el-table-column align="center" label="模板名称" min-width="180" prop="name" />
       <el-table-column align="center" label="项目类型" prop="projectType" width="140">
-        <template #default="scope">{{ formatProjectType(scope.row.projectType) }}</template>
+        <template #default="scope">{{
+          getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, scope.row.projectType)
+        }}</template>
       </el-table-column>
       <el-table-column align="center" label="事项类型" min-width="180">
         <template #default="scope">
           <el-tag v-for="type in scope.row.itemTypes" :key="type" class="mr-4px" effect="plain">
-            {{ getWorkItemTypeName(type) }}
+            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) }}
           </el-tag>
         </template>
       </el-table-column>

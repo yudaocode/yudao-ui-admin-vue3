@@ -24,15 +24,16 @@ import { Echart } from '@/components/echart'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import {
+  DICT_TYPE,
   PmsProjectGroupType,
   PmsProjectSceneType,
   PmsProjectSortType,
   PmsProjectStatus,
   PmsProjectType
 } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import {
   formatProjectCompletionRate,
-  formatProjectType,
   formatProjectTypeShort,
   formatProjectWorkItemCounts
 } from '@/views/pms/pm/utils'
@@ -348,7 +349,10 @@ watch(
             {{ project.name }}
           </div>
           <div class="mt-4px truncate text-12px text-[var(--el-text-color-secondary)]">
-            {{ project.description || `${formatProjectType(project.type)} · 暂无项目描述` }}
+            {{
+              project.description ||
+              `${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type)} · 暂无项目描述`
+            }}
           </div>
           <el-progress
             class="mt-10px"
@@ -541,7 +545,6 @@ watch(
           <el-tag v-if="scope.row.endTime" effect="plain" type="info">
             {{ formatDate(scope.row.endTime, 'M月D日截止') }}
           </el-tag>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -552,7 +555,7 @@ watch(
         width="170"
       />
       <el-table-column label="管理员" min-width="140">
-        <template #default="scope">{{ scope.row.adminNames.join('、') || '-' }}</template>
+        <template #default="scope">{{ scope.row.adminNames.join('、') }}</template>
       </el-table-column>
       <el-table-column
         v-if="queryParams.sceneType !== PmsProjectSceneType.ALL"

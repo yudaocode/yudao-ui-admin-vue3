@@ -140,7 +140,7 @@ onMounted(() => {
           width="120"
         >
           <template #default="scope">
-            {{ scope.row.fileSize == null ? '-' : formatKnowledgeFileSize(scope.row.fileSize) }}
+            {{ formatKnowledgeFileSize(scope.row.fileSize) }}
           </template>
         </el-table-column>
         <el-table-column

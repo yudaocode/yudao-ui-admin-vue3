@@ -74,9 +74,10 @@ function handleReset() {
   getWorkLogReport()
 }
 
-/** 汇总分组内工作项的每日工时 */
+/** 汇总分组内工作项的每日工时：子项均未填该日期时留白 */
 function getGroupDailyHours(items: ReportRow[] | undefined, date: string) {
-  return (items || []).reduce((sum, item) => sum + (item.dailyHours[date] || 0), 0)
+  const hours = (items || []).map((item) => item.dailyHours[date]).filter((hour) => hour != null)
+  return hours.length > 0 ? hours.reduce((sum, hour) => sum + hour, 0) : ''
 }
 
 /** 查看工作项详情 */
@@ -154,7 +155,7 @@ defineExpose({ refresh: getWorkLogReport })
         </template>
       </el-table-column>
       <el-table-column align="center" fixed="left" label="总计" width="90">
-        <template #default="scope">{{ scope.row.totalHours || '-' }}</template>
+        <template #default="scope">{{ scope.row.totalHours }}</template>
       </el-table-column>
       <el-table-column v-for="date in report.dates" :key="date" align="center" min-width="110">
         <template #header>
@@ -163,8 +164,8 @@ defineExpose({ refresh: getWorkLogReport })
         <template #default="scope">
           {{
             scope.row.group
-              ? getGroupDailyHours(scope.row.children, date) || '-'
-              : scope.row.dailyHours[date] || '-'
+              ? getGroupDailyHours(scope.row.children, date)
+              : scope.row.dailyHours[date]
           }}
         </template>
       </el-table-column>

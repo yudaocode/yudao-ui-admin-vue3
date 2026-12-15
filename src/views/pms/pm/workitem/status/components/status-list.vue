@@ -16,8 +16,7 @@ import {
   updateWorkItemStatusSort
 } from '@/api/pms/pm/workitem/status'
 import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import { getWorkItemTypeName } from '@/views/pms/pm/utils'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 
 import WorkItemStatusDeleteForm from './status-delete-form.vue'
 
@@ -211,7 +210,11 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" :title="`${getWorkItemTypeName(type)}状态设置`" width="900px">
+  <Dialog
+    v-model="dialogVisible"
+    :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type)}状态设置`"
+    width="900px"
+  >
     <el-alert
       class="!mb-16px"
       :closable="false"

@@ -88,7 +88,6 @@ onMounted(handleRefresh)
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <span v-else>--</span>
         </template>
       </el-table-column>
       <el-table-column label="发布人" min-width="140" prop="creatorUserName" />

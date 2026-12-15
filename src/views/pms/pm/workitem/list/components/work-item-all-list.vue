@@ -11,13 +11,12 @@ import {
   PmsWorkItemStatusType,
   PmsWorkItemType
 } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import { getPriorityName, getWorkItemTypeName } from '@/views/pms/pm/utils'
 import { WorkItemLabelSelect } from '@/views/pms/pm/workitem/label/components'
 
 import { WorkItemDetail } from '../../detail/components'
@@ -310,7 +309,9 @@ defineExpose({ refresh: handleRefresh })
       <template #default="scope">#{{ scope.row.serialNumber }}</template>
     </el-table-column>
     <el-table-column label="类型" width="80">
-      <template #default="scope">{{ getWorkItemTypeName(scope.row.type) }}</template>
+      <template #default="scope">{{
+        getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, scope.row.type)
+      }}</template>
     </el-table-column>
     <el-table-column label="标题" min-width="240">
       <template #default="scope">
@@ -321,7 +322,9 @@ defineExpose({ refresh: handleRefresh })
     </el-table-column>
     <el-table-column label="状态" prop="statusName" width="120" />
     <el-table-column label="优先级" width="90">
-      <template #default="scope">{{ getPriorityName(scope.row.priority) }}</template>
+      <template #default="scope">{{
+        getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority)
+      }}</template>
     </el-table-column>
     <el-table-column label="负责人" prop="assigneeUserName" width="110" />
     <el-table-column label="所属迭代" prop="iterationName" min-width="130" />

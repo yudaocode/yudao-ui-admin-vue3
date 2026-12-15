@@ -12,10 +12,9 @@ import {
   PmsWorkItemPriority,
   PmsWorkItemType
 } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { IterationSelect } from '@/views/pms/pm/iteration/components'
 import { ProjectMemberSelect } from '@/views/pms/pm/project/components'
-import { getWorkItemTypeName } from '@/views/pms/pm/utils'
 
 import { WorkItemSelect } from '../../components'
 import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components'
@@ -39,7 +38,7 @@ const formType = ref<WorkItemFormType>('create')
 const projectId = ref(0)
 const projectType = ref<number>(PmsProjectType.GENERAL)
 const type = ref<number>(PmsWorkItemType.TASK)
-const workItemTypeName = computed(() => getWorkItemTypeName(type.value))
+const workItemTypeName = computed(() => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value))
 const title = computed(
   () => `${formType.value === 'create' ? '新建' : '编辑'}${workItemTypeName.value}`
 )

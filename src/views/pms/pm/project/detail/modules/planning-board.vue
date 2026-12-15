@@ -25,15 +25,13 @@ import {
   PmsWorkItemPriority,
   PmsWorkItemType
 } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import { parseId, getAllPageItems } from '@/utils'
 import { IterationForm, IterationStartForm } from '@/views/pms/pm/iteration/components'
 import {
-  getIterationStatusName,
   getIterationStatusTagType,
   getPriorityColor,
-  getPriorityName,
   getWorkItemStatusTagType
 } from '@/views/pms/pm/utils'
 import { WorkItemDetail } from '@/views/pms/pm/workitem/detail/components'
@@ -437,7 +435,7 @@ defineExpose({ refresh: getPlanningData })
                     :style="{ color: getPriorityColor(element.priority) }"
                   >
                     <span class="h-8px w-8px rounded-full bg-current"></span>
-                    {{ getPriorityName(element.priority) }}
+                    {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, element.priority) }}
                   </span>
                   <el-tag :type="getWorkItemStatusTagType(element.status)" size="small">
                     {{ element.statusName }}
@@ -554,11 +552,11 @@ defineExpose({ refresh: getPlanningData })
               </div>
               <div class="flex shrink-0 items-center gap-12px">
                 <span class="text-12px text-[var(--el-text-color-secondary)]">
-                  {{ formatDate(iteration.startTime, 'YYYY-MM-DD') || '--' }} 至
-                  {{ formatDate(iteration.endTime, 'YYYY-MM-DD') || '--' }}
+                  {{ formatDate(iteration.startTime, 'YYYY-MM-DD') }} 至
+                  {{ formatDate(iteration.endTime, 'YYYY-MM-DD') }}
                 </span>
                 <el-tag :type="getIterationStatusTagType(iteration.status)">
-                  {{ getIterationStatusName(iteration.status) }}
+                  {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
                 </el-tag>
               </div>
             </div>
@@ -589,7 +587,7 @@ defineExpose({ refresh: getPlanningData })
                       :style="{ color: getPriorityColor(element.priority) }"
                     >
                       <span class="h-8px w-8px rounded-full bg-current"></span>
-                      {{ getPriorityName(element.priority) }}
+                      {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, element.priority) }}
                     </span>
                     <el-tag :type="getWorkItemStatusTagType(element.status)" size="small">
                       {{ element.statusName }}

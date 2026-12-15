@@ -8,12 +8,9 @@ import {
   getKnowledgeFavoritePage
 } from '@/api/pms/kb/interaction/favorite'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { PmsKnowledgeObjectType } from '@/utils/constants'
-import {
-  formatKnowledgeFileSize,
-  getKnowledgeObjectIcon,
-  getKnowledgeObjectTypeName
-} from '@/views/pms/kb/utils'
+import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatKnowledgeFileSize, getKnowledgeObjectIcon } from '@/views/pms/kb/utils'
 
 defineOptions({ name: 'PmsKnowledgeFavorite' })
 
@@ -115,7 +112,9 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="类型" width="100">
-        <template #default="scope">{{ getKnowledgeObjectTypeName(scope.row.type) }}</template>
+        <template #default="scope">{{
+          getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE, scope.row.type)
+        }}</template>
       </el-table-column>
       <el-table-column label="所属知识库" min-width="180" prop="libraryName" />
       <el-table-column

@@ -4,7 +4,9 @@ import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 
 import { archiveProject, recycleProject } from '@/api/pms/pm/project'
 import { formatDate } from '@/utils/date'
-import { formatProjectOpenStatus, formatProjectType } from '@/views/pms/pm/utils'
+import { getDictLabel } from '@/utils/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatProjectOpenStatus } from '@/views/pms/pm/utils'
 
 import { ProjectForm } from '../../components'
 
@@ -65,7 +67,7 @@ async function handleRecycle() {
     <el-descriptions :column="2" border>
       <el-descriptions-item label="项目名称">{{ project.name }}</el-descriptions-item>
       <el-descriptions-item label="项目类型">
-        {{ formatProjectType(project.type) }}
+        {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type) }}
       </el-descriptions-item>
       <el-descriptions-item label="项目周期">
         {{ formatDate(project.startTime, 'YYYY-MM-DD') || '未设置' }} 至
