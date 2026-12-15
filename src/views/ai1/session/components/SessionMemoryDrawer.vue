@@ -14,8 +14,6 @@
         type="textarea"
         :rows="18"
         resize="none"
-        maxlength="2000"
-        show-word-limit
         placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
       />
       <div v-if="memory?.updateTime" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">
@@ -49,7 +47,6 @@ const visible = ref(false) // 是否显示
 const loading = ref(false) // 加载中
 const saving = ref(false) // 保存中
 const memory = ref<Memory>() // 长期记忆
-const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限，与后端 @Size 一致
 const content = ref('') // 编辑中的正文
 
 /** 打开抽屉 */
@@ -77,10 +74,6 @@ const getMemory = async () => {
 const handleSave = async () => {
   if (!content.value.trim()) {
     message.warning('记忆正文不能为空；如需删除，请使用“清空”')
-    return
-  }
-  if (content.value.trim().length > MEMORY_MAX_LENGTH) {
-    message.warning(`记忆正文不能超过 ${MEMORY_MAX_LENGTH} 个字符，请精简后再保存`)
     return
   }
   saving.value = true
