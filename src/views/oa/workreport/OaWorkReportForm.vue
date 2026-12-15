@@ -255,6 +255,7 @@ async function submitForm() {
   // 1. 校验表单
   await formRef.value?.validate()
 
+  // TODO @AI：是不是有什么方法，可以提供下噢。方便点；
   // 2. 统一日期边界（结束时间舍去毫秒，避免后端保存进位到次日），忽略尚未填写的表格空白行
   formData.value.startTime = dayjs(Number(formData.value.startTime)).startOf('day').valueOf()
   formData.value.endTime = dayjs(Number(formData.value.endTime))
