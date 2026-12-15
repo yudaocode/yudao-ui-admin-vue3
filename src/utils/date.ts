@@ -201,7 +201,7 @@ export function dateTimeColumnFormatter(
 }
 
 /**
- * element plus 的表格列耗时 Formatter 实现，0 毫秒显示 0 秒，无耗时显示 -
+ * element plus 的表格列耗时 Formatter 实现，0 毫秒显示 0 秒，无耗时为空
  *
  * @param row 行数据
  * @param column 字段
@@ -212,7 +212,7 @@ export function durationColumnFormatter(
   _column: TableColumnCtx<any>,
   cellValue?: number | null
 ): string {
-  return cellValue === undefined || cellValue === null ? '-' : formatDuration(cellValue)
+  return cellValue === undefined || cellValue === null ? '' : formatDuration(cellValue)
 }
 
 /**
