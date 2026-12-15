@@ -141,9 +141,9 @@ onBeforeUnmount(() => {
         >
           <el-button :disabled="running">选择视频</el-button>
         </el-upload>
-        <span class="ml-8px truncate text-12px text-[var(--el-text-color-secondary)]">{{
-          fileName || '不超过 200MB，只在本机读取'
-        }}</span>
+        <span class="ml-8px truncate text-12px text-[var(--el-text-color-secondary)]">
+          {{ fileName || '不超过 200MB，只在本机读取' }}
+        </span>
       </el-form-item>
       <el-form-item v-else label="项目视频">
         <el-select

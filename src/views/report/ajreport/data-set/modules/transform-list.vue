@@ -299,9 +299,9 @@ function confirmDict() {
     />
     <template #footer>
       <el-button v-if="hasScript" type="primary" @click="confirmScript">保 存</el-button>
-      <el-button @click="scriptDialogVisible = false">{{
-        hasScript ? '取 消' : '关 闭'
-      }}</el-button>
+      <el-button @click="scriptDialogVisible = false">
+        {{ hasScript ? '取 消' : '关 闭' }}
+      </el-button>
     </template>
   </el-dialog>
 

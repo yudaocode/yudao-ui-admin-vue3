@@ -277,9 +277,9 @@ defineExpose({ loadData })
           >
             {{ row.customerName }}
           </el-link>
-          <span v-else-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">{{
-            row.customerName
-          }}</span>
+          <span v-else-if="row.rowType === ProductSalesRowTypeEnum.DETAIL">
+            {{ row.customerName }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="销售单价（元）" align="right" prop="productPrice" min-width="140">

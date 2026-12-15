@@ -144,50 +144,50 @@ onMounted(() => {
       </el-table-column>
       <el-table-column align="center" label="本期借方">
         <el-table-column align="right" label="数量" width="105">
-          <template #default="scope">{{
-            formatFmsEntryQuantity(scope.row.periodDebitQuantity)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryQuantity(scope.row.periodDebitQuantity) }}
+          </template>
         </el-table-column>
         <el-table-column align="right" label="金额" width="125">
-          <template #default="scope">{{
-            formatFmsEntryAmount(scope.row.periodDebitAmount)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryAmount(scope.row.periodDebitAmount) }}
+          </template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="本期贷方">
         <el-table-column align="right" label="数量" width="105">
-          <template #default="scope">{{
-            formatFmsEntryQuantity(scope.row.periodCreditQuantity)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryQuantity(scope.row.periodCreditQuantity) }}
+          </template>
         </el-table-column>
         <el-table-column align="right" label="金额" width="125">
-          <template #default="scope">{{
-            formatFmsEntryAmount(scope.row.periodCreditAmount)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryAmount(scope.row.periodCreditAmount) }}
+          </template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="本年累计借方">
         <el-table-column align="right" label="数量" width="105">
-          <template #default="scope">{{
-            formatFmsEntryQuantity(scope.row.yearDebitQuantity)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryQuantity(scope.row.yearDebitQuantity) }}
+          </template>
         </el-table-column>
         <el-table-column align="right" label="金额" width="125">
-          <template #default="scope">{{
-            formatFmsEntryAmount(scope.row.yearDebitAmount)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryAmount(scope.row.yearDebitAmount) }}
+          </template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="本年累计贷方">
         <el-table-column align="right" label="数量" width="105">
-          <template #default="scope">{{
-            formatFmsEntryQuantity(scope.row.yearCreditQuantity)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryQuantity(scope.row.yearCreditQuantity) }}
+          </template>
         </el-table-column>
         <el-table-column align="right" label="金额" width="125">
-          <template #default="scope">{{
-            formatFmsEntryAmount(scope.row.yearCreditAmount)
-          }}</template>
+          <template #default="scope">
+            {{ formatFmsEntryAmount(scope.row.yearCreditAmount) }}
+          </template>
         </el-table-column>
       </el-table-column>
       <el-table-column align="center" label="期末余额">

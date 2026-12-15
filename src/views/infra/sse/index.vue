@@ -300,9 +300,9 @@ onUnmounted(() => {
     <div class="grid grid-cols-5 gap-16px">
       <div v-for="item in statusItems" :key="item.label">
         <div class="text-12px text-[var(--el-text-color-secondary)]">{{ item.label }}</div>
-        <div class="mt-8px truncate text-15px font-medium" :class="item.class">{{
-          item.value
-        }}</div>
+        <div class="mt-8px truncate text-15px font-medium" :class="item.class">
+          {{ item.value }}
+        </div>
       </div>
     </div>
   </el-card>

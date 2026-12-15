@@ -595,9 +595,9 @@ onMounted(async () => {
             @change="uploadWord"
           />
           <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
-          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
-            reportName
-          }}</span>
+          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">
+            {{ reportName }}
+          </span>
         </div>
         <!-- 字段从左侧拖到正文上：插到光标处（先在正文里点一下放好光标） -->
         <div

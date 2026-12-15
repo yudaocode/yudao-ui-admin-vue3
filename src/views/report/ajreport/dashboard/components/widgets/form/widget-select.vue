@@ -133,9 +133,9 @@ onMounted(() => {
     "
     v-if="model === '2'"
   >
-    <el-radio-button v-for="item in options" :key="item.value" :value="item.value">{{
-      item.label
-    }}</el-radio-button>
+    <el-radio-button v-for="item in options" :key="item.value" :value="item.value">
+      {{ item.label }}
+    </el-radio-button>
   </el-radio-group>
   <anji-select
     v-else

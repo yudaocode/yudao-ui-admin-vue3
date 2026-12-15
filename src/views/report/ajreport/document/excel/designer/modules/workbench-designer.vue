@@ -667,9 +667,9 @@ onMounted(async () => {
         </el-table-column>
         <el-table-column prop="code" label="数据集编码" min-width="160" show-overflow-tooltip />
         <el-table-column label="字段" min-width="80">
-          <template #default="{ row }">{{
-            row.unavailable ? '-' : (row.sampleFields?.length ?? 0)
-          }}</template>
+          <template #default="{ row }">
+            {{ row.unavailable ? '-' : (row.sampleFields?.length ?? 0) }}
+          </template>
         </el-table-column>
         <el-table-column label="操作" width="80">
           <template #default="{ row }">

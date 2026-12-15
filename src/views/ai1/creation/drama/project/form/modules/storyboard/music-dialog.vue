@@ -178,9 +178,9 @@ defineExpose({ open })
             preload="none"
             class="h-32px w-full"
           ></audio>
-          <span v-else-if="row.errorMessage" class="text-12px text-[var(--el-color-danger)]">{{
-            row.errorMessage
-          }}</span>
+          <span v-else-if="row.errorMessage" class="text-12px text-[var(--el-color-danger)]">
+            {{ row.errorMessage }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="时长" width="80" align="center">

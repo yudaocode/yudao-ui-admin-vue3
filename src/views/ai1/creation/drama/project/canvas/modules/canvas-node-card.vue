@@ -73,9 +73,9 @@ const purposeLabel = computed(
     </div>
     <div v-else-if="node.kind === 'video'" class="canvas-media">
       <video v-if="videoUrl" :src="videoUrl" class="h-full w-full object-cover" muted></video>
-      <span v-else>{{
-        node.data.business ? '已保存为镜头' : '填写画面，连接角色、场景、道具'
-      }}</span>
+      <span v-else>
+        {{ node.data.business ? '已保存为镜头' : '填写画面，连接角色、场景、道具' }}
+      </span>
     </div>
     <div v-else-if="node.kind === 'previs'" class="canvas-media">
       <span>白模调度 · 动作 · 运镜，双击打开 3D 导演</span>

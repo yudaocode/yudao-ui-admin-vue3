@@ -139,9 +139,9 @@ onMounted(handleRefresh)
     <el-table v-loading="loading" :data="list">
       <el-table-column align="center" label="模板名称" min-width="180" prop="name" />
       <el-table-column align="center" label="项目类型" prop="projectType" width="140">
-        <template #default="scope">{{
-          getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, scope.row.projectType)
-        }}</template>
+        <template #default="scope">
+          {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, scope.row.projectType) }}
+        </template>
       </el-table-column>
       <el-table-column align="center" label="事项类型" min-width="180">
         <template #default="scope">

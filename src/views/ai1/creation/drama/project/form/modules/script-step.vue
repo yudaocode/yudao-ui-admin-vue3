@@ -348,9 +348,9 @@ async function handleAnalyze() {
     <el-descriptions v-if="version" :column="2" border>
       <el-descriptions-item label="剧名">{{ version.title }}</el-descriptions-item>
       <el-descriptions-item label="叙事基调">{{ version.tone }}</el-descriptions-item>
-      <el-descriptions-item label="修订要求" :span="2">{{
-        version.revisionNote
-      }}</el-descriptions-item>
+      <el-descriptions-item label="修订要求" :span="2">
+        {{ version.revisionNote }}
+      </el-descriptions-item>
       <el-descriptions-item label="剧情大纲" :span="2">
         <div class="whitespace-pre-wrap">{{ version.outline }}</div>
       </el-descriptions-item>

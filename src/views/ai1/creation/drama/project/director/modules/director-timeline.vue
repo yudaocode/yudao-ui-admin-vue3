@@ -139,9 +139,9 @@ function handleTrackClick(event: MouseEvent) {
         :class="{ 'is-selected': track.id === selected }"
       >
         <div class="director-track">
-          <span class="director-track__name" @click="emit('select', track.id)">{{
-            track.name
-          }}</span>
+          <span class="director-track__name" @click="emit('select', track.id)">
+            {{ track.name }}
+          </span>
           <div class="director-track__line" @click.self="handleTrackClick">
             <div class="director-track__playhead" :style="{ left: percent(frame) }"></div>
             <span

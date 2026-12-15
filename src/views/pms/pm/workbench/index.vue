@@ -417,9 +417,9 @@ onBeforeUnmount(() => {
           >
             {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority) }}
           </el-button>
-          <span v-else>{{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority)
-          }}</span>
+          <span v-else>
+            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority) }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="状态" width="140">
@@ -520,9 +520,9 @@ onBeforeUnmount(() => {
         </template>
       </el-table-column>
       <el-table-column align="center" label="状态" width="120">
-        <template #default="scope">{{
-          getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, scope.row.status)
-        }}</template>
+        <template #default="scope">
+          {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, scope.row.status) }}
+        </template>
       </el-table-column>
       <el-table-column label="所属项目" min-width="180" prop="projectName" />
       <el-table-column align="center" label="开始日期" width="180">

@@ -131,13 +131,13 @@ async function handleUnbind(edgeId: string) {
           class="h-48px w-48px shrink-0 rounded-4px"
         />
         <div class="min-w-0">
-          <div class="text-12px text-[var(--el-text-color-secondary)]">{{
-            DRAMA_RESOURCE_LABELS[data.kind]
-          }}</div>
+          <div class="text-12px text-[var(--el-text-color-secondary)]">
+            {{ DRAMA_RESOURCE_LABELS[data.kind] }}
+          </div>
           <div class="truncate text-13px font-600">{{ data.title }}</div>
-          <div class="truncate text-12px text-[var(--el-text-color-secondary)]">{{
-            data.subtitle
-          }}</div>
+          <div class="truncate text-12px text-[var(--el-text-color-secondary)]">
+            {{ data.subtitle }}
+          </div>
         </div>
         <Handle v-if="data.kind !== 'shot'" type="source" :position="Position.Right" />
       </div>

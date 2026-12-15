@@ -60,9 +60,9 @@ watch(
         {{ summary }}
       </div>
       <div v-if="runStatusDict" class="mt-4px">
-        <el-tag size="small" :type="runStatusDict.colorType || undefined">{{
-          runStatusDict.label
-        }}</el-tag>
+        <el-tag size="small" :type="runStatusDict.colorType || undefined">
+          {{ runStatusDict.label }}
+        </el-tag>
       </div>
     </div>
     <!-- 条件节点：每个分支一个出边端口 -->

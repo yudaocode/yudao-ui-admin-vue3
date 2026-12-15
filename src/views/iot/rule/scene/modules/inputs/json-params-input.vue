@@ -461,15 +461,15 @@ watch(
 
       <!-- 快速填充按钮 -->
       <div v-if="paramsList.length > 0" class="flex items-center gap-8px">
-        <span class="text-12px text-[var(--el-text-color-secondary)]">{{
-          JSON_PARAMS_INPUT_CONSTANTS.QUICK_FILL_LABEL
-        }}</span>
+        <span class="text-12px text-[var(--el-text-color-secondary)]">
+          {{ JSON_PARAMS_INPUT_CONSTANTS.QUICK_FILL_LABEL }}
+        </span>
         <el-button size="small" type="primary" plain @click="fillExampleJson">
           {{ JSON_PARAMS_INPUT_CONSTANTS.EXAMPLE_DATA_BUTTON }}
         </el-button>
-        <el-button size="small" type="danger" plain @click="clearParams">{{
-          JSON_PARAMS_INPUT_CONSTANTS.CLEAR_BUTTON
-        }}</el-button>
+        <el-button size="small" type="danger" plain @click="clearParams">
+          {{ JSON_PARAMS_INPUT_CONSTANTS.CLEAR_BUTTON }}
+        </el-button>
       </div>
     </div>
   </div>

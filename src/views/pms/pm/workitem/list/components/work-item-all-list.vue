@@ -307,9 +307,9 @@ defineExpose({ refresh: handleRefresh })
       <template #default="scope">#{{ scope.row.serialNumber }}</template>
     </el-table-column>
     <el-table-column label="类型" width="80">
-      <template #default="scope">{{
-        getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, scope.row.type)
-      }}</template>
+      <template #default="scope">
+        {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, scope.row.type) }}
+      </template>
     </el-table-column>
     <el-table-column label="标题" min-width="240">
       <template #default="scope">
@@ -320,9 +320,9 @@ defineExpose({ refresh: handleRefresh })
     </el-table-column>
     <el-table-column label="状态" prop="statusName" width="120" />
     <el-table-column label="优先级" width="90">
-      <template #default="scope">{{
-        getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority)
-      }}</template>
+      <template #default="scope">
+        {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, scope.row.priority) }}
+      </template>
     </el-table-column>
     <el-table-column label="负责人" prop="assigneeUserName" width="110" />
     <el-table-column label="所属迭代" prop="iterationName" min-width="130" />

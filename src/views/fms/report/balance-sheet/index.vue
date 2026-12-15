@@ -190,14 +190,14 @@ function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
         <template #default="scope">{{ scope.row.liabilityRowNo || '' }}</template>
       </el-table-column>
       <el-table-column label="期末余额" width="140" align="right">
-        <template #default="scope">{{
-          formatFmsAmount(scope.row.liabilityClosingAmount)
-        }}</template>
+        <template #default="scope">
+          {{ formatFmsAmount(scope.row.liabilityClosingAmount) }}
+        </template>
       </el-table-column>
       <el-table-column label="年初余额" width="140" align="right">
-        <template #default="scope">{{
-          formatFmsAmount(scope.row.liabilityOpeningAmount)
-        }}</template>
+        <template #default="scope">
+          {{ formatFmsAmount(scope.row.liabilityOpeningAmount) }}
+        </template>
       </el-table-column>
     </el-table>
   </ContentWrap>

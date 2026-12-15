@@ -166,9 +166,9 @@ onMounted(handleQuery)
       <el-table-column label="第几次执行" align="center" prop="executeIndex" />
       <el-table-column label="执行时间" align="center" width="170s">
         <template #default="scope">
-          <span>{{
-            formatDateRangeText(scope.row.beginTime, scope.row.endTime, 'YYYY-MM-DD HH:mm:ss')
-          }}</span>
+          <span>
+            {{ formatDateRangeText(scope.row.beginTime, scope.row.endTime, 'YYYY-MM-DD HH:mm:ss') }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="执行时长" align="center" prop="duration">

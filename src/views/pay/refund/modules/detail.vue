@@ -33,9 +33,9 @@ defineExpose({ open })
         <el-tag size="small">{{ detailData.merchantRefundId }}</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="渠道退款单号">
-        <el-tag type="success" size="small" v-if="detailData.channelRefundNo">{{
-          detailData.channelRefundNo
-        }}</el-tag>
+        <el-tag type="success" size="small" v-if="detailData.channelRefundNo">
+          {{ detailData.channelRefundNo }}
+        </el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="商户支付单号">
         <el-tag size="small">{{ detailData.merchantOrderId }}</el-tag>

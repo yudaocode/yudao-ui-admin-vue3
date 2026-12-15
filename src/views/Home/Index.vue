@@ -97,9 +97,9 @@
                     class="mr-8px flex-none"
                     :style="{ color: item.color }"
                   />
-                  <span class="min-w-0 line-clamp-2 text-16px" :title="item.name">{{
-                    item.name
-                  }}</span>
+                  <span class="min-w-0 line-clamp-2 text-16px" :title="item.name">
+                    {{ item.name }}
+                  </span>
                 </div>
                 <div
                   class="mt-12px break-all line-clamp-2 text-12px text-gray-400"

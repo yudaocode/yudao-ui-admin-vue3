@@ -189,9 +189,9 @@ const getPicture = async () => {
       >
         <input class="verify-input" type="text" v-model="userCode" />
       </div>
-      <button type="button" class="verify-btn" @click="submit" :disabled="checking">{{
-        t('captcha.verify')
-      }}</button>
+      <button type="button" class="verify-btn" @click="submit" :disabled="checking">
+        {{ t('captcha.verify') }}
+      </button>
     </div>
   </div>
 </template>

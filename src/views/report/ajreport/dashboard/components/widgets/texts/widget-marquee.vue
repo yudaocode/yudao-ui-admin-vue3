@@ -79,8 +79,8 @@ onMounted(() => {
 
 <template>
   <div class="wh-full overflow-hidden" :style="styleColor">
-    <component :is="'marquee'" behavior="" :direction="styleColor.direction">{{
-      styleColor.text
-    }}</component>
+    <component :is="'marquee'" behavior="" :direction="styleColor.direction">
+      {{ styleColor.text }}
+    </component>
   </div>
 </template>

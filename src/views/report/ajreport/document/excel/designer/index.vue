@@ -674,9 +674,9 @@ onMounted(async () => {
             </el-button>
           </el-tooltip>
           <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
-          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">{{
-            reportName
-          }}</span>
+          <span class="ml-12px max-w-240px truncate text-14px text-[#606266]">
+            {{ reportName }}
+          </span>
         </div>
         <!-- 字段从左侧拖到单元格上：落点由表格给出（drop 事件） -->
         <div class="absolute inset-x-0 bottom-0 top-45px" @dragover.prevent>
