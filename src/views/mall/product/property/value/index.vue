@@ -5,6 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { ProductPropertyRespVO, ProductPropertyValueRespVO } from '@/api/mall/product/property'
 
 import { deletePropertyValue, getProperty, getPropertyValuePage } from '@/api/mall/product/property'
+import { useTagsViewStore } from '@/store/modules/tagsView'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
 
@@ -15,6 +16,8 @@ defineOptions({ name: 'ProductPropertyValue' })
 const message = useMessage()
 const { t } = useI18n()
 const { params } = useRoute()
+const { push, currentRoute } = useRouter()
+const { delView } = useTagsViewStore()
 
 const loading = ref(true)
 const total = ref(0)
@@ -72,7 +75,12 @@ async function handleDelete(id: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!queryParams.propertyId) return
+  if (!queryParams.propertyId) {
+    message.warning('参数错误，属性项不能为空！')
+    delView(unref(currentRoute))
+    push({ name: 'ProductProperty' })
+    return
+  }
   await handleRefresh()
   // 加载属性项选项
   propertyOptions.value.push(await getProperty(queryParams.propertyId))

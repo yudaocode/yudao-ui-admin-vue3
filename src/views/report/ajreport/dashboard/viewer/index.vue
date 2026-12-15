@@ -87,11 +87,15 @@ const fitMode = computed<AjDashboardFitMode>(() => {
  * 宽度自适应预留滚动条的位置：出现滚动条时可用宽度不变，组件坐标不因此再改写一次
  */
 const viewerOverflowClass = computed(() => {
-  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH) return 'overflow-x-hidden overflow-y-auto'
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH) {
+    return 'overflow-x-hidden overflow-y-auto'
+  }
   if (fitMode.value === AJ_DASHBOARD_FIT_MODE.FLUID) {
     return 'overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]'
   }
-  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT) return 'overflow-x-auto overflow-y-hidden'
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT) {
+    return 'overflow-x-auto overflow-y-hidden'
+  }
   return 'overflow-hidden'
 })
 

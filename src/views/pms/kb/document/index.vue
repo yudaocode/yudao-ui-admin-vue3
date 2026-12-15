@@ -83,8 +83,12 @@ const treeData = computed<KnowledgeTreeNode[]>(() => {
   ]
 })
 const currentNodeKey = computed(() => {
-  if (activeView.value === 'folder') return `folder-${selectedFolder.value?.id}`
-  if (activeView.value === 'document') return `document-${selectedDocument.value?.id}`
+  if (activeView.value === 'folder') {
+    return `folder-${selectedFolder.value?.id}`
+  }
+  if (activeView.value === 'document') {
+    return `document-${selectedDocument.value?.id}`
+  }
   return undefined
 })
 const selectedDocumentLabels = computed(() => {

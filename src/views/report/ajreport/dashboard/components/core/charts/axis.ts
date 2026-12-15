@@ -30,7 +30,9 @@ export function axisLimit(
   if (v === 'dataMin' || v === 'dataMax') {
     return v === (side === 'min' ? 'dataMin' : 'dataMax') ? v : null
   }
-  if (!categories) return Number.isFinite(Number(v)) ? v : null
+  if (!categories) {
+    return Number.isFinite(Number(v)) ? v : null
+  }
   // 类目轴：优先按真实类目名，取它的序号；找不到再把数字（含数字字符串）当序号，须是范围内的整数（0 合法）
   const index = categories.findIndex((item) => String(item) === String(v))
   if (index !== -1) return index

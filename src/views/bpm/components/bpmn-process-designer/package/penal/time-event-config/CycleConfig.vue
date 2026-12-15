@@ -240,12 +240,18 @@ watch(
   () => {
     // 组装cron表达式
     let arr = cronFieldList.map((f) => {
-      if (cronMode.value[f.key] === 'every') return '*'
-      if (cronMode.value[f.key] === 'appoint') return cronAppoint.value[f.key].join(',') || '*'
-      if (cronMode.value[f.key] === 'range')
+      if (cronMode.value[f.key] === 'every') {
+        return '*'
+      }
+      if (cronMode.value[f.key] === 'appoint') {
+        return cronAppoint.value[f.key].join(',') || '*'
+      }
+      if (cronMode.value[f.key] === 'range') {
         return `${cronRange.value[f.key][0]}-${cronRange.value[f.key][1]}`
-      if (cronMode.value[f.key] === 'step')
+      }
+      if (cronMode.value[f.key] === 'step') {
         return `${cronStep.value[f.key][0]}/${cronStep.value[f.key][1]}`
+      }
       return fields.value[f.key] || '*'
     })
     // week和year特殊处理

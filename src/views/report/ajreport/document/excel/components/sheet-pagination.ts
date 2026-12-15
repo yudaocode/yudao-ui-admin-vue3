@@ -120,7 +120,13 @@ const readConditionalRules = (
     const all = JSON.parse(snapshot.resources[index].data)
     if (!all || typeof all !== 'object') return null
     const rules = all[sheetId]
-    if (rules == null) return { all, index, rules: [] }
+    if (rules == null) {
+      return {
+        all,
+        index,
+        rules: []
+      }
+    }
     return Array.isArray(rules) ? { all, index, rules } : null
   } catch {
     return null

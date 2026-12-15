@@ -106,7 +106,12 @@ export function applyFieldMapping(
   mapping: unknown
 ): { rows: Record<string, any>[]; chartProperties: Record<string, string> | undefined } {
   const rename = resolveFieldRename(rows, chartProperties, mapping)
-  if (!rename.size) return { rows, chartProperties }
+  if (!rename.size) {
+    return {
+      rows,
+      chartProperties
+    }
+  }
   return {
     rows: rows.map((row) => (row && typeof row === 'object' ? renameKeys(row, rename) : row)),
     chartProperties: chartProperties && renameKeys(chartProperties, rename)

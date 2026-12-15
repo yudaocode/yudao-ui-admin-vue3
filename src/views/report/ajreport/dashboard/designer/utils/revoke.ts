@@ -77,17 +77,21 @@ export const describeChange = (before: WidgetSummary[] | null, after: WidgetSumm
   const afterIds = new Set(after.map((item) => item.id))
   const added = after.filter((item) => !beforeIds.has(item.id))
   const removed = before.filter((item) => !afterIds.has(item.id))
-  if (added.length && !removed.length)
+  if (added.length && !removed.length) {
     return describe(
       '新增',
       added.map((item) => item.name)
     )
-  if (removed.length && !added.length)
+  }
+  if (removed.length && !added.length) {
     return describe(
       '删除',
       removed.map((item) => item.name)
     )
-  if (added.length && removed.length) return '替换组件'
+  }
+  if (added.length && removed.length) {
+    return '替换组件'
+  }
   const order = (list: WidgetSummary[]) => list.map((item) => item.id).join('|')
   if (order(before) !== order(after)) return '调整图层顺序'
   const beforeMap = new Map(before.map((item) => [item.id, item]))

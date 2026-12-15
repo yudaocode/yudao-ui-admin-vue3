@@ -331,7 +331,12 @@ export const checkUniverEntry = async (
     await loadLoader()
     const { version, entries } = await loadManifest()
     const api = entries?.[name]?.api
-    if (api === UNIVER_RUNTIME_API[name]) return { available: true, reason: '' }
+    if (api === UNIVER_RUNTIME_API[name]) {
+      return {
+        available: true,
+        reason: ''
+      }
+    }
     return {
       available: false,
       reason:

@@ -137,12 +137,37 @@ const inBothCompareLists = (chunkId: number) =>
 
 /** 每列的状态标签 */
 function getCompareState(column: CompareColumn): { text: string; type: any } {
-  if (column.status === 'idle') return { text: '未运行', type: 'info' }
-  if (column.status === 'loading') return { text: '检索中', type: 'info' }
-  if (column.status === 'error') return { text: '失败', type: 'danger' }
+  if (column.status === 'idle') {
+    return {
+      text: '未运行',
+      type: 'info'
+    }
+  }
+  if (column.status === 'loading') {
+    return {
+      text: '检索中',
+      type: 'info'
+    }
+  }
+  if (column.status === 'error') {
+    return {
+      text: '失败',
+      type: 'danger'
+    }
+  }
   const count = column.resp?.list?.length || 0
-  if (column.resp?.degraded) return { text: `已降级 · ${count} 条`, type: 'warning' }
-  if (count === 0) return { text: '无命中', type: 'info' }
+  if (column.resp?.degraded) {
+    return {
+      text: `已降级 · ${count} 条`,
+      type: 'warning'
+    }
+  }
+  if (count === 0) {
+    return {
+      text: '无命中',
+      type: 'info'
+    }
+  }
   return { text: `${count} 条`, type: 'success' }
 }
 const compareColumns = computed(() =>

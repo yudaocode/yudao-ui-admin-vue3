@@ -363,8 +363,12 @@ export const escapeHtml = (value: string) =>
     .replace(/'/g, '&#39;')
 
 const escapeDeep = (value: any): any => {
-  if (typeof value === 'string') return escapeHtml(value)
-  if (Array.isArray(value)) return value.map(escapeDeep)
+  if (typeof value === 'string') {
+    return escapeHtml(value)
+  }
+  if (Array.isArray(value)) {
+    return value.map(escapeDeep)
+  }
   if (isPlainObject(value)) {
     // Object.fromEntries 按自有属性定义，不会触发 __proto__ 的 setter
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, escapeDeep(item)]))

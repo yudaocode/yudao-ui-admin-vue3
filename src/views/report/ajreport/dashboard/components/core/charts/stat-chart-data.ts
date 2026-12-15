@@ -459,7 +459,12 @@ export function buildParallelData(
   const axes: ParallelAxis[] = fields.map(({ key, name }) => {
     const values = list.map((row) => row[key]).filter((value) => !isEmpty(value))
     const category = values.some((value) => toFinite(value) === null)
-    if (!category) return { name, type: 'value' }
+    if (!category) {
+      return {
+        name,
+        type: 'value'
+      }
+    }
     return { name, type: 'category', data: [...new Set(values.map((value) => toName(value)))] }
   })
   const series = list.map((row, index) => ({

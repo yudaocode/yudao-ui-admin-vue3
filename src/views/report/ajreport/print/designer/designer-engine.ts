@@ -91,8 +91,12 @@ const isRecord = (value: unknown): value is Record<string, any> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const mapStrings = (value: any, fn: (text: string) => string): any => {
-  if (typeof value === 'string') return fn(value)
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, fn))
+  if (typeof value === 'string') {
+    return fn(value)
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => mapStrings(item, fn))
+  }
   if (isRecord(value)) {
     const result: Record<string, any> = {}
     for (const [key, item] of Object.entries(value)) {

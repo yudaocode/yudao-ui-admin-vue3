@@ -30,7 +30,9 @@ export const buildPrintDataSetData = (
 ): PrintSampleData | undefined => {
   const list = (rows || []).filter(isPlainObject)
   if (!list.length) return undefined
-  if (mode === 'batch') return list.map((row) => ({ ...row }))
+  if (mode === 'batch') {
+    return list.map((row) => ({ ...row }))
+  }
   return { ...list[0], [PRINT_DATA_SET_ROWS_FIELD]: list }
 }
 

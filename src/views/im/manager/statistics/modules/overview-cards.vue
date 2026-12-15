@@ -17,7 +17,12 @@ const o = computed<Partial<ImStatisticsManagerOverviewRespVO>>(() => props.overv
 
 /** 计算环比 */
 function calcRatio(today: number, yesterday: number): { label: string; cls: string } {
-  if (!yesterday) return { label: '无昨日数据', cls: 'text-gray-400' }
+  if (!yesterday) {
+    return {
+      label: '无昨日数据',
+      cls: 'text-gray-400'
+    }
+  }
   const diff = ((today - yesterday) / yesterday) * 100
   const sign = diff >= 0 ? '+' : ''
   return {

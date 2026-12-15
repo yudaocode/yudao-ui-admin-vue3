@@ -139,7 +139,7 @@ function close() {
 
 /** 初始化 */
 onMounted(() => {
-  if (!route.params.id || parseId(route.params.id) === undefined) {
+  if (!parseId(route.params.id)) {
     message.warning('参数错误，项目不能为空！')
     close()
     return

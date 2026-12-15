@@ -95,7 +95,12 @@ function isJsonObjectText(text: string): boolean {
  * 不是标准 JSON 对象时，也按原文编辑，不拆字段
  */
 function parseHttpConfig(query?: string): HttpConfig {
-  if (!query || !query.trim()) return { ...createHttpConfig(), header: '' }
+  if (!query || !query.trim()) {
+    return {
+      ...createHttpConfig(),
+      header: ''
+    }
+  }
   let config: unknown
   try {
     config = JSON.parse(query)

@@ -32,6 +32,9 @@ const { push, currentRoute } = useRouter()
 const { query } = useRoute()
 const { delView } = useTagsViewStore()
 
+const isCopy = query.type === 'copy' // 是否复制：加载来源表单后按新增保存
+const needId = isCopy || query.type === 'update' || query.id !== undefined
+
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -77,8 +80,11 @@ const formRef = ref<FormInstance>()
 
 /** 打开保存弹窗 */
 function handleSave() {
-  if (query.id === undefined && route.query.type === 'copy') return
-  if (query.id !== undefined && !parseId(query.id)) return
+  const valid = isCopy ? !!parseId(query.id) : !needId || !!formData.value.id
+  if (!valid) {
+    message.warning('参数错误，表单不能为空！')
+    return
+  }
   dialogVisible.value = true
 }
 
@@ -117,7 +123,7 @@ function close() {
 /** 初始化 */
 onMounted(async () => {
   // 场景一：新增表单
-  if (query.id === undefined) return
+  if (!needId) return
   // 场景二：修改表单
   const id = parseId(query.id)
   if (!id) {

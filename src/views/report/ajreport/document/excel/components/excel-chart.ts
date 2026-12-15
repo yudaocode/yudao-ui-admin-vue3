@@ -666,7 +666,12 @@ const textStyle = (label: Record<string, any> | undefined) => {
 
 /** 位置「left-top」拆成 left、top；custom 时取偏移量 */
 const position = (value: Record<string, any> | undefined, percent: boolean) => {
-  if (!value) return { left: 'auto', top: 'auto' }
+  if (!value) {
+    return {
+      left: 'auto',
+      top: 'auto'
+    }
+  }
   if (value.value === 'custom') {
     return percent
       ? { left: value.offsetX + '%', top: value.offsetY + '%' }
