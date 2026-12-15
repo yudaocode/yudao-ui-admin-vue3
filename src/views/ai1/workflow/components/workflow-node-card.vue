@@ -3,7 +3,7 @@
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
 import { DICT_TYPE, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { getDictObj } from '@/utils/dict'
-import { getConditionHandles } from '@/views/ai1/workflow/utils'
+import { getConditionHandles, getRunBorderClass } from '@/views/ai1/workflow/utils'
 
 defineOptions({ name: 'AiWorkflowNodeCard' })
 
@@ -18,15 +18,6 @@ const props = defineProps<{
   invalid?: boolean // 校验未通过
   dimmed?: boolean // 运行回放中未执行的节点
 }>()
-
-/** 运行状态字典的颜色对应的边框；类名需写全，供 UnoCSS 静态提取 */
-const RUN_BORDER_CLASSES: Record<string, string> = {
-  primary: 'border-[var(--el-color-primary)]',
-  success: 'border-[var(--el-color-success)]',
-  danger: 'border-[var(--el-color-danger)]',
-  warning: 'border-[var(--el-color-warning)]',
-  info: 'border-[var(--el-color-info)]'
-}
 
 const { updateNodeInternals } = useVueFlow()
 
@@ -44,9 +35,7 @@ const borderClass = computed(() => {
   if (props.selected) {
     return 'border-[var(--el-color-primary)]'
   }
-  return (
-    RUN_BORDER_CLASSES[runStatusDict.value?.colorType || ''] || 'border-[var(--el-border-color)]'
-  )
+  return getRunBorderClass(props.runStatus) || 'border-[var(--el-border-color)]'
 })
 
 /** 分支增删后，通知 Vue Flow 重新计算端口位置 */
