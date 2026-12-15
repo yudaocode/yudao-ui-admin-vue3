@@ -193,9 +193,7 @@
     <div
       class="flex flex-shrink-0 items-center border-t border-t-[var(--el-border-color-lighter)] border-t-solid px-12px py-8px text-12px text-[var(--el-text-color-secondary)]"
     >
-      <span class="mr-auto truncate">
-        {{ workspace?.truncated ? '文件较多，只展示了一部分' : '智能体写文件后自动刷新' }}
-      </span>
+      <span class="mr-auto truncate">智能体写文件后自动刷新</span>
       <span v-if="refreshTime" class="flex-shrink-0">
         {{ fileCount }} 个文件 · {{ formatDate(refreshTime, 'HH:mm') }}
       </span>

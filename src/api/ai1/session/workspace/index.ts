@@ -15,7 +15,6 @@ export interface SessionWorkspace {
   reason?: string // 不可用的原因
   backendType?: number // 执行后端
   workingDirectory?: string // 工具看到的会话工作目录
-  truncated: boolean // 是否超出展示上限、只返回了一部分
   files: SessionWorkspaceFile[] // 文件与目录，按路径排序
 }
 

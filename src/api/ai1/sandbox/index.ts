@@ -11,8 +11,8 @@ export interface SandboxBackendConfig {
   port?: number // SSH 端口，默认 22
   username?: string // SSH 用户名，远程 Runner 必填
   authType?: string // 认证方式，参见 AiSandboxSshAuthTypeEnum
-  password?: string // SSH 口令，只提交不回显；编辑时留空沿用
-  privateKey?: string // SSH 私钥，只提交不回显；编辑时留空沿用
+  password?: string // SSH 口令，认证方式为口令时必填；只在详情中返回给有修改权限的用户
+  privateKey?: string // SSH 私钥，认证方式为私钥时必填；只在详情中返回给有修改权限的用户
   hostKeyFingerprint?: string // 主机公钥指纹，远程 Runner 必填，格式：SHA256:...
 }
 

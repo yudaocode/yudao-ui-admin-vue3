@@ -40,7 +40,7 @@ export const ChannelApi = {
   },
 
   // 查询【我的】消息渠道详情
-  getChannelMy: async (id: number): Promise<Channel> => {
+  getChannelMy: async (id: number): Promise<Channel | null> => {
     return await request.get({ url: `/ai1/channel/get-my?id=` + id })
   },
 

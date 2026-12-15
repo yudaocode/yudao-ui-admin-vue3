@@ -128,31 +128,6 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item v-if="formData.type" label="检测连接">
-        <div class="w-full">
-          <el-button :loading="checkLoading" @click="handleCheck">
-            <Icon v-if="!checkLoading" icon="ep:connection" class="mr-5px" /> 检测连接
-          </el-button>
-          <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
-            {{
-              isMail
-                ? '只做 SMTP 连接与认证，不会发信'
-                : '会往群里发一条测试消息；按当前表单的配置检测，不保存'
-            }}
-          </span>
-          <div
-            v-if="checkResult"
-            class="mt-8px break-all text-13px leading-20px"
-            :class="
-              checkResult.success
-                ? 'text-[var(--el-color-success)]'
-                : 'text-[var(--el-color-danger)]'
-            "
-          >
-            {{ checkResult.success ? '连接正常' : '连接异常' }}：{{ checkResult.message }}
-          </div>
-        </div>
-      </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
@@ -164,13 +139,13 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { ChannelApi, Channel, ChannelCheckResult } from '@/api/ai1/channel'
+import { ChannelApi, Channel } from '@/api/ai1/channel'
 import { AiChannelTypeEnum } from '@/views/ai1/utils/constants'
 
-/** AI 消息渠道表单：一行一个字段，凭证配置随渠道类型切换；可以按当前表单检测连接 */
+/** AI 消息渠道表单：一行一个字段，凭证配置随渠道类型切换 */
 defineOptions({ name: 'AiChannelForm' })
 
-const RECEIVER_MAX_COUNT = 20 // 收件人数量上限，与后端一致
+const RECEIVER_MAX_COUNT = 20 // 收件人数量上限
 const MAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // 邮箱的格式
 const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
   [AiChannelTypeEnum.FEISHU]: '例如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxx',
@@ -229,9 +204,6 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-const checkLoading = ref(false) // 检测连接的加载中
-const checkResult = ref<ChannelCheckResult>() // 检测连接的结果
-
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
@@ -241,19 +213,16 @@ const open = async (type: string, id?: number) => {
   // 修改时，设置数据
   if (id) {
     formLoading.value = true
-    const openedFormData = formData.value // 本次打开的表单：期间重新打开弹窗会被替换
     try {
       const data = await ChannelApi.getChannelMy(id)
-      if (formData.value !== openedFormData) return
-      // 渠道已被删除：提示后关闭弹窗，并刷新列表
-      // TODO @AI：这种有点过度了，要不看看对齐下 file config 的管理？
+      // 已删除或不属于自己的渠道返回空
+      // TODO @AI：不用这个吧？参考下别的模块的风格噢？
       if (!data) {
         message.error('渠道不存在')
         dialogVisible.value = false
-        emit('success')
         return
       }
-      formData.value = { ...data, config: data.config || {} }
+      formData.value = data
     } finally {
       formLoading.value = false
     }
@@ -267,19 +236,7 @@ const handleTypeChange = () => {
     formData.value.type === AiChannelTypeEnum.MAIL
       ? { port: 465, sslEnable: true, receivers: [] }
       : {}
-  checkResult.value = undefined
   nextTick(() => formRef.value?.clearValidate())
-}
-
-/** 检测连接：按当前表单的配置检测，不保存 */
-const handleCheck = async () => {
-  await formRef.value.validate()
-  checkLoading.value = true
-  try {
-    checkResult.value = await ChannelApi.testChannel({ ...formData.value })
-  } finally {
-    checkLoading.value = false
-  }
 }
 
 /** 提交表单 */
@@ -309,7 +266,6 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   formData.value = createFormData()
-  checkResult.value = undefined
   formRef.value?.resetFields()
 }
 </script>

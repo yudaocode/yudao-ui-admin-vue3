@@ -180,8 +180,7 @@ const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
-/** 检测连接：只提示当次结果，不保存 */
-// TODO @AI：连接测试，是不是要独立一个噢？
+/** 检测渠道连接：飞书、钉钉、企业微信会往群里发一条测试消息，邮件只做 SMTP 连接与认证 */
 const handleCheck = async (row: Channel) => {
   checkingId.value = row.id
   try {
@@ -196,16 +195,11 @@ const handleCheck = async (row: Channel) => {
   }
 }
 
-/** 启用、停用 */
-// TODO @AI：agents md 代码规范？
+/** 修改渠道状态 */
 const handleStatusChange = async (row: Channel) => {
   const enable = row.status === CommonStatusEnum.ENABLE
   try {
-    await message.confirm(
-      enable
-        ? `确认要启用渠道【${row.name}】吗？`
-        : `确认要停用渠道【${row.name}】吗？停用后工作流、定时任务不再往它推送，重新启用即恢复。`
-    )
+    await message.confirm(`确认要${enable ? '启用' : '停用'}渠道【${row.name}】吗？`)
     await ChannelApi.updateChannelStatusMy(row.id!, row.status)
     message.success(t('common.updateSuccess'))
     await getList()
@@ -225,7 +219,7 @@ const handleDelete = async (row: Channel) => {
   } catch {}
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(() => {
   getList()
 })

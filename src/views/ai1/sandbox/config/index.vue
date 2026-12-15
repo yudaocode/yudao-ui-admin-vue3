@@ -74,20 +74,14 @@
           <dict-tag :type="DICT_TYPE.AI_SANDBOX_BACKEND_TYPE" :value="scope.row.backendType" />
         </template>
       </el-table-column>
-      <!-- TODO @AI：名字要区分开么？根据选择么？ -->
-      <el-table-column label="镜像 / 主机" align="center" min-width="180">
+      <el-table-column label="容器镜像" align="center" prop="backendConfig.image" min-width="160" />
+      <el-table-column label="远程主机" align="center" min-width="180">
         <template #default="scope">
-          <template
-            v-if="
-              scope.row.backendType === AiSandboxBackendTypeEnum.RUNNER_REMOTE &&
-              scope.row.backendConfig?.host
-            "
-          >
-            {{ scope.row.backendConfig?.username }}@{{ scope.row.backendConfig?.host }}:{{
-              scope.row.backendConfig?.port
+          <template v-if="scope.row.backendConfig?.host">
+            {{ scope.row.backendConfig.username }}@{{ scope.row.backendConfig.host }}:{{
+              scope.row.backendConfig.port
             }}
           </template>
-          <template v-else>{{ scope.row.backendConfig?.image }}</template>
         </template>
       </el-table-column>
       <el-table-column label="可用用户" align="center" min-width="180">
@@ -215,7 +209,6 @@ import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import { CommonStatusEnum } from '@/utils/constants'
 import { SandboxApi, SandboxConfig } from '@/api/ai1/sandbox'
-import { AiSandboxBackendTypeEnum } from '@/views/ai1/utils/constants'
 import * as UserApi from '@/api/system/user'
 import SandboxForm from './SandboxForm.vue'
 
