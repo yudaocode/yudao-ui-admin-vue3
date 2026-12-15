@@ -1,9 +1,9 @@
-<!-- 设计器 JSON 配置项（静态数据等）的编辑器，同 Vben host：能解析成 JSON 时才回写对象、数组，非法草稿保留文本并显示解析错误 -->
+<!-- 设计器 JSON 配置项（静态数据等）的编辑器：能解析成 JSON 时才回写对象、数组，非法草稿保留文本并显示解析错误 -->
 <script lang="ts" setup>
 import type { CodeEditorValidation } from '@/components/code-editor'
 
 import { AjMonacoEditor } from '../../../../components/aj-monaco-editor'
-import { AJ_EDITOR_MODE } from '../../../../utils/constants'
+import { AJ_EDITOR_MODE } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'ReportAjDashboardJsonCodeEditor' })
 

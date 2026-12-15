@@ -24,3 +24,14 @@ export const InfraApiErrorLogProcessStatusEnum = {
   DONE: 1, // 已处理
   IGNORE: 2 // 已忽略
 }
+
+/**
+ * 文件存储器枚举
+ */
+export const InfraFileStorageEnum = {
+  DB: 1, // 数据库
+  LOCAL: 10, // 本地磁盘
+  FTP: 11, // FTP 服务器
+  SFTP: 12, // SFTP 服务器
+  S3: 20 // S3 对象存储
+}

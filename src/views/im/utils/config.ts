@@ -2,7 +2,7 @@
  * IM 前端运行参数 / UI 阈值
  *
  * 与 constants.ts 的分工：
- * - constants.ts：协议枚举（与后端 enum 一一对应）+ 协议契约值（如 IM_AT_ALL_USER_ID）
+ * - constants.ts：协议枚举 + 协议契约值（如 IM_AT_ALL_USER_ID）
  * - config.ts：可调节的策略数值，包括镜像后端 ImProperties 的默认值与纯前端 UI 阈值
  *
  * 标注「后端镜像」的常量与 yudao.im.* 配置默认值一致；调整后端配置时需同步修改这里
@@ -44,10 +44,10 @@ export const MESSAGE_GROUP_PULL_SIZE = 100
 export const FRIEND_REQUEST_PAGE_SIZE = 100
 
 // ==================== 上传安全策略 ====================
-// 数值与后端 Spring multipart 配置对齐（`spring.servlet.multipart.max-file-size = 16MB`）
+// 单文件上限取自 Spring multipart 配置 `spring.servlet.multipart.max-file-size = 16MB`
 // 后端调大后这里同步调；不要单边放宽，否则用户上传完到后端 413
 
-/** 图片 / 视频 / 普通文件单文件上限（MB），对齐后端 max-file-size */
+/** 图片 / 视频 / 普通文件单文件上限（MB） */
 export const MESSAGE_IMAGE_MAX_MB = 16
 export const MESSAGE_VIDEO_MAX_MB = 16
 export const MESSAGE_FILE_MAX_MB = 16

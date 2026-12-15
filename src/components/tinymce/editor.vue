@@ -139,7 +139,7 @@ const initOptions = computed((): Partial<RawEditorOptions> => ({
     })
     props.options.setup?.(editor)
   }
-})) // TinyMCE 初始化配置，参考 Vben 的默认配置
+})) // TinyMCE 初始化配置
 
 /** 在光标处插入上传按钮上传的图片 */
 const handleImageDone = (url: string) => {

@@ -1,4 +1,4 @@
-/** 字典类型，取值与后端字典类型一致 */
+/** 字典类型 */
 export enum DICT_TYPE {
   OA_REIMBURSE_STATUS = 'oa_reimburse_status',
   OA_PAY_STATUS = 'oa_pay_status',

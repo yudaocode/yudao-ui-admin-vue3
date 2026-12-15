@@ -12,7 +12,7 @@ import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 
 import { useAppStore } from '@/store/modules/app'
 
-import { AJ_EDITOR_MODE } from '../utils/constants'
+import { AJ_EDITOR_MODE } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'ReportAjMonacoEditor' })
 

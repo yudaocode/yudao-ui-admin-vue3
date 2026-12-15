@@ -18,7 +18,7 @@ import {
   AJ_SHARE_TOKEN_MAX_RETRY,
   getShareTokenRefreshDelay,
   getShareTokenRetryDelay
-} from '../../utils/constants'
+} from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'ReportAjShareLink' })
 

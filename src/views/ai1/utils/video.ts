@@ -24,7 +24,7 @@ const range = (start: number, end: number) =>
 
 const RATIOS_COMMON = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
 
-/** 万相 2.6 及更早文生视频的尺寸：与后端 TongYiWanVideoApi.LEGACY_T2V_SIZES 一致 */
+/** 万相 2.6 及更早文生视频的尺寸 */
 const WAN_SIZES_480P = ['832*480', '480*832', '624*624']
 const WAN_SIZES_720P = ['1280*720', '720*1280', '960*960', '1088*832', '832*1088']
 const WAN_SIZES_1080P = ['1920*1080', '1080*1920', '1440*1440', '1632*1248', '1248*1632']
@@ -35,7 +35,7 @@ const WAN_LEGACY_T2V_SIZES: Record<string, string[]> = {
   'wanx2.1-t2v-turbo': [...WAN_SIZES_480P, ...WAN_SIZES_720P],
   'wanx2.1-t2v-plus': WAN_SIZES_720P
 }
-/** 万相 2.6 及更早图生视频的分辨率：与后端 TongYiWanVideoApi.LEGACY_I2V_RESOLUTIONS 一致 */
+/** 万相 2.6 及更早图生视频的分辨率 */
 const WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
   'wan2.6-i2v-flash': ['1080P', '720P'],
   'wan2.6-i2v': ['1080P', '720P'],
@@ -241,7 +241,7 @@ function getMiniMaxH3Capability(
   }
 }
 
-/** MiniMax 海螺：按型号区分生成方式、分辨率与时长，与后端 MiniMaxHailuoVideoApi.MODEL_SPECS 一致 */
+/** MiniMax 海螺：按型号区分生成方式、分辨率与时长 */
 function getHailuoCapability(
   base: VideoModelCapability,
   name: string,
@@ -309,7 +309,13 @@ function getTongYiWanCapability(base: VideoModelCapability, name: string): Video
   if (name === 'wan2.6-i2v-flash') {
     fields.push('generateAudio')
   }
-  const durations = /^wan2\.[567]-/.test(name) ? [5, 10] : [5]
+  // wanx2.1-i2v-turbo 支持 3~5 秒，默认仍为 5 秒
+  let durations = [5]
+  if (/^wan2\.[567]-/.test(name)) {
+    durations = [5, 10]
+  } else if (name === 'wanx2.1-i2v-turbo') {
+    durations = [5, 4, 3]
+  }
   if (name.startsWith('wan2.7-t2v')) {
     return {
       ...base,
@@ -373,7 +379,7 @@ export function isVideoModelOfType(type: number, platform: string, model: string
   return !avatar && !motion
 }
 
-/** 获得创作类型、生成方式使用的输入文件角色：与后端 AiVideoUtils.filterInputUrls 一致 */
+/** 获得创作类型、生成方式使用的输入文件角色 */
 export function getVideoInputRoles(type: number, mode?: string): string[] {
   if (type === AiVideoTypeEnum.AVATAR) {
     return ['image', 'audio']

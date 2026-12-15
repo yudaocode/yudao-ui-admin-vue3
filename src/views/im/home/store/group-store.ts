@@ -752,7 +752,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       }
     },
 
-    /** 切换免打扰：推后端 + 落本地 + 同步会话列表的 silent，避免 silent 图标 / 总未读 / 提示音判断与设置漂移；和 friendStore.setFriendSilent 对齐 */
+    /** 切换免打扰：推后端 + 落本地 + 同步会话列表的 silent，避免 silent 图标 / 总未读 / 提示音判断与设置漂移 */
     async setGroupSilent(id: number, silent: boolean) {
       const db = await initDb()
       await apiUpdateGroupMember({ groupId: id, silent })

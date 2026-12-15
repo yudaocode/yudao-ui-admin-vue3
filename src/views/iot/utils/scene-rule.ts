@@ -87,12 +87,12 @@ export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number)
     return `触发器 ${index + 1}: 触发器类型不能为空`
   }
 
-  // 设备类触发器都有产品、设备两个基础字段。
+  // 设备类触发器都有产品、设备两个基础字段；deviceId = 0 表示全部设备。
   if (isDeviceTrigger(trigger.type)) {
     if (!trigger.productId) {
       return `触发器 ${index + 1}: 产品不能为空`
     }
-    if (!trigger.deviceId) {
+    if (isBlankValue(trigger.deviceId)) {
       return `触发器 ${index + 1}: 设备不能为空`
     }
 
@@ -104,26 +104,24 @@ export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number)
       if (isBlankValue(trigger.value)) {
         return `触发器 ${index + 1}: 设备状态不能为空`
       }
-      return null
-    }
-
-    if (!trigger.identifier) {
-      return `触发器 ${index + 1}: 物模型标识符不能为空`
-    }
-
-    // 属性上报需要比较条件；事件上报、服务调用只需要物模型标识符。
-    const isEventOrService =
-      trigger.type === IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST ||
-      trigger.type === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
-    if (!isEventOrService) {
-      if (!trigger.operator) {
-        return `触发器 ${index + 1}: 操作符不能为空`
+    } else {
+      if (!trigger.identifier) {
+        return `触发器 ${index + 1}: 物模型标识符不能为空`
       }
-      if (isBlankValue(trigger.value)) {
-        return `触发器 ${index + 1}: 参数值不能为空`
+
+      // 属性上报需要比较条件；事件上报、服务调用只需要物模型标识符。
+      const isEventOrService =
+        trigger.type === IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST ||
+        trigger.type === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
+      if (!isEventOrService) {
+        if (!trigger.operator) {
+          return `触发器 ${index + 1}: 操作符不能为空`
+        }
+        if (isBlankValue(trigger.value)) {
+          return `触发器 ${index + 1}: 参数值不能为空`
+        }
       }
     }
-    return null
   }
 
   // 定时触发器本身需要 CRON 表达式，并校验格式；附加条件组在下方统一校验。
@@ -255,7 +253,7 @@ export function validateTriggerCondition(
     return `${path}: 条件类型不能为空`
   }
 
-  // 设备状态和设备属性都必须先选择产品、设备。
+  // 设备状态和设备属性都必须先选择产品、设备；deviceId = 0 表示全部设备。
   if (
     condition.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS ||
     condition.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY
@@ -263,7 +261,7 @@ export function validateTriggerCondition(
     if (!condition.productId) {
       return `${path}: 产品不能为空`
     }
-    if (!condition.deviceId) {
+    if (isBlankValue(condition.deviceId)) {
       return `${path}: 设备不能为空`
     }
   }
@@ -476,7 +474,8 @@ export function validateActionItem(action: IotSceneRuleAction, index: number): s
     if (!action.productId) {
       return `${prefix}: 产品不能为空`
     }
-    if (!action.deviceId) {
+    // deviceId = 0 表示全部设备
+    if (isBlankValue(action.deviceId)) {
       return `${prefix}: 设备不能为空`
     }
     if (action.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE && !action.identifier) {

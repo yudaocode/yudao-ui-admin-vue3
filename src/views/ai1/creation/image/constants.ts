@@ -400,7 +400,7 @@ export const MJ_BLEND_DIMENSIONS = [
 
 export const MJ_IMAGE_MAX_MB = 10 // MJ 输入图片的单张上限
 
-/** MJ 提示词预览：与后端 AiImageServiceImpl#buildMidjourneyPrompt 拼接规则一致 */
+/** MJ 提示词预览，拼接规则见 AiImageServiceImpl#buildMidjourneyPrompt */
 export function buildMidjourneyPrompt(req: {
   prompt: string
   negativePrompt?: string

@@ -8,7 +8,7 @@ import {
   AJ_EDITOR_MODE,
   AJ_PARAM_TYPE_OPTIONS,
   AJ_VALIDATION_RULE_TEMPLATE
-} from '../../utils/constants'
+} from '@/views/report/ajreport/utils'
 import ScriptEditor from './script-editor.vue'
 
 defineOptions({ name: 'ReportAjDataSetParamTable' })
@@ -77,7 +77,7 @@ async function verifyRule(row: ParamRow, validationScript: string | undefined) {
     setCode: props.setCode,
     validationScript
   })
-  // 同后端取数：只有 false、null 算不通过；空串等其他返回值是替换后的参数值，算通过
+  // 只有 false、null 算不通过；空串等其他返回值是替换后的参数值，算通过
   if (result === false || result === null || result === undefined) {
     message.warning('当前示例值校验不通过')
   } else {

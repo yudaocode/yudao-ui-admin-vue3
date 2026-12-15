@@ -1,7 +1,7 @@
 /**
  * AI 工作流：Vue Flow 图的数据结构与工具
  *
- * 与后端运行图校验（AiWorkflowRunGraphValidator）对齐：节点 type 为 start / template / llm / knowledge / condition / end，配置放在 data.config；
+ * 节点 type 为 start / template / llm / knowledge / condition / end，配置放在 data.config；
  * 引用格式为 {{节点编号.字段}}，开始节点的字段为参数名，模板节点的字段为 output。
  * 节点类型见 AiWorkflowNodeTypeEnum；大模型、知识检索、条件分支节点的定义见 ./node.ts
  */
@@ -191,7 +191,7 @@ export function nextTemplateNodeId(ids: string[]): string {
   return `template_${max + 1}`
 }
 
-/** 开始节点的参数名：与后端引用表达式的字段规则（字母、数字、下划线、中划线）一致 */
+/** 开始节点的参数名：字母、数字、下划线、中划线（引用表达式的字段规则） */
 export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/
 
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */

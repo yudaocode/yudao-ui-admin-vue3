@@ -34,7 +34,7 @@ export function isRtcCallTip(type: number): boolean {
 }
 
 /**
- * IM 普通内容类型集合（normal vs event 二分；与后端 ImContentTypeEnum.normal 字段语义一致）
+ * IM 普通内容类型集合（normal vs event 二分）
  *
  * 这个集合在多处被复用，新增类型前先确认所有副作用都符合预期：
  * 1. 后端发送入口校验（Im{Private,Group}MessageSendReqVO.isNormalType）—— 用户发送的内容类型必须 normal=true

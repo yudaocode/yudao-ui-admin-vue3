@@ -220,7 +220,7 @@ const canReject = computed(
     !!detail.value.reviewStages?.some(
       (stage) =>
         stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED &&
-        // 与后端一致按 sort、编号排序：sort 相同时编号更小的阶段在前
+        // 按 sort、编号排序：sort 相同时编号更小的阶段在前
         ((stage.sort || 0) < (currentStage.value?.sort || 0) ||
           ((stage.sort || 0) === (currentStage.value?.sort || 0) &&
             (stage.id || 0) < (currentStage.value?.id || 0)))

@@ -2,12 +2,7 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
 import type { PmsKnowledgeDocumentLabelRespVO } from '@/api/pms/kb/content/document/label'
-import type {
-  PmsKnowledgeFolderRespVO,
-  PmsKnowledgeTreeDocumentNodeRespVO,
-  PmsKnowledgeTreeFolderNodeRespVO,
-  PmsKnowledgeTreeRespVO
-} from '@/api/pms/kb/content/folder'
+import type { PmsKnowledgeFolderRespVO, PmsKnowledgeTreeRespVO } from '@/api/pms/kb/content/folder'
 import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
 import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 
@@ -33,7 +28,12 @@ import { getKnowledgeLibrary } from '@/api/pms/kb/library'
 import { exitKnowledgeLibrary } from '@/api/pms/kb/library/member'
 import { isPositiveId, parseId } from '@/utils'
 import { PmsKnowledgeObjectType, PmsKnowledgeRootId } from '@/utils/constants'
-import { canEditKnowledgeContent } from '@/views/pms/kb/utils'
+import {
+  buildDocumentNode,
+  buildFolderNode,
+  canEditKnowledgeContent,
+  findTreeNode
+} from '@/views/pms/kb/utils'
 
 import { KnowledgeMemberForm } from '../library/components'
 import KnowledgeDocumentCreateForm from './modules/create-form.vue'
@@ -175,31 +175,6 @@ async function handleLibraryTabChange(tab: 'all' | 'favorite') {
   favoriteTabActive.value = tab === 'favorite'
   if (favoriteTabActive.value) {
     await getFavoriteItems()
-  }
-}
-
-/** 构建文件夹树节点 */
-function buildFolderNode(folder: PmsKnowledgeTreeFolderNodeRespVO): KnowledgeTreeNode {
-  return {
-    key: `folder-${folder.id}`,
-    entityId: folder.id,
-    kind: 'folder',
-    label: folder.title,
-    currentUserLevel: folder.currentUserLevel,
-    children: [...folder.children.map(buildFolderNode), ...folder.documents.map(buildDocumentNode)]
-  }
-}
-
-/** 构建文档树节点 */
-function buildDocumentNode(document: PmsKnowledgeTreeDocumentNodeRespVO): KnowledgeTreeNode {
-  return {
-    key: `document-${document.id}`,
-    entityId: document.id,
-    kind: 'document',
-    label: document.title,
-    currentUserLevel: document.currentUserLevel,
-    type: document.type,
-    children: document.children.map(buildDocumentNode)
   }
 }
 
@@ -420,15 +395,6 @@ async function handleRecycleChanged() {
 async function handleMoveChanged() {
   await handleHome()
   await getTree()
-}
-
-/** 按节点标识查找目录树节点 */
-function findTreeNode(nodes: KnowledgeTreeNode[], key: string): KnowledgeTreeNode | undefined {
-  for (const node of nodes) {
-    if (node.key === key) return node
-    const child = findTreeNode(node.children, key)
-    if (child) return child
-  }
 }
 
 watch(libraryId, () => {

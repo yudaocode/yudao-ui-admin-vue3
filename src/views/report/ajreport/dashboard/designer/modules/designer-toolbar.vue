@@ -12,7 +12,7 @@ import { checkPermi } from '@/utils/permission'
 import HistoryPanel from './history-panel.vue'
 import type { HistoryItem } from '../utils/revoke'
 import { AJ_DASHBOARD_EXPORT_TYPE } from '@/utils/constants'
-import { AJ_DASHBOARD_FIT_OPTIONS } from '@/views/report/ajreport/utils/constants'
+import { AJ_DASHBOARD_FIT_OPTIONS } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'AjDesignerToolbar' })
 

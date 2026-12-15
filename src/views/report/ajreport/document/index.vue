@@ -5,7 +5,7 @@ import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/repor
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { DICT_TYPE, AJ_DOCUMENT_TYPES, AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import { getReportPagePath, getReportPermission } from '../utils/constants'
+import { getReportPagePath, getReportPermission } from '@/views/report/ajreport/utils'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DocumentForm from './modules/form.vue'

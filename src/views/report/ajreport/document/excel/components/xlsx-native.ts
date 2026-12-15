@@ -180,7 +180,7 @@ const columnLetters = (column: number) =>
 const columnIndex = (letters: string) =>
   letters.split('').reduce((sum, char) => sum * 26 + char.charCodeAt(0) - 64, 0) - 1
 
-/** xlsx 的最大行数、列数（1,048,576 行、16,384 列 XFD），同后端 SpreadsheetVersion.EXCEL2007 */
+/** xlsx 的最大行数、列数（1,048,576 行、16,384 列 XFD） */
 const MAX_ROWS = 1_048_576
 const MAX_COLUMNS = 16_384
 
@@ -231,7 +231,7 @@ const formatSheetRef = ({ sheetName, range }: SheetRange, area = false) => {
   )
 }
 
-/** 按名称找工作表（不区分大小写，同 Excel 与后端的引用解析）；同名时取第一个 */
+/** 按名称找工作表（不区分大小写，同 Excel）；同名时取第一个 */
 const findSheet = (snapshot: Record<string, any>, name: string): Record<string, any> | null => {
   const lower = name.toLowerCase()
   for (const sheetId of snapshot.sheetOrder ?? Object.keys(snapshot.sheets ?? {})) {

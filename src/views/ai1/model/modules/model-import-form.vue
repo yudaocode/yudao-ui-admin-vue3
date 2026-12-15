@@ -47,7 +47,7 @@ async function open(id: number) {
       getRemoteModelList(id),
       getImportedModelList(id) // 该供应商已有的模型，含已停用的，用于标记已导入
     ])
-    // 与后端导入时的判重一致：两边都去掉首尾空白再比较
+    // 判重时两边都去掉首尾空白再比较
     const importedSet = new Set(imported.map((model) => model.trim()))
     list.value = models.map((item) => ({ ...item, imported: importedSet.has(item.model.trim()) }))
   } finally {

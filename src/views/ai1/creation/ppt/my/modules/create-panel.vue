@@ -38,7 +38,7 @@ const MODE_OPTIONS = [
   }
 ] // 格式选项
 const DURATION_PAGE_COUNTS = { short: 6, default: 10 } // 时长对应的页数
-const CONTENT_MAX_LENGTH = 25000 // 大纲最大长度，与后端一致
+const CONTENT_MAX_LENGTH = 25000 // 大纲最大长度
 const FILE_ACCEPT = AiPptFileTypes.map((type) => `.${type}`).join(',') // 上传可选的文件类型
 const FILE_MAX_SIZE_MB = 10 // 材料最大大小
 

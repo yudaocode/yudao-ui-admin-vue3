@@ -1,9 +1,9 @@
 import dayjs from 'dayjs'
 import {
   DICT_TYPE,
+  AI_REASONING_LEVEL_LABELS,
   AiMcpTransportEnum,
   AiPptLanguageEnum,
-  AiReasoningLevelLabels,
   AiSessionMessagePartTypeEnum
 } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
@@ -40,11 +40,14 @@ function abbreviateTokens(value: number, formatSmall: (value: number) => string)
 // ========== 【AI 首页】相关 ==========
 
 /** 格式化首页的最近时间：刚刚、x 分钟前、今天、昨天、月-日 */
-export function formatHomeRecentTime(time?: Date) {
+export function formatHomeRecentTime(time?: Date | number | string) {
   if (!time) {
     return ''
   }
   const date = dayjs(time)
+  if (!date.isValid()) {
+    return ''
+  }
   const now = dayjs()
   const minutes = now.diff(date, 'minute')
   if (minutes < 1) {
@@ -213,8 +216,8 @@ export function getReasoningLevelLabel(level?: string) {
     return ''
   }
   // 只认自有属性，避免 constructor、__proto__ 等档位值读到 Object 原型上的属性
-  return Object.prototype.hasOwnProperty.call(AiReasoningLevelLabels, level)
-    ? AiReasoningLevelLabels[level]
+  return Object.prototype.hasOwnProperty.call(AI_REASONING_LEVEL_LABELS, level)
+    ? AI_REASONING_LEVEL_LABELS[level]
     : level
 }
 
@@ -276,7 +279,7 @@ export const formatSpeechSpeed = (speed?: number) => `${Number((speed ?? 1).toFi
 export function getSpeechVoiceLabel(speech: AiSpeechRespVO) {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform]?.voices || []
   const voice = voices.find((item) => item.value === speech.voice)
-  return voice ? `${voice.name}（${voice.value}）` : speech.voice
+  return voice ? `${voice.name}（${voice.value}）` : (speech.voice ?? '')
 }
 
 // ========== 【工作流】相关 ==========

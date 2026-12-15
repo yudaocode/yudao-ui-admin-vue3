@@ -27,6 +27,7 @@ import {
   buildFacePreviewText,
   summarizeMessageContent,
   getFileIconInfo,
+  getImageUrl,
   parseMessage,
   parseRtcCallPayload,
   resolveFriendNotificationText,
@@ -160,7 +161,7 @@ const rtcCallTipText = computed(() => {
   <el-image
     v-else-if="isImage && imagePayload"
     class="w-60px h-60px rounded align-middle"
-    :src="imagePayload.thumbnailUrl || imagePayload.url"
+    :src="getImageUrl(imagePayload)"
     :preview-src-list="[imagePayload.url]"
     :preview-teleported="true"
     fit="cover"

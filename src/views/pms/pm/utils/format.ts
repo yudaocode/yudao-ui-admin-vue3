@@ -72,14 +72,6 @@ export function formatDateWithWeekday(date: string) {
   return `${dayjs(date).format('MM-DD')}/周${'日一二三四五六'[dayjs(date).day()]}`
 }
 
-/** 移除 HTML 标签并合并空白字符 */
-export function stripHtmlTags(content: string) {
-  return content
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
 /** 格式化项目类型简称 */
 export function formatProjectTypeShort(type: number) {
   return type === PmsProjectType.AGILE ? '敏捷' : '普通'

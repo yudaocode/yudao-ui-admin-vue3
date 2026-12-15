@@ -2,7 +2,7 @@
 export const plugins =
   'preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount help emoticons accordion'
 
-// 与 Vben 的 toolbar 保持一致：拷贝自 https://www.tiny.cloud/ 的 Vue 示例，去掉 importword exportword exportpdf | math，并增加最后一组
+// 工具栏：拷贝自 https://www.tiny.cloud/ 的 Vue 示例，去掉 importword exportword exportpdf | math，并增加最后一组
 export const toolbar = [
   'undo redo | accordion accordionremove',
   'blocks fontfamily fontsize | bold italic underline strikethrough',

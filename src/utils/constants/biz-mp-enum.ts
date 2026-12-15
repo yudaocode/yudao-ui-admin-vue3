@@ -14,6 +14,14 @@ export enum NewsType {
   Draft = '2'
 }
 
+/** 回复素材类型枚举 */
+export enum ReplyMaterialType {
+  Image = 'image',
+  Voice = 'voice',
+  Video = 'video',
+  News = 'news'
+}
+
 /** 微信消息类型枚举 */
 export enum MpMsgType {
   Event = 'event',

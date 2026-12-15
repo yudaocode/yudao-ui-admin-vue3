@@ -42,7 +42,7 @@ export interface AjDataSourceTestReqVO {
 
 /** 数据源类型的连接表单 Response VO：前端只按 type 取 fields；类型下拉、名称、排序、启用取宿主字典 report_aj_data_source_type */
 export interface AjDataSourceTypeRespVO {
-  type: string // 类型取值，与后端 AjDataSourceTypeEnum 一致
+  type: string // 类型，参见 AjDataSourceTypeEnum 枚举
   fields: {
     name: string // 在 config 里的键名
     label: string // 显示名

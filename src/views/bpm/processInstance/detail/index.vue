@@ -386,7 +386,7 @@ onMounted(async () => {
             :writable-fields="writableFields"
             @success="refresh"
           />
-          <!-- 退回修改：当前用户是修改人时，修改表单后重新提交。按钮权限和后端 /bpm/task/resubmit 一致 -->
+          <!-- 退回修改：当前用户是修改人时，修改表单后重新提交 -->
           <div
             v-if="revisionTaskId && checkPermi(['bpm:task:update', 'bpm:process-instance:query'])"
             class="h-50px flex items-center"

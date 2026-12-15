@@ -255,7 +255,7 @@ const checkScriptKeys = (value: Record<string, any>, path: string) => {
   }
 }
 
-/** 字段可不写；写了就不能为空（同后端 AjPrintContentValidator） */
+/** 字段可不写；写了就不能为空 */
 const checkField = (value: unknown, path: string) => {
   if (value === undefined || value === null) return
   if (typeof value !== 'string' || !FIELD_PATTERN.test(value)) {

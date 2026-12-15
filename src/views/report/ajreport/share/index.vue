@@ -6,7 +6,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
 import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
-import { resolveShareUrl } from '../utils/constants'
+import { resolveShareUrl } from '@/views/report/ajreport/utils'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { Qrcode } from '@/components/qrcode'
 

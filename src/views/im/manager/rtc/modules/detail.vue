@@ -71,10 +71,10 @@ defineExpose({ open })
         formatDateTime(detailData.startTime)
       }}</el-descriptions-item>
       <el-descriptions-item label="接通时间">
-        {{ detailData.acceptTime ? formatDateTime(detailData.acceptTime) : '-' }}
+        {{ formatDateTime(detailData.acceptTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="结束时间">
-        {{ detailData.endTime ? formatDateTime(detailData.endTime) : '-' }}
+        {{ formatDateTime(detailData.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="通话时长">{{ duration }}</el-descriptions-item>
     </el-descriptions>
@@ -103,16 +103,20 @@ defineExpose({ open })
         align="center"
         :formatter="dateTimeColumnFormatter"
       />
-      <el-table-column label="接听时间" prop="acceptTime" width="170" align="center">
-        <template #default="{ row }">
-          {{ row.acceptTime ? formatDateTime(row.acceptTime) : '-' }}
-        </template>
-      </el-table-column>
-      <el-table-column label="离开时间" prop="leaveTime" width="170" align="center">
-        <template #default="{ row }">
-          {{ row.leaveTime ? formatDateTime(row.leaveTime) : '-' }}
-        </template>
-      </el-table-column>
+      <el-table-column
+        label="接听时间"
+        prop="acceptTime"
+        width="170"
+        align="center"
+        :formatter="dateTimeColumnFormatter"
+      />
+      <el-table-column
+        label="离开时间"
+        prop="leaveTime"
+        width="170"
+        align="center"
+        :formatter="dateTimeColumnFormatter"
+      />
     </el-table>
   </el-drawer>
 </template>

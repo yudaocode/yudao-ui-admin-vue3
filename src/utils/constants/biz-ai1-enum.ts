@@ -33,7 +33,7 @@ export const AiModelTypeEnum = {
 }
 
 /**
- * AI 文字识别状态的枚举，与后端 AiOcrStatusEnum 一致
+ * AI 文字识别状态的枚举
  */
 export const AiOcrStatusEnum = {
   SUCCESS: 20, // 识别成功
@@ -41,7 +41,7 @@ export const AiOcrStatusEnum = {
 }
 
 /**
- * AI 语音识别状态的枚举，与后端 AiAsrStatusEnum 一致
+ * AI 语音识别状态的枚举
  */
 export const AiAsrStatusEnum = {
   SUCCESS: 20, // 识别成功
@@ -91,7 +91,7 @@ export const isAiMusicRunning = (status?: number) =>
   status === AiMusicStatusEnum.SAVING
 
 /**
- * AI 视频状态的枚举，与后端 AiVideoStatusEnum 一致
+ * AI 视频状态的枚举
  */
 export const AiVideoStatusEnum = {
   PENDING: 10, // 待处理
@@ -108,7 +108,7 @@ export const isAiVideoRunning = (status?: number) =>
   status === AiVideoStatusEnum.SAVING
 
 /**
- * AI 视频创作类型的枚举，与后端 AiVideoTypeEnum 一致
+ * AI 视频创作类型的枚举
  */
 export const AiVideoTypeEnum = {
   GENERATE: 1, // 视频生成
@@ -117,7 +117,7 @@ export const AiVideoTypeEnum = {
 }
 
 /**
- * AI 视频生成方式的枚举，与后端 AiVideoModeEnum 一致
+ * AI 视频生成方式的枚举
  */
 export const AiVideoModeEnum = {
   TEXT: 'text', // 文生视频
@@ -278,7 +278,7 @@ export enum AiPptExportFormatEnum {
 }
 
 /**
- * AI PPT 支持的绘图平台，与后端一致
+ * AI PPT 支持的绘图平台
  */
 export const AiPptImagePlatforms = [
   AiPlatformEnum.OPENAI,
@@ -287,12 +287,12 @@ export const AiPptImagePlatforms = [
 ]
 
 /**
- * AI PPT 材料支持的格式，与后端一致
+ * AI PPT 材料支持的格式
  */
 export const AiPptFileTypes = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown']
 
 /**
- * AI 写作类型（写作场景）的枚举，与后端 AiWriteTypeEnum、字典 ai1_write_type 一致
+ * AI 写作类型（写作场景）的枚举，对应字典 ai1_write_type
  */
 export enum AiWriteTypeEnum {
   WRITING = 1, // 文章写作
@@ -312,7 +312,7 @@ export const AiWriteOptionEnum = {
   TONE_PROFESSIONAL: 5 // 语气“专业”，周报默认
 }
 
-// 写作场景参数的可选值：与后端 AiWriteGenerateReqVO.SceneParams 的校验一致
+// 写作场景参数的可选值
 export const AiWriteXhsStyles = ['种草', '测评', '攻略', '日常分享'] // 小红书风格
 export const AiWriteRewriteModes = ['润色', '改写', '精简', '扩写'] // 润色 / 改写方式
 export const AiWriteTranslateDomains = ['通用', '技术', '法律', '医学', '商务', '文学'] // 翻译领域
@@ -464,7 +464,7 @@ export const MindMapContentExample = `# Java 技术栈
 // ========== 【思考配置】相关的枚举 ==========
 
 /** AI 思考档位的展示名，未列出的档位直接展示档位值 */
-export const AiReasoningLevelLabels: Record<string, string> = {
+export const AI_REASONING_LEVEL_LABELS: Record<string, string> = {
   off: '关闭',
   on: '开启',
   minimal: '最低',
@@ -575,7 +575,7 @@ export const AiReasoningPresets: AiReasoningPreset[] = [
 ]
 
 /**
- * AI MCP 传输方式的枚举，与后端 AiMcpTransportEnum 一致
+ * AI MCP 传输方式的枚举
  */
 export const AiMcpTransportEnum = {
   HTTP: 'http', // 远程（Streamable HTTP）
@@ -589,7 +589,7 @@ export const AiMcpTransportOptions = [
 ]
 
 /**
- * AI 会话消息生成状态的枚举，与后端 AiSessionMessageStatusEnum 一致
+ * AI 会话消息生成状态的枚举
  */
 export const AiSessionMessageStatusEnum = {
   GENERATING: 0, // 生成中
@@ -626,7 +626,7 @@ export const AiToolCallStatusEnum = {
 } as const
 
 /**
- * AI 会话消息中 todo_write 计划项状态的枚举，与后端 AiSessionMessageTodoStatusEnum 一致
+ * AI 会话消息中 todo_write 计划项状态的枚举
  */
 export const AiSessionMessageTodoStatusEnum = {
   PENDING: 'pending', // 待处理
@@ -635,7 +635,7 @@ export const AiSessionMessageTodoStatusEnum = {
 } as const
 
 /**
- * AI 会话消息角色的枚举，与后端 AiSessionMessageRoleEnum 一致
+ * AI 会话消息角色的枚举
  */
 export const AiSessionMessageRoleEnum = {
   USER: 'user', // 用户
@@ -644,7 +644,7 @@ export const AiSessionMessageRoleEnum = {
 } as const
 
 /**
- * AI 会话消息片段类型的枚举，与后端 AiSessionMessagePartTypeEnum 一致
+ * AI 会话消息片段类型的枚举
  */
 export const AiSessionMessagePartTypeEnum = {
   TEXT: 'text', // 正文
@@ -655,7 +655,7 @@ export const AiSessionMessagePartTypeEnum = {
 } as const
 
 /**
- * AI 子 Agent 的工具名，与后端 AiSubAgentToolProvider 一致
+ * AI 子 Agent 的工具名
  */
 export const AI_SUB_AGENT_TOOL_NAME = 'call_agent'
 
@@ -688,7 +688,7 @@ export const AiKnowledgeDocumentPreviewTypeEnum = {
 export const AI_HOME_USAGE_DAYS = [7, 14, 30]
 
 /**
- * AI 用量明细维度的枚举，与后端 AiUsageReqVO 一致
+ * AI 用量明细维度的枚举
  */
 export const AiUsageDimensionEnum = {
   USER: 'user', // 用户
@@ -698,7 +698,7 @@ export const AiUsageDimensionEnum = {
 } as const
 
 /**
- * AI 用量趋势粒度的枚举，与后端 AiUsageReqVO 一致
+ * AI 用量趋势粒度的枚举
  */
 export const AiUsageGranularityEnum = {
   DAY: 'day', // 按日
@@ -706,7 +706,7 @@ export const AiUsageGranularityEnum = {
 } as const
 
 /**
- * AI 沙箱执行后端的枚举，与后端 AiSandboxBackendTypeEnum 一致
+ * AI 沙箱执行后端的枚举
  */
 export const AiSandboxBackendTypeEnum = {
   RUNNER: 1, // Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
@@ -714,7 +714,7 @@ export const AiSandboxBackendTypeEnum = {
 } as const
 
 /**
- * AI 沙箱实例状态的枚举，与后端 AiSandboxInstanceStatusEnum 一致
+ * AI 沙箱实例状态的枚举
  */
 export const AiSandboxInstanceStatusEnum = {
   INITIALIZING: 1, // 初始化
@@ -725,7 +725,7 @@ export const AiSandboxInstanceStatusEnum = {
 // ========== 【工作流】相关的枚举 ==========
 
 /**
- * AI 工作流节点类型的枚举，与后端 AiWorkflowNodeTypeEnum 一致
+ * AI 工作流节点类型的枚举
  */
 export const AiWorkflowNodeTypeEnum = {
   START: 'start', // 开始
@@ -750,7 +750,7 @@ export const AiWorkflowNodeTypeEnum = {
 }
 
 /**
- * AI 工作流运行状态的枚举，与后端 AiWorkflowRunStatusEnum、字典 ai1_workflow_run_status 一致
+ * AI 工作流运行状态的枚举，对应字典 ai1_workflow_run_status
  */
 export const AiWorkflowRunStatusEnum = {
   RUNNING: 10, // 运行中
@@ -767,7 +767,7 @@ export const isAiWorkflowRunning = (status?: number) => status === AiWorkflowRun
 export const isAiWorkflowWaiting = (status?: number) => status === AiWorkflowRunStatusEnum.WAITING
 
 /**
- * AI 工作流节点运行状态的枚举，与后端 AiWorkflowNodeRunStatusEnum、字典 ai1_workflow_node_run_status 一致
+ * AI 工作流节点运行状态的枚举，对应字典 ai1_workflow_node_run_status
  *
  * 与运行状态含义相同的取相同的值；没有运行记录的节点前端按未执行展示
  */
@@ -782,7 +782,7 @@ export const AiWorkflowNodeRunStatusEnum = {
 
 // ========== AI 绘图 ==========
 
-/** AI 绘图涉及的平台（与后端 AiPlatformEnum 的 platform 一致） */
+/** AI 绘图涉及的平台 */
 export const AiImagePlatformEnum = {
   OPENAI: 'OPENAI',
   ALIBABA: 'ALIBABA',
@@ -792,7 +792,7 @@ export const AiImagePlatformEnum = {
   MIDJOURNEY: 'MIDJOURNEY'
 }
 
-/** AI 绘图的生成方式（与后端 AiImageModeEnum 一致） */
+/** AI 绘图的生成方式 */
 export const AiImageModeEnum = {
   DRAW: 10, // AI 生图：通用模型，含 Seedream
   MIDJOURNEY_IMAGINE: 20, // MJ 文生图
@@ -804,7 +804,7 @@ export const AiImageModeEnum = {
   MIDJOURNEY_MODAL: 31 // MJ 局部重绘
 }
 
-/** AI 绘图输入图片的角色（与后端 AiImageInputRoleEnum 一致） */
+/** AI 绘图输入图片的角色 */
 export const AiImageInputRoleEnum = {
   REFERENCE: 'reference', // 参考图
   BLEND: 'blend', // 融图

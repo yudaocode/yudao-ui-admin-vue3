@@ -6,7 +6,7 @@ import {
   KnowledgeParseEngineEnum
 } from '@/utils/constants'
 
-/** AI 知识库相关的枚举、预设与工具，取值与后端保持一致；选项文案走字典 ai1_knowledge_* */
+/** AI 知识库相关的枚举、预设与工具；选项文案走字典 ai1_knowledge_* */
 
 /** 文档是否处理中（解析中、处理中）：不能重新处理、重新分段、删除 */
 export const isKnowledgeDocumentProcessing = (document: { processStatus?: number }) =>
@@ -59,7 +59,7 @@ export const formatDuration = (ms?: number) => {
   return `${(ms / 1000).toFixed(1)} s`
 }
 
-/** 默认的知识库配置，与后端缺省值一致 */
+/** 默认的知识库配置 */
 export const getDefaultSearchConfig = () => ({
   topK: 5,
   similarityThreshold: 0,

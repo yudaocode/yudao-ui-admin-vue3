@@ -34,7 +34,7 @@ import {
   AJ_DASHBOARD_FIT_QUERY,
   isAjDashboardFitMode,
   parseAjDashboardFitQuery
-} from '@/views/report/ajreport/utils/constants'
+} from '@/views/report/ajreport/utils'
 import '../components/styles/iconfont.scss'
 
 defineOptions({ name: 'AjDashboardViewer' })

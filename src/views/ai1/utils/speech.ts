@@ -9,7 +9,7 @@ import { AiSpeechStatusEnum } from '@/utils/constants'
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk'
 
-/** 语音合成平台的能力：上限、格式、语速与后端各语音模型的校验一致，提交时后端会再校验 */
+/** 语音合成平台的能力：上限、格式、语速，提交时后端会再校验 */
 export interface SpeechPlatformConfig {
   async: boolean // 是否为长文本任务（腾讯云）：后台提交后等待结果，可能需要数分钟
   maxTextLength: number // 朗读文本的上限
@@ -135,7 +135,7 @@ export function getSpeechTextLength(text: string, textUnit?: string): number {
   return chars.reduce((total, char) => total + (char.charCodeAt(0) <= 0x7f ? 1 : 2), 0)
 }
 
-/** 音频格式的文件扩展名：ogg_opus 为 opus，与后端一致 */
+/** 音频格式的文件扩展名：ogg_opus 为 opus */
 export const getSpeechFileExtension = (format?: string) =>
   format === 'ogg_opus' ? 'opus' : format || 'mp3'
 

@@ -14,7 +14,7 @@ import {
   AJ_GROOVY_TRANSFORM_TEMPLATE,
   AJ_JS_TRANSFORM_TEMPLATE,
   AJ_SCRIPT_TRANSFORM_EDITOR
-} from '../../utils/constants'
+} from '@/views/report/ajreport/utils'
 import ScriptEditor from './script-editor.vue'
 
 defineOptions({ name: 'ReportAjDataSetTransformList' })

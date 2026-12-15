@@ -43,15 +43,10 @@ export function getQueryParam(key: string, urlStr: string = location.href): stri
  */
 export function assignExistingKeys(target: any, source: any) {
   const newObj = Object.assign({}, target, source)
-  // 删除多余属性
-  Object.keys(newObj).forEach((key) => {
-    // 如果不是target中的属性则删除
-    if (!Object.keys(target).includes(key)) {
-      delete newObj[key]
-    }
+  // 只更新 target 已有的属性，source 多出的属性不写入
+  Object.keys(target).forEach((key) => {
+    target[key] = newObj[key]
   })
-  // 更新目标对象值
-  Object.assign(target, newObj)
 }
 
 /** 实现 groupBy 功能 */

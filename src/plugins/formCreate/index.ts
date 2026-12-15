@@ -153,7 +153,7 @@ export const setupFormCreate = (app: App) => {
   components.forEach((component) => {
     app.component(component.name!, component)
   })
-  // 表单 JSON 的组件类型与 Vue3、Vben 一致
+  // 表单 JSON 引用的组件类型
   app.component('Tinymce', Tinymce)
   app.component('ImageUpload', ImageUpload)
   app.component('FileUpload', FcFileUpload)

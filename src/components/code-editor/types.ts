@@ -1,5 +1,5 @@
 /**
- * 编辑器模式（CodeMirror 5 的 mode / MIME）：HTML、JS、JSON 同 Vben；JAVA、SQL、TS、XML 供代码生成预览按文件类型着色。
+ * 编辑器模式（CodeMirror 5 的 mode / MIME）：其中 JAVA、SQL、TS、XML 供代码生成预览按文件类型着色。
  * 未加载的模式按纯文本显示
  */
 export enum MODE {
@@ -12,7 +12,7 @@ export enum MODE {
   XML = 'application/xml'
 }
 
-/** CodeEditor 的属性（同 Vben CodeEditor） */
+/** CodeEditor 的属性 */
 export interface CodeEditorProps {
   mode?: string
   value?: string // 编辑的文本；JSON 模式也是文本，调用方校验通过后再解析成对象、数组

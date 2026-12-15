@@ -41,7 +41,7 @@ const formData = ref<Partial<IotDeviceOpcUaPointRespVO>>(buildDefaultFormData())
 const formRef = ref<FormInstance>()
 
 /**
- * NodeId 语法：与后端 IotOpcUaUtils.isValidNodeId 一致
+ * NodeId 语法：
  * 1. nsu= 的命名空间 URI 不能为空白，也不能带首尾空白；
  * 2. b= 与 java.util.Base64 基本解码器一致：末尾分组可以省略填充，但至少 2 个字符；带填充时数量必须正确且只能在末尾；解码结果不能为空
  */

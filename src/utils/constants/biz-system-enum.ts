@@ -59,7 +59,7 @@ export const SystemUserSocialTypeEnum = {
 }
 
 /**
- * 用户性别枚举（对齐后端 system_user_sex 字典）
+ * 用户性别枚举
  */
 export const SystemUserSexEnum = {
   UNKNOWN: 0, // 未知

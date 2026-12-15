@@ -23,7 +23,7 @@ const mentionList = computed<MentionItem[]>(() => [
   { id: 'printTime', name: '打印时间' },
   ...(formFields?.value || []).map((item) => ({ id: item.field, name: `[表单]${item.title}` }))
 ]) // 提供给 @ 自动补全的字段（默认字段 + 表单字段）
-const editorPlugins = 'link importcss table code preview lists' // 打印模板只需基础排版与表格，与 Vben 保持一致
+const editorPlugins = 'link importcss table code preview lists' // 打印模板只需基础排版与表格
 const editorToolbar =
   'undo redo | styles fontsize | bold italic underline | alignleft aligncenter alignright | link table | processrecord code preview'
 const editorOptions = {

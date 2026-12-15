@@ -395,15 +395,6 @@ export const MesWmStockTakingParamTypeEnum = {
   QUALITY_STATUS: 900
 }
 
-/** MES 外协入库单状态枚举 */
-export const MesWmOutsourceRecptStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
-}
-
 /** MES 生产领料出库单状态枚举 */
 export const MesWmProductIssueStatusEnum = {
   PREPARE: MesOrderStatusConstants.DRAFT,
@@ -503,7 +494,7 @@ export const MesWmOutsourceIssueStatusEnum = {
   APPROVING: MesOrderStatusConstants.APPROVING,
   APPROVED: MesOrderStatusConstants.APPROVED,
   FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELLED: MesOrderStatusConstants.CANCELLED
+  CANCELED: MesOrderStatusConstants.CANCELLED
 }
 
 /** MES 编码规则分段类型枚举 */

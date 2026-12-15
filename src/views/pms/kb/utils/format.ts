@@ -13,15 +13,6 @@ export function getKnowledgeObjectIcon(type: number) {
   )
 }
 
-/** 格式化知识库文档状态名称 */
-export function getKnowledgeDocumentStatusName(status: number) {
-  return {
-    [PmsKnowledgeDocumentStatus.DRAFT]: '草稿',
-    [PmsKnowledgeDocumentStatus.NORMAL]: '正常',
-    [PmsKnowledgeDocumentStatus.TEMPLATE]: '模板'
-  }[status]
-}
-
 /** 知识库文档状态对应的标签类型 */
 export function getKnowledgeDocumentStatusTagType(status: number) {
   return status === PmsKnowledgeDocumentStatus.NORMAL ? 'success' : 'info'

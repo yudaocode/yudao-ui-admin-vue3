@@ -17,7 +17,7 @@ const visible = ref(false)
 const loading = ref(false)
 const saving = ref(false)
 const memory = ref<AiAgentMemoryRespVO>()
-const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限，与后端 @Size 一致
+const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限
 const content = ref('')
 
 /** 打开抽屉 */

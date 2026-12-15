@@ -19,7 +19,12 @@ export const PmsWorkbenchTabOptions = [
 ] as const
 
 /** PMS 迭代概览统计卡片 */
-export const PmsIterationOverviewCardOptions = [{ label: '总事项', field: 'totalCount' }] as const
+export const PmsIterationOverviewCardOptions = [
+  { label: '总事项', field: 'totalCount' },
+  { label: '未开始', field: 'pendingCount' },
+  { label: '进行中', field: 'processingCount' },
+  { label: '已完成', field: 'completedCount' }
+] as const
 
 /** PMS 工作项协作配置选项 */
 export const PmsWorkItemConfigurationOptions = [

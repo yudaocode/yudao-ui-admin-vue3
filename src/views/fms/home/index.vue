@@ -19,13 +19,11 @@ const metricLoading = ref(false)
 const home = ref<FmsHomeRespVO>() // 首页数据
 const metricDetail = ref<FmsHomeMetricDetailRespVO>()
 const selectedMetricKey = ref<string>()
-let metricRequestSequence = 0
 
 watch(accountSetId, init, { immediate: true })
 
 /** 初始化首页 */
 async function init() {
-  metricRequestSequence++
   home.value = undefined
   metricLoading.value = false
   selectedMetricKey.value = undefined
@@ -59,19 +57,17 @@ async function loadHome(currentAccountSetId: number) {
 async function selectMetric(metric: FmsHomeMetricRespVO) {
   const currentAccountSetId = accountSetId.value
   if (!currentAccountSetId) return
-  const requestSequence = ++metricRequestSequence
   selectedMetricKey.value = metric.key
   metricDetail.value = undefined
   metricLoading.value = true
+  // 连点指标卡或切换账套后，旧指标的响应不再写入
+  const isCurrent = () =>
+    accountSetId.value === currentAccountSetId && selectedMetricKey.value === metric.key
   try {
     const result = await getHomeMetricDetail(currentAccountSetId, metric.key)
-    if (requestSequence === metricRequestSequence) {
-      metricDetail.value = result
-    }
+    if (isCurrent()) metricDetail.value = result
   } finally {
-    if (requestSequence === metricRequestSequence) {
-      metricLoading.value = false
-    }
+    if (isCurrent()) metricLoading.value = false
   }
 }
 </script>

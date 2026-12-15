@@ -21,6 +21,7 @@ import {
   parseMessage,
   parseTextSegments,
   getFileIconInfo,
+  getImageUrl,
   summarizeMessageContent
 } from '@/views/im/utils'
 import { openSafeUrl } from '@/utils/url'
@@ -194,7 +195,7 @@ onBeforeUnmount(() => {
   <div v-else-if="isImage && imagePayload" class="relative inline-block">
     <el-image
       class="max-w-[220px] rounded cursor-zoom-in"
-      :src="imagePayload.thumbnailUrl || imagePayload.url"
+      :src="getImageUrl(imagePayload)"
       :preview-src-list="isUploading ? [] : [imagePayload.url]"
       :preview-teleported="true"
       fit="contain"

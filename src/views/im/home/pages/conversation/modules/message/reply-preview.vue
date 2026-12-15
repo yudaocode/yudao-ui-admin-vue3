@@ -21,7 +21,8 @@ import {
   getSenderDisplayName,
   getClientConversationId,
   parseMessage,
-  getFileIconInfo
+  getFileIconInfo,
+  getImageUrl
 } from '@/views/im/utils'
 import { ImContentType } from '@/utils/constants'
 import { CardLineLabel } from '@/views/im/home/components/card'
@@ -109,7 +110,7 @@ const thumbnailUrl = computed<string | undefined>(() => {
   }
   const { type } = props.quote
   if (type === ImContentType.IMAGE) {
-    return parsedPayload.value?.thumbnailUrl || parsedPayload.value?.url
+    return getImageUrl(parsedPayload.value)
   }
   if (type === ImContentType.VIDEO || type === ImContentType.MATERIAL) {
     return parsedPayload.value?.coverUrl

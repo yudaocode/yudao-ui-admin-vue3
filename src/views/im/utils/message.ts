@@ -1,4 +1,9 @@
-import { ImRtcCallEndReason, ImConversationType, ImContentType } from '@/utils/constants'
+import {
+  ImRtcCallEndReason,
+  ImRtcCallMediaType,
+  ImConversationType,
+  ImContentType
+} from '@/utils/constants'
 import type { ImConversationTypeValue } from '@/utils/constants'
 import type { Conversation, Message, User, GroupLite, QuoteMessage } from '../home/types'
 import { generateUUID, parseId } from '@/utils'
@@ -13,9 +18,9 @@ export type { QuoteMessage } from '../home/types'
 // ====================================================================
 // IM 消息 content 编解码 & 展示工具
 // ====================================================================
-// 约定：消息的 content 字段统一存 JSON 字符串，字段名、结构对齐后端
+// 约定：消息的 content 字段是 JSON 字符串，字段名、结构见
 // cn.iocoder.yudao.module.im.service.websocket.notification.message.* 下的 DTO。
-// 各类消息 payload interface 字段对齐后端；解析统一用 parseMessage<T>，
+// 解析统一用 parseMessage<T>，
 // 序列化直接 JSON.stringify(payload)。
 // ====================================================================
 
@@ -180,12 +185,12 @@ interface Quotable {
 
 // ==================== 消息 payload ====================
 
-/** 文本消息 payload（对齐后端 TextMessage） */
+/** 文本消息 payload */
 export interface TextMessage extends Quotable {
   content: string
 }
 
-/** 图片消息 payload（对齐后端 ImageMessage） */
+/** 图片消息 payload */
 export interface ImageMessage extends Quotable {
   url: string
   /** 缩略图 URL */
@@ -198,7 +203,7 @@ export interface ImageMessage extends Quotable {
   size?: number
 }
 
-/** 语音消息 payload（对齐后端 AudioMessage；ImContentType 保留 VOICE 命名） */
+/** 语音消息 payload（ImContentType 保留 VOICE 命名） */
 export interface AudioMessage extends Quotable {
   url: string
   /** 时长（秒） */
@@ -207,7 +212,7 @@ export interface AudioMessage extends Quotable {
   size?: number
 }
 
-/** 文件消息 payload（对齐后端 FileMessage） */
+/** 文件消息 payload */
 export interface FileMessage extends Quotable {
   url: string
   name: string
@@ -216,7 +221,7 @@ export interface FileMessage extends Quotable {
   type?: string
 }
 
-/** 视频消息 payload（对齐后端 VideoMessage；暂未接入渲染） */
+/** 视频消息 payload（暂未接入渲染） */
 export interface VideoMessage extends Quotable {
   url: string
   /** 封面 URL */
@@ -230,7 +235,7 @@ export interface VideoMessage extends Quotable {
 }
 
 /**
- * 名片消息 payload（对齐后端 CardMessage）
+ * 名片消息 payload
  *
  * 按 targetType 区分用户名片 / 群名片：
  * - PRIVATE：targetId = 用户编号，name = 用户昵称（取真实昵称，非备注）
@@ -296,7 +301,7 @@ export function getCardLabelInfo(card: { targetType?: number } | null | undefine
   return { label: '个人名片', icon: 'ant-design:user-outlined' }
 }
 
-/** 表情消息 payload（对齐后端 FaceMessage；Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
+/** 表情消息 payload（Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
 export interface FaceMessage extends Quotable {
   /** 表情图 URL */
   url: string
@@ -308,7 +313,7 @@ export interface FaceMessage extends Quotable {
   name?: string
 }
 
-/** 合并转发的单条内嵌消息快照（对齐后端 MergeMessage.Item） */
+/** 合并转发的单条内嵌消息快照 */
 interface MergeMessageItem {
   /** 原消息编号；仅做溯源标识 */
   messageId: number
@@ -326,13 +331,13 @@ interface MergeMessageItem {
   sendTime: number
 }
 
-/** 合并转发消息 payload（对齐后端 MergeMessage） */
+/** 合并转发消息 payload */
 export interface MergeMessage {
   title: string // 合并标题；例：「张三和李四的聊天记录」「群聊的聊天记录」
   messages: MergeMessageItem[] // 内嵌的完整消息快照
 }
 
-/** 频道素材消息 payload（对齐后端 MaterialMessage） */
+/** 频道素材消息 payload */
 export interface MaterialMessage {
   materialId?: number
   channelId?: number // 频道编号；转发后渲染卡片底部的频道头像 + 名称
@@ -525,8 +530,7 @@ export const withQuotePayload = <T extends Quotable>(payload: T, quote?: QuoteMe
 /**
  * 从 content JSON 字符串里清掉 quote 字段
  *
- * 客户端乐观渲染构造 quote 时调用,避免"回复一条带引用的消息"造成 quote 嵌套滚雪球;
- * 与后端 ImMessageUtils.removeQuote 对齐
+ * 客户端乐观渲染构造 quote 时调用,避免"回复一条带引用的消息"造成 quote 嵌套滚雪球
  */
 export const removeQuotePayload = (content: string): string => {
   if (!content || !content.includes('"quote"')) {
@@ -660,7 +664,7 @@ export const formatJson = (content?: string): string => {
 
 // ==================== 群广播事件 payload + 文案 ====================
 
-// 群广播事件 payload；对齐后端 GroupNotificationMessage 子类聚合字段
+// 群广播事件 payload：各类群通知的字段合集
 export type GroupNotificationPayload = {
   operatorUserId?: number
   memberUserIds?: number[]
@@ -857,7 +861,7 @@ export function parseRtcCallPayload(
 /**
  * 会话内通话事件 segments（RTC_CALL_START / RTC_CALL_END）
  * <p>
- * 群聊两段式：START「{inviter} 发起了语音通话」+ END「语音通话已经结束」
+ * 群聊两段式：START「{inviter} 发起了语音/视频通话」+ END「语音/视频通话已经结束」
  * <p>
  * 私聊气泡走 {@link resolveRtcCallPrivateBubbleText}
  */
@@ -870,18 +874,24 @@ export function resolveRtcCallTipSegments(message: {
   if (!payload) {
     return []
   }
+  const callType = resolveRtcCallTypeLabel(payload)
   if (message.type === ImContentType.RTC_CALL_START) {
     return payload.inviterUserId
       ? [
           tipMention(payload.inviterUserId, resolveRtcInviterLabel(payload)),
-          tipText(' 发起了语音通话')
+          tipText(` 发起了${callType}`)
         ]
       : []
   }
   if (message.type === ImContentType.RTC_CALL_END) {
-    return [tipText('语音通话已经结束')]
+    return [tipText(`${callType}已经结束`)]
   }
   return []
+}
+
+/** 取 RTC 通话类型文案；按 mediaType 区分视频与语音，缺省为语音 */
+function resolveRtcCallTypeLabel(payload: { mediaType?: number } | null): string {
+  return payload?.mediaType === ImRtcCallMediaType.VIDEO ? '视频通话' : '语音通话'
 }
 
 /** 取 RTC 通话发起人展示名；昵称为空时回退「用户 {id}」 */
@@ -892,25 +902,24 @@ function resolveRtcInviterLabel(payload: RtcCallStartPayload): string {
 /**
  * 会话列表最后一条预览文案（RTC_CALL_START / RTC_CALL_END）
  * <p>
- * 私聊：START / END 都展示「[语音通话]」，对齐 [图片] / [语音] 风格
+ * 私聊：START / END 都展示「[语音通话]」或「[视频通话]」
  * <p>
- * 群聊：START「{inviter} 发起了语音通话」、END「语音通话已经结束」，与聊天 tip 同源
+ * 群聊：START「{inviter} 发起了语音/视频通话」、END「语音/视频通话已经结束」，与聊天 tip 同源
  */
 export function resolveRtcCallLastContent(
   message: { type?: number; content?: string },
   conversationType: number
 ): string {
+  const payload = parseRtcCallPayload(message.content)
+  const callType = resolveRtcCallTypeLabel(payload)
   if (conversationType === ImConversationType.PRIVATE) {
-    return '[语音通话]'
+    return `[${callType}]`
   }
   if (message.type === ImContentType.RTC_CALL_END) {
-    return '语音通话已经结束'
+    return `${callType}已经结束`
   }
-  if (message.type === ImContentType.RTC_CALL_START) {
-    const payload = parseRtcCallPayload(message.content)
-    if (payload) {
-      return `${resolveRtcInviterLabel(payload)} 发起了语音通话`
-    }
+  if (message.type === ImContentType.RTC_CALL_START && payload) {
+    return `${resolveRtcInviterLabel(payload)} 发起了${callType}`
   }
   return ''
 }

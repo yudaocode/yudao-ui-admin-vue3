@@ -99,7 +99,7 @@ const formRef = ref() // 表单 Ref
 /** 按申请起止时间计算天数 */
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) return undefined
-  // 按整数毫秒保留一位小数，与后端 HALF_UP 一致（0.15 天为 0.2 天）。
+  // 按整数毫秒保留一位小数，HALF_UP 舍入（0.15 天为 0.2 天）。
   const duration = Number(formData.value.endTime) - Number(formData.value.startTime)
   return Math.round(duration / (24 * 60 * 60 * 100)) / 10
 })

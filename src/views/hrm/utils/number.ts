@@ -27,8 +27,3 @@ export function formatHrmDays(value?: number | null): string {
     .replace(/\.00$/, '')
     .replace(/(\.\d)0$/, '$1')
 }
-
-/** 格式化 HRM 系数 */
-export function formatHrmCoefficient(value?: number | null): string {
-  return value === undefined || value === null ? '' : formatDecimal(value)
-}

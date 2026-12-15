@@ -132,7 +132,7 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
         route.children.length > 0 &&
         (route.alwaysShow !== undefined ? route.alwaysShow : true)
     } as any
-    // 后端 MenuDO.component 或 path 可通过 ?/# 携带菜单参数，对齐 vben 的 meta.query/hash/params 行为。
+    // 后端 MenuDO.component 或 path 可通过 ?/# 携带菜单参数。
     const routeQuery = {
       ...((route.meta?.query as Record<string, any> | undefined) || {}),
       ...(pathRoute.query || {}),

@@ -21,7 +21,7 @@ interface PullRecord {
   updateTime?: number
 }
 
-const PULL_PAGE_SIZE = 100 // 单次拉取条数（与后端 limit 上限对齐）
+const PULL_PAGE_SIZE = 100 // 单次拉取条数（limit 上限）
 const PULL_MAX_PAGES = 100 // 单轮最多翻页数，兜底防御异常游标导致的死循环
 const PULL_OVERLAP_MS = 5000 // 状态事件拉取回扫窗口，覆盖同秒内旧行更新和客户端 / 服务端时钟精度差
 /** 消息类 minId 拉取的单轮翻页上限，兜底防御异常游标死翻；消息量可能远大于状态事件，放宽到 1000 */

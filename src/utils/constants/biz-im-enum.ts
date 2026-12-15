@@ -1,4 +1,4 @@
-/** IM 内容类型枚举（对齐后端 ImContentTypeEnum） */
+/** IM 内容类型枚举 */
 export const ImContentType = {
   // ========== 用户聊天消息（101-105 直接复用 OpenIM 段位编号） ==========
   TEXT: 101, // 文本（对应 OpenIM Text=101）
@@ -62,7 +62,7 @@ export const ImContentType = {
 } as const
 
 /**
- * IM 消息状态枚举（对齐后端 ImMessageStatusEnum，前端扩展 SENDING + FAILED）
+ * IM 消息状态枚举（前端扩展 SENDING + FAILED）
  *
  * 生命周期：FAILED(-2) → SENDING(-1) → NORMAL(0) → RECALL(2)
  */
@@ -84,20 +84,20 @@ export const ImConversationType = {
 /** ImConversationType 取值（用于消息 payload 字段类型收窄） */
 export type ImConversationTypeValue = (typeof ImConversationType)[keyof typeof ImConversationType]
 
-/** IM 通话媒体类型（对齐后端 ImRtcCallMediaTypeEnum） */
+/** IM 通话媒体类型 */
 export const ImRtcCallMediaType = {
   VOICE: 1,
   VIDEO: 2
 } as const
 
-/** IM 通话状态（对齐后端 ImRtcCallStatusEnum） */
+/** IM 通话状态 */
 export const ImRtcCallStatus = {
   CREATED: 10, // 创建：私聊等被叫接听；群聊发起人已进房等其他人加入
   RUNNING: 20, // 进行中：第一个非发起人接通后进入
   ENDED: 30 // 已结束
 } as const
 
-/** IM 通话结束原因（对齐后端 ImRtcCallEndReasonEnum） */
+/** IM 通话结束原因 */
 export const ImRtcCallEndReason = {
   HANGUP: 1, // 接通后任一方主动挂断
   REJECT: 2, // 被叫接通前点拒接
@@ -110,7 +110,7 @@ export const ImRtcCallEndReason = {
 /** ImRtcCallEndReason 取值类型 */
 export type ImRtcCallEndReasonValue = (typeof ImRtcCallEndReason)[keyof typeof ImRtcCallEndReason]
 
-/** IM 通话参与者状态（对齐后端 ImRtcParticipantStatusEnum）；同时作为 RTC_CALL 信令 status 字段取值 */
+/** IM 通话参与者状态；同时作为 RTC_CALL 信令 status 字段取值 */
 export const ImRtcParticipantStatus = {
   INVITING: 10, // 来电邀请
   JOINED: 20, // 接听 / 已加入
@@ -128,21 +128,21 @@ export const ImWebSocketMessageType = {
   NOTIFICATION: 'im-notification' // IM 通知
 } as const
 
-/** IM 消息回执状态枚举（对齐后端 ImMessageReceiptStatusEnum） */
+/** IM 消息回执状态枚举 */
 export const ImMessageReceiptStatus = {
   NO_RECEIPT: 0, // 不需要回执
   PENDING: 1, // 待完成
   DONE: 2 // 已完成
 } as const
 
-/** 群成员角色（对齐后端 ImGroupMemberRoleEnum） */
+/** 群成员角色 */
 export const ImGroupMemberRole = {
   OWNER: 1, // 群主
   ADMIN: 2, // 管理员
   NORMAL: 3 // 普通成员
 } as const
 
-/** 加群来源（对齐后端 ImGroupAddSourceEnum） */
+/** 加群来源 */
 export const ImGroupAddSource = {
   SEARCH: 1, // 搜索
   INVITE: 2, // 邀请
@@ -150,14 +150,14 @@ export const ImGroupAddSource = {
   SHARE_LINK: 4 // 分享链接
 } as const
 
-/** 加群申请处理结果（对齐后端 ImGroupRequestHandleResultEnum） */
+/** 加群申请处理结果 */
 export const ImGroupRequestHandleResult = {
   UNHANDLED: 0, // 未处理
   AGREED: 1, // 同意
   REFUSED: 2 // 拒绝
 } as const
 
-/** 好友添加来源（对齐后端 ImFriendAddSourceEnum） */
+/** 好友添加来源 */
 export const ImFriendAddSource = {
   SEARCH: 1, // 搜索
   GROUP: 2, // 群聊
@@ -165,7 +165,7 @@ export const ImFriendAddSource = {
   CARD: 4 // 名片
 } as const
 
-/** 好友申请处理结果（对齐后端 ImFriendRequestHandleResultEnum） */
+/** 好友申请处理结果 */
 export const ImFriendRequestHandleResult = {
   UNHANDLED: 0, // 未处理
   AGREED: 1, // 同意

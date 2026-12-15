@@ -414,7 +414,7 @@ export const IoTOtaTaskStatusEnum = {
 
 // ========== IoT 告警 ==========
 
-/** IoT 告警接收方式枚举，与后端 IotAlertReceiveTypeEnum 保持一致 */
+/** IoT 告警接收方式枚举 */
 export const IotAlertReceiveTypeEnum = {
   SMS: 1, // 短信
   MAIL: 2, // 邮箱
@@ -438,6 +438,20 @@ export const IotRuleSceneTriggerConditionParameterOperatorEnum = {
   LIKE: { name: '字符串匹配', value: 'like' }, // 字符串匹配
   NOT_NULL: { name: '非空', value: 'not null' } // 非空
 } as const
+
+// ========== IoT JSON 参数输入 ==========
+
+/** JSON 参数输入组件类型枚举 */
+export const JsonParamsInputTypeEnum = {
+  SERVICE: 'service',
+  EVENT: 'event',
+  PROPERTY: 'property',
+  CUSTOM: 'custom'
+} as const
+
+/** JSON 参数输入组件类型 */
+export type JsonParamsInputType =
+  (typeof JsonParamsInputTypeEnum)[keyof typeof JsonParamsInputTypeEnum]
 
 // ========== IoT Modbus ==========
 

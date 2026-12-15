@@ -153,18 +153,6 @@ export const getTriggerTypeLabel = (type: number): string => {
 
 // ========== JSON 参数输入组件相关常量 ==========
 
-/** JSON 参数输入组件类型枚举 */
-export const JsonParamsInputTypeEnum = {
-  SERVICE: 'service',
-  EVENT: 'event',
-  PROPERTY: 'property',
-  CUSTOM: 'custom'
-} as const
-
-/** JSON 参数输入组件类型 */
-export type JsonParamsInputType =
-  (typeof JsonParamsInputTypeEnum)[keyof typeof JsonParamsInputTypeEnum]
-
 /** JSON 参数输入组件文本常量 */
 export const JSON_PARAMS_INPUT_CONSTANTS = {
   // 基础文本
@@ -271,5 +259,3 @@ export const getByteOrderOptions = (rawDataType: string) => {
   }
   return ModbusByteOrder16Options
 }
-
-// ========== OPC UA 常量 ==========

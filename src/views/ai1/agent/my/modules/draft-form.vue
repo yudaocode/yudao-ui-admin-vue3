@@ -28,7 +28,7 @@ function open() {
   resetForm()
 }
 
-/** 默认选中第一个对话模型（与服务端默认对话模型一致） */
+/** 默认选中第一个对话模型（即服务端的默认对话模型） */
 function handleModelsLoaded(list: AiModelRespVO[]) {
   if (!formData.modelId && list.length) {
     formData.modelId = list[0].id

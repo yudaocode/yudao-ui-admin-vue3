@@ -235,7 +235,7 @@ const handleSkuDiscountPercentChange = debounce((row: any) => {
 
   // 设置优惠类型：折扣
   row.productConfig.discountType = PromotionDiscountTypeEnum.PERCENT.type
-  // 设置满减金额：与后端一致，先按基点算出应付金额并舍入到分，再与原价相减
+  // 设置满减金额：先按基点算出应付金额并舍入到分，再与原价相减
   const basisPoints = percentToBasisPoints(row.productConfig.discountPercent) || 0
   const payPrice = Math.round((row.price * basisPoints) / 10000)
   row.productConfig.discountPrice = fenToYuan(row.price - payPrice)

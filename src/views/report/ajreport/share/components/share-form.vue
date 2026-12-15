@@ -5,7 +5,7 @@ import { createShare } from '@/api/report/ajreport/share'
 import { DICT_TYPE, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { useClipboard } from '@/hooks/web/useClipboard'
-import { resolveShareUrl } from '../../utils/constants'
+import { resolveShareUrl } from '@/views/report/ajreport/utils'
 import { Qrcode } from '@/components/qrcode'
 
 /** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
@@ -33,7 +33,7 @@ const formData = ref<{
 })
 const formRules = reactive<FormRules>({
   validDays: [{ required: true, message: '有效期不能为空', trigger: 'change' }],
-  // 自定义分享码，同后端 AjShareCreateReqVO.password
+  // 自定义分享码
   password: [{ pattern: /^[0-9a-zA-Z]{4,10}$/, message: '4 ~ 10 位字母或数字', trigger: 'blur' }]
 })
 const formRef = ref()

@@ -52,7 +52,7 @@ let requestTask: Promise<void> | null = null
 /** 当前正在进行的好友详情请求 */
 const pendingFetchFriendInfos = new Map<number, Promise<void>>()
 
-/** 好友通知 payload（对齐后端 BaseFriendNotification + 子类裁减后的字段） */
+/** 好友通知 payload：各类好友通知用到的字段 */
 export interface FriendNotificationPayload {
   operatorUserId: number
   friendUserId: number
@@ -576,7 +576,7 @@ export const useFriendStore = defineStore('imFriendStore', {
     removeFriend(friendUserId: number, clear: boolean = true, db: DbClient = getDb()) {
       const friend = this.getFriend(friendUserId)
       if (friend) {
-        // blocked 不动，跟后端 deleteFriend0「删好友期间保留拉黑状态」对齐
+        // blocked 不动：删好友期间保留拉黑状态
         friend.status = CommonStatusEnum.DISABLE
         friend.deleteTime = Date.now()
       }

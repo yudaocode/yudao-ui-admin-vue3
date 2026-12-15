@@ -1,13 +1,5 @@
 function xmlStr2XmlObj(xmlStr) {
-  let xmlObj = {}
-  if (document.all) {
-    const xmlDom = new window.ActiveXObject('Microsoft.XMLDOM')
-    xmlDom.loadXML(xmlStr)
-    xmlObj = xmlDom
-  } else {
-    xmlObj = new DOMParser().parseFromString(xmlStr, 'text/xml')
-  }
-  return xmlObj
+  return new DOMParser().parseFromString(xmlStr, 'text/xml')
 }
 
 function xml2json(xml) {
@@ -39,7 +31,6 @@ function xml2json(xml) {
 
 function xmlObj2json(xml) {
   const xmlObj = xmlStr2XmlObj(xml)
-  console.log(xmlObj)
   let jsonObj = {}
   if (xmlObj.childNodes.length > 0) {
     jsonObj = xml2json(xmlObj)

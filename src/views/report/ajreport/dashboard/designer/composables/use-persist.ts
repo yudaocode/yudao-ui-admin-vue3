@@ -24,7 +24,7 @@ import {
   AJ_DASHBOARD_FIT_QUERY,
   isAjDashboardFitMode,
   toAjDashboardFitQuery
-} from '@/views/report/ajreport/utils/constants'
+} from '@/views/report/ajreport/utils'
 
 /**
  * 保存前要先应用的面板修改：数据面板（dynamic-components.vue）改了数据集、参数、字段用途但没点「刷新」时，

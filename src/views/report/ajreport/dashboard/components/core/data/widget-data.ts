@@ -10,7 +10,7 @@ import type {
   AjDashboardDataPageRespVO,
   AjDashboardDataRespVO
 } from '@/api/report/ajreport/dashboard'
-import { AJ_DASHBOARD_FIT_QUERY } from '@/views/report/ajreport/utils/constants'
+import { AJ_DASHBOARD_FIT_QUERY } from '@/views/report/ajreport/utils'
 import {
   getDashboardData,
   getDashboardDataPage,

@@ -68,7 +68,7 @@ const cronValue = reactive({
   month: createItem(1, 1),
   week: createWeekItem(),
   year: createItem(currentYear, currentYear, '-1')
-}) // 各时间单位的生成器状态，默认值与 UniApp 相同
+}) // 各时间单位的生成器状态
 
 const data = {
   second: ['0', '5', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55', '59'],

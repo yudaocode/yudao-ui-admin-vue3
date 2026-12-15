@@ -25,5 +25,3 @@ export function getHrmLunarDateInfo(value: string): HrmLunarDateInfo {
     return { dayText: '', monthDayText: '' }
   }
 }
-
-// TODO @AI：这个应该还是 date ts 噢，只是 属于 hrm 的；

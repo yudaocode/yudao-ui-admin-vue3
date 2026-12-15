@@ -123,7 +123,7 @@ export const AJ_SHEETS_CONTRACT_OPTIONS = {
   cellMetaLayout: 'flat',
   // 固定 #{数据集.字段}
   placeholderSyntax: 'hash',
-  // 没设 expand 的占位符按纵向扩展（角标同），同后端 AjExcelSheetExpander：只有 'h' 横向
+  // 没设 expand 的占位符按纵向扩展（角标同）：只有 'h' 横向
   implicitExpand: 'v',
   chartComponentKey: AJ_CHART_COMPONENT_KEY,
   prepareSnapshot: ajPrepareSnapshot,

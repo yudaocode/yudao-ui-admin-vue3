@@ -17,7 +17,7 @@ import {
 import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { getSimpleUserList } from '@/api/system/user'
 import { yuanFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
@@ -122,10 +122,12 @@ async function handleExport() {
 /** 审批或反审批收款单 */
 async function handleUpdateStatus(id: number, status: number) {
   try {
-    await message.confirm(`确定${status === 20 ? '审批' : '反审批'}该收款单吗？`)
+    await message.confirm(
+      `确定${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}该收款单吗？`
+    )
     // 发起审批或反审批
     await updateFinanceReceiptStatus(id, status)
-    message.success(`${status === 20 ? '审批' : '反审批'}成功`)
+    message.success(`${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`)
     // 刷新列表
     await handleRefresh()
   } catch {}
@@ -360,23 +362,23 @@ onMounted(async () => {
             type="primary"
             @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:finance-receipt:update']"
-            :disabled="scope.row.status === 20"
+            :disabled="scope.row.status === ErpAuditStatusEnum.AUDITED"
           >
             编辑
           </el-button>
           <el-button
             link
             type="primary"
-            @click="handleUpdateStatus(scope.row.id, 20)"
+            @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.AUDITED)"
             v-hasPermi="['erp:finance-receipt:update-status']"
-            v-if="scope.row.status === 10"
+            v-if="scope.row.status === ErpAuditStatusEnum.UNAUDITED"
           >
             审批
           </el-button>
           <el-button
             link
             type="danger"
-            @click="handleUpdateStatus(scope.row.id, 10)"
+            @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.UNAUDITED)"
             v-hasPermi="['erp:finance-receipt:update-status']"
             v-else
           >

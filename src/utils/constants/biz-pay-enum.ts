@@ -57,7 +57,7 @@ export const PayChannelEnum = {
 }
 
 /**
- * 支付的展示模式每局
+ * 支付的展示模式枚举
  */
 export const PayDisplayModeEnum = {
   URL: {
@@ -100,6 +100,6 @@ export const PayOrderStatusEnum = {
   },
   CLOSED: {
     status: 20,
-    name: '未支付'
+    name: '已关闭'
   }
 }

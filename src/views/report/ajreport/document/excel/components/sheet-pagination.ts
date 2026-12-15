@@ -21,7 +21,7 @@
  * 9. 其他插件的资源（数据验证、没有生效的筛选）原样保留，不随行号平移
  */
 import type { AjExcelPaginationConfig } from './view-config'
-import { AJ_EXCEL_PAGE_SIZES } from '../../../utils/constants'
+import { AJ_EXCEL_PAGE_SIZES } from '@/views/report/ajreport/utils'
 import {
   getDrawings,
   getUsedSize,

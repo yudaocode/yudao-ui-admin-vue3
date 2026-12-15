@@ -68,7 +68,7 @@ const ruleRules = {
   chunkModelId: [{ required: true, message: '请选择分段模型', trigger: 'change' }],
   chunkOverlapTokens: [
     {
-      // 与后端一致：0 ≤ 分段重叠 < Token 上限
+      // 0 ≤ 分段重叠 < Token 上限
       validator: (_rule: any, value: any, callback: any) => {
         value != null && value !== '' && value >= Number(modelData.value.chunkMaxTokens)
           ? callback(new Error('分段重叠必须小于 Token 上限'))
@@ -79,7 +79,7 @@ const ruleRules = {
   ]
 }
 
-/** 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致 */
+/** 解析设置只读摘要：未配置的字段按默认值展示 */
 const parseSummary = computed(() => {
   const config = { ...getDefaultParseConfig(), ...props.knowledge?.parseConfig }
   const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : 'Tika']

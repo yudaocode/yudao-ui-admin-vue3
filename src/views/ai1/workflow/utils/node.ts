@@ -2,7 +2,7 @@
  * AI 工作流：大模型、知识检索、条件分支、HTTP 请求、JS 代码、Agent、联网搜索、循环、人工确认、生图，
  * 以及文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图节点的定义
  *
- * 配置结构与后端节点配置校验（AiWorkflowRunGraphValidator）对齐，放在 data.config；
+ * 配置放在 data.config；
  * 条件节点的出边通过 edge.sourceHandle 区分：case:<分支编号> 或 default。
  * 节点类型见 @/utils/constants 的 AiWorkflowNodeTypeEnum，节点名称见本文件的 AiWorkflowNodeTypeLabels；
  * 检索模式复用字典 ai1_knowledge_retrieval_mode
@@ -81,7 +81,7 @@ export interface WorkflowSearchConfig {
   maxRetries?: number // 0 ~ 2，默认 0
 }
 
-/** 循环模式，与后端 AiWorkflowGraphParser.LOOP_MODE_ARRAY、LOOP_MODE_COUNT 一致 */
+/** 循环模式 */
 export const WORKFLOW_LOOP_MODES = [
   { value: 'ARRAY', label: '遍历数组' },
   { value: 'COUNT', label: '固定次数' }
@@ -106,7 +106,7 @@ export const getWorkflowLoopOutputFields = (config?: Record<string, any>): strin
   'count'
 ]
 
-/** 人工确认的表单字段类型，与后端 AiWorkflowGraphParser.CONFIRM_FIELD_TYPES 一致 */
+/** 人工确认的表单字段类型 */
 export const WORKFLOW_CONFIRM_FIELD_TYPES = [
   { value: 'text', label: '单行文本' },
   { value: 'textarea', label: '多行文本' },
@@ -138,7 +138,7 @@ export const getWorkflowConfirmOutputFields = (config?: Record<string, any>): st
   'confirmTime'
 ]
 
-/** 生图：MJ 可选的生成方式，与后端 AiWorkflowRunGraphValidator.IMAGE_MIDJOURNEY_MODES 一致 */
+/** 生图：MJ 可选的生成方式 */
 export const WORKFLOW_IMAGE_MIDJOURNEY_MODES = [
   { value: 20, label: '文生图' },
   { value: 21, label: '图生图' },
@@ -169,7 +169,7 @@ export interface WorkflowImageConfig {
 // ========== 文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图 ==========
 
 /**
- * 多媒体节点的超时秒数：默认值、上限，与后端 AiWorkflowRunGraphValidator 一致；都不重试（每次提交都会计费）
+ * 多媒体节点的超时秒数：默认值、上限；都不重试（每次提交都会计费）
  */
 export const WORKFLOW_MEDIA_TIMEOUTS: Record<string, { default: number; max: number }> = {
   [AiWorkflowNodeTypeEnum.OCR]: { default: 120, max: 600 },
@@ -245,10 +245,10 @@ function getRequiredVideoInputRoles(type: number, mode?: string): string[] {
   return []
 }
 
-/** HTTP 请求方法，与后端 AiWorkflowGraphParser.HTTP_METHODS 一致 */
+/** HTTP 请求方法 */
 export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE']
 
-/** HTTP 请求体类型，与后端 AiWorkflowGraphParser.HTTP_BODY_TYPES 一致 */
+/** HTTP 请求体类型 */
 export const WORKFLOW_HTTP_BODY_TYPES = [
   { value: 'none', label: '无' },
   { value: 'json', label: 'JSON' },
@@ -344,7 +344,7 @@ export interface WorkflowConditionConfig {
 }
 
 /**
- * 条件运算符，与后端 AiWorkflowConditionOperatorEnum 一致
+ * 条件运算符
  *
  * unary 为 true 时不需要右值，numeric 为 true 时两边必须是数字；带表单校验元数据，不做成字典
  */

@@ -92,7 +92,7 @@ const FILE_TYPE_ALIASES: Record<string, string[]> = {
 }
 
 /**
- * 判断文件是否为指定类型，与 Vben 的 checkFileType 同口径
+ * 判断文件是否为指定类型
  *
  * accepts 支持扩展名（pdf、.pdf、tar.gz）和 MIME（application/pdf、image/*），不区分大小写；
  * 扩展名按文件名结尾整段匹配，doc / xls / ppt 同时放行 docx / xlsx / pptx；

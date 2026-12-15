@@ -5,9 +5,6 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 const { wsCache } = useCache('sessionStorage')
 import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
 
-// 字典加载序号：初次加载与强制刷新共用，只采用最后一次请求的结果，避免较早的响应覆盖较新的数据
-let dictLoadSeq = 0
-
 /** 将字典数据列表按 dictType 分组 */
 const buildDictMap = (dictDataList: DictDataSimpleRespVO[]) => {
   const dictDataMap = new Map<string, any>()
@@ -81,13 +78,9 @@ export const useDictStore = defineStore('dict', {
       // 强制刷新时，返回空列表同样覆盖，清除旧的字典数据
       await this.loadDictMap(true)
     },
-    /** 请求字典数据并写入；请求失败或已有更新的请求时不写入，保留原有数据 */
+    /** 请求字典数据并写入；请求失败时不写入，保留原有数据 */
     async loadDictMap(allowEmpty: boolean) {
-      const seq = ++dictLoadSeq
       const res: DictDataSimpleRespVO[] | undefined = await getSimpleDictDataList()
-      if (seq !== dictLoadSeq) {
-        return
-      }
       if (!allowEmpty && (!res || res.length === 0)) {
         return
       }

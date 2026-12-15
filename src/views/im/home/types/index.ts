@@ -6,20 +6,20 @@ export interface WebSocketFrame {
   content: string // 帧内容（JSON 字符串）
 }
 
-// IM WebSocket 通知 DTO（对齐后端 ImNotificationWebSocketDTO）
+// IM WebSocket 通知 DTO
 export interface ImNotificationWebSocketDTO {
   conversationType: number // 会话类型
   contentType: number // 内容类型
   payload: Record<string, any> // 负载数据
 }
 
-// 无会话在线通知（对齐后端 conversationType = NONE 的独立 payload）
+// 无会话在线通知（conversationType = NONE 的独立 payload）
 export interface ImNoConversationNotification {
   type: number // 内容类型
   [key: string]: any
 }
 
-// 私聊消息 DTO（对齐后端 ImPrivateMessageNotification）
+// 私聊消息 DTO
 export interface ImPrivateMessageNotification {
   id: number // 消息编号
   clientMessageId: string // 客户端消息编号
@@ -32,7 +32,7 @@ export interface ImPrivateMessageNotification {
   sendTime: string // 发送时间
 }
 
-// 群聊消息 DTO（对齐后端 ImGroupMessageNotification）
+// 群聊消息 DTO
 export interface ImGroupMessageNotification {
   id: number // 消息编号
   clientMessageId: string // 客户端消息编号
@@ -49,7 +49,7 @@ export interface ImGroupMessageNotification {
   readId?: number // 已读位置
 }
 
-// 消息已读同步通知（对齐后端 ImMessageReadNotification）
+// 消息已读同步通知
 export interface ImMessageReadNotification {
   id: number // 已读位置
   type: number // 内容类型
@@ -60,7 +60,7 @@ export interface ImMessageReadNotification {
   readId?: number // 已读位置
 }
 
-// 消息回执通知（对齐后端 ImMessageReceiptNotification）
+// 消息回执通知
 export interface ImMessageReceiptNotification {
   id: number // 消息编号
   type: number // 内容类型
@@ -122,7 +122,7 @@ export interface Conversation {
 
 // 消息数据结构
 export interface Message {
-  // ========== 后端字段（对齐 ImPrivateMessageNotification / ImGroupMessageNotification） ==========
+  // ========== 后端字段 ==========
   id?: number // 服务端消息编号，发送中为空
   clientMessageId: string // 客户端消息编号，本地生成用于合并去重
   type: number // 内容类型，对齐 ImContentType
@@ -185,7 +185,7 @@ export interface SettingDO<T = unknown> {
 
 // 群实体（前端内部结构）
 export interface Group {
-  // ========== 后端字段（对齐 ImGroupRespVO） ==========
+  // ========== 后端字段 ==========
   id: number // 群编号
   name: string // 群名称
   avatar?: string // 群头像
@@ -222,7 +222,7 @@ export type GroupDO = Omit<
 
 // 群成员实体（前端内部结构）
 export interface GroupMember {
-  // ========== 后端字段（对齐 ImGroupMemberRespVO） ==========
+  // ========== 后端字段 ==========
   id?: number // 群成员关系记录编号
   groupId: number // 群编号
   userId: number // 用户编号
@@ -244,7 +244,7 @@ export type GroupMemberDO = GroupMember
 
 // 好友实体（前端内部结构）
 export interface Friend {
-  // ========== 后端字段（对齐 ImFriendRespVO） ==========
+  // ========== 后端字段 ==========
   id?: number // 好友关系记录编号（本地乐观新增时可能暂缺）
   friendUserId: number // 好友用户编号（与 Conversation.targetId 对齐）
   nickname: string // 好友昵称（对方真实昵称，永远不被备注覆盖；UI 显示走 displayName || nickname）
@@ -265,10 +265,10 @@ export interface Friend {
 export type FriendDO = Friend
 
 /**
- * 好友申请记录（前端内部结构，对齐后端 ImFriendRequestRespVO）
+ * 好友申请记录（前端内部结构）
  */
 export interface FriendRequest {
-  // ========== 后端字段（对齐 ImFriendRequestRespVO） ==========
+  // ========== 后端字段 ==========
   id: number // 申请编号
   fromUserId: number // 发起方用户编号
   toUserId: number // 接收方用户编号
@@ -297,7 +297,7 @@ export type ChannelDO = import('@/api/im/manager/channel').ImChannelRespVO
 
 // ==================== 用户名片 ====================
 
-// 用户精简信息（对齐后端 UserSimpleRespVO，名片 / 头像 hover 等场景共用）
+// 用户精简信息（名片 / 头像 hover 等场景共用）
 export interface User {
   id: number
   nickname?: string

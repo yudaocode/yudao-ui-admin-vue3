@@ -183,7 +183,7 @@ function recalculateAdjustmentLineItems() {
   })
 }
 
-/** 按后端相同的 +/- L行次 语义计算辅助数据金额 */
+/** 按 +/- L行次 语义计算辅助数据金额 */
 function calculateAdjustmentLineAmount(
   formula: string,
   lineMap: Map<number, FmsCashFlowAdjustmentRespVO>,

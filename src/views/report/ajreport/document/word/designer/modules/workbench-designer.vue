@@ -16,7 +16,7 @@ import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
 import type { UniverIoCapabilities } from '../../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
-import { getReportPagePath } from '../../../../utils/constants'
+import { getReportPagePath } from '@/views/report/ajreport/utils'
 import {
   parseDocSnapshot,
   type AjWordActiveRow,

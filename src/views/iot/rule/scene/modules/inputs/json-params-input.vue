@@ -1,17 +1,16 @@
 <!-- JSON参数输入组件 - 通用版本 -->
 <script setup lang="ts">
-import type { JsonParamsInputType } from '@/views/iot/utils'
+import type { JsonParamsInputType } from '@/utils/constants'
 
 import { useVModel } from '@vueuse/core'
 import { InfoFilled } from '@element-plus/icons-vue'
 
 import { isBlankValue } from '@/utils'
-import { IoTDataSpecsDataTypeEnum } from '@/utils/constants'
+import { IoTDataSpecsDataTypeEnum, JsonParamsInputTypeEnum } from '@/utils/constants'
 import {
   JSON_PARAMS_INPUT_CONSTANTS,
   JSON_PARAMS_INPUT_ICONS,
-  JSON_PARAMS_EXAMPLE_VALUES,
-  JsonParamsInputTypeEnum
+  JSON_PARAMS_EXAMPLE_VALUES
 } from '@/views/iot/utils'
 
 /** JSON参数输入组件 - 通用版本 */

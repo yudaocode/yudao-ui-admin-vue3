@@ -12,7 +12,7 @@ const props = withDefaults(defineProps<JsonViewerProps>(), {
   boxed: false
 })
 
-/** 解析 JSON 文本：超过 15 位的数字字面量（如较长的订单号）按原文保留为字符串，溢出的数字按非法处理，同 Vben 的 json-bigint storeAsString */
+/** 解析 JSON 文本：超过 15 位的数字字面量（如较长的订单号）按原文保留为字符串，溢出的数字按非法处理 */
 function parseJsonText(text: string) {
   const safeText = text.replace(
     /("(?:\\.|[^"\\])*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,

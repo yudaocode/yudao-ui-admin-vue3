@@ -93,7 +93,7 @@ function parseFormCreateFields(formFields?: string[]) {
 }
 
 /**
- * 获得表单字段的查询方式，与后端 formFieldsParams 的 op 一致；返回 undefined 时，表示暂不支持
+ * 获得表单字段的查询方式（formFieldsParams 的 op）；返回 undefined 时，表示暂不支持
  *
  * 1. 输入框（多行输入框的 type 也是 input）：模糊匹配
  * 2. 计数器：数字范围

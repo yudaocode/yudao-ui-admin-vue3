@@ -141,7 +141,7 @@ function buildImagineReqVO(): AiMidjourneyImagineReqVO {
   }
 }
 
-const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO())) // 提交预览：与后端拼接的 finalPrompt 一致
+const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO())) // 提交预览
 
 /** 随机热词 */
 function handleRandomHotWord() {

@@ -142,7 +142,7 @@ function reset() {
   emits('reset')
 }
 
-/** 前端校验：与服务端规则一致，服务端还会再校验 */
+/** 前端校验：服务端还会再校验 */
 function validate(): string | undefined {
   const { type, prompt, originalContent, sceneParams } = formData.value
   if (originalLabel.value && !originalContent.trim()) {

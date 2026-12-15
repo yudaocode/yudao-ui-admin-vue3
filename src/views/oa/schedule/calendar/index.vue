@@ -100,7 +100,7 @@
             :key="schedule.id"
             type="button"
             class="mb-3px block w-full cursor-pointer truncate border-0 rounded-3px px-4px py-2px text-left text-12px"
-            :style="getPriorityStyle(schedule.priority)"
+            :style="getOaPriorityStyle(schedule.priority)"
             @click.stop="openDetail(schedule.id!)"
           >
             {{
@@ -145,7 +145,7 @@
             link
             type="primary"
             class="!ml-0 mb-8px !block w-full !whitespace-normal rounded-3px !p-4px !text-left"
-            :style="getPriorityStyle(schedule.priority)"
+            :style="getOaPriorityStyle(schedule.priority)"
             @click="openDetail(schedule.id!)"
           >
             {{
@@ -168,12 +168,12 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
-import { getDictObj, getIntDictOptions } from '@/utils/dict'
+import { getIntDictOptions } from '@/utils/dict'
 import dayjs from 'dayjs'
 import * as ScheduleApi from '@/api/oa/schedule'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
-import { OA_WEEKDAY_NAMES } from '@/views/oa/utils'
+import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
 import { OaScheduleForm, OaScheduleDetail } from '../list/components'
 
 defineOptions({ name: 'OaScheduleCalendar' })
@@ -276,19 +276,6 @@ function openDay(date: string) {
 function handleQuery() {
   queryParams.pageNo = 1
   getCalendarList()
-}
-
-/** 日历优先级颜色与列表字典标签保持一致 */
-function getPriorityStyle(priority: number) {
-  const dict = getDictObj(DICT_TYPE.OA_PRIORITY, priority)
-  if (dict?.cssClass && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(dict.cssClass)) {
-    return { backgroundColor: dict.cssClass, color: '#fff' }
-  }
-  const color = dict?.colorType || 'primary'
-  return {
-    backgroundColor: `var(--el-color-${color}-light-9)`,
-    color: `var(--el-color-${color})`
-  }
 }
 
 /** 获得指定日期的日程 */

@@ -22,7 +22,11 @@ import {
   AJ_HTTP_DATA_SOURCE_TYPES,
   AJ_MONGODB_DATA_SOURCE_TYPES,
   AJ_PAGE_PARAM_NAMES,
+  AJ_QUERY_MAX_LENGTH,
   AJ_REDIS_DATA_SOURCE_TYPES,
+  AJ_SAMPLE_RESULT_MAX_LENGTH,
+  AJ_TRANSFORM_SCRIPT_MAX_LENGTH,
+  AJ_VALIDATION_SCRIPT_MAX_LENGTH,
   type AjDataSourceFamily,
   CommonStatusEnum,
   DICT_TYPE
@@ -33,8 +37,8 @@ import {
   AJ_LOGIN_PARAM_HINTS,
   AJ_MONGODB_QUERY_EXAMPLE,
   AJ_REDIS_QUERY_EXAMPLE
-} from '../../utils/constants'
-import type { SqlParamHint } from '../../utils/sql-completion'
+} from '@/views/report/ajreport/utils'
+import type { SqlParamHint } from '@/views/report/ajreport/utils'
 import { DataSourceSelect } from '../../data-source/components'
 import DataSetParamTable from './param-table.vue'
 import DataSetTransformList from './transform-list.vue'
@@ -71,7 +75,7 @@ function toHttpText(value: unknown, defaultValue = ''): string {
   if (value === null || value === undefined) return defaultValue
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
-/** 请求方式同后端执行时的口径：去空格、转大写；为空时用 GET */
+/** 请求方式：去空格、转大写；为空时用 GET */
 const normalizeHttpMethod = (value: unknown): string =>
   toHttpText(value).trim().toUpperCase() || 'GET'
 /** 是否标准 JSON 对象的文本 */
@@ -248,7 +252,7 @@ const MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
 
 const CACHE_TIME_TIP =
   '0 为不缓存。只对关系型数据库数据源、不含 JS/Groovy 脚本的数据集，在后台登录用户取数时生效；' +
-  '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存' // 结果缓存说明，同后端 AjDataSetServiceImpl#buildResultCacheKey
+  '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存' // 结果缓存说明
 
 const GENERIC_PARAM_USAGE = {
   value: '关系型数据库数据源按值绑定（?）；HTTP 类数据源（如 Elasticsearch SQL）按文本替换',
@@ -299,8 +303,6 @@ function validateHttpHeader(_rule: any, value: unknown, callback: (error?: Error
     callback(new Error('请求头不是合法的 JSON'))
   }
 }
-// 查询内容长度上限，同后端 AjDataSetSaveReqVO.QUERY_MAX_LENGTH（query 是 text 列；HTTP 类型的请求配置也存在 query）
-const QUERY_MAX_LENGTH = 21845
 const formRules = reactive({
   code: [
     { required: true, message: '数据集编码必填', trigger: 'blur' },
@@ -315,12 +317,12 @@ const formRules = reactive({
   sourceCode: [{ required: true, message: '数据源必选', trigger: 'change' }],
   query: [
     { required: true, whitespace: true, message: '查询内容必填', trigger: 'blur' },
-    { max: QUERY_MAX_LENGTH, message: `不超过${QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
+    { max: AJ_QUERY_MAX_LENGTH, message: `不超过${AJ_QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
   ],
   'http.apiUrl': [{ required: true, whitespace: true, message: '请求路径必填', trigger: 'blur' }],
   'http.raw': [
     { required: true, whitespace: true, message: '请求配置必填', trigger: 'blur' },
-    { max: QUERY_MAX_LENGTH, message: `不超过${QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
+    { max: AJ_QUERY_MAX_LENGTH, message: `不超过${AJ_QUERY_MAX_LENGTH}个字符`, trigger: 'blur' }
   ],
   'http.header': [{ validator: validateHttpHeader, trigger: 'blur' }]
 })
@@ -416,8 +418,6 @@ function buildQuery() {
   })
 }
 
-// 结果样例长度上限，同后端 AjDataSetSaveReqVO.SAMPLE_RESULT_MAX_LENGTH（sample_result 是 mediumtext 列）
-const SAMPLE_RESULT_MAX_LENGTH = 262144
 const SAMPLE_RESULT_MAX_TEXT = 200
 /**
  * 结果样例：只取预览结果的第一行（设计器和「数据预览」据此列出字段，后端也只保留一行）。
@@ -430,7 +430,7 @@ function buildSampleResult(testResult: unknown): string {
   }
   const rows = Array.isArray(testResult) ? testResult.slice(0, 1) : testResult
   const json = JSON.stringify(rows)
-  if (json === undefined || json.length <= SAMPLE_RESULT_MAX_LENGTH || !Array.isArray(rows)) {
+  if (json === undefined || json.length <= AJ_SAMPLE_RESULT_MAX_LENGTH || !Array.isArray(rows)) {
     return json
   }
   const shorten = (val: any) =>
@@ -443,7 +443,7 @@ function buildSampleResult(testResult: unknown): string {
       : shorten(row)
   )
   const result = JSON.stringify(shortened)
-  if (result.length <= SAMPLE_RESULT_MAX_LENGTH) {
+  if (result.length <= AJ_SAMPLE_RESULT_MAX_LENGTH) {
     return result
   }
   // 字段太多：只保留字段名
@@ -501,9 +501,9 @@ async function validateAll() {
       return false
     }
     names.add(name)
-    if ((row.validationScript?.length ?? 0) > 2048) {
+    if ((row.validationScript?.length ?? 0) > AJ_VALIDATION_SCRIPT_MAX_LENGTH) {
       activeTab.value = 'params'
-      message.error(`参数 ${name} 的校验规则超过 2048 个字符`)
+      message.error(`参数 ${name} 的校验规则超过 ${AJ_VALIDATION_SCRIPT_MAX_LENGTH} 个字符`)
       return false
     }
   }
@@ -513,9 +513,9 @@ async function validateAll() {
       message.error(`第 ${index + 1} 个数据转换还没有配置完整`)
       return false
     }
-    if (row.transformScript.length > 10800) {
+    if (row.transformScript.length > AJ_TRANSFORM_SCRIPT_MAX_LENGTH) {
       activeTab.value = 'transform'
-      message.error(`第 ${index + 1} 个数据转换的内容超过 10800 个字符`)
+      message.error(`第 ${index + 1} 个数据转换的内容超过 ${AJ_TRANSFORM_SCRIPT_MAX_LENGTH} 个字符`)
       return false
     }
   }
