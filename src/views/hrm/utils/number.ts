@@ -12,12 +12,12 @@ export function formatHrmMoneyWithThousands(value?: number | null): string {
 
 /** 格式化 HRM 比例 */
 export function formatHrmRate(value?: number | null): string {
-  return value === undefined || value === null ? '-' : `${formatPercent(value)}%`
+  return value === undefined || value === null ? '' : `${formatPercent(value)}%`
 }
 
 /** 格式化 HRM 绩效分数 */
 export function formatHrmScore(value?: number | null): string {
-  return value === undefined || value === null ? '-' : formatDecimal(value)
+  return value === undefined || value === null ? '' : formatDecimal(value)
 }
 
 /** 格式化 HRM 天数 */
@@ -30,5 +30,5 @@ export function formatHrmDays(value?: number | null): string {
 
 /** 格式化 HRM 系数 */
 export function formatHrmCoefficient(value?: number | null): string {
-  return value === undefined || value === null ? '-' : formatDecimal(value)
+  return value === undefined || value === null ? '' : formatDecimal(value)
 }
