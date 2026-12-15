@@ -12,11 +12,11 @@ import {
 } from '@/api/ai1/automation'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
+import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 
 import AutomationForm from './modules/form.vue'
-import AutomationLogDrawer from './modules/log-drawer.vue'
+import AutomationLogList from './modules/log-list.vue'
 
 defineOptions({ name: 'AiAutomation' })
 
@@ -35,7 +35,7 @@ const queryParams = reactive<AiAutomationPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof AutomationForm>>()
-const logRef = ref<InstanceType<typeof AutomationLogDrawer>>()
+const logListRef = ref<InstanceType<typeof AutomationLogList>>()
 const executingId = ref<number>() // 正在提交「执行一次」的任务编号
 
 /** 刷新列表 */
@@ -64,40 +64,19 @@ async function handleReset() {
 
 /** 新增或编辑定时任务 */
 function handleForm(id?: number) {
-  formRef.value?.open(id)
+  return formRef.value?.open(id)
 }
 
 /** 删除定时任务 */
 async function handleDelete(row: AiAutomationRespVO) {
   try {
     await message.delConfirm(`是否确认删除任务【${row.name}】？执行日志会一起删除。`)
+    // 发起删除
     await deleteAutomation(row.id)
     message.success(t('common.delSuccess'))
+    // 刷新列表
     await handleRefresh()
   } catch {}
-}
-
-/** 查看执行日志 */
-function handleLog(row: AiAutomationRespVO) {
-  logRef.value?.open(row)
-}
-
-/** 立即执行一次：异步执行，打开执行日志查看结果 */
-async function handleExecute(row: AiAutomationRespVO) {
-  try {
-    await message.confirm(`确认立即执行一次任务【${row.name}】吗？`)
-  } catch {
-    return
-  }
-  executingId.value = row.id
-  try {
-    await executeAutomation(row.id)
-    message.success('已开始执行，可在执行日志中查看结果')
-    logRef.value?.open(row)
-    await handleRefresh()
-  } finally {
-    executingId.value = undefined
-  }
 }
 
 /** 启用、暂停定时任务 */
@@ -118,8 +97,46 @@ async function handleStatusChange(row: AiAutomationRespVO) {
   }
 }
 
+/** 执行「更多」下拉中的操作 */
+function handleCommand(command: string | number | object, row: AiAutomationRespVO) {
+  switch (command) {
+    case 'handleExecute':
+      handleExecute(row)
+      break
+    case 'handleLog':
+      handleLog(row)
+      break
+    default:
+      break
+  }
+}
+
+/** 执行一次定时任务：异步执行，打开执行日志查看结果 */
+async function handleExecute(row: AiAutomationRespVO) {
+  if (executingId.value === row.id) return
+  try {
+    await message.confirm(`确认要立即执行一次任务【${row.name}】吗？`)
+  } catch {
+    return
+  }
+  executingId.value = row.id
+  try {
+    await executeAutomation(row.id)
+    message.success('已开始执行，可在执行日志中查看结果')
+    logListRef.value?.open(row)
+    await handleRefresh()
+  } finally {
+    executingId.value = undefined
+  }
+}
+
+/** 查看执行日志 */
+function handleLog(row: AiAutomationRespVO) {
+  logListRef.value?.open(row)
+}
+
 /** 初始化 */
-onMounted(handleRefresh)
+onMounted(handleQuery)
 </script>
 
 <template>
@@ -142,7 +159,12 @@ onMounted(handleRefresh)
         />
       </el-form-item>
       <el-form-item label="执行对象" prop="targetType">
-        <el-select v-model="queryParams.targetType" placeholder="全部" clearable class="!w-240px">
+        <el-select
+          v-model="queryParams.targetType"
+          placeholder="请选择执行对象"
+          clearable
+          class="!w-240px"
+        >
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_AUTOMATION_TARGET_TYPE)"
             :key="dict.value"
@@ -170,7 +192,7 @@ onMounted(handleRefresh)
           plain
           @click="handleForm()"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 新增任务
+          <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
       </el-form-item>
     </el-form>
@@ -179,106 +201,49 @@ onMounted(handleRefresh)
   <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="任务名称" min-width="190">
-        <template #default="{ row }">
-          <div class="truncate text-14px leading-20px" :title="row.name">{{ row.name }}</div>
-          <div
-            v-if="row.description"
-            class="truncate text-12px leading-18px text-[var(--el-text-color-secondary)]"
-            :title="row.description"
-          >
-            {{ row.description }}
-          </div>
+      <el-table-column label="任务编号" align="center" prop="id" width="100" />
+      <el-table-column label="任务名称" align="center" prop="name" min-width="160" />
+      <el-table-column label="执行对象" align="center" prop="targetType" width="100">
+        <template #default="scope">
+          <DictTag :type="DICT_TYPE.AI_AUTOMATION_TARGET_TYPE" :value="scope.row.targetType" />
         </template>
       </el-table-column>
-      <!-- TODO @AI：按照项目的风格额，一般不会这么搞噢，简化下； -->
-      <el-table-column label="执行对象" min-width="190">
-        <template #default="{ row }">
-          <div class="flex items-center gap-6px">
-            <DictTag :type="DICT_TYPE.AI_AUTOMATION_TARGET_TYPE" :value="row.targetType" />
-            <span v-if="row.targetName" class="truncate" :title="row.targetName">
-              {{ row.targetName }}
-            </span>
-            <span v-else class="text-[var(--el-color-danger)]">已删除（#{{ row.targetId }}）</span>
-          </div>
-        </template>
-      </el-table-column>
-      <!-- TODO @AI：感觉这个字段，要不要补展示噢？搞了的话，xxl-job 不好搞；这个字段就不要把。 -->
-      <el-table-column label="Cron / 下次执行" min-width="170">
-        <template #default="{ row }">
-          <div class="font-mono text-13px leading-20px">{{ row.cronExpression }}</div>
-          <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
-            {{
-              row.status === CommonStatusEnum.ENABLE
-                ? row.nextExecuteTime
-                  ? `下次 ${formatDate(row.nextExecuteTime, 'YYYY-MM-DD HH:mm')}`
-                  : '没有下次执行'
-                : '已暂停'
-            }}
-          </div>
-        </template>
-      </el-table-column>
-      <!-- TODO @AI：按照项目的风格额，一般不会这么搞噢，简化下； -->
-      <el-table-column label="结果推送渠道" min-width="150">
-        <template #default="{ row }">
-          <span v-if="row.notifyChannelName" class="truncate" :title="row.notifyChannelName">
-            {{ row.notifyChannelName }}
-          </span>
-          <span v-else-if="row.notifyChannelId" class="text-[var(--el-color-danger)]">
-            已删除（#{{ row.notifyChannelId }}）
-          </span>
-          <span v-else class="text-[var(--el-text-color-placeholder)]">不推送</span>
-        </template>
-      </el-table-column>
-      <!-- TODO @AI：代码风格不太一致，对齐下 job 界面？ -->
-      <el-table-column label="最近执行" min-width="160">
-        <template #default="{ row }">
-          <div v-if="row.lastExecuteTime" class="flex items-center gap-6px">
-            <span>{{ formatDate(row.lastExecuteTime, 'MM-DD HH:mm') }}</span>
-            <DictTag
-              v-if="row.lastExecuteStatus !== undefined && row.lastExecuteStatus !== null"
-              :type="DICT_TYPE.AI_AUTOMATION_LOG_STATUS"
-              :value="row.lastExecuteStatus"
-            />
-          </div>
-          <span v-else class="text-[var(--el-text-color-placeholder)]">还没有执行</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" width="90" align="center">
-        <template #default="{ row }">
-          <el-switch
-            v-model="row.status"
-            :active-value="CommonStatusEnum.ENABLE"
-            :inactive-value="CommonStatusEnum.DISABLE"
-            :disabled="!checkPermi(['ai1:automation:update'])"
-            @change="handleStatusChange(row)"
+      <el-table-column label="对象名称" align="center" prop="targetName" min-width="140" />
+      <el-table-column label="CRON 表达式" align="center" prop="cronExpression" min-width="140" />
+      <el-table-column label="推送渠道" align="center" prop="notifyChannelName" min-width="120" />
+      <el-table-column
+        label="最近执行时间"
+        align="center"
+        prop="lastExecuteTime"
+        width="180"
+        :formatter="dateFormatter"
+      />
+      <el-table-column label="最近执行状态" align="center" prop="lastExecuteStatus" width="110">
+        <template #default="scope">
+          <DictTag
+            :type="DICT_TYPE.AI_AUTOMATION_LOG_STATUS"
+            :value="scope.row.lastExecuteStatus"
           />
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="220" fixed="right">
-        <template #default="{ row }">
-          <el-button
-            v-hasPermi="['ai1:automation:execute']"
-            link
-            type="primary"
-            :loading="executingId === row.id"
-            @click="handleExecute(row)"
-          >
-            执行一次
-          </el-button>
-          <el-button
-            v-hasPermi="['ai1:automation:query']"
-            link
-            type="primary"
-            @click="handleLog(row)"
-          >
-            日志
-          </el-button>
+      <el-table-column label="状态" align="center" prop="status" width="90">
+        <template #default="scope">
+          <el-switch
+            v-model="scope.row.status"
+            :active-value="CommonStatusEnum.ENABLE"
+            :inactive-value="CommonStatusEnum.DISABLE"
+            :disabled="!checkPermi(['ai1:automation:update'])"
+            @change="handleStatusChange(scope.row)"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="170" fixed="right">
+        <template #default="scope">
           <el-button
             v-hasPermi="['ai1:automation:update']"
             link
             type="primary"
-            @click="handleForm(row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -286,10 +251,31 @@ onMounted(handleRefresh)
             v-hasPermi="['ai1:automation:delete']"
             link
             type="danger"
-            @click="handleDelete(row)"
+            @click="handleDelete(scope.row)"
           >
             删除
           </el-button>
+          <el-dropdown
+            v-hasPermi="['ai1:automation:execute', 'ai1:automation:query']"
+            class="ml-12px"
+            @command="(command) => handleCommand(command, scope.row)"
+          >
+            <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                  v-if="checkPermi(['ai1:automation:execute'])"
+                  command="handleExecute"
+                  :disabled="executingId === scope.row.id"
+                >
+                  执行一次
+                </el-dropdown-item>
+                <el-dropdown-item v-if="checkPermi(['ai1:automation:query'])" command="handleLog">
+                  执行日志
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
@@ -304,6 +290,6 @@ onMounted(handleRefresh)
 
   <!-- 表单弹窗 -->
   <AutomationForm ref="formRef" @success="handleRefresh" />
-  <!-- 执行日志抽屉 -->
-  <AutomationLogDrawer ref="logRef" />
+  <!-- 执行日志弹窗 -->
+  <AutomationLogList ref="logListRef" />
 </template>
