@@ -15,7 +15,7 @@ const participants = ref<ImRtcParticipantManagerRespVO[]>([])
 
 const duration = computed(() =>
   resolveCallDuration(detailData.value.acceptTime, detailData.value.endTime)
-) // 通话时长（接通到结束）；未接通显示 -
+) // 通话时长（接通到结束）；未接通为空
 
 /** 打开详情，加载参与者列表 */
 async function open(row: ImRtcCallManagerRespVO) {
