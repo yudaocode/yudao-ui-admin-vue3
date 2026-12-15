@@ -82,7 +82,7 @@ function stopPlay() {
       </el-descriptions-item>
       <el-descriptions-item label="模型">{{ detailData.model || '-' }}</el-descriptions-item>
       <el-descriptions-item label="音色">
-        {{ detailData.platform ? getSpeechVoiceLabel(detailData as AiSpeechRespVO) : '-' }}
+        {{ detailData.platform ? getSpeechVoiceLabel(detailData as AiSpeechRespVO) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="格式">{{
         getSpeechFormatLabel(detailData.format)
