@@ -1,20 +1,3 @@
-<template>
-  <el-form ref="formRef" :model="password" :rules="rules" :label-width="200">
-    <el-form-item :label="t('profile.password.oldPassword')" prop="oldPassword">
-      <InputPassword v-model="password.oldPassword" />
-    </el-form-item>
-    <el-form-item :label="t('profile.password.newPassword')" prop="newPassword">
-      <InputPassword v-model="password.newPassword" strength />
-    </el-form-item>
-    <el-form-item :label="t('profile.password.confirmPassword')" prop="confirmPassword">
-      <InputPassword v-model="password.confirmPassword" strength />
-    </el-form-item>
-    <el-form-item>
-      <el-button type="primary" @click="submit(formRef)">{{ t('common.save') }}</el-button>
-      <el-button type="danger" @click="reset(formRef)">{{ t('common.reset') }}</el-button>
-    </el-form-item>
-  </el-form>
-</template>
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
@@ -33,7 +16,7 @@ const password = reactive({
 })
 
 // 表单校验
-const equalToPassword = (_rule, value) => {
+function equalToPassword(_rule, value) {
   if (password.newPassword !== value) {
     return Promise.reject(new Error(t('profile.password.diffPwd')))
   }
@@ -56,7 +39,7 @@ const rules = reactive<FormRules>({
   ]
 })
 
-const submit = (formEl: FormInstance | undefined) => {
+function submit(formEl: FormInstance | undefined) {
   if (!formEl) return
   formEl.validate(async (valid) => {
     if (valid) {
@@ -66,8 +49,26 @@ const submit = (formEl: FormInstance | undefined) => {
   })
 }
 
-const reset = (formEl: FormInstance | undefined) => {
+function reset(formEl: FormInstance | undefined) {
   if (!formEl) return
   formEl.resetFields()
 }
 </script>
+
+<template>
+  <el-form ref="formRef" :model="password" :rules="rules" :label-width="200">
+    <el-form-item :label="t('profile.password.oldPassword')" prop="oldPassword">
+      <InputPassword v-model="password.oldPassword" />
+    </el-form-item>
+    <el-form-item :label="t('profile.password.newPassword')" prop="newPassword">
+      <InputPassword v-model="password.newPassword" strength />
+    </el-form-item>
+    <el-form-item :label="t('profile.password.confirmPassword')" prop="confirmPassword">
+      <InputPassword v-model="password.confirmPassword" strength />
+    </el-form-item>
+    <el-form-item>
+      <el-button type="primary" @click="submit(formRef)">{{ t('common.save') }}</el-button>
+      <el-button type="danger" @click="reset(formRef)">{{ t('common.reset') }}</el-button>
+    </el-form-item>
+  </el-form>
+</template>

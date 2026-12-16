@@ -1,29 +1,3 @@
-<template>
-  <el-row v-show="getShow" class="login-form mx-[-10px]">
-    <el-col :span="24" class="px-10px">
-      <LoginFormTitle class="w-full" />
-    </el-col>
-    <el-col :span="24" class="px-10px">
-      <el-card v-loading="loading" class="mb-10px min-h-260px text-center" shadow="hover">
-        <Qrcode
-          v-if="qrcode"
-          :text="qrcode.qrContent"
-          :logo="logoImg"
-          :disabled="!!error"
-          disabled-text="请刷新二维码"
-        />
-        <p class="mt-12px text-14px">{{ error || '请使用管理后台手机端扫一扫，并确认登录' }}</p>
-        <el-button v-if="error" class="mt-8px" @click="createQrcode">刷新二维码</el-button>
-      </el-card>
-    </el-col>
-    <el-divider class="enter-x">{{ t('login.qrcode') }}</el-divider>
-    <el-col :span="24" class="px-10px">
-      <div class="mt-4 w-full">
-        <el-button class="w-full" @click="handleBackLogin()">{{ t('login.backLogin') }}</el-button>
-      </div>
-    </el-col>
-  </el-row>
-</template>
 <script lang="ts" setup>
 import logoImg from '@/assets/imgs/logo.png'
 import { createQrcode as createQrcodeApi, pollQrcode } from '@/api/login'
@@ -47,7 +21,7 @@ const loading = ref(false)
 const error = ref('')
 let stopPolling = () => {}
 
-const createQrcode = async () => {
+async function createQrcode() {
   stopPolling()
   let stopped = false
   let pollTimer: ReturnType<typeof setTimeout> | undefined
@@ -121,3 +95,30 @@ watch(
 /** 卸载 */
 onBeforeUnmount(() => stopPolling())
 </script>
+
+<template>
+  <el-row v-show="getShow" class="login-form mx-[-10px]">
+    <el-col :span="24" class="px-10px">
+      <LoginFormTitle class="w-full" />
+    </el-col>
+    <el-col :span="24" class="px-10px">
+      <el-card v-loading="loading" class="mb-10px min-h-260px text-center" shadow="hover">
+        <Qrcode
+          v-if="qrcode"
+          :text="qrcode.qrContent"
+          :logo="logoImg"
+          :disabled="!!error"
+          disabled-text="请刷新二维码"
+        />
+        <p class="mt-12px text-14px">{{ error || '请使用管理后台手机端扫一扫，并确认登录' }}</p>
+        <el-button v-if="error" class="mt-8px" @click="createQrcode">刷新二维码</el-button>
+      </el-card>
+    </el-col>
+    <el-divider class="enter-x">{{ t('login.qrcode') }}</el-divider>
+    <el-col :span="24" class="px-10px">
+      <div class="mt-4 w-full">
+        <el-button class="w-full" @click="handleBackLogin()">{{ t('login.backLogin') }}</el-button>
+      </div>
+    </el-col>
+  </el-row>
+</template>

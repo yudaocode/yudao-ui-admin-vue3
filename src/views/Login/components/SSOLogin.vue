@@ -1,43 +1,3 @@
-<template>
-  <div v-show="ssoVisible" class="form-cont">
-    <!-- 应用名 -->
-    <LoginFormTitle class="w-full" />
-    <el-tabs class="form" style="float: none" value="uname">
-      <el-tab-pane :label="client.name" name="uname" />
-    </el-tabs>
-    <div>
-      <el-form :model="formData" class="login-form">
-        <!-- 授权范围的选择 -->
-        此第三方应用请求获得以下权限：
-        <el-form-item prop="scopes">
-          <el-checkbox-group v-model="formData.scopes">
-            <el-checkbox
-              v-for="scope in queryParams.scopes"
-              :key="scope"
-              :value="scope"
-              class="block mb-[-10px]"
-            >
-              {{ formatScope(scope) }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-        <!-- 下方的登录按钮 -->
-        <el-form-item class="w-full">
-          <el-button
-            :loading="formLoading"
-            class="w-3/5"
-            type="primary"
-            @click.prevent="handleAuthorize(true)"
-          >
-            <span v-if="!formLoading">同意授权</span>
-            <span v-else>授 权 中...</span>
-          </el-button>
-          <el-button class="w-3/10" @click.prevent="handleAuthorize(false)">拒绝</el-button>
-        </el-form-item>
-      </el-form>
-    </div>
-  </div>
-</template>
 <script lang="ts" setup>
 import LoginFormTitle from './LoginFormTitle.vue'
 import { authorize, getAuthorize } from '@/api/login/oauth2'
@@ -80,7 +40,7 @@ const formData = reactive<formType>({
 const formLoading = ref(false) // 表单是否提交中
 
 /** 初始化授权信息 */
-const init = async () => {
+async function init() {
   // 防止在没有登录的情况下循环弹窗
   if (typeof route.query.client_id === 'undefined') return
   // 解析参数
@@ -132,7 +92,7 @@ const init = async () => {
 }
 
 /** 处理授权的提交 */
-const handleAuthorize = async (approved) => {
+async function handleAuthorize(approved) {
   // 计算 checkedScopes + uncheckedScopes
   let checkedScopes
   let uncheckedScopes
@@ -159,7 +119,7 @@ const handleAuthorize = async (approved) => {
 }
 
 /** 调用授权 API 接口 */
-const doAuthorize = (autoApprove, checkedScopes, uncheckedScopes) => {
+function doAuthorize(autoApprove, checkedScopes, uncheckedScopes) {
   return authorize(
     queryParams.responseType,
     queryParams.clientId,
@@ -172,7 +132,7 @@ const doAuthorize = (autoApprove, checkedScopes, uncheckedScopes) => {
 }
 
 /** 格式化 scope 文本 */
-const formatScope = (scope) => {
+function formatScope(scope) {
   // 格式化 scope 授权范围，方便用户理解。
   // 这里仅仅是一个 demo，可以考虑录入到字典数据中，例如说字典类型 "system_oauth2_scope"，它的每个 scope 都是一条字典数据。
   switch (scope) {
@@ -197,3 +157,44 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div v-show="ssoVisible" class="form-cont">
+    <!-- 应用名 -->
+    <LoginFormTitle class="w-full" />
+    <el-tabs class="form" style="float: none" value="uname">
+      <el-tab-pane :label="client.name" name="uname" />
+    </el-tabs>
+    <div>
+      <el-form :model="formData" class="login-form">
+        <!-- 授权范围的选择 -->
+        此第三方应用请求获得以下权限：
+        <el-form-item prop="scopes">
+          <el-checkbox-group v-model="formData.scopes">
+            <el-checkbox
+              v-for="scope in queryParams.scopes"
+              :key="scope"
+              :value="scope"
+              class="block mb-[-10px]"
+            >
+              {{ formatScope(scope) }}
+            </el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
+        <!-- 下方的登录按钮 -->
+        <el-form-item class="w-full">
+          <el-button
+            :loading="formLoading"
+            class="w-3/5"
+            type="primary"
+            @click.prevent="handleAuthorize(true)"
+          >
+            <span v-if="!formLoading">同意授权</span>
+            <span v-else>授 权 中...</span>
+          </el-button>
+          <el-button class="w-3/10" @click.prevent="handleAuthorize(false)">拒绝</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+  </div>
+</template>

@@ -1,3 +1,52 @@
+<script lang="ts" setup>
+import { installedComponent } from './data'
+
+defineOptions({ name: 'ElementTaskConfig' })
+
+const props = defineProps({
+  id: String,
+  type: String
+})
+const taskConfigForm = ref({
+  asyncAfter: false,
+  asyncBefore: false,
+  exclusive: false
+})
+const witchTaskComponent = ref()
+
+const bpmnElement = ref()
+
+const bpmnInstances = () => (window as any).bpmnInstances
+function changeTaskAsync() {
+  if (!taskConfigForm.value.asyncBefore && !taskConfigForm.value.asyncAfter) {
+    taskConfigForm.value.exclusive = false
+  }
+  bpmnInstances().modeling.updateProperties(bpmnInstances().bpmnElement, {
+    ...taskConfigForm.value
+  })
+}
+
+watch(
+  () => props.id,
+  () => {
+    bpmnElement.value = bpmnInstances().bpmnElement
+    taskConfigForm.value.asyncBefore = bpmnElement.value?.businessObject?.asyncBefore
+    taskConfigForm.value.asyncAfter = bpmnElement.value?.businessObject?.asyncAfter
+    taskConfigForm.value.exclusive = bpmnElement.value?.businessObject?.exclusive
+  },
+  { immediate: true }
+)
+watch(
+  () => props.type,
+  () => {
+    if (props.type) {
+      witchTaskComponent.value = installedComponent[props.type].component
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div class="panel-tab__content">
     <el-form size="small" label-width="90px">
@@ -27,52 +76,3 @@
     </el-form>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { installedComponent } from './data'
-
-defineOptions({ name: 'ElementTaskConfig' })
-
-const props = defineProps({
-  id: String,
-  type: String
-})
-const taskConfigForm = ref({
-  asyncAfter: false,
-  asyncBefore: false,
-  exclusive: false
-})
-const witchTaskComponent = ref()
-
-const bpmnElement = ref()
-
-const bpmnInstances = () => (window as any).bpmnInstances
-const changeTaskAsync = () => {
-  if (!taskConfigForm.value.asyncBefore && !taskConfigForm.value.asyncAfter) {
-    taskConfigForm.value.exclusive = false
-  }
-  bpmnInstances().modeling.updateProperties(bpmnInstances().bpmnElement, {
-    ...taskConfigForm.value
-  })
-}
-
-watch(
-  () => props.id,
-  () => {
-    bpmnElement.value = bpmnInstances().bpmnElement
-    taskConfigForm.value.asyncBefore = bpmnElement.value?.businessObject?.asyncBefore
-    taskConfigForm.value.asyncAfter = bpmnElement.value?.businessObject?.asyncAfter
-    taskConfigForm.value.exclusive = bpmnElement.value?.businessObject?.exclusive
-  },
-  { immediate: true }
-)
-watch(
-  () => props.type,
-  () => {
-    if (props.type) {
-      witchTaskComponent.value = installedComponent[props.type].component
-    }
-  },
-  { immediate: true }
-)
-</script>

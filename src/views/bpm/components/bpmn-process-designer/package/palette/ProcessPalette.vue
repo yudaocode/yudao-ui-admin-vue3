@@ -1,17 +1,10 @@
-<template>
-  <div class="my-process-palette">
-    <div class="test-button" @click="addTask" @mousedown="addTask">测试任务</div>
-    <div class="test-container" id="palette-container">1</div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { assign } from 'min-dash'
 
 defineOptions({ name: 'MyProcessPalette' })
 
 const bpmnInstances = () => (window as any).bpmnInstances
-const addTask = (event, options: any = {}) => {
+function addTask(event, options: any = {}) {
   const ElementFactory = bpmnInstances().elementFactory
   const create = bpmnInstances().modeler.get('create')
 
@@ -28,6 +21,13 @@ const addTask = (event, options: any = {}) => {
   create.start(event, shape)
 }
 </script>
+
+<template>
+  <div class="my-process-palette">
+    <div class="test-button" @click="addTask" @mousedown="addTask">测试任务</div>
+    <div class="test-container" id="palette-container">1</div>
+  </div>
+</template>
 
 <style scoped lang="scss">
 .my-process-palette {

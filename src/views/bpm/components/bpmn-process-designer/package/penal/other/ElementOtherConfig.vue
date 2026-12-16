@@ -1,21 +1,3 @@
-<template>
-  <div class="panel-tab__content">
-    <div class="element-property input-property">
-      <div class="element-property__label">元素文档：</div>
-      <div class="element-property__value">
-        <el-input
-          type="textarea"
-          v-model="documentation"
-          resize="vertical"
-          :autosize="{ minRows: 2, maxRows: 4 }"
-          @input="updateDocumentation"
-          @blur="updateDocumentation"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 defineOptions({ name: 'ElementOtherConfig' })
 const props = defineProps({
@@ -24,7 +6,7 @@ const props = defineProps({
 const documentation = ref('')
 const bpmnElement = ref()
 const bpmnInstances = () => (window as any).bpmnInstances
-const updateDocumentation = () => {
+function updateDocumentation() {
   ;(bpmnElement.value && bpmnElement.value.id === props.id) ||
     (bpmnElement.value = bpmnInstances().elementRegistry.get(props.id))
   const documentations = bpmnInstances().bpmnFactory.create('bpmn:Documentation', {
@@ -55,3 +37,21 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div class="panel-tab__content">
+    <div class="element-property input-property">
+      <div class="element-property__label">元素文档：</div>
+      <div class="element-property__value">
+        <el-input
+          type="textarea"
+          v-model="documentation"
+          resize="vertical"
+          :autosize="{ minRows: 2, maxRows: 4 }"
+          @input="updateDocumentation"
+          @blur="updateDocumentation"
+        />
+      </div>
+    </div>
+  </div>
+</template>

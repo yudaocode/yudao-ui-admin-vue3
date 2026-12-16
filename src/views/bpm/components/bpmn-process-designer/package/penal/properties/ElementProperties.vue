@@ -1,3 +1,130 @@
+<script lang="ts" setup>
+import { ElMessageBox } from 'element-plus'
+defineOptions({ name: 'ElementProperties' })
+const props = defineProps({
+  id: String,
+  type: String
+})
+const prefix = inject('prefix')
+// const width = inject('width')
+
+const elementPropertyList = ref<any[]>([])
+const propertyForm = ref<any>({})
+const editingPropertyIndex = ref(-1)
+const propertyFormModelVisible = ref(false)
+const otherExtensionList = ref()
+const bpmnElementProperties = ref()
+const bpmnElementPropertyList = ref()
+const attributeFormRef = ref()
+const bpmnInstances = () => (window as any)?.bpmnInstances
+
+function resetAttributesList() {
+  const instances = bpmnInstances()
+  if (!instances || !instances.bpmnElement) return
+
+  // 直接使用原始BPMN元素，避免Vue响应式代理问题
+  const bpmnElement = instances.bpmnElement
+  const businessObject = bpmnElement.businessObject
+
+  otherExtensionList.value = [] // 其他扩展配置
+  bpmnElementProperties.value =
+    businessObject?.extensionElements?.values?.filter((ex) => {
+      if (ex.$type !== `${prefix}:Properties`) {
+        otherExtensionList.value.push(ex)
+      }
+      return ex.$type === `${prefix}:Properties`
+    }) ?? []
+
+  // 保存所有的 扩展属性字段
+  bpmnElementPropertyList.value = bpmnElementProperties.value.reduce(
+    (pre, current) => pre.concat(current.values),
+    []
+  )
+  // 复制 显示
+  elementPropertyList.value = JSON.parse(JSON.stringify(bpmnElementPropertyList.value ?? []))
+}
+function openAttributesForm(attr, index) {
+  editingPropertyIndex.value = index
+  propertyForm.value = index === -1 ? {} : JSON.parse(JSON.stringify(attr))
+  propertyFormModelVisible.value = true
+  nextTick(() => {
+    if (attributeFormRef.value) attributeFormRef.value.clearValidate()
+  })
+}
+function removeAttributes(attr, index) {
+  console.log(attr, 'attr')
+  ElMessageBox.confirm('确认移除该属性吗？', '提示', {
+    confirmButtonText: '确 认',
+    cancelButtonText: '取 消'
+  })
+    .then(() => {
+      elementPropertyList.value.splice(index, 1)
+      bpmnElementPropertyList.value.splice(index, 1)
+      // 新建一个属性字段的保存列表
+      const propertiesObject = bpmnInstances().moddle.create(`${prefix}:Properties`, {
+        values: bpmnElementPropertyList.value
+      })
+      updateElementExtensions(propertiesObject)
+      resetAttributesList()
+    })
+    .catch(() => console.info('操作取消'))
+}
+function saveAttribute() {
+  console.log(propertyForm.value, 'propertyForm.value')
+  const { name, value } = propertyForm.value
+  const instances = bpmnInstances()
+  if (!instances || !instances.bpmnElement) return
+
+  const bpmnElement = instances.bpmnElement
+
+  if (editingPropertyIndex.value !== -1) {
+    instances.modeling.updateModdleProperties(
+      bpmnElement,
+      bpmnElementPropertyList.value[editingPropertyIndex.value],
+      {
+        name,
+        value
+      }
+    )
+  } else {
+    // 新建属性字段
+    const newPropertyObject = instances.moddle.create(`${prefix}:Property`, {
+      name,
+      value
+    })
+    // 新建一个属性字段的保存列表
+    const propertiesObject = instances.moddle.create(`${prefix}:Properties`, {
+      values: bpmnElementPropertyList.value.concat([newPropertyObject])
+    })
+    updateElementExtensions(propertiesObject)
+  }
+  propertyFormModelVisible.value = false
+  resetAttributesList()
+}
+function updateElementExtensions(properties) {
+  const instances = bpmnInstances()
+  if (!instances || !instances.bpmnElement) return
+
+  const bpmnElement = instances.bpmnElement
+  const extensions = instances.moddle.create('bpmn:ExtensionElements', {
+    values: otherExtensionList.value.concat([properties])
+  })
+  instances.modeling.updateProperties(bpmnElement, {
+    extensionElements: extensions
+  })
+}
+
+watch(
+  () => props.id,
+  (val) => {
+    if (val) {
+      val && val.length && resetAttributesList()
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div class="panel-tab__content">
     <el-table :data="elementPropertyList" max-height="240" fit border>
@@ -49,130 +176,3 @@
     </el-dialog>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { ElMessageBox } from 'element-plus'
-defineOptions({ name: 'ElementProperties' })
-const props = defineProps({
-  id: String,
-  type: String
-})
-const prefix = inject('prefix')
-// const width = inject('width')
-
-const elementPropertyList = ref<any[]>([])
-const propertyForm = ref<any>({})
-const editingPropertyIndex = ref(-1)
-const propertyFormModelVisible = ref(false)
-const otherExtensionList = ref()
-const bpmnElementProperties = ref()
-const bpmnElementPropertyList = ref()
-const attributeFormRef = ref()
-const bpmnInstances = () => (window as any)?.bpmnInstances
-
-const resetAttributesList = () => {
-  const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
-
-  // 直接使用原始BPMN元素，避免Vue响应式代理问题
-  const bpmnElement = instances.bpmnElement
-  const businessObject = bpmnElement.businessObject
-
-  otherExtensionList.value = [] // 其他扩展配置
-  bpmnElementProperties.value =
-    businessObject?.extensionElements?.values?.filter((ex) => {
-      if (ex.$type !== `${prefix}:Properties`) {
-        otherExtensionList.value.push(ex)
-      }
-      return ex.$type === `${prefix}:Properties`
-    }) ?? []
-
-  // 保存所有的 扩展属性字段
-  bpmnElementPropertyList.value = bpmnElementProperties.value.reduce(
-    (pre, current) => pre.concat(current.values),
-    []
-  )
-  // 复制 显示
-  elementPropertyList.value = JSON.parse(JSON.stringify(bpmnElementPropertyList.value ?? []))
-}
-const openAttributesForm = (attr, index) => {
-  editingPropertyIndex.value = index
-  propertyForm.value = index === -1 ? {} : JSON.parse(JSON.stringify(attr))
-  propertyFormModelVisible.value = true
-  nextTick(() => {
-    if (attributeFormRef.value) attributeFormRef.value.clearValidate()
-  })
-}
-const removeAttributes = (attr, index) => {
-  console.log(attr, 'attr')
-  ElMessageBox.confirm('确认移除该属性吗？', '提示', {
-    confirmButtonText: '确 认',
-    cancelButtonText: '取 消'
-  })
-    .then(() => {
-      elementPropertyList.value.splice(index, 1)
-      bpmnElementPropertyList.value.splice(index, 1)
-      // 新建一个属性字段的保存列表
-      const propertiesObject = bpmnInstances().moddle.create(`${prefix}:Properties`, {
-        values: bpmnElementPropertyList.value
-      })
-      updateElementExtensions(propertiesObject)
-      resetAttributesList()
-    })
-    .catch(() => console.info('操作取消'))
-}
-const saveAttribute = () => {
-  console.log(propertyForm.value, 'propertyForm.value')
-  const { name, value } = propertyForm.value
-  const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
-
-  const bpmnElement = instances.bpmnElement
-
-  if (editingPropertyIndex.value !== -1) {
-    instances.modeling.updateModdleProperties(
-      bpmnElement,
-      bpmnElementPropertyList.value[editingPropertyIndex.value],
-      {
-        name,
-        value
-      }
-    )
-  } else {
-    // 新建属性字段
-    const newPropertyObject = instances.moddle.create(`${prefix}:Property`, {
-      name,
-      value
-    })
-    // 新建一个属性字段的保存列表
-    const propertiesObject = instances.moddle.create(`${prefix}:Properties`, {
-      values: bpmnElementPropertyList.value.concat([newPropertyObject])
-    })
-    updateElementExtensions(propertiesObject)
-  }
-  propertyFormModelVisible.value = false
-  resetAttributesList()
-}
-const updateElementExtensions = (properties) => {
-  const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
-
-  const bpmnElement = instances.bpmnElement
-  const extensions = instances.moddle.create('bpmn:ExtensionElements', {
-    values: otherExtensionList.value.concat([properties])
-  })
-  instances.modeling.updateProperties(bpmnElement, {
-    extensionElements: extensions
-  })
-}
-
-watch(
-  () => props.id,
-  (val) => {
-    if (val) {
-      val && val.length && resetAttributesList()
-    }
-  },
-  { immediate: true }
-)
-</script>
