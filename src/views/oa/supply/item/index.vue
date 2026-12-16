@@ -7,6 +7,7 @@ import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { deleteSupplyItem, getSupplyItemPage } from '@/api/oa/supply/item'
 import OaSupplyItemForm from './OaSupplyItemForm.vue'
 import OaSupplyStockForm from './OaSupplyStockForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyItem' })
 
@@ -24,7 +25,7 @@ const queryParams = reactive({
   manageType: undefined,
   status: undefined
 })
-const queryFormRef = ref() // 搜索表单
+const queryFormRef = ref<FormInstance>() // 搜索表单
 const formRef = ref() // 物品表单
 const stockFormRef = ref() // 入库表单
 
@@ -48,7 +49,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

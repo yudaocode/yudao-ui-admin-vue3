@@ -6,6 +6,7 @@ import { deleteSchedule, getSchedulePage } from '@/api/oa/schedule'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { OaScheduleForm, OaScheduleDetail } from './components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaScheduleList' })
 
@@ -26,7 +27,7 @@ const queryParams = reactive({
   priority: undefined,
   startTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询日程列表 */
 async function getList() {

@@ -3,6 +3,7 @@
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 
 import { updateMyMusic } from '@/api/ai1/creation/music'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMusicEditDialog' })
 
@@ -17,7 +18,7 @@ const formRules = reactive({
   title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }],
   coverUrl: [{ required: true, message: '请上传封面图片', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 function open(music: AiMusicRespVO) {
@@ -30,6 +31,7 @@ function open(music: AiMusicRespVO) {
 
 /** 提交 */
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   formLoading.value = true
   try {

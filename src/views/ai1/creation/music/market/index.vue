@@ -6,6 +6,7 @@ import { getMusicMarketPage } from '@/api/ai1/creation/music'
 import { parseId } from '@/utils'
 
 import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMusicMarket' })
 
@@ -18,7 +19,7 @@ const loading = ref(false)
 const list = ref<AiMusicRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({ pageNo: 1, pageSize: 10, title: undefined as string | undefined })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -40,7 +41,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

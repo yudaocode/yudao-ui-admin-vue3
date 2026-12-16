@@ -1,6 +1,6 @@
 <!-- 数据集列表页 -->
 <script lang="ts" setup>
-import type { UploadRequestOptions } from 'element-plus'
+import type { FormInstance, UploadRequestOptions } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
 import download from '@/utils/download'
 import type { AjDataSetPageReqVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
@@ -34,7 +34,7 @@ const queryParams = reactive<AjDataSetPageReqVO>({
   sourceCode: undefined,
   type: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -56,7 +56,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

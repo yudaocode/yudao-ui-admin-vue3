@@ -10,7 +10,7 @@ import { OaOfficialDocTemplateSelect } from '../template/components'
 import { useUserStore } from '@/store/modules/user'
 import { OaOfficialDocPreview } from '../components'
 import { DeptSelect } from '@/views/system/dept/components'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocSendForm' })
 
@@ -46,7 +46,7 @@ const formRules = reactive<FormRules>({
   sendDeptId: [{ required: true, message: '发文部门不能为空', trigger: 'change' }],
   mainDeptIds: [{ required: true, message: '主送部门不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详情，用于文号和预览
 
 /** 打开弹窗 */

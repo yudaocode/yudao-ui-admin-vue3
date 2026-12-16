@@ -9,6 +9,7 @@ import {
 } from '@/api/mall/promotion/seckill/seckill-config'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'SeckillConfigForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -34,7 +35,7 @@ const formRules = reactive({
   endTime: [{ required: true, message: '结束时间点不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '活动状态不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const sliderPicUrls = computed({
   get: () => formData.value.sliderPicUrls || [],
   set: (val: string[]) => {
@@ -60,6 +61,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   formLoading.value = true
   try {

@@ -9,6 +9,7 @@ import {
 } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from '../list/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAnnouncementMy' })
 
@@ -28,7 +29,7 @@ const queryParams = reactive({
   readStatus: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询公告列表 */
 async function getList() {

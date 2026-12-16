@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
@@ -25,7 +25,7 @@ const formRules = reactive<FormRules>({
   barePrice: [{ required: true, message: '裸车价格不能为空', trigger: 'change' }],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -49,6 +49,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 2. 保存基础信息
   formLoading.value = true

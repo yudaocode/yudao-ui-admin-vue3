@@ -11,6 +11,7 @@ import {
   SPEECH_TEXT_UNIT_GBK,
   SpeechModel
 } from '@/views/ai1/utils'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSpeechCreatePanel' })
 
@@ -25,7 +26,7 @@ const emit = defineEmits<{
 
 const message = useMessage()
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const submitting = ref(false)
 const formData = ref({
   modelId: undefined as number | undefined,

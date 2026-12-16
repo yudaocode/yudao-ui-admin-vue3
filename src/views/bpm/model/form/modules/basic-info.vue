@@ -7,6 +7,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { DeptSelectModal } from '@/views/system/dept/components'
 import { UserSelectModal } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 const props = defineProps({
   categoryList: {
@@ -24,7 +25,7 @@ const props = defineProps({
 })
 const modelData = defineModel<any>()
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const selectedStartUsers = ref<UserSimpleRespVO[]>([])
 const selectedStartDepts = ref<DeptSimpleRespVO[]>([])
 const selectedManagerUsers = ref<UserSimpleRespVO[]>([])

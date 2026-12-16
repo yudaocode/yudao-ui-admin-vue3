@@ -7,6 +7,7 @@ import { formatSeconds } from '@/utils/date'
 import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai1/utils'
 
 import { DramaProjectPublicDetail } from '../project/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaMarket' })
 
@@ -20,7 +21,7 @@ const queryParams = reactive({
   aspectRatio: undefined as string | undefined,
   durationType: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const detailRef = ref()
 
 /** 查询列表 */
@@ -43,7 +44,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

@@ -15,6 +15,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { BpmProcessInstanceStatus, DICT_TYPE, OaMeetingRoomUseStatus } from '@/utils/constants'
 import OaMeetingRoomBookingDetail from './OaMeetingRoomBookingDetail.vue'
 import OaMeetingRoomBookingForm from './OaMeetingRoomBookingForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMeetingRoomBooking' })
 
@@ -39,7 +40,7 @@ const queryParams = reactive({
   creator: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const detailRef = ref()
 
@@ -63,7 +64,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

@@ -12,6 +12,7 @@ import { SandboxConfigSelect } from '@/views/ai1/sandbox/components'
 import { UserSelect } from '@/views/system/user/components'
 
 import SessionDetail from './modules/detail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSessionManager' })
 
@@ -29,7 +30,7 @@ const queryParams = reactive({
   sandboxConfigId: undefined as number | undefined,
   sandboxInstanceId: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const sandboxQueryable = checkPermi(['ai1:sandbox:query']) // 沙箱配置筛选：有沙箱查询权限时展示
 const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
 

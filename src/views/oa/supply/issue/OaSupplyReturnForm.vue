@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { OaSupplyIssueRespVO, OaSupplyReturnReqVO } from '@/api/oa/supply/issue'
 import { returnSupplyApplyItem } from '@/api/oa/supply/issue'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyReturnForm' })
 
@@ -13,7 +13,7 @@ const formData = ref<Partial<OaSupplyReturnReqVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   quantity: [{ required: true, message: '归还数量不能为空', trigger: 'blur' }]
 }) // 表单校验
-const formRef = ref() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 
 /** 打开弹窗 */
 function open(row: OaSupplyIssueRespVO) {

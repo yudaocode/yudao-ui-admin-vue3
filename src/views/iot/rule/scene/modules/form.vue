@@ -9,6 +9,7 @@ import type {
 
 import { useVModel } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 
 import { createSceneRule, updateSceneRule } from '@/api/iot/rule/scene'
 import { CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const drawerVisible = useVModel(props, 'modelValue', emit)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景联动`)
 const submitLoading = ref(false)
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const triggerSectionRef = ref<{
   validateAllTriggers: () => Promise<boolean>
   clearAllTriggerValidate: () => void

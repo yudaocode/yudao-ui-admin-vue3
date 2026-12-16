@@ -6,6 +6,7 @@ import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 import { deleteAttendance, getAttendancePage } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaAttendanceForm from './OaAttendanceForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceList' })
 
@@ -23,7 +24,7 @@ const queryParams = reactive({
   status: undefined as number | undefined,
   attendanceTime: [] as string[]
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询列表 */
 async function getList() {

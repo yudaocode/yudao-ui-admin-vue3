@@ -12,6 +12,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DeptSelect } from '@/views/system/dept/components'
 import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
 import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyApply' })
 
@@ -28,7 +29,7 @@ const queryParams = reactive({
   deptId: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const detailRef = ref()
 
@@ -52,7 +53,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

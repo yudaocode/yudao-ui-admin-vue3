@@ -1,6 +1,6 @@
 <!-- 商品列表页 -->
 <script lang="ts" setup>
-import type { TabsPaneContext } from 'element-plus'
+import type { FormInstance, TabsPaneContext } from 'element-plus'
 
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 
@@ -65,7 +65,7 @@ const queryParams = ref({
   categoryId: undefined as number | undefined,
   createTime: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const categoryList = ref() // 商品分类树
 
 /** 刷新列表 */
@@ -102,7 +102,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

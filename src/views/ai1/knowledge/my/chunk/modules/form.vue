@@ -8,6 +8,7 @@ import {
   getKnowledgeChunk,
   updateKnowledgeChunk
 } from '@/api/ai1/knowledge/chunk'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'KnowledgeChunkForm' })
 
@@ -30,7 +31,7 @@ const formData = ref<Partial<AiKnowledgeChunkRespVO>>({
 const formRules = reactive({
   content: [{ required: true, message: '分段内容不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number, documentId?: number, documentName?: string) {
@@ -52,6 +53,7 @@ async function open(type: string, id?: number, documentId?: number, documentName
 const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   formLoading.value = true
   try {

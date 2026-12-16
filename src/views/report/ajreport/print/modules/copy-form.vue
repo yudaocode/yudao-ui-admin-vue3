@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { copyPrint } from '@/api/report/ajreport/print'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
 
 /** 复制打印模板：版式内容同源，使用新编码、新名称 */
 defineOptions({ name: 'ReportAjPrintCopyForm' })
@@ -27,7 +28,7 @@ const formRules = reactive({
     { max: 100, message: '长度不能超过 100', trigger: 'blur' }
   ]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗：row 是打印分页的列表行（共用 AjReportRespVO），只用编号、编码、名称 */
 function open(row: AjReportRespVO) {
@@ -39,6 +40,7 @@ function open(row: AjReportRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

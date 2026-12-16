@@ -23,6 +23,7 @@ import { isKnowledgeDocumentProcessing, isKnowledgeDocumentUnfinished } from '@/
 
 import KnowledgeDocumentPreview from './modules/preview.vue'
 import KnowledgeDocumentImages from './modules/images.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'KnowledgeDocument' })
 
@@ -41,7 +42,7 @@ const queryParams = reactive({
   processStatus: undefined,
   knowledgeId: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const tableRef = ref()
 const selectedIds = ref<number[]>([])
 const previewRef = ref()
@@ -78,7 +79,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

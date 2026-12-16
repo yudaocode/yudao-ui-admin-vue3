@@ -6,6 +6,7 @@ import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/annou
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from './components'
 import OaAnnouncementForm from './OaAnnouncementForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAnnouncementList' })
 
@@ -25,7 +26,7 @@ const queryParams = reactive({
   priority: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询公告列表 */
 async function getList() {

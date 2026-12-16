@@ -31,6 +31,7 @@ import FmsVoucherAttachmentForm from './modules/attachment-form.vue'
 import FmsVoucherImportForm from './modules/import-form.vue'
 import FmsVoucherMoveForm from './modules/move-form.vue'
 import FmsVoucherTidyForm from './modules/tidy-form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsVoucherList' })
 
@@ -47,7 +48,7 @@ const queryParams = reactive<FmsVoucherPageReqVO>({
   pageSize: 10,
   accountSetId: 0
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const selectedRows = ref<FmsVoucherRespVO[]>([]) // 选中的凭证列表
 const voucherWords = ref<FmsVoucherWordRespVO[]>([])

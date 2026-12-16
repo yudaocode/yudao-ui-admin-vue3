@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supply/item'
 import { DeptSelect } from '@/views/system/dept/components'
@@ -24,7 +24,7 @@ const formRules = reactive<FormRules>({
   category: [{ required: true, message: '类别不能为空', trigger: 'change' }],
   manageType: [{ required: true, message: '管理类型不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number, category?: number) {
@@ -49,6 +49,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

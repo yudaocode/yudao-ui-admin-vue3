@@ -14,6 +14,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { parseId } from '@/utils'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
+import type { FormInstance } from 'element-plus'
 
 /** 请假表单：字段未填写时为 undefined，提交前由表单必填校验保证 */
 type LeaveFormData = Partial<
@@ -47,7 +48,7 @@ const formRules = reactive({
   startTime: [{ required: true, message: '请假开始时间不能为空', trigger: 'change' }],
   endTime: [{ required: true, message: '请假结束时间不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const originalData = ref<Record<string, any>>({}) // 加载的请假数据，编辑时用于判断修改了哪些字段
 
 // 审批相关：变量
@@ -61,7 +62,7 @@ const processDefinitionId = ref('')
 /** 提交表单 */
 async function submitForm() {
   // 1.1 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   // 编辑：只保存请假申请，不发起流程

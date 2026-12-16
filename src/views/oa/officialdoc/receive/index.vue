@@ -13,6 +13,7 @@ import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '
 import { useUserStore } from '@/store/modules/user'
 import OaOfficialDocReceiveForm from './OaOfficialDocReceiveForm.vue'
 import OaOfficialDocReceiveDetail from './OaOfficialDocReceiveDetail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocReceive' })
 
@@ -31,7 +32,7 @@ const queryParams = reactive({
   documentNo: undefined as string | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索表单
+const queryFormRef = ref<FormInstance>() // 搜索表单
 
 /** 查询列表 */
 async function getList() {

@@ -5,6 +5,7 @@ import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/t
 import { AreaCascader } from '@/views/system/area/components'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaTravelApplyForm' })
 
@@ -24,7 +25,7 @@ const formRules = reactive({
   startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
   endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) return undefined
@@ -66,6 +67,7 @@ const emit = defineEmits(['success']) // 保存成功后刷新列表
 /** 提交表单：保存草稿，审批由列表发起 */
 async function submitForm() {
   // 1. 校验表单及明细
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   if (!formData.value.items.length) {

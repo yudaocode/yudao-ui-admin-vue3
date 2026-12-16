@@ -9,6 +9,7 @@ import PrintCopyForm from './modules/copy-form.vue'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+import type { FormInstance } from 'element-plus'
 
 /**
  * 打印模板（HiPrint 引擎）列表。本页只调用列表接口，不加载任何打印组件资源；
@@ -28,7 +29,7 @@ const queryParams = reactive<AjReportPageReqVO>({
   name: undefined,
   code: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

@@ -4,6 +4,7 @@ import type { AiSkillRespVO } from '@/api/ai1/skill'
 
 import { getSkillMarketPage } from '@/api/ai1/skill'
 import { MarketCard } from '@/views/ai1/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkillMarket' })
 
@@ -15,7 +16,7 @@ const queryParams = reactive({
   pageSize: 12,
   name: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -37,7 +38,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

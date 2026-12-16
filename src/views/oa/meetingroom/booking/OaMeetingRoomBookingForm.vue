@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { OaMeetingRoomSelectDialog } from '../room/components'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
 import {
   createMeetingRoomBooking,
@@ -48,7 +48,7 @@ const formRules = reactive<FormRules>({
   moderatorUserId: [{ required: true, message: '主持人不能为空', trigger: 'change' }],
   reminderType: [{ required: true, message: '提醒方式不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const roomSelectRef = ref()
 
 /** 打开弹窗 */
@@ -79,6 +79,7 @@ function handleRoomSelect(room: OaMeetingRoomRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 2. 保存数据

@@ -10,6 +10,7 @@ import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-categ
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { SpuSelect } from '@/views/mall/promotion/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'PromotionArticleForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -46,7 +47,7 @@ const formRules = reactive({
   recommendBanner: [{ required: true, message: '是否轮播图(小程序)不能为空', trigger: 'blur' }],
   content: [{ required: true, message: '文章内容不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
 const spuList = ref<ProductSpuSimpleRespVO[]>([])
 const spuSelectRef = ref<InstanceType<typeof SpuSelect>>()
@@ -74,7 +75,7 @@ function selectSpu(spuId: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   formLoading.value = true

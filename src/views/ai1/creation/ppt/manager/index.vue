@@ -10,6 +10,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import { PptPreview, PptOutlineForm } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiPptManager' })
 
@@ -27,7 +28,7 @@ const queryParams = reactive({
   status: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -49,7 +50,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

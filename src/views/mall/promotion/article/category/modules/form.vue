@@ -9,6 +9,7 @@ import {
 } from '@/api/mall/promotion/article-category'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'PromotionArticleCategoryForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -32,7 +33,7 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -52,7 +53,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   formLoading.value = true

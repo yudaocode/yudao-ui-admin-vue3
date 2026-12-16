@@ -5,6 +5,7 @@ import type { AiDramaAudioRespVO } from '@/api/ai1/creation/drama/asset'
 
 import { createDramaAudio, updateDramaAudio } from '@/api/ai1/creation/drama/asset'
 import { AiDramaAudioTypeEnum } from '@/utils/constants'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaAudioForm' })
 
@@ -14,7 +15,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const saving = ref(false)
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = ref<Partial<AiDramaAudioRespVO> & Pick<AiDramaAudioRespVO, 'fileUrl'>>({
   fileUrl: ''
 })
@@ -38,6 +39,7 @@ function open(audio?: AiDramaAudioRespVO) {
 }
 
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   saving.value = true
   try {

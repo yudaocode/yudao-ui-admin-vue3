@@ -8,6 +8,7 @@ import { getKnowledgeMarketPage } from '@/api/ai1/knowledge'
 import { MarketCard } from '@/views/ai1/components'
 
 import { KnowledgeForm } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiKnowledgeMarket' })
 
@@ -24,7 +25,7 @@ const queryParams = reactive({
   pageSize: 12,
   name: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref() // 查看弹窗
 
 /** 刷新列表 */
@@ -47,7 +48,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

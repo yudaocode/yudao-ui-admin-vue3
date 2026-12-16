@@ -3,6 +3,7 @@
 import type { AiDramaVisualAssetRespVO } from '@/api/ai1/creation/drama/asset'
 
 import { createDramaVisualAsset, updateDramaVisualAsset } from '@/api/ai1/creation/drama/asset'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaPropForm' })
 
@@ -14,7 +15,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = reactive({
   id: undefined as number | undefined,
   title: '',
@@ -37,6 +38,7 @@ function open(asset?: AiDramaVisualAssetRespVO) {
 }
 
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   const data = { ...formData }
   if (formData.id) {

@@ -9,6 +9,7 @@ import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DashboardForm from './modules/form.vue'
 import DashboardCopyForm from './modules/copy-form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDashboard' })
 
@@ -25,7 +26,7 @@ const queryParams = reactive<AjReportPageReqVO>({
   name: undefined,
   code: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

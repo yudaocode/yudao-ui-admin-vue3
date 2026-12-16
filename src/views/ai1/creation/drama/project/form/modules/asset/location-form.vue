@@ -9,6 +9,7 @@ import {
 } from '@/api/ai1/creation/drama/asset'
 
 import AssetImage from './asset-image.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaLocationForm' })
 
@@ -20,7 +21,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = reactive({
   id: undefined as number | undefined,
   name: '',
@@ -59,6 +60,7 @@ async function handleDeleteCandidate(index: number) {
 }
 
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   if (formData.id) {
     await updateDramaLocation({ ...formData })

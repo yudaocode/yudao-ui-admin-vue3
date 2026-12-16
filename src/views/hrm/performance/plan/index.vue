@@ -13,6 +13,7 @@ import {
   terminatePerformancePlan
 } from '@/api/hrm/performance/plan'
 import { formatHrmDateRange } from '@/views/hrm/utils'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPerformancePlan' })
 
@@ -23,7 +24,7 @@ const loading = ref(false) // 列表的加载中
 const total = ref(0) // 列表的总页数
 const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表的数据
 const statusCount = ref<Record<number, number>>({}) // 状态数量
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -83,7 +84,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   queryParams.status = HrmPerformancePlanStatus.NOT_STARTED
   handleQuery()
 }

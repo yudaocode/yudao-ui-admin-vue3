@@ -7,6 +7,7 @@ import { getIntDictOptions } from '@/utils/dict'
 
 import OaMeetingRoomForm from './OaMeetingRoomForm.vue'
 import { OaMeetingRoomScheduleDialog } from './components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMeetingRoom' })
 
@@ -24,7 +25,7 @@ const queryParams = reactive({
   type: undefined as number | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const scheduleRef = ref()
 
@@ -48,7 +49,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

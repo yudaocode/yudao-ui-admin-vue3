@@ -7,6 +7,7 @@ import { AiMcpTransportOptions } from '@/utils/constants'
 import { MarketCard } from '@/views/ai1/components'
 
 import { McpToolTable } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMcpMarket' })
 
@@ -18,7 +19,7 @@ const queryParams = reactive({
   pageSize: 12,
   name: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 传输方式名称 */
 const transportLabel = (transport: string) =>
@@ -44,7 +45,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

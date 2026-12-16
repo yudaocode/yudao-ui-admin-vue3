@@ -6,6 +6,7 @@ import type { AiModelRespVO } from '@/api/ai1/model'
 import { generateAgentDraft } from '@/api/ai1/agent'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum } from '@/utils/constants'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentDraftForm' })
 const emit = defineEmits<{ success: [draft: AiAgentDraftRespVO] }>()
@@ -19,7 +20,7 @@ const formData = reactive({
 const formRules = reactive({
   description: [{ required: true, whitespace: true, message: '描述不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 let controller: AbortController | undefined // 进行中请求的取消控制器
 
 /** 打开弹窗 */
@@ -38,6 +39,7 @@ function handleModelsLoaded(list: AiModelRespVO[]) {
 /** 提交表单：生成草稿，整份返回后一次交出；失败由请求封装提示，描述保持不变，可直接重试 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   const current = new AbortController()

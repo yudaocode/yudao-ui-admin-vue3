@@ -13,6 +13,7 @@ import { DICT_TYPE, BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@
 import OaVehicleApplyForm from './OaVehicleApplyForm.vue'
 import OaVehicleApplyDetail from './OaVehicleApplyDetail.vue'
 import OaVehicleReturnForm from '../return/OaVehicleReturnForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleApply' })
 
@@ -32,7 +33,7 @@ const queryParams = reactive({
   createTime: [],
   returnStatus: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const detailRef = ref()
 const returnFormRef = ref()
@@ -63,7 +64,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

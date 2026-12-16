@@ -2,7 +2,7 @@
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -26,7 +26,7 @@ const formRules = reactive<FormRules>({
     { required: true, message: '是否有费用报销未完成不能为空', trigger: 'change' }
   ]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -50,6 +50,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求

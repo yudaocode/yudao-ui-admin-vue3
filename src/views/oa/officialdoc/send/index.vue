@@ -6,6 +6,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaOfficialDocSendForm from './OaOfficialDocSendForm.vue'
 import OaOfficialDocSendDetail from './OaOfficialDocSendDetail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocSend' })
 
@@ -23,7 +24,7 @@ const queryParams = reactive({
   documentNo: undefined as string | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索表单
+const queryFormRef = ref<FormInstance>() // 搜索表单
 
 /** 查询列表 */
 async function getList() {

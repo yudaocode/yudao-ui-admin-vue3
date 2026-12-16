@@ -2,7 +2,7 @@
 import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
 import { createReimbursement, getReimbursement, updateReimbursement } from '@/api/oa/reimbursement'
 import { UserSelect } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { formatFenToYuan, yuanToFen } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -25,7 +25,7 @@ const formRules = reactive<FormRules>({
   paymentMethod: [{ required: true, message: '报销方式不能为空', trigger: 'change' }],
   reason: [{ required: true, message: '申请原因不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 const totalPrice = computed(() => {
   const totalFen = (formData.value.items || []).reduce(
@@ -70,6 +70,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求

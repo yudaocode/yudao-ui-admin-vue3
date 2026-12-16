@@ -6,6 +6,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import OaSupplyIssueForm from './OaSupplyIssueForm.vue'
 import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyIssue' })
 
@@ -21,7 +22,7 @@ const queryParams = reactive<OaSupplyIssuePageReqVO>({
   useType: undefined,
   createTime: []
 }) // 查询条件
-const queryFormRef = ref() // 搜索表单
+const queryFormRef = ref<FormInstance>() // 搜索表单
 
 /** 查询列表 */
 async function getList() {

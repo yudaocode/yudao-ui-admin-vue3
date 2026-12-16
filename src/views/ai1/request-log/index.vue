@@ -13,6 +13,7 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 import RequestLogDetail from './modules/detail.vue'
 import RequestLogStatistics from './modules/statistics.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiRequestLog' })
 
@@ -33,7 +34,7 @@ const queryParams = reactive({
   status: undefined,
   beginTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const searchParams = ref({}) // 已搜索的筛选条件，分页与统计共用
 const statisticsRef = ref<InstanceType<typeof RequestLogStatistics>>()
 const detailRef = ref()
@@ -64,7 +65,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

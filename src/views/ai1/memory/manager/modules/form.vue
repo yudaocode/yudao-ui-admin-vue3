@@ -1,6 +1,7 @@
 <!-- 长期记忆编辑表单 -->
 <script setup lang="ts">
 import { getMemory, updateMemory } from '@/api/ai1/memory'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMemoryForm' })
 
@@ -19,7 +20,7 @@ const formRules = reactive({
     { max: 2000, message: '记忆内容不能超过 2000 个字符', trigger: 'blur' }
   ]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -45,6 +46,7 @@ const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求：只提交正文，归属与归档进度由服务端维护
   formLoading.value = true

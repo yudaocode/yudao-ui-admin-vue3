@@ -4,7 +4,7 @@ import { DICT_TYPE, OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/utils/con
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 import { getAttendance, updateAttendance } from '@/api/oa/attendance'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceForm' })
 
@@ -23,7 +23,7 @@ const formData = ref<OaAttendanceRespVO>({
 const formRules = reactive<FormRules>({
   status: [{ required: true, message: '考勤状态不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 根据考勤类型过滤可选状态 */
 const statusOptions = computed(() => {

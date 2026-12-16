@@ -11,6 +11,7 @@ import {
 } from '@/api/ai1/creation/drama/project'
 import { UserSelect } from '@/views/system/user/components'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaProjectList' })
 
@@ -31,7 +32,7 @@ const queryParams = reactive({
   aspectRatio: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询列表 */
 async function handleRefresh() {
@@ -53,7 +54,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

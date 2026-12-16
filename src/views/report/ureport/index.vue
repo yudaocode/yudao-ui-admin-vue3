@@ -4,6 +4,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import type { UReport2FilePageReqVO, UReport2FileRespVO } from '@/api/report/ureport'
 import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
 import UReportFrame from './modules/frame.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'UReport' })
 
@@ -18,7 +19,7 @@ const queryParams = reactive<UReport2FilePageReqVO>({
   pageSize: 10,
   name: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -40,7 +41,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

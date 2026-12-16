@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UploadUserFile } from 'element-plus'
+import type { FormInstance, UploadUserFile } from 'element-plus'
 import type { MailMessageVO } from '@/api/oa/mail/message'
 import {
   deleteMailMessage,
@@ -16,7 +16,7 @@ const emit = defineEmits(['success', 'close'])
 const message = useMessage()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = ref<MailMessageVO>({ ...props.data })
 const wordCount = computed(() => {
   const text = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
@@ -43,6 +43,7 @@ function buildFormData() {
 /** 发送邮件 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   if (!formData.value.recipients?.length) {

@@ -6,6 +6,7 @@ import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import { deleteAttendanceHoliday, getAttendanceHolidayPage } from '@/api/hrm/attendance/holiday'
 import { formatHrmDate } from '@/views/hrm/utils'
 import AttendanceHolidayForm from './AttendanceHolidayForm.vue'
+import type { FormInstance } from 'element-plus'
 
 /** 考勤节假日列表 */
 defineOptions({ name: 'HrmAttendanceHoliday' })
@@ -22,7 +23,7 @@ const queryParams = reactive({
   date: undefined as string[] | undefined,
   type: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索表单 Ref
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 
 /** 查询列表 */
 async function getList() {

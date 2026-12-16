@@ -4,7 +4,7 @@ import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { MailProviderSelect } from '../provider/components'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaMailAccountForm' })
 
@@ -32,7 +32,7 @@ const formRules = reactive<FormRules>({
   username: [{ required: true, message: '请输入登录名', trigger: 'blur' }],
   password: [{ validator: validatePassword, trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 校验新增账号的授权码或密码，修改时允许留空 */
 function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
@@ -71,6 +71,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   // 提交请求

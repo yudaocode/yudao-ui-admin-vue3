@@ -9,6 +9,7 @@ import {
 import { BpmModelFormType } from '@/utils/constants'
 import { useFormFieldsAndStartUser } from '../../node'
 import { cloneDeep } from '@/utils'
+import type { FormInstance } from 'element-plus'
 
 const props = defineProps({
   modelValue: {
@@ -44,7 +45,7 @@ const formRules = reactive({
   conditionType: [{ required: true, message: '配置方式不能为空', trigger: 'blur' }],
   conditionExpression: [{ required: true, message: '条件表达式不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 切换条件配置方式 */
 function changeConditionType() {

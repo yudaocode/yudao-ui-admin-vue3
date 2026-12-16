@@ -12,6 +12,7 @@ import { checkPermi } from '@/utils/permission'
 import ModelForm from './modules/model-form.vue'
 import ModelImportForm from './modules/model-import-form.vue'
 import ProviderList from './modules/provider-list.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiModel' })
 
@@ -44,7 +45,7 @@ const queryParams = reactive({
   model: undefined,
   type: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const importFormRef = ref()
 const testingId = ref<number>()
@@ -76,7 +77,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

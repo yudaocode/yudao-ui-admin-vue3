@@ -29,6 +29,7 @@ import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 import { DramaAudioGenerateForm } from '../../../components'
 import AssetImage from './asset-image.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaCharacterDrawer' })
 
@@ -44,7 +45,7 @@ const { t } = useI18n()
 const visible = ref(false)
 const characterId = ref<number>()
 const character = computed(() => props.characters.find((item) => item.id === characterId.value))
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = ref<AiDramaCharacterSaveReqVO>({ name: '' })
 const formRules = reactive({
   name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }]
@@ -85,6 +86,7 @@ function open(id?: number) {
 
 /** 保存角色：新增后抽屉不关闭，继续编辑形象、样音 */
 async function handleSave() {
+  if (!formRef.value) return
   await formRef.value.validate()
   saving.value = true
   try {

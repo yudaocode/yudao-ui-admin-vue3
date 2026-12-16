@@ -6,6 +6,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getSkillPage, updateSkillPublicStatus } from '@/api/ai1/skill'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkill' })
 
@@ -22,7 +23,7 @@ const queryParams = reactive({
   status: undefined,
   publicStatus: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -44,7 +45,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

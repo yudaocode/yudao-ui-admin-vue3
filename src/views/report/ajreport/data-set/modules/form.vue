@@ -43,6 +43,7 @@ import { DataSourceSelect } from '../../data-source/components'
 import DataSetParamTable from './param-table.vue'
 import DataSetTransformList from './transform-list.vue'
 import ScriptEditor from './script-editor.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDataSetForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -149,7 +150,7 @@ const title = computed(
 )
 const formLoading = ref(false)
 const formData = ref(createFormData())
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const activeTab = ref('params')
 const params = ref<ParamRow[]>([])
 const transforms = ref<TransformRow[]>([])
@@ -495,6 +496,7 @@ watch(
 
 /** 提交前和测试前的校验：基本信息、参数、转换 */
 async function validateAll() {
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return false
   const names = new Set<string>()

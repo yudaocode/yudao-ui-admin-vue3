@@ -10,6 +10,7 @@ import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DocumentForm from './modules/form.vue'
 import DocumentCopyForm from './modules/copy-form.vue'
+import type { FormInstance } from 'element-plus'
 
 /** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
 defineOptions({ name: 'ReportAjDocument' })
@@ -29,7 +30,7 @@ const queryParams = reactive<AjReportPageReqVO>({
   code: undefined,
   author: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 const TYPE_ICONS: Record<string, string> = {
   [AJ_REPORT_TYPE.EXCEL]: 'fa-solid:file-excel',
@@ -64,7 +65,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

@@ -9,6 +9,7 @@ import {
 } from '@/api/ai1/model/provider'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiModelProviderForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -46,7 +47,7 @@ const formRules = reactive({
   ],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -79,6 +80,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 校验 Header
   const headers = headerList.value

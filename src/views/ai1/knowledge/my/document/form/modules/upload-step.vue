@@ -7,6 +7,7 @@ import { isHttpUrl } from '@/utils'
 import { KnowledgeDocumentSourceEnum } from '@/utils/constants'
 import { getAcceptString } from '@/utils/file'
 import { Icon } from '@/components/icon'
+import type { FormInstance } from 'element-plus'
 
 const props = defineProps({
   modelValue: {
@@ -22,7 +23,7 @@ const { uploadUrl, customRequest } = useUpload()
 const message = useMessage()
 const sourceType = ref(KnowledgeDocumentSourceEnum.UPLOAD)
 const uploadingCount = ref(0)
-const urlFormRef = ref()
+const urlFormRef = ref<FormInstance>()
 const urlForm = reactive({ url: '', name: '' })
 const urlRules = {
   url: [
@@ -123,6 +124,7 @@ function handleUploadError(error, file) {
 
 /** 添加远程链接 */
 async function addUrl() {
+  if (!urlFormRef.value) return
   await urlFormRef.value.validate()
   emit('update:modelValue', {
     ...props.modelValue,
@@ -133,7 +135,7 @@ async function addUrl() {
   })
   urlForm.url = ''
   urlForm.name = ''
-  urlFormRef.value.clearValidate()
+  urlFormRef.value?.clearValidate()
 }
 
 /** 从列表中移除文件 */

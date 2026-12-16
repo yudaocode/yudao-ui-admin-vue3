@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { OaSealRespVO } from '@/api/oa/seal'
@@ -26,7 +26,7 @@ const formRules = reactive<FormRules>({
   keeperDeptId: [{ required: true, message: '保管部门不能为空', trigger: 'change' }],
   sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -50,6 +50,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

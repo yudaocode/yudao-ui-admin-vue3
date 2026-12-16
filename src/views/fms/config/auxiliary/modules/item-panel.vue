@@ -18,6 +18,7 @@ import { useFmsStore } from '@/views/fms/store/fms'
 
 import { FmsAuxiliaryItemForm } from '../components'
 import FmsAuxiliaryItemImportForm from './item-import-form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsAuxiliaryItemPanel' })
 
@@ -40,7 +41,7 @@ const queryParams = reactive<FmsAuxiliaryItemPageReqVO>({
   auxiliaryTypeId: 0,
   search: ''
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const checkedIds = ref<number[]>([])
 const formRef = ref<InstanceType<typeof FmsAuxiliaryItemForm>>()

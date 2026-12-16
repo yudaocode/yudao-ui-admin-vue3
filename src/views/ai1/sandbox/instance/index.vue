@@ -9,6 +9,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
 
 import { SandboxConfigSelect } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSandboxInstanceList' })
 
@@ -27,7 +28,7 @@ const queryParams = reactive({
   sandboxConfigId: undefined as number | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
 
 /** 沙箱配置名称：已删除时显示编号 */
@@ -55,7 +56,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

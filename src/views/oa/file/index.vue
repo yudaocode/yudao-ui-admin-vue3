@@ -28,6 +28,7 @@ import OaFileUpload from './OaFileUpload.vue'
 import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
 
 import { downloadFileFromBlobPart } from '@/utils/download'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaFile' })
 
@@ -68,7 +69,7 @@ const queryParams = reactive({
   category: undefined as number | undefined,
   createTime: [] as string[]
 })
-const queryFormRef = ref() // 查询表单
+const queryFormRef = ref<FormInstance>() // 查询表单
 const canCreate = computed(
   () =>
     scope.value !== OA_FILE_SCOPE.RECYCLE &&

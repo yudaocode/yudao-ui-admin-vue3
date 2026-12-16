@@ -8,6 +8,7 @@ import {
   formatHrmDateTime
 } from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from '../detail/index.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPortalPerformanceHistory' })
 
@@ -16,7 +17,7 @@ const accessible = ref(false) // 是否可访问
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
 const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 列表数据
-const queryFormRef = ref() // 搜索表单 Ref
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -45,7 +46,7 @@ function handleQuery() {
 
 /** 重置搜索 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

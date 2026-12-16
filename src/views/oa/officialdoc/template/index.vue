@@ -5,6 +5,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import OaOfficialDocTemplateForm from './OaOfficialDocTemplateForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocTemplate' })
 
@@ -20,7 +21,7 @@ const queryParams = reactive({
   name: undefined as string | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref() // 搜索表单
+const queryFormRef = ref<FormInstance>() // 搜索表单
 
 /** 查询列表 */
 async function getList() {

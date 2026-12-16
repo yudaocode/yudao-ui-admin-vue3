@@ -8,6 +8,7 @@ import { deleteSeal, getSealPage } from '@/api/oa/seal'
 import OaSealForm from './OaSealForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectV2 } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSeal' })
 
@@ -31,7 +32,7 @@ const queryParams = reactive({
   enableTime: [],
   disableTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const detailRef = ref()
 

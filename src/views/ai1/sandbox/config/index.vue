@@ -14,6 +14,7 @@ import {
 import { getSimpleUserList } from '@/api/system/user'
 
 import SandboxForm from './modules/form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSandboxConfigList' })
 
@@ -35,7 +36,7 @@ const queryParams = reactive({
   backendType: undefined as number | undefined,
   status: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const userMap = ref<Map<number, string>>(new Map()) // 用户编号 → 昵称
 
 /** 刷新列表 */
@@ -58,7 +59,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

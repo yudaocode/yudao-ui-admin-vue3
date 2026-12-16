@@ -4,7 +4,7 @@ import { createTemplate, getTemplate, updateTemplate } from '@/api/oa/officialdo
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, OaOfficialDocSeparatorType } from '@/utils/constants'
 
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocTemplateForm' })
 
@@ -35,7 +35,7 @@ const formRules = reactive<FormRules>({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {

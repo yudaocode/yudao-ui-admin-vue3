@@ -15,6 +15,7 @@ import { getNoteCategoryList } from '@/api/oa/note/category'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import OaNoteForm from './OaNoteForm.vue'
 import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaNote' })
 
@@ -40,7 +41,7 @@ const queryParams = reactive({
   favorite: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询笔记列表 */
 async function getList() {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { AjShareCreateReqVO } from '@/api/report/ajreport/share'
 import { createShare } from '@/api/report/ajreport/share'
 import { DICT_TYPE, AJ_REPORT_TYPE } from '@/utils/constants'
@@ -36,7 +36,7 @@ const formRules = reactive<FormRules>({
   // 自定义分享码
   password: [{ pattern: /^[0-9a-zA-Z]{4,10}$/, message: '4 ~ 10 位字母或数字', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const result = ref({ url: '', password: '' }) // 创建结果；分享码只在这里出现一次
 const shareText = computed(() =>
   result.value.password
@@ -57,7 +57,7 @@ function open(report: { reportCode: string; reportName: string; reportType: stri
 /** 提交表单：创建分享链接 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   // 提交请求

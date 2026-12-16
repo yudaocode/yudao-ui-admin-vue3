@@ -2,6 +2,7 @@
 import { copyDashboard } from '@/api/report/ajreport/dashboard'
 import { AJ_CODE_PATTERN } from '@/utils/constants'
 import type { AjReportCopyReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDashboardCopyForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -22,7 +23,7 @@ const formRules = reactive({
     { pattern: AJ_CODE_PATTERN, message: '英文字母、数字或下划线', trigger: 'blur' }
   ]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 */
 async function open(row: AjReportRespVO) {
@@ -34,6 +35,7 @@ async function open(row: AjReportRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   formLoading.value = true

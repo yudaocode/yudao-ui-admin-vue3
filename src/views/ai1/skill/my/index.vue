@@ -8,6 +8,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
 
 import SkillForm from './modules/form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkillConfig' })
 
@@ -23,7 +24,7 @@ const queryParams = reactive({
   name: undefined,
   status: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -45,7 +46,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

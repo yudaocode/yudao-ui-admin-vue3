@@ -2,7 +2,7 @@
 import dayjs from 'dayjs'
 import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
 import { createLeaveApply, getLeaveApply, updateLeaveApply } from '@/api/oa/leave'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -24,7 +24,7 @@ const formRules = reactive<FormRules>({
   endTime: [{ required: true, message: '结束时间不能为空', trigger: 'change' }],
   reason: [{ required: true, message: '申请原因不能为空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 按申请起止时间计算天数 */
 const days = computed(() => {
@@ -59,6 +59,7 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求

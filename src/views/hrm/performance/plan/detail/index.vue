@@ -2,7 +2,7 @@
 import { OperateLog } from '@/components/operate-log'
 import { parseId } from '@/utils'
 
-import type { TableInstance } from 'element-plus'
+import type { FormInstance, TableInstance } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE, HrmBizType, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
@@ -54,7 +54,7 @@ const logList = ref<HrmOperateLogRespVO[]>([])
 const logLoading = ref(true)
 const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details')
 const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>()
-const employeeQueryFormRef = ref()
+const employeeQueryFormRef = ref<FormInstance>()
 const employeeTableRef = ref<TableInstance>()
 const employeeQuery = reactive({
   pageNo: 1,

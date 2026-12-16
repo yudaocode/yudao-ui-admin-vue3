@@ -12,6 +12,7 @@ import {
 } from '@/api/hrm/attendance/clock'
 import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockForm from './AttendanceClockForm.vue'
+import type { FormInstance } from 'element-plus'
 
 /** 打卡记录列表 */
 defineOptions({ name: 'HrmAttendanceClockRecordList' })
@@ -25,7 +26,7 @@ const total = ref(0)
 const list = ref<HrmAttendanceClockRespVO[]>([])
 const checkedIds = ref<number[]>([])
 const month = ref(formatDate(new Date(), 'YYYY-MM'))
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

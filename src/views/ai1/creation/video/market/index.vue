@@ -8,6 +8,7 @@ import { getIntDictOptions } from '@/utils/dict'
 
 import { VideoDetailDialog, VideoList } from '../components'
 import { setPendingSameId } from '../same'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiVideoMarket' })
 
@@ -22,7 +23,7 @@ const queryParams = reactive({
   type: undefined as number | undefined,
   prompt: undefined as string | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const detailRef = ref()
 
 /** 刷新列表 */
@@ -45,7 +46,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

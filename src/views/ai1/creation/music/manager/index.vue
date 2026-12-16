@@ -8,6 +8,7 @@ import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
 import { getMusicTitle } from '@/views/ai1/utils'
 import { UserSelect } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMusicManager' })
 
@@ -28,7 +29,7 @@ const queryParams = reactive({
   keyword: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

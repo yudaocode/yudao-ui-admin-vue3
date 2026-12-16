@@ -5,6 +5,7 @@ import type { BannerSaveReqVO } from '@/api/mall/promotion/banner'
 import { createBanner, getBanner, updateBanner } from '@/api/mall/promotion/banner'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -33,7 +34,7 @@ const formRules = reactive({
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   url: [{ required: true, message: '跳转地址不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -53,7 +54,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   formLoading.value = true

@@ -3,6 +3,7 @@ import type { HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import { deleteAttendanceGroup, getAttendanceGroupPage } from '@/api/hrm/attendance/group'
 import { formatHrmAttendanceWeeks } from '@/views/hrm/utils'
 import AttendanceGroupForm from './AttendanceGroupForm.vue'
+import type { FormInstance } from 'element-plus'
 
 /** 考勤组列表 */
 defineOptions({ name: 'HrmAttendanceGroup' })
@@ -18,7 +19,7 @@ const queryParams = reactive({
   pageSize: 10,
   name: ''
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 
 /** 查询列表 */
 async function getList() {
@@ -40,7 +41,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

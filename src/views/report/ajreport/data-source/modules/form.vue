@@ -18,6 +18,7 @@ import {
   CommonStatusEnum,
   DICT_TYPE
 } from '@/utils/constants'
+import type { FormInstance } from 'element-plus'
 
 type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字段
 
@@ -86,7 +87,7 @@ const formRules = reactive({
   ],
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const typeList = ref<AjDataSourceTypeRespVO[]>([]) // 各数据源类型的连接项定义：只按 type 查 fields，不作为类型下拉的来源
 
 const typeOptions = computed(() => getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE)) // 类型下拉：宿主字典 report_aj_data_source_type 的启用项，与列表的搜索、展示一致
@@ -226,6 +227,7 @@ function beforeClose(done: () => void) {
 }
 
 async function testConnection() {
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   testLoading.value = true
@@ -246,7 +248,7 @@ async function testConnection() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   if (!testPassed.value) {

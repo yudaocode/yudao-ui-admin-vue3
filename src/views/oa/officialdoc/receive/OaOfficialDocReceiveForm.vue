@@ -5,7 +5,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
 import { formatDate, formatDateTime } from '@/utils/date'
 
@@ -45,7 +45,7 @@ const formRules = reactive<FormRules>({
   receiveTime: [{ required: true, message: '收文日期不能为空', trigger: 'change' }],
   receiveDeptId: [{ required: true, message: '收文部门不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {

@@ -4,6 +4,7 @@ import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import OaMeetingRoomScheduleDialog from './OaMeetingRoomScheduleDialog.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMeetingRoomSelectDialog' })
 
@@ -22,7 +23,7 @@ const queryParams = reactive({
   pageNo: 1,
   pageSize: 10
 }) // 搜索条件
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 
 /** 打开弹窗 */
 function open(roomId?: number) {

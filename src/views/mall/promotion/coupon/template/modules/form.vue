@@ -17,6 +17,7 @@ import {
 import { getIntDictOptions } from '@/utils/dict'
 import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { SpuShowcase } from '@/views/mall/product/spu/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'CouponTemplateForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -76,7 +77,7 @@ const formRules = reactive({
   productSpuIds: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
   productCategoryIds: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -108,7 +109,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   // 提交请求

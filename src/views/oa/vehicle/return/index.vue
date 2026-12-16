@@ -12,6 +12,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
 import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleReturn' })
 
@@ -31,7 +32,7 @@ const queryParams = reactive({
   deptId: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询列表 */
 async function getList() {
@@ -53,7 +54,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

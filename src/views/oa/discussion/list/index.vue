@@ -6,6 +6,7 @@ import { getDiscussionPage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaDiscussionList' })
 
@@ -20,7 +21,7 @@ const queryParams = reactive({
   userId: undefined as number | undefined,
   sortingFields: [] as ReturnType<typeof buildSortingField>[]
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询讨论列表 */
 async function getList() {

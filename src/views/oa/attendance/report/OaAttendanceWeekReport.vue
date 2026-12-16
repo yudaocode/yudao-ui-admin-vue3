@@ -8,6 +8,7 @@ import { formatDate } from '@/utils/date'
 import type { OaAttendanceWeekReportRespVO } from '@/api/oa/attendance'
 import { getAttendanceWeekReport } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceWeekReport' })
 
@@ -17,7 +18,7 @@ const queryParams = reactive({
   startDate: getWeekStartDate(dayjs()),
   userId: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 
 /** 修改考勤记录 */

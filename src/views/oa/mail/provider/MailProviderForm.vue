@@ -4,6 +4,7 @@ import { isServerHost } from '@/utils/validator'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import { createMailProvider, getMailProvider, updateMailProvider } from '@/api/oa/mail/provider'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMailProviderForm' })
 
@@ -43,7 +44,7 @@ const hostRules = [
     trigger: 'blur'
   }
 ]
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -73,6 +74,7 @@ function handleSecurityChange(protocol: string, sslEnable: boolean) {
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求

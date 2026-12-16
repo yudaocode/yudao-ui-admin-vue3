@@ -3,6 +3,7 @@ import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleSelectDialog' })
 
@@ -22,7 +23,7 @@ const queryParams = reactive({
   type: undefined as string | undefined,
   category: undefined as string | undefined
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 const selectedItem = ref<OaVehicleRespVO>() // 当前选中的车辆，翻页时保留
 
 /** 打开弹窗，恢复当前车辆选择 */
@@ -57,7 +58,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

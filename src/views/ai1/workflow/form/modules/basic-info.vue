@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import { FormRules } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
 const modelData = defineModel<any>()
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formRules = reactive<FormRules>({
   code: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],

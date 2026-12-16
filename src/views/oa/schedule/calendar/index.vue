@@ -8,6 +8,7 @@ import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
 import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
 import { OaScheduleForm, OaScheduleDetail } from '../list/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaScheduleCalendar' })
 
@@ -20,7 +21,7 @@ const queryParams = reactive({
   type: undefined,
   priority: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const calendarLoading = ref(false)
 const calendarDate = ref(new Date())
 const calendarView = ref<'month' | 'week' | 'day'>('month')

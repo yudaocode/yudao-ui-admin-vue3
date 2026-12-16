@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UserRespVO } from '@/api/system/user'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
 import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
@@ -33,7 +33,7 @@ const formRules = reactive<FormRules>({
   ],
   sort: [{ required: true, message: '排序不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -61,6 +61,7 @@ function handleManagerChange(user: UserRespVO | UserRespVO[] | undefined) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 2. 保存数据

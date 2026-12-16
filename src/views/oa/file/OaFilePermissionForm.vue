@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
 import { saveFilePermission } from '@/api/oa/file/permission'
 import { UserSelect } from '@/views/system/user/components'
@@ -29,7 +29,7 @@ const formRules = reactive<FormRules>({
   subjectId: [{ required: true, message: '共享对象不能为空', trigger: 'change' }],
   level: [{ required: true, message: '权限不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, nodeId: number, row?: OaFilePermissionRespVO) {

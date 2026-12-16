@@ -9,6 +9,7 @@ import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/re
 import { resolveShareUrl } from '@/views/report/ajreport/utils'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { Qrcode } from '@/components/qrcode'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjShare' })
 
@@ -28,7 +29,7 @@ const queryParams = reactive<AjSharePageReqVO>({
   reportName: undefined,
   validDays: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

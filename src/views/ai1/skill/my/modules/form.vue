@@ -5,6 +5,7 @@ import type { AiSkillRespVO } from '@/api/ai1/skill'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai1/skill'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkillForm' })
 
@@ -36,7 +37,7 @@ const formRules = reactive({
   version: [{ required: true, message: '版本不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -65,6 +66,7 @@ const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

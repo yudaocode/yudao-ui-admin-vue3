@@ -1,6 +1,7 @@
 <!-- AI 短剧：添加动作参考视频；可在镜头的动作参考视频中选用 -->
 <script setup lang="ts">
 import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaMotionReferenceForm' })
 
@@ -10,7 +11,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const saving = ref(false)
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = reactive({ name: '', fileUrl: '' })
 const formRules = reactive({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
@@ -24,6 +25,7 @@ function open() {
 }
 
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   saving.value = true
   try {

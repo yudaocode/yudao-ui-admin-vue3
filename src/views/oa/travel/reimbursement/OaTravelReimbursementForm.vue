@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import type { TableColumnCtx } from 'element-plus'
+import type { FormInstance, TableColumnCtx } from 'element-plus'
 import type {
   OaTravelReimbursementRespVO,
   TravelReimbursementItemVO
@@ -35,7 +35,7 @@ const formRules = reactive({
   endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
   fileUrls: [{ type: 'array', required: true, message: '请上传报销附件', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const applySelectRef = ref()
 
 const days = computed(() => {
@@ -100,6 +100,7 @@ const emit = defineEmits(['success']) // 保存成功后刷新列表
 /** 提交表单：保存草稿，审批由列表发起 */
 async function submitForm() {
   // 1. 校验表单及明细
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   if (!formData.value.items.length) {

@@ -9,6 +9,7 @@ import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import AsrDetail from './modules/detail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAsrManager' })
 
@@ -27,7 +28,7 @@ const queryParams = reactive({
   fileName: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const detailRef = ref()
 
 /** 刷新列表 */
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

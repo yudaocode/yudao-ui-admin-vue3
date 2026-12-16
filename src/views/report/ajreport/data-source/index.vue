@@ -9,6 +9,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import DataSourceForm from './modules/form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDataSource' })
 
@@ -25,7 +26,7 @@ const queryParams = reactive<AjDataSourcePageReqVO>({
   name: undefined,
   type: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -47,7 +48,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

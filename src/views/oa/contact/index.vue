@@ -18,6 +18,7 @@ import { getContactCategoryList } from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaContactForm from './OaContactForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaContact' })
 
@@ -45,7 +46,7 @@ const queryParams = reactive({
   handleStatus: undefined as boolean | undefined,
   alphabet: ''
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 const shareDialogVisible = ref(false)
 const shareLoading = ref(false)

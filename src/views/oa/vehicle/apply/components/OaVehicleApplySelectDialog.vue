@@ -2,6 +2,7 @@
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleApplySelectDialog' })
 
@@ -24,7 +25,7 @@ const queryParams = reactive({
   no: undefined as string | undefined,
   vehicleNo: undefined as string | undefined
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 const selectedItem = ref<OaVehicleApplyRespVO>() // 当前选中的申请，翻页时保留
 
 /** 打开弹窗，恢复当前申请选择 */
@@ -58,7 +59,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

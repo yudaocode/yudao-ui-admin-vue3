@@ -12,6 +12,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge'
 
 import { KnowledgeForm } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiKnowledgeConfig' })
 
@@ -28,7 +29,7 @@ const queryParams = reactive({
   name: undefined,
   status: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询列表；silent 为 true 时不显示加载遮罩（重建状态轮询） */
 async function handleRefresh(silent = false) {
@@ -63,7 +64,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

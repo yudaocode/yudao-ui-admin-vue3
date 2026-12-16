@@ -6,6 +6,7 @@ import type { OaSupplyApplyRespVO, OaSupplyApplySaveReqVO } from '@/api/oa/suppl
 import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
 
@@ -21,7 +22,7 @@ const formRules = reactive({
   pickupMethod: [{ required: true, message: '领取方式不能为空', trigger: 'change' }],
   reason: [{ required: true, whitespace: true, message: '申请事由不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const itemSelectRef = ref()
 
 /** 打开弹窗 */
@@ -60,6 +61,7 @@ const emit = defineEmits(['success'])
 /** 保存申请，草稿仅表示尚未提交审批 */
 async function submitForm() {
   // 1. 校验表单和领用数量
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   if (!formData.value.items?.length) {

@@ -12,6 +12,7 @@ import {
   DICT_TYPE
 } from '@/utils/constants'
 import { ViewScopeFormItems } from '../../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDashboardForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -53,7 +54,7 @@ const formRules = reactive({
   author: [{ max: 512, message: '不超过512个字符', trigger: 'blur' }],
   description: [{ max: 255, message: '不超过255个字符', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(id?: number) {
@@ -81,7 +82,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 提交请求

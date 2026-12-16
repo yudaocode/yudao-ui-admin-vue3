@@ -4,6 +4,7 @@ import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 import { clockAttendance, getMyAttendancePage, getMyTodayAttendanceList } from '@/api/oa/attendance'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceMy' })
 
@@ -21,7 +22,7 @@ const queryParams = reactive({
   status: undefined as number | undefined,
   attendanceTime: [] as string[]
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 
 /** 获得打卡按钮文案 */
 const clockButtonText = computed(() => {

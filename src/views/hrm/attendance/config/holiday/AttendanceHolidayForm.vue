@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
@@ -28,7 +28,7 @@ const formRules = reactive<FormRules>({
   date: [{ required: true, message: '日期不能为空', trigger: 'change' }],
   type: [{ required: true, message: '日期类型不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {

@@ -8,6 +8,7 @@ import { useFormCreate } from '@/plugins/formCreate'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { setPreviewConfAndFields } from '@/components/form-create'
+import type { FormInstance } from 'element-plus'
 
 defineProps<{
   formList: BpmFormRespVO[] // 表单精简列表
@@ -16,7 +17,7 @@ const modelData = defineModel<any>()
 
 useFormCreate() // 按需安装 form-create，需在渲染表单之前
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formPreview = ref({
   formData: {},
   rule: [] as Rule[],

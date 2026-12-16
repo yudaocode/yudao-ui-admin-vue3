@@ -12,6 +12,7 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaTravelApply' })
 
@@ -31,7 +32,7 @@ const queryParams = reactive({
   createTime: [],
   reimburseStatus: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询列表 */
 async function getList() {
@@ -53,7 +54,7 @@ function handleQuery() {
 
 /** 重置搜索 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

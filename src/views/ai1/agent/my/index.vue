@@ -9,6 +9,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import AgentDraftForm from './modules/draft-form.vue'
 import AgentForm from './modules/form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentConfig' })
 
@@ -26,7 +27,7 @@ const queryParams = reactive({
   category: undefined,
   status: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const draftFormRef = ref()
 
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

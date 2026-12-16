@@ -13,6 +13,7 @@ import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { CommonStatusEnum, DICT_TYPE, KnowledgeChunkSourceEnum } from '@/utils/constants'
 
 import KnowledgeChunkForm from './modules/form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiKnowledgeChunk' })
 
@@ -34,7 +35,7 @@ const queryParams = reactive({
   content: undefined,
   status: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -60,7 +61,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

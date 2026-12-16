@@ -4,6 +4,7 @@ import { formatDate } from '@/utils/date'
 import type { OaAttendanceMonthReportRespVO } from '@/api/oa/attendance'
 import { getAttendanceMonthReport } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceMonthReport' })
 
@@ -13,7 +14,7 @@ const queryParams = reactive({
   month: formatDate(new Date(), 'YYYY-MM'),
   userId: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询考勤月报 */
 async function getList() {

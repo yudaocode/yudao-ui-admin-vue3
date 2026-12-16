@@ -15,6 +15,7 @@ import {
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { ModelProviderSelect } from '@/views/ai1/model/components'
 import { buildReasoningSaveData, validateReasoningFormValue } from '@/views/ai1/utils'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ModelForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -54,7 +55,7 @@ const formRules = reactive({
   contextTokens: [{ required: true, message: '上下文窗口不能为空', trigger: 'blur' }],
   maxOutputTokens: [{ required: true, message: '输出 Token 上限不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 // 思考配置：档位行只在表单内编辑，提交时转换成 reasoningConfig
 interface ReasoningRow extends AiReasoningFormRow {
@@ -173,6 +174,7 @@ async function open(id?: number, defaults?: { providerId?: number; platform?: st
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 校验思考配置，仅聊天模型
   let reasoningData: ReturnType<typeof buildReasoningSaveData> | undefined

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { createVehicleApply, getVehicleApply, updateVehicleApply } from '@/api/oa/vehicle/apply'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
@@ -22,7 +22,7 @@ const formRules = reactive<FormRules>({
   endLocation: [{ required: true, message: '预计回车地点不能为空', trigger: 'blur' }],
   reason: [{ required: true, message: '用车事由不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -51,6 +51,7 @@ const emit = defineEmits(['success'])
 /** 提交表单 */
 async function submitForm() {
   // 1.1 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 1.2 校验预计回车时间晚于出车时间

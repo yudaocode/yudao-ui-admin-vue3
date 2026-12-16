@@ -13,6 +13,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaSealApplyForm from './OaSealApplyForm.vue'
 import OaSealApplyDetail from './OaSealApplyDetail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSealApply' })
 
@@ -36,7 +37,7 @@ const queryParams = reactive({
   useStatus: undefined,
   urgent: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 const detailRef = ref()
 
@@ -60,7 +61,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

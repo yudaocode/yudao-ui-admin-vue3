@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
 import {
   copyFileNode,
@@ -30,7 +30,7 @@ const formRules = reactive<FormRules>({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   parentId: [{ required: true, message: '目标目录不能为空', trigger: 'change' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 const directoryList = ref<Tree[]>([]) // 可移动的目录树
 
 /** 打开弹窗 */

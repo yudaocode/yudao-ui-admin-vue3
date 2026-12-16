@@ -15,6 +15,7 @@ import {
 } from '@/api/ai1/creation/drama/task'
 import { UserSelect } from '@/views/system/user/components'
 import { ModelSelect } from '@/views/ai1/model/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaTaskList' })
 
@@ -36,7 +37,7 @@ const queryParams = reactive({
   modelId: undefined,
   updateTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const models = ref<AiModelRespVO[]>([]) // 模型列表，由 ModelSelect 加载，用于展示模型名
 
 function getModelName(modelId?: number) {
@@ -71,7 +72,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

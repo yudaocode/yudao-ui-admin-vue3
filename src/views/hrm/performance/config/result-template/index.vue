@@ -10,6 +10,7 @@ import {
   getPerformanceResultTemplatePage
 } from '@/api/hrm/performance/config/result-template'
 import PerformanceResultTemplateForm from './PerformanceResultTemplateForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPerformanceResultTemplate' })
 
@@ -19,7 +20,7 @@ const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
 const list = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 列表数据
 const checkedIds = ref<number[]>([]) // 选中的编号
-const queryFormRef = ref() // 搜索表单 Ref
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 const formRef = ref() // 表单 Ref
 const queryParams = reactive<HrmPerformanceResultTemplatePageReqVO>({
   pageNo: 1,
@@ -47,7 +48,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

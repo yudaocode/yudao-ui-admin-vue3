@@ -7,6 +7,7 @@ import { DICT_TYPE, AiVideoStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiVideoManager' })
 
@@ -27,7 +28,7 @@ const queryParams = reactive({
   prompt: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -49,7 +50,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

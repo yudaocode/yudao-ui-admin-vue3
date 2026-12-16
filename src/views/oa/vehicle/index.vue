@@ -6,6 +6,7 @@ import OaVehicleForm from './OaVehicleForm.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicle' })
 
@@ -29,7 +30,7 @@ const queryParams = reactive({
   commercialInsuranceExpireTime: [],
   inspectionExpireTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const formRef = ref()
 
 /** 查询列表 */

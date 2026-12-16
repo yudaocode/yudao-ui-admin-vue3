@@ -3,6 +3,7 @@
 import type { DiyPageSaveReqVO } from '@/api/mall/promotion/diy/page'
 
 import { createDiyPage, getDiyPage, updateDiyPage } from '@/api/mall/promotion/diy/page'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'DiyPageForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -23,7 +24,7 @@ const formData = ref<Partial<DiyPageSaveReqVO> & { previewPicUrls: string[] }>({
 const formRules = reactive({
   name: [{ required: true, message: '页面名称不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -44,7 +45,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
   // 提交请求

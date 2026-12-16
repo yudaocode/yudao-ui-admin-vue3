@@ -2,7 +2,7 @@
 import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
 import { OaSealSelect } from '@/views/oa/seal/components'
-import type { FormRules } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -25,7 +25,7 @@ const formRules = reactive<FormRules>({
   expectedUseTime: [{ required: true, message: '预计用印时间不能为空', trigger: 'change' }],
   urgent: [{ required: true, message: '是否紧急不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -48,6 +48,7 @@ const emit = defineEmits(['success'])
 /** 保存草稿，提交审批由列表单独操作 */
 async function submitForm() {
   // 1.1 校验表单
+  if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   // 2. 保存申请

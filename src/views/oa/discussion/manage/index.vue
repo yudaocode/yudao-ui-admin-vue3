@@ -8,6 +8,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaDiscussionForm from './OaDiscussionForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaDiscussionManage' })
 
@@ -28,7 +29,7 @@ const queryParams = reactive({
   userId: undefined as number | undefined,
   sortingFields: [] as ReturnType<typeof buildSortingField>[]
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询讨论列表 */
 async function getList() {

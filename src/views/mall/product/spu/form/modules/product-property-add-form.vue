@@ -6,6 +6,7 @@ import type { ProductPropertyRespVO, ProductPropertySaveReqVO } from '@/api/mall
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 
 import { createProperty, getSimplePropertyList } from '@/api/mall/product/property'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ProductPropertyAddForm' })
 
@@ -27,7 +28,7 @@ const formData = ref<ProductPropertySaveReqVO>({
 const formRules = reactive({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const attributeList = ref<PropertyAndValues[]>([])
 const attributeOptions = ref([] as ProductPropertyRespVO[]) // 商品属性名称下拉选项
 
@@ -48,7 +49,7 @@ async function submitForm() {
     }
   }
   // 1.2 校验表单
-  if (!formRef) return
+  if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
 

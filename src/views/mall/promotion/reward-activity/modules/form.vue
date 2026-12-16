@@ -14,6 +14,7 @@ import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { SpuShowcase } from '@/views/mall/product/spu/components'
 
 import RewardRule from './reward-rule.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'PromotionRewardActivityForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -47,7 +48,7 @@ const formRules = reactive({
   productSpuIds: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
   productCategoryIds: [{ required: true, message: '商品分类不能为空', trigger: 'blur' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const rewardRuleRef = ref<InstanceType<typeof RewardRule>>()
 
 /** 打开表单 */

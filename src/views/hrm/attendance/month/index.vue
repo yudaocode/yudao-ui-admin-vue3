@@ -10,6 +10,7 @@ import {
 } from '@/api/hrm/attendance/statistics'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
+import type { FormInstance } from 'element-plus'
 
 /** 月度考勤管理 */
 defineOptions({ name: 'HrmAttendanceMonth' })
@@ -20,7 +21,7 @@ const loading = ref(false)
 const exportLoading = ref(false)
 const total = ref(0)
 const list = ref<HrmAttendanceMonthRecordRespVO[]>([])
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

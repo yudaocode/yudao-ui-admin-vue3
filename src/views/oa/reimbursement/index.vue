@@ -6,6 +6,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaReimbursementForm from './OaReimbursementForm.vue'
 import OaReimbursementDetail from './OaReimbursementDetail.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaReimbursement' })
 
@@ -21,7 +22,7 @@ const queryParams = reactive({
   title: undefined,
   status: undefined
 })
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 const formRef = ref() // 添加、修改表单 Ref
 const detailRef = ref() // 详情 Ref
 
@@ -45,7 +46,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

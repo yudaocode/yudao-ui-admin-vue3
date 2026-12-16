@@ -7,6 +7,7 @@ import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from './components'
 import { parseWorkflowGraph } from '@/views/ai1/workflow/utils'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiWorkflow' })
 
@@ -25,7 +26,7 @@ const queryParams = reactive({
   status: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 查询列表 */
 async function handleRefresh() {
@@ -47,7 +48,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

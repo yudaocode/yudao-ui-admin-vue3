@@ -4,6 +4,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import { deleteMailProvider, getMailProviderList } from '@/api/oa/mail/provider'
 import MailProviderForm from './MailProviderForm.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMailProvider' })
 
@@ -17,7 +18,7 @@ const queryParams = reactive({
   name: '',
   status: undefined as number | undefined
 }) // 查询参数
-const queryFormRef = ref() // 搜索的表单
+const queryFormRef = ref<FormInstance>() // 搜索的表单
 
 /** 查询列表 */
 async function getList() {

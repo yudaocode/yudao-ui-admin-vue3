@@ -3,6 +3,7 @@
 import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
 import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
 import { createBlankContent } from '../runtime/starter-templates'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjPrintForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -36,7 +37,7 @@ const formRules = reactive({
     { max: 100, message: '长度不能超过 100', trigger: 'blur' }
   ]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
 async function open(id?: number) {
@@ -57,6 +58,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

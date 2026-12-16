@@ -9,6 +9,7 @@ import { UserSelect } from '@/views/system/user/components'
 
 import MemoryDetail from './modules/detail.vue'
 import MemoryForm from './modules/form.vue'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMemory' })
 
@@ -24,7 +25,7 @@ const queryParams = reactive({
   agentId: undefined as number | undefined,
   userId: undefined as number | undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {

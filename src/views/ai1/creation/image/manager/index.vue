@@ -8,6 +8,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, AiImageStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiImageManager' })
 
@@ -27,7 +28,7 @@ const queryParams = reactive({
   publicStatus: undefined,
   createTime: []
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const userList = ref<UserSimpleRespVO[]>([])
 
 /** 刷新列表 */
@@ -50,7 +51,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

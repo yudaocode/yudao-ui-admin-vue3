@@ -4,6 +4,7 @@ import { getApprovedTravelApplyList } from '@/api/oa/travel/apply'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaTravelApplySelect' })
 
@@ -19,7 +20,7 @@ const queryParams = reactive({
   reason: '',
   reimburseStatus: undefined as boolean | undefined
 }) // 查询参数
-const queryFormRef = ref() // 搜索表单
+const queryFormRef = ref<FormInstance>() // 搜索表单
 const selectedId = ref<number>() // 选中申请编号
 const selectedApply = ref<OaTravelApplyRespVO>() // 待确认的申请，取消不修改主表单
 
@@ -27,7 +28,7 @@ const selectedApply = ref<OaTravelApplyRespVO>() // 待确认的申请，取消�
 async function open(id?: number) {
   dialogVisible.value = true
   await nextTick()
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   queryParams.pageNo = 1
   selectedId.value = id
   selectedApply.value = undefined
@@ -66,7 +67,7 @@ function handleQuery() {
 
 /** 重置搜索 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

@@ -6,6 +6,7 @@ import { getAgentMarketPage } from '@/api/ai1/agent'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { MarketCard } from '@/views/ai1/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentMarket' })
 
@@ -20,7 +21,7 @@ const queryParams = reactive({
   name: undefined,
   category: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -42,7 +43,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

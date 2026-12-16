@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { stockInSupplyItem } from '@/api/oa/supply/item'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyStockForm' })
 
@@ -12,7 +13,7 @@ const formData = ref({ quantity: undefined as number | undefined }) // 表单数
 const formRules = reactive({
   quantity: [{ required: true, message: '入库数量不能为空', trigger: 'blur' }]
 }) // 表单校验
-const formRef = ref() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 
 /** 打开弹窗 */
 function open(row: OaSupplyItemRespVO) {
@@ -26,6 +27,7 @@ const emit = defineEmits(['success']) // 操作成功
 
 /** 提交表单 */
 async function submitForm() {
+  if (!formRef.value) return
   await formRef.value.validate()
   formLoading.value = true
   try {

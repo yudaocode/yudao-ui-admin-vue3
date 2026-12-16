@@ -5,6 +5,7 @@ import {
   deletePerformanceArchiveEmployeeRecords,
   getPerformanceArchiveEmployeePage
 } from '@/api/hrm/performance/assessment'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPerformanceAssessment' })
 
@@ -16,7 +17,7 @@ const total = ref(0) // 列表总数
 const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 列表数据
 const selectedRows = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 选中的数据
 const selectedEmployeeIds = computed(() => selectedRows.value.map((row) => row.employeeId)) // 选中的员工编号
-const queryFormRef = ref() // 搜索表单 Ref
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -44,7 +45,7 @@ function handleQuery() {
 
 /** 重置搜索 */
 function resetQuery() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

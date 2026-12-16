@@ -15,6 +15,7 @@ import {
 } from '@/utils/constants'
 import { formatSeconds } from '@/utils/date'
 import { ModelSelect } from '@/views/ai1/model/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaMusicDialog' })
 
@@ -29,7 +30,7 @@ const loading = ref(false)
 const generating = ref(false)
 const list = ref<AiMusicRespVO[]>([])
 const storyboardIds = ref<number[]>([])
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = reactive({
   modelId: undefined as number | undefined,
   prompt: '',
@@ -63,6 +64,7 @@ function draftPrompt() {
 }
 
 async function handleGenerate() {
+  if (!formRef.value) return
   await formRef.value.validate()
   generating.value = true
   try {

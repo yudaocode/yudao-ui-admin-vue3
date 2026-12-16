@@ -9,6 +9,7 @@ import { getMcp, getMcpPage, updateMcpPublicStatus } from '@/api/ai1/mcp'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils'
 
 import { McpPreview } from '../components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMcp' })
 
@@ -24,7 +25,7 @@ const queryParams = reactive({
   status: undefined,
   publicStatus: undefined
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -46,7 +47,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

@@ -11,6 +11,7 @@ import { McpSelect } from '@/views/ai1/mcp/components'
 import { ModelProviderSelect, ModelSelect } from '@/views/ai1/model/components'
 import { SandboxConfigSelect } from '@/views/ai1/sandbox/components'
 import { SkillSelect } from '@/views/ai1/skill/components'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -70,7 +71,7 @@ const formRules = reactive({
     }
   ]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 /** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
 async function open(type: string, id?: number, draft?: AiAgentDraftRespVO) {
@@ -94,6 +95,7 @@ async function open(type: string, id?: number, draft?: AiAgentDraftRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true
