@@ -94,8 +94,8 @@ async function submitForm() {
   // 校验表单
   if (!formRef.value) return
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
-  await itemFormRef.value!.validate()
+  if (!valid || !itemFormRef.value) return
+  await itemFormRef.value.validate()
   formLoading.value = true
   try {
     // 提交请求
