@@ -40,7 +40,7 @@
           {{ employee.probation != null ? `${employee.probation} 个月` : '' }}
         </el-descriptions-item>
         <el-descriptions-item label="司龄">
-          {{ employee.companyAge != null ? `${employee.companyAge} 年` : '-' }}
+          {{ employee.companyAge != null ? `${employee.companyAge} 年` : '' }}
         </el-descriptions-item>
         <el-descriptions-item label="工作城市">{{ employee.workCity }}</el-descriptions-item>
         <el-descriptions-item label="工作地点">{{ employee.workAddress }}</el-descriptions-item>

@@ -150,7 +150,7 @@ defineExpose({ open })
           <DictTag :type="DICT_TYPE.IOT_OTA_TASK_STATUS" :value="detailData.status!" />
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}
+          {{ formatDateTime(detailData.createTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="任务描述" :span="3">
           {{ detailData.description }}

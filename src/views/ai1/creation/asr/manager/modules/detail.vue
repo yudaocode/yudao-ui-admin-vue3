@@ -60,10 +60,10 @@ defineExpose({ open })
         {{ formatMsDuration(detailData.duration) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="更新时间">
-        {{ detailData.updateTime ? formatDateTime(detailData.updateTime) : '-' }}
+        {{ formatDateTime(detailData.updateTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="文件名" :span="2">
         {{ detailData.fileName }}

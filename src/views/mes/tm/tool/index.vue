@@ -224,7 +224,7 @@ onMounted(handleRefresh)
           <el-table-column label="下次保养" align="center" width="200">
             <template #default="scope">
               <span v-if="scope.row.maintenType === MesMaintenTypeEnum.REGULAR">
-                {{ scope.row.nextMaintenDate ? formatDateTime(scope.row.nextMaintenDate) : '-' }}
+                {{ formatDateTime(scope.row.nextMaintenDate) }}
               </span>
               <span v-else-if="scope.row.maintenType === MesMaintenTypeEnum.USAGE">
                 {{ scope.row.nextMaintenPeriod != null ? scope.row.nextMaintenPeriod + ' 次' : '' }}

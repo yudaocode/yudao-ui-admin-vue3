@@ -54,17 +54,17 @@
             {{ candidate.stageNumber ?? 0 }}
           </el-descriptions-item>
           <el-descriptions-item label="状态更新时间">
-            {{ candidate.statusUpdateTime ? formatDateTime(candidate.statusUpdateTime) : '-' }}
+            {{ formatDateTime(candidate.statusUpdateTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="入职时间">
-            {{ candidate.entryTime ? formatDateTime(candidate.entryTime) : '-' }}
+            {{ formatDateTime(candidate.entryTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="淘汰原因" :span="2">
             {{ candidate.eliminate }}
           </el-descriptions-item>
           <el-descriptions-item label="创建人">{{ candidate.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ candidate.createTime ? formatDateTime(candidate.createTime) : '-' }}
+            {{ formatDateTime(candidate.createTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

@@ -254,7 +254,6 @@ onMounted(async () => {
             <el-tag v-if="scope.row.thingModelValid" size="small" type="primary">
               {{ scope.row.identifier }}
             </el-tag>
-            <el-tag v-else size="small" type="danger">-</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="NodeId" align="left" prop="nodeId" min-width="260">

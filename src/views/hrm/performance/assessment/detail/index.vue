@@ -80,7 +80,7 @@
         finish-status="success"
         process-status="process"
       >
-        <el-step v-for="stage in stageList" :key="stage.id" :title="stage.name || '-'">
+        <el-step v-for="stage in stageList" :key="stage.id" :title="stage.name ?? ''">
           <template #description>
             <div class="mt-4px">{{ stage.handlerName || '系统' }}</div>
             <dict-tag

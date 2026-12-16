@@ -137,7 +137,7 @@ onMounted(async () => {
   <ContentWrap>
     <el-alert
       v-if="currentLocation.id"
-      :title="`当前仓库/库区：${currentLocation.warehouseName || `#${currentLocation.warehouseId || '-'}`} / ${currentLocation.name || `#${currentLocation.id}`}`"
+      :title="`当前仓库/库区：${[currentLocation.warehouseName || (currentLocation.warehouseId ? `#${currentLocation.warehouseId}` : ''), currentLocation.name || `#${currentLocation.id}`].filter(Boolean).join(' / ')}`"
       type="info"
       show-icon
       :closable="false"

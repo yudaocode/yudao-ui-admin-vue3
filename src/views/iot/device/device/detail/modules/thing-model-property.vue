@@ -201,7 +201,7 @@ onMounted(() => {
                 <div class="mb-2.5 last:mb-0">
                   <span class="text-[#717c8e] mr-2.5">更新时间</span>
                   <span class="text-[var(--el-text-color-primary)] text-[12px]">
-                    {{ item.updateTime ? formatDateTime(item.updateTime) : '-' }}
+                    {{ formatDateTime(item.updateTime) }}
                   </span>
                 </div>
               </div>

@@ -93,10 +93,10 @@ function stopPlay() {
         {{ formatFileSize(detailData.audioSize) }}
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detailData.createTime ? formatDateTime(detailData.createTime) : '-' }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="完成时间">
-        {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
+        {{ formatDateTime(detailData.finishTime) }}
       </el-descriptions-item>
       <el-descriptions-item
         v-if="detailData.status === AiSpeechStatusEnum.FAIL"

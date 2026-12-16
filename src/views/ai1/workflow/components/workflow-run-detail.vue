@@ -322,7 +322,7 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
           {{ formatDateTime(run.startTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="结束时间">
-          {{ run.endTime ? formatDateTime(run.endTime) : '-' }}
+          {{ formatDateTime(run.endTime) }}
         </el-descriptions-item>
         <el-descriptions-item v-if="run.errorMessage" label="错误信息" :span="column">
           <span class="whitespace-pre-wrap break-all text-[var(--el-color-danger)]">

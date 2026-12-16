@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import RoleSelect from '@/views/system/role/components/RoleSelect.vue'
+import { UserSelect } from '@/views/system/user/components'
+import { RoleSelect } from '@/views/system/role/components'
 import { AJ_VIEW_SCOPE } from '@/utils/constants'
 
 /**

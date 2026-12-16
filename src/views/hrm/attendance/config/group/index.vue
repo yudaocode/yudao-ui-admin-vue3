@@ -44,7 +44,6 @@
             <el-tag v-for="(shift, index) in scope.row.shifts || []" :key="index" effect="plain">
               {{ formatHrmAttendanceWeeks(shift.weeks) }} {{ shift.startTime }}-{{ shift.endTime }}
             </el-tag>
-            <span v-if="!scope.row.shifts?.length">-</span>
           </el-space>
         </template>
       </el-table-column>
@@ -57,7 +56,6 @@
           <div v-if="scope.row.employeeNames?.length">
             员工：{{ scope.row.employeeNames.join('、') }}
           </div>
-          <span v-if="!scope.row.deptNames?.length && !scope.row.employeeNames?.length">-</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="120" fixed="right">

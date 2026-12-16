@@ -155,7 +155,7 @@ onMounted(() => {
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="上报时间" align="center" prop="reportTime" width="180px">
         <template #default="scope">
-          {{ scope.row.request?.reportTime ? formatDateTime(scope.row.request.reportTime) : '-' }}
+          {{ formatDateTime(scope.row.request?.reportTime) }}
         </template>
       </el-table-column>
       <el-table-column label="标识符" align="center" prop="identifier" width="160px">

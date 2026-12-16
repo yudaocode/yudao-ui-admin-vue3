@@ -134,9 +134,7 @@
       </el-table-column>
       <el-table-column align="center" label="最迟到岗时间" prop="latestEntryTime" width="120">
         <template #default="scope">
-          {{
-            scope.row.latestEntryTime ? formatDate(scope.row.latestEntryTime, 'YYYY-MM-DD') : '-'
-          }}
+          {{ formatDate(scope.row.latestEntryTime, 'YYYY-MM-DD') }}
         </template>
       </el-table-column>
       <el-table-column align="center" label="招聘负责人" prop="ownerEmployeeName" width="120" />

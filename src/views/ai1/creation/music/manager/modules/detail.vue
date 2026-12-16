@@ -104,7 +104,7 @@ function stopPlay() {
         {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="完成时间">
-        {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
+        {{ formatDateTime(detailData.finishTime) }}
       </el-descriptions-item>
       <el-descriptions-item
         v-if="detailData.status === AiMusicStatusEnum.FAIL"
@@ -126,7 +126,6 @@ function stopPlay() {
       <el-descriptions-item label="描述 / 风格" :span="2">
         <div v-if="detailData.prompt">{{ detailData.prompt }}</div>
         <div v-if="detailData.tags">{{ detailData.tags }}</div>
-        <span v-if="!detailData.prompt && !detailData.tags">-</span>
       </el-descriptions-item>
       <el-descriptions-item label="歌词" :span="2">
         <div

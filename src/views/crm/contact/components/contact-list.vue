@@ -116,6 +116,7 @@ async function handleDeleteContactBusiness() {
   if (data.contactIds.length === 0) {
     return message.error('未选择联系人')
   }
+  await message.confirm('确定要解除选中联系人与商机的关联吗？')
   await deleteContactBusinessList2(data)
   // 刷新列表
   message.success('取关联系人成功')

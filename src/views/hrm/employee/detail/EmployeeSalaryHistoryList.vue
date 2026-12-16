@@ -8,7 +8,15 @@
       </el-table-column>
       <el-table-column label="计薪周期" min-width="150">
         <template #default="scope">
-          {{ scope.row.actualWorkDay }} / {{ scope.row.needWorkDay }} 天
+          <template v-if="scope.row.actualWorkDay != null && scope.row.needWorkDay != null">
+            {{ scope.row.actualWorkDay }} / {{ scope.row.needWorkDay }} 天
+          </template>
+          <template v-else-if="scope.row.actualWorkDay != null">
+            {{ scope.row.actualWorkDay }} 天
+          </template>
+          <template v-else-if="scope.row.needWorkDay != null">
+            应出勤 {{ scope.row.needWorkDay }} 天
+          </template>
         </template>
       </el-table-column>
       <el-table-column label="应发工资" align="right" width="130">
@@ -41,7 +49,13 @@
         {{ formatHrmYearMonth(detail?.year, detail?.month) }}
       </el-descriptions-item>
       <el-descriptions-item label="出勤天数">
-        {{ detail?.actualWorkDay }} / {{ detail?.needWorkDay }} 天
+        <template v-if="detail?.actualWorkDay != null && detail?.needWorkDay != null">
+          {{ detail?.actualWorkDay }} / {{ detail?.needWorkDay }} 天
+        </template>
+        <template v-else-if="detail?.actualWorkDay != null">{{ detail?.actualWorkDay }} 天</template>
+        <template v-else-if="detail?.needWorkDay != null">
+          应出勤 {{ detail?.needWorkDay }} 天
+        </template>
       </el-descriptions-item>
       <el-descriptions-item label="应发工资">
         {{ formatHrmMoney(detail?.expectedPaySalary) }}

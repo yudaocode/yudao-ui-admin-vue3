@@ -47,8 +47,11 @@ function handleDownload() {
             <DictTag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />
           </el-descriptions-item>
           <el-descriptions-item label="画幅 / 镜头">
-            {{ detail.aspectRatio || '-' }} /
-            {{ detail.storyboardCount ? `${detail.storyboardCount} 个` : '-' }}
+            <template v-if="detail.aspectRatio">{{ detail.aspectRatio }}</template>
+            <template v-if="detail.aspectRatio && detail.storyboardCount != null"> / </template>
+            <template v-if="detail.storyboardCount != null">
+              {{ detail.storyboardCount }} 个
+            </template>
           </el-descriptions-item>
           <el-descriptions-item label="剧情大纲" :span="2">
             <span class="whitespace-pre-wrap break-all">{{ detail.outline }}</span>

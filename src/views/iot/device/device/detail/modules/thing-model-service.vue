@@ -156,12 +156,12 @@ onMounted(() => {
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="调用时间" align="center" prop="requestTime" width="180px">
         <template #default="scope">
-          {{ scope.row.request?.reportTime ? formatDateTime(scope.row.request.reportTime) : '-' }}
+          {{ formatDateTime(scope.row.request?.reportTime) }}
         </template>
       </el-table-column>
       <el-table-column label="响应时间" align="center" prop="responseTime" width="180px">
         <template #default="scope">
-          {{ scope.row.reply?.reportTime ? formatDateTime(scope.row.reply.reportTime) : '-' }}
+          {{ formatDateTime(scope.row.reply?.reportTime) }}
         </template>
       </el-table-column>
       <el-table-column label="标识符" align="center" prop="identifier" width="160px">

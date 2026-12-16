@@ -184,7 +184,10 @@ defineExpose({ fill })
             textOverflow ? 'text-[var(--el-color-danger)]' : 'text-[var(--el-text-color-secondary)]'
           "
         >
-          {{ textLength }} / {{ currentModel?.maxTextLength ?? '-' }}
+          {{ textLength }}
+          <template v-if="currentModel?.maxTextLength != null">
+            / {{ currentModel?.maxTextLength }}
+          </template>
           {{ currentModel?.textUnit === SPEECH_TEXT_UNIT_GBK ? 'GBK 字节（估算）' : '字' }}
         </div>
       </el-form-item>

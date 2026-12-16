@@ -16,7 +16,7 @@
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status" />
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ dept.createTime ? formatDateTime(dept.createTime) : '-' }}
+            {{ formatDateTime(dept.createTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

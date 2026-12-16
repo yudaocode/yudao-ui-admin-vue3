@@ -193,7 +193,7 @@ defineExpose({ open })
             {{ formatDateTime(detailData.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="完成时间">
-            {{ detailData.finishTime ? formatDateTime(detailData.finishTime) : '-' }}
+            {{ formatDateTime(detailData.finishTime) }}
           </el-descriptions-item>
           <template v-if="scope !== 'public'">
             <el-descriptions-item v-if="scope === 'admin'" label="用户编号">

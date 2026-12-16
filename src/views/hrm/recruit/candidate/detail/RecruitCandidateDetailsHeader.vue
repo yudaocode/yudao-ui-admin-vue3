@@ -31,7 +31,7 @@
           <span>{{ candidate.channelName }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="当前面试">
-          {{ candidate.interviewTime ? formatDateTime(candidate.interviewTime) : '-' }}
+          {{ formatDateTime(candidate.interviewTime) }}
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>

@@ -40,20 +40,22 @@
       </el-table-column>
       <el-table-column label="是否计税" align="center" prop="taxEnabled" width="100">
         <template #default="scope">
-          <template v-if="scope.row.taxEnabled == null">-</template>
-          <el-tag v-else :type="scope.row.taxEnabled ? 'success' : 'info'">
+          <el-tag
+            v-if="scope.row.taxEnabled != null"
+            :type="scope.row.taxEnabled ? 'success' : 'info'"
+          >
             {{ scope.row.taxEnabled ? '是' : '否' }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="起征点" align="center" prop="threshold" width="120">
         <template #default="scope">
-          {{ scope.row.threshold == null ? '-' : `${scope.row.threshold}元/月` }}
+          {{ scope.row.threshold == null ? '' : `${scope.row.threshold}元/月` }}
         </template>
       </el-table-column>
       <el-table-column label="个税结果保留小数位" align="center" prop="decimalScale" width="170">
         <template #default="scope">
-          {{ scope.row.decimalScale == null ? '-' : `保留${scope.row.decimalScale}位小数` }}
+          {{ scope.row.decimalScale == null ? '' : `保留${scope.row.decimalScale}位小数` }}
         </template>
       </el-table-column>
       <el-table-column label="适用薪资组" align="center" min-width="170">

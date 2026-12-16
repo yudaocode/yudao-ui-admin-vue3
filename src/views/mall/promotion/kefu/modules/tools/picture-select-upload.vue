@@ -7,12 +7,18 @@ defineOptions({ name: 'PictureSelectUpload' })
 
 const message = useMessage()
 
+interface SelectedFile {
+  file: File
+  uid: number
+}
+
 const emits = defineEmits<{
   (e: 'send-picture', v: string): void
 }>()
 /** 选择并上传文件 */
 async function selectAndUpload() {
-  const files: any = await getFiles()
+  const files = await getFiles()
+  if (!files.length) return
   message.success('图片发送中请稍等。。。')
   const res = await updateFile({ file: files[0].file })
   emits('send-picture', res.data)
@@ -26,9 +32,9 @@ async function selectAndUpload() {
  * @param {string} [options.accept=''] - 文件上传格式限制
  * @param {number} [options.limit=1] - 单次上传最大文件数
  * @param {number} [options.fileSize=500] - 单个文件大小限制（单位：MB）
- * @returns {Promise<Array>} 选择的文件列表，每个文件带有一个uid
+ * @returns {Promise<Array>} 选择的文件列表，每个文件带有一个uid；取消选择时为空列表
  */
-async function getFiles(options = {}) {
+async function getFiles(options = {}): Promise<SelectedFile[]> {
   const { multiple, accept, limit, fileSize } = {
     multiple: true,
     accept: 'image/jpeg, image/png, image/gif', // 默认选择图片
@@ -44,38 +50,40 @@ async function getFiles(options = {}) {
   if (multiple) input.multiple = true
   if (accept) input.accept = accept
 
-  // 将文件选择元素添加到文档中
   document.body.appendChild(input)
 
-  // 触发文件选择元素的点击事件
-  input.click()
-
-  // 等待文件选择元素的 change 事件
   try {
-    return await new Promise((resolve, reject) => {
-      input.addEventListener('change', (event: any) => {
-        const filesArray = Array.from(event?.target?.files || [])
+    return await new Promise<SelectedFile[]>((resolve, reject) => {
+      // 取消选择不触发 change：移除元素并返回空列表
+      input.addEventListener(
+        'cancel',
+        () => {
+          input.remove()
+          resolve([])
+        },
+        { once: true }
+      )
+      input.addEventListener(
+        'change',
+        () => {
+          const filesArray = Array.from(input.files ?? [])
+          input.remove()
 
-        // 从文档中移除文件选择元素
-        document.body.removeChild(input)
+          if (filesArray.length > limit) {
+            reject({ errorType: 'limit', files: filesArray })
+            return
+          }
+          const overSizedFiles = filesArray.filter((file) => file.size / 1024 ** 2 > fileSize)
+          if (overSizedFiles.length > 0) {
+            reject({ errorType: 'fileSize', files: overSizedFiles })
+            return
+          }
 
-        // 判断是否超出上传数量限制
-        if (filesArray.length > limit) {
-          reject({ errorType: 'limit', files: filesArray })
-          return
-        }
-
-        // 判断是否超出上传文件大小限制
-        const overSizedFiles = filesArray.filter((file: File) => file.size / 1024 ** 2 > fileSize)
-        if (overSizedFiles.length > 0) {
-          reject({ errorType: 'fileSize', files: overSizedFiles })
-          return
-        }
-
-        // 生成文件列表，并添加 uid
-        const fileList = filesArray.map((file, index) => ({ file, uid: Date.now() + index }))
-        resolve(fileList)
-      })
+          resolve(filesArray.map((file, index) => ({ file, uid: Date.now() + index })))
+        },
+        { once: true }
+      )
+      input.click()
     })
   } catch (error) {
     console.error('选择文件出错:', error)

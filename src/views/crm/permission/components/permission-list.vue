@@ -117,6 +117,7 @@ async function handleQuit() {
   if (!userPermission) {
     return
   }
+  await message.confirm('确定要退出团队吗？')
   await deleteSelfPermission(userPermission.id!)
   message.success('退出团队成员成功！')
   emit('quitTeam')

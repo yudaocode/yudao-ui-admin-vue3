@@ -67,14 +67,16 @@
       >
         <div class="flex items-center gap-8px">
           <span class="text-13px text-[var(--el-text-color-secondary)]">本阶段试算</span>
-          <strong>{{ scorePreview.stageScore ?? '-' }} 分</strong>
+          <strong v-if="scorePreview.stageScore != null">{{ scorePreview.stageScore }} 分</strong>
           <el-tag v-if="scorePreview.stageResultLevel" size="small" effect="plain">
             {{ scorePreview.stageResultLevel }}
           </el-tag>
         </div>
         <div class="flex items-center gap-8px">
           <span class="text-13px text-[var(--el-text-color-secondary)]">当前累计分</span>
-          <strong>{{ scorePreview.cumulativeScore ?? '-' }} 分</strong>
+          <strong v-if="scorePreview.cumulativeScore != null">
+            {{ scorePreview.cumulativeScore }} 分
+          </strong>
           <el-tag
             v-if="scorePreview.cumulativeResultLevel"
             size="small"
@@ -91,7 +93,7 @@
         :closable="false"
         type="info"
         show-icon
-        :title="`单项评分范围为 0～${detail.upperLimitScore ?? '-'} 分，最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
+        :title="`${detail.upperLimitScore != null ? `单项评分范围为 0～${detail.upperLimitScore} 分，` : '单项评分'}最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
       />
       <el-alert
         v-if="hasCompletionRateQuota"

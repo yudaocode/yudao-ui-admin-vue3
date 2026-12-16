@@ -8,8 +8,10 @@
             <dict-tag :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS" :value="detail?.status ?? ''" />
           </div>
           <div class="mt-6px text-13px text-[var(--el-text-color-secondary)]">
-            {{ detail?.postName || '--' }} · {{ detail?.year || '--' }} 年
-            {{ detail?.month }} 月
+            {{ detail?.postName }}
+            <template v-if="detail?.postName && detail?.year != null"> · </template>
+            <template v-if="detail?.year != null">{{ detail?.year }} 年</template>
+            <template v-if="detail?.month != null"> {{ detail?.month }} 月</template>
           </div>
         </div>
         <el-button

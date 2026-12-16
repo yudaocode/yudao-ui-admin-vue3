@@ -256,7 +256,6 @@ onMounted(async () => {
           <el-tag v-for="website in scope.row.websites || []" :key="website" class="mr-1 mb-1">
             {{ website }}
           </el-tag>
-          <span v-if="!scope.row.websites || scope.row.websites.length === 0">-</span>
         </template>
       </el-table-column>
       <el-table-column label="租户状态" align="center" prop="status">

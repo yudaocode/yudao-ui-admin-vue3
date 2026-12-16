@@ -155,7 +155,7 @@ import type { Dayjs } from 'dayjs'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaPlanReportRespVO } from '@/api/oa/plan'
 import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
-import { getDateRange } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'OaPlanReport' })
 
@@ -236,7 +236,7 @@ function handlePeriodDateChange() {
 
 /** 更新统计周期 */
 function updatePeriod() {
-  // 查询时间覆盖整个自然周期，包含结束日的最后一秒
+  // 查询时间覆盖整个自然周期，从开始日 00:00:00.000 到结束日 23:59:59.999
   const beginTime = getPeriodBeginTime(dayjs(periodDate.value))
   periodDate.value = beginTime.format('YYYY-MM-DD')
   const endTime =
@@ -245,7 +245,10 @@ function updatePeriod() {
       : queryParams.type === OA_PLAN_TYPE.WEEK
         ? beginTime.add(6, 'day')
         : beginTime.endOf('month')
-  queryParams.createTime = getDateRange(beginTime, endTime)
+  queryParams.createTime = [
+    formatDate(beginTime.startOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS'),
+    formatDate(endTime.endOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS')
+  ]
 }
 
 /** 获得统计周期开始时间 */

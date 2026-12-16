@@ -42,7 +42,7 @@
             {{ formatRecruitPostAge(post) }}
           </el-descriptions-item>
           <el-descriptions-item label="最迟到岗时间">
-            {{ post.latestEntryTime ? formatDateTime(post.latestEntryTime) : '-' }}
+            {{ formatDateTime(post.latestEntryTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="紧急程度">
             <dict-tag
@@ -73,7 +73,7 @@
             {{ post.stopReason }}
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ post.createTime ? formatDateTime(post.createTime) : '-' }}
+            {{ formatDateTime(post.createTime) }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>
