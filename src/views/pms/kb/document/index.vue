@@ -186,10 +186,16 @@ async function handleLibraryTabChange(tab: 'all' | 'favorite') {
 /** 打开目录节点 */
 async function handleNodeClick(node: KnowledgeTreeNode) {
   if (node.kind === 'folder') {
-    await router.push(`/pms/kb/library/${libraryId.value}/folder/${node.entityId}`)
+    await router.push({
+      name: 'PmsKnowledgeFolderDetail',
+      params: { libraryId: libraryId.value, folderId: node.entityId }
+    })
     return
   }
-  await router.push(`/pms/kb/library/${libraryId.value}/document/${node.entityId}`)
+  await router.push({
+    name: 'PmsKnowledgeDocumentDetail',
+    params: { libraryId: libraryId.value, documentId: node.entityId }
+  })
 }
 
 /** 处理目录树节点快捷操作 */
@@ -251,7 +257,7 @@ async function handleHome() {
   activeView.value = 'home'
   selectedFolder.value = undefined
   selectedDocument.value = undefined
-  await router.push(`/pms/kb/library/${libraryId.value}`)
+  await router.push({ name: 'PmsKnowledgeLibraryDetail', params: { libraryId: libraryId.value } })
   if (favoriteTabActive.value) {
     await getFavoriteItems()
   }

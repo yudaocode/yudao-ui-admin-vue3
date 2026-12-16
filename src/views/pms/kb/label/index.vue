@@ -94,7 +94,10 @@ function clearSelectedLabel() {
 
 /** 查看文档详情 */
 function handleDetail(document: PmsKnowledgeDocumentRespVO) {
-  router.push(`/pms/kb/library/${document.libraryId}/document/${document.id}`)
+  router.push({
+    name: 'PmsKnowledgeDocumentDetail',
+    params: { libraryId: document.libraryId, documentId: document.id }
+  })
 }
 
 watch(

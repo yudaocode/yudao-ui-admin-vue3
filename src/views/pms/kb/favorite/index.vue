@@ -50,14 +50,20 @@ function handleTypeChange(name: string | number) {
 /** 打开内容详情 */
 function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.type === PmsKnowledgeObjectType.LIBRARY) {
-    router.push(`/pms/kb/library/${item.libraryId}`)
+    router.push({ name: 'PmsKnowledgeLibraryDetail', params: { libraryId: item.libraryId } })
     return
   }
   if (item.documentId) {
-    router.push(`/pms/kb/library/${item.libraryId}/document/${item.documentId}`)
+    router.push({
+      name: 'PmsKnowledgeDocumentDetail',
+      params: { libraryId: item.libraryId, documentId: item.documentId }
+    })
     return
   }
-  router.push(`/pms/kb/library/${item.libraryId}/folder/${item.folderId}`)
+  router.push({
+    name: 'PmsKnowledgeFolderDetail',
+    params: { libraryId: item.libraryId, folderId: item.folderId }
+  })
 }
 
 /** 取消关注 */

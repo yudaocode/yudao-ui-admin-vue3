@@ -79,7 +79,7 @@ function handleForm(id?: number) {
 
 /** 查看知识库详情 */
 function handleDetail(id: number) {
-  router.push(`/pms/kb/library/${id}`)
+  router.push({ name: 'PmsKnowledgeLibraryDetail', params: { libraryId: id } })
 }
 
 /** 删除知识库 */

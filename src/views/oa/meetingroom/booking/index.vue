@@ -195,7 +195,7 @@
             type="primary"
             @click="
               router.push({
-                path: '/bpm/process-instance/detail',
+                name: 'BpmProcessInstanceDetail',
                 query: { id: row.processInstanceId }
               })
             "

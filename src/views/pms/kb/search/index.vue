@@ -56,7 +56,10 @@ function handleReset() {
 
 /** 查看文档详情 */
 function handleDetail(document: PmsKnowledgeDocumentRespVO) {
-  router.push(`/pms/kb/library/${document.libraryId}/document/${document.id}`)
+  router.push({
+    name: 'PmsKnowledgeDocumentDetail',
+    params: { libraryId: document.libraryId, documentId: document.id }
+  })
 }
 
 /** 在摘要中高亮当前关键词，内容经过 DOMPurify 指令处理。 */

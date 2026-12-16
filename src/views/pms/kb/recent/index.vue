@@ -35,10 +35,16 @@ async function handleRefresh() {
 /** 打开内容详情 */
 function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.documentId) {
-    router.push(`/pms/kb/library/${item.libraryId}/document/${item.documentId}`)
+    router.push({
+      name: 'PmsKnowledgeDocumentDetail',
+      params: { libraryId: item.libraryId, documentId: item.documentId }
+    })
     return
   }
-  router.push(`/pms/kb/library/${item.libraryId}/folder/${item.folderId}`)
+  router.push({
+    name: 'PmsKnowledgeFolderDetail',
+    params: { libraryId: item.libraryId, folderId: item.folderId }
+  })
 }
 
 /** 初始化 */
