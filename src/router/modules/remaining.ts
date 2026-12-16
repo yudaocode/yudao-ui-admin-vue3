@@ -1220,6 +1220,17 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       },
       {
+        path: 'workflow/market',
+        component: () => import('@/views/ai1/workflow/market/index.vue'),
+        name: 'AiWorkflowMarket',
+        meta: {
+          title: '工作流广场',
+          noCache: true,
+          hidden: true,
+          activeMenu: '/ai1/workflow'
+        }
+      },
+      {
         path: 'tool/market',
         component: () => import('@/views/ai1/tool/market/index.vue'),
         name: 'AiToolMarket',
