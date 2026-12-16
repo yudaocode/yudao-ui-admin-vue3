@@ -73,7 +73,6 @@ function open(ids: number | number[], name = '') {
   resetForm()
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: []
@@ -122,4 +121,7 @@ function resetForm() {
   Object.assign(formData, { eliminate: '', remark: '' })
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

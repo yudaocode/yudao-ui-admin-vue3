@@ -127,7 +127,6 @@ async function open(id?: number) {
   selectedApply.value = undefined
   await getList()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询本人已通过的申请，按筛选结果分页 */
 async function getList() {
@@ -188,4 +187,7 @@ function submitForm() {
   emit('select', selectedApply.value)
   dialogVisible.value = false
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>

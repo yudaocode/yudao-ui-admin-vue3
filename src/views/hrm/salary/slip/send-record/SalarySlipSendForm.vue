@@ -238,7 +238,6 @@ async function open(recordId: number) {
   resetQueryParams()
   await loadTemplates()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开发放弹窗
 
 /** 加载工资条模板 */
 async function loadTemplates(preferredId?: number) {
@@ -421,4 +420,7 @@ async function handleDeleteTemplate(id?: number) {
 function getTemplateOptions() {
   return templateEditorRef.value?.getNormalizedOptions() || []
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

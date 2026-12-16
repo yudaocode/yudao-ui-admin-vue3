@@ -92,7 +92,7 @@ const focusKeyboard = () => {
   draggable.value!.focusKeyboard()
 }
 
-// 设计器经模板引用读取：value（位置、widgetId）、setActive、focusKeyboard；$el 仍是根节点（DraggableResizable 的根 div）
+/** 设计器经模板引用读取：value（位置、widgetId）、setActive、focusKeyboard；$el 仍是根节点（DraggableResizable 的根 div） */
 defineExpose({ value: toRef(props, 'value'), setActive, focusKeyboard })
 </script>
 

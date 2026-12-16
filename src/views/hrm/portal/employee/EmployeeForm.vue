@@ -171,7 +171,6 @@ function open(employee: Partial<HrmPortalEmployeeRespVO>, fields: HrmEmployeeFie
   dialogVisible.value = true
   nextTick(() => formRef.value?.clearValidate())
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 /** 判断字段是否允许编辑 */
 function isEditable(name: string) {
@@ -198,4 +197,7 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

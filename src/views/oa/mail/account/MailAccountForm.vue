@@ -118,7 +118,6 @@ async function open(type: string, id?: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 邮箱输入后补充默认登录名 */
 function handleMailBlur() {
@@ -169,4 +168,7 @@ function resetForm() {
 watch(dialogVisible, (visible) => {
   if (!visible) formData.value.password = ''
 })
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

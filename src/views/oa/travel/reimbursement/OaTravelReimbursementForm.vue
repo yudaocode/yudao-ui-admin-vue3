@@ -259,8 +259,6 @@ async function open(type: string, id?: number) {
   }
 }
 
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
 const emit = defineEmits(['success']) // 保存成功后刷新列表
 /** 提交表单：保存草稿，审批由列表发起 */
 async function submitForm() {
@@ -299,4 +297,7 @@ function resetForm() {
   }
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

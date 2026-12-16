@@ -144,7 +144,6 @@ async function open(type: string, id?: number) {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 新增投票选项 */
 function handleAddVoteOption() {
@@ -241,4 +240,7 @@ function createDefaultVoteOptions(): OaVoteOptionSaveReqVO[] {
     { title: '', color: '#67C23A', sort: 1 }
   ]
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

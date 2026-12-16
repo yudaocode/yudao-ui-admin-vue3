@@ -177,7 +177,6 @@ async function open(type: string, id?: number) {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
 async function submitForm() {
@@ -242,4 +241,7 @@ function createDefaultFormData(): OaPlanRespVO {
     fileUrls: []
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

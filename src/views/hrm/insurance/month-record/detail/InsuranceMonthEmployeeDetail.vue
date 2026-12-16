@@ -156,7 +156,6 @@ async function open(id?: number) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 /** 编辑员工月度社保 */
 function handleEdit() {
@@ -182,4 +181,7 @@ function projectSummary({ columns, data }: SummaryParam) {
     )
   })
 }
+
+/** 供父组件打开详情抽屉 */
+defineExpose({ open })
 </script>

@@ -55,7 +55,6 @@ function open(date: string) {
   dialogVisible.value = true
   nextTick(() => formRef.value?.clearValidate())
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 const emit = defineEmits<{
   success: []
@@ -79,4 +78,7 @@ async function submitForm() {
     submitting.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

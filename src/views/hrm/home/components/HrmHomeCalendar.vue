@@ -163,7 +163,6 @@ async function refreshCalendar() {
     loading.value = false
   }
 }
-defineExpose({ refresh: refreshCalendar }) // 提供 refresh 方法，用于刷新日历
 
 /** 选择日期 */
 function selectDate(date: string) {
@@ -213,6 +212,8 @@ function eventTagType(type: number) {
       return 'info'
   }
 }
+
+defineExpose({ refresh: refreshCalendar })
 </script>
 
 <style scoped>

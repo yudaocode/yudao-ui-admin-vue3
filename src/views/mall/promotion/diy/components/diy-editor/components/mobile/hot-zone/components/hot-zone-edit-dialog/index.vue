@@ -33,8 +33,6 @@ const open = () => {
   formData.value = zoomIn(props.modelValue)
   dialogVisible.value = true
 }
-// 提供 open 方法，用于打开弹窗
-defineExpose({ open })
 
 // 热区容器
 const container = ref<HTMLDivElement>()
@@ -144,6 +142,9 @@ const handleAppLinkChange = (appLink: AppLink) => {
   activeHotZone.value.name = appLink.name
   activeHotZone.value.url = appLink.path
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

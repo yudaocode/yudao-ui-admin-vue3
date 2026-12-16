@@ -101,7 +101,6 @@ async function open(assessmentId?: number, stageId?: number) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 const emit = defineEmits(['success']) // 定义组件事件
 
@@ -130,4 +129,7 @@ async function submitConfirm(pass: number) {
     submitting.value = false
   }
 }
+
+/** 供父组件打开表单抽屉 */
+defineExpose({ open })
 </script>

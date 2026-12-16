@@ -127,7 +127,6 @@ function open(row: HrmEmployeeRespVO) {
   employee.value = row
   resetForm(row)
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success'])
 
@@ -164,4 +163,7 @@ function resetForm(row: HrmEmployeeRespVO) {
   }
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

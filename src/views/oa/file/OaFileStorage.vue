@@ -44,8 +44,10 @@ const storage = ref<OaFileStorageRespVO>() // 云盘容量与共享统计
 async function getStorage() {
   storage.value = await getFileStorage()
 }
-defineExpose({ getStorage }) // 文件发生变化时，由列表刷新概览
 
 /** 初始化 */
 onMounted(getStorage)
+
+/** 文件发生变化时，由列表刷新概览 */
+defineExpose({ getStorage })
 </script>

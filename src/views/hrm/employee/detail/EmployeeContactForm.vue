@@ -65,7 +65,6 @@ function open(employeeId: number, row?: HrmEmployeeContactRespVO) {
     ...row
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: []
@@ -101,4 +100,7 @@ function resetForm() {
     sort: 1
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

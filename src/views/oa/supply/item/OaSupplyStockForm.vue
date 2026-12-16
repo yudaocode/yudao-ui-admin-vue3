@@ -51,7 +51,6 @@ function open(row: OaSupplyItemRespVO) {
   formRef.value?.resetFields()
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success']) // 操作成功
 
@@ -68,4 +67,7 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

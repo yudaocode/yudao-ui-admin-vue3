@@ -231,8 +231,6 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
   loadFormInfo()
 }
 
-defineExpose({ openDrawer, showChildProcessNodeConfig }) // 暴露方法给父组件
-
 const addVariable = (arr?: IOParameter[]) => {
   arr?.push({
     source: '',
@@ -280,6 +278,8 @@ const handleMultiInstanceSourceTypeChange = () => {
 onMounted(async () => {
   childProcessOptions.value = await getModelList(undefined)
 })
+
+defineExpose({ openDrawer, showChildProcessNodeConfig })
 </script>
 
 <template>

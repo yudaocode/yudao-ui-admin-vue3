@@ -97,7 +97,6 @@ async function open(summary: HrmPortalInsuranceRecordRespVO) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 /** 构建参保项目合计行 */
 function projectSummary({
@@ -131,4 +130,7 @@ function projectSummary({
     )}`
   })
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>

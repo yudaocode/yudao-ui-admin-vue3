@@ -92,7 +92,6 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询共享权限列表 */
 async function getList() {
@@ -138,4 +137,7 @@ async function handleDelete(id: number) {
     loading.value = false
   }
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>

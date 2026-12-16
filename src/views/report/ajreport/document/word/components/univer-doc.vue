@@ -119,6 +119,12 @@ const setRowLoop = (tableId: string, rowIndex: number, config: AjWordRowLoop | n
 const getRowLoops = () => handle?.getRowLoops() ?? {}
 const isReady = () => !!handle
 
+/** 卸载 */
+onBeforeUnmount(() => {
+  destroyed = true
+  destroy()
+})
+
 defineExpose({
   create,
   destroy,
@@ -128,12 +134,6 @@ defineExpose({
   setRowLoop,
   getRowLoops,
   isReady
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  destroyed = true
-  destroy()
 })
 </script>
 

@@ -132,7 +132,6 @@ async function open(type: string, nodeId: number, row?: OaFilePermissionRespVO) 
     formData.value = { ...row }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 切换共享类型 */
 function handleSubjectTypeChange() {
@@ -174,4 +173,7 @@ function resetForm(nodeId: number) {
     expireTime: undefined
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

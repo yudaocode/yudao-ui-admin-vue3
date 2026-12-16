@@ -97,7 +97,6 @@ async function open(type: string, id?: number) {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 const emit = defineEmits(['success'])
 
@@ -144,4 +143,7 @@ function createDefaultFormData(): HrmPerformanceAssessmentTemplateSaveReqVO {
     dimensions: []
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

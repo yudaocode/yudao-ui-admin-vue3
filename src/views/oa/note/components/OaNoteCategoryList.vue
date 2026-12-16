@@ -45,7 +45,6 @@ function open() {
   dialogVisible.value = true
   getList()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询目录列表 */
 async function getList() {
@@ -82,4 +81,7 @@ async function handleDelete(id: number) {
     emit('success')
   } catch {}
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>

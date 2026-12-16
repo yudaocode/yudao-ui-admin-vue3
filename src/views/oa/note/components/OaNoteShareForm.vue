@@ -47,7 +47,6 @@ async function open(id: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 保存共享设置 */
 async function submitForm() {
@@ -63,4 +62,7 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

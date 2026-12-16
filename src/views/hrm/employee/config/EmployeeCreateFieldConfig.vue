@@ -84,8 +84,8 @@ function getVisibleFields(field: 'activeVisible' | 'pendingEntryVisible') {
   return list.value.map((item) => ({ name: item.name, visible: item[field] }))
 }
 
-defineExpose({ submitForm }) // 提供 submitForm 方法，用于保存字段配置
-
 /** 初始化 */
 onMounted(getList)
+
+defineExpose({ submitForm })
 </script>

@@ -69,7 +69,6 @@ function open(row: OaSupplyIssueRespVO) {
   formData.value.id = row.id
   formData.value.quantity = (row.issuedQuantity || 0) - (row.returnedQuantity || 0)
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
@@ -103,4 +102,7 @@ function resetForm() {
   }
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

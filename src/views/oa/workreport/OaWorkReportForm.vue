@@ -248,7 +248,6 @@ async function open(type: string, id?: number, reportType: number = OA_WORK_REPO
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 保存工作汇报草稿 */
 const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
@@ -366,4 +365,7 @@ function createDefaultFormData(reportType: number = OA_WORK_REPORT_TYPE.DAILY): 
     remark: ''
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

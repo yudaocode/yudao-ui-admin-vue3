@@ -123,10 +123,12 @@ function open(
   // 2. 展示汇报明细
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 打开工作汇报详情 */
 function openReportDetail(id: number) {
   workReportFormRef.value?.open('detail', id)
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>

@@ -32,7 +32,6 @@ const open = (link = '') => {
     nextTick(() => handleGroupSelected(group.name))
   }
 }
-defineExpose({ open })
 
 // 处理 APP 链接选中
 const handleAppLinkSelected = (appLink: AppLink) => {
@@ -135,6 +134,9 @@ const handleProductCategorySelected = (id: number) => {
   // 重置 id
   detailSelectDialog.value.id = undefined
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

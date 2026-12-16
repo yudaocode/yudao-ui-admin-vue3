@@ -177,6 +177,12 @@ const addChart = (
 const updateChart = (id: string, chart: AjExcelChart) => requireHandle().updateChart(id, chart)
 const removeChart = (id: string) => requireHandle().removeChart(id)
 
+/** 卸载 */
+onBeforeUnmount(() => {
+  destroyed = true
+  destroy()
+})
+
 defineExpose({
   create,
   destroy,
@@ -191,12 +197,6 @@ defineExpose({
   addChart,
   updateChart,
   removeChart
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  destroyed = true
-  destroy()
 })
 </script>
 

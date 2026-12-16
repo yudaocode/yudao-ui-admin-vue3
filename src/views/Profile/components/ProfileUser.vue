@@ -74,12 +74,11 @@ watch(
   }
 )
 
-// 暴露刷新方法
+onMounted(getUserInfo)
+
 defineExpose({
   refresh: getUserInfo
 })
-
-onMounted(getUserInfo)
 </script>
 
 <style scoped>

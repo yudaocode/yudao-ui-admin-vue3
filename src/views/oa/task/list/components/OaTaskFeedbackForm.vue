@@ -77,7 +77,6 @@ async function open(task: OaTaskRespVO, mode: string) {
   await nextTick()
   formRef.value?.clearValidate()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交反馈 */
 async function submitForm() {
@@ -95,4 +94,7 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

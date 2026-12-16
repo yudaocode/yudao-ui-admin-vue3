@@ -128,7 +128,6 @@ function open(item?: OaVehicleApplyRespVO) {
   selectedItem.value = item
   getList()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询本人用车申请列表 */
 async function getList() {
@@ -166,4 +165,7 @@ function submitForm() {
   emit('selected', selectedItem.value)
   dialogVisible.value = false
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>

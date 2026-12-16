@@ -152,7 +152,6 @@ function validate() {
   }
   return true
 }
-defineExpose({ validate }) // 提供 validate 方法，用于校验表单
 
 /** 新增结果等级 */
 function addLevel() {
@@ -169,4 +168,6 @@ function removeLevel(index: number) {
     props.modelValue.filter((_, levelIndex) => levelIndex !== index)
   )
 }
+
+defineExpose({ validate })
 </script>

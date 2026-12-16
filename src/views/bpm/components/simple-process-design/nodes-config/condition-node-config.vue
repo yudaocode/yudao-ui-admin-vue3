@@ -88,8 +88,6 @@ const blurEvent = () => {
     getDefaultConditionNodeName(props.nodeIndex, currentNode.value?.conditionSetting?.defaultFlow)
 }
 
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
-
 // 关闭
 const closeDrawer = () => {
   settingVisible.value = false
@@ -139,6 +137,9 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
+
+/** 供父组件打开抽屉 */
+defineExpose({ open })
 </script>
 
 <template>

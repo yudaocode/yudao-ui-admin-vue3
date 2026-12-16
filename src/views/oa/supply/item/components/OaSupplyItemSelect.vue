@@ -61,7 +61,6 @@ function open() {
   queryParams.name = ''
   handleQuery()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询可选物品 */
 async function getList() {
@@ -86,4 +85,7 @@ function handleSelect(item: OaSupplyItemRespVO) {
   emit('select', item)
   dialogVisible.value = false
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>

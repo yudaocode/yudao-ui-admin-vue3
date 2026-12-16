@@ -221,7 +221,6 @@ async function open(type: string, id?: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success'])
 /** 保存草稿，提交审批由列表单独操作 */
@@ -284,4 +283,7 @@ async function handleTemplateChange() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

@@ -184,7 +184,6 @@ async function open() {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -259,4 +258,7 @@ async function submitForm() {
     loading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

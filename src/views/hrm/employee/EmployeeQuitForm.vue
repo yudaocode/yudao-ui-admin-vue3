@@ -192,7 +192,6 @@ async function open(row: HrmEmployeeRespVO) {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 
@@ -230,4 +229,7 @@ function resetForm(employeeId?: number) {
   }
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

@@ -205,5 +205,7 @@ async function open(roomId: number, roomName: string) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>

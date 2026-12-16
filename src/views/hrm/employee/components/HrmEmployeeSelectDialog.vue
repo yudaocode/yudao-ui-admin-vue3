@@ -314,7 +314,8 @@ function resetQueryParams() {
   queryParams.entryStatus = props.entryStatus
 }
 
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <style lang="scss" scoped>

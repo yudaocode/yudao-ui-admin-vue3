@@ -66,10 +66,12 @@ async function getQuitInfo() {
     loading.value = false
   }
 }
-defineExpose({ getQuitInfo }) // 提供 getQuitInfo 方法，用于离职信息变更后刷新
 
 /** 初始化 */
 onMounted(getQuitInfo)
+
+/** 离职信息变更后刷新 */
+defineExpose({ getQuitInfo })
 </script>
 
 <style scoped>

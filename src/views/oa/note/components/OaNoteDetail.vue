@@ -61,7 +61,9 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>
 
 <style scoped lang="scss">

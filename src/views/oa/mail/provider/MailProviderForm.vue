@@ -111,7 +111,6 @@ async function open(type: string, id?: number) {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 切换连接加密方式 */
 function handleSecurityChange(protocol: string, sslEnable: boolean) {
@@ -164,4 +163,7 @@ function resetForm() {
   }
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

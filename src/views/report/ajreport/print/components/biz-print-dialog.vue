@@ -71,8 +71,6 @@ const open = (data: Record<string, any> | Record<string, any>[], code: string) =
   handlePreview()
 }
 
-defineExpose({ open })
-
 /** 预览模板 */
 const handlePreview = async () => {
   const code = templateCode.value
@@ -154,6 +152,9 @@ const reset = () => {
   templateCode.value = ''
   clearPreview()
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

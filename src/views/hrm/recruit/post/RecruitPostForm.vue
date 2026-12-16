@@ -413,7 +413,6 @@ async function open(type: string, id?: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 切换薪资面议 */
 function handleSalaryNegotiableChange() {
@@ -493,4 +492,7 @@ function resetForm() {
   }
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

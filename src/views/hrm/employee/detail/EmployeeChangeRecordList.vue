@@ -64,7 +64,6 @@ async function getList() {
     loading.value = false
   }
 }
-defineExpose({ getList }) // 提供 getList 方法，用于外部异动成功后刷新列表
 
 const formRef = ref<InstanceType<typeof EmployeeTransferForm>>() // 表单 Ref
 
@@ -82,4 +81,7 @@ async function handleSuccess() {
 
 /** 初始化 */
 onMounted(getList)
+
+/** 外部异动成功后刷新列表 */
+defineExpose({ getList })
 </script>

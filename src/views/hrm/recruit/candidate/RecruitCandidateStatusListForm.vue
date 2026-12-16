@@ -91,7 +91,6 @@ function open(ids: number[], status: HrmRecruitCandidateStatusValue) {
   resetForm()
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{
   success: []
@@ -125,4 +124,7 @@ function resetForm() {
   formData.status = undefined
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

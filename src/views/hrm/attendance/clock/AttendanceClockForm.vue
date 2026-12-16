@@ -147,7 +147,6 @@ async function open(type: string, id?: number) {
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success'])
 
@@ -290,4 +289,7 @@ const shiftTimeTip = computed(() => {
     'HH:mm'
   )}；上班可打卡 ${clockInRange}；下班可打卡 ${clockOutRange}`
 })
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

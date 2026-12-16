@@ -223,8 +223,8 @@ async function getList() {
   }
 }
 
-defineExpose({ getList }) // 提供 getList 方法，用于刷新列表
-
 /** 初始化 */
 onMounted(getList)
+
+defineExpose({ getList })
 </script>

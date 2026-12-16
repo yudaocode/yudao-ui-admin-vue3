@@ -47,7 +47,6 @@ const open = (type: string) => {
   getList()
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询列表 */
 const getList = async () => {
@@ -68,4 +67,7 @@ const select = async (row: BpmProcessExpressionRespVO) => {
   // 发送操作成功的事件
   emit('select', row)
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>

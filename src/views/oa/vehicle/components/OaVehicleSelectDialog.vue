@@ -145,7 +145,6 @@ function open(item?: OaVehicleRespVO) {
   selectedItem.value = item
   getList()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询用车申请可选车辆 */
 async function getList() {
@@ -182,4 +181,7 @@ function submitForm() {
   emit('selected', selectedItem.value)
   dialogVisible.value = false
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>

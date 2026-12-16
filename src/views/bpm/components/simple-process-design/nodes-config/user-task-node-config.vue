@@ -375,8 +375,6 @@ const showUserTaskNodeConfig = (node: SimpleFlowNode) => {
   configForm.value.skipExpression = node?.skipExpression ?? ''
 }
 
-defineExpose({ openDrawer, showUserTaskNodeConfig }) // 暴露方法给父组件
-
 /** 操作按钮设置 */
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
@@ -550,6 +548,8 @@ function traverseNodeWithConcurrent(
   // 子节点：分支节点的子节点，在分支聚合之后执行，与分支节点自身一致
   traverseNodeWithConcurrent(node.childNode, concurrent, callback)
 }
+
+defineExpose({ openDrawer, showUserTaskNodeConfig })
 </script>
 
 <template>

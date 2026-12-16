@@ -217,5 +217,7 @@ async function open(
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
+
+/** 供父组件打开详情抽屉 */
+defineExpose({ open })
 </script>

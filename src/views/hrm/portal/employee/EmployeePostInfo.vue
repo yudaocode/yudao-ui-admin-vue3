@@ -104,8 +104,8 @@ async function getQuitInfo() {
   }
 }
 
-defineExpose({ getQuitInfo }) // 提供 getQuitInfo 方法，用于刷新离职信息
-
 /** 初始化 */
 onMounted(getQuitInfo)
+
+defineExpose({ getQuitInfo })
 </script>

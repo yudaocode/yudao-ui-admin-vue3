@@ -171,7 +171,6 @@ function open(shift?: HrmAttendanceShift) {
     formData.value = { ...shift, weeks: [...shift.weeks] }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits<{ confirm: [shift: HrmAttendanceShift] }>() // 定义组件事件
 
@@ -213,4 +212,7 @@ function createDefaultShift(): HrmAttendanceShift {
     excludeRestTime: false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

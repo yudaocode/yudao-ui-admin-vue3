@@ -22,7 +22,9 @@ const formRef = ref<InstanceType<typeof EmployeePositionChangeForm>>() // 表单
 function open(employee: HrmEmployeeRespVO) {
   formRef.value?.open(employee)
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

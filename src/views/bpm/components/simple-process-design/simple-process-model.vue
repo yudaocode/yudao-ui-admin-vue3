@@ -155,10 +155,6 @@ const getCurrentFlowData = async () => {
   }
 }
 
-defineExpose({
-  getCurrentFlowData
-})
-
 /** 导出 JSON */
 const exportJson = () => {
   download.json(new Blob([JSON.stringify(processNodeTree.value)]), 'model.json')
@@ -195,6 +191,10 @@ const importLocalFile = () => {
 onMounted(() => {
   initialX.value = currentX.value
   initialY.value = currentY.value
+})
+
+defineExpose({
+  getCurrentFlowData
 })
 </script>
 

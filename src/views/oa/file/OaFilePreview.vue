@@ -66,7 +66,6 @@ async function open(row: OaFileNodeRespVO) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 下载当前文件 */
 async function handleDownload() {
@@ -78,4 +77,7 @@ async function handleDownload() {
   }
   window.open(data.url, '_blank', 'noopener,noreferrer')
 }
+
+/** 供父组件打开预览弹窗 */
+defineExpose({ open })
 </script>

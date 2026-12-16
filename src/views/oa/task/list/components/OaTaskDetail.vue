@@ -145,7 +145,6 @@ async function open(id: number, mode: string) {
   task.value = undefined
   await getTask(id)
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询任务详情 */
 async function getTask(id: number) {
@@ -168,6 +167,9 @@ async function handleFeedbackSuccess() {
   emit('success')
   if (task.value?.id) await getTask(task.value.id)
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>
 
 <style scoped>

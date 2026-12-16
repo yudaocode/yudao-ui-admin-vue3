@@ -92,7 +92,6 @@ async function open(assessmentId: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开组件
 
 const emit = defineEmits(['success']) // 定义组件事件
 
@@ -132,4 +131,7 @@ function resetForm() {
   completedReviewStages.value = []
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

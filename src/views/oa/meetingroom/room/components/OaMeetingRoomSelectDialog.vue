@@ -121,7 +121,6 @@ function open(roomId?: number) {
   total.value = 0
   resetQuery()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 查询列表 */
 async function getList() {
@@ -174,4 +173,7 @@ function submitForm() {
   emit('select', room)
   dialogVisible.value = false
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
