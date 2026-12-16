@@ -46,20 +46,23 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <!-- 新增：主按钮进入编排台；悬停箭头可选「智能创建」，生成草稿后带着草稿进入编排台 -->
+        <!-- 新增：主按钮新建本地 ReAct 并进入编排台；悬停箭头可选「智能创建」（本地 ReAct，生成草稿后带着草稿进入编排台）或「远端 A2A」 -->
         <el-dropdown
           split-button
           type="primary"
           :button-props="{ plain: true }"
           class="mx-12px"
           @click="openForm('create')"
-          @command="openDraftForm"
+          @command="handleCreateCommand"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="draft">
                 <Icon icon="ep:magic-stick" class="mr-5px" /> 智能创建
+              </el-dropdown-item>
+              <el-dropdown-item command="a2a">
+                <Icon icon="ep:connection" class="mr-5px" /> 远端 A2A
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -145,6 +148,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import { AgentApi, Agent, AgentDraft } from '@/api/ai1/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
+import { AiAgentModeEnum } from '@/views/ai1/utils/constants'
 import AgentDraftForm from '../AgentDraftForm.vue'
 
 /** Agent 配置：个人可新建、编辑、删除、对话；公开 Agent 在独立的「Agent 市场」浏览 */
@@ -197,6 +201,15 @@ const openForm = (type: string, id?: number) => {
   } else {
     router.push({ name: 'AiAgentDesign', params: { id } })
   }
+}
+
+/** 新增下拉菜单：智能创建；远端 A2A 经路由 query 的 agentMode 进入编排台 */
+const handleCreateCommand = (command: string) => {
+  if (command === 'a2a') {
+    router.push({ name: 'AiAgentDesignCreate', query: { agentMode: String(AiAgentModeEnum.A2A) } })
+    return
+  }
+  openDraftForm()
 }
 
 /** 智能创建操作 */

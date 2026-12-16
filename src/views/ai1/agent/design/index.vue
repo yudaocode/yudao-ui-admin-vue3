@@ -1,5 +1,5 @@
-<!-- AI Agent 编排台：新增、修改【我的】Agent。左栏是基础信息、模型与对话设定，右栏是资源挂载与架构图；运行控制等在「高级设置」里。
-     智能体类型为「远端 A2A」时，右栏换成 A2A 连接配置，本地的模型、系统指令、资源挂载与高级设置不生效 -->
+<!-- AI Agent 编排台：新增、修改【我的】Agent。左栏是基础信息、模型与对话设定，右栏是能力配置与能力预览；运行控制等在「高级设置」里。
+     智能体类型为「远端 A2A」时，右栏换成 A2A 连接配置，本地的模型、系统指令、能力配置与高级设置不生效 -->
 <!-- TODO @AI：是不是还是叫 form 更合理噢？ -->
 <template>
   <ContentWrap v-loading="formLoading">
@@ -17,22 +17,7 @@
       <el-tag size="small" round>v{{ formData.version || '1.0.0' }}</el-tag>
       <div class="flex-1"></div>
       <span class="flex-shrink-0 text-14px text-[var(--el-text-color-regular)]">智能体类型</span>
-      <el-tooltip content="创建后不可修改类型" placement="bottom">
-        <el-radio-group
-          v-model="formData.agentMode"
-          :disabled="!creating"
-          aria-label="智能体类型"
-          class="flex-shrink-0"
-        >
-          <el-radio-button
-            v-for="dict in getIntDictOptions(DICT_TYPE.AI_AGENT_MODE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio-button>
-        </el-radio-group>
-      </el-tooltip>
+      <dict-tag :type="DICT_TYPE.AI_AGENT_MODE" :value="formData.agentMode" class="flex-shrink-0" />
       <el-button :disabled="a2a" @click="openAdvanced">
         <Icon icon="ep:setting" class="mr-5px" /> 高级设置
       </el-button>
@@ -44,10 +29,10 @@
       </el-button>
     </div>
 
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
-      <el-row :gutter="24">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px" class="px-12px">
+      <el-row>
         <!-- 左栏：基础信息、模型、对话设定 -->
-        <el-col :lg="12" :span="24">
+        <el-col :lg="12" :span="24" class="min-[1200px]:pr-24px">
           <div class="mb-12px text-16px font-bold">基础信息</div>
           <el-row>
             <el-col :span="16">
@@ -96,12 +81,17 @@
             type="warning"
             :closable="false"
             show-icon
-            class="!mt-20px"
+            class="!mb-18px"
             title="远端 A2A 智能体由对方运行"
-            description="本地的模型、系统指令、资源挂载与高级设置不生效，欢迎语、预设问题仍然在对话页展示。"
+            description="本地的模型、系统指令、能力配置与高级设置不生效，欢迎语、预设问题仍然在对话页展示。"
           />
 
-          <div v-if="!a2a" class="mb-12px mt-20px text-16px font-bold">模型</div>
+          <div
+            v-if="!a2a"
+            class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
+          >
+            模型
+          </div>
           <el-row v-if="!a2a">
             <el-col :span="12">
               <el-form-item label="供应商" prop="providerId">
@@ -149,7 +139,11 @@
             </el-col>
           </el-row>
 
-          <div class="mb-12px mt-20px text-16px font-bold">对话设定</div>
+          <div
+            class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
+          >
+            对话设定
+          </div>
           <el-form-item v-if="!a2a" label="系统指令" prop="systemPrompt">
             <div class="w-1/1">
               <div class="mb-6px flex items-center justify-end gap-4px">
@@ -228,11 +222,15 @@
           </el-form-item>
         </el-col>
 
-        <!-- 右栏：资源挂载、架构；远端 A2A 时是连接配置 -->
-        <el-col :lg="12" :span="24">
+        <!-- 右栏：能力配置、能力预览；远端 A2A 时是连接配置 -->
+        <el-col
+          :lg="12"
+          :span="24"
+          class="max-[1199.98px]:border-t max-[1199.98px]:border-t-[var(--el-border-color-lighter)] max-[1199.98px]:border-t-solid max-[1199.98px]:pt-18px min-[1200px]:border-l min-[1200px]:border-l-[var(--el-border-color-lighter)] min-[1200px]:border-l-solid min-[1200px]:pl-24px"
+        >
           <AgentA2aConfig v-if="a2a && formData.a2aConfig" v-model="formData.a2aConfig" />
           <el-tabs v-else v-model="activeTab">
-            <el-tab-pane label="资源挂载" name="resource">
+            <el-tab-pane label="能力配置" name="capability">
               <div class="grid grid-cols-1 gap-12px xl:grid-cols-2">
                 <AgentResourceCard
                   v-model:enabled="formData.toolEnabled"
@@ -333,7 +331,11 @@
                 </AgentResourceCard>
               </div>
 
-              <div class="mb-12px mt-20px text-16px font-bold">其他能力</div>
+              <div
+                class="mb-12px mt-18px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
+              >
+                其他能力
+              </div>
               <div class="grid grid-cols-1 gap-12px xl:grid-cols-2">
                 <AgentResourceCard
                   v-model:enabled="formData.webSearchEnabled"
@@ -362,7 +364,7 @@
                 </AgentResourceCard>
               </div>
             </el-tab-pane>
-            <el-tab-pane label="架构" name="architecture" lazy>
+            <el-tab-pane label="能力预览" name="architecture" lazy>
               <AgentArchitecture ref="architectureRef" :agent="formData" />
             </el-tab-pane>
           </el-tabs>
@@ -409,6 +411,22 @@ const router = useRouter() // 路由
 const { delView } = useTagsViewStore() // 视图操作
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+/** 是否新增：新增、修改是两个路由，修改的路由带编号 */
+const creating = computed(() => !route.params.id)
+/** 新增时的智能体类型：由列表页经路由 query 的 agentMode 指定，刷新后保留；缺省为本地 ReAct。修改时以后端为准 */
+const createAgentMode =
+  creating.value && Number(route.query.agentMode) === AiAgentModeEnum.A2A
+    ? AiAgentModeEnum.A2A
+    : AiAgentModeEnum.LOCAL
+/** 空的 A2A 连接配置 */
+const createA2aConfig = (): AgentA2aConfigVO => ({
+  type: AiA2aTypeEnum.WELLKNOWN,
+  agentName: undefined,
+  baseUrl: undefined,
+  relativeCardPath: undefined,
+  authHeaders: {},
+  nacosProperties: {}
+})
 const createFormData = (): Partial<Agent> => ({
   id: undefined,
   name: undefined,
@@ -450,8 +468,8 @@ const createFormData = (): Partial<Agent> => ({
   askQuestionEnabled: true,
   compactionEnabled: true,
   compactionConfig: undefined,
-  agentMode: AiAgentModeEnum.LOCAL,
-  a2aConfig: undefined
+  agentMode: createAgentMode,
+  a2aConfig: createAgentMode === AiAgentModeEnum.A2A ? createA2aConfig() : undefined
 })
 const formData = ref<Partial<Agent>>(createFormData())
 const formRules = reactive({
@@ -470,31 +488,12 @@ const formRules = reactive({
   ]
 })
 const formRef = ref() // 表单 Ref
-/** 是否为远端 A2A：切到远端 A2A 时补一份空的连接配置 */
+/** 是否为远端 A2A：新增时由路由 query 决定，修改时以后端返回为准，页面内不可切换 */
 const a2a = computed(() => formData.value.agentMode === AiAgentModeEnum.A2A)
-watch(
-  a2a,
-  (value) => {
-    if (value && !formData.value.a2aConfig) {
-      formData.value.a2aConfig = {
-        type: AiA2aTypeEnum.WELLKNOWN,
-        agentName: undefined,
-        baseUrl: undefined,
-        relativeCardPath: undefined,
-        authHeaders: {},
-        nacosProperties: {}
-      }
-    }
-  },
-  { immediate: true }
-)
 /** 是否可以去对话：停用的 Agent 不能发起对话 */
 const chatable = computed(
   () => formData.value.status === undefined || formData.value.status === CommonStatusEnum.ENABLE
 )
-
-/** 是否新增：新增、修改是两个路由，修改的路由带编号 */
-const creating = computed(() => !route.params.id)
 
 /** 加载表单：新增时回填智能创建的草稿（经路由 state 传入）；修改时读取 Agent */
 const getDetail = async () => {
@@ -519,10 +518,13 @@ const getDetail = async () => {
       message.error('Agent 不存在或无权查看')
       return handleBack()
     }
+    const agentMode = data.agentMode ?? AiAgentModeEnum.LOCAL
     formData.value = {
       ...data,
       presetQuestions: data.presetQuestions ?? [],
-      agentMode: data.agentMode ?? AiAgentModeEnum.LOCAL
+      agentMode,
+      a2aConfig:
+        agentMode === AiAgentModeEnum.A2A ? (data.a2aConfig ?? createA2aConfig()) : data.a2aConfig
     }
   } finally {
     formLoading.value = false
@@ -591,8 +593,8 @@ const handleAdvancedConfirm = (data: Partial<Agent>) => {
   Object.assign(formData.value, data)
 }
 
-/** 右栏的页签；切到架构图时重新适应画布 */
-const activeTab = ref('resource')
+/** 右栏的页签；切到能力预览时重新适应画布 */
+const activeTab = ref('capability')
 const architectureRef = ref()
 watch(activeTab, async (tab) => {
   if (tab === 'architecture') {

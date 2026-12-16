@@ -48,7 +48,7 @@
           filterable
           clearable
           placeholder="请选择工具"
-          no-data-text="请先在「资源挂载」里开启并选择工具"
+          no-data-text="请先在「能力配置」里开启并选择工具"
           class="!w-1/1"
         >
           <el-option
@@ -65,7 +65,11 @@
         </el-select>
       </el-form-item>
 
-      <div class="mb-12px mt-20px text-16px font-bold">内置能力</div>
+      <div
+        class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
+      >
+        内置能力
+      </div>
       <el-form-item prop="taskEnabled">
         <template #label>
           <Tooltip
@@ -114,7 +118,11 @@
         </div>
       </template>
 
-      <div class="mb-12px mt-20px text-16px font-bold">Hook</div>
+      <div
+        class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
+      >
+        Hook
+      </div>
       <el-form-item prop="hookIds">
         <template #label>
           <Tooltip
@@ -130,7 +138,11 @@
         />
       </el-form-item>
 
-      <div class="mb-12px mt-20px text-16px font-bold">敏感词</div>
+      <div
+        class="mb-12px border-t border-t-[var(--el-border-color-lighter)] border-t-solid pt-18px text-16px font-bold"
+      >
+        敏感词
+      </div>
       <el-form-item label="敏感词过滤" prop="sensitiveWordConfigId">
         <div class="w-1/1 flex items-center gap-12px">
           <el-switch
