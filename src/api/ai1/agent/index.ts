@@ -48,7 +48,7 @@ export interface Agent {
   compactionEnabled?: boolean // 是否启用上下文压缩
   compactionConfig?: AgentCompactionConfig // 上下文压缩参数，为空或缺省的项沿用全局配置
   agentMode?: number // Agent 类型，参见 AiAgentModeEnum 枚举
-  a2aConfig?: AgentA2aConfig // 远端 A2A 的连接配置；只在详情里返回给创建者、拥有更新权限的用户
+  a2aConfig?: AgentA2aConfig // 远端 A2A 的连接配置；只在详情里返回给创建者
   status?: number // 状态
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
