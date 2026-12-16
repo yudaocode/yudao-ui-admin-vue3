@@ -15,17 +15,14 @@
           show-word-limit
         />
       </el-form-item>
-      <!-- TODO @AI：字典噢； -->
       <el-form-item label="分类" prop="category">
-        <el-select
-          v-model="formData.category"
-          filterable
-          allow-create
-          default-first-option
-          placeholder="请选择分类，或输入新的分类后回车"
-          class="!w-1/1"
-        >
-          <el-option v-for="item in categoryList" :key="item" :label="item" :value="item" />
+        <el-select v-model="formData.category" placeholder="请选择分类" class="!w-1/1">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="描述" prop="description">
@@ -55,10 +52,11 @@
             placeholder="输入后回车，支持粘贴多行（每行一个）"
             no-data-text="输入敏感词后回车"
             class="!w-1/1"
+            @change="handleWordsChange"
           />
         </div>
         <div class="text-12px text-[var(--el-text-color-secondary)]">
-          共 {{ formData.words.length }} 个；匹配时不区分大小写，按原文逐字比较
+          共 {{ formData.words?.length ?? 0 }} 个；匹配时忽略大小写、全半角和繁简体
         </div>
       </el-form-item>
       <el-form-item label="命中动作" prop="action">
@@ -80,7 +78,7 @@
         label="替换文本"
         prop="replacement"
       >
-        <el-input v-model="formData.replacement" placeholder="为空时默认 ***" maxlength="64" />
+        <el-input v-model="formData.replacement" placeholder="请输入替换文本" maxlength="64" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="formData.status">
@@ -103,15 +101,12 @@
 <script setup lang="ts">
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
-import { SensitiveWordConfigApi, SensitiveWordConfig } from '@/api/ai1/safety'
+import { SensitiveWordConfigApi } from '@/api/ai1/safety'
+import type { SensitiveWordConfig } from '@/api/ai1/safety'
 import { AiSensitiveWordActionEnum } from '@/views/ai1/utils/constants'
 
 /** AI 敏感词配置表单 */
 defineOptions({ name: 'AiSensitiveWordConfigForm' })
-
-defineProps<{
-  categoryList: string[] // 已有的分类
-}>()
 
 const WORD_MAX_COUNT = 5000 // 敏感词的数量上限，与后端一致
 const WORD_MAX_LENGTH = 64 // 单个敏感词的最大长度，与后端一致
@@ -123,9 +118,9 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const createFormData = (): SensitiveWordConfig => ({
+const createFormData = (): Partial<SensitiveWordConfig> => ({
   id: undefined,
-  category: '',
+  category: undefined,
   name: '',
   description: undefined,
   words: [],
@@ -133,28 +128,25 @@ const createFormData = (): SensitiveWordConfig => ({
   replacement: '***',
   status: CommonStatusEnum.ENABLE
 })
-const formData = ref<SensitiveWordConfig>(createFormData())
+const formData = ref<Partial<SensitiveWordConfig>>(createFormData())
 const formRules = reactive({
-  name: [{ required: true, message: '配置名称不能为空', trigger: 'blur' }],
-  category: [
-    { required: true, message: '分类不能为空', trigger: 'change' },
-    { max: 64, message: '分类长度不能超过 64 个字符', trigger: 'change' }
-  ],
+  name: [{ required: true, whitespace: true, message: '配置名称不能为空', trigger: 'blur' }],
+  category: [{ required: true, message: '分类不能为空', trigger: 'change' }],
   words: [
     { required: true, type: 'array', message: '敏感词不能为空', trigger: 'change' },
     {
-      validator: (_rule: any, value: string[], callback: any) => {
-        const invalid = value.find((word) => !word.trim() || word.trim().length > WORD_MAX_LENGTH)
-        if (invalid !== undefined) {
-          callback(new Error(`敏感词不能为空，每个不超过 ${WORD_MAX_LENGTH} 个字符：${invalid}`))
-        } else {
-          callback()
-        }
+      type: 'array',
+      defaultField: {
+        type: 'string',
+        whitespace: true,
+        max: WORD_MAX_LENGTH,
+        message: `敏感词不能为空，每个不超过 ${WORD_MAX_LENGTH} 个字符`
       },
       trigger: 'change'
     }
   ],
   action: [{ required: true, message: '命中动作不能为空', trigger: 'change' }],
+  replacement: [{ required: true, whitespace: true, message: '替换文本不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref() // 表单 Ref
@@ -171,6 +163,11 @@ const actionTip = computed(() => {
   }
 })
 
+/** 输入敏感词：去除重复的词 */
+const handleWordsChange = (words: string[]) => {
+  formData.value.words = Array.from(new Set(words))
+}
+
 /** 粘贴多行文本：每行一个敏感词，合并进已有的敏感词并去重；单行文本按输入框的默认行为处理 */
 const handleWordsPaste = (event: ClipboardEvent) => {
   const text = event.clipboardData?.getData('text') ?? ''
@@ -179,11 +176,8 @@ const handleWordsPaste = (event: ClipboardEvent) => {
   }
   event.preventDefault()
   event.stopPropagation()
-  const words = text
-    .split(/[\r\n]+/)
-    .map((word) => word.trim())
-    .filter((word) => word)
-  const merged = Array.from(new Set([...formData.value.words, ...words]))
+  const words = text.split(/[\r\n]+/).filter((word) => word)
+  const merged = Array.from(new Set([...(formData.value.words ?? []), ...words]))
   if (merged.length > WORD_MAX_COUNT) {
     message.warning(`敏感词不能超过 ${WORD_MAX_COUNT} 个，超出的部分没有加入`)
   }
@@ -217,8 +211,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    // TODO @AI：是不是不用 ...formData.value；参考下 agents md 噢；
-    const data = { ...formData.value }
+    const data = formData.value as SensitiveWordConfig
     if (formType.value === 'create') {
       await SensitiveWordConfigApi.createSensitiveWordConfig(data)
       message.success(t('common.createSuccess'))

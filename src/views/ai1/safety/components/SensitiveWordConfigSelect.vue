@@ -8,18 +8,20 @@
     filterable
   >
     <el-option v-for="item in list" :key="item.id" :label="item.name" :value="item.id!">
-      <span class="float-left">{{ item.name }}</span>
-      <dict-tag
-        class="float-right mt-5px"
-        :type="DICT_TYPE.AI_SENSITIVE_WORD_ACTION"
-        :value="item.action"
-      />
+      <div class="flex items-center justify-between gap-8px">
+        <span class="truncate">{{ item.name }}</span>
+        <div class="flex shrink-0 gap-4px">
+          <dict-tag :type="DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY" :value="item.category" />
+          <dict-tag :type="DICT_TYPE.AI_SENSITIVE_WORD_ACTION" :value="item.action" />
+        </div>
+      </div>
     </el-option>
   </el-select>
 </template>
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/dict'
-import { SensitiveWordConfigApi, SensitiveWordConfig } from '@/api/ai1/safety'
+import { SensitiveWordConfigApi } from '@/api/ai1/safety'
+import type { SensitiveWordConfig } from '@/api/ai1/safety'
 
 /** AI 敏感词配置选择器：只列出已开启的配置 */
 defineOptions({ name: 'AiSensitiveWordConfigSelect', inheritAttrs: false })
@@ -37,7 +39,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<Pick<SensitiveWordConfig, 'id' | 'name' | 'action'>[]>([]) // 敏感词配置列表
+const list = ref<SensitiveWordConfig[]>([]) // 已开启的敏感词配置，不含敏感词
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)

@@ -23,10 +23,14 @@
           v-model="queryParams.category"
           placeholder="请选择分类"
           clearable
-          filterable
           class="!w-240px"
         >
-          <el-option v-for="item in categoryList" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="状态" prop="status">
@@ -56,14 +60,6 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <!-- TODO @AI：我们项目里，不写这种噢，看看怎么简化掉； -->
-    <el-alert
-      class="!mb-15px"
-      type="info"
-      :closable="false"
-      show-icon
-      title="Agent 开启「敏感词过滤」后选用其中一套配置：用户的提问命中敏感词时，按配置的命中动作处理；模型的回复不做匹配，阻断、替换两种动作通过系统指令约束模型。"
-    />
     <el-table
       row-key="id"
       v-loading="loading"
@@ -84,7 +80,7 @@
       </el-table-column>
       <el-table-column label="分类" align="center" prop="category" min-width="120">
         <template #default="scope">
-          <el-tag type="info">{{ scope.row.category }}</el-tag>
+          <dict-tag :type="DICT_TYPE.AI_SENSITIVE_WORD_CATEGORY" :value="scope.row.category" />
         </template>
       </el-table-column>
       <el-table-column label="词条数" align="center" width="90">
@@ -133,7 +129,7 @@
           <el-button
             link
             type="danger"
-            @click="handleDelete(scope.row)"
+            @click="handleDelete(scope.row.id!)"
             v-hasPermi="['ai1:sensitive-word-config:delete']"
           >
             删除
@@ -151,7 +147,7 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <SensitiveWordConfigForm ref="formRef" :category-list="categoryList" @success="handleSuccess" />
+  <SensitiveWordConfigForm ref="formRef" @success="getList" />
 </template>
 
 <script setup lang="ts">
@@ -159,28 +155,28 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { checkPermi } from '@/utils/permission'
 import { CommonStatusEnum } from '@/utils/constants'
-import { SensitiveWordConfigApi, SensitiveWordConfig } from '@/api/ai1/safety'
+import { SensitiveWordConfigApi } from '@/api/ai1/safety'
+import type { SensitiveWordConfig, SensitiveWordConfigPageReqVO } from '@/api/ai1/safety'
 import { AiSensitiveWordActionEnum } from '@/views/ai1/utils/constants'
 import SensitiveWordConfigForm from './SensitiveWordConfigForm.vue'
 
 /** AI 内容安全：管理员维护敏感词配置，Agent 开启敏感词过滤后选用 */
 defineOptions({ name: 'AiSafety' })
 
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
+const message = useMessage()
+const { t } = useI18n()
 
-const loading = ref(true) // 列表的加载中
-const list = ref<SensitiveWordConfig[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
+const loading = ref(true)
+const list = ref<SensitiveWordConfig[]>([])
+const total = ref(0)
+const queryParams = reactive<SensitiveWordConfigPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  name: undefined as string | undefined,
-  category: undefined as string | undefined,
-  status: undefined as number | undefined
+  name: undefined,
+  category: undefined,
+  status: undefined
 })
-const queryFormRef = ref() // 搜索的表单
-const categoryList = ref<string[]>([]) // 全部分类：筛选、表单选择使用
+const queryFormRef = ref()
 
 /** 查询列表 */
 const getList = async () => {
@@ -192,11 +188,6 @@ const getList = async () => {
   } finally {
     loading.value = false
   }
-}
-
-/** 查询全部分类 */
-const getCategoryList = async () => {
-  categoryList.value = await SensitiveWordConfigApi.getSensitiveWordConfigCategoryList()
 }
 
 /** 搜索按钮操作 */
@@ -215,12 +206,6 @@ const resetQuery = () => {
 const formRef = ref()
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
-}
-
-/** 保存成功：刷新列表与分类 */
-const handleSuccess = () => {
-  getList()
-  getCategoryList()
 }
 
 /** 开启、停用：停用后 Agent 下拉不再显示，已选用的 Agent 不再过滤 */
@@ -242,20 +227,20 @@ const handleStatusChange = async (row: SensitiveWordConfig) => {
 }
 
 /** 删除按钮操作：仍被 Agent 选用时由后端拒绝 */
-// TODO @AI：参考 agents md 对齐下代码风格；
-const handleDelete = async (row: SensitiveWordConfig) => {
+const handleDelete = async (id: number) => {
   try {
+    // 删除的二次确认
     await message.delConfirm()
-    await SensitiveWordConfigApi.deleteSensitiveWordConfig(row.id!)
+    // 发起删除
+    await SensitiveWordConfigApi.deleteSensitiveWordConfig(id)
     message.success(t('common.delSuccess'))
-    handleSuccess()
+    // 刷新列表
+    await getList()
   } catch {}
 }
 
 /** 初始化 **/
 onMounted(() => {
   getList()
-  // TODO @AI：category 还是基于数字数据字典把；
-  getCategoryList()
 })
 </script>

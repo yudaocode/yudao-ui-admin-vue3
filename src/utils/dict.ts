@@ -401,6 +401,7 @@ export enum DICT_TYPE {
   AI_KNOWLEDGE_DOCUMENT_SOURCE = 'ai1_knowledge_document_source', // AI 知识库文档来源
   AI_SANDBOX_BACKEND_TYPE = 'ai1_sandbox_backend_type', // AI 沙箱执行后端
   AI_SANDBOX_INSTANCE_STATUS = 'ai1_sandbox_instance_status', // AI 沙箱实例状态
+  AI_SENSITIVE_WORD_CATEGORY = 'ai1_sensitive_word_category', // AI 敏感词配置分类
   AI_SENSITIVE_WORD_ACTION = 'ai1_sensitive_word_action', // AI 敏感词命中动作
   AI_CHANNEL_TYPE = 'ai1_channel_type', // AI 消息渠道类型
   AI_TOOL_CHOICE_STRATEGY = 'ai1_tool_choice_strategy', // AI 工具选择策略
