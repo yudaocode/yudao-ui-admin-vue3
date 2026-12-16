@@ -29,7 +29,7 @@ const trendLoading = ref(true)
 const exportLoading = ref(false)
 const summary = ref<DataComparisonRespVO<TradeSummaryRespVO>>() // 交易统计数据
 const trendSummary = ref<DataComparisonRespVO<TradeTrendSummaryRespVO>>() // 交易状况统计数据
-const shortcutDateRangePicker = ref()
+const shortcutDateRangePicker = ref<InstanceType<typeof ShortcutDateRangePicker>>()
 
 const lineChartOptions = reactive<EChartsOption>({
   dataset: {
@@ -90,6 +90,7 @@ async function getTradeTrendData() {
   trendLoading.value = true
   try {
     // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
+    if (!shortcutDateRangePicker.value) return
     const times = shortcutDateRangePicker.value.times
     if (DateUtil.isSameDay(times[0], times[1])) {
       // 前天
@@ -109,6 +110,7 @@ async function getTradeStatisticsSummary() {
 
 /** 查询交易状况数据统计 */
 async function loadTradeStatisticsAnalyse() {
+  if (!shortcutDateRangePicker.value) return
   const times = shortcutDateRangePicker.value.times
   trendSummary.value = await getTradeStatisticsAnalyse({ times })
 }
@@ -116,6 +118,7 @@ async function loadTradeStatisticsAnalyse() {
 /** 查询交易状况数据列表 */
 async function loadTradeStatisticsList() {
   // 查询数据
+  if (!shortcutDateRangePicker.value) return
   const times = shortcutDateRangePicker.value.times
   const list = await getTradeStatisticsList({ times })
   // 处理数据
@@ -137,6 +140,7 @@ async function handleExport() {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
+    if (!shortcutDateRangePicker.value) return
     const times = shortcutDateRangePicker.value.times
     const data = await exportTradeStatistics({ times })
     download.excel(data, '交易状况.xls')

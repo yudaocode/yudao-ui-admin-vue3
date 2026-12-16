@@ -10,6 +10,8 @@
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesDvSubjectPageReqVO, MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 
 import { getSubjectPage } from '@/api/mes/dv/subject'
@@ -38,7 +40,7 @@ const loading = ref(false)
 const list = ref<MesDvSubjectRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesDvSubjectRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesDvSubjectRespVO>() // 单选模式：选中行对象

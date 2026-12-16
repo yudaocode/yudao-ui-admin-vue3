@@ -22,7 +22,7 @@ const queryParams = reactive({
   durationType: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof DramaProjectPublicDetail>>()
 
 /** 查询列表 */
 async function handleRefresh() {
@@ -114,7 +114,7 @@ onMounted(handleRefresh)
           shadow="hover"
           :body-style="{ padding: '0' }"
           class="cursor-pointer"
-          @click="detailRef.open(item.id)"
+          @click="detailRef?.open(item.id)"
         >
           <div class="relative aspect-[3/4] overflow-hidden bg-black">
             <video

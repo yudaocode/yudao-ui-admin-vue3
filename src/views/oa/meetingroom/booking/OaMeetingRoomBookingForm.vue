@@ -49,7 +49,7 @@ const formRules = reactive<FormRules>({
   reminderType: [{ required: true, message: '提醒方式不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const roomSelectRef = ref()
+const roomSelectRef = ref<InstanceType<typeof OaMeetingRoomSelectDialog>>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -128,7 +128,7 @@ defineExpose({ open })
           placeholder="请选择会议室"
           readonly
           class="cursor-pointer"
-          @click="roomSelectRef.open(formData.roomId)"
+          @click="roomSelectRef?.open(formData.roomId)"
         >
           <template #suffix><Icon icon="ep:search" /></template>
         </el-input>

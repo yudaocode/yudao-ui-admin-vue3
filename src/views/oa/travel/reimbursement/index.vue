@@ -21,7 +21,7 @@ const router = useRouter()
 const loading = ref(false)
 const list = ref<OaTravelReimbursementRespVO[]>([])
 const total = ref(0)
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaTravelReimbursementForm>>()
 const detailRef = ref<InstanceType<typeof OaTravelReimbursementDetail>>()
 const queryParams = reactive({
   pageNo: 1,
@@ -65,7 +65,7 @@ function openDetail(id: number) {
 
 /** 修改当前单据 */
 function openUpdate(id: number) {
-  formRef.value.open('update', id)
+  formRef.value?.open('update', id)
 }
 
 /** 判断单据是否允许修改、提交及删除 */
@@ -198,7 +198,7 @@ onMounted(getList)
           v-hasPermi="['oa:travel-reimbursement:save']"
           type="primary"
           plain
-          @click="formRef.open('create')"
+          @click="formRef?.open('create')"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>

@@ -66,7 +66,7 @@ const rules = reactive<FormRules>({
 
 // ================= 商品选择相关 =================
 
-const spuSelectRef = ref() // 商品和属性选择 Ref
+const spuSelectRef = ref<InstanceType<typeof SpuSelect>>() // 商品和属性选择 Ref
 const spuAndSkuListRef = ref() // SKU 积分商城商品配置组件 Ref
 const ruleConfig: RuleConfig[] = [
   {
@@ -243,7 +243,7 @@ defineExpose({ open })
         <el-col :span="24">
           <el-form-item label="活动商品" prop="spuId">
             <!-- 先选择 -->
-            <el-button v-if="!isFormUpdate" :disabled="formLoading" @click="spuSelectRef.open()">
+            <el-button v-if="!isFormUpdate" :disabled="formLoading" @click="spuSelectRef?.open()">
               选择商品
             </el-button>
             <SpuAndSkuList

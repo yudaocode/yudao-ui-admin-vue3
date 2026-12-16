@@ -15,7 +15,7 @@ const list = ref<OaMeetingRoomRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总条数
 const selectedId = ref<number>() // 当前选中会议室
 const selectedRoom = ref<OaMeetingRoomRespVO>() // 已选会议室，翻页时保留
-const scheduleRef = ref() // 预定信息弹窗引用
+const scheduleRef = ref<InstanceType<typeof OaMeetingRoomScheduleDialog>>() // 预定信息弹窗引用
 const queryParams = reactive({
   name: '',
   location: '',
@@ -159,7 +159,7 @@ defineExpose({ open })
       <el-table-column label="负责人" prop="managerName" width="120" />
       <el-table-column label="操作" width="130">
         <template #default="{ row }">
-          <el-button link type="primary" @click.stop="scheduleRef.open(row.id, row.name)">
+          <el-button link type="primary" @click.stop="scheduleRef?.open(row.id, row.name)">
             查看预定信息
           </el-button>
         </template>

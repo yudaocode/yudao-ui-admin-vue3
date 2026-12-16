@@ -40,11 +40,11 @@ const message = useMessage()
 const { t } = useI18n()
 
 const formRef = ref<InstanceType<typeof StoryboardForm>>()
-const audioFormRef = ref()
+const audioFormRef = ref<InstanceType<typeof AudioForm>>()
 const planReviewRef = ref<InstanceType<typeof PlanReviewDialog>>()
 const frameBatchRef = ref<InstanceType<typeof FrameBatchForm>>()
-const musicRef = ref()
-const motionFormRef = ref()
+const musicRef = ref<InstanceType<typeof MusicDialog>>()
+const motionFormRef = ref<InstanceType<typeof MotionReferenceForm>>()
 const generatingDetail = ref('') // 生成中的镜头设计名称
 const chatModelId = ref<number>()
 const imageModels = ref<AiModelRespVO[]>([])
@@ -372,10 +372,10 @@ onMounted(async () => {
     <div class="mb-12px flex items-center">
       <span class="text-16px font-500">配乐与参考音频</span>
       <div class="flex-1"></div>
-      <el-button @click="musicRef.open()">
+      <el-button @click="musicRef?.open()">
         <Icon icon="ep:headset" class="mr-4px" /> AI 配乐
       </el-button>
-      <el-button @click="audioFormRef.open()">
+      <el-button @click="audioFormRef?.open()">
         <Icon icon="ep:plus" class="mr-4px" /> 新增音频
       </el-button>
     </div>
@@ -401,7 +401,7 @@ onMounted(async () => {
       <el-table-column label="起始偏移（秒）" prop="startOffset" width="120" align="center" />
       <el-table-column label="操作" width="120" align="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="audioFormRef.open(row)">编辑</el-button>
+          <el-button link type="primary" @click="audioFormRef?.open(row)">编辑</el-button>
           <el-button link type="danger" @click="handleDeleteAudio(row.id)">删除</el-button>
         </template>
       </el-table-column>
@@ -413,7 +413,7 @@ onMounted(async () => {
     <div class="mb-12px flex items-center">
       <span class="text-16px font-500">动作参考</span>
       <div class="flex-1"></div>
-      <el-button @click="motionFormRef.open()">
+      <el-button @click="motionFormRef?.open()">
         <Icon icon="ep:plus" class="mr-4px" /> 添加动作参考
       </el-button>
     </div>

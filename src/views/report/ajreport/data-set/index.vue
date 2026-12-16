@@ -67,17 +67,17 @@ function handleForm(id?: number, dataSetType?: string) {
 }
 
 /** 数据预览、复制操作 */
-const previewRef = ref()
-const copyFormRef = ref()
+const previewRef = ref<InstanceType<typeof DataSetPreview>>()
+const copyFormRef = ref<InstanceType<typeof DataSetCopyForm>>()
 
 /** 更多操作 */
 function handleCommand(command: string, row: AjDataSetRespVO) {
   switch (command) {
     case 'preview':
-      previewRef.value.open(row)
+      previewRef.value?.open(row)
       break
     case 'copy':
-      copyFormRef.value.open(row)
+      copyFormRef.value?.open(row)
       break
     case 'delete':
       handleDelete(row.id!)

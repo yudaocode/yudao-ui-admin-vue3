@@ -105,10 +105,11 @@ async function handleClose(done: (cancel?: boolean) => void) {
 
 /** 保存配置 */
 const fieldOptions = useFormFieldsAndStartUser() // 流程表单字段和发起人字段
-const conditionRef = ref()
+const conditionRef = ref<InstanceType<typeof Condition>>()
 async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单
+    if (!conditionRef.value) return false
     const valid = await conditionRef.value.validate()
     if (!valid) return false
     const showText = getConditionShowText(

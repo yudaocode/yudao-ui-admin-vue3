@@ -23,7 +23,7 @@ import { isKnowledgeDocumentProcessing, isKnowledgeDocumentUnfinished } from '@/
 
 import KnowledgeDocumentPreview from './modules/preview.vue'
 import KnowledgeDocumentImages from './modules/images.vue'
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TableInstance } from 'element-plus'
 
 defineOptions({ name: 'KnowledgeDocument' })
 
@@ -43,9 +43,9 @@ const queryParams = reactive({
   knowledgeId: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedIds = ref<number[]>([])
-const previewRef = ref()
+const previewRef = ref<InstanceType<typeof KnowledgeDocumentPreview>>()
 const imagesRef = ref<InstanceType<typeof KnowledgeDocumentImages>>()
 let pollingTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -122,7 +122,7 @@ function openImages(row: AiKnowledgeDocumentRespVO) {
 function handleCommand(command: string, row: AiKnowledgeDocumentRespVO) {
   switch (command) {
     case 'preview':
-      previewRef.value.open(row.id)
+      previewRef.value?.open(row.id)
       break
     case 'download':
       window.open(row.url, '_blank')

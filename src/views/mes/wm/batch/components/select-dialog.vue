@@ -9,6 +9,8 @@
     open(selectedIds?, itemId?) — 打开弹窗，可传入已选 ID 用于预选高亮，itemId 用于默认过滤物料
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesWmBatchPageReqVO, MesWmBatchRespVO } from '@/api/mes/wm/batch'
 
 import { getBatchPage } from '@/api/mes/wm/batch'
@@ -44,7 +46,7 @@ const loading = ref(false)
 const list = ref<MesWmBatchRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesWmBatchRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesWmBatchRespVO>() // 单选模式：选中行对象

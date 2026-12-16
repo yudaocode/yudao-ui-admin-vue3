@@ -36,7 +36,7 @@ const formRules = reactive({
   fileUrls: [{ type: 'array', required: true, message: '请上传报销附件', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const applySelectRef = ref()
+const applySelectRef = ref<InstanceType<typeof OaTravelApplySelect>>()
 
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) return undefined
@@ -156,7 +156,7 @@ defineExpose({ open })
               :model-value="formData.travelApplyNo"
               readonly
               placeholder="请选择出差申请单（可选）"
-              @click="applySelectRef.open(formData.travelApplyId)"
+              @click="applySelectRef?.open(formData.travelApplyId)"
             >
               <template #suffix><Icon icon="ep:search" /></template>
             </el-input>

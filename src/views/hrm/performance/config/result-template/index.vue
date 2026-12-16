@@ -21,7 +21,7 @@ const total = ref(0) // 列表总数
 const list = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 列表数据
 const checkedIds = ref<number[]>([]) // 选中的编号
 const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const formRef = ref() // 表单 Ref
+const formRef = ref<InstanceType<typeof PerformanceResultTemplateForm>>() // 表单 Ref
 const queryParams = reactive<HrmPerformanceResultTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -116,7 +116,7 @@ onMounted(getList)
         <el-button
           type="primary"
           plain
-          @click="formRef.open('create')"
+          @click="formRef?.open('create')"
           v-hasPermi="['hrm:performance:result-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -161,7 +161,7 @@ onMounted(getList)
           <el-button
             link
             type="primary"
-            @click="formRef.open('update', scope.row.id)"
+            @click="formRef?.open('update', scope.row.id)"
             v-hasPermi="['hrm:performance:result-template:update']"
           >
             编辑

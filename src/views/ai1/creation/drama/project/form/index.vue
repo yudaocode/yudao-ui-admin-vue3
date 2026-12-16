@@ -75,7 +75,7 @@ function handleStepChange(index: number) {
  * canvas=1 时直接打开画布（从空白画布新建的入口，刷新后保持）
  */
 const canvasVisible = ref(query.canvas === '1')
-const canvasRef = ref()
+const canvasRef = ref<InstanceType<typeof DramaCanvas>>()
 /** 能否离开画布：未打开画布时直接离开；确认进行中时（例如连续点击标签页）复用同一次确认，不重复弹出 */
 let leaving: Promise<boolean> | undefined
 function confirmLeaveCanvas(): Promise<boolean> {
@@ -83,7 +83,7 @@ function confirmLeaveCanvas(): Promise<boolean> {
     return Promise.resolve(true)
   }
   if (!leaving) {
-    leaving = (canvasRef.value.confirmLeave() as Promise<boolean>).finally(() => {
+    leaving = canvasRef.value.confirmLeave().finally(() => {
       leaving = undefined
     })
   }

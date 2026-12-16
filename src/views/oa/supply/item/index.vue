@@ -27,7 +27,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索表单
 const formRef = ref<InstanceType<typeof OaSupplyItemForm>>() // 物品表单
-const stockFormRef = ref() // 入库表单
+const stockFormRef = ref<InstanceType<typeof OaSupplyStockForm>>() // 入库表单
 
 /** 查询列表 */
 async function getList() {
@@ -235,7 +235,7 @@ onMounted(getList)
             v-hasPermi="['oa:supply-item:stock-in']"
             link
             type="primary"
-            @click="stockFormRef.open(row)"
+            @click="stockFormRef?.open(row)"
           >
             入库
           </el-button>

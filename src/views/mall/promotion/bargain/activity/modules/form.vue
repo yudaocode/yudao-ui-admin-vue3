@@ -78,7 +78,7 @@ const rules = reactive<FormRules>({
 
 // ================= 商品选择相关 =================
 
-const spuSelectRef = ref() // 商品和属性选择 Ref
+const spuSelectRef = ref<InstanceType<typeof SpuSelect>>() // 商品和属性选择 Ref
 const spuAndSkuListRef = ref() // SKU 砍价配置组件 Ref
 const spuList = ref<SpuExtension[]>([]) // 选择的 spu
 const spuPropertyList = ref<SpuProperty<SpuExtension>[]>([])
@@ -402,7 +402,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="24">
           <el-form-item label="砍价商品" prop="spuId">
-            <el-button :disabled="formLoading" @click="spuSelectRef.open()">选择商品</el-button>
+            <el-button :disabled="formLoading" @click="spuSelectRef?.open()">选择商品</el-button>
             <SpuAndSkuList
               ref="spuAndSkuListRef"
               :rule-config="ruleConfig"

@@ -50,10 +50,10 @@ const ruleConfig: RuleConfig[] = [
   }
 ] // sku 相关属性校验规则
 const formLoading = ref(false)
-const attributesAddFormRef = ref() // 添加商品属性表单
+const attributesAddFormRef = ref<InstanceType<typeof ProductPropertyAddForm>>() // 添加商品属性表单
 const formRef = ref<FormInstance>()
 const propertyList = ref<PropertyAndValues[]>([])
-const skuListRef = ref()
+const skuListRef = ref<InstanceType<typeof SkuList>>()
 const formData = reactive<Partial<ProductSpuSaveReqVO>>({
   specType: false, // 商品规格
   subCommissionType: false, // 分销类型
@@ -69,6 +69,7 @@ const rules = reactive({
 async function validate() {
   try {
     // 校验 sku
+    if (!skuListRef.value) throw new Error('SKU 列表未加载')
     skuListRef.value.validateSku()
     if (!formRef.value) throw new Error('库存价格表单未加载')
     await formRef.value.validate()
@@ -114,7 +115,7 @@ function onChangeSpec() {
 
 /** 按属性列表生成 SKU */
 function generateSkus(propertyList: any[]) {
-  skuListRef.value.generateTableData(propertyList)
+  skuListRef.value?.generateTableData(propertyList)
 }
 
 /** 将传进来的值赋值给 formData */
@@ -171,7 +172,7 @@ defineExpose({ validate })
       />
     </el-form-item>
     <el-form-item v-if="formData.specType" label="商品属性">
-      <el-button class="mb-10px mr-15px" @click="attributesAddFormRef.open">添加属性</el-button>
+      <el-button class="mb-10px mr-15px" @click="attributesAddFormRef?.open()">添加属性</el-button>
       <ProductAttributes
         :is-detail="isDetail"
         :property-list="propertyList"

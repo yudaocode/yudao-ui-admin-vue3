@@ -30,8 +30,8 @@ const tagsView = useTagsView()
 const route = useRoute()
 const message = useMessage()
 
-const basicInfoRef = ref()
-const formDesignRef = ref()
+const basicInfoRef = ref<InstanceType<typeof BasicInfo>>()
+const formDesignRef = ref<InstanceType<typeof FormDesign>>()
 const processDesignRef = ref()
 const extraSettingsRef = ref<InstanceType<typeof ExtraSettings>>()
 
@@ -346,8 +346,8 @@ onMounted(initData)
 /** 卸载 */
 onBeforeUnmount(() => {
   // 清理所有的引用
-  basicInfoRef.value = null
-  formDesignRef.value = null
+  basicInfoRef.value = undefined
+  formDesignRef.value = undefined
   processDesignRef.value = null
 })
 </script>

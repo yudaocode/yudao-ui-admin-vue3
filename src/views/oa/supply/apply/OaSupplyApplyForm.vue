@@ -23,7 +23,7 @@ const formRules = reactive({
   reason: [{ required: true, whitespace: true, message: '申请事由不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const itemSelectRef = ref()
+const itemSelectRef = ref<InstanceType<typeof OaSupplyItemSelect>>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {
@@ -193,7 +193,7 @@ defineExpose({ open })
       <!-- 领用明细 -->
       <div class="mb-3 flex items-center justify-between">
         <span class="font-bold">领用明细</span>
-        <el-button type="primary" plain @click="itemSelectRef.open()">
+        <el-button type="primary" plain @click="itemSelectRef?.open()">
           <Icon icon="ep:plus" /> 添加办公用品
         </el-button>
       </div>

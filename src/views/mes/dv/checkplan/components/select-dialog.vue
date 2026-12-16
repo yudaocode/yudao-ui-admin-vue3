@@ -9,6 +9,8 @@
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { getCheckPlanPage } from '@/api/mes/dv/check-plan'
@@ -50,7 +52,7 @@ const loading = ref(false)
 const list = ref<MesDvCheckPlanRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesDvCheckPlanRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesDvCheckPlanRespVO>() // 单选模式：选中行对象

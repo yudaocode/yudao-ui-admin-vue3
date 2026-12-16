@@ -27,7 +27,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaMeetingRoomForm>>()
-const scheduleRef = ref()
+const scheduleRef = ref<InstanceType<typeof OaMeetingRoomScheduleDialog>>()
 
 /** 查询列表 */
 async function getList() {
@@ -218,7 +218,7 @@ onMounted(getList)
             link
             type="primary"
             v-hasPermi="['oa:meeting-room:query', 'oa:meeting-room-booking:query']"
-            @click="scheduleRef.open(row.id, row.name)"
+            @click="scheduleRef?.open(row.id, row.name)"
           >
             预定信息
           </el-button>

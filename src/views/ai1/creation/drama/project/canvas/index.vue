@@ -71,7 +71,7 @@ const inspectorId = ref('')
 const inspectorNode = computed(() => doc.value.nodes.find((item) => item.id === inspectorId.value))
 const flowRef = ref<HTMLElement>()
 const directorVisible = ref(false) // 是否已打开过 3D 导演
-const directorRef = ref()
+const directorRef = ref<InstanceType<typeof DirectorStudio>>()
 const composeRef = ref<InstanceType<typeof ComposeForm>>()
 
 const imageModels = ref<AiModelRespVO[]>([])
@@ -590,7 +590,7 @@ async function handleOpenDirector(id: string) {
   // 首次打开时渲染并加载 3D 导演；加载完成后 ref 才指向组件
   directorVisible.value = true
   await until(() => !!directorRef.value).toBe(true)
-  directorRef.value.open(id, node.data.title, node.data.directorSourceId)
+  directorRef.value?.open(id, node.data.title, node.data.directorSourceId)
 }
 
 /** 导演工程保存后，摘要写入预演节点的说明 */

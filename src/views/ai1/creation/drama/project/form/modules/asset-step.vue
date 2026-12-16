@@ -37,9 +37,9 @@ const message = useMessage()
 const { t } = useI18n()
 
 const activeTab = ref('character')
-const characterDrawerRef = ref()
-const locationFormRef = ref()
-const propFormRef = ref()
+const characterDrawerRef = ref<InstanceType<typeof CharacterDrawer>>()
+const locationFormRef = ref<InstanceType<typeof LocationForm>>()
+const propFormRef = ref<InstanceType<typeof PropForm>>()
 
 // ========== 绘画模型、出图 ==========
 
@@ -187,7 +187,7 @@ onMounted(async () => {
     <el-tabs v-model="activeTab">
       <!-- 角色 -->
       <el-tab-pane :label="`角色（${detail.characters.length}）`" name="character">
-        <el-button class="mb-12px" @click="characterDrawerRef.open()">
+        <el-button class="mb-12px" @click="characterDrawerRef?.open()">
           <Icon icon="ep:plus" class="mr-4px" /> 新增角色
         </el-button>
         <el-empty
@@ -199,7 +199,7 @@ onMounted(async () => {
             <div class="mb-8px flex items-center justify-between">
               <span class="font-500">{{ character.name }}</span>
               <div>
-                <el-button link type="primary" @click="characterDrawerRef.open(character.id)">
+                <el-button link type="primary" @click="characterDrawerRef?.open(character.id)">
                   详情
                 </el-button>
                 <el-button link type="danger" @click="handleDeleteCharacter(character.id)">
@@ -252,7 +252,7 @@ onMounted(async () => {
 
       <!-- 场景 -->
       <el-tab-pane :label="`场景（${detail.locations.length}）`" name="location">
-        <el-button class="mb-12px" @click="locationFormRef.open()">
+        <el-button class="mb-12px" @click="locationFormRef?.open()">
           <Icon icon="ep:plus" class="mr-4px" /> 新增场景
         </el-button>
         <el-empty v-if="!detail.locations.length" description="暂无场景" />
@@ -289,7 +289,7 @@ onMounted(async () => {
               >
                 撤销
               </el-button>
-              <el-button link type="primary" @click="locationFormRef.open(location)">
+              <el-button link type="primary" @click="locationFormRef?.open(location)">
                 编辑
               </el-button>
               <el-button link type="danger" @click="handleDeleteLocation(location.id)">
@@ -302,7 +302,7 @@ onMounted(async () => {
 
       <!-- 道具 -->
       <el-tab-pane :label="`道具（${propList.length}）`" name="prop">
-        <el-button class="mb-12px" @click="propFormRef.open()">
+        <el-button class="mb-12px" @click="propFormRef?.open()">
           <Icon icon="ep:plus" class="mr-4px" /> 新增道具
         </el-button>
         <el-empty v-if="!propList.length" description="暂无道具" />
@@ -342,7 +342,7 @@ onMounted(async () => {
               >
                 出图
               </el-button>
-              <el-button link type="primary" @click="propFormRef.open(asset)">编辑</el-button>
+              <el-button link type="primary" @click="propFormRef?.open(asset)">编辑</el-button>
               <el-button link type="danger" @click="handleDeleteProp(asset.id)">删除</el-button>
             </div>
           </el-card>

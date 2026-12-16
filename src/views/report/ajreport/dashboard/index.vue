@@ -61,7 +61,7 @@ function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-const copyFormRef = ref()
+const copyFormRef = ref<InstanceType<typeof DashboardCopyForm>>()
 
 /** 在新窗口打开预览、设计页 */
 function handleOpenPage(row: { code: string }, page: 'viewer' | 'designer') {
@@ -88,7 +88,7 @@ function handleCommand(command: string, row: AjReportRespVO) {
       handleForm(row.id)
       break
     case 'copy':
-      copyFormRef.value.open(row)
+      copyFormRef.value?.open(row)
       break
     case 'share':
       handleShare(row)

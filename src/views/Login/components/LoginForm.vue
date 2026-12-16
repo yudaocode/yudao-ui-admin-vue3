@@ -32,7 +32,7 @@ const { setLoginState, getLoginState } = useLoginState()
 const { currentRoute, push, resolve } = useRouter()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
-const verify = ref()
+const verify = ref<InstanceType<typeof Verify>>()
 const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
@@ -76,7 +76,7 @@ async function getCode() {
   } else {
     // 情况二，已开启：则展示验证码；只有完成验证码的情况，才进行登录
     // 弹出验证码
-    verify.value.show()
+    verify.value?.show()
   }
 }
 

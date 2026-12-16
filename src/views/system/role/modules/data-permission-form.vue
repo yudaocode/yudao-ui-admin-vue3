@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TreeInstance } from 'element-plus'
 
 import type { PermissionAssignRoleDataScopeReqVO } from '@/api/system/permission'
 import type { RoleRespVO } from '@/api/system/role'
@@ -28,7 +28,7 @@ const formData = reactive({
 const formRef = ref<FormInstance>()
 const deptOptions = ref<any[]>([])
 const deptExpand = ref(true)
-const treeRef = ref()
+const treeRef = ref<TreeInstance>()
 const treeNodeAll = ref(false)
 const checkStrictly = ref(true) // 父子是否联动，为 true 时选中父节点自动选中子节点
 
@@ -45,22 +45,25 @@ async function open(row: RoleRespVO) {
   // DOM 渲染完成后再勾选已有的部门
   await nextTick()
   row.dataScopeDeptIds?.forEach((deptId: number): void => {
-    treeRef.value.setChecked(deptId, true, false)
+    treeRef.value?.setChecked(deptId, true, false)
   })
 }
 
 /** 提交表单 */
 async function submitForm() {
+  // 非自定义范围时清空部门；自定义范围取部门树勾选，树未挂载时不提交
+  let dataScopeDeptIds: number[] = []
+  if (formData.dataScope === SystemDataScopeEnum.DEPT_CUSTOM) {
+    if (!treeRef.value) return
+    dataScopeDeptIds = treeRef.value.getCheckedKeys(false) as number[]
+  }
   formLoading.value = true
   try {
-    // 提交请求：非自定义范围时清空部门
+    // 提交请求
     const data: PermissionAssignRoleDataScopeReqVO = {
       roleId: formData.id!,
       dataScope: formData.dataScope!,
-      dataScopeDeptIds:
-        formData.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM
-          ? []
-          : (treeRef.value.getCheckedKeys(false) as number[])
+      dataScopeDeptIds
     }
     await assignRoleDataScope(data)
     message.success(t('common.updateSuccess'))
@@ -90,12 +93,13 @@ function resetForm() {
 
 /** 全选或全不选部门 */
 function handleCheckedTreeNodeAll() {
-  treeRef.value.setCheckedNodes(treeNodeAll.value ? deptOptions.value : [])
+  treeRef.value?.setCheckedNodes(treeNodeAll.value ? deptOptions.value : [])
 }
 
 /** 展开或折叠全部部门 */
 function handleCheckedTreeExpand() {
   const nodes = treeRef.value?.store.nodesMap
+  if (!nodes) return
   for (let node in nodes) {
     if (nodes[node].expanded === deptExpand.value) {
       continue

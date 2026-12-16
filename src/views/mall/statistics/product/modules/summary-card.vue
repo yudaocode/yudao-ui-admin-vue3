@@ -25,7 +25,7 @@ const message = useMessage()
 const trendLoading = ref(true)
 const exportLoading = ref(false)
 const trendSummary = ref<DataComparisonRespVO<ProductStatisticsRespVO>>() // 商品状况统计数据
-const shortcutDateRangePicker = ref()
+const shortcutDateRangePicker = ref<InstanceType<typeof ShortcutDateRangePicker>>()
 
 const lineChartOptions = reactive<EChartsOption>({
   dataset: {
@@ -121,6 +121,7 @@ async function getProductTrendData() {
   trendLoading.value = true
   try {
     // 1. 处理时间: 开始与截止在同一天的, 折线图出不来, 需要延长一天
+    if (!shortcutDateRangePicker.value) return
     const times = shortcutDateRangePicker.value.times
     if (DateUtil.isSameDay(times[0], times[1])) {
       // 前天
@@ -135,6 +136,7 @@ async function getProductTrendData() {
 
 /** 查询商品状况数据统计 */
 async function getProductTrendSummary() {
+  if (!shortcutDateRangePicker.value) return
   const times = shortcutDateRangePicker.value.times
   trendSummary.value = await getProductStatisticsAnalyse({ times })
 }
@@ -142,6 +144,7 @@ async function getProductTrendSummary() {
 /** 查询商品状况数据列表 */
 async function loadProductStatisticsList() {
   // 查询数据
+  if (!shortcutDateRangePicker.value) return
   const times = shortcutDateRangePicker.value.times
   const list: ProductStatisticsRespVO[] = await getProductStatisticsList({ times })
   // 处理数据
@@ -161,6 +164,7 @@ async function handleExport() {
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true
+    if (!shortcutDateRangePicker.value) return
     const times = shortcutDateRangePicker.value.times
     const data = await exportProductStatistics({ times })
     download.excel(data, '商品状况.xls')

@@ -9,7 +9,7 @@ const emit = defineEmits<{ success: [url: any] }>()
 const message = useMessage()
 
 const signDialogVisible = ref(false)
-const signature = ref()
+const signature = ref<InstanceType<typeof Vue3Signature>>()
 
 /** 打开签名弹窗 */
 async function open() {
@@ -18,6 +18,7 @@ async function open() {
 
 /** 提交签名 */
 async function submit() {
+  if (!signature.value) return
   message.success('签名上传中请稍等。。。')
   const res = await updateFile({
     file: base64ToFile(signature.value.save('image/png'), '签名')
@@ -39,7 +40,7 @@ defineExpose({ open })
         type="primary"
         text
         size="small"
-        @click="signature.clear()"
+        @click="signature?.clear()"
       >
         <Icon icon="ep:delete" class="mr-5px" />
         清除

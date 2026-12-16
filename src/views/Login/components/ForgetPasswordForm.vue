@@ -12,7 +12,7 @@ import type { FormInstance } from 'element-plus'
 import * as authUtil from '@/utils/auth'
 import { useValidator } from '@/hooks/web/useValidator'
 defineOptions({ name: 'ForgetPasswordForm' })
-const verify = ref()
+const verify = ref<InstanceType<typeof Verify>>()
 
 const { t } = useI18n()
 const { required } = useValidator()
@@ -82,7 +82,7 @@ async function getCode() {
   } else {
     // 情况二，已开启：则展示验证码；只有完成验证码的情况，才进行发送验证码
     // 弹出验证码
-    verify.value.show()
+    verify.value?.show()
   }
 }
 

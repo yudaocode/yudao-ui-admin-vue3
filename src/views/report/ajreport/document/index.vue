@@ -94,8 +94,8 @@ function handleOpenPage(row: { code: string; type: string }, page: 'viewer' | 'd
   window.open(route.href, '_blank')
 }
 
-const copyFormRef = ref()
-const shareFormRef = ref()
+const copyFormRef = ref<InstanceType<typeof DocumentCopyForm>>()
+const shareFormRef = ref<InstanceType<typeof ShareForm>>()
 
 /** 更多操作 */
 function handleCommand(command: string, row: AjReportRespVO) {
@@ -104,14 +104,14 @@ function handleCommand(command: string, row: AjReportRespVO) {
       handleForm(row.id)
       break
     case 'share':
-      shareFormRef.value.open({
+      shareFormRef.value?.open({
         reportCode: row.code,
         reportName: row.name,
         reportType: row.type
       })
       break
     case 'copy':
-      copyFormRef.value.open(row)
+      copyFormRef.value?.open(row)
       break
     case 'delete':
       handleDelete(row.id!)

@@ -29,12 +29,12 @@ const emit = defineEmits<{
 
 const { formItem } = useFormItem() // 所属表单项
 const selectedItem = ref<OaVehicleApplyRespVO>() // 当前选中的申请
-const selectDialogRef = ref() // 选择弹窗 Ref
+const selectDialogRef = ref<InstanceType<typeof OaVehicleApplySelectDialog>>() // 选择弹窗 Ref
 
 /** 打开选择弹窗 */
 function openSelect() {
   if (props.disabled) return
-  selectDialogRef.value.open(selectedItem.value)
+  selectDialogRef.value?.open(selectedItem.value)
 }
 
 /** 确认选择 */

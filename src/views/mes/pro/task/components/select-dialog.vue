@@ -11,6 +11,8 @@
   支持通过 statuses prop 传入状态列表，后端 IN 查询，只展示指定状态的任务
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesProTaskRespVO } from '@/api/mes/pro/task'
 
 import { getTaskPage } from '@/api/mes/pro/task'
@@ -43,7 +45,7 @@ const loading = ref(false)
 const list = ref<MesProTaskRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesProTaskRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesProTaskRespVO>() // 单选模式：选中行对象

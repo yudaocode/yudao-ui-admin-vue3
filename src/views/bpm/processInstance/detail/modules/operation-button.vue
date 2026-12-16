@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormItemInstance, FormRules } from 'element-plus'
 
 import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import type { BpmTaskRespVO } from '@/api/bpm/task'
@@ -94,10 +94,10 @@ const nodeTypeName = ref('审批')
 // 审批通过意见表单
 const reasonRequire = ref()
 const approveFormRef = ref<FormInstance>()
-const signRef = ref()
-const approveSignFormRef = ref()
+const signRef = ref<InstanceType<typeof SignDialog>>()
+const approveSignFormRef = ref<FormItemInstance>()
 const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([])
-const nextAssigneesTimelineRef = ref()
+const nextAssigneesTimelineRef = ref<InstanceType<typeof ProcessInstanceTimeline>>()
 let nextApprovalRequestId = 0 // 请求序号；onChange 高频触发时，丢弃过期请求结果
 let pendingNextNodesTask: Promise<unknown> | null = null // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
 const approveReasonForm = reactive({
@@ -730,7 +730,7 @@ function getUpdatedProcessInstanceVariables() {
 /** 处理签名完成 */
 function handleSignFinish(url: string) {
   approveReasonForm.signPicUrl = url
-  approveSignFormRef.value.validate('change')
+  approveSignFormRef.value?.validate('change')
 }
 
 /** 监听 approveFormFApis，实现它对应的 form-create 初始化后，隐藏掉对应的表单提交按钮 */
@@ -824,7 +824,7 @@ defineExpose({ loadTodoTask })
             prop="signPicUrl"
             ref="approveSignFormRef"
           >
-            <el-button @click="signRef.open()">点击签名</el-button>
+            <el-button @click="signRef?.open()">点击签名</el-button>
             <el-image
               class="w-90px h-40px ml-5px"
               v-if="approveReasonForm.signPicUrl"

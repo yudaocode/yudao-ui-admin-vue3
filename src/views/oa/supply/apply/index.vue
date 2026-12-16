@@ -30,8 +30,8 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
-const detailRef = ref()
+const formRef = ref<InstanceType<typeof OaSupplyApplyForm>>()
+const detailRef = ref<InstanceType<typeof OaSupplyApplyDetail>>()
 
 /** 查询列表 */
 async function getList() {
@@ -160,7 +160,7 @@ onMounted(getList)
           v-hasPermi="['oa:supply-apply:create']"
           type="primary"
           plain
-          @click="formRef.open('create')"
+          @click="formRef?.open('create')"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -172,7 +172,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="210">
         <template #default="{ row }">
-          <el-button link type="primary" @click="detailRef.open(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="detailRef?.open(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" width="120">
@@ -199,7 +199,7 @@ onMounted(getList)
               v-hasPermi="['oa:supply-apply:update']"
               link
               type="primary"
-              @click="formRef.open('update', row.id)"
+              @click="formRef?.open('update', row.id)"
             >
               修改
             </el-button>

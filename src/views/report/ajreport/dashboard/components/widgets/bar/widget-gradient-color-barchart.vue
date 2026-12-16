@@ -24,7 +24,7 @@ const {
   mapLinkageParams,
   loadDynamicData
 } = useWidget(props, { setOptionsData })
-const myVChart = ref() // 宿主 Echart；联动源经它的 chart 绑定点击
+const myVChart = ref<InstanceType<typeof Echart>>() // 宿主 Echart；联动源经它的 chart 绑定点击
 
 const options = ref<any>({
   title: {

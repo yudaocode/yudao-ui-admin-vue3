@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TreeInstance } from 'element-plus'
 
 import type { PermissionAssignRoleMenuReqVO } from '@/api/system/permission'
 import type { RoleRespVO } from '@/api/system/role'
@@ -25,7 +25,7 @@ const formData = reactive({
 const formRef = ref<FormInstance>()
 const menuOptions = ref<any[]>([])
 const menuExpand = ref(false)
-const treeRef = ref()
+const treeRef = ref<TreeInstance>()
 const treeNodeAll = ref(false)
 
 /** 打开弹窗 */
@@ -100,6 +100,7 @@ function handleCheckedTreeNodeAll() {
 /** 展开或折叠全部菜单 */
 function handleCheckedTreeExpand() {
   const nodes = treeRef.value?.store.nodesMap
+  if (!nodes) return
   for (let node in nodes) {
     if (nodes[node].expanded === menuExpand.value) {
       continue

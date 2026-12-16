@@ -76,7 +76,7 @@ const playing = ref(false)
 const tool = ref<'translate' | 'rotate' | 'scale' | 'pose'>('translate')
 const guides = ref(true)
 const poseClipboard = ref<DirectorPose>()
-const captureRef = ref()
+const captureRef = ref<InstanceType<typeof DirectorCaptureDialog>>()
 const fileRef = ref<HTMLInputElement>()
 
 const exporting = ref(false)
@@ -814,7 +814,7 @@ defineExpose({ open, confirmLeave, dirty: unsaved })
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <el-button :disabled="busy" @click="captureRef.open()">参考视频动作</el-button>
+          <el-button :disabled="busy" @click="captureRef?.open()">参考视频动作</el-button>
         </div>
         <div class="flex items-center gap-8px">
           <span

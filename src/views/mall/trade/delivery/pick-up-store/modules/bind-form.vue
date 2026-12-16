@@ -24,7 +24,7 @@ const formData = ref({
 })
 const formRules = reactive({})
 const formRef = ref<FormInstance>()
-const storeStaffTableSelect = ref()
+const storeStaffTableSelect = ref<InstanceType<typeof StoreStaffTableSelect>>()
 
 /** 打开表单 */
 async function open(id: number) {
@@ -108,7 +108,7 @@ defineExpose({ open })
       <el-row>
         <el-col :span="24">
           <el-form-item label="门店店员" prop="verifyUserIds">
-            <el-button type="primary" @click="storeStaffTableSelect.open()">选择店员</el-button>
+            <el-button type="primary" @click="storeStaffTableSelect?.open()">选择店员</el-button>
           </el-form-item>
           <!-- 店员列表 -->
           <ContentWrap v-if="formData.verifyUsers?.length > 0">

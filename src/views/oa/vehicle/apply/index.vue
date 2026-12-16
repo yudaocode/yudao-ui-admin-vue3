@@ -34,7 +34,7 @@ const queryParams = reactive({
   returnStatus: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaVehicleApplyForm>>()
 const detailRef = ref<InstanceType<typeof OaVehicleApplyDetail>>()
 const returnFormRef = ref<InstanceType<typeof OaVehicleReturnForm>>()
 const router = useRouter()
@@ -70,7 +70,7 @@ function resetQuery() {
 
 /** 新增和修改按钮操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 审批进度 */
@@ -311,7 +311,7 @@ onMounted(getList)
               v-hasPermi="['oa:vehicle-apply:update']"
               link
               type="primary"
-              @click="formRef.open('update', row.id)"
+              @click="formRef?.open('update', row.id)"
             >
               修改
             </el-button>

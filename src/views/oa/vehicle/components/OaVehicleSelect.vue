@@ -34,12 +34,12 @@ const selectedItem = computed(() =>
       ? props.selectedVehicle
       : undefined
 )
-const selectDialogRef = ref() // 选择弹窗 Ref
+const selectDialogRef = ref<InstanceType<typeof OaVehicleSelectDialog>>() // 选择弹窗 Ref
 
 /** 打开选择弹窗 */
 function openSelect() {
   if (props.disabled) return
-  selectDialogRef.value.open(selectedItem.value)
+  selectDialogRef.value?.open(selectedItem.value)
 }
 
 /** 确认选择 */

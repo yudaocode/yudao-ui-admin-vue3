@@ -79,9 +79,9 @@ let screenCode = '' // 大屏的标记：为 screen 时右侧面板编辑的是�
 let dragWidgetCode = '' // 从工具栏拖拽的组件code
 let currentWidgetTotal = 0 // 开始拖入时画布上的组件数
 
-const toolbarRef = ref() // 顶部工具栏
-const rulerToolRef = ref() // 标尺
-const widgetRefs = ref<any[]>([]) // 画布上的组件实例（modules/widget-shell.vue）
+const toolbarRef = ref<InstanceType<typeof DesignerToolbar>>() // 顶部工具栏
+const rulerToolRef = ref<InstanceType<typeof RulerTool>>() // 标尺
+const widgetRefs = ref<InstanceType<typeof Widget>[]>([]) // 画布上的组件实例（modules/widget-shell.vue）
 const optionsPanelRef = ref<HTMLElement>() // 右侧配置面板
 const workbenchContainerRef = ref<HTMLElement>() // 画布滚动区：空格拖动、⌘/Ctrl + 滚轮缩放
 const shortcutHelpVisible = ref(false) // 快捷键帮助

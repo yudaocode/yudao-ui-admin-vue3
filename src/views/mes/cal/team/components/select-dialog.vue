@@ -9,6 +9,8 @@
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesCalTeamPageReqVO, MesCalTeamRespVO } from '@/api/mes/cal/team'
 
 import { getTeamPage } from '@/api/mes/cal/team'
@@ -34,7 +36,7 @@ const loading = ref(false)
 const list = ref<MesCalTeamRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesCalTeamRespVO[]>([]) // 多选：选中行
 const selectedRadioId = ref<number>() // 单选：选中 ID
 const currentRadioRow = ref<MesCalTeamRespVO>() // 单选：选中行对象

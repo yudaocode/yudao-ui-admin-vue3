@@ -26,7 +26,7 @@ const queryParams = reactive({
   name: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref() // 查看弹窗
+const formRef = ref<InstanceType<typeof KnowledgeForm>>() // 查看弹窗
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -113,7 +113,7 @@ onMounted(handleRefresh)
               </span>
               <!-- TODO DONE @AI：是不是没必要搞这个？需要的地方，自己去选择，是不是可以噢？（已去掉市场“绑定到 Agent”，在 Agent 表单中选择知识库） -->
               <!-- TODO DONE @AI：这个是我们加的，还是有这样的功能噢？（是新增的快捷入口，已一并去掉） -->
-              <el-button type="primary" link @click="formRef.open('detail', item.id)">
+              <el-button type="primary" link @click="formRef?.open('detail', item.id)">
                 <Icon icon="ep:view" class="mr-4px" /> 查看
               </el-button>
               <el-button

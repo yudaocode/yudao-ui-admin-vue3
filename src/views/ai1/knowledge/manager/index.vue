@@ -26,7 +26,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref() // 查看弹窗
+const formRef = ref<InstanceType<typeof KnowledgeForm>>() // 查看弹窗
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -191,7 +191,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="formRef.open('detail', scope.row.id)"
+            @click="formRef?.open('detail', scope.row.id)"
             v-hasPermi="['ai1:knowledge:query']"
           >
             查看

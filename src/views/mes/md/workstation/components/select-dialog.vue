@@ -12,6 +12,8 @@
     open(selectedIds?: number[]) — 打开弹窗，可传入已选 ID 用于预选高亮
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 
 import { getWorkstationPage } from '@/api/mes/md/workstation'
@@ -41,7 +43,7 @@ const loading = ref(false)
 const list = ref<MesMdWorkstationRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesMdWorkstationRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesMdWorkstationRespVO>() // 单选模式：选中行对象

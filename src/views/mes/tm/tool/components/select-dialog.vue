@@ -2,6 +2,8 @@
   MES 工具弹窗选择器（支持单选/多选）
 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { MesTmToolPageReqVO, MesTmToolRespVO } from '@/api/mes/tm/tool'
 
 import { getToolPage } from '@/api/mes/tm/tool'
@@ -32,7 +34,7 @@ const loading = ref(false)
 const list = ref<MesTmToolRespVO[]>([])
 const total = ref(0)
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRows = ref<MesTmToolRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesTmToolRespVO>() // 单选模式：选中行对象
