@@ -9,6 +9,7 @@ import { useValidator } from '@/hooks/web/useValidator'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'MobileForm' })
 
@@ -16,7 +17,7 @@ const { t } = useI18n()
 const { required } = useValidator()
 const message = useMessage()
 const { currentRoute, push } = useRouter()
-const formSmsLogin = ref()
+const formSmsLogin = ref<FormInstance>()
 const loginLoading = ref(false)
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconCellphone = useIcon({ icon: 'ep:cellphone' })

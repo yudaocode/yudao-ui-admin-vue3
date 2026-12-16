@@ -9,6 +9,7 @@ import {
 } from '../consts'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import { convertTimeUnit } from '../utils'
+import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'DelayTimerNodeConfig'
 })
@@ -25,7 +26,7 @@ const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.DELAY_TIMER_NODE)
 // 抄送人表单配置
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 // 表单校验规则
 const formRules = reactive({
   delayType: [{ required: true, message: '延迟时间不能为空', trigger: 'change' }],
@@ -41,7 +42,7 @@ const configForm = ref({
 })
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef) return false
+  if (!formRef.value) return false
   const valid = await formRef.value.validate()
   if (!valid) return false
   const showText = getShowText()

@@ -17,6 +17,7 @@ import {
 } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import { defaultProps } from '@/utils/tree'
+import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'CopyTaskNodeConfig'
 })
@@ -60,7 +61,7 @@ const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect')
 })
 // 抄送人表单配置
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 // 表单校验规则
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '抄送人设置不能为空', trigger: 'change' }],
@@ -104,7 +105,7 @@ function changeCandidateStrategy() {
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user'
-  if (!formRef) return false
+  if (!formRef.value) return false
   const valid = await formRef.value.validate()
   if (!valid) return false
   const showText = getShowText()

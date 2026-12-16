@@ -44,6 +44,7 @@ import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import UserTaskListener from './components/user-task-listener.vue'
 import ProcessExpressionDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/task/task-components/ProcessExpressionDialog.vue'
 import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'UserTaskNodeConfig'
 })
@@ -97,7 +98,7 @@ const { buttonsSetting, btnDisplayNameEdit, changeBtnDisplayName, btnDisplayName
   useButtonsSetting()
 const approveType = ref(ApproveType.USER)
 // 审批人表单设置
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formRules = reactive({
   candidateStrategy: [{ required: true, message: '审批人设置不能为空', trigger: 'change' }],
   userIds: [{ required: true, message: '用户不能为空', trigger: 'change' }],
@@ -167,7 +168,7 @@ function approveMethodChanged() {
   if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = 100
   }
-  formRef.value.clearValidate('approveRatio')
+  formRef.value?.clearValidate('approveRatio')
 }
 const returnTaskList = ref<SimpleFlowNode[]>([]) // 审批拒绝 可退回的节点
 // 审批人超时未处理设置
@@ -216,7 +217,7 @@ async function saveConfig() {
     return true
   }
 
-  if (!formRef) return false
+  if (!formRef.value) return false
   if (!userTaskListenerRef) return false
   const valid = (await formRef.value.validate()) && (await userTaskListenerRef.value.validate())
   if (!valid) return false

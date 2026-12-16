@@ -4,6 +4,7 @@ import type { PropType } from 'vue'
 
 import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
 import type { PropertyAndValues, RuleConfig } from '@/views/mall/product/spu/components/index'
+import type { FormInstance } from 'element-plus'
 
 import { useValidator } from '@/hooks/web/useValidator'
 import { assignExistingKeys } from '@/utils'
@@ -50,7 +51,7 @@ const ruleConfig: RuleConfig[] = [
 ] // sku 相关属性校验规则
 const formLoading = ref(false)
 const attributesAddFormRef = ref() // 添加商品属性表单
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const propertyList = ref<PropertyAndValues[]>([])
 const skuListRef = ref()
 const formData = reactive<Partial<ProductSpuSaveReqVO>>({
@@ -66,11 +67,11 @@ const rules = reactive({
 
 /** 表单校验 */
 async function validate() {
-  if (!formRef) return
   try {
     // 校验 sku
     skuListRef.value.validateSku()
-    await unref(formRef).validate()
+    if (!formRef.value) throw new Error('库存价格表单未加载')
+    await formRef.value.validate()
     // 校验通过更新数据
     Object.assign(props.propFormData, formData)
   } catch (e) {

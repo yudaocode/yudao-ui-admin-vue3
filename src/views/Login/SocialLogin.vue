@@ -3,6 +3,7 @@ import { getQueryParam, kebabToCamelCase } from '@/utils'
 import { clearSocialCallback, getSocialCallback } from '@/utils/social'
 
 import { ElLoading } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 // 仅本页使用 animate.css 的进场动画，局部引入，不再全局加载
 import 'animate.css'
 
@@ -36,7 +37,7 @@ const prefixCls = getPrefixCls('login')
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
-const formLogin = ref<any>()
+const formLogin = ref<FormInstance>()
 const { validForm } = useFormValid(formLogin)
 const { getLoginState } = useLoginState()
 const { push } = useRouter()

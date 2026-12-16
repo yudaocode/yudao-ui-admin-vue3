@@ -1,6 +1,6 @@
 <!-- AI PPT：左侧创建表单 -->
 <script setup lang="ts">
-import type { FormRules, UploadFile } from 'element-plus'
+import type { FormInstance, FormRules, UploadFile } from 'element-plus'
 
 import type { AiModelRespVO } from '@/api/ai1/model'
 
@@ -42,7 +42,7 @@ const CONTENT_MAX_LENGTH = 25000 // 大纲最大长度
 const FILE_ACCEPT = AiPptFileTypes.map((type) => `.${type}`).join(',') // 上传可选的文件类型
 const FILE_MAX_SIZE_MB = 10 // 材料最大大小
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = reactive({
   mode: AiPptModeEnum.DETAILED,
   language: AiPptLanguageEnum.ZH_CN,
@@ -132,6 +132,7 @@ async function handleSubmit() {
     message.warning('材料上传中，请稍候')
     return
   }
+  if (!formRef.value) return
   try {
     await formRef.value.validate()
   } catch {

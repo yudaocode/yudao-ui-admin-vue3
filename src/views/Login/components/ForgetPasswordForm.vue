@@ -8,6 +8,7 @@ import { Verify } from '@/components/captcha'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import * as authUtil from '@/utils/auth'
 import { useValidator } from '@/hooks/web/useValidator'
 defineOptions({ name: 'ForgetPasswordForm' })
@@ -17,7 +18,7 @@ const { t } = useI18n()
 const { required } = useValidator()
 const message = useMessage()
 const { currentRoute } = useRouter()
-const formSmsResetPassword = ref()
+const formSmsResetPassword = ref<FormInstance>()
 const loginLoading = ref(false)
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconCellphone = useIcon({ icon: 'ep:cellphone' })

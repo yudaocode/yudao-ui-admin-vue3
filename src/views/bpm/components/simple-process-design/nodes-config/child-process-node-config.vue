@@ -19,6 +19,7 @@ import {
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsAndStartUser } from '../node'
 import { parseFormFields } from '@/components/form-create'
 import { convertTimeUnit } from '../utils'
+import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'ChildProcessNodeConfig'
 })
@@ -37,7 +38,7 @@ const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.CHILD
 // 激活的 Tab 标签页
 const activeTabName = ref('child')
 // 子流程表单配置
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 // 表单校验规则
 const formRules = reactive({
   async: [{ required: true, message: '是否异步不能为空', trigger: 'change' }],
@@ -115,7 +116,7 @@ const childFormFieldOptions = ref()
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'child'
-  if (!formRef) return false
+  if (!formRef.value) return false
   const valid = await formRef.value.validate()
   if (!valid) return false
   const childInfo = childProcessOptions.value.find(

@@ -1,6 +1,7 @@
 <!-- 沙箱配置新增和编辑表单：Docker 与 Runner（宿主机执行），执行后端创建后不能修改 -->
 <script setup lang="ts">
 import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai1/sandbox'
+import type { FormInstance } from 'element-plus'
 
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, AiSandboxBackendTypeEnum } from '@/utils/constants'
@@ -75,7 +76,7 @@ const formRules = reactive({
   ],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const userList = ref<UserSimpleRespVO[]>([]) // 可选用户：本租户
 const testLoading = ref(false)
 const testResult = ref<AiSandboxConfigTestRespVO>()
@@ -105,6 +106,7 @@ async function open(type: string, id?: number) {
 
 /** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，Runner 验证宿主 Shell 可执行；不保存 */
 async function handleTest() {
+  if (!formRef.value) return
   await formRef.value.validateField(
     isDocker.value
       ? ['name', 'backendType', 'image', 'workspaceRoot', 'idleTimeoutSeconds']
@@ -123,6 +125,7 @@ const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
+  if (!formRef.value) return
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

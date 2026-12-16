@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ElLoading } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import { Verify } from '@/components/captcha'
 import LoginFormTitle from './LoginFormTitle.vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
@@ -18,7 +19,7 @@ const { t } = useI18n()
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
-const formLogin = ref()
+const formLogin = ref<FormInstance>()
 const { validForm } = useFormValid(formLogin)
 const { handleBackLogin, getLoginState } = useLoginState()
 const { currentRoute, push } = useRouter()

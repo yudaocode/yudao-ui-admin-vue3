@@ -1,6 +1,7 @@
 <!-- 知识库新增、编辑和查看表单：基本信息、检索、解析三个页签，详情时只读 -->
 <script setup lang="ts">
 import type { AiKnowledgeSaveReqVO } from '@/api/ai1/knowledge'
+import type { FormInstance } from 'element-plus'
 
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge'
@@ -33,7 +34,7 @@ const title = computed(() => {
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改；detail - 只读查看（管理、市场）
 const activeTab = ref('basic')
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 const createDefaultFormData = (): Partial<AiKnowledgeSaveReqVO> => ({
   id: undefined,
@@ -111,8 +112,9 @@ const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单：失败时切到所在页签
+  if (!formRef.value) return
   const valid = await formRef.value
-    .validate((_valid: boolean, fields: Record<string, any>) => {
+    .validate((_valid, fields) => {
       const first = Object.keys(fields || {})[0]
       if (first) {
         activeTab.value = getFieldTab(first)

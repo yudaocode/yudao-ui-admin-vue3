@@ -1,7 +1,7 @@
 <!-- AI 音乐：左侧创作面板（灵感、自定义、续写、上传） -->
 <!-- DONE @AI：需要有个 Music 前缀噢？（CreatePanel.vue 改名为 MusicCreatePanel.vue） -->
 <script setup lang="ts">
-import type { FormRules, UploadRequestOptions } from 'element-plus'
+import type { FormInstance, FormRules, UploadRequestOptions } from 'element-plus'
 
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
 import type { AiModelRespVO } from '@/api/ai1/model'
@@ -40,7 +40,7 @@ const MUSIC_PRESET_TAGS = [
   { label: '嘻哈', value: 'hip hop' }
 ] // 预置音乐风格：中文显示，英文写入（与 GeekAI 一致）
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const formData = reactive({
   generateMode: AiMusicGenerateModeEnum.INSPIRATION,
   modelId: undefined as number | undefined,
@@ -147,6 +147,7 @@ async function handleGenerateLyric() {
 const submitting = ref(false)
 /** 提交创作或续写 */
 async function handleSubmit() {
+  if (!formRef.value) return
   try {
     await formRef.value.validate()
   } catch (fields: any) {

@@ -1,3 +1,4 @@
+import type { FormInstance } from 'element-plus'
 import { Ref } from 'vue'
 
 export enum LoginStateEnum {
@@ -38,12 +39,11 @@ export function resolveLoginRedirect(redirect: unknown): string {
     : '/'
 }
 
-export function useFormValid<T extends Object = any>(formRef: Ref<any>) {
+export function useFormValid(formRef: Ref<FormInstance | undefined>) {
   async function validForm() {
     const form = unref(formRef)
     if (!form) return
-    const data = await form.validate()
-    return data as T
+    return await form.validate()
   }
 
   return {

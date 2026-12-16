@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { AiKnowledgeDocumentImportPreviewRespVO } from '@/api/ai1/knowledge/document'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import type { FormInstance } from 'element-plus'
 
 import { computed, getCurrentInstance, inject, onMounted, PropType, ref, watch } from 'vue'
 
@@ -52,7 +53,7 @@ const modelData = computed({
 const splitLoading = ref(false)
 const currentFile = ref<any>(null)
 const submitLoading = ref(false)
-const ruleFormRef = ref()
+const ruleFormRef = ref<FormInstance>()
 const previewVisible = ref(false) // 导入预览弹窗
 const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]) // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
 const previewChanged = ref(false) // 是否因提交时结果变化而重新预览
@@ -188,6 +189,7 @@ async function loadSplitPreview(file: any) {
     message.warning('文件 URL 不存在')
     return
   }
+  if (!ruleFormRef.value) return
   try {
     await ruleFormRef.value.validate()
   } catch {
@@ -344,6 +346,7 @@ function removeRejected() {
 
 /** 保存操作 */
 async function handleSave() {
+  if (!ruleFormRef.value) return
   try {
     await ruleFormRef.value.validate()
   } catch {

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import { createListenerObject, updateElementExtensions } from '../../utils'
 import {
   initListenerForm,
@@ -32,8 +33,8 @@ const editingListenerFieldIndex = ref(-1) // 字段所在下标，-1 为新增
 const listenerFieldForm = ref<any>({}) // 监听器 注入字段 详情表单
 const bpmnElementListeners = ref()
 const otherExtensionList = ref()
-const listenerFormRef = ref()
-const listenerFieldFormRef = ref()
+const listenerFormRef = ref<FormInstance>()
+const listenerFieldFormRef = ref<FormInstance>()
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
 function resetListenersList() {
@@ -106,6 +107,7 @@ function removeListener(listener, index?) {
 
 // 保存监听器
 async function saveListenerConfig() {
+  if (!listenerFormRef.value) return
   let validateStatus = await listenerFormRef.value.validate()
   if (!validateStatus) return // 验证不通过直接返回
 
@@ -145,6 +147,7 @@ function openListenerFieldForm(field, index?) {
 
 // 保存监听器注入字段
 async function saveListenerFiled() {
+  if (!listenerFieldFormRef.value) return
   let validateStatus = await listenerFieldFormRef.value.validate()
   if (!validateStatus) return // 验证不通过直接返回
   if (editingListenerFieldIndex.value === -1) {

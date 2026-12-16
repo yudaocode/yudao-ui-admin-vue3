@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { CouponTemplatePageReqVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { FormInstance } from 'element-plus'
 
 import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
@@ -26,7 +27,7 @@ const queryParams = ref<CouponTemplatePageReqVO>({
   name: undefined,
   canTakeTypes: [CouponTemplateTakeTypeEnum.ADMIN.type]
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 let userIds: number[] = [] // 领取人的编号列表
 
 /** 打开弹窗 */
@@ -58,7 +59,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef?.value?.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

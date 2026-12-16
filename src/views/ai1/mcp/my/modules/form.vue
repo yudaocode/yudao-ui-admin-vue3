@@ -1,6 +1,7 @@
 <!-- MCP 新增和编辑表单：保存为私有，公开、下架由管理员在控制台操作 -->
 <script setup lang="ts">
 import type { AiMcpConnectRespVO, AiMcpRespVO, AiMcpTool } from '@/api/ai1/mcp'
+import type { FormInstance } from 'element-plus'
 
 import { pick } from 'lodash-es'
 
@@ -76,7 +77,7 @@ const transportOptions = computed(() =>
   )
 )
 const emit = defineEmits<{ success: [] }>()
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
 const testing = ref(false)
 const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测试结果
@@ -249,6 +250,7 @@ const previewConfig = computed(() => {
 /** 校验并组装请求：保存、测试连接共用；connectOnly 为 true 时（测试连接）只校验连接字段；校验不通过时返回 undefined */
 async function buildSubmitData(connectOnly = false): Promise<AiMcpRespVO | undefined> {
   // 1.1 校验表单：测试连接不要求名称、状态等保存字段
+  if (!formRef.value) return undefined
   if (connectOnly) {
     await formRef.value.validateField(['transport', 'url', 'command', 'requestTimeoutMs'])
   } else {

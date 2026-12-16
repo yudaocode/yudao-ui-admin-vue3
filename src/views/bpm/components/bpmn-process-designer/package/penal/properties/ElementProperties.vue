@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 defineOptions({ name: 'ElementProperties' })
 const props = defineProps({
   id: String,
@@ -15,7 +16,7 @@ const propertyFormModelVisible = ref(false)
 const otherExtensionList = ref()
 const bpmnElementProperties = ref()
 const bpmnElementPropertyList = ref()
-const attributeFormRef = ref()
+const attributeFormRef = ref<FormInstance>()
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
 function resetAttributesList() {

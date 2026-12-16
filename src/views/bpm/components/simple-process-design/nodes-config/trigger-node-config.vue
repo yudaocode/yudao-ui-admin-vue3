@@ -20,6 +20,7 @@ import {
 import HttpRequestSetting from './components/http-request-setting.vue'
 import ConditionDialog from './components/condition-dialog.vue'
 import { cloneDeep } from '@/utils'
+import type { FormInstance } from 'element-plus'
 const { proxy } = getCurrentInstance() as any
 
 defineOptions({
@@ -39,7 +40,7 @@ const currentNode = useWatchNode(props)
 // 节点名称
 const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.TRIGGER_NODE)
 // 触发器表单配置
-const formRef = ref() // 表单 Ref
+const formRef = ref<FormInstance>() // 表单 Ref
 // 表单校验规则
 const formRules = reactive({
   type: [{ required: true, message: '触发器类型不能为空', trigger: 'change' }],
@@ -223,7 +224,7 @@ function deleteFormFieldSetting(formSetting: FormTriggerSetting, key: string) {
 
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef) return false
+  if (!formRef.value) return false
   const valid = await formRef.value.validate()
   if (!valid) return false
   const showText = getShowText()

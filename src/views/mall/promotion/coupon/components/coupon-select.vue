@@ -3,6 +3,7 @@ import type {
   CouponTemplatePageReqVO,
   CouponTemplateRespVO
 } from '@/api/mall/promotion/coupon/coupon-template'
+import type { FormInstance } from 'element-plus'
 
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
 import { DICT_TYPE, CouponTemplateTakeTypeEnum } from '@/utils/constants'
@@ -38,7 +39,7 @@ const queryParams = reactive<CouponTemplatePageReqVO>({
   discountType: undefined,
   canTakeTypes: [CouponTemplateTakeTypeEnum.USER.type] // 只获得直接领取的券
 })
-const queryFormRef = ref()
+const queryFormRef = ref<FormInstance>()
 const selectedCouponList = ref<CouponTemplateRespVO[]>([])
 
 /** 刷新列表 */
@@ -62,7 +63,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef?.value?.resetFields()
+  queryFormRef.value?.resetFields()
   handleQuery()
 }
 

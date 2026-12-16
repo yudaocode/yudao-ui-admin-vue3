@@ -3,6 +3,7 @@
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 import type { AiSkillRespVO } from '@/api/ai1/skill'
 import type { AiModelRespVO } from '@/api/ai1/model'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -21,7 +22,7 @@ const props = defineProps<{ detail?: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: []; next: [step: number]; created: [id: number] }>()
 const message = useMessage()
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 const project = props.detail?.project
 const formData = ref({
   name: project?.name || '',
@@ -83,6 +84,7 @@ let createdId: number | undefined
 
 /** 保存：没有项目时新建，返回项目编号 */
 async function save(): Promise<number> {
+  if (!formRef.value) throw new Error('表单未加载')
   await formRef.value.validate()
   if (!formData.value.name?.trim()) {
     message.warning('项目名称不能为空')
@@ -155,6 +157,7 @@ if (!project) {
 
 /** 新建：流式生成初版剧本，成功后才创建项目；项目名称选填 */
 async function handleCreate() {
+  if (!formRef.value) return
   await formRef.value.validateField('idea')
   startCreate({ ...formData.value, idea: formData.value.idea!, modelId: chatModelId.value })
 }
