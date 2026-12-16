@@ -1,3 +1,91 @@
+<script setup lang="ts">
+import type { OaRegularApplyRespVO } from '@/api/oa/regular'
+import { getRegularApplyPage, submitRegularApply } from '@/api/oa/regular'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import OaRegularApplyForm from './OaRegularApplyForm.vue'
+import OaRegularApplyDetail from './OaRegularApplyDetail.vue'
+
+defineOptions({ name: 'OaRegularApply' })
+
+const router = useRouter() // 路由
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表的加载中
+const list = ref<OaRegularApplyRespVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  status: undefined
+})
+const queryFormRef = ref() // 搜索的表单
+const formRef = ref() // 添加、修改表单 Ref
+const detailRef = ref() // 详情 Ref
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getRegularApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 查看详情操作 */
+function openDetail(id: number) {
+  detailRef.value.open(id)
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id
+    }
+  })
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交二次确认
+    await message.confirm('确认提交申请？')
+    // 发起审批
+    await submitRegularApply(id, {})
+    message.success('提交成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【流程】考勤、请假、加班、转正与离职"
@@ -125,91 +213,3 @@
   <!-- 转正申请详情弹窗 -->
   <OaRegularApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import type { OaRegularApplyRespVO } from '@/api/oa/regular'
-import { getRegularApplyPage, submitRegularApply } from '@/api/oa/regular'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaRegularApplyForm from './OaRegularApplyForm.vue'
-import OaRegularApplyDetail from './OaRegularApplyDetail.vue'
-
-defineOptions({ name: 'OaRegularApply' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const list = ref<OaRegularApplyRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getRegularApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id
-    }
-  })
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交二次确认
-    await message.confirm('确认提交申请？')
-    // 发起审批
-    await submitRegularApply(id, {})
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

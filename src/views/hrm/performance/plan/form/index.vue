@@ -1,78 +1,3 @@
-<template>
-  <ContentWrap v-loading="formLoading">
-    <div class="mb-28px flex items-center justify-between">
-      <div class="flex min-w-0 items-center">
-        <Icon icon="ep:arrow-left" class="mr-10px cursor-pointer" @click="close" />
-        <span class="truncate text-16px font-600" :title="pageTitle">{{ pageTitle }}</span>
-      </div>
-      <div>
-        <el-button @click="close">返 回</el-button>
-        <el-button v-if="currentStep > 0" :disabled="formLoading" @click="handlePreviousStep">
-          上一步
-        </el-button>
-        <el-button
-          v-if="currentStep < steps.length - 1"
-          :disabled="formLoading"
-          type="primary"
-          @click="handleNextStep"
-        >
-          下一步
-        </el-button>
-        <el-button
-          v-else-if="planEditable"
-          :loading="formLoading"
-          type="primary"
-          @click="submitForm"
-        >
-          保 存
-        </el-button>
-      </div>
-    </div>
-
-    <el-steps :active="currentStep" align-center class="mx-auto mb-32px max-w-900px">
-      <el-step
-        v-for="(step, index) in steps"
-        :key="step.title"
-        :title="step.title"
-        class="cursor-pointer"
-        @click="handleStepClick(index)"
-      />
-    </el-steps>
-
-    <el-form
-      ref="formRef"
-      :disabled="!planEditable"
-      :model="formData"
-      :rules="formRules"
-      label-width="128px"
-    >
-      <PerformancePlanBasicForm
-        v-show="currentStep === 0"
-        v-model="formData"
-        v-model:custom-date-range="customDateRange"
-      />
-      <PerformancePlanIndicatorForm
-        v-show="currentStep === 1"
-        ref="indicatorFormRef"
-        v-model="formData"
-        :disabled="!planEditable"
-      />
-      <PerformancePlanProcessForm
-        v-show="currentStep === 2"
-        v-model="formData"
-        :disabled="!planEditable"
-      />
-      <PerformancePlanResultForm
-        v-show="currentStep === 3"
-        ref="resultFormRef"
-        v-model="formData"
-        :disabled="!planEditable"
-        :result-template-list="resultTemplateList"
-      />
-    </el-form>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import { isPositiveId, parseId } from '@/utils'
 
@@ -660,3 +585,78 @@ function createDefaultHandlerStage(): PerformanceHandlerStageVO {
 /** 初始化 */
 onMounted(initForm)
 </script>
+
+<template>
+  <ContentWrap v-loading="formLoading">
+    <div class="mb-28px flex items-center justify-between">
+      <div class="flex min-w-0 items-center">
+        <Icon icon="ep:arrow-left" class="mr-10px cursor-pointer" @click="close" />
+        <span class="truncate text-16px font-600" :title="pageTitle">{{ pageTitle }}</span>
+      </div>
+      <div>
+        <el-button @click="close">返 回</el-button>
+        <el-button v-if="currentStep > 0" :disabled="formLoading" @click="handlePreviousStep">
+          上一步
+        </el-button>
+        <el-button
+          v-if="currentStep < steps.length - 1"
+          :disabled="formLoading"
+          type="primary"
+          @click="handleNextStep"
+        >
+          下一步
+        </el-button>
+        <el-button
+          v-else-if="planEditable"
+          :loading="formLoading"
+          type="primary"
+          @click="submitForm"
+        >
+          保 存
+        </el-button>
+      </div>
+    </div>
+
+    <el-steps :active="currentStep" align-center class="mx-auto mb-32px max-w-900px">
+      <el-step
+        v-for="(step, index) in steps"
+        :key="step.title"
+        :title="step.title"
+        class="cursor-pointer"
+        @click="handleStepClick(index)"
+      />
+    </el-steps>
+
+    <el-form
+      ref="formRef"
+      :disabled="!planEditable"
+      :model="formData"
+      :rules="formRules"
+      label-width="128px"
+    >
+      <PerformancePlanBasicForm
+        v-show="currentStep === 0"
+        v-model="formData"
+        v-model:custom-date-range="customDateRange"
+      />
+      <PerformancePlanIndicatorForm
+        v-show="currentStep === 1"
+        ref="indicatorFormRef"
+        v-model="formData"
+        :disabled="!planEditable"
+      />
+      <PerformancePlanProcessForm
+        v-show="currentStep === 2"
+        v-model="formData"
+        :disabled="!planEditable"
+      />
+      <PerformancePlanResultForm
+        v-show="currentStep === 3"
+        ref="resultFormRef"
+        v-model="formData"
+        :disabled="!planEditable"
+        :result-template-list="resultTemplateList"
+      />
+    </el-form>
+  </ContentWrap>
+</template>

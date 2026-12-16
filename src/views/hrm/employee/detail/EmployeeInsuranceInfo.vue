@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
+import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
+import { formatHrmMonth, formatHrmYesNo } from '@/views/hrm/utils'
+import EmployeeInsuranceInfoForm from './EmployeeInsuranceInfoForm.vue'
+
+defineOptions({ name: 'HrmEmployeeInsuranceInfo' })
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const loading = ref(true) // 社保资料的加载中
+const insuranceInfo = ref<HrmInsuranceEmployeeInfoRespVO>() // 社保资料
+
+/** 获取社保资料 */
+async function getInsuranceInfo() {
+  loading.value = true
+  try {
+    insuranceInfo.value = await getInsuranceEmployeeInfo(props.employeeId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const formRef = ref<InstanceType<typeof EmployeeInsuranceInfoForm>>() // 社保资料表单 Ref
+
+/** 编辑社保资料 */
+function openForm() {
+  formRef.value?.open(props.employeeId)
+}
+
+/** 初始化 */
+onMounted(getInsuranceInfo)
+</script>
+
 <template>
   <ContentWrap v-loading="loading" title="社保资料">
     <template #header>
@@ -36,39 +72,3 @@
   <!-- 表单弹窗：编辑社保资料 -->
   <EmployeeInsuranceInfoForm ref="formRef" @success="getInsuranceInfo" />
 </template>
-
-<script lang="ts" setup>
-import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
-import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
-import { formatHrmMonth, formatHrmYesNo } from '@/views/hrm/utils'
-import EmployeeInsuranceInfoForm from './EmployeeInsuranceInfoForm.vue'
-
-defineOptions({ name: 'HrmEmployeeInsuranceInfo' })
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const loading = ref(true) // 社保资料的加载中
-const insuranceInfo = ref<HrmInsuranceEmployeeInfoRespVO>() // 社保资料
-
-/** 获取社保资料 */
-async function getInsuranceInfo() {
-  loading.value = true
-  try {
-    insuranceInfo.value = await getInsuranceEmployeeInfo(props.employeeId)
-  } finally {
-    loading.value = false
-  }
-}
-
-const formRef = ref<InstanceType<typeof EmployeeInsuranceInfoForm>>() // 社保资料表单 Ref
-
-/** 编辑社保资料 */
-function openForm() {
-  formRef.value?.open(props.employeeId)
-}
-
-/** 初始化 */
-onMounted(getInsuranceInfo)
-</script>

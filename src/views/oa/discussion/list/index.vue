@@ -1,3 +1,72 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { getDiscussionPage } from '@/api/oa/discussion'
+import { buildSortingField } from '@/utils'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'OaDiscussionList' })
+
+const loading = ref(true)
+const list = ref<OaDiscussionRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  userId: undefined as number | undefined,
+  sortingFields: [] as ReturnType<typeof buildSortingField>[]
+})
+const queryFormRef = ref()
+
+/** 查询讨论列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getDiscussionPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 表格排序操作 */
+function handleSortChange(params: { prop: string | null; order: string | null }) {
+  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
+  handleQuery()
+}
+
+const router = useRouter()
+/** 打开讨论详情 */
+function openDetail(id: number) {
+  router.push({
+    name: 'OaDiscussionDetail',
+    params: {
+      id
+    }
+  })
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -85,72 +154,3 @@
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
-import { getDiscussionPage } from '@/api/oa/discussion'
-import { buildSortingField } from '@/utils'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { UserSelectV2 } from '@/views/system/user/components'
-
-defineOptions({ name: 'OaDiscussionList' })
-
-const loading = ref(true)
-const list = ref<OaDiscussionRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  userId: undefined as number | undefined,
-  sortingFields: [] as ReturnType<typeof buildSortingField>[]
-})
-const queryFormRef = ref()
-
-/** 查询讨论列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getDiscussionPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 表格排序操作 */
-function handleSortChange(params: { prop: string | null; order: string | null }) {
-  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
-  handleQuery()
-}
-
-const router = useRouter()
-/** 打开讨论详情 */
-function openDetail(id: number) {
-  router.push({
-    name: 'OaDiscussionDetail',
-    params: {
-      id
-    }
-  })
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

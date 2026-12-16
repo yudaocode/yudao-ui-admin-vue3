@@ -1,20 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :placeholder="placeholder"
-    class="w-full"
-  >
-    <el-option
-      v-for="level in levels"
-      :key="level"
-      :label="formatHrmPerformanceRaterLevel(raterType, level)"
-      :value="level"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '@/utils/constants'
 import { formatHrmPerformanceRaterLevel } from '@/views/hrm/utils'
@@ -51,3 +34,20 @@ const selectValue = computed({
   }
 })
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :placeholder="placeholder"
+    class="w-full"
+  >
+    <el-option
+      v-for="level in levels"
+      :key="level"
+      :label="formatHrmPerformanceRaterLevel(raterType, level)"
+      :value="level"
+    />
+  </el-select>
+</template>

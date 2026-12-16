@@ -1,3 +1,40 @@
+<script setup lang="ts">
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import { getVehicleReturn } from '@/api/oa/vehicle/return'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const { query } = useRoute() // 查询参数
+const detailLoading = ref(false) // 详情加载中
+const detailData = ref<OaVehicleReturnRespVO>({ fileUrls: [] }) // 申请详情
+
+/** 获得申请详情 */
+async function getInfo() {
+  const id = props.id || query.id
+  if (!id) return
+  detailLoading.value = true
+  detailData.value = { fileUrls: [] }
+  try {
+    // 查询申请详情，BPM 通过业务编号传入 id
+    detailData.value = await getVehicleReturn(id as number)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 初始化及切换申请 */
+watch(
+  () => props.id || query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 还车信息 -->
@@ -38,40 +75,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
-import { getVehicleReturn } from '@/api/oa/vehicle/return'
-import { formatDateTime } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const { query } = useRoute() // 查询参数
-const detailLoading = ref(false) // 详情加载中
-const detailData = ref<OaVehicleReturnRespVO>({ fileUrls: [] }) // 申请详情
-
-/** 获得申请详情 */
-async function getInfo() {
-  const id = props.id || query.id
-  if (!id) return
-  detailLoading.value = true
-  detailData.value = { fileUrls: [] }
-  try {
-    // 查询申请详情，BPM 通过业务编号传入 id
-    detailData.value = await getVehicleReturn(id as number)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换申请 */
-watch(
-  () => props.id || query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

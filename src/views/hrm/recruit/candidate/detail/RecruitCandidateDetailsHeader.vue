@@ -1,3 +1,16 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+
+defineOptions({ name: 'HrmRecruitCandidateDetailsHeader' })
+
+defineProps<{
+  candidate: HrmRecruitCandidateRespVO
+  loading: boolean
+}>()
+</script>
+
 <template>
   <div v-loading="loading">
     <div class="flex items-start justify-between gap-16px">
@@ -37,16 +50,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
-
-defineOptions({ name: 'HrmRecruitCandidateDetailsHeader' })
-
-defineProps<{
-  candidate: HrmRecruitCandidateRespVO
-  loading: boolean
-}>()
-</script>

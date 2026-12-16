@@ -1,66 +1,3 @@
-<template>
-  <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
-
-  <div v-if="accessible">
-    <ContentWrap title="考勤报表">
-      <div class="mb-16px flex items-center gap-12px">
-        <el-date-picker
-          v-model="selectedMonth"
-          type="month"
-          format="YYYY年MM月"
-          :clearable="false"
-          :disabled-date="disabledFutureDate"
-          @change="handleMonthChange"
-        />
-        <span class="text-14px text-[var(--el-text-color-regular)]">
-          考勤周期（{{ attendanceCycle }}）
-        </span>
-        <el-button
-          v-hasPermi="['hrm:portal:attendance:leave']"
-          type="primary"
-          @click="openLeaveForm"
-        >
-          <Icon icon="ep:plus" class="mr-5px" />请假申请
-        </el-button>
-        <el-button type="primary" plain :loading="exportLoading" @click="handleExport">
-          <Icon icon="ep:download" class="mr-5px" />导出考勤
-        </el-button>
-      </div>
-
-      <div
-        class="mb-16px grid grid-cols-5 border border-[var(--el-border-color-lighter)] border-solid rounded-4px"
-      >
-        <div
-          v-for="(item, index) in summaryItems"
-          :key="item.label"
-          class="min-h-80px px-18px py-14px"
-          :class="
-            index < summaryItems.length - 1
-              ? 'border-r border-[var(--el-border-color-lighter)] border-r-solid'
-              : ''
-          "
-        >
-          <span class="mb-6px block text-13px text-[var(--el-text-color-secondary)]">
-            {{ item.label }}
-          </span>
-          <strong class="text-24px text-[var(--el-text-color-primary)] font-500">
-            {{ item.value }}
-          </strong>
-          <small class="ml-4px text-[var(--el-text-color-secondary)]">{{ item.unit }}</small>
-        </div>
-      </div>
-
-      <AttendanceCalendar
-        :selected-month="selectedMonth"
-        :calendar-date="calendarDate"
-        :loading="loading"
-        :daily-details="monthDetail?.dailyDetails"
-      />
-      <AttendanceLeaveList ref="leaveListRef" @changed="loadData" />
-    </ContentWrap>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import download from '@/utils/download'
@@ -161,3 +98,66 @@ onActivated(async () => {
   await Promise.all([loadData(), leaveListRef.value?.refresh()])
 })
 </script>
+
+<template>
+  <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
+
+  <div v-if="accessible">
+    <ContentWrap title="考勤报表">
+      <div class="mb-16px flex items-center gap-12px">
+        <el-date-picker
+          v-model="selectedMonth"
+          type="month"
+          format="YYYY年MM月"
+          :clearable="false"
+          :disabled-date="disabledFutureDate"
+          @change="handleMonthChange"
+        />
+        <span class="text-14px text-[var(--el-text-color-regular)]">
+          考勤周期（{{ attendanceCycle }}）
+        </span>
+        <el-button
+          v-hasPermi="['hrm:portal:attendance:leave']"
+          type="primary"
+          @click="openLeaveForm"
+        >
+          <Icon icon="ep:plus" class="mr-5px" />请假申请
+        </el-button>
+        <el-button type="primary" plain :loading="exportLoading" @click="handleExport">
+          <Icon icon="ep:download" class="mr-5px" />导出考勤
+        </el-button>
+      </div>
+
+      <div
+        class="mb-16px grid grid-cols-5 border border-[var(--el-border-color-lighter)] border-solid rounded-4px"
+      >
+        <div
+          v-for="(item, index) in summaryItems"
+          :key="item.label"
+          class="min-h-80px px-18px py-14px"
+          :class="
+            index < summaryItems.length - 1
+              ? 'border-r border-[var(--el-border-color-lighter)] border-r-solid'
+              : ''
+          "
+        >
+          <span class="mb-6px block text-13px text-[var(--el-text-color-secondary)]">
+            {{ item.label }}
+          </span>
+          <strong class="text-24px text-[var(--el-text-color-primary)] font-500">
+            {{ item.value }}
+          </strong>
+          <small class="ml-4px text-[var(--el-text-color-secondary)]">{{ item.unit }}</small>
+        </div>
+      </div>
+
+      <AttendanceCalendar
+        :selected-month="selectedMonth"
+        :calendar-date="calendarDate"
+        :loading="loading"
+        :daily-details="monthDetail?.dailyDetails"
+      />
+      <AttendanceLeaveList ref="leaveListRef" @changed="loadData" />
+    </ContentWrap>
+  </div>
+</template>

@@ -1,3 +1,17 @@
+<script setup lang="ts">
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+
+defineOptions({ name: 'OaMailAccountSelect' })
+
+defineProps<{
+  accounts: OaMailAccountRespVO[]
+  disabled?: boolean
+}>()
+
+const selectValue = defineModel<number>() // 当前邮箱账号编号
+const emit = defineEmits<{ change: [] }>() // 账号切换事件
+</script>
+
 <template>
   <!-- 邮箱账号选择 -->
   <el-select
@@ -15,17 +29,3 @@
     />
   </el-select>
 </template>
-
-<script setup lang="ts">
-import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
-
-defineOptions({ name: 'OaMailAccountSelect' })
-
-defineProps<{
-  accounts: OaMailAccountRespVO[]
-  disabled?: boolean
-}>()
-
-const selectValue = defineModel<number>() // 当前邮箱账号编号
-const emit = defineEmits<{ change: [] }>() // 账号切换事件
-</script>

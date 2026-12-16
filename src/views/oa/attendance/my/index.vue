@@ -1,3 +1,97 @@
+<script setup lang="ts">
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import { clockAttendance, getMyAttendancePage, getMyTodayAttendanceList } from '@/api/oa/attendance'
+
+defineOptions({ name: 'OaAttendanceMy' })
+
+const message = useMessage() // 消息弹窗
+
+const clockLoading = ref(false) // 打卡的加载中
+const todayAttendanceList = ref<OaAttendanceRespVO[]>([]) // 今日考勤记录
+const loading = ref(true) // 列表的加载中
+const list = ref<OaAttendanceRespVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined as number | undefined,
+  status: undefined as number | undefined,
+  attendanceTime: [] as string[]
+})
+const queryFormRef = ref() // 搜索的表单
+
+/** 获得打卡按钮文案 */
+const clockButtonText = computed(() => {
+  if (!todayAttendanceList.value.some((item) => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) {
+    return '上班打卡'
+  }
+  return todayAttendanceList.value.some((item) => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)
+    ? '更新下班打卡'
+    : '下班打卡'
+})
+
+/** 查询今日考勤 */
+async function getTodayAttendanceList() {
+  todayAttendanceList.value = await getMyTodayAttendanceList()
+}
+
+/** 查询我的考勤列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getMyAttendancePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 执行打卡 */
+async function handleClock() {
+  clockLoading.value = true
+  try {
+    // 发起打卡
+    await clockAttendance()
+    message.success('打卡成功')
+    // 刷新今日考勤和考勤记录
+    await Promise.all([getTodayAttendanceList(), getList()])
+  } finally {
+    clockLoading.value = false
+  }
+}
+
+/** 获得指定类型的今日打卡文案 */
+function getClockText(type: number) {
+  const attendance = todayAttendanceList.value.find((item) => item.type === type)
+  if (!attendance) {
+    return '未打卡'
+  }
+  return `${formatDate(attendance.attendanceTime, 'HH:mm:ss')}（${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.status)}）`
+}
+
+/** 初始化 */
+onMounted(() => {
+  getTodayAttendanceList()
+  getList()
+})
+</script>
+
 <template>
   <doc-alert
     title="【流程】考勤、请假、加班、转正与离职"
@@ -113,97 +207,3 @@
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import type { OaAttendanceRespVO } from '@/api/oa/attendance'
-import { clockAttendance, getMyAttendancePage, getMyTodayAttendanceList } from '@/api/oa/attendance'
-
-defineOptions({ name: 'OaAttendanceMy' })
-
-const message = useMessage() // 消息弹窗
-
-const clockLoading = ref(false) // 打卡的加载中
-const todayAttendanceList = ref<OaAttendanceRespVO[]>([]) // 今日考勤记录
-const loading = ref(true) // 列表的加载中
-const list = ref<OaAttendanceRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined as number | undefined,
-  status: undefined as number | undefined,
-  attendanceTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 获得打卡按钮文案 */
-const clockButtonText = computed(() => {
-  if (!todayAttendanceList.value.some((item) => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) {
-    return '上班打卡'
-  }
-  return todayAttendanceList.value.some((item) => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)
-    ? '更新下班打卡'
-    : '下班打卡'
-})
-
-/** 查询今日考勤 */
-async function getTodayAttendanceList() {
-  todayAttendanceList.value = await getMyTodayAttendanceList()
-}
-
-/** 查询我的考勤列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getMyAttendancePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 执行打卡 */
-async function handleClock() {
-  clockLoading.value = true
-  try {
-    // 发起打卡
-    await clockAttendance()
-    message.success('打卡成功')
-    // 刷新今日考勤和考勤记录
-    await Promise.all([getTodayAttendanceList(), getList()])
-  } finally {
-    clockLoading.value = false
-  }
-}
-
-/** 获得指定类型的今日打卡文案 */
-function getClockText(type: number) {
-  const attendance = todayAttendanceList.value.find((item) => item.type === type)
-  if (!attendance) {
-    return '未打卡'
-  }
-  return `${formatDate(attendance.attendanceTime, 'HH:mm:ss')}（${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.status)}）`
-}
-
-/** 初始化 */
-onMounted(() => {
-  getTodayAttendanceList()
-  getList()
-})
-</script>

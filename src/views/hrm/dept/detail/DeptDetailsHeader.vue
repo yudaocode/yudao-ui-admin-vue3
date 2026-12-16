@@ -1,3 +1,22 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { DeptRespVO } from '@/api/system/dept'
+
+defineOptions({ name: 'HrmDeptDetailsHeader' })
+
+defineProps<{
+  dept: DeptRespVO
+  parentDeptName?: string
+  leaderUserName?: string
+  statistics: {
+    activeCount: number
+    fullTimeCount: number
+    nonFullTimeCount: number
+  }
+  loading: boolean
+}>()
+</script>
+
 <template>
   <div v-loading="loading">
     <div class="flex items-start justify-between gap-16px">
@@ -29,22 +48,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { DeptRespVO } from '@/api/system/dept'
-
-defineOptions({ name: 'HrmDeptDetailsHeader' })
-
-defineProps<{
-  dept: DeptRespVO
-  parentDeptName?: string
-  leaderUserName?: string
-  statistics: {
-    activeCount: number
-    fullTimeCount: number
-    nonFullTimeCount: number
-  }
-  loading: boolean
-}>()
-</script>

@@ -1,23 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    @change="handleChange"
-  >
-    <el-option
-      v-for="scheme in schemeList"
-      :key="scheme.id"
-      :label="scheme.name"
-      :value="scheme.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
@@ -76,3 +56,23 @@ async function getSchemeList() {
 /** 初始化 */
 onMounted(getSchemeList)
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    @change="handleChange"
+  >
+    <el-option
+      v-for="scheme in schemeList"
+      :key="scheme.id"
+      :label="scheme.name"
+      :value="scheme.id"
+    />
+  </el-select>
+</template>

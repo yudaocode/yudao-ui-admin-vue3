@@ -1,53 +1,3 @@
-<template>
-  <doc-alert
-    title="【绩效】绩效考核、绩效档案"
-    url="https://doc.iocoder.cn/hrm/performance/assessment/"
-  />
-
-  <div v-if="accessible">
-    <ContentWrap>
-      <PerformanceTaskTabs
-        v-model:active-tab="activeTab"
-        v-model:active-status="activeStatus"
-        v-model:keyword="keyword"
-        :task-count="taskCount"
-        :status-tabs="statusTabs"
-        @query="handleQuery"
-        @main-change="handleMainTabChange"
-        @status-change="handleStatusTabChange"
-      />
-      <PerformanceTaskTable
-        :active-tab="activeTab"
-        :active-status="activeStatus"
-        :loading="loading"
-        :list="list"
-        @detail="openDetail"
-        @quota="quotaFormRef?.open"
-        @result-confirm="confirmResult"
-        @appeal="appealFormRef?.open"
-        @target-confirm="targetConfirmFormRef?.open"
-        @review="reviewFormRef?.open"
-        @result-audit="resultAuditFormRef?.open"
-        @appeal-handle="appealHandleFormRef?.open"
-      />
-      <Pagination
-        v-model:page="queryParams.pageNo"
-        v-model:limit="queryParams.pageSize"
-        :total="total"
-        @pagination="getList"
-      />
-    </ContentWrap>
-
-    <PerformanceAssessmentDetail ref="detailRef" />
-    <PerformanceQuotaForm ref="quotaFormRef" @success="loadData" />
-    <PerformanceTargetConfirmForm ref="targetConfirmFormRef" @success="loadData" />
-    <PerformanceReviewForm ref="reviewFormRef" @success="loadData" />
-    <PerformanceAppealForm ref="appealFormRef" @success="loadData" />
-    <PerformanceHandleForm ref="resultAuditFormRef" mode="result-audit" @success="loadData" />
-    <PerformanceHandleForm ref="appealHandleFormRef" mode="appeal" @success="loadData" />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type {
   HrmPortalPerformanceTaskCountRespVO,
@@ -298,3 +248,53 @@ onActivated(async () => {
   await loadData()
 })
 </script>
+
+<template>
+  <doc-alert
+    title="【绩效】绩效考核、绩效档案"
+    url="https://doc.iocoder.cn/hrm/performance/assessment/"
+  />
+
+  <div v-if="accessible">
+    <ContentWrap>
+      <PerformanceTaskTabs
+        v-model:active-tab="activeTab"
+        v-model:active-status="activeStatus"
+        v-model:keyword="keyword"
+        :task-count="taskCount"
+        :status-tabs="statusTabs"
+        @query="handleQuery"
+        @main-change="handleMainTabChange"
+        @status-change="handleStatusTabChange"
+      />
+      <PerformanceTaskTable
+        :active-tab="activeTab"
+        :active-status="activeStatus"
+        :loading="loading"
+        :list="list"
+        @detail="openDetail"
+        @quota="quotaFormRef?.open"
+        @result-confirm="confirmResult"
+        @appeal="appealFormRef?.open"
+        @target-confirm="targetConfirmFormRef?.open"
+        @review="reviewFormRef?.open"
+        @result-audit="resultAuditFormRef?.open"
+        @appeal-handle="appealHandleFormRef?.open"
+      />
+      <Pagination
+        v-model:page="queryParams.pageNo"
+        v-model:limit="queryParams.pageSize"
+        :total="total"
+        @pagination="getList"
+      />
+    </ContentWrap>
+
+    <PerformanceAssessmentDetail ref="detailRef" />
+    <PerformanceQuotaForm ref="quotaFormRef" @success="loadData" />
+    <PerformanceTargetConfirmForm ref="targetConfirmFormRef" @success="loadData" />
+    <PerformanceReviewForm ref="reviewFormRef" @success="loadData" />
+    <PerformanceAppealForm ref="appealFormRef" @success="loadData" />
+    <PerformanceHandleForm ref="resultAuditFormRef" mode="result-audit" @success="loadData" />
+    <PerformanceHandleForm ref="appealHandleFormRef" mode="appeal" @success="loadData" />
+  </div>
+</template>

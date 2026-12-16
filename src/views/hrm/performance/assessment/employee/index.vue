@@ -1,104 +1,3 @@
-<template>
-  <doc-alert
-    title="【绩效】绩效考核、绩效档案"
-    url="https://doc.iocoder.cn/hrm/performance/assessment/"
-  />
-
-  <ContentWrap>
-    <div class="mb-16px flex items-center justify-between">
-      <div class="flex items-center gap-12px">
-        <el-button link title="返回" @click="close">
-          <Icon icon="ep:arrow-left" />
-        </el-button>
-        <el-avatar :size="44">{{ employee.employeeName?.slice(0, 1) }}</el-avatar>
-        <div class="text-20px font-600">{{ employee.employeeName }}的绩效档案</div>
-      </div>
-      <el-button
-        v-hasPermi="['hrm:performance:archive:delete']"
-        type="danger"
-        plain
-        :disabled="!selectedIds.length"
-        @click="handleDelete(selectedIds)"
-      >
-        <Icon icon="ep:delete" class="mr-5px" /> 批量删除
-      </el-button>
-    </div>
-    <el-descriptions :column="4" border class="mb-16px">
-      <el-descriptions-item label="部门">{{ employee.deptName }}</el-descriptions-item>
-      <el-descriptions-item label="职位">{{ employee.postName }}</el-descriptions-item>
-      <el-descriptions-item label="工号">{{ employee.jobNumber }}</el-descriptions-item>
-      <el-descriptions-item label="聘用形式">
-        <dict-tag
-          v-if="employee.employeeType != null"
-          :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-          :value="employee.employeeType"
-        />
-      </el-descriptions-item>
-    </el-descriptions>
-  </ContentWrap>
-
-  <ContentWrap>
-    <el-form :model="queryParams" :inline="true" label-width="68px">
-      <el-form-item label="考核计划">
-        <el-select
-          v-model="queryParams.planId"
-          class="!w-260px"
-          clearable
-          filterable
-          placeholder="请选择考核计划"
-          @change="handleQuery"
-        >
-          <el-option v-for="plan in planList" :key="plan.id" :label="plan.name" :value="plan.id" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="46" />
-      <el-table-column label="考核方案名称" prop="name" min-width="180" show-overflow-tooltip>
-        <template #default="scope">
-          <el-button link type="primary" @click="openAssessmentDetail(scope.row.id)">
-            {{ scope.row.name }}
-          </el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="考核周期类型" align="center" width="120">
-        <template #default="scope">
-          {{ formatHrmPerformanceCycleType(scope.row.cycleType) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="考核周期" prop="cycle" min-width="130" show-overflow-tooltip />
-      <el-table-column label="考核状态" align="center" width="100">
-        <template #default><el-tag type="info">已归档</el-tag></template>
-      </el-table-column>
-      <el-table-column label="评分" align="center" prop="score" width="90" />
-      <el-table-column label="考核结果" align="center" prop="resultLevel" width="100" />
-      <el-table-column label="操作" align="center" width="110" fixed="right">
-        <template #default="scope">
-          <el-button
-            v-hasPermi="['hrm:performance:archive:delete']"
-            link
-            type="danger"
-            @click="handleDelete([scope.row.id])"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <Pagination
-      :total="total"
-      v-model:page="queryParams.pageNo"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import { parseId } from '@/utils'
 
@@ -230,3 +129,104 @@ onMounted(() => {
   Promise.all([getList(), getPlanList()])
 })
 </script>
+
+<template>
+  <doc-alert
+    title="【绩效】绩效考核、绩效档案"
+    url="https://doc.iocoder.cn/hrm/performance/assessment/"
+  />
+
+  <ContentWrap>
+    <div class="mb-16px flex items-center justify-between">
+      <div class="flex items-center gap-12px">
+        <el-button link title="返回" @click="close">
+          <Icon icon="ep:arrow-left" />
+        </el-button>
+        <el-avatar :size="44">{{ employee.employeeName?.slice(0, 1) }}</el-avatar>
+        <div class="text-20px font-600">{{ employee.employeeName }}的绩效档案</div>
+      </div>
+      <el-button
+        v-hasPermi="['hrm:performance:archive:delete']"
+        type="danger"
+        plain
+        :disabled="!selectedIds.length"
+        @click="handleDelete(selectedIds)"
+      >
+        <Icon icon="ep:delete" class="mr-5px" /> 批量删除
+      </el-button>
+    </div>
+    <el-descriptions :column="4" border class="mb-16px">
+      <el-descriptions-item label="部门">{{ employee.deptName }}</el-descriptions-item>
+      <el-descriptions-item label="职位">{{ employee.postName }}</el-descriptions-item>
+      <el-descriptions-item label="工号">{{ employee.jobNumber }}</el-descriptions-item>
+      <el-descriptions-item label="聘用形式">
+        <dict-tag
+          v-if="employee.employeeType != null"
+          :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+          :value="employee.employeeType"
+        />
+      </el-descriptions-item>
+    </el-descriptions>
+  </ContentWrap>
+
+  <ContentWrap>
+    <el-form :model="queryParams" :inline="true" label-width="68px">
+      <el-form-item label="考核计划">
+        <el-select
+          v-model="queryParams.planId"
+          class="!w-260px"
+          clearable
+          filterable
+          placeholder="请选择考核计划"
+          @change="handleQuery"
+        >
+          <el-option v-for="plan in planList" :key="plan.id" :label="plan.name" :value="plan.id" />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </el-form-item>
+    </el-form>
+
+    <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="46" />
+      <el-table-column label="考核方案名称" prop="name" min-width="180" show-overflow-tooltip>
+        <template #default="scope">
+          <el-button link type="primary" @click="openAssessmentDetail(scope.row.id)">
+            {{ scope.row.name }}
+          </el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="考核周期类型" align="center" width="120">
+        <template #default="scope">
+          {{ formatHrmPerformanceCycleType(scope.row.cycleType) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="考核周期" prop="cycle" min-width="130" show-overflow-tooltip />
+      <el-table-column label="考核状态" align="center" width="100">
+        <template #default><el-tag type="info">已归档</el-tag></template>
+      </el-table-column>
+      <el-table-column label="评分" align="center" prop="score" width="90" />
+      <el-table-column label="考核结果" align="center" prop="resultLevel" width="100" />
+      <el-table-column label="操作" align="center" width="110" fixed="right">
+        <template #default="scope">
+          <el-button
+            v-hasPermi="['hrm:performance:archive:delete']"
+            link
+            type="danger"
+            @click="handleDelete([scope.row.id])"
+          >
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <Pagination
+      :total="total"
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
+  </ContentWrap>
+</template>

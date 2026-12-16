@@ -1,3 +1,129 @@
+<script setup lang="ts">
+import OaTravelApplyForm from './OaTravelApplyForm.vue'
+import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import {
+  cancelTravelApply,
+  deleteTravelApply,
+  getTravelApplyPage,
+  submitTravelApply
+} from '@/api/oa/travel/apply'
+import { DeptSelect } from '@/views/system/dept/components'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaTravelApply' })
+
+const message = useMessage()
+const router = useRouter()
+const loading = ref(false)
+const list = ref<OaTravelApplyRespVO[]>([])
+const total = ref(0)
+const formRef = ref()
+const detailRef = ref()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: undefined,
+  deptId: undefined,
+  createTime: [],
+  reimburseStatus: undefined
+})
+const queryFormRef = ref()
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getTravelApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 打开详情 */
+function openDetail(id: number) {
+  detailRef.value.open(id)
+}
+
+/** 修改当前单据 */
+function openUpdate(id: number) {
+  formRef.value.open('update', id)
+}
+
+/** 判断单据是否允许修改、提交及删除 */
+function isEditable(row: OaTravelApplyRespVO) {
+  return [
+    BpmProcessInstanceStatus.NOT_START,
+    BpmProcessInstanceStatus.REJECT,
+    BpmProcessInstanceStatus.CANCEL
+  ].includes(row.status!)
+}
+
+/** 删除单据 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteTravelApply(id)
+    message.success('删除成功')
+    await getList()
+  } catch {}
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交的二次确认
+    await message.confirm('确认提交出差申请？')
+    // 发起提交
+    await submitTravelApply(id)
+    message.success('提交成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 撤回按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    // 撤回的二次确认
+    await message.confirm('确认撤回当前单据？')
+    // 发起撤回
+    await cancelTravelApply(id)
+    message.success('撤回成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 查看审批进度 */
+function openProcess(row: OaTravelApplyRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【流程】出差、费用报销" url="https://doc.iocoder.cn/oa/travel-reimbursement/" />
   <!-- 搜索 -->
@@ -185,129 +311,3 @@
   <OaTravelApplyForm ref="formRef" @success="getList" />
   <OaTravelApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import OaTravelApplyForm from './OaTravelApplyForm.vue'
-import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
-import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
-import {
-  cancelTravelApply,
-  deleteTravelApply,
-  getTravelApplyPage,
-  submitTravelApply
-} from '@/api/oa/travel/apply'
-import { DeptSelect } from '@/views/system/dept/components'
-import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelApply' })
-
-const message = useMessage()
-const router = useRouter()
-const loading = ref(false)
-const list = ref<OaTravelApplyRespVO[]>([])
-const total = ref(0)
-const formRef = ref()
-const detailRef = ref()
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: undefined,
-  deptId: undefined,
-  createTime: [],
-  reimburseStatus: undefined
-})
-const queryFormRef = ref()
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getTravelApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开详情 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 修改当前单据 */
-function openUpdate(id: number) {
-  formRef.value.open('update', id)
-}
-
-/** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: OaTravelApplyRespVO) {
-  return [
-    BpmProcessInstanceStatus.NOT_START,
-    BpmProcessInstanceStatus.REJECT,
-    BpmProcessInstanceStatus.CANCEL
-  ].includes(row.status!)
-}
-
-/** 删除单据 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    await deleteTravelApply(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交的二次确认
-    await message.confirm('确认提交出差申请？')
-    // 发起提交
-    await submitTravelApply(id)
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 撤回按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    // 撤回的二次确认
-    await message.confirm('确认撤回当前单据？')
-    // 发起撤回
-    await cancelTravelApply(id)
-    message.success('撤回成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 查看审批进度 */
-function openProcess(row: OaTravelApplyRespVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

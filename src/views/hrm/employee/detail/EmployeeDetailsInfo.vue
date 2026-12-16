@@ -1,3 +1,17 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { formatEmployeeIdType, formatHrmDateTime } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmEmployeeDetailsInfo' })
+
+defineProps<{
+  employee: HrmEmployeeRespVO
+}>()
+
+const activeNames = ref(['basicInfo', 'systemInfo']) // 默认展开的折叠面板
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -56,17 +70,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import { formatEmployeeIdType, formatHrmDateTime } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmEmployeeDetailsInfo' })
-
-defineProps<{
-  employee: HrmEmployeeRespVO
-}>()
-
-const activeNames = ref(['basicInfo', 'systemInfo']) // 默认展开的折叠面板
-</script>

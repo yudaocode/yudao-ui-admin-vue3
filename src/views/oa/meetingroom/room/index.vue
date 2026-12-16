@@ -1,3 +1,78 @@
+<script setup lang="ts">
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+
+import OaMeetingRoomForm from './OaMeetingRoomForm.vue'
+import { OaMeetingRoomScheduleDialog } from './components'
+
+defineOptions({ name: 'OaMeetingRoom' })
+
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(true)
+const list = ref<OaMeetingRoomRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  managerName: undefined as string | undefined,
+  name: undefined as string | undefined,
+  location: undefined as string | undefined,
+  type: undefined as number | undefined,
+  status: undefined as number | undefined
+})
+const queryFormRef = ref()
+const formRef = ref()
+const scheduleRef = ref()
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getMeetingRoomPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 新增、修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    // 1. 删除确认
+    await message.delConfirm()
+    // 2. 发起删除
+    await deleteMeetingRoom(id)
+    message.success(t('common.delSuccess'))
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -177,78 +252,3 @@
   <OaMeetingRoomForm ref="formRef" @success="getList" />
   <OaMeetingRoomScheduleDialog ref="scheduleRef" />
 </template>
-
-<script setup lang="ts">
-import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
-import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-
-import OaMeetingRoomForm from './OaMeetingRoomForm.vue'
-import { OaMeetingRoomScheduleDialog } from './components'
-
-defineOptions({ name: 'OaMeetingRoom' })
-
-const message = useMessage()
-const { t } = useI18n()
-const loading = ref(true)
-const list = ref<OaMeetingRoomRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  managerName: undefined as string | undefined,
-  name: undefined as string | undefined,
-  location: undefined as string | undefined,
-  type: undefined as number | undefined,
-  status: undefined as number | undefined
-})
-const queryFormRef = ref()
-const formRef = ref()
-const scheduleRef = ref()
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getMeetingRoomPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 新增、修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 1. 删除确认
-    await message.delConfirm()
-    // 2. 发起删除
-    await deleteMeetingRoom(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

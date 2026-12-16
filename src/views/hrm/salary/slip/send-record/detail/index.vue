@@ -1,16 +1,3 @@
-<template>
-  <!-- 页面头部 -->
-  <ContentWrap>
-    <el-page-header
-      :content="`${formatHrmYearMonth(record.year, record.month)} 工资条发放详情`"
-      @back="close"
-    />
-  </ContentWrap>
-
-  <!-- 工资条列表 -->
-  <SalarySlipList v-if="record.id" v-loading="loading" :send-record-id="record.id" />
-</template>
-
 <script lang="ts" setup>
 import { parseId } from '@/utils'
 
@@ -51,3 +38,16 @@ onMounted(() => {
   getRecord()
 })
 </script>
+
+<template>
+  <!-- 页面头部 -->
+  <ContentWrap>
+    <el-page-header
+      :content="`${formatHrmYearMonth(record.year, record.month)} 工资条发放详情`"
+      @back="close"
+    />
+  </ContentWrap>
+
+  <!-- 工资条列表 -->
+  <SalarySlipList v-if="record.id" v-loading="loading" :send-record-id="record.id" />
+</template>

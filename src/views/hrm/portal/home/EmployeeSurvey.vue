@@ -1,3 +1,28 @@
+<script lang="ts" setup>
+import dayjs from 'dayjs'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
+import { formatHrmDate } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalEmployeeSurvey' })
+
+const props = defineProps<{
+  employee?: HrmPortalEmployeeRespVO
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
+}>()
+
+const router = useRouter() // 路由
+const showRegularDate = computed(() => {
+  const regularTime = props.employee?.regularTime
+  return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
+})
+
+/** 前往我的工资条 */
+function goSalarySlip() {
+  router.push({ name: 'HrmPortalSalarySlip' })
+}
+</script>
+
 <template>
   <ContentWrap class="min-h-130px">
     <template v-if="employee">
@@ -67,28 +92,3 @@
     <el-empty v-else :image-size="100" description="当前账号未绑定员工档案" />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import dayjs from 'dayjs'
-import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
-import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
-import { formatHrmDate } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPortalEmployeeSurvey' })
-
-const props = defineProps<{
-  employee?: HrmPortalEmployeeRespVO
-  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
-}>()
-
-const router = useRouter() // 路由
-const showRegularDate = computed(() => {
-  const regularTime = props.employee?.regularTime
-  return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
-})
-
-/** 前往我的工资条 */
-function goSalarySlip() {
-  router.push({ name: 'HrmPortalSalarySlip' })
-}
-</script>

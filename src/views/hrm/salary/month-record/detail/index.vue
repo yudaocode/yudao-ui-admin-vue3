@@ -1,16 +1,3 @@
-<template>
-  <!-- 页面头部 -->
-  <ContentWrap>
-    <el-page-header :content="record.title || '历史工资表详情'" @back="close" />
-  </ContentWrap>
-
-  <!-- 工资表概览 -->
-  <SalaryMonthRecordDetailsInfo :loading="loading" :record="record" />
-
-  <!-- 员工工资明细 -->
-  <SalaryMonthEmployeeRecordList v-if="record.id" :record="record" />
-</template>
-
 <script lang="ts" setup>
 import { parseId, isPositiveId } from '@/utils'
 
@@ -63,3 +50,16 @@ onMounted(async () => {
   await getRecord()
 })
 </script>
+
+<template>
+  <!-- 页面头部 -->
+  <ContentWrap>
+    <el-page-header :content="record.title || '历史工资表详情'" @back="close" />
+  </ContentWrap>
+
+  <!-- 工资表概览 -->
+  <SalaryMonthRecordDetailsInfo :loading="loading" :record="record" />
+
+  <!-- 员工工资明细 -->
+  <SalaryMonthEmployeeRecordList v-if="record.id" :record="record" />
+</template>

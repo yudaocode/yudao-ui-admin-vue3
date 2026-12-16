@@ -1,51 +1,3 @@
-<template>
-  <OaHomePanel title="任务完成情况">
-    <template #actions>
-      <el-button link type="primary" @click="push('/oa/task/my')">查看任务</el-button>
-    </template>
-
-    <!-- 我的任务状态 -->
-    <div v-loading="loading" class="mb-22px">
-      <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
-        加载失败，
-        <el-button link type="primary" @click="getList">重新加载</el-button>
-      </div>
-      <div class="mb-12px text-14px font-600 text-[var(--el-text-color-primary)]">我的任务</div>
-      <div
-        v-for="item in taskStatuses"
-        :key="item.status"
-        class="min-h-34px flex items-center gap-10px"
-      >
-        <span class="w-56px text-13px text-[var(--el-text-color-regular)]">
-          <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="item.status ?? ''" />
-        </span>
-        <el-progress
-          class="flex-1"
-          :percentage="getStatusPercentage(item.count)"
-          :show-text="false"
-          :stroke-width="8"
-        />
-        <span class="w-28px text-right text-[var(--el-text-color-secondary)]">
-          {{ item.count }}
-        </span>
-      </div>
-    </div>
-
-    <!-- 任务完成排行独立加载，不等待状态统计 -->
-    <div v-loading="rankingLoading">
-      <div v-if="rankingError" class="mb-12px text-13px text-[var(--el-color-danger)]">
-        加载失败，
-        <el-button link type="primary" @click="getRankingList">重新加载</el-button>
-      </div>
-      <div class="mb-12px text-14px font-600 text-[var(--el-text-color-primary)]">
-        任务完成排行（按发布人）
-      </div>
-      <el-empty v-if="taskRankings.length === 0" :image-size="60" description="暂无完成记录" />
-      <Echart v-else :options="rankingOptions" height="240px" />
-    </div>
-  </OaHomePanel>
-</template>
-
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
 import { Echart } from '@/components/echart'
@@ -129,3 +81,51 @@ onMounted(() => {
   getRankingList()
 })
 </script>
+
+<template>
+  <OaHomePanel title="任务完成情况">
+    <template #actions>
+      <el-button link type="primary" @click="push('/oa/task/my')">查看任务</el-button>
+    </template>
+
+    <!-- 我的任务状态 -->
+    <div v-loading="loading" class="mb-22px">
+      <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
+        加载失败，
+        <el-button link type="primary" @click="getList">重新加载</el-button>
+      </div>
+      <div class="mb-12px text-14px font-600 text-[var(--el-text-color-primary)]">我的任务</div>
+      <div
+        v-for="item in taskStatuses"
+        :key="item.status"
+        class="min-h-34px flex items-center gap-10px"
+      >
+        <span class="w-56px text-13px text-[var(--el-text-color-regular)]">
+          <dict-tag :type="DICT_TYPE.OA_TASK_STATUS" :value="item.status ?? ''" />
+        </span>
+        <el-progress
+          class="flex-1"
+          :percentage="getStatusPercentage(item.count)"
+          :show-text="false"
+          :stroke-width="8"
+        />
+        <span class="w-28px text-right text-[var(--el-text-color-secondary)]">
+          {{ item.count }}
+        </span>
+      </div>
+    </div>
+
+    <!-- 任务完成排行独立加载，不等待状态统计 -->
+    <div v-loading="rankingLoading">
+      <div v-if="rankingError" class="mb-12px text-13px text-[var(--el-color-danger)]">
+        加载失败，
+        <el-button link type="primary" @click="getRankingList">重新加载</el-button>
+      </div>
+      <div class="mb-12px text-14px font-600 text-[var(--el-text-color-primary)]">
+        任务完成排行（按发布人）
+      </div>
+      <el-empty v-if="taskRankings.length === 0" :image-size="60" description="暂无完成记录" />
+      <Echart v-else :options="rankingOptions" height="240px" />
+    </div>
+  </OaHomePanel>
+</template>

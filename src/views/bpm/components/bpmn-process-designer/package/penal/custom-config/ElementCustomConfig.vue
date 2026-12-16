@@ -1,9 +1,3 @@
-<template>
-  <div class="panel-tab__content">
-    <component :is="customConfigComponent" v-bind="$props" />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { CustomConfigMap } from './data'
 
@@ -34,5 +28,11 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div class="panel-tab__content">
+    <component :is="customConfigComponent" v-bind="$props" />
+  </div>
+</template>
 
 <style lang="scss" scoped></style>

@@ -1,168 +1,3 @@
-<template>
-  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
-
-  <ContentWrap v-loading="pageLoading">
-    <template v-if="record.id">
-      <div class="flex items-center">
-        <span class="text-18px font-bold">月度工资表</span>
-        <span class="ml-8px text-14px text-[var(--el-text-color-secondary)]">
-          （计薪周期：{{ formatHrmDateRange(record.startTime, record.endTime) }}）
-        </span>
-      </div>
-
-      <!-- 搜索工作栏 -->
-      <el-form :inline="true" :model="queryParams" class="mt-16px -mb-15px" label-width="68px">
-        <el-form-item label="员工姓名" prop="employeeName">
-          <el-input
-            v-model="queryParams.employeeName"
-            class="!w-240px"
-            clearable
-            placeholder="请输入员工姓名"
-            @keyup.enter="handleQuery"
-          />
-        </el-form-item>
-        <el-form-item label="工号" prop="jobNumber">
-          <el-input
-            v-model="queryParams.jobNumber"
-            class="!w-240px"
-            clearable
-            placeholder="请输入工号"
-            @keyup.enter="handleQuery"
-          />
-        </el-form-item>
-        <el-form-item label="部门" prop="deptId">
-          <DeptSelect v-model="queryParams.deptId" class="!w-240px" placeholder="请选择部门" />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" />搜索 </el-button>
-          <el-button @click="resetQuery"> <Icon class="mr-5px" icon="ep:refresh" />重置 </el-button>
-          <el-button
-            v-if="isWritable"
-            v-hasPermi="['hrm:salary:month-record:update']"
-            plain
-            type="primary"
-            @click="openBatchEdit"
-          >
-            <Icon class="mr-5px" icon="ep:edit" />在线编辑
-          </el-button>
-          <el-button
-            v-if="isWritable"
-            v-hasPermi="['hrm:salary:month-record:compute']"
-            plain
-            type="primary"
-            @click="computeFormRef?.open(record)"
-          >
-            <Icon class="mr-5px" icon="ep:cpu" />核算工资
-          </el-button>
-          <el-button
-            v-if="isComputed"
-            v-hasPermi="['hrm:salary:slip:create']"
-            plain
-            type="primary"
-            @click="openSlipSendForm"
-          >
-            <Icon class="mr-5px" icon="ep:promotion" />发送工资条
-          </el-button>
-          <el-button
-            v-hasPermi="['hrm:salary:month-record:create']"
-            plain
-            type="primary"
-            @click="handleCreateNext"
-          >
-            <Icon class="mr-5px" icon="ep:plus" />创建下月工资表
-          </el-button>
-          <el-button
-            v-if="isWritable"
-            v-hasPermi="['hrm:salary:month-record:delete']"
-            plain
-            type="danger"
-            @click="handleDelete"
-          >
-            <Icon class="mr-5px" icon="ep:delete" />删除工资表
-          </el-button>
-        </el-form-item>
-      </el-form>
-
-      <el-alert
-        v-if="isArchived"
-        :closable="false"
-        class="!mt-8px"
-        show-icon
-        title="当前工资表已归档，仅可查询。"
-        type="info"
-      />
-      <!-- 核算准备提示 -->
-      <SalaryPayrollReadinessAlert ref="readinessAlertRef" :month-record-id="record.id" />
-    </template>
-
-    <!-- 空状态 -->
-    <el-empty v-else description="暂无月度工资表">
-      <el-button
-        v-hasPermi="['hrm:salary:month-record:create']"
-        :loading="createLoading"
-        type="primary"
-        @click="handleCreate"
-      >
-        初始化月度工资表
-      </el-button>
-    </el-empty>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap v-if="record.id">
-    <el-tabs v-model="queryParams.employeeChangeType" @tab-change="handleTabChange">
-      <el-tab-pane v-for="tab in employeeChangeTabs" :key="tab.type" :name="tab.type">
-        <template #label>{{ tab.label }}（{{ employeeChangeCount[tab.type] || 0 }}）</template>
-      </el-tab-pane>
-    </el-tabs>
-
-    <el-table
-      v-loading="loading"
-      :data="list"
-      :show-overflow-tooltip="true"
-      :stripe="true"
-      :summary-method="getSummaries"
-      border
-      show-summary
-    >
-      <el-table-column fixed="left" label="姓名" min-width="130" prop="employeeName" />
-      <el-table-column label="工号" prop="jobNumber" width="120" />
-      <el-table-column label="部门" min-width="130" prop="deptName" />
-      <el-table-column label="岗位" min-width="130" prop="postName" />
-      <el-table-column align="right" label="计薪天数" width="110">
-        <template #default="scope">{{ formatHrmDays(scope.row.needWorkDay) }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="实际计薪天数" width="130">
-        <template #default="scope">{{ formatHrmDays(scope.row.actualWorkDay) }}</template>
-      </el-table-column>
-      <el-table-column
-        v-for="option in optionColumns"
-        :key="option.code"
-        :label="option.name"
-        :prop="`option-${option.code}`"
-        align="right"
-        min-width="120"
-      >
-        <template #default="scope">
-          {{ formatHrmMoney(getSalaryOptionValue(scope.row, option.code)) }}
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="getList"
-    />
-  </ContentWrap>
-
-  <!-- 员工工资批量编辑、工资核算和工资条发放弹窗 -->
-  <SalaryBatchEmployeeRecordForm ref="batchFormRef" @success="refreshData" />
-  <SalaryMonthComputeForm ref="computeFormRef" @success="refreshData" />
-  <SalarySlipSendForm ref="slipSendFormRef" />
-</template>
-
 <script lang="ts" setup>
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
@@ -401,3 +236,168 @@ async function init() {
 /** 初始化 */
 onMounted(init)
 </script>
+
+<template>
+  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
+
+  <ContentWrap v-loading="pageLoading">
+    <template v-if="record.id">
+      <div class="flex items-center">
+        <span class="text-18px font-bold">月度工资表</span>
+        <span class="ml-8px text-14px text-[var(--el-text-color-secondary)]">
+          （计薪周期：{{ formatHrmDateRange(record.startTime, record.endTime) }}）
+        </span>
+      </div>
+
+      <!-- 搜索工作栏 -->
+      <el-form :inline="true" :model="queryParams" class="mt-16px -mb-15px" label-width="68px">
+        <el-form-item label="员工姓名" prop="employeeName">
+          <el-input
+            v-model="queryParams.employeeName"
+            class="!w-240px"
+            clearable
+            placeholder="请输入员工姓名"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="工号" prop="jobNumber">
+          <el-input
+            v-model="queryParams.jobNumber"
+            class="!w-240px"
+            clearable
+            placeholder="请输入工号"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="部门" prop="deptId">
+          <DeptSelect v-model="queryParams.deptId" class="!w-240px" placeholder="请选择部门" />
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" />搜索 </el-button>
+          <el-button @click="resetQuery"> <Icon class="mr-5px" icon="ep:refresh" />重置 </el-button>
+          <el-button
+            v-if="isWritable"
+            v-hasPermi="['hrm:salary:month-record:update']"
+            plain
+            type="primary"
+            @click="openBatchEdit"
+          >
+            <Icon class="mr-5px" icon="ep:edit" />在线编辑
+          </el-button>
+          <el-button
+            v-if="isWritable"
+            v-hasPermi="['hrm:salary:month-record:compute']"
+            plain
+            type="primary"
+            @click="computeFormRef?.open(record)"
+          >
+            <Icon class="mr-5px" icon="ep:cpu" />核算工资
+          </el-button>
+          <el-button
+            v-if="isComputed"
+            v-hasPermi="['hrm:salary:slip:create']"
+            plain
+            type="primary"
+            @click="openSlipSendForm"
+          >
+            <Icon class="mr-5px" icon="ep:promotion" />发送工资条
+          </el-button>
+          <el-button
+            v-hasPermi="['hrm:salary:month-record:create']"
+            plain
+            type="primary"
+            @click="handleCreateNext"
+          >
+            <Icon class="mr-5px" icon="ep:plus" />创建下月工资表
+          </el-button>
+          <el-button
+            v-if="isWritable"
+            v-hasPermi="['hrm:salary:month-record:delete']"
+            plain
+            type="danger"
+            @click="handleDelete"
+          >
+            <Icon class="mr-5px" icon="ep:delete" />删除工资表
+          </el-button>
+        </el-form-item>
+      </el-form>
+
+      <el-alert
+        v-if="isArchived"
+        :closable="false"
+        class="!mt-8px"
+        show-icon
+        title="当前工资表已归档，仅可查询。"
+        type="info"
+      />
+      <!-- 核算准备提示 -->
+      <SalaryPayrollReadinessAlert ref="readinessAlertRef" :month-record-id="record.id" />
+    </template>
+
+    <!-- 空状态 -->
+    <el-empty v-else description="暂无月度工资表">
+      <el-button
+        v-hasPermi="['hrm:salary:month-record:create']"
+        :loading="createLoading"
+        type="primary"
+        @click="handleCreate"
+      >
+        初始化月度工资表
+      </el-button>
+    </el-empty>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap v-if="record.id">
+    <el-tabs v-model="queryParams.employeeChangeType" @tab-change="handleTabChange">
+      <el-tab-pane v-for="tab in employeeChangeTabs" :key="tab.type" :name="tab.type">
+        <template #label>{{ tab.label }}（{{ employeeChangeCount[tab.type] || 0 }}）</template>
+      </el-tab-pane>
+    </el-tabs>
+
+    <el-table
+      v-loading="loading"
+      :data="list"
+      :show-overflow-tooltip="true"
+      :stripe="true"
+      :summary-method="getSummaries"
+      border
+      show-summary
+    >
+      <el-table-column fixed="left" label="姓名" min-width="130" prop="employeeName" />
+      <el-table-column label="工号" prop="jobNumber" width="120" />
+      <el-table-column label="部门" min-width="130" prop="deptName" />
+      <el-table-column label="岗位" min-width="130" prop="postName" />
+      <el-table-column align="right" label="计薪天数" width="110">
+        <template #default="scope">{{ formatHrmDays(scope.row.needWorkDay) }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="实际计薪天数" width="130">
+        <template #default="scope">{{ formatHrmDays(scope.row.actualWorkDay) }}</template>
+      </el-table-column>
+      <el-table-column
+        v-for="option in optionColumns"
+        :key="option.code"
+        :label="option.name"
+        :prop="`option-${option.code}`"
+        align="right"
+        min-width="120"
+      >
+        <template #default="scope">
+          {{ formatHrmMoney(getSalaryOptionValue(scope.row, option.code)) }}
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
+  </ContentWrap>
+
+  <!-- 员工工资批量编辑、工资核算和工资条发放弹窗 -->
+  <SalaryBatchEmployeeRecordForm ref="batchFormRef" @success="refreshData" />
+  <SalaryMonthComputeForm ref="computeFormRef" @success="refreshData" />
+  <SalarySlipSendForm ref="slipSendFormRef" />
+</template>

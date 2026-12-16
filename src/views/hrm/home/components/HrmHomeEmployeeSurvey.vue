@@ -1,36 +1,3 @@
-<template>
-  <ContentWrap :title="`人事概况（${currentMonthRange}）`">
-    <div class="grid grid-cols-7 lt-xl:grid-cols-4">
-      <button
-        v-for="(item, index) in surveyItems"
-        :key="item.label"
-        :disabled="!canQueryEmployee"
-        class="min-h-88px flex flex-col items-center justify-center border-0 bg-transparent"
-        :class="[
-          canQueryEmployee ? 'group cursor-pointer' : 'cursor-default',
-          index < surveyItems.length - 1
-            ? 'border-r border-r-solid border-r-[var(--el-border-color-lighter)]'
-            : '',
-          index === 0 ? 'mr-24px border-r-[var(--el-border-color)] lt-xl:mr-0' : ''
-        ]"
-        type="button"
-        @click="goEmployeeSurvey(item.surveyType)"
-      >
-        <strong
-          class="text-24px text-[var(--el-text-color-primary)] leading-32px group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ item.value }}
-        </strong>
-        <span
-          class="mt-8px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ item.label }}
-        </span>
-      </button>
-    </div>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import type { HrmHrHomeEmployeeSurveyVO } from '@/api/hrm/home'
@@ -106,3 +73,36 @@ function goEmployeeSurvey(surveyType?: HrmEmployeeSurveyTypeValue) {
   router.push({ name: 'HrmEmployee', query: { surveyType } })
 }
 </script>
+
+<template>
+  <ContentWrap :title="`人事概况（${currentMonthRange}）`">
+    <div class="grid grid-cols-7 lt-xl:grid-cols-4">
+      <button
+        v-for="(item, index) in surveyItems"
+        :key="item.label"
+        :disabled="!canQueryEmployee"
+        class="min-h-88px flex flex-col items-center justify-center border-0 bg-transparent"
+        :class="[
+          canQueryEmployee ? 'group cursor-pointer' : 'cursor-default',
+          index < surveyItems.length - 1
+            ? 'border-r border-r-solid border-r-[var(--el-border-color-lighter)]'
+            : '',
+          index === 0 ? 'mr-24px border-r-[var(--el-border-color)] lt-xl:mr-0' : ''
+        ]"
+        type="button"
+        @click="goEmployeeSurvey(item.surveyType)"
+      >
+        <strong
+          class="text-24px text-[var(--el-text-color-primary)] leading-32px group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ item.value }}
+        </strong>
+        <span
+          class="mt-8px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ item.label }}
+        </span>
+      </button>
+    </div>
+  </ContentWrap>
+</template>

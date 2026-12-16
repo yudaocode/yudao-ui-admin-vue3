@@ -1,36 +1,3 @@
-<template>
-  <div v-loading="loading">
-    <ContentWrap v-for="group in HrmEmployeeFileGroups" :key="group.label" :title="group.label">
-      <el-row :gutter="12">
-        <el-col v-for="option in group.options" :key="option.value" :span="6">
-          <button class="file-category" type="button" @click="openFileDialog(option)">
-            <Icon icon="ep:folder-opened" :size="28" />
-            <span class="file-category__name">{{ option.label }}</span>
-            <span class="file-category__count">{{ getFileUrls(option.value).length }}</span>
-          </button>
-        </el-col>
-      </el-row>
-    </ContentWrap>
-  </div>
-
-  <!-- 表单弹窗：材料附件 -->
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620px">
-    <FileUpload
-      v-model="dialogFileUrls"
-      :disabled="!canUpdate"
-      :accept="fileTypes"
-      :max-number="20"
-      :max-size="20"
-    />
-    <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button v-if="canUpdate" type="primary" :loading="saving" @click="saveFiles">
-        保存
-      </el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import { HrmEmployeeFileGroups } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
@@ -106,6 +73,39 @@ async function saveFiles() {
 /** 初始化 */
 onMounted(getFileList)
 </script>
+
+<template>
+  <div v-loading="loading">
+    <ContentWrap v-for="group in HrmEmployeeFileGroups" :key="group.label" :title="group.label">
+      <el-row :gutter="12">
+        <el-col v-for="option in group.options" :key="option.value" :span="6">
+          <button class="file-category" type="button" @click="openFileDialog(option)">
+            <Icon icon="ep:folder-opened" :size="28" />
+            <span class="file-category__name">{{ option.label }}</span>
+            <span class="file-category__count">{{ getFileUrls(option.value).length }}</span>
+          </button>
+        </el-col>
+      </el-row>
+    </ContentWrap>
+  </div>
+
+  <!-- 表单弹窗：材料附件 -->
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620px">
+    <FileUpload
+      v-model="dialogFileUrls"
+      :disabled="!canUpdate"
+      :accept="fileTypes"
+      :max-number="20"
+      :max-size="20"
+    />
+    <template #footer>
+      <el-button @click="dialogVisible = false">取消</el-button>
+      <el-button v-if="canUpdate" type="primary" :loading="saving" @click="saveFiles">
+        保存
+      </el-button>
+    </template>
+  </Dialog>
+</template>
 
 <style scoped>
 .file-category {

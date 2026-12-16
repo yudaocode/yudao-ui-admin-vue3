@@ -1,22 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-  >
-    <el-option
-      v-for="template in templateOptions"
-      :key="template.id"
-      :label="template.name"
-      :value="template.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import {
@@ -101,3 +82,22 @@ watch(
 /** 初始化 */
 onMounted(getTemplateList)
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+  >
+    <el-option
+      v-for="template in templateOptions"
+      :key="template.id"
+      :label="template.name"
+      :value="template.id"
+    />
+  </el-select>
+</template>

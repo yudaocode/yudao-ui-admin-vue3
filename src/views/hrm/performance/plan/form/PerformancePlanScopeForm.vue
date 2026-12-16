@@ -1,84 +1,3 @@
-<template>
-  <div class="w-full">
-    <div
-      v-for="(scope, index) in modelValue"
-      :key="index"
-      class="mb-12px flex items-center gap-12px"
-    >
-      <el-select
-        v-model="scope.type"
-        class="!w-150px flex-none"
-        placeholder="请选择范围类型"
-        :disabled="disabled"
-        @change="handleScopeTypeChange(scope)"
-      >
-        <el-option
-          label="员工部门"
-          :value="HrmPerformancePlanScopeType.EMPLOYEE_DEPT"
-          :disabled="
-            hasEmployeeDeptScope && scope.type !== HrmPerformancePlanScopeType.EMPLOYEE_DEPT
-          "
-        />
-        <el-option label="聘用形式" :value="HrmPerformancePlanScopeType.EMPLOYMENT" />
-      </el-select>
-      <template v-if="scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT">
-        <HrmEmployeeSelect
-          v-model="scope.employeeIds"
-          multiple
-          class="!w-280px"
-          placeholder="请选择员工"
-          :disabled="disabled"
-        />
-        <DeptSelect
-          v-model="scope.deptIds"
-          multiple
-          class="!w-280px"
-          placeholder="请选择部门"
-          :disabled="disabled"
-        />
-      </template>
-      <template v-else>
-        <el-select
-          v-model="scope.employeeType"
-          class="!w-280px"
-          placeholder="请选择聘用形式"
-          :disabled="disabled"
-          @change="handleEmployTypeChange(scope)"
-        >
-          <el-option label="正式" :value="HrmEmployeeType.FORMAL" />
-          <el-option label="非正式" :value="HrmEmployeeType.INFORMAL" />
-        </el-select>
-        <el-select
-          v-model="scope.employeeStatuses"
-          multiple
-          class="!w-280px"
-          placeholder="请选择员工状态"
-          :disabled="disabled"
-        >
-          <el-option
-            v-for="option in getEmployeeStatusOptions(scope.employeeType)"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value"
-          />
-        </el-select>
-      </template>
-      <el-button
-        link
-        type="danger"
-        title="删除考核范围"
-        :disabled="disabled || modelValue.length <= 1"
-        @click="removeScope(index)"
-      >
-        <Icon icon="ep:delete" />
-      </el-button>
-    </div>
-    <el-button plain :disabled="disabled || modelValue.length >= 3" @click="addScope">
-      <Icon icon="ep:plus" class="mr-5px" />新增考核范围
-    </el-button>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { PerformanceScopeVO } from '@/api/hrm/performance/plan'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
@@ -164,3 +83,84 @@ function getEmployeeStatusOptions(employType?: number) {
   ]
 }
 </script>
+
+<template>
+  <div class="w-full">
+    <div
+      v-for="(scope, index) in modelValue"
+      :key="index"
+      class="mb-12px flex items-center gap-12px"
+    >
+      <el-select
+        v-model="scope.type"
+        class="!w-150px flex-none"
+        placeholder="请选择范围类型"
+        :disabled="disabled"
+        @change="handleScopeTypeChange(scope)"
+      >
+        <el-option
+          label="员工部门"
+          :value="HrmPerformancePlanScopeType.EMPLOYEE_DEPT"
+          :disabled="
+            hasEmployeeDeptScope && scope.type !== HrmPerformancePlanScopeType.EMPLOYEE_DEPT
+          "
+        />
+        <el-option label="聘用形式" :value="HrmPerformancePlanScopeType.EMPLOYMENT" />
+      </el-select>
+      <template v-if="scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT">
+        <HrmEmployeeSelect
+          v-model="scope.employeeIds"
+          multiple
+          class="!w-280px"
+          placeholder="请选择员工"
+          :disabled="disabled"
+        />
+        <DeptSelect
+          v-model="scope.deptIds"
+          multiple
+          class="!w-280px"
+          placeholder="请选择部门"
+          :disabled="disabled"
+        />
+      </template>
+      <template v-else>
+        <el-select
+          v-model="scope.employeeType"
+          class="!w-280px"
+          placeholder="请选择聘用形式"
+          :disabled="disabled"
+          @change="handleEmployTypeChange(scope)"
+        >
+          <el-option label="正式" :value="HrmEmployeeType.FORMAL" />
+          <el-option label="非正式" :value="HrmEmployeeType.INFORMAL" />
+        </el-select>
+        <el-select
+          v-model="scope.employeeStatuses"
+          multiple
+          class="!w-280px"
+          placeholder="请选择员工状态"
+          :disabled="disabled"
+        >
+          <el-option
+            v-for="option in getEmployeeStatusOptions(scope.employeeType)"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
+      </template>
+      <el-button
+        link
+        type="danger"
+        title="删除考核范围"
+        :disabled="disabled || modelValue.length <= 1"
+        @click="removeScope(index)"
+      >
+        <Icon icon="ep:delete" />
+      </el-button>
+    </div>
+    <el-button plain :disabled="disabled || modelValue.length >= 3" @click="addScope">
+      <Icon icon="ep:plus" class="mr-5px" />新增考核范围
+    </el-button>
+  </div>
+</template>

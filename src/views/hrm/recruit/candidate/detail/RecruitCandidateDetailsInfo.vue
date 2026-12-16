@@ -1,3 +1,17 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+
+defineOptions({ name: 'HrmRecruitCandidateDetailsInfo' })
+
+defineProps<{
+  candidate: HrmRecruitCandidateRespVO
+}>()
+
+const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折叠面板
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -71,17 +85,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
-
-defineOptions({ name: 'HrmRecruitCandidateDetailsInfo' })
-
-defineProps<{
-  candidate: HrmRecruitCandidateRespVO
-}>()
-
-const activeNames = ref(['candidateInfo', 'recruitInfo']) // 默认展开的折叠面板
-</script>

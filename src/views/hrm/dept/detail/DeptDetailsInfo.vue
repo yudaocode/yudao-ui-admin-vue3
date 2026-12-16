@@ -1,3 +1,19 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import type { DeptRespVO } from '@/api/system/dept'
+
+defineOptions({ name: 'HrmDeptDetailsInfo' })
+
+defineProps<{
+  dept: DeptRespVO
+  parentDeptName?: string
+  leaderUserName?: string
+}>()
+
+const activeNames = ref(['basicInfo']) // 默认展开基本信息
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -23,19 +39,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import type { DeptRespVO } from '@/api/system/dept'
-
-defineOptions({ name: 'HrmDeptDetailsInfo' })
-
-defineProps<{
-  dept: DeptRespVO
-  parentDeptName?: string
-  leaderUserName?: string
-}>()
-
-const activeNames = ref(['basicInfo']) // 默认展开基本信息
-</script>

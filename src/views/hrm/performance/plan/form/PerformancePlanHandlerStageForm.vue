@@ -1,3 +1,52 @@
+<script lang="ts" setup>
+import type { PerformanceHandlerStageVO } from '@/api/hrm/performance/plan'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/components'
+import { HrmPerformanceHandlerTypeOptions, HrmPerformanceRaterType } from '@/utils/constants'
+
+defineOptions({ name: 'HrmPerformancePlanHandlerStageForm' })
+
+const props = withDefaults(
+  defineProps<{
+    modelValue: PerformanceHandlerStageVO[]
+    disabled?: boolean
+  }>(),
+  {
+    disabled: false
+  }
+)
+
+const emit = defineEmits<{
+  'update:modelValue': [value: PerformanceHandlerStageVO[]]
+}>()
+
+/** 新增处理阶段 */
+function addStage() {
+  emit('update:modelValue', [
+    ...props.modelValue,
+    { type: HrmPerformanceRaterType.SUPERIOR, level: 1 }
+  ])
+}
+
+/** 删除处理阶段 */
+function removeStage(index: number) {
+  emit(
+    'update:modelValue',
+    props.modelValue.filter((_, stageIndex) => stageIndex !== index)
+  )
+}
+
+/** 处理人类型变化操作 */
+function handleHandlerTypeChange(stage: PerformanceHandlerStageVO) {
+  stage.level =
+    stage.type === HrmPerformanceRaterType.SUPERIOR ||
+    stage.type === HrmPerformanceRaterType.DEPT_LEADER
+      ? 1
+      : undefined
+  stage.employeeId = undefined
+}
+</script>
+
 <template>
   <div class="w-full">
     <el-table :data="modelValue" border>
@@ -63,52 +112,3 @@
     </el-button>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { PerformanceHandlerStageVO } from '@/api/hrm/performance/plan'
-import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/components'
-import { HrmPerformanceHandlerTypeOptions, HrmPerformanceRaterType } from '@/utils/constants'
-
-defineOptions({ name: 'HrmPerformancePlanHandlerStageForm' })
-
-const props = withDefaults(
-  defineProps<{
-    modelValue: PerformanceHandlerStageVO[]
-    disabled?: boolean
-  }>(),
-  {
-    disabled: false
-  }
-)
-
-const emit = defineEmits<{
-  'update:modelValue': [value: PerformanceHandlerStageVO[]]
-}>()
-
-/** 新增处理阶段 */
-function addStage() {
-  emit('update:modelValue', [
-    ...props.modelValue,
-    { type: HrmPerformanceRaterType.SUPERIOR, level: 1 }
-  ])
-}
-
-/** 删除处理阶段 */
-function removeStage(index: number) {
-  emit(
-    'update:modelValue',
-    props.modelValue.filter((_, stageIndex) => stageIndex !== index)
-  )
-}
-
-/** 处理人类型变化操作 */
-function handleHandlerTypeChange(stage: PerformanceHandlerStageVO) {
-  stage.level =
-    stage.type === HrmPerformanceRaterType.SUPERIOR ||
-    stage.type === HrmPerformanceRaterType.DEPT_LEADER
-      ? 1
-      : undefined
-  stage.employeeId = undefined
-}
-</script>

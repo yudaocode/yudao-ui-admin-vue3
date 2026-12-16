@@ -1,91 +1,3 @@
-<template>
-  <doc-alert
-    title="【薪资】计薪设置、薪资档案、月度工资、工资条"
-    url="https://doc.iocoder.cn/hrm/salary/config/"
-  />
-
-  <!-- 计薪配置 -->
-  <ContentWrap>
-    <el-alert
-      v-if="initialized"
-      title="计薪初始化已完成，仅可调整对应社保自然月。"
-      type="info"
-      show-icon
-      :closable="false"
-      class="mb-15px"
-    />
-    <el-form
-      ref="formRef"
-      v-loading="loading"
-      :model="formData"
-      :rules="formRules"
-      label-width="132px"
-      class="max-w-900px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="计薪周期开始日" prop="cycleStartDay">
-            <el-input-number
-              v-model="formData.cycleStartDay"
-              :disabled="initialized"
-              :min="1"
-              :max="31"
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="工资周期结束日">
-            <el-input-number
-              :model-value="getCycleEndDay(formData.cycleStartDay)"
-              disabled
-              :min="1"
-              :max="31"
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row v-if="!initialized" :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="薪资启用月份" prop="startYearMonth">
-            <el-date-picker
-              v-model="formData.startYearMonth"
-              :disabled="initialized"
-              type="month"
-              value-format="YYYY-MM"
-              placeholder="请选择月份"
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="对应社保自然月" prop="socialSecurityMonthType">
-        <el-radio-group v-model="formData.socialSecurityMonthType">
-          <el-radio
-            v-for="item in HrmSalarySocialSecurityMonthTypeOptions"
-            :key="item.value"
-            :value="item.value"
-          >
-            {{ item.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :disabled="loading"
-          @click="submitForm"
-          v-hasPermi="['hrm:salary:config:update']"
-        >
-          <Icon icon="ep:check" class="mr-5px" /> 保存
-        </el-button>
-        <el-button @click="loadConfig"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -192,3 +104,91 @@ async function submitForm() {
 /** 初始化 */
 onMounted(loadConfig)
 </script>
+
+<template>
+  <doc-alert
+    title="【薪资】计薪设置、薪资档案、月度工资、工资条"
+    url="https://doc.iocoder.cn/hrm/salary/config/"
+  />
+
+  <!-- 计薪配置 -->
+  <ContentWrap>
+    <el-alert
+      v-if="initialized"
+      title="计薪初始化已完成，仅可调整对应社保自然月。"
+      type="info"
+      show-icon
+      :closable="false"
+      class="mb-15px"
+    />
+    <el-form
+      ref="formRef"
+      v-loading="loading"
+      :model="formData"
+      :rules="formRules"
+      label-width="132px"
+      class="max-w-900px"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="计薪周期开始日" prop="cycleStartDay">
+            <el-input-number
+              v-model="formData.cycleStartDay"
+              :disabled="initialized"
+              :min="1"
+              :max="31"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="工资周期结束日">
+            <el-input-number
+              :model-value="getCycleEndDay(formData.cycleStartDay)"
+              disabled
+              :min="1"
+              :max="31"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row v-if="!initialized" :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="薪资启用月份" prop="startYearMonth">
+            <el-date-picker
+              v-model="formData.startYearMonth"
+              :disabled="initialized"
+              type="month"
+              value-format="YYYY-MM"
+              placeholder="请选择月份"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="对应社保自然月" prop="socialSecurityMonthType">
+        <el-radio-group v-model="formData.socialSecurityMonthType">
+          <el-radio
+            v-for="item in HrmSalarySocialSecurityMonthTypeOptions"
+            :key="item.value"
+            :value="item.value"
+          >
+            {{ item.label }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item>
+        <el-button
+          type="primary"
+          :disabled="loading"
+          @click="submitForm"
+          v-hasPermi="['hrm:salary:config:update']"
+        >
+          <Icon icon="ep:check" class="mr-5px" /> 保存
+        </el-button>
+        <el-button @click="loadConfig"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+</template>

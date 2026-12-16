@@ -1,3 +1,41 @@
+<script setup lang="ts">
+import { parseId } from '@/utils'
+
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import { getReimbursement } from '@/api/oa/reimbursement'
+import { UserSelect } from '@/views/system/user/components'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaReimbursementDetail' })
+
+const props = defineProps<{ id?: number | string }>() // 费用报销编号，BPM 通过业务编号传入
+const route = useRoute()
+const detailLoading = ref(false)
+const detailData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
+
+/** 查询详情 */
+async function getInfo() {
+  const id = parseId(props.id || route.params.id || route.query.id)
+  if (!id) return
+  detailLoading.value = true
+  try {
+    detailData.value = await getReimbursement(id)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 初始化及切换申请 */
+watch(
+  () => props.id || route.params.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="detailLoading">
     <el-descriptions :column="2" border>
@@ -59,41 +97,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { parseId } from '@/utils'
-
-import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
-import { getReimbursement } from '@/api/oa/reimbursement'
-import { UserSelect } from '@/views/system/user/components'
-import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaReimbursementDetail' })
-
-const props = defineProps<{ id?: number | string }>() // 费用报销编号，BPM 通过业务编号传入
-const route = useRoute()
-const detailLoading = ref(false)
-const detailData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
-
-/** 查询详情 */
-async function getInfo() {
-  const id = parseId(props.id || route.params.id || route.query.id)
-  if (!id) return
-  detailLoading.value = true
-  try {
-    detailData.value = await getReimbursement(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换申请 */
-watch(
-  () => props.id || route.params.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

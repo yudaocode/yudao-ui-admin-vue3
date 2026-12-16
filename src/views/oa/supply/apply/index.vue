@@ -1,3 +1,103 @@
+<script setup lang="ts">
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import {
+  cancelSupplyApply,
+  deleteSupplyApply,
+  getSupplyApplyPage,
+  submitSupplyApply
+} from '@/api/oa/supply/apply'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DeptSelect } from '@/views/system/dept/components'
+import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
+import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'
+
+defineOptions({ name: 'OaSupplyApply' })
+
+const message = useMessage()
+const router = useRouter()
+const loading = ref(true)
+const list = ref<OaSupplyApplyRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: undefined,
+  deptId: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+const formRef = ref()
+const detailRef = ref()
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getSupplyApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteSupplyApply(id)
+    message.success('删除成功')
+    await getList()
+  } catch {}
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    await message.confirm('确定提交该领用申请吗？')
+    await submitSupplyApply(id)
+    message.success('提交成功')
+    await getList()
+  } catch {}
+}
+
+/** 取消按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    await message.confirm('确定取消该领用申请吗？')
+    await cancelSupplyApply(id)
+    message.success('取消成功')
+    await getList()
+  } catch {}
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id }
+  })
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【行政】办公用品、用印管理"
@@ -150,103 +250,3 @@
   <OaSupplyApplyForm ref="formRef" @success="getList" />
   <OaSupplyApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
-import {
-  cancelSupplyApply,
-  deleteSupplyApply,
-  getSupplyApplyPage,
-  submitSupplyApply
-} from '@/api/oa/supply/apply'
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DeptSelect } from '@/views/system/dept/components'
-import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
-import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'
-
-defineOptions({ name: 'OaSupplyApply' })
-
-const message = useMessage()
-const router = useRouter()
-const loading = ref(true)
-const list = ref<OaSupplyApplyRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: undefined,
-  deptId: undefined,
-  createTime: []
-})
-const queryFormRef = ref()
-const formRef = ref()
-const detailRef = ref()
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getSupplyApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    await deleteSupplyApply(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    await message.confirm('确定提交该领用申请吗？')
-    await submitSupplyApply(id)
-    message.success('提交成功')
-    await getList()
-  } catch {}
-}
-
-/** 取消按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    await message.confirm('确定取消该领用申请吗？')
-    await cancelSupplyApply(id)
-    message.success('取消成功')
-    await getList()
-  } catch {}
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id }
-  })
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

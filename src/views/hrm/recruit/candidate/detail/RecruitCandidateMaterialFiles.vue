@@ -1,3 +1,21 @@
+<script lang="ts" setup>
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import { getFileNameFromUrl } from '@/utils/file'
+import { downloadFileFromUrl } from '@/utils/download'
+import { openSafeUrl } from '@/utils/url'
+
+defineOptions({ name: 'HrmRecruitCandidateMaterialFiles' })
+
+defineProps<{
+  candidate: HrmRecruitCandidateRespVO
+}>()
+
+/** 下载材料附件 */
+function handleDownload(url: string) {
+  downloadFileFromUrl({ source: url, fileName: getFileNameFromUrl(url) })
+}
+</script>
+
 <template>
   <ContentWrap>
     <!-- 列表 -->
@@ -21,21 +39,3 @@
     </el-table>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
-import { getFileNameFromUrl } from '@/utils/file'
-import { downloadFileFromUrl } from '@/utils/download'
-import { openSafeUrl } from '@/utils/url'
-
-defineOptions({ name: 'HrmRecruitCandidateMaterialFiles' })
-
-defineProps<{
-  candidate: HrmRecruitCandidateRespVO
-}>()
-
-/** 下载材料附件 */
-function handleDownload(url: string) {
-  downloadFileFromUrl({ source: url, fileName: getFileNameFromUrl(url) })
-}
-</script>

@@ -1,3 +1,37 @@
+<script setup lang="ts">
+import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
+import { getTravelReimbursement } from '@/api/oa/travel/reimbursement'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaTravelReimbursementDetail' })
+
+const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
+const loading = ref(false) // 详情加载中
+const detail = ref<OaTravelReimbursementRespVO>({ items: [], fileUrls: [] }) // 差旅报销信息
+
+/** 查询详情 */
+async function getInfo() {
+  detail.value = { items: [], fileUrls: [] }
+  if (!props.id) return
+  loading.value = true
+  try {
+    detail.value = await getTravelReimbursement(props.id as number)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化及切换单据 */
+watch(
+  () => props.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <el-descriptions :column="3" border>
@@ -56,37 +90,3 @@
     </el-table>
   </div>
 </template>
-
-<script setup lang="ts">
-import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
-import { getTravelReimbursement } from '@/api/oa/travel/reimbursement'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelReimbursementDetail' })
-
-const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
-const loading = ref(false) // 详情加载中
-const detail = ref<OaTravelReimbursementRespVO>({ items: [], fileUrls: [] }) // 差旅报销信息
-
-/** 查询详情 */
-async function getInfo() {
-  detail.value = { items: [], fileUrls: [] }
-  if (!props.id) return
-  loading.value = true
-  try {
-    detail.value = await getTravelReimbursement(props.id as number)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化及切换单据 */
-watch(
-  () => props.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

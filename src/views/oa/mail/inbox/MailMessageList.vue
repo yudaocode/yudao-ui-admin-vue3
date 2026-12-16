@@ -1,3 +1,30 @@
+<script setup lang="ts">
+import type { MailMessageVO } from '@/api/oa/mail/message'
+import { formatDate } from '@/utils/date'
+
+defineOptions({ name: 'OaMailMessageList' })
+
+defineProps<{
+  list: MailMessageVO[]
+  loading: boolean
+  listError: string
+  emptyText: string
+  selectedId?: number
+  disabled: boolean
+  total: number
+}>()
+
+const keyword = defineModel<string>('keyword', { required: true }) // 搜索关键字
+const filter = defineModel<string>('filter', { required: true }) // 邮件筛选
+const pageSize = defineModel<number>('pageSize', { required: true }) // 每页条数
+const pageNo = defineModel<number>('pageNo', { required: true }) // 当前页码
+const emit = defineEmits<{
+  query: []
+  'page-change': []
+  select: [mail: MailMessageVO]
+}>()
+</script>
+
 <template>
   <section
     class="flex w-340px shrink-0 flex-col border-r border-r-solid border-[var(--el-border-color-light)]"
@@ -70,30 +97,3 @@
     </div>
   </section>
 </template>
-
-<script setup lang="ts">
-import type { MailMessageVO } from '@/api/oa/mail/message'
-import { formatDate } from '@/utils/date'
-
-defineOptions({ name: 'OaMailMessageList' })
-
-defineProps<{
-  list: MailMessageVO[]
-  loading: boolean
-  listError: string
-  emptyText: string
-  selectedId?: number
-  disabled: boolean
-  total: number
-}>()
-
-const keyword = defineModel<string>('keyword', { required: true }) // 搜索关键字
-const filter = defineModel<string>('filter', { required: true }) // 邮件筛选
-const pageSize = defineModel<number>('pageSize', { required: true }) // 每页条数
-const pageNo = defineModel<number>('pageNo', { required: true }) // 当前页码
-const emit = defineEmits<{
-  query: []
-  'page-change': []
-  select: [mail: MailMessageVO]
-}>()
-</script>

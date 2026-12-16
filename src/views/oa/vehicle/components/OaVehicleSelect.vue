@@ -1,33 +1,3 @@
-<template>
-  <div class="w-full">
-    <!-- 已选车辆 -->
-    <el-input
-      :model-value="selectedItem?.no || ''"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      readonly
-      @click="openSelect"
-      @keydown.enter.prevent="openSelect"
-    >
-      <template #suffix>
-        <Icon
-          v-if="clearable && !disabled && modelValue != null"
-          icon="ep:circle-close"
-          class="cursor-pointer"
-          role="button"
-          tabindex="0"
-          aria-label="清空车辆"
-          @click.stop="handleClear"
-          @keydown.enter.stop.prevent="handleClear"
-        />
-        <Icon v-else icon="ep:search" />
-      </template>
-    </el-input>
-    <!-- 车辆选择弹窗 -->
-    <OaVehicleSelectDialog ref="selectDialogRef" @selected="handleSelected" />
-  </div>
-</template>
-
 <script setup lang="ts">
 import { useFormItem } from 'element-plus'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
@@ -94,3 +64,33 @@ watch(
   }
 )
 </script>
+
+<template>
+  <div class="w-full">
+    <!-- 已选车辆 -->
+    <el-input
+      :model-value="selectedItem?.no || ''"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      readonly
+      @click="openSelect"
+      @keydown.enter.prevent="openSelect"
+    >
+      <template #suffix>
+        <Icon
+          v-if="clearable && !disabled && modelValue != null"
+          icon="ep:circle-close"
+          class="cursor-pointer"
+          role="button"
+          tabindex="0"
+          aria-label="清空车辆"
+          @click.stop="handleClear"
+          @keydown.enter.stop.prevent="handleClear"
+        />
+        <Icon v-else icon="ep:search" />
+      </template>
+    </el-input>
+    <!-- 车辆选择弹窗 -->
+    <OaVehicleSelectDialog ref="selectDialogRef" @selected="handleSelected" />
+  </div>
+</template>

@@ -1,3 +1,51 @@
+<script setup lang="ts">
+import { parseId } from '@/utils'
+
+import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
+import { useUserStore } from '@/store/modules/user'
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import { getSend } from '@/api/oa/officialdoc/send'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { getTemplate } from '@/api/oa/officialdoc/template'
+import { OaOfficialDocPreview } from '../../components'
+
+defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const userStore = useUserStore()
+const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>()
+const route = useRoute()
+const loading = ref(false)
+const detail = ref<OaOfficialDocSendRespVO>({})
+const template = ref<OaOfficialDocTemplateRespVO>() // 套红模板
+
+/** 查询详情 */
+async function getInfo() {
+  const id = parseId(props.id || route.query.id)
+  if (!id) return
+  loading.value = true
+  try {
+    detail.value = await getSend(id)
+    template.value = detail.value.templateId
+      ? await getTemplate(detail.value.templateId)
+      : undefined
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化及切换公文 */
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <el-button
@@ -73,50 +121,3 @@
   </div>
   <OaOfficialDocSendForm ref="formRef" @success="getInfo" />
 </template>
-<script setup lang="ts">
-import { parseId } from '@/utils'
-
-import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
-import { useUserStore } from '@/store/modules/user'
-import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
-import { getSend } from '@/api/oa/officialdoc/send'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
-import { getTemplate } from '@/api/oa/officialdoc/template'
-import { OaOfficialDocPreview } from '../../components'
-
-defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const userStore = useUserStore()
-const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>()
-const route = useRoute()
-const loading = ref(false)
-const detail = ref<OaOfficialDocSendRespVO>({})
-const template = ref<OaOfficialDocTemplateRespVO>() // 套红模板
-
-/** 查询详情 */
-async function getInfo() {
-  const id = parseId(props.id || route.query.id)
-  if (!id) return
-  loading.value = true
-  try {
-    detail.value = await getSend(id)
-    template.value = detail.value.templateId
-      ? await getTemplate(detail.value.templateId)
-      : undefined
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化及切换公文 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

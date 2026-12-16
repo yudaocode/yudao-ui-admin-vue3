@@ -1,3 +1,28 @@
+<script setup lang="ts">
+import { MailAccountSelect } from '../../account/components'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
+
+defineOptions({ name: 'OaMailFolderList' })
+
+defineProps<{
+  accounts: OaMailAccountRespVO[]
+  folders: OaMailFolderRespVO[]
+  folderKey: string
+  syncing: boolean
+  composing: boolean
+  operating: boolean
+}>()
+const accountId = defineModel<number>('accountId')
+const emit = defineEmits<{
+  'account-change': []
+  'folder-change': [key: string]
+  compose: []
+  sync: []
+  settings: []
+}>()
+</script>
+
 <template>
   <aside
     class="flex w-220px shrink-0 flex-col border-r border-r-solid border-[var(--el-border-color-light)] p-12px"
@@ -49,28 +74,3 @@
     </div>
   </aside>
 </template>
-
-<script setup lang="ts">
-import { MailAccountSelect } from '../../account/components'
-import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
-import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
-
-defineOptions({ name: 'OaMailFolderList' })
-
-defineProps<{
-  accounts: OaMailAccountRespVO[]
-  folders: OaMailFolderRespVO[]
-  folderKey: string
-  syncing: boolean
-  composing: boolean
-  operating: boolean
-}>()
-const accountId = defineModel<number>('accountId')
-const emit = defineEmits<{
-  'account-change': []
-  'folder-change': [key: string]
-  compose: []
-  sync: []
-  settings: []
-}>()
-</script>

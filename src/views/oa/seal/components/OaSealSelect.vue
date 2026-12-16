@@ -1,24 +1,3 @@
-<template>
-  <el-select
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    :loading="loading"
-    :placeholder="placeholder"
-    filterable
-    remote
-    :remote-method="getList"
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="seal in options"
-      :key="seal.id"
-      :value="seal.id!"
-      :label="seal.no + ' / ' + seal.name"
-    />
-  </el-select>
-</template>
-
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
@@ -95,3 +74,24 @@ onMounted(() => {
   getList('')
 })
 </script>
+
+<template>
+  <el-select
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    :loading="loading"
+    :placeholder="placeholder"
+    filterable
+    remote
+    :remote-method="getList"
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="seal in options"
+      :key="seal.id"
+      :value="seal.id!"
+      :label="seal.no + ' / ' + seal.name"
+    />
+  </el-select>
+</template>

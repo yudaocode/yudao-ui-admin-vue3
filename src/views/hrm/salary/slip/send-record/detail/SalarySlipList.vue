@@ -1,3 +1,104 @@
+<script lang="ts" setup>
+import type { FormInstance, TableInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
+import { getSalarySlipPage, updateSalarySlipRemark } from '@/api/hrm/salary/slip'
+import { DeptSelect } from '@/views/system/dept/components'
+import { useBatchOperation, formatHrmMoney } from '@/views/hrm/utils'
+import SalarySlipDetail from './SalarySlipDetail.vue'
+
+defineOptions({ name: 'HrmSalarySlipList' })
+
+const props = defineProps<{
+  sendRecordId: number
+}>()
+
+const message = useMessage()
+const { executeBatch } = useBatchOperation()
+const loading = ref(false)
+const total = ref(0)
+const list = ref<HrmSalarySlipRespVO[]>([])
+const selectedRows = ref<HrmSalarySlipRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  sendRecordId: props.sendRecordId,
+  search: undefined as string | undefined,
+  deptId: undefined as number | undefined,
+  readStatus: undefined as number | undefined,
+  remark: undefined as string | undefined
+})
+const queryFormRef = ref<FormInstance>()
+const tableRef = ref<TableInstance>() // 工资条表格
+const detailRef = ref<InstanceType<typeof SalarySlipDetail>>()
+
+/** 查询工资条列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getSalarySlipPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    selectedRows.value = []
+    tableRef.value?.clearSelection()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 选择工资条 */
+function handleSelectionChange(rows: HrmSalarySlipRespVO[]) {
+  selectedRows.value = rows
+}
+
+/** 批量修改备注 */
+async function handleBatchRemark(clear: boolean) {
+  let remark = ''
+  try {
+    if (clear) {
+      await message.confirm('确认清除所选工资条的备注？')
+    } else {
+      const result = await message.prompt('请输入备注', '编辑备注')
+      remark = result.value
+      if (remark.length > 500) {
+        message.warning('备注不能超过 500 个字符')
+        return
+      }
+    }
+    const success = await executeBatch(
+      selectedRows.value
+        .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
+        .map((item) => updateSalarySlipRemark({ id: item.id, remark }))
+    )
+    if (success) {
+      await getList()
+    }
+  } catch {}
+}
+
+/** 打开工资条明细 */
+function openDetail(id?: number) {
+  detailRef.value?.open(id)
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <!-- 搜索工作栏 -->
   <ContentWrap>
@@ -114,104 +215,3 @@
   <!-- 工资条明细 -->
   <SalarySlipDetail ref="detailRef" />
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, TableInstance } from 'element-plus'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
-import { getSalarySlipPage, updateSalarySlipRemark } from '@/api/hrm/salary/slip'
-import { DeptSelect } from '@/views/system/dept/components'
-import { useBatchOperation, formatHrmMoney } from '@/views/hrm/utils'
-import SalarySlipDetail from './SalarySlipDetail.vue'
-
-defineOptions({ name: 'HrmSalarySlipList' })
-
-const props = defineProps<{
-  sendRecordId: number
-}>()
-
-const message = useMessage()
-const { executeBatch } = useBatchOperation()
-const loading = ref(false)
-const total = ref(0)
-const list = ref<HrmSalarySlipRespVO[]>([])
-const selectedRows = ref<HrmSalarySlipRespVO[]>([])
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sendRecordId: props.sendRecordId,
-  search: undefined as string | undefined,
-  deptId: undefined as number | undefined,
-  readStatus: undefined as number | undefined,
-  remark: undefined as string | undefined
-})
-const queryFormRef = ref<FormInstance>()
-const tableRef = ref<TableInstance>() // 工资条表格
-const detailRef = ref<InstanceType<typeof SalarySlipDetail>>()
-
-/** 查询工资条列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getSalarySlipPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    selectedRows.value = []
-    tableRef.value?.clearSelection()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 选择工资条 */
-function handleSelectionChange(rows: HrmSalarySlipRespVO[]) {
-  selectedRows.value = rows
-}
-
-/** 批量修改备注 */
-async function handleBatchRemark(clear: boolean) {
-  let remark = ''
-  try {
-    if (clear) {
-      await message.confirm('确认清除所选工资条的备注？')
-    } else {
-      const result = await message.prompt('请输入备注', '编辑备注')
-      remark = result.value
-      if (remark.length > 500) {
-        message.warning('备注不能超过 500 个字符')
-        return
-      }
-    }
-    const success = await executeBatch(
-      selectedRows.value
-        .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
-        .map((item) => updateSalarySlipRemark({ id: item.id, remark }))
-    )
-    if (success) {
-      await getList()
-    }
-  } catch {}
-}
-
-/** 打开工资条明细 */
-function openDetail(id?: number) {
-  detailRef.value?.open(id)
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

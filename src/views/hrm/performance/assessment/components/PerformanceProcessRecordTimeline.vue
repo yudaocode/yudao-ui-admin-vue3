@@ -1,3 +1,17 @@
+<script lang="ts" setup>
+import type { HrmPerformanceProcessRecordRespVO } from '@/api/hrm/performance/assessment'
+import { getFileNameFromUrl } from '@/utils/file'
+import { openSafeUrl } from '@/utils/url'
+import { formatHrmDateTime } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPerformanceProcessRecordTimeline' })
+
+defineProps<{
+  records: HrmPerformanceProcessRecordRespVO[]
+  loading?: boolean
+}>()
+</script>
+
 <template>
   <div v-loading="loading" class="min-h-180px px-8px pt-12px">
     <el-timeline v-if="records.length">
@@ -32,17 +46,3 @@
     <el-empty v-else-if="!loading" description="暂无流程记录" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPerformanceProcessRecordRespVO } from '@/api/hrm/performance/assessment'
-import { getFileNameFromUrl } from '@/utils/file'
-import { openSafeUrl } from '@/utils/url'
-import { formatHrmDateTime } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPerformanceProcessRecordTimeline' })
-
-defineProps<{
-  records: HrmPerformanceProcessRecordRespVO[]
-  loading?: boolean
-}>()
-</script>

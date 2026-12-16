@@ -1,22 +1,3 @@
-<template>
-  <el-select
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="template in templates"
-      :key="template.id"
-      :value="template.id!"
-      :label="template.name"
-    />
-  </el-select>
-</template>
-
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
@@ -68,3 +49,22 @@ async function getList() {
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <el-select
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="template in templates"
+      :key="template.id"
+      :value="template.id!"
+      :label="template.name"
+    />
+  </el-select>
+</template>

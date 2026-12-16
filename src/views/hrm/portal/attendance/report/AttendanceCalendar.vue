@@ -1,86 +1,3 @@
-<template>
-  <el-calendar
-    v-loading="loading"
-    :model-value="calendarDate"
-    class="attendance-calendar border border-[var(--el-border-color-lighter)] border-solid"
-  >
-    <template #header>
-      <div class="w-full flex items-center justify-between text-15px font-600">
-        <span>{{ formatDate(selectedMonth, 'YYYY年MM月') }}考勤明细</span>
-        <div class="flex gap-16px text-12px text-[var(--el-text-color-secondary)] font-400">
-          <span class="flex items-center gap-5px">
-            <i class="h-7px w-7px rounded-50% bg-[var(--el-color-success)]"></i>正常
-          </span>
-          <span class="flex items-center gap-5px">
-            <i class="h-7px w-7px rounded-50% bg-[var(--el-color-danger)]"></i>异常
-          </span>
-          <span class="flex items-center gap-5px">
-            <i class="h-7px w-7px rounded-50% bg-[var(--el-color-info)]"></i>休息
-          </span>
-        </div>
-      </div>
-    </template>
-    <template #date-cell="{ data }">
-      <div
-        class="calendar-cell"
-        :class="[
-          data.type !== 'current-month' && 'is-other-month',
-          getDayStatusClass(getDailyDetail(data.day))
-        ]"
-      >
-        <div class="mb-8px flex items-center justify-between font-600">
-          <span>{{ Number(data.day.slice(-2)) }}</span>
-          <el-tag
-            v-if="data.type === 'current-month' && getDailyDetail(data.day)?.attendanceResult"
-            :type="getDayTagType(getDailyDetail(data.day))"
-            size="small"
-            effect="plain"
-          >
-            {{ getDailyDetail(data.day)?.attendanceResult }}
-          </el-tag>
-        </div>
-        <template v-if="data.type === 'current-month'">
-          <div
-            v-for="clock in getDailyDetail(data.day)?.clockList || []"
-            :key="clock.id || `${clock.type}-${clock.clockTime}`"
-            class="mt-4px flex justify-between text-12px text-[var(--el-text-color-secondary)]"
-          >
-            <span>{{ clock.type === 2 ? '下班' : '上班' }}</span>
-            <strong class="text-[var(--el-text-color-primary)] font-500">
-              {{ formatDate(clock.clockTime, 'HH:mm') || '--:--' }}
-            </strong>
-            <em
-              class="text-[var(--el-color-success)] not-italic"
-              :class="clock.status ? '!text-[var(--el-color-danger)]' : ''"
-            >
-              {{ getClockStatusName(clock.status) }}
-            </em>
-          </div>
-          <div
-            v-if="getDailyBadges(getDailyDetail(data.day)).length"
-            class="mt-5px flex flex-wrap gap-3px"
-          >
-            <el-tag
-              v-for="badge in getDailyBadges(getDailyDetail(data.day))"
-              :key="badge"
-              size="small"
-              effect="plain"
-            >
-              {{ badge }}
-            </el-tag>
-          </div>
-          <div
-            v-if="getDailyDetail(data.day) && !(getDailyDetail(data.day)?.clockList || []).length"
-            class="mt-14px text-center text-12px text-[var(--el-text-color-placeholder)]"
-          >
-            暂无打卡
-          </div>
-        </template>
-      </div>
-    </template>
-  </el-calendar>
-</template>
-
 <script lang="ts" setup>
 import { formatDate } from '@/utils/date'
 import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
@@ -164,6 +81,89 @@ function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
   return badges
 }
 </script>
+
+<template>
+  <el-calendar
+    v-loading="loading"
+    :model-value="calendarDate"
+    class="attendance-calendar border border-[var(--el-border-color-lighter)] border-solid"
+  >
+    <template #header>
+      <div class="w-full flex items-center justify-between text-15px font-600">
+        <span>{{ formatDate(selectedMonth, 'YYYY年MM月') }}考勤明细</span>
+        <div class="flex gap-16px text-12px text-[var(--el-text-color-secondary)] font-400">
+          <span class="flex items-center gap-5px">
+            <i class="h-7px w-7px rounded-50% bg-[var(--el-color-success)]"></i>正常
+          </span>
+          <span class="flex items-center gap-5px">
+            <i class="h-7px w-7px rounded-50% bg-[var(--el-color-danger)]"></i>异常
+          </span>
+          <span class="flex items-center gap-5px">
+            <i class="h-7px w-7px rounded-50% bg-[var(--el-color-info)]"></i>休息
+          </span>
+        </div>
+      </div>
+    </template>
+    <template #date-cell="{ data }">
+      <div
+        class="calendar-cell"
+        :class="[
+          data.type !== 'current-month' && 'is-other-month',
+          getDayStatusClass(getDailyDetail(data.day))
+        ]"
+      >
+        <div class="mb-8px flex items-center justify-between font-600">
+          <span>{{ Number(data.day.slice(-2)) }}</span>
+          <el-tag
+            v-if="data.type === 'current-month' && getDailyDetail(data.day)?.attendanceResult"
+            :type="getDayTagType(getDailyDetail(data.day))"
+            size="small"
+            effect="plain"
+          >
+            {{ getDailyDetail(data.day)?.attendanceResult }}
+          </el-tag>
+        </div>
+        <template v-if="data.type === 'current-month'">
+          <div
+            v-for="clock in getDailyDetail(data.day)?.clockList || []"
+            :key="clock.id || `${clock.type}-${clock.clockTime}`"
+            class="mt-4px flex justify-between text-12px text-[var(--el-text-color-secondary)]"
+          >
+            <span>{{ clock.type === 2 ? '下班' : '上班' }}</span>
+            <strong class="text-[var(--el-text-color-primary)] font-500">
+              {{ formatDate(clock.clockTime, 'HH:mm') || '--:--' }}
+            </strong>
+            <em
+              class="text-[var(--el-color-success)] not-italic"
+              :class="clock.status ? '!text-[var(--el-color-danger)]' : ''"
+            >
+              {{ getClockStatusName(clock.status) }}
+            </em>
+          </div>
+          <div
+            v-if="getDailyBadges(getDailyDetail(data.day)).length"
+            class="mt-5px flex flex-wrap gap-3px"
+          >
+            <el-tag
+              v-for="badge in getDailyBadges(getDailyDetail(data.day))"
+              :key="badge"
+              size="small"
+              effect="plain"
+            >
+              {{ badge }}
+            </el-tag>
+          </div>
+          <div
+            v-if="getDailyDetail(data.day) && !(getDailyDetail(data.day)?.clockList || []).length"
+            class="mt-14px text-center text-12px text-[var(--el-text-color-placeholder)]"
+          >
+            暂无打卡
+          </div>
+        </template>
+      </div>
+    </template>
+  </el-calendar>
+</template>
 
 <style scoped>
 .attendance-calendar :deep(.el-calendar__body) {

@@ -1,119 +1,3 @@
-<template>
-  <EmployeeDetailsHeader :employee="employee" :loading="detailLoading">
-    <el-space wrap>
-      <el-button
-        v-hasPermi="['hrm:employee:update']"
-        :disabled="!employee.id"
-        type="primary"
-        @click="openEmployeeForm"
-      >
-        <Icon icon="ep:edit" class="mr-5px" />编辑
-      </el-button>
-      <el-button
-        v-if="employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
-        v-hasPermi="['hrm:employee:update']"
-        type="success"
-        plain
-        @click="handleConfirmEntry"
-      >
-        <Icon icon="ep:circle-check" class="mr-5px" />确认入职
-      </el-button>
-      <el-button
-        v-if="employee.entryStatus === HrmEmployeeEntryStatus.LEFT"
-        v-hasPermi="['hrm:employee:update']"
-        type="warning"
-        plain
-        @click="openRehire"
-      >
-        <Icon icon="ep:refresh" class="mr-5px" />办理再入职
-      </el-button>
-      <el-dropdown
-        v-if="changeableEntryStatuses.includes(employee.entryStatus || 0)"
-        v-hasPermi="['hrm:employee:update']"
-        trigger="click"
-        @command="openChangeAction"
-      >
-        <el-button type="primary" plain>
-          <Icon icon="ep:sort" class="mr-5px" />办理异动
-          <Icon icon="ep:arrow-down" class="ml-5px" />
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
-              v-for="action in changeActionOptions"
-              :key="action.changeType"
-              :command="action.changeType"
-            >
-              <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-      <el-dropdown v-if="moreActionOptions.length" trigger="click" @command="handleMoreCommand">
-        <el-button plain> 更多<Icon icon="ep:arrow-down" class="ml-5px" /> </el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
-              v-for="(action, index) in moreActionOptions"
-              :key="action.command"
-              :command="action.command"
-              :divided="index > 0 && action.command === 'delete'"
-            >
-              <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </el-space>
-  </EmployeeDetailsHeader>
-
-  <el-col v-loading="detailLoading">
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="岗位信息" name="post">
-        <EmployeePostInfo
-          ref="postInfoRef"
-          :employee="employee"
-          :employee-id="employeeId"
-          @edit-quit="openQuit"
-          @refresh="getEmployeeData"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息" name="basic" lazy>
-        <EmployeeBasicInfo :employee="employee" :employee-id="employeeId" />
-      </el-tab-pane>
-      <el-tab-pane label="员工合同" name="contract" lazy>
-        <ContentWrap title="合同信息">
-          <EmployeeContractList :employee-id="employeeId" />
-        </ContentWrap>
-      </el-tab-pane>
-      <el-tab-pane label="工资社保" name="salary" lazy>
-        <EmployeeSalarySocialSecurity :employee-id="employeeId" />
-      </el-tab-pane>
-      <el-tab-pane label="材料附件" name="file" lazy>
-        <EmployeeMaterialFiles :employee-id="employeeId" @success="getOperateLog" />
-      </el-tab-pane>
-      <el-tab-pane label="操作记录" name="operateLog">
-        <OperateLog :loading="detailLoading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <EmployeeForm ref="employeeFormRef" @success="getEmployeeData" />
-  <!-- 表单弹窗：员工转正 -->
-  <EmployeeRegularForm ref="regularFormRef" @success="handleEmployeeChangeSuccess" />
-  <!-- 表单弹窗：员工调岗 -->
-  <EmployeeTransferForm ref="transferFormRef" @success="handleEmployeeChangeSuccess" />
-  <!-- 表单弹窗：员工晋升 -->
-  <EmployeePromoteForm ref="promoteFormRef" @success="handleEmployeeChangeSuccess" />
-  <!-- 表单弹窗：员工降级 -->
-  <EmployeeDemoteForm ref="demoteFormRef" @success="handleEmployeeChangeSuccess" />
-  <!-- 表单弹窗：员工转为全职 -->
-  <EmployeeFullTimeForm ref="fullTimeFormRef" @success="handleEmployeeChangeSuccess" />
-  <!-- 表单弹窗：员工离职 -->
-  <EmployeeQuitForm ref="quitFormRef" @success="handleEmployeeQuitSuccess" />
-</template>
-
 <script lang="ts" setup>
 import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
@@ -360,3 +244,119 @@ onMounted(async () => {
   await getEmployeeData()
 })
 </script>
+
+<template>
+  <EmployeeDetailsHeader :employee="employee" :loading="detailLoading">
+    <el-space wrap>
+      <el-button
+        v-hasPermi="['hrm:employee:update']"
+        :disabled="!employee.id"
+        type="primary"
+        @click="openEmployeeForm"
+      >
+        <Icon icon="ep:edit" class="mr-5px" />编辑
+      </el-button>
+      <el-button
+        v-if="employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY"
+        v-hasPermi="['hrm:employee:update']"
+        type="success"
+        plain
+        @click="handleConfirmEntry"
+      >
+        <Icon icon="ep:circle-check" class="mr-5px" />确认入职
+      </el-button>
+      <el-button
+        v-if="employee.entryStatus === HrmEmployeeEntryStatus.LEFT"
+        v-hasPermi="['hrm:employee:update']"
+        type="warning"
+        plain
+        @click="openRehire"
+      >
+        <Icon icon="ep:refresh" class="mr-5px" />办理再入职
+      </el-button>
+      <el-dropdown
+        v-if="changeableEntryStatuses.includes(employee.entryStatus || 0)"
+        v-hasPermi="['hrm:employee:update']"
+        trigger="click"
+        @command="openChangeAction"
+      >
+        <el-button type="primary" plain>
+          <Icon icon="ep:sort" class="mr-5px" />办理异动
+          <Icon icon="ep:arrow-down" class="ml-5px" />
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="action in changeActionOptions"
+              :key="action.changeType"
+              :command="action.changeType"
+            >
+              <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+      <el-dropdown v-if="moreActionOptions.length" trigger="click" @command="handleMoreCommand">
+        <el-button plain> 更多<Icon icon="ep:arrow-down" class="ml-5px" /> </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="(action, index) in moreActionOptions"
+              :key="action.command"
+              :command="action.command"
+              :divided="index > 0 && action.command === 'delete'"
+            >
+              <Icon :icon="action.icon" class="mr-5px" />{{ action.label }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+    </el-space>
+  </EmployeeDetailsHeader>
+
+  <el-col v-loading="detailLoading">
+    <el-tabs v-model="activeTab">
+      <el-tab-pane label="岗位信息" name="post">
+        <EmployeePostInfo
+          ref="postInfoRef"
+          :employee="employee"
+          :employee-id="employeeId"
+          @edit-quit="openQuit"
+          @refresh="getEmployeeData"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="基本信息" name="basic" lazy>
+        <EmployeeBasicInfo :employee="employee" :employee-id="employeeId" />
+      </el-tab-pane>
+      <el-tab-pane label="员工合同" name="contract" lazy>
+        <ContentWrap title="合同信息">
+          <EmployeeContractList :employee-id="employeeId" />
+        </ContentWrap>
+      </el-tab-pane>
+      <el-tab-pane label="工资社保" name="salary" lazy>
+        <EmployeeSalarySocialSecurity :employee-id="employeeId" />
+      </el-tab-pane>
+      <el-tab-pane label="材料附件" name="file" lazy>
+        <EmployeeMaterialFiles :employee-id="employeeId" @success="getOperateLog" />
+      </el-tab-pane>
+      <el-tab-pane label="操作记录" name="operateLog">
+        <OperateLog :loading="detailLoading" :log-list="logList" />
+      </el-tab-pane>
+    </el-tabs>
+  </el-col>
+
+  <!-- 表单弹窗：添加/修改 -->
+  <EmployeeForm ref="employeeFormRef" @success="getEmployeeData" />
+  <!-- 表单弹窗：员工转正 -->
+  <EmployeeRegularForm ref="regularFormRef" @success="handleEmployeeChangeSuccess" />
+  <!-- 表单弹窗：员工调岗 -->
+  <EmployeeTransferForm ref="transferFormRef" @success="handleEmployeeChangeSuccess" />
+  <!-- 表单弹窗：员工晋升 -->
+  <EmployeePromoteForm ref="promoteFormRef" @success="handleEmployeeChangeSuccess" />
+  <!-- 表单弹窗：员工降级 -->
+  <EmployeeDemoteForm ref="demoteFormRef" @success="handleEmployeeChangeSuccess" />
+  <!-- 表单弹窗：员工转为全职 -->
+  <EmployeeFullTimeForm ref="fullTimeFormRef" @success="handleEmployeeChangeSuccess" />
+  <!-- 表单弹窗：员工离职 -->
+  <EmployeeQuitForm ref="quitFormRef" @success="handleEmployeeQuitSuccess" />
+</template>

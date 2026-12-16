@@ -1,3 +1,69 @@
+<script lang="ts" setup>
+import type { HrmPortalPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import { getPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
+import {
+  checkHrmPortalAccess,
+  formatHrmScore,
+  formatHrmDateRange,
+  formatHrmDateTime
+} from '@/views/hrm/utils'
+import PerformanceAssessmentDetail from '../detail/index.vue'
+
+defineOptions({ name: 'HrmPortalPerformanceHistory' })
+
+const router = useRouter() // 路由
+const accessible = ref(false) // 是否可访问
+const loading = ref(false) // 加载中
+const total = ref(0) // 列表总数
+const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 列表数据
+const queryFormRef = ref() // 搜索表单 Ref
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  search: undefined,
+  archived: true
+})
+const detailRef = ref<InstanceType<typeof PerformanceAssessmentDetail>>() // 详情组件 Ref
+
+/** 查询我的绩效档案 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPerformanceAssessmentPage(queryParams)
+    list.value = data.list || []
+    total.value = data.total || 0
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 打开绩效档案详情 */
+function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
+  detailRef.value?.open(row)
+}
+
+/** 页面激活时刷新绩效历史 */
+onActivated(async () => {
+  accessible.value = await checkHrmPortalAccess(router)
+  if (!accessible.value) {
+    return
+  }
+  await getList()
+})
+</script>
+
 <template>
   <doc-alert
     title="【绩效】绩效考核、绩效档案"
@@ -74,69 +140,3 @@
     <PerformanceAssessmentDetail ref="detailRef" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPortalPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
-import { getPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
-import {
-  checkHrmPortalAccess,
-  formatHrmScore,
-  formatHrmDateRange,
-  formatHrmDateTime
-} from '@/views/hrm/utils'
-import PerformanceAssessmentDetail from '../detail/index.vue'
-
-defineOptions({ name: 'HrmPortalPerformanceHistory' })
-
-const router = useRouter() // 路由
-const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
-const total = ref(0) // 列表总数
-const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 列表数据
-const queryFormRef = ref() // 搜索表单 Ref
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  search: undefined,
-  archived: true
-})
-const detailRef = ref<InstanceType<typeof PerformanceAssessmentDetail>>() // 详情组件 Ref
-
-/** 查询我的绩效档案 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPerformanceAssessmentPage(queryParams)
-    list.value = data.list || []
-    total.value = data.total || 0
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开绩效档案详情 */
-function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
-  detailRef.value?.open(row)
-}
-
-/** 页面激活时刷新绩效历史 */
-onActivated(async () => {
-  accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
-  await getList()
-})
-</script>

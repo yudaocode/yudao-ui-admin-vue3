@@ -1,3 +1,34 @@
+<script lang="ts" setup>
+import {
+  DICT_TYPE,
+  HrmPerformanceAppealStatus,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceStageType
+} from '@/utils/constants'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import { formatHrmDateRange, formatHrmScore } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalPerformanceTaskTable' })
+
+defineProps<{
+  activeTab: number
+  activeStatus: number
+  loading: boolean
+  list: HrmPerformanceAssessmentRespVO[]
+}>()
+
+const emit = defineEmits<{
+  detail: [row: HrmPerformanceAssessmentRespVO]
+  quota: [id?: number]
+  'result-confirm': [id?: number]
+  appeal: [id?: number]
+  'target-confirm': [assessmentId?: number, stageId?: number]
+  review: [assessmentId?: number, stageId?: number]
+  'result-audit': [assessmentId?: number, stageId?: number]
+  'appeal-handle': [assessmentId?: number, stageId?: number]
+}>() // 定义详情与处理入口事件
+</script>
+
 <template>
   <el-table v-loading="loading" :data="list" border class="w-full">
     <el-table-column type="index" label="序号" width="70" align="center" />
@@ -194,34 +225,3 @@
     </template>
   </el-table>
 </template>
-
-<script lang="ts" setup>
-import {
-  DICT_TYPE,
-  HrmPerformanceAppealStatus,
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceStageType
-} from '@/utils/constants'
-import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
-import { formatHrmDateRange, formatHrmScore } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPortalPerformanceTaskTable' })
-
-defineProps<{
-  activeTab: number
-  activeStatus: number
-  loading: boolean
-  list: HrmPerformanceAssessmentRespVO[]
-}>()
-
-const emit = defineEmits<{
-  detail: [row: HrmPerformanceAssessmentRespVO]
-  quota: [id?: number]
-  'result-confirm': [id?: number]
-  appeal: [id?: number]
-  'target-confirm': [assessmentId?: number, stageId?: number]
-  review: [assessmentId?: number, stageId?: number]
-  'result-audit': [assessmentId?: number, stageId?: number]
-  'appeal-handle': [assessmentId?: number, stageId?: number]
-}>() // 定义详情与处理入口事件
-</script>

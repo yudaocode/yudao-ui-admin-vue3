@@ -1,23 +1,3 @@
-<template>
-  <el-select
-    v-model="modelValue"
-    multiple
-    filterable
-    allow-create
-    default-first-option
-    :reserve-keyword="false"
-    :loading="loading"
-    placeholder="请选择或输入邮箱地址"
-    class="w-full"
-  >
-    <el-option
-      v-for="option in options"
-      :key="option.value"
-      :label="option.label"
-      :value="option.value"
-    />
-  </el-select>
-</template>
 <script setup lang="ts">
 import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
 import { getSimpleMailAccountList } from '@/api/oa/mail/account'
@@ -56,3 +36,24 @@ async function getList() {
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <el-select
+    v-model="modelValue"
+    multiple
+    filterable
+    allow-create
+    default-first-option
+    :reserve-keyword="false"
+    :loading="loading"
+    placeholder="请选择或输入邮箱地址"
+    class="w-full"
+  >
+    <el-option
+      v-for="option in options"
+      :key="option.value"
+      :label="option.label"
+      :value="option.value"
+    />
+  </el-select>
+</template>

@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
+import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmSalaryHistory' })
+
+const router = useRouter() // 路由
+const loading = ref(false) // 列表加载中
+const total = ref(0) // 列表总数
+const list = ref<HrmSalaryMonthRecordRespVO[]>([]) // 历史工资表列表
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  year: String(new Date().getFullYear())
+}) // 查询参数
+const queryFormRef = ref<FormInstance>() // 查询表单
+
+/** 查询历史工资表列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const params = {
+      ...queryParams,
+      year: queryParams.year ? Number(queryParams.year) : undefined,
+      status: HrmSalaryMonthStatus.HISTORY
+    }
+    const data = await getSalaryMonthRecordPage(params)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 打开历史工资表详情 */
+function openDetail(id?: number) {
+  if (!id) {
+    return
+  }
+  router.push({ name: 'HrmSalaryHistoryDetail', params: { id } })
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
 
@@ -66,64 +127,3 @@
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
-import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
-import { HrmSalaryMonthStatus } from '@/utils/constants'
-import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmSalaryHistory' })
-
-const router = useRouter() // 路由
-const loading = ref(false) // 列表加载中
-const total = ref(0) // 列表总数
-const list = ref<HrmSalaryMonthRecordRespVO[]>([]) // 历史工资表列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  year: String(new Date().getFullYear())
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 查询表单
-
-/** 查询历史工资表列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const params = {
-      ...queryParams,
-      year: queryParams.year ? Number(queryParams.year) : undefined,
-      status: HrmSalaryMonthStatus.HISTORY
-    }
-    const data = await getSalaryMonthRecordPage(params)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开历史工资表详情 */
-function openDetail(id?: number) {
-  if (!id) {
-    return
-  }
-  router.push({ name: 'HrmSalaryHistoryDetail', params: { id } })
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

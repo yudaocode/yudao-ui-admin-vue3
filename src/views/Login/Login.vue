@@ -1,3 +1,33 @@
+<script lang="ts" setup>
+import { kebabToCamelCase } from '@/utils'
+
+import { useDesign } from '@/hooks/web/useDesign'
+import { useAppStore } from '@/store/modules/app'
+import { ThemeSwitch } from '@/layout/components/theme-switch'
+import { LocaleDropdown } from '@/layout/components/locale-dropdown'
+
+import {
+  LoginForm,
+  MobileForm,
+  QrCodeForm,
+  RegisterForm,
+  SSOLoginVue,
+  ForgetPasswordForm
+} from './components'
+import { LoginStateEnum, useLoginState } from './components/useLogin'
+
+defineOptions({ name: 'Login' })
+
+// 登录状态为模块级共享：每次进入登录页先回到账号登录，避免登出后仍停留在上次的注册、找回密码等表单。
+// SSO 授权页由 SSOLogin 子组件在其后切换为 SSO 状态
+useLoginState().setLoginState(LoginStateEnum.LOGIN)
+
+const { t } = useI18n()
+const appStore = useAppStore()
+const { getPrefixCls } = useDesign()
+const prefixCls = getPrefixCls('login')
+</script>
+
 <template>
   <main :class="[prefixCls, { 'is-dark': appStore.getIsDark }]">
     <div class="ambient ambient--cyan" aria-hidden="true"></div>
@@ -80,35 +110,6 @@
     </section>
   </main>
 </template>
-<script lang="ts" setup>
-import { kebabToCamelCase } from '@/utils'
-
-import { useDesign } from '@/hooks/web/useDesign'
-import { useAppStore } from '@/store/modules/app'
-import { ThemeSwitch } from '@/layout/components/theme-switch'
-import { LocaleDropdown } from '@/layout/components/locale-dropdown'
-
-import {
-  LoginForm,
-  MobileForm,
-  QrCodeForm,
-  RegisterForm,
-  SSOLoginVue,
-  ForgetPasswordForm
-} from './components'
-import { LoginStateEnum, useLoginState } from './components/useLogin'
-
-defineOptions({ name: 'Login' })
-
-// 登录状态为模块级共享：每次进入登录页先回到账号登录，避免登出后仍停留在上次的注册、找回密码等表单。
-// SSO 授权页由 SSOLogin 子组件在其后切换为 SSO 状态
-useLoginState().setLoginState(LoginStateEnum.LOGIN)
-
-const { t } = useI18n()
-const appStore = useAppStore()
-const { getPrefixCls } = useDesign()
-const prefixCls = getPrefixCls('login')
-</script>
 
 <style lang="scss" scoped>
 $prefix-cls: #{$namespace}-login;

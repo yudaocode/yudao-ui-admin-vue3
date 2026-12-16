@@ -1,52 +1,3 @@
-<template>
-  <OaHomePanel title="行事历" v-loading="loading">
-    <template #actions>
-      <el-button link type="primary" @click="push('/oa/schedule/calendar')">日程管理</el-button>
-    </template>
-
-    <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
-      加载失败，
-      <el-button link type="primary" @click="getList">重新加载</el-button>
-    </div>
-    <el-calendar v-model="selectedDate" class="home-calendar">
-      <template #header>
-        <strong>{{ formatDate(selectedDate, 'YYYY 年 MM 月') }}</strong>
-      </template>
-      <template #date-cell="{ data }">
-        <div class="relative h-full flex items-center justify-center">
-          <span>{{ formatDate(data.date, 'D') }}</span>
-          <i
-            v-if="hasSchedule(data.date)"
-            class="absolute bottom-2px right-3px h-5px w-5px rounded-full bg-[var(--el-color-primary)]"
-          >
-          </i>
-        </div>
-      </template>
-    </el-calendar>
-
-    <!-- 选中日期的日程 -->
-    <div class="min-h-90px border-t border-[var(--el-border-color-lighter)] pt-12px">
-      <div class="mb-8px text-13px font-600">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</div>
-      <el-empty v-if="selectedSchedules.length === 0" :image-size="48" description="暂无日程" />
-      <div
-        v-for="item in selectedSchedules"
-        v-else
-        :key="item.id"
-        class="min-h-30px flex items-center gap-10px"
-      >
-        <span class="text-12px text-[var(--el-color-primary)]">
-          {{
-            dayjs(item.startTime).isSame(selectedDate, 'day')
-              ? formatDate(item.startTime, 'HH:mm')
-              : '持续'
-          }}
-        </span>
-        <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
-      </div>
-    </div>
-  </OaHomePanel>
-</template>
-
 <script setup lang="ts">
 import OaHomePanel from './OaHomePanel.vue'
 import type { OaScheduleRespVO } from '@/api/oa/schedule'
@@ -113,6 +64,55 @@ watch(
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <OaHomePanel title="行事历" v-loading="loading">
+    <template #actions>
+      <el-button link type="primary" @click="push('/oa/schedule/calendar')">日程管理</el-button>
+    </template>
+
+    <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
+      加载失败，
+      <el-button link type="primary" @click="getList">重新加载</el-button>
+    </div>
+    <el-calendar v-model="selectedDate" class="home-calendar">
+      <template #header>
+        <strong>{{ formatDate(selectedDate, 'YYYY 年 MM 月') }}</strong>
+      </template>
+      <template #date-cell="{ data }">
+        <div class="relative h-full flex items-center justify-center">
+          <span>{{ formatDate(data.date, 'D') }}</span>
+          <i
+            v-if="hasSchedule(data.date)"
+            class="absolute bottom-2px right-3px h-5px w-5px rounded-full bg-[var(--el-color-primary)]"
+          >
+          </i>
+        </div>
+      </template>
+    </el-calendar>
+
+    <!-- 选中日期的日程 -->
+    <div class="min-h-90px border-t border-[var(--el-border-color-lighter)] pt-12px">
+      <div class="mb-8px text-13px font-600">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</div>
+      <el-empty v-if="selectedSchedules.length === 0" :image-size="48" description="暂无日程" />
+      <div
+        v-for="item in selectedSchedules"
+        v-else
+        :key="item.id"
+        class="min-h-30px flex items-center gap-10px"
+      >
+        <span class="text-12px text-[var(--el-color-primary)]">
+          {{
+            dayjs(item.startTime).isSame(selectedDate, 'day')
+              ? formatDate(item.startTime, 'HH:mm')
+              : '持续'
+          }}
+        </span>
+        <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
+      </div>
+    </div>
+  </OaHomePanel>
+</template>
 
 <style lang="scss" scoped>
 .home-calendar {

@@ -1,23 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    @change="handleChange"
-  >
-    <el-option
-      v-for="post in postOptions"
-      :key="post.id"
-      :label="formatPostLabel(post)"
-      :value="post.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
@@ -111,3 +91,23 @@ watch(
 /** 初始化 */
 onMounted(getPostList)
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    @change="handleChange"
+  >
+    <el-option
+      v-for="post in postOptions"
+      :key="post.id"
+      :label="formatPostLabel(post)"
+      :value="post.id"
+    />
+  </el-select>
+</template>

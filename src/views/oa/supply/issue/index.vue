@@ -1,3 +1,68 @@
+<script setup lang="ts">
+import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
+import { getSupplyApplyItemPage } from '@/api/oa/supply/issue'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import OaSupplyIssueForm from './OaSupplyIssueForm.vue'
+import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
+
+defineOptions({ name: 'OaSupplyIssue' })
+
+const loading = ref(true) // 列表加载中
+const list = ref<OaSupplyIssueRespVO[]>([]) // 列表数据
+const total = ref(0) // 列表总数
+const queryParams = reactive<OaSupplyIssuePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  itemName: undefined,
+  creatorName: undefined,
+  manageType: undefined,
+  useType: undefined,
+  createTime: []
+}) // 查询条件
+const queryFormRef = ref() // 搜索表单
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getSupplyApplyItemPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 发放操作 */
+const issueFormRef = ref() // 发放表单
+function openIssueForm(row: OaSupplyIssueRespVO) {
+  issueFormRef.value.open(row)
+}
+
+/** 归还操作 */
+const returnFormRef = ref() // 归还表单
+function openReturnForm(row: OaSupplyIssueRespVO) {
+  returnFormRef.value.open(row)
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【行政】办公用品、用印管理"
@@ -148,68 +213,3 @@
   <!-- 归还弹窗 -->
   <OaSupplyReturnForm ref="returnFormRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
-import { getSupplyApplyItemPage } from '@/api/oa/supply/issue'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import OaSupplyIssueForm from './OaSupplyIssueForm.vue'
-import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
-
-defineOptions({ name: 'OaSupplyIssue' })
-
-const loading = ref(true) // 列表加载中
-const list = ref<OaSupplyIssueRespVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
-const queryParams = reactive<OaSupplyIssuePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  itemName: undefined,
-  creatorName: undefined,
-  manageType: undefined,
-  useType: undefined,
-  createTime: []
-}) // 查询条件
-const queryFormRef = ref() // 搜索表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getSupplyApplyItemPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 发放操作 */
-const issueFormRef = ref() // 发放表单
-function openIssueForm(row: OaSupplyIssueRespVO) {
-  issueFormRef.value.open(row)
-}
-
-/** 归还操作 */
-const returnFormRef = ref() // 归还表单
-function openReturnForm(row: OaSupplyIssueRespVO) {
-  returnFormRef.value.open(row)
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

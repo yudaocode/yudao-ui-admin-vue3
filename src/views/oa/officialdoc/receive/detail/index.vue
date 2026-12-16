@@ -1,3 +1,48 @@
+<script setup lang="ts">
+import { parseId } from '@/utils'
+
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import { getReceive } from '@/api/oa/officialdoc/receive'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import OaOfficialDocSendDetail from '../../send/OaOfficialDocSendDetail.vue'
+import { FilePreview } from '@/components/file-preview'
+
+defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const route = useRoute() // 路由参数
+const loading = ref(false) // 详情加载状态
+const detail = ref<OaOfficialDocReceiveRespVO>({}) // 公文详情
+
+/** 查询详情 */
+async function getInfo() {
+  const id = parseId(props.id || route.query.id)
+  if (!id) return
+  loading.value = true
+  try {
+    detail.value = await getReceive(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查看关联发文 */
+const sendDetailRef = ref() // 关联发文详情 Ref
+function openSendDetail() {
+  sendDetailRef.value.open(detail.value.sendId)
+}
+
+/** 初始化及切换公文 */
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <!-- 公文信息 -->
@@ -87,47 +132,3 @@
     <OaOfficialDocSendDetail ref="sendDetailRef" />
   </div>
 </template>
-<script setup lang="ts">
-import { parseId } from '@/utils'
-
-import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
-import { getReceive } from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import OaOfficialDocSendDetail from '../../send/OaOfficialDocSendDetail.vue'
-import { FilePreview } from '@/components/file-preview'
-
-defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const route = useRoute() // 路由参数
-const loading = ref(false) // 详情加载状态
-const detail = ref<OaOfficialDocReceiveRespVO>({}) // 公文详情
-
-/** 查询详情 */
-async function getInfo() {
-  const id = parseId(props.id || route.query.id)
-  if (!id) return
-  loading.value = true
-  try {
-    detail.value = await getReceive(id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查看关联发文 */
-const sendDetailRef = ref() // 关联发文详情 Ref
-function openSendDetail() {
-  sendDetailRef.value.open(detail.value.sendId)
-}
-
-/** 初始化及切换公文 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

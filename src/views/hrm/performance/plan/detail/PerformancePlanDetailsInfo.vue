@@ -1,3 +1,23 @@
+<script lang="ts" setup>
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import { formatDateTime } from '@/utils/date'
+import {
+  formatHrmDate,
+  formatHrmPerformanceAppealTimeout,
+  formatHrmPerformancePlanCycle,
+  formatHrmPerformanceQuotaSettingType,
+  formatHrmPerformanceRaterType
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPerformancePlanDetailsInfo' })
+
+defineProps<{
+  plan: HrmPerformancePlanRespVO
+}>()
+
+const activeNames = ref(['basicInfo', 'reviewStages']) // 默认展开的折叠面板
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -86,23 +106,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
-import { formatDateTime } from '@/utils/date'
-import {
-  formatHrmDate,
-  formatHrmPerformanceAppealTimeout,
-  formatHrmPerformancePlanCycle,
-  formatHrmPerformanceQuotaSettingType,
-  formatHrmPerformanceRaterType
-} from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPerformancePlanDetailsInfo' })
-
-defineProps<{
-  plan: HrmPerformancePlanRespVO
-}>()
-
-const activeNames = ref(['basicInfo', 'reviewStages']) // 默认展开的折叠面板
-</script>

@@ -1,79 +1,3 @@
-<template>
-  <!-- 搜索工作栏 -->
-  <ContentWrap>
-    <el-form
-      ref="queryFormRef"
-      :inline="true"
-      :model="queryParams"
-      class="-mb-15px"
-      label-width="76px"
-    >
-      <el-form-item label="员工姓名" prop="employeeName">
-        <el-input
-          v-model="queryParams.employeeName"
-          class="!w-180px"
-          clearable
-          placeholder="请输入员工姓名"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="工号" prop="jobNumber">
-        <el-input
-          v-model="queryParams.jobNumber"
-          class="!w-160px"
-          clearable
-          placeholder="请输入工号"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="部门" prop="deptId">
-        <DeptSelect v-model="queryParams.deptId" class="!w-200px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-table
-      v-loading="loading"
-      :data="list"
-      :show-overflow-tooltip="true"
-      :stripe="true"
-      :summary-method="getSummaries"
-      border
-      show-summary
-    >
-      <el-table-column fixed="left" label="员工姓名" min-width="130" prop="employeeName" />
-      <el-table-column fixed="left" label="工号" prop="jobNumber" width="120" />
-      <el-table-column label="部门" min-width="130" prop="deptName" />
-      <el-table-column label="岗位" min-width="130" prop="postName" />
-      <el-table-column
-        v-for="option in optionColumns"
-        :key="option.code"
-        :label="option.name"
-        :prop="`option-${option.code}`"
-        align="right"
-        min-width="120"
-      >
-        <template #default="scope">
-          {{ formatHrmMoney(getSalaryOptionValue(scope.row, option.code)) }}
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="getList"
-    />
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
@@ -160,3 +84,79 @@ async function init() {
 /** 初始化 */
 onMounted(init)
 </script>
+
+<template>
+  <!-- 搜索工作栏 -->
+  <ContentWrap>
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="76px"
+    >
+      <el-form-item label="员工姓名" prop="employeeName">
+        <el-input
+          v-model="queryParams.employeeName"
+          class="!w-180px"
+          clearable
+          placeholder="请输入员工姓名"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="工号" prop="jobNumber">
+        <el-input
+          v-model="queryParams.jobNumber"
+          class="!w-160px"
+          clearable
+          placeholder="请输入工号"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="部门" prop="deptId">
+        <DeptSelect v-model="queryParams.deptId" class="!w-200px" />
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
+        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <el-table
+      v-loading="loading"
+      :data="list"
+      :show-overflow-tooltip="true"
+      :stripe="true"
+      :summary-method="getSummaries"
+      border
+      show-summary
+    >
+      <el-table-column fixed="left" label="员工姓名" min-width="130" prop="employeeName" />
+      <el-table-column fixed="left" label="工号" prop="jobNumber" width="120" />
+      <el-table-column label="部门" min-width="130" prop="deptName" />
+      <el-table-column label="岗位" min-width="130" prop="postName" />
+      <el-table-column
+        v-for="option in optionColumns"
+        :key="option.code"
+        :label="option.name"
+        :prop="`option-${option.code}`"
+        align="right"
+        min-width="120"
+      >
+        <template #default="scope">
+          {{ formatHrmMoney(getSalaryOptionValue(scope.row, option.code)) }}
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
+  </ContentWrap>
+</template>

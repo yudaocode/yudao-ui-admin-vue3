@@ -1,23 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    @change="handleChange"
-  >
-    <el-option
-      v-for="taxRule in taxRuleOptions"
-      :key="taxRule.id"
-      :label="taxRule.name"
-      :value="taxRule.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
@@ -78,3 +58,23 @@ async function getTaxRuleList() {
 /** 初始化 */
 onMounted(getTaxRuleList)
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    @change="handleChange"
+  >
+    <el-option
+      v-for="taxRule in taxRuleOptions"
+      :key="taxRule.id"
+      :label="taxRule.name"
+      :value="taxRule.id"
+    />
+  </el-select>
+</template>

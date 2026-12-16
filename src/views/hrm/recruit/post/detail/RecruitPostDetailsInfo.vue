@@ -1,3 +1,18 @@
+<script lang="ts" setup>
+import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmRecruitPostDetailsInfo' })
+
+defineProps<{
+  post: HrmRecruitPostRespVO
+}>()
+
+const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠面板
+</script>
+
 <template>
   <ContentWrap>
     <el-collapse v-model="activeNames">
@@ -86,18 +101,3 @@
     </el-collapse>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
-import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmRecruitPostDetailsInfo' })
-
-defineProps<{
-  post: HrmRecruitPostRespVO
-}>()
-
-const activeNames = ref(['basicInfo', 'description']) // 默认展开的折叠面板
-</script>

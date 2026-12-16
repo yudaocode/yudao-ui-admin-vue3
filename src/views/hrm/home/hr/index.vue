@@ -1,30 +1,3 @@
-<template>
-  <doc-alert title="【组织】工作台、组织架构" url="https://doc.iocoder.cn/hrm/organization/" />
-
-  <div v-loading="loading">
-    <div class="mb-16px text-24px text-[var(--el-text-color-primary)] leading-28px">
-      HR 工作台
-    </div>
-    <el-row :gutter="16" align="top">
-      <el-col :span="16">
-        <HrmHomeEmployeeSurvey :survey="summary?.employeeSurvey" />
-        <HrmHomeRecruitSurvey :survey="summary?.recruitSurvey" />
-        <HrmHomeSalarySurvey :survey="summary?.salarySurvey" />
-      </el-col>
-
-      <el-col :span="8">
-        <HrmHomeTodoSurvey :survey="summary?.todoSurvey" />
-        <HrmHomeCalendar
-          ref="calendarRef"
-          :get-calendar-items="getHrHomeCalendar"
-          :is-item-clickable="isCalendarItemClickable"
-          @item-click="openCalendarItem"
-        />
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO, HrmHrHomeStatisticsRespVO } from '@/api/hrm/home'
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'
@@ -77,3 +50,30 @@ onMounted(() => {
   calendarRef.value?.refresh()
 })
 </script>
+
+<template>
+  <doc-alert title="【组织】工作台、组织架构" url="https://doc.iocoder.cn/hrm/organization/" />
+
+  <div v-loading="loading">
+    <div class="mb-16px text-24px text-[var(--el-text-color-primary)] leading-28px">
+      HR 工作台
+    </div>
+    <el-row :gutter="16" align="top">
+      <el-col :span="16">
+        <HrmHomeEmployeeSurvey :survey="summary?.employeeSurvey" />
+        <HrmHomeRecruitSurvey :survey="summary?.recruitSurvey" />
+        <HrmHomeSalarySurvey :survey="summary?.salarySurvey" />
+      </el-col>
+
+      <el-col :span="8">
+        <HrmHomeTodoSurvey :survey="summary?.todoSurvey" />
+        <HrmHomeCalendar
+          ref="calendarRef"
+          :get-calendar-items="getHrHomeCalendar"
+          :is-item-clickable="isCalendarItemClickable"
+          @item-click="openCalendarItem"
+        />
+      </el-col>
+    </el-row>
+  </div>
+</template>

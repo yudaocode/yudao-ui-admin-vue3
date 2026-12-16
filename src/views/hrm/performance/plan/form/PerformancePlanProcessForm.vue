@@ -1,3 +1,155 @@
+<script lang="ts" setup>
+import type {
+  PerformanceHandlerStageVO,
+  HrmPerformancePlanRespVO,
+  PerformanceReviewStageVO
+} from '@/api/hrm/performance/plan'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/components'
+import {
+  HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceQuotaSettingType,
+  HrmPerformanceRaterType,
+  HrmPerformanceRaterTypeOptions,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent
+} from '@/utils/constants'
+import PerformancePlanHandlerStageForm from './PerformancePlanHandlerStageForm.vue'
+
+defineOptions({ name: 'HrmPerformancePlanProcessForm' })
+
+const props = defineProps<{
+  disabled: boolean
+}>()
+
+const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
+const targetConfirmationStage = computed(() => model.value.targetConfirmationStage || {})
+const reviewWeightTotal = computed(() =>
+  Number(
+    (model.value.reviewStages || [])
+      .reduce((total, stage) => total + Number(stage.weight || 0), 0)
+      .toFixed(2)
+  )
+)
+const hasSelfStage = computed(() =>
+  (model.value.reviewStages || []).some(
+    (stage) => stage.rater?.type === HrmPerformanceRaterType.SELF
+  )
+)
+const resultAuditStages = computed({
+  get: () => model.value.resultAuditStages || [],
+  set: (value: PerformanceHandlerStageVO[]) => (model.value.resultAuditStages = value)
+})
+const appealStages = computed({
+  get: () => model.value.appealStages || [],
+  set: (value: PerformanceHandlerStageVO[]) => (model.value.appealStages = value)
+})
+const resultAudit = computed({
+  get: () => Boolean(model.value.resultAudit),
+  set: (value) => {
+    model.value.resultAudit = value
+    if (value && !model.value.resultAuditStages?.length) {
+      model.value.resultAuditStages = [createDefaultHandlerStage()]
+    }
+  }
+})
+const resultConfirmation = computed({
+  get: () => Boolean(model.value.resultConfirmation),
+  set: (value) => {
+    model.value.resultConfirmation = value
+    if (value && !model.value.appealStages?.length) {
+      model.value.appealStages = [createDefaultHandlerStage()]
+    }
+  }
+})
+
+/** 创建默认处理节点 */
+function createDefaultHandlerStage(): PerformanceHandlerStageVO {
+  return {
+    type: HrmPerformanceRaterType.DEPT_LEADER,
+    level: 1
+  }
+}
+
+/** 切换指标制定方式 */
+function handleQuotaSettingChange() {
+  if (model.value.quotaSettingType === HrmPerformanceQuotaSettingType.EMPLOYEE) {
+    return
+  }
+  clearTargetConfirmation()
+}
+
+/** 切换目标确认 */
+function handleTargetConfirmationChange(value: string | number | boolean) {
+  model.value.targetConfirmation = Boolean(value)
+  model.value.targetConfirmationStage = value
+    ? { type: HrmPerformanceRaterType.SUPERIOR, level: 1 }
+    : undefined
+}
+
+/** 切换目标确认人类型 */
+function handleTargetConfirmerTypeChange() {
+  const stage = model.value.targetConfirmationStage
+  if (!stage) {
+    return
+  }
+  stage.level =
+    stage.type === HrmPerformanceRaterType.SUPERIOR ||
+    stage.type === HrmPerformanceRaterType.DEPT_LEADER
+      ? 1
+      : undefined
+  stage.employeeId = undefined
+}
+
+/** 清空目标确认配置 */
+function clearTargetConfirmation() {
+  model.value.targetConfirmation = false
+  model.value.targetConfirmationStage = undefined
+}
+
+/** 添加评分阶段 */
+function addReviewStage(raterType: number) {
+  const reviewStages = model.value.reviewStages || []
+  reviewStages.push({
+    rater: {
+      type: raterType,
+      level:
+        raterType === HrmPerformanceRaterType.SUPERIOR ||
+        raterType === HrmPerformanceRaterType.DEPT_LEADER
+          ? 1
+          : undefined
+    },
+    weight: 0,
+    scoringType: HrmPerformanceReviewScoringType.QUOTA,
+    visibleContent: HrmPerformanceReviewVisibleContent.ALL,
+    requiredSetting: false,
+    rejectAuthority: raterType !== HrmPerformanceRaterType.SELF
+  })
+  model.value.reviewStages = reviewStages
+}
+
+/** 删除评分阶段 */
+function removeReviewStage(index: number) {
+  model.value.reviewStages?.splice(index, 1)
+}
+
+/** 切换评分人类型 */
+function handleRaterTypeChange(stage: PerformanceReviewStageVO) {
+  if (!stage.rater) {
+    return
+  }
+  stage.rater.level =
+    stage.rater.type === HrmPerformanceRaterType.SUPERIOR ||
+    stage.rater.type === HrmPerformanceRaterType.DEPT_LEADER
+      ? 1
+      : undefined
+  stage.rater.employeeId = undefined
+  if (stage.rater.type === HrmPerformanceRaterType.SELF) {
+    stage.rejectAuthority = false
+  }
+}
+</script>
+
 <template>
   <div class="mx-auto max-w-1200px">
     <div class="process-section-title">指标制定</div>
@@ -264,158 +416,6 @@
     </el-form-item>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PerformanceHandlerStageVO,
-  HrmPerformancePlanRespVO,
-  PerformanceReviewStageVO
-} from '@/api/hrm/performance/plan'
-import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import { HrmPerformanceRaterLevelSelect } from '@/views/hrm/performance/components'
-import {
-  HrmPerformanceAppealTimeoutAction,
-  HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
-  HrmPerformanceRaterTypeOptions,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent
-} from '@/utils/constants'
-import PerformancePlanHandlerStageForm from './PerformancePlanHandlerStageForm.vue'
-
-defineOptions({ name: 'HrmPerformancePlanProcessForm' })
-
-const props = defineProps<{
-  disabled: boolean
-}>()
-
-const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
-const targetConfirmationStage = computed(() => model.value.targetConfirmationStage || {})
-const reviewWeightTotal = computed(() =>
-  Number(
-    (model.value.reviewStages || [])
-      .reduce((total, stage) => total + Number(stage.weight || 0), 0)
-      .toFixed(2)
-  )
-)
-const hasSelfStage = computed(() =>
-  (model.value.reviewStages || []).some(
-    (stage) => stage.rater?.type === HrmPerformanceRaterType.SELF
-  )
-)
-const resultAuditStages = computed({
-  get: () => model.value.resultAuditStages || [],
-  set: (value: PerformanceHandlerStageVO[]) => (model.value.resultAuditStages = value)
-})
-const appealStages = computed({
-  get: () => model.value.appealStages || [],
-  set: (value: PerformanceHandlerStageVO[]) => (model.value.appealStages = value)
-})
-const resultAudit = computed({
-  get: () => Boolean(model.value.resultAudit),
-  set: (value) => {
-    model.value.resultAudit = value
-    if (value && !model.value.resultAuditStages?.length) {
-      model.value.resultAuditStages = [createDefaultHandlerStage()]
-    }
-  }
-})
-const resultConfirmation = computed({
-  get: () => Boolean(model.value.resultConfirmation),
-  set: (value) => {
-    model.value.resultConfirmation = value
-    if (value && !model.value.appealStages?.length) {
-      model.value.appealStages = [createDefaultHandlerStage()]
-    }
-  }
-})
-
-/** 创建默认处理节点 */
-function createDefaultHandlerStage(): PerformanceHandlerStageVO {
-  return {
-    type: HrmPerformanceRaterType.DEPT_LEADER,
-    level: 1
-  }
-}
-
-/** 切换指标制定方式 */
-function handleQuotaSettingChange() {
-  if (model.value.quotaSettingType === HrmPerformanceQuotaSettingType.EMPLOYEE) {
-    return
-  }
-  clearTargetConfirmation()
-}
-
-/** 切换目标确认 */
-function handleTargetConfirmationChange(value: string | number | boolean) {
-  model.value.targetConfirmation = Boolean(value)
-  model.value.targetConfirmationStage = value
-    ? { type: HrmPerformanceRaterType.SUPERIOR, level: 1 }
-    : undefined
-}
-
-/** 切换目标确认人类型 */
-function handleTargetConfirmerTypeChange() {
-  const stage = model.value.targetConfirmationStage
-  if (!stage) {
-    return
-  }
-  stage.level =
-    stage.type === HrmPerformanceRaterType.SUPERIOR ||
-    stage.type === HrmPerformanceRaterType.DEPT_LEADER
-      ? 1
-      : undefined
-  stage.employeeId = undefined
-}
-
-/** 清空目标确认配置 */
-function clearTargetConfirmation() {
-  model.value.targetConfirmation = false
-  model.value.targetConfirmationStage = undefined
-}
-
-/** 添加评分阶段 */
-function addReviewStage(raterType: number) {
-  const reviewStages = model.value.reviewStages || []
-  reviewStages.push({
-    rater: {
-      type: raterType,
-      level:
-        raterType === HrmPerformanceRaterType.SUPERIOR ||
-        raterType === HrmPerformanceRaterType.DEPT_LEADER
-          ? 1
-          : undefined
-    },
-    weight: 0,
-    scoringType: HrmPerformanceReviewScoringType.QUOTA,
-    visibleContent: HrmPerformanceReviewVisibleContent.ALL,
-    requiredSetting: false,
-    rejectAuthority: raterType !== HrmPerformanceRaterType.SELF
-  })
-  model.value.reviewStages = reviewStages
-}
-
-/** 删除评分阶段 */
-function removeReviewStage(index: number) {
-  model.value.reviewStages?.splice(index, 1)
-}
-
-/** 切换评分人类型 */
-function handleRaterTypeChange(stage: PerformanceReviewStageVO) {
-  if (!stage.rater) {
-    return
-  }
-  stage.rater.level =
-    stage.rater.type === HrmPerformanceRaterType.SUPERIOR ||
-    stage.rater.type === HrmPerformanceRaterType.DEPT_LEADER
-      ? 1
-      : undefined
-  stage.rater.employeeId = undefined
-  if (stage.rater.type === HrmPerformanceRaterType.SELF) {
-    stage.rejectAuthority = false
-  }
-}
-</script>
 
 <style scoped>
 .process-section-title {

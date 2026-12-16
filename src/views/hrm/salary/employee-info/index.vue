@@ -1,3 +1,144 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { dateColumnFormatter } from '@/utils/date'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import {
+  getSalaryEmployeeInfoPage,
+  getSalaryEmployeeInfoStatusCount
+} from '@/api/hrm/salary/employee-info'
+import { DeptSelect } from '@/views/system/dept/components'
+import { formatHrmMoney } from '@/views/hrm/utils'
+import SalaryEmployeeInfoBatchForm from './SalaryEmployeeInfoBatchForm.vue'
+import SalaryEmployeeInfoForm from './SalaryEmployeeInfoForm.vue'
+import SalaryEmployeeInfoImportForm from './SalaryEmployeeInfoImportForm.vue'
+
+defineOptions({ name: 'HrmSalaryEmployeeInfo' })
+
+const router = useRouter()
+const loading = ref(false)
+const total = ref(0)
+const list = ref<HrmSalaryEmployeeInfoRespVO[]>([])
+const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE))
+const statusCountMap = ref<Record<number, number>>({})
+const selectedEmployeeIds = ref<number[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  search: undefined,
+  deptId: undefined,
+  postName: undefined,
+  statusCategory: HrmEmployeeStatusTab.ACTIVE as number,
+  changeType: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const employeeInfoFormRef = ref<InstanceType<typeof SalaryEmployeeInfoForm>>()
+const employeeInfoBatchFormRef = ref<InstanceType<typeof SalaryEmployeeInfoBatchForm>>()
+const importFormRef = ref<InstanceType<typeof SalaryEmployeeInfoImportForm>>()
+const statusItems = [
+  { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
+  { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },
+  {
+    status: HrmEmployeeStatus.INTERN,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.INTERN)
+  },
+  {
+    status: HrmEmployeeStatus.LABOR,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.LABOR)
+  },
+  {
+    status: HrmEmployeeStatus.CONSULTANT,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.CONSULTANT)
+  },
+  {
+    status: HrmEmployeeStatus.REHIRE,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.REHIRE)
+  },
+  {
+    status: HrmEmployeeStatus.OUTSOURCE,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.OUTSOURCE)
+  },
+  {
+    status: HrmEmployeeStatus.PART_TIME,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.PART_TIME)
+  },
+  {
+    status: HrmEmployeeStatus.PROBATION,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.PROBATION)
+  },
+  {
+    status: HrmEmployeeStatus.REGULAR,
+    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.REGULAR)
+  }
+]
+
+/** 查询薪资档案列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const [data, statusCounts] = await Promise.all([
+      getSalaryEmployeeInfoPage(queryParams),
+      getSalaryEmployeeInfoStatusCount(queryParams)
+    ])
+    list.value = data.list
+    total.value = data.total
+    statusCountMap.value = statusCounts.reduce<Record<number, number>>((countMap, item) => {
+      countMap[item.status] = item.count
+      return countMap
+    }, {})
+    selectedEmployeeIds.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  activeStatus.value = String(HrmEmployeeStatusTab.ACTIVE)
+  queryParams.statusCategory = HrmEmployeeStatusTab.ACTIVE
+  handleQuery()
+}
+
+/** 切换员工状态 */
+function handleStatusTabChange() {
+  queryParams.statusCategory = Number(activeStatus.value)
+  handleQuery()
+}
+
+/** 处理表格选择 */
+function handleSelectionChange(rows: HrmSalaryEmployeeInfoRespVO[]) {
+  selectedEmployeeIds.value = rows
+    .map((row) => row.employeeId)
+    .filter((employeeId): employeeId is number => employeeId !== undefined)
+}
+
+/** 打开薪资档案详情 */
+function openDetail(employeeId?: number) {
+  if (!employeeId) {
+    return
+  }
+  router.push({ name: 'HrmSalaryEmployeeInfoDetail', params: { id: employeeId } })
+}
+
+/** 获得员工当前工资合计 */
+function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
+  return salaryEmployee.status === HrmEmployeeStatus.PROBATION
+    ? salaryEmployee.probationSalary
+    : salaryEmployee.regularSalary
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
@@ -173,144 +314,3 @@
   <SalaryEmployeeInfoBatchForm ref="employeeInfoBatchFormRef" @success="getList" />
   <SalaryEmployeeInfoImportForm ref="importFormRef" @success="getList" />
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
-import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { dateColumnFormatter } from '@/utils/date'
-import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
-import {
-  getSalaryEmployeeInfoPage,
-  getSalaryEmployeeInfoStatusCount
-} from '@/api/hrm/salary/employee-info'
-import { DeptSelect } from '@/views/system/dept/components'
-import { formatHrmMoney } from '@/views/hrm/utils'
-import SalaryEmployeeInfoBatchForm from './SalaryEmployeeInfoBatchForm.vue'
-import SalaryEmployeeInfoForm from './SalaryEmployeeInfoForm.vue'
-import SalaryEmployeeInfoImportForm from './SalaryEmployeeInfoImportForm.vue'
-
-defineOptions({ name: 'HrmSalaryEmployeeInfo' })
-
-const router = useRouter()
-const loading = ref(false)
-const total = ref(0)
-const list = ref<HrmSalaryEmployeeInfoRespVO[]>([])
-const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE))
-const statusCountMap = ref<Record<number, number>>({})
-const selectedEmployeeIds = ref<number[]>([])
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  search: undefined,
-  deptId: undefined,
-  postName: undefined,
-  statusCategory: HrmEmployeeStatusTab.ACTIVE as number,
-  changeType: undefined
-})
-const queryFormRef = ref<FormInstance>()
-const employeeInfoFormRef = ref<InstanceType<typeof SalaryEmployeeInfoForm>>()
-const employeeInfoBatchFormRef = ref<InstanceType<typeof SalaryEmployeeInfoBatchForm>>()
-const importFormRef = ref<InstanceType<typeof SalaryEmployeeInfoImportForm>>()
-const statusItems = [
-  { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
-  { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },
-  {
-    status: HrmEmployeeStatus.INTERN,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.INTERN)
-  },
-  {
-    status: HrmEmployeeStatus.LABOR,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.LABOR)
-  },
-  {
-    status: HrmEmployeeStatus.CONSULTANT,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.CONSULTANT)
-  },
-  {
-    status: HrmEmployeeStatus.REHIRE,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.REHIRE)
-  },
-  {
-    status: HrmEmployeeStatus.OUTSOURCE,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.OUTSOURCE)
-  },
-  {
-    status: HrmEmployeeStatus.PART_TIME,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.PART_TIME)
-  },
-  {
-    status: HrmEmployeeStatus.PROBATION,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.PROBATION)
-  },
-  {
-    status: HrmEmployeeStatus.REGULAR,
-    label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.REGULAR)
-  }
-]
-
-/** 查询薪资档案列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const [data, statusCounts] = await Promise.all([
-      getSalaryEmployeeInfoPage(queryParams),
-      getSalaryEmployeeInfoStatusCount(queryParams)
-    ])
-    list.value = data.list
-    total.value = data.total
-    statusCountMap.value = statusCounts.reduce<Record<number, number>>((countMap, item) => {
-      countMap[item.status] = item.count
-      return countMap
-    }, {})
-    selectedEmployeeIds.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  activeStatus.value = String(HrmEmployeeStatusTab.ACTIVE)
-  queryParams.statusCategory = HrmEmployeeStatusTab.ACTIVE
-  handleQuery()
-}
-
-/** 切换员工状态 */
-function handleStatusTabChange() {
-  queryParams.statusCategory = Number(activeStatus.value)
-  handleQuery()
-}
-
-/** 处理表格选择 */
-function handleSelectionChange(rows: HrmSalaryEmployeeInfoRespVO[]) {
-  selectedEmployeeIds.value = rows
-    .map((row) => row.employeeId)
-    .filter((employeeId): employeeId is number => employeeId !== undefined)
-}
-
-/** 打开薪资档案详情 */
-function openDetail(employeeId?: number) {
-  if (!employeeId) {
-    return
-  }
-  router.push({ name: 'HrmSalaryEmployeeInfoDetail', params: { id: employeeId } })
-}
-
-/** 获得员工当前工资合计 */
-function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
-  return salaryEmployee.status === HrmEmployeeStatus.PROBATION
-    ? salaryEmployee.probationSalary
-    : salaryEmployee.regularSalary
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

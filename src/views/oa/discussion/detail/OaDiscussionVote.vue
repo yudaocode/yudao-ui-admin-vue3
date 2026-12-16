@@ -1,62 +1,3 @@
-<template>
-  <el-card shadow="never" class="my-16px">
-    <template #header>
-      <div class="flex items-center justify-between">
-        <span>投票（{{ getDiscussionVoteModeName(detail.voteMultiple) }}）</span>
-        <el-tag :type="voteStatusTagType">{{ voteStatusText }}</el-tag>
-      </div>
-    </template>
-    <div class="mb-12px text-13px text-[var(--el-text-color-secondary)]">
-      {{ formatDateTime(detail.voteStartTime) }} 至 {{ formatDateTime(detail.voteEndTime) }}
-    </div>
-    <el-checkbox-group v-if="detail.voteMultiple" v-model="selectedOptionIds">
-      <div v-for="option in detail.voteOptions" :key="option.id" class="mb-14px">
-        <el-checkbox :value="option.id" :disabled="voteStatus !== 'ongoing' || !!option.voted">
-          {{ option.title }}（{{ option.voteCount || 0 }} 票）
-        </el-checkbox>
-        <el-progress
-          :percentage="getVotePercentage(option)"
-          :color="option.color || undefined"
-          :stroke-width="8"
-        />
-        <el-popover
-          v-if="option.voterUserNames?.length"
-          trigger="click"
-          title="投票人"
-          :width="240"
-        >
-          <template #reference><el-button link type="primary">查看投票人</el-button></template>
-          <div class="break-words">{{ option.voterUserNames.join('、') }}</div>
-        </el-popover>
-      </div>
-    </el-checkbox-group>
-    <el-radio-group v-else v-model="selectedOptionId" class="!block">
-      <div v-for="option in detail.voteOptions" :key="option.id" class="mb-14px">
-        <el-radio :value="option.id" :disabled="voteDisabled">
-          {{ option.title }}（{{ option.voteCount || 0 }} 票）
-        </el-radio>
-        <el-progress
-          :percentage="getVotePercentage(option)"
-          :color="option.color || undefined"
-          :stroke-width="8"
-        />
-        <el-popover
-          v-if="option.voterUserNames?.length"
-          trigger="click"
-          title="投票人"
-          :width="240"
-        >
-          <template #reference><el-button link type="primary">查看投票人</el-button></template>
-          <div class="break-words">{{ option.voterUserNames.join('、') }}</div>
-        </el-popover>
-      </div>
-    </el-radio-group>
-    <el-button v-if="!voteDisabled" type="primary" :loading="submitLoading" @click="submitVote">
-      提交投票
-    </el-button>
-    <el-tag v-else-if="hasVoted" type="success">已投票</el-tag>
-  </el-card>
-</template>
 <script setup lang="ts">
 import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import type { OaVoteOptionRespVO } from '@/api/oa/discussion/vote'
@@ -146,3 +87,63 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <el-card shadow="never" class="my-16px">
+    <template #header>
+      <div class="flex items-center justify-between">
+        <span>投票（{{ getDiscussionVoteModeName(detail.voteMultiple) }}）</span>
+        <el-tag :type="voteStatusTagType">{{ voteStatusText }}</el-tag>
+      </div>
+    </template>
+    <div class="mb-12px text-13px text-[var(--el-text-color-secondary)]">
+      {{ formatDateTime(detail.voteStartTime) }} 至 {{ formatDateTime(detail.voteEndTime) }}
+    </div>
+    <el-checkbox-group v-if="detail.voteMultiple" v-model="selectedOptionIds">
+      <div v-for="option in detail.voteOptions" :key="option.id" class="mb-14px">
+        <el-checkbox :value="option.id" :disabled="voteStatus !== 'ongoing' || !!option.voted">
+          {{ option.title }}（{{ option.voteCount || 0 }} 票）
+        </el-checkbox>
+        <el-progress
+          :percentage="getVotePercentage(option)"
+          :color="option.color || undefined"
+          :stroke-width="8"
+        />
+        <el-popover
+          v-if="option.voterUserNames?.length"
+          trigger="click"
+          title="投票人"
+          :width="240"
+        >
+          <template #reference><el-button link type="primary">查看投票人</el-button></template>
+          <div class="break-words">{{ option.voterUserNames.join('、') }}</div>
+        </el-popover>
+      </div>
+    </el-checkbox-group>
+    <el-radio-group v-else v-model="selectedOptionId" class="!block">
+      <div v-for="option in detail.voteOptions" :key="option.id" class="mb-14px">
+        <el-radio :value="option.id" :disabled="voteDisabled">
+          {{ option.title }}（{{ option.voteCount || 0 }} 票）
+        </el-radio>
+        <el-progress
+          :percentage="getVotePercentage(option)"
+          :color="option.color || undefined"
+          :stroke-width="8"
+        />
+        <el-popover
+          v-if="option.voterUserNames?.length"
+          trigger="click"
+          title="投票人"
+          :width="240"
+        >
+          <template #reference><el-button link type="primary">查看投票人</el-button></template>
+          <div class="break-words">{{ option.voterUserNames.join('、') }}</div>
+        </el-popover>
+      </div>
+    </el-radio-group>
+    <el-button v-if="!voteDisabled" type="primary" :loading="submitLoading" @click="submitVote">
+      提交投票
+    </el-button>
+    <el-tag v-else-if="hasVoted" type="success">已投票</el-tag>
+  </el-card>
+</template>

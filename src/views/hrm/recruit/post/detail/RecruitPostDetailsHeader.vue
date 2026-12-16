@@ -1,3 +1,16 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import { formatRecruitPostProgress } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmRecruitPostDetailsHeader' })
+
+defineProps<{
+  post: HrmRecruitPostRespVO
+  loading: boolean
+}>()
+</script>
+
 <template>
   <div v-loading="loading">
     <div class="flex items-start justify-between gap-16px">
@@ -37,16 +50,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
-import { formatRecruitPostProgress } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmRecruitPostDetailsHeader' })
-
-defineProps<{
-  post: HrmRecruitPostRespVO
-  loading: boolean
-}>()
-</script>

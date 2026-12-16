@@ -1,3 +1,82 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
+import { OaTaskDetail } from './components'
+import OaTaskForm from './OaTaskForm.vue'
+
+import { getTaskStatusProgress } from '@/views/oa/utils'
+
+defineOptions({ name: 'OaTaskList' })
+
+const message = useMessage()
+const loading = ref(true)
+const list = ref<OaTaskRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  status: undefined,
+  canceled: undefined,
+  publishTime: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaTaskForm>>()
+const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
+
+/** 查询任务列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPublishedTaskPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 打开任务表单 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 打开任务详情 */
+function openDetail(id: number) {
+  detailRef.value?.open(id, 'published')
+}
+
+/** 删除发布的任务 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteTask(id)
+    message.success('删除成功')
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -156,82 +235,3 @@
   <!-- 任务详情 -->
   <OaTaskDetail ref="detailRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
-import type { OaTaskRespVO } from '@/api/oa/task'
-import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
-import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import { OaTaskDetail } from './components'
-import OaTaskForm from './OaTaskForm.vue'
-
-import { getTaskStatusProgress } from '@/views/oa/utils'
-
-defineOptions({ name: 'OaTaskList' })
-
-const message = useMessage()
-const loading = ref(true)
-const list = ref<OaTaskRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  status: undefined,
-  canceled: undefined,
-  publishTime: undefined
-})
-const queryFormRef = ref<FormInstance>()
-const formRef = ref<InstanceType<typeof OaTaskForm>>()
-const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
-
-/** 查询任务列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPublishedTaskPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开任务表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 打开任务详情 */
-function openDetail(id: number) {
-  detailRef.value?.open(id, 'published')
-}
-
-/** 删除发布的任务 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    await deleteTask(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

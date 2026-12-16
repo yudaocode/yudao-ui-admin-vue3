@@ -1,3 +1,91 @@
+<script setup lang="ts">
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import { getReimbursementPage, submitReimbursement } from '@/api/oa/reimbursement'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import OaReimbursementForm from './OaReimbursementForm.vue'
+import OaReimbursementDetail from './OaReimbursementDetail.vue'
+
+defineOptions({ name: 'OaReimbursement' })
+
+const router = useRouter() // 路由
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表的加载中
+const list = ref<OaReimbursementRespVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  status: undefined
+})
+const queryFormRef = ref() // 搜索的表单
+const formRef = ref() // 添加、修改表单 Ref
+const detailRef = ref() // 详情 Ref
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getReimbursementPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 查看详情操作 */
+function openDetail(id: number) {
+  detailRef.value.open(id)
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id
+    }
+  })
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交二次确认
+    await message.confirm('确认提交申请？')
+    // 发起审批
+    await submitReimbursement(id, {})
+    message.success('提交成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【流程】出差、费用报销" url="https://doc.iocoder.cn/oa/travel-reimbursement/" />
   <!-- 搜索工作栏 -->
@@ -122,91 +210,3 @@
   <!-- 费用报销详情弹窗 -->
   <OaReimbursementDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
-import { getReimbursementPage, submitReimbursement } from '@/api/oa/reimbursement'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaReimbursementForm from './OaReimbursementForm.vue'
-import OaReimbursementDetail from './OaReimbursementDetail.vue'
-
-defineOptions({ name: 'OaReimbursement' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const list = ref<OaReimbursementRespVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getReimbursementPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id
-    }
-  })
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交二次确认
-    await message.confirm('确认提交申请？')
-    // 发起审批
-    await submitReimbursement(id, {})
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

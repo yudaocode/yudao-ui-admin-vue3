@@ -1,3 +1,156 @@
+<script lang="ts" setup>
+import { parseId, isPositiveId } from '@/utils'
+
+import type { FormInstance } from 'element-plus'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+import { getInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import {
+  getInsuranceMonthEmployeeRecordPage,
+  stopInsuranceMonthEmployeeRecordList
+} from '@/api/hrm/insurance/month-record/employee'
+import { AreaCascader } from '@/views/system/area/components'
+import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
+import { HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
+import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
+import InsuranceAddEmployeeForm from './InsuranceAddEmployeeForm.vue'
+import InsuranceBatchEmployeeRecordForm from './InsuranceBatchEmployeeRecordForm.vue'
+import InsuranceEmployeeRecordForm from './InsuranceEmployeeRecordForm.vue'
+import InsuranceMonthEmployeeDetail from './InsuranceMonthEmployeeDetail.vue'
+
+defineOptions({ name: 'HrmInsuranceMonthRecordDetail' })
+
+const route = useRoute()
+const message = useMessage()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const id = parseId(route.params.id) as number
+
+const recordLoading = ref(true)
+const loading = ref(true)
+const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({})
+const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
+const total = ref(0)
+const selectedRecords = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
+const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  monthRecordId: id,
+  employeeName: undefined as string | undefined,
+  schemeId: undefined as number | undefined,
+  areaId: undefined as number | undefined,
+  status: Number(HrmInsuranceEmployeeStatus.NORMAL)
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof InsuranceEmployeeRecordForm>>()
+const batchFormRef = ref<InstanceType<typeof InsuranceBatchEmployeeRecordForm>>()
+const addEmployeeFormRef = ref<InstanceType<typeof InsuranceAddEmployeeForm>>()
+const detailRef = ref<InstanceType<typeof InsuranceMonthEmployeeDetail>>()
+const editable = computed(() => monthRecord.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
+
+const selectedIds = computed(() =>
+  selectedRecords.value.map((row) => row.id).filter((recordId): recordId is number => !!recordId)
+)
+
+const stoppableSelectedIds = computed(() =>
+  selectedRecords.value
+    .filter((row) => row.status === HrmInsuranceEmployeeStatus.NORMAL)
+    .map((row) => row.id)
+    .filter((recordId): recordId is number => !!recordId)
+)
+
+/** 关闭详情 */
+function close() {
+  delView(unref(currentRoute))
+  push({ name: 'HrmInsuranceMonthRecord' })
+}
+
+/** 获得月度社保表 */
+async function getMonthRecord() {
+  recordLoading.value = true
+  try {
+    const data = await getInsuranceMonthRecord(id)
+    if (!data) {
+      message.warning('月度社保表不存在')
+      close()
+      return
+    }
+    monthRecord.value = data
+  } finally {
+    recordLoading.value = false
+  }
+}
+
+/** 获得员工月度社保列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getInsuranceMonthEmployeeRecordPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    selectedRecords.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  queryParams.status = activeStatus.value
+  handleQuery()
+}
+
+/** 切换参保状态 */
+function handleStatusChange(status: number) {
+  activeStatus.value = status
+  queryParams.status = status
+  handleQuery()
+}
+
+/** 选择员工月度社保记录 */
+function handleSelectionChange(rows: HrmInsuranceMonthEmployeeRecordRespVO[]) {
+  selectedRecords.value = rows
+}
+
+/** 停止员工参保 */
+async function handleStop(ids: number[]) {
+  if (!editable.value || ids.length === 0) {
+    return
+  }
+  await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
+  await stopInsuranceMonthEmployeeRecordList({ ids })
+  message.success('停止参保成功')
+  await refreshData()
+}
+
+/** 刷新月度社保数据 */
+async function refreshData() {
+  await Promise.all([getMonthRecord(), getList()])
+}
+
+/** 初始化 */
+async function init() {
+  if (!isPositiveId(id)) {
+    message.warning('参数错误，月度社保表不能为空！')
+    close()
+    return
+  }
+  await Promise.all([getMonthRecord(), getList()])
+}
+
+/** 初始化 */
+onMounted(init)
+</script>
+
 <template>
   <ContentWrap>
     <div class="flex items-center justify-between gap-16px">
@@ -175,156 +328,3 @@
     @edit="formRef?.open($event)"
   />
 </template>
-
-<script lang="ts" setup>
-import { parseId, isPositiveId } from '@/utils'
-
-import type { FormInstance } from 'element-plus'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
-import { getInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
-import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
-import {
-  getInsuranceMonthEmployeeRecordPage,
-  stopInsuranceMonthEmployeeRecordList
-} from '@/api/hrm/insurance/month-record/employee'
-import { AreaCascader } from '@/views/system/area/components'
-import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
-import { HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
-import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
-import InsuranceAddEmployeeForm from './InsuranceAddEmployeeForm.vue'
-import InsuranceBatchEmployeeRecordForm from './InsuranceBatchEmployeeRecordForm.vue'
-import InsuranceEmployeeRecordForm from './InsuranceEmployeeRecordForm.vue'
-import InsuranceMonthEmployeeDetail from './InsuranceMonthEmployeeDetail.vue'
-
-defineOptions({ name: 'HrmInsuranceMonthRecordDetail' })
-
-const route = useRoute()
-const message = useMessage()
-const { currentRoute, push } = useRouter()
-const { delView } = useTagsViewStore()
-const id = parseId(route.params.id) as number
-
-const recordLoading = ref(true)
-const loading = ref(true)
-const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({})
-const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
-const total = ref(0)
-const selectedRecords = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([])
-const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  monthRecordId: id,
-  employeeName: undefined as string | undefined,
-  schemeId: undefined as number | undefined,
-  areaId: undefined as number | undefined,
-  status: Number(HrmInsuranceEmployeeStatus.NORMAL)
-})
-const queryFormRef = ref<FormInstance>()
-const formRef = ref<InstanceType<typeof InsuranceEmployeeRecordForm>>()
-const batchFormRef = ref<InstanceType<typeof InsuranceBatchEmployeeRecordForm>>()
-const addEmployeeFormRef = ref<InstanceType<typeof InsuranceAddEmployeeForm>>()
-const detailRef = ref<InstanceType<typeof InsuranceMonthEmployeeDetail>>()
-const editable = computed(() => monthRecord.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
-
-const selectedIds = computed(() =>
-  selectedRecords.value.map((row) => row.id).filter((recordId): recordId is number => !!recordId)
-)
-
-const stoppableSelectedIds = computed(() =>
-  selectedRecords.value
-    .filter((row) => row.status === HrmInsuranceEmployeeStatus.NORMAL)
-    .map((row) => row.id)
-    .filter((recordId): recordId is number => !!recordId)
-)
-
-/** 关闭详情 */
-function close() {
-  delView(unref(currentRoute))
-  push({ name: 'HrmInsuranceMonthRecord' })
-}
-
-/** 获得月度社保表 */
-async function getMonthRecord() {
-  recordLoading.value = true
-  try {
-    const data = await getInsuranceMonthRecord(id)
-    if (!data) {
-      message.warning('月度社保表不存在')
-      close()
-      return
-    }
-    monthRecord.value = data
-  } finally {
-    recordLoading.value = false
-  }
-}
-
-/** 获得员工月度社保列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getInsuranceMonthEmployeeRecordPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    selectedRecords.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.status = activeStatus.value
-  handleQuery()
-}
-
-/** 切换参保状态 */
-function handleStatusChange(status: number) {
-  activeStatus.value = status
-  queryParams.status = status
-  handleQuery()
-}
-
-/** 选择员工月度社保记录 */
-function handleSelectionChange(rows: HrmInsuranceMonthEmployeeRecordRespVO[]) {
-  selectedRecords.value = rows
-}
-
-/** 停止员工参保 */
-async function handleStop(ids: number[]) {
-  if (!editable.value || ids.length === 0) {
-    return
-  }
-  await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
-  await stopInsuranceMonthEmployeeRecordList({ ids })
-  message.success('停止参保成功')
-  await refreshData()
-}
-
-/** 刷新月度社保数据 */
-async function refreshData() {
-  await Promise.all([getMonthRecord(), getList()])
-}
-
-/** 初始化 */
-async function init() {
-  if (!isPositiveId(id)) {
-    message.warning('参数错误，月度社保表不能为空！')
-    close()
-    return
-  }
-  await Promise.all([getMonthRecord(), getList()])
-}
-
-/** 初始化 */
-onMounted(init)
-</script>

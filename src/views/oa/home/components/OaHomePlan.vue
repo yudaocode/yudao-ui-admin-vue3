@@ -1,3 +1,35 @@
+<script setup lang="ts">
+import OaHomePanel from './OaHomePanel.vue'
+import type { OaPlanRespVO } from '@/api/oa/plan'
+import { getPlanPage } from '@/api/oa/plan'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
+
+defineOptions({ name: 'OaHomePlan' })
+
+const { push } = useRouter() // 路由跳转
+const loading = ref(false) // 区块加载中
+const loadError = ref(false) // 区块加载失败
+const list = ref<OaPlanRespVO[]>([]) // 计划列表
+
+/** 查询当前区块数据 */
+async function getList() {
+  if (loading.value) return
+  loading.value = true
+  loadError.value = false
+  try {
+    list.value = (await getPlanPage({ pageNo: 1, pageSize: 2 })).list
+  } catch {
+    loadError.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <OaHomePanel title="工作计划" v-loading="loading">
     <template #actions>
@@ -35,35 +67,3 @@
     </el-table>
   </OaHomePanel>
 </template>
-
-<script setup lang="ts">
-import OaHomePanel from './OaHomePanel.vue'
-import type { OaPlanRespVO } from '@/api/oa/plan'
-import { getPlanPage } from '@/api/oa/plan'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE } from '@/utils/constants'
-
-defineOptions({ name: 'OaHomePlan' })
-
-const { push } = useRouter() // 路由跳转
-const loading = ref(false) // 区块加载中
-const loadError = ref(false) // 区块加载失败
-const list = ref<OaPlanRespVO[]>([]) // 计划列表
-
-/** 查询当前区块数据 */
-async function getList() {
-  if (loading.value) return
-  loading.value = true
-  loadError.value = false
-  try {
-    list.value = (await getPlanPage({ pageNo: 1, pageSize: 2 })).list
-  } catch {
-    loadError.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

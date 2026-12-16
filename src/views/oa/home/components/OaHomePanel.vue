@@ -1,3 +1,10 @@
+<script setup lang="ts">
+defineOptions({ name: 'OaHomePanel' })
+defineProps<{ title: string }>()
+const collapsed = ref(false) // 当前面板是否收起
+const visible = ref(true) // 关闭后刷新页面恢复
+</script>
+
 <template>
   <el-card v-if="visible" shadow="never" :body-style="collapsed ? { padding: '0' } : undefined">
     <template #header>
@@ -21,9 +28,3 @@
     <div v-if="!collapsed"><slot></slot></div>
   </el-card>
 </template>
-<script setup lang="ts">
-defineOptions({ name: 'OaHomePanel' })
-defineProps<{ title: string }>()
-const collapsed = ref(false) // 当前面板是否收起
-const visible = ref(true) // 关闭后刷新页面恢复
-</script>

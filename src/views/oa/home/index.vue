@@ -1,3 +1,20 @@
+<script setup lang="ts">
+import { checkPermi } from '@/utils/permission'
+import {
+  OaHomeAttendance,
+  OaHomeContactCount,
+  OaHomeDiscussionCount,
+  OaHomeTaskCount,
+  OaHomeAnnouncement,
+  OaHomePlan,
+  OaHomeTaskStatistics,
+  OaHomeCalendar,
+  OaHomeNote
+} from './components'
+
+defineOptions({ name: 'OaHome' })
+</script>
+
 <template>
   <doc-alert title="OA 手册（功能开启）" url="https://doc.iocoder.cn/oa/build/" />
   <div class="min-h-full">
@@ -21,20 +38,3 @@
     </el-row>
   </div>
 </template>
-
-<script setup lang="ts">
-import { checkPermi } from '@/utils/permission'
-import {
-  OaHomeAttendance,
-  OaHomeContactCount,
-  OaHomeDiscussionCount,
-  OaHomeTaskCount,
-  OaHomeAnnouncement,
-  OaHomePlan,
-  OaHomeTaskStatistics,
-  OaHomeCalendar,
-  OaHomeNote
-} from './components'
-
-defineOptions({ name: 'OaHome' })
-</script>

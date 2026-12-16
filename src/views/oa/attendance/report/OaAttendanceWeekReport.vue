@@ -1,93 +1,3 @@
-<template>
-  <!-- 搜索 -->
-  <ContentWrap>
-    <el-form
-      class="-mb-15px"
-      :model="queryParams"
-      ref="queryFormRef"
-      :inline="true"
-      label-width="68px"
-    >
-      <el-form-item label="所在周" prop="startDate">
-        <el-date-picker
-          v-model="queryParams.startDate"
-          type="date"
-          value-format="YYYY-MM-DD"
-          placeholder="请选择周内任意日期"
-          :clearable="false"
-          class="!w-220px"
-        />
-      </el-form-item>
-      <el-form-item label="员工" prop="userId">
-        <UserSelectV2 v-model="queryParams.userId" class="!w-220px" />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handlePreviousWeek">上一周</el-button>
-        <el-button @click="handleCurrentWeek">本周</el-button>
-        <el-button @click="handleNextWeek">下一周</el-button>
-        <el-button type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 周报列表 -->
-  <ContentWrap>
-    <el-table v-loading="loading" :data="list" border>
-      <el-table-column label="员工" prop="userName" align="center" fixed="left" width="120" />
-      <el-table-column label="部门" prop="deptName" align="center" fixed="left" width="120" />
-      <el-table-column
-        v-for="(day, index) in weekDays"
-        :key="day.date"
-        :label="`${day.label} ${day.date.slice(5)}`"
-        align="center"
-        min-width="150"
-      >
-        <template #default="scope">
-          <div class="leading-24px">
-            <div>
-              上班：
-              <el-button
-                v-if="
-                  scope.row.dailyAttendances[index].clockInId &&
-                  checkPermi(['oa:attendance:update'])
-                "
-                link
-                type="primary"
-                @click="openForm(scope.row.dailyAttendances[index].clockInId)"
-              >
-                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_IN) }}
-              </el-button>
-              <span v-else>
-                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_IN) }}
-              </span>
-            </div>
-            <div>
-              下班：
-              <el-button
-                v-if="
-                  scope.row.dailyAttendances[index].clockOutId &&
-                  checkPermi(['oa:attendance:update'])
-                "
-                link
-                type="primary"
-                @click="openForm(scope.row.dailyAttendances[index].clockOutId)"
-              >
-                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_OUT) }}
-              </el-button>
-              <span v-else>
-                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_OUT) }}
-              </span>
-            </div>
-          </div>
-        </template>
-      </el-table-column>
-    </el-table>
-  </ContentWrap>
-  <!-- 修改考勤记录 -->
-  <OaAttendanceForm ref="formRef" @success="getList" />
-</template>
-
 <script setup lang="ts">
 import dayjs from 'dayjs'
 import { checkPermi } from '@/utils/permission'
@@ -188,3 +98,93 @@ function getClockText(
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <!-- 搜索 -->
+  <ContentWrap>
+    <el-form
+      class="-mb-15px"
+      :model="queryParams"
+      ref="queryFormRef"
+      :inline="true"
+      label-width="68px"
+    >
+      <el-form-item label="所在周" prop="startDate">
+        <el-date-picker
+          v-model="queryParams.startDate"
+          type="date"
+          value-format="YYYY-MM-DD"
+          placeholder="请选择周内任意日期"
+          :clearable="false"
+          class="!w-220px"
+        />
+      </el-form-item>
+      <el-form-item label="员工" prop="userId">
+        <UserSelectV2 v-model="queryParams.userId" class="!w-220px" />
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handlePreviousWeek">上一周</el-button>
+        <el-button @click="handleCurrentWeek">本周</el-button>
+        <el-button @click="handleNextWeek">下一周</el-button>
+        <el-button type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 周报列表 -->
+  <ContentWrap>
+    <el-table v-loading="loading" :data="list" border>
+      <el-table-column label="员工" prop="userName" align="center" fixed="left" width="120" />
+      <el-table-column label="部门" prop="deptName" align="center" fixed="left" width="120" />
+      <el-table-column
+        v-for="(day, index) in weekDays"
+        :key="day.date"
+        :label="`${day.label} ${day.date.slice(5)}`"
+        align="center"
+        min-width="150"
+      >
+        <template #default="scope">
+          <div class="leading-24px">
+            <div>
+              上班：
+              <el-button
+                v-if="
+                  scope.row.dailyAttendances[index].clockInId &&
+                  checkPermi(['oa:attendance:update'])
+                "
+                link
+                type="primary"
+                @click="openForm(scope.row.dailyAttendances[index].clockInId)"
+              >
+                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_IN) }}
+              </el-button>
+              <span v-else>
+                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_IN) }}
+              </span>
+            </div>
+            <div>
+              下班：
+              <el-button
+                v-if="
+                  scope.row.dailyAttendances[index].clockOutId &&
+                  checkPermi(['oa:attendance:update'])
+                "
+                link
+                type="primary"
+                @click="openForm(scope.row.dailyAttendances[index].clockOutId)"
+              >
+                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_OUT) }}
+              </el-button>
+              <span v-else>
+                {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_OUT) }}
+              </span>
+            </div>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+  </ContentWrap>
+  <!-- 修改考勤记录 -->
+  <OaAttendanceForm ref="formRef" @success="getList" />
+</template>

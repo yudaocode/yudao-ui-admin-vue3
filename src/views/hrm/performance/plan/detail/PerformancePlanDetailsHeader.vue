@@ -1,3 +1,20 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import { formatHrmDateRange, formatHrmPerformancePlanCycle } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPerformancePlanDetailsHeader' })
+
+defineProps<{
+  plan: HrmPerformancePlanRespVO
+  loading: boolean
+}>()
+
+const emit = defineEmits<{
+  back: []
+}>() // 定义 back 事件
+</script>
+
 <template>
   <div v-loading="loading">
     <div class="flex items-start justify-between gap-16px">
@@ -45,20 +62,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
-import { formatHrmDateRange, formatHrmPerformancePlanCycle } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPerformancePlanDetailsHeader' })
-
-defineProps<{
-  plan: HrmPerformancePlanRespVO
-  loading: boolean
-}>()
-
-const emit = defineEmits<{
-  back: []
-}>() // 定义 back 事件
-</script>

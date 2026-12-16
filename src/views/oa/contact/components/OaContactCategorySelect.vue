@@ -1,22 +1,3 @@
-<template>
-  <el-select
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    :filterable="filterable"
-    :placeholder="placeholder"
-    :loading="loading"
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="category in categories ?? categoryList"
-      :key="category.id"
-      :label="category.name"
-      :value="category.id!"
-    />
-  </el-select>
-</template>
-
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
@@ -60,3 +41,22 @@ async function getCategoryList() {
 /** 初始化 */
 onMounted(getCategoryList)
 </script>
+
+<template>
+  <el-select
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    :filterable="filterable"
+    :placeholder="placeholder"
+    :loading="loading"
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="category in categories ?? categoryList"
+      :key="category.id"
+      :label="category.name"
+      :value="category.id!"
+    />
+  </el-select>
+</template>

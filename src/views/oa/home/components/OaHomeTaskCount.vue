@@ -1,32 +1,3 @@
-<template>
-  <div
-    v-loading="loading"
-    class="relative flex min-h-116px cursor-pointer items-center gap-16px overflow-hidden rounded-8px p-20px text-white shadow-[0_4px_12px_rgb(0_0_0_/_8%)] transition-transform duration-200 hover:translate-y--2px bg-[linear-gradient(135deg,#f56c6c,#f78989)]"
-    @click="push('/oa/task/my')"
-  >
-    <!-- 数据区与图标区分开，窄屏时优先保留数据 -->
-    <div class="min-w-0 flex-1">
-      <div class="mb-4px text-14px opacity-90">新任务</div>
-      <div v-if="loadError" class="mt-4px truncate text-12px opacity-85" @click.stop="getList">
-        加载失败，点击重试
-      </div>
-      <div v-else class="truncate text-28px font-600">{{ count }}</div>
-      <div
-        v-if="checkPermi(['oa:announcement:query'])"
-        class="mt-4px truncate text-12px opacity-85"
-      >
-        <span v-if="unreadError" @click.stop="getUnreadCount">未读公告加载失败，点击重试</span>
-        <span v-else>
-          {{ unreadLoading ? '未读公告加载中' : '另有 ' + unreadCount + ' 条未读公告' }}
-        </span>
-      </div>
-    </div>
-    <div class="h-56px w-56px flex shrink-0 items-center justify-center rounded-16px bg-white/20">
-      <Icon icon="ep:finished" :size="30" />
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { getTaskStatusCount } from '@/api/oa/task'
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
@@ -79,3 +50,32 @@ onMounted(() => {
   getList()
 })
 </script>
+
+<template>
+  <div
+    v-loading="loading"
+    class="relative flex min-h-116px cursor-pointer items-center gap-16px overflow-hidden rounded-8px p-20px text-white shadow-[0_4px_12px_rgb(0_0_0_/_8%)] transition-transform duration-200 hover:translate-y--2px bg-[linear-gradient(135deg,#f56c6c,#f78989)]"
+    @click="push('/oa/task/my')"
+  >
+    <!-- 数据区与图标区分开，窄屏时优先保留数据 -->
+    <div class="min-w-0 flex-1">
+      <div class="mb-4px text-14px opacity-90">新任务</div>
+      <div v-if="loadError" class="mt-4px truncate text-12px opacity-85" @click.stop="getList">
+        加载失败，点击重试
+      </div>
+      <div v-else class="truncate text-28px font-600">{{ count }}</div>
+      <div
+        v-if="checkPermi(['oa:announcement:query'])"
+        class="mt-4px truncate text-12px opacity-85"
+      >
+        <span v-if="unreadError" @click.stop="getUnreadCount">未读公告加载失败，点击重试</span>
+        <span v-else>
+          {{ unreadLoading ? '未读公告加载中' : '另有 ' + unreadCount + ' 条未读公告' }}
+        </span>
+      </div>
+    </div>
+    <div class="h-56px w-56px flex shrink-0 items-center justify-center rounded-16px bg-white/20">
+      <Icon icon="ep:finished" :size="30" />
+    </div>
+  </div>
+</template>

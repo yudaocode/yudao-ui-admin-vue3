@@ -1,3 +1,15 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmSalaryEmployeeInfoDetails' })
+
+defineProps<{
+  salaryEmployee: HrmSalaryEmployeeInfoRespVO
+}>()
+</script>
+
 <template>
   <template v-if="salaryEmployee.id">
     <ContentWrap>
@@ -59,15 +71,3 @@
     <el-empty description="该员工尚未定薪" />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
-import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmSalaryEmployeeInfoDetails' })
-
-defineProps<{
-  salaryEmployee: HrmSalaryEmployeeInfoRespVO
-}>()
-</script>

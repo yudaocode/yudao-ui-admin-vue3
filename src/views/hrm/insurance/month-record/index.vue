@@ -1,78 +1,3 @@
-<template>
-  <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
-
-  <ContentWrap>
-    <div class="mb-16px flex items-center justify-between">
-      <el-date-picker
-        v-model="queryYear"
-        :clearable="false"
-        class="!w-140px"
-        format="YYYY 年"
-        type="year"
-        value-format="YYYY"
-        @change="getList()"
-      />
-      <el-button
-        v-hasPermi="['hrm:insurance:month-record:create']"
-        :loading="createLoading"
-        plain
-        type="primary"
-        @click="handleCreate"
-      >
-        <Icon icon="ep:plus" class="mr-5px" />
-        {{ latestRecord ? '新建次月社保表' : '新建首月社保表' }}
-      </el-button>
-    </div>
-
-    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-      <el-table-column fixed="left" label="社保表" min-width="190" prop="title">
-        <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
-            {{ scope.row.title }}
-          </el-link>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="参保人数" prop="insuredEmployeeCount" width="100" />
-      <el-table-column align="center" label="停保人数" prop="stoppedEmployeeCount" width="100" />
-      <el-table-column align="right" label="个人社保" width="120">
-        <template #default="scope">
-          {{ formatHrmMoney(scope.row.personalInsuranceAmount) }}
-        </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司社保" width="120">
-        <template #default="scope">
-          {{ formatHrmMoney(scope.row.corporateInsuranceAmount) }}
-        </template>
-      </el-table-column>
-      <el-table-column align="right" label="个人公积金" width="130">
-        <template #default="scope">
-          {{ formatHrmMoney(scope.row.personalProvidentFundAmount) }}
-        </template>
-      </el-table-column>
-      <el-table-column align="right" label="公司公积金" width="130">
-        <template #default="scope">
-          {{ formatHrmMoney(scope.row.corporateProvidentFundAmount) }}
-        </template>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="80">
-        <template #default="scope">
-          <el-button
-            v-if="isLatestEditableRecord(scope.row)"
-            v-hasPermi="['hrm:insurance:month-record:delete']"
-            link
-            type="danger"
-            @click="handleDelete(scope.row)"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-  </ContentWrap>
-
-  <InsuranceFirstMonthForm ref="firstMonthFormRef" @success="handleCreateFirstSuccess" />
-</template>
-
 <script lang="ts" setup>
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
 import {
@@ -177,3 +102,78 @@ onMounted(() => {
   getList(true)
 })
 </script>
+
+<template>
+  <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
+
+  <ContentWrap>
+    <div class="mb-16px flex items-center justify-between">
+      <el-date-picker
+        v-model="queryYear"
+        :clearable="false"
+        class="!w-140px"
+        format="YYYY 年"
+        type="year"
+        value-format="YYYY"
+        @change="getList()"
+      />
+      <el-button
+        v-hasPermi="['hrm:insurance:month-record:create']"
+        :loading="createLoading"
+        plain
+        type="primary"
+        @click="handleCreate"
+      >
+        <Icon icon="ep:plus" class="mr-5px" />
+        {{ latestRecord ? '新建次月社保表' : '新建首月社保表' }}
+      </el-button>
+    </div>
+
+    <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <el-table-column fixed="left" label="社保表" min-width="190" prop="title">
+        <template #default="scope">
+          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+            {{ scope.row.title }}
+          </el-link>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="参保人数" prop="insuredEmployeeCount" width="100" />
+      <el-table-column align="center" label="停保人数" prop="stoppedEmployeeCount" width="100" />
+      <el-table-column align="right" label="个人社保" width="120">
+        <template #default="scope">
+          {{ formatHrmMoney(scope.row.personalInsuranceAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column align="right" label="公司社保" width="120">
+        <template #default="scope">
+          {{ formatHrmMoney(scope.row.corporateInsuranceAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column align="right" label="个人公积金" width="130">
+        <template #default="scope">
+          {{ formatHrmMoney(scope.row.personalProvidentFundAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column align="right" label="公司公积金" width="130">
+        <template #default="scope">
+          {{ formatHrmMoney(scope.row.corporateProvidentFundAmount) }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" fixed="right" label="操作" width="80">
+        <template #default="scope">
+          <el-button
+            v-if="isLatestEditableRecord(scope.row)"
+            v-hasPermi="['hrm:insurance:month-record:delete']"
+            link
+            type="danger"
+            @click="handleDelete(scope.row)"
+          >
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </ContentWrap>
+
+  <InsuranceFirstMonthForm ref="firstMonthFormRef" @success="handleCreateFirstSuccess" />
+</template>

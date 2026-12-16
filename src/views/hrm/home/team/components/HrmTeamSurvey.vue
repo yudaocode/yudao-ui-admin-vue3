@@ -1,21 +1,3 @@
-<template>
-  <ContentWrap title="团队概况">
-    <div class="grid grid-cols-2 gap-x-16px gap-y-8px lt-lg:grid-cols-1">
-      <div v-for="chart in charts" :key="chart.title" class="min-h-260px">
-        <div class="mb-4px text-center text-14px text-[var(--el-text-color-regular)]">
-          {{ chart.title }}
-        </div>
-        <Echart
-          v-if="hasData(chart.data)"
-          :height="230"
-          :options="buildChartOptions(chart.data, chart.formatType)"
-        />
-        <el-empty v-else :image-size="64" description="暂无数据" />
-      </div>
-    </div>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 import type { HrmTeamHomeAnalysisItemVO, HrmTeamHomeSurveyVO } from '@/api/hrm/home'
@@ -110,3 +92,21 @@ function buildChartOptions(
   }
 }
 </script>
+
+<template>
+  <ContentWrap title="团队概况">
+    <div class="grid grid-cols-2 gap-x-16px gap-y-8px lt-lg:grid-cols-1">
+      <div v-for="chart in charts" :key="chart.title" class="min-h-260px">
+        <div class="mb-4px text-center text-14px text-[var(--el-text-color-regular)]">
+          {{ chart.title }}
+        </div>
+        <Echart
+          v-if="hasData(chart.data)"
+          :height="230"
+          :options="buildChartOptions(chart.data, chart.formatType)"
+        />
+        <el-empty v-else :image-size="64" description="暂无数据" />
+      </div>
+    </div>
+  </ContentWrap>
+</template>

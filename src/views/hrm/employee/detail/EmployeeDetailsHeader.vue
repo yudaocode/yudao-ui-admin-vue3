@@ -1,3 +1,15 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+
+defineOptions({ name: 'HrmEmployeeDetailsHeader' })
+
+defineProps<{
+  employee: HrmEmployeeRespVO
+  loading: boolean
+}>()
+</script>
+
 <template>
   <div v-loading="loading">
     <div class="flex items-start justify-between gap-16px">
@@ -34,15 +46,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-
-defineOptions({ name: 'HrmEmployeeDetailsHeader' })
-
-defineProps<{
-  employee: HrmEmployeeRespVO
-  loading: boolean
-}>()
-</script>

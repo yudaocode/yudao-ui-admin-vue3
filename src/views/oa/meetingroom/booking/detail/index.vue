@@ -1,3 +1,41 @@
+<script setup lang="ts">
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import { getMeetingRoomBooking } from '@/api/oa/meetingroom/booking'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const route = useRoute() // 路由
+const detailLoading = ref(false) // 详情加载中
+const detailData = ref<OaMeetingRoomBookingRespVO>({
+  attendeeUserIds: [],
+  fileUrls: []
+}) // 预定详情
+
+/** 获得预定详情 */
+async function getInfo() {
+  const id = props.id || route.query.id
+  if (!id) return
+  detailLoading.value = true
+  try {
+    detailData.value = await getMeetingRoomBooking(id as number)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 初始化及切换预定 */
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 会议室预定信息 -->
@@ -67,41 +105,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
-import { getMeetingRoomBooking } from '@/api/oa/meetingroom/booking'
-import { formatDateTime } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const route = useRoute() // 路由
-const detailLoading = ref(false) // 详情加载中
-const detailData = ref<OaMeetingRoomBookingRespVO>({
-  attendeeUserIds: [],
-  fileUrls: []
-}) // 预定详情
-
-/** 获得预定详情 */
-async function getInfo() {
-  const id = props.id || route.query.id
-  if (!id) return
-  detailLoading.value = true
-  try {
-    detailData.value = await getMeetingRoomBooking(id as number)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换预定 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

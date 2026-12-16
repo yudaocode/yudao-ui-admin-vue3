@@ -1,3 +1,15 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
+
+defineOptions({ name: 'HrmRecruitCandidateInterviewList' })
+
+defineProps<{
+  interviewList: HrmRecruitInterviewRespVO[]
+}>()
+</script>
+
 <template>
   <ContentWrap title="面试记录">
     <!-- 列表 -->
@@ -38,15 +50,3 @@
     </el-table>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
-
-defineOptions({ name: 'HrmRecruitCandidateInterviewList' })
-
-defineProps<{
-  interviewList: HrmRecruitInterviewRespVO[]
-}>()
-</script>

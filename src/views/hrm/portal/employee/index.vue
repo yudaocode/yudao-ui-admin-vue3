@@ -1,36 +1,3 @@
-<template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
-
-  <template v-if="accessible">
-    <ContentWrap>
-      <div class="flex items-center justify-between">
-        <span class="text-18px font-600">我的档案</span>
-        <el-button @click="refreshEmployee">
-          <Icon icon="ep:refresh" class="mr-5px" />刷新
-        </el-button>
-      </div>
-    </ContentWrap>
-
-    <el-col v-loading="loading">
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="基本信息" name="base">
-          <EmployeeBaseInfo
-            ref="baseInfoRef"
-            :employee="employee"
-            :field-config-list="fieldConfigList"
-            @edit="openEmployeeForm"
-          />
-        </el-tab-pane>
-        <el-tab-pane label="岗位信息" name="post" lazy>
-          <EmployeePostInfo ref="postInfoRef" :employee="employee" />
-        </el-tab-pane>
-      </el-tabs>
-    </el-col>
-
-    <EmployeeForm ref="employeeFormRef" @success="getEmployee" />
-  </template>
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
@@ -92,3 +59,36 @@ onActivated(async () => {
   await getEmployee()
 })
 </script>
+
+<template>
+  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+
+  <template v-if="accessible">
+    <ContentWrap>
+      <div class="flex items-center justify-between">
+        <span class="text-18px font-600">我的档案</span>
+        <el-button @click="refreshEmployee">
+          <Icon icon="ep:refresh" class="mr-5px" />刷新
+        </el-button>
+      </div>
+    </ContentWrap>
+
+    <el-col v-loading="loading">
+      <el-tabs v-model="activeTab">
+        <el-tab-pane label="基本信息" name="base">
+          <EmployeeBaseInfo
+            ref="baseInfoRef"
+            :employee="employee"
+            :field-config-list="fieldConfigList"
+            @edit="openEmployeeForm"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="岗位信息" name="post" lazy>
+          <EmployeePostInfo ref="postInfoRef" :employee="employee" />
+        </el-tab-pane>
+      </el-tabs>
+    </el-col>
+
+    <EmployeeForm ref="employeeFormRef" @success="getEmployee" />
+  </template>
+</template>

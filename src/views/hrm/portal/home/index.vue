@@ -1,22 +1,3 @@
-<template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
-
-  <div v-if="accessible" v-loading="loading">
-    <el-row :gutter="16">
-      <el-col :span="16">
-        <EmployeeSurvey :employee="employee" :salary-slip-summary="salarySlipSummary" />
-      </el-col>
-      <el-col :span="8">
-        <HrmHomeCalendar
-          ref="calendarRef"
-          :get-calendar-items="getEmployeeHomeCalendar"
-          :show-item-time="isCalendarItemTimeVisible"
-        />
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { getEmployee } from '@/api/hrm/portal/employee'
@@ -84,3 +65,22 @@ onActivated(async () => {
   await refreshAll()
 })
 </script>
+
+<template>
+  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+
+  <div v-if="accessible" v-loading="loading">
+    <el-row :gutter="16">
+      <el-col :span="16">
+        <EmployeeSurvey :employee="employee" :salary-slip-summary="salarySlipSummary" />
+      </el-col>
+      <el-col :span="8">
+        <HrmHomeCalendar
+          ref="calendarRef"
+          :get-calendar-items="getEmployeeHomeCalendar"
+          :show-item-time="isCalendarItemTimeVisible"
+        />
+      </el-col>
+    </el-row>
+  </div>
+</template>

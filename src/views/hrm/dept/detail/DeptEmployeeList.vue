@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { getEmployeePage } from '@/api/hrm/employee'
+
+defineOptions({ name: 'HrmDeptEmployeeList' })
+
+const props = defineProps<{
+  deptId: number
+}>()
+
+const router = useRouter() // 路由
+const loading = ref(true) // 员工列表加载中
+const total = ref(0) // 员工总数
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  search: undefined as string | undefined,
+  deptId: props.deptId,
+  statusCategory: HrmEmployeeStatusTab.ACTIVE
+})
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
+
+/** 查询员工列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getEmployeePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索员工 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置员工搜索 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 打开员工档案详情 */
+function openEmployeeDetail(id?: number) {
+  if (id === undefined) {
+    return
+  }
+  router.push({ name: 'HrmEmployeeDetail', params: { id } })
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <ContentWrap>
     <el-form
@@ -68,65 +130,3 @@
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import { getEmployeePage } from '@/api/hrm/employee'
-
-defineOptions({ name: 'HrmDeptEmployeeList' })
-
-const props = defineProps<{
-  deptId: number
-}>()
-
-const router = useRouter() // 路由
-const loading = ref(true) // 员工列表加载中
-const total = ref(0) // 员工总数
-const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  search: undefined as string | undefined,
-  deptId: props.deptId,
-  statusCategory: HrmEmployeeStatusTab.ACTIVE
-})
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-
-/** 查询员工列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getEmployeePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索员工 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置员工搜索 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开员工档案详情 */
-function openEmployeeDetail(id?: number) {
-  if (id === undefined) {
-    return
-  }
-  router.push({ name: 'HrmEmployeeDetail', params: { id } })
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

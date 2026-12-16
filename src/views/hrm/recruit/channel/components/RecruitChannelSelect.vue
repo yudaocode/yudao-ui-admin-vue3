@@ -1,23 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    @change="handleChange"
-  >
-    <el-option
-      v-for="channel in channelOptions"
-      :key="channel.id"
-      :label="channel.name"
-      :value="channel.id"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { getRecruitChannel, getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
@@ -113,3 +93,23 @@ watch(
 /** 初始化 */
 onMounted(getChannelList)
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    @change="handleChange"
+  >
+    <el-option
+      v-for="channel in channelOptions"
+      :key="channel.id"
+      :label="channel.name"
+      :value="channel.id"
+    />
+  </el-select>
+</template>

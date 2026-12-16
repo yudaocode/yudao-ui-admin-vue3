@@ -1,3 +1,29 @@
+<script lang="ts" setup>
+import type { HrmPerformancePlanRespVO, PerformanceScopeVO } from '@/api/hrm/performance/plan'
+import { HrmPerformanceCycleType, HrmPerformanceCycleTypeOptions } from '@/utils/constants'
+import PerformancePlanScopeForm from './PerformancePlanScopeForm.vue'
+
+defineOptions({ name: 'HrmPerformancePlanBasicForm' })
+
+const model = defineModel<HrmPerformancePlanRespVO>({
+  required: true
+})
+const customDateRange = defineModel<string[]>('customDateRange', {
+  required: true
+})
+const scopes = computed({
+  get: () => model.value.scopes || [],
+  set: (value: PerformanceScopeVO[]) => (model.value.scopes = value)
+})
+
+/** 切换考核周期类型 */
+function handleCycleTypeChange() {
+  model.value.cycle = ''
+  model.value.quarter = model.value.cycleType === HrmPerformanceCycleType.QUARTER ? 1 : undefined
+  customDateRange.value = []
+}
+</script>
+
 <template>
   <div class="mx-auto max-w-1100px">
     <el-row :gutter="20">
@@ -84,29 +110,3 @@
     </el-form-item>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPerformancePlanRespVO, PerformanceScopeVO } from '@/api/hrm/performance/plan'
-import { HrmPerformanceCycleType, HrmPerformanceCycleTypeOptions } from '@/utils/constants'
-import PerformancePlanScopeForm from './PerformancePlanScopeForm.vue'
-
-defineOptions({ name: 'HrmPerformancePlanBasicForm' })
-
-const model = defineModel<HrmPerformancePlanRespVO>({
-  required: true
-})
-const customDateRange = defineModel<string[]>('customDateRange', {
-  required: true
-})
-const scopes = computed({
-  get: () => model.value.scopes || [],
-  set: (value: PerformanceScopeVO[]) => (model.value.scopes = value)
-})
-
-/** 切换考核周期类型 */
-function handleCycleTypeChange() {
-  model.value.cycle = ''
-  model.value.quarter = model.value.cycleType === HrmPerformanceCycleType.QUARTER ? 1 : undefined
-  customDateRange.value = []
-}
-</script>

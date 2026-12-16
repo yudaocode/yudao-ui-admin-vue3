@@ -1,3 +1,78 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
+import { getInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
+import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
+import InsuranceRecordDetail from './InsuranceRecordDetail.vue'
+
+defineOptions({ name: 'HrmPortalInsurance' })
+
+const router = useRouter() // 路由
+const accessible = ref(false) // 是否可访问
+const loading = ref(false) // 加载中
+const year = ref(formatDate(new Date(), 'YYYY')) // 年份
+const firstYear = ref<number>() // 首个参保年份
+const allRecords = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 全部参保记录
+const records = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 参保记录列表
+const detailRef = ref<InstanceType<typeof InsuranceRecordDetail>>() // 详情组件 Ref
+
+/** 加载参保记录 */
+function loadRecords() {
+  records.value = allRecords.value.filter((record) => record.year === Number(year.value))
+}
+
+/** 年份是否不可选择 */
+function isYearDisabled(date: Date) {
+  return firstYear.value !== undefined && date.getFullYear() < firstYear.value
+}
+
+/** 初始化社保记录 */
+async function init() {
+  loading.value = true
+  try {
+    allRecords.value = (await getInsuranceRecordList()) || []
+    const years = allRecords.value.map((record) => record.year)
+    if (years.length) {
+      firstYear.value = Math.min(...years)
+      year.value = String(Math.max(...years))
+    }
+    loadRecords()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 计算个人缴纳合计 */
+function personalTotal(record?: HrmPortalInsuranceRecordRespVO) {
+  return (record?.personalInsuranceAmount || 0) + (record?.personalProvidentFundAmount || 0)
+}
+
+/** 计算公司缴纳合计 */
+function corporateTotal(record?: HrmPortalInsuranceRecordRespVO) {
+  return (record?.corporateInsuranceAmount || 0) + (record?.corporateProvidentFundAmount || 0)
+}
+
+/** 计算参保记录合计 */
+function recordTotal(record?: HrmPortalInsuranceRecordRespVO) {
+  return personalTotal(record) + corporateTotal(record)
+}
+
+/** 打开详情 */
+function openDetail(record: HrmPortalInsuranceRecordRespVO) {
+  detailRef.value?.open(record)
+}
+
+/** 页面激活时刷新参保记录 */
+onActivated(async () => {
+  accessible.value = await checkHrmPortalAccess(router)
+  if (!accessible.value) {
+    return
+  }
+  await init()
+})
+</script>
+
 <template>
   <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
@@ -85,78 +160,3 @@
     <InsuranceRecordDetail ref="detailRef" />
   </div>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
-import { getInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
-import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
-import InsuranceRecordDetail from './InsuranceRecordDetail.vue'
-
-defineOptions({ name: 'HrmPortalInsurance' })
-
-const router = useRouter() // 路由
-const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
-const year = ref(formatDate(new Date(), 'YYYY')) // 年份
-const firstYear = ref<number>() // 首个参保年份
-const allRecords = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 全部参保记录
-const records = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 参保记录列表
-const detailRef = ref<InstanceType<typeof InsuranceRecordDetail>>() // 详情组件 Ref
-
-/** 加载参保记录 */
-function loadRecords() {
-  records.value = allRecords.value.filter((record) => record.year === Number(year.value))
-}
-
-/** 年份是否不可选择 */
-function isYearDisabled(date: Date) {
-  return firstYear.value !== undefined && date.getFullYear() < firstYear.value
-}
-
-/** 初始化社保记录 */
-async function init() {
-  loading.value = true
-  try {
-    allRecords.value = (await getInsuranceRecordList()) || []
-    const years = allRecords.value.map((record) => record.year)
-    if (years.length) {
-      firstYear.value = Math.min(...years)
-      year.value = String(Math.max(...years))
-    }
-    loadRecords()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 计算个人缴纳合计 */
-function personalTotal(record?: HrmPortalInsuranceRecordRespVO) {
-  return (record?.personalInsuranceAmount || 0) + (record?.personalProvidentFundAmount || 0)
-}
-
-/** 计算公司缴纳合计 */
-function corporateTotal(record?: HrmPortalInsuranceRecordRespVO) {
-  return (record?.corporateInsuranceAmount || 0) + (record?.corporateProvidentFundAmount || 0)
-}
-
-/** 计算参保记录合计 */
-function recordTotal(record?: HrmPortalInsuranceRecordRespVO) {
-  return personalTotal(record) + corporateTotal(record)
-}
-
-/** 打开详情 */
-function openDetail(record: HrmPortalInsuranceRecordRespVO) {
-  detailRef.value?.open(record)
-}
-
-/** 页面激活时刷新参保记录 */
-onActivated(async () => {
-  accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
-  await init()
-})
-</script>

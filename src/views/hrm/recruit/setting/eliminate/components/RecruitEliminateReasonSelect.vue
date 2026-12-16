@@ -1,20 +1,3 @@
-<template>
-  <el-select
-    v-model="selectValue"
-    :allow-create="allowCreate"
-    :clearable="clearable"
-    :disabled="disabled"
-    :filterable="filterable"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    default-first-option
-    @change="handleChange"
-  >
-    <el-option v-for="reason in reasonList" :key="reason" :label="reason" :value="reason" />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import { getRecruitEliminateReasonList } from '@/api/hrm/recruit/config'
 
@@ -68,3 +51,20 @@ async function getReasonList() {
 /** 初始化 */
 onMounted(getReasonList)
 </script>
+
+<template>
+  <el-select
+    v-model="selectValue"
+    :allow-create="allowCreate"
+    :clearable="clearable"
+    :disabled="disabled"
+    :filterable="filterable"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    default-first-option
+    @change="handleChange"
+  >
+    <el-option v-for="reason in reasonList" :key="reason" :label="reason" :value="reason" />
+  </el-select>
+</template>

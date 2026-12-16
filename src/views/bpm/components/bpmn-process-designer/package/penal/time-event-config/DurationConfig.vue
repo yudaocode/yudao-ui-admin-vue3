@@ -1,31 +1,3 @@
-<template>
-  <div>
-    <div style="margin-bottom: 10px">
-      当前选择：<el-input v-model="isoString" readonly style="width: 300px" />
-    </div>
-    <div v-for="unit in units" :key="unit.key" style="margin-bottom: 8px">
-      <span>{{ unit.label }}：</span>
-      <el-button-group>
-        <el-button
-          v-for="val in unit.presets"
-          :key="val"
-          size="small"
-          @click="setUnit(unit.key, val)"
-        >
-          {{ val }}
-        </el-button>
-        <el-input
-          v-model.number="custom[unit.key]"
-          size="small"
-          style="width: 60px; margin-left: 8px"
-          placeholder="自定义"
-          @change="setUnit(unit.key, custom[unit.key])"
-        />
-      </el-button-group>
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { ref, watch, computed } from 'vue'
 const props = defineProps({ value: String })
@@ -85,3 +57,31 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div>
+    <div style="margin-bottom: 10px">
+      当前选择：<el-input v-model="isoString" readonly style="width: 300px" />
+    </div>
+    <div v-for="unit in units" :key="unit.key" style="margin-bottom: 8px">
+      <span>{{ unit.label }}：</span>
+      <el-button-group>
+        <el-button
+          v-for="val in unit.presets"
+          :key="val"
+          size="small"
+          @click="setUnit(unit.key, val)"
+        >
+          {{ val }}
+        </el-button>
+        <el-input
+          v-model.number="custom[unit.key]"
+          size="small"
+          style="width: 60px; margin-left: 8px"
+          placeholder="自定义"
+          @change="setUnit(unit.key, custom[unit.key])"
+        />
+      </el-button-group>
+    </div>
+  </div>
+</template>

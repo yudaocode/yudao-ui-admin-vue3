@@ -1,35 +1,3 @@
-<template>
-  <ContentWrap :title="`招聘动态（${recruitRange}）`">
-    <div class="grid grid-cols-4">
-      <button
-        v-for="(item, index) in surveyItems"
-        :key="item.label"
-        :disabled="item.disabled"
-        class="min-h-88px flex flex-col items-center justify-center border-0 bg-transparent"
-        :class="[
-          item.disabled ? 'cursor-default' : 'group cursor-pointer',
-          index < surveyItems.length - 1
-            ? 'border-r border-r-solid border-r-[var(--el-border-color-lighter)]'
-            : ''
-        ]"
-        type="button"
-        @click="goRecruitSurvey(item.action)"
-      >
-        <strong
-          class="text-24px text-[var(--el-text-color-primary)] leading-32px group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ item.value }}
-        </strong>
-        <span
-          class="mt-8px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ item.label }}
-        </span>
-      </button>
-    </div>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import type { HrmHrHomeRecruitSurveyVO } from '@/api/hrm/home'
@@ -95,3 +63,35 @@ function goRecruitSurvey(action?: RecruitAction) {
   }
 }
 </script>
+
+<template>
+  <ContentWrap :title="`招聘动态（${recruitRange}）`">
+    <div class="grid grid-cols-4">
+      <button
+        v-for="(item, index) in surveyItems"
+        :key="item.label"
+        :disabled="item.disabled"
+        class="min-h-88px flex flex-col items-center justify-center border-0 bg-transparent"
+        :class="[
+          item.disabled ? 'cursor-default' : 'group cursor-pointer',
+          index < surveyItems.length - 1
+            ? 'border-r border-r-solid border-r-[var(--el-border-color-lighter)]'
+            : ''
+        ]"
+        type="button"
+        @click="goRecruitSurvey(item.action)"
+      >
+        <strong
+          class="text-24px text-[var(--el-text-color-primary)] leading-32px group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ item.value }}
+        </strong>
+        <span
+          class="mt-8px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ item.label }}
+        </span>
+      </button>
+    </div>
+  </ContentWrap>
+</template>

@@ -1,35 +1,3 @@
-<template>
-  <ContentWrap title="待办提醒">
-    <div class="grid grid-cols-3 gap-y-20px">
-      <button
-        v-for="todo in todoItems"
-        :key="todo.label"
-        :disabled="todo.disabled"
-        class="relative min-h-78px flex flex-col items-center justify-center border-0 bg-transparent"
-        :class="todo.disabled ? 'cursor-default' : 'group cursor-pointer'"
-        type="button"
-        @click="goTodo(todo.action)"
-      >
-        <strong
-          class="text-22px text-[var(--el-text-color-primary)] leading-28px group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ todo.value }}
-        </strong>
-        <span
-          class="mt-6px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ todo.label }}
-        </span>
-        <small
-          class="absolute left-[calc(50%+18px)] top-18px text-[var(--el-text-color-placeholder)]"
-        >
-          {{ todo.unit }}
-        </small>
-      </button>
-    </div>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import type { HrmHrHomeTodoSurveyVO } from '@/api/hrm/home'
 import { checkPermi } from '@/utils/permission'
@@ -128,3 +96,35 @@ function goTodo(action: TodoAction) {
   router.push({ name: 'HrmEmployee', query: employeeFilters[action] })
 }
 </script>
+
+<template>
+  <ContentWrap title="待办提醒">
+    <div class="grid grid-cols-3 gap-y-20px">
+      <button
+        v-for="todo in todoItems"
+        :key="todo.label"
+        :disabled="todo.disabled"
+        class="relative min-h-78px flex flex-col items-center justify-center border-0 bg-transparent"
+        :class="todo.disabled ? 'cursor-default' : 'group cursor-pointer'"
+        type="button"
+        @click="goTodo(todo.action)"
+      >
+        <strong
+          class="text-22px text-[var(--el-text-color-primary)] leading-28px group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ todo.value }}
+        </strong>
+        <span
+          class="mt-6px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ todo.label }}
+        </span>
+        <small
+          class="absolute left-[calc(50%+18px)] top-18px text-[var(--el-text-color-placeholder)]"
+        >
+          {{ todo.unit }}
+        </small>
+      </button>
+    </div>
+  </ContentWrap>
+</template>

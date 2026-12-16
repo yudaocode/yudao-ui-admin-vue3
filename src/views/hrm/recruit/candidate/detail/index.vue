@@ -1,35 +1,3 @@
-<template>
-  <RecruitCandidateDetailsHeader :candidate="candidate" :loading="loading">
-    <el-button
-      v-hasPermi="['hrm:recruit:candidate:update']"
-      :disabled="!candidate.id"
-      type="primary"
-      @click="openForm"
-    >
-      <Icon class="mr-5px" icon="ep:edit" />编辑
-    </el-button>
-  </RecruitCandidateDetailsHeader>
-  <el-col>
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="详细资料" name="detail">
-        <RecruitCandidateDetailsInfo :candidate="candidate" />
-      </el-tab-pane>
-      <el-tab-pane label="材料附件" name="file" lazy>
-        <RecruitCandidateMaterialFiles :candidate="candidate" />
-      </el-tab-pane>
-      <el-tab-pane label="面试记录" name="interview" lazy>
-        <RecruitCandidateInterviewList :interview-list="interviewList" />
-      </el-tab-pane>
-      <el-tab-pane label="操作记录" name="operateLog">
-        <OperateLog :loading="loading" :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <RecruitCandidateForm ref="formRef" @success="getCandidate" />
-</template>
-
 <script lang="ts" setup>
 import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
@@ -117,3 +85,35 @@ onMounted(async () => {
   await getCandidate()
 })
 </script>
+
+<template>
+  <RecruitCandidateDetailsHeader :candidate="candidate" :loading="loading">
+    <el-button
+      v-hasPermi="['hrm:recruit:candidate:update']"
+      :disabled="!candidate.id"
+      type="primary"
+      @click="openForm"
+    >
+      <Icon class="mr-5px" icon="ep:edit" />编辑
+    </el-button>
+  </RecruitCandidateDetailsHeader>
+  <el-col>
+    <el-tabs v-model="activeTab">
+      <el-tab-pane label="详细资料" name="detail">
+        <RecruitCandidateDetailsInfo :candidate="candidate" />
+      </el-tab-pane>
+      <el-tab-pane label="材料附件" name="file" lazy>
+        <RecruitCandidateMaterialFiles :candidate="candidate" />
+      </el-tab-pane>
+      <el-tab-pane label="面试记录" name="interview" lazy>
+        <RecruitCandidateInterviewList :interview-list="interviewList" />
+      </el-tab-pane>
+      <el-tab-pane label="操作记录" name="operateLog">
+        <OperateLog :loading="loading" :log-list="logList" />
+      </el-tab-pane>
+    </el-tabs>
+  </el-col>
+
+  <!-- 表单弹窗：添加/修改 -->
+  <RecruitCandidateForm ref="formRef" @success="getCandidate" />
+</template>

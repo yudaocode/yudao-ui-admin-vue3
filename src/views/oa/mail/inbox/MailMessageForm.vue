@@ -1,83 +1,3 @@
-<template>
-  <div class="flex h-full min-h-0 flex-col">
-    <!-- 写信操作 -->
-    <div
-      class="flex items-center justify-between border-b border-b-solid border-[var(--el-border-color-light)] p-16px"
-    >
-      <span class="text-18px font-bold">{{ formData.draftId ? '编辑草稿' : '写信' }}</span>
-      <div>
-        <el-button type="primary" :loading="formLoading" @click="submitForm">发送</el-button>
-        <el-button :disabled="formLoading" @click="handleSaveDraft">存草稿</el-button>
-        <el-button
-          v-if="formData.draftId"
-          type="danger"
-          plain
-          :disabled="formLoading"
-          @click="handleDelete"
-        >
-          删除
-        </el-button>
-        <el-button :disabled="formLoading" @click="handleClose">关闭</el-button>
-      </div>
-    </div>
-    <!-- 写信表单 -->
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      label-width="80px"
-      class="overflow-auto p-16px"
-    >
-      <el-form-item label="收件人" prop="recipients">
-        <MailAddressSelect v-model="formData.recipients" />
-      </el-form-item>
-      <el-form-item label="抄送人" prop="ccs">
-        <MailAddressSelect v-model="formData.ccs" />
-      </el-form-item>
-      <el-form-item label="主题" prop="subject">
-        <el-input v-model="formData.subject" placeholder="请输入主题" maxlength="65535" />
-      </el-form-item>
-      <el-form-item label="附件">
-        <div class="w-full">
-          <div
-            v-for="attachment in formData.attachments"
-            :key="attachment.part"
-            class="mb-8px flex items-center gap-8px"
-          >
-            <span>{{ attachment.name }}</span>
-            <el-button
-              link
-              type="danger"
-              :disabled="formLoading"
-              @click="removeAttachment(attachment.part)"
-            >
-              移除
-            </el-button>
-          </div>
-          <el-upload
-            v-model:file-list="fileList"
-            :auto-upload="false"
-            multiple
-            :disabled="formLoading"
-          >
-            <el-button :disabled="formLoading">添加附件</el-button>
-            <template #tip>
-              <div class="el-upload__tip">单个文件不超过 16 MB，总请求不超过 32 MB</div>
-            </template>
-          </el-upload>
-        </div>
-      </el-form-item>
-      <el-form-item label="正文" prop="content">
-        <div class="w-full">
-          <div class="mb-8px text-right text-12px text-[var(--el-text-color-secondary)]">
-            {{ wordCount }} 字
-          </div>
-          <Editor v-model="formData.content" height="360px" />
-        </div>
-      </el-form-item>
-    </el-form>
-  </div>
-</template>
 <script setup lang="ts">
 import type { UploadUserFile } from 'element-plus'
 import type { MailMessageVO } from '@/api/oa/mail/message'
@@ -180,3 +100,84 @@ async function handleClose() {
   emit('close')
 }
 </script>
+
+<template>
+  <div class="flex h-full min-h-0 flex-col">
+    <!-- 写信操作 -->
+    <div
+      class="flex items-center justify-between border-b border-b-solid border-[var(--el-border-color-light)] p-16px"
+    >
+      <span class="text-18px font-bold">{{ formData.draftId ? '编辑草稿' : '写信' }}</span>
+      <div>
+        <el-button type="primary" :loading="formLoading" @click="submitForm">发送</el-button>
+        <el-button :disabled="formLoading" @click="handleSaveDraft">存草稿</el-button>
+        <el-button
+          v-if="formData.draftId"
+          type="danger"
+          plain
+          :disabled="formLoading"
+          @click="handleDelete"
+        >
+          删除
+        </el-button>
+        <el-button :disabled="formLoading" @click="handleClose">关闭</el-button>
+      </div>
+    </div>
+    <!-- 写信表单 -->
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      label-width="80px"
+      class="overflow-auto p-16px"
+    >
+      <el-form-item label="收件人" prop="recipients">
+        <MailAddressSelect v-model="formData.recipients" />
+      </el-form-item>
+      <el-form-item label="抄送人" prop="ccs">
+        <MailAddressSelect v-model="formData.ccs" />
+      </el-form-item>
+      <el-form-item label="主题" prop="subject">
+        <el-input v-model="formData.subject" placeholder="请输入主题" maxlength="65535" />
+      </el-form-item>
+      <el-form-item label="附件">
+        <div class="w-full">
+          <div
+            v-for="attachment in formData.attachments"
+            :key="attachment.part"
+            class="mb-8px flex items-center gap-8px"
+          >
+            <span>{{ attachment.name }}</span>
+            <el-button
+              link
+              type="danger"
+              :disabled="formLoading"
+              @click="removeAttachment(attachment.part)"
+            >
+              移除
+            </el-button>
+          </div>
+          <el-upload
+            v-model:file-list="fileList"
+            :auto-upload="false"
+            multiple
+            :disabled="formLoading"
+          >
+            <el-button :disabled="formLoading">添加附件</el-button>
+            <template #tip>
+              <div class="el-upload__tip">单个文件不超过 16 MB，总请求不超过 32 MB</div>
+            </template>
+          </el-upload>
+        </div>
+      </el-form-item>
+      <el-form-item label="正文" prop="content">
+        <div class="w-full">
+          <div class="mb-8px text-right text-12px text-[var(--el-text-color-secondary)]">
+            {{ wordCount }} 字
+          </div>
+          <Editor v-model="formData.content" height="360px" />
+        </div>
+      </el-form-item>
+    </el-form>
+  </div>
+</template>

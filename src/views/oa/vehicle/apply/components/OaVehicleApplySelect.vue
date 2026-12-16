@@ -1,38 +1,3 @@
-<template>
-  <div class="w-full">
-    <!-- 已选申请 -->
-    <el-input
-      :model-value="selectedItem ? selectedItem.no + ' / ' + selectedItem.vehicleNo : ''"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      readonly
-      @click="openSelect"
-      @keydown.enter.prevent="openSelect"
-    >
-      <template #suffix>
-        <Icon
-          v-if="clearable && !disabled && modelValue != null"
-          icon="ep:circle-close"
-          class="cursor-pointer"
-          role="button"
-          tabindex="0"
-          aria-label="清空用车申请"
-          @click.stop="handleClear"
-          @keydown.enter.stop.prevent="handleClear"
-        />
-        <Icon v-else icon="ep:search" />
-      </template>
-    </el-input>
-    <!-- 用车申请选择弹窗 -->
-    <OaVehicleApplySelectDialog
-      ref="selectDialogRef"
-      :status="status"
-      :return-status="returnStatus"
-      @selected="handleSelected"
-    />
-  </div>
-</template>
-
 <script setup lang="ts">
 import { useFormItem } from 'element-plus'
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
@@ -107,3 +72,38 @@ watch(
   { immediate: true }
 )
 </script>
+
+<template>
+  <div class="w-full">
+    <!-- 已选申请 -->
+    <el-input
+      :model-value="selectedItem ? selectedItem.no + ' / ' + selectedItem.vehicleNo : ''"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      readonly
+      @click="openSelect"
+      @keydown.enter.prevent="openSelect"
+    >
+      <template #suffix>
+        <Icon
+          v-if="clearable && !disabled && modelValue != null"
+          icon="ep:circle-close"
+          class="cursor-pointer"
+          role="button"
+          tabindex="0"
+          aria-label="清空用车申请"
+          @click.stop="handleClear"
+          @keydown.enter.stop.prevent="handleClear"
+        />
+        <Icon v-else icon="ep:search" />
+      </template>
+    </el-input>
+    <!-- 用车申请选择弹窗 -->
+    <OaVehicleApplySelectDialog
+      ref="selectDialogRef"
+      :status="status"
+      :return-status="returnStatus"
+      @selected="handleSelected"
+    />
+  </div>
+</template>

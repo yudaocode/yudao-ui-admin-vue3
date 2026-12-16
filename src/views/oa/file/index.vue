@@ -1,259 +1,3 @@
-<template>
-  <doc-alert title="【办公】企业云盘" url="https://doc.iocoder.cn/oa/file/" />
-  <!-- 云盘概览，独立于列表筛选 -->
-  <OaFileStorage ref="storageRef" />
-  <div class="flex items-start gap-20px">
-    <!-- 左侧文件导航与分类 -->
-    <ContentWrap class="w-210px shrink-0">
-      <div class="mb-12px font-bold">企业云盘</div>
-      <div class="flex flex-col gap-4px">
-        <el-button
-          v-for="item in OA_FILE_SCOPE_OPTIONS"
-          :key="item.value"
-          class="!ml-0 !justify-start"
-          :type="scope === item.value ? 'primary' : 'default'"
-          text
-          @click="handleScope(item.value)"
-        >
-          <Icon :icon="item.icon" class="mr-8px" />{{ item.label }}
-        </el-button>
-      </div>
-      <el-divider />
-      <div class="mb-8px text-13px text-gray-500">文件分类</div>
-      <div class="flex flex-col gap-4px">
-        <el-button
-          v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY)"
-          :key="item.value"
-          class="!ml-0 !justify-start"
-          :type="
-            (queryParams.category || OA_FILE_CATEGORY.ALL) === item.value ? 'primary' : 'default'
-          "
-          text
-          @click="handleCategory(item.value)"
-        >
-          <Icon :icon="fileCategoryIcons[item.value]" class="mr-8px" />{{ item.label }}
-        </el-button>
-      </div>
-    </ContentWrap>
-
-    <div class="min-w-0 flex-1">
-      <!-- 查询与操作 -->
-      <ContentWrap>
-        <el-form
-          ref="queryFormRef"
-          :model="queryParams"
-          :inline="true"
-          label-width="68px"
-          class="-mb-15px"
-        >
-          <el-form-item label="名称" prop="name">
-            <el-input
-              v-model="queryParams.name"
-              placeholder="请输入名称"
-              clearable
-              class="!w-240px"
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
-          <el-form-item label="类型" prop="category">
-            <el-select
-              v-model="queryParams.category"
-              placeholder="请选择类型"
-              clearable
-              class="!w-240px"
-            >
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY).filter(
-                  (item) => item.value !== OA_FILE_CATEGORY.ALL
-                )"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="创建时间" prop="createTime">
-            <el-date-picker
-              v-model="queryParams.createTime"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              type="datetimerange"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              class="!w-240px"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-            <el-button
-              v-if="canCreate"
-              v-hasPermi="['oa:file:create']"
-              type="primary"
-              plain
-              @click="openForm('create')"
-            >
-              <Icon icon="ep:folder-add" /> 新建文件夹
-            </el-button>
-            <OaFileUpload
-              v-if="canCreate"
-              v-hasPermi="['oa:file:create']"
-              :parent-id="currentParentId"
-              class="ml-12px flex items-center"
-              @success="handleSuccess"
-            />
-          </el-form-item>
-        </el-form>
-      </ContentWrap>
-
-      <!-- 文件列表与目录面包屑 -->
-      <ContentWrap>
-        <el-breadcrumb separator="/" class="mb-20px">
-          <el-breadcrumb-item v-for="(item, index) in paths" :key="item.id">
-            <el-link :underline="false" @click="handlePath(index)">{{ item.name }}</el-link>
-          </el-breadcrumb-item>
-        </el-breadcrumb>
-        <el-table v-loading="loading" :data="list" row-key="id">
-          <el-table-column label="名称" min-width="240" show-overflow-tooltip>
-            <template #default="{ row }">
-              <div class="flex items-center gap-8px">
-                <Icon
-                  :icon="
-                    row.type === OA_FILE_NODE_TYPE.FOLDER ? 'ep:folder' : getFileIcon(row.name)
-                  "
-                />
-                <el-link
-                  v-if="scope !== OA_FILE_SCOPE.RECYCLE"
-                  type="primary"
-                  :underline="false"
-                  @click="handleOpen(row)"
-                >
-                  {{ row.name }}
-                </el-link>
-                <span v-else>{{ row.name }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="大小" width="110">
-            <template #default="{ row }">
-              {{ row.type === OA_FILE_NODE_TYPE.FILE ? formatFileSize(row.size) : '' }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="创建时间"
-            prop="createTime"
-            :formatter="dateTimeColumnFormatter"
-            width="180"
-          />
-          <el-table-column label="操作" align="center" width="180" fixed="right">
-            <template #default="{ row }">
-              <div class="flex items-center justify-center gap-12px [&_.el-button]:!ml-0">
-                <template v-if="scope === OA_FILE_SCOPE.RECYCLE">
-                  <el-button
-                    v-hasPermi="['oa:file:delete']"
-                    link
-                    type="primary"
-                    @click="handleRestore(row)"
-                  >
-                    恢复
-                  </el-button>
-                  <el-button
-                    v-hasPermi="['oa:file:delete']"
-                    link
-                    type="danger"
-                    @click="handleDelete(row)"
-                  >
-                    彻底删除
-                  </el-button>
-                </template>
-                <template v-else>
-                  <el-button
-                    v-if="
-                      row.type === OA_FILE_NODE_TYPE.FILE &&
-                      row.level >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD
-                    "
-                    link
-                    type="primary"
-                    @click="handleDownload(row)"
-                  >
-                    下载
-                  </el-button>
-                  <el-button
-                    v-if="
-                      row.level >= OA_FILE_PERMISSION_LEVEL.MANAGE && checkPermi(['oa:file:share'])
-                    "
-                    link
-                    type="primary"
-                    @click="openPermissionForm(row.id)"
-                  >
-                    共享
-                  </el-button>
-                  <el-dropdown
-                    trigger="click"
-                    class="flex items-center"
-                    @command="(command) => handleCommand(command, row)"
-                  >
-                    <el-button link type="primary">更多</el-button>
-                    <template #dropdown>
-                      <el-dropdown-menu>
-                        <el-dropdown-item command="favorite">
-                          {{ row.favorite ? '取消收藏' : '收藏' }}
-                        </el-dropdown-item>
-                        <el-dropdown-item
-                          v-if="
-                            row.level >= OA_FILE_PERMISSION_LEVEL.EDIT &&
-                            checkPermi(['oa:file:update'])
-                          "
-                          command="rename"
-                        >
-                          重命名
-                        </el-dropdown-item>
-                        <el-dropdown-item
-                          v-if="
-                            row.level >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD &&
-                            checkPermi(['oa:file:create'])
-                          "
-                          command="copy"
-                        >
-                          复制
-                        </el-dropdown-item>
-                        <el-dropdown-item
-                          v-if="isOwner(row) && checkPermi(['oa:file:update'])"
-                          command="move"
-                        >
-                          移动
-                        </el-dropdown-item>
-                        <el-dropdown-item
-                          v-if="isOwner(row) && checkPermi(['oa:file:delete'])"
-                          command="recycle"
-                          divided
-                          class="!text-[var(--el-color-danger)]"
-                        >
-                          删除
-                        </el-dropdown-item>
-                      </el-dropdown-menu>
-                    </template>
-                  </el-dropdown>
-                </template>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-        <Pagination
-          v-model:page="queryParams.pageNo"
-          v-model:limit="queryParams.pageSize"
-          :total="total"
-          @pagination="getList"
-        />
-      </ContentWrap>
-    </div>
-
-    <!-- 文件预览、新增、重命名、移动及共享弹窗 -->
-    <OaFilePreview ref="previewRef" />
-    <OaFileNodeForm ref="formRef" @success="handleSuccess" />
-    <OaFilePermissionList ref="permissionRef" @success="handleSuccess" />
-  </div>
-</template>
-
 <script setup lang="ts">
 import {
   DICT_TYPE,
@@ -522,3 +266,259 @@ async function handleDelete(row: OaFileNodeRespVO) {
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <doc-alert title="【办公】企业云盘" url="https://doc.iocoder.cn/oa/file/" />
+  <!-- 云盘概览，独立于列表筛选 -->
+  <OaFileStorage ref="storageRef" />
+  <div class="flex items-start gap-20px">
+    <!-- 左侧文件导航与分类 -->
+    <ContentWrap class="w-210px shrink-0">
+      <div class="mb-12px font-bold">企业云盘</div>
+      <div class="flex flex-col gap-4px">
+        <el-button
+          v-for="item in OA_FILE_SCOPE_OPTIONS"
+          :key="item.value"
+          class="!ml-0 !justify-start"
+          :type="scope === item.value ? 'primary' : 'default'"
+          text
+          @click="handleScope(item.value)"
+        >
+          <Icon :icon="item.icon" class="mr-8px" />{{ item.label }}
+        </el-button>
+      </div>
+      <el-divider />
+      <div class="mb-8px text-13px text-gray-500">文件分类</div>
+      <div class="flex flex-col gap-4px">
+        <el-button
+          v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY)"
+          :key="item.value"
+          class="!ml-0 !justify-start"
+          :type="
+            (queryParams.category || OA_FILE_CATEGORY.ALL) === item.value ? 'primary' : 'default'
+          "
+          text
+          @click="handleCategory(item.value)"
+        >
+          <Icon :icon="fileCategoryIcons[item.value]" class="mr-8px" />{{ item.label }}
+        </el-button>
+      </div>
+    </ContentWrap>
+
+    <div class="min-w-0 flex-1">
+      <!-- 查询与操作 -->
+      <ContentWrap>
+        <el-form
+          ref="queryFormRef"
+          :model="queryParams"
+          :inline="true"
+          label-width="68px"
+          class="-mb-15px"
+        >
+          <el-form-item label="名称" prop="name">
+            <el-input
+              v-model="queryParams.name"
+              placeholder="请输入名称"
+              clearable
+              class="!w-240px"
+              @keyup.enter="handleQuery"
+            />
+          </el-form-item>
+          <el-form-item label="类型" prop="category">
+            <el-select
+              v-model="queryParams.category"
+              placeholder="请选择类型"
+              clearable
+              class="!w-240px"
+            >
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY).filter(
+                  (item) => item.value !== OA_FILE_CATEGORY.ALL
+                )"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="创建时间" prop="createTime">
+            <el-date-picker
+              v-model="queryParams.createTime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              type="datetimerange"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              class="!w-240px"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
+            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+            <el-button
+              v-if="canCreate"
+              v-hasPermi="['oa:file:create']"
+              type="primary"
+              plain
+              @click="openForm('create')"
+            >
+              <Icon icon="ep:folder-add" /> 新建文件夹
+            </el-button>
+            <OaFileUpload
+              v-if="canCreate"
+              v-hasPermi="['oa:file:create']"
+              :parent-id="currentParentId"
+              class="ml-12px flex items-center"
+              @success="handleSuccess"
+            />
+          </el-form-item>
+        </el-form>
+      </ContentWrap>
+
+      <!-- 文件列表与目录面包屑 -->
+      <ContentWrap>
+        <el-breadcrumb separator="/" class="mb-20px">
+          <el-breadcrumb-item v-for="(item, index) in paths" :key="item.id">
+            <el-link :underline="false" @click="handlePath(index)">{{ item.name }}</el-link>
+          </el-breadcrumb-item>
+        </el-breadcrumb>
+        <el-table v-loading="loading" :data="list" row-key="id">
+          <el-table-column label="名称" min-width="240" show-overflow-tooltip>
+            <template #default="{ row }">
+              <div class="flex items-center gap-8px">
+                <Icon
+                  :icon="
+                    row.type === OA_FILE_NODE_TYPE.FOLDER ? 'ep:folder' : getFileIcon(row.name)
+                  "
+                />
+                <el-link
+                  v-if="scope !== OA_FILE_SCOPE.RECYCLE"
+                  type="primary"
+                  :underline="false"
+                  @click="handleOpen(row)"
+                >
+                  {{ row.name }}
+                </el-link>
+                <span v-else>{{ row.name }}</span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="大小" width="110">
+            <template #default="{ row }">
+              {{ row.type === OA_FILE_NODE_TYPE.FILE ? formatFileSize(row.size) : '' }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="创建时间"
+            prop="createTime"
+            :formatter="dateTimeColumnFormatter"
+            width="180"
+          />
+          <el-table-column label="操作" align="center" width="180" fixed="right">
+            <template #default="{ row }">
+              <div class="flex items-center justify-center gap-12px [&_.el-button]:!ml-0">
+                <template v-if="scope === OA_FILE_SCOPE.RECYCLE">
+                  <el-button
+                    v-hasPermi="['oa:file:delete']"
+                    link
+                    type="primary"
+                    @click="handleRestore(row)"
+                  >
+                    恢复
+                  </el-button>
+                  <el-button
+                    v-hasPermi="['oa:file:delete']"
+                    link
+                    type="danger"
+                    @click="handleDelete(row)"
+                  >
+                    彻底删除
+                  </el-button>
+                </template>
+                <template v-else>
+                  <el-button
+                    v-if="
+                      row.type === OA_FILE_NODE_TYPE.FILE &&
+                      row.level >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD
+                    "
+                    link
+                    type="primary"
+                    @click="handleDownload(row)"
+                  >
+                    下载
+                  </el-button>
+                  <el-button
+                    v-if="
+                      row.level >= OA_FILE_PERMISSION_LEVEL.MANAGE && checkPermi(['oa:file:share'])
+                    "
+                    link
+                    type="primary"
+                    @click="openPermissionForm(row.id)"
+                  >
+                    共享
+                  </el-button>
+                  <el-dropdown
+                    trigger="click"
+                    class="flex items-center"
+                    @command="(command) => handleCommand(command, row)"
+                  >
+                    <el-button link type="primary">更多</el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item command="favorite">
+                          {{ row.favorite ? '取消收藏' : '收藏' }}
+                        </el-dropdown-item>
+                        <el-dropdown-item
+                          v-if="
+                            row.level >= OA_FILE_PERMISSION_LEVEL.EDIT &&
+                            checkPermi(['oa:file:update'])
+                          "
+                          command="rename"
+                        >
+                          重命名
+                        </el-dropdown-item>
+                        <el-dropdown-item
+                          v-if="
+                            row.level >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD &&
+                            checkPermi(['oa:file:create'])
+                          "
+                          command="copy"
+                        >
+                          复制
+                        </el-dropdown-item>
+                        <el-dropdown-item
+                          v-if="isOwner(row) && checkPermi(['oa:file:update'])"
+                          command="move"
+                        >
+                          移动
+                        </el-dropdown-item>
+                        <el-dropdown-item
+                          v-if="isOwner(row) && checkPermi(['oa:file:delete'])"
+                          command="recycle"
+                          divided
+                          class="!text-[var(--el-color-danger)]"
+                        >
+                          删除
+                        </el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                </template>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <Pagination
+          v-model:page="queryParams.pageNo"
+          v-model:limit="queryParams.pageSize"
+          :total="total"
+          @pagination="getList"
+        />
+      </ContentWrap>
+    </div>
+
+    <!-- 文件预览、新增、重命名、移动及共享弹窗 -->
+    <OaFilePreview ref="previewRef" />
+    <OaFileNodeForm ref="formRef" @success="handleSuccess" />
+    <OaFilePermissionList ref="permissionRef" @success="handleSuccess" />
+  </div>
+</template>

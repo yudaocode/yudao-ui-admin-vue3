@@ -1,36 +1,3 @@
-<template>
-  <ContentWrap :title="`我的团队（${currentMonthRange}）`">
-    <div class="grid grid-cols-4 lt-md:grid-cols-2">
-      <button
-        v-for="(item, index) in overviewItems"
-        :key="item.label"
-        :disabled="!canOpenEmployeeList"
-        class="min-h-88px flex flex-col items-center justify-center border-0 bg-transparent"
-        :class="[
-          canOpenEmployeeList ? 'group cursor-pointer' : 'cursor-default',
-          index < overviewItems.length - 1
-            ? 'border-r border-r-solid border-r-[var(--el-border-color-lighter)]'
-            : '',
-          index === 0 ? 'mr-24px border-r-[var(--el-border-color)] lt-md:mr-0' : ''
-        ]"
-        type="button"
-        @click="openEmployeeList(item.surveyType)"
-      >
-        <strong
-          class="text-24px text-[var(--el-text-color-primary)] leading-32px group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ item.value }}
-        </strong>
-        <span
-          class="mt-8px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
-        >
-          {{ item.label }}
-        </span>
-      </button>
-    </div>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import type { HrmTeamHomeOverviewVO } from '@/api/hrm/home'
@@ -94,3 +61,36 @@ function openEmployeeList(surveyType?: HrmEmployeeSurveyTypeValue) {
   })
 }
 </script>
+
+<template>
+  <ContentWrap :title="`我的团队（${currentMonthRange}）`">
+    <div class="grid grid-cols-4 lt-md:grid-cols-2">
+      <button
+        v-for="(item, index) in overviewItems"
+        :key="item.label"
+        :disabled="!canOpenEmployeeList"
+        class="min-h-88px flex flex-col items-center justify-center border-0 bg-transparent"
+        :class="[
+          canOpenEmployeeList ? 'group cursor-pointer' : 'cursor-default',
+          index < overviewItems.length - 1
+            ? 'border-r border-r-solid border-r-[var(--el-border-color-lighter)]'
+            : '',
+          index === 0 ? 'mr-24px border-r-[var(--el-border-color)] lt-md:mr-0' : ''
+        ]"
+        type="button"
+        @click="openEmployeeList(item.surveyType)"
+      >
+        <strong
+          class="text-24px text-[var(--el-text-color-primary)] leading-32px group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ item.value }}
+        </strong>
+        <span
+          class="mt-8px text-13px text-[var(--el-text-color-secondary)] group-hover:text-[var(--el-color-primary)]"
+        >
+          {{ item.label }}
+        </span>
+      </button>
+    </div>
+  </ContentWrap>
+</template>

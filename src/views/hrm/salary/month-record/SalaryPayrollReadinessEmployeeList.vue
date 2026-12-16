@@ -1,4 +1,16 @@
 <!-- 核算准备员工列表 -->
+<script lang="ts" setup>
+import type { SalaryPayrollReadinessEmployeeVO } from '@/api/hrm/salary/month-record'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+defineOptions({ name: 'HrmSalaryPayrollReadinessEmployeeList' })
+
+defineProps<{
+  list?: SalaryPayrollReadinessEmployeeVO[]
+}>()
+</script>
+
 <template>
   <el-table :data="list || []" max-height="480">
     <el-table-column label="员工姓名" min-width="130" prop="employeeName" />
@@ -23,15 +35,3 @@
     />
   </el-table>
 </template>
-
-<script lang="ts" setup>
-import type { SalaryPayrollReadinessEmployeeVO } from '@/api/hrm/salary/month-record'
-import { DICT_TYPE } from '@/utils/constants'
-import { dateTimeColumnFormatter } from '@/utils/date'
-
-defineOptions({ name: 'HrmSalaryPayrollReadinessEmployeeList' })
-
-defineProps<{
-  list?: SalaryPayrollReadinessEmployeeVO[]
-}>()
-</script>

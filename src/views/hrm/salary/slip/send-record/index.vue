@@ -1,76 +1,3 @@
-<template>
-  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
-
-  <!-- 搜索工作栏 -->
-  <ContentWrap>
-    <el-form
-      ref="queryFormRef"
-      :inline="true"
-      :model="queryParams"
-      class="-mb-15px"
-      label-width="84px"
-    >
-      <el-form-item label="工资月份" prop="month">
-        <el-date-picker
-          v-model="queryParams.month"
-          class="!w-180px"
-          clearable
-          placeholder="请选择工资月份"
-          type="month"
-          value-format="YYYY-MM"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 工资条发放记录 -->
-  <ContentWrap>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column align="center" label="工资月份" width="120">
-        <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">
-            {{ formatHrmYearMonth(scope.row.year, scope.row.month) }}
-          </el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建人" min-width="120" prop="creatorName" show-overflow-tooltip />
-      <el-table-column
-        align="center"
-        label="发放时间"
-        prop="createTime"
-        width="180"
-        :formatter="dateTimeColumnFormatter"
-      />
-      <el-table-column align="center" label="工资表总人数" prop="employeeCount" width="130" />
-      <el-table-column align="center" label="发放人数" prop="sendEmployeeCount" width="110" />
-      <el-table-column align="center" label="已查看人数" prop="readCount" width="110" />
-      <el-table-column align="center" fixed="right" label="操作" width="140">
-        <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">详情</el-button>
-          <el-button
-            v-hasPermi="['hrm:salary:slip:delete']"
-            link
-            type="danger"
-            @click="handleDeleteRecord(scope.row.id)"
-          >
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="getList"
-    />
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
@@ -152,3 +79,76 @@ async function handleDeleteRecord(id?: number) {
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
+
+  <!-- 搜索工作栏 -->
+  <ContentWrap>
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="84px"
+    >
+      <el-form-item label="工资月份" prop="month">
+        <el-date-picker
+          v-model="queryParams.month"
+          class="!w-180px"
+          clearable
+          placeholder="请选择工资月份"
+          type="month"
+          value-format="YYYY-MM"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
+        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 工资条发放记录 -->
+  <ContentWrap>
+    <el-table v-loading="loading" :data="list">
+      <el-table-column align="center" label="工资月份" width="120">
+        <template #default="scope">
+          <el-button link type="primary" @click="openDetail(scope.row.id)">
+            {{ formatHrmYearMonth(scope.row.year, scope.row.month) }}
+          </el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="创建人" min-width="120" prop="creatorName" show-overflow-tooltip />
+      <el-table-column
+        align="center"
+        label="发放时间"
+        prop="createTime"
+        width="180"
+        :formatter="dateTimeColumnFormatter"
+      />
+      <el-table-column align="center" label="工资表总人数" prop="employeeCount" width="130" />
+      <el-table-column align="center" label="发放人数" prop="sendEmployeeCount" width="110" />
+      <el-table-column align="center" label="已查看人数" prop="readCount" width="110" />
+      <el-table-column align="center" fixed="right" label="操作" width="140">
+        <template #default="scope">
+          <el-button link type="primary" @click="openDetail(scope.row.id)">详情</el-button>
+          <el-button
+            v-hasPermi="['hrm:salary:slip:delete']"
+            link
+            type="danger"
+            @click="handleDeleteRecord(scope.row.id)"
+          >
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
+  </ContentWrap>
+</template>

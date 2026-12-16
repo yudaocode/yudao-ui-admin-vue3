@@ -1,12 +1,3 @@
-<template>
-  <!-- 上传文件并登记云盘节点 -->
-  <el-upload :show-file-list="false" :http-request="handleUpload" :disabled="uploadLoading">
-    <el-button type="primary" :loading="uploadLoading">
-      <Icon icon="ep:upload" /> 上传文件
-    </el-button>
-  </el-upload>
-</template>
-
 <script setup lang="ts">
 import type { UploadRequestOptions } from 'element-plus'
 import { createFileNode } from '@/api/oa/file/node'
@@ -50,3 +41,12 @@ async function handleUpload(options: UploadRequestOptions) {
   }
 }
 </script>
+
+<template>
+  <!-- 上传文件并登记云盘节点 -->
+  <el-upload :show-file-list="false" :http-request="handleUpload" :disabled="uploadLoading">
+    <el-button type="primary" :loading="uploadLoading">
+      <Icon icon="ep:upload" /> 上传文件
+    </el-button>
+  </el-upload>
+</template>

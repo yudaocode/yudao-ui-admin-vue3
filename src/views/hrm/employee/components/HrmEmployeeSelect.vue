@@ -1,33 +1,3 @@
-<template>
-  <div
-    v-bind="attrs"
-    class="w-full"
-    :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer'"
-    @click="handleClick"
-    @mouseenter="hovering = true"
-    @mouseleave="hovering = false"
-  >
-    <el-tooltip :content="displayLabel" :disabled="!displayLabel" placement="top" :show-after="500">
-      <el-input
-        :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
-        :disabled="disabled"
-        :model-value="displayLabel"
-        :placeholder="placeholder"
-        :suffix-icon="suffixIcon"
-        readonly
-      />
-    </el-tooltip>
-  </div>
-  <HrmEmployeeSelectDialog
-    ref="dialogRef"
-    :entry-status="entryStatus"
-    :multiple="multiple"
-    :selectable="selectable"
-    :title="title"
-    @selected="handleSelected"
-  />
-</template>
-
 <script lang="ts" setup>
 import { CircleClose, Search } from '@element-plus/icons-vue'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
@@ -143,6 +113,36 @@ function handleSelected(rows: HrmEmployeeRespVO[]) {
   emit('change', selectedRows[0])
 }
 </script>
+
+<template>
+  <div
+    v-bind="attrs"
+    class="w-full"
+    :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer'"
+    @click="handleClick"
+    @mouseenter="hovering = true"
+    @mouseleave="hovering = false"
+  >
+    <el-tooltip :content="displayLabel" :disabled="!displayLabel" placement="top" :show-after="500">
+      <el-input
+        :class="disabled ? 'is-select-disabled' : 'is-select-clickable'"
+        :disabled="disabled"
+        :model-value="displayLabel"
+        :placeholder="placeholder"
+        :suffix-icon="suffixIcon"
+        readonly
+      />
+    </el-tooltip>
+  </div>
+  <HrmEmployeeSelectDialog
+    ref="dialogRef"
+    :entry-status="entryStatus"
+    :multiple="multiple"
+    :selectable="selectable"
+    :title="title"
+    @selected="handleSelected"
+  />
+</template>
 
 <style lang="scss" scoped>
 .is-select-clickable {

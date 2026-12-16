@@ -1,3 +1,170 @@
+<script lang="ts" setup>
+import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
+import { formatDate } from '@/utils/date'
+import {
+  DICT_TYPE,
+  HrmEmployeeEntryStatus,
+  HrmRecruitPostStatus,
+  type HrmRecruitPostStatusValue
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { HrmRecruitPostRespVO, HrmRecruitStatusCountRespVO } from '@/api/hrm/recruit/post'
+import {
+  getRecruitPostPage,
+  getRecruitPostStatusCount,
+  updateRecruitPostStatus
+} from '@/api/hrm/recruit/post'
+import { AreaCascader } from '@/views/system/area/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+import RecruitPostForm from './RecruitPostForm.vue'
+import {
+  formatRecruitPostAge,
+  formatRecruitPostSalary,
+  formatRecruitPostSchedule
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmRecruitPost' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<HrmRecruitPostRespVO[]>([])
+const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([])
+const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING))
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  postName: '',
+  jobNature: undefined as number | undefined,
+  areaId: undefined as number | undefined,
+  deptId: undefined as number | undefined,
+  ownerEmployeeId: undefined as number | undefined,
+  status: HrmRecruitPostStatus.RECRUITING as HrmRecruitPostStatusValue
+})
+const queryFormRef = ref<FormInstance>()
+
+const statusTabOptions = computed(() => {
+  const countMap = Object.fromEntries(statusCounts.value.map((item) => [item.status, item.count]))
+  return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map((item) => ({
+    label: item.label,
+    value: String(item.value),
+    count: countMap[Number(item.value)] ?? 0
+  }))
+})
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getRecruitPostPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查询招聘职位状态统计 */
+async function getStatusCounts() {
+  statusCounts.value = await getRecruitPostStatusCount(queryParams)
+}
+
+/** 刷新列表和状态统计 */
+async function refreshList() {
+  await Promise.all([getList(), getStatusCounts()])
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  refreshList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  activeStatus.value = String(HrmRecruitPostStatus.RECRUITING)
+  queryParams.status = HrmRecruitPostStatus.RECRUITING
+  handleQuery()
+}
+
+/** tab 切换 */
+function handleStatusTabClick(tab: TabsPaneContext) {
+  if (tab.paneName === undefined) {
+    return
+  }
+  queryParams.status = Number(tab.paneName) as HrmRecruitPostStatusValue
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof RecruitPostForm>>()
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+const { push } = useRouter()
+
+/** 打开详情 */
+function openDetail(id: number) {
+  push({ name: 'HrmRecruitPostDetail', params: { id } })
+}
+
+/** 是否正在招聘 */
+function isRecruiting(post: HrmRecruitPostRespVO) {
+  return post.status === HrmRecruitPostStatus.RECRUITING
+}
+
+/** 修改招聘职位状态 */
+async function handleStatus(row: HrmRecruitPostRespVO) {
+  if (!row.id) {
+    return
+  }
+  if (isRecruiting(row)) {
+    let stopReason: string
+    try {
+      const { value } = await ElMessageBox.prompt('请输入停止原因', '停止招聘', {
+        inputPlaceholder: '例如：岗位暂停',
+        confirmButtonText: '确 定',
+        cancelButtonText: '取 消',
+        inputValidator: (inputValue) => {
+          const reason = String(inputValue ?? '').trim()
+          if (!reason) {
+            return '停止原因不能为空'
+          }
+          if (reason.length > 255) {
+            return '停止原因不能超过 255 个字符'
+          }
+          return true
+        }
+      })
+      stopReason = value.trim()
+    } catch {
+      return
+    }
+    await updateRecruitPostStatus({
+      id: row.id,
+      status: HrmRecruitPostStatus.STOPPED,
+      stopReason
+    })
+  } else {
+    await updateRecruitPostStatus({
+      id: row.id,
+      status: HrmRecruitPostStatus.RECRUITING
+    })
+  }
+  message.success(t('common.updateSuccess'))
+  await refreshList()
+}
+
+/** 初始化 */
+onMounted(refreshList)
+</script>
+
 <template>
   <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
 
@@ -180,170 +347,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <RecruitPostForm ref="formRef" @success="refreshList" />
 </template>
-
-<script lang="ts" setup>
-import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
-import { formatDate } from '@/utils/date'
-import {
-  DICT_TYPE,
-  HrmEmployeeEntryStatus,
-  HrmRecruitPostStatus,
-  type HrmRecruitPostStatusValue
-} from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { HrmRecruitPostRespVO, HrmRecruitStatusCountRespVO } from '@/api/hrm/recruit/post'
-import {
-  getRecruitPostPage,
-  getRecruitPostStatusCount,
-  updateRecruitPostStatus
-} from '@/api/hrm/recruit/post'
-import { AreaCascader } from '@/views/system/area/components'
-import { DeptSelect } from '@/views/system/dept/components'
-import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import RecruitPostForm from './RecruitPostForm.vue'
-import {
-  formatRecruitPostAge,
-  formatRecruitPostSalary,
-  formatRecruitPostSchedule
-} from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmRecruitPost' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const loading = ref(true)
-const total = ref(0)
-const list = ref<HrmRecruitPostRespVO[]>([])
-const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([])
-const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING))
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  postName: '',
-  jobNature: undefined as number | undefined,
-  areaId: undefined as number | undefined,
-  deptId: undefined as number | undefined,
-  ownerEmployeeId: undefined as number | undefined,
-  status: HrmRecruitPostStatus.RECRUITING as HrmRecruitPostStatusValue
-})
-const queryFormRef = ref<FormInstance>()
-
-const statusTabOptions = computed(() => {
-  const countMap = Object.fromEntries(statusCounts.value.map((item) => [item.status, item.count]))
-  return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map((item) => ({
-    label: item.label,
-    value: String(item.value),
-    count: countMap[Number(item.value)] ?? 0
-  }))
-})
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getRecruitPostPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询招聘职位状态统计 */
-async function getStatusCounts() {
-  statusCounts.value = await getRecruitPostStatusCount(queryParams)
-}
-
-/** 刷新列表和状态统计 */
-async function refreshList() {
-  await Promise.all([getList(), getStatusCounts()])
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  refreshList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  activeStatus.value = String(HrmRecruitPostStatus.RECRUITING)
-  queryParams.status = HrmRecruitPostStatus.RECRUITING
-  handleQuery()
-}
-
-/** tab 切换 */
-function handleStatusTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) {
-    return
-  }
-  queryParams.status = Number(tab.paneName) as HrmRecruitPostStatusValue
-  handleQuery()
-}
-
-const formRef = ref<InstanceType<typeof RecruitPostForm>>()
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-const { push } = useRouter()
-
-/** 打开详情 */
-function openDetail(id: number) {
-  push({ name: 'HrmRecruitPostDetail', params: { id } })
-}
-
-/** 是否正在招聘 */
-function isRecruiting(post: HrmRecruitPostRespVO) {
-  return post.status === HrmRecruitPostStatus.RECRUITING
-}
-
-/** 修改招聘职位状态 */
-async function handleStatus(row: HrmRecruitPostRespVO) {
-  if (!row.id) {
-    return
-  }
-  if (isRecruiting(row)) {
-    let stopReason: string
-    try {
-      const { value } = await ElMessageBox.prompt('请输入停止原因', '停止招聘', {
-        inputPlaceholder: '例如：岗位暂停',
-        confirmButtonText: '确 定',
-        cancelButtonText: '取 消',
-        inputValidator: (inputValue) => {
-          const reason = String(inputValue ?? '').trim()
-          if (!reason) {
-            return '停止原因不能为空'
-          }
-          if (reason.length > 255) {
-            return '停止原因不能超过 255 个字符'
-          }
-          return true
-        }
-      })
-      stopReason = value.trim()
-    } catch {
-      return
-    }
-    await updateRecruitPostStatus({
-      id: row.id,
-      status: HrmRecruitPostStatus.STOPPED,
-      stopReason
-    })
-  } else {
-    await updateRecruitPostStatus({
-      id: row.id,
-      status: HrmRecruitPostStatus.RECRUITING
-    })
-  }
-  message.success(t('common.updateSuccess'))
-  await refreshList()
-}
-
-/** 初始化 */
-onMounted(refreshList)
-</script>

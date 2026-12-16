@@ -1,3 +1,15 @@
+<script lang="ts" setup>
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmSalaryMonthRecordDetailsInfo' })
+
+defineProps<{
+  record: HrmSalaryMonthRecordRespVO
+  loading: boolean
+}>()
+</script>
+
 <template>
   <ContentWrap v-loading="loading">
     <el-descriptions :column="3" border>
@@ -29,15 +41,3 @@
     </el-descriptions>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
-import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmSalaryMonthRecordDetailsInfo' })
-
-defineProps<{
-  record: HrmSalaryMonthRecordRespVO
-  loading: boolean
-}>()
-</script>

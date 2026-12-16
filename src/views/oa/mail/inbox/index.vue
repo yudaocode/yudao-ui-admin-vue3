@@ -1,65 +1,3 @@
-<template>
-  <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
-  <div
-    class="h-[calc(100vh-150px)] min-h-580px overflow-x-auto rounded border border-solid border-[var(--el-border-color-light)] bg-[var(--el-bg-color)]"
-  >
-    <div class="flex h-full min-w-1080px">
-      <!-- 左栏：账号及文件夹 -->
-      <MailFolderList
-        v-model:account-id="queryParams.accountId"
-        :accounts="accounts"
-        :folders="folders"
-        :folder-key="queryParams.folderKey"
-        :syncing="syncing"
-        :composing="!!composeData"
-        :operating="operating || detailLoading"
-        @account-change="handleAccountChange"
-        @folder-change="handleFolderChange"
-        @compose="openForm(OA_MAIL_COMPOSE_MODE.NEW)"
-        @sync="handleSync"
-        @settings="router.push('/oa/mail/account')"
-      />
-      <!-- 中栏：查询、邮件列表及分页 -->
-      <MailMessageList
-        v-model:keyword="queryParams.keyword"
-        v-model:filter="filter"
-        v-model:page-no="queryParams.pageNo"
-        :list="list"
-        :loading="loading"
-        :list-error="listError"
-        :empty-text="emptyText"
-        :selected-id="detail?.id"
-        :disabled="!!composeData || operating || detailLoading"
-        :total="total"
-        v-model:page-size="queryParams.pageSize"
-        @query="handleQuery"
-        @page-change="getList"
-        @select="handleDetail"
-      />
-      <!-- 右栏：详情操作及安全正文，写信在当前区域展开 -->
-      <section v-loading="detailLoading" class="min-w-0 flex-1">
-        <MailMessageForm
-          v-if="composeData"
-          :key="composeKey"
-          :data="composeData"
-          @close="composeData = undefined"
-          @success="handleComposeSuccess"
-        />
-        <MailMessageDetail
-          v-else
-          :detail="detail"
-          :detail-error="detailError"
-          :folder-key="queryParams.folderKey"
-          :operating="operating"
-          @compose="openForm"
-          @read="handleRead"
-          @delete="handleDelete"
-          @restore="handleRestore"
-        />
-      </section>
-    </div>
-  </div>
-</template>
 <script setup lang="ts">
 import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
 import { getMailAccountList } from '@/api/oa/mail/account'
@@ -315,3 +253,66 @@ onMounted(async () => {
   await handleAccountChange()
 })
 </script>
+
+<template>
+  <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
+  <div
+    class="h-[calc(100vh-150px)] min-h-580px overflow-x-auto rounded border border-solid border-[var(--el-border-color-light)] bg-[var(--el-bg-color)]"
+  >
+    <div class="flex h-full min-w-1080px">
+      <!-- 左栏：账号及文件夹 -->
+      <MailFolderList
+        v-model:account-id="queryParams.accountId"
+        :accounts="accounts"
+        :folders="folders"
+        :folder-key="queryParams.folderKey"
+        :syncing="syncing"
+        :composing="!!composeData"
+        :operating="operating || detailLoading"
+        @account-change="handleAccountChange"
+        @folder-change="handleFolderChange"
+        @compose="openForm(OA_MAIL_COMPOSE_MODE.NEW)"
+        @sync="handleSync"
+        @settings="router.push('/oa/mail/account')"
+      />
+      <!-- 中栏：查询、邮件列表及分页 -->
+      <MailMessageList
+        v-model:keyword="queryParams.keyword"
+        v-model:filter="filter"
+        v-model:page-no="queryParams.pageNo"
+        :list="list"
+        :loading="loading"
+        :list-error="listError"
+        :empty-text="emptyText"
+        :selected-id="detail?.id"
+        :disabled="!!composeData || operating || detailLoading"
+        :total="total"
+        v-model:page-size="queryParams.pageSize"
+        @query="handleQuery"
+        @page-change="getList"
+        @select="handleDetail"
+      />
+      <!-- 右栏：详情操作及安全正文，写信在当前区域展开 -->
+      <section v-loading="detailLoading" class="min-w-0 flex-1">
+        <MailMessageForm
+          v-if="composeData"
+          :key="composeKey"
+          :data="composeData"
+          @close="composeData = undefined"
+          @success="handleComposeSuccess"
+        />
+        <MailMessageDetail
+          v-else
+          :detail="detail"
+          :detail-error="detailError"
+          :folder-key="queryParams.folderKey"
+          :operating="operating"
+          @compose="openForm"
+          @read="handleRead"
+          @delete="handleDelete"
+          @restore="handleRestore"
+        />
+      </section>
+    </div>
+  </div>
+</template>

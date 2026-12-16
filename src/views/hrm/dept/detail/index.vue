@@ -1,50 +1,3 @@
-<template>
-  <DeptDetailsHeader
-    :dept="dept"
-    :leader-user-name="leaderUserName"
-    :loading="loading"
-    :parent-dept-name="parentDeptName"
-    :statistics="statistics"
-  >
-    <el-space wrap>
-      <el-button
-        v-hasPermi="['system:dept:update']"
-        :disabled="!dept.id"
-        type="primary"
-        @click="openDeptManagement"
-      >
-        <Icon icon="ep:edit" class="mr-5px" />
-        编辑
-      </el-button>
-      <el-button
-        v-hasPermi="['system:dept:delete']"
-        :disabled="!dept.id"
-        type="danger"
-        plain
-        @click="openDeptManagement"
-      >
-        <Icon icon="ep:delete" class="mr-5px" />
-        删除
-      </el-button>
-    </el-space>
-  </DeptDetailsHeader>
-
-  <el-col v-loading="loading">
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="详细资料" name="details">
-        <DeptDetailsInfo
-          :dept="dept"
-          :leader-user-name="leaderUserName"
-          :parent-dept-name="parentDeptName"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="员工列表" name="employees" lazy>
-        <DeptEmployeeList v-if="dept.id" :dept-id="dept.id" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
-</template>
-
 <script lang="ts" setup>
 import { parseId, isPositiveId } from '@/utils'
 
@@ -124,3 +77,50 @@ onMounted(() => {
   getData()
 })
 </script>
+
+<template>
+  <DeptDetailsHeader
+    :dept="dept"
+    :leader-user-name="leaderUserName"
+    :loading="loading"
+    :parent-dept-name="parentDeptName"
+    :statistics="statistics"
+  >
+    <el-space wrap>
+      <el-button
+        v-hasPermi="['system:dept:update']"
+        :disabled="!dept.id"
+        type="primary"
+        @click="openDeptManagement"
+      >
+        <Icon icon="ep:edit" class="mr-5px" />
+        编辑
+      </el-button>
+      <el-button
+        v-hasPermi="['system:dept:delete']"
+        :disabled="!dept.id"
+        type="danger"
+        plain
+        @click="openDeptManagement"
+      >
+        <Icon icon="ep:delete" class="mr-5px" />
+        删除
+      </el-button>
+    </el-space>
+  </DeptDetailsHeader>
+
+  <el-col v-loading="loading">
+    <el-tabs v-model="activeTab">
+      <el-tab-pane label="详细资料" name="details">
+        <DeptDetailsInfo
+          :dept="dept"
+          :leader-user-name="leaderUserName"
+          :parent-dept-name="parentDeptName"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="员工列表" name="employees" lazy>
+        <DeptEmployeeList v-if="dept.id" :dept-id="dept.id" />
+      </el-tab-pane>
+    </el-tabs>
+  </el-col>
+</template>

@@ -1,3 +1,120 @@
+<script lang="ts" setup>
+import { parseId } from '@/utils'
+
+import dayjs from 'dayjs'
+import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
+import { getStringDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
+import type {
+  HrmAttendanceDailyDetailRespVO,
+  HrmAttendanceMonthDetailRespVO
+} from '@/api/hrm/attendance/statistics'
+import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
+import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
+
+/** 月度考勤详情 */
+defineOptions({ name: 'HrmAttendanceMonthDetail' })
+
+const route = useRoute() // 当前路由
+const loading = ref(false) // 详情的加载中
+const detail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
+const dailyStatusFilter = ref('all') // 每日考勤状态筛选
+const leaveTypeFilter = ref<string>() // 请假类型筛选
+const employeeId = computed(() => parseId(route.params.employeeId)) // 员工编号
+const year = computed(() => Number(route.query.year) || dayjs().year()) // 年份
+const month = computed(() => Number(route.query.month) || dayjs().month() + 1) // 月份
+const yearMonth = computed(() => `${year.value}-${String(month.value).padStart(2, '0')}`) // 年月
+const dailyDetailMap = computed(
+  () =>
+    new Map(
+      (detail.value?.dailyDetails || []).map((item) => [
+        formatDate(item.attendanceTime, 'YYYY-MM-DD'),
+        item
+      ])
+    )
+)
+const filteredLeaveList = computed(() =>
+  (detail.value?.leaves || []).filter(
+    (item) => !leaveTypeFilter.value || item.type === leaveTypeFilter.value
+  )
+)
+const dailyStatusOptions = [
+  { label: '全部', value: 'all' },
+  { label: '实际出勤', value: 'attendance' },
+  { label: '迟到', value: 'late' },
+  { label: '早退', value: 'early' },
+  { label: '旷工', value: 'absenteeism' },
+  { label: '缺卡', value: 'misscard' }
+] as const
+const calendarDays = computed(() => {
+  const monthStart = dayjs(`${yearMonth.value}-01`)
+  const mondayOffset = (monthStart.day() + 6) % 7
+  const calendarStart = monthStart.subtract(mondayOffset, 'day')
+  return Array.from({ length: 42 }, (_, index) => {
+    const date = calendarStart.add(index, 'day')
+    const dateValue = formatDate(date, 'YYYY-MM-DD')
+    return {
+      date: dateValue,
+      day: date.date(),
+      currentMonth: formatDate(date, 'YYYY-MM') === yearMonth.value,
+      detail: dailyDetailMap.value.get(dateValue)
+    }
+  })
+})
+
+/** 加载月度考勤详情 */
+async function getDetail() {
+  if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getAttendanceMonthDetail({
+      employeeId: employeeId.value,
+      year: year.value,
+      month: month.value
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 判断每日考勤明细是否符合筛选条件 */
+function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
+  switch (dailyStatusFilter.value) {
+    case 'attendance':
+      return item.clockList?.length > 0
+    case 'late':
+      return item.lateCount > 0
+    case 'early':
+      return item.earlyCount > 0
+    case 'absenteeism':
+      return item.absenteeism === true
+    case 'misscard':
+      return (item.misscardCount || 0) > 0
+    default:
+      return true
+  }
+}
+
+/** 获得考勤结果颜色 */
+function getAttendanceResultType(result?: string): 'success' | 'warning' | 'danger' | 'info' {
+  if (result === '正常') {
+    return 'success'
+  }
+  if (result?.includes('旷工')) {
+    return 'danger'
+  }
+  if (result?.includes('缺卡') || result?.includes('迟到') || result?.includes('早退')) {
+    return 'warning'
+  }
+  return 'info'
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <ContentWrap v-loading="loading">
     <el-descriptions :column="4" border>
@@ -159,120 +276,3 @@
     </el-table>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils'
-
-import dayjs from 'dayjs'
-import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
-import { getStringDictOptions } from '@/utils/dict'
-import { formatDate } from '@/utils/date'
-import type {
-  HrmAttendanceDailyDetailRespVO,
-  HrmAttendanceMonthDetailRespVO
-} from '@/api/hrm/attendance/statistics'
-import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
-import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
-
-/** 月度考勤详情 */
-defineOptions({ name: 'HrmAttendanceMonthDetail' })
-
-const route = useRoute() // 当前路由
-const loading = ref(false) // 详情的加载中
-const detail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
-const dailyStatusFilter = ref('all') // 每日考勤状态筛选
-const leaveTypeFilter = ref<string>() // 请假类型筛选
-const employeeId = computed(() => parseId(route.params.employeeId)) // 员工编号
-const year = computed(() => Number(route.query.year) || dayjs().year()) // 年份
-const month = computed(() => Number(route.query.month) || dayjs().month() + 1) // 月份
-const yearMonth = computed(() => `${year.value}-${String(month.value).padStart(2, '0')}`) // 年月
-const dailyDetailMap = computed(
-  () =>
-    new Map(
-      (detail.value?.dailyDetails || []).map((item) => [
-        formatDate(item.attendanceTime, 'YYYY-MM-DD'),
-        item
-      ])
-    )
-)
-const filteredLeaveList = computed(() =>
-  (detail.value?.leaves || []).filter(
-    (item) => !leaveTypeFilter.value || item.type === leaveTypeFilter.value
-  )
-)
-const dailyStatusOptions = [
-  { label: '全部', value: 'all' },
-  { label: '实际出勤', value: 'attendance' },
-  { label: '迟到', value: 'late' },
-  { label: '早退', value: 'early' },
-  { label: '旷工', value: 'absenteeism' },
-  { label: '缺卡', value: 'misscard' }
-] as const
-const calendarDays = computed(() => {
-  const monthStart = dayjs(`${yearMonth.value}-01`)
-  const mondayOffset = (monthStart.day() + 6) % 7
-  const calendarStart = monthStart.subtract(mondayOffset, 'day')
-  return Array.from({ length: 42 }, (_, index) => {
-    const date = calendarStart.add(index, 'day')
-    const dateValue = formatDate(date, 'YYYY-MM-DD')
-    return {
-      date: dateValue,
-      day: date.date(),
-      currentMonth: formatDate(date, 'YYYY-MM') === yearMonth.value,
-      detail: dailyDetailMap.value.get(dateValue)
-    }
-  })
-})
-
-/** 加载月度考勤详情 */
-async function getDetail() {
-  if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) {
-    return
-  }
-  loading.value = true
-  try {
-    detail.value = await getAttendanceMonthDetail({
-      employeeId: employeeId.value,
-      year: year.value,
-      month: month.value
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 判断每日考勤明细是否符合筛选条件 */
-function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
-  switch (dailyStatusFilter.value) {
-    case 'attendance':
-      return item.clockList?.length > 0
-    case 'late':
-      return item.lateCount > 0
-    case 'early':
-      return item.earlyCount > 0
-    case 'absenteeism':
-      return item.absenteeism === true
-    case 'misscard':
-      return (item.misscardCount || 0) > 0
-    default:
-      return true
-  }
-}
-
-/** 获得考勤结果颜色 */
-function getAttendanceResultType(result?: string): 'success' | 'warning' | 'danger' | 'info' {
-  if (result === '正常') {
-    return 'success'
-  }
-  if (result?.includes('旷工')) {
-    return 'danger'
-  }
-  if (result?.includes('缺卡') || result?.includes('迟到') || result?.includes('早退')) {
-    return 'warning'
-  }
-  return 'info'
-}
-
-/** 初始化 */
-onMounted(getDetail)
-</script>

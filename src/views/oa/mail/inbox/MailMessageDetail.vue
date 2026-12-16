@@ -1,3 +1,59 @@
+<script setup lang="ts">
+import { downloadMailMessageAttachment } from '@/api/oa/mail/message'
+import { OA_MAIL_FOLDER_KEY } from '@/utils/constants'
+import { downloadFileFromBlobPart } from '@/utils/download'
+import type { MailMessageVO } from '@/api/oa/mail/message'
+import { formatDateTime } from '@/utils/date'
+import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils'
+
+defineOptions({ name: 'OaMailMessageDetail' })
+
+const props = defineProps<{
+  detail?: MailMessageVO
+  detailError: string
+  folderKey: string
+  operating: boolean
+}>()
+const emit = defineEmits<{
+  compose: [mode: string]
+  read: []
+  delete: []
+  restore: []
+}>()
+
+const downloadingPart = ref<string>() // 正在下载的附件
+const showExternalImages = ref(false) // 用户选择后加载邮件外部图片
+
+watch(
+  () => props.detail?.id,
+  () => {
+    showExternalImages.value = false
+  }
+)
+
+/** 下载本人邮件附件 */
+async function downloadAttachment(part: string, name: string) {
+  if (!props.detail?.id) return
+  downloadingPart.value = part
+  try {
+    downloadFileFromBlobPart({
+      fileName: name,
+      source: await downloadMailMessageAttachment(props.detail.id, part)
+    })
+  } finally {
+    downloadingPart.value = undefined
+  }
+}
+
+// 邮件正文使用独立沙箱，链接在新窗口打开，外部图片由用户选择加载
+const mailHtml = computed(
+  () =>
+    `<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: ${showExternalImages.value ? 'http: https:' : ''}; base-uri &#39;none&#39;; form-action &#39;none&#39;"><base target="_blank"><style>body{font:14px/1.7 sans-serif;padding:20px;overflow-wrap:anywhere}table,img{max-width:100%}pre{white-space:pre-wrap}</style></head><body>` +
+    (props.detail?.content || '') +
+    '</body></html>'
+)
+</script>
+
 <template>
   <div v-if="detail" class="flex h-full flex-col">
     <div
@@ -67,59 +123,3 @@
   </div>
   <el-empty v-else :description="detailError || '请选择邮件'" />
 </template>
-
-<script setup lang="ts">
-import { downloadMailMessageAttachment } from '@/api/oa/mail/message'
-import { OA_MAIL_FOLDER_KEY } from '@/utils/constants'
-import { downloadFileFromBlobPart } from '@/utils/download'
-import type { MailMessageVO } from '@/api/oa/mail/message'
-import { formatDateTime } from '@/utils/date'
-import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils'
-
-defineOptions({ name: 'OaMailMessageDetail' })
-
-const props = defineProps<{
-  detail?: MailMessageVO
-  detailError: string
-  folderKey: string
-  operating: boolean
-}>()
-const emit = defineEmits<{
-  compose: [mode: string]
-  read: []
-  delete: []
-  restore: []
-}>()
-
-const downloadingPart = ref<string>() // 正在下载的附件
-const showExternalImages = ref(false) // 用户选择后加载邮件外部图片
-
-watch(
-  () => props.detail?.id,
-  () => {
-    showExternalImages.value = false
-  }
-)
-
-/** 下载本人邮件附件 */
-async function downloadAttachment(part: string, name: string) {
-  if (!props.detail?.id) return
-  downloadingPart.value = part
-  try {
-    downloadFileFromBlobPart({
-      fileName: name,
-      source: await downloadMailMessageAttachment(props.detail.id, part)
-    })
-  } finally {
-    downloadingPart.value = undefined
-  }
-}
-
-// 邮件正文使用独立沙箱，链接在新窗口打开，外部图片由用户选择加载
-const mailHtml = computed(
-  () =>
-    `<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: ${showExternalImages.value ? 'http: https:' : ''}; base-uri &#39;none&#39;; form-action &#39;none&#39;"><base target="_blank"><style>body{font:14px/1.7 sans-serif;padding:20px;overflow-wrap:anywhere}table,img{max-width:100%}pre{white-space:pre-wrap}</style></head><body>` +
-    (props.detail?.content || '') +
-    '</body></html>'
-)
-</script>
