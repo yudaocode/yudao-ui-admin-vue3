@@ -144,9 +144,9 @@
     </template>
   </Dialog>
   <!-- 发布：校验已保存的草稿，填写发布说明 -->
-  <WorkflowPublishDialog ref="publishDialogRef" @success="handlePublished" />
+  <WorkflowPublishForm ref="publishFormRef" @success="handlePublished" />
   <!-- 版本：版本列表、画布快照、恢复为草稿 -->
-  <WorkflowVersionDialog ref="versionDialogRef" @restored="handleRestored" />
+  <WorkflowVersionList ref="versionListRef" @restored="handleRestored" />
 </template>
 
 <script setup lang="ts">
@@ -161,8 +161,8 @@ import * as WorkflowApi from '@/api/ai1/workflow'
 import type { WorkflowVO, WorkflowVersionVO } from '@/api/ai1/workflow'
 import BasicInfo from './BasicInfo.vue'
 import WorkflowDesign from './WorkflowDesign.vue'
-import WorkflowPublishDialog from '../version/WorkflowPublishDialog.vue'
-import WorkflowVersionDialog from '../version/WorkflowVersionDialog.vue'
+import WorkflowPublishForm from '../version/WorkflowPublishForm.vue'
+import WorkflowVersionList from '../version/WorkflowVersionList.vue'
 import { isVueFlowGraph, validateWorkflowGraph } from '../graph/graph'
 
 /** AI 工作流：设计页 */
@@ -520,15 +520,15 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 
 // ========== 发布、版本 ==========
 
-const publishDialogRef = ref<InstanceType<typeof WorkflowPublishDialog>>()
-const versionDialogRef = ref<InstanceType<typeof WorkflowVersionDialog>>()
+const publishFormRef = ref<InstanceType<typeof WorkflowPublishForm>>()
+const versionListRef = ref<InstanceType<typeof WorkflowVersionList>>()
 
 /** 发布操作：先保存草稿，再打开发布弹窗（发布的是已保存的草稿） */
 const handlePublish = async () => {
   if (!(await saveWorkflow())) {
     return
   }
-  publishDialogRef.value?.open(formData.value.id)
+  publishFormRef.value?.open(formData.value.id)
 }
 
 /** 发布成功：更新线上版本号 */
@@ -539,7 +539,7 @@ const handlePublished = (version: number) => {
 
 /** 查看版本 */
 const openVersion = () => {
-  versionDialogRef.value?.open({
+  versionListRef.value?.open({
     workflowId: formData.value.id,
     workflowName: formData.value.name,
     onlineVersion: formData.value.version,

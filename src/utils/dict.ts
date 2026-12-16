@@ -382,8 +382,7 @@ export enum DICT_TYPE {
   AI_WRITE_TONE = 'ai1_write_tone', // AI 写作语气
   AI_WRITE_LANGUAGE = 'ai1_write_language', // AI 写作语言
   AI_MCP_CLIENT_NAME = 'ai1_mcp_client_name', // AI MCP Client 名字
-  AI_TOOL_TYPE = 'ai1_tool_type', // AI 工具类型
-  AI_TOOL_SCRIPT_LANG = 'ai1_tool_script_lang', // AI 工具脚本语言
+  AI_SCRIPT_TYPE = 'ai1_script_type', // AI 脚本类型：Hook、工具共用
   AI_REQUEST_LOG_BIZ_TYPE = 'ai1_request_log_biz_type', // AI 请求日志业务类型
   AI_REQUEST_LOG_STATUS = 'ai1_request_log_status', // AI 请求日志状态
   AI_AGENT_CATEGORY = 'ai1_agent_category', // AI Agent 分类
@@ -403,7 +402,6 @@ export enum DICT_TYPE {
   AI_SANDBOX_BACKEND_TYPE = 'ai1_sandbox_backend_type', // AI 沙箱执行后端
   AI_SANDBOX_INSTANCE_STATUS = 'ai1_sandbox_instance_status', // AI 沙箱实例状态
   AI_SENSITIVE_WORD_ACTION = 'ai1_sensitive_word_action', // AI 敏感词命中动作
-  AI_HOOK_TYPE = 'ai1_hook_type', // AI Hook 类型
   AI_CHANNEL_TYPE = 'ai1_channel_type', // AI 消息渠道类型
   AI_TOOL_CHOICE_STRATEGY = 'ai1_tool_choice_strategy', // AI 工具选择策略
   AI_AGENT_MODE = 'ai1_agent_mode', // AI Agent 类型

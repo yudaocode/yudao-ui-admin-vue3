@@ -1,5 +1,4 @@
 <!-- AI 工作流：版本弹窗。左侧版本列表，右侧只读预览发布时的画布快照，可把版本恢复为草稿 -->
-<!-- TODO @AI：version-list？ -->
 <template>
   <Dialog v-model="visible" :title="title" width="1080px">
     <div v-loading="loading" class="h-560px flex gap-12px">
@@ -75,7 +74,7 @@ import WorkflowRunGraphViewer from '../run/WorkflowRunGraphViewer.vue'
 import { parseWorkflowRunGraph, type WorkflowGraph } from '../graph/graph'
 
 /** AI 工作流：版本弹窗 */
-defineOptions({ name: 'AiWorkflowVersionDialog' })
+defineOptions({ name: 'AiWorkflowVersionList' })
 
 const emit = defineEmits<{
   restored: [version: WorkflowVersionVO] // 已把版本恢复为草稿，参数为被恢复的版本（含图）

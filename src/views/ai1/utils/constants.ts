@@ -898,12 +898,15 @@ export const AiA2aTypeEnum = {
 } as const
 
 /**
- * AI Hook 类型的枚举，与后端 AiHookTypeEnum 一致
+ * AI 脚本类型的枚举，对应后端 AiScriptTypeEnum：Hook、工具共用
  */
-export const AiHookTypeEnum = {
-  BUILTIN: 1, // 内置：平台自带，只能开启、停用
-  CUSTOM: 2 // 自定义：超级管理员编写的 JAVA 脚本
+export const AiScriptTypeEnum = {
+  BEAN: 1, // Spring Bean：代码里实现的内置 Hook、内置工具
+  GROOVY: 2, // Groovy：与后端同进程执行，需要平台开启 java-enabled
+  JAVASCRIPT: 3 // JavaScript：只做 JSON 数据转换，Hook 不支持
 } as const
+
+export const AI_HOOK_SCRIPT_TYPES: number[] = [AiScriptTypeEnum.BEAN, AiScriptTypeEnum.GROOVY] // Hook 支持的脚本类型：BEAN 为内置，GROOVY 为自定义
 
 /**
  * AI 消息渠道类型的枚举，与后端 AiChannelTypeEnum 一致

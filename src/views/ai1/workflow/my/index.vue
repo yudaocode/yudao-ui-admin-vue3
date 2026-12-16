@@ -188,7 +188,7 @@
   <!-- 运行记录：查看工作流的历史运行 -->
   <WorkflowRunRecordList ref="recordListRef" />
   <!-- 版本：版本列表、画布快照、恢复为草稿 -->
-  <WorkflowVersionDialog ref="versionDialogRef" />
+  <WorkflowVersionList ref="versionListRef" />
 </template>
 
 <script setup lang="ts">
@@ -205,7 +205,7 @@ import {
 import type { WorkflowVO } from '@/api/ai1/workflow'
 import WorkflowRunDrawer from '../run/WorkflowRunDrawer.vue'
 import WorkflowRunRecordList from '../run/WorkflowRunRecordList.vue'
-import WorkflowVersionDialog from '../version/WorkflowVersionDialog.vue'
+import WorkflowVersionList from '../version/WorkflowVersionList.vue'
 import { parseWorkflowGraph } from '../graph/graph'
 
 /** 我的工作流：个人可新建、设计、运行、公开、删除；公开的工作流在独立的「工作流广场」浏览 */
@@ -230,7 +230,7 @@ const queryParams = reactive({
 const queryFormRef = ref() // 搜索的表单
 const runDrawerRef = ref<InstanceType<typeof WorkflowRunDrawer>>()
 const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>()
-const versionDialogRef = ref<InstanceType<typeof WorkflowVersionDialog>>()
+const versionListRef = ref<InstanceType<typeof WorkflowVersionList>>()
 
 /** 查询列表 */
 const getList = async () => {
@@ -292,7 +292,7 @@ const openRun = async (row: WorkflowVO) => {
 const handleCommand = async (command: string, row: WorkflowVO) => {
   switch (command) {
     case 'version':
-      versionDialogRef.value?.open({
+      versionListRef.value?.open({
         workflowId: row.id,
         workflowName: row.name,
         onlineVersion: row.version,

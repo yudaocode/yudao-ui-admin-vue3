@@ -186,8 +186,6 @@ const handleStop = async (id: number) => {
     await WorkflowRunApi.stopWorkflowRun(id)
     message.success('已停止')
   } catch {
-    // TODO @AI：这里是不是不用写注释噢？agents md 让 opus5.5 补充下；
-    // 错误已由请求拦截器提示（例如该运行已结束），这里不再抛出
   } finally {
     await getList()
   }

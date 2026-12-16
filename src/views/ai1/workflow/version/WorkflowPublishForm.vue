@@ -1,5 +1,4 @@
 <!-- AI 工作流：发布弹窗。完整校验已保存的草稿，填写发布说明后发布为新版本 -->
-<!-- TODO @AI：一般叫 publish-form -->
 <template>
   <Dialog v-model="visible" title="发布工作流" width="560px">
     <div v-loading="validating" class="min-h-80px">
@@ -80,7 +79,7 @@ import * as WorkflowApi from '@/api/ai1/workflow'
 import type { WorkflowGraphError } from '../graph/graph'
 
 /** AI 工作流：发布弹窗 */
-defineOptions({ name: 'AiWorkflowPublishDialog' })
+defineOptions({ name: 'AiWorkflowPublishForm' })
 
 const emit = defineEmits<{
   success: [version: number] // 发布成功，参数为新的版本号

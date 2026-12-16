@@ -144,7 +144,7 @@
   <!-- 运行记录：查看工作流的历史运行 -->
   <WorkflowRunRecordList ref="recordListRef" />
   <!-- 版本：版本列表、画布快照；控制台只读 -->
-  <WorkflowVersionDialog ref="versionDialogRef" />
+  <WorkflowVersionList ref="versionListRef" />
 </template>
 
 <script setup lang="ts">
@@ -153,7 +153,7 @@ import { dateFormatter } from '@/utils/formatTime'
 import * as WorkflowApi from '@/api/ai1/workflow'
 import type { WorkflowVO } from '@/api/ai1/workflow'
 import WorkflowRunRecordList from '../run/WorkflowRunRecordList.vue'
-import WorkflowVersionDialog from '../version/WorkflowVersionDialog.vue'
+import WorkflowVersionList from '../version/WorkflowVersionList.vue'
 
 /** 工作流管理：控制台查看租户内全部工作流、版本与运行记录，可以把已公开的工作流下架 */
 defineOptions({ name: 'AiWorkflowManager' })
@@ -174,7 +174,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref() // 搜索的表单
 const recordListRef = ref<InstanceType<typeof WorkflowRunRecordList>>()
-const versionDialogRef = ref<InstanceType<typeof WorkflowVersionDialog>>()
+const versionListRef = ref<InstanceType<typeof WorkflowVersionList>>()
 
 /** 查询列表 */
 const getList = async () => {
@@ -202,7 +202,7 @@ const resetQuery = () => {
 
 /** 查看版本：控制台只读，不能恢复为草稿 */
 const openVersion = (row: WorkflowVO) => {
-  versionDialogRef.value?.open({
+  versionListRef.value?.open({
     workflowId: row.id,
     workflowName: row.name,
     onlineVersion: row.version,

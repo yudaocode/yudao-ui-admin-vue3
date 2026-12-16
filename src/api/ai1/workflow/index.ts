@@ -19,14 +19,16 @@ export interface WorkflowVO {
   updateTime?: number // 更新时间
 }
 
-// TODO @AI：不要走 pick；；；
-// AI 工作流版本：id、remark（发布说明）、createTime（发布时间）复用 WorkflowVO
-export interface WorkflowVersionVO extends Pick<WorkflowVO, 'id' | 'remark' | 'createTime'> {
+// AI 工作流版本
+export interface WorkflowVersionVO {
+  id: number // 编号
   workflowId: number // 工作流编号
   version: number // 版本号
   graph: string // 图 JSON：发布时的快照
+  remark?: string // 发布说明
   creator?: string // 发布人编号
   creatorNickname?: string // 发布人昵称
+  createTime: number // 发布时间
 }
 
 // 获得【我的】工作流分页
