@@ -231,8 +231,8 @@ import type {
 import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import type {
-  HrmInsuranceSchemeProjectRespVO,
-  HrmInsuranceSchemeRespVO
+  HrmInsuranceSchemeProjectSaveReqVO,
+  HrmInsuranceSchemeSaveReqVO
 } from '@/api/hrm/insurance/scheme'
 import {
   createInsuranceScheme,
@@ -250,8 +250,8 @@ import { AreaCascader } from '@/views/system/area/components'
 defineOptions({ name: 'HrmInsuranceSchemeForm' })
 
 interface ProjectSummaryParam {
-  columns: TableColumnCtx<HrmInsuranceSchemeProjectRespVO>[]
-  data: HrmInsuranceSchemeProjectRespVO[]
+  columns: TableColumnCtx<HrmInsuranceSchemeProjectSaveReqVO>[]
+  data: HrmInsuranceSchemeProjectSaveReqVO[]
 }
 
 type ProjectSectionKey = 'social' | 'providentFund'
@@ -277,7 +277,7 @@ const formLoading = ref(false)
 const formType = ref('')
 const standardLoading = ref(false)
 const insuranceTypeList = ref<HrmInsuranceStandardTypeRespVO[]>([]) // 标准参保方案列表
-const formData = ref<HrmInsuranceSchemeRespVO>(createDefaultFormData())
+const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
   areaId: [{ required: true, message: '参保城市不能为空', trigger: 'change' }],
@@ -391,7 +391,7 @@ function addCustomProject(key: ProjectSectionKey, type: number) {
 }
 
 /** 删除参保项目 */
-function removeProject(project: HrmInsuranceSchemeProjectRespVO) {
+function removeProject(project: HrmInsuranceSchemeProjectSaveReqVO) {
   const index = formData.value.projectList?.indexOf(project) ?? -1
   if (index >= 0) {
     formData.value.projectList?.splice(index, 1)
@@ -487,7 +487,7 @@ function resetStandardProjectValues() {
 /** 校验参保项目 */
 function validateProjectList(
   _rule: unknown,
-  value: HrmInsuranceSchemeProjectRespVO[] | undefined,
+  value: HrmInsuranceSchemeProjectSaveReqVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!value?.some((project) => isSocialProject(project.type))) {
@@ -502,7 +502,10 @@ function validateProjectList(
 }
 
 /** 计算项目缴纳金额 */
-function calculateAmount(project: HrmInsuranceSchemeProjectRespVO, type: 'corporate' | 'personal') {
+function calculateAmount(
+  project: HrmInsuranceSchemeProjectSaveReqVO,
+  type: 'corporate' | 'personal'
+) {
   const proportion = type === 'corporate' ? project.corporateRate : project.personalRate
   return Number(project.baseAmount || 0) * Number(proportion || 0) * 0.01
 }
@@ -523,7 +526,7 @@ function getProjectSummaries({ columns, data }: ProjectSummaryParam) {
           total +
           (formData.value.type === HrmInsuranceSchemeType.PROPORTION
             ? calculateAmount(project, type)
-            : Number(project[column.property as keyof HrmInsuranceSchemeProjectRespVO] || 0)),
+            : Number(project[column.property as keyof HrmInsuranceSchemeProjectSaveReqVO] || 0)),
         0
       )
     )
@@ -554,7 +557,7 @@ function isProvidentFundProject(type?: number) {
 }
 
 /** 创建参保项目 */
-function createProject(type: number): HrmInsuranceSchemeProjectRespVO {
+function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
   return {
     type,
     name: isCustomProject(type) ? '' : getProjectTypeName(type),
@@ -567,7 +570,7 @@ function createProject(type: number): HrmInsuranceSchemeProjectRespVO {
 }
 
 /** 创建表单默认数据 */
-function createDefaultFormData(): HrmInsuranceSchemeRespVO {
+function createDefaultFormData(): HrmInsuranceSchemeSaveReqVO {
   return {
     id: undefined,
     name: '',

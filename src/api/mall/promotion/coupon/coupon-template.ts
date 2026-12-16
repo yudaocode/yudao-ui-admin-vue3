@@ -18,7 +18,7 @@ export interface CouponTemplateSaveReqVO {
   fixedEndTerm?: number // 领取日期 - 结束天数
   discountType: number // 优惠类型
   discountPercent?: number // 折扣百分比
-  discountPrice?: number // 优惠金额
+  discountPrice?: number // 优惠金额，单位：分
   discountLimitPrice?: number // 折扣上限
 }
 
@@ -45,7 +45,7 @@ export interface CouponTemplateRespVO {
   fixedEndTerm?: number // 领取日期 - 结束天数
   discountType: number // 优惠类型
   discountPercent?: number // 折扣百分比
-  discountPrice?: number // 优惠金额
+  discountPrice?: number // 优惠金额，单位：分
   discountLimitPrice?: number // 折扣上限
   id: number // 模板编号
   status: number // 状态

@@ -101,7 +101,10 @@
 
 <script lang="ts" setup>
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import type {
+  HrmPerformanceResultTemplatePageReqVO,
+  HrmPerformanceResultTemplateRespVO
+} from '@/api/hrm/performance/config/result-template'
 import {
   deletePerformanceResultTemplate,
   deletePerformanceResultTemplateList,
@@ -115,11 +118,11 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 const loading = ref(false) // 加载中
 const total = ref(0) // 列表总数
-const list = ref<ResultTemplateVO[]>([]) // 列表数据
+const list = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 列表数据
 const checkedIds = ref<number[]>([]) // 选中的编号
 const queryFormRef = ref() // 搜索表单 Ref
 const formRef = ref() // 表单 Ref
-const queryParams = reactive({
+const queryParams = reactive<HrmPerformanceResultTemplatePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: ''
@@ -166,7 +169,7 @@ async function handleDelete(id?: number) {
 }
 
 /** 处理表格多选 */
-function handleRowCheckboxChange(rows: ResultTemplateVO[]) {
+function handleRowCheckboxChange(rows: HrmPerformanceResultTemplateRespVO[]) {
   checkedIds.value = rows.map((row) => row.id).filter((id): id is number => !!id)
 }
 

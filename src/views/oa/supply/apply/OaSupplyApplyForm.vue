@@ -115,7 +115,7 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import type { OaSupplyApplyRespVO, OaSupplyApplySaveReqVO } from '@/api/oa/supply/apply'
 import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
@@ -179,18 +179,36 @@ async function submitForm() {
   if (!formData.value.items?.length) {
     return message.warning('请添加领用明细')
   }
-  if (formData.value.items.some((item) => !item.applyQuantity || item.applyQuantity < 1)) {
-    return message.warning('请填写每行领用数量，数量不能小于 1')
+  // 领用明细只提交用品编号和领用数量
+  const items: NonNullable<OaSupplyApplySaveReqVO['items']> = []
+  for (const item of formData.value.items) {
+    if (item.itemId === undefined) {
+      return message.warning('办公用品不能为空')
+    }
+    if (!item.applyQuantity || item.applyQuantity < 1) {
+      return message.warning('请填写每行领用数量，数量不能小于 1')
+    }
+    items.push({ itemId: item.itemId, applyQuantity: item.applyQuantity })
   }
 
   // 2. 保存申请
   formLoading.value = true
   try {
+    const data: OaSupplyApplySaveReqVO = {
+      id: formData.value.id,
+      applyTime: formData.value.applyTime,
+      useType: formData.value.useType,
+      pickupMethod: formData.value.pickupMethod,
+      reason: formData.value.reason,
+      fileUrls: formData.value.fileUrls,
+      remark: formData.value.remark,
+      items
+    }
     // 保存成功后记录申请编号
     if (formData.value.id) {
-      await updateSupplyApply(formData.value)
+      await updateSupplyApply(data)
     } else {
-      formData.value.id = await createSupplyApply(formData.value)
+      formData.value.id = await createSupplyApply(data)
     }
     message.success('保存成功')
     dialogVisible.value = false

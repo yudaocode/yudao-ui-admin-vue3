@@ -59,7 +59,7 @@
 </template>
 <script setup lang="ts">
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { MailProviderSelect } from '../provider/components'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -74,7 +74,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('create')
-const formData = ref<OaMailAccountRespVO>({
+const formData = ref<OaMailAccountSaveReqVO>({
   providerId: undefined,
   mail: '',
   username: '',

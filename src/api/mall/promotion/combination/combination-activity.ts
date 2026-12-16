@@ -1,5 +1,4 @@
 import request from '@/config/axios'
-import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 
 /** 拼团活动分页 Request VO */
 export interface CombinationActivityPageReqVO extends PageParam {
@@ -79,15 +78,6 @@ export interface CombinationProductSaveReqVO {
   spuId: number // 商品 SPU 编号
   skuId: number // 商品 SKU 编号
   combinationPrice: number // 拼团价格，单位：分
-}
-
-export interface SpuExtension extends ProductSpuRespVO {
-  skus: SkuExtension[] // 重写类型
-}
-
-// 扩展 Sku 配置
-export type SkuExtension = ProductSkuRespVO & {
-  productConfig: CombinationProductSaveReqVO
 }
 
 /** 查询拼团活动分页 */

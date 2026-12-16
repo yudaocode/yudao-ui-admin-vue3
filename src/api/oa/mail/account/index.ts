@@ -2,11 +2,10 @@ import request from '@/config/axios'
 
 export interface OaMailAccountRespVO {
   id?: number // 账号编号
-  providerId: number | undefined // 服务配置编号
+  providerId: number // 服务配置编号
   mail: string // 邮箱地址
   userName?: string // 归属人姓名
   username: string // 登录用户名
-  password?: string // 密码或授权码，修改时留空表示不变
   defaultStatus: boolean // 是否默认发件账号
   status: number // 状态
 }

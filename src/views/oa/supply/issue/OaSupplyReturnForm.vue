@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import type { SupplyApplyItemVO } from '@/api/oa/supply/issue'
+import type { OaSupplyIssueRespVO, OaSupplyReturnReqVO } from '@/api/oa/supply/issue'
 import { returnSupplyApplyItem } from '@/api/oa/supply/issue'
 import type { FormRules } from 'element-plus'
 
@@ -53,22 +53,20 @@ defineOptions({ name: 'OaSupplyReturnForm' })
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单提交中，禁用提交按钮
-const item = ref<SupplyApplyItemVO>({}) // 申请明细
-const formData = ref({
-  quantity: undefined as number | undefined,
-  returnRemark: ''
-}) // 表单数据
+const item = ref<OaSupplyIssueRespVO>({}) // 申请明细
+const formData = ref<Partial<OaSupplyReturnReqVO>>({}) // 表单数据
 const formRules = reactive<FormRules>({
   quantity: [{ required: true, message: '归还数量不能为空', trigger: 'blur' }]
 }) // 表单校验
 const formRef = ref() // 表单引用
 
 /** 打开弹窗 */
-function open(row: SupplyApplyItemVO) {
+function open(row: OaSupplyIssueRespVO) {
   dialogVisible.value = true
   resetForm()
   // 设置当前归还明细，默认归还剩余数量
   item.value = row
+  formData.value.id = row.id
   formData.value.quantity = (row.issuedQuantity || 0) - (row.returnedQuantity || 0)
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
@@ -80,14 +78,12 @@ async function submitForm() {
   if (!formRef.value) return
   const valid = await formRef.value.validate()
   if (!valid) return
+  const { id, quantity, returnRemark } = formData.value
+  if (id === undefined || quantity === undefined) return
   // 提交请求
   formLoading.value = true
   try {
-    await returnSupplyApplyItem(
-      item.value.id!,
-      formData.value.quantity!,
-      formData.value.returnRemark
-    )
+    await returnSupplyApplyItem({ id, quantity, returnRemark })
     message.success('归还确认成功')
     dialogVisible.value = false
     // 发送操作成功的事件
@@ -101,6 +97,7 @@ async function submitForm() {
 function resetForm() {
   item.value = {}
   formData.value = {
+    id: undefined,
     quantity: undefined,
     returnRemark: ''
   }

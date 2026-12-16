@@ -105,9 +105,9 @@
 import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { OaDiscussionSaveReqVO } from '@/api/oa/discussion'
 import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
-import type { OaVoteOptionRespVO } from '@/api/oa/discussion/vote'
+import type { OaVoteOptionSaveReqVO } from '@/api/oa/discussion/vote'
 
 defineOptions({ name: 'OaDiscussionForm' })
 
@@ -118,7 +118,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const isUpdate = ref(false) // 是否修改
-const formData = ref<OaDiscussionRespVO>(createDefaultFormData()) // 表单数据
+const formData = ref<OaDiscussionSaveReqVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '讨论类型不能为空', trigger: 'change' }],
   title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
@@ -178,12 +178,11 @@ async function submitForm() {
       message.error('投票结束时间必须晚于开始时间')
       return
     }
-    options.forEach((item, index) => (item.sort = index))
   }
   // 提交请求
   formLoading.value = true
   try {
-    const data: OaDiscussionRespVO = {
+    const data: OaDiscussionSaveReqVO = {
       ...formData.value,
       voteMultiple:
         formData.value.type === OA_DISCUSSION_TYPE.VOTE ? formData.value.voteMultiple : undefined,
@@ -191,7 +190,14 @@ async function submitForm() {
         formData.value.type === OA_DISCUSSION_TYPE.VOTE ? formData.value.voteStartTime : undefined,
       voteEndTime:
         formData.value.type === OA_DISCUSSION_TYPE.VOTE ? formData.value.voteEndTime : undefined,
-      voteOptions: formData.value.type === OA_DISCUSSION_TYPE.VOTE ? formData.value.voteOptions : []
+      voteOptions:
+        formData.value.type === OA_DISCUSSION_TYPE.VOTE
+          ? formData.value.voteOptions?.map((item, index) => ({
+              title: item.title,
+              color: item.color,
+              sort: index
+            }))
+          : []
     }
     if (!isUpdate.value) {
       await createDiscussion(data)
@@ -215,7 +221,7 @@ function resetForm() {
 }
 
 /** 创建讨论默认表单数据 */
-function createDefaultFormData(): OaDiscussionRespVO {
+function createDefaultFormData(): OaDiscussionSaveReqVO {
   return {
     type: OA_DISCUSSION_TYPE.DISCUSSION,
     title: '',
@@ -229,7 +235,7 @@ function createDefaultFormData(): OaDiscussionRespVO {
 }
 
 /** 创建默认投票选项 */
-function createDefaultVoteOptions(): OaVoteOptionRespVO[] {
+function createDefaultVoteOptions(): OaVoteOptionSaveReqVO[] {
   return [
     { title: '', color: '#409EFF', sort: 0 },
     { title: '', color: '#67C23A', sort: 1 }

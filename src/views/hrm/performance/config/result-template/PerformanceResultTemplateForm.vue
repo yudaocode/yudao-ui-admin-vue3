@@ -31,7 +31,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateSaveReqVO } from '@/api/hrm/performance/config/result-template'
 import {
   createPerformanceResultTemplate,
   getPerformanceResultTemplate,
@@ -48,7 +48,7 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<ResultTemplateVO>({
+const formData = ref<HrmPerformanceResultTemplateSaveReqVO>({
   id: undefined,
   name: '',
   levels: []
@@ -69,7 +69,12 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       // 获取表单数据
-      formData.value = await getPerformanceResultTemplate(id)
+      const data = await getPerformanceResultTemplate(id)
+      formData.value = {
+        id: data.id,
+        name: data.name,
+        levels: data.levels
+      }
     } finally {
       formLoading.value = false
     }

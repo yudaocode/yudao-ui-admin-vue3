@@ -1,5 +1,4 @@
 import request from '@/config/axios'
-import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 
 /** 秒杀活动分页 Request VO */
 export interface SeckillActivityPageReqVO extends PageParam {
@@ -79,15 +78,6 @@ export interface SeckillProductSaveReqVO {
   skuId: number // 商品 SKU 编号
   seckillPrice: number // 秒杀金额，单位：分
   stock: number // 秒杀库存
-}
-
-export interface SpuExtension extends ProductSpuRespVO {
-  skus: SkuExtension[] // 重写类型
-}
-
-// 扩展 Sku 配置
-export type SkuExtension = ProductSkuRespVO & {
-  productConfig: SeckillProductSaveReqVO & { spuId?: number } // spuId 沿用原提交结构（后端不接收）
 }
 
 /** 查询秒杀活动分页 */

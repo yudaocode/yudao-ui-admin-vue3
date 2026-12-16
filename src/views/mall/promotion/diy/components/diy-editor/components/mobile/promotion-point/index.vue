@@ -1,14 +1,23 @@
 <script lang="ts" setup>
 import { PromotionPointProperty } from './config'
+import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
 import type { PointActivityRespVO } from '@/api/mall/promotion/point'
-import { getPointActivityListByIds, SpuExtension0 } from '@/api/mall/promotion/point'
+import { getPointActivityListByIds } from '@/api/mall/promotion/point'
 import { formatFenToYuan } from '@/utils'
+
+/** 带积分商城活动信息的商品 SPU */
+interface SpuExtensionWithPoint extends ProductSpuRespVO {
+  pointStock: number // 积分商城活动库存
+  pointTotalStock: number // 积分商城活动总库存
+  point: number // 兑换积分
+  pointPrice: number // 兑换金额，单位：分
+}
 
 /** 积分商城卡片 */
 defineOptions({ name: 'PromotionPoint' })
 const props = defineProps<{ property: PromotionPointProperty }>()
-const spuList = ref<SpuExtension0[]>([])
+const spuList = ref<SpuExtensionWithPoint[]>([])
 const spuIdList = ref<number[]>([])
 const pointActivityList = ref<PointActivityRespVO[]>([])
 
@@ -27,7 +36,7 @@ watch(
         spuList.value = []
         spuIdList.value = pointActivityList.value.map((activity) => activity.spuId)
         if (spuIdList.value.length > 0) {
-          spuList.value = (await getSpuList(spuIdList.value)) as SpuExtension0[]
+          spuList.value = (await getSpuList(spuIdList.value)) as SpuExtensionWithPoint[]
         }
 
         // 更新 SPU 的最低兑换积分和所需兑换金额

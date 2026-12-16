@@ -2,11 +2,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
+import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 import type {
   CombinationActivityRespVO,
-  CombinationProductSaveReqVO,
-  SkuExtension,
-  SpuExtension
+  CombinationProductSaveReqVO
 } from '@/api/mall/promotion/combination/combination-activity'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '@/views/mall/promotion/components'
@@ -23,6 +22,16 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
 import { getPropertyList } from '@/views/mall/utils'
+
+/** 选择的商品 SPU，SKU 带拼团商品配置 */
+interface SpuExtension extends ProductSpuRespVO {
+  skus: SkuExtension[] // 重写类型
+}
+
+/** 带拼团商品配置的 SKU */
+type SkuExtension = ProductSkuRespVO & {
+  productConfig: CombinationProductSaveReqVO
+}
 
 defineOptions({ name: 'PromotionCombinationActivityForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -2,12 +2,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type {
-  BargainActivityRespVO,
-  BargainProductVO,
-  SkuExtension,
-  SpuExtension
-} from '@/api/mall/promotion/bargain/bargain-activity'
+import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
+import type { BargainActivityRespVO } from '@/api/mall/promotion/bargain/bargain-activity'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '@/views/mall/promotion/components'
 
@@ -21,6 +17,25 @@ import { useValidator } from '@/hooks/web/useValidator'
 import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { SpuAndSkuList, SpuSelect } from '@/views/mall/promotion/components'
 import { getPropertyList } from '@/views/mall/utils'
+
+/** 砍价商品配置：按 SKU 编辑时金额为元，提交前转分并展开到砍价活动 */
+interface BargainProduct {
+  spuId: number // 商品 SPU 编号
+  skuId: number // 商品 SKU 编号
+  bargainFirstPrice: number // 砍价起始价格
+  bargainMinPrice: number // 砍价底价
+  stock: number // 活动库存
+}
+
+/** 选择的商品 SPU，SKU 带砍价商品配置 */
+interface SpuExtension extends ProductSpuRespVO {
+  skus: SkuExtension[] // 重写类型
+}
+
+/** 带砍价商品配置的 SKU */
+type SkuExtension = ProductSkuRespVO & {
+  productConfig: BargainProduct
+}
 
 defineOptions({ name: 'PromotionBargainActivityForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -99,7 +114,7 @@ async function selectSpu(spuId: number, skuIds: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIds: number[] | undefined,
-  products?: BargainProductVO[]
+  products?: BargainProduct[]
 ) {
   const spuProperties: SpuProperty<SpuExtension>[] = []
   const res = (await getSpuList([spuId])) as SpuExtension[]
@@ -114,7 +129,7 @@ async function getSpuDetails(
   const selectSkus =
     typeof skuIds === 'undefined' ? spu?.skus : spu?.skus?.filter((sku) => skuIds.includes(sku.id!))
   selectSkus?.forEach((sku) => {
-    let config: BargainProductVO = {
+    let config: BargainProduct = {
       spuId: spu.id!,
       skuId: sku.id!,
       bargainFirstPrice: 1,
@@ -206,7 +221,7 @@ async function submitForm() {
     }
     const data = cloneDeep(formData.value) as BargainActivityRespVO
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
-    products.forEach((item: BargainProductVO) => {
+    products.forEach((item: BargainProduct) => {
       // 砍价价格元转分
       item.bargainFirstPrice = yuanToFen(item.bargainFirstPrice)
       item.bargainMinPrice = yuanToFen(item.bargainMinPrice)

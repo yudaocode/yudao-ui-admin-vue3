@@ -16,10 +16,10 @@ export interface RewardActivitySaveReqVO {
 /** 优惠规则 */
 export interface RewardActivityRuleVO {
   limit: number // 优惠门槛
-  discountPrice: number // 优惠价格
+  discountPrice: number // 优惠价格，单位：分
   freeDelivery: boolean // 是否包邮
   point: number // 赠送的积分
-  giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券编号的数组
+  giveCouponTemplateCounts?: Record<number, number> // 赠送的优惠券，key 为优惠券模板编号，value 为数量
 }
 
 /** 满减送活动分页 Request VO */

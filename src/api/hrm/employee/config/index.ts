@@ -11,10 +11,22 @@ export interface HrmEmployeeFieldConfigRespVO {
   editableLocked: boolean // 是否锁定编辑
 }
 
-// HRM 员工字段显示配置 VO
+// HRM 员工字段配置保存 VO
 export interface HrmEmployeeFieldConfigSaveReqVO {
   name: string // 字段名称
   visible: boolean // 是否显示
+  editable?: boolean // 是否允许员工编辑
+}
+
+// HRM 新建员工字段配置保存 VO
+export interface HrmEmployeeCreateFieldConfigSaveReqVO {
+  entryStatus: number // 入职状态，参见 HrmEmployeeEntryStatusEnum 枚举
+  fields: HrmEmployeeFieldConfigSaveReqVO[] // 字段配置列表
+}
+
+// HRM 员工档案字段配置保存 VO
+export interface HrmEmployeeArchiveFieldConfigSaveReqVO {
+  fields: HrmEmployeeFieldConfigSaveReqVO[] // 字段配置列表
 }
 
 // 查询新建员工字段配置
@@ -27,16 +39,9 @@ export const getEmployeeCreateFieldConfigList = async (entryStatus: number) => {
 
 // 保存新建员工字段配置
 export const saveEmployeeCreateFieldConfig = async (
-  entryStatus: number,
-  fields: HrmEmployeeFieldConfigSaveReqVO[]
+  data: HrmEmployeeCreateFieldConfigSaveReqVO
 ) => {
-  return await request.put<boolean>({
-    url: '/hrm/employee/config/create-field/save',
-    data: {
-      entryStatus,
-      fields: fields.map(({ name, visible }) => ({ name, visible }))
-    }
-  })
+  return await request.put<boolean>({ url: '/hrm/employee/config/create-field/save', data })
 }
 
 // 查询员工档案字段配置
@@ -47,15 +52,8 @@ export const getEmployeeArchiveFieldConfigList = async () => {
 }
 
 // 保存员工档案字段配置
-export const saveEmployeeArchiveFieldConfig = async (fields: HrmEmployeeFieldConfigRespVO[]) => {
-  return await request.put<boolean>({
-    url: '/hrm/employee/config/archive-field/save',
-    data: {
-      fields: fields.map(({ name, visible, editable }) => ({
-        name,
-        visible,
-        editable
-      }))
-    }
-  })
+export const saveEmployeeArchiveFieldConfig = async (
+  data: HrmEmployeeArchiveFieldConfigSaveReqVO
+) => {
+  return await request.put<boolean>({ url: '/hrm/employee/config/archive-field/save', data })
 }

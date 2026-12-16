@@ -64,7 +64,9 @@ function handleEditableChange(field: HrmEmployeeFieldConfigRespVO) {
 /** 保存字段配置 */
 async function submitForm() {
   // 提交请求
-  await saveEmployeeArchiveFieldConfig(list.value)
+  await saveEmployeeArchiveFieldConfig({
+    fields: list.value.map(({ name, visible, editable }) => ({ name, visible, editable }))
+  })
   message.success('保存成功')
   await getList()
 }

@@ -1,5 +1,5 @@
 import request from '@/config/axios'
-import type { SupplyApplyItemVO } from '../issue'
+import type { OaSupplyIssueRespVO } from '../issue'
 
 export interface OaSupplyApplyRespVO {
   id?: number // 编号
@@ -17,7 +17,7 @@ export interface OaSupplyApplyRespVO {
   status?: number // 单据状态
   processInstanceId?: string // 流程实例编号
   createTime?: Date // 创建时间
-  items?: SupplyApplyItemVO[] // 领用明细
+  items?: OaSupplyIssueRespVO[] // 领用明细
 }
 
 // 用品领用申请新增/修改 Request VO
@@ -29,7 +29,10 @@ export interface OaSupplyApplySaveReqVO {
   reason?: string // 申请事由
   fileUrls: string[] // 附件地址列表
   remark?: string // 备注
-  items?: SupplyApplyItemVO[] // 领用明细
+  items?: {
+    itemId: number // 办公用品编号
+    applyQuantity: number // 领用数量
+  }[] // 领用明细
 }
 
 // 查询本人领用申请分页

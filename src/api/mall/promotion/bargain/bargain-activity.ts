@@ -1,5 +1,4 @@
 import request from '@/config/axios'
-import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 
 /** 砍价活动分页 Request VO */
 export interface BargainActivityPageReqVO extends PageParam {
@@ -69,24 +68,6 @@ export interface BargainActivitySaveReqVO {
   bargainCount: number // 最大帮砍次数
   randomMinPrice: number // 用户每次砍价的最小金额
   randomMaxPrice: number // 用户每次砍价的最大金额
-}
-
-// 砍价活动所需属性。选择的商品和属性的时候使用方便使用活动的通用封装
-export interface BargainProductVO {
-  spuId: number
-  skuId: number
-  bargainFirstPrice: number // 砍价起始价格，单位：分
-  bargainMinPrice: number // 砍价底价
-  stock: number // 活动库存
-}
-
-export interface SpuExtension extends ProductSpuRespVO {
-  skus: SkuExtension[] // 重写类型
-}
-
-// 扩展 Sku 配置
-export type SkuExtension = ProductSkuRespVO & {
-  productConfig: BargainProductVO
 }
 
 /** 查询砍价活动分页 */

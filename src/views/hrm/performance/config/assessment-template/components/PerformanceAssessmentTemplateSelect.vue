@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { AssessmentTemplateVO } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import {
   getPerformanceAssessmentTemplate,
   getPerformanceAssessmentTemplateSimpleList
@@ -48,20 +48,15 @@ const emit = defineEmits<{
 }>() // 定义 modelValue 更新和 change 事件
 
 const loading = ref(false) // 选项的加载中
-const templateList = ref<AssessmentTemplateVO[]>([]) // 模板列表
-const selectedTemplate = ref<AssessmentTemplateVO>() // 当前回显的停用模板
+const templateList = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 模板列表
+const selectedTemplate = ref<HrmPerformanceAssessmentTemplateRespVO>() // 当前回显的停用模板
 const templateOptions = computed(() => {
-  const options = templateList.value.filter(
-    (template): template is AssessmentTemplateVO & { id: number } => template.id !== undefined
-  )
+  const options = templateList.value
   const currentTemplate = selectedTemplate.value
-  if (
-    currentTemplate?.id === undefined ||
-    options.some((template) => template.id === currentTemplate.id)
-  ) {
+  if (!currentTemplate || options.some((template) => template.id === currentTemplate.id)) {
     return options
   }
-  return [currentTemplate as AssessmentTemplateVO & { id: number }, ...options]
+  return [currentTemplate, ...options]
 })
 const selectValue = computed({
   get: () => props.modelValue,

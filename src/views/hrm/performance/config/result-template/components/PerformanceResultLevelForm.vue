@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResultLevelVO } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateLevel } from '@/api/hrm/performance/config/result-template'
 import {
   isValidPerformanceCoefficient,
   isValidPerformanceScore,
@@ -90,7 +90,7 @@ defineOptions({ name: 'HrmPerformanceResultLevelForm' })
 
 const props = withDefaults(
   defineProps<{
-    modelValue: ResultLevelVO[]
+    modelValue: HrmPerformanceResultTemplateLevel[]
     disabled?: boolean
   }>(),
   {
@@ -99,7 +99,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  'update:modelValue': [value: ResultLevelVO[]]
+  'update:modelValue': [value: HrmPerformanceResultTemplateLevel[]]
 }>() // 定义 modelValue 更新事件
 
 const message = useMessage() // 消息弹窗

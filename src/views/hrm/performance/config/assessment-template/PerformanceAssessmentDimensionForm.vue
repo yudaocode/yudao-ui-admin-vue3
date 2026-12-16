@@ -68,14 +68,14 @@
 import { HrmPerformanceQuotaType } from '@/utils/constants'
 
 import type { FormInstance, FormRules } from 'element-plus'
-import type { AssessmentDimensionVO } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceAssessmentTemplateDimension } from '@/api/hrm/performance/config/assessment-template'
 
 /** 绩效考核维度表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentDimensionForm' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
-const formData = ref<AssessmentDimensionVO>(createDefaultDimension()) // 表单数据
+const formData = ref<HrmPerformanceAssessmentTemplateDimension>(createDefaultDimension()) // 表单数据
 const formRules = reactive<FormRules>({
   name: [
     { required: true, message: '维度名称不能为空', trigger: 'blur' },
@@ -88,7 +88,7 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
-function open(dimension?: AssessmentDimensionVO) {
+function open(dimension?: HrmPerformanceAssessmentTemplateDimension) {
   dialogVisible.value = true
   dialogTitle.value = dimension ? '编辑考核维度' : '新增考核维度'
   resetForm()
@@ -102,7 +102,7 @@ function open(dimension?: AssessmentDimensionVO) {
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
-const emit = defineEmits<{ confirm: [dimension: AssessmentDimensionVO] }>() // 定义组件事件
+const emit = defineEmits<{ confirm: [dimension: HrmPerformanceAssessmentTemplateDimension] }>() // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {
@@ -124,7 +124,7 @@ function resetForm() {
 }
 
 /** 创建默认考核维度 */
-function createDefaultDimension(): AssessmentDimensionVO {
+function createDefaultDimension(): HrmPerformanceAssessmentTemplateDimension {
   return {
     name: '',
     quotaType: HrmPerformanceQuotaType.PERFORMANCE,

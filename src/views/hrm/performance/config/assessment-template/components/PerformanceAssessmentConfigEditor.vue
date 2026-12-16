@@ -237,7 +237,7 @@
 <script lang="ts" setup>
 import type {
   AssessmentConfigVO,
-  AssessmentDimensionVO
+  HrmPerformanceAssessmentTemplateDimension
 } from '@/api/hrm/performance/config/assessment-template'
 import {
   DICT_TYPE,
@@ -307,7 +307,7 @@ function openDimensionForm(index?: number) {
 }
 
 /** 保存考核维度 */
-function handleDimensionConfirm(dimension: AssessmentDimensionVO) {
+function handleDimensionConfirm(dimension: HrmPerformanceAssessmentTemplateDimension) {
   model.value.dimensions ||= []
   if (currentDimensionIndex.value === undefined) {
     model.value.dimensions.push(dimension)

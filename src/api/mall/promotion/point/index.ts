@@ -1,5 +1,4 @@
 import request from '@/config/axios'
-import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 
 /** 积分商城活动分页 Request VO */
 export interface PointActivityPageReqVO extends PageParam {
@@ -57,22 +56,6 @@ export interface PointProductSaveReqVO {
   price: number // 兑换金额，单位：分
   stock: number // 积分商城商品库存
   activityStatus: number // 积分商城商品状态
-}
-
-export interface SpuExtension extends ProductSpuRespVO {
-  skus: SkuExtension[] // 重写类型
-}
-
-export interface SpuExtension0 extends ProductSpuRespVO {
-  pointStock: number // 积分商城活动库存
-  pointTotalStock: number // 积分商城活动总库存
-  point: number // 兑换积分
-  pointPrice: number // 兑换金额，单位：分
-}
-
-// 扩展 Sku 配置
-export type SkuExtension = ProductSkuRespVO & {
-  productConfig: Partial<PointProductSaveReqVO>
 }
 
 /** 查询积分商城活动分页 */

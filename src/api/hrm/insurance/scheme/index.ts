@@ -34,6 +34,18 @@ export interface HrmInsuranceSchemeRespVO {
   createTime?: Date // 创建时间
 }
 
+// HRM 社保方案项目保存 Request VO
+export interface HrmInsuranceSchemeProjectSaveReqVO {
+  id?: number // 社保方案项目编号
+  type?: number // 项目类型
+  name?: string // 项目名称
+  baseAmount?: number // 缴纳基数
+  corporateRate?: number // 公司缴纳比例
+  personalRate?: number // 个人缴纳比例
+  corporateAmount?: number // 公司缴纳金额
+  personalAmount?: number // 个人缴纳金额
+}
+
 // HRM 社保方案保存 Request VO
 export interface HrmInsuranceSchemeSaveReqVO {
   id?: number // 社保方案编号
@@ -41,7 +53,7 @@ export interface HrmInsuranceSchemeSaveReqVO {
   areaId?: number // 参保地区编号
   householdType?: string // 户籍类型
   type?: number // 方案类型
-  projectList?: HrmInsuranceSchemeProjectRespVO[] // 全部社保项目
+  projectList?: HrmInsuranceSchemeProjectSaveReqVO[] // 社保项目列表
 }
 
 // 创建社保方案

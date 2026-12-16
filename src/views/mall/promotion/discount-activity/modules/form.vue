@@ -2,11 +2,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
+import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 import type {
   DiscountActivityProductVO,
-  DiscountActivityRespVO,
-  SkuExtension,
-  SpuExtension
+  DiscountActivityRespVO
 } from '@/api/mall/promotion/discount/discount-activity'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '../../components'
@@ -31,6 +30,16 @@ import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { getPropertyList } from '@/views/mall/utils'
 
 import { SpuAndSkuList, SpuSelect } from '../../components'
+
+/** 选择的商品 SPU，SKU 带限时折扣商品配置 */
+interface SpuExtension extends ProductSpuRespVO {
+  skus: SkuExtension[] // 重写类型
+}
+
+/** 带限时折扣商品配置的 SKU */
+type SkuExtension = ProductSkuRespVO & {
+  productConfig: DiscountActivityProductVO
+}
 
 defineOptions({ name: 'PromotionDiscountActivityForm' })
 const emit = defineEmits<{ success: [] }>()

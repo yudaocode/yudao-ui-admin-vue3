@@ -1,5 +1,4 @@
 import request from '@/config/axios'
-import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 
 /** 限时折扣活动分页 Request VO */
 export interface DiscountActivityPageReqVO extends PageParam {
@@ -26,7 +25,7 @@ export interface DiscountActivityProductVO {
   skuId: number // 商品 SKU 编号
   discountType: number // 优惠类型
   discountPercent?: number // 折扣百分比
-  discountPrice?: number // 优惠金额
+  discountPrice?: number // 优惠金额，单位：分
 }
 
 /** 限时折扣活动新增/修改 Request VO */
@@ -37,15 +36,6 @@ export interface DiscountActivitySaveReqVO {
   endTime: Date // 结束时间
   remark?: string // 备注
   products: DiscountActivityProductVO[]
-}
-
-export interface SpuExtension extends ProductSpuRespVO {
-  skus: SkuExtension[] // 重写类型
-}
-
-// 扩展 Sku 配置
-export type SkuExtension = ProductSkuRespVO & {
-  productConfig: DiscountActivityProductVO
 }
 
 /** 查询限时折扣活动分页 */

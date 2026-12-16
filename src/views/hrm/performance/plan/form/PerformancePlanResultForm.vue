@@ -9,7 +9,7 @@
         @change="handleResultTemplateChange"
       >
         <el-option
-          v-for="template in resultTemplateOptions"
+          v-for="template in resultTemplateList"
           :key="template.id"
           :label="template.name"
           :value="template.id"
@@ -39,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { PerformanceResultLevelForm } from '../../config/result-template/components'
 
@@ -47,16 +47,11 @@ defineOptions({ name: 'HrmPerformancePlanResultForm' })
 
 const props = defineProps<{
   disabled: boolean
-  resultTemplateList: ResultTemplateVO[]
+  resultTemplateList: HrmPerformanceResultTemplateRespVO[]
 }>()
 
 const model = defineModel<HrmPerformancePlanRespVO>({ required: true }) // 绩效计划表单数据
 const resultLevelFormRef = ref<InstanceType<typeof PerformanceResultLevelForm>>()
-const resultTemplateOptions = computed(() =>
-  props.resultTemplateList.filter(
-    (template): template is ResultTemplateVO & { id: number } => template.id !== undefined
-  )
-)
 const resultLevels = computed({
   get: () => model.value.resultConfig?.levels || [],
   set: (value) => {

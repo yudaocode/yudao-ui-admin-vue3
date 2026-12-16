@@ -2,12 +2,12 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
+import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 import type {
   PointActivityRespVO,
   PointActivitySaveReqVO,
   PointProductRespVO,
-  SkuExtension,
-  SpuExtension
+  PointProductSaveReqVO
 } from '@/api/mall/promotion/point'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
 import type { SpuProperty } from '../../../components'
@@ -23,6 +23,16 @@ import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { getPropertyList } from '@/views/mall/utils'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
+
+/** 选择的商品 SPU，SKU 带积分商城商品配置 */
+interface SpuExtension extends ProductSpuRespVO {
+  skus: SkuExtension[] // 重写类型
+}
+
+/** 带积分商城商品配置的 SKU */
+type SkuExtension = ProductSkuRespVO & {
+  productConfig: Partial<PointProductSaveReqVO>
+}
 
 defineOptions({ name: 'PromotionPointActivityForm' })
 const emit = defineEmits<{ success: [] }>()

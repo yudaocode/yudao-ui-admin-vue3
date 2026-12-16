@@ -23,7 +23,7 @@ export interface CouponPageItemRespVO {
   productScopeValues?: number[] // 商品范围编号的数组
   discountType: number // 优惠类型
   discountPercent?: number // 折扣百分比
-  discountPrice?: number // 优惠金额
+  discountPrice?: number // 优惠金额，单位：分
   discountLimitPrice?: number // 折扣上限
   useOrderId?: number // 使用订单号
   useTime?: Date // 使用时间

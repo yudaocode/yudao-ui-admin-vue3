@@ -90,7 +90,7 @@ import {
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
 } from '@/utils/constants'
-import type { ResultTemplateVO } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
 import type {
   HrmPerformancePlanRespVO,
@@ -124,7 +124,7 @@ const formLoading = ref(false) // 表单加载中
 const currentStep = ref(0) // 当前步骤
 const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData()) // 表单数据
 const customDateRange = ref<string[]>([]) // 自定义考核日期范围
-const resultTemplateList = ref<ResultTemplateVO[]>([]) // 结果模板列表
+const resultTemplateList = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果模板列表
 const formRef = ref<FormInstance>() // 表单 Ref
 const indicatorFormRef = ref<InstanceType<typeof PerformancePlanIndicatorForm>>() // 指标设置表单 Ref
 const resultFormRef = ref<InstanceType<typeof PerformancePlanResultForm>>() // 结果设置表单 Ref

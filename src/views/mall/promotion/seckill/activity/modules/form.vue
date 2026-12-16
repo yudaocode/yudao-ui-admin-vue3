@@ -2,12 +2,11 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
+import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 import type {
   SeckillActivityRespVO,
   SeckillActivitySaveReqVO,
-  SeckillProductSaveReqVO,
-  SkuExtension,
-  SpuExtension
+  SeckillProductSaveReqVO
 } from '@/api/mall/promotion/seckill/seckill-activity'
 import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckill-config'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
@@ -27,6 +26,16 @@ import { cloneDeep, yuanToFen, fenToYuan } from '@/utils'
 import { getPropertyList } from '@/views/mall/utils'
 
 import { SpuAndSkuList, SpuSelect } from '../../../components'
+
+/** 选择的商品 SPU，SKU 带秒杀商品配置 */
+interface SpuExtension extends ProductSpuRespVO {
+  skus: SkuExtension[] // 重写类型
+}
+
+/** 带秒杀商品配置的 SKU */
+type SkuExtension = ProductSkuRespVO & {
+  productConfig: SeckillProductSaveReqVO & { spuId?: number } // spuId 沿用原提交结构（后端不接收）
+}
 
 defineOptions({ name: 'PromotionSeckillActivityForm' })
 const emit = defineEmits<{ success: [] }>()

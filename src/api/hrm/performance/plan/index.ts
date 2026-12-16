@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 import type { AssessmentConfigVO } from '@/api/hrm/performance/config/assessment-template'
-import type { ResultLevelVO } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceResultTemplateLevel } from '@/api/hrm/performance/config/result-template'
 import type {
   PerformanceLevelCountVO,
   PerformanceStageCountVO
@@ -36,7 +36,7 @@ export interface PerformanceScopeVO {
 // 绩效计划结果配置快照 VO
 export interface PerformanceResultConfigVO {
   name: string // 结果模板名称
-  levels: ResultLevelVO[] // 结果等级列表
+  levels: HrmPerformanceResultTemplateLevel[] // 结果等级列表
 }
 
 // 绩效计划 VO
