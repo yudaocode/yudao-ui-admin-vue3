@@ -19,17 +19,14 @@ export interface WorkflowVO {
   updateTime?: number // 更新时间
 }
 
-// AI 工作流版本
-// TODO @AI：简化下，继续复用 WorkflowVO；
-export interface WorkflowVersionVO {
-  id: number // 编号
+// TODO @AI：不要走 pick；；；
+// AI 工作流版本：id、remark（发布说明）、createTime（发布时间）复用 WorkflowVO
+export interface WorkflowVersionVO extends Pick<WorkflowVO, 'id' | 'remark' | 'createTime'> {
   workflowId: number // 工作流编号
   version: number // 版本号
-  graph?: string // 图 JSON：发布时的快照；列表不返回
-  remark?: string // 发布说明
+  graph: string // 图 JSON：发布时的快照
   creator?: string // 发布人编号
   creatorNickname?: string // 发布人昵称
-  createTime: number // 发布时间
 }
 
 // 获得【我的】工作流分页
@@ -92,16 +89,9 @@ export const validateWorkflow = async (data: { graph: string }) => {
   return await request.post({ url: '/ai1/workflow/validate', data })
 }
 
-// 获得工作流的版本列表：按版本号倒序，不含图
-// TODO @AI：是不是简单点，都包含图，不拆分的接口太细了；
+// 获得工作流的版本列表：按版本号倒序，含发布时的图快照
 export const getWorkflowVersionList = async (workflowId: number): Promise<WorkflowVersionVO[]> => {
   return await request.get({ url: '/ai1/workflow/version/list?workflowId=' + workflowId })
-}
-
-// 获得工作流版本：含发布时的图快照
-// TODO @AI：是不是简单点，都包含图，不拆分的接口太细了；
-export const getWorkflowVersion = async (id: number): Promise<WorkflowVersionVO> => {
-  return await request.get({ url: '/ai1/workflow/version/get?id=' + id })
 }
 
 // 把版本恢复为草稿：线上版本不变

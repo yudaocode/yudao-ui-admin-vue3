@@ -2,20 +2,7 @@
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="知识库" required>
-      <el-select
-        v-model="config.knowledgeId"
-        class="w-full"
-        placeholder="请选择知识库"
-        filterable
-        :loading="knowledgeLoading"
-      >
-        <el-option
-          v-for="knowledge in knowledges"
-          :key="knowledge.id"
-          :label="knowledge.name"
-          :value="knowledge.id!"
-        />
-      </el-select>
+      <KnowledgeSelect v-model="config.knowledgeId" />
     </el-form-item>
     <el-form-item label="查询内容" required>
       <el-input
@@ -103,8 +90,8 @@
 </template>
 
 <script setup lang="ts">
-import { KnowledgeApi, type KnowledgeVO } from '@/api/ai1/knowledge'
 import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
+import KnowledgeSelect from '@/views/ai1/knowledge/components/KnowledgeSelect.vue'
 import NodeReferenceTags from './NodeReferenceTags.vue'
 
 /** AI 工作流：知识检索节点配置 */
@@ -116,20 +103,8 @@ defineProps<{
 
 const config = defineModel<Record<string, any>>('config', { required: true })
 
-const knowledges = ref<KnowledgeVO[]>([])
-const knowledgeLoading = ref(false)
-
 /** 点击变量：追加到查询内容 */
 const handleInsert = (reference: string) => {
   config.value.query = (config.value.query || '') + reference
 }
-
-onMounted(async () => {
-  knowledgeLoading.value = true
-  try {
-    knowledges.value = await KnowledgeApi.getKnowledgeSimpleList()
-  } finally {
-    knowledgeLoading.value = false
-  }
-})
 </script>

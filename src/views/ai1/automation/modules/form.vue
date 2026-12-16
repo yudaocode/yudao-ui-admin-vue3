@@ -32,16 +32,40 @@ const defaultData: Partial<AiAutomationSaveReqVO> = {
   status: CommonStatusEnum.ENABLE
 }
 const formData = ref<Partial<AiAutomationSaveReqVO>>({ ...defaultData })
+const isAgent = computed(() => formData.value.targetType === AiAutomationTargetTypeEnum.AGENT)
 const formRules = reactive<FormRules<AiAutomationSaveReqVO>>({
   name: [{ required: true, message: '任务名称不能为空', trigger: 'blur' }],
   targetType: [{ required: true, message: '目标类型不能为空', trigger: 'change' }],
   targetId: [{ required: true, message: '目标不能为空', trigger: 'change' }],
-  inputPayload: [{ validator: validateInputPayload, trigger: 'blur' }],
+  inputPayload: [
+    {
+      // Agent 必填；工作流可为空，填写时必须是 JSON 对象
+      validator: (_rule, value: string | undefined, callback) => {
+        const text = value?.trim()
+        if (isAgent.value) {
+          callback(text ? undefined : new Error('Agent 的触发输入不能为空'))
+          return
+        }
+        if (!text) {
+          callback()
+          return
+        }
+        try {
+          const parsed = JSON.parse(text)
+          const valid = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+          callback(valid ? undefined : new Error('工作流的触发输入必须是 JSON 对象'))
+        } catch {
+          callback(new Error('工作流的触发输入必须是 JSON 对象'))
+        }
+      },
+      trigger: 'blur'
+    }
+  ],
   cronExpression: [{ required: true, message: 'Cron 表达式不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const isAgent = computed(() => formData.value.targetType === AiAutomationTargetTypeEnum.AGENT)
+let otherTargetId: number | undefined // 另一种执行对象已选的目标编号，切回时恢复
 
 /** 打开表单 */
 async function open(id?: number) {
@@ -67,35 +91,11 @@ async function open(id?: number) {
   }
 }
 
-/** 校验触发输入：Agent 必填；工作流为空或 JSON 对象 */
-// TODO @AI：我们项目，一般 inline 掉吧？记录到 agents md 里。。。
-function validateInputPayload(
-  _rule: unknown,
-  value: string | undefined,
-  callback: (error?: Error) => void
-) {
-  const text = value?.trim()
-  if (isAgent.value) {
-    callback(text ? undefined : new Error('Agent 的触发输入不能为空'))
-    return
-  }
-  if (!text) {
-    callback()
-    return
-  }
-  try {
-    const parsed = JSON.parse(text)
-    const valid = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
-    callback(valid ? undefined : new Error('工作流的触发输入必须是 JSON 对象'))
-  } catch {
-    callback(new Error('工作流的触发输入必须是 JSON 对象'))
-  }
-}
-
-/** 切换执行对象：清空已选目标，重新校验触发输入 */
-// TODO @AI：我们项目，一般不清空。。。
+/** 切换执行对象：保留触发输入；Agent 和工作流的编号互不通用，暂存当前目标，切回时恢复 */
 function handleTargetTypeChange() {
-  formData.value.targetId = undefined
+  const targetId = formData.value.targetId
+  formData.value.targetId = otherTargetId
+  otherTargetId = targetId
   nextTick(() => formRef.value?.clearValidate(['targetId', 'inputPayload']))
 }
 
@@ -127,6 +127,7 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData }
+  otherTargetId = undefined
   formRef.value?.clearValidate()
 }
 

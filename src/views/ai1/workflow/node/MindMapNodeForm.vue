@@ -2,15 +2,12 @@
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="对话模型" required>
-      <el-select
+      <ModelSelect
         v-model="config.modelId"
-        class="w-full"
+        :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
-        filterable
-        :loading="modelLoading"
-      >
-        <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id!" />
-      </el-select>
+        class="w-full"
+      />
     </el-form-item>
     <el-form-item label="主题" required>
       <el-input
@@ -45,8 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { ModelApi, type ModelVO } from '@/api/ai1/model'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
+import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import { WORKFLOW_MEDIA_TIMEOUTS } from './constants'
 import NodeReferenceTags from './NodeReferenceTags.vue'
 
@@ -61,20 +58,8 @@ const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.MINDMAP]
 
-const models = ref<ModelVO[]>([])
-const modelLoading = ref(false)
-
 /** 点击变量：追加到主题 */
 const handleInsert = (reference: string) => {
   config.value.prompt = (config.value.prompt || '') + reference
 }
-
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    models.value = await ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT)
-  } finally {
-    modelLoading.value = false
-  }
-})
 </script>
