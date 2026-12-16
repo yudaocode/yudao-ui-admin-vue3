@@ -461,9 +461,7 @@ watch(
   { deep: true }
 )
 
-onMounted(() => {
-  editorOptions()
-})
+onMounted(editorOptions)
 </script>
 
 <template>

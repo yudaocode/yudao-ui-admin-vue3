@@ -348,7 +348,5 @@ function getRowSpan(rowIndex: number, matcher: (row: PerformanceScoreRow) => boo
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>

@@ -126,9 +126,7 @@ function filterQuantitySubjects(subjects: FmsSubjectRespVO[]): FmsSubjectRespVO[
 }
 
 /** 初始化 */
-onMounted(() => {
-  init()
-})
+onMounted(init)
 </script>
 
 <template>

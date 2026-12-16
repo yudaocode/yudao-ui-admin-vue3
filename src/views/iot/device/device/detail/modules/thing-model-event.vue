@@ -93,9 +93,7 @@ function parseParams(params: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

@@ -105,7 +105,5 @@ async function saveReasonList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getReasonList()
-})
+onMounted(getReasonList)
 </script>

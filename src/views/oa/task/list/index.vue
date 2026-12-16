@@ -233,7 +233,5 @@ async function handleDelete(id: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

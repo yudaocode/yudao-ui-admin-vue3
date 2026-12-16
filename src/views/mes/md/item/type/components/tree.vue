@@ -66,9 +66,7 @@ async function loadTree() {
   treeData.value = handleTree(list)
 }
 
-onMounted(() => {
-  loadTree()
-})
+onMounted(loadTree)
 
 /** 清除当前选中节点高亮 */
 function clearCurrent() {

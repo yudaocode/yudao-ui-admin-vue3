@@ -141,9 +141,7 @@ function resetForm() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

@@ -71,9 +71,7 @@ async function handlePublicStatus(row: AiSkillRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

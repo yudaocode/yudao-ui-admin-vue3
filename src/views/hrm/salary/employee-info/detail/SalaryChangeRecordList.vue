@@ -162,9 +162,7 @@ async function handleDelete(recordId?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 
 defineExpose({ getList }) // 提供 getList 方法，用于刷新列表
 </script>

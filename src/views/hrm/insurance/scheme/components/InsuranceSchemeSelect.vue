@@ -74,7 +74,5 @@ async function getSchemeList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getSchemeList()
-})
+onMounted(getSchemeList)
 </script>

@@ -317,9 +317,7 @@ function handleSelectionChange(rows: FmsVoucherRespVO[]) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  init()
-})
+onMounted(init)
 </script>
 
 <template>

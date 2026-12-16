@@ -99,7 +99,5 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  getTemplateList()
-})
+onMounted(getTemplateList)
 </script>

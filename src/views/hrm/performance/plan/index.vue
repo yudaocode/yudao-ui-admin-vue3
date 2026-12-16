@@ -363,7 +363,5 @@ async function handleDelete(plan: HrmPerformancePlanRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  refresh()
-})
+onMounted(refresh)
 </script>

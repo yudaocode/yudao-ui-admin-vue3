@@ -74,7 +74,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => loadSelectableList())
+onMounted(loadSelectableList)
 </script>
 
 <template>

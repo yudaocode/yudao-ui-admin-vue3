@@ -121,9 +121,7 @@ function openMarket() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 
 /** 卸载 */
 onBeforeUnmount(() => {

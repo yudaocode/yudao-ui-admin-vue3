@@ -270,7 +270,7 @@ watch(
   () => setDefaultSelectedComponent()
 )
 
-onMounted(() => setDefaultSelectedComponent())
+onMounted(setDefaultSelectedComponent)
 </script>
 
 <template>

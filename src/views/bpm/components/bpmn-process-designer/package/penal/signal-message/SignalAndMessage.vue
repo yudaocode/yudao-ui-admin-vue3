@@ -262,7 +262,5 @@ const saveChanges = () => {
   }
 }
 
-onMounted(() => {
-  initDataList()
-})
+onMounted(initDataList)
 </script>

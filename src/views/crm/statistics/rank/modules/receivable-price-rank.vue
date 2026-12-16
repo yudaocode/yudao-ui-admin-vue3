@@ -81,9 +81,7 @@ async function loadData() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 
 defineExpose({ loadData })
 </script>

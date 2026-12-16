@@ -111,7 +111,5 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  getChannelList()
-})
+onMounted(getChannelList)
 </script>

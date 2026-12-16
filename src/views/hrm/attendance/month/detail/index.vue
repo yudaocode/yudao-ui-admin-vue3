@@ -274,7 +274,5 @@ function getAttendanceResultType(result?: string): 'success' | 'warning' | 'dang
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>

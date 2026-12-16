@@ -86,9 +86,7 @@ function handleDetail(row: ReportRow) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getWorkLogReport()
-})
+onMounted(getWorkLogReport)
 
 defineExpose({ refresh: getWorkLogReport })
 </script>

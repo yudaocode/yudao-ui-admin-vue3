@@ -315,7 +315,5 @@ function openProcess(row: OaTravelReimbursementRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

@@ -47,7 +47,5 @@ async function getStorage() {
 defineExpose({ getStorage }) // 文件发生变化时，由列表刷新概览
 
 /** 初始化 */
-onMounted(() => {
-  getStorage()
-})
+onMounted(getStorage)
 </script>

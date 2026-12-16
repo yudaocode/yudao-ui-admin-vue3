@@ -81,9 +81,7 @@ async function loadMemberRegisterCountList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberRegisterCountList()
-})
+onMounted(loadMemberRegisterCountList)
 </script>
 
 <template>

@@ -59,9 +59,7 @@ watch(accountSetId, handleRefresh)
 // TODO DONE @AI：取数报表类型接入 fms_finance_indicator_type 数据字典，统一列表名称和颜色。
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

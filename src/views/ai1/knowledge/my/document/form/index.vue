@@ -115,9 +115,7 @@ function handleBack() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await initData()
-})
+onMounted(initData)
 
 /** 添加组件卸载前的清理代码 */
 onBeforeUnmount(() => {

@@ -231,9 +231,7 @@ async function resetForm() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadSeckillConfigList()
-})
+onMounted(loadSeckillConfigList)
 
 defineExpose({ open })
 </script>

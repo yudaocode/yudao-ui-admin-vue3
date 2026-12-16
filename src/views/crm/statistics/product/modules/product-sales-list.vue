@@ -215,9 +215,7 @@ function getCellClassName({ row, columnIndex }: { row: ProductSalesRow; columnIn
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 
 defineExpose({ loadData })
 </script>

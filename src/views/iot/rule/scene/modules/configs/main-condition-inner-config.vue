@@ -187,9 +187,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  ensureDeviceStatusDefaults()
-})
+onMounted(ensureDeviceStatusDefaults)
 
 defineExpose({ validate, clearValidate })
 </script>

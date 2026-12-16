@@ -288,7 +288,5 @@ function openStatisticsDetail(user: OaWorkReportUserStatisticsVO, tab: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getStatistics()
-})
+onMounted(getStatistics)
 </script>

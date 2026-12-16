@@ -95,9 +95,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(async () => {
-  await loadList()
-})
+onMounted(loadList)
 </script>
 
 <template>

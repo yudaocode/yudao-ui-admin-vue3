@@ -341,9 +341,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(async () => {
-  await initData()
-})
+onMounted(initData)
 
 /** 卸载 */
 onBeforeUnmount(() => {

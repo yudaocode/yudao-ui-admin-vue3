@@ -90,9 +90,7 @@ async function openRun(row: { id: number; name: string }) {
 }
 
 /** 初始化 **/
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

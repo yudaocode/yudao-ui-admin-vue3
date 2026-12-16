@@ -129,9 +129,7 @@ async function handleUnbindBatch() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadSubDeviceList()
-})
+onMounted(loadSubDeviceList)
 </script>
 
 <template>

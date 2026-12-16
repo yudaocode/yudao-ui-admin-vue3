@@ -247,7 +247,5 @@ function getOverviewTextClass(value?: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

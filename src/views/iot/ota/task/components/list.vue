@@ -84,9 +84,7 @@ async function refresh() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getTaskList()
-})
+onMounted(getTaskList)
 </script>
 
 <template>

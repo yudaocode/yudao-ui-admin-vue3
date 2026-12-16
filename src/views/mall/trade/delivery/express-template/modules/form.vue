@@ -206,9 +206,7 @@ function deleteFreeArea(index: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initData()
-})
+onMounted(initData)
 
 defineExpose({ open })
 </script>

@@ -220,9 +220,7 @@ function handleDeleted(id: number) {
   }
 }
 
-onMounted(() => {
-  getModelList()
-})
+onMounted(getModelList)
 onBeforeUnmount(() => {
   revokeObjectUrl()
 })

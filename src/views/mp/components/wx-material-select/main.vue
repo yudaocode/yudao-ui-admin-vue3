@@ -102,9 +102,7 @@ async function getDraftPageFun() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getPage()
-})
+onMounted(getPage)
 </script>
 
 <template>

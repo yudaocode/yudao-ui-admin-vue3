@@ -56,7 +56,5 @@ async function getSalaryInfo() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getSalaryInfo()
-})
+onMounted(getSalaryInfo)
 </script>

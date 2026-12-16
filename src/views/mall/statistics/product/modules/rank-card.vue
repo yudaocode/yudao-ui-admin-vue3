@@ -49,9 +49,7 @@ function formatConvertRate(row: ProductStatisticsRespVO) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getSpuList()
-})
+onMounted(getSpuList)
 </script>
 
 <template>

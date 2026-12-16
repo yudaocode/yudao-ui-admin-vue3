@@ -79,9 +79,7 @@ async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

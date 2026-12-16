@@ -58,9 +58,7 @@ async function handleDelete(row: FmsCurrencyRespVO) {
 watch(accountSetId, () => handleRefresh())
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

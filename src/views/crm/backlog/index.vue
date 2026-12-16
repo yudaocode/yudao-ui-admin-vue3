@@ -98,9 +98,7 @@ onActivated(async () => {
 })
 
 /** 初始化 */
-onMounted(async () => {
-  getCount()
-})
+onMounted(getCount)
 </script>
 
 <template>

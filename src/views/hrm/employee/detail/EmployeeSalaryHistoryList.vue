@@ -123,7 +123,5 @@ function openDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

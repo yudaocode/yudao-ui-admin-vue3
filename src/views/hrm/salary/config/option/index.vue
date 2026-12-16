@@ -275,7 +275,5 @@ async function handleDelete(option: HrmSalaryOptionRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

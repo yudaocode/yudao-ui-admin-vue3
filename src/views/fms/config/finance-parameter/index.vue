@@ -167,9 +167,7 @@ function createEmptyFormData(): FinanceParameterFormData {
 watch(accountSetId, () => getParameterData())
 
 /** 初始化 */
-onMounted(() => {
-  getParameterData()
-})
+onMounted(getParameterData)
 </script>
 
 <template>

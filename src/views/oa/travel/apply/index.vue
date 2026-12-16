@@ -309,7 +309,5 @@ function openProcess(row: OaTravelApplyRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

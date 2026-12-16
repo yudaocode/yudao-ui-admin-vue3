@@ -39,9 +39,7 @@ async function getStats() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getStats()
-})
+onMounted(getStats)
 </script>
 
 <template>

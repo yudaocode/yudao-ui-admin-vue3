@@ -165,9 +165,7 @@ function calculateProportion(sourceList: CrmStatisticCustomerIndustryRespVO[]) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 
 defineExpose({ loadData })
 </script>

@@ -147,9 +147,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getTradeStatisticsSummary()
-})
+onMounted(getTradeStatisticsSummary)
 </script>
 
 <template>

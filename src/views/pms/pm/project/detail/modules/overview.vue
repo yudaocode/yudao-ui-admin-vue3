@@ -137,9 +137,7 @@ function handleIterationDetail(iteration: PmsIterationRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOverview()
-})
+onMounted(loadOverview)
 </script>
 
 <template>

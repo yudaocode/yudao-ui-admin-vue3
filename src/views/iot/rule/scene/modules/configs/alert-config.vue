@@ -64,9 +64,7 @@ function clearValidate() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadAlertConfigs()
-})
+onMounted(loadAlertConfigs)
 
 defineExpose({ validate, clearValidate })
 </script>

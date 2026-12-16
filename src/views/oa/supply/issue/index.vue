@@ -211,7 +211,5 @@ function openReturnForm(row: OaSupplyIssueRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

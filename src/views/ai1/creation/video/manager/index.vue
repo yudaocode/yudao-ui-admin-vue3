@@ -65,9 +65,7 @@ async function handlePublicStatus(row: AiVideoRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

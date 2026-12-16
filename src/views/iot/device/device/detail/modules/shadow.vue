@@ -208,9 +208,7 @@ function formatTime(epochSecond?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadShadow()
-})
+onMounted(loadShadow)
 </script>
 
 <template>

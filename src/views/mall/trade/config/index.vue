@@ -92,9 +92,7 @@ async function loadConfig() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadConfig()
-})
+onMounted(loadConfig)
 </script>
 
 <template>

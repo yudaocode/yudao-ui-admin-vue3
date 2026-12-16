@@ -24,9 +24,7 @@ async function getDocument() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDocument()
-})
+onMounted(getDocument)
 </script>
 
 <template>

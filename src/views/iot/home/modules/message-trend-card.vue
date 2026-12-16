@@ -172,9 +172,7 @@ function initChart() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  fetchMessageData()
-})
+onMounted(fetchMessageData)
 </script>
 
 <template>

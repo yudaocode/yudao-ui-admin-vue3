@@ -163,9 +163,7 @@ watch(
   { deep: true }
 )
 
-onMounted(() => {
-  setOptionsData()
-})
+onMounted(setOptionsData)
 
 /** 卸载 */
 onBeforeUnmount(() => {

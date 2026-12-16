@@ -248,7 +248,5 @@ function handleProcessDetail(id: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

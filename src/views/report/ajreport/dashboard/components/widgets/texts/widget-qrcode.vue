@@ -80,9 +80,7 @@ const setOptionsData = () => {
 /** 只在数据配置变化时重新取数：设计器里拖动、缩放（坐标变化）不重复请求 */
 watch(optionsData, () => setOptionsData(), { deep: true })
 
-onMounted(() => {
-  setOptionsData()
-})
+onMounted(setOptionsData)
 </script>
 
 <template>

@@ -210,9 +210,7 @@ function convertListData() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadData()
-})
+onMounted(loadData)
 
 defineExpose({ loadData })
 </script>

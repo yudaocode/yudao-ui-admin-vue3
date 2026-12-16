@@ -49,9 +49,7 @@ async function getKnowledgeLibraryList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getKnowledgeLibraryList()
-})
+onMounted(getKnowledgeLibraryList)
 </script>
 
 <template>

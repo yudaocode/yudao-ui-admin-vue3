@@ -86,9 +86,7 @@ async function handleVisibleChange(row: ProductCommentRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

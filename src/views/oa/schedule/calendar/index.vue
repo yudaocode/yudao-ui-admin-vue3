@@ -310,9 +310,7 @@ function openForm(type: string, id?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getCalendarList()
-})
+onMounted(getCalendarList)
 </script>
 
 <style scoped>

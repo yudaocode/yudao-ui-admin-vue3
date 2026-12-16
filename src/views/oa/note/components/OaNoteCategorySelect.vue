@@ -58,7 +58,5 @@ async function getCategoryList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getCategoryList()
-})
+onMounted(getCategoryList)
 </script>

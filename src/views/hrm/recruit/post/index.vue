@@ -345,7 +345,5 @@ async function handleStatus(row: HrmRecruitPostRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  refreshList()
-})
+onMounted(refreshList)
 </script>

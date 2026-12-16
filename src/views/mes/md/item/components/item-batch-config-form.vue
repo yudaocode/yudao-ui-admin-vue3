@@ -83,7 +83,7 @@ async function handleSave() {
   }
 }
 
-onMounted(() => loadData())
+onMounted(loadData)
 </script>
 
 <template>

@@ -74,7 +74,5 @@ async function submitForm() {
 defineExpose({ submitForm }) // 提供 submitForm 方法，用于保存字段配置
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

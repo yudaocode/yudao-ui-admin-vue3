@@ -79,7 +79,5 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getSalaryCard()
-})
+onMounted(getSalaryCard)
 </script>

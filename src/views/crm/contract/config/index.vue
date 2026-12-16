@@ -67,9 +67,7 @@ function handleNotifyEnabledChange() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getConfig()
-})
+onMounted(getConfig)
 </script>
 
 <template>

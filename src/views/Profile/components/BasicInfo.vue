@@ -116,7 +116,5 @@ const init = async () => {
   return res
 }
 
-onMounted(async () => {
-  await init()
-})
+onMounted(init)
 </script>

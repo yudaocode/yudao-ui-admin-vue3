@@ -26,9 +26,7 @@ const queryArticleList = async (title?: string) => {
 }
 
 // 初始化
-onMounted(() => {
-  queryArticleList()
-})
+onMounted(queryArticleList)
 </script>
 
 <template>

@@ -129,9 +129,7 @@ async function handleBrokerageEnabledChange(row: BrokerageUserRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

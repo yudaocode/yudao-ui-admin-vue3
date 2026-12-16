@@ -312,7 +312,5 @@ function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

@@ -48,9 +48,7 @@ function onChanged(id?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleQuery()
-})
+onMounted(handleQuery)
 </script>
 
 <template>

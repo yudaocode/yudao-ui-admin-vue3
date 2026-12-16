@@ -79,9 +79,7 @@ defineExpose({
   refresh: getUserInfo
 })
 
-onMounted(async () => {
-  await getUserInfo()
-})
+onMounted(getUserInfo)
 </script>
 
 <style scoped>

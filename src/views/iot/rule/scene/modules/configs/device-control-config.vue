@@ -272,9 +272,7 @@ function clearValidate() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initializeComponent()
-})
+onMounted(initializeComponent)
 
 /** 初始化后产品或服务变化时重新加载物模型 */
 watch(

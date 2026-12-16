@@ -112,9 +112,7 @@ function getSummaries({ columns, data }: { columns: any[]; data: any[] }) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 
 defineExpose({ loadData })
 </script>

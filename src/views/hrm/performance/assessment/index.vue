@@ -161,7 +161,5 @@ async function handleDelete(employeeIds: number[]) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

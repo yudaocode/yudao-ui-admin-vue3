@@ -70,9 +70,7 @@ async function handlePublicStatus(row: AiMcpRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

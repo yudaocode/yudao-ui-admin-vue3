@@ -658,7 +658,5 @@ function createDefaultHandlerStage(): PerformanceHandlerStageVO {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initForm()
-})
+onMounted(initForm)
 </script>

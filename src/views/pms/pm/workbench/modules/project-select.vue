@@ -29,9 +29,7 @@ async function getProjectList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getProjectList()
-})
+onMounted(getProjectList)
 </script>
 
 <template>

@@ -81,7 +81,5 @@ async function handleSuccess() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>

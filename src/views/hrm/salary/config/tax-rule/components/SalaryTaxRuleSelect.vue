@@ -76,7 +76,5 @@ async function getTaxRuleList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getTaxRuleList()
-})
+onMounted(getTaxRuleList)
 </script>

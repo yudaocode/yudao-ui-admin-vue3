@@ -416,9 +416,7 @@ watch([() => route.params.folderId, () => route.params.documentId], () => {
 })
 
 /** 初始化 */
-onMounted(() => {
-  getPageData()
-})
+onMounted(getPageData)
 </script>
 
 <template>

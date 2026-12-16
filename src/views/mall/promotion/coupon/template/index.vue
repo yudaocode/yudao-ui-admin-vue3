@@ -102,9 +102,7 @@ async function handleStatusChange(row: any) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

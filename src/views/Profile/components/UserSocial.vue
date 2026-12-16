@@ -99,9 +99,7 @@ const unbind = async (row) => {
   message.success('解绑成功')
 }
 
-onMounted(async () => {
-  await initSocial()
-})
+onMounted(initSocial)
 
 watch(
   () => route,

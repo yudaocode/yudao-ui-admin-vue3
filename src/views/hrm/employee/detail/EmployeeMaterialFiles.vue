@@ -104,9 +104,7 @@ async function saveFiles() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getFileList()
-})
+onMounted(getFileList)
 </script>
 
 <style scoped>

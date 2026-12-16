@@ -107,9 +107,7 @@ watch(
   { deep: true }
 )
 
-onMounted(() => {
-  setOptionsData()
-})
+onMounted(setOptionsData)
 </script>
 
 <template>

@@ -195,9 +195,7 @@ function handleBack() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await initData()
-})
+onMounted(initData)
 </script>
 
 <template>

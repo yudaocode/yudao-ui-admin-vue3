@@ -70,7 +70,5 @@ function openForm() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getInsuranceInfo()
-})
+onMounted(getInsuranceInfo)
 </script>

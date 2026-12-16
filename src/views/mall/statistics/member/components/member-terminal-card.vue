@@ -60,9 +60,7 @@ async function loadMemberTerminalStatisticsList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberTerminalStatisticsList()
-})
+onMounted(loadMemberTerminalStatisticsList)
 </script>
 
 <template>
