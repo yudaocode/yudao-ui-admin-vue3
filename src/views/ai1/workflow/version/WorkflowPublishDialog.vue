@@ -45,7 +45,7 @@
           … 其余 {{ errors.length - ERROR_DISPLAY_LIMIT }} 处请在画布里点「校验」查看
         </div>
       </el-alert>
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top">
+      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
         <el-form-item label="发布说明" prop="remark">
           <el-input
             v-model="formData.remark"
