@@ -135,13 +135,13 @@ watch(
 )
 
 /** 把当前数据集写进左栏字段树（不进撤销栈） */
-const applyDatasets = async () => {
+async function applyDatasets() {
   if (!handle) return
   await handle.setDatasets(hostDatasets())
 }
 
 /** 返回：有上一页时后退，否则回到数据报表列表 */
-const goBack = () => {
+function goBack() {
   if (window.history.length > 1) {
     router.back()
   } else {
@@ -150,7 +150,7 @@ const goBack = () => {
 }
 
 /** 预览：新窗口打开查看器（服务端按库里保存的内容取数，未保存的修改不在预览里） */
-const preview = () => {
+function preview() {
   const routeUrl = router.resolve({
     path: getReportPagePath(AJ_REPORT_TYPE.PDF, 'viewer'),
     query: { reportCode }
@@ -161,7 +161,7 @@ const preview = () => {
 // ========== 工作台挂载 ==========
 
 /** 销毁当前工作台实例并移除挂载节点 */
-const destroyHandle = () => {
+function destroyHandle() {
   const current = handle
   handle = null
   if (current) {
@@ -176,7 +176,7 @@ const destroyHandle = () => {
 }
 
 /** 挂载工作台；返回是否成功 */
-const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
+async function mountWorkbench(snapshot: AjPdfSnapshot | null) {
   mountAbort?.abort()
   const signal = (mountAbort = new AbortController()).signal
   destroyHandle()
@@ -239,7 +239,7 @@ const mountWorkbench = async (snapshot: AjPdfSnapshot | null) => {
 // ========== 加载 ==========
 
 /** 加载已保存的设计：先加回已引用且仍开启的数据集（字段树随快照注入），再挂载工作台 */
-const design = async () => {
+async function design() {
   if (!reportCode) {
     message.error('缺少报表编码 reportCode')
     return
@@ -296,7 +296,7 @@ const design = async () => {
 }
 
 /** 解析库里保存的查询参数；不是 JSON 对象时按空处理 */
-const parseSetParam = (setParam?: string) => {
+function parseSetParam(setParam?: string) {
   try {
     const value = setParam ? JSON.parse(setParam) : {}
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -306,7 +306,7 @@ const parseSetParam = (setParam?: string) => {
 }
 
 /** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
-const addUnavailableDataSet = (code: string) => {
+function addUnavailableDataSet(code: string) {
   if (dataSet.value.some((item) => item.code === code)) return
   dataSet.value.push({ code, name: code, type: '', unavailable: true })
 }
@@ -314,7 +314,7 @@ const addUnavailableDataSet = (code: string) => {
 // ========== 导入 PDF（同 Word） ==========
 
 /** 打开导入弹窗：按资源包清单决定是否提供浏览器处理，每次默认服务端 */
-const openImport = async () => {
+async function openImport() {
   // 浏览器处理：宿主开放且清单声明支持、工作台已加载时才出现
   const capabilities = await getPdfIoCapabilities(UNIVER_PDF_WORKBENCH_ENTRY)
   ioCapabilities.value = {
@@ -326,7 +326,7 @@ const openImport = async () => {
 }
 
 /** 用导入的快照替换工作台内容；失败时尽量还原替换前的内容再抛出，不留下半个模板 */
-const replaceSnapshot = async (next: AjPdfSnapshot) => {
+async function replaceSnapshot(next: AjPdfSnapshot) {
   const current = handle!
   const previous = current.getSnapshot()
   try {
@@ -342,7 +342,7 @@ const replaceSnapshot = async (next: AjPdfSnapshot) => {
 }
 
 /** 关闭导入弹窗并打开文件选择框 */
-const chooseImportFile = () => {
+function chooseImportFile() {
   importVisible.value = false
   fileInputRef.value?.click()
 }
@@ -351,7 +351,7 @@ const chooseImportFile = () => {
  * 导入 PDF：两种方式都得到同形的干净快照（只有底图、页数与页尺寸，替换整个模板），载入工作台并列出提示；
  * 用户点保存才写库。已加入的数据集保持不变，导入后左栏字段树照常可用。失败时明确提示、导入前的模板不变，不换另一种方式
  */
-const uploadPdf = async (evt: Event) => {
+async function uploadPdf(evt: Event) {
   const input = evt.target as HTMLInputElement
   const file = input.files?.[0]
   // 清空 input，同一个文件可以再次选择
@@ -435,7 +435,7 @@ const uploadPdf = async (evt: Event) => {
 // ========== 数据集（同 Word） ==========
 
 /** 加载可选的数据集 */
-const loadDataSetOptions = async () => {
+async function loadDataSetOptions() {
   try {
     dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
@@ -444,7 +444,7 @@ const loadDataSetOptions = async () => {
 }
 
 /** 加入弹窗里勾选的数据集 */
-const addSelectedDataSets = async () => {
+async function addSelectedDataSets() {
   dataSetVisible.value = false
   for (const item of dataSetSelection.value) {
     const data = await fetchDataSet(item.code)
@@ -453,7 +453,7 @@ const addSelectedDataSets = async () => {
 }
 
 /** 取数据集的字段与参数；请求期间计入 pendingDataSets（不允许保存），失败时为 null */
-const fetchDataSet = async (setCode: string) => {
+async function fetchDataSet(setCode: string) {
   pendingDataSets.value++
   try {
     return (await getDataSetByCode(setCode)) || null
@@ -465,13 +465,13 @@ const fetchDataSet = async (setCode: string) => {
 }
 
 /** 加入取到的数据集；已加入的不重复加 */
-const pushDataSet = (data: AjDataSetCodeRespVO) => {
+function pushDataSet(data: AjDataSetCodeRespVO) {
   if (dataSet.value.some((item) => item.code === data.code)) return
   dataSet.value.push(data)
 }
 
 /** 移除已加入的数据集：先确认（同 Word） */
-const confirmRemoveDataSet = async (target: BoundDataSet) => {
+async function confirmRemoveDataSet(target: BoundDataSet) {
   try {
     await message.confirm('确定删除' + target.name + '吗？')
   } catch {
@@ -483,7 +483,7 @@ const confirmRemoveDataSet = async (target: BoundDataSet) => {
 // ========== 保存 ==========
 
 /** 保存：提交快照（去掉宿主注入的字段树），连同数据集编码、参数默认值、报表编号和版本号 */
-const save = async () => {
+async function save() {
   if (!reportCode || !reportId || pdfVersion == null || !loaded.value || !handle) {
     message.error('文档没有加载成功，不能保存')
     return

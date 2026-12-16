@@ -14,7 +14,7 @@ const formData = useVModel(props, 'modelValue', emit)
 
 // 选中的热区
 const selectedHotAreaIndex = ref(-1)
-const handleHotAreaSelected = (_: any, index: number) => {
+function handleHotAreaSelected(_: any, index: number) {
   selectedHotAreaIndex.value = index
 }
 </script>

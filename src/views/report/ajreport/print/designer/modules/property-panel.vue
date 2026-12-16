@@ -93,7 +93,7 @@ const groups = computed(() => {
 const emitOption = (key: string, value: any) => emit('option', key, value)
 
 /** 修改图片地址：不安全的地址提示并忽略 */
-const handleImageSrc = (value: string) => {
+function handleImageSrc(value: string) {
   if (!isSafeImageSrc(value)) {
     message.warning('图片地址只允许本站路径、http(s) 或栅格图片 data URL')
     return
@@ -117,13 +117,13 @@ const paperPresetKey = computed(
 )
 
 /** 选择常用纸张：写回宽高 */
-const handlePaperPreset = (key: string) => {
+function handlePaperPreset(key: string) {
   const preset = PRINT_PAPER_PRESETS.find((item) => item.key === key)
   if (preset) emit('panel', { width: preset.width, height: preset.height })
 }
 
 /** 修改页码格式：只允许文字与页码占位符，清空时回到默认格式 */
-const handlePaperNumberFormat = (value: string) => {
+function handlePaperNumberFormat(value: string) {
   if (value && !isSafePaperNumberFormat(value)) {
     message.warning('页码格式只允许文字与 ${paperNo}、${paperCount} 占位符')
     return
@@ -133,7 +133,7 @@ const handlePaperNumberFormat = (value: string) => {
 
 const watermark = computed<Record<string, any>>(() => props.panelOptions.watermarkOptions || {})
 /** 修改水印：去掉未设置的项；没有水印文字时整体移除水印 */
-const setWatermark = (patch: Record<string, any>) => {
+function setWatermark(patch: Record<string, any>) {
   const next = { ...watermark.value, ...patch }
   Object.keys(next).forEach((key) => next[key] === undefined && delete next[key])
   emit('panel', { watermarkOptions: next.content ? next : undefined })
@@ -141,7 +141,7 @@ const setWatermark = (patch: Record<string, any>) => {
 
 const layout = computed<Record<string, any>>(() => props.panelOptions.panelLayoutOptions || {})
 /** 修改面板排列：与已有排列项合并 */
-const setLayout = (patch: Record<string, any>) => {
+function setLayout(patch: Record<string, any>) {
   emit('panel', { panelLayoutOptions: { ...layout.value, ...patch } })
 }
 </script>

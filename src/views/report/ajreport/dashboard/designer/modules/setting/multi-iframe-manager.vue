@@ -22,13 +22,13 @@ const iframeForm = ref({
 const dialogVisible = ref(false)
 
 /** 回传修改后的数组 */
-const emitFormData = () => {
+function emitFormData() {
   emit('update:formData', props.formData)
   emit('change', props.formData)
 }
 
 /** 重置表单 */
-const resetForm = () => {
+function resetForm() {
   iframeForm.value = {
     name: '',
     url: ''
@@ -36,20 +36,20 @@ const resetForm = () => {
 }
 
 /** 弹出框关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false
   resetForm()
 }
 
 /** 新增按钮 */
-const handleAddClick = () => {
+function handleAddClick() {
   resetForm()
   isAddFlag.value = true
   dialogVisible.value = true
 }
 
 /** 修改按钮 */
-const handleEditorClick = (index, row) => {
+function handleEditorClick(index, row) {
   isAddFlag.value = false
   iframeForm.value = JSON.parse(JSON.stringify(row))
   dialogVisible.value = true
@@ -57,7 +57,7 @@ const handleEditorClick = (index, row) => {
 }
 
 /** 移除地址 */
-const handleRemove = async (index) => {
+async function handleRemove(index) {
   try {
     await message.confirm('确定要删除该地址吗?', '提示')
   } catch {
@@ -69,7 +69,7 @@ const handleRemove = async (index) => {
 }
 
 /** 确定 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   if (!iframeForm.value.url) {
     message.error('请输入iframe地址')
     return

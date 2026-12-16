@@ -36,7 +36,7 @@ const taskListener = ref([
   }
 ])
 
-const validate = async () => {
+async function validate() {
   if (!listenerFormRef) return false
   return await listenerFormRef.value.validate()
 }

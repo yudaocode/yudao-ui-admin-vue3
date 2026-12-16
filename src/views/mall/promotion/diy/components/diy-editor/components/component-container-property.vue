@@ -82,7 +82,7 @@ const treeData = [
   }
 ]
 
-const handleSliderChange = (prop: string) => {
+function handleSliderChange(prop: string) {
   switch (prop) {
     case 'margin':
       formData.value.marginTop = formData.value.margin

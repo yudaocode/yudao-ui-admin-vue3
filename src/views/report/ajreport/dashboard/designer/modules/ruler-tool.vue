@@ -121,20 +121,20 @@ watch(
   { immediate: true }
 )
 
-const init = () => {
+function init() {
   box()
   scaleCalc()
   renderScale()
 }
 
-const windowResize = () => {
+function windowResize() {
   xScale = []
   yScale = []
   init()
 }
 
 /** 把刻度数字写进上、左标尺（innerHTML：外部也会重写这两个节点） */
-const renderScale = () => {
+function renderScale() {
   const h = horizontalRulerRef.value
   const v = verticalRulerRef.value
   if (h) {
@@ -149,16 +149,16 @@ const renderScale = () => {
   }
 }
 
-const getLineStyle = ({ type, top, left }: { type: string; top?: number; left?: number }) => {
+function getLineStyle({ type, top, left }: { type: string; top?: number; left?: number }) {
   return type === 'h' ? { top: top + 'px' } : { left: left + 'px' }
 }
 
-const handleDragLine = ({ type, id }) => {
+function handleDragLine({ type, id }) {
   return type === 'h' ? dragHorizontalLine(id) : dragVerticalLine(id)
 }
 
 /** 获取窗口宽与高 */
-const box = () => {
+function box() {
   if (props.isScaleRevise) {
     // 根据内容部分进行刻度修正
     const content = contentRef.value!
@@ -178,7 +178,7 @@ const box = () => {
   setSpacing()
 }
 
-const setSpacing = () => {
+function setSpacing() {
   const h = horizontalRulerRef.value
   const v = verticalRulerRef.value
   if (!h || !v) return
@@ -187,13 +187,13 @@ const setSpacing = () => {
 }
 
 /** 计算刻度 */
-const scaleCalc = () => {
+function scaleCalc() {
   getCalc(xScale, windowWidth.value)
   getCalc(yScale, windowHeight.value)
 }
 
 /** 获取刻度方法 */
-const getCalc = (array, length) => {
+function getCalc(array, length) {
   for (let i = 0; i < (length * props.stepLength) / 50; i += props.stepLength) {
     if (i % props.stepLength === 0) {
       array.push({ id: i })
@@ -202,7 +202,7 @@ const getCalc = (array, length) => {
 }
 
 /** 获取矫正刻度方法 */
-const getCalcRevise = (array, length) => {
+function getCalcRevise(array, length) {
   for (let i = 0; i < length; i += 1) {
     if (i % props.stepLength === 0 && i + props.stepLength <= length) {
       array.push({ id: i })
@@ -211,13 +211,13 @@ const getCalcRevise = (array, length) => {
 }
 
 /** 生成一个参考线 */
-const newLine = (val) => {
+function newLine(val) {
   isDrag.value = true
   dragFlag = val
 }
 
 /** 虚线移动 */
-const dottedLineMove = (event: MouseEvent) => {
+function dottedLineMove(event: MouseEvent) {
   if (!isDrag.value) return
   setSpacing()
   switch (dragFlag) {
@@ -235,7 +235,7 @@ const dottedLineMove = (event: MouseEvent) => {
 }
 
 /** 虚线松开 */
-const dottedLineUp = (event: MouseEvent) => {
+function dottedLineUp(event: MouseEvent) {
   setSpacing()
   if (isDrag.value) {
     isDrag.value = false
@@ -271,7 +271,7 @@ const dottedLineUp = (event: MouseEvent) => {
 }
 
 /** 拖动已有的线：拖回标尺区域则移到不可见位置（等于删除），否则更新位置 */
-const dragCalc = (list, page, spacing, ruler, type) => {
+function dragCalc(list, page, spacing, ruler, type) {
   let index
   lineList.value.forEach((item, i) => {
     if (item.id === dragLineId) {
@@ -293,24 +293,24 @@ const dragCalc = (list, page, spacing, ruler, type) => {
 }
 
 /** 水平标尺处按下鼠标 */
-const horizontalDragRuler = () => {
+function horizontalDragRuler() {
   newLine('x')
 }
 
 /** 垂直标尺处按下鼠标 */
-const verticalDragRuler = () => {
+function verticalDragRuler() {
   newLine('y')
 }
 
 /** 水平线处按下鼠标 */
-const dragHorizontalLine = (id) => {
+function dragHorizontalLine(id) {
   isDrag.value = true
   dragFlag = 'h'
   dragLineId = id
 }
 
 /** 垂直线处按下鼠标 */
-const dragVerticalLine = (id) => {
+function dragVerticalLine(id) {
   isDrag.value = true
   dragFlag = 'v'
   dragLineId = id
@@ -320,7 +320,7 @@ const dragVerticalLine = (id) => {
  * 键盘事件：R 键显示、隐藏标尺（在输入框里打字、输入法组字、带修饰键时不触发）。
  * 选中组件后焦点在它的隐藏输入框上（方向键微调用），按画布处理，R 照常生效（判断见 utils/shortcuts.ts）
  */
-const keyboard = (event: KeyboardEvent) => {
+function keyboard(event: KeyboardEvent) {
   if (!props.isHotKey) return
   if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
   if (isTextEditingTarget(event.target)) return

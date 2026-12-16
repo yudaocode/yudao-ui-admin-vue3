@@ -58,7 +58,7 @@ function setFormData(paramConfig) {
 const isMissing = (value) => value === null || value === undefined || value === ''
 
 /** 点击：参数都填了才向联动目标发送整个表单 */
-const click = () => {
+function click() {
   if (Object.keys(formData).some((key) => isMissing(formData[key]))) {
     message.error('请填写所有必填字段')
     return

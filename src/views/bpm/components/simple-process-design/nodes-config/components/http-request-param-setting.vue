@@ -30,13 +30,13 @@ const props = defineProps({
 const formFieldOptions = useFormFieldsAndStartUser()
 
 /** 监听类型变化，清空值 */
-const handleTypeChange = (item: HttpRequestParam) => {
+function handleTypeChange(item: HttpRequestParam) {
   // 当类型改变时，清空值
   item.value = ''
 }
 
 /** 添加请求配置项 */
-const addHttpRequestParam = (arr: HttpRequestParam[]) => {
+function addHttpRequestParam(arr: HttpRequestParam[]) {
   arr.push({
     key: '',
     type: BpmHttpRequestParamTypeEnum.FIXED_VALUE,
@@ -45,7 +45,7 @@ const addHttpRequestParam = (arr: HttpRequestParam[]) => {
 }
 
 /** 删除请求配置项 */
-const deleteHttpRequestParam = (arr: HttpRequestParam[], index: number) => {
+function deleteHttpRequestParam(arr: HttpRequestParam[], index: number) {
   arr.splice(index, 1)
 }
 </script>

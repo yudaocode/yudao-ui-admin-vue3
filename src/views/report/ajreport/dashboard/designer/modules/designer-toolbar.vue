@@ -66,7 +66,7 @@ const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE // 导出方
 const canExportWithDataSet = checkPermi(['report:aj:data-set:query']) // 完整包需要数据集查询权限
 
 /** 导入结束后清空已选文件（:limit="1"，不清空就选不了下一个） */
-const clearImportFiles = () => {
+function clearImportFiles() {
   uploadRef.value?.clearFiles()
 }
 

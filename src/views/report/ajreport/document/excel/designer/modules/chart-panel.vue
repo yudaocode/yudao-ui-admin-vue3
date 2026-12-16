@@ -81,22 +81,22 @@ const seriesNames = computed<string[]>(() => {
 })
 
 /** 改顶层设置后重新生成系列 */
-const update = (changes: Record<string, any>) => {
+function update(changes: Record<string, any>) {
   emit('change', refreshChartOptions({ ...clone(props.options), ...changes }))
 }
 
 /** 换图表类型或样式：各系列按新类型的默认样式重建 */
-const changeType = (chartAllType: string) => {
+function changeType(chartAllType: string) {
   emit('change', changeChartType(props.options, chartAllType))
 }
 
 /** 开关标题行、标题列：开时标题占第一行（列） */
-const changeTitle = (key: 'rangeRowCheck' | 'rangeColCheck', exits: boolean) => {
+function changeTitle(key: 'rangeRowCheck' | 'rangeColCheck', exits: boolean) {
   update({ [key]: { exits, range: [0, 0] } })
 }
 
 /** 把排在 position 位的系列上移或下移一位 */
-const moveSeries = (position: number, step: number) => {
+function moveSeries(position: number, step: number) {
   const count = seriesNames.value.length
   const target = position + step
   if (target < 0 || target >= count) return
@@ -111,7 +111,7 @@ const moveSeries = (position: number, step: number) => {
 }
 
 /** 改 defaultOption 里的一组设置 */
-const patch = (key: string, changes: Record<string, any>) => {
+function patch(key: string, changes: Record<string, any>) {
   const options = clone(props.options)
   options.defaultOption = options.defaultOption ?? {}
   options.defaultOption[key] = { ...(options.defaultOption[key] ?? {}), ...changes }
@@ -119,7 +119,7 @@ const patch = (key: string, changes: Record<string, any>) => {
 }
 
 /** 改一条坐标轴（xAxisDown、yAxisLeft 等）的设置 */
-const patchAxis = (key: string, changes: Record<string, any>) => {
+function patchAxis(key: string, changes: Record<string, any>) {
   const options = clone(props.options)
   options.defaultOption = options.defaultOption ?? {}
   options.defaultOption.axis = options.defaultOption.axis ?? {}
@@ -131,7 +131,7 @@ const advancedVisible = ref(false)
 const advancedText = ref('')
 
 /** 打开高级设置：把 defaultOption 格式化成 JSON 文本编辑 */
-const openAdvanced = () => {
+function openAdvanced() {
   const config = clone(props.options.defaultOption ?? {})
   // 由数据区域生成的部分不放进来
   delete config.seriesData
@@ -140,7 +140,7 @@ const openAdvanced = () => {
 }
 
 /** 应用高级设置：校验是 JSON 对象后整体替换 defaultOption，再按数据区域重新生成系列 */
-const applyAdvanced = () => {
+function applyAdvanced() {
   // 1. 解析并校验
   let config: Record<string, any>
   try {

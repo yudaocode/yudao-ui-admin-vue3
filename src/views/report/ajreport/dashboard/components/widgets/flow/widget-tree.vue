@@ -44,7 +44,7 @@ let roots: TreeNode[] = []
 const options = ref<any>({ series: [] })
 
 /** 提示：从根到当前节点的路径，有数值时带上数值 */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   const path = (params.treeAncestors || [])
     .slice(1)
     .map((item) => item.name)

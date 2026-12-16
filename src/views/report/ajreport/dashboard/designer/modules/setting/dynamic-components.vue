@@ -46,7 +46,7 @@ const setCode = computed(() => {
   return code
 }) // 当前选中数据集的编码
 
-const loadDataSet = async () => {
+async function loadDataSet() {
   try {
     dataSet.value = await getSimpleDataSetList()
   } catch {
@@ -54,7 +54,7 @@ const loadDataSet = async () => {
   }
 }
 
-const selectDataSet = async () => {
+async function selectDataSet() {
   // 宿主按 setCode 取数据集（get-by-code 只返回最少字段：参数、字段名集合）
   const owner = props.formData
   const code = setCode.value
@@ -85,13 +85,13 @@ const selectDataSet = async () => {
 }
 
 /** 用户在下拉框里换了数据集 */
-const handleDataSetChange = () => {
+function handleDataSetChange() {
   dirty.value = true
   selectDataSet()
 }
 
 /** 点「刷新」：把数据集、参数和字段用途回传 */
-const saveDataBtn = () => {
+function saveDataBtn() {
   dirty.value = false
   const contextData = {}
   for (let i = 0; i < userNameList.value.length; i++) {
@@ -121,7 +121,7 @@ const saveDataBtn = () => {
  * 字段用途下拉的显示值：只读 chartProperties 的自有键。字段名恰为 constructor 时不读到继承的函数；
  * 恰为 hasOwnProperty 时响应式代理返回的是 Vue 的方法，故读原始对象，用 in 让模板跟随该字段的增删改
  */
-const getProperty = (field: string) => {
+function getProperty(field: string) {
   const current = toRaw(chartProperties.value)
   return field in chartProperties.value && Object.prototype.hasOwnProperty.call(current, field)
     ? current[field]
@@ -134,7 +134,7 @@ const getProperty = (field: string) => {
  */
 const isSingleField = computed(() => props.chartType === 'widget-text')
 
-const selectParams = (val, key) => {
+function selectParams(val, key) {
   dirty.value = true
   if (!val) {
     delete chartProperties.value[key]
@@ -150,13 +150,13 @@ const getAlias = (field: string) =>
   fieldAliases.value.find((item) => item.field === field)?.alias || ''
 
 /** 改字段显示名：清空时去掉这条映射（按原字段名显示） */
-const setAlias = (field: string, alias: string) => {
+function setAlias(field: string, alias: string) {
   dirty.value = true
   const rest = fieldAliases.value.filter((item) => item.field !== field)
   fieldAliases.value = alias ? [...rest, { field, alias }] : rest
 }
 
-const getDictKey = () => {
+function getDictKey() {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey
 }
 
@@ -169,7 +169,7 @@ const dictOptions = computed(() => dictData[getDictKey()] || [])
  * 此时点「刷新」会把上一个组件的数据集和字段映射写进当前组件、带进取数请求。
  * 等待返回后若已选中其他组件（props.formData 换了），本次回显属于原组件，不再写面板，由新组件的回显接管
  */
-const echoDataSet = async (val) => {
+async function echoDataSet(val) {
   const code = val?.setCode
   dataSetValue.value = ''
   userNameList.value = []
@@ -197,7 +197,7 @@ const echoDataSet = async (val) => {
   }
 }
 
-const echoDynamicData = (val) => {
+function echoDynamicData(val) {
   // 旧数据、刚选数据集未点「刷新」时，contextData、chartProperties 可能不存在
   // 复制原始对象：经响应式代理读字段，字段名恰为 hasOwnProperty 时拿到的是 Vue 的方法
   const properties = cloneDeep(toRaw(val.chartProperties)) || {}
@@ -232,7 +232,7 @@ watch(
  * 有修改但「刷新」不可用时（回显中、新选数据集的参数和字段还没回填或取失败）不回传，返回 false，由保存提示并中止；
  * 没有修改、或已回传时返回 true。面板随组件重建（见设计器 dataPanelOwner），回传的修改只属于当前组件
  */
-const applyPending = (): boolean => {
+function applyPending(): boolean {
   if (!dirty.value) return true
   if (echoing.value || !setCode.value || setCode.value !== loadedSetCode.value) return false
   saveDataBtn()

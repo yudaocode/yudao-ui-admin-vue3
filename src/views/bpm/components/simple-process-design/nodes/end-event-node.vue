@@ -21,7 +21,7 @@ const processInstance = inject<Ref<any>>('processInstance', ref({}))
 const dialogVisible = ref(false) // 弹窗可见性
 const processInstanceInfos = ref<any[]>([]) // 流程的审批信息
 
-const nodeClick = () => {
+function nodeClick() {
   if (readonly) {
     if (processInstance && processInstance.value) {
       processInstanceInfos.value = [

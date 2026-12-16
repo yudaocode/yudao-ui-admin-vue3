@@ -43,7 +43,7 @@ let mountAbort: AbortController | null = null
 let releaseStyle: (() => void) | null = null // 释放工作台样式；离开页面时调用
 let unmounted = false
 
-const fail = (error: unknown) => {
+function fail(error: unknown) {
   const failure = error instanceof Error ? error : new Error(String(error))
   errorMessage.value = failure.message
   emit('error', failure)
@@ -51,7 +51,7 @@ const fail = (error: unknown) => {
 }
 
 /** 在图表容器里用 ECharts 画图（同 univer-sheet.vue，设计器里点击图表选中） */
-const renderChart = (element: HTMLElement, chart: AjExcelChart, context: { chartId: string }) => {
+function renderChart(element: HTMLElement, chart: AjExcelChart, context: { chartId: string }) {
   const instance = echarts.init(element)
   const draw = (next: AjExcelChart) => {
     try {
@@ -75,7 +75,7 @@ const renderChart = (element: HTMLElement, chart: AjExcelChart, context: { chart
   }
 }
 
-const destroy = () => {
+function destroy() {
   mountAbort?.abort()
   mountAbort = null
   const current = handle
@@ -97,7 +97,7 @@ const destroy = () => {
  * @param snapshot 工作簿快照；为空时新建空工作簿
  * @param datasets 左栏字段树
  */
-const create = async (snapshot: Record<string, any> | null, datasets: UniverWorkbenchDataset[]) => {
+async function create(snapshot: Record<string, any> | null, datasets: UniverWorkbenchDataset[]) {
   destroy()
   const signal = (mountAbort = new AbortController()).signal
   loading.value = true
@@ -145,39 +145,62 @@ const create = async (snapshot: Record<string, any> | null, datasets: UniverWork
   }
 }
 
-const requireHandle = () => {
+function requireHandle() {
   if (!handle) throw new Error('Excel 工作台尚未就绪')
   return handle
 }
 
 const getSnapshot = () => requireHandle().save()
-const endEditing = async () => {
+
+async function endEditing() {
   await handle?.endEditing()
 }
+
 const setDatasets = (datasets: UniverWorkbenchDataset[]) => handle?.setDatasets(datasets)
+
 /** 快照的合同摘要（宿主侧计算）；不传快照时取当前工作簿 */
 const summarize = (snapshot?: Record<string, any>): UniverWorkbenchContractSummary =>
   summarizeContract(snapshot ?? requireHandle().save())
+
 const getBlocked = () => handle?.getBlocked() ?? []
+
 const getActiveCell = () => handle?.getActiveCell() ?? null
+
 const setCellValue = (row: number, column: number, value: any) =>
   requireHandle().setCellValue(row, column, value)
+
 const getSelectionRange = () => handle?.getSelectionRange() ?? null
+
 const getRangeValues = (
   sheetId: string,
   range: { row: [number, number]; column: [number, number] }
 ) => requireHandle().getRangeValues(sheetId, range)
+
 const listCharts = () => handle?.listCharts() ?? []
+
 const addChart = (
   chart: AjExcelChart,
   box: { left: number; top: number; width: number; height: number }
 ) => requireHandle().addChart(chart, box)
+
 const updateChart = (id: string, chart: AjExcelChart) => requireHandle().updateChart(id, chart)
+
 const removeChart = (id: string) => requireHandle().removeChart(id)
+
 const getHandle = () => handle
+
 /** 右侧属性面板（Univer 侧栏）是否显示；未挂载时为 false */
 const isInspectorOpen = () => handle?.isInspectorOpen() ?? false
+
 const setInspectorOpen = (open: boolean) => handle?.setInspectorOpen(open)
+
+// 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放
+onBeforeUnmount(() => {
+  unmounted = true
+  destroy()
+  releaseStyle?.()
+  releaseStyle = null
+})
 
 defineExpose({
   create,
@@ -198,14 +221,6 @@ defineExpose({
   getHandle,
   isInspectorOpen,
   setInspectorOpen
-})
-
-// 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放
-onBeforeUnmount(() => {
-  unmounted = true
-  destroy()
-  releaseStyle?.()
-  releaseStyle = null
 })
 </script>
 

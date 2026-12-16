@@ -34,7 +34,7 @@ const styleColor = computed(() => ({
   right: transStyle.value.right + 'px'
 }))
 
-const formatFunction = (date: Date, fmt: string) => {
+function formatFunction(date: Date, fmt: string) {
   if (/(y+)/.test(fmt)) {
     fmt = fmt.replace(RegExp.$1, (date.getFullYear() + '').substr(4 - RegExp.$1.length))
   }
@@ -60,7 +60,7 @@ const formatFunction = (date: Date, fmt: string) => {
 
 const check = (val: number) => (val < 10 ? '0' + val : val)
 
-const formatWeek = (date: Date, fmt: string) => {
+function formatWeek(date: Date, fmt: string) {
   const year = date.getFullYear()
   const month = check(date.getMonth() + 1)
   const day = check(date.getDate())
@@ -79,7 +79,7 @@ const formatWeek = (date: Date, fmt: string) => {
   }
 }
 
-const displayTime = () => {
+function displayTime() {
   const timeFormat = transStyle.value.timeFormat
   timestr.value =
     timeFormat.indexOf('week') > -1

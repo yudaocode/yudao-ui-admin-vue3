@@ -106,7 +106,7 @@ const toWorkbenchDatasets = (): UniverWorkbenchDataset[] =>
 watch(dataSet, () => frameRef.value?.setDatasets(toWorkbenchDatasets()), { deep: true })
 
 /** 工作台挂载完成：之后才允许保存、导入 */
-const onReady = (info: { version: string }) => {
+function onReady(info: { version: string }) {
   ready.value = true
   runtimeVersion.value = info.version
   // 挂载期间（含导入后重挂载）数据集有增删时，watch 推给的是旧实例或空句柄：就绪后按最新的数据集再推一次
@@ -132,13 +132,13 @@ watch(
 )
 
 /** 工作台拦截了组件里不支持的命令：记入调试信息并提示原因 */
-const onBlocked = (info: UniverWorkbenchBlocked) => {
+function onBlocked(info: UniverWorkbenchBlocked) {
   debug.blocked.push(info)
   message.warning(info.reason)
 }
 
 /** 改用经典设计器（同一路由，带 designer=classic，整页打开以免两个表格组件同时在页面里）；保存、导入进行中不切换，同按钮 */
-const openClassic = () => {
+function openClassic() {
   if (busy.value) return
   const href = router.resolve({
     path: route.path,
@@ -148,7 +148,7 @@ const openClassic = () => {
 }
 
 /** 返回：有上一页时后退，否则回到数据报表列表 */
-const goBack = () => {
+function goBack() {
   if (window.history.length > 1) {
     router.back()
   } else {
@@ -157,7 +157,7 @@ const goBack = () => {
 }
 
 /** 创建工作台（导入 xlsx 后同样）：整个工作簿重新挂载，取消图表的选中；返回是否创建成功 */
-const createSheet = async (snapshot: Record<string, any> | null) => {
+async function createSheet(snapshot: Record<string, any> | null) {
   inspectorBeforeChart = null
   currentChart.value = null
   ready.value = false
@@ -172,7 +172,7 @@ const createSheet = async (snapshot: Record<string, any> | null) => {
 }
 
 /** 加载已保存的设计：先取数据集（字段树随工作台一起挂载），再创建工作台 */
-const design = async () => {
+async function design() {
   if (!reportCode) {
     message.error('缺少报表编码 reportCode')
     return
@@ -214,7 +214,7 @@ const design = async () => {
 }
 
 /** 解析库里保存的查询参数；不是 JSON 对象时按空处理 */
-const parseSetParam = (setParam?: string) => {
+function parseSetParam(setParam?: string) {
   try {
     const value = setParam ? JSON.parse(setParam) : {}
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -224,7 +224,7 @@ const parseSetParam = (setParam?: string) => {
 }
 
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
-const addUnavailableDataSet = (code: string) => {
+function addUnavailableDataSet(code: string) {
   if (dataSet.value.some((item) => item.code === code)) return
   dataSet.value.push({ code, name: code, type: '', unavailable: true })
 }
@@ -234,7 +234,7 @@ const addUnavailableDataSet = (code: string) => {
  * 用户点保存才写库。查看设置、已加入的数据集保持不变。正在保存、工作台未就绪时不替换；
  * 导入的工作簿挂载失败时恢复导入前的内容（含未保存的修改）
  */
-const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
+async function applyImport(snapshot: Record<string, any>): Promise<boolean> {
   if (saving.value || !ready.value) {
     message.warning('正在保存或表格还没就绪，请稍后再导入')
     return false
@@ -254,7 +254,7 @@ const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
 }
 
 /** 加载可选的数据集 */
-const loadDataSetOptions = async () => {
+async function loadDataSetOptions() {
   try {
     dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
@@ -266,7 +266,7 @@ const loadDataSetOptions = async () => {
  * 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号（同原设计器）。
  * 工作台未就绪、导入进行中（解析、挂载）不保存，同按钮；保存前检查 AJ 合同（checkContract），有问题时不保存
  */
-const save = async () => {
+async function save() {
   if (saving.value || importing.value || !ready.value) return
   if (!reportCode || !reportId || excelVersion == null) {
     message.error('表格没有加载成功，不能保存')
@@ -335,7 +335,7 @@ const save = async () => {
 }
 
 /** 找出设置了横向扩展或分组的合并动态单元格（同原设计器） */
-const findMergedLayoutCell = (snapshot: Record<string, any>): string | undefined => {
+function findMergedLayoutCell(snapshot: Record<string, any>): string | undefined {
   for (const sheetId of snapshot.sheetOrder ?? []) {
     const sheet = snapshot.sheets?.[sheetId]
     for (const merge of sheet?.mergeData ?? []) {
@@ -365,7 +365,7 @@ const readChartData = (sheetId: string, range: { row: number[]; column: number[]
   })
 
 /** 插入图表：以当前选区为数据区域，默认折线图，放在选区右侧 */
-const insertChart = () => {
+function insertChart() {
   const selection = frameRef.value?.getSelectionRange()
   if (!selection) {
     message.warning('请先在表格里选中图表的数据区域')
@@ -400,14 +400,14 @@ const insertChart = () => {
 }
 
 /** 点击表格里的图表：右侧显示它的设置 */
-const selectChart = (chartId: string) => {
+function selectChart(chartId: string) {
   const found = frameRef.value?.listCharts().find((item) => item.id === chartId)
   if (!found) return
   currentChart.value = found.chart
 }
 
 /** 图表设置有修改：写回表格里的图表 */
-const updateCurrentChart = (chartOptions: Record<string, any>) => {
+function updateCurrentChart(chartOptions: Record<string, any>) {
   if (!currentChart.value) return
   const chart = { ...currentChart.value, chartOptions }
   if (frameRef.value?.updateChart(chart.chart_id, chart)) {
@@ -416,7 +416,7 @@ const updateCurrentChart = (chartOptions: Record<string, any>) => {
 }
 
 /** 把当前选区设为当前图表的数据区域，标题行列重新识别 */
-const useSelectionAsChartRange = () => {
+function useSelectionAsChartRange() {
   const selection = frameRef.value?.getSelectionRange()
   if (!currentChart.value || !selection) {
     message.warning('请先在表格里选中数据区域')
@@ -448,7 +448,7 @@ const useSelectionAsChartRange = () => {
 }
 
 /** 删除当前选中的图表 */
-const removeCurrentChart = () => {
+function removeCurrentChart() {
   if (!currentChart.value) return
   frameRef.value?.removeChart(currentChart.value.chart_id)
   currentChart.value = null
@@ -458,7 +458,7 @@ const removeCurrentChart = () => {
  * 各图表的 chartData 按数据区域当前的单元格内容刷新（保存前调用）；
  * 显式系列（导入的跨工作表图表，见 xlsxNative.ts 的 seriesRefs）按引用从当前工作簿取，引用失效时提示并清空数据点（保留系列名），不保存旧的数据
  */
-const syncChartData = () => {
+function syncChartData() {
   let snapshot: Record<string, any> | null = null
   for (const item of frameRef.value?.listCharts() ?? []) {
     const options = item.chart.chartOptions
@@ -489,7 +489,7 @@ const syncChartData = () => {
 }
 
 /** 预览：新窗口打开查看器（服务端按库里保存的内容展开数据集，未保存的修改不在预览里） */
-const preview = () => {
+function preview() {
   const routeUrl = router.resolve({
     path: getReportPagePath(AJ_REPORT_TYPE.EXCEL, 'viewer'),
     query: { reportCode }
@@ -498,7 +498,7 @@ const preview = () => {
 }
 
 /** 加入弹窗里勾选的数据集 */
-const addSelectedDataSets = async () => {
+async function addSelectedDataSets() {
   for (const item of dataSetSelection.value) {
     await addDataSet(item.code)
   }
@@ -506,7 +506,7 @@ const addSelectedDataSets = async () => {
 }
 
 /** 按数据集编码取字段与参数并加入；已加入的不重复加 */
-const addDataSet = async (setCode: string) => {
+async function addDataSet(setCode: string) {
   let data: AjDataSetCodeRespVO | null
   try {
     data = await getDataSetByCode(setCode)
@@ -520,12 +520,12 @@ const addDataSet = async (setCode: string) => {
 }
 
 /** 移除已加入的数据集 */
-const removeDataSet = (target: BoundDataSet) => {
+function removeDataSet(target: BoundDataSet) {
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code)
 }
 
 /** 打开查看设置：按工作台当前的工作表（含导入、新增、改名后未保存的）填充展示分页的工作表选项 */
-const openViewConfig = () => {
+function openViewConfig() {
   try {
     sheets.value = ready.value ? listSheets(frameRef.value?.getSnapshot()) : []
   } catch {

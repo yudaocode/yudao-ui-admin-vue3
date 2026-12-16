@@ -47,7 +47,7 @@ const targetIndex = computed(() => {
 })
 
 /** 第 index 个组件的数据集参数；没有动态数据集或参数时为空 */
-const getWidgetParams = (index: number) => {
+function getWidgetParams(index: number) {
   try {
     return Object.keys(props.widgetParamsConfig[index].dynamicData.contextData)
   } catch {
@@ -62,13 +62,13 @@ const widgetIdList = computed(() => {
 })
 
 /** 回传修改后的数组 */
-const emitFormData = () => {
+function emitFormData() {
   emit('update:formData', props.formData)
   emit('change', props.formData)
 }
 
 /** 重置对象 */
-const initFormDynamicData = () => {
+function initFormDynamicData() {
   let paramsKey: string[] = []
   const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table']
   // 监听回调抛错会中断整个表单的更新；删除组件后下标可能暂时越界，先判空
@@ -97,27 +97,27 @@ const initFormDynamicData = () => {
 }
 
 /** 切换或清空被联动的组件：原来选的目标参数属于上一个组件，全部清掉重选 */
-const handleChange = () => {
+function handleChange() {
   linkageForm.value.paramsConfig.forEach((item) => {
     item.targetKey = ''
   })
 }
 
 /** 弹出框关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false
   initFormDynamicData()
 }
 
 /** 新增按钮 */
-const handleAddClick = () => {
+function handleAddClick() {
   initFormDynamicData()
   isAddFlag.value = true
   dialogVisible.value = true
 }
 
 /** 修改按钮 */
-const handleEditorClick = (index) => {
+function handleEditorClick(index) {
   isAddFlag.value = false
   linkageForm.value = JSON.parse(JSON.stringify(props.formData[index]))
   dialogVisible.value = true
@@ -125,13 +125,13 @@ const handleEditorClick = (index) => {
 }
 
 /** 移除联动 */
-const handleRemove = (index) => {
+function handleRemove(index) {
   props.formData.splice(index, 1)
   emitFormData()
 }
 
 /** 确定 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   // 被联动的组件必选：清空后为 undefined，保存会留下无效行（列表、查看器按它解析目标），这里拦住，原联动列表不变
   if (!linkageForm.value.widgetValue) {
     message.warning('请选择被联动的组件')

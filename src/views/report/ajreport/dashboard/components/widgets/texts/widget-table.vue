@@ -61,6 +61,7 @@ const header = ref<any[]>([])
 const list = ref<any>([]) // 表体显示的行；分页时为当前页
 
 // ========== 分页（setup.pageEnabled） ==========
+
 const DEFAULT_PAGE_SIZE = 10
 const pageNo = ref(1) // 已显示的页：动态数据分页时和 list、total 在取数成功后一起更新
 const total = ref(0) // 全部行数：静态数据为数组长度，动态数据为后端返回的 total
@@ -130,6 +131,7 @@ const rollOptions = computed(() => ({
 }))
 
 // ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 tableTree.ts） ==========
+
 const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value)) // 树形配置：两个字段都填了才开启
 /** 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint） */
 const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value)
@@ -170,7 +172,7 @@ const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]
   }))
 })
 /** 展开、折叠一个节点；自动滚动时滚动列表按新的行数重新开始 */
-const toggleTreeNode = (key: string) => {
+function toggleTreeNode(key: string) {
   const keys = new Set(treeToggledKeys.value)
   if (keys.has(key)) keys.delete(key)
   else keys.add(key)
@@ -212,7 +214,7 @@ const pagerStyle = computed(() => {
  * 静态数据分页：按当前页截取；页码超出（数据变少）时回到最后一页。
  * 树形时按根分页：总数为根的个数，一个根连同整棵子树在同一页
  */
-const showStaticPage = () => {
+function showStaticPage() {
   const tree = treeConfig.value ? buildTreeRows(staticRows.value, treeConfig.value) : undefined
   total.value = tree ? pageTreeByRoots(tree.rows, 1, 1).total : staticRows.value.length
   const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value))
@@ -237,7 +239,7 @@ const showStaticPage = () => {
  *
  * @param refreshing 是否为定时刷新（重取已显示的页，见 refreshDynamicPage）
  */
-const loadDynamicPage = (request: PageRequest, refreshing = false) => {
+function loadDynamicPage(request: PageRequest, refreshing = false) {
   pageRequest = request
   pageRefreshing = refreshing
   pageLoading.value = true
@@ -289,7 +291,7 @@ watch(pageNo, () => {
  * （如新筛选的第 1 页、翻到的第 2 页），刷新即按原目标重试，失败原因保留到成功为止。
  * 有翻页、筛选的请求在途时跳过，等它返回
  */
-const refreshDynamicPage = () => {
+function refreshDynamicPage() {
   if (pageRequest && !pageLoading.value) {
     loadDynamicPage({ ...pageRequest }, true)
   }
@@ -303,7 +305,7 @@ const refreshDynamicPage = () => {
  *   真实变化即时可见；行数变了、正在滚动时等这一轮滚完（见 handleRollEnd），不从头滚
  * 其余（不处理、没开滚动）同原来，换上新行并重新开始滚动
  */
-const keepRollOnRefresh = (rows: any[], rowTotal: number) => {
+function keepRollOnRefresh(rows: any[], rowTotal: number) {
   if (rowTotal === total.value && isEqual(rows, list.value)) {
     pendingRows = undefined
     pendingTotal = undefined
@@ -331,7 +333,7 @@ const keepRollOnRefresh = (rows: any[], rowTotal: number) => {
 }
 
 /** 重试失败的页 */
-const retryPage = () => {
+function retryPage() {
   if (pageRequest) {
     loadDynamicPage({ ...pageRequest })
   }
@@ -343,7 +345,7 @@ let pendingRows: any[] | undefined
 let pendingTotal: number | undefined
 
 /** 换上等待中的刷新数据，按新的行数重新开始滚动 */
-const applyPendingRows = () => {
+function applyPendingRows() {
   list.value = pendingRows
   if (pendingTotal !== undefined) total.value = pendingTotal
   pendingRows = undefined
@@ -352,7 +354,7 @@ const applyPendingRows = () => {
 }
 
 /** 滚动列表滚完一轮：换上等待中的刷新数据，或翻到下一页（最后一页之后回到第一页） */
-const handleRollEnd = () => {
+function handleRollEnd() {
   if (rollEndAction.value === 'refresh' && pendingRows) {
     applyPendingRows()
     return
@@ -374,7 +376,7 @@ const handleRollEnd = () => {
 }
 
 /** 点击页码 */
-const handlePageChange = (page: number) => {
+function handlePageChange(page: number) {
   if (!isDynamicPage.value) {
     pageNo.value = page
     showStaticPage()
@@ -492,14 +494,14 @@ const dialogWidth = computed(() => {
 })
 
 // 强制刷新滚动列表，按新的行数、参数重新开始
-const hackResetFun = () => {
+function hackResetFun() {
   hackReset.value = false
   nextTick(() => {
     hackReset.value = true
   })
 }
 
-const handlerRollFn = () => {
+function handlerRollFn() {
   const rollSet = optionsSetUp.value
   options.autoPlay = rollSet.isRoll
   options.effect = rollSet.effect
@@ -603,7 +605,7 @@ const isRolling = () =>
   (!!optionsSetUp.value.isRoll && displayRows.value.length > (Number(rollVis.value) || 1)) ||
   isFillShort()
 
-const initData = () => {
+function initData() {
   treeToggledKeys.value = new Set()
   handlerRollFn()
   header.value = optionsSetUp.value.dynamicAddTable
@@ -617,7 +619,7 @@ const JUSTIFY_CONTENT = { left: 'flex-start', center: 'center', right: 'flex-end
 const headerAlign = (column) => (column.align ? { 'text-align': column.align } : {})
 
 /** 表体的列对齐：列的对齐方式优先，没设置时跟随「表体设置」的文字位置；老配置没有文字位置时同原来居中 */
-const bodyAlign = (column) => {
+function bodyAlign(column) {
   const align = column.align || optionsSetUp.value.textAlignBody
   return { 'text-align': align, 'justify-content': JUSTIFY_CONTENT[align] || 'center' }
 }
@@ -626,13 +628,16 @@ const bodyAlign = (column) => {
 const bodyTable = (index) => ({
   'background-color': index % 2 ? optionsSetUp.value.eventColor : optionsSetUp.value.oldColor
 })
+
 const tableRowHeight = () => ({
   height: optionsSetUp.value.rowHeight ? optionsSetUp.value.rowHeight + 'px' : options.rowHeight
 })
+
 /** 文本单元格的悬浮提示：与单元格显示的文字相同（对象、数组按 JSON），空值不提示 */
 const toCellTitle = (value) =>
   value === null || value === undefined ? undefined : toDisplayString(value)
-const tableFiledWidth = (index) => {
+
+function tableFiledWidth(index) {
   const styleJson: Record<string, any> = {}
   if (optionsSetUp.value.dynamicAddTable[index].width) {
     styleJson['width'] = optionsSetUp.value.dynamicAddTable[index].width
@@ -641,13 +646,13 @@ const tableFiledWidth = (index) => {
 }
 
 // 设备类型检测
-const checkDeviceType = () => {
+function checkDeviceType() {
   screenWidth.value = window.innerWidth
   isMobile.value = screenWidth.value <= 576
 }
 
 /** 打开导出对话框前先检查设备类型 */
-const openExportDialog = () => {
+function openExportDialog() {
   if (exportRows.value.length === 0) {
     message.warning('没有数据可导出')
     return
@@ -670,7 +675,7 @@ const openExportDialog = () => {
 }
 
 /** 确认导出：文件名不能为空，按所选格式导出 */
-const confirmExport = () => {
+function confirmExport() {
   // 检查文件名是否为空
   if (!exportForm.fileName || exportForm.fileName.trim() === '') {
     message.warning('请输入文件名')
@@ -699,7 +704,7 @@ const confirmExport = () => {
 }
 
 /** 导出 Excel */
-const doExportExcel = () => {
+function doExportExcel() {
   try {
     // 准备数据：表头和内容
     const tableHeaders = header.value.map((header) => header.name)
@@ -747,7 +752,7 @@ const doExportExcel = () => {
 }
 
 /** 导出 CSV */
-const doExportCSV = () => {
+function doExportCSV() {
   // 准备表头和数据
   const tableHeaders = header.value.map((header) => header.name)
 

@@ -58,7 +58,7 @@ const barLabel = (bar: WaterfallBar) =>
       : formatValue(bar.end)
 
 /** 提示：名称、本行变化、变化后的累计 */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   const list = Array.isArray(params) ? params : [params]
   const bar = bars[list[0]?.dataIndex]
   if (!bar) return ''

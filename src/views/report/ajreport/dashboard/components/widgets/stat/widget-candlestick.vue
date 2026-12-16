@@ -30,7 +30,7 @@ let values: (number[] | string)[] = []
 const options = ref<any>({ series: [] })
 
 /** 提示：开、收、低、高和涨跌；空 K 线显示「数据不完整」 */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   const list = Array.isArray(params) ? params : [params]
   const item = list[0]
   if (!item) return ''

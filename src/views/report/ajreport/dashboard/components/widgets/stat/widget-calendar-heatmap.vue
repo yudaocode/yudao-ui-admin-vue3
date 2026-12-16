@@ -29,7 +29,7 @@ let rows: CalendarHeatmapRow[] = []
 const options = ref<any>({ series: [] })
 
 /** 配置的范围：YYYY 或 YYYY-MM 原样交给 ECharts；其余（留空、格式不对）为 null，按数据自动 */
-const toRange = (value: unknown) => {
+function toRange(value: unknown) {
   const text = String(value ?? '').trim()
   return /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(text) ? text : null
 }

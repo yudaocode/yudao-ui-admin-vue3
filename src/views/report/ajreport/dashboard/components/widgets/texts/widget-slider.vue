@@ -93,11 +93,12 @@ const liStyle = computed(() => {
   return isVertical.value ? { width: '100%', height: size } : { width: size, height: '100%' }
 })
 
-const stopAuto = () => {
+function stopAuto() {
   if (timer) clearInterval(timer)
   timer = null
 }
-const startAuto = () => {
+
+function startAuto() {
   stopAuto()
   if (slides.value.length < 2) return
   timer = setInterval(() => {
@@ -106,7 +107,7 @@ const startAuto = () => {
 }
 
 // 无动画地跳到某个位置
-const jump = async (target: number) => {
+async function jump(target: number) {
   animating.value = false
   pos.value = target
   await nextTick()
@@ -114,7 +115,8 @@ const jump = async (target: number) => {
   if (list.value) list.value.getBoundingClientRect()
   animating.value = true
 }
-const go = (target: number) => {
+
+function go(target: number) {
   clearTimeout(snapTimer)
   animating.value = true
   pos.value = target
@@ -123,13 +125,15 @@ const go = (target: number) => {
     snapTimer = setTimeout(() => jump(0), delayTime.value)
   }
 }
-const reset = async () => {
+
+async function reset() {
   stopAuto()
   clearTimeout(snapTimer)
   await jump(0)
   startAuto()
 }
-const next = () => {
+
+function next() {
   const n = slides.value.length
   if (n < 2) return
   if (isLoop) {
@@ -139,7 +143,8 @@ const next = () => {
     go((pos.value + 1) % n)
   }
 }
-const prev = async () => {
+
+async function prev() {
   const n = slides.value.length
   if (n < 2) return
   if (pos.value <= 0) {
@@ -153,6 +158,7 @@ const prev = async () => {
     go(pos.value - 1)
   }
 }
+
 const goTo = (index: number) => go(index)
 
 /** 配置变化（图片列表、方向、轮播时间）：回到第一张并按新参数重新计时 */

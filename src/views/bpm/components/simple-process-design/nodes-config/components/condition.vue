@@ -47,22 +47,23 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 
 /** 切换条件配置方式 */
-const changeConditionType = () => {
+function changeConditionType() {
   if (condition.value.conditionType === ConditionType.RULE) {
     if (!condition.value.conditionGroups) {
       condition.value.conditionGroups = cloneDeep(DEFAULT_CONDITION_GROUP_VALUE)
     }
   }
 }
-const deleteConditionGroup = (conditions, index) => {
+
+function deleteConditionGroup(conditions, index) {
   conditions.splice(index, 1)
 }
 
-const deleteConditionRule = (condition, index) => {
+function deleteConditionRule(condition, index) {
   condition.rules.splice(index, 1)
 }
 
-const addConditionRule = (condition, index) => {
+function addConditionRule(condition, index) {
   const rule = {
     opCode: '==',
     leftSide: '',
@@ -71,7 +72,7 @@ const addConditionRule = (condition, index) => {
   condition.rules.splice(index + 1, 0, rule)
 }
 
-const addConditionGroup = (conditions) => {
+function addConditionGroup(conditions) {
   const condition = {
     and: true,
     rules: [
@@ -85,7 +86,7 @@ const addConditionGroup = (conditions) => {
   conditions.push(condition)
 }
 
-const validate = async () => {
+async function validate() {
   if (!formRef.value) return false
   return await formRef.value.validate()
 }

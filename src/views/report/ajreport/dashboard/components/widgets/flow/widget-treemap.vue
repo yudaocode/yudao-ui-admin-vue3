@@ -37,7 +37,7 @@ const options = ref<any>({
  * 提示：完整路径和数值，如「华东 / 江苏 / 南京：150」。
  * ECharts 把 formatter 返回的字符串当 HTML 显示，路径、数值来自数据，按文字编码后再拼接
  */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   const path = (params.treePathInfo || [])
     .slice(1)
     .map((item) => item.name)

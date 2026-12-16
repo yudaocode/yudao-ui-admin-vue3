@@ -40,7 +40,7 @@ const placeholder = computed(() => {
 const toInputText = (val) => (val === undefined || val === null ? '' : String(val))
 
 /** 回车或失去焦点：有联动配置时向目标组件发送 {value, label} */
-const change = (val) => {
+function change(val) {
   // 联动-源组件逻辑；设计器里没有联动配置（只在查看器/分享页注入），此时只是普通输入
   const linkage = allComponentLinkage.value && allComponentLinkage.value[props.widgetIndex]
   if (!linkage || !linkage.linkageArr || !linkage.linkageArr.length) return

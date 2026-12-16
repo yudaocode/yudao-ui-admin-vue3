@@ -31,20 +31,20 @@ const flag = ref(true) // true 新增， false 编辑
 const indexEditor = ref(-1) // 编辑第几个数据
 
 /** 回传修改后的数组 */
-const emitFormData = () => {
+function emitFormData() {
   emit('update:formData', props.formData)
   emit('change', props.formData)
 }
 
 /** 新增 */
-const handleAddClick = () => {
+function handleAddClick() {
   rowFormData.value = { displayType: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT }
   flag.value = true
   dialogVisible.value = true
 }
 
 /** 编辑：原有的列没有显示方式字段，按纯文本显示在下拉里 */
-const handleEditorClick = (index, row) => {
+function handleEditorClick(index, row) {
   flag.value = false
   rowFormData.value = { displayType: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT, ...cloneDeep(row) }
   indexEditor.value = index
@@ -52,7 +52,7 @@ const handleEditorClick = (index, row) => {
 }
 
 /** 新增一条条件规则：默认「大于」，颜色留空待选 */
-const handleAddRule = () => {
+function handleAddRule() {
   if (!Array.isArray(rowFormData.value.conditions)) {
     rowFormData.value.conditions = []
   }
@@ -60,17 +60,17 @@ const handleAddRule = () => {
 }
 
 /** 移除条件规则 */
-const handleRuleRemove = (index) => {
+function handleRuleRemove(index) {
   rowFormData.value.conditions.splice(index, 1)
 }
 
 /** 关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false
 }
 
 /** 保存 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   if (flag.value) {
     // 新增
     props.formData!.push(rowFormData.value)
@@ -83,7 +83,7 @@ const handleSaveClick = () => {
 }
 
 /** 移除列 */
-const handleRemove = (index) => {
+function handleRemove(index) {
   props.formData!.splice(index, 1)
   emitFormData()
 }

@@ -60,7 +60,7 @@ const videoWrapperStyle = computed(() => ({
   borderRadius: optionsSetUp.value.borderRadius + 'px'
 }))
 
-const setProStyle = () => {
+function setProStyle() {
   nextTick(() => {
     const checks = document.querySelectorAll<HTMLElement>('.check-box')
     checks.forEach((element) => {
@@ -75,7 +75,7 @@ const setProStyle = () => {
   })
 }
 
-const initVideo = () => {
+function initVideo() {
   const getSplitParams = (num) => {
     if (num === 0) {
       return '1x1'
@@ -112,7 +112,7 @@ const initVideo = () => {
   }) // 分屏 播放模式
 }
 
-const handleCheck = (item) => {
+function handleCheck(item) {
   const id = item.devid
   if (checkVideos.value.indexOf(id) === -1) {
     if (checkVideos.value.length === 9) {
@@ -135,7 +135,7 @@ const handleCheck = (item) => {
 }
 
 /** 半秒后自动勾选第一路（配置了「自动播放第一个」时） */
-const scheduleAutoPlayFirst = () => {
+function scheduleAutoPlayFirst() {
   if (autoPlayTimer) {
     clearTimeout(autoPlayTimer)
   }

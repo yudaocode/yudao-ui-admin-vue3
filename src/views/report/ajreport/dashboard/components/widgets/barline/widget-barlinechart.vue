@@ -114,7 +114,7 @@ const VERTICAL_POSITION = { bottom: 'left', top: 'right', left: 'bottom', right:
  * 竖展示（setup.verticalShow，同柱状图）的配置：类目轴放到左侧，柱、线的两个数值轴分别放到下方、上方，系列按 xAxisIndex 对应；
  * 「X轴设置」仍作用于类目轴，「左Y轴设置」「右Y轴设置」仍分别作用于柱、线的数值轴
  */
-const toVerticalOptions = (value) => {
+function toVerticalOptions(value) {
   const categoryAxis = value.xAxis
   return {
     ...value,

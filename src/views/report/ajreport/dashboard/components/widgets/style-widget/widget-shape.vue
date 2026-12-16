@@ -19,7 +19,7 @@ const SHAPE_TYPES = ['rect', 'circle', 'line', 'arrow']
 /** 线型对应的 stroke-dasharray（按线宽的倍数） */
 const DASH = { solid: undefined, dashed: [4, 3], dotted: [1, 2] }
 
-const toNumber = (value: unknown, fallback: number, min = 0) => {
+function toNumber(value: unknown, fallback: number, min = 0) {
   const n = Number(value)
   return Number.isFinite(n) && n >= min ? n : fallback
 }

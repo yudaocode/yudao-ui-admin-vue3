@@ -30,7 +30,7 @@ watch(
 )
 
 /** 提交整份列；字段清空即未绑定，去掉 field 键（后端不接受空字段） */
-const commit = () => {
+function commit() {
   const columns = JSON.parse(JSON.stringify(rows.value)) as any[][]
   columns.forEach((row) =>
     row.forEach((column) => {
@@ -41,26 +41,26 @@ const commit = () => {
 }
 
 /** 修改列属性：空值恢复默认，去掉该键 */
-const setColumnOption = (column: Record<string, any>, key: string, value: any) => {
+function setColumnOption(column: Record<string, any>, key: string, value: any) {
   if (value === undefined) delete column[key]
   else column[key] = value
   commit()
 }
 
 /** 在表头行末尾加一列 */
-const addColumn = (rowIndex: number) => {
+function addColumn(rowIndex: number) {
   rows.value[rowIndex].push({ title: `列 ${rows.value[rowIndex].length + 1}`, width: 80 })
   commit()
 }
 
 /** 删除列 */
-const removeColumn = (rowIndex: number, columnIndex: number) => {
+function removeColumn(rowIndex: number, columnIndex: number) {
   rows.value[rowIndex].splice(columnIndex, 1)
   commit()
 }
 
 /** 左移 / 右移列 */
-const move = (rowIndex: number, columnIndex: number, delta: number) => {
+function move(rowIndex: number, columnIndex: number, delta: number) {
   const row = rows.value[rowIndex]
   const [column] = row.splice(columnIndex, 1)
   row.splice(columnIndex + delta, 0, column)
@@ -68,14 +68,14 @@ const move = (rowIndex: number, columnIndex: number, delta: number) => {
 }
 
 /** 在最上方加一行表头：合并下方全部列，宽度取下方未合并列的宽度和 */
-const addRow = () => {
+function addRow() {
   const width = rows.value[0]?.reduce((sum, column) => sum + (column.colspan > 1 ? 0 : column.width || 0), 0)
   rows.value.unshift([{ title: '表头', width: width || 200, colspan: rows.value[0]?.length || 1 }])
   commit()
 }
 
 /** 删除表头行 */
-const removeRow = (rowIndex: number) => {
+function removeRow(rowIndex: number) {
   rows.value.splice(rowIndex, 1)
   commit()
 }

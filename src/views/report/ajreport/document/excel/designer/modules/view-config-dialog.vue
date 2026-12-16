@@ -55,7 +55,7 @@ const dictTypes = ref<DictTypeSimpleRespVO[]>([])
 const visibleSheets = computed(() => props.sheets.filter((sheet) => !sheet.hidden))
 
 /** 打开时按当前设置与数据集参数重建表单；显示名称没有设置时用参数描述 */
-const reset = () => {
+function reset() {
   const config = props.config
   pageOrientation.value = config.pageOrientation ?? ''
   hideHeaders.value = !!config.hideHeaders
@@ -115,7 +115,7 @@ const parseOptions = (text: string) =>
     })
 
 /** 确定：只写入与默认不同的字段；不可选数据集的参数设置原样保留 */
-const confirm = () => {
+function confirm() {
   const params: Record<string, Record<string, AjExcelParamConfig>> = {}
   const editableCodes = new Set(props.dataSets.map((dataSet) => dataSet.code))
   for (const [setCode, group] of Object.entries(props.config.params ?? {})) {

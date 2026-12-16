@@ -92,7 +92,7 @@ function setEnding() {
 }
 
 /** 配置面板里的量程值：数字、数字字符串有效；空或非数字为 undefined，回到 ECharts 自动量程（原行为） */
-const toFunnelLimit = (v: unknown) => {
+function toFunnelLimit(v: unknown) {
   if (v === null || v === undefined || String(v).trim() === '') return undefined
   const limit = Number(v)
   return Number.isFinite(limit) ? limit : undefined

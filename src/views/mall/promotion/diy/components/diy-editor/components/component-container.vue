@@ -63,21 +63,21 @@ const emits = defineEmits<{
  * 移动组件
  * @param direction 移动方向
  */
-const handleMoveComponent = (direction: number) => {
+function handleMoveComponent(direction: number) {
   emits('move', direction)
 }
 
 /**
  * 复制组件
  */
-const handleCopyComponent = () => {
+function handleCopyComponent() {
   emits('copy')
 }
 
 /**
  * 删除组件
  */
-const handleDeleteComponent = () => {
+function handleDeleteComponent() {
   emits('delete')
 }
 </script>

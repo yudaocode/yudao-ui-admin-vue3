@@ -8,7 +8,7 @@ defineProps<{ property: PopoverProperty }>()
 
 // 处理选中
 const activeIndex = ref(0)
-const handleActive = (index: number) => {
+function handleActive(index: number) {
   activeIndex.value = index
 }
 </script>

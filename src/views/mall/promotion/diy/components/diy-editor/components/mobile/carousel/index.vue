@@ -7,7 +7,7 @@ defineOptions({ name: 'Carousel' })
 defineProps<{ property: CarouselProperty }>()
 
 const currentIndex = ref(0)
-const handleIndexChange = (index: number) => {
+function handleIndexChange(index: number) {
   currentIndex.value = index + 1
 }
 </script>

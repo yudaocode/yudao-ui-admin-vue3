@@ -37,7 +37,7 @@ watch(
 )
 
 /** 选中后回传值，并带上对应的选项 */
-const change = (value) => {
+function change(value) {
   emit('update:value', value)
   // 根据当前值，找出对应的选项
   const optionItem = Object.values(options.value || {}).find(
@@ -47,7 +47,7 @@ const change = (value) => {
 }
 
 /** 根据用户配置的label，生成对应的标签 */
-const getItemLabel = (item, label: string) => {
+function getItemLabel(item, label: string) {
   if (label.indexOf('${') < 0) {
     return item[label]
   }

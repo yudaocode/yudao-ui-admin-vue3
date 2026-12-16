@@ -24,7 +24,7 @@ const cellCount = computed(() => (props.isMp ? 6 : 8)) // 单元格数量：小�
 
 // 选中的热区
 const selectedHotAreaIndex = ref(0)
-const handleHotAreaSelected = (cellValue: NavigationBarCellProperty, index: number) => {
+function handleHotAreaSelected(cellValue: NavigationBarCellProperty, index: number) {
   selectedHotAreaIndex.value = index
   // 默认设置为选中文字，并设置属性
   if (!cellValue.type) {

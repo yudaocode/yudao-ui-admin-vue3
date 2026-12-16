@@ -18,20 +18,20 @@ const flag = ref(true) // true 新增， false 编辑
 const indexEditor = ref(-1) // 编辑第几个数据
 
 /** 回传修改后的数组 */
-const emitFormData = () => {
+function emitFormData() {
   emit('update:formData', props.formData)
   emit('change', props.formData)
 }
 
 /** 弹出框关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false
   country.value = ''
   name.value = ''
 }
 
 /** 新增 */
-const handleAddClick = () => {
+function handleAddClick() {
   country.value = ''
   name.value = ''
   flag.value = true
@@ -39,7 +39,7 @@ const handleAddClick = () => {
 }
 
 /** 确定 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   if (flag.value) {
     // 新增
     props.formData!.push({ country: country.value, name: name.value })
@@ -53,7 +53,7 @@ const handleSaveClick = () => {
 }
 
 /** 编辑 */
-const handleEditorClick = (index, row) => {
+function handleEditorClick(index, row) {
   flag.value = false
   country.value = row.country
   name.value = row.name
@@ -62,7 +62,7 @@ const handleEditorClick = (index, row) => {
 }
 
 /** 移除别名 */
-const handleRemove = (index) => {
+function handleRemove(index) {
   props.formData!.splice(index, 1)
   emitFormData()
 }

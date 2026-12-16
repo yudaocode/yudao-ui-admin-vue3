@@ -88,7 +88,7 @@ const styleColor = computed(() => ({
 }))
 
 /** 根据条件应用样式 */
-const getConditionalStyle = () => {
+function getConditionalStyle() {
   const setup = optionsSetup.value || {}
 
   // 获取数据值（可能是数字或字符串）：动态数据取当前取数值，静态数据取生效的静态数据
@@ -160,7 +160,7 @@ const computedStyleColor = computed(() => ({
 const linkageContextData: Record<string, any> = {}
 
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键） */
-const getDynamicData = () => {
+function getDynamicData() {
   const dynamicData = optionsData.value.dynamicData
   if (!dynamicData) return dynamicData
   const contextData = { ...dynamicData.contextData }

@@ -16,13 +16,13 @@ const uploadImgUrl = ref(props.value)
 const fileInputRef = ref<HTMLInputElement>()
 
 /** 回传当前地址 */
-const emitValue = () => {
+function emitValue() {
   emit('update:value', uploadImgUrl.value)
   emit('change', uploadImgUrl.value)
 }
 
 /** 选择文件后：只接受图片 */
-const getImages = (event) => {
+function getImages(event) {
   const file = event.target.files[0]
   if (!file) return
   const type = file.type.split('/')[0]
@@ -34,7 +34,7 @@ const getImages = (event) => {
 }
 
 /** 上传走宿主文件服务，直接使用返回的完整地址 */
-const upload = async (file) => {
+async function upload(file) {
   let url: string
   try {
     url = await useUpload().httpRequest(file)
@@ -47,7 +47,7 @@ const upload = async (file) => {
 }
 
 /** 手动输入或清空地址 */
-const changeInput = (val) => {
+function changeInput(val) {
   if (val) {
     uploadImgUrl.value = val
   } else {

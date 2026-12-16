@@ -54,7 +54,7 @@ const resolveRuntime = (): HiprintRuntimeSource => getConfiguredHiprintRuntime()
 let hostImageOrigins = ''
 
 /** 取宿主 iframe：CSP 模式、运行时来源或受信图片来源变化时重建，否则复用 */
-const ensureHost = () => {
+function ensureHost() {
   const runtime = resolveRuntime()
   const imageOrigins = props.imageOrigins.join(' ')
   if (
@@ -78,7 +78,7 @@ const ensureHost = () => {
 }
 
 /** 加载运行时（失败可重试）并渲染预览 */
-const render = async () => {
+async function render() {
   loading.value = true
   errorMessage.value = ''
   printTarget = null
@@ -109,7 +109,7 @@ const render = async () => {
 }
 
 /** 浏览器打印：用预览时的同一份数据；串行，防连点 */
-const print = () => {
+function print() {
   if (!printTarget || printing) return false
   printing = true
   const reset = () => (printing = false)
@@ -127,7 +127,7 @@ const print = () => {
 let pdfHost: HiprintHost | null = null
 
 /** 下载 PDF：用预览时的同一份模板与数据，生成栅格 PDF（文字不可选） */
-const downloadPdf = async (fileName: string) => {
+async function downloadPdf(fileName: string) {
   // 校验：必须先完成预览；同一时间只允许一个下载任务
   if (!printTarget) throw new HiprintRuntimeError('请先完成预览，再下载 PDF')
   if (pdfHost) throw new HiprintRuntimeError('正在生成 PDF，请稍候')
@@ -193,7 +193,7 @@ const downloadPdf = async (fileName: string) => {
 }
 
 /** 关闭宿主 iframe，回收运行时 */
-const destroy = () => {
+function destroy() {
   host?.destroy()
   host = null
   printTarget = null

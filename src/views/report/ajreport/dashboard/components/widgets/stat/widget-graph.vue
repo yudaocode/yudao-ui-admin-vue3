@@ -28,7 +28,7 @@ let rows: GraphRow[] = []
 const options = ref<any>({ series: [] })
 
 /** 提示：节点显示名称和连线数，连线显示「源 → 目标」和权重 */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   if (params.dataType === 'edge') {
     const { source, target, value } = params.data
     return (
@@ -43,7 +43,7 @@ const tooltipFormatter = (params) => {
  * 不缩放时组件放大后节点团只占画布中间一小块、标签挤在一起，缩小后又会顶到标题和图例。
  * 节点间距约与边长、斥力的平方根成正比，所以边长乘 k、斥力乘 k²
  */
-const getForceScale = () => {
+function getForceScale() {
   const { width, height } = props.value!.position || {}
   const k = Math.min(Number(width) / 600, Number(height) / 400)
   return Number.isFinite(k) && k > 0 ? Math.min(Math.max(k, 0.5), 3) : 1

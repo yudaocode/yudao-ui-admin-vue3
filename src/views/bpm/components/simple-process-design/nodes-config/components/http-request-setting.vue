@@ -29,7 +29,7 @@ watch(
 const formFields = useFormFields()
 
 /** 添加 HTTP 请求返回值设置项 */
-const addHttpResponseSetting = (responseSetting: Record<string, string>[]) => {
+function addHttpResponseSetting(responseSetting: Record<string, string>[]) {
   responseSetting.push({
     key: '',
     value: ''
@@ -37,7 +37,7 @@ const addHttpResponseSetting = (responseSetting: Record<string, string>[]) => {
 }
 
 /** 删除 HTTP 请求返回值设置项 */
-const deleteHttpResponseSetting = (responseSetting: Record<string, string>[], index: number) => {
+function deleteHttpResponseSetting(responseSetting: Record<string, string>[], index: number) {
   responseSetting.splice(index, 1)
 }
 </script>

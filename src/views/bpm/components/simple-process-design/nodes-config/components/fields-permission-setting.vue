@@ -29,7 +29,7 @@ const PERMISSION_OPTIONS = [
 ]
 
 /** 是否禁用权限选项：不允许「可编辑」时；子字段不能超过子表单的权限 */
-const isPermissionDisabled = (permission: string, subFormPermission?: string) => {
+function isPermissionDisabled(permission: string, subFormPermission?: string) {
   if (permission !== FieldPermissionType.WRITE) {
     return false
   }
@@ -37,7 +37,7 @@ const isPermissionDisabled = (permission: string, subFormPermission?: string) =>
 }
 
 /** 批量设置字段权限：子表单的子字段，一并恢复为继承 */
-const updateAllPermission = (permission: string) => {
+function updateAllPermission(permission: string) {
   if (isPermissionDisabled(permission)) {
     return
   }
@@ -49,11 +49,11 @@ const updateAllPermission = (permission: string) => {
 }
 
 /** 设置子字段权限：选择与子表单相同的权限时，恢复为继承 */
-const updateSubFieldPermission = (
+function updateSubFieldPermission(
   item: Record<string, any>,
   child: Record<string, any>,
   permission?: string | number | boolean
-) => {
+) {
   child.permission = permission === item.permission ? undefined : permission
   emit('change')
 }

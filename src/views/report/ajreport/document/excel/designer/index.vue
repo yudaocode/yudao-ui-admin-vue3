@@ -107,7 +107,7 @@ const cellForm = reactive({
  * 导入 xlsx：按解析出的工作簿快照（服务端或浏览器处理，不落库）重建表格、替换当前内容；用户点保存才写库。
  * 查看设置、已加入的数据集保持不变。正在保存、表格未就绪时不替换；导入的工作簿挂载失败时恢复导入前的内容（含未保存的修改）
  */
-const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
+async function applyImport(snapshot: Record<string, any>): Promise<boolean> {
   if (saving.value || !ready.value) {
     message.warning('正在保存或表格还没就绪，请稍后再导入')
     return false
@@ -128,7 +128,7 @@ const applyImport = async (snapshot: Record<string, any>): Promise<boolean> => {
 }
 
 /** 返回：有上一页时后退，否则回到数据报表列表 */
-const goBack = () => {
+function goBack() {
   if (window.history.length > 1) {
     router.back()
   } else {
@@ -137,7 +137,7 @@ const goBack = () => {
 }
 
 /** 加载已保存的设计：创建表格，再加入已引用且仍开启的数据集 */
-const design = async () => {
+async function design() {
   if (!reportCode) {
     message.error('缺少报表编码 reportCode')
     return
@@ -181,7 +181,7 @@ const design = async () => {
 }
 
 /** 解析库里保存的查询参数；不是 JSON 对象时按空处理 */
-const parseSetParam = (setParam?: string) => {
+function parseSetParam(setParam?: string) {
   try {
     const value = setParam ? JSON.parse(setParam) : {}
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -191,14 +191,14 @@ const parseSetParam = (setParam?: string) => {
 }
 
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
-const addUnavailableDataSet = (code: string) => {
+function addUnavailableDataSet(code: string) {
   if (dataSet.value.some((item) => item.code === code)) return
   dataSet.value.push({ code, name: code, type: '', sampleFields: [], unavailable: true })
   activeNames.value = [...activeNames.value, code]
 }
 
 /** 初始化表格（导入 xlsx 后同样）：重建时取消图表的选中；创建成功才就绪（ready），返回是否创建成功 */
-const createSheet = async (snapshot: Record<string, any> | null) => {
+async function createSheet(snapshot: Record<string, any> | null) {
   currentChart.value = null
   activeTab.value = 'first'
   ready.value = false
@@ -214,7 +214,7 @@ const createSheet = async (snapshot: Record<string, any> | null) => {
 }
 
 /** 选区变化：右侧显示当前单元格的值与扩展属性（在单元格的 custom 里） */
-const handleSelection = (cell: UniverCellInfo) => {
+function handleSelection(cell: UniverCellInfo) {
   const text = String(cell.value ?? '')
   cellForm.coordinate = cell.row + ',' + cell.column
   cellForm.r = cell.row
@@ -233,13 +233,13 @@ const handleSelection = (cell: UniverCellInfo) => {
 }
 
 /** 字段拖放到单元格上：写入占位符 */
-const handleDrop = (cell: { row: number; column: number }) => {
+function handleDrop(cell: { row: number; column: number }) {
   if (!draggableFieldLabel) return
   frameRef.value?.setCellValue(cell.row, cell.column, draggableFieldLabel)
 }
 
 /** 开始拖拽字段：记下要写进单元格的占位符 */
-const onDragStart = (setCode: string, evt: SortableEvent) => {
+function onDragStart(setCode: string, evt: SortableEvent) {
   const dataset = dataSet.value.find((item) => item.code === setCode)
   // 列名称：优先按拖拽起点的下标取，取不到时退回元素文本
   const field = evt.oldIndex == null ? undefined : dataset?.sampleFields[evt.oldIndex]
@@ -248,12 +248,12 @@ const onDragStart = (setCode: string, evt: SortableEvent) => {
 }
 
 /** 结束拖拽：drop 先于 dragend，此时落点已处理完 */
-const onDragEnd = () => {
+function onDragEnd() {
   draggableFieldLabel = null
 }
 
 /** 加载可选的数据集 */
-const loadDataSetOptions = async () => {
+async function loadDataSetOptions() {
   try {
     dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
@@ -262,7 +262,7 @@ const loadDataSetOptions = async () => {
 }
 
 /** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号；表格未就绪、导入进行中（解析、挂载）不保存，同按钮 */
-const save = async () => {
+async function save() {
   if (saving.value || importing.value || !ready.value) return
   if (!reportCode || !reportId || excelVersion == null) {
     message.error('表格没有加载成功，不能保存')
@@ -327,7 +327,7 @@ const save = async () => {
  * 找出设置了横向扩展或分组的合并动态单元格，返回「工作表 单元格」，没有时返回 undefined。
  * 合并区域里的每一格都查：左上角之外被盖住的格也可能留有内容（如导入、迁移来的模板），同旧设计器对带合并信息的单元格逐个检查
  */
-const findMergedLayoutCell = (snapshot: Record<string, any>): string | undefined => {
+function findMergedLayoutCell(snapshot: Record<string, any>): string | undefined {
   for (const sheetId of snapshot.sheetOrder ?? []) {
     const sheet = snapshot.sheets?.[sheetId]
     for (const merge of sheet?.mergeData ?? []) {
@@ -358,7 +358,7 @@ const readChartData = (sheetId: string, range: { row: number[]; column: number[]
   })
 
 /** 插入图表：以当前选区为数据区域，默认折线图，放在选区右侧 */
-const insertChart = () => {
+function insertChart() {
   const selection = frameRef.value?.getSelectionRange()
   if (!selection) {
     message.warning('请先在表格里选中图表的数据区域')
@@ -394,7 +394,7 @@ const insertChart = () => {
 }
 
 /** 点击表格里的图表：右侧显示它的设置 */
-const selectChart = (chartId: string) => {
+function selectChart(chartId: string) {
   const found = frameRef.value?.listCharts().find((item) => item.id === chartId)
   if (!found) return
   currentChart.value = found.chart
@@ -402,7 +402,7 @@ const selectChart = (chartId: string) => {
 }
 
 /** 图表设置有修改：写回表格里的图表 */
-const updateCurrentChart = (chartOptions: Record<string, any>) => {
+function updateCurrentChart(chartOptions: Record<string, any>) {
   if (!currentChart.value) return
   const chart = { ...currentChart.value, chartOptions }
   if (frameRef.value?.updateChart(chart.chart_id, chart)) {
@@ -411,7 +411,7 @@ const updateCurrentChart = (chartOptions: Record<string, any>) => {
 }
 
 /** 把当前选区设为当前图表的数据区域，标题行列重新识别 */
-const useSelectionAsChartRange = () => {
+function useSelectionAsChartRange() {
   const selection = frameRef.value?.getSelectionRange()
   if (!currentChart.value || !selection) {
     message.warning('请先在表格里选中数据区域')
@@ -444,7 +444,7 @@ const useSelectionAsChartRange = () => {
 }
 
 /** 删除当前选中的图表 */
-const removeCurrentChart = () => {
+function removeCurrentChart() {
   if (!currentChart.value) return
   frameRef.value?.removeChart(currentChart.value.chart_id)
   currentChart.value = null
@@ -455,7 +455,7 @@ const removeCurrentChart = () => {
  * 各图表的 chartData 按数据区域当前的单元格内容刷新（保存前调用），图表随之重画；
  * 显式系列（导入的跨工作表图表，见 xlsxNative.ts 的 seriesRefs）按引用从当前工作簿取，引用失效时提示并清空数据点（保留系列名），不保存旧的数据
  */
-const syncChartData = () => {
+function syncChartData() {
   let snapshot: Record<string, any> | null = null
   for (const item of frameRef.value?.listCharts() ?? []) {
     const options = item.chart.chartOptions
@@ -486,7 +486,7 @@ const syncChartData = () => {
 }
 
 /** 预览：新窗口打开查看器（服务端按库里保存的内容展开数据集，未保存的修改不在预览里） */
-const preview = () => {
+function preview() {
   const routeUrl = router.resolve({
     path: getReportPagePath(AJ_REPORT_TYPE.EXCEL, 'viewer'),
     query: { reportCode }
@@ -495,7 +495,7 @@ const preview = () => {
 }
 
 /** 加入弹窗里勾选的数据集 */
-const addSelectedDataSets = async () => {
+async function addSelectedDataSets() {
   dataSetVisible.value = false
   for (const item of dataSetSelection.value) {
     await addDataSet(item.code)
@@ -507,7 +507,7 @@ const addSelectedDataSets = async () => {
  *
  * @return 是否已加入（含之前已加入）；取不到数据集时为 false
  */
-const addDataSet = async (setCode: string) => {
+async function addDataSet(setCode: string) {
   let data: AjDataSetCodeRespVO | null
   try {
     data = await getDataSetByCode(setCode)
@@ -522,12 +522,12 @@ const addDataSet = async (setCode: string) => {
 }
 
 /** 移除已加入的数据集 */
-const removeDataSet = (target: AjDataSetCodeRespVO) => {
+function removeDataSet(target: AjDataSetCodeRespVO) {
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code)
 }
 
 /** 打开查看设置：按表格当前的工作表（含导入、新增、改名后未保存的）填充展示分页的工作表选项 */
-const openViewConfig = () => {
+function openViewConfig() {
   try {
     sheets.value = listSheets(frameRef.value?.getSnapshot())
   } catch {
@@ -539,22 +539,22 @@ const openViewConfig = () => {
 }
 
 /** 切换当前单元格的自动扩展 */
-const handleAutoChange = (auto: string | number | boolean) => {
+function handleAutoChange(auto: string | number | boolean) {
   frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { auto: auto ? '1' : '0' })
 }
 
 /** 切换当前动态单元格的扩展方向 */
-const handleExpandChange = (expand: string | number | boolean | undefined) => {
+function handleExpandChange(expand: string | number | boolean | undefined) {
   frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { expand: expand === 'h' ? 'h' : 'v' })
 }
 
 /** 切换当前动态单元格的分组 */
-const handleGroupChange = (group: string | number | boolean) => {
+function handleGroupChange(group: string | number | boolean) {
   frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { group: group ? '1' : '0' })
 }
 
 /** 修改当前动态单元格的隐藏行条件；清空时去掉该属性 */
-const handleHideIfChange = (hideIf: string) => {
+function handleHideIfChange(hideIf: string) {
   frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { hideIf: hideIf.trim() })
 }
 

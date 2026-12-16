@@ -31,7 +31,7 @@ let data: ReturnType<typeof buildTreemapData> = []
 const options = ref<any>({ series: [] })
 
 /** 提示：完整路径、数值和占上一级的百分比 */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   const path = (params.treePathInfo || [])
     .slice(1)
     .map((item) => item.name)

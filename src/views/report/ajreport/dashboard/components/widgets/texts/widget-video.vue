@@ -28,6 +28,7 @@ const boxStyle = computed(() => {
 })
 
 // ========== HLS 直播流 ==========
+
 const hls = computed(() => isHlsUrl(transStyle.value.videoAdress))
 /** 播放方式：videojs 加载中，mse / native 为 video.js 实际所用（见 hlsPlayer.ts）；便于排查和验收 */
 const hlsMode = ref('')
@@ -35,13 +36,13 @@ const hlsHost = ref<HTMLElement>()
 let disposeHls: (() => void) | undefined
 let mountSeq = 0 // 换地址、卸载后，之前还在加载的播放器创建完立即销毁
 
-const unmountHls = () => {
+function unmountHls() {
   mountSeq++
   disposeHls?.()
   disposeHls = undefined
 }
 
-const mountHls = async () => {
+async function mountHls() {
   unmountHls()
   if (!hls.value || !hlsHost.value) return
   const seq = mountSeq

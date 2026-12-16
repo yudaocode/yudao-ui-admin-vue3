@@ -60,7 +60,7 @@ const dayStyle = computed(() => ({
   backgroundColor: optionsSetup.value.borderColor
 }))
 
-const createDayObject = (date: Dayjs, isCurrentMonth: boolean) => {
+function createDayObject(date: Dayjs, isCurrentMonth: boolean) {
   const isToday = date.isSame(dayjs(), 'day')
   const isBeforeRange = date.isBefore(rangeStartDate, 'day')
   const isAfterRange = date.isAfter(rangeEndDate, 'day')
@@ -115,13 +115,13 @@ const currentMonthDays = computed(() => {
 })
 
 /** 点日期：选中并向联动目标发送 {date} */
-const selectDay = (data) => {
+function selectDay(data) {
   selectDayStr.value = data.date
   emitLinkage({ date: data.date }) // 联动：向目标发送所选日期
 }
 
 /** 按日期归并成 {日期: 内容} */
-const toDateText = (rows) => {
+function toDateText(rows) {
   const obj = {}
   rows.forEach((e) => {
     obj[e.date] = e.data
@@ -147,14 +147,14 @@ function setOptionsData(e?, paramsConfig?) {
  *
  * 优先级同原样式规则的层叠结果：今天 > 非当月 > 选中 > 当月
  */
-const dayCellClass = (day: ReturnType<typeof createDayObject>) => {
+function dayCellClass(day: ReturnType<typeof createDayObject>) {
   if (day.isToday) return 'bg-[#e6f7ff] text-black'
   if (!day.isCurrentMonth) return 'bg-[rgb(0_59_81/50%)] text-white'
   if (day.date === selectDayStr.value) return 'bg-[rgb(11_180_241)] text-white'
   return 'bg-[rgb(0_59_81)] text-white'
 }
 
-const cellStyle = (isToday, isSelected) => {
+function cellStyle(isToday, isSelected) {
   if (isSelected) {
     return {
       backgroundColor: optionsSetup.value.selectedBackground,
@@ -169,10 +169,11 @@ const cellStyle = (isToday, isSelected) => {
   }
 }
 
-const prevMonth = () => {
+function prevMonth() {
   currentMonth.value = dayjs(currentMonth.value).subtract(1, 'month')
 }
-const nextMonth = () => {
+
+function nextMonth() {
   currentMonth.value = dayjs(currentMonth.value).add(1, 'month')
 }
 

@@ -52,7 +52,7 @@ const barcodeOptions = computed(() => {
 })
 
 /** 画条码：每次先清空，内容为空、不支持或 JsBarcode 判定无效时不留上一次的条码 */
-const renderBarcode = () => {
+function renderBarcode() {
   const svg = svgRef.value
   if (!svg) return
   svg.replaceChildren()
@@ -88,7 +88,7 @@ watch([text, barcodeOptions, () => optionsStyle.value.width, () => optionsStyle.
 )
 
 /** 数据解析：静态文本由 text 直接读配置；动态数据立即取一次，预览时按刷新时间定时取数 */
-const setOptionsData = () => {
+function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
   if (data.dataType !== 'dynamicData') return

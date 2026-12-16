@@ -39,7 +39,7 @@ const placeholder = computed(() => optionsSetup.value.select_text)
 const EMPTY_LINKAGE_MESSAGE = { label: '', value: '' }
 
 /** 选中后向联动目标发送所选的选项；清空时发送空值，下游（含收条件的按钮）同步清掉 */
-const change = (val, item) => {
+function change(val, item) {
   const cleared = val === undefined || val === null || val === ''
   emitLinkage(cleared ? EMPTY_LINKAGE_MESSAGE : item) // 联动-源组件逻辑
 }
@@ -49,7 +49,7 @@ const change = (val, item) => {
 const linkageContextData: Record<string, any> = {}
 
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键） */
-const getDynamicData = () => {
+function getDynamicData() {
   const dynamicData = optionsData.value.dynamicData
   if (!dynamicData) return dynamicData
   const contextData = { ...dynamicData.contextData }
@@ -83,7 +83,7 @@ function setOptionsData(e, paramsConfig) {
 }
 
 /** 按配置取默认值、展示方式和选项 */
-const setOptions = () => {
+function setOptions() {
   selectValue.value = optionsSetup.value.defaultValue
   model.value = optionsSetup.value.model
   if (optionsData.value.dataType === 'staticData') {
@@ -94,7 +94,7 @@ const setOptions = () => {
 }
 
 /** 动态数据：预览时立即取一次并按刷新时间定时刷新，设计器里只取一次 */
-const dynamicDataFn = (val, refreshTime) => {
+function dynamicDataFn(val, refreshTime) {
   if (!val) return
   getEchartData(val)
   if (props.ispreview) {
@@ -102,7 +102,7 @@ const dynamicDataFn = (val, refreshTime) => {
   }
 }
 
-const getEchartData = async (val) => {
+async function getEchartData(val) {
   options.value = await queryEchartsData(val)
 }
 

@@ -55,7 +55,7 @@ const staticDataError = ref('') // 静态数据的 JSON 校验错误
 const methodsVisible = ref(false)
 
 /** 无论哪个输入框改变 都需要触发事件 将值回传 */
-const changed = (val, key) => {
+function changed(val, key) {
   if (val && val.extend) {
     formData.value[key] = val.value
   } else {
@@ -96,7 +96,7 @@ const normalizeText = (val, name: string) =>
  * 配置默认值里的数字有不少写成字符串（如 '1920'），Element Plus 的数字输入框只接受数字：
  * 显示时转成数字，存储的值在用户改动之前保持原样
  */
-const toInputNumber = (val) => {
+function toInputNumber(val) {
   if (val === '' || val === null || val === undefined) return undefined
   const num = Number(val)
   return Number.isNaN(num) ? undefined : num
@@ -110,7 +110,7 @@ const imageSlotNames = computed(() =>
 )
 
 /** 图片库多选：从当前图片位起按选中顺序依次填入后面的图片位，超出图片位个数的不填并提示，填完一次性回传 */
-const fillImageSlots = (name: string, urls: string[]) => {
+function fillImageSlots(name: string, urls: string[]) {
   const slots = imageSlotNames.value.slice(imageSlotNames.value.indexOf(name))
   urls.slice(0, slots.length).forEach((url, i) => {
     formData.value[slots[i]] = url
@@ -123,19 +123,19 @@ const fillImageSlots = (name: string, urls: string[]) => {
   emit('onChanged', formData.value)
 }
 
-const saveData = () => {
+function saveData() {
   emit('onChanged', formData.value)
   dialogVisibleStaticData.value = false
   methodsVisible.value = false
 }
 
 /** 静态数据 */
-const addStaticData = () => {
+function addStaticData() {
   dialogVisibleStaticData.value = true
 }
 
 /** 静态数据确定：JSON 不合法时提示实际错误，不关闭弹窗 */
-const saveStaticData = () => {
+function saveStaticData() {
   if (staticDataError.value) {
     message.error(`JSON 格式错误：${staticDataError.value}`)
     return
@@ -143,13 +143,13 @@ const saveStaticData = () => {
   saveData()
 }
 
-const handleClose = () => {
+function handleClose() {
   dialogVisibleStaticData.value = false
   methodsVisible.value = false
 }
 
 /** 组件属性 数据是否展示动态还是静态数据 */
-const isShowData = () => {
+function isShowData() {
   let currentData: any = {}
   const data: any[] = []
   for (let i = 0; i < props.options!.length; i++) {
@@ -173,7 +173,7 @@ const isShowData = () => {
  * 每次只按当前配置项重建表单值，不沿用上一个组件的 formData：否则保存时会把上个组件的字段（如文本的 fontSize）混进当前组件。
  * 折叠分组里的值同样复制：颜色、名称等数组在表单里原地修改时，不改到配置项、不与其他组件共用
  */
-const setDefaultValue = () => {
+function setDefaultValue() {
   const data: Record<string, any> = {}
   if (props.options && props.options.length > 0) {
     for (let i = 0; i < props.options.length; i++) {
@@ -194,7 +194,7 @@ const setDefaultValue = () => {
 }
 
 /** 是否显示 那种格式 */
-const isShowForm = (val, type) => {
+function isShowForm(val, type) {
   return Object.prototype.toString.call(val) == type
 }
 

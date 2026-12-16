@@ -16,7 +16,7 @@ const selectValue = computed(() =>
 )
 
 /** 按取值类型转换：空串恢复默认 */
-const emitValue = (raw: any) => {
+function emitValue(raw: any) {
   if (raw === '' || raw === null || raw === undefined) {
     emit('change', undefined)
     return

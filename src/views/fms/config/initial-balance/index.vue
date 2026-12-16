@@ -422,6 +422,13 @@ function zeroAmounts(): InitialAmounts {
 
 watch(accountSetId, () => loadPage())
 
+/** 浏览器刷新或关闭前提示未保存修改 */
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (!edited.value) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
 /** 初始化 */
 onMounted(() => {
   window.addEventListener('beforeunload', handleBeforeUnload)
@@ -443,13 +450,6 @@ onBeforeRouteLeave(async () => {
     return false
   }
 })
-
-/** 浏览器刷新或关闭前提示未保存修改 */
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!edited.value) return
-  event.preventDefault()
-  event.returnValue = ''
-}
 </script>
 
 <template>

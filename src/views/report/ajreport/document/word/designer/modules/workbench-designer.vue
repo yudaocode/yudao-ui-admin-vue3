@@ -152,7 +152,7 @@ watch(
 )
 
 /** 返回：有上一页时后退，否则回到数据报表列表 */
-const goBack = () => {
+function goBack() {
   if (window.history.length > 1) {
     router.back()
   } else {
@@ -161,7 +161,7 @@ const goBack = () => {
 }
 
 /** 预览：新窗口打开查看器（服务端按库里保存的内容取数，未保存的修改不在预览里） */
-const preview = () => {
+function preview() {
   const routeUrl = router.resolve({
     path: getReportPagePath(AJ_REPORT_TYPE.WORD, 'viewer'),
     query: { reportCode }
@@ -170,7 +170,7 @@ const preview = () => {
 }
 
 /** 改用经典设计器（同一路由，带 designer=classic，整页打开以免两个文档组件同时在页面里） */
-const openClassic = () => {
+function openClassic() {
   const href = router.resolve({
     path: route.path,
     query: { ...route.query, designer: 'classic' }
@@ -181,7 +181,7 @@ const openClassic = () => {
 // ========== 工作台挂载 ==========
 
 /** 销毁当前工作台实例并移除挂载节点 */
-const destroyHandle = () => {
+function destroyHandle() {
   const current = handle
   handle = null
   if (current) {
@@ -196,7 +196,7 @@ const destroyHandle = () => {
 }
 
 /** 挂载工作台（导入 docx 后同样重新挂载）；返回是否成功 */
-const createDoc = async (snapshot: Record<string, any> | null) => {
+async function createDoc(snapshot: Record<string, any> | null) {
   mountAbort?.abort()
   const signal = (mountAbort = new AbortController()).signal
   destroyHandle()
@@ -256,7 +256,7 @@ const createDoc = async (snapshot: Record<string, any> | null) => {
 // ========== 加载 ==========
 
 /** 加载已保存的设计：创建文档，再加入已引用且仍开启的数据集 */
-const design = async () => {
+async function design() {
   if (!reportCode) {
     message.error('缺少报表编码 reportCode')
     return
@@ -312,7 +312,7 @@ const design = async () => {
 }
 
 /** 解析库里保存的查询参数；不是 JSON 对象时按空处理 */
-const parseSetParam = (setParam?: string) => {
+function parseSetParam(setParam?: string) {
   try {
     const value = setParam ? JSON.parse(setParam) : {}
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -322,7 +322,7 @@ const parseSetParam = (setParam?: string) => {
 }
 
 /** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
-const addUnavailableDataSet = (code: string) => {
+function addUnavailableDataSet(code: string) {
   if (dataSet.value.some((item) => item.code === code)) return
   dataSet.value.push({ code, name: code, type: '', unavailable: true })
 }
@@ -330,14 +330,14 @@ const addUnavailableDataSet = (code: string) => {
 // ========== 行内字段与明细行 ==========
 
 /** 插入行内占位符 #{数据集.字段}（页眉页脚也可以）；左栏字段树插入的是绑定字段（SDT） */
-const insertToken = (token: string) => {
+function insertToken(token: string) {
   if (!handle || !handle.insertText(token)) {
     message.warning('请先在正文里点一下，放好光标再插入字段')
   }
 }
 
 /** 光标变化：在表格行里时可以设置明细行 */
-const handleSelection = (value: AjWordSelection) => {
+function handleSelection(value: AjWordSelection) {
   selection.value = value
   activeRow.value = value.row
   if (!value.row) {
@@ -353,7 +353,7 @@ const handleSelection = (value: AjWordSelection) => {
 }
 
 /** 写回当前行的明细行配置；关闭时清除 */
-const applyRowLoop = () => {
+function applyRowLoop() {
   const row = activeRow.value
   if (!row || !handle) return
   if (rowForm.enabled && !rowForm.listKey) {
@@ -382,14 +382,14 @@ const applyRowLoop = () => {
 // ========== 导入 docx（同经典设计器） ==========
 
 /** 打开导入弹窗：按资源包清单决定是否提供浏览器处理，每次默认服务端 */
-const openImport = async () => {
+async function openImport() {
   ioCapabilities.value = await getWordWorkbenchIoCapabilities()
   importMode.value = IO_MODE.SERVER
   importVisible.value = true
 }
 
 /** 关闭导入弹窗并打开文件选择框 */
-const chooseImportFile = () => {
+function chooseImportFile() {
   importVisible.value = false
   fileInputRef.value?.click()
 }
@@ -398,7 +398,7 @@ const chooseImportFile = () => {
  * 导入 docx：按选定的方式转成文档快照（不落库），重新挂载工作台，并列出不保留的元素；用户点保存才写库。
  * 已加入的数据集保持不变，导入后左栏字段树照常可用。失败时明确提示，不换另一种方式
  */
-const uploadWord = async (evt: Event) => {
+async function uploadWord(evt: Event) {
   const input = evt.target as HTMLInputElement
   const file = input.files?.[0]
   // 清空 input，同一个文件可以再次选择
@@ -457,7 +457,7 @@ const uploadWord = async (evt: Event) => {
 // ========== 数据集（同经典设计器） ==========
 
 /** 加载可选的数据集 */
-const loadDataSetOptions = async () => {
+async function loadDataSetOptions() {
   try {
     dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
@@ -466,7 +466,7 @@ const loadDataSetOptions = async () => {
 }
 
 /** 加入弹窗里勾选的数据集 */
-const addSelectedDataSets = async () => {
+async function addSelectedDataSets() {
   dataSetVisible.value = false
   for (const item of dataSetSelection.value) {
     const data = await fetchDataSet(item.code)
@@ -475,7 +475,7 @@ const addSelectedDataSets = async () => {
 }
 
 /** 取数据集的字段与参数；请求期间计入 pendingDataSets（不允许保存），失败时为 null */
-const fetchDataSet = async (setCode: string) => {
+async function fetchDataSet(setCode: string) {
   pendingDataSets.value++
   try {
     return (await getDataSetByCode(setCode)) || null
@@ -487,13 +487,13 @@ const fetchDataSet = async (setCode: string) => {
 }
 
 /** 加入取到的数据集；已加入的不重复加 */
-const pushDataSet = (data: AjDataSetCodeRespVO) => {
+function pushDataSet(data: AjDataSetCodeRespVO) {
   if (dataSet.value.some((item) => item.code === data.code)) return
   dataSet.value.push(data)
 }
 
 /** 移除已加入的数据集：先确认（同经典设计器） */
-const confirmRemoveDataSet = async (target: BoundDataSet) => {
+async function confirmRemoveDataSet(target: BoundDataSet) {
   try {
     await message.confirm('确定删除' + target.name + '吗？')
   } catch {
@@ -505,7 +505,7 @@ const confirmRemoveDataSet = async (target: BoundDataSet) => {
 // ========== 保存 ==========
 
 /** 保存：提交文档快照（带明细行配置），连同数据集编码、参数默认值、报表编号和版本号 */
-const save = async () => {
+async function save() {
   if (!reportCode || !reportId || wordVersion == null || !loaded.value || !handle || !runtime) {
     message.error('文档没有加载成功，不能保存')
     return

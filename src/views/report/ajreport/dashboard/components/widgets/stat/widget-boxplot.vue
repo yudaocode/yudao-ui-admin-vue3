@@ -37,7 +37,7 @@ const options = ref<any>({ series: [] })
 const BOX_LABELS = ['最小值', '下四分位', '中位数', '上四分位', '最大值']
 
 /** 提示：箱体显示五个统计量，离群点显示分类和值 */
-const tooltipFormatter = (params) => {
+function tooltipFormatter(params) {
   if (params.seriesType === 'scatter') {
     return `${encodeHTML(params.name)}<br/>离群点：${encodeHTML(params.value[1])}`
   }

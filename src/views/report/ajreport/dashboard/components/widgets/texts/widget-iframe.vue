@@ -47,7 +47,7 @@ const transitionName = computed(() => {
 })
 
 /** 地址里的 {key} 换成当前页面 URL 上的同名参数 */
-const toGetUrl = (url) => {
+function toGetUrl(url) {
   if (!url || (url.indexOf('{') < 0 && url.indexOf('}') < 0)) {
     return url
   }
@@ -65,18 +65,18 @@ const toGetUrl = (url) => {
 }
 
 /** 更新处理后的URL */
-const updateUrl = () => {
+function updateUrl() {
   processedUrl.value = currentIframeUrl.value ? toGetUrl(currentIframeUrl.value) : ''
 }
 
 /** 切换到指定的iframe */
-const switchToIframe = (index) => {
+function switchToIframe(index) {
   if (index === currentIframeIndex.value || index >= iframeUrls.value.length) return
   currentIframeIndex.value = index
 }
 
 /** 清除自动切换定时器 */
-const clearSwitchTimer = () => {
+function clearSwitchTimer() {
   if (switchTimer) {
     clearInterval(switchTimer)
     switchTimer = null
@@ -84,7 +84,7 @@ const clearSwitchTimer = () => {
 }
 
 /** 设置自动切换 */
-const setupAutoSwitch = () => {
+function setupAutoSwitch() {
   clearSwitchTimer()
   const interval = transStyle.value.autoSwitchInterval
   if (interval && interval > 0 && iframeUrls.value.length > 1) {
