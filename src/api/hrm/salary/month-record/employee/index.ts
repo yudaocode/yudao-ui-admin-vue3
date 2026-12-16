@@ -36,7 +36,7 @@ export interface PerformanceCoefficientReqVO {
   employeeIds?: number[] // 员工编号数组
 }
 
-// 批量修改员工月度工资
+/** 批量修改员工月度工资 */
 export const updateSalaryMonthEmployeeRecordList = async (
   data: HrmSalaryMonthEmployeeRecordUpdateReqVO[]
 ) => {
@@ -46,7 +46,7 @@ export const updateSalaryMonthEmployeeRecordList = async (
   })
 }
 
-// 获得员工月度工资分页
+/** 获得员工月度工资分页 */
 export const getSalaryMonthEmployeeRecordPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>({
     url: '/hrm/salary/month-employee-record/page',
@@ -54,7 +54,7 @@ export const getSalaryMonthEmployeeRecordPage = async (params: PageParam) => {
   })
 }
 
-// 获得指定员工的月度工资分页
+/** 获得指定员工的月度工资分页 */
 export const getSalaryEmployeeMonthRecordPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>({
     url: '/hrm/salary/month-employee-record/employee-page',
@@ -62,7 +62,7 @@ export const getSalaryEmployeeMonthRecordPage = async (params: PageParam) => {
   })
 }
 
-// 获得员工月度工资列表
+/** 获得员工月度工资列表 */
 export const getSalaryMonthEmployeeRecordList = async (params: {
   monthRecordId: number
   employeeId?: number
@@ -79,7 +79,7 @@ export const getSalaryMonthEmployeeRecordList = async (params: {
   })
 }
 
-// 获得月度工资员工变动数量
+/** 获得月度工资员工变动数量 */
 export const getSalaryMonthEmployeeChangeCount = async (params: PageParam) => {
   return await request.get<Record<number, number>>({
     url: '/hrm/salary/month-employee-record/change-count',
@@ -87,7 +87,7 @@ export const getSalaryMonthEmployeeChangeCount = async (params: PageParam) => {
   })
 }
 
-// 获得绩效系数列表
+/** 获得绩效系数列表 */
 export const getSalaryPerformanceCoefficients = async (data: PerformanceCoefficientReqVO) => {
   return await request.post<Record<number, number>>({
     url: '/hrm/salary/month-employee-record/performance-coefficients',

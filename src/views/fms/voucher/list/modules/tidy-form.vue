@@ -69,6 +69,7 @@ function resetForm(accountSetId = 0, month = '', words: FmsVoucherWordRespVO[] =
   }
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

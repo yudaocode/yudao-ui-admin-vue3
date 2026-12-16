@@ -39,37 +39,37 @@ export interface OaSupplyItemSaveReqVO {
   remark?: string // 备注
 }
 
-// 查询办公用品分页
+/** 查询办公用品分页 */
 export const getSupplyItemPage = (params: PageParam) => {
   return request.get<PageResult<OaSupplyItemRespVO>>({ url: '/oa/supply-item/page', params })
 }
 
-// 查询可领用物品分页
+/** 查询可领用物品分页 */
 export const getSupplyItemSelectPage = (params: PageParam) => {
   return request.get<PageResult<OaSupplyItemRespVO>>({ url: '/oa/supply-item/select-page', params })
 }
 
-// 查询办公用品详情
+/** 查询办公用品详情 */
 export const getSupplyItem = (id: number) => {
   return request.get<OaSupplyItemRespVO>({ url: '/oa/supply-item/get', params: { id } })
 }
 
-// 新增办公用品
+/** 新增办公用品 */
 export const createSupplyItem = (data: OaSupplyItemSaveReqVO) => {
   return request.post<number>({ url: '/oa/supply-item/create', data })
 }
 
-// 修改办公用品
+/** 修改办公用品 */
 export const updateSupplyItem = (data: OaSupplyItemSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/supply-item/update', data })
 }
 
-// 删除办公用品
+/** 删除办公用品 */
 export const deleteSupplyItem = (id: number) => {
   return request.delete<boolean>({ url: '/oa/supply-item/delete', params: { id } })
 }
 
-// 办公用品入库
+/** 办公用品入库 */
 export const stockInSupplyItem = (id: number, quantity: number) => {
   return request.put<boolean>({ url: '/oa/supply-item/stock-in', data: { id, quantity } })
 }

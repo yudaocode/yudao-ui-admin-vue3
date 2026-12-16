@@ -53,42 +53,42 @@ export interface OaAttendanceMonthReportRespVO {
   absentDays: number // 旷工天数
 }
 
-// 查询考勤记录分页
+/** 查询考勤记录分页 */
 export const getAttendancePage = (params: PageParam) => {
   return request.get<PageResult<OaAttendanceRespVO>>({ url: '/oa/attendance/page', params })
 }
 
-// 查询我的考勤记录分页
+/** 查询我的考勤记录分页 */
 export const getMyAttendancePage = (params: PageParam) => {
   return request.get<PageResult<OaAttendanceRespVO>>({ url: '/oa/attendance/my-page', params })
 }
 
-// 查询考勤记录详情
+/** 查询考勤记录详情 */
 export const getAttendance = (id: number) => {
   return request.get<OaAttendanceRespVO>({ url: '/oa/attendance/get?id=' + id })
 }
 
-// 查询我的今日考勤记录
+/** 查询我的今日考勤记录 */
 export const getMyTodayAttendanceList = () => {
   return request.get<OaAttendanceRespVO[]>({ url: '/oa/attendance/my-today-list' })
 }
 
-// 执行当前用户打卡
+/** 执行当前用户打卡 */
 export const clockAttendance = () => {
   return request.post<number>({ url: '/oa/attendance/clock' })
 }
 
-// 修改考勤记录
+/** 修改考勤记录 */
 export const updateAttendance = (data: OaAttendanceUpdateReqVO) => {
   return request.put<boolean>({ url: '/oa/attendance/update', data })
 }
 
-// 删除考勤记录
+/** 删除考勤记录 */
 export const deleteAttendance = (id: number) => {
   return request.delete<boolean>({ url: '/oa/attendance/delete?id=' + id })
 }
 
-// 查询考勤周报
+/** 查询考勤周报 */
 export const getAttendanceWeekReport = (params: {
   startDate: string // 周开始日期
   userId?: number // 用户编号
@@ -96,7 +96,7 @@ export const getAttendanceWeekReport = (params: {
   return request.get<OaAttendanceWeekReportRespVO[]>({ url: '/oa/attendance/week-report', params })
 }
 
-// 查询考勤月报
+/** 查询考勤月报 */
 export const getAttendanceMonthReport = (params: {
   year: number // 年份
   month: number // 月份

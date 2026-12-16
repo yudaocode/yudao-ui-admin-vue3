@@ -296,17 +296,17 @@ export interface HrmEmployeePageReqVO extends PageParam {
   sortingFields?: { field: string; order: string }[] // 排序字段
 }
 
-// 查询员工档案分页
+/** 查询员工档案分页 */
 export const getEmployeePage = async (params: HrmEmployeePageReqVO) => {
   return await request.get<PageResult<HrmEmployeeRespVO>>({ url: '/hrm/employee/page', params })
 }
 
-// 查询员工档案详情
+/** 查询员工档案详情 */
 export const getEmployee = async (id: number) => {
   return await request.get<HrmEmployeeRespVO>({ url: '/hrm/employee/get?id=' + id })
 }
 
-// 查询指定员工列表
+/** 查询指定员工列表 */
 export const getEmployeeList = async (ids: number[]) => {
   return await request.get<HrmEmployeeRespVO[]>({
     url: '/hrm/employee/list',
@@ -314,7 +314,7 @@ export const getEmployeeList = async (ids: number[]) => {
   })
 }
 
-// 查询员工精简分页
+/** 查询员工精简分页 */
 export const getEmployeeSimplePage = async (params: HrmEmployeePageReqVO) => {
   return await request.get<PageResult<HrmEmployeeRespVO>>({
     url: '/hrm/employee/simple-page',
@@ -322,7 +322,7 @@ export const getEmployeeSimplePage = async (params: HrmEmployeePageReqVO) => {
   })
 }
 
-// 查询指定员工精简列表
+/** 查询指定员工精简列表 */
 export const getEmployeeSimpleList = async (ids: number[]) => {
   return await request.get<HrmEmployeeRespVO[]>({
     url: '/hrm/employee/simple-list',
@@ -330,7 +330,7 @@ export const getEmployeeSimpleList = async (ids: number[]) => {
   })
 }
 
-// 查询员工状态数量
+/** 查询员工状态数量 */
 export const getEmployeeStatusCount = async (params: HrmEmployeePageReqVO) => {
   return await request.get<HrmEmployeeStatusCountRespVO[]>({
     url: '/hrm/employee/status-count',
@@ -338,29 +338,29 @@ export const getEmployeeStatusCount = async (params: HrmEmployeePageReqVO) => {
   })
 }
 
-// 查询员工部门统计
+/** 查询员工部门统计 */
 export const getEmployeeDeptStatistics = async () => {
   return await request.get<HrmEmployeeDeptStatisticsRespVO[]>({
     url: '/hrm/employee/dept-statistics'
   })
 }
 
-// 新增员工档案
+/** 新增员工档案 */
 export const createEmployee = async (data: HrmEmployeeSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/create', data })
 }
 
-// 从未建档后台用户批量创建员工档案
+/** 从未建档后台用户批量创建员工档案 */
 export const createEmployeeList = async (data: HrmEmployeeCreateFromUserReqVO[]) => {
   return await request.post<number[]>({ url: '/hrm/employee/create-list', data })
 }
 
-// 查询已经建立员工档案的后台用户编号
+/** 查询已经建立员工档案的后台用户编号 */
 export const getBoundUserIdList = async () => {
   return await request.get<number[]>({ url: '/hrm/employee/bound-user-id-list' })
 }
 
-// 发送填写员工档案通知
+/** 发送填写员工档案通知 */
 export const sendEmployeeProfileFillMessage = async (employeeIds: number[]) => {
   return await request.post<HrmEmployeeNotifyRespVO>({
     url: '/hrm/employee/send-profile-fill-message',
@@ -368,12 +368,12 @@ export const sendEmployeeProfileFillMessage = async (employeeIds: number[]) => {
   })
 }
 
-// 修改员工档案
+/** 修改员工档案 */
 export const updateEmployee = async (data: HrmEmployeeSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/update', data })
 }
 
-// 确认员工入职
+/** 确认员工入职 */
 export const confirmEmployeeEntry = async (data: HrmEmployeeConfirmEntryReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/employee/confirm-entry',
@@ -381,42 +381,42 @@ export const confirmEmployeeEntry = async (data: HrmEmployeeConfirmEntryReqVO) =
   })
 }
 
-// 办理员工再入职
+/** 办理员工再入职 */
 export const rehireEmployee = async (data: HrmEmployeeRehireReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/rehire', data })
 }
 
-// 办理员工转正
+/** 办理员工转正 */
 export const regularEmployee = async (data: HrmEmployeeRegularReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/regular', data })
 }
 
-// 办理员工调岗
+/** 办理员工调岗 */
 export const transferEmployee = async (data: HrmEmployeeTransferReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/transfer', data })
 }
 
-// 办理员工晋升
+/** 办理员工晋升 */
 export const promoteEmployee = async (data: HrmEmployeePromoteReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/promote', data })
 }
 
-// 办理员工降级
+/** 办理员工降级 */
 export const demoteEmployee = async (data: HrmEmployeeDemoteReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/demote', data })
 }
 
-// 办理员工转为全职
+/** 办理员工转为全职 */
 export const convertEmployeeToFullTime = async (data: HrmEmployeeConvertToFullTimeReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/convert-to-full-time', data })
 }
 
-// 办理员工离职
+/** 办理员工离职 */
 export const quitEmployee = async (data: HrmEmployeeQuitReqVO) => {
   return await request.post<boolean>({ url: '/hrm/employee/quit', data })
 }
 
-// 取消员工离职
+/** 取消员工离职 */
 export const cancelEmployeeQuit = async (data: HrmEmployeeCancelQuitReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/employee/cancel-quit',
@@ -424,12 +424,12 @@ export const cancelEmployeeQuit = async (data: HrmEmployeeCancelQuitReqVO) => {
   })
 }
 
-// 删除员工档案
+/** 删除员工档案 */
 export const deleteEmployee = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/employee/delete?id=' + id })
 }
 
-// 批量删除员工档案
+/** 批量删除员工档案 */
 export const deleteEmployeeList = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: '/hrm/employee/delete-list',
@@ -437,17 +437,17 @@ export const deleteEmployeeList = async (ids: number[]) => {
   })
 }
 
-// 导出员工档案
+/** 导出员工档案 */
 export const exportEmployee = async (params: HrmEmployeePageReqVO) => {
   return await request.download({ url: '/hrm/employee/export-excel', params })
 }
 
-// 下载员工档案导入模板
+/** 下载员工档案导入模板 */
 export const importEmployeeTemplate = async () => {
   return await request.download({ url: '/hrm/employee/get-import-template' })
 }
 
-// 导入员工档案
+/** 导入员工档案 */
 export const importEmployee = async (file: File, duplicateStrategy: number) => {
   return await request.post<HrmEmployeeImportRespVO>({
     url: '/hrm/employee/import',

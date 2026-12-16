@@ -83,7 +83,7 @@ export interface HrmAttendanceGroupSaveReqVO {
   deductRule?: HrmAttendanceDeductRule // 扣款规则
 }
 
-// 获得考勤组分页
+/** 获得考勤组分页 */
 export const getAttendanceGroupPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmAttendanceGroupRespVO>>({
     url: '/hrm/attendance/group/page',
@@ -91,31 +91,31 @@ export const getAttendanceGroupPage = async (params: PageParam) => {
   })
 }
 
-// 获得考勤组详情
+/** 获得考勤组详情 */
 export const getAttendanceGroup = async (id: number) => {
   return await request.get<HrmAttendanceGroupRespVO>({
     url: '/hrm/attendance/group/get?id=' + id
   })
 }
 
-// 获得员工所在考勤组
+/** 获得员工所在考勤组 */
 export const getMyAttendanceGroup = async (employeeId: number) => {
   return await request.get<HrmAttendanceGroupRespVO>({
     url: '/hrm/attendance/group/my?employeeId=' + employeeId
   })
 }
 
-// 创建考勤组
+/** 创建考勤组 */
 export const createAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/attendance/group/create', data })
 }
 
-// 修改考勤组
+/** 修改考勤组 */
 export const updateAttendanceGroup = async (data: HrmAttendanceGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/group/update', data })
 }
 
-// 删除考勤组
+/** 删除考勤组 */
 export const deleteAttendanceGroup = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/attendance/group/delete?id=' + id })
 }

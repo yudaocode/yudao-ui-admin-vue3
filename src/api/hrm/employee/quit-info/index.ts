@@ -14,7 +14,7 @@ export interface HrmEmployeeQuitInfoRespVO {
   createTime?: Date // 创建时间
 }
 
-// 查询员工离职信息
+/** 查询员工离职信息 */
 export const getEmployeeQuitInfo = async (employeeId: number) => {
   return await request.get<HrmEmployeeQuitInfoRespVO>({
     url: '/hrm/employee/quit-info/get',

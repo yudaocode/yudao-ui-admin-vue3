@@ -17,7 +17,7 @@ export interface OaVoteOptionSaveReqVO {
   sort: number // 显示顺序
 }
 
-// 参与讨论投票
+/** 参与讨论投票 */
 export const voteDiscussion = (discussionId: number, optionIds: number[]) => {
   return request.post<boolean>({
     url: '/oa/discussion-vote/create',

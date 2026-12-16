@@ -22,36 +22,36 @@ export interface InsuranceMonthRecordCreateReqVO {
   month: number // 月份
 }
 
-// 创建首月社保表
+/** 创建首月社保表 */
 export const createFirstInsuranceMonthRecord = async (data: InsuranceMonthRecordCreateReqVO) => {
   return await request.post<number>({ url: '/hrm/insurance/month-record/create-first', data })
 }
 
-// 新建次月社保表
+/** 新建次月社保表 */
 export const createNextInsuranceMonthRecord = async () => {
   return await request.post<number>({ url: '/hrm/insurance/month-record/create-next' })
 }
 
-// 删除月度社保表
+/** 删除月度社保表 */
 export const deleteInsuranceMonthRecord = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/insurance/month-record/delete?id=' + id })
 }
 
-// 查询月度社保表详情
+/** 查询月度社保表详情 */
 export const getInsuranceMonthRecord = async (id: number) => {
   return await request.get<HrmInsuranceMonthRecordRespVO>({
     url: '/hrm/insurance/month-record/get?id=' + id
   })
 }
 
-// 查询最近月度社保表
+/** 查询最近月度社保表 */
 export const getLastInsuranceMonthRecord = async () => {
   return await request.get<HrmInsuranceMonthRecordRespVO>({
     url: '/hrm/insurance/month-record/last'
   })
 }
 
-// 查询月度社保表列表
+/** 查询月度社保表列表 */
 export const getInsuranceMonthRecordList = async (year?: number) => {
   return await request.get<HrmInsuranceMonthRecordRespVO[]>({
     url: '/hrm/insurance/month-record/list',

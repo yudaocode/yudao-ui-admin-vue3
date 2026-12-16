@@ -33,6 +33,7 @@ async function open(accountSetId: number) {
   dialogVisible.value = true
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

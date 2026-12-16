@@ -24,27 +24,27 @@ export interface HrmSalaryTaxRuleSaveReqVO {
   cycleType?: number // 计税周期类型
 }
 
-// 创建计税规则
+/** 创建计税规则 */
 export const createSalaryTaxRule = async (data: HrmSalaryTaxRuleSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/tax-rule/create', data })
 }
 
-// 修改计税规则
+/** 修改计税规则 */
 export const updateSalaryTaxRule = async (data: HrmSalaryTaxRuleSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/tax-rule/update', data })
 }
 
-// 删除计税规则
+/** 删除计税规则 */
 export const deleteSalaryTaxRule = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/tax-rule/delete?id=' + id })
 }
 
-// 获得计税规则
+/** 获得计税规则 */
 export const getSalaryTaxRule = async (id: number) => {
   return await request.get<HrmSalaryTaxRuleRespVO>({ url: '/hrm/salary/tax-rule/get?id=' + id })
 }
 
-// 获得计税规则列表
+/** 获得计税规则列表 */
 export const getSalaryTaxRuleList = async () => {
   return await request.get<HrmSalaryTaxRuleRespVO[]>({ url: '/hrm/salary/tax-rule/list' })
 }

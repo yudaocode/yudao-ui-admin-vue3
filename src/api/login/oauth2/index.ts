@@ -12,14 +12,14 @@ export interface OAuth2OpenAuthorizeInfoRespVO {
   }[] // scope 的选中信息，保证有序
 }
 
-// 获得授权信息
+/** 获得授权信息 */
 export const getAuthorize = (clientId: string) => {
   return request.get<OAuth2OpenAuthorizeInfoRespVO>({
     url: '/system/oauth2/authorize?clientId=' + clientId
   })
 }
 
-// 发起授权
+/** 发起授权 */
 export const authorize = (
   responseType: string,
   clientId: string,

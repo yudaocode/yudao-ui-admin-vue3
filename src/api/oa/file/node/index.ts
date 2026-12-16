@@ -34,57 +34,57 @@ export interface OaFileStorageRespVO {
   receivedCount: number // 共享给我的入口数量
 }
 
-// 查询本人云盘概览
+/** 查询本人云盘概览 */
 export const getFileStorage = () => {
   return request.get<OaFileStorageRespVO>({ url: '/oa/file-node/get-storage' })
 }
 
-// 查询文件分页
+/** 查询文件分页 */
 export const getFileNodePage = (params: any) => {
   return request.get<PageResult<OaFileNodeRespVO>>({ url: '/oa/file-node/page', params })
 }
 
-// 查询本人可用目录
+/** 查询本人可用目录 */
 export const getFileDirectoryList = () => {
   return request.get<OaFileNodeRespVO[]>({ url: '/oa/file-node/directory-list' })
 }
 
-// 新增文件或目录
+/** 新增文件或目录 */
 export const createFileNode = (data: OaFileNodeSaveReqVO) => {
   return request.post<number>({ url: '/oa/file-node/create', data })
 }
 
-// 重命名节点
+/** 重命名节点 */
 export const updateFileNodeName = (id: number, name: string) => {
   return request.put<boolean>({ url: '/oa/file-node/update-name', data: { id, name } })
 }
 
-// 复制文件或整目录
+/** 复制文件或整目录 */
 export const copyFileNode = (id: number, parentId: number) => {
   return request.post<number>({ url: '/oa/file-node/copy', data: { id, parentId } })
 }
 
-// 移动节点
+/** 移动节点 */
 export const updateFileNodeParent = (id: number, parentId: number) => {
   return request.put<boolean>({ url: '/oa/file-node/update-parent', data: { id, parentId } })
 }
 
-// 移入回收站
+/** 移入回收站 */
 export const recycleFileNode = (id: number) => {
   return request.put<boolean>({ url: '/oa/file-node/recycle', params: { id } })
 }
 
-// 恢复节点
+/** 恢复节点 */
 export const restoreFileNode = (id: number) => {
   return request.put<boolean>({ url: '/oa/file-node/restore', params: { id } })
 }
 
-// 彻底删除业务节点
+/** 彻底删除业务节点 */
 export const deleteFileNode = (id: number) => {
   return request.delete<boolean>({ url: '/oa/file-node/delete', params: { id } })
 }
 
-// 查询文件详情
+/** 查询文件详情 */
 export const getFileNode = (id: number) => {
   return request.get<OaFileNodeRespVO>({ url: '/oa/file-node/get', params: { id } })
 }

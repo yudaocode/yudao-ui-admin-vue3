@@ -18,6 +18,7 @@ function open(row: ImPrivateMessageManagerRespVO) {
   dialogVisible.value = true
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

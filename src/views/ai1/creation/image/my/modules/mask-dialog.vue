@@ -58,6 +58,7 @@ function getScale() {
   const canvas = canvasRef.value!
   return canvas.width / canvas.getBoundingClientRect().width
 }
+
 function getPoint(event: PointerEvent) {
   const canvas = canvasRef.value!
   const rect = canvas.getBoundingClientRect()
@@ -117,6 +118,7 @@ function handlePointerDown(event: PointerEvent) {
   drawing = { tool: tool.value, size: brushSize.value * getScale(), points: [getPoint(event)] }
   redraw()
 }
+
 function handlePointerMove(event: PointerEvent) {
   if (!drawing) {
     return
@@ -124,6 +126,7 @@ function handlePointerMove(event: PointerEvent) {
   drawing.points.push(getPoint(event))
   redraw()
 }
+
 function handlePointerUp() {
   if (!drawing) {
     return
@@ -138,6 +141,7 @@ function handleUndo() {
   strokes.value.pop()
   redraw()
 }
+
 function handleClear() {
   strokes.value = []
   redraw()
@@ -194,6 +198,7 @@ async function handleSubmit() {
   }
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

@@ -118,6 +118,7 @@ onMounted(async () => {
   userOptions.value = await getSimpleUserList()
 })
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

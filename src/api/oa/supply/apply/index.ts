@@ -35,37 +35,37 @@ export interface OaSupplyApplySaveReqVO {
   }[] // 领用明细
 }
 
-// 查询本人领用申请分页
+/** 查询本人领用申请分页 */
 export const getSupplyApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaSupplyApplyRespVO>>({ url: '/oa/supply-apply/page', params })
 }
 
-// 查询领用申请详情
+/** 查询领用申请详情 */
 export const getSupplyApply = (id: number) => {
   return request.get<OaSupplyApplyRespVO>({ url: '/oa/supply-apply/get', params: { id } })
 }
 
-// 新增领用申请
+/** 新增领用申请 */
 export const createSupplyApply = (data: OaSupplyApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/supply-apply/create', data })
 }
 
-// 修改领用申请
+/** 修改领用申请 */
 export const updateSupplyApply = (data: OaSupplyApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/supply-apply/update', data })
 }
 
-// 删除领用申请
+/** 删除领用申请 */
 export const deleteSupplyApply = (id: number) => {
   return request.delete<boolean>({ url: '/oa/supply-apply/delete', params: { id } })
 }
 
-// 提交领用申请
+/** 提交领用申请 */
 export const submitSupplyApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/supply-apply/submit', params: { id } })
 }
 
-// 取消领用申请
+/** 取消领用申请 */
 export const cancelSupplyApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/supply-apply/cancel', params: { id } })
 }

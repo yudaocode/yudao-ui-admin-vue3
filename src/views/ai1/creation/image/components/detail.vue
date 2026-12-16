@@ -122,6 +122,7 @@ async function open(id: number, detailScope = 'mine') {
   }
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

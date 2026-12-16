@@ -115,6 +115,7 @@ async function handleDeleteBatch() {
   await handleRefresh()
 }
 
+/** 供父组件打开抽屉 */
 defineExpose({ open })
 </script>
 

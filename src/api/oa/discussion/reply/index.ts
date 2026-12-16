@@ -23,7 +23,7 @@ export interface OaDiscussionReplyCreateReqVO {
   content: string // 回复内容
 }
 
-// 查询讨论回复分页
+/** 查询讨论回复分页 */
 export const getDiscussionReplyPage = (params: PageParam) => {
   return request.get<PageResult<OaDiscussionReplyRespVO>>({
     url: '/oa/discussion-reply/page',
@@ -31,12 +31,12 @@ export const getDiscussionReplyPage = (params: PageParam) => {
   })
 }
 
-// 新增讨论回复
+/** 新增讨论回复 */
 export const createDiscussionReply = (data: OaDiscussionReplyCreateReqVO) => {
   return request.post<number>({ url: '/oa/discussion-reply/create', data })
 }
 
-// 删除讨论回复
+/** 删除讨论回复 */
 export const deleteDiscussionReply = (id: number) => {
   return request.delete<boolean>({ url: '/oa/discussion-reply/delete', params: { id } })
 }

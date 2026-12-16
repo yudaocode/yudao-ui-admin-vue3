@@ -53,8 +53,7 @@ const hasTenantVisitPermission = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && checkPermi(['system:tenant:visit'])
 )
 
-// 顶部聊天入口：用路由 name resolve 出完整 URL，在新标签页打开 IM 主页
-// 场景考虑：IM 是全屏沉浸式壳，如果在当前页 push 会把原来在用的后台管理界面挤掉；开新 Tab 更符合用户预期
+/** 在新标签页打开 IM 主页：IM 是全屏沉浸式壳，在当前页跳转会挤掉正在使用的后台管理界面 */
 const goToChat = () => {
   // 用路由 name resolve 出完整 URL，在新标签页打开 IM 主页
   const { href } = router.resolve({ name: 'ImHome' })

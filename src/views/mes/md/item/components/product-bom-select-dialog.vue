@@ -79,6 +79,7 @@ async function open(itemId: number, selectedBomItemId?: number) {
   }
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

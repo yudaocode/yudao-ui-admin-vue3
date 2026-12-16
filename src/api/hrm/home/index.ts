@@ -93,12 +93,12 @@ export interface HrmHomeCalendarItemRespVO {
   eventTime?: Date // 事项时间
 }
 
-// 获得 HRM 首页统计汇总
+/** 获得 HRM 首页统计汇总 */
 export const getHrHomeStatisticsSummary = async () => {
   return await request.get<HrmHrHomeStatisticsRespVO>({ url: '/hrm/home/hr-statistics-summary' })
 }
 
-// 获得 HR 工作台日历
+/** 获得 HR 工作台日历 */
 export const getHrHomeCalendar = async (params: { startDate: string; endDate: string }) => {
   return await request.get<HrmHomeCalendarItemRespVO[]>({
     url: '/hrm/home/hr-calendar',
@@ -106,14 +106,14 @@ export const getHrHomeCalendar = async (params: { startDate: string; endDate: st
   })
 }
 
-// 获得 HRM 团队工作台统计汇总
+/** 获得 HRM 团队工作台统计汇总 */
 export const getTeamHomeStatisticsSummary = async () => {
   return await request.get<HrmTeamHomeStatisticsRespVO>({
     url: '/hrm/home/team-statistics-summary'
   })
 }
 
-// 获得 HRM 团队工作台日历
+/** 获得 HRM 团队工作台日历 */
 export const getTeamHomeCalendar = async (params: { startDate: string; endDate: string }) => {
   return await request.get<HrmHomeCalendarItemRespVO[]>({
     url: '/hrm/home/team-calendar',

@@ -110,6 +110,7 @@ async function selectSpu(spuId: number, skuIds: number[]) {
     formLoading.value = false
   }
 }
+
 /** 加载商品详情 */
 async function getSpuDetails(
   spuId: number,
@@ -244,6 +245,7 @@ async function submitForm() {
   }
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

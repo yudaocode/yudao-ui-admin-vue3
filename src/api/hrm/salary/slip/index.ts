@@ -38,7 +38,7 @@ export interface SalarySlipRemarkReqVO {
   remark?: string // 备注
 }
 
-// 获得工资条分页
+/** 获得工资条分页 */
 export const getSalarySlipPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalarySlipRespVO>>({
     url: '/hrm/salary/slip/page',
@@ -46,12 +46,12 @@ export const getSalarySlipPage = async (params: PageParam) => {
   })
 }
 
-// 获得工资条详情
+/** 获得工资条详情 */
 export const getSalarySlip = async (id: number) => {
   return await request.get<HrmSalarySlipRespVO>({ url: '/hrm/salary/slip/get?id=' + id })
 }
 
-// 修改工资条备注
+/** 修改工资条备注 */
 export const updateSalarySlipRemark = async (data: SalarySlipRemarkReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/slip/remark', data })
 }

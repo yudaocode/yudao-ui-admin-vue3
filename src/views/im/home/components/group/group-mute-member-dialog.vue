@@ -54,6 +54,7 @@ async function handleConfirm() {
   }
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

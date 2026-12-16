@@ -67,7 +67,7 @@ const resolveCustomThemeParts = (): ThemePart[] => {
   return [...THEME_PARTS]
 }
 
-// 按菜单背景色推导菜单主题（原 setMenuTheme 规则，由 Setting 移入）
+/** 按菜单背景色推导菜单主题（原 setMenuTheme 规则，由 Setting 移入） */
 const getMenuThemeByColor = (color: string): Recordable => {
   const primaryColor = useCssVar('--el-color-primary', document.documentElement)
   const isDark = isDarkColor(color)
@@ -98,7 +98,7 @@ const getMenuThemeByColor = (color: string): Recordable => {
   }
 }
 
-// 按头部背景色推导头部主题（原 setHeaderTheme 规则）
+/** 按头部背景色推导头部主题（原 setHeaderTheme 规则） */
 const getHeaderThemeByColor = (color: string): Recordable => {
   const isDark = isDarkColor(color)
   return {

@@ -56,32 +56,32 @@ export interface HrmInsuranceSchemeSaveReqVO {
   projectList?: HrmInsuranceSchemeProjectSaveReqVO[] // 社保项目列表
 }
 
-// 创建社保方案
+/** 创建社保方案 */
 export const createInsuranceScheme = async (data: HrmInsuranceSchemeSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/insurance/scheme/create', data })
 }
 
-// 修改社保方案
+/** 修改社保方案 */
 export const updateInsuranceScheme = async (data: HrmInsuranceSchemeSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/insurance/scheme/update', data })
 }
 
-// 删除社保方案
+/** 删除社保方案 */
 export const deleteInsuranceScheme = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/insurance/scheme/delete?id=' + id })
 }
 
-// 查询社保方案详情
+/** 查询社保方案详情 */
 export const getInsuranceScheme = async (id: number) => {
   return await request.get<HrmInsuranceSchemeRespVO>({ url: '/hrm/insurance/scheme/get?id=' + id })
 }
 
-// 查询社保方案列表
+/** 查询社保方案列表 */
 export const getInsuranceSchemeList = async () => {
   return await request.get<HrmInsuranceSchemeRespVO[]>({ url: '/hrm/insurance/scheme/list' })
 }
 
-// 查询社保方案精简列表
+/** 查询社保方案精简列表 */
 export const getInsuranceSchemeSimpleList = async () => {
   return await request.get<HrmInsuranceSchemeRespVO[]>({ url: '/hrm/insurance/scheme/simple-list' })
 }

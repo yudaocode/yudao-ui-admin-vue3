@@ -28,7 +28,7 @@ type BootstrapResult = 'success' | 'failed' | 'stale'
 // 只在同一会话内复用：登出后旧会话的加载仍可能在进行中，新会话不等待、不沿用它的结果
 let bootstrapTask: { epoch: number; promise: Promise<BootstrapResult> } | undefined
 
-// 收集输入记录（含各级子路由）的全部路由名
+/** 收集输入记录（含各级子路由）的全部路由名 */
 const collectRouteNames = (routes: RouteRecordRaw[], names: Set<string | symbol>) => {
   routes.forEach((route) => {
     if (route.name) names.add(route.name)
@@ -36,11 +36,13 @@ const collectRouteNames = (routes: RouteRecordRaw[], names: Set<string | symbol>
   })
 }
 
-// 在不影响 router 的临时 matcher 中完整注册整批动态路由（与之后实际注册的是同一批记录）：
-// 路径非法等会使 router.addRoute 注册到一半时抛错的问题在这里暴露，此时 router 尚未改动。
-// 同时检查与初始静态路由同名，避免 addRoute 覆盖、删除静态路由（同名的动态路由按 vue-router 规则替换，不视为冲突）。
-// 同名检查遍历输入的全部原始记录，而不是临时 matcher 中最终保留的记录：同名的父路由后注册时会移除先注册的父路由及其子路由，
-// 被移除的子路由在 router 中注册时仍会占用其名称，移除时再按名称删掉，与它同名的静态路由也随之失效
+/**
+ * 在不影响 router 的临时 matcher 中完整注册整批动态路由（与之后实际注册的是同一批记录）：
+ * 路径非法等会使 router.addRoute 注册到一半时抛错的问题在这里暴露，此时 router 尚未改动。
+ * 同时检查与初始静态路由同名，避免 addRoute 覆盖、删除静态路由（同名的动态路由按 vue-router 规则替换，不视为冲突）。
+ * 同名检查遍历输入的全部原始记录，而不是临时 matcher 中最终保留的记录：同名的父路由后注册时会移除先注册的父路由及其子路由，
+ * 被移除的子路由在 router 中注册时仍会占用其名称，移除时再按名称删掉，与它同名的静态路由也随之失效
+ */
 const validateRoutes = (routes: RouteRecordRaw[]): void => {
   const matcher = createRouterMatcher([], router.options)
   routes.forEach((route) => matcher.addRoute(route))
@@ -53,10 +55,12 @@ const validateRoutes = (routes: RouteRecordRaw[]): void => {
   })
 }
 
-// 首次加载，成功返回 success；失败时清理登录状态并返回 failed，由调用方跳转登录页（带 redirect，重新登录后回到原目标）。
-// 失败处理在这里只执行一次，并在 bootstrapTask 清空、下一次加载开始前完成，不会清掉之后加载的结果。
-// 加载期间已登出（会话代号已变）时返回 stale：不写入、不注册、也不清理，避免清掉之后登录的用户的登录状态。
-// 生成、注册菜单路由失败时同样跳转登录页，而不是抛错停留：首次导航出错会使 router.isReady() 拒绝，应用无法挂载
+/**
+ * 首次加载，成功返回 success；失败时清理登录状态并返回 failed，由调用方跳转登录页（带 redirect，重新登录后回到原目标）。
+ * 失败处理在这里只执行一次，并在 bootstrapTask 清空、下一次加载开始前完成，不会清掉之后加载的结果。
+ * 加载期间已登出（会话代号已变）时返回 stale：不写入、不注册、也不清理，避免清掉之后登录的用户的登录状态。
+ * 生成、注册菜单路由失败时同样跳转登录页，而不是抛错停留：首次导航出错会使 router.isReady() 拒绝，应用无法挂载
+ */
 const bootstrap = async (epoch: number): Promise<BootstrapResult> => {
   const userStore = useUserStoreWithOut()
   const permissionStore = usePermissionStoreWithOut()

@@ -191,7 +191,7 @@ export interface HrmPerformanceProcessRecordRespVO {
   fileUrls?: string[] // 附件地址列表
 }
 
-// 添加员工绩效考核
+/** 添加员工绩效考核 */
 export const addPerformancePlanEmployees = async (data: {
   planId?: number
   employeeIds?: number[]
@@ -199,7 +199,7 @@ export const addPerformancePlanEmployees = async (data: {
   return await request.post<boolean>({ url: '/hrm/performance/assessment/create-list', data })
 }
 
-// 移除员工绩效考核
+/** 移除员工绩效考核 */
 export const removePerformancePlanEmployees = async (data: {
   planId?: number
   employeeIds?: number[]
@@ -207,7 +207,7 @@ export const removePerformancePlanEmployees = async (data: {
   return await request.delete<boolean>({ url: '/hrm/performance/assessment/delete-list', data })
 }
 
-// 获得员工绩效考核分页
+/** 获得员工绩效考核分页 */
 export const getPerformanceAssessmentPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/page',
@@ -215,7 +215,7 @@ export const getPerformanceAssessmentPage = async (params: PageParam) => {
   })
 }
 
-// 获得未加入指定绩效计划的员工编号列表
+/** 获得未加入指定绩效计划的员工编号列表 */
 export const getPerformancePlanUnassignedEmployeeIdList = async (planId: number) => {
   return await request.get<number[]>({
     url: '/hrm/performance/assessment/unassigned-employee-id-list',
@@ -223,14 +223,14 @@ export const getPerformancePlanUnassignedEmployeeIdList = async (planId: number)
   })
 }
 
-// 获得员工绩效考核详情
+/** 获得员工绩效考核详情 */
 export const getPerformanceAssessment = async (id: number) => {
   return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/performance/assessment/get?id=' + id
   })
 }
 
-// 获得绩效流程记录列表
+/** 获得绩效流程记录列表 */
 export const getPerformanceAssessmentProcessRecordList = async (id: number) => {
   return await request.get<HrmPerformanceProcessRecordRespVO[]>({
     url: '/hrm/performance/assessment/process-record-list',
@@ -238,7 +238,7 @@ export const getPerformanceAssessmentProcessRecordList = async (id: number) => {
   })
 }
 
-// 获得绩效归档分页
+/** 获得绩效归档分页 */
 export const getPerformanceAssessmentArchivePage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/archive-page',
@@ -246,7 +246,7 @@ export const getPerformanceAssessmentArchivePage = async (params: PageParam) => 
   })
 }
 
-// 获得员工绩效档案分页
+/** 获得员工绩效档案分页 */
 export const getPerformanceArchiveEmployeePage = async (
   params: PageParam & { search?: string }
 ) => {
@@ -256,14 +256,14 @@ export const getPerformanceArchiveEmployeePage = async (
   })
 }
 
-// 获得绩效归档详情
+/** 获得绩效归档详情 */
 export const getPerformanceAssessmentArchive = async (id: number) => {
   return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/performance/assessment/archive-get?id=' + id
   })
 }
 
-// 获得绩效归档流程记录列表
+/** 获得绩效归档流程记录列表 */
 export const getPerformanceAssessmentArchiveProcessRecordList = async (id: number) => {
   return await request.get<HrmPerformanceProcessRecordRespVO[]>({
     url: '/hrm/performance/assessment/archive-process-record-list',
@@ -271,14 +271,14 @@ export const getPerformanceAssessmentArchiveProcessRecordList = async (id: numbe
   })
 }
 
-// 获得绩效归档计划精简列表
+/** 获得绩效归档计划精简列表 */
 export const getPerformanceArchivePlanSimpleList = async () => {
   return await request.get<HrmPerformancePlanRespVO[]>({
     url: '/hrm/performance/assessment/archive-plan-simple-list'
   })
 }
 
-// 删除绩效归档记录
+/** 删除绩效归档记录 */
 export const deletePerformanceArchiveRecords = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: '/hrm/performance/assessment/archive-delete',
@@ -286,7 +286,7 @@ export const deletePerformanceArchiveRecords = async (ids: number[]) => {
   })
 }
 
-// 删除员工的全部绩效档案
+/** 删除员工的全部绩效档案 */
 export const deletePerformanceArchiveEmployeeRecords = async (employeeIds: number[]) => {
   return await request.delete<boolean>({
     url: '/hrm/performance/assessment/archive-employee-delete',

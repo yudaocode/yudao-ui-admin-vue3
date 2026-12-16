@@ -26,7 +26,7 @@ export interface HrmEmployeeChangeRecordRespVO {
   createTime?: Date // 创建时间
 }
 
-// 查询员工异动记录列表
+/** 查询员工异动记录列表 */
 export const getEmployeeChangeRecordList = async (employeeId: number) => {
   return await request.get<HrmEmployeeChangeRecordRespVO[]>({
     url: '/hrm/employee/change-record/list',

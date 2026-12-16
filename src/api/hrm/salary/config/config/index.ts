@@ -24,17 +24,17 @@ export interface HrmSalaryConfigRespVO {
   createTime?: Date // 创建时间
 }
 
-// 创建计薪配置
+/** 创建计薪配置 */
 export const createSalaryConfig = async (data: SalaryConfigCreateReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/config/create', data })
 }
 
-// 更新对应社保自然月
+/** 更新对应社保自然月 */
 export const updateSalaryConfig = async (data: SalaryConfigUpdateReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/config/update', data })
 }
 
-// 获得计薪配置
+/** 获得计薪配置 */
 export const getSalaryConfig = async () => {
   return await request.get<HrmSalaryConfigRespVO>({ url: '/hrm/salary/config/get' })
 }

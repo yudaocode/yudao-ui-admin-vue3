@@ -19,7 +19,7 @@ export interface HrmSalaryChangeRecordRespVO {
   createTime?: Date // 创建时间
 }
 
-// 获得员工调薪记录
+/** 获得员工调薪记录 */
 export const getSalaryChangeRecord = async (id: number) => {
   return await request.get<HrmSalaryChangeRecordRespVO>({
     url: '/hrm/salary/change-record/get',
@@ -27,7 +27,7 @@ export const getSalaryChangeRecord = async (id: number) => {
   })
 }
 
-// 获得员工调薪记录列表
+/** 获得员工调薪记录列表 */
 export const getSalaryChangeRecordList = async (employeeId: number) => {
   return await request.get<HrmSalaryChangeRecordRespVO[]>({
     url: '/hrm/salary/change-record/list',
@@ -35,7 +35,7 @@ export const getSalaryChangeRecordList = async (employeeId: number) => {
   })
 }
 
-// 取消员工调薪记录
+/** 取消员工调薪记录 */
 export const cancelSalaryChangeRecord = async (id: number) => {
   return await request.put<boolean>({
     url: '/hrm/salary/change-record/cancel',
@@ -43,7 +43,7 @@ export const cancelSalaryChangeRecord = async (id: number) => {
   })
 }
 
-// 删除员工调薪记录
+/** 删除员工调薪记录 */
 export const deleteSalaryChangeRecord = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/salary/change-record/delete',

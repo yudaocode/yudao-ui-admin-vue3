@@ -133,6 +133,7 @@ async function handleCancelUpgrade(record: IotOtaTaskRecordRespVO) {
   }
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

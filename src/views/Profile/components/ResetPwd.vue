@@ -15,7 +15,7 @@ const password = reactive({
   confirmPassword: ''
 })
 
-// 表单校验
+/** 表单校验 */
 function equalToPassword(_rule, value) {
   if (password.newPassword !== value) {
     return Promise.reject(new Error(t('profile.password.diffPwd')))

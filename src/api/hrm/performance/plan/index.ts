@@ -110,27 +110,27 @@ export interface HrmPerformancePlanSaveReqVO {
   paidForMonth?: string // 计薪月份
 }
 
-// 创建绩效计划
+/** 创建绩效计划 */
 export const createPerformancePlan = async (data: HrmPerformancePlanSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/performance/plan/create', data })
 }
 
-// 修改绩效计划
+/** 修改绩效计划 */
 export const updatePerformancePlan = async (data: HrmPerformancePlanSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/performance/plan/update', data })
 }
 
-// 删除绩效计划
+/** 删除绩效计划 */
 export const deletePerformancePlan = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/performance/plan/delete?id=' + id })
 }
 
-// 获得绩效计划详情
+/** 获得绩效计划详情 */
 export const getPerformancePlan = async (id: number) => {
   return await request.get<HrmPerformancePlanRespVO>({ url: '/hrm/performance/plan/get?id=' + id })
 }
 
-// 获得绩效计划分页
+/** 获得绩效计划分页 */
 export const getPerformancePlanPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformancePlanRespVO>>({
     url: '/hrm/performance/plan/page',
@@ -138,32 +138,32 @@ export const getPerformancePlanPage = async (params: PageParam) => {
   })
 }
 
-// 启动绩效计划
+/** 启动绩效计划 */
 export const startPerformancePlan = async (id: number) => {
   return await request.post<boolean>({ url: '/hrm/performance/plan/start?id=' + id })
 }
 
-// 开启绩效评分
+/** 开启绩效评分 */
 export const openPerformancePlanScoring = async (id: number) => {
   return await request.post<boolean>({ url: '/hrm/performance/plan/open-scoring?id=' + id })
 }
 
-// 发起绩效面谈
+/** 发起绩效面谈 */
 export const startPerformancePlanInterview = async (id: number) => {
   return await request.post<boolean>({ url: '/hrm/performance/plan/start-interview?id=' + id })
 }
 
-// 归档绩效计划
+/** 归档绩效计划 */
 export const archivePerformancePlan = async (id: number) => {
   return await request.post<boolean>({ url: '/hrm/performance/plan/archive?id=' + id })
 }
 
-// 终止绩效计划
+/** 终止绩效计划 */
 export const terminatePerformancePlan = async (id: number) => {
   return await request.post<boolean>({ url: '/hrm/performance/plan/terminate?id=' + id })
 }
 
-// 获得绩效计划状态统计
+/** 获得绩效计划状态统计 */
 export const getPerformancePlanStatusCount = async (params: PageParam) => {
   return await request.get<Record<number, number>>({
     url: '/hrm/performance/plan/status-count',
@@ -171,14 +171,14 @@ export const getPerformancePlanStatusCount = async (params: PageParam) => {
   })
 }
 
-// 获得绩效计划阶段统计
+/** 获得绩效计划阶段统计 */
 export const getPerformancePlanStageCount = async (planId: number) => {
   return await request.get<PerformanceStageCountVO[]>({
     url: '/hrm/performance/plan/stage-count?planId=' + planId
   })
 }
 
-// 获得绩效计划等级统计
+/** 获得绩效计划等级统计 */
 export const getPerformancePlanLevelCount = async (planId: number) => {
   return await request.get<PerformanceLevelCountVO[]>({
     url: '/hrm/performance/plan/level-count?planId=' + planId

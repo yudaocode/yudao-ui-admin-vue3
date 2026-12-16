@@ -157,6 +157,7 @@ function handleReceivablePlanChange(planId: number) {
   formData.value.returnType = receivablePlan.returnType
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

@@ -57,42 +57,42 @@ export interface OaSealApplySaveReqVO {
   actualReturnTime?: Date // 实际归还时间
 }
 
-// 查询本人用印申请分页
+/** 查询本人用印申请分页 */
 export const getSealApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaSealApplyRespVO>>({ url: '/oa/seal-apply/page', params })
 }
 
-// 查询用印申请详情
+/** 查询用印申请详情 */
 export const getSealApply = (id: number) => {
   return request.get<OaSealApplyRespVO>({ url: '/oa/seal-apply/get', params: { id } })
 }
 
-// 查询可申请的印章分页
+/** 查询可申请的印章分页 */
 export const getSealPage = (params: PageParam) => {
   return request.get<PageResult<OaSealRespVO>>({ url: '/oa/seal-apply/seal-page', params })
 }
 
-// 新增用印申请
+/** 新增用印申请 */
 export const createSealApply = (data: OaSealApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/seal-apply/create', data })
 }
 
-// 修改用印申请
+/** 修改用印申请 */
 export const updateSealApply = (data: OaSealApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/seal-apply/update', data })
 }
 
-// 删除用印草稿
+/** 删除用印草稿 */
 export const deleteSealApply = (id: number) => {
   return request.delete<boolean>({ url: '/oa/seal-apply/delete', params: { id } })
 }
 
-// 提交用印申请
+/** 提交用印申请 */
 export const submitSealApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/seal-apply/submit', params: { id } })
 }
 
-// 撤销用印申请
+/** 撤销用印申请 */
 export const cancelSealApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/seal-apply/cancel', params: { id } })
 }

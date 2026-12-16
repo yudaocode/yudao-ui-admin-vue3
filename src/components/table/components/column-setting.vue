@@ -42,7 +42,7 @@ const emit = defineEmits<{
   confirm: [preferences: ColumnPreference[]]
 }>()
 
-// 列转换为设置项：跳过 selection / expand 等特殊列；key 为空或重复时只取第一项
+/** 列转换为设置项：跳过 selection / expand 等特殊列；key 为空或重复时只取第一项 */
 const toSettingItems = (columns: TableColumn[] = []): SettingItem[] => {
   const used = new Set<string>()
   const items: SettingItem[] = []
@@ -124,7 +124,7 @@ const handleFixedChange = (item: SettingItem, value: unknown) => {
   item.fixed = normalizeColumnFixed(value)
 }
 
-// 还原只改草稿：按默认列的顺序、显隐和固定重建，点击“确定”后才生效
+/** 还原只改草稿：按默认列的顺序、显隐和固定重建，点击“确定”后才生效 */
 const restore = () => {
   const currentItems = toSettingItems(props.columns)
   const currentMap = new Map(currentItems.map((item) => [item.key, item]))
@@ -150,7 +150,7 @@ const restore = () => {
   loadDraft(items)
 }
 
-// 只发出偏好（按草稿顺序），不发出列对象
+/** 只发出偏好（按草稿顺序），不发出列对象 */
 const confirm = () => {
   const checked = new Set(checkedKeys.value)
   emit(

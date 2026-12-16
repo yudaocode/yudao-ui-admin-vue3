@@ -31,7 +31,7 @@ export interface HrmEmployeeWorkExperienceSaveReqVO {
   sort?: number // 排序
 }
 
-// 查询员工工作经历列表
+/** 查询员工工作经历列表 */
 export const getEmployeeWorkExperienceList = async (employeeId: number) => {
   return await request.get<HrmEmployeeWorkExperienceRespVO[]>({
     url: '/hrm/employee/work-experience/list',
@@ -39,17 +39,17 @@ export const getEmployeeWorkExperienceList = async (employeeId: number) => {
   })
 }
 
-// 新增员工工作经历
+/** 新增员工工作经历 */
 export const createEmployeeWorkExperience = async (data: HrmEmployeeWorkExperienceSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/work-experience/create', data })
 }
 
-// 修改员工工作经历
+/** 修改员工工作经历 */
 export const updateEmployeeWorkExperience = async (data: HrmEmployeeWorkExperienceSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/work-experience/update', data })
 }
 
-// 删除员工工作经历
+/** 删除员工工作经历 */
 export const deleteEmployeeWorkExperience = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/employee/work-experience/delete',

@@ -182,7 +182,7 @@ async function handleDelete() {
   } catch {}
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(loadTree)
 </script>
 

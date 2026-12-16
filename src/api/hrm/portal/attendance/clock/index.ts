@@ -18,7 +18,7 @@ export interface HrmPortalAttendanceRecordRespVO {
   remark?: string // 备注
 }
 
-// 获得我的考勤记录列表
+/** 获得我的考勤记录列表 */
 export const getAttendanceRecordList = async (year?: number, month?: number) => {
   return await request.get<HrmPortalAttendanceRecordRespVO[]>({
     url: '/hrm/portal/attendance/clock/list',

@@ -10,6 +10,7 @@ function open(id: number) {
   walletId.value = id
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

@@ -14,32 +14,32 @@ export interface OaContactCategorySaveReqVO {
   sort: number // 显示排序
 }
 
-// 查询联系人分类列表
+/** 查询联系人分类列表 */
 export const getContactCategoryList = () => {
   return request.get<OaContactCategoryRespVO[]>({ url: '/oa/contact-category/list' })
 }
 
-// 查询联系人分类详情
+/** 查询联系人分类详情 */
 export const getContactCategory = (id: number) => {
   return request.get<OaContactCategoryRespVO>({ url: '/oa/contact-category/get', params: { id } })
 }
 
-// 查询分类精简列表
+/** 查询分类精简列表 */
 export const getSimpleContactCategoryList = () => {
   return request.get<OaContactCategoryRespVO[]>({ url: '/oa/contact-category/simple-list' })
 }
 
-// 新增联系人分类
+/** 新增联系人分类 */
 export const createContactCategory = (data: OaContactCategorySaveReqVO) => {
   return request.post<number>({ url: '/oa/contact-category/create', data })
 }
 
-// 修改联系人分类
+/** 修改联系人分类 */
 export const updateContactCategory = (data: OaContactCategorySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/contact-category/update', data })
 }
 
-// 删除联系人分类
+/** 删除联系人分类 */
 export const deleteContactCategory = (id: number) => {
   return request.delete<boolean>({ url: '/oa/contact-category/delete', params: { id } })
 }

@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/modules/app'
 import type { ColumnPreference, TableColumn } from '../types'
 import ColumnSetting from './column-setting.vue'
 
-// 让 div 形式的操作按钮支持键盘 Enter / 空格触发
+/** 让 div 形式的操作按钮支持键盘 Enter / 空格触发 */
 const onKeyActivate = (handler: () => void) => (event: KeyboardEvent) => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()

@@ -32,28 +32,28 @@ export interface HrmPerformanceResultTemplateRespVO {
   updateTime?: Date // 更新时间
 }
 
-// 创建绩效结果模板
+/** 创建绩效结果模板 */
 export const createPerformanceResultTemplate = async (
   data: HrmPerformanceResultTemplateSaveReqVO
 ) => {
   return await request.post<number>({ url: '/hrm/performance/result-template/create', data })
 }
 
-// 修改绩效结果模板
+/** 修改绩效结果模板 */
 export const updatePerformanceResultTemplate = async (
   data: HrmPerformanceResultTemplateSaveReqVO
 ) => {
   return await request.put<boolean>({ url: '/hrm/performance/result-template/update', data })
 }
 
-// 删除绩效结果模板
+/** 删除绩效结果模板 */
 export const deletePerformanceResultTemplate = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/performance/result-template/delete?id=' + id
   })
 }
 
-// 批量删除绩效结果模板
+/** 批量删除绩效结果模板 */
 export const deletePerformanceResultTemplateList = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: '/hrm/performance/result-template/delete-list',
@@ -61,14 +61,14 @@ export const deletePerformanceResultTemplateList = async (ids: number[]) => {
   })
 }
 
-// 获得绩效结果模板详情
+/** 获得绩效结果模板详情 */
 export const getPerformanceResultTemplate = async (id: number) => {
   return await request.get<HrmPerformanceResultTemplateRespVO>({
     url: '/hrm/performance/result-template/get?id=' + id
   })
 }
 
-// 获得绩效结果模板分页
+/** 获得绩效结果模板分页 */
 export const getPerformanceResultTemplatePage = async (
   params: HrmPerformanceResultTemplatePageReqVO
 ) => {
@@ -78,7 +78,7 @@ export const getPerformanceResultTemplatePage = async (
   })
 }
 
-// 获得绩效结果模板精简列表
+/** 获得绩效结果模板精简列表 */
 export const getPerformanceResultTemplateSimpleList = async (params?: { status?: number }) => {
   return await request.get<HrmPerformanceResultTemplateRespVO[]>({
     url: '/hrm/performance/result-template/simple-list',

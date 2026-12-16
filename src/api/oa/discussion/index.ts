@@ -34,32 +34,32 @@ export interface OaDiscussionSaveReqVO {
   voteOptions?: OaVoteOptionSaveReqVO[] // 投票选项列表
 }
 
-// 查询讨论分页
+/** 查询讨论分页 */
 export const getDiscussionPage = (params: PageParam) => {
   return request.get<PageResult<OaDiscussionRespVO>>({ url: '/oa/discussion/page', params })
 }
 
-// 查询管理范围内的讨论分页
+/** 查询管理范围内的讨论分页 */
 export const getDiscussionManagePage = (params: PageParam) => {
   return request.get<PageResult<OaDiscussionRespVO>>({ url: '/oa/discussion/manage-page', params })
 }
 
-// 查询讨论详情
+/** 查询讨论详情 */
 export const getDiscussion = (id: number, visit = false) => {
   return request.get<OaDiscussionRespVO>({ url: '/oa/discussion/get', params: { id, visit } })
 }
 
-// 新增讨论
+/** 新增讨论 */
 export const createDiscussion = (data: OaDiscussionSaveReqVO) => {
   return request.post<number>({ url: '/oa/discussion/create', data })
 }
 
-// 修改讨论
+/** 修改讨论 */
 export const updateDiscussion = (data: OaDiscussionSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/discussion/update', data })
 }
 
-// 删除讨论
+/** 删除讨论 */
 export const deleteDiscussion = (id: number) => {
   return request.delete<boolean>({ url: '/oa/discussion/delete', params: { id } })
 }

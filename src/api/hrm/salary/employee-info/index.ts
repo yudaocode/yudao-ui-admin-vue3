@@ -76,7 +76,7 @@ export interface HrmEmployeeStatusCountRespVO {
   count: number // 数量
 }
 
-// 获得员工薪资信息分页
+/** 获得员工薪资信息分页 */
 export const getSalaryEmployeeInfoPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalaryEmployeeInfoRespVO>>({
     url: '/hrm/salary/employee-info/page',
@@ -84,7 +84,7 @@ export const getSalaryEmployeeInfoPage = async (params: PageParam) => {
   })
 }
 
-// 获得员工薪资信息状态数量
+/** 获得员工薪资信息状态数量 */
 export const getSalaryEmployeeInfoStatusCount = async (params: PageParam) => {
   return await request.get<HrmEmployeeStatusCountRespVO[]>({
     url: '/hrm/salary/employee-info/status-count',
@@ -92,7 +92,7 @@ export const getSalaryEmployeeInfoStatusCount = async (params: PageParam) => {
   })
 }
 
-// 获得员工薪资信息
+/** 获得员工薪资信息 */
 export const getSalaryEmployeeInfo = async (employeeId: number) => {
   return await request.get<HrmSalaryEmployeeInfoRespVO>({
     url: '/hrm/salary/employee-info/get',
@@ -100,19 +100,19 @@ export const getSalaryEmployeeInfo = async (employeeId: number) => {
   })
 }
 
-// 获得最早调薪生效日期
+/** 获得最早调薪生效日期 */
 export const getSalaryAdjustmentMinEffectDate = async () => {
   return await request.get<string>({
     url: '/hrm/salary/employee-info/get-adjustment-min-effect-date'
   })
 }
 
-// 修改员工薪资信息
+/** 修改员工薪资信息 */
 export const updateSalaryEmployeeInfo = async (data: SalaryEmployeeInfoUpdateReqVO) => {
   return await request.put<number>({ url: '/hrm/salary/employee-info/update', data })
 }
 
-// 批量更新员工薪资信息
+/** 批量更新员工薪资信息 */
 export const updateSalaryEmployeeInfoList = async (data: SalaryEmployeeInfoUpdateListReqVO) => {
   return await request.put<SalaryEmployeeInfoUpdateListRespVO>({
     url: '/hrm/salary/employee-info/update-list',
@@ -120,17 +120,17 @@ export const updateSalaryEmployeeInfoList = async (data: SalaryEmployeeInfoUpdat
   })
 }
 
-// 下载定薪导入模板
+/** 下载定薪导入模板 */
 export const getFixSalaryImportTemplate = async () => {
   return await request.download({ url: '/hrm/salary/employee-info/get-fix-import-template' })
 }
 
-// 下载调薪导入模板
+/** 下载调薪导入模板 */
 export const getChangeSalaryImportTemplate = async () => {
   return await request.download({ url: '/hrm/salary/employee-info/get-change-import-template' })
 }
 
-// 导入薪资档案定薪
+/** 导入薪资档案定薪 */
 export const importFixSalary = async (
   file: File,
   onUploadProgress?: AxiosRequestConfig['onUploadProgress']
@@ -142,7 +142,7 @@ export const importFixSalary = async (
   })
 }
 
-// 导入薪资档案调薪
+/** 导入薪资档案调薪 */
 export const importChangeSalary = async (
   file: File,
   onUploadProgress?: AxiosRequestConfig['onUploadProgress']

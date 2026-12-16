@@ -24,8 +24,10 @@ const currentLang = computed(() => localeStore.getCurrentLocale.lang) // 当前�
 
 const { changeLocale } = useLocale()
 
-// 不刷新页面切换语言，保留当前路由、标签页缓存与未保存的输入；
-// changeLocale 同步切换 vue-i18n、Element Plus 语言、html lang 并持久化，是否已是当前语言由其判断
+/**
+ * 不刷新页面切换语言，保留当前路由、标签页缓存与未保存的输入；
+ * changeLocale 同步切换 vue-i18n、Element Plus 语言、html lang 并持久化，是否已是当前语言由其判断
+ */
 const setLang = (lang: LocaleType) => {
   changeLocale(lang)
 }
@@ -46,22 +48,31 @@ const dropdownAttrKeys = new Set([
   'onCommandOnce'
 ])
 const isDropdownAttr = (key: string) => key === 'class' || dropdownAttrKeys.has(camelize(key))
-// 每次渲染时按当前 attrs 计算（attrs 非响应式，不用 computed）
+
+/** 每次渲染时按当前 attrs 计算（attrs 非响应式，不用 computed） */
 const pickAttrs = (toDropdown: boolean) =>
   Object.fromEntries(Object.entries(attrs).filter(([key]) => isDropdownAttr(key) === toDropdown))
+
 const getDropdownAttrs = () => pickAttrs(true)
+
 const getTriggerAttrs = () => pickAttrs(false)
-// 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true
+
+/** 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true */
 const getBooleanAttr = (name: string) => {
   // vue 未导出 hyphenate，按其同样规则本地转换：splitButton -> split-button
   const value = attrs[name] ?? attrs[name.replace(/\B([A-Z])/g, '-$1').toLowerCase()]
   return value === '' || !!value
 }
-// disabled 交给 ElDropdown 只禁用弹层；同时设到原生触发按钮上，按钮不可聚焦，鼠标、键盘都不再触发原生 click。
+
+/** disabled 交给 ElDropdown 只禁用弹层；同时设到原生触发按钮上，按钮不可聚焦，鼠标、键盘都不再触发原生 click */
 const isDisabled = () => getBooleanAttr('disabled')
-// split-button 模式下触发按钮位于 ElDropdown 主按钮内，主按钮留白点击、键盘 Enter 及内层点击冒泡都经 ElDropdown 的 click 通知；
-// 内层按钮不再重复 emit。普通模式没有主按钮，由内层原生点击通知
+
+/**
+ * split-button 模式下触发按钮位于 ElDropdown 主按钮内，主按钮留白点击、键盘 Enter 及内层点击冒泡都经 ElDropdown 的 click 通知；
+ * 内层按钮不再重复 emit。普通模式没有主按钮，由内层原生点击通知
+ */
 const onDropdownClick = (event: MouseEvent) => emit('click', event)
+
 const onTriggerClick = (event: MouseEvent) => {
   if (!getBooleanAttr('splitButton')) emit('click', event)
 }

@@ -14,7 +14,7 @@ const currentSize = computed(() => appStore.getCurrentSize)
 const greyMode = computed(() => appStore.getGreyMode)
 const { wsCache } = useCache()
 
-// 根据浏览器当前主题设置系统主题色
+/** 根据浏览器当前主题设置系统主题色 */
 const setDefaultTheme = () => {
   let isDarkTheme = wsCache.get(CACHE_KEY.IS_DARK)
   if (isDarkTheme === null) {

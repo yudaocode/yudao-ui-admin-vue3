@@ -68,9 +68,8 @@ async function handlePublicStatus(row: AiDramaProjectRespVO) {
   } catch {}
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(handleRefresh)
-// DONE @AI：一般这种叫 list ，还是 manager（改为 ProjectList.vue；manager 是页面目录，列表组件按 yudao 习惯叫 XxxList）
 </script>
 
 <template>

@@ -31,7 +31,7 @@ const emit = defineEmits<{
 
 const visible = ref(props.show)
 
-// 幂等：背景、内层容器、关闭按钮可能先后触发，只处理第一次
+/** 幂等：背景、内层容器、关闭按钮可能先后触发，只处理第一次 */
 const close = async () => {
   if (!visible.value) return
   visible.value = false

@@ -16,7 +16,7 @@ const hasLegacyCopy = (): boolean => {
   return typeof document !== 'undefined' && typeof document.execCommand === 'function'
 }
 
-// 优先使用 Clipboard API，拒绝或异常时返回 false
+/** 优先使用 Clipboard API，拒绝或异常时返回 false */
 const writeByClipboardApi = async (value: string): Promise<boolean> => {
   if (!hasClipboardApi()) return false
   try {
@@ -27,7 +27,7 @@ const writeByClipboardApi = async (value: string): Promise<boolean> => {
   }
 }
 
-// 非安全上下文（如内网 http）兜底：临时 textarea + execCommand，以其返回值判断是否成功
+/** 非安全上下文（如内网 http）兜底：临时 textarea + execCommand，以其返回值判断是否成功 */
 const writeByExecCommand = (value: string): boolean => {
   if (!hasLegacyCopy() || !document.body) return false
   // 记录原焦点与选区，复制后恢复

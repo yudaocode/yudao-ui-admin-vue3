@@ -54,27 +54,27 @@ export interface HrmSalaryPayrollReadinessRespVO {
   noSalaryGroupEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未分配薪资组员工
 }
 
-// 创建下月工资表
+/** 创建下月工资表 */
 export const createNextSalaryMonthRecord = async () => {
   return await request.post<number>({ url: '/hrm/salary/month-record/create-next' })
 }
 
-// 核算月度工资表
+/** 核算月度工资表 */
 export const computeSalaryMonthRecord = async (id: number) => {
   return await request.post<boolean>({ url: '/hrm/salary/month-record/compute?id=' + id })
 }
 
-// 导入并核算月度工资表
+/** 导入并核算月度工资表 */
 export const computeSalaryMonthRecordWithImport = async (data: FormData) => {
   return await request.upload<boolean>({ url: '/hrm/salary/month-record/compute-import', data })
 }
 
-// 删除月度工资表
+/** 删除月度工资表 */
 export const deleteSalaryMonthRecord = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/month-record/delete?id=' + id })
 }
 
-// 获得月度工资表分页
+/** 获得月度工资表分页 */
 export const getSalaryMonthRecordPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalaryMonthRecordRespVO>>({
     url: '/hrm/salary/month-record/page',
@@ -82,19 +82,19 @@ export const getSalaryMonthRecordPage = async (params: PageParam) => {
   })
 }
 
-// 获得月度工资表详情
+/** 获得月度工资表详情 */
 export const getSalaryMonthRecord = async (id: number) => {
   return await request.get<HrmSalaryMonthRecordRespVO>({
     url: '/hrm/salary/month-record/get?id=' + id
   })
 }
 
-// 获得最近月度工资表
+/** 获得最近月度工资表 */
 export const getLastSalaryMonthRecord = async () => {
   return await request.get<HrmSalaryMonthRecordRespVO>({ url: '/hrm/salary/month-record/last' })
 }
 
-// 获得薪资核算就绪状态
+/** 获得薪资核算就绪状态 */
 export const getSalaryPayrollReadiness = async (monthRecordId?: number) => {
   return await request.get<HrmSalaryPayrollReadinessRespVO>({
     url: '/hrm/salary/month-record/payroll-readiness',
@@ -102,7 +102,7 @@ export const getSalaryPayrollReadiness = async (monthRecordId?: number) => {
   })
 }
 
-// 导入薪资考勤数据
+/** 导入薪资考勤数据 */
 export const getSalaryAttendanceImportTemplate = async (monthRecordId?: number) => {
   return await request.download({
     url: '/hrm/salary/month-record/get-attendance-import-template',
@@ -110,7 +110,7 @@ export const getSalaryAttendanceImportTemplate = async (monthRecordId?: number) 
   })
 }
 
-// 导入累计个税数据
+/** 导入累计个税数据 */
 export const getSalaryCumulativeTaxImportTemplate = async (monthRecordId?: number) => {
   return await request.download({
     url: '/hrm/salary/month-record/get-cumulative-tax-import-template',
@@ -118,7 +118,7 @@ export const getSalaryCumulativeTaxImportTemplate = async (monthRecordId?: numbe
   })
 }
 
-// 导入专项附加扣除数据
+/** 导入专项附加扣除数据 */
 export const getSalaryAdditionalDeductionImportTemplate = async (monthRecordId?: number) => {
   return await request.download({
     url: '/hrm/salary/month-record/get-additional-deduction-import-template',
@@ -126,7 +126,7 @@ export const getSalaryAdditionalDeductionImportTemplate = async (monthRecordId?:
   })
 }
 
-// 获得月度工资薪资项汇总
+/** 获得月度工资薪资项汇总 */
 export const getSalaryMonthOptionSummary = async (params: PageParam) => {
   return await request.get<SalaryOptionValueVO[]>({
     url: '/hrm/salary/month-record/option-summary',

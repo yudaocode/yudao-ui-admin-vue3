@@ -49,17 +49,17 @@ export interface OaSupplyIssuePageReqVO extends PageParam {
   createTime?: string[] // 申请时间
 }
 
-// 查询领用发放分页
+/** 查询领用发放分页 */
 export const getSupplyApplyItemPage = (params: OaSupplyIssuePageReqVO) => {
   return request.get<PageResult<OaSupplyIssueRespVO>>({ url: '/oa/supply-issue/page', params })
 }
 
-// 发放用品
+/** 发放用品 */
 export const issueSupplyApplyItem = (data: OaSupplyIssueReqVO) => {
   return request.put<boolean>({ url: '/oa/supply-issue/issue', data })
 }
 
-// 确认归还用品
+/** 确认归还用品 */
 export const returnSupplyApplyItem = (data: OaSupplyReturnReqVO) => {
   return request.put<boolean>({ url: '/oa/supply-issue/return', data })
 }

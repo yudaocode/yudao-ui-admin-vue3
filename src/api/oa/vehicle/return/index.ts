@@ -38,37 +38,37 @@ export interface OaVehicleReturnSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
-// 查询本人还车申请分页
+/** 查询本人还车申请分页 */
 export const getVehicleReturnPage = (params: PageParam) => {
   return request.get<PageResult<OaVehicleReturnRespVO>>({ url: '/oa/vehicle-return/page', params })
 }
 
-// 查询还车申请详情
+/** 查询还车申请详情 */
 export const getVehicleReturn = (id: number) => {
   return request.get<OaVehicleReturnRespVO>({ url: '/oa/vehicle-return/get', params: { id } })
 }
 
-// 新增还车申请草稿
+/** 新增还车申请草稿 */
 export const createVehicleReturn = (data: OaVehicleReturnSaveReqVO) => {
   return request.post<number>({ url: '/oa/vehicle-return/create', data })
 }
 
-// 修改还车申请草稿
+/** 修改还车申请草稿 */
 export const updateVehicleReturn = (data: OaVehicleReturnSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/vehicle-return/update', data })
 }
 
-// 删除还车申请草稿
+/** 删除还车申请草稿 */
 export const deleteVehicleReturn = (id: number) => {
   return request.delete<boolean>({ url: '/oa/vehicle-return/delete', params: { id } })
 }
 
-// 提交还车申请
+/** 提交还车申请 */
 export const submitVehicleReturn = (id: number) => {
   return request.put<boolean>({ url: '/oa/vehicle-return/submit', params: { id } })
 }
 
-// 取消还车申请
+/** 取消还车申请 */
 export const cancelVehicleReturn = (id: number) => {
   return request.put<boolean>({ url: '/oa/vehicle-return/cancel', params: { id } })
 }

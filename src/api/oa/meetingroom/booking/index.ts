@@ -43,7 +43,7 @@ export interface OaMeetingRoomBookingSaveReqVO {
   fileUrls: string[] // 附件
 }
 
-// 查询会议室预定分页
+/** 查询会议室预定分页 */
 export const getMeetingRoomBookingPage = (params: PageParam) => {
   return request.get<PageResult<OaMeetingRoomBookingRespVO>>({
     url: '/oa/meeting-room-booking/page',
@@ -51,7 +51,7 @@ export const getMeetingRoomBookingPage = (params: PageParam) => {
   })
 }
 
-// 查询会议室预定详情
+/** 查询会议室预定详情 */
 export const getMeetingRoomBooking = (id: number) => {
   return request.get<OaMeetingRoomBookingRespVO>({
     url: '/oa/meeting-room-booking/get',
@@ -59,42 +59,42 @@ export const getMeetingRoomBooking = (id: number) => {
   })
 }
 
-// 新增会议室预定
+/** 新增会议室预定 */
 export const createMeetingRoomBooking = (data: OaMeetingRoomBookingSaveReqVO) => {
   return request.post<number>({ url: '/oa/meeting-room-booking/create', data })
 }
 
-// 修改会议室预定
+/** 修改会议室预定 */
 export const updateMeetingRoomBooking = (data: OaMeetingRoomBookingSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/meeting-room-booking/update', data })
 }
 
-// 删除会议室预定
+/** 删除会议室预定 */
 export const deleteMeetingRoomBooking = (id: number) => {
   return request.delete<boolean>({ url: '/oa/meeting-room-booking/delete', params: { id } })
 }
 
-// 提交会议室预定
+/** 提交会议室预定 */
 export const submitMeetingRoomBooking = (id: number) => {
   return request.put<boolean>({ url: '/oa/meeting-room-booking/submit', params: { id } })
 }
 
-// 取消会议室预定
+/** 取消会议室预定 */
 export const cancelMeetingRoomBooking = (id: number) => {
   return request.put<boolean>({ url: '/oa/meeting-room-booking/cancel', params: { id } })
 }
 
-// 开始使用会议室预定
+/** 开始使用会议室预定 */
 export const startMeetingRoomBooking = (id: number) => {
   return request.put<boolean>({ url: '/oa/meeting-room-booking/start', params: { id } })
 }
 
-// 完成使用会议室预定
+/** 完成使用会议室预定 */
 export const finishMeetingRoomBooking = (id: number) => {
   return request.put<boolean>({ url: '/oa/meeting-room-booking/finish', params: { id } })
 }
 
-// 查询会议室日程
+/** 查询会议室日程 */
 export const getMeetingRoomBookingSchedule = (
   roomId: number,
   startTime: string,

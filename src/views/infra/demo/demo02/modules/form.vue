@@ -93,6 +93,7 @@ async function loadDemo02CategoryTree() {
   demo02CategoryTree.value = [root]
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

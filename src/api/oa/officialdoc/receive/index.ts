@@ -52,7 +52,7 @@ export interface OaOfficialDocReceiveSaveReqVO {
   formalFileUrl?: string // 正式公文地址
 }
 
-// 查询公文收文分页
+/** 查询公文收文分页 */
 export const getReceivePage = (params: PageParam) => {
   return request.get<PageResult<OaOfficialDocReceiveRespVO>>({
     url: '/oa/officialdoc-receive/page',
@@ -60,7 +60,7 @@ export const getReceivePage = (params: PageParam) => {
   })
 }
 
-// 查询公文收文
+/** 查询公文收文 */
 export const getReceive = (id: number) => {
   return request.get<OaOfficialDocReceiveRespVO>({
     url: '/oa/officialdoc-receive/get',
@@ -68,32 +68,32 @@ export const getReceive = (id: number) => {
   })
 }
 
-// 新增公文收文
+/** 新增公文收文 */
 export const createReceive = (data: OaOfficialDocReceiveSaveReqVO) => {
   return request.post<number>({ url: '/oa/officialdoc-receive/create', data })
 }
 
-// 修改公文收文
+/** 修改公文收文 */
 export const updateReceive = (data: OaOfficialDocReceiveSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/officialdoc-receive/update', data })
 }
 
-// 删除公文收文
+/** 删除公文收文 */
 export const deleteReceive = (id: number) => {
   return request.delete<boolean>({ url: '/oa/officialdoc-receive/delete', params: { id } })
 }
 
-// 提交公文收文
+/** 提交公文收文 */
 export const submitReceive = (id: number) => {
   return request.post<boolean>({ url: '/oa/officialdoc-receive/submit', params: { id } })
 }
 
-// 撤销公文收文
+/** 撤销公文收文 */
 export const cancelReceive = (id: number) => {
   return request.put<boolean>({ url: '/oa/officialdoc-receive/cancel', params: { id } })
 }
 
-// 签收公文收文
+/** 签收公文收文 */
 export const claimReceive = (id: number) => {
   return request.put<boolean>({ url: '/oa/officialdoc-receive/claim', params: { id } })
 }

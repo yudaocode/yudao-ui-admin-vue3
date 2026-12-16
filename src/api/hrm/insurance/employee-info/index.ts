@@ -26,7 +26,7 @@ export interface HrmInsuranceEmployeeInfoSaveReqVO {
   schemeId?: number // 社保方案编号
 }
 
-// 查询员工参保信息
+/** 查询员工参保信息 */
 export const getInsuranceEmployeeInfo = async (employeeId: number) => {
   return await request.get<HrmInsuranceEmployeeInfoRespVO>({
     url: '/hrm/insurance/employee-info/get',
@@ -34,12 +34,12 @@ export const getInsuranceEmployeeInfo = async (employeeId: number) => {
   })
 }
 
-// 保存员工参保信息
+/** 保存员工参保信息 */
 export const saveInsuranceEmployeeInfo = async (data: HrmInsuranceEmployeeInfoSaveReqVO) => {
   return await request.put<number>({ url: '/hrm/insurance/employee-info/save', data })
 }
 
-// 更新员工参保方案
+/** 更新员工参保方案 */
 export const updateEmployeeScheme = async (employeeId: number, schemeId: number) => {
   return await request.put<boolean>({
     url: '/hrm/insurance/employee-info/update-scheme',

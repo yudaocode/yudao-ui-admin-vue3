@@ -103,6 +103,7 @@ function handleSkuChange(sku: ProductSkuRespVO) {
   formData.value.skuId = sku.id
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

@@ -9,7 +9,7 @@ export interface HrmEmployeeFileRespVO {
   createTime?: Date // 创建时间
 }
 
-// 查询员工材料附件列表
+/** 查询员工材料附件列表 */
 export const getEmployeeFileList = async (employeeId: number) => {
   return await request.get<HrmEmployeeFileRespVO[]>({
     url: '/hrm/employee/file/list',
@@ -17,7 +17,7 @@ export const getEmployeeFileList = async (employeeId: number) => {
   })
 }
 
-// 保存员工材料附件
+/** 保存员工材料附件 */
 export const saveEmployeeFiles = async (data: {
   employeeId: number
   type: number

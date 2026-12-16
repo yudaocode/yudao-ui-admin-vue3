@@ -28,27 +28,27 @@ export interface OaOvertimeApplySaveReqVO {
   reason?: string // 申请原因
 }
 
-// 创建加班申请草稿
+/** 创建加班申请草稿 */
 export const createOvertimeApply = (data: OaOvertimeApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/overtime-apply/create', data })
 }
 
-// 查询本人加班申请分页
+/** 查询本人加班申请分页 */
 export const getOvertimeApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaOvertimeApplyRespVO>>({ url: '/oa/overtime-apply/page', params })
 }
 
-// 查询加班申请详情
+/** 查询加班申请详情 */
 export const getOvertimeApply = (id: number) => {
   return request.get<OaOvertimeApplyRespVO>({ url: '/oa/overtime-apply/get', params: { id } })
 }
 
-// 修改加班申请草稿
+/** 修改加班申请草稿 */
 export const updateOvertimeApply = (data: OaOvertimeApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/overtime-apply/update', data })
 }
 
-// 提交加班申请
+/** 提交加班申请 */
 export const submitOvertimeApply = (
   id: number,
   startUserSelectAssignees: Record<string, number[]>

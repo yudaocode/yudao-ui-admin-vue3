@@ -28,15 +28,17 @@ const menuStyle = ref<CSSProperties>({})
 const defaultWidth = '300px'
 const defaultHeight = '400px'
 
-// 关闭菜单，同时移除本组件注册在 document 上的监听
+/** 关闭菜单，同时移除本组件注册在 document 上的监听 */
 const closeTreeMenu = () => {
   showTreeMenu.value = false
   document.removeEventListener('click', closeTreeMenu)
   document.removeEventListener('contextmenu', closeTreeMenu)
 }
 
-// 右键菜单事件处理函数
-// ElTree 存在 node-contextmenu 监听时会阻止该次右键事件冒泡，因此打开菜单的这次右键不会触发 document 上的关闭监听
+/**
+ * 打开右键菜单
+ * ElTree 存在 node-contextmenu 监听时会阻止该次右键事件冒泡，因此打开菜单的这次右键不会触发 document 上的关闭监听
+ */
 const openTreeMenu = (event: MouseEvent, data: any) => {
   contextNode.value = data
   const container = treeContainer.value
@@ -62,19 +64,19 @@ const openTreeMenu = (event: MouseEvent, data: any) => {
   document.addEventListener('contextmenu', closeTreeMenu)
 }
 
-// 节点点击事件
+/** 节点点击事件 */
 const handleNodeClick = (data: any) => {
   emit('node-click', data)
   closeTreeMenu()
 }
 
-// 节点展开事件
+/** 节点展开事件 */
 const handleNodeExpand = (data: any) => {
   emit('node-expand', data)
   closeTreeMenu()
 }
 
-// 节点关闭事件
+/** 节点关闭事件 */
 const handleNodeCollapse = (data: any) => {
   emit('node-collapse', data)
   closeTreeMenu()

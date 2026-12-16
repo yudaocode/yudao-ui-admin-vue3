@@ -55,19 +55,19 @@ export interface HrmPortalEmployeeUpdateReqVO {
   highestEducation?: number // 最高学历
 }
 
-// 获得当前账号的员工绑定状态
+/** 获得当前账号的员工绑定状态 */
 export const getEmployeeBindStatus = async () => {
   return await request.get<boolean>({
     url: '/hrm/portal/employee/get-bind-status'
   })
 }
 
-// 获得当前员工档案
+/** 获得当前员工档案 */
 export const getEmployee = async () => {
   return await request.get<HrmPortalEmployeeRespVO>({ url: '/hrm/portal/employee/get' })
 }
 
-// 修改当前员工档案
+/** 修改当前员工档案 */
 export const updateEmployee = async (data: HrmPortalEmployeeUpdateReqVO) => {
   return await request.put<boolean>({ url: '/hrm/portal/employee/update', data })
 }

@@ -71,7 +71,7 @@ export interface HrmRecruitPostStatusReqVO {
   stopReason?: string // 停止原因
 }
 
-// 查询招聘职位分页
+/** 查询招聘职位分页 */
 export const getRecruitPostPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmRecruitPostRespVO>>({
     url: '/hrm/recruit/post/page',
@@ -79,17 +79,17 @@ export const getRecruitPostPage = async (params: PageParam) => {
   })
 }
 
-// 查询招聘职位详情
+/** 查询招聘职位详情 */
 export const getRecruitPost = async (id: number) => {
   return await request.get<HrmRecruitPostRespVO>({ url: '/hrm/recruit/post/get?id=' + id })
 }
 
-// 获得招聘职位精简列表
+/** 获得招聘职位精简列表 */
 export const getRecruitPostSimpleList = async () => {
   return await request.get<HrmRecruitPostRespVO[]>({ url: '/hrm/recruit/post/simple-list' })
 }
 
-// 获得招聘职位状态统计
+/** 获得招聘职位状态统计 */
 export const getRecruitPostStatusCount = async (params: PageParam) => {
   return await request.get<HrmRecruitStatusCountRespVO[]>({
     url: '/hrm/recruit/post/status-count',
@@ -97,17 +97,17 @@ export const getRecruitPostStatusCount = async (params: PageParam) => {
   })
 }
 
-// 新增招聘职位
+/** 新增招聘职位 */
 export const createRecruitPost = async (data: HrmRecruitPostSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/recruit/post/create', data })
 }
 
-// 修改招聘职位
+/** 修改招聘职位 */
 export const updateRecruitPost = async (data: HrmRecruitPostSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/post/update', data })
 }
 
-// 修改招聘职位状态
+/** 修改招聘职位状态 */
 export const updateRecruitPostStatus = async (data: HrmRecruitPostStatusReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/post/update-status', data })
 }

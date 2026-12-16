@@ -27,8 +27,7 @@ import axios, {
 
 type MaybePromise<Value> = Value | Promise<Value>
 
-// 等待 value 完成；期间 signal 中止则立即以 CanceledError 拒绝，不再等待 value，其后的结果或异常被忽略
-// （与默认请求 requestCancellation 的“取消即拒绝”一致）
+/** 等待 value 完成；期间 signal 中止则立即以 CanceledError 拒绝，不再等待 value，其后的结果或异常被忽略 */
 const untilAborted = <Value>(value: MaybePromise<Value>, signal: AbortSignal) =>
   new Promise<Value>((resolve, reject) => {
     const onAbort = () => reject(new CanceledError())

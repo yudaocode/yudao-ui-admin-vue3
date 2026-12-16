@@ -41,27 +41,27 @@ export interface OaVehicleSaveReqVO {
   remark?: string // 备注
 }
 
-// 查询车辆分页
+/** 查询车辆分页 */
 export const getVehiclePage = (params: PageParam) => {
   return request.get<PageResult<OaVehicleRespVO>>({ url: '/oa/vehicle/page', params })
 }
 
-// 查询车辆详情
+/** 查询车辆详情 */
 export const getVehicle = (id: number) => {
   return request.get<OaVehicleRespVO>({ url: '/oa/vehicle/get', params: { id } })
 }
 
-// 新增车辆
+/** 新增车辆 */
 export const createVehicle = (data: OaVehicleSaveReqVO) => {
   return request.post<number>({ url: '/oa/vehicle/create', data })
 }
 
-// 修改车辆
+/** 修改车辆 */
 export const updateVehicle = (data: OaVehicleSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/vehicle/update', data })
 }
 
-// 删除车辆
+/** 删除车辆 */
 export const deleteVehicle = (id: number) => {
   return request.delete<boolean>({ url: '/oa/vehicle/delete', params: { id } })
 }

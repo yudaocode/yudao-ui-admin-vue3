@@ -39,6 +39,7 @@ function handleTslChange(text: string) {
 /** 初始化 */
 onMounted(getTsl)
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

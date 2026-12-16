@@ -104,6 +104,7 @@ function handleFileChange(value: string) {
     : undefined
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

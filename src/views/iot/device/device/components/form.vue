@@ -214,6 +214,7 @@ function handleMapConfirm(data: { longitude: string; latitude: string; address: 
   formData.value.latitude = data.latitude
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

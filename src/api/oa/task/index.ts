@@ -69,52 +69,52 @@ export interface OaTaskRankingRespVO {
   completedCount: number // 完成任务数量
 }
 
-// 查询我发布的任务分页
+/** 查询我发布的任务分页 */
 export const getPublishedTaskPage = (params: PageParam) => {
   return request.get<PageResult<OaTaskRespVO>>({ url: '/oa/task/published-page', params })
 }
 
-// 查询我的任务分页
+/** 查询我的任务分页 */
 export const getReceivedTaskPage = (params: PageParam) => {
   return request.get<PageResult<OaTaskRespVO>>({ url: '/oa/task/received-page', params })
 }
 
-// 查询任务详情
+/** 查询任务详情 */
 export const getTask = (id: number) => {
   return request.get<OaTaskRespVO>({ url: '/oa/task/get', params: { id } })
 }
 
-// 新增任务
+/** 新增任务 */
 export const createTask = (data: OaTaskSaveReqVO) => {
   return request.post<number>({ url: '/oa/task/create', data })
 }
 
-// 修改任务
+/** 修改任务 */
 export const updateTask = (data: OaTaskSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/task/update', data })
 }
 
-// 删除发布的任务
+/** 删除发布的任务 */
 export const deleteTask = (id: number) => {
   return request.delete<boolean>({ url: '/oa/task/delete', params: { id } })
 }
 
-// 删除接收的任务
+/** 删除接收的任务 */
 export const deleteReceivedTask = (id: number) => {
   return request.delete<boolean>({ url: '/oa/task/delete-received', params: { id } })
 }
 
-// 新增任务反馈
+/** 新增任务反馈 */
 export const feedbackTask = (data: OaTaskFeedbackReqVO) => {
   return request.post<boolean>({ url: '/oa/task/feedback', data })
 }
 
-// 查询我的任务状态统计
+/** 查询我的任务状态统计 */
 export const getTaskStatusCount = () => {
   return request.get<Record<number, number>>({ url: '/oa/task/get-status-count' })
 }
 
-// 查询任务完成排行
+/** 查询任务完成排行 */
 export const getCompletedTaskRanking = () => {
   return request.get<OaTaskRankingRespVO[]>({ url: '/oa/task/get-completed-ranking' })
 }

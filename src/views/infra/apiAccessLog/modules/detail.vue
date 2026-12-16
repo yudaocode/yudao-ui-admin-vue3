@@ -16,6 +16,7 @@ function open(data: ApiAccessLogRespVO) {
   detailData.value = data
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

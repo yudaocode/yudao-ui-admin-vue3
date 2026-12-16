@@ -89,6 +89,7 @@ async function submitForm() {
   emit('success', businessIds, getSelectedBusinessRows())
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

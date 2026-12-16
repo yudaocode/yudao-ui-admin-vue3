@@ -31,7 +31,7 @@ export interface HrmEmployeeCertificateSaveReqVO {
   sort?: number // 排序
 }
 
-// 查询员工证书列表
+/** 查询员工证书列表 */
 export const getEmployeeCertificateList = async (employeeId: number) => {
   return await request.get<HrmEmployeeCertificateRespVO[]>({
     url: '/hrm/employee/certificate/list',
@@ -39,17 +39,17 @@ export const getEmployeeCertificateList = async (employeeId: number) => {
   })
 }
 
-// 新增员工证书
+/** 新增员工证书 */
 export const createEmployeeCertificate = async (data: HrmEmployeeCertificateSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/certificate/create', data })
 }
 
-// 修改员工证书
+/** 修改员工证书 */
 export const updateEmployeeCertificate = async (data: HrmEmployeeCertificateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/certificate/update', data })
 }
 
-// 删除员工证书
+/** 删除员工证书 */
 export const deleteEmployeeCertificate = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/employee/certificate/delete',

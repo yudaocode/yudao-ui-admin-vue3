@@ -40,36 +40,36 @@ export interface HrmRecruitInterviewResultReqVO {
   cancelReason?: string // 取消原因
 }
 
-// 查询招聘面试详情
+/** 查询招聘面试详情 */
 export const getRecruitInterview = async (id: number) => {
   return await request.get<HrmRecruitInterviewRespVO>({
     url: '/hrm/recruit/interview/get?id=' + id
   })
 }
 
-// 查询候选人的招聘面试列表
+/** 查询候选人的招聘面试列表 */
 export const getRecruitInterviewListByCandidate = async (candidateId: number) => {
   return await request.get<HrmRecruitInterviewRespVO[]>({
     url: '/hrm/recruit/interview/list-by-candidate?candidateId=' + candidateId
   })
 }
 
-// 新增招聘面试
+/** 新增招聘面试 */
 export const createRecruitInterview = async (data: HrmRecruitInterviewSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/recruit/interview/create', data })
 }
 
-// 修改招聘面试
+/** 修改招聘面试 */
 export const updateRecruitInterview = async (data: HrmRecruitInterviewSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/interview/update', data })
 }
 
-// 修改招聘面试结果
+/** 修改招聘面试结果 */
 export const updateRecruitInterviewResult = async (data: HrmRecruitInterviewResultReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/interview/update-result', data })
 }
 
-// 删除招聘面试
+/** 删除招聘面试 */
 export const deleteRecruitInterview = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/recruit/interview/delete?id=' + id

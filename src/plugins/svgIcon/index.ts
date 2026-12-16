@@ -16,12 +16,12 @@ collections.forEach((collection) => addCollection(collection))
 
 export const isOfflineIcon = offline // 是否为离线图标模式
 
-// 图标数据是否已注册（含别名）；离线模式下未注册的图标不能交给 IconifyIcon，否则会请求 Iconify API
+/** 图标数据是否已注册（含别名）；离线模式下未注册的图标不能交给 IconifyIcon，否则会请求 Iconify API */
 export const isIconAvailable = (name?: string) => !!name && iconLoaded(name)
 
 const warnedIcons = new Set<string>()
 
-// 离线模式缺少图标时，开发环境每个名称只提示一次
+/** 离线模式缺少图标时，开发环境每个名称只提示一次 */
 export const warnUnavailableIcon = (name?: string) => {
   if (!import.meta.env.DEV || !name || warnedIcons.has(name)) return
   warnedIcons.add(name)

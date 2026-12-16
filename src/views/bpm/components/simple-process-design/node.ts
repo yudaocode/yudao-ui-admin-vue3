@@ -35,7 +35,7 @@ export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlo
   return node
 }
 
-// 解析 formCreate 所有表单字段, 并返回
+/** 解析 formCreate 所有表单字段, 并返回 */
 const parseFormCreateFields = (formFields?: string[]) => {
   const result: Array<Record<string, any>> = []
   if (formFields) {

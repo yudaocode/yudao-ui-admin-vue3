@@ -79,6 +79,7 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
   } catch {}
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

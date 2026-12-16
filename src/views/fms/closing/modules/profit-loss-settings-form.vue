@@ -142,6 +142,7 @@ function disabledDate(date: Date) {
   return dayjs(date).format('YYYY-MM') !== props.month
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

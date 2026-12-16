@@ -36,42 +36,42 @@ export interface OaScheduleSaveReqVO {
   participantUserIds?: number[] // 参与人用户编号列表
 }
 
-// 查询所选范围内的日程分页
+/** 查询所选范围内的日程分页 */
 export const getSchedulePage = (params: PageParam) => {
   return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/page', params })
 }
 
-// 查询我的日程分页
+/** 查询我的日程分页 */
 export const getMySchedulePage = (params: PageParam) => {
   return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/my-page', params })
 }
 
-// 查询共享给我的日程分页
+/** 查询共享给我的日程分页 */
 export const getReceivedSchedulePage = (params: PageParam) => {
   return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/received-page', params })
 }
 
-// 查询日程详情
+/** 查询日程详情 */
 export const getSchedule = (id: number) => {
   return request.get<OaScheduleRespVO>({ url: '/oa/schedule/get', params: { id } })
 }
 
-// 标记本人已阅读日程
+/** 标记本人已阅读日程 */
 export const updateScheduleReadStatus = (id: number) => {
   return request.put<boolean>({ url: '/oa/schedule/update-read-status', params: { id } })
 }
 
-// 新增日程
+/** 新增日程 */
 export const createSchedule = (data: OaScheduleSaveReqVO) => {
   return request.post<number>({ url: '/oa/schedule/create', data })
 }
 
-// 修改日程
+/** 修改日程 */
 export const updateSchedule = (data: OaScheduleSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/schedule/update', data })
 }
 
-// 删除日程
+/** 删除日程 */
 export const deleteSchedule = (id: number) => {
   return request.delete<boolean>({ url: '/oa/schedule/delete', params: { id } })
 }

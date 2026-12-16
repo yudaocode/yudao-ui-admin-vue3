@@ -6,7 +6,7 @@ defineOptions({ name: 'Profile' })
 const activeName = ref('basicInfo')
 const profileUserRef = ref()
 
-// 处理基本信息更新成功
+/** 处理基本信息更新成功 */
 async function handleBasicInfoSuccess() {
   await profileUserRef.value?.refresh()
 }

@@ -20,6 +20,7 @@ async function open(row: SmsLogRespVO) {
   channelList.value = await getSimpleSmsChannelList()
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

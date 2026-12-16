@@ -31,7 +31,7 @@ export interface HrmRecruitChannelDeleteReqVO {
   transferChannelId: number // 承接招聘渠道编号
 }
 
-// 查询招聘渠道分页
+/** 查询招聘渠道分页 */
 export const getRecruitChannelPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmRecruitChannelRespVO>>({
     url: '/hrm/recruit/channel/page',
@@ -39,34 +39,34 @@ export const getRecruitChannelPage = async (params: PageParam) => {
   })
 }
 
-// 查询招聘渠道详情
+/** 查询招聘渠道详情 */
 export const getRecruitChannel = async (id: number) => {
   return await request.get<HrmRecruitChannelRespVO>({ url: '/hrm/recruit/channel/get?id=' + id })
 }
 
-// 查询招聘渠道精简列表
+/** 查询招聘渠道精简列表 */
 export const getRecruitChannelSimpleList = async () => {
   return await request.get<HrmRecruitChannelRespVO[]>({
     url: '/hrm/recruit/channel/simple-list'
   })
 }
 
-// 新增招聘渠道
+/** 新增招聘渠道 */
 export const createRecruitChannel = async (data: HrmRecruitChannelSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/recruit/channel/create', data })
 }
 
-// 修改招聘渠道
+/** 修改招聘渠道 */
 export const updateRecruitChannel = async (data: HrmRecruitChannelSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/channel/update', data })
 }
 
-// 修改招聘渠道状态
+/** 修改招聘渠道状态 */
 export const updateRecruitChannelStatus = async (data: HrmRecruitChannelStatusReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/channel/update-status', data })
 }
 
-// 删除招聘渠道
+/** 删除招聘渠道 */
 export const deleteRecruitChannel = async (data: HrmRecruitChannelDeleteReqVO) => {
   return await request.delete<boolean>({ url: '/hrm/recruit/channel/delete', data })
 }

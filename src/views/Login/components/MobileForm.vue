@@ -71,6 +71,7 @@ async function getSmsCode() {
     }, 1000)
   })
 }
+
 watch(
   () => currentRoute.value,
   (route: RouteLocationNormalizedLoaded) => {
@@ -80,14 +81,16 @@ watch(
     immediate: true
   }
 )
-// 获取租户 ID
+
+/** 获取租户 ID */
 async function getTenantId() {
   if (loginData.tenantEnable === 'true') {
     const res = await getTenantIdByName(loginData.loginForm.tenantName)
     setTenantId(res)
   }
 }
-// 登录
+
+/** 登录 */
 async function signIn() {
   await getTenantId()
   const data = await validForm()

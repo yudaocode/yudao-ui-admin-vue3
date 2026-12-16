@@ -33,7 +33,7 @@ export interface HrmAttendanceLeavePageReqVO extends PageParam {
   sortingFields?: { field: string; order: string }[] // 排序字段
 }
 
-// 获得请假分页
+/** 获得请假分页 */
 export const getAttendanceLeavePage = async (params: HrmAttendanceLeavePageReqVO) => {
   return await request.get<PageResult<HrmAttendanceLeaveRespVO>>({
     url: '/hrm/attendance/leave/page',
@@ -41,12 +41,12 @@ export const getAttendanceLeavePage = async (params: HrmAttendanceLeavePageReqVO
   })
 }
 
-// 导出请假
+/** 导出请假 */
 export const exportAttendanceLeave = async (params: HrmAttendanceLeavePageReqVO) => {
   return await request.download({ url: '/hrm/attendance/leave/export-excel', params })
 }
 
-// 获得请假详情
+/** 获得请假详情 */
 export const getAttendanceLeave = async (id: number) => {
   return await request.get<HrmAttendanceLeaveRespVO>({
     url: '/hrm/attendance/leave/get?id=' + id

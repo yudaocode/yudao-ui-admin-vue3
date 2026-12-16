@@ -30,27 +30,27 @@ export interface OaLeaveApplySaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
-// 创建请假申请草稿
+/** 创建请假申请草稿 */
 export const createLeaveApply = (data: OaLeaveApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/leave-apply/create', data })
 }
 
-// 查询本人请假申请分页
+/** 查询本人请假申请分页 */
 export const getLeaveApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaLeaveApplyRespVO>>({ url: '/oa/leave-apply/page', params })
 }
 
-// 查询请假申请详情
+/** 查询请假申请详情 */
 export const getLeaveApply = (id: number) => {
   return request.get<OaLeaveApplyRespVO>({ url: '/oa/leave-apply/get', params: { id } })
 }
 
-// 修改请假申请草稿
+/** 修改请假申请草稿 */
 export const updateLeaveApply = (data: OaLeaveApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/leave-apply/update', data })
 }
 
-// 提交请假申请
+/** 提交请假申请 */
 export const submitLeaveApply = (
   id: number,
   startUserSelectAssignees: Record<string, number[]>

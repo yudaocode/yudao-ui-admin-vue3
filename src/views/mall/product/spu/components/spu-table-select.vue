@@ -180,6 +180,7 @@ onMounted(async () => {
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId')
 })
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

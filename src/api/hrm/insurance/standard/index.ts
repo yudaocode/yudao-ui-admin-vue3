@@ -17,7 +17,7 @@ export interface HrmInsuranceStandardProjectRespVO {
   personalAmount?: number // 个人缴纳金额
 }
 
-// 查询标准参保类型列表
+/** 查询标准参保类型列表 */
 export const getInsuranceStandardTypeList = async (areaId: number) => {
   return await request.get<HrmInsuranceStandardTypeRespVO[]>({
     url: '/hrm/insurance/standard/type-list',
@@ -25,7 +25,7 @@ export const getInsuranceStandardTypeList = async (areaId: number) => {
   })
 }
 
-// 查询标准参保项目列表
+/** 查询标准参保项目列表 */
 export const getInsuranceStandardProjectList = async (params: {
   areaId: number
   typeCode: string

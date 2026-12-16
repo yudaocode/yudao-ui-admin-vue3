@@ -165,7 +165,7 @@ async function getShortcut() {
   shortcut = Object.assign(shortcut, data)
 }
 
-// 用户来源
+/** 用户来源 */
 async function getUserAccessSource() {
   const data = [
     { value: 335, name: 'analysis.directAccess' },
@@ -191,7 +191,7 @@ async function getUserAccessSource() {
 }
 const barOptionsData = reactive<EChartsOption>(barOptions) as EChartsOption
 
-// 周活跃量
+/** 周活跃量 */
 async function getWeeklyUserActivity() {
   const data = [
     { value: 13253, name: 'analysis.monday' },

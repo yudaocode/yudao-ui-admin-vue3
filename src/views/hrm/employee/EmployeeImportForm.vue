@@ -34,6 +34,7 @@ function formatResult(result: HrmEmployeeImportRespVO) {
   return text + formatExcelImportFailures(result.failureJobNumbers)
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

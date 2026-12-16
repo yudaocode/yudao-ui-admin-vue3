@@ -19,7 +19,7 @@ export interface MailMessageVO {
   mode?: string // 写信方式
 }
 
-// 全量同步远端邮件索引，不受列表分页条件影响
+/** 全量同步远端邮件索引，不受列表分页条件影响 */
 export const syncMailMessageList = (accountId: number) => {
   return request.post<number>({
     url: '/oa/mail-message/sync',
@@ -28,12 +28,12 @@ export const syncMailMessageList = (accountId: number) => {
   })
 }
 
-// 获得邮件分页
+/** 获得邮件分页 */
 export const getMailMessagePage = (params: any) => {
   return request.get<PageResult<MailMessageVO>>({ url: '/oa/mail-message/page', params })
 }
 
-// 获得邮件详情
+/** 获得邮件详情 */
 export const getMailMessage = (id: number) => {
   return request.get<MailMessageVO>({
     url: '/oa/mail-message/get',
@@ -42,7 +42,7 @@ export const getMailMessage = (id: number) => {
   })
 }
 
-// 修改已读状态
+/** 修改已读状态 */
 export const updateMailMessageRead = (id: number, readStatus: boolean) => {
   return request.put<boolean>({
     url: '/oa/mail-message/update-read',
@@ -51,17 +51,17 @@ export const updateMailMessageRead = (id: number, readStatus: boolean) => {
   })
 }
 
-// 恢复已删除邮件到收件箱
+/** 恢复已删除邮件到收件箱 */
 export const restoreMailMessage = (id: number) => {
   return request.put<boolean>({ url: '/oa/mail-message/restore', params: { id } })
 }
 
-// 删除邮件
+/** 删除邮件 */
 export const deleteMailMessage = (id: number) => {
   return request.delete<boolean>({ url: '/oa/mail-message/delete', params: { id }, timeout: 60000 })
 }
 
-// 保存草稿
+/** 保存草稿 */
 export const saveMailMessageDraft = (data: FormData) => {
   return request.post<number>({
     headersType: 'multipart/form-data',
@@ -71,7 +71,7 @@ export const saveMailMessageDraft = (data: FormData) => {
   })
 }
 
-// 发送邮件，不自动重试
+/** 发送邮件，不自动重试 */
 export const sendMailMessage = (data: FormData) => {
   return request.post<string>({
     headersType: 'multipart/form-data',
@@ -81,7 +81,7 @@ export const sendMailMessage = (data: FormData) => {
   })
 }
 
-// 获得写信预填数据
+/** 获得写信预填数据 */
 export const getMailMessageCompose = (id: number, mode: string) => {
   return request.get<MailMessageVO>({
     url: '/oa/mail-message/compose',
@@ -90,7 +90,7 @@ export const getMailMessageCompose = (id: number, mode: string) => {
   })
 }
 
-// 下载本人邮件附件
+/** 下载本人邮件附件 */
 export const downloadMailMessageAttachment = (id: number, part: string) => {
   return request.download({
     url: '/oa/mail-message/attachment',

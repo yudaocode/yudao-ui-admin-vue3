@@ -42,32 +42,32 @@ export interface OaMeetingRoomSaveReqVO {
   fileUrls: string[] // 附件
 }
 
-// 查询会议室分页
+/** 查询会议室分页 */
 export const getMeetingRoomPage = (params: PageParam) => {
   return request.get<PageResult<OaMeetingRoomRespVO>>({ url: '/oa/meeting-room/page', params })
 }
 
-// 查询会议室详情
+/** 查询会议室详情 */
 export const getMeetingRoom = (id: number) => {
   return request.get<OaMeetingRoomRespVO>({ url: '/oa/meeting-room/get', params: { id } })
 }
 
-// 新增会议室
+/** 新增会议室 */
 export const createMeetingRoom = (data: OaMeetingRoomSaveReqVO) => {
   return request.post<number>({ url: '/oa/meeting-room/create', data })
 }
 
-// 修改会议室
+/** 修改会议室 */
 export const updateMeetingRoom = (data: OaMeetingRoomSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/meeting-room/update', data })
 }
 
-// 删除会议室
+/** 删除会议室 */
 export const deleteMeetingRoom = (id: number) => {
   return request.delete<boolean>({ url: '/oa/meeting-room/delete', params: { id } })
 }
 
-// 查询可预定的会议室分页
+/** 查询可预定的会议室分页 */
 export const getBookableMeetingRoomPage = (params: PageParam) => {
   return request.get<PageResult<OaMeetingRoomRespVO>>({
     url: '/oa/meeting-room/bookable-page',

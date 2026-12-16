@@ -73,7 +73,7 @@ const smsVO = reactive({
 const mobileCodeTimer = ref(0)
 const redirect = ref<string>('')
 
-// 获取验证码
+/** 获取验证码 */
 async function getCode() {
   // 情况一，未开启：则直接发送验证码
   if (resetPasswordData.captchaEnable === 'false') {
@@ -103,6 +103,7 @@ async function getSmsCode(params) {
     }, 1000)
   })
 }
+
 watch(
   () => currentRoute.value,
   (route: RouteLocationNormalizedLoaded) => {
@@ -124,7 +125,7 @@ async function getTenantId() {
   }
 }
 
-// 重置密码
+/** 重置密码 */
 async function resetPassword() {
   const data = await validForm()
   if (!data) return

@@ -14,6 +14,7 @@ function open(row: OperateLogRespVO) {
   detailData.value = row
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

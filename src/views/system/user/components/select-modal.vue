@@ -89,6 +89,7 @@ function handleNodeClick(row: DeptSimpleRespVO) {
   filterUserList(row.id)
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

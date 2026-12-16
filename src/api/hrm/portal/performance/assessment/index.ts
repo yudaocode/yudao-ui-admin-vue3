@@ -114,7 +114,7 @@ export interface PerformanceQuotaReqVO {
   quotas: PerformanceAssessmentQuotaSaveVO[] // 指标列表
 }
 
-// 获得我的绩效分页
+/** 获得我的绩效分页 */
 export const getPerformanceAssessmentPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPortalPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/page',
@@ -122,7 +122,7 @@ export const getPerformanceAssessmentPage = async (params: PageParam) => {
   })
 }
 
-// 获得我的绩效任务数量
+/** 获得我的绩效任务数量 */
 export const getPerformanceAssessmentTaskCount = async (search?: string) => {
   return await request.get<HrmPortalPerformanceTaskCountRespVO>({
     url: '/hrm/portal/performance/assessment/task-count',
@@ -130,7 +130,7 @@ export const getPerformanceAssessmentTaskCount = async (search?: string) => {
   })
 }
 
-// 获得我的绩效参评详情
+/** 获得我的绩效参评详情 */
 export const getPerformanceAssessment = async (id: number, stageId?: number) => {
   return await request.get<HrmPerformanceAssessmentRespVO>({
     url: '/hrm/portal/performance/assessment/get',
@@ -138,7 +138,7 @@ export const getPerformanceAssessment = async (id: number, stageId?: number) => 
   })
 }
 
-// 获得我的绩效流程记录列表
+/** 获得我的绩效流程记录列表 */
 export const getPerformanceAssessmentProcessRecordList = async (id: number, stageId?: number) => {
   return await request.get<HrmPerformanceProcessRecordRespVO[]>({
     url: '/hrm/portal/performance/assessment/process-record-list',
@@ -146,7 +146,7 @@ export const getPerformanceAssessmentProcessRecordList = async (id: number, stag
   })
 }
 
-// 获得我的绩效指标填写任务分页
+/** 获得我的绩效指标填写任务分页 */
 export const getPerformanceAssessmentFillQuotaTaskPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/fill-quota-task-page',
@@ -154,7 +154,7 @@ export const getPerformanceAssessmentFillQuotaTaskPage = async (params: PagePara
   })
 }
 
-// 获得我的绩效目标确认任务分页
+/** 获得我的绩效目标确认任务分页 */
 export const getPerformanceAssessmentTargetConfirmationTaskPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/target-confirmation-task-page',
@@ -162,7 +162,7 @@ export const getPerformanceAssessmentTargetConfirmationTaskPage = async (params:
   })
 }
 
-// 获得我的绩效评分任务分页
+/** 获得我的绩效评分任务分页 */
 export const getPerformanceAssessmentReviewTaskPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/review-task-page',
@@ -170,7 +170,7 @@ export const getPerformanceAssessmentReviewTaskPage = async (params: PageParam) 
   })
 }
 
-// 获得我的绩效结果审核任务分页
+/** 获得我的绩效结果审核任务分页 */
 export const getPerformanceAssessmentResultAuditTaskPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/result-audit-task-page',
@@ -178,7 +178,7 @@ export const getPerformanceAssessmentResultAuditTaskPage = async (params: PagePa
   })
 }
 
-// 获得我的绩效结果确认任务分页
+/** 获得我的绩效结果确认任务分页 */
 export const getPerformanceAssessmentResultConfirmationTaskPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/result-confirmation-task-page',
@@ -186,7 +186,7 @@ export const getPerformanceAssessmentResultConfirmationTaskPage = async (params:
   })
 }
 
-// 获得我的绩效申诉处理任务分页
+/** 获得我的绩效申诉处理任务分页 */
 export const getPerformanceAssessmentAppealTaskPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/appeal-task-page',
@@ -194,7 +194,7 @@ export const getPerformanceAssessmentAppealTaskPage = async (params: PageParam) 
   })
 }
 
-// 填写绩效指标
+/** 填写绩效指标 */
 export const fillPerformanceAssessmentQuota = async (data: PerformanceQuotaReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/fill-quota',
@@ -202,7 +202,7 @@ export const fillPerformanceAssessmentQuota = async (data: PerformanceQuotaReqVO
   })
 }
 
-// 确认绩效目标
+/** 确认绩效目标 */
 export const confirmPerformanceAssessmentTarget = async (data: PerformanceConfirmReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/confirm-target',
@@ -210,7 +210,7 @@ export const confirmPerformanceAssessmentTarget = async (data: PerformanceConfir
   })
 }
 
-// 预览绩效评分结果
+/** 预览绩效评分结果 */
 export const previewPerformanceAssessmentScore = async (data: PerformanceReviewScoreReqVO) => {
   return await request.post<PerformanceScorePreviewVO>({
     url: '/hrm/portal/performance/assessment/score-preview',
@@ -218,7 +218,7 @@ export const previewPerformanceAssessmentScore = async (data: PerformanceReviewS
   })
 }
 
-// 提交绩效评分
+/** 提交绩效评分 */
 export const scorePerformanceAssessment = async (data: PerformanceReviewScoreReqVO) => {
   return await request.put<PerformanceProcessRespVO>({
     url: '/hrm/portal/performance/assessment/score',
@@ -226,7 +226,7 @@ export const scorePerformanceAssessment = async (data: PerformanceReviewScoreReq
   })
 }
 
-// 驳回绩效评分阶段
+/** 驳回绩效评分阶段 */
 export const rejectPerformanceAssessmentReviewStage = async (
   data: PerformanceReviewRejectReqVO
 ) => {
@@ -236,7 +236,7 @@ export const rejectPerformanceAssessmentReviewStage = async (
   })
 }
 
-// 处理绩效结果审核
+/** 处理绩效结果审核 */
 export const handlePerformanceAssessmentResultAudit = async (data: PerformanceHandleStageReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/handle-result-audit',
@@ -244,7 +244,7 @@ export const handlePerformanceAssessmentResultAudit = async (data: PerformanceHa
   })
 }
 
-// 确认绩效结果
+/** 确认绩效结果 */
 export const confirmPerformanceAssessmentResult = async (data: PerformanceConfirmReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/confirm-result',
@@ -252,7 +252,7 @@ export const confirmPerformanceAssessmentResult = async (data: PerformanceConfir
   })
 }
 
-// 提交绩效申诉
+/** 提交绩效申诉 */
 export const submitPerformanceAssessmentAppeal = async (data: PerformanceAppealReqVO) => {
   return await request.put<PerformanceProcessRespVO>({
     url: '/hrm/portal/performance/assessment/submit-appeal',
@@ -260,7 +260,7 @@ export const submitPerformanceAssessmentAppeal = async (data: PerformanceAppealR
   })
 }
 
-// 处理绩效申诉
+/** 处理绩效申诉 */
 export const handlePerformanceAssessmentAppeal = async (data: PerformanceHandleStageReqVO) => {
   return await request.put<boolean>({
     url: '/hrm/portal/performance/assessment/handle-appeal',

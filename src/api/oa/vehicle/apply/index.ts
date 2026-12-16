@@ -38,42 +38,42 @@ export interface OaVehicleApplySaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
-// 查询本人用车申请分页
+/** 查询本人用车申请分页 */
 export const getVehicleApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaVehicleApplyRespVO>>({ url: '/oa/vehicle-apply/page', params })
 }
 
-// 查询本人用车申请详情
+/** 查询本人用车申请详情 */
 export const getVehicleApply = (id: number) => {
   return request.get<OaVehicleApplyRespVO>({ url: '/oa/vehicle-apply/get', params: { id } })
 }
 
-// 查询可申请的车辆分页
+/** 查询可申请的车辆分页 */
 export const getAvailableVehiclePage = (params: PageParam) => {
   return request.get<PageResult<OaVehicleRespVO>>({ url: '/oa/vehicle-apply/vehicle-page', params })
 }
 
-// 新增用车申请草稿
+/** 新增用车申请草稿 */
 export const createVehicleApply = (data: OaVehicleApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/vehicle-apply/create', data })
 }
 
-// 修改用车申请草稿
+/** 修改用车申请草稿 */
 export const updateVehicleApply = (data: OaVehicleApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/vehicle-apply/update', data })
 }
 
-// 删除用车申请草稿
+/** 删除用车申请草稿 */
 export const deleteVehicleApply = (id: number) => {
   return request.delete<boolean>({ url: '/oa/vehicle-apply/delete', params: { id } })
 }
 
-// 提交用车申请
+/** 提交用车申请 */
 export const submitVehicleApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/vehicle-apply/submit', params: { id } })
 }
 
-// 取消用车申请
+/** 取消用车申请 */
 export const cancelVehicleApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/vehicle-apply/cancel', params: { id } })
 }

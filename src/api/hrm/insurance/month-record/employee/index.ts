@@ -76,7 +76,7 @@ export interface InsuranceMonthEmployeeCreateListReqVO {
   employeeIds: number[] // 员工编号数组
 }
 
-// 查询员工月度社保分页
+/** 查询员工月度社保分页 */
 export const getInsuranceMonthEmployeeRecordPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmInsuranceMonthEmployeeRecordRespVO>>({
     url: '/hrm/insurance/month-employee-record/page',
@@ -84,14 +84,14 @@ export const getInsuranceMonthEmployeeRecordPage = async (params: PageParam) => 
   })
 }
 
-// 查询员工月度社保详情
+/** 查询员工月度社保详情 */
 export const getInsuranceMonthEmployeeRecord = async (id: number) => {
   return await request.get<HrmInsuranceMonthEmployeeRecordRespVO>({
     url: '/hrm/insurance/month-employee-record/get?id=' + id
   })
 }
 
-// 修改员工月度参保项目
+/** 修改员工月度参保项目 */
 export const updateInsuranceMonthEmployeeRecord = async (
   data: InsuranceMonthEmployeeUpdateReqVO
 ) => {
@@ -101,7 +101,7 @@ export const updateInsuranceMonthEmployeeRecord = async (
   })
 }
 
-// 停止员工月度参保
+/** 停止员工月度参保 */
 export const stopInsuranceMonthEmployeeRecordList = async (
   data: InsuranceMonthEmployeeStopListReqVO
 ) => {
@@ -111,7 +111,7 @@ export const stopInsuranceMonthEmployeeRecordList = async (
   })
 }
 
-// 添加月度参保人员
+/** 添加月度参保人员 */
 export const createInsuranceMonthEmployeeRecordList = async (
   data: InsuranceMonthEmployeeCreateListReqVO
 ) => {
@@ -121,7 +121,7 @@ export const createInsuranceMonthEmployeeRecordList = async (
   })
 }
 
-// 查询本月未参保员工
+/** 查询本月未参保员工 */
 export const getUninsuredEmployeeList = async (monthRecordId: number) => {
   return await request.get<HrmEmployeeRespVO[]>({
     url:

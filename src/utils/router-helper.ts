@@ -52,6 +52,7 @@ export const registerComponent = (componentPath: string) => {
     return defineAsyncComponent(modules[key])
   }
 }
+
 /* Layout */
 export const Layout = () => import('@/layout/layout.vue')
 
@@ -104,7 +105,7 @@ const findViewComponent = (route: AppCustomRouteRecordRaw, modulesRoutesKeys: st
   return modules[key]
 }
 
-// 后端控制路由生成
+/** 后端控制路由生成 */
 export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecordRaw[] => {
   const res: AppRouteRecordRaw[] = []
   const modulesRoutesKeys = Object.keys(modules)
@@ -353,10 +354,11 @@ const getDefaultRedirect = (
   return path
 }
 
-// 可见，且无 query / params / hash（包含 path / component 携带的 ?、#）
+/** 可见，且无 query / params / hash（包含 path / component 携带的 ?、#） */
 const isPlainRouteMeta = (meta?: RouteMeta) => {
   return !meta?.hidden && !meta?.query && !meta?.params && !meta?.hash
 }
+
 const generateRoutePath = (parentPath: string, path: string) => {
   // 与 pathResolve 一致：以 / 开头的子路由由 vue-router 按绝对路径注册，默认跳转不拼接父路径
   if (path.startsWith('/')) {
@@ -370,6 +372,7 @@ const generateRoutePath = (parentPath: string, path: string) => {
   }
   return parentPath + path
 }
+
 export const pathResolve = (parentPath: string, path: string) => {
   if (isHttpUrl(path)) return path
   if (!path) return parentPath // 修复 path 为空时返回 parentPath，避免拼接出错 https://t.zsxq.com/QVr6b
@@ -379,7 +382,7 @@ export const pathResolve = (parentPath: string, path: string) => {
   return `${parentPath}/${path}`.replace(/\/+/g, '/')
 }
 
-// 路由降级
+/** 路由降级 */
 export const flatMultiLevelRoutes = (routes: AppRouteRecordRaw[]) => {
   const modules: AppRouteRecordRaw[] = cloneDeep(routes)
   for (let index = 0; index < modules.length; index++) {
@@ -392,7 +395,7 @@ export const flatMultiLevelRoutes = (routes: AppRouteRecordRaw[]) => {
   return modules
 }
 
-// 层级是否大于2
+/** 层级是否大于2 */
 const isMultipleRoute = (route: AppRouteRecordRaw) => {
   if (!route || !Reflect.has(route, 'children') || !route.children?.length) {
     return false
@@ -411,7 +414,7 @@ const isMultipleRoute = (route: AppRouteRecordRaw) => {
   return flag
 }
 
-// 生成二级路由
+/** 生成二级路由 */
 const promoteRouteLevel = (route: AppRouteRecordRaw) => {
   let router: Router | null = createRouter({
     routes: [route as RouteRecordRaw],
@@ -425,7 +428,7 @@ const promoteRouteLevel = (route: AppRouteRecordRaw) => {
   route.children = route.children?.map((item) => omit(item, 'children'))
 }
 
-// 添加所有子菜单
+/** 添加所有子菜单 */
 const addToChildren = (
   routes: RouteRecordNormalized[],
   children: AppRouteRecordRaw[],
@@ -446,6 +449,7 @@ const addToChildren = (
     }
   }
 }
+
 const toCamelCase = (str: string, upperCaseFirst: boolean) => {
   str = (str || '')
     .replace(/-(.)/g, function (group1: string) {

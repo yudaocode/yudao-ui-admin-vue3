@@ -20,7 +20,7 @@ const title = computed(() => {
 
 let titleWatching = false
 
-// backendTitle 为 true 时 newTitle 是后端菜单原文，原样展示不翻译（见 isBackendTitle）
+/** backendTitle 为 true 时 newTitle 是后端菜单原文，原样展示不翻译（见 isBackendTitle） */
 export const useTitle = (newTitle?: string, backendTitle = false) => {
   titleMeta.value = {
     title: newTitle,

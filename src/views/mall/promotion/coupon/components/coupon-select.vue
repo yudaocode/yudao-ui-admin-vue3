@@ -87,6 +87,7 @@ function submitForm() {
   emit('change', selectedCouponList.value)
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

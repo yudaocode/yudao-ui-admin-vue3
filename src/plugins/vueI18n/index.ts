@@ -19,7 +19,7 @@ const createAppI18n = (locale: LocaleType) =>
 // 组合式 i18n 实例，供 @/hooks/web/useI18n、useLocale 在组件外使用
 export let i18n: ReturnType<typeof createAppI18n>
 
-// 语言包为静态引入，安装过程无异步步骤，同步执行
+/** 语言包为静态引入，安装过程无异步步骤，同步执行 */
 export const setupI18n = (app: App<Element>) => {
   const localeStore = useLocaleStoreWithOut()
   const lang = localeStore.getCurrentLocale.lang

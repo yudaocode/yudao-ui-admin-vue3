@@ -48,6 +48,7 @@ async function open(id: number) {
   pushMode.value = !enabled[lastMode] && enabled[otherMode] ? otherMode : lastMode
   dialogVisible.value = true
 }
+
 /** 确认推送 */
 async function submitForm() {
   formLoading.value = true
@@ -61,6 +62,7 @@ async function submitForm() {
   }
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

@@ -113,6 +113,7 @@ onMounted(async () => {
   tagList.value = await getSimpleTagList()
 })
 
+/** 供父组件打开粉丝选择列表 */
 defineExpose({
   open: (accountId: number) => {
     onAccountChanged(accountId)

@@ -45,7 +45,7 @@ const triggerRef = ref<HTMLButtonElement>()
 
 const panelRef = ref<HTMLElement>()
 
-// 弹层打开后焦点移到当前布局选项，键盘可直接 Tab 选择
+/** 弹层打开后焦点移到当前布局选项，键盘可直接 Tab 选择 */
 const focusActiveOption = () => {
   panelRef.value?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus()
 }
@@ -101,7 +101,7 @@ const restoreFocusAfterLayoutChange = () => {
   requestAnimationFrame(check)
 }
 
-// 点击任一布局选项（含当前布局）后关闭弹层
+/** 点击任一布局选项（含当前布局）后关闭弹层 */
 const onPanelClick = (event: MouseEvent) => {
   if ((event.target as HTMLElement | null)?.closest('button')) {
     close()
@@ -114,8 +114,10 @@ useEventListener(window, 'resize', () => {
   visible.value = false
 })
 
-// 非窗口尺寸引起的空间不足（如路由切换后面包屑变长）同样会隐藏入口：此时关闭弹层；
-// 焦点原在弹层面板或触发器上时回到工具栏中可见的项目配置按钮，焦点在其它控件上则不动。重新有空间时入口照常可用
+/**
+ * 非窗口尺寸引起的空间不足（如路由切换后面包屑变长）同样会隐藏入口：此时关闭弹层；
+ * 焦点原在弹层面板或触发器上时回到工具栏中可见的项目配置按钮，焦点在其它控件上则不动。重新有空间时入口照常可用
+ */
 watch(
   () => props.available,
   (available) => {

@@ -42,12 +42,12 @@ export interface HrmSalarySlipSendEmployeeRespVO {
   sent: boolean // 是否已发送
 }
 
-// 发送工资条
+/** 发送工资条 */
 export const sendSalarySlip = async (data: SalarySlipSendReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/slip-send-record/create', data })
 }
 
-// 获得工资条待发员工分页
+/** 获得工资条待发员工分页 */
 export const getSalarySlipSendEmployeePage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalarySlipSendEmployeeRespVO>>({
     url: '/hrm/salary/slip-send-record/employee-page',
@@ -55,12 +55,12 @@ export const getSalarySlipSendEmployeePage = async (params: PageParam) => {
   })
 }
 
-// 删除工资条发放记录
+/** 删除工资条发放记录 */
 export const deleteSalarySlipSendRecord = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/slip-send-record/delete?id=' + id })
 }
 
-// 获得工资条发放记录分页
+/** 获得工资条发放记录分页 */
 export const getSalarySlipSendRecordPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalarySlipSendRecordRespVO>>({
     url: '/hrm/salary/slip-send-record/page',
@@ -68,7 +68,7 @@ export const getSalarySlipSendRecordPage = async (params: PageParam) => {
   })
 }
 
-// 获得工资条发放记录详情
+/** 获得工资条发放记录详情 */
 export const getSalarySlipSendRecord = async (id: number) => {
   return await request.get<HrmSalarySlipSendRecordRespVO>({
     url: '/hrm/salary/slip-send-record/get?id=' + id

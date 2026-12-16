@@ -40,7 +40,7 @@ export interface HrmPortalSalarySlipUnreadSummaryRespVO {
   reminder?: string // 最新未读工资条提醒
 }
 
-// 获得我的工资条列表
+/** 获得我的工资条列表 */
 export const getSalarySlipList = async (params?: SalarySlipListReqVO) => {
   return await request.get<HrmPortalSalarySlipRespVO[]>({
     url: '/hrm/portal/salary/slip/list',
@@ -48,14 +48,14 @@ export const getSalarySlipList = async (params?: SalarySlipListReqVO) => {
   })
 }
 
-// 获得我的未读工资条概况
+/** 获得我的未读工资条概况 */
 export const getUnreadSalarySlipSummary = async () => {
   return await request.get<HrmPortalSalarySlipUnreadSummaryRespVO>({
     url: '/hrm/portal/salary/slip/unread-summary'
   })
 }
 
-// 标记我的工资条为已读
+/** 标记我的工资条为已读 */
 export const markSalarySlipRead = async (ids: number[]) => {
   return await request.put<boolean>({
     url: '/hrm/portal/salary/slip/read',

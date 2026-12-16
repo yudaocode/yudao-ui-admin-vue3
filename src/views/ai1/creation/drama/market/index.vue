@@ -47,7 +47,7 @@ function handleReset() {
   handleQuery()
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(handleRefresh)
 </script>
 

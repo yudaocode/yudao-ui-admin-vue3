@@ -102,6 +102,7 @@ async function copyShareUrl() {
   message.success('链接已复制')
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

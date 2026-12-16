@@ -6,7 +6,7 @@ import {
   TABLE_FORM_TYPE
 } from '@/components/form-create'
 
-// 获取条件节点默认的名称
+/** 获取条件节点默认的名称 */
 export const getDefaultConditionNodeName = (
   index: number,
   defaultFlow: boolean | undefined
@@ -17,7 +17,7 @@ export const getDefaultConditionNodeName = (
   return '条件' + (index + 1)
 }
 
-// 获取包容分支条件节点默认的名称
+/** 获取包容分支条件节点默认的名称 */
 export const getDefaultInclusiveConditionNodeName = (
   index: number,
   defaultFlow: boolean | undefined

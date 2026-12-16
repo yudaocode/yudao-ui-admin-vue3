@@ -164,6 +164,7 @@ function resetForm() {
 /** 切换物模型属性、属性的读写模式变化时：只要不可写就关闭可写 */
 watch([() => formData.value.thingModelId, writableAllowed], clearWritableIfNotAllowed)
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

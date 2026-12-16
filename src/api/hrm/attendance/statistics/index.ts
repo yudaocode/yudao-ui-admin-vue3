@@ -108,7 +108,7 @@ export interface HrmAttendanceMonthRecordPageReqVO extends PageParam {
   fullAttendance?: boolean // 是否全勤
 }
 
-// 获得月度考勤汇总分页
+/** 获得月度考勤汇总分页 */
 export const getAttendanceMonthRecordPage = async (params: HrmAttendanceMonthRecordPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceMonthRecordRespVO>>({
     url: '/hrm/attendance/statistics/month-record-page',
@@ -116,7 +116,7 @@ export const getAttendanceMonthRecordPage = async (params: HrmAttendanceMonthRec
   })
 }
 
-// 获得月度打卡概况分页
+/** 获得月度打卡概况分页 */
 export const getAttendanceMonthDailyOverviewPage = async (
   params: HrmAttendanceMonthRecordPageReqVO
 ) => {
@@ -126,7 +126,7 @@ export const getAttendanceMonthDailyOverviewPage = async (
   })
 }
 
-// 获得月度考勤详情
+/** 获得月度考勤详情 */
 export const getAttendanceMonthDetail = async (params: {
   employeeId: number
   year: number
@@ -138,7 +138,7 @@ export const getAttendanceMonthDetail = async (params: {
   })
 }
 
-// 获得每日考勤明细
+/** 获得每日考勤明细 */
 export const getAttendanceDailyDetail = async (params: {
   employeeId: number
   attendanceTime: string
@@ -149,7 +149,7 @@ export const getAttendanceDailyDetail = async (params: {
   })
 }
 
-// 导出月度考勤汇总
+/** 导出月度考勤汇总 */
 export const exportAttendanceMonthRecord = async (params: HrmAttendanceMonthRecordPageReqVO) => {
   return await request.download({
     url: '/hrm/attendance/statistics/month-record-export-excel',
@@ -157,7 +157,7 @@ export const exportAttendanceMonthRecord = async (params: HrmAttendanceMonthReco
   })
 }
 
-// 导出月度打卡概况
+/** 导出月度打卡概况 */
 export const exportAttendanceMonthDailyOverview = async (
   params: HrmAttendanceMonthRecordPageReqVO
 ) => {

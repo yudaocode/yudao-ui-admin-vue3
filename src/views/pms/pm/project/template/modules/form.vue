@@ -466,6 +466,7 @@ function createBoard(
 /** 卸载 */
 onBeforeUnmount(handleClosed)
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

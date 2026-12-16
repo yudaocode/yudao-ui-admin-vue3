@@ -185,6 +185,8 @@ async function open(selectedIds?: number[]) {
   tableRef.value?.clearSelection()
   await handleRefresh()
 }
+
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

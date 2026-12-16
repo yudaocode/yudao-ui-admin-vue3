@@ -40,6 +40,7 @@ async function copyRequestId(requestId: string) {
   message.success('复制成功')
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

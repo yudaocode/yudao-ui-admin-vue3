@@ -10,7 +10,7 @@ export interface HrmRecruitPostTypeRespVO {
   createTime?: Date // 创建时间
 }
 
-// 查询招聘职位类型列表
+/** 查询招聘职位类型列表 */
 export const getRecruitPostTypeList = async (params?: { status?: number }) => {
   return await request.get<HrmRecruitPostTypeRespVO[]>({
     url: '/hrm/recruit/post-type/list',

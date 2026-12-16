@@ -89,7 +89,7 @@ async function openRun(row: { id: number; name: string }) {
   })
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(handleRefresh)
 </script>
 

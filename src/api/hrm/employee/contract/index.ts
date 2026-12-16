@@ -37,7 +37,7 @@ export interface HrmEmployeeContractSaveReqVO {
   sort?: number // 排序
 }
 
-// 查询员工合同列表
+/** 查询员工合同列表 */
 export const getEmployeeContractList = async (employeeId: number) => {
   return await request.get<HrmEmployeeContractRespVO[]>({
     url: '/hrm/employee/contract/list',
@@ -45,17 +45,17 @@ export const getEmployeeContractList = async (employeeId: number) => {
   })
 }
 
-// 新增员工合同
+/** 新增员工合同 */
 export const createEmployeeContract = async (data: HrmEmployeeContractSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/contract/create', data })
 }
 
-// 修改员工合同
+/** 修改员工合同 */
 export const updateEmployeeContract = async (data: HrmEmployeeContractSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/contract/update', data })
 }
 
-// 删除员工合同
+/** 删除员工合同 */
 export const deleteEmployeeContract = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/employee/contract/delete',

@@ -15,6 +15,8 @@ function open(row: AiAgentMemoryRespVO) {
   dialogVisible.value = true
   detailData.value = row
 }
+
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

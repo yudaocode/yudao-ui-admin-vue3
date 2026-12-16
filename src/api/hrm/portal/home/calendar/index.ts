@@ -3,7 +3,7 @@ import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 
 export type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 
-// 获得员工端首页日历
+/** 获得员工端首页日历 */
 export const getEmployeeHomeCalendar = async (params: { startDate: string; endDate: string }) => {
   return await request.get<HrmHomeCalendarItemRespVO[]>({
     url: '/hrm/portal/home/calendar',

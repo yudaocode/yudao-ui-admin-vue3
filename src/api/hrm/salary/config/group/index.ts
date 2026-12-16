@@ -24,27 +24,27 @@ export interface HrmSalaryGroupSaveReqVO {
   employeeIds?: number[] // 适用员工编号列表
 }
 
-// 新增薪资组
+/** 新增薪资组 */
 export const createSalaryGroup = async (data: HrmSalaryGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/group/create', data })
 }
 
-// 修改薪资组
+/** 修改薪资组 */
 export const updateSalaryGroup = async (data: HrmSalaryGroupSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/group/update', data })
 }
 
-// 删除薪资组
+/** 删除薪资组 */
 export const deleteSalaryGroup = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/group/delete?id=' + id })
 }
 
-// 获得薪资组详情
+/** 获得薪资组详情 */
 export const getSalaryGroup = async (id: number) => {
   return await request.get<HrmSalaryGroupRespVO>({ url: '/hrm/salary/group/get?id=' + id })
 }
 
-// 获得薪资组分页
+/** 获得薪资组分页 */
 export const getSalaryGroupPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmSalaryGroupRespVO>>({
     url: '/hrm/salary/group/page',
@@ -52,7 +52,7 @@ export const getSalaryGroupPage = async (params: PageParam) => {
   })
 }
 
-// 获得薪资组精简列表
+/** 获得薪资组精简列表 */
 export const getSalaryGroupSimpleList = async () => {
   return await request.get<HrmSalaryGroupRespVO[]>({ url: '/hrm/salary/group/simple-list' })
 }

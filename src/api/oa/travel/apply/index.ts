@@ -44,42 +44,42 @@ export interface TravelApplyItemVO {
   remark?: string // 备注
 }
 
-// 获得本人出差申请分页
+/** 获得本人出差申请分页 */
 export const getTravelApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaTravelApplyRespVO>>({ url: '/oa/travel-apply/page', params })
 }
 
-// 获得本人已通过的出差申请
+/** 获得本人已通过的出差申请 */
 export const getApprovedTravelApplyList = () => {
   return request.get<OaTravelApplyRespVO[]>({ url: '/oa/travel-apply/approved-list' })
 }
 
-// 获得出差申请详情
+/** 获得出差申请详情 */
 export const getTravelApply = (id: number) => {
   return request.get<OaTravelApplyRespVO>({ url: '/oa/travel-apply/get', params: { id } })
 }
 
-// 创建出差申请草稿
+/** 创建出差申请草稿 */
 export const createTravelApply = (data: OaTravelApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/travel-apply/create', data })
 }
 
-// 修改出差申请草稿
+/** 修改出差申请草稿 */
 export const updateTravelApply = (data: OaTravelApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/travel-apply/update', data })
 }
 
-// 提交出差申请
+/** 提交出差申请 */
 export const submitTravelApply = (id: number) => {
   return request.post<boolean>({ url: '/oa/travel-apply/submit', data: { id } })
 }
 
-// 撤回出差申请
+/** 撤回出差申请 */
 export const cancelTravelApply = (id: number) => {
   return request.put<boolean>({ url: '/oa/travel-apply/cancel', params: { id } })
 }
 
-// 删除出差申请
+/** 删除出差申请 */
 export const deleteTravelApply = (id: number) => {
   return request.delete<boolean>({ url: '/oa/travel-apply/delete', params: { id } })
 }

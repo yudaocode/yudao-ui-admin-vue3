@@ -123,7 +123,7 @@ function handleSelect(member: GroupMemberLite) {
   emit('update:visible', false)
 }
 
-// 暴露给父组件的键盘导航方法
+/** 键盘导航方法 */
 defineExpose({
   moveUp() {
     if (activeIdx.value > 0) {

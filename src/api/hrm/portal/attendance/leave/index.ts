@@ -13,14 +13,14 @@ export interface HrmAttendanceLeaveCreateReqVO {
   remark?: string // 备注
 }
 
-// 获得我的请假申请列表
+/** 获得我的请假申请列表 */
 export const getMyAttendanceLeaveList = async () => {
   return await request.get<HrmAttendanceLeaveRespVO[]>({
     url: '/hrm/portal/attendance/leave/list'
   })
 }
 
-// 创建我的请假申请
+/** 创建我的请假申请 */
 export const createMyAttendanceLeave = async (data: HrmAttendanceLeaveCreateReqVO) => {
   return await request.post<number>({
     url: '/hrm/portal/attendance/leave/create',
@@ -28,7 +28,7 @@ export const createMyAttendanceLeave = async (data: HrmAttendanceLeaveCreateReqV
   })
 }
 
-// 取消我的请假申请
+/** 取消我的请假申请 */
 export const cancelMyAttendanceLeave = async (id: number, reason: string) => {
   return await request.put<boolean>({
     url: '/hrm/portal/attendance/leave/cancel',

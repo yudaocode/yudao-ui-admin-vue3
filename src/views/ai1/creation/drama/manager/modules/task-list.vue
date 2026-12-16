@@ -97,7 +97,7 @@ async function handleAction(action: keyof typeof ACTIONS, row: AiDramaTaskRespVO
   await handleRefresh()
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(handleRefresh)
 </script>
 

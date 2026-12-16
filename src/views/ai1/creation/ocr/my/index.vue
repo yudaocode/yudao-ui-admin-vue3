@@ -220,7 +220,10 @@ function handleDeleted(id: number) {
   }
 }
 
+/** 初始化 */
 onMounted(getModelList)
+
+/** 卸载 */
 onBeforeUnmount(() => {
   revokeObjectUrl()
 })

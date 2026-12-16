@@ -39,6 +39,7 @@ function formatResult(response: IResponse<PmsWorkItemImportRespVO>) {
   return text
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

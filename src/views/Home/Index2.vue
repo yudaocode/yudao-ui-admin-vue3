@@ -33,7 +33,7 @@ async function getCount() {
   totalState = Object.assign(totalState, data)
 }
 
-// 用户来源
+/** 用户来源 */
 async function getUserAccessSource() {
   const data = [
     { value: 335, name: 'analysis.directAccess' },
@@ -56,7 +56,7 @@ async function getUserAccessSource() {
 }
 const barOptionsData = reactive<EChartsOption>(cloneDeep(barOptions)) as EChartsOption
 
-// 周活跃量
+/** 周活跃量 */
 async function getWeeklyUserActivity() {
   const data = [
     { value: 13253, name: 'analysis.monday' },
@@ -83,7 +83,7 @@ async function getWeeklyUserActivity() {
 
 const lineOptionsData = reactive<EChartsOption>(cloneDeep(lineOptions)) as EChartsOption
 
-// 每月销售总额
+/** 每月销售总额 */
 async function getMonthlySales() {
   const data = [
     { estimate: 100, actual: 120, name: 'analysis.january' },
@@ -135,7 +135,7 @@ getAllApi()
 const appStore = useAppStore()
 const isDark = computed(() => appStore.getIsDark)
 
-// 标题、图例文字及空饼圈颜色随明暗切换：只设置 color 叶子，保留其它文字样式与图例选中状态
+/** 标题、图例文字及空饼圈颜色随明暗切换：只设置 color 叶子，保留其它文字样式与图例选中状态 */
 function updateTextColor(dark: boolean) {
   const color = dark ? '#ccc' : '#333'
   const inactiveColor = dark ? '#abacac' : '#ccc'

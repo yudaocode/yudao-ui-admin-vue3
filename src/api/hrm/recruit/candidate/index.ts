@@ -99,7 +99,7 @@ export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeRespVO {
   candidateId: number // 候选人编号
 }
 
-// 查询招聘候选人分页
+/** 查询招聘候选人分页 */
 export const getRecruitCandidatePage = async (params: PageParam) => {
   return await request.get<PageResult<HrmRecruitCandidateRespVO>>({
     url: '/hrm/recruit/candidate/page',
@@ -107,14 +107,14 @@ export const getRecruitCandidatePage = async (params: PageParam) => {
   })
 }
 
-// 查询招聘候选人详情
+/** 查询招聘候选人详情 */
 export const getRecruitCandidate = async (id: number) => {
   return await request.get<HrmRecruitCandidateRespVO>({
     url: '/hrm/recruit/candidate/get?id=' + id
   })
 }
 
-// 获得招聘候选人状态统计
+/** 获得招聘候选人状态统计 */
 export const getRecruitCandidateStatusCount = async (params: PageParam) => {
   return await request.get<HrmRecruitStatusCountRespVO[]>({
     url: '/hrm/recruit/candidate/status-count',
@@ -122,7 +122,7 @@ export const getRecruitCandidateStatusCount = async (params: PageParam) => {
   })
 }
 
-// 获得待清理的招聘候选人编号
+/** 获得待清理的招聘候选人编号 */
 export const getCleanRecruitCandidateIdList = async (statuses: number[], days: number) => {
   return await request.get<number[]>({
     url: '/hrm/recruit/candidate/clean-ids',
@@ -130,44 +130,44 @@ export const getCleanRecruitCandidateIdList = async (statuses: number[], days: n
   })
 }
 
-// 新增招聘候选人
+/** 新增招聘候选人 */
 export const createRecruitCandidate = async (data: HrmRecruitCandidateSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/recruit/candidate/create', data })
 }
 
-// 修改招聘候选人
+/** 修改招聘候选人 */
 export const updateRecruitCandidate = async (data: HrmRecruitCandidateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/candidate/update', data })
 }
 
-// 修改招聘候选人状态
+/** 修改招聘候选人状态 */
 export const updateRecruitCandidateStatus = async (data: HrmRecruitCandidateUpdateStatusReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/candidate/update-status', data })
 }
 
-// 修改招聘候选人应聘职位
+/** 修改招聘候选人应聘职位 */
 export const updateRecruitCandidatePost = async (data: HrmRecruitCandidateUpdatePostReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/candidate/update-post', data })
 }
 
-// 修改招聘候选人招聘渠道
+/** 修改招聘候选人招聘渠道 */
 export const updateRecruitCandidateChannel = async (
   data: HrmRecruitCandidateUpdateChannelReqVO
 ) => {
   return await request.put<boolean>({ url: '/hrm/recruit/candidate/update-channel', data })
 }
 
-// 淘汰招聘候选人
+/** 淘汰招聘候选人 */
 export const eliminateRecruitCandidate = async (data: HrmRecruitCandidateUpdateEliminateReqVO) => {
   return await request.put<boolean>({ url: '/hrm/recruit/candidate/eliminate', data })
 }
 
-// 将招聘候选人转为员工档案
+/** 将招聘候选人转为员工档案 */
 export const convertRecruitCandidateToEmployee = async (data: HrmRecruitCandidateEntryReqVO) => {
   return await request.post<number>({ url: '/hrm/recruit/candidate/convert-employee', data })
 }
 
-// 删除招聘候选人
+/** 删除招聘候选人 */
 export const deleteRecruitCandidate = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/recruit/candidate/delete?id=' + id })
 }

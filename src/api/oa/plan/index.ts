@@ -49,37 +49,37 @@ export interface OaPlanReportRespVO {
   createTime?: Date // 创建时间
 }
 
-// 查询工作计划分页
+/** 查询工作计划分页 */
 export const getPlanPage = (params: PageParam) => {
   return request.get<PageResult<OaPlanRespVO>>({ url: '/oa/plan/page', params })
 }
 
-// 查询工作计划报表分页
+/** 查询工作计划报表分页 */
 export const getPlanReportPage = (params: PageParam) => {
   return request.get<PageResult<OaPlanReportRespVO>>({ url: '/oa/plan/report-page', params })
 }
 
-// 查询工作计划详情
+/** 查询工作计划详情 */
 export const getPlan = (id: number) => {
   return request.get<OaPlanRespVO>({ url: '/oa/plan/get', params: { id } })
 }
 
-// 新增工作计划
+/** 新增工作计划 */
 export const createPlan = (data: OaPlanSaveReqVO) => {
   return request.post<number>({ url: '/oa/plan/create', data })
 }
 
-// 修改工作计划
+/** 修改工作计划 */
 export const updatePlan = (data: OaPlanSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/plan/update', data })
 }
 
-// 删除工作计划
+/** 删除工作计划 */
 export const deletePlan = (id: number) => {
   return request.delete<boolean>({ url: '/oa/plan/delete', params: { id } })
 }
 
-// 点评工作计划
+/** 点评工作计划 */
 export const addPlanComment = (id: number, comment: string) => {
   return request.put<boolean>({ url: '/oa/plan/add-comment', data: { id, comment } })
 }

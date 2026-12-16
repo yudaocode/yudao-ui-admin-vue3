@@ -112,6 +112,7 @@ async function getMachineryTypeTree() {
   machineryTypeTree.value.push(root)
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

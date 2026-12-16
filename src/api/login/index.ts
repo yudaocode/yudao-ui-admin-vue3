@@ -54,7 +54,7 @@ export interface AuthSmsLoginReqVO {
   code: string
 }
 
-// 登录
+/** 登录 */
 export const login = (data: UserLoginVO) => {
   return request.post<TokenType>({
     url: '/system/auth/login',
@@ -65,7 +65,7 @@ export const login = (data: UserLoginVO) => {
   })
 }
 
-// 沿用登录页已选择的租户，不携带旧登录态。
+/** 沿用登录页已选择的租户，不携带旧登录态 */
 export const createQrcode = () => {
   return request.post<AuthQrcodeCreateRespVO>({
     url: '/system/auth/create-qrcode',
@@ -73,6 +73,7 @@ export const createQrcode = () => {
   })
 }
 
+/** 查询扫码登录状态 */
 export const pollQrcode = (data: { qrcodeId: string; secret: string }) => {
   return request.post<AuthQrcodePollRespVO>({
     url: '/system/auth/qrcode-login',
@@ -81,29 +82,29 @@ export const pollQrcode = (data: { qrcodeId: string; secret: string }) => {
   })
 }
 
-// 注册
+/** 注册 */
 export const register = (data: RegisterVO) => {
   return request.post<TokenType>({ url: '/system/auth/register', data })
 }
 
-// 使用租户名，获得租户编号
+/** 使用租户名，获得租户编号 */
 export const getTenantIdByName = (name: string) => {
   return request.get<number | null>({ url: '/system/tenant/get-id-by-name?name=' + name })
 }
 
-// 使用租户域名，获得租户信息
+/** 使用租户域名，获得租户信息 */
 export const getTenantByWebsite = (website: string) => {
   return request.get<TenantRespVO | null>({
     url: '/system/tenant/get-by-website?website=' + website
   })
 }
 
-// 登出
+/** 登出 */
 export const loginOut = () => {
   return request.post<boolean>({ url: '/system/auth/logout' })
 }
 
-// 获取用户权限信息
+/** 获取用户权限信息 */
 export const getInfo = () => {
   return request.get<AuthPermissionInfoRespVO>({
     url: '/system/auth/get-permission-info',
@@ -113,17 +114,17 @@ export const getInfo = () => {
   })
 }
 
-//获取登录验证码
+/** 获取登录验证码 */
 export const sendSmsCode = (data: AuthSmsSendReqVO) => {
   return request.post<boolean>({ url: '/system/auth/send-sms-code', data })
 }
 
-// 短信验证码登录
+/** 短信验证码登录 */
 export const smsLogin = (data: AuthSmsLoginReqVO) => {
   return request.post<TokenType>({ url: '/system/auth/sms-login', data })
 }
 
-// 社交快捷登录，使用 code 授权码
+/** 社交快捷登录，使用 code 授权码 */
 export function socialLogin(type: string, code: string, state: string) {
   return request.post<TokenType>({
     url: '/system/auth/social-login',
@@ -135,23 +136,24 @@ export function socialLogin(type: string, code: string, state: string) {
   })
 }
 
-// 社交授权的跳转
+/** 社交授权的跳转 */
 export const socialAuthRedirect = (type: number, redirectUri: string) => {
   return request.get<string>({
     url: '/system/auth/social-auth-redirect?type=' + type + '&redirectUri=' + redirectUri
   })
 }
-// 获取验证图片以及 token
+
+/** 获取验证图片以及 token */
 export const getCode = (data: any) => {
   return request.postOriginal({ url: 'system/captcha/get', data })
 }
 
-// 滑动或者点选验证
+/** 滑动或者点选验证 */
 export const reqCheck = (data: any) => {
   return request.postOriginal({ url: 'system/captcha/check', data })
 }
 
-// 通过短信重置密码
+/** 通过短信重置密码 */
 export const smsResetPassword = (data: any) => {
   return request.post<boolean>({ url: '/system/auth/reset-password', data })
 }

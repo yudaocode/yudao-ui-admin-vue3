@@ -52,7 +52,7 @@ export interface OaOfficialDocSendSaveReqVO {
   remark?: string // 附注
 }
 
-// 查询公文发文分页
+/** 查询公文发文分页 */
 export const getSendPage = (params: PageParam) => {
   return request.get<PageResult<OaOfficialDocSendRespVO>>({
     url: '/oa/officialdoc-send/page',
@@ -60,32 +60,32 @@ export const getSendPage = (params: PageParam) => {
   })
 }
 
-// 查询公文发文
+/** 查询公文发文 */
 export const getSend = (id: number) => {
   return request.get<OaOfficialDocSendRespVO>({ url: '/oa/officialdoc-send/get', params: { id } })
 }
 
-// 新增公文发文
+/** 新增公文发文 */
 export const createSend = (data: OaOfficialDocSendSaveReqVO) => {
   return request.post<number>({ url: '/oa/officialdoc-send/create', data })
 }
 
-// 修改公文发文
+/** 修改公文发文 */
 export const updateSend = (data: OaOfficialDocSendSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/officialdoc-send/update', data })
 }
 
-// 删除公文发文
+/** 删除公文发文 */
 export const deleteSend = (id: number) => {
   return request.delete<boolean>({ url: '/oa/officialdoc-send/delete', params: { id } })
 }
 
-// 提交公文发文
+/** 提交公文发文 */
 export const submitSend = (id: number) => {
   return request.post<boolean>({ url: '/oa/officialdoc-send/submit', params: { id } })
 }
 
-// 撤销公文发文
+/** 撤销公文发文 */
 export const cancelSend = (id: number) => {
   return request.put<boolean>({ url: '/oa/officialdoc-send/cancel', params: { id } })
 }

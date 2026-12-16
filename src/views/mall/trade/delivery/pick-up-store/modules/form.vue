@@ -131,6 +131,7 @@ function handleMapConfirm(data: { longitude: string; latitude: string }) {
   formData.value.latitude = Number(point.latitude.toFixed(6))
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

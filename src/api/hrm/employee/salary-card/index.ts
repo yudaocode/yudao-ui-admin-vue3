@@ -22,7 +22,7 @@ export interface HrmEmployeeSalaryCardSaveReqVO {
   bankBranchName?: string // 开户支行名称
 }
 
-// 查询员工工资卡
+/** 查询员工工资卡 */
 export const getEmployeeSalaryCard = async (employeeId: number) => {
   return await request.get<HrmEmployeeSalaryCardRespVO>({
     url: '/hrm/employee/salary-card/get',
@@ -30,12 +30,12 @@ export const getEmployeeSalaryCard = async (employeeId: number) => {
   })
 }
 
-// 保存员工工资卡
+/** 保存员工工资卡 */
 export const saveEmployeeSalaryCard = async (data: HrmEmployeeSalaryCardSaveReqVO) => {
   return await request.put<number>({ url: '/hrm/employee/salary-card/save', data })
 }
 
-// 删除员工工资卡
+/** 删除员工工资卡 */
 export const deleteEmployeeSalaryCard = async (employeeId: number) => {
   return await request.delete<boolean>({
     url: '/hrm/employee/salary-card/delete',

@@ -36,27 +36,27 @@ export interface OaRegularApplySaveReqVO {
   suggestion?: string // 产品意见建议
 }
 
-// 创建转正申请草稿
+/** 创建转正申请草稿 */
 export const createRegularApply = (data: OaRegularApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/regular-apply/create', data })
 }
 
-// 查询本人转正申请分页
+/** 查询本人转正申请分页 */
 export const getRegularApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaRegularApplyRespVO>>({ url: '/oa/regular-apply/page', params })
 }
 
-// 查询转正申请详情
+/** 查询转正申请详情 */
 export const getRegularApply = (id: number) => {
   return request.get<OaRegularApplyRespVO>({ url: '/oa/regular-apply/get', params: { id } })
 }
 
-// 修改转正申请草稿
+/** 修改转正申请草稿 */
 export const updateRegularApply = (data: OaRegularApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/regular-apply/update', data })
 }
 
-// 提交转正申请
+/** 提交转正申请 */
 export const submitRegularApply = (
   id: number,
   startUserSelectAssignees: Record<string, number[]>

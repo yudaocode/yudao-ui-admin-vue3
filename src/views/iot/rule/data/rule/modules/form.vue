@@ -105,6 +105,7 @@ async function resetForm() {
   sourceConfigRef.value?.setData([])
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

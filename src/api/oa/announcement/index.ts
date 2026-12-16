@@ -30,7 +30,7 @@ export interface OaAnnouncementSaveReqVO {
   top: boolean // 是否置顶
 }
 
-// 查询我发布的公告分页
+/** 查询我发布的公告分页 */
 export const getPublishedAnnouncementPage = (params: PageParam) => {
   return request.get<PageResult<OaAnnouncementRespVO>>({
     url: '/oa/announcement/published-page',
@@ -38,7 +38,7 @@ export const getPublishedAnnouncementPage = (params: PageParam) => {
   })
 }
 
-// 查询接收的公告分页
+/** 查询接收的公告分页 */
 export const getReceivedAnnouncementPage = (params: PageParam) => {
   return request.get<PageResult<OaAnnouncementRespVO>>({
     url: '/oa/announcement/received-page',
@@ -46,37 +46,37 @@ export const getReceivedAnnouncementPage = (params: PageParam) => {
   })
 }
 
-// 查询公告详情
+/** 查询公告详情 */
 export const getAnnouncement = (id: number) => {
   return request.get<OaAnnouncementRespVO>({ url: '/oa/announcement/get', params: { id } })
 }
 
-// 新增公告
+/** 新增公告 */
 export const createAnnouncement = (data: OaAnnouncementSaveReqVO) => {
   return request.post<number>({ url: '/oa/announcement/create', data })
 }
 
-// 修改公告
+/** 修改公告 */
 export const updateAnnouncement = (data: OaAnnouncementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/announcement/update', data })
 }
 
-// 删除发布的公告
+/** 删除发布的公告 */
 export const deleteAnnouncement = (id: number) => {
   return request.delete<boolean>({ url: '/oa/announcement/delete', params: { id } })
 }
 
-// 删除接收的公告
+/** 删除接收的公告 */
 export const deleteReceivedAnnouncement = (id: number) => {
   return request.delete<boolean>({ url: '/oa/announcement/delete-received', params: { id } })
 }
 
-// 标记公告为已读
+/** 标记公告为已读 */
 export const updateAnnouncementReadStatus = (id: number) => {
   return request.put<boolean>({ url: '/oa/announcement/update-read-status', params: { id } })
 }
 
-// 转发公告给直属下属
+/** 转发公告给直属下属 */
 export const forwardAnnouncement = (id: number) => {
   return request.post<number>({ url: '/oa/announcement/forward', params: { id } })
 }

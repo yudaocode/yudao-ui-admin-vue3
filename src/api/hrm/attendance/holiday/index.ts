@@ -15,7 +15,7 @@ export interface HrmAttendanceHolidaySaveReqVO {
   type: number // 日期类型
 }
 
-// 获得考勤节假日分页
+/** 获得考勤节假日分页 */
 export const getAttendanceHolidayPage = async (params: PageParam) => {
   return await request.get<PageResult<HrmAttendanceHolidayRespVO>>({
     url: '/hrm/attendance/holiday/page',
@@ -23,24 +23,24 @@ export const getAttendanceHolidayPage = async (params: PageParam) => {
   })
 }
 
-// 获得考勤节假日详情
+/** 获得考勤节假日详情 */
 export const getAttendanceHoliday = async (id: number) => {
   return await request.get<HrmAttendanceHolidayRespVO>({
     url: '/hrm/attendance/holiday/get?id=' + id
   })
 }
 
-// 创建考勤节假日
+/** 创建考勤节假日 */
 export const createAttendanceHoliday = async (data: HrmAttendanceHolidaySaveReqVO) => {
   return await request.post<number>({ url: '/hrm/attendance/holiday/create', data })
 }
 
-// 修改考勤节假日
+/** 修改考勤节假日 */
 export const updateAttendanceHoliday = async (data: HrmAttendanceHolidaySaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/holiday/update', data })
 }
 
-// 删除考勤节假日
+/** 删除考勤节假日 */
 export const deleteAttendanceHoliday = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/attendance/holiday/delete?id=' + id })
 }

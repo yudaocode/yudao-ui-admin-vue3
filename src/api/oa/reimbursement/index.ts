@@ -41,27 +41,27 @@ export interface Item {
   price?: number // 报销金额
 }
 
-// 创建费用报销草稿
+/** 创建费用报销草稿 */
 export const createReimbursement = (data: OaReimbursementSaveReqVO) => {
   return request.post<number>({ url: '/oa/reimbursement/create', data })
 }
 
-// 查询本人费用报销分页
+/** 查询本人费用报销分页 */
 export const getReimbursementPage = (params: PageParam) => {
   return request.get<PageResult<OaReimbursementRespVO>>({ url: '/oa/reimbursement/page', params })
 }
 
-// 查询费用报销详情
+/** 查询费用报销详情 */
 export const getReimbursement = (id: number) => {
   return request.get<OaReimbursementRespVO>({ url: '/oa/reimbursement/get', params: { id } })
 }
 
-// 修改费用报销草稿
+/** 修改费用报销草稿 */
 export const updateReimbursement = (data: OaReimbursementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/reimbursement/update', data })
 }
 
-// 提交费用报销
+/** 提交费用报销 */
 export const submitReimbursement = (
   id: number,
   startUserSelectAssignees: Record<string, number[]>

@@ -23,31 +23,31 @@ export interface HrmSalaryChangeTemplateSaveReqVO {
   options: HrmSalaryChangeOptionVO[] // 调薪项配置
 }
 
-// 获得调薪模板列表
+/** 获得调薪模板列表 */
 export const getSalaryChangeTemplateList = async () => {
   return await request.get<HrmSalaryChangeTemplateRespVO[]>({
     url: '/hrm/salary/change-template/list'
   })
 }
 
-// 获得调薪模板
+/** 获得调薪模板 */
 export const getSalaryChangeTemplate = async (id: number) => {
   return await request.get<HrmSalaryChangeTemplateRespVO>({
     url: '/hrm/salary/change-template/get?id=' + id
   })
 }
 
-// 创建调薪模板
+/** 创建调薪模板 */
 export const createSalaryChangeTemplate = async (data: HrmSalaryChangeTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/change-template/create', data })
 }
 
-// 修改调薪模板
+/** 修改调薪模板 */
 export const updateSalaryChangeTemplate = async (data: HrmSalaryChangeTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/change-template/update', data })
 }
 
-// 删除调薪模板
+/** 删除调薪模板 */
 export const deleteSalaryChangeTemplate = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/salary/change-template/delete?id=' + id

@@ -40,27 +40,27 @@ export interface OaSealSaveReqVO {
   remark?: string // 备注
 }
 
-// 查询印章分页
+/** 查询印章分页 */
 export const getSealPage = (params: PageParam) => {
   return request.get<PageResult<OaSealRespVO>>({ url: '/oa/seal/page', params })
 }
 
-// 查询印章详情
+/** 查询印章详情 */
 export const getSeal = (id: number) => {
   return request.get<OaSealRespVO>({ url: '/oa/seal/get', params: { id } })
 }
 
-// 新增印章
+/** 新增印章 */
 export const createSeal = (data: OaSealSaveReqVO) => {
   return request.post<number>({ url: '/oa/seal/create', data })
 }
 
-// 修改印章
+/** 修改印章 */
 export const updateSeal = (data: OaSealSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/seal/update', data })
 }
 
-// 删除印章
+/** 删除印章 */
 export const deleteSeal = (id: number) => {
   return request.delete<boolean>({ url: '/oa/seal/delete', params: { id } })
 }

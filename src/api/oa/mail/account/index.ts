@@ -21,42 +21,42 @@ export interface OaMailAccountSaveReqVO {
   status: number // 状态
 }
 
-// 查询当前租户启用邮箱及归属人姓名
+/** 查询当前租户启用邮箱及归属人姓名 */
 export const getSimpleMailAccountList = () => {
   return request.get<OaMailAccountRespVO[]>({ url: '/oa/mail-account/simple-list' })
 }
 
-// 查询本人账号列表
+/** 查询本人账号列表 */
 export const getMailAccountList = (status?: number) => {
   return request.get<OaMailAccountRespVO[]>({ url: '/oa/mail-account/list', params: { status } })
 }
 
-// 查询本人账号
+/** 查询本人账号 */
 export const getMailAccount = (id: number) => {
   return request.get<OaMailAccountRespVO>({ url: '/oa/mail-account/get', params: { id } })
 }
 
-// 绑定本人账号
+/** 绑定本人账号 */
 export const createMailAccount = (data: OaMailAccountSaveReqVO) => {
   return request.post<number>({ url: '/oa/mail-account/create', data })
 }
 
-// 修改本人账号
+/** 修改本人账号 */
 export const updateMailAccount = (data: OaMailAccountSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/mail-account/update', data })
 }
 
-// 设置默认账号
+/** 设置默认账号 */
 export const updateMailAccountDefault = (id: number) => {
   return request.put<boolean>({ url: '/oa/mail-account/update-default', params: { id } })
 }
 
-// 移除绑定
+/** 移除绑定 */
 export const deleteMailAccount = (id: number) => {
   return request.delete<boolean>({ url: '/oa/mail-account/delete', params: { id } })
 }
 
-// 测试连接，不发送邮件
+/** 测试连接，不发送邮件 */
 export const testMailAccountConnection = (id: number) => {
   return request.post<Record<string, boolean>>({
     url: '/oa/mail-account/test-connection',

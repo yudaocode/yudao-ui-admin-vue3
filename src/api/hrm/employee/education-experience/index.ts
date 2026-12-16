@@ -29,7 +29,7 @@ export interface HrmEmployeeEducationExperienceSaveReqVO {
   sort?: number // 排序
 }
 
-// 查询员工教育经历列表
+/** 查询员工教育经历列表 */
 export const getEmployeeEducationExperienceList = async (employeeId: number) => {
   return await request.get<HrmEmployeeEducationExperienceRespVO[]>({
     url: '/hrm/employee/education-experience/list',
@@ -37,21 +37,21 @@ export const getEmployeeEducationExperienceList = async (employeeId: number) => 
   })
 }
 
-// 新增员工教育经历
+/** 新增员工教育经历 */
 export const createEmployeeEducationExperience = async (
   data: HrmEmployeeEducationExperienceSaveReqVO
 ) => {
   return await request.post<number>({ url: '/hrm/employee/education-experience/create', data })
 }
 
-// 修改员工教育经历
+/** 修改员工教育经历 */
 export const updateEmployeeEducationExperience = async (
   data: HrmEmployeeEducationExperienceSaveReqVO
 ) => {
   return await request.put<boolean>({ url: '/hrm/employee/education-experience/update', data })
 }
 
-// 删除员工教育经历
+/** 删除员工教育经历 */
 export const deleteEmployeeEducationExperience = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/employee/education-experience/delete',

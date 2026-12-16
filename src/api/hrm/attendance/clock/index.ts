@@ -62,7 +62,7 @@ export interface HrmAttendanceClockPageReqVO extends PageParam {
   clockTime?: Date[] // 实际打卡时间范围
 }
 
-// 获得考勤打卡分页
+/** 获得考勤打卡分页 */
 export const getAttendanceClockPage = async (params: HrmAttendanceClockPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceClockRespVO>>({
     url: '/hrm/attendance/clock/page',
@@ -70,14 +70,14 @@ export const getAttendanceClockPage = async (params: HrmAttendanceClockPageReqVO
   })
 }
 
-// 获得考勤打卡详情
+/** 获得考勤打卡详情 */
 export const getAttendanceClock = async (id: number) => {
   return await request.get<HrmAttendanceClockRespVO>({
     url: '/hrm/attendance/clock/get?id=' + id
   })
 }
 
-// 获得员工实际班次和允许打卡时间
+/** 获得员工实际班次和允许打卡时间 */
 export const getAttendanceClockShift = async (params: {
   employeeId: number
   attendanceTime: string
@@ -88,27 +88,27 @@ export const getAttendanceClockShift = async (params: {
   })
 }
 
-// 导出考勤打卡
+/** 导出考勤打卡 */
 export const exportAttendanceClock = async (params: HrmAttendanceClockPageReqVO) => {
   return await request.download({ url: '/hrm/attendance/clock/export-excel', params })
 }
 
-// 新增考勤打卡
+/** 新增考勤打卡 */
 export const createAttendanceClock = async (data: HrmAttendanceClockSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/attendance/clock/create', data })
 }
 
-// 修改考勤打卡
+/** 修改考勤打卡 */
 export const updateAttendanceClock = async (data: HrmAttendanceClockSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/attendance/clock/update', data })
 }
 
-// 删除考勤打卡
+/** 删除考勤打卡 */
 export const deleteAttendanceClock = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/attendance/clock/delete?id=' + id })
 }
 
-// 批量删除考勤打卡
+/** 批量删除考勤打卡 */
 export const deleteAttendanceClockList = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: '/hrm/attendance/clock/delete-list',

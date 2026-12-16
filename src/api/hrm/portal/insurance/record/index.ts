@@ -37,7 +37,7 @@ export interface InsuranceRecordListReqVO {
   year?: number // 年份
 }
 
-// 获得我的社保记录列表
+/** 获得我的社保记录列表 */
 export const getInsuranceRecordList = async (params?: InsuranceRecordListReqVO) => {
   return await request.get<HrmPortalInsuranceRecordRespVO[]>({
     url: '/hrm/portal/insurance/record/list',
@@ -45,7 +45,7 @@ export const getInsuranceRecordList = async (params?: InsuranceRecordListReqVO) 
   })
 }
 
-// 获得我的社保记录详情
+/** 获得我的社保记录详情 */
 export const getInsuranceRecord = async (id: number) => {
   return await request.get<HrmPortalInsuranceRecordRespVO>({
     url: '/hrm/portal/insurance/record/get',

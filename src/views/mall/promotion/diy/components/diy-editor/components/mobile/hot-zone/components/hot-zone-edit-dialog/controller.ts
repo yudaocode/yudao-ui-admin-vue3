@@ -68,7 +68,7 @@ export const CONTROL_DOT_LIST = [
 
 //region 热区的缩放
 export const HOT_ZONE_SCALE_RATE = 2 // 热区的缩放比例
-// 缩小：缩回适合手机屏幕的大小
+/** 缩小：缩回适合手机屏幕的大小 */
 export const zoomOut = (list?: HotZoneItemProperty[]) => {
   return (
     list?.map((hotZone) => ({
@@ -80,7 +80,8 @@ export const zoomOut = (list?: HotZoneItemProperty[]) => {
     })) || []
   )
 }
-// 放大：作用是为了方便在电脑屏幕上编辑
+
+/** 放大：作用是为了方便在电脑屏幕上编辑 */
 export const zoomIn = (list?: HotZoneItemProperty[]) => {
   return (
     list?.map((hotZone) => ({
@@ -92,6 +93,7 @@ export const zoomIn = (list?: HotZoneItemProperty[]) => {
     })) || []
   )
 }
+
 //endregion
 
 /**

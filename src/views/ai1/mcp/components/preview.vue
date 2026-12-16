@@ -34,6 +34,8 @@ async function open(id: number) {
     loading.value = false
   }
 }
+
+/** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
 

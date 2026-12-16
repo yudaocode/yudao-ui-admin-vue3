@@ -44,7 +44,7 @@ export interface TravelReimbursementItemVO {
   description?: string // 费用说明
 }
 
-// 获得本人出差报销分页
+/** 获得本人出差报销分页 */
 export const getTravelReimbursementPage = (params: PageParam) => {
   return request.get<PageResult<OaTravelReimbursementRespVO>>({
     url: '/oa/travel-reimbursement/page',
@@ -52,7 +52,7 @@ export const getTravelReimbursementPage = (params: PageParam) => {
   })
 }
 
-// 获得出差报销详情
+/** 获得出差报销详情 */
 export const getTravelReimbursement = (id: number) => {
   return request.get<OaTravelReimbursementRespVO>({
     url: '/oa/travel-reimbursement/get',
@@ -60,17 +60,17 @@ export const getTravelReimbursement = (id: number) => {
   })
 }
 
-// 创建出差报销草稿
+/** 创建出差报销草稿 */
 export const createTravelReimbursement = (data: OaTravelReimbursementSaveReqVO) => {
   return request.post<number>({ url: '/oa/travel-reimbursement/create', data })
 }
 
-// 修改出差报销草稿
+/** 修改出差报销草稿 */
 export const updateTravelReimbursement = (data: OaTravelReimbursementSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/travel-reimbursement/update', data })
 }
 
-// 提交出差报销
+/** 提交出差报销 */
 export const submitTravelReimbursement = (id: number) => {
   return request.post<boolean>({
     url: '/oa/travel-reimbursement/submit',
@@ -78,12 +78,12 @@ export const submitTravelReimbursement = (id: number) => {
   })
 }
 
-// 撤回出差报销
+/** 撤回出差报销 */
 export const cancelTravelReimbursement = (id: number) => {
   return request.put<boolean>({ url: '/oa/travel-reimbursement/cancel', params: { id } })
 }
 
-// 删除出差报销
+/** 删除出差报销 */
 export const deleteTravelReimbursement = (id: number) => {
   return request.delete<boolean>({ url: '/oa/travel-reimbursement/delete', params: { id } })
 }

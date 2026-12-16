@@ -281,7 +281,7 @@ watch(
   }
 )
 
-// 暴露出生成 sku 方法，给添加属性成功时调用
+/** 供添加属性成功时生成 SKU */
 defineExpose({ generateTableData, validateSku, getSkuTableRef })
 </script>
 

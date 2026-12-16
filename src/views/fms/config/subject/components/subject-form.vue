@@ -367,6 +367,7 @@ function findParentByCode(code?: string) {
   return subjectCandidates.value.find((subject) => subject.code === parentCode)
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

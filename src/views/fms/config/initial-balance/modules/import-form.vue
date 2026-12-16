@@ -67,6 +67,7 @@ function handleExceed() {
   message.warning('每次只能上传一个文件')
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

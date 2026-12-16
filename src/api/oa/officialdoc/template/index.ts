@@ -29,7 +29,7 @@ export interface OaOfficialDocTemplateSaveReqVO {
   remark?: string // 备注
 }
 
-// 查询套红模板分页
+/** 查询套红模板分页 */
 export const getTemplatePage = (params: PageParam) => {
   return request.get<PageResult<OaOfficialDocTemplateRespVO>>({
     url: '/oa/officialdoc-template/page',
@@ -37,7 +37,7 @@ export const getTemplatePage = (params: PageParam) => {
   })
 }
 
-// 查询套红模板
+/** 查询套红模板 */
 export const getTemplate = (id: number) => {
   return request.get<OaOfficialDocTemplateRespVO>({
     url: '/oa/officialdoc-template/get',
@@ -45,22 +45,22 @@ export const getTemplate = (id: number) => {
   })
 }
 
-// 新增套红模板
+/** 新增套红模板 */
 export const createTemplate = (data: OaOfficialDocTemplateSaveReqVO) => {
   return request.post<number>({ url: '/oa/officialdoc-template/create', data })
 }
 
-// 修改套红模板
+/** 修改套红模板 */
 export const updateTemplate = (data: OaOfficialDocTemplateSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/officialdoc-template/update', data })
 }
 
-// 删除套红模板
+/** 删除套红模板 */
 export const deleteTemplate = (id: number) => {
   return request.delete<boolean>({ url: '/oa/officialdoc-template/delete', params: { id } })
 }
 
-// 查询套红模板精简列表
+/** 查询套红模板精简列表 */
 export const getSimpleTemplateList = () => {
   return request.get<OaOfficialDocTemplateRespVO[]>({ url: '/oa/officialdoc-template/simple-list' })
 }

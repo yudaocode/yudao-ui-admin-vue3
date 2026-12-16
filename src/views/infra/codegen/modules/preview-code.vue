@@ -146,6 +146,7 @@ function getCodeMode(filePath: string) {
   return CODE_MODES[extension] ?? 'text/plain'
 }
 
+/** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
 

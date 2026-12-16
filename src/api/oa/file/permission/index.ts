@@ -20,7 +20,7 @@ export interface OaFilePermissionSaveReqVO {
   expireTime?: Date | string // 到期时间
 }
 
-// 查询共享权限
+/** 查询共享权限 */
 export const getFilePermissionList = (nodeId: number) => {
   return request.get<OaFilePermissionRespVO[]>({
     url: '/oa/file-permission/list',
@@ -28,12 +28,12 @@ export const getFilePermissionList = (nodeId: number) => {
   })
 }
 
-// 保存共享权限
+/** 保存共享权限 */
 export const saveFilePermission = (data: OaFilePermissionSaveReqVO) => {
   return request.post<number>({ url: '/oa/file-permission/save', data })
 }
 
-// 取消共享权限
+/** 取消共享权限 */
 export const deleteFilePermission = (id: number) => {
   return request.delete<boolean>({ url: '/oa/file-permission/delete', params: { id } })
 }

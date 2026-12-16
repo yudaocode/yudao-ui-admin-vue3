@@ -66,6 +66,7 @@ import install from '@form-create/element-ui/auto-import'
 import '@form-create/designer/dist/components.es.js'
 
 //======================= 自定义组件 =======================
+
 import { FileUpload, ImageUpload } from '@/components/upload'
 import {
   useApiSelect,
@@ -144,7 +145,7 @@ formCreate.use(install)
 
 const installedApps = new WeakSet<App>() // 已安装 form-create 的应用
 
-// 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档
+/** 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档 */
 export const setupFormCreate = (app: App) => {
   if (installedApps.has(app)) {
     return

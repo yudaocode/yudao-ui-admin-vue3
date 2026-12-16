@@ -177,6 +177,7 @@ async function open(selectedIds?: number[]) {
   await handleRefresh()
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

@@ -91,14 +91,18 @@ const getBindItemValue = (item: DescriptionsSchema) => {
   return { labelClassName: `${prefixCls}-label`, ...obj }
 }
 
-// 按 field 读取数据，支持 a.b / a[0].b 嵌套路径；存在同名字面量键时与原来一样直接取该键
-// field 为 '' 时也按普通键读取（与原 data[field] 一致）
+/**
+ * 按 field 读取数据，支持 a.b / a[0].b 嵌套路径
+ * 存在同名字面量键或 field 为 '' 时直接按普通键读取
+ */
 const getFieldValue = (field: string) => {
   return get(props.data, field)
 }
 
-// 日期格式化：null 返回空串（原有约定）；嵌套路径缺失时也返回空串，避免 dayjs(undefined) 显示当前时间
-// 普通字段为 undefined 时保持原有行为
+/**
+ * 日期格式化：null 返回空串；嵌套路径缺失时也返回空串，避免 dayjs(undefined) 显示当前时间
+ * 普通字段为 undefined 时仍交给 dayjs 格式化
+ */
 const formatDate = (item: DescriptionsSchema) => {
   const value = getFieldValue(item.field)
   if (value === null) return ''
@@ -115,7 +119,7 @@ const toggleClick = () => {
   }
 }
 
-// 可折叠时标题支持键盘 Enter / 空格切换（空格阻止页面滚动）
+/** 可折叠时标题支持键盘 Enter / 空格切换（空格阻止页面滚动） */
 const onHeaderKeydown = (event: KeyboardEvent) => {
   if (!props.collapse || event.target !== event.currentTarget) return
   if (event.key === 'Enter' || event.key === ' ') {

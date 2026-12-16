@@ -28,27 +28,27 @@ export interface OaResignApplySaveReqVO {
   hasPendingReimbursement?: boolean // 是否有费用报销未完成
 }
 
-// 创建离职申请草稿
+/** 创建离职申请草稿 */
 export const createResignApply = (data: OaResignApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/resign-apply/create', data })
 }
 
-// 查询本人离职申请分页
+/** 查询本人离职申请分页 */
 export const getResignApplyPage = (params: PageParam) => {
   return request.get<PageResult<OaResignApplyRespVO>>({ url: '/oa/resign-apply/page', params })
 }
 
-// 查询离职申请详情
+/** 查询离职申请详情 */
 export const getResignApply = (id: number) => {
   return request.get<OaResignApplyRespVO>({ url: '/oa/resign-apply/get', params: { id } })
 }
 
-// 修改离职申请草稿
+/** 修改离职申请草稿 */
 export const updateResignApply = (data: OaResignApplySaveReqVO) => {
   return request.put<boolean>({ url: '/oa/resign-apply/update', data })
 }
 
-// 提交离职申请
+/** 提交离职申请 */
 export const submitResignApply = (
   id: number,
   startUserSelectAssignees: Record<string, number[]>

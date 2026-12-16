@@ -27,7 +27,7 @@ export interface HrmEmployeeContactSaveReqVO {
   sort?: number // 排序
 }
 
-// 查询员工联系人列表
+/** 查询员工联系人列表 */
 export const getEmployeeContactList = async (employeeId: number) => {
   return await request.get<HrmEmployeeContactRespVO[]>({
     url: '/hrm/employee/contact/list',
@@ -35,17 +35,17 @@ export const getEmployeeContactList = async (employeeId: number) => {
   })
 }
 
-// 新增员工联系人
+/** 新增员工联系人 */
 export const createEmployeeContact = async (data: HrmEmployeeContactSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/employee/contact/create', data })
 }
 
-// 修改员工联系人
+/** 修改员工联系人 */
 export const updateEmployeeContact = async (data: HrmEmployeeContactSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/employee/contact/update', data })
 }
 
-// 删除员工联系人
+/** 删除员工联系人 */
 export const deleteEmployeeContact = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/employee/contact/delete', params: { id } })
 }

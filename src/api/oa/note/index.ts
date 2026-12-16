@@ -28,47 +28,47 @@ export interface OaNoteSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
-// 查询我的笔记分页
+/** 查询我的笔记分页 */
 export const getMyNotePage = (params: PageParam) => {
   return request.get<PageResult<OaNoteRespVO>>({ url: '/oa/note/my-page', params })
 }
 
-// 查询共享给我的笔记分页
+/** 查询共享给我的笔记分页 */
 export const getReceivedNotePage = (params: PageParam) => {
   return request.get<PageResult<OaNoteRespVO>>({ url: '/oa/note/received-page', params })
 }
 
-// 查询笔记详情
+/** 查询笔记详情 */
 export const getNote = (id: number) => {
   return request.get<OaNoteRespVO>({ url: '/oa/note/get', params: { id } })
 }
 
-// 新增笔记
+/** 新增笔记 */
 export const createNote = (data: OaNoteSaveReqVO) => {
   return request.post<number>({ url: '/oa/note/create', data })
 }
 
-// 修改笔记
+/** 修改笔记 */
 export const updateNote = (data: OaNoteSaveReqVO) => {
   return request.put<boolean>({ url: '/oa/note/update', data })
 }
 
-// 删除笔记
+/** 删除笔记 */
 export const deleteNote = (id: number) => {
   return request.delete<boolean>({ url: '/oa/note/delete', params: { id } })
 }
 
-// 移除收到的共享笔记，仅删除本人的接收关系
+/** 移除收到的共享笔记，仅删除本人的接收关系 */
 export const deleteReceivedNote = (id: number) => {
   return request.delete<boolean>({ url: '/oa/note/delete-received', params: { id } })
 }
 
-// 修改笔记收藏状态
+/** 修改笔记收藏状态 */
 export const updateNoteFavorite = (id: number, favorite: boolean) => {
   return request.put<boolean>({ url: '/oa/note/update-favorite', data: { id, favorite } })
 }
 
-// 修改笔记共享接收人
+/** 修改笔记共享接收人 */
 export const updateNoteShare = (id: number, receiverUserIds: number[]) => {
   return request.put<boolean>({ url: '/oa/note/update-share', data: { id, receiverUserIds } })
 }
