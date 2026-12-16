@@ -522,9 +522,9 @@ onMounted(handleRefresh)
         <template #default="scope">
           <div class="flex items-center justify-between">
             <span>盈亏数：</span>
-            <span :class="getLossClass(scope.row.totalQuantity)">{{
-              formatQuantity(scope.row.totalQuantity)
-            }}</span>
+            <span :class="getLossClass(scope.row.totalQuantity)">
+              {{ formatQuantity(scope.row.totalQuantity) }}
+            </span>
           </div>
           <div class="flex items-center justify-between">
             <span>总金额：</span>
@@ -536,9 +536,9 @@ onMounted(handleRefresh)
           </div>
           <div class="flex items-center justify-between">
             <span>盈亏金额：</span>
-            <span :class="getLossClass(getDifferencePrice(scope.row))">{{
-              formatYuan(getDifferencePrice(scope.row))
-            }}</span>
+            <span :class="getLossClass(getDifferencePrice(scope.row))">
+              {{ formatYuan(getDifferencePrice(scope.row)) }}
+            </span>
           </div>
         </template>
       </el-table-column>

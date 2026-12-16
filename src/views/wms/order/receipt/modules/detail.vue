@@ -68,9 +68,7 @@ defineExpose({ open })
             :value="detailData.type"
           />
         </el-descriptions-item>
-        <el-descriptions-item label="仓库">
-          {{ detailData.warehouseName }}
-        </el-descriptions-item>
+        <el-descriptions-item label="仓库">{{ detailData.warehouseName }}</el-descriptions-item>
         <el-descriptions-item label="单据状态">
           <DictTag
             v-if="detailData.status !== undefined"
@@ -99,11 +97,9 @@ defineExpose({ open })
           {{ formatDateTime(detailData.updateTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="更新人">
-          {{ detailData.updaterName || detailData.updater || '-' }}
+          {{ detailData.updaterName || detailData.updater }}
         </el-descriptions-item>
-        <el-descriptions-item :span="2" label="备注">
-          {{ detailData.remark }}
-        </el-descriptions-item>
+        <el-descriptions-item :span="2" label="备注">{{ detailData.remark }}</el-descriptions-item>
       </el-descriptions>
 
       <div class="mb-16px mt-24px text-18px font-bold">商品明细</div>

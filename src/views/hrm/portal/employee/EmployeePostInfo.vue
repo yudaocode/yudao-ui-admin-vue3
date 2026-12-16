@@ -43,9 +43,7 @@
           {{ employee.companyAge != null ? `${employee.companyAge} 年` : '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="工作城市">{{ employee.workCity }}</el-descriptions-item>
-        <el-descriptions-item label="工作地点">
-          {{ employee.workAddress }}
-        </el-descriptions-item>
+        <el-descriptions-item label="工作地点">{{ employee.workAddress }}</el-descriptions-item>
         <el-descriptions-item label="详细地址" :span="2">
           {{ employee.workDetailAddress }}
         </el-descriptions-item>

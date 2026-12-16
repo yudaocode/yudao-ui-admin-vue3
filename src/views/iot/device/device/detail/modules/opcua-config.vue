@@ -158,9 +158,7 @@ onMounted(async () => {
         <el-descriptions-item label="安全策略">
           {{ opcUaConfig.securityPolicy }}
         </el-descriptions-item>
-        <el-descriptions-item label="安全模式">
-          {{ opcUaConfig.securityMode }}
-        </el-descriptions-item>
+        <el-descriptions-item label="安全模式">{{ opcUaConfig.securityMode }}</el-descriptions-item>
         <el-descriptions-item label="认证方式">
           {{ formatOption(OpcUaAuthTypeOptions, opcUaConfig.authType) }}
         </el-descriptions-item>

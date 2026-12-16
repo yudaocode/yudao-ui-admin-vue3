@@ -20,12 +20,8 @@
           :value="leave.approvalStatus"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="请假事由" :span="2">
-        {{ leave.reason }}
-      </el-descriptions-item>
-      <el-descriptions-item label="备注" :span="2">
-        {{ leave.remark }}
-      </el-descriptions-item>
+      <el-descriptions-item label="请假事由" :span="2">{{ leave.reason }}</el-descriptions-item>
+      <el-descriptions-item label="备注" :span="2">{{ leave.remark }}</el-descriptions-item>
     </el-descriptions>
   </div>
 </template>

@@ -65,9 +65,9 @@ defineExpose({ open })
           :value="detailData.endReason"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="发起时间">{{
-        formatDateTime(detailData.startTime)
-      }}</el-descriptions-item>
+      <el-descriptions-item label="发起时间">
+        {{ formatDateTime(detailData.startTime) }}
+      </el-descriptions-item>
       <el-descriptions-item label="接通时间">
         {{ formatDateTime(detailData.acceptTime) }}
       </el-descriptions-item>

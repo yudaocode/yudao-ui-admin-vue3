@@ -268,9 +268,9 @@ async function handleDebug() {
               <span class="ml-2 text-sm text-gray-600">耗时 {{ debugResult.durationMs }} ms</span>
             </el-descriptions-item>
             <template v-if="debugResult.error">
-              <el-descriptions-item label="错误类型">{{
-                debugResult.error.type
-              }}</el-descriptions-item>
+              <el-descriptions-item label="错误类型">
+                {{ debugResult.error.type }}
+              </el-descriptions-item>
               <el-descriptions-item label="错误信息">
                 <span class="whitespace-pre-wrap break-all">{{ debugResult.error.message }}</span>
               </el-descriptions-item>

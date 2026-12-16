@@ -29,9 +29,7 @@
           :value="quitInfo.oldEmployeeStatus"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="备注" :span="3">
-        {{ quitInfo.remark }}
-      </el-descriptions-item>
+      <el-descriptions-item label="备注" :span="3">{{ quitInfo.remark }}</el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
 </template>

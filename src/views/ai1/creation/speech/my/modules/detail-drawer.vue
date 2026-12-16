@@ -141,9 +141,9 @@ async function copyText() {
           <el-descriptions-item label="音频格式">
             {{ getSpeechFormatLabel(detailData.format) }}
           </el-descriptions-item>
-          <el-descriptions-item label="语速">{{
-            formatSpeechSpeed(detailData.speed)
-          }}</el-descriptions-item>
+          <el-descriptions-item label="语速">
+            {{ formatSpeechSpeed(detailData.speed) }}
+          </el-descriptions-item>
           <el-descriptions-item label="音频大小">
             {{ formatFileSize(detailData.audioSize) }}
           </el-descriptions-item>

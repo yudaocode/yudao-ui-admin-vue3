@@ -64,9 +64,9 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
       <el-descriptions-item label="更新时间">
         {{ detailData.updateTime ? formatDateTime(detailData.updateTime) : '-' }}
       </el-descriptions-item>
-      <el-descriptions-item label="文件名" :span="2">{{
-        detailData.fileName || '-'
-      }}</el-descriptions-item>
+      <el-descriptions-item label="文件名" :span="2">
+        {{ detailData.fileName }}
+      </el-descriptions-item>
       <el-descriptions-item
         v-if="detailData.status === AiOcrStatusEnum.FAIL"
         label="失败原因"

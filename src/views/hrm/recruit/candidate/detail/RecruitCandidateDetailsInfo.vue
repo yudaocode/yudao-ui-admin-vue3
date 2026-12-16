@@ -31,9 +31,7 @@
           <el-descriptions-item label="最近工作单位">
             {{ candidate.latestWorkPlace }}
           </el-descriptions-item>
-          <el-descriptions-item label="备注" :span="4">
-            {{ candidate.remark }}
-          </el-descriptions-item>
+          <el-descriptions-item label="备注" :span="4">{{ candidate.remark }}</el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>
       <el-collapse-item name="recruitInfo">
@@ -44,9 +42,7 @@
           <el-descriptions-item label="招聘负责人">
             {{ candidate.ownerEmployeeName }}
           </el-descriptions-item>
-          <el-descriptions-item label="招聘渠道">
-            {{ candidate.channelName }}
-          </el-descriptions-item>
+          <el-descriptions-item label="招聘渠道">{{ candidate.channelName }}</el-descriptions-item>
           <el-descriptions-item label="候选人状态">
             <dict-tag
               v-if="candidate.status != null"
@@ -66,9 +62,7 @@
           <el-descriptions-item label="淘汰原因" :span="2">
             {{ candidate.eliminate }}
           </el-descriptions-item>
-          <el-descriptions-item label="创建人">
-            {{ candidate.creatorName }}
-          </el-descriptions-item>
+          <el-descriptions-item label="创建人">{{ candidate.creatorName }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">
             {{ candidate.createTime ? formatDateTime(candidate.createTime) : '-' }}
           </el-descriptions-item>

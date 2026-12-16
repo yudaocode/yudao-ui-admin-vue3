@@ -54,9 +54,7 @@
           <el-descriptions-item label="招聘负责人">
             {{ post.ownerEmployeeName }}
           </el-descriptions-item>
-          <el-descriptions-item label="职位类型">
-            {{ post.postTypeName }}
-          </el-descriptions-item>
+          <el-descriptions-item label="职位类型">{{ post.postTypeName }}</el-descriptions-item>
           <el-descriptions-item label="面试官" :span="2">
             {{ post.interviewEmployeeNames?.join('、') }}
           </el-descriptions-item>

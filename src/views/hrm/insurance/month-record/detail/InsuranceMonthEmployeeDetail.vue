@@ -52,9 +52,7 @@
         <el-descriptions-item label="个人公积金号">
           {{ detail?.accumulationFundNumber }}
         </el-descriptions-item>
-        <el-descriptions-item label="参保方案">
-          {{ detail?.schemeName }}
-        </el-descriptions-item>
+        <el-descriptions-item label="参保方案">{{ detail?.schemeName }}</el-descriptions-item>
       </el-descriptions>
 
       <div class="mb-10px text-15px font-600">缴费项目</div>

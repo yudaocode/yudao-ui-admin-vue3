@@ -145,9 +145,7 @@
             <el-descriptions-item label="评分说明">
               {{ detail.reviewerComment }}
             </el-descriptions-item>
-            <el-descriptions-item label="结果说明">
-              {{ detail.resultComment }}
-            </el-descriptions-item>
+            <el-descriptions-item label="结果说明">{{ detail.resultComment }}</el-descriptions-item>
           </el-descriptions>
         </template>
       </el-tab-pane>

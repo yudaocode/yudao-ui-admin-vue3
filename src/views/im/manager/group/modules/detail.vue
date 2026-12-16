@@ -55,9 +55,9 @@ defineExpose({ open })
       </el-descriptions-item>
       <el-descriptions-item label="封禁状态">
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.banned" />
-        <span v-if="detailData.banned" class="ml-5px text-gray-400">{{
-          detailData.bannedReason
-        }}</span>
+        <span v-if="detailData.banned" class="ml-5px text-gray-400">
+          {{ detailData.bannedReason }}
+        </span>
       </el-descriptions-item>
       <el-descriptions-item label="全群禁言">
         <el-tag v-if="detailData.mutedAll" type="danger">已禁言</el-tag>

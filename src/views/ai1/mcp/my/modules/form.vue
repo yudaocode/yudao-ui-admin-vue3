@@ -481,9 +481,9 @@ function resetForm() {
             <el-descriptions-item label="服务版本">
               {{ testResult.serverVersion }}
             </el-descriptions-item>
-            <el-descriptions-item label="耗时">{{
-              formatMsDuration(testResult.elapsedMs)
-            }}</el-descriptions-item>
+            <el-descriptions-item label="耗时">
+              {{ formatMsDuration(testResult.elapsedMs) }}
+            </el-descriptions-item>
             <el-descriptions-item label="发现工具">
               {{ testResult.toolCount }} 个
             </el-descriptions-item>

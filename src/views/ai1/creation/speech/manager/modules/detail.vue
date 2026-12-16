@@ -83,12 +83,12 @@ function stopPlay() {
       <el-descriptions-item label="音色">
         {{ detailData.platform ? getSpeechVoiceLabel(detailData as AiSpeechRespVO) : '' }}
       </el-descriptions-item>
-      <el-descriptions-item label="格式">{{
-        getSpeechFormatLabel(detailData.format)
-      }}</el-descriptions-item>
-      <el-descriptions-item label="语速">{{
-        formatSpeechSpeed(detailData.speed)
-      }}</el-descriptions-item>
+      <el-descriptions-item label="格式">
+        {{ getSpeechFormatLabel(detailData.format) }}
+      </el-descriptions-item>
+      <el-descriptions-item label="语速">
+        {{ formatSpeechSpeed(detailData.speed) }}
+      </el-descriptions-item>
       <el-descriptions-item label="音频大小">
         {{ formatFileSize(detailData.audioSize) }}
       </el-descriptions-item>

@@ -18,9 +18,7 @@
           :value="detail.summary.employeeStatus"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="工作城市">
-        {{ detail?.summary.workCity }}
-      </el-descriptions-item>
+      <el-descriptions-item label="工作城市">{{ detail?.summary.workCity }}</el-descriptions-item>
       <el-descriptions-item label="月份">{{ yearMonth }}</el-descriptions-item>
       <el-descriptions-item label="应出勤">
         {{ detail?.summary.attendDays || 0 }} 天

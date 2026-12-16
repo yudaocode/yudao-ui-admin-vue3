@@ -318,9 +318,9 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
         <el-descriptions-item label="耗时">
           {{ formatMsDuration(run.duration) }}
         </el-descriptions-item>
-        <el-descriptions-item label="开始时间">{{
-          formatDateTime(run.startTime)
-        }}</el-descriptions-item>
+        <el-descriptions-item label="开始时间">
+          {{ formatDateTime(run.startTime) }}
+        </el-descriptions-item>
         <el-descriptions-item label="结束时间">
           {{ run.endTime ? formatDateTime(run.endTime) : '-' }}
         </el-descriptions-item>

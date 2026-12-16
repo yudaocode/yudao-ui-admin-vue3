@@ -107,9 +107,9 @@ function handleSame() {
             </div>
           </el-descriptions-item>
           <el-descriptions-item v-if="detailData.errorMessage" label="失败原因" :span="2">
-            <span class="break-all text-[var(--el-color-danger)]">{{
-              detailData.errorMessage
-            }}</span>
+            <span class="break-all text-[var(--el-color-danger)]">
+              {{ detailData.errorMessage }}
+            </span>
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
             {{ formatDateTime(detailData.createTime) }}

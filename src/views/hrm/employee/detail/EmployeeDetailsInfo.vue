@@ -16,9 +16,7 @@
             />
           </el-descriptions-item>
           <el-descriptions-item label="年龄">{{ employee.age }}</el-descriptions-item>
-          <el-descriptions-item label="国家或地区">
-            {{ employee.country }}
-          </el-descriptions-item>
+          <el-descriptions-item label="国家或地区">{{ employee.country }}</el-descriptions-item>
           <el-descriptions-item label="民族">{{ employee.nation }}</el-descriptions-item>
           <el-descriptions-item label="证件类型">
             {{ formatEmployeeIdType(employee.idType) }}

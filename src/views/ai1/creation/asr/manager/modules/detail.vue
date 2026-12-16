@@ -65,9 +65,9 @@ defineExpose({ open })
       <el-descriptions-item label="更新时间">
         {{ detailData.updateTime ? formatDateTime(detailData.updateTime) : '-' }}
       </el-descriptions-item>
-      <el-descriptions-item label="文件名" :span="2">{{
-        detailData.fileName || '-'
-      }}</el-descriptions-item>
+      <el-descriptions-item label="文件名" :span="2">
+        {{ detailData.fileName }}
+      </el-descriptions-item>
       <el-descriptions-item
         v-if="detailData.status === AiAsrStatusEnum.FAIL"
         label="失败原因"

@@ -46,9 +46,7 @@
       <el-descriptions-item label="详细地址" :span="2">
         {{ employee.workDetailAddress }}
       </el-descriptions-item>
-      <el-descriptions-item label="招聘渠道">
-        {{ employee.channelName }}
-      </el-descriptions-item>
+      <el-descriptions-item label="招聘渠道">{{ employee.channelName }}</el-descriptions-item>
       <el-descriptions-item label="司龄起算时间">
         {{ formatHrmDateTime(employee.companyAgeStartTime) }}
       </el-descriptions-item>

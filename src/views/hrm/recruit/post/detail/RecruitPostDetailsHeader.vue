@@ -29,9 +29,7 @@
           />
         </el-descriptions-item>
         <el-descriptions-item label="工作城市">{{ post.areaName }}</el-descriptions-item>
-        <el-descriptions-item label="招聘负责人">
-          {{ post.ownerEmployeeName }}
-        </el-descriptions-item>
+        <el-descriptions-item label="招聘负责人">{{ post.ownerEmployeeName }}</el-descriptions-item>
         <el-descriptions-item label="招聘进度">
           {{ formatRecruitPostProgress(post) }}
         </el-descriptions-item>

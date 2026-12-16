@@ -82,13 +82,9 @@ function stopPlay() {
         />
       </el-descriptions-item>
       <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
-      <el-descriptions-item label="模型供应商">
-        {{ detailData.providerName }}
-      </el-descriptions-item>
+      <el-descriptions-item label="模型供应商">{{ detailData.providerName }}</el-descriptions-item>
       <el-descriptions-item label="任务编号">{{ detailData.taskId }}</el-descriptions-item>
-      <el-descriptions-item label="歌曲编号(clip)">
-        {{ detailData.clipId }}
-      </el-descriptions-item>
+      <el-descriptions-item label="歌曲编号(clip)">{{ detailData.clipId }}</el-descriptions-item>
       <el-descriptions-item label="时长">
         {{ formatSeconds(detailData.duration) }}
       </el-descriptions-item>

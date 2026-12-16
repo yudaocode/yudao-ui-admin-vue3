@@ -632,16 +632,16 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column align="right" label="盈亏数" prop="differenceQuantity" width="120">
           <template #default="{ row }">
-            <span :class="getLossClass(getDifferenceQuantity(row))">{{
-              formatQuantity(getDifferenceQuantity(row))
-            }}</span>
+            <span :class="getLossClass(getDifferenceQuantity(row))">
+              {{ formatQuantity(getDifferenceQuantity(row)) }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column align="right" label="实际盈亏金额(元)" prop="differencePrice" width="160">
           <template #default="{ row }">
-            <span :class="getLossClass(getDifferencePrice(row))">{{
-              formatYuan(getDifferencePrice(row))
-            }}</span>
+            <span :class="getLossClass(getDifferencePrice(row))">
+              {{ formatYuan(getDifferencePrice(row)) }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column align="center" label="操作" width="80">
