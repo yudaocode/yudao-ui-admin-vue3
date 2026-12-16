@@ -82,7 +82,6 @@ function open(id?: number) {
   }
   uploadAudioUrl.value = ''
 }
-defineExpose({ open })
 
 /** 保存角色：新增后抽屉不关闭，继续编辑形象、样音 */
 async function handleSave() {
@@ -202,6 +201,9 @@ async function handleDeleteAudio(id: number) {
     emit('refresh')
   } catch {}
 }
+
+/** 供父组件打开抽屉 */
+defineExpose({ open })
 </script>
 
 <template>

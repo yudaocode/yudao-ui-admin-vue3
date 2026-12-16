@@ -48,7 +48,6 @@ function open(row: AiSessionRespVO) {
   queryParams.sessionId = row.id
   getList()
 }
-defineExpose({ open })
 
 const subAgentDetailRef = ref()
 /** 查看子 Agent 会话：子会话只读，按子会话编号加载消息 */
@@ -62,6 +61,9 @@ function openSubAgent(subAgent: SessionMessageSubAgent) {
     userNickname: session.value?.userNickname
   } as AiSessionRespVO)
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

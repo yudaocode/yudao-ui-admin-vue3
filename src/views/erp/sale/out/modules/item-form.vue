@@ -108,13 +108,13 @@ function validate() {
   return formRef.value!.validate()
 }
 
-defineExpose({ validate })
-
 /** 初始化 */
 onMounted(async () => {
   warehouseList.value = await getWarehouseSimpleList()
   defaultWarehouse.value = warehouseList.value.find((item) => item.defaultStatus)
 })
+
+defineExpose({ validate })
 </script>
 
 <template>

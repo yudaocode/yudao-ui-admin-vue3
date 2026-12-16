@@ -131,8 +131,6 @@ function validate() {
   return formRef.value!.validate()
 }
 
-defineExpose({ validate })
-
 /** 初始化 */
 onMounted(async () => {
   productList.value = await getProductSimpleList()
@@ -143,6 +141,8 @@ onMounted(async () => {
     handleAdd()
   }
 })
+
+defineExpose({ validate })
 </script>
 
 <template>

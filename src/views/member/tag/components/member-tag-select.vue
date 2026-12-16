@@ -22,10 +22,6 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[] | undefined]
 }>()
 
-defineExpose({
-  showAdd: props.showAdd
-})
-
 const tagIds = computed({
   get() {
     return props.modelValue
@@ -50,6 +46,10 @@ function handleForm() {
 
 /** 初始化 */
 onMounted(loadTagOptions)
+
+defineExpose({
+  showAdd: props.showAdd
+})
 </script>
 
 <template>

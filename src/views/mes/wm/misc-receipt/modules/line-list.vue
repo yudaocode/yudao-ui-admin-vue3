@@ -149,9 +149,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 初始化 */
-onMounted(handleRefresh)
-
 watch(
   () => props.receiptId,
   () => {
@@ -160,6 +157,9 @@ watch(
     }
   }
 )
+
+/** 初始化 */
+onMounted(handleRefresh)
 </script>
 
 <template>

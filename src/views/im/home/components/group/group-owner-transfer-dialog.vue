@@ -21,22 +21,6 @@ const members = ref<GroupMemberLite[]>([])
 const hideIds = ref<number[]>([])
 const selectedIds = ref<number[]>([])
 
-defineExpose({
-  /** 打开转让群主弹窗：reset → 灌参 → visible=true */
-  open(opts: {
-    groupId: number
-    members: GroupMemberLite[]
-    hideIds?: number[] // 隐藏 userId：当前用户（不能转给自己）
-  }) {
-    groupId.value = opts.groupId
-    members.value = opts.members
-    hideIds.value = opts.hideIds ? [...opts.hideIds] : []
-    selectedIds.value = []
-    submitting.value = false
-    visible.value = true
-  }
-})
-
 const newOwner = computed<GroupMemberLite | undefined>(() => {
   if (selectedIds.value.length === 0) {
     return undefined
@@ -75,6 +59,22 @@ async function handleOk() {
     submitting.value = false
   }
 }
+
+defineExpose({
+  /** 打开转让群主弹窗：reset → 灌参 → visible=true */
+  open(opts: {
+    groupId: number
+    members: GroupMemberLite[]
+    hideIds?: number[] // 隐藏 userId：当前用户（不能转给自己）
+  }) {
+    groupId.value = opts.groupId
+    members.value = opts.members
+    hideIds.value = opts.hideIds ? [...opts.hideIds] : []
+    selectedIds.value = []
+    submitting.value = false
+    visible.value = true
+  }
+})
 </script>
 
 <template>

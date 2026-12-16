@@ -137,6 +137,14 @@ function close() {
   push({ name: 'PmsProject' })
 }
 
+/** 同步浏览器前进、后退触发的页签变化 */
+watch(
+  () => route.query.tabs,
+  () => {
+    if (project.value.id) initActiveTab()
+  }
+)
+
 /** 初始化 */
 onMounted(() => {
   if (!parseId(route.params.id)) {
@@ -146,14 +154,6 @@ onMounted(() => {
   }
   loadProject()
 })
-
-/** 同步浏览器前进、后退触发的页签变化 */
-watch(
-  () => route.query.tabs,
-  () => {
-    if (project.value.id) initActiveTab()
-  }
-)
 </script>
 
 <template>

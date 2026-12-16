@@ -67,34 +67,6 @@ const STATUS_TAGS: Record<
 }
 const statusTag = computed(() => STATUS_TAGS[props.status || ''])
 
-/** 初始化 */
-onMounted(() => {
-  updateHeight()
-  // 画布高度随容器变化
-  if (typeof ResizeObserver !== 'undefined' && contentRef.value) {
-    resizeObserver = new ResizeObserver(() => updateHeight())
-    resizeObserver.observe(contentRef.value)
-  }
-  /** 初始化思维导图 **/
-  try {
-    markMap = Markmap.create(svgRef.value!)
-    const { el } = Toolbar.create(markMap)
-    toolBarRef.value?.append(el)
-    nextTick(update)
-  } catch (e) {
-    console.error(e)
-    message.error('思维导图初始化失败')
-  }
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
-  resizeObserver = null
-  markMap?.destroy()
-  markMap = null
-})
-
 /** 画布内容变化、或生成结束重新显示画布时，重新渲染并适应画布 */
 watch(
   () => [props.content, props.isGenerating] as const,
@@ -198,6 +170,34 @@ async function downloadImage() {
     exporting.value = false
   }
 }
+
+/** 初始化 */
+onMounted(() => {
+  updateHeight()
+  // 画布高度随容器变化
+  if (typeof ResizeObserver !== 'undefined' && contentRef.value) {
+    resizeObserver = new ResizeObserver(() => updateHeight())
+    resizeObserver.observe(contentRef.value)
+  }
+  /** 初始化思维导图 **/
+  try {
+    markMap = Markmap.create(svgRef.value!)
+    const { el } = Toolbar.create(markMap)
+    toolBarRef.value?.append(el)
+    nextTick(update)
+  } catch (e) {
+    console.error(e)
+    message.error('思维导图初始化失败')
+  }
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  markMap?.destroy()
+  markMap = null
+})
 
 defineExpose({
   scrollBottom() {

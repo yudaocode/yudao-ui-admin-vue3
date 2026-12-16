@@ -107,7 +107,6 @@ async function open(type: string, id?: number) {
     }
   }
 }
-defineExpose({ open })
 
 const toolsExpired = computed(
   () => toolsConfig.value !== undefined && toolsConfig.value !== previewConfig.value
@@ -334,6 +333,9 @@ function resetForm() {
   selectedTools.value = []
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

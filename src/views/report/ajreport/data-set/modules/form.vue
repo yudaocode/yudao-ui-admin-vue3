@@ -70,14 +70,17 @@ const createHttpConfig = (): HttpConfig => ({
   header: DEFAULT_HTTP_HEADER,
   body: ''
 })
+
 /** HTTP 请求字段转成可编辑的文本：AJ 的 header、body 可能存成 JSON 对象；null、缺失时用默认值 */
 function toHttpText(value: unknown, defaultValue = ''): string {
   if (value === null || value === undefined) return defaultValue
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
+
 /** 请求方式：去空格、转大写；为空时用 GET */
 const normalizeHttpMethod = (value: unknown): string =>
   toHttpText(value).trim().toUpperCase() || 'GET'
+
 /** 是否标准 JSON 对象的文本 */
 function isJsonObjectText(text: string): boolean {
   try {
@@ -87,6 +90,7 @@ function isJsonObjectText(text: string): boolean {
     return false
   }
 }
+
 /**
  * 解析 HTTP 数据集的 query，拆到各字段编辑。
  * 后端同 AJ 用 fastjson 宽松解析（单引号、键不带引号等也合法），前端只认标准 JSON：
@@ -123,6 +127,7 @@ function parseHttpConfig(query?: string): HttpConfig {
     body: toHttpText(body)
   }
 }
+
 const createFormData = () => ({
   id: undefined as number | undefined,
   code: '',
@@ -599,7 +604,8 @@ async function submitForm() {
   }
 }
 
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

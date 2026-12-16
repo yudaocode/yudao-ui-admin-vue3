@@ -102,7 +102,6 @@ async function open(type: string, id?: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open })
 
 /** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，Runner 验证宿主 Shell 可执行；不保存 */
 async function handleTest() {
@@ -150,6 +149,9 @@ function resetForm() {
   testResult.value = undefined
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

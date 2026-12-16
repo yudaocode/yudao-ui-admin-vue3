@@ -57,6 +57,7 @@ const list = ref<MesWmMaterialStockRespVO[]>([])
 const total = ref(0)
 
 // ==================== 选中状态 ====================
+
 const tableRef = ref()
 const typeTreeRef = ref<InstanceType<typeof MdItemTypeTree>>()
 const selectedRows = ref<MesWmMaterialStockRespVO[]>([]) // 多选模式：选中行
@@ -105,6 +106,7 @@ function handleNodeClick(data: MesMdItemTypeRespVO | undefined) {
 }
 
 // ==================== 库存查询 ====================
+
 const queryParams = reactive<MesWmMaterialStockPageReqVO>({
   pageNo: 1,
   pageSize: 10,
@@ -239,7 +241,6 @@ async function open(selectedIds?: number[]) {
   tableRef.value?.clearSelection()
   await handleRefresh()
 }
-defineExpose({ open })
 
 // ==================== 预过滤提示 ====================
 
@@ -260,6 +261,9 @@ const alertTitle = computed(() => {
 const showAlert = computed(() => {
   return props.batchId != null || props.warehouseId != null || props.virtualFilter === 'only'
 })
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

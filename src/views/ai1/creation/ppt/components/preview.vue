@@ -59,7 +59,6 @@ async function open(id: number) {
     startPolling()
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 加载详情；silent 为 true 时不显示加载状态（轮询使用） */
 async function loadPpt(silent = false) {
@@ -199,6 +198,9 @@ function handleClosed() {
 
 /** 卸载 */
 onBeforeUnmount(handleClosed)
+
+/** 供父组件打开预览弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

@@ -21,21 +21,6 @@ const presetUser = ref<UserSimpleRespVO | null>(null) // 预填目标用户：�
 const addSource = ref<number>(ImFriendAddSource.SEARCH) // 添加来源；参见 ImFriendAddSourceEnum，默认 SEARCH
 const addSourceExtra = ref<string>('') // 来源附带信息：addSource=ImFriendAddSource.GROUP 时传群名，话术拼为「我是 XX 群的 YY」
 
-defineExpose({
-  /** 打开加好友弹窗：reset → 灌参 → visible=true；不传 opts 走搜索模式 */
-  open(opts?: {
-    presetUser?: UserSimpleRespVO | null
-    addSource?: number
-    addSourceExtra?: string
-  }) {
-    presetUser.value = opts?.presetUser ?? null
-    addSource.value = opts?.addSource ?? ImFriendAddSource.SEARCH
-    addSourceExtra.value = opts?.addSourceExtra ?? ''
-    resetAll()
-    visible.value = true
-  }
-})
-
 const friendStore = useFriendStore()
 const userStore = useUserStore()
 const message = useMessage()
@@ -160,6 +145,21 @@ async function handleSubmitApply() {
     submitting.value = false
   }
 }
+
+defineExpose({
+  /** 打开加好友弹窗：reset → 灌参 → visible=true；不传 opts 走搜索模式 */
+  open(opts?: {
+    presetUser?: UserSimpleRespVO | null
+    addSource?: number
+    addSourceExtra?: string
+  }) {
+    presetUser.value = opts?.presetUser ?? null
+    addSource.value = opts?.addSource ?? ImFriendAddSource.SEARCH
+    addSourceExtra.value = opts?.addSourceExtra ?? ''
+    resetAll()
+    visible.value = true
+  }
+})
 </script>
 
 <template>

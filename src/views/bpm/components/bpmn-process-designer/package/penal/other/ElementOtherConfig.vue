@@ -6,6 +6,7 @@ const props = defineProps({
 const documentation = ref('')
 const bpmnElement = ref()
 const bpmnInstances = () => (window as any).bpmnInstances
+
 function updateDocumentation() {
   ;(bpmnElement.value && bpmnElement.value.id === props.id) ||
     (bpmnElement.value = bpmnInstances().elementRegistry.get(props.id))
@@ -16,11 +17,6 @@ function updateDocumentation() {
     documentation: [documentations]
   })
 }
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  bpmnElement.value = null
-})
 
 watch(
   () => props.id,
@@ -36,6 +32,11 @@ watch(
   },
   { immediate: true }
 )
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null
+})
 </script>
 
 <template>

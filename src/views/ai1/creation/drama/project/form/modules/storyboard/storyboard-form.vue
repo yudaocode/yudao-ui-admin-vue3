@@ -28,7 +28,6 @@ async function open(storyboard?: AiDramaStoryboardRespVO, defaultSceneNo?: numbe
     fieldsRef.value.getState().formData.sceneNo = defaultSceneNo
   }
 }
-defineExpose({ open })
 
 /** 提交表单 */
 async function submitForm() {
@@ -48,6 +47,9 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

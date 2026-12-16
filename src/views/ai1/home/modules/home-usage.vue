@@ -196,7 +196,8 @@ const shareOptions = computed<EChartsOption>(() => {
   }
 })
 
-defineExpose({ getUsage }) // 提供刷新方法，首页加载与再次激活时调用
+/** 首页加载与再次激活时调用 */
+defineExpose({ getUsage })
 </script>
 
 <template>

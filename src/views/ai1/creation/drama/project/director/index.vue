@@ -265,7 +265,6 @@ async function handleClose(done: () => void) {
 }
 
 const unsaved = computed(() => dialogVisible.value && dirty.value) // 是否有未保存的修改：只算打开中的工程（关闭时已确认放弃的不算）
-defineExpose({ open, confirmLeave, dirty: unsaved })
 
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
 
@@ -542,6 +541,7 @@ watch(
   (value) => (durationInput.value = value),
   { immediate: true }
 )
+
 function handleDuration() {
   const value = durationInput.value
   if (!value || !Number.isInteger(value) || value === doc.value.duration || busy.value) {
@@ -627,10 +627,12 @@ function stop() {
   playing.value = false
   cancelAnimationFrame(playback)
 }
+
 function seek(value: number) {
   stop()
   frame.value = Math.max(0, Math.min(end.value, Math.round(Number.isFinite(value) ? value : 0)))
 }
+
 function handlePlay() {
   if (busy.value) return
   if (playing.value) {
@@ -748,6 +750,8 @@ onBeforeUnmount(() => {
   }
 })
 // DONE @AI：unocsss（布局容器改为 UnoCSS；对象列表项有悬停、选中、隐藏状态，复用 2 处，保留）
+
+defineExpose({ open, confirmLeave, dirty: unsaved })
 </script>
 
 <template>

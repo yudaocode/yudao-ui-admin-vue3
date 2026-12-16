@@ -58,13 +58,15 @@ async function open(id: number) {
   summaryResp.value = undefined
   await loadTab(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL)
 }
-defineExpose({ open })
 
 /** 下载原文 */
 function download() {
   if (!doc.value?.url) return
   downloadFileFromUrl({ source: doc.value.url, fileName: doc.value.name })
 }
+
+/** 供父组件打开预览弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

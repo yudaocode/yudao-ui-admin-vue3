@@ -28,7 +28,6 @@ async function open() {
   visible.value = true
   await getMemory()
 }
-defineExpose({ open })
 
 /** 加载长期记忆 */
 async function getMemory() {
@@ -70,6 +69,9 @@ async function handleClear() {
     await getMemory()
   } catch {}
 }
+
+/** 供父组件打开抽屉 */
+defineExpose({ open })
 </script>
 
 <template>

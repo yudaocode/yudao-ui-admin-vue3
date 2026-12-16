@@ -297,10 +297,6 @@ watch(
   }
 )
 
-/** 初始化 */
-onMounted(() => {
-  defaultValue.value = props.modelValue
-})
 const RANGE_REGEXP = /^\d+-\d+$/ // 数字范围，如 1-5
 const LOOP_REGEXP = /^\d+\/\d+$/ // 起点和间隔，如 0/5
 
@@ -427,6 +423,7 @@ function set() {
     cronValue.year.type = '-1'
   }
 }
+
 const submit = () => {
   let year = value_year.value ? ' ' + value_year.value : ''
   defaultValue.value =
@@ -450,6 +447,11 @@ const submit = () => {
 function inputChange(value?: null | number | string) {
   emit('update:modelValue', String(value ?? ''))
 }
+
+/** 初始化 */
+onMounted(() => {
+  defaultValue.value = props.modelValue
+})
 </script>
 <template>
   <el-input v-model="defaultValue" class="input-with-select" v-bind="$attrs" @input="inputChange">

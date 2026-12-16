@@ -51,7 +51,6 @@ function open() {
   result.value = undefined
   progress.value = 0
 }
-defineExpose({ open })
 
 function handleFileChange(file: UploadFile) {
   if (!file.raw) {
@@ -110,6 +109,9 @@ onBeforeUnmount(() => {
   controller?.abort()
   release()
 })
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

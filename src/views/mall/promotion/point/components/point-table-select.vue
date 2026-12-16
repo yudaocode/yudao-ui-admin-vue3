@@ -60,8 +60,6 @@ function open(pointList?: PointActivityRespVO[]) {
   dialogVisible.value = true
   handleReset()
 }
-// 提供 open 方法，用于打开弹窗
-defineExpose({ open })
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -173,6 +171,9 @@ function calculateIsCheckAll() {
   isIndeterminate.value =
     !isCheckAll.value && list.value.some((activityVO) => checkedStatus.value[activityVO.id])
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

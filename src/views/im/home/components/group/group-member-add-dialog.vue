@@ -26,16 +26,6 @@ const submitting = ref(false)
 const groupId = ref(0)
 const selectedIds = ref<number[]>([])
 
-defineExpose({
-  /** 打开添加群成员弹窗：reset → 灌参 → visible=true */
-  open(opts: { groupId: number }) {
-    groupId.value = opts.groupId
-    selectedIds.value = []
-    submitting.value = false
-    visible.value = true
-  }
-})
-
 /** 当前群成员列表：从 groupStore 现取，避免随 groupId 变化时父侧 prop 更新延迟 */
 const members = computed<GroupMemberLite[]>(() => {
   const group = groupStore.getGroup(groupId.value)
@@ -117,6 +107,16 @@ async function handleOk() {
     submitting.value = false
   }
 }
+
+defineExpose({
+  /** 打开添加群成员弹窗：reset → 灌参 → visible=true */
+  open(opts: { groupId: number }) {
+    groupId.value = opts.groupId
+    selectedIds.value = []
+    submitting.value = false
+    visible.value = true
+  }
+})
 </script>
 
 <template>

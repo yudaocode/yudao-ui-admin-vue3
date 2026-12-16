@@ -72,9 +72,6 @@ function abort() {
   formLoading.value = false
 }
 
-/** 卸载 */
-onBeforeUnmount(abort)
-
 /** 重置表单：丢弃旧请求，清空描述和校验；生成模型保留上次的选择 */
 function resetForm() {
   abort()
@@ -82,6 +79,10 @@ function resetForm() {
   formRef.value?.clearValidate()
 }
 
+/** 卸载 */
+onBeforeUnmount(abort)
+
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
 

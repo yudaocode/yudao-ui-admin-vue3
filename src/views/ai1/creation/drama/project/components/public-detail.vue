@@ -22,11 +22,13 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open })
 
 function handleDownload() {
   window.open(detail.value!.composeFileUrl, '_blank')
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

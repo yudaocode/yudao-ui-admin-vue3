@@ -56,7 +56,7 @@ async function confirmDiscard() {
     return false
   }
 }
-onBeforeRouteLeave(async () => (await confirmDiscard()) !== false)
+
 /** 刷新、关闭浏览器标签页时的原生提示：仅有未保存的修改时 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
   if (dirtyIds.value.length > 0) {
@@ -65,12 +65,6 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
   }
 }
 
-/** 初始化 */
-onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
-
-/** 卸载 */
-onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
-
 const { delView } = useTagsViewStore()
 const { push, currentRoute } = useRouter()
 function close() {
@@ -78,11 +72,20 @@ function close() {
   // 返回入口页面：控制台进入时回【Skills 管理】，其它回独立的 Skills 配置
   push(fromManager ? '/ai1/console/skill/manager' : { name: 'AiSkillConfig' })
 }
+
 async function handleBack() {
   if (await confirmDiscard()) {
     close()
   }
 }
+
+onBeforeRouteLeave(async () => (await confirmDiscard()) !== false)
+
+/** 初始化 */
+onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
+
+/** 卸载 */
+onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 
 /** 初始化 */
 onMounted(async () => {

@@ -36,7 +36,6 @@ function open(audio?: AiDramaAudioRespVO) {
     }
   }
 }
-defineExpose({ open })
 
 async function submitForm() {
   await formRef.value.validate()
@@ -70,6 +69,9 @@ function resetForm() {
   }
   formRef.value?.clearValidate()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

@@ -42,7 +42,6 @@ async function open(row: AiDramaStoryboardRespVO) {
   dialogVisible.value = true
   await loadVoice()
 }
-defineExpose({ open })
 
 async function save(characterIds?: number[]) {
   saving.value = true
@@ -64,6 +63,9 @@ function handleAuto() {
   speakerIds.value = []
   save(undefined)
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

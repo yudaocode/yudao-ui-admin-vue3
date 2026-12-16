@@ -55,7 +55,6 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open })
 
 /** 复制链接：当前页面地址 + ?id= */
 async function copyLink() {
@@ -75,6 +74,9 @@ async function copyLink() {
     message.success(t('common.copySuccess'))
   }
 }
+
+/** 供父组件打开详情抽屉 */
+defineExpose({ open })
 </script>
 
 <template>

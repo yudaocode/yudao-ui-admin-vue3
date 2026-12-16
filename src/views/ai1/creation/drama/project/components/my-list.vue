@@ -35,7 +35,6 @@ async function getList() {
     loading.value = false
   }
 }
-defineExpose({ getList })
 
 /** 搜索项目列表 */
 function handleQuery() {
@@ -60,6 +59,8 @@ async function handleDelete(id: number) {
     await getList()
   } catch {}
 }
+
+defineExpose({ getList })
 </script>
 
 <template>

@@ -56,6 +56,7 @@ const isExpand = ref(false) // 控制 SKU 列表显示
 const expandRowKeys = ref<string[]>() // 控制展开行需要设置 row-key 属性才能使用，该属性为展开行的 keys 数组。
 
 //============ 商品选择相关 ============
+
 const selectedSpuId = ref<number>(0)
 const selectedSkuIds = ref<number[]>([])
 /** 选择商品规格 */
@@ -85,6 +86,7 @@ function selectSku(val: ProductSkuRespVO[]) {
     selectedSkuIds.value = val.map((sku) => sku.id!)
   }
 }
+
 /** 选择商品 */
 function selectSpu(val: ProductSpuRespVO[]) {
   if (val.length === 0) {
@@ -174,7 +176,6 @@ function open() {
   dialogTitle.value = '商品选择'
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -223,6 +224,9 @@ onMounted(async () => {
   const data = await getCategoryList({})
   categoryList.value = handleTree(data, 'id', 'parentId')
 })
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

@@ -15,15 +15,6 @@ const visible = ref(false)
 
 const stack = ref<MergeMessage[]>([]) // 嵌套层级栈，存 parsed payload 避免切层重 parse
 
-defineExpose({
-  /** 打开详情弹窗，传入顶层合并消息 content */
-  open(content: string) {
-    const payload = parseMessage<MergeMessage>(content)
-    stack.value = payload ? [payload] : []
-    visible.value = true
-  }
-})
-
 const currentPayload = computed<MergeMessage | null>(
   () => stack.value[stack.value.length - 1] ?? null
 )
@@ -48,6 +39,15 @@ function handleClose() {
   stack.value = []
   voicePlayer.stop()
 }
+
+defineExpose({
+  /** 打开详情弹窗，传入顶层合并消息 content */
+  open(content: string) {
+    const payload = parseMessage<MergeMessage>(content)
+    stack.value = payload ? [payload] : []
+    visible.value = true
+  }
+})
 </script>
 
 <template>

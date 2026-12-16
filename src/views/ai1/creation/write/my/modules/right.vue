@@ -39,12 +39,6 @@ const compContent = computed({
 })
 
 const inputRef = ref() // 滚动：编辑框内部滚动，生成过程中滚到底部
-defineExpose({
-  scrollToBottom() {
-    const textarea: HTMLTextAreaElement | undefined = inputRef.value?.textarea
-    textarea?.scrollTo(0, textarea.scrollHeight)
-  }
-})
 
 const showCopy = computed(() => props.content && !props.isWriting) // 是否展示复制按钮，在生成内容完成的时候展示
 /** 点击复制的时候复制内容 */
@@ -56,6 +50,13 @@ function copyContent() {
 watch(copied, (val) => {
   if (val) {
     message.success('复制成功')
+  }
+})
+
+defineExpose({
+  scrollToBottom() {
+    const textarea: HTMLTextAreaElement | undefined = inputRef.value?.textarea
+    textarea?.scrollTo(0, textarea.scrollHeight)
   }
 })
 </script>

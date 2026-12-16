@@ -122,7 +122,6 @@ async function getNewMessageList(val: KeFuConversationRespVO) {
   // 3. 获取消息
   await refreshMessageList()
 }
-defineExpose({ getNewMessageList, refreshMessageList })
 
 const showKeFuMessageList = computed(() => !isEmpty(conversation.value))
 const skipGetMessageList = ref(false)
@@ -240,6 +239,8 @@ const showTime = computed(() => (item: KeFuMessageRespVO, index: number) => {
   }
   return false
 })
+
+defineExpose({ getNewMessageList, refreshMessageList })
 </script>
 
 <template>

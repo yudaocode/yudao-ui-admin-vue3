@@ -53,13 +53,15 @@ function open(opts: { groupId: number; mode?: PickerMode; excludeUserIds?: numbe
   selectedIds.value = []
   visible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 点完成：emit 选中 ID 列表给父级 + 关闭弹窗；提交按钮 disabled 已保证 selectedIds 非空 */
 function handleOk() {
   emit('success', [...selectedIds.value])
   visible.value = false
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

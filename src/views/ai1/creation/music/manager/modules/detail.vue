@@ -32,7 +32,6 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 const audioRef = ref<HTMLAudioElement>()
 const playing = ref(false)
@@ -51,9 +50,13 @@ function togglePlay() {
   }
   audio.play().catch(() => message.error('音频加载失败'))
 }
+
 function stopPlay() {
   audioRef.value?.pause()
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

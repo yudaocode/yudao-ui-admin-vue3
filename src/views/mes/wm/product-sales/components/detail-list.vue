@@ -47,10 +47,10 @@ async function handleDelete(detailId: number) {
   } catch {}
 }
 
-defineExpose({ handleRefresh })
-
 /** 初始化 */
 onMounted(handleRefresh)
+
+defineExpose({ handleRefresh })
 </script>
 
 <template>

@@ -79,7 +79,6 @@ watch(
     formData.value.storyboardIds = [...selectedIds.filter((id) => ids.includes(id)), ...added]
   }
 )
-defineExpose({ reset })
 
 /** 全选、取消全选镜头 */
 function handleCheckAll(value: string | number | boolean) {
@@ -121,6 +120,8 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+defineExpose({ reset })
 </script>
 
 <template>

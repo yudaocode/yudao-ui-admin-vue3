@@ -38,7 +38,6 @@ function open(id: number, drawerTitle: string) {
   }
   getList()
 }
-defineExpose({ open })
 
 /**
  * 加载消息；silent 为回读，不展示加载中。生成中的回复只展示已落库的内容与状态，不接收逐字正文，结束后随会话更新回读完整内容。
@@ -92,6 +91,9 @@ function handleClosed() {
 
 /** 卸载：抽屉未关闭时（例如切换页面）同样取消登记 */
 onBeforeUnmount(handleClosed)
+
+/** 供父组件打开抽屉 */
+defineExpose({ open })
 </script>
 
 <template>

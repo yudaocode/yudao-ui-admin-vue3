@@ -18,13 +18,15 @@ async function open(storyboardIds?: number[]) {
   await nextTick()
   panelRef.value.reset(storyboardIds)
 }
-defineExpose({ open })
 
 /** 已提交合成：关闭弹窗 */
 function handleSuccess() {
   dialogVisible.value = false
   emit('success')
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

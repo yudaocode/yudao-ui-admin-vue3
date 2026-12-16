@@ -52,7 +52,7 @@ const tagsViewImmerse = computed(() => appStore.getTagsViewImmerse)
 
 const tagsViewIcon = computed(() => appStore.getTagsViewIcon)
 
-// 初始化tag
+/** 初始化tag */
 const initTags = () => {
   affixTagArr.value = filterAffixTags(unref(routers))
   for (const tag of unref(affixTagArr)) {
@@ -63,7 +63,7 @@ const initTags = () => {
   }
 }
 
-// 新增tag
+/** 新增tag */
 const addTags = () => {
   const { name, meta } = unref(currentRoute)
   if (name) {
@@ -75,8 +75,10 @@ const addTags = () => {
   }
 }
 
-// 关闭选中的tag：非当前页的 tag 直接关闭；当前页的 tag 先离开当前页（见 leaveClosingView），成功后才关闭，
-// 跳转被守卫拒绝、被其它导航取代或出错时保留 tag 与缓存。固定 tag 不关闭也不跳转
+/**
+ * 关闭选中的 tag：非当前页的 tag 直接关闭；当前页的 tag 先离开当前页（见 leaveClosingView），成功后才关闭，
+ * 跳转被守卫拒绝、被其它导航取代或出错时保留 tag 与缓存。固定 tag 不关闭也不跳转
+ */
 const closeSelectedTag = async (view: RouteLocationNormalizedLoaded) => {
   if (view?.meta?.affix) return
   if (isActive(view) && !(await leaveClosingView([view], view))) return
@@ -86,13 +88,15 @@ const closeSelectedTag = async (view: RouteLocationNormalizedLoaded) => {
   }
 }
 
-// tag 对应的路由仍注册在 router 中：tag 带路由名，路由已被移除时按 tag 跳转会在 push 内同步抛出 MATCHER_NOT_FOUND，
-// 因此只把仍注册的 tag 作为关闭后的跳转目标，已移除的 tag 保留在原处
+/**
+ * tag 对应的路由仍注册在 router 中：tag 带路由名，路由已被移除时按 tag 跳转会在 push 内同步抛出 MATCHER_NOT_FOUND，
+ * 因此只把仍注册的 tag 作为关闭后的跳转目标，已移除的 tag 保留在原处
+ */
 const isRegisteredView = (view: RouteLocationNormalizedLoaded) => {
   return !view.name || hasRoute(view.name)
 }
 
-// 跳转结果与 push 一致；push 同步抛出的错误也转为失败（返回 true），由调用方保留 tag 与缓存
+/** 跳转结果与 push 一致；push 同步抛出的错误也转为失败（返回 true），由调用方保留 tag 与缓存 */
 const tryPush = async (to: RouteLocationRaw) => {
   try {
     return await push(to)
@@ -101,7 +105,7 @@ const tryPush = async (to: RouteLocationRaw) => {
   }
 }
 
-// 去最后一个
+/** 去最后一个 */
 const toLastView = () => {
   const visitedViews = tagsViewStore.getVisitedViews
   const latestView = visitedViews.filter(isRegisteredView).slice(-1)[0]
@@ -123,11 +127,13 @@ const toLastView = () => {
   }
 }
 
-// 当前页的 tag 将被关闭时，先跳转到关闭后应显示的页面：
-// 关闭单个 tag（传入 adjacentTo）时为其右侧最近的、剩余且路由仍注册的 tag，没有时为左侧最近的；
-// 批量关闭时与 toLastView 一致，为剩余且路由仍注册的 tag 的最后一个。
-// 都没有时为首个路由；没有剩余且已在首个路由时不跳转，返回 true 并由调用方保留当前页的 tag。
-// 跳转成功且已离开当前页返回 true；被守卫拒绝、被其它导航取代或出错返回 false，调用方不关闭任何 tag
+/**
+ * 当前页的 tag 将被关闭时，先跳转到关闭后应显示的页面：
+ * 关闭单个 tag（传入 adjacentTo）时为其右侧最近的、剩余且路由仍注册的 tag，没有时为左侧最近的；
+ * 批量关闭时与 toLastView 一致，为剩余且路由仍注册的 tag 的最后一个。
+ * 都没有时为首个路由；没有剩余且已在首个路由时不跳转，返回 true 并由调用方保留当前页的 tag。
+ * 跳转成功且已离开当前页返回 true；被守卫拒绝、被其它导航取代或出错返回 false，调用方不关闭任何 tag
+ */
 const leaveClosingView = async (
   closing: RouteLocationNormalizedLoaded[],
   adjacentTo?: RouteLocationNormalizedLoaded
@@ -151,9 +157,11 @@ const leaveClosingView = async (
   return !failure && unref(currentRoute).fullPath !== fullPath
 }
 
-// 关闭全部：当前页的 tag 不在关闭范围内时沿用原逻辑（先关闭再 toLastView）；
-// 否则先离开当前页，成功后只关闭操作开始时可关闭的 tag（不含跳转后所在页），避免删除跳转期间新增的 tag；
-// 跳转被拒绝、取代或出错时保留全部 tag 与缓存
+/**
+ * 关闭全部：当前页的 tag 不在关闭范围内时先关闭再 toLastView；
+ * 否则先离开当前页，成功后只关闭操作开始时可关闭的 tag（不含跳转后所在页），避免删除跳转期间新增的 tag；
+ * 跳转被拒绝、取代或出错时保留全部 tag 与缓存
+ */
 const closeAllTags = async () => {
   const closing = getClosableViews(undefined, 'all')
   if (!closing.some((v) => isActive(v))) {
@@ -168,8 +176,10 @@ const closeAllTags = async () => {
 
 type CloseRange = 'left' | 'right' | 'other' | 'all'
 
-// 对应范围内可关闭（非固定）的 tag，范围与 store 的批量删除一致：
-// left / right 为 view 左侧 / 右侧，other 为 view 以外，all 为全部
+/**
+ * 对应范围内可关闭（非固定）的 tag，范围与 store 的批量删除一致：
+ * left / right 为 view 左侧 / 右侧，other 为 view 以外，all 为全部
+ */
 const getClosableViews = (view: RouteLocationNormalizedLoaded | undefined, range: CloseRange) => {
   const views = unref(visitedViews)
   const index = view ? views.findIndex((v) => v.fullPath === view.fullPath) : -1
@@ -186,10 +196,12 @@ const hasClosableView = (view: RouteLocationNormalizedLoaded | undefined, range:
   return getClosableViews(view, range).length > 0
 }
 
-// 批量关闭（其它 / 左侧 / 右侧）以触发操作的 tag 为基准：右键菜单为所属 tag，工具栏为当前页的 tag。
-// 当前页的 tag 会被关闭时，先跳转到基准 tag，跳转成功且最终路由不在关闭范围内才关闭；
-// 跳转被守卫拒绝、被其它导航取代或出错时不关闭，保留当前页的 tag 与缓存。
-// 当前页没有 tag 或其 tag 不在关闭范围内时直接关闭，不导航
+/**
+ * 批量关闭（其它 / 左侧 / 右侧）以触发操作的 tag 为基准：右键菜单为所属 tag，工具栏为当前页的 tag。
+ * 当前页的 tag 会被关闭时，先跳转到基准 tag，跳转成功且最终路由不在关闭范围内才关闭；
+ * 跳转被守卫拒绝、被其它导航取代或出错时不关闭，保留当前页的 tag 与缓存。
+ * 当前页没有 tag 或其 tag 不在关闭范围内时直接关闭，不导航
+ */
 const closeTagsAround = async (
   range: Exclude<CloseRange, 'all'>,
   close: (callback?: Fn, view?: RouteLocationNormalizedLoaded) => void,
@@ -205,29 +217,31 @@ const closeTagsAround = async (
   close(undefined, anchor)
 }
 
-// 关闭其它
+/** 关闭其它 */
 const closeOthersTags = (view?: RouteLocationNormalizedLoaded) => {
   closeTagsAround('other', closeOther, view)
 }
 
-// 重新加载
+/** 重新加载 */
 const refreshSelectedTag = async (view?: RouteLocationNormalizedLoaded) => {
   refreshPage(view)
 }
 
-// 关闭左侧
+/** 关闭左侧 */
 const closeLeftTags = (view?: RouteLocationNormalizedLoaded) => {
   closeTagsAround('left', closeLeft, view)
 }
 
-// 关闭右侧
+/** 关闭右侧 */
 const closeRightTags = (view?: RouteLocationNormalizedLoaded) => {
   closeTagsAround('right', closeRight, view)
 }
 
-// 右键菜单与工具栏“更多”菜单共用：view 为右键所属 tag，或工具栏的当前页 tag（activeTag）。
-// 工具栏传入 fromToolbar：当前页没有 tag（view 为 undefined）时刷新仍刷新当前路由，
-// 关闭 / 左侧 / 右侧 / 其它禁用，关闭全部按是否还有可关闭的 tag 判断
+/**
+ * 右键菜单与工具栏“更多”菜单共用：view 为右键所属 tag，或工具栏的当前页 tag（activeTag）。
+ * 工具栏传入 fromToolbar：当前页没有 tag（view 为 undefined）时刷新仍刷新当前路由，
+ * 关闭 / 左侧 / 右侧 / 其它禁用，关闭全部按是否还有可关闭的 tag 判断
+ */
 const createContextMenu = (
   view?: RouteLocationNormalizedLoaded,
   fromToolbar = false
@@ -292,18 +306,20 @@ const scrollbarRef = ref<ComponentRef<typeof ElScrollbar>>()
 
 const getScrollWrap = () => unref(scrollbarRef)?.wrapRef as HTMLElement | undefined
 
-// 系统开启“减少动态效果”时立即滚动
+/** 系统开启“减少动态效果”时立即滚动 */
 const getScrollBehavior = (): ScrollBehavior => {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }
 
-// 左右按钮：只滚动标签栏横向滚动容器
+/** 左右按钮：只滚动标签栏横向滚动容器 */
 const scrollTags = (left: number) => {
   getScrollWrap()?.scrollBy({ left, behavior: getScrollBehavior() })
 }
 
-// 滚动到当前 tag：按可见性取“最近”位置，已完整可见时不滚动；
-// 只滚动标签栏横向滚动容器，不连带滚动外层页面
+/**
+ * 滚动到当前 tag：按可见性取“最近”位置，已完整可见时不滚动；
+ * 只滚动标签栏横向滚动容器，不连带滚动外层页面
+ */
 const moveToCurrentTag = async () => {
   await nextTick()
   const wrap$ = getScrollWrap()
@@ -321,12 +337,12 @@ const moveToCurrentTag = async () => {
   wrap$.scrollBy({ left: offset, behavior: getScrollBehavior() })
 }
 
-// 是否是当前tag
+/** 是否是当前tag */
 const isActive = (route: RouteLocationNormalizedLoaded): boolean => {
   return route.fullPath === unref(currentRoute).fullPath
 }
 
-// tag 展示标题：后端菜单原文不翻译（getRouteTitle），同一路径同名标题的多实例带序号后缀
+/** tag 展示标题：后端菜单原文不翻译（getRouteTitle），同一路径同名标题的多实例带序号后缀 */
 const getTagTitle = (route: RouteLocationNormalizedLoaded): string => {
   const title = getRouteTitle(route?.meta)
   return route?.meta?.titleSuffix ? `${title} (${route.meta.titleSuffix})` : title
@@ -350,8 +366,10 @@ const branchIconMap = computed(() => {
   return map
 })
 
-// tag 图标：取自身到祖先最近的非空图标。已注册的路由按原树中唯一分支查找；
-// 查不到唯一分支时按实际 matched 由近到远查找，最后回退 meta.icon。没有 matched 的固定 tag 沿用自身图标
+/**
+ * tag 图标：取自身到祖先最近的非空图标。已注册的路由按原树中唯一分支查找；
+ * 查不到唯一分支时按实际 matched 由近到远查找，最后回退 meta.icon。没有 matched 的固定 tag 沿用自身图标
+ */
 const getTagIcon = (route: RouteLocationNormalizedLoaded): string | undefined => {
   if (!route?.matched) return route?.meta?.icon
   const name = typeof route.name === 'string' && hasRoute(route.name) ? route.name : undefined
@@ -365,8 +383,10 @@ const getTagIcon = (route: RouteLocationNormalizedLoaded): string | undefined =>
 // 所有右键菜单组件的元素
 const itemRefs = useTemplateRefsList<ComponentRef<typeof ContextMenu & ContextMenuExpose>>()
 
-// 右键菜单打开时关闭其它 tag 的菜单（同一时刻只显示一个右键菜单）。菜单命令与禁用状态直接取所属 tag，
-// 不改写选中的 tag：selectedTag 始终为当前路由，供 setTitle 等按当前页定位
+/**
+ * 右键菜单打开时关闭其它 tag 的菜单（同一时刻只显示一个右键菜单）。菜单命令与禁用状态直接取所属 tag，
+ * 不改写选中的 tag：selectedTag 始终为当前路由，供 setTitle 等按当前页定位
+ */
 const visibleChange = (visible: boolean, tagItem: RouteLocationNormalizedLoaded) => {
   if (!visible) return
   for (const v of unref(itemRefs)) {
@@ -376,8 +396,10 @@ const visibleChange = (visible: boolean, tagItem: RouteLocationNormalizedLoaded)
   }
 }
 
-// 正文链接点击：路由已被移除时阻止默认行为，不走可能残留的旧 href；否则由 RouterLink 的 navigate 导航
-// （带修饰键时交给浏览器）
+/**
+ * 正文链接点击：路由已被移除时阻止默认行为，不走可能残留的旧 href；
+ * 否则由 RouterLink 的 navigate 导航（带修饰键时交给浏览器）
+ */
 const onLinkClick = (
   e: MouseEvent,
   item: RouteLocationNormalizedLoaded,
@@ -399,11 +421,6 @@ const closeTabOnMouseMidClick = (e: MouseEvent, item: RouteLocationNormalizedLoa
   }
 }
 
-onBeforeMount(() => {
-  initTags()
-  addTags()
-})
-
 watch(
   () => currentRoute.value,
   () => {
@@ -411,6 +428,11 @@ watch(
     moveToCurrentTag()
   }
 )
+
+onBeforeMount(() => {
+  initTags()
+  addTags()
+})
 </script>
 
 <template>

@@ -41,17 +41,6 @@ const showFooter = computed(() => allLoaded.value && props.items.length > props.
 /** el-scrollbar 根节点是 overflow:hidden 的，真正的滚动容器是内部 .el-scrollbar__wrap */
 let wrapEl: HTMLElement | null = null
 
-/** 初始化 */
-onMounted(() => {
-  wrapEl = scrollbarRef.value?.$el?.querySelector('.el-scrollbar__wrap') ?? null
-  wrapEl?.addEventListener('scroll', onScroll)
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  wrapEl?.removeEventListener('scroll', onScroll)
-})
-
 /** 切换数据源（如切会话）时重置分页：避免新列表沿用旧 page，首屏出现空段 */
 watch(
   () => props.items,
@@ -71,6 +60,17 @@ function onScroll(e: Event) {
   }
   page.value++
 }
+
+/** 初始化 */
+onMounted(() => {
+  wrapEl = scrollbarRef.value?.$el?.querySelector('.el-scrollbar__wrap') ?? null
+  wrapEl?.addEventListener('scroll', onScroll)
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  wrapEl?.removeEventListener('scroll', onScroll)
+})
 
 defineExpose({
   /** 手动滚到顶部 */

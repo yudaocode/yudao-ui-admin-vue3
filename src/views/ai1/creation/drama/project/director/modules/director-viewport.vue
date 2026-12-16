@@ -198,6 +198,9 @@ function useView() {
   }
 }
 
+watch(() => props.document, rebuild)
+watch(() => [props.selected, props.joint, props.tool, props.playing], attach)
+
 /** 初始化 */
 onMounted(() => {
   try {
@@ -304,9 +307,6 @@ onMounted(() => {
   }
 })
 
-watch(() => props.document, rebuild)
-watch(() => [props.selected, props.joint, props.tool, props.playing], attach)
-
 /** 卸载 */
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
@@ -328,8 +328,9 @@ onBeforeUnmount(() => {
   })
 })
 
-defineExpose({ focus })
 // DONE @AI：unocss（定位、尺寸、边框改为 UnoCSS；three 画布的 :deep(canvas) 样式保留）
+
+defineExpose({ focus })
 </script>
 
 <template>

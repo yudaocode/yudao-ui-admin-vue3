@@ -67,10 +67,10 @@ watch(filterText, (val) => {
   treeRef.value?.filter(val)
 })
 
-defineExpose({ reset, setCurrent })
-
 /** 初始化 */
 onMounted(loadTree)
+
+defineExpose({ reset, setCurrent })
 </script>
 
 <template>

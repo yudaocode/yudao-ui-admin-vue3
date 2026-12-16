@@ -35,7 +35,6 @@ function open(asset?: AiDramaVisualAssetRespVO) {
   formData.referenceImageUrl = asset?.referenceImages?.referenceImageUrl || ''
   formData.shotNumbers = asset?.referenceImages?.shotNumbers || []
 }
-defineExpose({ open })
 
 async function submitForm() {
   await formRef.value.validate()
@@ -49,6 +48,9 @@ async function submitForm() {
   dialogVisible.value = false
   emit('success')
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

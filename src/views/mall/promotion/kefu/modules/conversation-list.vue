@@ -29,7 +29,6 @@ function calculationLastMessageTime() {
     lastMessageTimeMap.value.set(item.id, formatRelativeTime(item.lastMessageTime, 'YYYY-MM-DD'))
   })
 }
-defineExpose({ calculationLastMessageTime })
 
 const emits = defineEmits<{
   (e: 'change', v: KeFuConversationRespVO): void
@@ -69,6 +68,7 @@ const getConversationDisplayText = computed(
 )
 
 //======================= 右键菜单 =======================
+
 const showRightMenu = ref(false)
 const rightMenuStyle = ref<any>({})
 const rightClickConversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO)
@@ -83,6 +83,7 @@ function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
     left: collapse.value ? mouseEvent.clientX - 80 + 'px' : mouseEvent.clientX - 210 + 'px'
   }
 }
+
 /** 关闭右键菜单 */
 function closeRightMenu() {
   showRightMenu.value = false
@@ -132,6 +133,8 @@ onBeforeUnmount(() => {
   clearInterval(timer.value)
   document.body.removeEventListener('click', closeRightMenu)
 })
+
+defineExpose({ calculationLastMessageTime })
 </script>
 
 <template>

@@ -92,7 +92,8 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-defineExpose({ open }) // 提供打开弹窗的方法
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

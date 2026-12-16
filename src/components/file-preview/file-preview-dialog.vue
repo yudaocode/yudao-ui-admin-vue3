@@ -18,7 +18,9 @@ const open = (options: FilePreviewOptions) => {
   previewOptions.value = { ...options }
   dialogVisible.value = true
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 供父组件打开预览弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

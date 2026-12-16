@@ -63,8 +63,6 @@ function open(seckillList?: SeckillActivityVO[]) {
   dialogVisible.value = true
   handleReset()
 }
-// 提供 open 方法，用于打开弹窗
-defineExpose({ open })
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -193,6 +191,9 @@ onMounted(async () => {
   categoryList.value = await getCategoryList({})
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId')
 })
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

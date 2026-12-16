@@ -11,17 +11,18 @@ const handleLoad = () => {
   loading.value = false
 }
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  if (!frameRef.value) return
-  frameRef.value.src = 'about:blank'
-})
 watch(
   () => props.src,
   () => {
     loading.value = true
   }
 )
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  if (!frameRef.value) return
+  frameRef.value.src = 'about:blank'
+})
 </script>
 <template>
   <div

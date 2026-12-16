@@ -24,26 +24,6 @@ const hideIds = ref<number[]>([])
 const maxSize = ref(GROUP_ADMIN_MAX_COUNT)
 const selectedIds = ref<number[]>([])
 
-defineExpose({
-  /** 打开设置管理员弹窗：reset → 灌参 → visible=true */
-  open(opts: {
-    groupId: number
-    members: GroupMemberLite[]
-    currentAdminIds: number[] // 当前管理员 userId 列表（默认勾选）
-    hideIds?: number[] // 隐藏 userId（群主）
-    maxSize?: number // 已选数上限；不传走 GROUP_ADMIN_MAX_COUNT
-  }) {
-    groupId.value = opts.groupId
-    members.value = opts.members
-    currentAdminIds.value = [...opts.currentAdminIds]
-    hideIds.value = opts.hideIds ? [...opts.hideIds] : []
-    maxSize.value = opts.maxSize ?? GROUP_ADMIN_MAX_COUNT
-    selectedIds.value = [...opts.currentAdminIds]
-    submitting.value = false
-    visible.value = true
-  }
-})
-
 /** 跟当前管理员列表做差集，分别拿到要新增 / 撤销的 userId */
 async function handleOk() {
   if (!groupId.value) {
@@ -74,6 +54,26 @@ async function handleOk() {
     submitting.value = false
   }
 }
+
+defineExpose({
+  /** 打开设置管理员弹窗：reset → 灌参 → visible=true */
+  open(opts: {
+    groupId: number
+    members: GroupMemberLite[]
+    currentAdminIds: number[] // 当前管理员 userId 列表（默认勾选）
+    hideIds?: number[] // 隐藏 userId（群主）
+    maxSize?: number // 已选数上限；不传走 GROUP_ADMIN_MAX_COUNT
+  }) {
+    groupId.value = opts.groupId
+    members.value = opts.members
+    currentAdminIds.value = [...opts.currentAdminIds]
+    hideIds.value = opts.hideIds ? [...opts.hideIds] : []
+    maxSize.value = opts.maxSize ?? GROUP_ADMIN_MAX_COUNT
+    selectedIds.value = [...opts.currentAdminIds]
+    submitting.value = false
+    visible.value = true
+  }
+})
 </script>
 
 <template>

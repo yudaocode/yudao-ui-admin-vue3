@@ -34,8 +34,6 @@ async function handleRefresh() {
   }
 }
 
-defineExpose({ handleRefresh })
-
 /** 删除上架明细 */
 async function handleDelete(detailId: number) {
   try {
@@ -50,6 +48,8 @@ async function handleDelete(detailId: number) {
 
 /** 初始化：延迟加载，展开时才触发 */
 onMounted(handleRefresh)
+
+defineExpose({ handleRefresh })
 </script>
 
 <template>

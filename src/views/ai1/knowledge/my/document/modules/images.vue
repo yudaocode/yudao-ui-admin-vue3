@@ -60,7 +60,6 @@ async function open(row: AiKnowledgeDocumentRespVO) {
     loading.value = false
   }
 }
-defineExpose({ open })
 
 /** 新窗口查看原图 */
 function openOrigin() {
@@ -83,6 +82,9 @@ function downloadImage() {
   if (!current.value) return
   downloadFileFromUrl({ source: current.value.url })
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

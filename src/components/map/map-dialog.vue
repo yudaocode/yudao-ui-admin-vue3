@@ -37,8 +37,6 @@ const open = (longitude?: number, latitude?: number) => {
   dialogVisible.value = true
 }
 
-defineExpose({ open })
-
 /**
  * 弹窗打开后显示地图 iframe，iframe 中的 SDK 加载完成后由 handleFrameMessage 初始化地图
  *
@@ -223,6 +221,9 @@ const handleConfirm = () => {
   }
   dialogVisible.value = false
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

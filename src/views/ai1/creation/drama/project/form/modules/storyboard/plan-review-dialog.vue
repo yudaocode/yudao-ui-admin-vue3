@@ -72,7 +72,6 @@ function open(options?: { autoPlan?: boolean }) {
     handlePlan()
   }
 }
-defineExpose({ open })
 
 /** 规划：多场剧本按场逐场规划（后端），只返回不保存；导入确认前原分镜保留 */
 async function handlePlan() {
@@ -130,6 +129,9 @@ async function handleImport() {
     importing.value = false
   }
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

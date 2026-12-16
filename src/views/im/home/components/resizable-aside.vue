@@ -22,29 +22,6 @@ const isResizing = ref(false)
 let startX = 0
 let startWidth = 0
 
-/** 初始化 */
-onMounted(() => {
-  const saved = localStorage.getItem(props.storageKey)
-  if (saved) {
-    const w = parseInt(saved, 10)
-    if (!Number.isNaN(w)) {
-      asideWidth.value = clamp(w)
-    }
-  }
-  document.addEventListener('mousemove', handleResize)
-  document.addEventListener('mouseup', stopResize)
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  // 拖拽中卸载：复用 stopResize 复位 body cursor/userSelect 并写回当前宽度，避免全局状态泄漏
-  if (isResizing.value) {
-    stopResize()
-  }
-  document.removeEventListener('mousemove', handleResize)
-  document.removeEventListener('mouseup', stopResize)
-})
-
 /** 把宽度夹到 [minWidth, maxWidth] 区间，恢复 / 拖拽路径都走它兜底 */
 function clamp(w: number) {
   return Math.max(props.minWidth, Math.min(props.maxWidth, w))
@@ -79,6 +56,29 @@ function stopResize() {
   document.body.style.userSelect = ''
   localStorage.setItem(props.storageKey, String(asideWidth.value))
 }
+
+/** 初始化 */
+onMounted(() => {
+  const saved = localStorage.getItem(props.storageKey)
+  if (saved) {
+    const w = parseInt(saved, 10)
+    if (!Number.isNaN(w)) {
+      asideWidth.value = clamp(w)
+    }
+  }
+  document.addEventListener('mousemove', handleResize)
+  document.addEventListener('mouseup', stopResize)
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  // 拖拽中卸载：复用 stopResize 复位 body cursor/userSelect 并写回当前宽度，避免全局状态泄漏
+  if (isResizing.value) {
+    stopResize()
+  }
+  document.removeEventListener('mousemove', handleResize)
+  document.removeEventListener('mouseup', stopResize)
+})
 </script>
 
 <template>

@@ -558,31 +558,6 @@ watch(
   { immediate: true }
 )
 
-/** IM 主壳卸载时幂等释放 Room、媒体轨道、listener 与计时器 */
-onBeforeUnmount(() => {
-  pauseNoAnswerTimer()
-  const owner = captureRtcOwner()
-  if (owner) {
-    if (rtcStore.stage === ImRtcCallStage.INVITING) {
-      void cancelCall(owner.room).catch(() => undefined)
-    } else if (rtcStore.stage === ImRtcCallStage.INCOMING) {
-      void rejectCall(owner.room).catch(() => undefined)
-    } else if (rtcStore.stage === ImRtcCallStage.RUNNING) {
-      void leaveCall(owner.room).catch(() => undefined)
-    }
-  }
-  clearRtcListeners()
-  const capturedRoom = lk.room.value
-  if (capturedRoom) {
-    void lk
-      .disconnectCaptured(capturedRoom)
-      .catch((error) => console.warn('[Call] 卸载时 LiveKit 断开失败', error))
-  } else {
-    void lk.disconnect().catch((error) => console.warn('[Call] 卸载时 LiveKit 清理失败', error))
-  }
-  rtcStore.reset()
-})
-
 /** 本地仍有 pending 才调；INVITING / RUNNING 取 call、INCOMING 取 incomingPayload；接口静默错误 fire-and-forget */
 function triggerNoAnswerCallCheck() {
   const source = rtcStore.call ?? rtcStore.incomingPayload
@@ -597,9 +572,11 @@ function triggerNoAnswerCallCheck() {
 async function toggleMic() {
   await lk.setMicEnabled(!lk.micEnabled.value)
 }
+
 async function toggleCamera() {
   await lk.setCameraEnabled(!lk.cameraEnabled.value)
 }
+
 function toggleSpeaker() {
   lk.setSpeakerEnabled(!lk.speakerEnabled.value)
 }
@@ -650,6 +627,31 @@ async function handleAddMemberSuccess(userIds: number[]) {
   rtcStore.appendInvitees(userIds)
   message.success('已发送邀请')
 }
+
+/** IM 主壳卸载时幂等释放 Room、媒体轨道、listener 与计时器 */
+onBeforeUnmount(() => {
+  pauseNoAnswerTimer()
+  const owner = captureRtcOwner()
+  if (owner) {
+    if (rtcStore.stage === ImRtcCallStage.INVITING) {
+      void cancelCall(owner.room).catch(() => undefined)
+    } else if (rtcStore.stage === ImRtcCallStage.INCOMING) {
+      void rejectCall(owner.room).catch(() => undefined)
+    } else if (rtcStore.stage === ImRtcCallStage.RUNNING) {
+      void leaveCall(owner.room).catch(() => undefined)
+    }
+  }
+  clearRtcListeners()
+  const capturedRoom = lk.room.value
+  if (capturedRoom) {
+    void lk
+      .disconnectCaptured(capturedRoom)
+      .catch((error) => console.warn('[Call] 卸载时 LiveKit 断开失败', error))
+  } else {
+    void lk.disconnect().catch((error) => console.warn('[Call] 卸载时 LiveKit 清理失败', error))
+  }
+  rtcStore.reset()
+})
 </script>
 
 <template>

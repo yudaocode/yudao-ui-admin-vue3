@@ -97,6 +97,7 @@ function stopPolling() {
     timer = undefined
   }
 }
+
 watch(
   () => dialogVisible.value && list.value.some((item) => isAiMusicRunning(item.status)),
   (value) => {
@@ -107,9 +108,6 @@ watch(
   }
 )
 
-/** 卸载 */
-onBeforeUnmount(stopPolling)
-
 async function open() {
   storyboardIds.value = []
   dialogVisible.value = true
@@ -118,6 +116,11 @@ async function open() {
   }
   await getList()
 }
+
+/** 卸载 */
+onBeforeUnmount(stopPolling)
+
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

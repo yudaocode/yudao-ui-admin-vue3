@@ -271,9 +271,6 @@ function clearValidate() {
   innerFormRef.value?.clearValidate()
 }
 
-/** 初始化 */
-onMounted(initializeComponent)
-
 /** 初始化后产品或服务变化时重新加载物模型 */
 watch(
   () => [action.value.productId, action.value.type, action.value.identifier],
@@ -306,6 +303,9 @@ watch(
   () => action.value.type,
   () => nextTick(() => clearValidate())
 )
+
+/** 初始化 */
+onMounted(initializeComponent)
 
 defineExpose({ validate, clearValidate })
 </script>

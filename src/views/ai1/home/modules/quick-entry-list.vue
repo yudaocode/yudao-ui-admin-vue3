@@ -113,7 +113,8 @@ function getResourceCounts() {
   })
 }
 
-defineExpose({ getResourceCounts }) // 提供刷新方法，首页再次激活时调用
+/** 首页再次激活时调用 */
+defineExpose({ getResourceCounts })
 </script>
 
 <template>

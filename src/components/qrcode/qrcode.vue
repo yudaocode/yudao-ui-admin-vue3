@@ -66,7 +66,7 @@ let isUnmounted = false
 // 取消加载中的 logo（解绑图片回调）
 let cancelLogo: (() => void) | undefined
 
-// 将离屏 canvas 的画面与尺寸提交到页面 canvas
+/** 将离屏 canvas 的画面与尺寸提交到页面 canvas */
 const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
   target.width = source.width
   target.height = source.height
@@ -75,7 +75,7 @@ const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
   target.getContext('2d')?.drawImage(source, 0, 0)
 }
 
-// 清空已显示的二维码（canvas 画面、img 地址）
+/** 清空已显示的二维码（canvas 画面、img 地址） */
 const clearQrcode = () => {
   const target = unref(wrapRef)
   if (!target) return
@@ -159,14 +159,7 @@ watch(
   }
 )
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  isUnmounted = true
-  renderId++
-  cancelLogo?.()
-})
-
-// 在二维码副本上绘制 logo：logo 加载失败时，调用方仍可使用不带 logo 的二维码
+/** 在二维码副本上绘制 logo：logo 加载失败时，调用方仍可使用不带 logo 的二维码 */
 const createLogoCode = (
   qrCanvas: HTMLCanvasElement,
   isStale: () => boolean
@@ -270,14 +263,14 @@ const createLogoCode = (
   })
 }
 
-// 得到原QrCode的大小，以便缩放得到正确的QrCode大小
+/** 得到原QrCode的大小，以便缩放得到正确的QrCode大小 */
 const getOriginWidth = async (content: string, options: QRCodeRenderersOptions) => {
   const _canvas = document.createElement('canvas')
   await toCanvas(_canvas, content, options)
   return _canvas.width
 }
 
-// 对于内容少的QrCode，增大容错率
+/** 对于内容少的QrCode，增大容错率 */
 const getErrorCorrectionLevel = (content: string) => {
   if (content.length > 36) {
     return 'M'
@@ -288,7 +281,7 @@ const getErrorCorrectionLevel = (content: string) => {
   }
 }
 
-// copy来的方法，用于绘制圆角
+/** copy来的方法，用于绘制圆角 */
 const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
   return (x: number, y: number, w: number, h: number, r: number) => {
     const minSize = Math.min(w, h)
@@ -313,6 +306,13 @@ const clickCode = (event: MouseEvent) => {
 const disabledClick = () => {
   emit('disabled-click')
 }
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  isUnmounted = true
+  renderId++
+  cancelLogo?.()
+})
 </script>
 
 <template>

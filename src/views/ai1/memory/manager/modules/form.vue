@@ -40,7 +40,6 @@ async function open(id: number) {
     formLoading.value = false
   }
 }
-defineExpose({ open })
 
 const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
@@ -59,6 +58,9 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

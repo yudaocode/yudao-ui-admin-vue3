@@ -85,9 +85,6 @@ watch(
 
 let disposed = false // 组件已卸载：离开后迟到的回包不再写入表单
 
-/** 卸载 */
-onBeforeUnmount(() => (disposed = true))
-
 /** 回包时是否仍在编辑发起操作的镜头：快速切镜、离开后迟到的回包不能写入其它镜头的表单 */
 function isCurrent(storyboardId: number) {
   return !disposed && props.storyboard.id === storyboardId
@@ -239,6 +236,9 @@ async function handleUsePreviousLastFrame() {
   message.success('已使用上一镜的尾帧作为起始帧')
   emit('refresh')
 }
+
+/** 卸载 */
+onBeforeUnmount(() => (disposed = true))
 </script>
 
 <template>

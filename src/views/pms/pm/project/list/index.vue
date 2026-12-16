@@ -285,6 +285,18 @@ async function handleProjectChanged() {
   await Promise.all([handleRefresh(), getGroupList(), getFavoriteList()])
 }
 
+/** 监听路由页签变化并切换项目范围 */
+watch(
+  () => route.query.tabs,
+  async () => {
+    if (!initialized.value) return
+    queryParams.status = PmsProjectStatus.ACTIVE
+    queryParams.sceneType = getProjectSceneByRoute()
+    queryParams.pageNo = 1
+    await Promise.all([handleRefresh(), getFavoriteList()])
+  }
+)
+
 /** 初始化 */
 onMounted(async () => {
   // 修正无效的项目范围页签
@@ -307,18 +319,6 @@ onMounted(async () => {
   await Promise.all([handleRefresh(), getFavoriteList()])
   initialized.value = true
 })
-
-/** 监听路由页签变化并切换项目范围 */
-watch(
-  () => route.query.tabs,
-  async () => {
-    if (!initialized.value) return
-    queryParams.status = PmsProjectStatus.ACTIVE
-    queryParams.sceneType = getProjectSceneByRoute()
-    queryParams.pageNo = 1
-    await Promise.all([handleRefresh(), getFavoriteList()])
-  }
-)
 </script>
 
 <template>

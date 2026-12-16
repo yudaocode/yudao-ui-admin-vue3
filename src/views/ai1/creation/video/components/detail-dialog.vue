@@ -29,7 +29,6 @@ async function open(id: number, detailScope = 'mine') {
     loading.value = false
   }
 }
-defineExpose({ open })
 
 function handleDownload() {
   window.open(detailData.value!.videoUrl, '_blank')
@@ -39,6 +38,9 @@ function handleSame() {
   emit('same', detailData.value!)
   dialogVisible.value = false
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

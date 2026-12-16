@@ -64,6 +64,12 @@ function close() {
   push({ name: 'PmsProjectDetail', params: { id: projectId.value } })
 }
 
+/** 同步浏览器前进、后退触发的页签变化 */
+watch(
+  () => route.query.tabs,
+  () => initActiveTab()
+)
+
 /** 初始化 */
 onMounted(() => {
   if (!projectId.value) {
@@ -74,12 +80,6 @@ onMounted(() => {
   initActiveTab()
   loadProject()
 })
-
-/** 同步浏览器前进、后退触发的页签变化 */
-watch(
-  () => route.query.tabs,
-  () => initActiveTab()
-)
 </script>
 
 <template>

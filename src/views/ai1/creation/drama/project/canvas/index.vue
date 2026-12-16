@@ -84,6 +84,7 @@ watch(
   () => props.detail,
   (value) => (detail.value = value)
 )
+
 async function handleRefresh() {
   detail.value = await getDramaProjectDetailMy(projectId)
   emit('refresh')
@@ -648,7 +649,6 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
   event.preventDefault()
   event.returnValue = ''
 }
-defineExpose({ dirty, confirmLeave })
 
 /** 初始化 */
 onMounted(async () => {
@@ -668,7 +668,10 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload)
 })
+
 // DONE @AI：unocss？（画布容器改为 UnoCSS，去掉样式块）
+
+defineExpose({ dirty, confirmLeave })
 </script>
 
 <template>

@@ -200,6 +200,26 @@ function handleInvalidId() {
   push({ name: 'BpmOALeave' })
 }
 
+/** 审批相关：预测流程节点会因为输入的参数值而产生新的预测结果值，所以需重新预测一次, formData.value可改成实际业务中的特定字段 */
+watch(
+  formData.value,
+  (newValue, oldValue) => {
+    if (!oldValue || isUpdate) {
+      return
+    }
+    if (newValue && Object.keys(newValue).length > 0) {
+      // 记录之前的节点审批人
+      tempStartUserSelectAssignees.value = startUserSelectAssignees.value
+      startUserSelectAssignees.value = {}
+      // 加载最新的审批详情,主要用于节点预测
+      getApprovalDetail()
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
 /** 初始化 */
 onMounted(async () => {
   const id = parseId(query.id)
@@ -227,26 +247,6 @@ onMounted(async () => {
   // 审批相关：加载最新的审批详情，主要用于节点预测
   await getApprovalDetail()
 })
-
-/** 审批相关：预测流程节点会因为输入的参数值而产生新的预测结果值，所以需重新预测一次, formData.value可改成实际业务中的特定字段 */
-watch(
-  formData.value,
-  (newValue, oldValue) => {
-    if (!oldValue || isUpdate) {
-      return
-    }
-    if (newValue && Object.keys(newValue).length > 0) {
-      // 记录之前的节点审批人
-      tempStartUserSelectAssignees.value = startUserSelectAssignees.value
-      startUserSelectAssignees.value = {}
-      // 加载最新的审批详情,主要用于节点预测
-      getApprovalDetail()
-    }
-  },
-  {
-    immediate: true
-  }
-)
 </script>
 
 <template>

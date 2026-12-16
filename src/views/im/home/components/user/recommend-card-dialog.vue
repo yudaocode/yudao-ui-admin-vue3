@@ -41,20 +41,6 @@ const leaveMessage = ref('')
 const sending = ref(false)
 const emojiVisible = ref(false) // 表情面板显隐：右侧 smile icon 切换
 
-defineExpose({
-  /** 打开推荐弹窗：reset → 灌参 → visible=true */
-  open(opts: { target: CardTarget }) {
-    target.value = opts.target
-    view.value = 'conversation'
-    selectedKeys.value = []
-    selectedFriendIds.value = []
-    leaveMessage.value = ''
-    emojiVisible.value = false
-    sending.value = false
-    visible.value = true
-  }
-})
-
 /** 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
@@ -209,6 +195,20 @@ async function handleCreateGroupAndSend() {
     sending.value = false
   }
 }
+
+defineExpose({
+  /** 打开推荐弹窗：reset → 灌参 → visible=true */
+  open(opts: { target: CardTarget }) {
+    target.value = opts.target
+    view.value = 'conversation'
+    selectedKeys.value = []
+    selectedFriendIds.value = []
+    leaveMessage.value = ''
+    emojiVisible.value = false
+    sending.value = false
+    visible.value = true
+  }
+})
 </script>
 
 <template>

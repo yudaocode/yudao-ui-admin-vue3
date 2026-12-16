@@ -19,7 +19,6 @@ function open(row: AiDramaStoryboardRespVO) {
   fileUrl.value = ''
   dialogVisible.value = true
 }
-defineExpose({ open })
 
 async function submitForm() {
   saving.value = true
@@ -32,6 +31,9 @@ async function submitForm() {
     saving.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

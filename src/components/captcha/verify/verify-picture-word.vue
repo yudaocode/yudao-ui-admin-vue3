@@ -75,14 +75,6 @@ const init = () => {
   })
 }
 
-/** 初始化 */
-onMounted(() => {
-  // 禁止拖拽
-  init()
-  proxy.$el.onselectstart = function () {
-    return false
-  }
-})
 const canvas = ref(null)
 
 const submit = () => {
@@ -148,6 +140,15 @@ const getPicture = async () => {
     text.value = res.repMsg
   }
 }
+
+/** 初始化 */
+onMounted(() => {
+  // 禁止拖拽
+  init()
+  proxy.$el.onselectstart = function () {
+    return false
+  }
+})
 </script>
 
 <template>

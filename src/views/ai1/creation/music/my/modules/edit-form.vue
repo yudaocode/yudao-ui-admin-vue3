@@ -27,7 +27,6 @@ function open(music: AiMusicRespVO) {
   formData.coverUrl = music.coverUrl || ''
   nextTick(() => formRef.value?.clearValidate())
 }
-defineExpose({ open })
 
 /** 提交 */
 async function submitForm() {
@@ -46,6 +45,9 @@ async function submitForm() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

@@ -22,7 +22,6 @@ function open() {
   formData.fileUrl = ''
   dialogVisible.value = true
 }
-defineExpose({ open })
 
 async function submitForm() {
   await formRef.value.validate()
@@ -36,6 +35,9 @@ async function submitForm() {
     saving.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

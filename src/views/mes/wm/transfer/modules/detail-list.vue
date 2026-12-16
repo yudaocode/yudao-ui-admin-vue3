@@ -32,8 +32,6 @@ async function handleRefresh() {
   }
 }
 
-defineExpose({ handleRefresh })
-
 /** 删除调拨明细 */
 async function handleDelete(detailId: number) {
   try {
@@ -48,6 +46,8 @@ async function handleDelete(detailId: number) {
 
 /** 初始化 */
 onMounted(handleRefresh)
+
+defineExpose({ handleRefresh })
 </script>
 
 <template>

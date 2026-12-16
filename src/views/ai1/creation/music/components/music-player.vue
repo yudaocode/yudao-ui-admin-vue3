@@ -114,6 +114,7 @@ function handleSeek(value: number | number[]) {
     audioRef.value.currentTime = Array.isArray(value) ? value[0] : value
   }
 }
+
 watch(sliderValue, () => {
   // 拖动中：进度条与播放进度不一致时，暂不跟随
   seeking = Math.abs(sliderValue.value - currentTime.value) > 1
@@ -142,11 +143,11 @@ function close() {
   playing.value = false
 }
 
-defineExpose({ play, close })
-
 /** 卸载 */
 onBeforeUnmount(() => audioRef.value?.pause())
 onDeactivated(() => audioRef.value?.pause())
+
+defineExpose({ play, close })
 </script>
 
 <template>

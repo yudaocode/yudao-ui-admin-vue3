@@ -26,7 +26,6 @@ const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
 })
-defineExpose({ list }) // 提供列表，用于展示配置名称
 
 /** 初始化 */
 onMounted(async () => {
@@ -34,6 +33,9 @@ onMounted(async () => {
     ? await getSimpleSandboxConfigList()
     : await getUsableSandboxConfigSimpleList()
 })
+
+/** 提供列表，用于展示配置名称 */
+defineExpose({ list })
 </script>
 
 <template>

@@ -71,14 +71,6 @@ const state = reactive<{
 
 const displayValue = toRef(state, 'displayValue')
 
-/** 初始化 */
-onMounted(() => {
-  if (props.autoplay) {
-    start()
-  }
-  emit('mounted')
-})
-
 const getCountDown = computed(() => props.startVal > props.endVal)
 
 watch([() => props.startVal, () => props.endVal], () => {
@@ -169,15 +161,23 @@ const count = (timestamp: number) => {
   }
 }
 
+/** 初始化 */
+onMounted(() => {
+  if (props.autoplay) {
+    start()
+  }
+  emit('mounted')
+})
+
+/** 卸载 */
+onBeforeUnmount(pause)
+
 defineExpose({
   pauseResume,
   reset,
   start,
   pause
 })
-
-/** 卸载 */
-onBeforeUnmount(pause)
 </script>
 
 <template>

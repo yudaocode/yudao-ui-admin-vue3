@@ -100,8 +100,6 @@ async function open(type: string, lineId: number, itemId?: number, detailId?: nu
   }
 }
 
-defineExpose({ open })
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
@@ -135,6 +133,9 @@ function resetForm() {
   quantityMax.value = undefined
   formRef.value?.resetFields()
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

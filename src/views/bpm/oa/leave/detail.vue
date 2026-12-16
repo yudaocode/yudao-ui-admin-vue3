@@ -44,10 +44,11 @@ async function getDetail() {
   }
 }
 
-defineExpose({ open: getDetail }) // 提供 open 方法，用于重新加载详情
-
 /** 初始化 */
 onMounted(getDetail)
+
+/** 提供 open 方法，用于重新加载详情 */
+defineExpose({ open: getDetail })
 </script>
 
 <template>

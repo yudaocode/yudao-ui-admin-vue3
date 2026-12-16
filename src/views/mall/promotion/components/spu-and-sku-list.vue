@@ -67,8 +67,6 @@ function getSkuConfigs(extendedAttribute: string) {
   }
   return seckillProducts
 }
-// 暴露出给表单提交时使用
-defineExpose({ getSkuConfigs })
 
 /** 预览商品图 */
 function imagePreview(imgUrl: string) {
@@ -122,6 +120,9 @@ watch(
     immediate: true
   }
 )
+
+/** 供表单提交时使用 */
+defineExpose({ getSkuConfigs })
 </script>
 
 <template>

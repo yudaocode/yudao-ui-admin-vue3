@@ -82,14 +82,6 @@ const init = () => {
   })
 }
 
-/** 初始化 */
-onMounted(() => {
-  // 禁止拖拽
-  init()
-  proxy.$el.onselectstart = function () {
-    return false
-  }
-})
 const canvas = ref(null)
 const canvasClick = (e) => {
   checkPosArr.push(getMousePos(canvas, e))
@@ -142,17 +134,20 @@ const canvasClick = (e) => {
     num.value = createPoint(getMousePos(canvas, e))
   }
 }
+
 //获取坐标
 const getMousePos = function (obj, e) {
   var x = e.offsetX
   var y = e.offsetY
   return { x, y }
 }
+
 //创建坐标点
 const createPoint = function (pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
 }
+
 const refresh = async function () {
   tempPoints.splice(0, tempPoints.length)
   barAreaColor.value = '#000'
@@ -181,6 +176,7 @@ const getPictrue = async () => {
     text.value = res.repMsg
   }
 }
+
 //坐标转换函数
 const pointTransfrom = function (pointArr, imgSize) {
   var newPointArr = pointArr.map((p) => {
@@ -190,6 +186,15 @@ const pointTransfrom = function (pointArr, imgSize) {
   })
   return newPointArr
 }
+
+/** 初始化 */
+onMounted(() => {
+  // 禁止拖拽
+  init()
+  proxy.$el.onselectstart = function () {
+    return false
+  }
+})
 </script>
 
 <template>

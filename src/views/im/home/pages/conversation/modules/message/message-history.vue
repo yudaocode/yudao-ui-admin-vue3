@@ -65,13 +65,6 @@ const { fetchEarlierMessages, saveEarlierMessages } = useMessagePuller()
 
 const visible = ref(false)
 
-defineExpose({
-  /** 打开历史消息抽屉 */
-  open() {
-    visible.value = true
-  }
-})
-
 const conversation = computed(() => conversationStore.activeConversation)
 const isGroup = computed(() => conversation.value?.type === ImConversationType.GROUP)
 const allMessages = computed<Message[]>(() =>
@@ -433,6 +426,13 @@ function locateMessage(messageId: number) {
   emit('locate', messageId)
   visible.value = false
 }
+
+defineExpose({
+  /** 打开历史消息抽屉 */
+  open() {
+    visible.value = true
+  }
+})
 </script>
 
 <template>

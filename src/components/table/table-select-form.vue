@@ -31,6 +31,7 @@ const multipleSelection = ref<any[]>([])
 const handleSelectionChange = (val: any[]) => {
   multipleSelection.value = val
 }
+
 /** 触发 */
 const submitForm = () => {
   formLoading.value = true
@@ -63,7 +64,9 @@ const open = async (getListFunc: Function) => {
   }
   await getList(getListFunc)
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
 </script>
 
 <template>

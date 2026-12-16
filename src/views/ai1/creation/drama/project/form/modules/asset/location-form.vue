@@ -46,7 +46,6 @@ function open(location?: AiDramaLocationRespVO) {
   formData.referenceImageUrl = location?.referenceImageUrl || ''
   formData.selectedIndex = location?.selectedIndex
 }
-defineExpose({ open })
 
 /** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
 async function handleDeleteCandidate(index: number) {
@@ -70,6 +69,9 @@ async function submitForm() {
   dialogVisible.value = false
   emit('success')
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

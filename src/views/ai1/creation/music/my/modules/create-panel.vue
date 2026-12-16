@@ -104,7 +104,9 @@ const splitTags = () =>
     .split(/[,，]/)
     .map((tag) => tag.trim())
     .filter((tag) => tag)
+
 const hasTag = (value: string) => splitTags().includes(value)
+
 function handleTagClick(value: string) {
   const tags = splitTags()
   const index = tags.indexOf(value)
@@ -212,8 +214,6 @@ function cancelExtend() {
   nextTick(() => formRef.value?.clearValidate())
 }
 
-defineExpose({ setExtendSource })
-
 /** 上传音频：先上传到文件服务，再提交上传任务 */
 const { httpRequest: uploadFile } = useUpload()
 const uploading = ref(false)
@@ -235,6 +235,7 @@ function beforeUpload(file: File) {
   uploading.value = true
   return true
 }
+
 async function httpRequest(options: UploadRequestOptions) {
   const url = await uploadFile(options.file)
   const name = options.file.name.replace(/\.[^.]+$/, '')
@@ -244,15 +245,19 @@ async function httpRequest(options: UploadRequestOptions) {
     title: name ? name.slice(0, 100) : undefined
   })
 }
+
 function handleUploadSuccess() {
   uploading.value = false
   message.success('歌曲上传成功，正在处理')
   emit('submitted')
 }
+
 function handleUploadError() {
   // 失败原因已由请求拦截器提示
   uploading.value = false
 }
+
+defineExpose({ setExtendSource })
 </script>
 
 <template>

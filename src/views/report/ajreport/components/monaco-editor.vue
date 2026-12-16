@@ -101,32 +101,6 @@ function validateJson() {
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  if (!containerRef.value) return
-  editor = monaco.editor.create(containerRef.value, {
-    value: props.value,
-    language: getMonacoLanguage(),
-    theme: getTheme(),
-    readOnly: props.readonly,
-    automaticLayout: true,
-    minimap: { enabled: false },
-    scrollBeyondLastLine: false,
-    tabSize: 2,
-    fontSize: 13,
-    lineNumbers: 'on'
-  })
-  editor.onDidChangeModelContent(() => {
-    validateJson()
-    if (applyingExternalValue) return
-    const value = editor!.getValue()
-    emit('update:value', value)
-    emit('change', value)
-  })
-  validateJson()
-  emit('ready', editor, monaco)
-})
-
 watch(
   () => props.value,
   (value) => {
@@ -159,6 +133,32 @@ watch(
   () => appStore.getIsDark,
   () => monaco.editor.setTheme(getTheme())
 )
+
+/** 初始化 */
+onMounted(() => {
+  if (!containerRef.value) return
+  editor = monaco.editor.create(containerRef.value, {
+    value: props.value,
+    language: getMonacoLanguage(),
+    theme: getTheme(),
+    readOnly: props.readonly,
+    automaticLayout: true,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    tabSize: 2,
+    fontSize: 13,
+    lineNumbers: 'on'
+  })
+  editor.onDidChangeModelContent(() => {
+    validateJson()
+    if (applyingExternalValue) return
+    const value = editor!.getValue()
+    emit('update:value', value)
+    emit('change', value)
+  })
+  validateJson()
+  emit('ready', editor, monaco)
+})
 
 /** 卸载 */
 onBeforeUnmount(() => {

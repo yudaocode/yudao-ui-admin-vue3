@@ -68,7 +68,7 @@ const chartInstance = shallowRef<Nullable<echarts.ECharts>>(null)
 
 // notMerge='auto' 时据此判断本次是否换了 options 对象
 let lastSourceOptions: EChartsOption | undefined
-// 本次更新是否整体替换配置
+/** 本次更新是否整体替换配置 */
 const resolveNotMerge = () => {
   const source = toRaw(props.options)
   const replaced = source !== lastSourceOptions
@@ -132,12 +132,14 @@ const toOptionList = (value: any): any[] => {
   return Array.isArray(value) ? value : [value]
 }
 
-// 与 ECharts 一致：id、name 只按字符串或数字比较
+/** 与 ECharts 一致：id、name 只按字符串或数字比较 */
 const toOptionKey = (value: any) =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
 
-// 同一类组件的合并，映射规则与 ECharts 普通合并相同：先按 id；再按 name（新配置未指定 id）；
-// 其余按顺序放入第一个未匹配的已有组件，指定了 id 却未匹配的新配置追加在末尾
+/**
+ * 同一类组件的合并，映射规则与 ECharts 普通合并相同：先按 id；再按 name（新配置未指定 id）；
+ * 其余按顺序放入第一个未匹配的已有组件，指定了 id 却未匹配的新配置追加在末尾
+ */
 const mergeComponentOptions = (existing: any[], incoming: any[]) => {
   const result = existing.slice()
   const matched: boolean[] = []
@@ -183,8 +185,10 @@ const mergeComponentOptions = (existing: any[], incoming: any[]) => {
   return result
 }
 
-// 记录一次 setOption：替换（notMerge 或新实例）时直接覆盖；合并时组件按上面的规则合并，
-// 其余配置（color、textStyle 等）与 ECharts 一样深合并
+/**
+ * 记录一次 setOption：替换（notMerge 或新实例）时直接覆盖；合并时组件按上面的规则合并，
+ * 其余配置（color、textStyle 等）与 ECharts 一样深合并
+ */
 const recordOption = (option: EChartsOption, replace: boolean) => {
   const { baseOption, options: timeline, media, ...rootOption } = option as Recordable
   const base: Recordable = baseOption ? { ...baseOption } : rootOption
@@ -244,8 +248,10 @@ const initChart = async () => {
   echartRef?.setOption(unref(options), true)
 }
 
-// ECharts 实例创建时就固定了已注册的数据处理、视觉阶段，词云扩展加载前创建的实例画不出词云：
-// 在首次设置词云配置之前重建实例；合并模式下先还原旧实例已合并的配置
+/**
+ * ECharts 实例创建时就固定了已注册的数据处理、视觉阶段，词云扩展加载前创建的实例画不出词云：
+ * 在首次设置词云配置之前重建实例；合并模式下先还原旧实例已合并的配置
+ */
 const reinitForWordCloud = (notMerge: boolean) => {
   const oldOption = notMerge ? undefined : echartRef?.getOption()
   echartRef?.dispose()
@@ -256,7 +262,7 @@ const reinitForWordCloud = (notMerge: boolean) => {
   oldOption && echartRef.setOption(oldOption)
 }
 
-// 图例选中、区域缩放与视觉映射筛选的运行时状态（只读取这些项，不回灌其它配置，避免带入旧主题的默认样式）
+/** 图例选中、区域缩放与视觉映射筛选的运行时状态（只读取这些项，不回灌其它配置，避免带入旧主题的默认样式） */
 const getInteractionState = (chart: echarts.ECharts) => {
   const option = chart.getOption() as Recordable
   const toArray = (value: any): any[] => (Array.isArray(value) ? value : [])
@@ -274,7 +280,7 @@ const getInteractionState = (chart: echarts.ECharts) => {
   }
 }
 
-// 主题重建会把图例选中、区域缩放、视觉映射筛选重置为配置初值：按切换前的状态恢复，只派发有差异的项
+/** 主题重建会把图例选中、区域缩放、视觉映射筛选重置为配置初值：按切换前的状态恢复，只派发有差异的项 */
 const restoreInteractionState = (
   chart: echarts.ECharts,
   state: ReturnType<typeof getInteractionState>
@@ -320,9 +326,11 @@ const restoreInteractionState = (
   })
 }
 
-// 明暗切换：保留实例，用 ECharts 原生 setTheme 切换内置主题。
-// setTheme 只按首次 setOption 的配置重建，先以累计配置不合并地重设（延迟渲染），使重建依据完整，
-// 再切换主题，只渲染一次；最后恢复交互状态
+/**
+ * 明暗切换：保留实例，用 ECharts 原生 setTheme 切换内置主题。
+ * setTheme 只按首次 setOption 的配置重建，先以累计配置不合并地重设（延迟渲染），使重建依据完整，
+ * 再切换主题，只渲染一次；最后恢复交互状态
+ */
 const switchTheme = (chart: echarts.ECharts, themeName: string) => {
   const state = getInteractionState(chart)
   if (mergedOption) {
@@ -414,14 +422,14 @@ onBeforeUnmount(() => {
   chartInstance.value = null
 })
 
-// 当前实例（只读，取到的是 ECharts 原始实例）：供调用方绑定事件（如 click），实例就绪或更换时会变化
-defineExpose({ chart: computed(() => chartInstance.value) })
-
 onActivated(() => {
   if (echartRef) {
     echartRef.resize()
   }
 })
+
+/** 当前实例（只读，取到的是 ECharts 原始实例）：供调用方绑定事件（如 click），实例就绪或更换时会变化 */
+defineExpose({ chart: computed(() => chartInstance.value) })
 </script>
 
 <template>

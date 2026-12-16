@@ -164,14 +164,15 @@ function updateModelValue() {
   emit('update:modelValue', getUploadedUrls())
 }
 
-defineExpose({ uploading }) // 提供 uploading 状态，上传中时不允许发送
-
 // 组件销毁时清理定时器
 onUnmounted(() => {
   if (hideTimer.value) {
     clearTimeout(hideTimer.value)
   }
 })
+
+/** 上传中时不允许发送 */
+defineExpose({ uploading })
 </script>
 
 <template>

@@ -69,7 +69,6 @@ function closeIf(id: number) {
     visible.value = false
   }
 }
-defineExpose({ open, update, closeIf })
 
 function handleAgain() {
   if (detailData.value) {
@@ -95,6 +94,8 @@ async function copyText() {
     message.success(t('common.copySuccess'))
   }
 }
+
+defineExpose({ open, update, closeIf })
 </script>
 
 <template>

@@ -34,7 +34,6 @@ function open(content: string, openMode: DraftMode) {
   mode.value = content.trim() ? openMode : 'generate'
   dialogVisible.value = true
 }
-defineExpose({ open })
 
 /** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
 async function handleGenerate() {
@@ -60,6 +59,9 @@ function handleApply() {
   emit('apply', drafts[mode.value])
   dialogVisible.value = false
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

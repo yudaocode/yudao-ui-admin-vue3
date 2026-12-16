@@ -232,7 +232,6 @@ async function applySame(video: AiVideoRespVO) {
   inputs.audio = ''
   inputs.video = ''
 }
-defineExpose({ applySame })
 
 /** 初始化：加载视频模型 */
 let resolveModelsLoaded: () => void
@@ -247,6 +246,8 @@ onMounted(async () => {
     resolveModelsLoaded()
   }
 })
+
+defineExpose({ applySame })
 </script>
 
 <template>

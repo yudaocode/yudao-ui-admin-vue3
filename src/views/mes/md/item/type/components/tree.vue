@@ -66,8 +66,6 @@ async function loadTree() {
   treeData.value = handleTree(list)
 }
 
-onMounted(loadTree)
-
 /** 清除当前选中节点高亮 */
 function clearCurrent() {
   treeRef.value?.setCurrentKey(undefined)
@@ -79,6 +77,9 @@ function reset() {
   clearCurrent()
   filterText.value = ''
 }
+
+/** 初始化 */
+onMounted(loadTree)
 
 defineExpose({ loadTree, clearCurrent, reset })
 </script>
