@@ -5,7 +5,7 @@ import {
   isTextEditingTarget,
   matchShortcut,
   type ShortcutAction
-} from '../utils/shortcuts'
+} from '../utils'
 
 /**
  * 设计器的键盘快捷键、空格拖动画布、⌘/Ctrl + 滚轮缩放画布。按键清单与作用域见 utils/shortcuts.ts。

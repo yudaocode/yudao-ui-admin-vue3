@@ -8,7 +8,7 @@
  *   不用 v-for 渲染，避免和外部重写 DOM 冲突。
 -->
 <script lang="ts" setup>
-import { isTextEditingTarget } from '../utils/shortcuts'
+import { isTextEditingTarget } from '../utils'
 defineOptions({ name: 'RulerTool' })
 
 const props = defineProps({

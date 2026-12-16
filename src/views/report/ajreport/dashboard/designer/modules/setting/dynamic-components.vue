@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
-import dictData from '@/views/report/ajreport/dashboard/designer/utils/chart-properties'
+import { CHART_PROPERTY_DICT } from '@/views/report/ajreport/dashboard/designer/utils'
 import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/use-persist'
 import {
   FIELD_MAPPING_CHART_TYPES,
@@ -161,7 +161,7 @@ function getDictKey() {
 }
 
 /** 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空 */
-const dictOptions = computed(() => dictData[getDictKey()] || [])
+const dictOptions = computed(() => CHART_PROPERTY_DICT[getDictKey()] || [])
 
 /**
  * 数据集回显：选中组件（或该组件刷新后）按它保存的配置重建面板。

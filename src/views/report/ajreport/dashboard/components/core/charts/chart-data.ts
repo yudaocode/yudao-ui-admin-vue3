@@ -11,7 +11,7 @@ import type {
 } from '@/api/report/ajreport/dashboard'
 import { looseEqual } from '@/views/report/ajreport/utils'
 
-/** 字段名 -> 用途（xAxis、yAxis、name、value 等，见 designer/utils/chartProperties） */
+/** 字段名 -> 用途（xAxis、yAxis、name、value 等，见 designer/utils/chart-properties.ts） */
 type ChartProperties = Record<string, string>
 /** 数据集返回的一行 */
 type ChartRow = Record<string, any>

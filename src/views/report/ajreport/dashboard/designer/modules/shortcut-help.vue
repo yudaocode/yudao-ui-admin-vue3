@@ -3,7 +3,7 @@
   由工具栏的「快捷键」按钮或按 ? 打开
 -->
 <script lang="ts" setup>
-import { getShortcutHelp, isMacPlatform } from '../utils/shortcuts'
+import { getShortcutHelp, isMacPlatform } from '../utils'
 
 defineOptions({ name: 'AjShortcutHelp' })
 

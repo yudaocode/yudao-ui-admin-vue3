@@ -8,7 +8,7 @@ interface DictItem {
   extend: string | null
 }
 
-const dictData: Record<string, DictItem[]> = {
+export const CHART_PROPERTY_DICT: Record<string, DictItem[]> = {
   CHART_PROPERTIES: [
     { id: 'xAxis', text: 'x轴字段', extend: null },
     // 时间轴-分：源字典没有，按上游建议（I64MNA）补充，后端时间轴补全同步支持（AjDashboardTimeLineEnum.MINUTE）
@@ -178,5 +178,3 @@ const dictData: Record<string, DictItem[]> = {
     { id: 'type', text: '类型', extend: null }
   ]
 }
-
-export default dictData

@@ -4,7 +4,7 @@
 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue'
-import { Revoke, type HistoryItem } from '../utils/revoke'
+import { Revoke, type HistoryItem } from '../utils'
 
 defineOptions({ name: 'AjHistoryPanel' })
 

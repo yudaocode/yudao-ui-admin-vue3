@@ -1,6 +1,6 @@
 import { markRaw, nextTick, ref, type Ref } from 'vue'
 import { cloneDeep } from '@/utils'
-import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils/revoke'
+import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils'
 import type { useSelection } from './use-selection'
 
 /** 右键菜单的对齐方式 */
