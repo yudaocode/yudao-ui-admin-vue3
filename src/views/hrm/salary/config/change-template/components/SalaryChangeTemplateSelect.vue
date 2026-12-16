@@ -1,28 +1,3 @@
-<template>
-  <el-select
-    :model-value="modelValue"
-    :clearable="clearable"
-    :disabled="disabled"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    filterable
-    @update:model-value="handleChange"
-  >
-    <el-option
-      v-for="template in templateList"
-      :key="template.id"
-      :label="template.name"
-      :value="template.id as number"
-    >
-      <span>{{ template.name }}</span>
-      <el-tag v-if="template.defaultStatus" type="success" size="small" class="ml-8px">
-        默认
-      </el-tag>
-    </el-option>
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
@@ -69,5 +44,31 @@ async function init() {
   }
   return templateList.value
 }
-defineExpose({ init }) // 提供 init 方法，用于初始化数据
+
+defineExpose({ init })
 </script>
+
+<template>
+  <el-select
+    :model-value="modelValue"
+    :clearable="clearable"
+    :disabled="disabled"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    filterable
+    @update:model-value="handleChange"
+  >
+    <el-option
+      v-for="template in templateList"
+      :key="template.id"
+      :label="template.name"
+      :value="template.id as number"
+    >
+      <span>{{ template.name }}</span>
+      <el-tag v-if="template.defaultStatus" type="success" size="small" class="ml-8px">
+        默认
+      </el-tag>
+    </el-option>
+  </el-select>
+</template>

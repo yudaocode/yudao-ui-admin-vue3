@@ -37,25 +37,25 @@ watch(
 )
 
 const showInputs = ref<boolean[]>([])
-// 失去焦点
-const blurEvent = (index: number) => {
+/** 失去焦点 */
+function blurEvent(index: number) {
   showInputs.value[index] = false
   const conditionNode = currentNode.value.conditionNodes?.at(index) as SimpleFlowNode
   conditionNode.name = conditionNode.name || `并行${index + 1}`
 }
 
-// 点击条件名称
-const clickEvent = (index: number) => {
+/** 点击条件名称 */
+function clickEvent(index: number) {
   showInputs.value[index] = true
 }
 
-const conditionNodeConfig = (nodeId: string) => {
+function conditionNodeConfig(nodeId: string) {
   const conditionNode = proxy.$refs[nodeId][0]
   conditionNode.open()
 }
 
-// 新增条件
-const addCondition = () => {
+/** 新增条件 */
+function addCondition() {
   const conditionNodes = currentNode.value.conditionNodes
   if (conditionNodes) {
     const len = conditionNodes.length
@@ -72,8 +72,8 @@ const addCondition = () => {
   }
 }
 
-// 删除条件
-const deleteCondition = (index: number) => {
+/** 删除条件 */
+function deleteCondition(index: number) {
   const conditionNodes = currentNode.value.conditionNodes
   if (conditionNodes) {
     conditionNodes.splice(index, 1)
@@ -85,12 +85,12 @@ const deleteCondition = (index: number) => {
   }
 }
 
-// 递归从父节点中查询匹配的节点
-const recursiveFindParentNode = (
+/** 递归从父节点中查询匹配的节点 */
+function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   node: SimpleFlowNode,
   nodeType: number
-) => {
+) {
   if (!node || node.type === NodeType.START_USER_NODE) {
     return
   }

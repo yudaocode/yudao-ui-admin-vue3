@@ -148,8 +148,8 @@ const {
 } = useNodeForm(currentNode.value.type)
 const configForm = tempConfigForm as Ref<UserTaskFormType>
 
-// 改变审批人设置策略
-const changeCandidateStrategy = () => {
+/** 改变审批人设置策略 */
+function changeCandidateStrategy() {
   configForm.value.userIds = []
   configForm.value.deptIds = []
   configForm.value.roleIds = []
@@ -161,8 +161,8 @@ const changeCandidateStrategy = () => {
   configForm.value.approveMethod = ApproveMethodType.SEQUENTIAL_APPROVE
 }
 
-// 审批方式改变
-const approveMethodChanged = () => {
+/** 审批方式改变 */
+function approveMethodChanged() {
   configForm.value.rejectHandlerType = RejectHandlerType.FINISH_PROCESS
   if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = 100
@@ -190,7 +190,7 @@ const userTaskListenerRef = ref()
 
 const processExpressionDialogRef = ref()
 /** 选择已保存的流程表达式 */
-const selectProcessExpression = (expression: BpmProcessExpressionRespVO) => {
+function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
   configForm.value.expression = expression.expression
 }
 
@@ -199,7 +199,7 @@ const nodeTypeName = computed(() => {
 })
 
 /** 保存配置 */
-const saveConfig = async () => {
+async function saveConfig() {
   // activeTabName.value = 'user'
   // 设置审批节点名称
   currentNode.value.name = nodeName.value!
@@ -294,7 +294,7 @@ const saveConfig = async () => {
 }
 
 /** 显示审批节点配置， 由父组件传过来 */
-const showUserTaskNodeConfig = (node: SimpleFlowNode) => {
+function showUserTaskNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name
   // 1 审批类型
   approveType.value = node.approveType ? node.approveType : ApproveType.USER

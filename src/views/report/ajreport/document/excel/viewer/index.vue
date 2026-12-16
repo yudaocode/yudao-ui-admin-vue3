@@ -174,7 +174,7 @@ const showGroupName = computed(
 ) // 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次（延期会让旧令牌作废）；换不到则由分享页切到失效状态 */
-const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
+async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {
@@ -185,19 +185,19 @@ const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promi
 }
 
 /** 展开、收起查询条件；表格随容器大小自动调整 */
-const toggleQueryBar = () => {
+function toggleQueryBar() {
   collapsed.value = !collapsed.value
 }
 
 /** 控件宽度：日期时间、多选下拉放宽，其余统一宽度，保持一行能放下多个条件 */
-const fieldWidthClass = (config?: AjExcelParamConfig) => {
+function fieldWidthClass(config?: AjExcelParamConfig) {
   if (config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME) return '!w-200px'
   if (config?.type === AJ_EXCEL_PARAM_TYPE.SELECT && config.multiple) return '!w-220px'
   return '!w-160px'
 }
 
 /** 查询：按表单里的参数重新预览，分页回到第 1 页（见 preview） */
-const searchPreview = async () => {
+async function searchPreview() {
   if (querying.value) return
   setParamText = JSON.stringify(buildFormSetParam())
   // 每次都重新加载需要改成刷新
@@ -214,7 +214,7 @@ const searchPreview = async () => {
  * 重置：表单回到打开页面时的查询参数（含 URL 初值）并重新查询。
  * 重查取数失败时不改导出依据 output：导出、打印仍按画面上这份快照的参数，与表格一致
  */
-const resetQuery = async () => {
+async function resetQuery() {
   if (querying.value || initialSetParamText == null) return
   renderForm(formViewConfig, parseJson(initialSetParamText, {}))
   setParamText = initialSetParamText
@@ -227,7 +227,7 @@ const resetQuery = async () => {
 }
 
 /** 首次加载、查询、重置结束：放开查询；期间同路由换了报表的，按新报表重新加载 */
-const endQuery = () => {
+function endQuery() {
   querying.value = false
   if (reloadPending) {
     reloadPending = false
@@ -250,13 +250,13 @@ const buildFormSetParam = () =>
  * 表单值转成提交的参数值：多选用英文逗号拼接（与 SQL 的 in (${参数}) 配合）；undefined（清空的下拉）提交空串，保留参数键
  * （JSON 会丢掉 undefined 的键，回显后查询项消失）；null（模板已有的 NULL、清空的日期）原样提交，JSON 保留键，仍绑定 SQL NULL；其他原样
  */
-const toParamValue = (value: any) => {
+function toParamValue(value: any) {
   if (Array.isArray(value)) return value.join(',')
   return value === undefined ? '' : value
 }
 
 /** 参数值转成表单值：显示为多选下拉时拆成数组；显示为下拉时转成字符串，与选项的值一致 */
-const toFormValue = (value: any, config?: AjExcelParamConfig) => {
+function toFormValue(value: any, config?: AjExcelParamConfig) {
   if (config?.type !== AJ_EXCEL_PARAM_TYPE.SELECT || !config.options || value == null) return value
   if (!config.multiple) return String(value)
   return String(value) === '' ? [] : String(value).split(',')
@@ -272,7 +272,7 @@ const isUrlParamKey = (key: string) => !!props.shareToken || key !== 'reportCode
  *
  * @return 合并了 URL 初值的查询参数；URL 没有命中声明的参数时返回 null
  */
-const buildUrlSetParam = () => {
+function buildUrlSetParam() {
   const urlValue = (key: string) => {
     if (!isUrlParamKey(key)) return undefined
     const value = route.query[key]
@@ -301,10 +301,10 @@ const buildUrlSetParam = () => {
  *
  * @param source 表单的取值，默认为 setParamObject；重置时传入打开页面时的参数
  */
-const renderForm = (
+function renderForm(
   viewConfig?: AjExcelViewConfig,
   source: Record<string, Record<string, any> | null> = setParamObject
-) => {
+) {
   formViewConfig = viewConfig
   paramGroups.value = Object.entries(source).map(([name, params]) => ({
     name,
@@ -316,7 +316,7 @@ const renderForm = (
 }
 
 /** 解析报表内容里的查看设置；内容为空或不是快照时没有设置 */
-const parseViewConfig = (content?: string) => {
+function parseViewConfig(content?: string) {
   try {
     return getViewConfig(parseSnapshot(content))
   } catch {
@@ -325,7 +325,7 @@ const parseViewConfig = (content?: string) => {
 }
 
 /** 解析 JSON 对象文本；不是对象或解析失败时返回 fallback */
-const parseJson = <T,>(text: string | undefined, fallback: T): T => {
+function parseJson<T,>(text: string | undefined, fallback: T): T {
   try {
     const value = text ? JSON.parse(text) : null
     return value && typeof value === 'object' ? value : fallback
@@ -341,7 +341,7 @@ const parseJson = <T,>(text: string | undefined, fallback: T): T => {
  * @param mergeUrl 是否按已声明的参数合并 URL 初值，作为首次正式预览的查询参数
  * @return 是否读到了模板
  */
-const loadTemplate = async (mergeUrl: boolean) => {
+async function loadTemplate(mergeUrl: boolean) {
   const signal = viewAbort.signal
   let detail: { reportType?: string; setParam?: string; content?: string } | null
   try {
@@ -368,7 +368,7 @@ const loadTemplate = async (mergeUrl: boolean) => {
  * 打开页面：URL 带了查询参数时，先读持久模板，按已声明的参数合并 URL 初值后再做首次正式预览（模板默认值不可查询时也能用 URL 的值）；
  * 首次预览失败且还没有表单时，读模板渲染表单，供修改参数后重查
  */
-const loadInitial = async () => {
+async function loadInitial() {
   // 整段占用 querying：读模板到首次预览（及失败后读模板）完成前，不响应查询、重置，避免与首次预览交错
   const signal = viewAbort.signal
   querying.value = true
@@ -395,7 +395,7 @@ const loadInitial = async () => {
  *
  * @return 是否预览成功（当前报表的快照渲染成功）；取数、解析失败时不改表单、表格、导出参数
  */
-const preview = async (): Promise<boolean> => {
+async function preview(): Promise<boolean> {
   // 发起时的报表：同路由换了报表（含换走再换回）后返回的旧响应丢弃，不渲染、不改表单与导出参数
   const identity = viewIdentity.value
   const signal = viewAbort.signal
@@ -450,7 +450,7 @@ const preview = async (): Promise<boolean> => {
 }
 
 /** 分页条改了每页行数：回到第 1 页，之后的查询沿用这个行数 */
-const handlePageSizeChange = () => {
+function handlePageSizeChange() {
   pageSizeChosen = true
   paging.page = 1
   requestRender()
@@ -460,7 +460,7 @@ const handlePageSizeChange = () => {
  * 重建表格，串行执行：上一次还在重建时只记下「还要再建」，完成后按最新的页码、开关再建一次，
  * 连续翻页不会同时挂载多个工作簿
  */
-const requestRender = async (): Promise<boolean> => {
+async function requestRender(): Promise<boolean> {
   if (rendering) {
     renderAgain = true
     return rendering
@@ -487,7 +487,7 @@ const requestRender = async (): Promise<boolean> => {
  * 显示完整的快照；页码超出范围时收回到首页或末页。
  * 分页的工作表不能分页时（生效的筛选、不能按页映射的条件格式，见 getPagingFallbackReason）也显示完整的快照，分页条只给提示
  */
-const renderPage = async () => {
+async function renderPage() {
   // 换了报表、新报表还没有预览成功：销毁上一报表的表格，收起分页条
   if (currentIdentity !== viewIdentity.value) {
     paging.available = false
@@ -519,7 +519,7 @@ const renderPage = async () => {
  * 按最近一次成功预览的查询参数生成导出文件：服务端按保存的模板和查询参数生成，不提交当前表格的数据。
  * 没有预览结果、匿名接口失败时在这里提示并返回 undefined（匿名接口不走统一请求客户端）
  */
-const fetchExportFile = async (exportType: string): Promise<Blob | undefined> => {
+async function fetchExportFile(exportType: string): Promise<Blob | undefined> {
   // 按钮在 outputReady 之前已禁用；这里再拦一次，不用空参数或模板参数导出
   if (!outputReady.value) {
     message.error('还没有预览结果，请先查询')
@@ -542,7 +542,7 @@ const fetchExportFile = async (exportType: string): Promise<Blob | undefined> =>
  * 不重新取数、不请求服务端。加载编解码、编码期间离开页面时不下载（返回 null）；重新查询、换了报表时不导出，避免与屏幕上的表格不一致。
  * warnings 是编码器报告的没有保留或已降级的内容，文件照常下载
  */
-const encodeBrowserXlsx = async (): Promise<{ blob: Blob; warnings: string[] } | null> => {
+async function encodeBrowserXlsx(): Promise<{ blob: Blob; warnings: string[] } | null> {
   const snapshot = currentSnapshot
   const identity = output.value?.identity
   if (!outputReady.value || !snapshot) throw new Error('还没有预览结果，请先查询')
@@ -564,7 +564,7 @@ const encodeBrowserXlsx = async (): Promise<{ blob: Blob; warnings: string[] } |
  * 导出 Excel、PDF 或 Word：默认服务端按最近一次成功预览的查询参数重新生成；xlsx 可选浏览器处理（见 encodeBrowserXlsx）。
  * 失败时明确提示，不自动换另一种方式
  */
-const handleExport = async (exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.SERVER) => {
+async function handleExport(exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.SERVER) {
   const isPdf = exportType === AJ_EXCEL_EXPORT_TYPE.PDF
   const isWord = exportType === AJ_EXCEL_EXPORT_TYPE.WORD
   const browser = mode === XLSX_IO_MODE.BROWSER && exportType === AJ_EXCEL_EXPORT_TYPE.EXCEL
@@ -610,7 +610,7 @@ const handleExport = async (exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.
 }
 
 /** 移除打印用的 iframe，释放 PDF 地址 */
-const removePrintFrame = () => {
+function removePrintFrame() {
   printFrame?.remove()
   printFrame = null
   if (printUrl) URL.revokeObjectURL(printUrl)
@@ -621,7 +621,7 @@ const removePrintFrame = () => {
  * 打印（上游跟进 UP-F03）：生成与导出 PDF 相同的文件（A4，纸张方向按查看设置，超出一页时分页），载入隐藏 iframe 后
  * 打开浏览器的打印预览；浏览器不允许在 iframe 里打印 PDF 时，改为新窗口打开，由用户在 PDF 查看器里打印
  */
-const handlePrint = async () => {
+async function handlePrint() {
   exporting.value = true
   try {
     const blob = await fetchExportFile(AJ_EXCEL_EXPORT_TYPE.PDF)
@@ -656,10 +656,10 @@ const handlePrint = async () => {
  *
  * @return 是否创建成功；失败时旧表格已销毁，导出、打印不可用（见 sheetReady），同一查询的参数保留，之后挂载成功即恢复
  */
-const createSheet = async (
+async function createSheet(
   snapshot: Record<string, any> | null,
   viewConfig?: AjExcelViewConfig
-): Promise<boolean> => {
+): Promise<boolean> {
   const data = snapshot && viewConfig?.hideBlank ? trimBlank(snapshot) : snapshot
   try {
     // 重新查询时先销毁旧表格再创建（create 内部处理）

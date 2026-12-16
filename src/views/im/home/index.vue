@@ -61,6 +61,74 @@ function isInitializationActive() {
   return !disposed
 }
 
+/**
+ * 选首屏自动激活的会话；置顶分组折叠时跳过被折叠隐藏的置顶项，避免激活后被自动顶上来
+ *
+ * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
+ */
+function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | undefined {
+  if (sorted.length === 0) {
+    return undefined
+  }
+  const pinnedExpanded =
+    localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
+  if (pinnedExpanded) {
+    return sorted[0]
+  }
+  return sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ?? sorted[0]
+}
+
+/** 标签关闭前 flush 草稿队列；debounce 默认 trail-edge 触发，最后一次输入可能还压在队列里 */
+function onBeforeUnload() {
+  void conversationStore.flushConversationDraftSave()
+}
+window.addEventListener('beforeunload', onBeforeUnload)
+
+/**
+ * 当前会话切换：本地清零未读 + 上报后端已读 + 私聊补"对方已读到哪条"
+ *
+ * type+targetId 一起监听：私聊与群聊 id 同号时切换也能触发；其它会话已读状态由 WebSocket
+ * READ / RECEIPT 事件被动同步。私聊补一次拉对方已读位置，弥补离线 / 多端漏掉的 RECEIPT 推送
+ */
+watch(
+  () => [
+    conversationStore.activeConversation?.type,
+    conversationStore.activeConversation?.targetId
+  ],
+  async ([type, targetId]) => {
+    if (!targetId || !type) {
+      return
+    }
+    try {
+      // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
+      await readActive()
+      // 私聊补一次"对方已读到哪条"，弥补离线 / 多端漏掉的 RECEIPT 推送
+      if (type === ImConversationType.PRIVATE) {
+        await syncPrivateReadStatus(targetId)
+      }
+    } catch (error) {
+      console.warn('[IM] 会话已读同步失败', error)
+    }
+  }
+)
+
+/**
+ * 浏览器标签 title 拼上未读数前缀；例：(63条未读)芋道源码
+ *
+ * 路由切换时 router.afterEach 会调 useTitle 重置 title；用 nextTick 排在它之后再覆盖
+ * 一并监听 route.fullPath，IM 子路由切换（消息 / 通讯录）也能重新加上前缀
+ */
+watch(
+  [() => conversationStore.getTotalUnreadCount, () => route.fullPath],
+  ([count]) => {
+    nextTick(() => {
+      const base = appStore.getTitle
+      document.title = count > 0 ? `(${count > 99 ? '99+' : count}条未读)${base}` : base
+    })
+  },
+  { immediate: true }
+)
+
 /** 初始化：先吃本地缓存让首屏立即渲染，再远端刷新最新数据，最后拉离线消息 */
 onMounted(async () => {
   // 1.1 整段 loading=true 阻断会话列表抖动写盘 + WebSocket 普通消息进缓冲，避免 connect 到 pullOnce 之间收到的实时消息推进 maxId 导致 pull 跳过断线积压消息
@@ -159,29 +227,6 @@ onMounted(async () => {
   }
 })
 
-/**
- * 选首屏自动激活的会话；置顶分组折叠时跳过被折叠隐藏的置顶项，避免激活后被自动顶上来
- *
- * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
- */
-function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | undefined {
-  if (sorted.length === 0) {
-    return undefined
-  }
-  const pinnedExpanded =
-    localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
-  if (pinnedExpanded) {
-    return sorted[0]
-  }
-  return sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ?? sorted[0]
-}
-
-/** 标签关闭前 flush 草稿队列；debounce 默认 trail-edge 触发，最后一次输入可能还压在队列里 */
-function onBeforeUnload() {
-  void conversationStore.flushConversationDraftSave()
-}
-window.addEventListener('beforeunload', onBeforeUnload)
-
 /** 离开 IM 主壳：取消拉取、断开实时资源、保存草稿并关闭本地库 */
 onUnmounted(async () => {
   disposed = true
@@ -219,51 +264,6 @@ onUnmounted(async () => {
   groupRequestStore.clear()
   faceStore.clear()
 })
-
-/**
- * 当前会话切换：本地清零未读 + 上报后端已读 + 私聊补"对方已读到哪条"
- *
- * type+targetId 一起监听：私聊与群聊 id 同号时切换也能触发；其它会话已读状态由 WebSocket
- * READ / RECEIPT 事件被动同步。私聊补一次拉对方已读位置，弥补离线 / 多端漏掉的 RECEIPT 推送
- */
-watch(
-  () => [
-    conversationStore.activeConversation?.type,
-    conversationStore.activeConversation?.targetId
-  ],
-  async ([type, targetId]) => {
-    if (!targetId || !type) {
-      return
-    }
-    try {
-      // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
-      await readActive()
-      // 私聊补一次"对方已读到哪条"，弥补离线 / 多端漏掉的 RECEIPT 推送
-      if (type === ImConversationType.PRIVATE) {
-        await syncPrivateReadStatus(targetId)
-      }
-    } catch (error) {
-      console.warn('[IM] 会话已读同步失败', error)
-    }
-  }
-)
-
-/**
- * 浏览器标签 title 拼上未读数前缀；例：(63条未读)芋道源码
- *
- * 路由切换时 router.afterEach 会调 useTitle 重置 title；用 nextTick 排在它之后再覆盖
- * 一并监听 route.fullPath，IM 子路由切换（消息 / 通讯录）也能重新加上前缀
- */
-watch(
-  [() => conversationStore.getTotalUnreadCount, () => route.fullPath],
-  ([count]) => {
-    nextTick(() => {
-      const base = appStore.getTitle
-      document.title = count > 0 ? `(${count > 99 ? '99+' : count}条未读)${base}` : base
-    })
-  },
-  { immediate: true }
-)
 </script>
 
 <template>

@@ -49,8 +49,8 @@ watch(
   }
 )
 
-// 克隆组件
-const handleCloneComponent = (component: DiyComponent<any>) => {
+/** 克隆组件 */
+function handleCloneComponent(component: DiyComponent<any>) {
   const instance = cloneDeep(component)
   instance.uid = new Date().getTime()
   return instance

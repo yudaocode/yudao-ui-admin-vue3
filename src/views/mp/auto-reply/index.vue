@@ -240,6 +240,13 @@ function handleCancel() {
       @on-update="handleUpdate"
       @on-delete="handleDelete"
     />
+    <!-- 分页 -->
+    <Pagination
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      :total="total"
+      @pagination="handleRefresh"
+    />
 
     <el-dialog
       :title="isCreating ? '新增自动回复' : '编辑自动回复'"

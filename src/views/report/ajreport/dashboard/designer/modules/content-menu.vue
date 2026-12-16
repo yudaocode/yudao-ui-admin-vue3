@@ -32,7 +32,7 @@ const emit = defineEmits<{
 const message = useMessage()
 
 /** 菜单打开期间，点击页面任意处关闭 */
-const closeMenu = () => {
+function closeMenu() {
   emit('update:visible', false)
 }
 
@@ -47,13 +47,8 @@ watch(
   }
 )
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  document.body.removeEventListener('click', closeMenu)
-})
-
 /** 删除图层：确认后再通知设计器 */
-const handleDeleteLayer = async () => {
+async function handleDeleteLayer() {
   try {
     await message.confirm('是否删除所选图层?', '提示')
   } catch {
@@ -143,6 +138,11 @@ const menuItems: {
     onClick: () => emit('alignment', 'vertical_center')
   }
 ]
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  document.body.removeEventListener('click', closeMenu)
+})
 </script>
 
 <template>

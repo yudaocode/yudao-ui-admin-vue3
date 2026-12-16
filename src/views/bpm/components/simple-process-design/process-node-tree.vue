@@ -36,21 +36,21 @@ const emits = defineEmits<{
 
 const currentNode = useWatchNode(props)
 
-// 用于删除节点
-const handleModelValueUpdate = (updateValue) => {
+/** 用于删除节点 */
+function handleModelValueUpdate(updateValue) {
   emits('update:flowNode', updateValue)
 }
 
-const findFromParentNode = (nodeList: SimpleFlowNode[], nodeType: number) => {
+function findFromParentNode(nodeList: SimpleFlowNode[], nodeType: number) {
   emits('find:recursiveFindParentNode', nodeList, props.parentNode, nodeType)
 }
 
-// 递归从父节点中查询匹配的节点
-const recursiveFindParentNode = (
+/** 递归从父节点中查询匹配的节点 */
+function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   findNode: SimpleFlowNode,
   nodeType: number
-) => {
+) {
   if (!findNode) {
     return
   }

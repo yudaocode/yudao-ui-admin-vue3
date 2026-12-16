@@ -1,3 +1,30 @@
+<script lang="ts" setup>
+import type { HrmSalaryPayrollReadinessRespVO } from '@/api/hrm/salary/month-record'
+import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
+import SalaryPayrollReadinessEmployeeList from './SalaryPayrollReadinessEmployeeList.vue'
+
+defineOptions({ name: 'HrmSalaryPayrollReadinessAlert' })
+
+const props = defineProps<{
+  monthRecordId?: number
+}>()
+
+const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
+const noSalaryGroupDialogVisible = ref(false) // 未加入薪资组员工弹窗
+const noSalaryDialogVisible = ref(false) // 未设置薪资档案员工弹窗
+
+/** 刷新薪资核算准备状态 */
+async function refresh() {
+  if (!props.monthRecordId) {
+    readiness.value = undefined
+    return
+  }
+  readiness.value = await getSalaryPayrollReadiness(props.monthRecordId)
+}
+
+defineExpose({ refresh })
+</script>
+
 <template>
   <el-alert v-if="readiness?.noSalaryGroupEmployeeCount" class="!mt-8px" show-icon type="warning">
     <template #title>
@@ -24,29 +51,3 @@
     <SalaryPayrollReadinessEmployeeList :list="readiness?.noSalaryEmployees" />
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { HrmSalaryPayrollReadinessRespVO } from '@/api/hrm/salary/month-record'
-import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
-import SalaryPayrollReadinessEmployeeList from './SalaryPayrollReadinessEmployeeList.vue'
-
-defineOptions({ name: 'HrmSalaryPayrollReadinessAlert' })
-
-const props = defineProps<{
-  monthRecordId?: number
-}>()
-
-const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
-const noSalaryGroupDialogVisible = ref(false) // 未加入薪资组员工弹窗
-const noSalaryDialogVisible = ref(false) // 未设置薪资档案员工弹窗
-
-/** 刷新薪资核算准备状态 */
-async function refresh() {
-  if (!props.monthRecordId) {
-    readiness.value = undefined
-    return
-  }
-  readiness.value = await getSalaryPayrollReadiness(props.monthRecordId)
-}
-defineExpose({ refresh }) // 提供 refresh 方法，用于刷新核算准备状态
-</script>

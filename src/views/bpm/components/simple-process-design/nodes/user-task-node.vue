@@ -28,7 +28,7 @@ const currentNode = useWatchNode(props)
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.START_USER_NODE)
 const nodeSetting = ref()
 
-const nodeClick = () => {
+function nodeClick() {
   if (readonly) {
     if (tasks && tasks.value) {
       dialogTitle.value = currentNode.value.name
@@ -45,10 +45,11 @@ const nodeClick = () => {
   }
 }
 
-const deleteNode = () => {
+function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode)
 }
-// 查找可以驳回用户节点
+
+/** 查找可以驳回用户节点 */
 const findReturnTaskNodes = (
   matchNodeList: SimpleFlowNode[] // 匹配的节点
 ) => {

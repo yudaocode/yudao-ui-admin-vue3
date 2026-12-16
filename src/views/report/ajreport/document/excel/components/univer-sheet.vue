@@ -42,7 +42,7 @@ let mountElement: HTMLElement | null = null
 let destroyed = false
 
 /** 在组件内显示加载失败的提示并通知宿主；返回统一成 Error 的失败原因，由调用方继续抛出 */
-const fail = (error: unknown) => {
+function fail(error: unknown) {
   const failure = error instanceof Error ? error : new Error(String(error))
   errorMessage.value = failure.message
   emit('error', failure)
@@ -50,11 +50,11 @@ const fail = (error: unknown) => {
 }
 
 /** 在图表容器里用 ECharts 画图；返回给运行时的句柄负责更新与销毁 */
-const renderChart = (
+function renderChart(
   element: HTMLElement,
   chart: AjExcelChart,
   context: { mode: 'edit' | 'view'; chartId: string }
-) => {
+) {
   const instance = echarts.init(element)
   const draw = (next: AjExcelChart) => {
     try {
@@ -80,7 +80,7 @@ const renderChart = (
 }
 
 /** 销毁当前表格 */
-const destroy = async () => {
+async function destroy() {
   const current = handle
   handle = null
   if (current) {
@@ -100,10 +100,10 @@ const destroy = async () => {
  * @param snapshot Univer 工作簿快照；为空时新建空工作簿
  * @param options mode 为 edit（设计器）或 view（只读查看）；hideHeaders 隐藏行号列标
  */
-const create = async (
+async function create(
   snapshot: Record<string, any> | null,
   options: Pick<UniverMountOptions, 'mode' | 'hideHeaders'> = {}
-) => {
+) {
   await destroy()
   loading.value = true
   errorMessage.value = ''
@@ -146,7 +146,7 @@ const create = async (
 }
 
 /** 表格尚未创建（或已销毁）时抛错 */
-const requireHandle = () => {
+function requireHandle() {
   if (!handle) throw new Error('Excel 表格尚未就绪')
   return handle
 }
@@ -155,26 +155,34 @@ const requireHandle = () => {
 const getSnapshot = () => requireHandle().save()
 
 /** 提交正在编辑的单元格（同按回车）；不在编辑时什么也不做 */
-const endEditing = async () => {
+async function endEditing() {
   await handle?.endEditing()
 }
 
 const getActiveCell = () => handle?.getActiveCell() ?? null
+
 const setCellValue = (row: number, column: number, value: any) =>
   requireHandle().setCellValue(row, column, value)
+
 const setCellCustom = (row: number, column: number, patch: Record<string, any>) =>
   requireHandle().setCellCustom(row, column, patch)
+
 const getSelectionRange = () => handle?.getSelectionRange() ?? null
+
 const getRangeValues = (
   sheetId: string,
   range: { row: [number, number]; column: [number, number] }
 ) => requireHandle().getRangeValues(sheetId, range)
+
 const listCharts = () => handle?.listCharts() ?? []
+
 const addChart = (
   chart: AjExcelChart,
   box: { left: number; top: number; width: number; height: number }
 ) => requireHandle().addChart(chart, box)
+
 const updateChart = (id: string, chart: AjExcelChart) => requireHandle().updateChart(id, chart)
+
 const removeChart = (id: string) => requireHandle().removeChart(id)
 
 /** 卸载 */

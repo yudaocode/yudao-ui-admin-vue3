@@ -1,3 +1,209 @@
+<script lang="ts" setup>
+import { getQueryParam, kebabToCamelCase } from '@/utils'
+import { clearSocialCallback, getSocialCallback } from '@/utils/social'
+
+import { ElLoading } from 'element-plus'
+// 仅本页使用 animate.css 的进场动画，局部引入，不再全局加载
+import 'animate.css'
+
+import { useDesign } from '@/hooks/web/useDesign'
+import { useAppStore } from '@/store/modules/app'
+import { useIcon } from '@/hooks/web/useIcon'
+
+import { getTenantIdByName, login, socialLogin } from '@/api/login'
+import * as authUtil from '@/utils/auth'
+import { ThemeSwitch } from '@/layout/components/theme-switch'
+import { LocaleDropdown } from '@/layout/components/locale-dropdown'
+import {
+  LoginStateEnum,
+  resolveLoginRedirect,
+  useFormValid,
+  useLoginState
+} from './components/useLogin'
+import { Verify } from '@/components/captcha'
+import { LoginFormTitle } from './components'
+import router from '@/router'
+import { useValidator } from '@/hooks/web/useValidator'
+
+defineOptions({ name: 'SocialLogin' })
+
+const { t } = useI18n()
+const { required } = useValidator()
+
+const appStore = useAppStore()
+const { getPrefixCls } = useDesign()
+const prefixCls = getPrefixCls('login')
+const iconHouse = useIcon({ icon: 'ep:house' })
+const iconAvatar = useIcon({ icon: 'ep:avatar' })
+const iconLock = useIcon({ icon: 'ep:lock' })
+const formLogin = ref<any>()
+const { validForm } = useFormValid(formLogin)
+const { getLoginState } = useLoginState()
+const { push } = useRouter()
+const loginLoading = ref(false)
+const verify = ref()
+const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
+
+const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
+
+const LoginRules = {
+  tenantName: [required()],
+  username: [required()],
+  password: [required()]
+}
+const loginData = reactive({
+  isShowPassword: false,
+  captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE !== 'false',
+  tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE !== 'false',
+  loginForm: {
+    tenantName: '芋道源码',
+    username: 'admin',
+    password: 'admin123',
+    captchaVerification: '',
+    rememberMe: false
+  }
+})
+
+// 登录进行中的同步锁：Enter 与点击、验证码 success 重复回调只触发一次登录；
+// 不复用 loginLoading，避免其它流程未复位 loginLoading 时阻塞账号登录
+let loginPending = false
+/** 获取验证码 */
+async function getCode() {
+  if (loginPending) {
+    return
+  }
+  // 情况一，未开启：则直接登录
+  if (!loginData.captchaEnable) {
+    await handleLogin({})
+  } else {
+    // 情况二，已开启：则展示验证码；只有完成验证码的情况，才进行登录
+    // 弹出验证码
+    verify.value.show()
+  }
+}
+
+/** 获取租户ID */
+async function getTenantId() {
+  if (loginData.tenantEnable) {
+    const res = await getTenantIdByName(loginData.loginForm.tenantName)
+    authUtil.setTenantId(res)
+  }
+}
+
+/** 记住我 */
+function getCookie() {
+  const loginForm = authUtil.getLoginForm()
+  if (loginForm) {
+    loginData.loginForm = {
+      ...loginData.loginForm,
+      username: loginForm.username ? loginForm.username : loginData.loginForm.username,
+      rememberMe: loginForm.rememberMe ? true : false,
+      tenantName: loginForm.tenantName ? loginForm.tenantName : loginData.loginForm.tenantName
+    }
+  }
+}
+
+/** 取消记住我时，立即清除已缓存的登录信息 */
+watch(
+  () => loginData.loginForm.rememberMe,
+  (rememberMe) => {
+    if (!rememberMe) {
+      authUtil.removeLoginForm()
+    }
+  }
+)
+const loading = ref() // ElLoading.service 返回的实例
+
+// 第三方登录回调的参数：读取后清理地址栏，避免 code 泄露或重复使用
+// type、redirect 由 LoginForm.vue 整体 encode 过一次，getQueryParam 会先 decode 再取值
+const socialType = getQueryParam('type')
+const socialRedirect = getQueryParam('redirect')
+const { code: socialCode, state: socialState } = getSocialCallback()
+clearSocialCallback(router.options.history)
+
+/** 尝试登录: 当账号已经绑定，socialLogin会直接获得token */
+async function tryLogin() {
+  try {
+    const res = await socialLogin(socialType, socialCode, socialState)
+    authUtil.setToken(res)
+
+    // redirect 可能带 query、hash，所以使用字符串跳转；只接受站内绝对路径
+    router.push(resolveLoginRedirect(socialRedirect))
+  } catch (err) {}
+}
+
+/** 登录 */
+async function handleLogin(params) {
+  if (loginPending) {
+    return
+  }
+  loginPending = true
+  loginLoading.value = true
+  try {
+    await getTenantId()
+    const data = await validForm()
+    if (!data) {
+      return
+    }
+
+    let redirect = socialRedirect
+
+    const loginDataLoginForm = { ...loginData.loginForm }
+    const res = await login({
+      // 账号密码登录
+      username: loginDataLoginForm.username,
+      password: loginDataLoginForm.password,
+      captchaVerification: params.captchaVerification,
+      // 社交登录
+      socialCode,
+      socialState,
+      socialType
+    })
+    if (!res) {
+      return
+    }
+    loading.value = ElLoading.service({
+      lock: true,
+      text: '正在加载系统中...',
+      background: 'rgba(0, 0, 0, 0.7)'
+    })
+    if (loginDataLoginForm.rememberMe) {
+      authUtil.setLoginForm(loginDataLoginForm)
+    } else {
+      authUtil.removeLoginForm()
+    }
+    authUtil.setToken(res)
+    if (!redirect) {
+      redirect = '/'
+    }
+    // 判断是否为SSO登录
+    if (redirect.indexOf('sso') !== -1) {
+      window.location.href = window.location.href.replace('/login?redirect=', '')
+    } else {
+      // 与账号登录一致：整串交给路由解析，原样保留 query、hash；只接受站内绝对路径
+      push(resolveLoginRedirect(redirect))
+    }
+  } finally {
+    loginPending = false
+    loginLoading.value = false
+    // 校验失败、接口无返回或异常时，尚未创建 loading 实例
+    loading.value?.close()
+    loading.value = undefined
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
+  if (!socialType || !socialCode || !socialState) {
+    router.replace({ path: '/login', query: socialRedirect ? { redirect: socialRedirect } : {} })
+    return
+  }
+  getCookie()
+  tryLogin()
+})
+</script>
+
 <template>
   <div
     :class="prefixCls"
@@ -152,208 +358,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { getQueryParam, kebabToCamelCase } from '@/utils'
-import { clearSocialCallback, getSocialCallback } from '@/utils/social'
-
-import { ElLoading } from 'element-plus'
-// 仅本页使用 animate.css 的进场动画，局部引入，不再全局加载
-import 'animate.css'
-
-import { useDesign } from '@/hooks/web/useDesign'
-import { useAppStore } from '@/store/modules/app'
-import { useIcon } from '@/hooks/web/useIcon'
-
-import { getTenantIdByName, login, socialLogin } from '@/api/login'
-import * as authUtil from '@/utils/auth'
-import { ThemeSwitch } from '@/layout/components/theme-switch'
-import { LocaleDropdown } from '@/layout/components/locale-dropdown'
-import {
-  LoginStateEnum,
-  resolveLoginRedirect,
-  useFormValid,
-  useLoginState
-} from './components/useLogin'
-import { Verify } from '@/components/captcha'
-import { LoginFormTitle } from './components'
-import router from '@/router'
-import { useValidator } from '@/hooks/web/useValidator'
-
-defineOptions({ name: 'SocialLogin' })
-
-const { t } = useI18n()
-const { required } = useValidator()
-
-const appStore = useAppStore()
-const { getPrefixCls } = useDesign()
-const prefixCls = getPrefixCls('login')
-const iconHouse = useIcon({ icon: 'ep:house' })
-const iconAvatar = useIcon({ icon: 'ep:avatar' })
-const iconLock = useIcon({ icon: 'ep:lock' })
-const formLogin = ref<any>()
-const { validForm } = useFormValid(formLogin)
-const { getLoginState } = useLoginState()
-const { push } = useRouter()
-const loginLoading = ref(false)
-const verify = ref()
-const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
-
-const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
-
-const LoginRules = {
-  tenantName: [required()],
-  username: [required()],
-  password: [required()]
-}
-const loginData = reactive({
-  isShowPassword: false,
-  captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE !== 'false',
-  tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE !== 'false',
-  loginForm: {
-    tenantName: '芋道源码',
-    username: 'admin',
-    password: 'admin123',
-    captchaVerification: '',
-    rememberMe: false
-  }
-})
-
-// 登录进行中的同步锁：Enter 与点击、验证码 success 重复回调只触发一次登录；
-// 不复用 loginLoading，避免其它流程未复位 loginLoading 时阻塞账号登录
-let loginPending = false
-// 获取验证码
-const getCode = async () => {
-  if (loginPending) {
-    return
-  }
-  // 情况一，未开启：则直接登录
-  if (!loginData.captchaEnable) {
-    await handleLogin({})
-  } else {
-    // 情况二，已开启：则展示验证码；只有完成验证码的情况，才进行登录
-    // 弹出验证码
-    verify.value.show()
-  }
-}
-//获取租户ID
-const getTenantId = async () => {
-  if (loginData.tenantEnable) {
-    const res = await getTenantIdByName(loginData.loginForm.tenantName)
-    authUtil.setTenantId(res)
-  }
-}
-// 记住我
-const getCookie = () => {
-  const loginForm = authUtil.getLoginForm()
-  if (loginForm) {
-    loginData.loginForm = {
-      ...loginData.loginForm,
-      username: loginForm.username ? loginForm.username : loginData.loginForm.username,
-      rememberMe: loginForm.rememberMe ? true : false,
-      tenantName: loginForm.tenantName ? loginForm.tenantName : loginData.loginForm.tenantName
-    }
-  }
-}
-// 取消记住我时，立即清除已缓存的登录信息
-watch(
-  () => loginData.loginForm.rememberMe,
-  (rememberMe) => {
-    if (!rememberMe) {
-      authUtil.removeLoginForm()
-    }
-  }
-)
-const loading = ref() // ElLoading.service 返回的实例
-
-// 第三方登录回调的参数：读取后清理地址栏，避免 code 泄露或重复使用
-// type、redirect 由 LoginForm.vue 整体 encode 过一次，getQueryParam 会先 decode 再取值
-const socialType = getQueryParam('type')
-const socialRedirect = getQueryParam('redirect')
-const { code: socialCode, state: socialState } = getSocialCallback()
-clearSocialCallback(router.options.history)
-
-// 尝试登录: 当账号已经绑定，socialLogin会直接获得token
-const tryLogin = async () => {
-  try {
-    const res = await socialLogin(socialType, socialCode, socialState)
-    authUtil.setToken(res)
-
-    // redirect 可能带 query、hash，所以使用字符串跳转；只接受站内绝对路径
-    router.push(resolveLoginRedirect(socialRedirect))
-  } catch (err) {}
-}
-
-// 登录
-const handleLogin = async (params) => {
-  if (loginPending) {
-    return
-  }
-  loginPending = true
-  loginLoading.value = true
-  try {
-    await getTenantId()
-    const data = await validForm()
-    if (!data) {
-      return
-    }
-
-    let redirect = socialRedirect
-
-    const loginDataLoginForm = { ...loginData.loginForm }
-    const res = await login({
-      // 账号密码登录
-      username: loginDataLoginForm.username,
-      password: loginDataLoginForm.password,
-      captchaVerification: params.captchaVerification,
-      // 社交登录
-      socialCode,
-      socialState,
-      socialType
-    })
-    if (!res) {
-      return
-    }
-    loading.value = ElLoading.service({
-      lock: true,
-      text: '正在加载系统中...',
-      background: 'rgba(0, 0, 0, 0.7)'
-    })
-    if (loginDataLoginForm.rememberMe) {
-      authUtil.setLoginForm(loginDataLoginForm)
-    } else {
-      authUtil.removeLoginForm()
-    }
-    authUtil.setToken(res)
-    if (!redirect) {
-      redirect = '/'
-    }
-    // 判断是否为SSO登录
-    if (redirect.indexOf('sso') !== -1) {
-      window.location.href = window.location.href.replace('/login?redirect=', '')
-    } else {
-      // 与账号登录一致：整串交给路由解析，原样保留 query、hash；只接受站内绝对路径
-      push(resolveLoginRedirect(redirect))
-    }
-  } finally {
-    loginPending = false
-    loginLoading.value = false
-    // 校验失败、接口无返回或异常时，尚未创建 loading 实例
-    loading.value?.close()
-    loading.value = undefined
-  }
-}
-
-onMounted(() => {
-  // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
-  if (!socialType || !socialCode || !socialState) {
-    router.replace({ path: '/login', query: socialRedirect ? { redirect: socialRedirect } : {} })
-    return
-  }
-  getCookie()
-  tryLogin()
-})
-</script>
 
 <style lang="scss" scoped>
 $prefix-cls: #{$namespace}-login;

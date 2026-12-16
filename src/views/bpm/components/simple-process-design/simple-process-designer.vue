@@ -101,8 +101,8 @@ provide('processNodeTree', processNodeTree)
 const errorDialogVisible = ref(false)
 let errorNodes: SimpleFlowNode[] = []
 
-// 添加更新模型的方法
-const updateModel = () => {
+/** 添加更新模型的方法 */
+function updateModel() {
   if (!processNodeTree.value) {
     processNodeTree.value = {
       name: '发起人',
@@ -119,7 +119,7 @@ const updateModel = () => {
   }
 }
 
-const saveSimpleFlowModel = async (simpleModelNode: SimpleFlowNode) => {
+async function saveSimpleFlowModel(simpleModelNode: SimpleFlowNode) {
   if (!simpleModelNode) {
     return
   }
@@ -134,7 +134,7 @@ const saveSimpleFlowModel = async (simpleModelNode: SimpleFlowNode) => {
   }
 }
 
-// 校验节点设置。 暂时以 showText 为空 未节点错误配置
+/** 校验节点设置。 暂时以 showText 为空 未节点错误配置 */
 const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) => {
   if (node) {
     const { type, showText, conditionNodes } = node

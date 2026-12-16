@@ -8,12 +8,12 @@ defineProps<{ property: FloatingActionButtonProperty }>()
 
 // 是否展开
 const expanded = ref(false)
-// 处理展开/折叠
-const handleToggleFab = () => {
+/** 处理展开/折叠 */
+function handleToggleFab() {
   expanded.value = !expanded.value
 }
 
-const handleActive = () => {
+function handleActive() {
   expanded.value = false
 }
 </script>

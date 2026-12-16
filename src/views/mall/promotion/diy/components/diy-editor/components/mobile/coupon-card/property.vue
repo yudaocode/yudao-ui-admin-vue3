@@ -18,11 +18,12 @@ const formData = useVModel(props, 'modelValue', emit)
 
 const couponList = ref<CouponTemplateRespVO[]>([])
 const couponSelectDialog = ref()
-// 添加优惠券
-const handleAddCoupon = () => {
+/** 添加优惠券 */
+function handleAddCoupon() {
   couponSelectDialog.value.open()
 }
-const handleCouponSelect = () => {
+
+function handleCouponSelect() {
   formData.value.couponIds = couponList.value.map((coupon) => coupon.id)
 }
 

@@ -81,13 +81,13 @@ const sampleDraft = ref('{}')
 const fieldGroupsOpen = ref<string[]>(['dataSet', 'sample'])
 
 /** 打开样例弹窗 */
-const openSampleDialog = () => {
+function openSampleDialog() {
   sampleDraft.value = JSON.stringify(sample.value, null, 2)
   sampleDialogVisible.value = true
 }
 
 /** 应用样例 */
-const applySample = () => {
+function applySample() {
   try {
     sample.value = parsePrintSample(sampleDraft.value)
     sampleDialogVisible.value = false
@@ -128,7 +128,7 @@ const dataSetFields = computed(() =>
 )
 
 /** 加载可选的数据集 */
-const loadDataSetOptions = async () => {
+async function loadDataSetOptions() {
   try {
     dataSetOptions.value = (await getSimpleDataSetList()) || []
   } catch {
@@ -139,7 +139,7 @@ const loadDataSetOptions = async () => {
 /**
  * 加载数据集的字段与参数：已保存的关联按模板读取（停用的也能读到），新选择按编码读取；失败时为空，不影响保存
  */
-const loadDataSetMeta = async () => {
+async function loadDataSetMeta() {
   dataSetAbort.abort()
   dataSetAbort = new AbortController()
   const signal = dataSetAbort.signal
@@ -164,7 +164,7 @@ const loadDataSetMeta = async () => {
 }
 
 /** 数据集的显示名：可选列表里的为「名称（编码）」，不在列表里的为已停用或不可选 */
-const dataSetLabel = (code: string) => {
+function dataSetLabel(code: string) {
   const option = dataSetOptions.value.find((item) => item.code === code)
   if (option) return `${option.name}（${code}）`
   return code === unavailableSetCode.value ? `${code}（已停用或不可选，保存时保留关联）` : code
@@ -174,13 +174,13 @@ const dataSetVisible = ref(false)
 const dataSetDraft = ref('') // 弹窗里的选择：点「确定」才应用，取消不改当前关联
 
 /** 打开数据集管理：从当前关联开始选 */
-const openDataSetDialog = () => {
+function openDataSetDialog() {
   dataSetDraft.value = setCode.value
   dataSetVisible.value = true
 }
 
 /** 应用弹窗里的选择：有变化才标记未保存、重新加载字段，并展开数据集字段；画布里已绑定的字段保持不变 */
-const applyDataSet = () => {
+function applyDataSet() {
   dataSetVisible.value = false
   if (dataSetDraft.value === setCode.value) return
   setCode.value = dataSetDraft.value || ''
@@ -191,7 +191,7 @@ const applyDataSet = () => {
 }
 
 /** 打开试查：参数默认值为数据集的示例值 */
-const openTryDialog = () => {
+function openTryDialog() {
   tryParams.value = (dataSetMeta.value?.dataSetParams || []).map((param) => ({
     name: param.name,
     value: param.sampleValue ?? '',
@@ -209,7 +209,7 @@ const tryColumns = computed(() => {
 }) // 试查结果的列：前 20 行字段的并集
 
 /** 试查：已保存的关联按模板取数；未保存的新选择用数据集测试预览，沿用数据集的权限 */
-const handleTry = async () => {
+async function handleTry() {
   if (!setCode.value || tryLoading.value) return
   const values = Object.fromEntries(tryParams.value.map((param) => [param.name, param.value]))
   const signal = dataSetAbort.signal
@@ -309,7 +309,7 @@ const columnFieldOptions = computed(() => {
 }) // 表格列字段：选中表格绑定的明细数组的行内字段
 
 /** 字段转画布元素 */
-const fieldPayload = (field: { label: string; value: string }) => {
+function fieldPayload(field: { label: string; value: string }) {
   // 情况一：明细数组，生成表格，最多带 6 列
   const setFields = tableColumns(field.value)
   if (setFields) {
@@ -338,7 +338,7 @@ const fieldPayload = (field: { label: string; value: string }) => {
 }
 
 /** 点击字段与拖入画布使用同一份元素类型与属性 */
-const handleFieldAdd = (field: { label: string; value: string }) => {
+function handleFieldAdd(field: { label: string; value: string }) {
   const payload = fieldPayload(field)
   handleAdd(payload.type, payload.options)
 }
@@ -346,7 +346,7 @@ const handleFieldAdd = (field: { label: string; value: string }) => {
 // ========== 画布 ==========
 
 /** 同步面板属性与撤销、重做状态 */
-const refreshState = () => {
+function refreshState() {
   if (!designer) return
   panelOptions.value = designer.getPanelOptions()
   history.value = designer.historyState()
@@ -356,19 +356,19 @@ const refreshState = () => {
 let editedWhileSaving = false
 
 /** 标记未保存 */
-const markDirty = () => {
+function markDirty() {
   if (saving.value) editedWhileSaving = true
   dirty.value = true
 }
 
 /** 画布变化 */
-const handleChange = () => {
+function handleChange() {
   markDirty()
   refreshState()
 }
 
 /** 加载模板 */
-const loadTemplate = async () => {
+async function loadTemplate() {
   // 校验设计权限：没有权限不取详情、不加载画布
   if (!checkPermi([DESIGN_PERMISSION])) {
     errorMessage.value = '没有打印模板设计权限，不能打开设计器'
@@ -415,36 +415,42 @@ const loadTemplate = async () => {
 
 /** 属性面板的修改转交画布 */
 const handleOption = (key: string, value: any) => designer?.setOption(key, value)
+
 const handleGeometry = (patch: { left?: number; top?: number; width?: number; height?: number }) =>
   designer?.setGeometry(patch)
+
 const handleColumns = (columns: any[][]) => designer?.setColumns(columns)
+
 const handlePanel = (patch: Record<string, any>) => designer?.setPanelOptions(patch)
+
 const handleDelete = () => designer?.deleteSelected()
 
 /** 添加元素 */
-const handleAdd = (type: DesignElementType, options?: Record<string, any>) => {
+function handleAdd(type: DesignElementType, options?: Record<string, any>) {
   if (!ready.value) return
   designer?.addElement(type, options)
 }
 
 /** 拖拽开始：写入元素类型与属性，由画布 drop 时读取 */
-const handleDragStart = (
+function handleDragStart(
   event: DragEvent,
   payload: { type: string; options?: Record<string, any> }
-) => {
+) {
   event.dataTransfer?.setData('application/x-aj-print-element', JSON.stringify(payload))
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy'
 }
 
 /** 撤销、重做与缩放 */
 const handleUndo = () => designer?.undo()
+
 const handleRedo = () => designer?.redo()
+
 const handleZoom = (value: number) => designer?.zoom(value)
 
 // ========== 导入导出、保存 ==========
 
 /** 导出模板 */
-const handleExport = () => {
+function handleExport() {
   if (!designer || !template.value) return
   try {
     downloadPrintFile(designer.getContent(), {
@@ -457,7 +463,7 @@ const handleExport = () => {
 }
 
 /** 导入模板 */
-const handleImport = async (event: Event) => {
+async function handleImport(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
@@ -477,7 +483,7 @@ const handleImport = async (event: Event) => {
 }
 
 /** 保存模板 */
-const handleSave = async () => {
+async function handleSave() {
   // 保存中不再进入：按钮 loading 与 Ctrl+S 共用
   if (saving.value || !ready.value || !designer || !template.value) return
   // 取开始保存时的画布快照
@@ -517,7 +523,7 @@ const handleSave = async () => {
 }
 
 /** 预览已保存版本 */
-const openPreview = () => {
+function openPreview() {
   if (!template.value) return
   if (dirty.value) message.warning('预览的是已保存的版本，当前修改尚未保存')
   const target = router.resolve({
@@ -528,7 +534,7 @@ const openPreview = () => {
 }
 
 /** 快捷键 Ctrl / Cmd + S 保存 */
-const handleKeydown = (event: KeyboardEvent) => {
+function handleKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
     event.preventDefault()
     handleSave()
@@ -536,7 +542,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 /** 有未保存修改时，关闭或刷新页面前提示 */
-const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+function handleBeforeUnload(event: BeforeUnloadEvent) {
   if (!dirty.value) return
   event.preventDefault()
   event.returnValue = ''

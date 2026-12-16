@@ -89,6 +89,7 @@ function confirmLeaveCanvas(): Promise<boolean> {
   }
   return leaving
 }
+
 async function handleCanvasToggle() {
   if (!(await confirmLeaveCanvas())) {
     return
@@ -119,25 +120,6 @@ async function close() {
     leaveConfirmed = false
   }
 }
-
-/** 应用内跳转到其它页面前：画布有未保存的修改时，开启自动保存先保存，否则确认 */
-onBeforeRouteLeave(async () => {
-  if (leaveConfirmed) {
-    return true
-  }
-  return await confirmLeaveCanvas()
-})
-
-/**
- * 同一路由切到其它项目（例如点击另一个项目的标签页）、去掉 canvas 参数、后退等：页面按完整地址重建，同样离开了画布，需要确认。
- * 「返回分步」自身的 replace 在关闭画布后进行，此时不再确认
- */
-onBeforeRouteUpdate(async (to, from) => {
-  if (to.fullPath === from.fullPath) {
-    return true
-  }
-  return await confirmLeaveCanvas()
-})
 
 /** 从空白画布开始：只填写名称，创建草稿项目（不调用模型），进入该项目的画布；取消时不创建 */
 async function handleCreateCanvas() {
@@ -181,6 +163,7 @@ function stopPolling() {
     timer = undefined
   }
 }
+
 watch(running, (value) => {
   stopPolling()
   if (value) {
@@ -188,6 +171,25 @@ watch(running, (value) => {
       detail.value = await getDramaProjectDetailMy(projectId!)
     }, POLL_INTERVAL)
   }
+})
+
+/** 应用内跳转到其它页面前：画布有未保存的修改时，开启自动保存先保存，否则确认 */
+onBeforeRouteLeave(async () => {
+  if (leaveConfirmed) {
+    return true
+  }
+  return await confirmLeaveCanvas()
+})
+
+/**
+ * 同一路由切到其它项目（例如点击另一个项目的标签页）、去掉 canvas 参数、后退等：页面按完整地址重建，同样离开了画布，需要确认。
+ * 「返回分步」自身的 replace 在关闭画布后进行，此时不再确认
+ */
+onBeforeRouteUpdate(async (to, from) => {
+  if (to.fullPath === from.fullPath) {
+    return true
+  }
+  return await confirmLeaveCanvas()
 })
 
 /** 初始化 */

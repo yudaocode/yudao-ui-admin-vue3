@@ -51,8 +51,8 @@ const props = defineProps({
   previewUrl: { type: String, default: '' }
 })
 
-// 兼容历史装修数据：旧版只有 alwaysShow，新增 showType 后统一转成枚举并继续输出 alwaysShow。
-const normalizeNavigationBarProperty = (property: NavigationBarProperty) => {
+/** 兼容历史装修数据：旧版只有 alwaysShow，新增 showType 后统一转成枚举并继续输出 alwaysShow */
+function normalizeNavigationBarProperty(property: NavigationBarProperty) {
   const navigationBarProperty = cloneDeep(property)
   if (!isNavigationBarShowType(navigationBarProperty.showType)) {
     navigationBarProperty.showType = isNavigationBarAlwaysShow(navigationBarProperty)
@@ -63,8 +63,10 @@ const normalizeNavigationBarProperty = (property: NavigationBarProperty) => {
   return navigationBarProperty
 }
 
-// 监听传入的页面配置
-// 解析出 pageConfigComponent 页面整体的配置，navigationBarComponent、pageComponents、tabBarComponent 页面上、中、下的配置
+/**
+ * 监听传入的页面配置
+ * 解析出 pageConfigComponent 页面整体的配置，navigationBarComponent、pageComponents、tabBarComponent 页面上、中、下的配置
+ */
 watch(
   () => props.modelValue,
   () => {
@@ -110,13 +112,14 @@ watch(
   { deep: true }
 )
 
-// 保存
-const handleSave = () => {
+/** 保存 */
+function handleSave() {
   // 发送保存通知
   emits('save')
 }
-// 监听配置修改
-const pageConfigChange = () => {
+
+/** 监听配置修改 */
+function pageConfigChange() {
   const pageConfig = {
     page: pageConfigComponent.value.property,
     navigationBar: navigationBarComponent.value.property,
@@ -133,6 +136,7 @@ const pageConfigChange = () => {
   const modelValue = isString(props.modelValue) ? JSON.stringify(pageConfig) : pageConfig
   emits('update:modelValue', modelValue)
 }
+
 watch(
   () => [
     pageConfigComponent.value.property,
@@ -145,8 +149,9 @@ watch(
   },
   { deep: true }
 )
-// 处理页面选中：显示属性表单
-const handlePageSelected = (event: any) => {
+
+/** 处理页面选中：显示属性表单 */
+function handlePageSelected(event: any) {
   if (!props.showPageConfig) return
 
   // 配置了样式 page-prop-area 的元素，才显示页面设置
@@ -161,23 +166,23 @@ const handlePageSelected = (event: any) => {
  * @param component 组件
  * @param index 组件的索引
  */
-const handleComponentSelected = (component: DiyComponent<any>, index: number = -1) => {
+function handleComponentSelected(component: DiyComponent<any>, index: number = -1) {
   selectedComponent.value = component
   selectedComponentIndex.value = index
 }
 
-// 选中顶部导航栏
-const handleNavigationBarSelected = () => {
+/** 选中顶部导航栏 */
+function handleNavigationBarSelected() {
   handleComponentSelected(unref(navigationBarComponent))
 }
 
-// 选中底部导航菜单
-const handleTabBarSelected = () => {
+/** 选中底部导航菜单 */
+function handleTabBarSelected() {
   handleComponentSelected(unref(tabBarComponent))
 }
 
-// 组件变动（拖拽）
-const handleComponentChange = (dragEvent: any) => {
+/** 组件变动（拖拽） */
+function handleComponentChange(dragEvent: any) {
   // 新增，即从组件库拖拽添加组件
   if (dragEvent.added) {
     const { element, newIndex } = dragEvent.added
@@ -190,8 +195,8 @@ const handleComponentChange = (dragEvent: any) => {
   }
 }
 
-// 交换组件
-const swapComponent = (oldIndex: number, newIndex: number) => {
+/** 交换组件 */
+function swapComponent(oldIndex: number, newIndex: number) {
   ;[pageComponents.value[oldIndex], pageComponents.value[newIndex]] = [
     pageComponents.value[newIndex],
     pageComponents.value[oldIndex]
@@ -201,7 +206,7 @@ const swapComponent = (oldIndex: number, newIndex: number) => {
 }
 
 /** 移动组件（上移、下移） */
-const handleMoveComponent = (index: number, direction: number) => {
+function handleMoveComponent(index: number, direction: number) {
   const newIndex = index + direction
   if (newIndex < 0 || newIndex >= pageComponents.value.length) return
 
@@ -209,7 +214,7 @@ const handleMoveComponent = (index: number, direction: number) => {
 }
 
 /** 复制组件 */
-const handleCopyComponent = (index: number) => {
+function handleCopyComponent(index: number) {
   const component = cloneDeep(pageComponents.value[index])
   component.uid = new Date().getTime()
   pageComponents.value.splice(index + 1, 0, component)
@@ -219,7 +224,7 @@ const handleCopyComponent = (index: number) => {
  * 删除组件
  * @param index 当前组件index
  */
-const handleDeleteComponent = (index: number) => {
+function handleDeleteComponent(index: number) {
   // 删除组件
   pageComponents.value.splice(index, 1)
   if (index < pageComponents.value.length) {
@@ -244,18 +249,18 @@ const emits = defineEmits<{
 }>()
 
 /** 重置：由装修页面负责重新加载 */
-const handleReset = () => {
+function handleReset() {
   emits('reset')
 }
 
 // 预览
 const previewDialogVisible = ref(false)
-const handlePreview = () => {
+function handlePreview() {
   previewDialogVisible.value = true
 }
 
-// 设置默认选中的组件
-const setDefaultSelectedComponent = () => {
+/** 设置默认选中的组件 */
+function setDefaultSelectedComponent() {
   if (props.showPageConfig) {
     selectedComponent.value = unref(pageConfigComponent)
   } else if (props.showNavigationBar) {
@@ -270,6 +275,7 @@ watch(
   () => setDefaultSelectedComponent()
 )
 
+/** 初始化 */
 onMounted(setDefaultSelectedComponent)
 </script>
 

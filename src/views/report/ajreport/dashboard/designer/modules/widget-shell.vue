@@ -41,6 +41,7 @@ const widgetsTop = computed(() => props.value!.position.top)
 const widgetDisabled = computed(() => props.value!.position.disabled || false)
 
 // ========== 入场动画预览 ==========
+
 // 设计器不在打开、拖动、缩放时播放；入场配置（类型、时长、延迟、循环）变化时播放一遍，循环也只播一遍
 const entranceConfig = computed(() => getEntranceConfig(props.value?.setup))
 const entrancePlaying = ref(false)
@@ -71,26 +72,26 @@ watch(
   }
 )
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  if (entranceTimer) clearTimeout(entranceTimer)
-})
-
 /** 激活 / 取消激活选中框（设计器点选、框选、对齐、复制时调用） */
-const setActive = (val: boolean) => {
+function setActive(val: boolean) {
   draggable.value!.setActive(val)
 }
 
 /** 拖动、缩放、方向键微调结束：把新位置交给设计器，并保持激活 */
-const handleBlur = ({ index, left, top, width, height }: DraggablePayload) => {
+function handleBlur({ index, left, top, width, height }: DraggablePayload) {
   emit('onActivated', { index, left, top, width, height })
   setActive(true)
 }
 
 /** 选中后可直接用方向键微调（复制后定位到新组件时调用） */
-const focusKeyboard = () => {
+function focusKeyboard() {
   draggable.value!.focusKeyboard()
 }
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  if (entranceTimer) clearTimeout(entranceTimer)
+})
 
 /** 设计器经模板引用读取：value（位置、widgetId）、setActive、focusKeyboard；$el 仍是根节点（DraggableResizable 的根 div） */
 defineExpose({ value: toRef(props, 'value'), setActive, focusKeyboard })

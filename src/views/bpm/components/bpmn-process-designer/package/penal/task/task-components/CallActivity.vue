@@ -1,3 +1,155 @@
+<script lang="ts" setup>
+import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
+
+defineOptions({ name: 'CallActivity' })
+const props = defineProps({
+  id: String,
+  type: String
+})
+const prefix = inject('prefix')
+const message = useMessage()
+
+const formData = ref({
+  processInstanceName: '',
+  calledElement: '',
+  inheritVariables: false,
+  businessKey: '',
+  inheritBusinessKey: false,
+  calledElementType: 'key'
+})
+const inVariableList = ref()
+const outVariableList = ref()
+const variableType = ref()
+const editingVariableIndex = ref(-1)
+const variableDialogVisible = ref(false)
+const varialbeFormData = ref({
+  source: '',
+  target: ''
+})
+
+const bpmnInstances = () => (window as any)?.bpmnInstances
+const bpmnElement = ref()
+const otherExtensionList = ref()
+
+function initCallActivity() {
+  bpmnElement.value = bpmnInstances().bpmnElement
+  console.log(bpmnElement.value.businessObject, 'callActivity')
+
+  // 初始化所有配置项
+  Object.keys(formData.value).forEach((key) => {
+    formData.value[key] = bpmnElement.value.businessObject[key] ?? formData.value[key]
+  })
+
+  otherExtensionList.value = [] // 其他扩展配置
+  inVariableList.value = []
+  outVariableList.value = []
+  // 初始化输入参数
+  bpmnElement.value.businessObject?.extensionElements?.values?.forEach((ex) => {
+    if (ex.$type === `${prefix}:In`) {
+      inVariableList.value.push(ex)
+    } else if (ex.$type === `${prefix}:Out`) {
+      outVariableList.value.push(ex)
+    } else {
+      otherExtensionList.value.push(ex)
+    }
+  })
+
+  // 默认添加
+  // bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
+  //   calledElementType: 'key'
+  // })
+}
+
+function updateCallActivityAttr(attr) {
+  bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
+    [attr]: formData.value[attr]
+  })
+}
+
+function openVariableForm(type, data, index) {
+  editingVariableIndex.value = index
+  variableType.value = type
+  varialbeFormData.value = index === -1 ? {} : { ...data }
+  variableDialogVisible.value = true
+}
+
+async function removeVariable(type, index) {
+  try {
+    await message.delConfirm()
+    if (type === 'in') {
+      inVariableList.value.splice(index, 1)
+    }
+    if (type === 'out') {
+      outVariableList.value.splice(index, 1)
+    }
+    updateElementExtensions()
+  } catch {}
+}
+
+function saveVariable() {
+  if (editingVariableIndex.value === -1) {
+    if (variableType.value === 'in') {
+      inVariableList.value.push(
+        bpmnInstances().moddle.create(`${prefix}:In`, { ...varialbeFormData.value })
+      )
+    }
+    if (variableType.value === 'out') {
+      outVariableList.value.push(
+        bpmnInstances().moddle.create(`${prefix}:Out`, { ...varialbeFormData.value })
+      )
+    }
+    updateElementExtensions()
+  } else {
+    if (variableType.value === 'in') {
+      inVariableList.value[editingVariableIndex.value].source = varialbeFormData.value.source
+      inVariableList.value[editingVariableIndex.value].target = varialbeFormData.value.target
+    }
+    if (variableType.value === 'out') {
+      outVariableList.value[editingVariableIndex.value].source = varialbeFormData.value.source
+      outVariableList.value[editingVariableIndex.value].target = varialbeFormData.value.target
+    }
+  }
+  variableDialogVisible.value = false
+}
+
+function updateElementExtensions() {
+  const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
+    values: [...inVariableList.value, ...outVariableList.value, ...otherExtensionList.value]
+  })
+  bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
+    extensionElements: extensions
+  })
+}
+
+watch(
+  () => props.id,
+  (val) => {
+    val &&
+      val.length &&
+      nextTick(() => {
+        initCallActivity()
+      })
+  },
+  { immediate: true }
+)
+
+/**
+ * 加载已部署的流程，按流程标识去重
+ *
+ * 原因：simple-list 返回所有激活的流程定义，同一流程标识会有多个部署版本；而调用活动按流程标识调用，选项的 key、value 都是流程标识
+ */
+type ProcessDefinitionOption = { id: string; key: string; name: string }
+const processDefinitionOptions = ref<ProcessDefinitionOption[]>([])
+
+/** 初始化 */
+onMounted(async () => {
+  const list: ProcessDefinitionOption[] = await getSimpleProcessDefinitionList()
+  processDefinitionOptions.value = [
+    ...new Map((list || []).map((item) => [item.key, item])).values()
+  ]
+})
+</script>
+
 <template>
   <div>
     <el-form label-width="100px">
@@ -152,155 +304,5 @@
     </el-dialog>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { getSimpleProcessDefinitionList } from '@/api/bpm/definition'
-
-defineOptions({ name: 'CallActivity' })
-const props = defineProps({
-  id: String,
-  type: String
-})
-const prefix = inject('prefix')
-const message = useMessage()
-
-const formData = ref({
-  processInstanceName: '',
-  calledElement: '',
-  inheritVariables: false,
-  businessKey: '',
-  inheritBusinessKey: false,
-  calledElementType: 'key'
-})
-const inVariableList = ref()
-const outVariableList = ref()
-const variableType = ref()
-const editingVariableIndex = ref(-1)
-const variableDialogVisible = ref(false)
-const varialbeFormData = ref({
-  source: '',
-  target: ''
-})
-
-const bpmnInstances = () => (window as any)?.bpmnInstances
-const bpmnElement = ref()
-const otherExtensionList = ref()
-
-const initCallActivity = () => {
-  bpmnElement.value = bpmnInstances().bpmnElement
-  console.log(bpmnElement.value.businessObject, 'callActivity')
-
-  // 初始化所有配置项
-  Object.keys(formData.value).forEach((key) => {
-    formData.value[key] = bpmnElement.value.businessObject[key] ?? formData.value[key]
-  })
-
-  otherExtensionList.value = [] // 其他扩展配置
-  inVariableList.value = []
-  outVariableList.value = []
-  // 初始化输入参数
-  bpmnElement.value.businessObject?.extensionElements?.values?.forEach((ex) => {
-    if (ex.$type === `${prefix}:In`) {
-      inVariableList.value.push(ex)
-    } else if (ex.$type === `${prefix}:Out`) {
-      outVariableList.value.push(ex)
-    } else {
-      otherExtensionList.value.push(ex)
-    }
-  })
-
-  // 默认添加
-  // bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
-  //   calledElementType: 'key'
-  // })
-}
-
-const updateCallActivityAttr = (attr) => {
-  bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
-    [attr]: formData.value[attr]
-  })
-}
-
-const openVariableForm = (type, data, index) => {
-  editingVariableIndex.value = index
-  variableType.value = type
-  varialbeFormData.value = index === -1 ? {} : { ...data }
-  variableDialogVisible.value = true
-}
-
-const removeVariable = async (type, index) => {
-  try {
-    await message.delConfirm()
-    if (type === 'in') {
-      inVariableList.value.splice(index, 1)
-    }
-    if (type === 'out') {
-      outVariableList.value.splice(index, 1)
-    }
-    updateElementExtensions()
-  } catch {}
-}
-
-const saveVariable = () => {
-  if (editingVariableIndex.value === -1) {
-    if (variableType.value === 'in') {
-      inVariableList.value.push(
-        bpmnInstances().moddle.create(`${prefix}:In`, { ...varialbeFormData.value })
-      )
-    }
-    if (variableType.value === 'out') {
-      outVariableList.value.push(
-        bpmnInstances().moddle.create(`${prefix}:Out`, { ...varialbeFormData.value })
-      )
-    }
-    updateElementExtensions()
-  } else {
-    if (variableType.value === 'in') {
-      inVariableList.value[editingVariableIndex.value].source = varialbeFormData.value.source
-      inVariableList.value[editingVariableIndex.value].target = varialbeFormData.value.target
-    }
-    if (variableType.value === 'out') {
-      outVariableList.value[editingVariableIndex.value].source = varialbeFormData.value.source
-      outVariableList.value[editingVariableIndex.value].target = varialbeFormData.value.target
-    }
-  }
-  variableDialogVisible.value = false
-}
-
-const updateElementExtensions = () => {
-  const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
-    values: [...inVariableList.value, ...outVariableList.value, ...otherExtensionList.value]
-  })
-  bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
-    extensionElements: extensions
-  })
-}
-
-watch(
-  () => props.id,
-  (val) => {
-    val &&
-      val.length &&
-      nextTick(() => {
-        initCallActivity()
-      })
-  },
-  { immediate: true }
-)
-
-/**
- * 加载已部署的流程，按流程标识去重
- *
- * 原因：simple-list 返回所有激活的流程定义，同一流程标识会有多个部署版本；而调用活动按流程标识调用，选项的 key、value 都是流程标识
- */
-type ProcessDefinitionOption = { id: string; key: string; name: string }
-const processDefinitionOptions = ref<ProcessDefinitionOption[]>([])
-onMounted(async () => {
-  const list: ProcessDefinitionOption[] = await getSimpleProcessDefinitionList()
-  processDefinitionOptions.value = [
-    ...new Map((list || []).map((item) => [item.key, item])).values()
-  ]
-})
-</script>
 
 <style lang="scss" scoped></style>

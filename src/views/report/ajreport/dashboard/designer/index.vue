@@ -118,10 +118,7 @@ const currentScale = computed(() =>
     : sizeRange[currentSizeRangeIndex.value] / 100
 )
 
-/** 拖动组件的步长：缩放后鼠标移动 1px 对应的画布像素 */
-const step = computed(() => {
-  return 1 / currentScale.value
-})
+const step = computed(() => 1 / currentScale.value) // 拖动组件的步长：缩放后鼠标移动 1px 对应的画布像素
 
 /** 初始的缩放百分比 和 下标 */
 const defaultSize = computed(() => {
@@ -147,7 +144,7 @@ const defaultSize = computed(() => {
  *
  * @param num 0 缩小 1 放大 2 默认比例；档位见 sizeRange
  */
-const setSize = (num: number) => {
+function setSize(num: number) {
   switch (num) {
     case 0:
       if (currentSizeRangeIndex.value !== 0) currentSizeRangeIndex.value -= 1
@@ -165,7 +162,7 @@ const setSize = (num: number) => {
 }
 
 /** 初始化 修正插件样式：按大屏尺寸重写标尺刻度 */
-const initVueRulerTool = () => {
+function initVueRulerTool() {
   if (!rulerToolRef.value) return
   const vueRulerToolDom = rulerToolRef.value.$el // 操作面板 标尺组件（modules/ruler-tool.vue）
   const contentDom = vueRulerToolDom.querySelector('.vue-ruler-content')
@@ -191,14 +188,14 @@ const initVueRulerTool = () => {
 }
 
 /** 屏幕坐标（clientX、clientY）换算成画布坐标：减去画布左上角，再除以当前缩放比例。拖入组件和框选共用 */
-const getWorkbenchPoint = (clientX: number, clientY: number) => {
+function getWorkbenchPoint(clientX: number, clientY: number) {
   const workbench = document.getElementById('workbench')
   const { top, left } = workbench ? workbench.getBoundingClientRect() : { top: 0, left: 0 }
   return { x: (clientX - left) / currentScale.value, y: (clientY - top) / currentScale.value }
 }
 
 /** 延时执行，并记录定时器以便卸载时清理 */
-const delayRun = (fn: () => void, ms: number) => {
+function delayRun(fn: () => void, ms: number) {
   const id = setTimeout(() => {
     timers = timers.filter((t) => t !== id)
     fn()
@@ -288,17 +285,17 @@ const { getData, saveData, viewScreen, exportDashboard, handleUpload } = usePers
 // ========== 操作历史与快捷键 ==========
 
 /** 刷新操作历史面板的列表（撤销栈每次记录后、打开面板时） */
-const refreshHistory = () => {
+function refreshHistory() {
   historyItems.value = revoke.list()
 }
 
 /** 操作历史：跳到某一步；换上快照后的记录（widgets 监听）完成后再刷新列表 */
-const handleHistoryJump = (index: number) => {
+function handleHistoryJump(index: number) {
   jumpHistory(index)
 }
 
 /** 取消选中：清掉选中框，右侧面板回到大屏设置 */
-const clearSelection = () => {
+function clearSelection() {
   selectedWidgets.value = []
   boxSelectFlag.value = false
   visibleContentMenu.value = false
@@ -309,7 +306,7 @@ const clearSelection = () => {
 const message = useMessage()
 
 /** 执行快捷键动作（清单见 utils/shortcuts.ts）；作用于选中的组件，没有选中时复制、删除、锁定不做任何事 */
-const runShortcut = async (action: ShortcutAction) => {
+async function runShortcut(action: ShortcutAction) {
   switch (action) {
     case 'save': {
       // 右侧面板里正在编辑的输入框先失焦，按原有的失焦提交写回组件，再保存
@@ -363,7 +360,7 @@ const { spaceHeld, panning } = useShortcuts({
 // ========== 图层栏 ==========
 
 /** 按画布组件生成图层栏 */
-const getLayerData = (val) => {
+function getLayerData(val) {
   const layerWidgetArr: any[] = []
   for (let i = 0; i < val.length; i++) {
     const obj: any = { key: 'item' + i } // 图层拖拽列表的 item-key
@@ -387,10 +384,8 @@ const getLayerData = (val) => {
 }
 
 /** 返回每个组件的动态数据集参数配置情况 */
-const handlerdynamicDataParamsConfig = (val) => {
-  widgetParamsConfig.value = val.map((item) => {
-    return item.value.data
-  })
+function handlerdynamicDataParamsConfig(val) {
+  widgetParamsConfig.value = val.map((item) => item.value.data)
 }
 
 /**
@@ -398,7 +393,7 @@ const handlerdynamicDataParamsConfig = (val) => {
  * 这里阻止了默认行为，输入框不会自己失焦，要等面板换成新组件后才失焦提交，没提交的输入（如图片地址）会落到新组件上；
  * 先失焦则按原有的失焦提交同步写回当前组件。只处理配置面板里的焦点，画布上组件的焦点（方向键微调）不受影响
  */
-const handleWidgetMousedown = (event: MouseEvent, index: number) => {
+function handleWidgetMousedown(event: MouseEvent, index: number) {
   const active = document.activeElement
   if (active instanceof HTMLElement && optionsPanelRef.value?.contains(active)) {
     active.blur()
@@ -407,19 +402,19 @@ const handleWidgetMousedown = (event: MouseEvent, index: number) => {
 }
 
 /** 点击图层：选中对应的组件 */
-const layerClick = (event, index: number) => {
+function layerClick(event, index: number) {
   widgetIndex.value = index
   widgetsClick(event, index)
 }
 
 // ========== 从工具栏拖入 ==========
 
-const dragStart = (widgetCode: string) => {
+function dragStart(widgetCode: string) {
   dragWidgetCode = widgetCode
   currentWidgetTotal = widgets.value.length // 开始拖入时画布上的组件数
 }
 
-const dragEnd = () => {
+function dragEnd() {
   // 新增组件后右侧配置要同步更新，否则当前选中的组件没更新会导致配置错乱；
   // 拖到画布之外不会添加组件，所以要先判断是否真的新增了
   nextTick(() => {
@@ -439,14 +434,14 @@ const dragEnd = () => {
 }
 
 /** 画布上的拖动经过：工具栏的组件显示为可放下，其他来源（浏览器外的文件、链接、文字）显示为不可放下 */
-const dragOver = (evt: DragEvent) => {
+function dragOver(evt: DragEvent) {
   evt.preventDefault()
   evt.stopPropagation()
   evt.dataTransfer!.dropEffect = dragWidgetCode ? 'copy' : 'none'
 }
 
 /** 拖动一个组件放到工作区中去，在拖动结束时，放到工作区对应的坐标点上去 */
-const widgetOnDragged = (evt: DragEvent) => {
+function widgetOnDragged(evt: DragEvent) {
   // 阻止浏览器对放下内容的默认处理：拖入的链接、文件会被打开（如在新标签页打开链接）
   evt.preventDefault()
   const widgetType = dragWidgetCode
@@ -485,7 +480,7 @@ const widgetOnDragged = (evt: DragEvent) => {
   setOptionsOnClickWidget(widgets.value.length - 1)
 }
 
-const getWidgetConfigValue = (widgetJson) => {
+function getWidgetConfigValue(widgetJson) {
   setWidgetConfigValue(widgetJson.options.setup, widgetJson.value.setup)
   setWidgetConfigValue(widgetJson.options.position, widgetJson.value.position)
   setWidgetConfigValue(widgetJson.options.data, widgetJson.value.data)
@@ -493,7 +488,7 @@ const getWidgetConfigValue = (widgetJson) => {
 }
 
 /** 把配置项的默认值写进组件的值（含折叠分组里的配置项） */
-const setWidgetConfigValue = (config, configValue) => {
+function setWidgetConfigValue(config, configValue) {
   // 循环遍历前非空判断
   if (config) {
     config.forEach((item) => {
@@ -514,7 +509,7 @@ const setWidgetConfigValue = (config, configValue) => {
 // ========== 右侧配置面板 ==========
 
 /** 如果是点击大屏设计器中的底层，加载大屏底层属性 */
-const setOptionsOnClickScreen = () => {
+function setOptionsOnClickScreen() {
   if (selectedWidgets.value.length > 0 && boxSelectFlag.value) {
     // 框选结束后点击大屏底层，保留框选的选中，不切到大屏属性
     return
@@ -538,7 +533,7 @@ const currentDataPanelOwner = () => (screenCode == 'screen' ? '' : dataPanelOwne
  * @param index 组件下标（调用前已切到 widgetIndex）
  * @param previousOwner 切换前数据面板所属的组件，见 currentDataPanelOwner
  */
-const showWidgetOptions = (index: number, previousOwner: string) => {
+function showWidgetOptions(index: number, previousOwner: string) {
   const options = cloneDeep(widgets.value[index]['options'])
   if (previousOwner && previousOwner === dataPanelOwner.value) {
     options.data = widgetOptions.value.data
@@ -547,7 +542,7 @@ const showWidgetOptions = (index: number, previousOwner: string) => {
 }
 
 /** 如果是点击某个组件，获取该组件的配置项；拖动、缩放组件后传入的是新位置 */
-const setOptionsOnClickWidget = (obj) => {
+function setOptionsOnClickWidget(obj) {
   const previousOwner = currentDataPanelOwner()
   screenCode = ''
   if (typeof obj == 'number') {
@@ -574,7 +569,7 @@ const setOptionsOnClickWidget = (obj) => {
 }
 
 /** 把组件当前的位置写回它的坐标配置项（options.position），右侧「坐标」面板与之后的改值都以它为准 */
-const syncPositionOptions = (widget) => {
+function syncPositionOptions(widget) {
   const position = widget.value.position
   widget.options.position.forEach((el) => {
     if (el.name in position) {
@@ -588,7 +583,7 @@ const syncPositionOptions = (widget) => {
  * 否则再改宽度等坐标项时，面板里旧的左边距、上边距会把组件写回拖动前的位置。
  * 撤销记录：同步引起的 widgets 监听仍在拖动状态里、不记录；这里在刷新后单独记一条，不与前后的修改合并
  */
-const handleGroupDragEnd = (values: Record<string, any>[]) => {
+function handleGroupDragEnd(values: Record<string, any>[]) {
   widgets.value.forEach((widget) => {
     if (values.includes(widget.value)) {
       syncPositionOptions(widget)
@@ -604,7 +599,7 @@ const handleGroupDragEnd = (values: Record<string, any>[]) => {
 }
 
 /** 将当前选中的组件，右侧属性值更新 */
-const widgetValueChanged = (key: string, val) => {
+function widgetValueChanged(key: string, val) {
   if (screenCode == 'screen') {
     const newSetup: any[] = []
     dashboard.value = cloneDeep(val)
@@ -640,7 +635,7 @@ const widgetValueChanged = (key: string, val) => {
 }
 
 /** 把右侧表单的值同步回组件的配置项，下次打开面板时回显 */
-const setDefaultValue = (options, val) => {
+function setDefaultValue(options, val) {
   for (let i = 0; i < options.length; i++) {
     if (isPlainObject(options[i])) {
       for (const k in val) {
@@ -692,15 +687,20 @@ watch(
 )
 
 /** window 上的 mouseup：松开鼠标时去掉网格、吸附参考线 */
-const handleWindowMouseup = () => {
+function handleWindowMouseup() {
   grade.value = false
   clearSnapLines()
 }
 
 /** window 上的 resize（含浏览器缩放）：重新读取网页宽高，中间区和默认缩放比例随之更新 */
-const handleWindowResize = () => {
+function handleWindowResize() {
   bodyWidth.value = document.body.clientWidth
   middleHeight.value = document.body.clientHeight
+}
+
+// 没有设计权限时不取数
+if (hasDesignPermission) {
+  getData()
 }
 
 /** 初始化 */
@@ -727,11 +727,6 @@ onBeforeUnmount(() => {
   selection.rect.value = null
   resetLinkage()
 })
-
-// 没有设计权限时不取数
-if (hasDesignPermission) {
-  getData()
-}
 </script>
 
 <template>

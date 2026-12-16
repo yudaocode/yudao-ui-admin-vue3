@@ -24,6 +24,7 @@ const transStyle = computed(() =>
 )
 
 // ========== 图片地址：静态为「图片地址」配置；动态取数据集第一行映射字段的值 ==========
+
 const dynamicValue = ref<unknown>() // 动态数据取回的地址（原值）
 const dynamicFailed = ref(false) // 动态地址加载失败
 const isDynamicData = computed(() => optionsData.value.dataType === 'dynamicData')
@@ -34,7 +35,7 @@ const dynamicUrl = computed(() =>
 /** 显示的图片：动态地址可用时用它，否则退回「图片地址」配置的默认图（静态数据、旧大屏同原来） */
 const imageUrl = computed(() => dynamicUrl.value || transStyle.value.imageAdress)
 /** 动态地址加载失败：退回默认图；默认图本身失败时同原来，不处理 */
-const handleImageError = () => {
+function handleImageError() {
   if (dynamicUrl.value) {
     dynamicFailed.value = true
   }
@@ -50,7 +51,7 @@ const zoomable = computed(
 /** 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分 */
 const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片'))
 let closeViewer: (() => void) | undefined // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
-const handleZoom = () => {
+function handleZoom() {
   if (!zoomable.value) return
   closeViewer?.()
   closeViewer = createImageViewer({
@@ -59,9 +60,6 @@ const handleZoom = () => {
     zIndex: 9999
   })
 }
-
-/** 卸载 */
-onBeforeUnmount(() => closeViewer?.())
 
 /**
  * 作为大屏背景（setup.asBackground，默认关闭）：预览、匿名分享里铺满画布，z-index -1 垫在其他组件下面。
@@ -104,7 +102,7 @@ const imgStyle = computed(() => ({
 const linkageContextData: Record<string, any> = {}
 
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键）；没有选数据集时为 undefined，不取数 */
-const getDynamicData = () => {
+function getDynamicData() {
   const dynamicData = optionsData.value.dynamicData
   if (!dynamicData?.setCode) return undefined
   const contextData = { ...dynamicData.contextData }
@@ -120,7 +118,7 @@ const getDynamicData = () => {
 let latestRequest: object | undefined
 
 /** 取一次动态地址：返回时不是最近一次请求就丢弃 */
-const fetchData = (params: NonNullable<ReturnType<typeof getDynamicData>>) => {
+function fetchData(params: NonNullable<ReturnType<typeof getDynamicData>>) {
   const request = {}
   latestRequest = request
   queryEchartsData(params).then((res: any) => {
@@ -161,6 +159,9 @@ watch(
   () => setOptionsData(),
   { deep: true }
 )
+
+/** 卸载 */
+onBeforeUnmount(() => closeViewer?.())
 
 /** 初始化 */
 onMounted(() => {

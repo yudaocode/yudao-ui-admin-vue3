@@ -1,49 +1,3 @@
-<template>
-  <div class="markdown-editor overflow-hidden b-1px border-solid border-[var(--el-border-color)]">
-    <div
-      class="flex min-h-42px items-center justify-between px-8px py-4px b-b-1 border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-light)]"
-    >
-      <div class="flex items-center gap-2px">
-        <el-tooltip v-for="action in toolbarActions" :key="action.name" :content="action.name">
-          <el-button text class="!h-32px !w-32px !p-0" @click="insertSyntax(action)">
-            <Icon :icon="action.icon" />
-          </el-button>
-        </el-tooltip>
-      </div>
-      <el-radio-group v-model="mode" size="small">
-        <el-radio-button value="edit">编辑</el-radio-button>
-        <el-radio-button value="preview">预览</el-radio-button>
-      </el-radio-group>
-    </div>
-    <!-- 编辑模式 -->
-    <el-input
-      v-show="mode === 'edit'"
-      ref="inputRef"
-      :model-value="content"
-      type="textarea"
-      resize="none"
-      :placeholder="placeholder"
-      :input-style="{ height }"
-      @update:model-value="emit('update:modelValue', $event)"
-    />
-    <!-- 预览模式 -->
-    <el-scrollbar
-      v-show="mode === 'preview'"
-      :height="height"
-      class="box-border p-16px bg-[var(--el-bg-color)]"
-    >
-      <MarkdownView
-        v-if="content"
-        :content="content"
-        :html="html"
-        :linkify="linkify"
-        :breaks="breaks"
-      />
-      <el-empty v-else description="暂无可预览内容" :image-size="64" />
-    </el-scrollbar>
-  </div>
-</template>
-
 <script setup lang="ts">
 import type { InputInstance } from 'element-plus'
 import { MarkdownView } from '@/components/markdown-view'
@@ -106,7 +60,7 @@ const toolbarActions: ToolbarAction[] = [
   { name: '无序列表', icon: 'lucide:list', prefix: '- ', suffix: '', placeholder: '列表项' }
 ]
 
-// 在光标处插入快捷语法，有选中文本时包裹选中内容，否则填入占位文字
+/** 在光标处插入快捷语法，有选中文本时包裹选中内容，否则填入占位文字 */
 const insertSyntax = async (action: ToolbarAction) => {
   const textarea = inputRef.value?.textarea
   if (!textarea) return
@@ -124,6 +78,52 @@ const insertSyntax = async (action: ToolbarAction) => {
   )
 }
 </script>
+
+<template>
+  <div class="markdown-editor overflow-hidden b-1px border-solid border-[var(--el-border-color)]">
+    <div
+      class="flex min-h-42px items-center justify-between px-8px py-4px b-b-1 border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-light)]"
+    >
+      <div class="flex items-center gap-2px">
+        <el-tooltip v-for="action in toolbarActions" :key="action.name" :content="action.name">
+          <el-button text class="!h-32px !w-32px !p-0" @click="insertSyntax(action)">
+            <Icon :icon="action.icon" />
+          </el-button>
+        </el-tooltip>
+      </div>
+      <el-radio-group v-model="mode" size="small">
+        <el-radio-button value="edit">编辑</el-radio-button>
+        <el-radio-button value="preview">预览</el-radio-button>
+      </el-radio-group>
+    </div>
+    <!-- 编辑模式 -->
+    <el-input
+      v-show="mode === 'edit'"
+      ref="inputRef"
+      :model-value="content"
+      type="textarea"
+      resize="none"
+      :placeholder="placeholder"
+      :input-style="{ height }"
+      @update:model-value="emit('update:modelValue', $event)"
+    />
+    <!-- 预览模式 -->
+    <el-scrollbar
+      v-show="mode === 'preview'"
+      :height="height"
+      class="box-border p-16px bg-[var(--el-bg-color)]"
+    >
+      <MarkdownView
+        v-if="content"
+        :content="content"
+        :html="html"
+        :linkify="linkify"
+        :breaks="breaks"
+      />
+      <el-empty v-else description="暂无可预览内容" :image-size="64" />
+    </el-scrollbar>
+  </div>
+</template>
 
 <style scoped lang="scss">
 /* 覆盖 element-plus textarea 内部样式，unocss 无法作用于深层节点 */

@@ -14,8 +14,8 @@ const formData = useVModel(props, 'modelValue', emit)
 // 将数据库的值更新到右侧属性栏
 component.property.items = formData.value.items
 
-// 要的主题
-const handleThemeChange = () => {
+/** 要的主题 */
+function handleThemeChange() {
   const theme = THEME_LIST.find((theme) => theme.id === formData.value.theme)
   if (theme?.color) {
     formData.value.style.activeColor = theme.color

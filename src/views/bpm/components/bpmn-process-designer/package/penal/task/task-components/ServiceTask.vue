@@ -1,3 +1,301 @@
+<script lang="ts" setup>
+import { Edit } from '@element-plus/icons-vue'
+import { updateElementExtensions } from '@/views/bpm/components/bpmn-process-designer/package/utils'
+import HttpHeaderEditor from './HttpHeaderEditor.vue'
+
+defineOptions({ name: 'ServiceTask' })
+const props = defineProps({
+  id: String,
+  type: String
+})
+
+const prefix = (inject('prefix', 'flowable') || 'flowable') as string
+const flowableTypeKey = `${prefix}:type`
+const flowableFieldType = `${prefix}:Field`
+
+const HTTP_FIELD_NAMES = [
+  'requestMethod',
+  'requestUrl',
+  'requestHeaders',
+  'disallowRedirects',
+  'ignoreException',
+  'saveResponseParameters',
+  'resultVariablePrefix',
+  'saveResponseParametersTransient',
+  'saveResponseVariableAsJson'
+]
+const HTTP_BOOLEAN_FIELDS = new Set([
+  'disallowRedirects',
+  'ignoreException',
+  'saveResponseParameters',
+  'saveResponseParametersTransient',
+  'saveResponseVariableAsJson'
+])
+
+const DEFAULT_TASK_FORM = {
+  executeType: '',
+  class: '',
+  expression: '',
+  delegateExpression: ''
+}
+
+const DEFAULT_HTTP_FORM = {
+  requestMethod: 'GET',
+  requestUrl: '',
+  requestHeaders: 'Content-Type: application/json',
+  resultVariablePrefix: '',
+  disallowRedirects: false,
+  ignoreException: false,
+  saveResponseParameters: false,
+  saveResponseParametersTransient: false,
+  saveResponseVariableAsJson: false
+}
+
+const serviceTaskForm = ref({ ...DEFAULT_TASK_FORM })
+const httpTaskForm = ref({ ...DEFAULT_HTTP_FORM })
+const bpmnElement = ref()
+const httpInitializing = ref(false)
+const showHeaderEditor = ref(false)
+
+const bpmnInstances = () => (window as any)?.bpmnInstances
+
+// 判断字符串是否包含表达式
+function isExpression(value: string): boolean {
+  if (!value) return false
+  // 检测 ${...} 或 #{...} 格式的表达式
+  return /\${[^}]+}/.test(value) || /#{[^}]+}/.test(value)
+}
+
+function collectHttpExtensionInfo() {
+  const businessObject = bpmnElement.value?.businessObject
+  const extensionElements = businessObject?.extensionElements
+  const httpFields = new Map<string, string>()
+  const httpFieldTypes = new Map<string, 'string' | 'expression'>()
+  const otherExtensions: any[] = []
+
+  extensionElements?.values?.forEach((item: any) => {
+    if (item?.$type === flowableFieldType && HTTP_FIELD_NAMES.includes(item.name)) {
+      const value = item.string ?? item.stringValue ?? item.expression ?? ''
+      const fieldType = item.expression ? 'expression' : 'string'
+      httpFields.set(item.name, value)
+      httpFieldTypes.set(item.name, fieldType)
+    } else {
+      otherExtensions.push(item)
+    }
+  })
+
+  return { httpFields, httpFieldTypes, otherExtensions }
+}
+
+function resetHttpDefaults() {
+  httpInitializing.value = true
+  httpTaskForm.value = { ...DEFAULT_HTTP_FORM }
+  nextTick(() => {
+    httpInitializing.value = false
+  })
+}
+
+function resetHttpForm() {
+  httpInitializing.value = true
+  const { httpFields } = collectHttpExtensionInfo()
+  const nextForm = { ...DEFAULT_HTTP_FORM }
+
+  HTTP_FIELD_NAMES.forEach((name) => {
+    const stored = httpFields.get(name)
+    if (stored !== undefined) {
+      nextForm[name] = HTTP_BOOLEAN_FIELDS.has(name) ? stored === 'true' : stored
+    }
+  })
+
+  httpTaskForm.value = nextForm
+  nextTick(() => {
+    httpInitializing.value = false
+    updateHttpExtensions(true)
+  })
+}
+
+function resetServiceTaskForm() {
+  const businessObject = bpmnElement.value?.businessObject
+  const nextForm = { ...DEFAULT_TASK_FORM }
+
+  if (businessObject) {
+    if (businessObject.class) {
+      nextForm.class = businessObject.class
+      nextForm.executeType = 'class'
+    }
+    if (businessObject.expression) {
+      nextForm.expression = businessObject.expression
+      nextForm.executeType = 'expression'
+    }
+    if (businessObject.delegateExpression) {
+      nextForm.delegateExpression = businessObject.delegateExpression
+      nextForm.executeType = 'delegateExpression'
+    }
+    if (businessObject.$attrs?.[flowableTypeKey] === 'http') {
+      nextForm.executeType = 'http'
+    } else {
+      // 兜底：如缺少 flowable:type=http，但扩展里已有 HTTP 的字段，也认为是 HTTP
+      const { httpFields } = collectHttpExtensionInfo()
+      if (httpFields.size > 0) {
+        nextForm.executeType = 'http'
+      }
+    }
+  }
+
+  serviceTaskForm.value = nextForm
+
+  if (nextForm.executeType === 'http') {
+    resetHttpForm()
+  } else {
+    resetHttpDefaults()
+  }
+}
+
+function shouldPersistField(name: string, value: any) {
+  if (HTTP_BOOLEAN_FIELDS.has(name)) return true
+  if (name === 'requestMethod') return true
+  if (name === 'requestUrl') return !!value
+  return value !== undefined && value !== ''
+}
+
+function updateHttpExtensions(force = false) {
+  if (!bpmnElement.value) return
+  if (!force && (httpInitializing.value || serviceTaskForm.value.executeType !== 'http')) {
+    return
+  }
+
+  const {
+    httpFields: existingFields,
+    httpFieldTypes: existingTypes,
+    otherExtensions
+  } = collectHttpExtensionInfo()
+
+  const desiredEntries: [string, string][] = []
+  HTTP_FIELD_NAMES.forEach((name) => {
+    const rawValue = httpTaskForm.value[name]
+    if (!shouldPersistField(name, rawValue)) {
+      return
+    }
+
+    const persisted = HTTP_BOOLEAN_FIELDS.has(name)
+      ? String(!!rawValue)
+      : rawValue === undefined
+        ? ''
+        : String(rawValue)
+
+    desiredEntries.push([name, persisted])
+  })
+
+  // 检查是否有变化：不仅比较值，还要比较字段类型（string vs expression）
+  if (!force && desiredEntries.length === existingFields.size) {
+    let noChange = true
+    for (const [name, value] of desiredEntries) {
+      const existingValue = existingFields.get(name)
+      const existingType = existingTypes.get(name)
+      const currentType = isExpression(value) ? 'expression' : 'string'
+      if (existingValue !== value || existingType !== currentType) {
+        noChange = false
+        break
+      }
+    }
+    if (noChange) {
+      return
+    }
+  }
+
+  const moddle = bpmnInstances().moddle
+  const httpFieldElements = desiredEntries.map(([name, value]) => {
+    // 根据值是否包含表达式来决定使用 string 还是 expression 属性
+    const isExpr = isExpression(value)
+    return moddle.create(flowableFieldType, {
+      name,
+      ...(isExpr ? { expression: value } : { string: value })
+    })
+  })
+
+  updateElementExtensions(bpmnElement.value, [...otherExtensions, ...httpFieldElements])
+}
+
+function removeHttpExtensions() {
+  if (!bpmnElement.value) return
+  const { httpFields, otherExtensions } = collectHttpExtensionInfo()
+  if (!httpFields.size) {
+    return
+  }
+
+  if (!otherExtensions.length) {
+    bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
+      extensionElements: null
+    })
+    return
+  }
+
+  updateElementExtensions(bpmnElement.value, otherExtensions)
+}
+
+function updateElementTask() {
+  if (!bpmnElement.value) return
+
+  const taskAttr: Record<string, any> = {
+    class: null,
+    expression: null,
+    delegateExpression: null,
+    [flowableTypeKey]: null
+  }
+
+  const type = serviceTaskForm.value.executeType
+  if (type === 'class' || type === 'expression' || type === 'delegateExpression') {
+    taskAttr[type] = serviceTaskForm.value[type] || null
+  } else if (type === 'http') {
+    taskAttr[flowableTypeKey] = 'http'
+  }
+
+  bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), taskAttr)
+
+  if (type === 'http') {
+    updateHttpExtensions(true)
+  } else {
+    removeHttpExtensions()
+  }
+}
+
+function handleExecuteTypeChange(value: string) {
+  serviceTaskForm.value.executeType = value
+  if (value === 'http') {
+    resetHttpForm()
+  }
+  updateElementTask()
+}
+
+function handleHeadersSave(headersStr: string) {
+  httpTaskForm.value.requestHeaders = headersStr
+}
+
+watch(
+  () => props.id,
+  () => {
+    bpmnElement.value = bpmnInstances().bpmnElement
+    nextTick(() => {
+      resetServiceTaskForm()
+    })
+  },
+  { immediate: true }
+)
+
+watch(
+  () => httpTaskForm.value,
+  () => {
+    updateHttpExtensions()
+  },
+  { deep: true }
+)
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null
+})
+</script>
+
 <template>
   <div>
     <el-form-item label="执行类型" key="executeType">
@@ -97,300 +395,3 @@
     />
   </div>
 </template>
-
-<script lang="ts" setup>
-import { Edit } from '@element-plus/icons-vue'
-import { updateElementExtensions } from '@/views/bpm/components/bpmn-process-designer/package/utils'
-import HttpHeaderEditor from './HttpHeaderEditor.vue'
-
-defineOptions({ name: 'ServiceTask' })
-const props = defineProps({
-  id: String,
-  type: String
-})
-
-const prefix = (inject('prefix', 'flowable') || 'flowable') as string
-const flowableTypeKey = `${prefix}:type`
-const flowableFieldType = `${prefix}:Field`
-
-const HTTP_FIELD_NAMES = [
-  'requestMethod',
-  'requestUrl',
-  'requestHeaders',
-  'disallowRedirects',
-  'ignoreException',
-  'saveResponseParameters',
-  'resultVariablePrefix',
-  'saveResponseParametersTransient',
-  'saveResponseVariableAsJson'
-]
-const HTTP_BOOLEAN_FIELDS = new Set([
-  'disallowRedirects',
-  'ignoreException',
-  'saveResponseParameters',
-  'saveResponseParametersTransient',
-  'saveResponseVariableAsJson'
-])
-
-const DEFAULT_TASK_FORM = {
-  executeType: '',
-  class: '',
-  expression: '',
-  delegateExpression: ''
-}
-
-const DEFAULT_HTTP_FORM = {
-  requestMethod: 'GET',
-  requestUrl: '',
-  requestHeaders: 'Content-Type: application/json',
-  resultVariablePrefix: '',
-  disallowRedirects: false,
-  ignoreException: false,
-  saveResponseParameters: false,
-  saveResponseParametersTransient: false,
-  saveResponseVariableAsJson: false
-}
-
-const serviceTaskForm = ref({ ...DEFAULT_TASK_FORM })
-const httpTaskForm = ref({ ...DEFAULT_HTTP_FORM })
-const bpmnElement = ref()
-const httpInitializing = ref(false)
-const showHeaderEditor = ref(false)
-
-const bpmnInstances = () => (window as any)?.bpmnInstances
-
-// 判断字符串是否包含表达式
-const isExpression = (value: string): boolean => {
-  if (!value) return false
-  // 检测 ${...} 或 #{...} 格式的表达式
-  return /\${[^}]+}/.test(value) || /#{[^}]+}/.test(value)
-}
-
-const collectHttpExtensionInfo = () => {
-  const businessObject = bpmnElement.value?.businessObject
-  const extensionElements = businessObject?.extensionElements
-  const httpFields = new Map<string, string>()
-  const httpFieldTypes = new Map<string, 'string' | 'expression'>()
-  const otherExtensions: any[] = []
-
-  extensionElements?.values?.forEach((item: any) => {
-    if (item?.$type === flowableFieldType && HTTP_FIELD_NAMES.includes(item.name)) {
-      const value = item.string ?? item.stringValue ?? item.expression ?? ''
-      const fieldType = item.expression ? 'expression' : 'string'
-      httpFields.set(item.name, value)
-      httpFieldTypes.set(item.name, fieldType)
-    } else {
-      otherExtensions.push(item)
-    }
-  })
-
-  return { httpFields, httpFieldTypes, otherExtensions }
-}
-
-const resetHttpDefaults = () => {
-  httpInitializing.value = true
-  httpTaskForm.value = { ...DEFAULT_HTTP_FORM }
-  nextTick(() => {
-    httpInitializing.value = false
-  })
-}
-
-const resetHttpForm = () => {
-  httpInitializing.value = true
-  const { httpFields } = collectHttpExtensionInfo()
-  const nextForm = { ...DEFAULT_HTTP_FORM }
-
-  HTTP_FIELD_NAMES.forEach((name) => {
-    const stored = httpFields.get(name)
-    if (stored !== undefined) {
-      nextForm[name] = HTTP_BOOLEAN_FIELDS.has(name) ? stored === 'true' : stored
-    }
-  })
-
-  httpTaskForm.value = nextForm
-  nextTick(() => {
-    httpInitializing.value = false
-    updateHttpExtensions(true)
-  })
-}
-
-const resetServiceTaskForm = () => {
-  const businessObject = bpmnElement.value?.businessObject
-  const nextForm = { ...DEFAULT_TASK_FORM }
-
-  if (businessObject) {
-    if (businessObject.class) {
-      nextForm.class = businessObject.class
-      nextForm.executeType = 'class'
-    }
-    if (businessObject.expression) {
-      nextForm.expression = businessObject.expression
-      nextForm.executeType = 'expression'
-    }
-    if (businessObject.delegateExpression) {
-      nextForm.delegateExpression = businessObject.delegateExpression
-      nextForm.executeType = 'delegateExpression'
-    }
-    if (businessObject.$attrs?.[flowableTypeKey] === 'http') {
-      nextForm.executeType = 'http'
-    } else {
-      // 兜底：如缺少 flowable:type=http，但扩展里已有 HTTP 的字段，也认为是 HTTP
-      const { httpFields } = collectHttpExtensionInfo()
-      if (httpFields.size > 0) {
-        nextForm.executeType = 'http'
-      }
-    }
-  }
-
-  serviceTaskForm.value = nextForm
-
-  if (nextForm.executeType === 'http') {
-    resetHttpForm()
-  } else {
-    resetHttpDefaults()
-  }
-}
-
-const shouldPersistField = (name: string, value: any) => {
-  if (HTTP_BOOLEAN_FIELDS.has(name)) return true
-  if (name === 'requestMethod') return true
-  if (name === 'requestUrl') return !!value
-  return value !== undefined && value !== ''
-}
-
-const updateHttpExtensions = (force = false) => {
-  if (!bpmnElement.value) return
-  if (!force && (httpInitializing.value || serviceTaskForm.value.executeType !== 'http')) {
-    return
-  }
-
-  const {
-    httpFields: existingFields,
-    httpFieldTypes: existingTypes,
-    otherExtensions
-  } = collectHttpExtensionInfo()
-
-  const desiredEntries: [string, string][] = []
-  HTTP_FIELD_NAMES.forEach((name) => {
-    const rawValue = httpTaskForm.value[name]
-    if (!shouldPersistField(name, rawValue)) {
-      return
-    }
-
-    const persisted = HTTP_BOOLEAN_FIELDS.has(name)
-      ? String(!!rawValue)
-      : rawValue === undefined
-        ? ''
-        : String(rawValue)
-
-    desiredEntries.push([name, persisted])
-  })
-
-  // 检查是否有变化：不仅比较值，还要比较字段类型（string vs expression）
-  if (!force && desiredEntries.length === existingFields.size) {
-    let noChange = true
-    for (const [name, value] of desiredEntries) {
-      const existingValue = existingFields.get(name)
-      const existingType = existingTypes.get(name)
-      const currentType = isExpression(value) ? 'expression' : 'string'
-      if (existingValue !== value || existingType !== currentType) {
-        noChange = false
-        break
-      }
-    }
-    if (noChange) {
-      return
-    }
-  }
-
-  const moddle = bpmnInstances().moddle
-  const httpFieldElements = desiredEntries.map(([name, value]) => {
-    // 根据值是否包含表达式来决定使用 string 还是 expression 属性
-    const isExpr = isExpression(value)
-    return moddle.create(flowableFieldType, {
-      name,
-      ...(isExpr ? { expression: value } : { string: value })
-    })
-  })
-
-  updateElementExtensions(bpmnElement.value, [...otherExtensions, ...httpFieldElements])
-}
-
-const removeHttpExtensions = () => {
-  if (!bpmnElement.value) return
-  const { httpFields, otherExtensions } = collectHttpExtensionInfo()
-  if (!httpFields.size) {
-    return
-  }
-
-  if (!otherExtensions.length) {
-    bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
-      extensionElements: null
-    })
-    return
-  }
-
-  updateElementExtensions(bpmnElement.value, otherExtensions)
-}
-
-const updateElementTask = () => {
-  if (!bpmnElement.value) return
-
-  const taskAttr: Record<string, any> = {
-    class: null,
-    expression: null,
-    delegateExpression: null,
-    [flowableTypeKey]: null
-  }
-
-  const type = serviceTaskForm.value.executeType
-  if (type === 'class' || type === 'expression' || type === 'delegateExpression') {
-    taskAttr[type] = serviceTaskForm.value[type] || null
-  } else if (type === 'http') {
-    taskAttr[flowableTypeKey] = 'http'
-  }
-
-  bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), taskAttr)
-
-  if (type === 'http') {
-    updateHttpExtensions(true)
-  } else {
-    removeHttpExtensions()
-  }
-}
-
-const handleExecuteTypeChange = (value: string) => {
-  serviceTaskForm.value.executeType = value
-  if (value === 'http') {
-    resetHttpForm()
-  }
-  updateElementTask()
-}
-
-const handleHeadersSave = (headersStr: string) => {
-  httpTaskForm.value.requestHeaders = headersStr
-}
-
-onBeforeUnmount(() => {
-  bpmnElement.value = null
-})
-
-watch(
-  () => props.id,
-  () => {
-    bpmnElement.value = bpmnInstances().bpmnElement
-    nextTick(() => {
-      resetServiceTaskForm()
-    })
-  },
-  { immediate: true }
-)
-
-watch(
-  () => httpTaskForm.value,
-  () => {
-    updateHttpExtensions()
-  },
-  { deep: true }
-)
-</script>

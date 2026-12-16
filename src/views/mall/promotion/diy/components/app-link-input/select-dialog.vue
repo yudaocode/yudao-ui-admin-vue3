@@ -12,7 +12,7 @@ const activeAppLink = ref({} as AppLink)
 
 const dialogVisible = ref(false)
 /** 打开弹窗：新建的热区还没有链接，按空链接处理 */
-const open = (link = '') => {
+function open(link = '') {
   // 进入页面时先重置 activeAppLink，保留当前链接：自定义链接不在列表里，直接确定时不能被清空
   activeAppLink.value = { name: '', path: link }
   dialogVisible.value = true
@@ -33,8 +33,8 @@ const open = (link = '') => {
   }
 }
 
-// 处理 APP 链接选中
-const handleAppLinkSelected = (appLink: AppLink) => {
+/** 处理 APP 链接选中 */
+function handleAppLinkSelected(appLink: AppLink) {
   // 只有不同链接时才更新（避免重复触发）
   if (!isSameLink(appLink.path, activeAppLink.value.path)) {
     // 如果新链接的 path 为空，则沿用当前 activeAppLink 的 path
@@ -58,8 +58,8 @@ const emit = defineEmits<{
   change: [link: string]
   appLinkChange: [appLink: AppLink]
 }>()
-// 处理绑定值更新
-const handleSubmit = () => {
+/** 处理绑定值更新 */
+function handleSubmit() {
   dialogVisible.value = false
   emit('change', activeAppLink.value.path)
   emit('appLinkChange', activeAppLink.value)
@@ -70,7 +70,7 @@ const groupTitleRefs = ref<HTMLInputElement[]>([])
  * 处理右侧链接列表滚动
  * @param scrollTop 滚动条的位置
  */
-const handleScroll = ({ scrollTop }: { scrollTop: number }) => {
+function handleScroll({ scrollTop }: { scrollTop: number }) {
   const titleEl = groupTitleRefs.value.find((titleEl: HTMLInputElement) => {
     // 获取标题的位置信息
     const { offsetHeight, offsetTop } = titleEl
@@ -86,8 +86,8 @@ const handleScroll = ({ scrollTop }: { scrollTop: number }) => {
 }
 
 const linkScrollbar = ref<ScrollbarInstance>() // 右侧滚动条
-// 处理分组选中
-const handleGroupSelected = (group: string) => {
+/** 处理分组选中 */
+function handleGroupSelected(group: string) {
   activeGroup.value = group
   const titleRef = groupTitleRefs.value.find((item: HTMLInputElement) => item.textContent === group)
   if (titleRef) {
@@ -98,8 +98,8 @@ const handleGroupSelected = (group: string) => {
 
 const groupScrollbar = ref<ScrollbarInstance>()
 const groupBtnRefs = ref<ButtonInstance[]>([])
-// 自动滚动分组按钮，确保分组按钮保持在可视区域内
-const scrollToGroupBtn = (group: string) => {
+/** 自动滚动分组按钮，确保分组按钮保持在可视区域内 */
+function scrollToGroupBtn(group: string) {
   const groupBtn = groupBtnRefs.value
     .map((btn: ButtonInstance) => btn['ref'])
     .find((ref: HTMLButtonElement) => ref.textContent === group)
@@ -108,8 +108,8 @@ const scrollToGroupBtn = (group: string) => {
   }
 }
 
-// 是否为相同的链接（不比较参数，只比较链接）
-const isSameLink = (link1: string, link2: string) => {
+/** 是否为相同的链接（不比较参数，只比较链接） */
+function isSameLink(link1: string, link2: string) {
   return split(link1, '?', 1)[0] === split(link2, '?', 1)[0]
 }
 
@@ -122,8 +122,8 @@ const detailSelectDialog = ref<{
   id: undefined,
   type: undefined
 })
-// 处理详情选择
-const handleProductCategorySelected = (id: number) => {
+/** 处理详情选择 */
+function handleProductCategorySelected(id: number) {
   const url = new URL(activeAppLink.value.path, 'http://127.0.0.1')
   // 修改 id 参数
   url.searchParams.set('id', `${id}`)

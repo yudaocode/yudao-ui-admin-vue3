@@ -80,7 +80,7 @@ const dataSetReady = computed(
 ) // 按数据集取数时需等数据集加载完且可用；样例 JSON 不受影响
 
 /** 样例、查询条件变化或解析失败时清掉旧预览，避免打印、下载的不是当前数据 */
-const clearPreview = () => {
+function clearPreview() {
   data.value = undefined
   rendered.value = false
   state.value = undefined
@@ -88,7 +88,7 @@ const clearPreview = () => {
 }
 
 /** 加载模板关联的数据集：查询条件的默认值为数据集的示例值 */
-const loadDataSet = async (id: number) => {
+async function loadDataSet(id: number) {
   dataSetLoading.value = true
   try {
     dataSet.value = (await getPrintDataSet(id)) || null
@@ -109,7 +109,7 @@ const loadDataSet = async (id: number) => {
  * 按模板关联的数据集取数：数据集只由服务端按模板确定，这里只传查询条件；
  * 带上打开时的版本号，模板在别处被修改（如改绑数据集）后服务端拒绝，提示重新打开，不按旧版式取新数据
  */
-const fetchDataSetData = async () => {
+async function fetchDataSetData() {
   const setCode = template.value!.setCode!
   const values = Object.fromEntries(dataSetParams.value.map((param) => [param.name, param.value]))
   const rows = await getPrintData({
@@ -121,7 +121,7 @@ const fetchDataSetData = async () => {
 }
 
 /** 加载模板 */
-const loadTemplate = async () => {
+async function loadTemplate() {
   const id = parseId(route.query.id)
   if (!id) {
     loadError.value = '缺少模板编号'
@@ -147,7 +147,7 @@ const loadTemplate = async () => {
 }
 
 /** 预览：按数据集取数，或按样例 */
-const handlePreview = async () => {
+async function handlePreview() {
   if (!template.value || !content.value || previewLoading.value || pdfLoading.value) return
   if (!dataSetReady.value) return
   // 先清掉旧预览，样例不合法时提示原因
@@ -182,7 +182,7 @@ const handlePreview = async () => {
 }
 
 /** 匿名请求：令牌失效时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
-const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
+async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {
@@ -195,7 +195,7 @@ const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promi
 }
 
 /** 分享：加载模板版式，模板关联了数据集时再取数（单份方式），然后渲染；没有数据时用空数据展示版式 */
-const loadShare = async () => {
+async function loadShare() {
   previewLoading.value = true
   loadError.value = ''
   clearPreview()
@@ -233,23 +233,23 @@ const loadShare = async () => {
 }
 
 /** 渲染完成：记录页数，放开打印与下载 */
-const handleRendered = (value: { pageCount: number }) => {
+function handleRendered(value: { pageCount: number }) {
   state.value = value
   rendered.value = true
 }
 
 /** 渲染失败：错误由预览组件展示，这里只禁用打印与下载 */
-const handleError = () => {
+function handleError() {
   rendered.value = false
 }
 
 /** 浏览器打印：未完成预览或上一次打印未结束时提示 */
-const handlePrint = () => {
+function handlePrint() {
   if (!previewRef.value?.print()) message.warning('请先完成预览，或等待上一次打印结束')
 }
 
 /** 下载 PDF：点击时才加载 jspdf、canvg（PDF 专用宿主 iframe） */
-const handleDownloadPdf = async () => {
+async function handleDownloadPdf() {
   if (!previewRef.value || !template.value) return
   pdfLoading.value = true
   try {

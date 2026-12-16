@@ -1,26 +1,3 @@
-<template>
-  <el-table :data="socialUsers" :show-header="false">
-    <el-table-column fixed="left" title="序号" type="seq" width="60" />
-    <el-table-column align="left" label="社交平台" width="120">
-      <template #default="{ row }">
-        <img :src="row.img" alt="" class="h-5 align-middle" />
-        <p class="mr-5">{{ row.title }}</p>
-      </template>
-    </el-table-column>
-    <el-table-column align="center" label="操作">
-      <template #default="{ row }">
-        <template v-if="row.openid">
-          已绑定
-          <el-button link class="mr-5" type="primary" @click="unbind(row)">(解绑)</el-button>
-        </template>
-        <template v-else>
-          未绑定
-          <el-button link class="mr-5" type="primary" @click="bind(row)">(绑定)</el-button>
-        </template>
-      </template>
-    </el-table-column>
-  </el-table>
-</template>
 <script lang="ts" setup>
 import { getQueryParam } from '@/utils'
 import { SystemUserSocialTypeEnum } from '@/utils/constants'
@@ -36,7 +13,7 @@ defineProps<{
 const message = useMessage()
 const socialUsers = ref<any[]>([])
 
-const initSocial = async () => {
+async function initSocial() {
   socialUsers.value = [] // 重置避免无限增长
   // 获取已绑定的社交用户列表
   const bindSocialUserList = await getBindSocialUserList()
@@ -60,7 +37,7 @@ const tagsViewStore = useTagsViewStore()
 const emit = defineEmits<{
   (e: 'update:activeName', v: string): void
 }>()
-const bindSocial = async () => {
+async function bindSocial() {
   // 社交绑定：type 在回调地址里整体 encode 过一次，getQueryParam 会先 decode 再取值
   const type = getQueryParam('type')
   const { code, state } = getSocialCallback()
@@ -82,7 +59,7 @@ const bindSocial = async () => {
   })
 }
 
-const bind = (row) => {
+function bind(row) {
   // 双层 encode 解决钉钉回调 type 参数丢失的问题
   const redirectUri = buildSocialRedirectUri(resolve('/user/profile').href, { type: row.type })
   // 进行跳转
@@ -90,7 +67,8 @@ const bind = (row) => {
     window.location.href = res
   })
 }
-const unbind = async (row) => {
+
+async function unbind(row) {
   await message.confirm(`确定解绑[${row.title}]平台的[${row.openid}]账号吗？`)
   const res = await unbindSocialUser({ type: row.type, openid: row.openid })
   if (res) {
@@ -98,8 +76,6 @@ const unbind = async (row) => {
   }
   message.success('解绑成功')
 }
-
-onMounted(initSocial)
 
 watch(
   () => route,
@@ -110,4 +86,31 @@ watch(
     immediate: true
   }
 )
+
+/** 初始化 */
+onMounted(initSocial)
 </script>
+
+<template>
+  <el-table :data="socialUsers" :show-header="false">
+    <el-table-column fixed="left" title="序号" type="seq" width="60" />
+    <el-table-column align="left" label="社交平台" width="120">
+      <template #default="{ row }">
+        <img :src="row.img" alt="" class="h-5 align-middle" />
+        <p class="mr-5">{{ row.title }}</p>
+      </template>
+    </el-table-column>
+    <el-table-column align="center" label="操作">
+      <template #default="{ row }">
+        <template v-if="row.openid">
+          已绑定
+          <el-button link class="mr-5" type="primary" @click="unbind(row)">(解绑)</el-button>
+        </template>
+        <template v-else>
+          未绑定
+          <el-button link class="mr-5" type="primary" @click="bind(row)">(绑定)</el-button>
+        </template>
+      </template>
+    </el-table-column>
+  </el-table>
+</template>

@@ -34,17 +34,17 @@ watch(
   }
 )
 
-/** 初始化 */
-onMounted(() => {
-  colorValue.value = props.value
-})
-
 /** 输入框回车或失焦、取色器选定后回传 */
-const changeColor = (val) => {
+function changeColor(val) {
   colorValue.value = val || ''
   emit('update:value', colorValue.value)
   emit('change', colorValue.value)
 }
+
+/** 初始化 */
+onMounted(() => {
+  colorValue.value = props.value
+})
 </script>
 
 <template>

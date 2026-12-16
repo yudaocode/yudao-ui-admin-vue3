@@ -170,6 +170,13 @@ onMounted(handleRefresh)
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
+    <Pagination
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      :total="total"
+      @pagination="handleRefresh"
+    />
   </ContentWrap>
 
   <!-- 表单弹窗 -->

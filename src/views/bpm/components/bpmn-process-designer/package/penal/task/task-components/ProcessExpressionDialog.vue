@@ -1,4 +1,55 @@
 <!-- 表达式选择 -->
+<script setup lang="ts">
+import { CommonStatusEnum } from '@/utils/constants'
+import { getProcessExpressionPage } from '@/api/bpm/process-expression'
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+
+/** BPM 流程 表单 */
+defineOptions({ name: 'ProcessExpressionDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const list = ref<BpmProcessExpressionRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  type: '',
+  status: CommonStatusEnum.ENABLE
+})
+
+/** 打开弹窗 */
+function open(type: string) {
+  queryParams.pageNo = 1
+  queryParams.type = type
+  getList()
+  dialogVisible.value = true
+}
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getProcessExpressionPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+const emit = defineEmits(['success', 'select'])
+/** 选择流程表达式 */
+async function select(row: BpmProcessExpressionRespVO) {
+  dialogVisible.value = false
+  // 发送操作成功的事件
+  emit('select', row)
+}
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="请选择表达式" v-model="dialogVisible" width="1024px">
     <ContentWrap>
@@ -21,53 +72,3 @@
     </ContentWrap>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { CommonStatusEnum } from '@/utils/constants'
-import { getProcessExpressionPage } from '@/api/bpm/process-expression'
-import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
-
-/** BPM 流程 表单 */
-defineOptions({ name: 'ProcessExpressionDialog' })
-
-const dialogVisible = ref(false)
-const loading = ref(true)
-const list = ref<BpmProcessExpressionRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: '',
-  status: CommonStatusEnum.ENABLE
-})
-
-/** 打开弹窗 */
-const open = (type: string) => {
-  queryParams.pageNo = 1
-  queryParams.type = type
-  getList()
-  dialogVisible.value = true
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getProcessExpressionPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-const emit = defineEmits(['success', 'select'])
-/** 选择流程表达式 */
-const select = async (row: BpmProcessExpressionRespVO) => {
-  dialogVisible.value = false
-  // 发送操作成功的事件
-  emit('select', row)
-}
-
-/** 供父组件打开弹窗 */
-defineExpose({ open })
-</script>

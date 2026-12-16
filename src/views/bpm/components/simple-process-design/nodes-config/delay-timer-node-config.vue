@@ -39,8 +39,8 @@ const configForm = ref({
   timeUnit: TimeUnitType.HOUR,
   dateTime: ''
 })
-// 保存配置
-const saveConfig = async () => {
+/** 保存配置 */
+async function saveConfig() {
   if (!formRef) return false
   const valid = await formRef.value.validate()
   if (!valid) return false
@@ -63,7 +63,8 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-const getShowText = (): string => {
+
+function getShowText(): string {
   let showText = ''
   if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
     showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES.find((item) => item.value === configForm.value.timeUnit).label}`
@@ -73,7 +74,8 @@ const getShowText = (): string => {
   }
   return showText
 }
-const getIsoTimeDuration = () => {
+
+function getIsoTimeDuration() {
   let strTimeDuration = 'P'
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
     strTimeDuration += 'T' + configForm.value.timeDuration + 'M'
@@ -86,8 +88,9 @@ const getIsoTimeDuration = () => {
   }
   return strTimeDuration
 }
-// 显示延迟器节点配置， 由父组件传过来
-const showDelayTimerNodeConfig = (node: SimpleFlowNode) => {
+
+/** 显示延迟器节点配置， 由父组件传过来 */
+function showDelayTimerNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name
   if (node.delaySetting) {
     configForm.value.delayType = node.delaySetting.delayType
@@ -106,7 +109,7 @@ const showDelayTimerNodeConfig = (node: SimpleFlowNode) => {
   }
 }
 
-defineExpose({ openDrawer, showDelayTimerNodeConfig }) // 暴露方法给父组件
+defineExpose({ openDrawer, showDelayTimerNodeConfig })
 </script>
 
 <template>

@@ -88,8 +88,9 @@ const RANGE_UNITS = ['year', 'month', 'day'] as const
 type RangeUnit = (typeof RANGE_UNITS)[number]
 const toRangeUnit = (value: unknown): RangeUnit =>
   RANGE_UNITS.includes(value as RangeUnit) ? (value as RangeUnit) : 'month'
+
 /** 可选范围的数量：为空、不是数字或小于 0 时不限制 */
-const toRangeCount = (value: unknown): number | undefined => {
+function toRangeCount(value: unknown): number | undefined {
   if (value === '' || value === null || value === undefined) return undefined
   const count = Number(value)
   return Number.isFinite(count) && count >= 0 ? Math.floor(count) : undefined
@@ -106,7 +107,7 @@ const hasRange = computed(
  * 是否超出可选范围：以今天为基准，早于往前 N 个单位、晚于往后 N 个单位的日期不可选，边界当天可选；
  * 月份选择器按月比较，边界所在的月可选
  */
-const isOutOfRange = (date: Dayjs) => {
+function isOutOfRange(date: Dayjs) {
   const setup = optionsSetup.value
   const granularity = pickerType.value === 'monthrange' ? 'month' : 'day'
   const today = dayjs().startOf('day')
@@ -165,7 +166,7 @@ watch(
 )
 
 /** 选择器输出的文本转成日期：YYYYMMDD、YYYYMM 先补上分隔符，其余格式 dayjs 可直接解析；无法解析时为 undefined */
-const parseOutput = (text: unknown): Dayjs | undefined => {
+function parseOutput(text: unknown): Dayjs | undefined {
   if (typeof text !== 'string' || !text) return undefined
   const normalized = /^\d{8}$/.test(text)
     ? `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6)}`
@@ -177,7 +178,7 @@ const parseOutput = (text: unknown): Dayjs | undefined => {
 }
 
 /** 起止时间是否可以发送：两端都能解析、开始不晚于结束、都在可选范围内（月份手输等不经过 disabled-date 的入口） */
-const isValidRange = (value: unknown) => {
+function isValidRange(value: unknown) {
   if (!Array.isArray(value) || value.length !== 2) return false
   const start = parseOutput(value[0])
   const end = parseOutput(value[1])
@@ -188,7 +189,7 @@ const isValidRange = (value: unknown) => {
  * 选好起止时间后向联动目标发送 {startTime, endTime}；清空时（值为 null）不发送。
  * 配置了可选范围时，起止时间不合法或超出范围的提示并恢复成上一次的值，不发送；没有配置时不校验
  */
-const change = (event) => {
+function change(event) {
   if (!event) {
     lastValue = ''
     return

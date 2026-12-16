@@ -62,7 +62,7 @@ watch([text, qrOptions], () => {
 })
 
 /** 数据解析：静态文本由 text 直接读配置；动态数据立即取一次，预览时按刷新时间定时取数 */
-const setOptionsData = () => {
+function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
   if (data.dataType !== 'dynamicData') return
@@ -80,6 +80,7 @@ const setOptionsData = () => {
 /** 只在数据配置变化时重新取数：设计器里拖动、缩放（坐标变化）不重复请求 */
 watch(optionsData, () => setOptionsData(), { deep: true })
 
+/** 初始化 */
 onMounted(setOptionsData)
 </script>
 

@@ -103,7 +103,7 @@ const browserExportEnabled = computed(() => docxExportCapable.value) // 浏览�
 const outputReady = computed(() => !loading.value && !!rendered.value) // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
-const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
+async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {
@@ -114,7 +114,7 @@ const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promi
 }
 
 /** 解析 JSON 对象文本；不是对象或解析失败时返回 fallback */
-const parseJson = <T,>(text: string | undefined, fallback: T): T => {
+function parseJson<T,>(text: string | undefined, fallback: T): T {
   try {
     const value = text ? JSON.parse(text) : null
     return value && typeof value === 'object' ? value : fallback
@@ -124,7 +124,7 @@ const parseJson = <T,>(text: string | undefined, fallback: T): T => {
 }
 
 /** 按 setParamObject 渲染查询表单：分组为 null 时同 Excel 查看器，当作没有参数的空分组 */
-const renderForm = () => {
+function renderForm() {
   paramGroups.value = Object.entries(setParamObject).map(([name, params]) => ({
     name,
     children: Object.entries(params ?? {}).map(([paramName, value]) => ({
@@ -138,13 +138,13 @@ const renderForm = () => {
  * 表单值转成提交的参数值（同 Excel 查看器）：数组用英文逗号拼接；undefined 提交空串，保留参数键；
  * null（模板已有的 NULL）原样提交，仍绑定 SQL NULL；其他原样
  */
-const toParamValue = (value: any) => {
+function toParamValue(value: any) {
   if (Array.isArray(value)) return value.join(',')
   return value === undefined ? '' : value
 }
 
 /** 查询：按表单里的参数重新预览 */
-const searchPreview = () => {
+function searchPreview() {
   const setParam = Object.fromEntries(
     paramGroups.value.map((group) => [
       group.name,
@@ -159,7 +159,7 @@ const searchPreview = () => {
  * URL 中的查询参数初值（同 Excel 查看器）：只取模板已声明的参数，键为「数据集编码.参数名」或「参数名」，前者优先；
  * 未声明的键忽略。只有后台能读到模板的参数声明，匿名分享不读模板
  */
-const buildUrlSetParam = (declared: Record<string, Record<string, any> | null>) => {
+function buildUrlSetParam(declared: Record<string, Record<string, any> | null>) {
   const urlValue = (key: string) => {
     if (key === 'reportCode') return undefined
     const value = route.query[key]
@@ -188,7 +188,7 @@ const buildUrlSetParam = (declared: Record<string, Record<string, any> | null>) 
  *
  * @return 是否预览成功
  */
-const preview = async () => {
+async function preview() {
   loading.value = true
   try {
     let data: AjShareDocumentRespVO | null
@@ -249,7 +249,7 @@ const preview = async () => {
  * @param mergeUrl 是否按已声明的参数合并 URL 初值，作为首次预览的查询参数
  * @return 是否读到了模板
  */
-const loadTemplate = async (mergeUrl: boolean) => {
+async function loadTemplate(mergeUrl: boolean) {
   if (props.shareToken) return false
   let detail: AjDocumentDesignRespVO | null
   try {
@@ -273,7 +273,7 @@ const loadTemplate = async (mergeUrl: boolean) => {
  * 打开页面（同 Excel 查看器）：URL 带了查询参数时（仅后台），先读模板、按已声明的参数合并 URL 初值，再做首次预览；
  * 首次预览失败（如必填参数没有默认值）时，读模板渲染查询表单并展开，供修改参数后重查
  */
-const loadInitial = async () => {
+async function loadInitial() {
   const templateLoaded =
     !props.shareToken &&
     Object.keys(route.query).some((key) => key !== 'reportCode') &&
@@ -289,7 +289,7 @@ const exportFileName = (ext: string) =>
   (currentReportCode.value || props.fileName || 'report') + ext
 
 /** 导出 docx：服务端按屏幕上这一版预览的查询参数重新取数生成；浏览器只编码当前预览快照。失败时明确提示，不自动换另一种方式 */
-const handleExport = async (mode: string) => {
+async function handleExport(mode: string) {
   exporting.value = true
   try {
     let blob: Blob
@@ -330,7 +330,7 @@ const handleExport = async (mode: string) => {
 }
 
 /** 移除打印用的 iframe，释放 PDF 地址 */
-const removePrintFrame = () => {
+function removePrintFrame() {
   printFrame?.remove()
   printFrame = null
   if (printUrl) URL.revokeObjectURL(printUrl)
@@ -341,7 +341,7 @@ const removePrintFrame = () => {
  * 打印：服务端按屏幕上这一版预览的查询参数重新取数，用同一份填好数据的文档生成 PDF，载入隐藏 iframe 后打开浏览器的打印预览；
  * 浏览器不允许在 iframe 里打印 PDF 时，改为新窗口打开，由用户在 PDF 查看器里打印（同 Excel 查看器）
  */
-const handlePrint = async () => {
+async function handlePrint() {
   printing.value = true
   try {
     const current = rendered.value

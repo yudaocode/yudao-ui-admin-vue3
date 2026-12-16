@@ -106,7 +106,7 @@ const ulStyle = computed(() =>
       }
 )
 
-const stop = () => {
+function stop() {
   if (timer) clearInterval(timer)
   if (snapTimer) clearTimeout(snapTimer)
   if (frame !== null) cancelAnimationFrame(frame)
@@ -120,7 +120,7 @@ const stop = () => {
  * 移到第 n 个 li（第 0 行的副本）的位置时减去这一段高度，画面不变、接回开头，并发出 end。
  * 暂停时（见 paused）取消帧回调，继续时重新调用，从当前偏移、以新的时间起点接着滚
  */
-const startSmooth = () => {
+function startSmooth() {
   if (frame !== null) cancelAnimationFrame(frame)
   frame = null
   if (paused.value) return
@@ -152,27 +152,28 @@ watch(paused, (value) => {
   }
 })
 
-const handleVisibility = () => {
+function handleVisibility() {
   pageHidden.value = document.hidden
 }
 
 /** 父组件暂停滚动（如外部控制），与悬停、后台暂停叠加 */
-const pause = () => {
+function pause() {
   manualPaused.value = true
 }
+
 /** 父组件继续滚动；仍在悬停或后台时等它们结束 */
-const resume = () => {
+function resume() {
   manualPaused.value = false
 }
 
 // 滚动到第 pos 个 li 的位置
-const moveTo = (pos: number) => {
+function moveTo(pos: number) {
   const li = list.value && (list.value.children[pos] as HTMLElement | undefined)
   animating.value = true
   offset.value = li ? li.offsetTop : 0
 }
 
-const snapToStart = async () => {
+async function snapToStart() {
   animating.value = false
   offset.value = 0
   index.value = 0
@@ -187,7 +188,7 @@ const snapToStart = async () => {
  * 等待期间 snapTimer 非空，tick 跳过（不推进、不重排），滚动间隔短于动画时长时接缝和 end 也不会被下一步取消；
  * 等待中 stop（卸载）后不再发 end
  */
-const afterAnimation = (jump: (() => Promise<void>) | null, done: boolean) => {
+function afterAnimation(jump: (() => Promise<void>) | null, done: boolean) {
   const id = setTimeout(async () => {
     if (jump) await jump()
     if (snapTimer !== id) return
@@ -198,7 +199,7 @@ const afterAnimation = (jump: (() => Promise<void>) | null, done: boolean) => {
 }
 
 /** 无动画地把窗口顶端放到第 pos 个 li */
-const jumpTo = async (pos: number) => {
+async function jumpTo(pos: number) {
   animating.value = false
   downPos = pos
   const li = list.value && (list.value.children[pos] as HTMLElement | undefined)
@@ -212,7 +213,7 @@ const jumpTo = async (pos: number) => {
  * 起始位置：下循环滚动时开头有最后 vis 行的副本（行数多于可视行数时父组件才加），窗口从第一行（第 vis 个 li）开始；
  * 下滚动且会滚动时从最后几行开始；其余从顶端开始
  */
-const startPos = () => {
+function startPos() {
   const n = props.count
   if (isDown.value && isLoop.value && n > vis.value) return vis.value
   if (isDown.value && !isLoop.value && canRoll.value) return n - vis.value
@@ -220,7 +221,7 @@ const startPos = () => {
 }
 
 /** 下滚动、下循环滚动的一步 */
-const tickDown = () => {
+function tickDown() {
   const n = props.count
   if (isLoop.value) {
     const prev = downPos
@@ -244,7 +245,7 @@ const tickDown = () => {
   }
 }
 
-const tick = () => {
+function tick() {
   if (paused.value || snapTimer) return // 暂停时（悬停、后台、父组件暂停）跳过这一步；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
   const n = props.count
   if (isDown.value) {
@@ -269,7 +270,7 @@ const tick = () => {
 
 let running = false // 已开始滚动（平滑滚动暂停后据此继续）
 
-const start = () => {
+function start() {
   stop()
   if (idleEnd.value) {
     timer = setInterval(() => !paused.value && emit('end'), interTime.value)

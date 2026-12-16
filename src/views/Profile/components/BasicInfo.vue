@@ -1,38 +1,3 @@
-<template>
-  <el-form ref="formRef" :label-width="200" :model="formData" :rules="rules" @submit.prevent>
-    <el-form-item :label="t('profile.user.nickname')" prop="nickname">
-      <el-input
-        v-model="formData.nickname"
-        :placeholder="t('common.inputText') + t('profile.user.nickname')"
-        clearable
-      />
-    </el-form-item>
-    <el-form-item :label="t('profile.user.mobile')" prop="mobile">
-      <el-input
-        v-model="formData.mobile"
-        :placeholder="t('common.inputText') + t('profile.user.mobile')"
-        clearable
-      />
-    </el-form-item>
-    <el-form-item :label="t('profile.user.email')" prop="email">
-      <el-input
-        v-model="formData.email"
-        :placeholder="t('common.inputText') + t('profile.user.email')"
-        clearable
-      />
-    </el-form-item>
-    <el-form-item :label="t('profile.user.sex')" prop="sex">
-      <el-radio-group v-model="formData.sex">
-        <el-radio :value="1">{{ t('profile.user.man') }}</el-radio>
-        <el-radio :value="2">{{ t('profile.user.woman') }}</el-radio>
-      </el-radio-group>
-    </el-form-item>
-  </el-form>
-  <div style="text-align: center">
-    <el-button type="primary" @click="submit()">{{ t('common.save') }}</el-button>
-    <el-button type="danger" @click="init()">{{ t('common.reset') }}</el-button>
-  </div>
-</template>
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { cloneDeep } from '@/utils'
@@ -93,7 +58,7 @@ watch(
   }
 )
 
-const submit = () => {
+function submit() {
   const elForm = unref(formRef)
   if (!elForm) return
   elForm.validate(async (valid) => {
@@ -109,12 +74,49 @@ const submit = () => {
   })
 }
 
-const init = async () => {
+async function init() {
   const res = await getUserProfile()
   // 合并接口返回的全部字段（隔离接口对象，避免编辑时改动原数据）
   Object.assign(formData.value, cloneDeep(res))
   return res
 }
 
+/** 初始化 */
 onMounted(init)
 </script>
+
+<template>
+  <el-form ref="formRef" :label-width="200" :model="formData" :rules="rules" @submit.prevent>
+    <el-form-item :label="t('profile.user.nickname')" prop="nickname">
+      <el-input
+        v-model="formData.nickname"
+        :placeholder="t('common.inputText') + t('profile.user.nickname')"
+        clearable
+      />
+    </el-form-item>
+    <el-form-item :label="t('profile.user.mobile')" prop="mobile">
+      <el-input
+        v-model="formData.mobile"
+        :placeholder="t('common.inputText') + t('profile.user.mobile')"
+        clearable
+      />
+    </el-form-item>
+    <el-form-item :label="t('profile.user.email')" prop="email">
+      <el-input
+        v-model="formData.email"
+        :placeholder="t('common.inputText') + t('profile.user.email')"
+        clearable
+      />
+    </el-form-item>
+    <el-form-item :label="t('profile.user.sex')" prop="sex">
+      <el-radio-group v-model="formData.sex">
+        <el-radio :value="1">{{ t('profile.user.man') }}</el-radio>
+        <el-radio :value="2">{{ t('profile.user.woman') }}</el-radio>
+      </el-radio-group>
+    </el-form-item>
+  </el-form>
+  <div style="text-align: center">
+    <el-button type="primary" @click="submit()">{{ t('common.save') }}</el-button>
+    <el-button type="danger" @click="init()">{{ t('common.reset') }}</el-button>
+  </div>
+</template>

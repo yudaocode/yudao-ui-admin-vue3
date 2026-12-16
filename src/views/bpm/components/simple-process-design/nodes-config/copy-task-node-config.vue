@@ -90,8 +90,8 @@ const configForm = tempConfigForm as Ref<CopyTaskFormType>
 const copyUserStrategies = computed(() => {
   return CANDIDATE_STRATEGY.filter((item) => item.value !== CandidateStrategy.START_USER)
 })
-// 改变抄送人设置策略
-const changeCandidateStrategy = () => {
+/** 改变抄送人设置策略 */
+function changeCandidateStrategy() {
   configForm.value.userIds = []
   configForm.value.deptIds = []
   configForm.value.roleIds = []
@@ -100,8 +100,9 @@ const changeCandidateStrategy = () => {
   configForm.value.deptLevel = 1
   configForm.value.formUser = ''
 }
-// 保存配置
-const saveConfig = async () => {
+
+/** 保存配置 */
+async function saveConfig() {
   activeTabName.value = 'user'
   if (!formRef) return false
   const valid = await formRef.value.validate()
@@ -116,8 +117,9 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示抄送节点配置， 由父组件传过来
-const showCopyTaskNodeConfig = (node: SimpleFlowNode) => {
+
+/** 显示抄送节点配置， 由父组件传过来 */
+function showCopyTaskNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name
   // 抄送人设置
   configForm.value.candidateStrategy = node.candidateStrategy!
@@ -126,7 +128,7 @@ const showCopyTaskNodeConfig = (node: SimpleFlowNode) => {
   getNodeConfigFormFields(node.fieldsPermission)
 }
 
-defineExpose({ openDrawer, showCopyTaskNodeConfig }) // 暴露方法给父组件
+defineExpose({ openDrawer, showCopyTaskNodeConfig })
 </script>
 
 <template>

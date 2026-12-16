@@ -34,7 +34,7 @@ let mountElement: HTMLElement | null = null
 let destroyed = false
 
 /** 在组件内显示加载失败的提示并通知宿主；返回统一成 Error 的失败原因，由调用方继续抛出 */
-const fail = (error: unknown) => {
+function fail(error: unknown) {
   const failure = error instanceof Error ? error : new Error(String(error))
   errorMessage.value = failure.message
   emit('error', failure)
@@ -42,7 +42,7 @@ const fail = (error: unknown) => {
 }
 
 /** 销毁当前文档 */
-const destroy = async () => {
+async function destroy() {
   const current = handle
   handle = null
   if (current) {
@@ -62,10 +62,10 @@ const destroy = async () => {
  * @param snapshot Univer 文档快照；为空时新建空文档
  * @param options mode 为 edit（设计器）或 view（只读查看）
  */
-const create = async (
+async function create(
   snapshot: Record<string, any> | null,
   options: Pick<UniverDocMountOptions, 'mode'> = {}
-) => {
+) {
   await destroy()
   loading.value = true
   errorMessage.value = ''
@@ -104,19 +104,24 @@ const create = async (
 }
 
 /** 文档尚未创建（或已销毁）时抛错 */
-const requireHandle = () => {
+function requireHandle() {
   if (!handle) throw new Error('Word 文档尚未就绪')
   return handle
 }
 
 /** 当前文档的快照（设计器保存用，带明细行配置） */
 const getSnapshot = () => requireHandle().save()
+
 /** 在光标处插入文字（字段占位符） */
 const insertText = (text: string) => requireHandle().insertText(text)
+
 const getActiveRow = () => handle?.getActiveRow() ?? null
+
 const setRowLoop = (tableId: string, rowIndex: number, config: AjWordRowLoop | null) =>
   requireHandle().setRowLoop(tableId, rowIndex, config)
+
 const getRowLoops = () => handle?.getRowLoops() ?? {}
+
 const isReady = () => !!handle
 
 /** 卸载 */

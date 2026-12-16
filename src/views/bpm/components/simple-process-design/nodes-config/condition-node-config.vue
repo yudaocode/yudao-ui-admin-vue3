@@ -39,7 +39,7 @@ const condition = ref<any>({
     ]
   }
 })
-const open = () => {
+function open() {
   // 如果有已存在的配置则使用，否则使用默认值
   if (currentNode.value.conditionSetting) {
     condition.value = cloneDeep(currentNode.value.conditionSetting)
@@ -77,23 +77,24 @@ watch(
 // 显示名称输入框
 const showInput = ref(false)
 
-const clickIcon = () => {
+function clickIcon() {
   showInput.value = true
 }
-// 输入框失去焦点
-const blurEvent = () => {
+
+/** 输入框失去焦点 */
+function blurEvent() {
   showInput.value = false
   currentNode.value.name =
     currentNode.value.name ||
     getDefaultConditionNodeName(props.nodeIndex, currentNode.value?.conditionSetting?.defaultFlow)
 }
 
-// 关闭
-const closeDrawer = () => {
+/** 关闭 */
+function closeDrawer() {
   settingVisible.value = false
 }
 
-const handleClose = async (done: (cancel?: boolean) => void) => {
+async function handleClose(done: (cancel?: boolean) => void) {
   const isSuccess = await saveConfig()
   if (!isSuccess) {
     done(true) // 传入 true 阻止关闭
@@ -105,7 +106,7 @@ const handleClose = async (done: (cancel?: boolean) => void) => {
 /** 保存配置 */
 const fieldOptions = useFormFieldsAndStartUser() // 流程表单字段和发起人字段
 const conditionRef = ref()
-const saveConfig = async () => {
+async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单
     const valid = await conditionRef.value.validate()

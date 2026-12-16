@@ -68,16 +68,16 @@ watch(
   { immediate: true }
 )
 
+const formattedDuration = computed(() =>
+  formatCallDuration(Math.floor((now.value - props.startedAt) / 1000))
+) // 通话时长：mm:ss，满 1 小时为 h:mm:ss
+
 /** 卸载 */
 onUnmounted(() => {
   if (tick) {
     clearInterval(tick)
   }
 })
-
-const formattedDuration = computed(() =>
-  formatCallDuration(Math.floor((now.value - props.startedAt) / 1000))
-) // 通话时长：mm:ss，满 1 小时为 h:mm:ss
 </script>
 
 <template>

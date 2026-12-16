@@ -117,6 +117,7 @@ const {
 
 /** 节点类型名称；未知类型显示类型本身 */
 const nodeTypeLabelOf = (type: string) => AiWorkflowNodeTypeLabels[type] || type
+
 /** 节点是否可删除：开始、结束节点不可删除 */
 const isRemovable = (type: string) => ADDABLE_NODE_TYPES.includes(type)
 
@@ -164,23 +165,6 @@ const SUMMARY_MODEL_TYPES = [
 const modelNames = ref(new Map<number, string>())
 const knowledgeNames = ref(new Map<number, string>())
 const agentNames = ref(new Map<number, string>())
-
-/** 初始化 */
-onMounted(async () => {
-  // TODO @AI：一些 agent select 会更好噢？看看优化下？
-  const [modelLists, knowledges, agents] = await Promise.all([
-    Promise.all(SUMMARY_MODEL_TYPES.map((type) => getSimpleModelList(type).catch(() => []))),
-    getSimpleKnowledgeList().catch(() => []),
-    getSimpleAgentList().catch(() => [])
-  ])
-  modelNames.value = new Map<number, string>(
-    (modelLists as any[][]).flat().map((item) => [item.id, item.name])
-  )
-  knowledgeNames.value = new Map<number, string>(
-    (knowledges as any[]).map((item) => [item.id, item.name])
-  )
-  agentNames.value = new Map<number, string>((agents as any[]).map((item) => [item.id, item.name]))
-})
 
 /** 节点卡片摘要：选择了模型、知识库、Agent 的节点显示其名称，其它节点按配置生成 */
 const summaryOf = (type: string, config: Record<string, any>) =>
@@ -480,6 +464,23 @@ onEdgesChange(() => {
       (item) => !item.edgeId || edges.value.some((edge) => edge.id === item.edgeId)
     )
   }
+})
+
+/** 初始化 */
+onMounted(async () => {
+  // TODO @AI：一些 agent select 会更好噢？看看优化下？
+  const [modelLists, knowledges, agents] = await Promise.all([
+    Promise.all(SUMMARY_MODEL_TYPES.map((type) => getSimpleModelList(type).catch(() => []))),
+    getSimpleKnowledgeList().catch(() => []),
+    getSimpleAgentList().catch(() => [])
+  ])
+  modelNames.value = new Map<number, string>(
+    (modelLists as any[][]).flat().map((item) => [item.id, item.name])
+  )
+  knowledgeNames.value = new Map<number, string>(
+    (knowledges as any[]).map((item) => [item.id, item.name])
+  )
+  agentNames.value = new Map<number, string>((agents as any[]).map((item) => [item.id, item.name]))
 })
 
 defineExpose({ getData, markErrors, selectNode, setRunStatus })

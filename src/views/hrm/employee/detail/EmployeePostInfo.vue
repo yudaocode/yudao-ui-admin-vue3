@@ -1,3 +1,37 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { formatHrmDateTime } from '@/views/hrm/utils'
+import EmployeeChangeRecordList from './EmployeeChangeRecordList.vue'
+import EmployeeQuitInfo from './EmployeeQuitInfo.vue'
+
+defineOptions({ name: 'HrmEmployeePostInfo' })
+
+defineProps<{
+  employee: HrmEmployeeRespVO
+  employeeId: number
+}>()
+const emit = defineEmits<{
+  'edit-quit': []
+  refresh: []
+}>() // 定义离职编辑与刷新事件
+
+const changeRecordListRef = ref<InstanceType<typeof EmployeeChangeRecordList>>() // 员工异动列表 Ref
+const quitInfoRef = ref<InstanceType<typeof EmployeeQuitInfo>>() // 员工离职信息 Ref
+
+/** 刷新员工异动记录 */
+function refreshChangeRecordList() {
+  return changeRecordListRef.value?.getList()
+}
+
+/** 刷新员工离职信息 */
+function refreshQuitInfo() {
+  return quitInfoRef.value?.getQuitInfo()
+}
+
+defineExpose({ refreshChangeRecordList, refreshQuitInfo })
+</script>
+
 <template>
   <ContentWrap>
     <el-descriptions :column="4">
@@ -66,36 +100,3 @@
   </ContentWrap>
   <EmployeeQuitInfo ref="quitInfoRef" :employee-id="employeeId" @edit="emit('edit-quit')" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import { formatHrmDateTime } from '@/views/hrm/utils'
-import EmployeeChangeRecordList from './EmployeeChangeRecordList.vue'
-import EmployeeQuitInfo from './EmployeeQuitInfo.vue'
-
-defineOptions({ name: 'HrmEmployeePostInfo' })
-
-defineProps<{
-  employee: HrmEmployeeRespVO
-  employeeId: number
-}>()
-const emit = defineEmits<{
-  'edit-quit': []
-  refresh: []
-}>() // 定义离职编辑与刷新事件
-
-const changeRecordListRef = ref<InstanceType<typeof EmployeeChangeRecordList>>() // 员工异动列表 Ref
-const quitInfoRef = ref<InstanceType<typeof EmployeeQuitInfo>>() // 员工离职信息 Ref
-
-/** 刷新员工异动记录 */
-function refreshChangeRecordList() {
-  return changeRecordListRef.value?.getList()
-}
-
-/** 刷新员工离职信息 */
-function refreshQuitInfo() {
-  return quitInfoRef.value?.getQuitInfo()
-}
-defineExpose({ refreshChangeRecordList, refreshQuitInfo }) // 提供员工异动和离职信息刷新方法
-</script>

@@ -1,3 +1,101 @@
+<script lang="ts" setup>
+import { Delete, Plus } from '@element-plus/icons-vue'
+
+defineOptions({ name: 'HttpHeaderEditor' })
+
+const props = defineProps({
+  modelValue: {
+    type: Boolean,
+    default: false
+  },
+  headers: {
+    type: String,
+    default: ''
+  }
+})
+
+const emit = defineEmits(['update:modelValue', 'save'])
+
+interface HeaderItem {
+  key: string
+  value: string
+}
+
+const dialogVisible = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const headerList = ref<HeaderItem[]>([])
+
+// 解析请求头字符串为列表
+function parseHeaders(headersStr: string): HeaderItem[] {
+  if (!headersStr || !headersStr.trim()) {
+    return [{ key: '', value: '' }]
+  }
+
+  const lines = headersStr.split('\n').filter((line) => line.trim())
+  const parsed = lines.map((line) => {
+    const colonIndex = line.indexOf(':')
+    if (colonIndex > 0) {
+      return {
+        key: line.substring(0, colonIndex).trim(),
+        value: line.substring(colonIndex + 1).trim()
+      }
+    }
+    return { key: line.trim(), value: '' }
+  })
+
+  return parsed.length > 0 ? parsed : [{ key: '', value: '' }]
+}
+
+// 将列表转换为请求头字符串
+function stringifyHeaders(headers: HeaderItem[]): string {
+  return headers
+    .filter((item) => item.key.trim())
+    .map((item) => `${item.key}: ${item.value}`)
+    .join('\n')
+}
+
+// 添加请求头
+function addHeader() {
+  headerList.value.push({ key: '', value: '' })
+}
+
+// 移除请求头
+function removeHeader(index: number) {
+  if (headerList.value.length === 1) {
+    // 至少保留一行
+    headerList.value = [{ key: '', value: '' }]
+  } else {
+    headerList.value.splice(index, 1)
+  }
+}
+
+// 保存
+function handleSave() {
+  const headersStr = stringifyHeaders(headerList.value)
+  emit('save', headersStr)
+  dialogVisible.value = false
+}
+
+// 关闭
+function handleClose() {
+  dialogVisible.value = false
+}
+
+/** 监听对话框打开，初始化数据 */
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val) {
+      headerList.value = parseHeaders(props.headers)
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <el-dialog
     v-model="dialogVisible"
@@ -38,104 +136,6 @@
     </template>
   </el-dialog>
 </template>
-
-<script lang="ts" setup>
-import { Delete, Plus } from '@element-plus/icons-vue'
-
-defineOptions({ name: 'HttpHeaderEditor' })
-
-const props = defineProps({
-  modelValue: {
-    type: Boolean,
-    default: false
-  },
-  headers: {
-    type: String,
-    default: ''
-  }
-})
-
-const emit = defineEmits(['update:modelValue', 'save'])
-
-interface HeaderItem {
-  key: string
-  value: string
-}
-
-const dialogVisible = computed({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-
-const headerList = ref<HeaderItem[]>([])
-
-// 解析请求头字符串为列表
-const parseHeaders = (headersStr: string): HeaderItem[] => {
-  if (!headersStr || !headersStr.trim()) {
-    return [{ key: '', value: '' }]
-  }
-
-  const lines = headersStr.split('\n').filter((line) => line.trim())
-  const parsed = lines.map((line) => {
-    const colonIndex = line.indexOf(':')
-    if (colonIndex > 0) {
-      return {
-        key: line.substring(0, colonIndex).trim(),
-        value: line.substring(colonIndex + 1).trim()
-      }
-    }
-    return { key: line.trim(), value: '' }
-  })
-
-  return parsed.length > 0 ? parsed : [{ key: '', value: '' }]
-}
-
-// 将列表转换为请求头字符串
-const stringifyHeaders = (headers: HeaderItem[]): string => {
-  return headers
-    .filter((item) => item.key.trim())
-    .map((item) => `${item.key}: ${item.value}`)
-    .join('\n')
-}
-
-// 添加请求头
-const addHeader = () => {
-  headerList.value.push({ key: '', value: '' })
-}
-
-// 移除请求头
-const removeHeader = (index: number) => {
-  if (headerList.value.length === 1) {
-    // 至少保留一行
-    headerList.value = [{ key: '', value: '' }]
-  } else {
-    headerList.value.splice(index, 1)
-  }
-}
-
-// 保存
-const handleSave = () => {
-  const headersStr = stringifyHeaders(headerList.value)
-  emit('save', headersStr)
-  dialogVisible.value = false
-}
-
-// 关闭
-const handleClose = () => {
-  dialogVisible.value = false
-}
-
-// 监听对话框打开，初始化数据
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val) {
-      headerList.value = parseHeaders(props.headers)
-    }
-  },
-  { immediate: true }
-)
-</script>
 
 <style lang="scss" scoped>
 .header-editor {

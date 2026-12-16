@@ -90,7 +90,7 @@ const optionalUpdateFormFields = computed(() => {
 let originalSetting: TriggerSetting | undefined
 
 /** 触发器类型改变了 */
-const changeTriggerType = () => {
+function changeTriggerType() {
   if (configForm.value.type === TriggerTypeEnum.HTTP_REQUEST) {
     configForm.value.httpRequestSetting =
       originalSetting?.type === TriggerTypeEnum.HTTP_REQUEST && originalSetting.httpRequestSetting
@@ -151,7 +151,7 @@ const changeTriggerType = () => {
 }
 
 /** 添加新的修改表单设置 */
-const addFormSetting = () => {
+function addFormSetting() {
   configForm.value.formSettings!.push({
     conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
     updateFormFields: {},
@@ -160,32 +160,36 @@ const addFormSetting = () => {
 }
 
 /** 删除修改表单设置 */
-const deleteFormSetting = (index: number) => {
+function deleteFormSetting(index: number) {
   configForm.value.formSettings!.splice(index, 1)
 }
 
 /** 添加条件配置 */
-const addFormSettingCondition = (index: number, formSetting: FormTriggerSetting) => {
+function addFormSettingCondition(index: number, formSetting: FormTriggerSetting) {
   const conditionDialog = proxy.$refs[`condition-${index}`][0]
   conditionDialog.open(formSetting)
 }
+
 /** 删除条件配置 */
-const deleteFormSettingCondition = (formSetting: FormTriggerSetting) => {
+function deleteFormSettingCondition(formSetting: FormTriggerSetting) {
   formSetting.conditionType = undefined
 }
+
 /** 打开条件配置弹窗 */
-const openFormSettingCondition = (index: number, formSetting: FormTriggerSetting) => {
+function openFormSettingCondition(index: number, formSetting: FormTriggerSetting) {
   const conditionDialog = proxy.$refs[`condition-${index}`][0]
   conditionDialog.open(formSetting)
 }
+
 /** 处理条件配置保存 */
-const handleConditionUpdate = (index: number, condition: any) => {
+function handleConditionUpdate(index: number, condition: any) {
   configForm.value.formSettings![index].conditionType = condition.conditionType
   configForm.value.formSettings![index].conditionExpression = condition.conditionExpression
   configForm.value.formSettings![index].conditionGroups = condition.conditionGroups
 }
+
 /** 条件配置展示 */
-const showConditionText = (formSetting: FormTriggerSetting) => {
+function showConditionText(formSetting: FormTriggerSetting) {
   return getConditionShowText(
     formSetting.conditionType,
     formSetting.conditionExpression,
@@ -195,15 +199,16 @@ const showConditionText = (formSetting: FormTriggerSetting) => {
 }
 
 /** 添加修改字段设置项 */
-const addFormFieldSetting = (formSetting: FormTriggerSetting) => {
+function addFormFieldSetting(formSetting: FormTriggerSetting) {
   if (!formSetting) return
   if (!formSetting.updateFormFields) {
     formSetting.updateFormFields = {}
   }
   formSetting.updateFormFields[''] = undefined
 }
+
 /** 更新字段 KEY */
-const updateFormFieldKey = (formSetting: FormTriggerSetting, oldKey: string, newKey: string) => {
+function updateFormFieldKey(formSetting: FormTriggerSetting, oldKey: string, newKey: string) {
   if (!formSetting?.updateFormFields) return
   const value = formSetting.updateFormFields[oldKey]
   delete formSetting.updateFormFields[oldKey]
@@ -211,13 +216,13 @@ const updateFormFieldKey = (formSetting: FormTriggerSetting, oldKey: string, new
 }
 
 /** 删除修改字段设置项 */
-const deleteFormFieldSetting = (formSetting: FormTriggerSetting, key: string) => {
+function deleteFormFieldSetting(formSetting: FormTriggerSetting, key: string) {
   if (!formSetting?.updateFormFields) return
   delete formSetting.updateFormFields[key]
 }
 
 /** 保存配置 */
-const saveConfig = async () => {
+async function saveConfig() {
   if (!formRef) return false
   const valid = await formRef.value.validate()
   if (!valid) return false
@@ -246,14 +251,14 @@ const saveConfig = async () => {
 }
 
 /** 取消配置 */
-const cancelConfig = () => {
+function cancelConfig() {
   // 恢复原来的配置
   currentNode.value.triggerSetting = originalSetting
   closeDrawer()
 }
 
 /** 获取节点展示内容 */
-const getShowText = (): string => {
+function getShowText(): string {
   let showText = ''
   if (
     configForm.value.type === TriggerTypeEnum.HTTP_REQUEST ||
@@ -281,7 +286,7 @@ const getShowText = (): string => {
 }
 
 /** 显示触发器节点配置， 由父组件传过来 */
-const showTriggerNodeConfig = (node: SimpleFlowNode) => {
+function showTriggerNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name
   originalSetting = cloneDeep(node.triggerSetting)
   if (node.triggerSetting) {
@@ -304,7 +309,7 @@ const showTriggerNodeConfig = (node: SimpleFlowNode) => {
   }
 }
 
-defineExpose({ openDrawer, showTriggerNodeConfig }) // 暴露方法给父组件
+defineExpose({ openDrawer, showTriggerNodeConfig })
 </script>
 
 <template>

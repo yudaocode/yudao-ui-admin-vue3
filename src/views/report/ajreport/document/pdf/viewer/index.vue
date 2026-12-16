@@ -113,7 +113,7 @@ const hasViewPermission = computed(
 const outputReady = computed(() => !loading.value && !!rendered.value) // 打印：查询中、或屏幕上没有成功的预览时不可用
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
-const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promise<T> => {
+async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {
@@ -124,7 +124,7 @@ const withShareToken = async <T,>(request: (token: string) => Promise<T>): Promi
 }
 
 /** 解析 JSON 对象文本；不是对象或解析失败时返回 fallback */
-const parseJson = <T,>(text: string | undefined, fallback: T): T => {
+function parseJson<T,>(text: string | undefined, fallback: T): T {
   try {
     const value = text ? JSON.parse(text) : null
     return value && typeof value === 'object' ? value : fallback
@@ -134,7 +134,7 @@ const parseJson = <T,>(text: string | undefined, fallback: T): T => {
 }
 
 /** 按 setParamObject 渲染查询表单：分组为 null 时同 Excel 查看器，当作没有参数的空分组 */
-const renderForm = () => {
+function renderForm() {
   paramGroups.value = Object.entries(setParamObject).map(([name, params]) => ({
     name,
     children: Object.entries(params ?? {}).map(([paramName, value]) => ({
@@ -148,13 +148,13 @@ const renderForm = () => {
  * 表单值转成提交的参数值（同 Excel、Word 查看器）：数组用英文逗号拼接；undefined 提交空串，保留参数键；
  * null（模板已有的 NULL）原样提交，仍绑定 SQL NULL；其他原样
  */
-const toParamValue = (value: any) => {
+function toParamValue(value: any) {
   if (Array.isArray(value)) return value.join(',')
   return value === undefined ? '' : value
 }
 
 /** 查询：按表单里的参数重新预览；预览、导出进行中时不改查询参数（防重入，见 preview） */
-const searchPreview = () => {
+function searchPreview() {
   if (loading.value || exporting.value) return
   const setParam = Object.fromEntries(
     paramGroups.value.map((group) => [
@@ -170,7 +170,7 @@ const searchPreview = () => {
  * URL 中的查询参数初值（同 Excel、Word 查看器）：只取模板已声明的参数，键为「数据集编码.参数名」或「参数名」，前者优先；
  * 未声明的键忽略。只有后台能读到模板的参数声明，匿名分享不读模板
  */
-const buildUrlSetParam = (declared: Record<string, Record<string, any> | null>) => {
+function buildUrlSetParam(declared: Record<string, Record<string, any> | null>) {
   const urlValue = (key: string) => {
     if (key === 'reportCode') return undefined
     const value = route.query[key]
@@ -195,7 +195,7 @@ const buildUrlSetParam = (declared: Record<string, Record<string, any> | null>) 
 }
 
 /** 销毁当前的只读查看并移除挂载节点 */
-const destroyView = () => {
+function destroyView() {
   const current = viewHandle
   viewHandle = null
   if (current) {
@@ -212,7 +212,7 @@ const destroyView = () => {
  *
  * @return 不可用的原因（资源包加载、挂载失败）；为空表示已显示
  */
-const showInView = async (blob: Blob): Promise<string> => {
+async function showInView(blob: Blob): Promise<string> {
   destroyView()
   try {
     const runtime = await loadUniverPdfView()
@@ -246,11 +246,11 @@ const showInView = async (blob: Blob): Promise<string> => {
 }
 
 /** 换成新的一版预览：新的对象地址；旧地址等画面换掉后释放 */
-const setRendered = (
+function setRendered(
   blob: Blob,
   setParam: Record<string, Record<string, any> | null>,
   fallback: string
-) => {
+) {
   const previous = rendered.value
   rendered.value = { blob, url: URL.createObjectURL(blob), setParam, fallback }
   previewError.value = ''
@@ -263,7 +263,7 @@ const setRendered = (
  *
  * @param notify 是否另弹出提示（管理端接口错误宿主已提示）
  */
-const failPreview = (text: string, notify: boolean) => {
+function failPreview(text: string, notify: boolean) {
   destroyView()
   removePrintFrame()
   const previous = rendered.value
@@ -285,7 +285,7 @@ let browserRuntime: UniverPdfRuntime | null = null // 生成 PDF 用的 pdf 入�
  *
  * @return 是否预览成功
  */
-const render = async () => {
+async function render() {
   // 1. 已填快照
   let data: AjShareDocumentRespVO | null
   try {
@@ -364,7 +364,7 @@ const render = async () => {
  *
  * @return 是否预览成功
  */
-const preview = async () => {
+async function preview() {
   if (loading.value || exporting.value) return false
   loading.value = true
   try {
@@ -380,7 +380,7 @@ const preview = async () => {
  * @param mergeUrl 是否按已声明的参数合并 URL 初值，作为首次预览的查询参数
  * @return 是否读到了模板
  */
-const loadTemplate = async (mergeUrl: boolean) => {
+async function loadTemplate(mergeUrl: boolean) {
   if (props.shareToken) return false
   let detail: AjDocumentDesignRespVO | null
   try {
@@ -404,7 +404,7 @@ const loadTemplate = async (mergeUrl: boolean) => {
  * 打开页面（同 Word 查看器）：URL 带了查询参数时（仅后台），先读模板、按已声明的参数合并 URL 初值，再做首次预览；
  * 首次预览失败（如必填参数没有默认值）时，读模板渲染查询表单并展开，供修改参数后重查
  */
-const loadInitial = async () => {
+async function loadInitial() {
   const templateLoaded =
     !props.shareToken &&
     Object.keys(route.query).some((key) => key !== 'reportCode') &&
@@ -423,7 +423,7 @@ const exportFileName = () => (currentReportCode.value || props.fileName || 'repo
  * - 浏览器处理：保存屏幕上这一份（同一份字节），不重新请求、不重新生成；没有时不下载任何文件；
  * - 服务端处理：按屏幕上这一版的查询参数重新取数生成；预览失败（屏幕上没有）时按最近一次提交的查询参数
  */
-const handleExport = async (mode: string) => {
+async function handleExport(mode: string) {
   // 防重入：导出进行中、预览（查询、换令牌重试）进行中时不导出，不拿正在被换掉的旧字节或旧参数
   if (exporting.value || loading.value) return
   exporting.value = true
@@ -454,7 +454,7 @@ const handleExport = async (mode: string) => {
 }
 
 /** 移除打印用的 iframe */
-const removePrintFrame = () => {
+function removePrintFrame() {
   printFrame?.remove()
   printFrame = null
 }
@@ -463,7 +463,7 @@ const removePrintFrame = () => {
  * 打印：屏幕上这一份 PDF 载入隐藏 iframe 后打开浏览器的打印预览，不重新请求；
  * 浏览器不允许在 iframe 里打印 PDF 时，改为新窗口打开，由用户在 PDF 查看器里打印（同 Word 查看器）
  */
-const handlePrint = () => {
+function handlePrint() {
   const current = rendered.value
   // 预览进行中不打印：屏幕上这一版正被换掉
   if (!current || loading.value) return

@@ -1,4 +1,102 @@
-<!-- TODO DONE @AI：变量及 open、submitForm、resetForm 顺序和步骤注释对齐 System 用户表单。 -->
+<script setup lang="ts">
+import dayjs from 'dayjs'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
+import { AreaCascader } from '@/views/system/area/components'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaTravelApplyForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formData = ref<OaTravelApplyRespVO>({
+  status: BpmProcessInstanceStatus.NOT_START,
+  items: [],
+  fileUrls: []
+}) // 单据
+const formRules = reactive({
+  reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
+  startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
+  endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+const days = computed(() => {
+  if (!formData.value.startTime || !formData.value.endTime) return undefined
+  return Math.ceil(
+    dayjs(Number(formData.value.endTime)).diff(
+      dayjs(Number(formData.value.startTime)),
+      'hour',
+      true
+    ) / 24
+  )
+}) // 按经过的时长计算天数，以 24 小时为一天，向上取整
+
+/** 新增明细 */
+function addItem() {
+  formData.value.items.push({})
+}
+
+/** 删除明细 */
+function deleteItem(index: number) {
+  formData.value.items.splice(index, 1)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type) + '出差申请'
+  resetForm()
+  // 修改时，加载单据及明细
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getTravelApply(id)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const emit = defineEmits(['success']) // 保存成功后刷新列表
+/** 提交表单：保存草稿，审批由列表发起 */
+async function submitForm() {
+  // 1. 校验表单及明细
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  if (!formData.value.items.length) {
+    return message.warning('请添加行程明细')
+  }
+  // 2. 保存单据
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateTravelApply(formData.value)
+    } else {
+      formData.value.id = await createTravelApply(formData.value)
+    }
+    message.success('保存成功')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单，避免再次新增时带入上次单据 */
+function resetForm() {
+  formData.value = { status: BpmProcessInstanceStatus.NOT_START, items: [], fileUrls: [] }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1200px">
     <el-form
@@ -159,102 +257,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import dayjs from 'dayjs'
-import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
-import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
-import { AreaCascader } from '@/views/system/area/components'
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelApplyForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formData = ref<OaTravelApplyRespVO>({
-  status: BpmProcessInstanceStatus.NOT_START,
-  items: [],
-  fileUrls: []
-}) // 单据
-const formRules = reactive({
-  reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
-  startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
-  endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined
-  return Math.ceil(
-    dayjs(Number(formData.value.endTime)).diff(
-      dayjs(Number(formData.value.startTime)),
-      'hour',
-      true
-    ) / 24
-  )
-}) // 按经过的时长计算天数，以 24 小时为一天，向上取整
-
-/** 新增明细 */
-function addItem() {
-  formData.value.items.push({})
-}
-
-/** 删除明细 */
-function deleteItem(index: number) {
-  formData.value.items.splice(index, 1)
-}
-
-/** 打开表单 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type) + '出差申请'
-  resetForm()
-  // 修改时，加载单据及明细
-  if (!id) return
-  formLoading.value = true
-  try {
-    formData.value = await getTravelApply(id)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const emit = defineEmits(['success']) // 保存成功后刷新列表
-/** 提交表单：保存草稿，审批由列表发起 */
-async function submitForm() {
-  // 1. 校验表单及明细
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  if (!formData.value.items.length) {
-    return message.warning('请添加行程明细')
-  }
-  // 2. 保存单据
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateTravelApply(formData.value)
-    } else {
-      formData.value.id = await createTravelApply(formData.value)
-    }
-    message.success('保存成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单，避免再次新增时带入上次单据 */
-function resetForm() {
-  formData.value = { status: BpmProcessInstanceStatus.NOT_START, items: [], fileUrls: [] }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

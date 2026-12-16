@@ -25,8 +25,8 @@ const currentNode = useWatchNode(props)
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.CHILD_PROCESS_NODE)
 const nodeSetting = ref()
 
-// 打开节点配置
-const openNodeConfig = () => {
+/** 打开节点配置 */
+function openNodeConfig() {
   if (readonly) {
     return
   }
@@ -34,8 +34,8 @@ const openNodeConfig = () => {
   nodeSetting.value.openDrawer()
 }
 
-// 删除节点。更新当前节点为孩子节点
-const deleteNode = () => {
+/** 删除节点。更新当前节点为孩子节点 */
+function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode)
 }
 </script>

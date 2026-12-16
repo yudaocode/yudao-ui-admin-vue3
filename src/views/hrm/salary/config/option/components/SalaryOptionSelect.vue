@@ -1,22 +1,3 @@
-<template>
-  <el-select
-    v-model="selectedCodes"
-    :loading="loading"
-    :placeholder="placeholder"
-    class="w-full"
-    filterable
-    multiple
-  >
-    <el-option
-      v-for="option in selectableOptionList"
-      :key="option.code"
-      :disabled="disabledCodes.includes(option.code)"
-      :label="`${option.name} / ${option.code}`"
-      :value="option.code"
-    />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
@@ -69,5 +50,25 @@ async function init() {
   }
   return optionList.value
 }
-defineExpose({ init }) // 提供 init 方法，用于初始化数据
+
+defineExpose({ init })
 </script>
+
+<template>
+  <el-select
+    v-model="selectedCodes"
+    :loading="loading"
+    :placeholder="placeholder"
+    class="w-full"
+    filterable
+    multiple
+  >
+    <el-option
+      v-for="option in selectableOptionList"
+      :key="option.code"
+      :disabled="disabledCodes.includes(option.code)"
+      :label="`${option.name} / ${option.code}`"
+      :value="option.code"
+    />
+  </el-select>
+</template>

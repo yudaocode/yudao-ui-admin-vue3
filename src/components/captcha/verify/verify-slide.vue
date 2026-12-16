@@ -94,15 +94,18 @@ const barArea = computed(() => proxy.$el.querySelector('.verify-bar-area'))
 const handleMove = (e) => {
   move(e)
 }
+
 const handleEnd = () => {
   end()
 }
+
 const removeDragListeners = () => {
   window.removeEventListener('touchmove', handleMove)
   window.removeEventListener('mousemove', handleMove)
   window.removeEventListener('touchend', handleEnd)
   window.removeEventListener('mouseup', handleEnd)
 }
+
 const addDragListeners = () => {
   removeDragListeners()
   window.addEventListener('touchmove', handleMove)
@@ -110,6 +113,7 @@ const addDragListeners = () => {
   window.addEventListener('touchend', handleEnd)
   window.addEventListener('mouseup', handleEnd)
 }
+
 const init = () => {
   if (explain.value === '') {
     text.value = t('captcha.slide')
@@ -128,23 +132,11 @@ const init = () => {
 
   addDragListeners()
 }
+
 watch(type, () => {
   init()
 })
 
-/** 初始化 */
-onMounted(() => {
-  // 禁止拖拽
-  init()
-  proxy.$el.onselectstart = function () {
-    return false
-  }
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  removeDragListeners()
-})
 //鼠标按下
 const start = (e) => {
   e = e || window.event
@@ -166,6 +158,7 @@ const start = (e) => {
     status.value = true
   }
 }
+
 //鼠标移动
 const move = (e) => {
   e = e || window.event
@@ -296,6 +289,20 @@ const getPictrue = async () => {
     tipWords.value = res.repMsg
   }
 }
+
+/** 初始化 */
+onMounted(() => {
+  // 禁止拖拽
+  init()
+  proxy.$el.onselectstart = function () {
+    return false
+  }
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  removeDragListeners()
+})
 </script>
 
 <template>

@@ -36,14 +36,14 @@ const browserCapable = ref(false) // 资源包开放浏览器 XLSX 导入
 let unmounted = false // 页面已离开：解析返回后丢弃
 
 /** 设计器正在保存等不能导入时提示；返回是否可以继续 */
-const ensureIdle = () => {
+function ensureIdle() {
   if (!props.disabled) return true
   message.warning('正在保存或表格还没就绪，请稍后再导入')
   return false
 }
 
 /** 打开导入：可选浏览器处理时先选处理方式（默认服务端），否则直接选文件 */
-const open = () => {
+function open() {
   if (loading.value || !ensureIdle()) return
   mode.value = XLSX_IO_MODE.SERVER
   if (browserCapable.value) {
@@ -54,13 +54,13 @@ const open = () => {
 }
 
 /** 关闭选择框并打开文件选择 */
-const chooseFile = () => {
+function chooseFile() {
   modeVisible.value = false
   fileInputRef.value?.click()
 }
 
 /** 按选定的方式解析（不落库），成功即替换工作簿；离开页面、换了路由后返回的结果丢弃 */
-const handleFile = async (evt: Event) => {
+async function handleFile(evt: Event) {
   const input = evt.target as HTMLInputElement
   const file = input.files?.[0]
   // 清空 input，同一个文件可以再次选择

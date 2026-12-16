@@ -30,7 +30,7 @@ type ConditionRef = ComponentPublicInstance & {
 const conditionRef = ref<Array<ConditionRef | Element | null>>([])
 
 /** 保存配置 */
-const saveConfig = async () => {
+async function saveConfig() {
   // 校验表单
   let valid = true
   for (const item of conditionRef.value) {
@@ -47,8 +47,9 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示路由分支节点配置， 由父组件传过来
-const showRouteNodeConfig = (node: SimpleFlowNode) => {
+
+/** 显示路由分支节点配置， 由父组件传过来 */
+function showRouteNodeConfig(node: SimpleFlowNode) {
   getRouterNode(processNodeTree?.value)
   routerGroups.value = []
   nodeName.value = node.name
@@ -57,7 +58,7 @@ const showRouteNodeConfig = (node: SimpleFlowNode) => {
   }
 }
 
-const getShowText = () => {
+function getShowText() {
   if (!routerGroups.value || !Array.isArray(routerGroups.value) || routerGroups.value.length <= 0) {
     message.warning('请配置路由！')
     return ''
@@ -85,7 +86,7 @@ const getShowText = () => {
   return `${routerGroups.value.length}条路由分支`
 }
 
-const addRouterGroup = () => {
+function addRouterGroup() {
   routerGroups.value.push({
     nodeId: '',
     conditionType: ConditionType.RULE,
@@ -108,12 +109,12 @@ const addRouterGroup = () => {
   })
 }
 
-const deleteRouterGroup = (index: number) => {
+function deleteRouterGroup(index: number) {
   routerGroups.value.splice(index, 1)
 }
 
-// 递归获取所有节点
-const getRouterNode = (node?: SimpleFlowNode) => {
+/** 递归获取所有节点 */
+function getRouterNode(node?: SimpleFlowNode) {
   // TODO 最好还需要满足以下要求
   // 并行分支、包容分支内部节点不能跳转到外部节点
   // 条件分支节点可以向上跳转到外部节点
@@ -137,7 +138,7 @@ const getRouterNode = (node?: SimpleFlowNode) => {
   }
 }
 
-defineExpose({ openDrawer, showRouteNodeConfig }) // 暴露方法给父组件
+defineExpose({ openDrawer, showRouteNodeConfig })
 </script>
 
 <template>

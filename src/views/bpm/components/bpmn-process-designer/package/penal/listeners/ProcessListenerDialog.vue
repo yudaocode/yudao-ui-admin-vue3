@@ -1,4 +1,55 @@
 <!-- 执行器选择 -->
+<script setup lang="ts">
+import { getProcessListenerPage } from '@/api/bpm/process-listener'
+import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+
+/** BPM 流程 表单 */
+defineOptions({ name: 'ProcessListenerDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const list = ref<BpmProcessListenerRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  type: '',
+  status: CommonStatusEnum.ENABLE
+})
+
+/** 打开弹窗 */
+async function open(type: string) {
+  queryParams.pageNo = 1
+  queryParams.type = type
+  getList()
+  dialogVisible.value = true
+}
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getProcessListenerPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+const emit = defineEmits(['success', 'select'])
+/** 选择监听器 */
+async function select(row: BpmProcessListenerRespVO) {
+  dialogVisible.value = false
+  // 发送操作成功的事件
+  emit('select', row)
+}
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog title="请选择监听器" v-model="dialogVisible" width="1024px">
     <ContentWrap>
@@ -35,53 +86,3 @@
     </ContentWrap>
   </Dialog>
 </template>
-<script setup lang="ts">
-import { getProcessListenerPage } from '@/api/bpm/process-listener'
-import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-
-/** BPM 流程 表单 */
-defineOptions({ name: 'ProcessListenerDialog' })
-
-const dialogVisible = ref(false)
-const loading = ref(true)
-const list = ref<BpmProcessListenerRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: '',
-  status: CommonStatusEnum.ENABLE
-})
-
-/** 打开弹窗 */
-const open = async (type: string) => {
-  queryParams.pageNo = 1
-  queryParams.type = type
-  getList()
-  dialogVisible.value = true
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await getProcessListenerPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-const emit = defineEmits(['success', 'select'])
-/** 选择监听器 */
-const select = async (row: BpmProcessListenerRespVO) => {
-  dialogVisible.value = false
-  // 发送操作成功的事件
-  emit('select', row)
-}
-
-/** 供父组件打开弹窗 */
-defineExpose({ open })
-</script>

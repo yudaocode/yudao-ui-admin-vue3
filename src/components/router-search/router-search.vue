@@ -25,8 +25,10 @@ const refreshRoutes = () => {
   routes.value = router.getRoutes()
 }
 
-// 可搜索的路由：有标题；不是只做重定向的目录；动态参数可由菜单参数（meta.params）补齐；
-// 隐藏路由只有 canTo 时可搜索（与菜单一致），登录、错误页等隐藏路由不出现
+/**
+ * 可搜索的路由：有标题；不是只做重定向的目录；动态参数可由菜单参数（meta.params）补齐；
+ * 隐藏路由只有 canTo 时可搜索（与菜单一致），登录、错误页等隐藏路由不出现
+ */
 const isSearchable = (route: RouteRecordNormalized): boolean => {
   const { meta } = route
   if (!meta?.title || route.redirect) return false
@@ -66,7 +68,7 @@ function remoteMethod(data: string) {
   keyword.value = data
 }
 
-// 与菜单点击一致：外链菜单新窗口打开；站内路由带上菜单配置的 query、hash、params
+/** 与菜单点击一致：外链菜单新窗口打开；站内路由带上菜单配置的 query、hash、params */
 function handleChange(path: string) {
   hiddenSearch()
   hiddenTopSearch()
@@ -93,7 +95,7 @@ function hiddenTopSearch() {
   showTopSearch.value = false
 }
 
-// 顶部搜索框展开时聚焦输入，可直接键入
+/** 顶部搜索框展开时聚焦输入，可直接键入 */
 function setTopSearch(visible: boolean) {
   showTopSearch.value = visible
   if (visible) {
@@ -114,6 +116,15 @@ function openSearch() {
   }
 }
 
+/** 仅由弹框实例响应 Ctrl/Cmd + K，避免同时打开两个搜索框 */
+function listenKey(event: KeyboardEvent) {
+  if (!props.isModal) return
+  if ((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'k') {
+    event.preventDefault()
+    showSearch.value = !showSearch.value
+  }
+}
+
 /** 初始化 */
 onMounted(() => {
   window.addEventListener('keydown', listenKey)
@@ -125,17 +136,6 @@ onUnmounted(() => {
   window.removeEventListener('keydown', listenKey)
   window.removeEventListener('click', hiddenTopSearch)
 })
-
-// 监听 ctrl + k：只由弹框模式的实例（App.vue 中的全局搜索）响应，切换弹框；
-// 顶栏模式（ToolHeader 中 isModal=false）不响应，避免同一快捷键同时打开两个搜索
-function listenKey(event: KeyboardEvent) {
-  if (!props.isModal) return
-  if ((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'k') {
-    // 阻止触发浏览器默认事件
-    event.preventDefault()
-    showSearch.value = !showSearch.value
-  }
-}
 
 defineExpose({
   openSearch

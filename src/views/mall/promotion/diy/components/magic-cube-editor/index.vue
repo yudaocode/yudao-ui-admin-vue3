@@ -63,15 +63,16 @@ watch(
 
 // 热区起始方块
 const hotAreaBeginCube = ref<Cube>()
-// 是否开启了热区选择模式
+/** 是否开启了热区选择模式 */
 const isHotAreaSelectMode = () => !!hotAreaBeginCube.value
+
 /**
  * 处理鼠标点击方块
  *
  * @param currentRow 当前行号
  * @param currentCol 当前列号
  */
-const handleCubeClick = (currentRow: number, currentCol: number) => {
+function handleCubeClick(currentRow: number, currentCol: number) {
   const currentCube = cubes.value[currentRow]?.[currentCol]
   if (!currentCube) return
   // 情况1：进入热区选择模式
@@ -91,13 +92,14 @@ const handleCubeClick = (currentRow: number, currentCol: number) => {
   // 发送热区变动通知
   emitUpdateModelValue()
 }
+
 /**
  * 处理鼠标经过方块
  *
  * @param currentRow 当前行号
  * @param currentCol 当前列号
  */
-const handleCellHover = (currentRow: number, currentCol: number) => {
+function handleCellHover(currentRow: number, currentCol: number) {
   // 当前没有进入热区选择模式
   if (!isHotAreaSelectMode()) return
 
@@ -121,12 +123,13 @@ const handleCellHover = (currentRow: number, currentCol: number) => {
     cube.active = isContains(currentSelectedArea, cube)
   })
 }
+
 /**
  * 处理热区删除
  *
  * @param index 热区索引
  */
-const handleDeleteHotArea = (index: number) => {
+function handleDeleteHotArea(index: number) {
   hotAreas.value.splice(index, 1)
   // 结束热区选择模式
   exitHotAreaSelectMode()
@@ -139,12 +142,12 @@ const emit = defineEmits<{
   'update:modelValue': [value: any[]]
   hotAreaSelected: [hotArea: any, index: number] // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）
 }>()
-// 发送热区变动通知：回传数组本身，不回传 ref
+/** 发送热区变动通知：回传数组本身，不回传 ref */
 const emitUpdateModelValue = () => emit('update:modelValue', hotAreas.value)
 
 // 热区选中
 const selectedHotAreaIndex = ref(0)
-const handleHotAreaSelected = (hotArea: Rect, index: number) => {
+function handleHotAreaSelected(hotArea: Rect, index: number) {
   selectedHotAreaIndex.value = index
   emit('hotAreaSelected', hotArea, index)
 }
@@ -168,7 +171,7 @@ function exitHotAreaSelectMode() {
  * 迭代魔方矩阵
  * @param callback 回调
  */
-const eachCube = (callback: (x: number, y: number, cube: Cube) => void) => {
+function eachCube(callback: (x: number, y: number, cube: Cube) => void) {
   for (let x = 0; x < cubes.value.length; x++) {
     for (let y = 0; y < cubes.value[x].length; y++) {
       callback(x, y, cubes.value[x][y])

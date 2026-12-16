@@ -211,7 +211,7 @@ const styleObj = computed(() => ({
   background: optionsSetup.value.background
 }))
 
-const editorOptions = () => {
+function editorOptions() {
   setOptionsLastRing()
   setOptionsEightRing()
   setOptionsDottedRing()
@@ -223,7 +223,7 @@ const editorOptions = () => {
 }
 
 // 颜色设置
-const setColor = (color) => {
+function setColor(color) {
   const nullColor = 'rgba(0,0,0,0)'
   if (color == '') {
     color = nullColor
@@ -232,7 +232,7 @@ const setColor = (color) => {
 }
 
 // 最外外环1
-const setOptionsLastRing = () => {
+function setOptionsLastRing() {
   const optionsSetup = props.value!.setup
   const series = options.series[0]
   if (optionsSetup.isLastRingShow) {
@@ -257,7 +257,7 @@ const setOptionsLastRing = () => {
   series.itemStyle['normal'] = normal
 }
 
-const setRingPie2 = () => {
+function setRingPie2() {
   const optionsSetup = props.value!.setup
   const dataArr: any[] = []
   for (let i = 0; i < 8; i++) {
@@ -289,13 +289,13 @@ const setRingPie2 = () => {
 }
 
 // 八分环
-const setOptionsEightRing = () => {
+function setOptionsEightRing() {
   const series = options.series
   series[1].data = setRingPie2()
   series[2].data = setRingPie2()
 }
 
-const setRingPie3 = () => {
+function setRingPie3() {
   const optionsSetup = props.value!.setup
   const dataArr: any[] = []
   for (let i = 0; i < optionsSetup.dottedNum * 2; i++) {
@@ -327,13 +327,13 @@ const setRingPie3 = () => {
 }
 
 // 虚线环
-const setOptionsDottedRing = () => {
+function setOptionsDottedRing() {
   const series = options.series
   series[3].data = setRingPie3()
 }
 
 // 三分环
-const setOptionsThreeRing = () => {
+function setOptionsThreeRing() {
   const optionsSetup = props.value!.setup
   const series = options.series[4]
   series.color = [
@@ -344,7 +344,7 @@ const setOptionsThreeRing = () => {
 }
 
 // 外指标环
-const setOptionsOutRing = () => {
+function setOptionsOutRing() {
   const optionsSetup = props.value!.setup
   const series = options.series
   const axisLine = {
@@ -379,7 +379,7 @@ const setOptionsOutRing = () => {
 }
 
 // 里指标环
-const setOptionsInRing = () => {
+function setOptionsInRing() {
   const optionsSetup = props.value!.setup
   const series = options.series
   const axisLine = {
@@ -414,7 +414,7 @@ const setOptionsInRing = () => {
 }
 
 // 环外环设置
-const setOptionsRingOnRing = () => {
+function setOptionsRingOnRing() {
   const optionsSetup = props.value!.setup
   const series = options.series[7]
   if (optionsSetup.isRingOnRingShow) {
@@ -431,7 +431,7 @@ const setOptionsRingOnRing = () => {
 }
 
 // 中饼图设置
-const setOptionsPie = () => {
+function setOptionsPie() {
   const optionsSetup = props.value!.setup
   const series = options.series[8]
   let width = optionsSetup.pieWidth
@@ -461,6 +461,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(editorOptions)
 </script>
 

@@ -24,7 +24,7 @@ const currentLayout = ref('1x1')
 const players = reactive<Record<string, any>>({}) // 对象存储，key为videoId
 // 每个播放位的 <video> 元素，key为videoId
 const videoElements = new Map<string, HTMLVideoElement>()
-const setVideoElement = (videoId, el) => {
+function setVideoElement(videoId, el) {
   if (el) {
     videoElements.set(String(videoId), el)
   } else {
@@ -33,7 +33,7 @@ const setVideoElement = (videoId, el) => {
 }
 
 /** 获取当前布局下的最大播放器数量 */
-const getMaxPlayerCount = () => {
+function getMaxPlayerCount() {
   const [rows, cols] = currentLayout.value.split('x').map(Number)
   return rows * cols
 }
@@ -72,7 +72,7 @@ const sortedPlayers = computed(() => {
 })
 
 /** 停止指定播放器 */
-const stopPlayer = (videoId) => {
+function stopPlayer(videoId) {
   const player = players[videoId]
   if (player && player.flvPlayer) {
     const flvPlayer = player.flvPlayer
@@ -92,14 +92,14 @@ const stopPlayer = (videoId) => {
 }
 
 /** 停止所有播放器 */
-const stopAll = () => {
+function stopAll() {
   Object.keys(players).forEach((videoId) => {
     stopPlayer(videoId)
   })
 }
 
 /** 停止不在 ids 中的播放器 */
-const stopPlayersNotIn = (ids) => {
+function stopPlayersNotIn(ids) {
   Object.keys(players).forEach((videoId) => {
     if (!(ids || []).includes(Number(videoId))) {
       stopPlayer(videoId)
@@ -108,7 +108,7 @@ const stopPlayersNotIn = (ids) => {
 }
 
 /** 更新布局 */
-const updateLayout = () => {
+function updateLayout() {
   const count = Math.min(props.indexs.length, getMaxPlayerCount())
   let layout = '1x1'
   if (count > 4) {
@@ -120,7 +120,7 @@ const updateLayout = () => {
 }
 
 /** 同步播放器状态 */
-const syncPlayers = (newIds, oldIds) => {
+function syncPlayers(newIds, oldIds) {
   if (timer) {
     clearTimeout(timer)
   }
@@ -143,7 +143,7 @@ const syncPlayers = (newIds, oldIds) => {
 }
 
 /** 设置分屏布局，仅支持 1x1、2x2、3x3 */
-const setLayout = (layout) => {
+function setLayout(layout) {
   return new Promise<void>((resolve) => {
     const validLayouts = ['1x1', '2x2', '3x3']
     if (!validLayouts.includes(layout)) {
@@ -155,14 +155,14 @@ const setLayout = (layout) => {
   })
 }
 
-const getFileExtension = (url) => {
+function getFileExtension(url) {
   // 匹配最后一个点后的字母数字组合（忽略查询参数和哈希）
   const match = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(url.split('/').pop())
   return match ? match[1].toLowerCase() : ''
 }
 
 /** 确保 mpegts.js 已加载 */
-const ensureMpegts = async () => {
+async function ensureMpegts() {
   if (!mpegts) {
     const mod: any = await import('mpegts.js')
     mpegts = markRaw(mod.default || mod)
@@ -171,7 +171,7 @@ const ensureMpegts = async () => {
 }
 
 /** 创建FLV播放器 */
-const createPlayer = async (src, videoId) => {
+async function createPlayer(src, videoId) {
   let lib
   try {
     lib = await ensureMpegts()
@@ -239,7 +239,7 @@ const createPlayer = async (src, videoId) => {
 }
 
 /** 预览指定视频；同地址且已在播放时不重复创建 */
-const startPreview = (src, videoId) => {
+function startPreview(src, videoId) {
   if (!src) {
     console.error('No video source provided')
     return
@@ -259,12 +259,12 @@ const startPreview = (src, videoId) => {
 }
 
 /** 停止所有视频播放 */
-const stop = () => {
+function stop() {
   stopAll()
 }
 
 /** 获取视频项的样式 */
-const getItemStyle = (index) => {
+function getItemStyle(index) {
   const [rows, cols] = currentLayout.value.split('x').map(Number)
   const maxIndex = rows * cols - 1
 

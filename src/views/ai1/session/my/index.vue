@@ -469,9 +469,9 @@ function applySubAgent(data: any) {
  * 回读到的消息保留本地已结束的子 Agent 卡片：子 Agent 结束后不会再回到生成中，
  * 发出较早、返回较晚的回读不能把已收到 subagent_done 的卡片退回生成中
  */
-const keepFinishedSubAgents = <T extends Pick<AiSessionMessageRespVO, 'parts'>>(
+function keepFinishedSubAgents<T extends Pick<AiSessionMessageRespVO, 'parts'>>(
   messages: T[]
-): T[] => {
+): T[] {
   // 1. 本地已结束的子 Agent 卡片，按子会话编号
   const finished = new Map(
     messageList.value
@@ -1678,56 +1678,6 @@ function clearStopTimer() {
 
 let initialized = false
 
-/** 初始化 */
-onMounted(async () => {
-  getSimpleModelList(AiModelTypeEnum.CHAT).then((list) => (chatModelList.value = list))
-  await Promise.all([getAgentList(), getSessionList()])
-  const sessionId = parseId(route.query.id)
-  if (sessionId) {
-    // URL 带会话编号时，回到该会话，并加载它的 Agent
-    if (sessionList.value.some((item) => item.id === sessionId)) {
-      await selectSession(sessionId)
-    } else {
-      message.warning('指定的会话不存在或已被删除')
-    }
-  }
-  // 否则是新会话空白页：路由指定的 Agent，默认使用通用助手
-  if (!activeSessionId.value && !activeAgent.value) {
-    const agentId = resolveInitialAgentId()
-    if (agentId) {
-      selectAgent(agentId)
-    }
-  }
-  initialized = true
-  syncUrl()
-})
-
-/** 再次激活：首页明确打开时，重新定位到目标；否则恢复失活时断开的接收 */
-onActivated(() => {
-  pageActive = true
-  const open = pendingOpen
-  pendingOpen = false
-  // 首次挂载由 onMounted 按 query 初始化，不重复处理
-  if (!initialized) {
-    return
-  }
-  if (open) {
-    handleOpen()
-    return
-  }
-  // 失活时丢弃了加载结果或断开了接收，重新加载并续传
-  if (
-    activeSessionId.value &&
-    !streaming.value &&
-    !messageLoading.value &&
-    (messageList.value.length === 0 || hasInterruptedMessage())
-  ) {
-    getSessionMessageList()
-    return
-  }
-  syncFollow()
-})
-
 // ==================== 首页明确打开 ====================
 
 const OPEN_QUERY_KEY = 'open' // 一次性参数：首页「新建会话」「继续会话」「从 Agent 开始」时携带
@@ -1794,6 +1744,7 @@ function syncUrl() {
   }).href
   window.history.replaceState(window.history.state, '', url)
 }
+
 watch([activeAgentId, activeSessionId], () => {
   if (initialized) {
     syncUrl()
@@ -1812,6 +1763,56 @@ watch(activeSessionId, (_, oldValue) => {
 watch([activeSessionId, streaming, messageLoading, sessionUpdate.viewers], () => {
   if (refreshPending) {
     refreshSessionMessages()
+  }
+  syncFollow()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  getSimpleModelList(AiModelTypeEnum.CHAT).then((list) => (chatModelList.value = list))
+  await Promise.all([getAgentList(), getSessionList()])
+  const sessionId = parseId(route.query.id)
+  if (sessionId) {
+    // URL 带会话编号时，回到该会话，并加载它的 Agent
+    if (sessionList.value.some((item) => item.id === sessionId)) {
+      await selectSession(sessionId)
+    } else {
+      message.warning('指定的会话不存在或已被删除')
+    }
+  }
+  // 否则是新会话空白页：路由指定的 Agent，默认使用通用助手
+  if (!activeSessionId.value && !activeAgent.value) {
+    const agentId = resolveInitialAgentId()
+    if (agentId) {
+      selectAgent(agentId)
+    }
+  }
+  initialized = true
+  syncUrl()
+})
+
+/** 再次激活：首页明确打开时，重新定位到目标；否则恢复失活时断开的接收 */
+onActivated(() => {
+  pageActive = true
+  const open = pendingOpen
+  pendingOpen = false
+  // 首次挂载由 onMounted 按 query 初始化，不重复处理
+  if (!initialized) {
+    return
+  }
+  if (open) {
+    handleOpen()
+    return
+  }
+  // 失活时丢弃了加载结果或断开了接收，重新加载并续传
+  if (
+    activeSessionId.value &&
+    !streaming.value &&
+    !messageLoading.value &&
+    (messageList.value.length === 0 || hasInterruptedMessage())
+  ) {
+    getSessionMessageList()
+    return
   }
   syncFollow()
 })

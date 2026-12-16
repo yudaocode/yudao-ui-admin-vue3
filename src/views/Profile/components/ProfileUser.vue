@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import { formatDateTime } from '@/utils/date'
+import UserAvatar from './UserAvatar.vue'
+import { useUserStore } from '@/store/modules/user'
+
+import { getUserProfile, ProfileVO } from '@/api/system/user/profile'
+
+defineOptions({ name: 'ProfileUser' })
+
+const { t } = useI18n()
+const userStore = useUserStore()
+const userInfo = ref<Partial<ProfileVO>>({})
+
+async function getUserInfo() {
+  const users = await getUserProfile()
+  userInfo.value = users
+}
+
+/** 监听 userStore 中头像的变化，同步更新本地 userInfo */
+watch(
+  () => userStore.getUser.avatar,
+  (newAvatar) => {
+    if (newAvatar && userInfo.value) {
+      userInfo.value.avatar = newAvatar
+    }
+  }
+)
+
+/** 初始化 */
+onMounted(getUserInfo)
+
+defineExpose({
+  refresh: getUserInfo
+})
+</script>
+
 <template>
   <div>
     <div class="text-center">
@@ -46,40 +82,6 @@
     </ul>
   </div>
 </template>
-<script lang="ts" setup>
-import { formatDateTime } from '@/utils/date'
-import UserAvatar from './UserAvatar.vue'
-import { useUserStore } from '@/store/modules/user'
-
-import { getUserProfile, ProfileVO } from '@/api/system/user/profile'
-
-defineOptions({ name: 'ProfileUser' })
-
-const { t } = useI18n()
-const userStore = useUserStore()
-const userInfo = ref<Partial<ProfileVO>>({})
-
-const getUserInfo = async () => {
-  const users = await getUserProfile()
-  userInfo.value = users
-}
-
-// 监听 userStore 中头像的变化，同步更新本地 userInfo
-watch(
-  () => userStore.getUser.avatar,
-  (newAvatar) => {
-    if (newAvatar && userInfo.value) {
-      userInfo.value.avatar = newAvatar
-    }
-  }
-)
-
-onMounted(getUserInfo)
-
-defineExpose({
-  refresh: getUserInfo
-})
-</script>
 
 <style scoped>
 .text-center {

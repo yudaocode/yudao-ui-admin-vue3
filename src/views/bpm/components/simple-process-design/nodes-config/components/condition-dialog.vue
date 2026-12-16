@@ -23,7 +23,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const conditionRef = ref() // 条件表单 Ref
 
 /** 打开弹窗，conditionObj 非空时回显已有的条件配置 */
-const open = (conditionObj: any | undefined) => {
+function open(conditionObj: any | undefined) {
   condition.value = {
     conditionType: conditionObj?.conditionType ?? ConditionType.RULE,
     conditionExpression: conditionObj?.conditionExpression,
@@ -33,7 +33,7 @@ const open = (conditionObj: any | undefined) => {
 }
 
 /** 保存条件设置 */
-const submitForm = async () => {
+async function submitForm() {
   // 校验表单
   if (!conditionRef.value) return
   let valid = false // 表单校验结果

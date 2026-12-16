@@ -36,7 +36,7 @@ let unmounted = false // 已卸载：卸载前发出、之后才返回的取数�
 const toText = (value: unknown) => (value === undefined || value === null ? '' : String(value))
 
 /** 一行数据转成通知：类型不合法时取配置的默认类型 */
-const toItem = (row: Record<string, any>): NotificationItem => {
+function toItem(row: Record<string, any>): NotificationItem {
   const type = toText(row?.type) as NotificationType
   const defaultType = optionsSetup.value.notifyType as NotificationType
   return {
@@ -51,7 +51,7 @@ const toItem = (row: Record<string, any>): NotificationItem => {
 }
 
 /** 静态数据：[{ title, message, type }]，可以是 JSON 文本；单个对象按一条处理，格式不对时没有通知 */
-const parseStaticData = (value: unknown): Record<string, any>[] => {
+function parseStaticData(value: unknown): Record<string, any>[] {
   let data = value
   if (typeof data === 'string') {
     try {
@@ -65,7 +65,7 @@ const parseStaticData = (value: unknown): Record<string, any>[] => {
 }
 
 /** 动态数据：数据集的行原样返回（见 chartData.ts），按字段用途（字段名 -> title、message、type）映射 */
-const mapDynamicRows = (rows: unknown): Record<string, any>[] => {
+function mapDynamicRows(rows: unknown): Record<string, any>[] {
   const properties: Record<string, string> = optionsData.value.dynamicData?.chartProperties || {}
   return (Array.isArray(rows) ? rows : []).map((row) => {
     const obj: Record<string, any> = {}
@@ -80,20 +80,20 @@ const mapDynamicRows = (rows: unknown): Record<string, any>[] => {
  * 通知挂载的位置：有容器元素全屏（HTML Fullscreen API）时挂到全屏元素里，否则同默认挂到 body。
  * 全屏时只显示全屏元素内的内容；整页全屏（html）时 body 仍可见，视频等元素全屏时内部不能显示，都按默认
  */
-const getAppendTo = (): HTMLElement | undefined => {
+function getAppendTo(): HTMLElement | undefined {
   const el = document.fullscreenElement
   if (!(el instanceof HTMLElement) || el === document.documentElement) return undefined
   return el instanceof HTMLMediaElement || el instanceof HTMLIFrameElement ? undefined : el
 }
 
 /** 停留时间（毫秒）：清空（null、空串）或不合法时为默认 4500，显式 0 表示不自动关闭 */
-const getDuration = (value: unknown) => {
+function getDuration(value: unknown) {
   const duration = value === null || value === undefined || value === '' ? NaN : Number(value)
   return duration >= 0 ? duration : 4500
 }
 
 /** 弹出一条通知：标题、内容按纯文本显示 */
-const notify = (item: NotificationItem) => {
+function notify(item: NotificationItem) {
   const setup = optionsSetup.value
   const handle = ElNotification({
     title: item.title,
@@ -111,7 +111,7 @@ const notify = (item: NotificationItem) => {
  * 弹出新出现的通知：上一轮已弹出、这一轮仍在的不再弹出；同一轮里相同的只弹一条。
  * 每轮最多弹出 maxCount 条，超出的留到下一轮
  */
-const notifyNewItems = () => {
+function notifyNewItems() {
   const maxCount = Number(optionsSetup.value.maxCount) > 0 ? Number(optionsSetup.value.maxCount) : 5
   const nextKeys = new Set<string>()
   let count = 0
@@ -132,7 +132,7 @@ const notifyNewItems = () => {
 }
 
 /** 设置通知数据：预览、分享时弹出新出现的通知；设计器只更新配置预览 */
-const setItems = (rows: Record<string, any>[]) => {
+function setItems(rows: Record<string, any>[]) {
   if (unmounted) return
   items.value = rows.map(toItem).filter((item) => item.title || item.message)
   if (props.ispreview) {
@@ -141,7 +141,7 @@ const setItems = (rows: Record<string, any>[]) => {
 }
 
 /** 数据解析：静态数据直接使用；动态数据立即取一次，预览时按刷新时间定时取数 */
-const setOptionsData = () => {
+function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
   if (data.dataType === 'dynamicData') {
@@ -163,6 +163,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(setOptionsData)
 
 /** 卸载 */

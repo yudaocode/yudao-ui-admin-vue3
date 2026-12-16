@@ -86,7 +86,7 @@ const boxStyle = computed(() => {
 const cardStyle = computed(() => ({ background: optionsSetup.value.cardBackground })) // 每张牌的背景
 
 /** 数据解析：静态数值由 displayValue 直接读配置；动态数据立即取一次，预览时按刷新时间定时取数 */
-const setOptionsData = () => {
+function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
   if (data.dataType !== 'dynamicData') return
@@ -107,6 +107,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(setOptionsData)
 </script>
 

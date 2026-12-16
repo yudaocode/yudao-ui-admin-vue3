@@ -25,8 +25,8 @@ const cellList = computed(() =>
 const cellWidth = computed(() => {
   return props.property._local?.previewMp ? (375 - 80 - 86) / 6 : (375 - 90) / 8
 })
-// 获得单元格样式
-const getCellStyle = (cell: NavigationBarCellProperty) => {
+/** 获得单元格样式 */
+function getCellStyle(cell: NavigationBarCellProperty) {
   return {
     width: cell.width * cellWidth.value + (cell.width - 1) * 10 + 'px',
     left: cell.left * cellWidth.value + (cell.left + 1) * 10 + 'px',

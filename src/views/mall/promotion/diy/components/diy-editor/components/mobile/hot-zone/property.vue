@@ -13,8 +13,8 @@ const formData = useVModel(props, 'modelValue', emit)
 
 // 热区编辑对话框
 const editDialogRef = ref()
-// 打开热区编辑对话框
-const handleOpenEditDialog = () => {
+/** 打开热区编辑对话框 */
+function handleOpenEditDialog() {
   editDialogRef.value.open()
 }
 </script>

@@ -23,7 +23,7 @@ const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_
 const activeTabName = ref('user')
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
   useFormFieldsPermission(FieldPermissionType.WRITE)
-const getUserNicknames = (userIds: number[]): string => {
+function getUserNicknames(userIds: number[]): string {
   if (!userIds || userIds.length === 0) {
     return ''
   }
@@ -36,7 +36,8 @@ const getUserNicknames = (userIds: number[]): string => {
   })
   return nicknames.join(',')
 }
-const getDeptNames = (deptIds: number[]): string => {
+
+function getDeptNames(deptIds: number[]): string {
   if (!deptIds || deptIds.length === 0) {
     return ''
   }
@@ -49,8 +50,9 @@ const getDeptNames = (deptIds: number[]): string => {
   })
   return deptNames.join(',')
 }
-// 保存配置
-const saveConfig = async () => {
+
+/** 保存配置 */
+async function saveConfig() {
   activeTabName.value = 'user'
   currentNode.value.name = nodeName.value!
   currentNode.value.showText = '已设置'
@@ -61,14 +63,15 @@ const saveConfig = async () => {
   settingVisible.value = false
   return true
 }
-// 显示发起人节点配置， 由父组件传过来
-const showStartUserNodeConfig = (node: SimpleFlowNode) => {
+
+/** 显示发起人节点配置， 由父组件传过来 */
+function showStartUserNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name
   // 表单字段权限
   getNodeConfigFormFields(node.fieldsPermission)
 }
 
-defineExpose({ openDrawer, showStartUserNodeConfig }) // 暴露方法给父组件
+defineExpose({ openDrawer, showStartUserNodeConfig })
 </script>
 
 <template>

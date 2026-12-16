@@ -14,8 +14,8 @@ const formData = useVModel(props, 'modelValue', emit)
 const articles = ref<ArticleRespVO[]>([])
 
 const loading = ref(false)
-// 查询文章列表
-const queryArticleList = async (title?: string) => {
+/** 查询文章列表 */
+async function queryArticleList(title?: string) {
   loading.value = true
   try {
     const { list } = await getArticlePage({ title, pageSize: 10 })

@@ -123,7 +123,7 @@ let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情�
  * 安排下一次定时刷新：间隔取最近一次成功取到的大屏设置，未设置或不大于 0 时不刷新。
  * 取数成功、失败后都调用，失败时按原间隔继续重试，网络恢复后下一个周期自动恢复刷新
  */
-const scheduleRefresh = () => {
+function scheduleRefresh() {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = null
   const seconds = Number(dashboard.value.refreshSeconds)
@@ -135,7 +135,7 @@ const scheduleRefresh = () => {
 }
 
 /** 取大屏详情并渲染；设置了刷新间隔时，到点再取一次 */
-const getData = async () => {
+async function getData() {
   // 1. 取大屏详情：匿名分享走令牌接口，后台预览按 reportCode 取
   const request = (dashboardRequest = getDashboard(getReportCode()))
   let data
@@ -206,7 +206,7 @@ const getData = async () => {
  * 窗口缩放：下一帧重新计算缩放比例，同一帧内的多次缩放只算一次。
  * 不用防抖：被嵌入内联框架时，设计器里连续拖动框架大小会不停触发缩放，防抖要等停手后才跟上
  */
-const onWindowResize = () => {
+function onWindowResize() {
   if (resizeFrame !== null) return
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = null
@@ -220,7 +220,7 @@ const onWindowResize = () => {
  * 拉伸铺满时宽、高分别铺满窗口；宽度自适应不缩放，画布宽度为查看区宽度，组件横向坐标按比例伸缩（见 layoutRatio）。
  * 定宽、定高、宽度自适应出现滚动条后查看区的可用宽、高会变小，下一帧按出现滚动条后的尺寸再算一次（只补一次，不反复）
  */
-const setScale = (settle = true) => {
+function setScale(settle = true) {
   const { width, height } = dashboard.value
   const viewer = viewerRef.value
   if (!width || !height || !viewer) return
@@ -284,7 +284,7 @@ let layoutRatio = 0
 const fluidScale = ref(1)
 
 /** 按比例改写组件的左边距、宽度（ratio 为 1 时还原设计值）；上边距、高度、字号不变 */
-const layoutWidgets = (ratio: number) => {
+function layoutWidgets(ratio: number) {
   widgets.value.forEach((widget) => {
     const position = widget.value && widget.value.position
     if (!position) return
@@ -306,15 +306,10 @@ if (props.shareToken) {
   setShareAccessToken(props.shareToken)
 }
 
-/** 初始化 */
-onMounted(() => {
-  if (!hasPermission) return
-  getData()
-  window.addEventListener('resize', onWindowResize)
-})
-
-// 同一页面换了大屏（路由参数 reportCode 变化时页面不重建）：停掉旧大屏的定时刷新、清掉旧画布，取新大屏。
-// 离开页面（路由先变、页面后卸载）或参数里去掉了 reportCode：同样停刷新、清画布，丢弃进行中的取数，不发无效的取大屏请求
+/**
+ * 同一页面换了大屏（路由参数 reportCode 变化时页面不重建）：停掉旧大屏的定时刷新、清掉旧画布，取新大屏。
+ * 离开页面（路由先变、页面后卸载）或参数里去掉了 reportCode：同样停刷新、清画布，丢弃进行中的取数，不发无效的取大屏请求
+ */
 watch(getReportCode, (reportCode) => {
   if (!hasPermission) return
   if (refreshTimer) clearTimeout(refreshTimer)
@@ -328,6 +323,13 @@ watch(getReportCode, (reportCode) => {
     return
   }
   getData()
+})
+
+/** 初始化 */
+onMounted(() => {
+  if (!hasPermission) return
+  getData()
+  window.addEventListener('resize', onWindowResize)
 })
 
 /** 卸载 */

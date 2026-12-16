@@ -198,18 +198,8 @@ watch(baseTop, (n, o) => {
   setMove(0, n - o)
 })
 
-onMounted(() => {
-  init()
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  removeDocumentListeners()
-  unbindKeydown()
-})
-
 /** 初始化：初始位置、尺寸（未配置宽高时取内容区第一个子元素的尺寸） */
-const init = () => {
+function init() {
   const child: { offsetWidth?: number; offsetHeight?: number } = getChild() || {}
   baseWidth.value = getFixed(props.width) || child.offsetWidth || 0
   baseHeight.value = getFixed(props.height) || child.offsetHeight || 0
@@ -221,7 +211,7 @@ const init = () => {
 }
 
 /** 发出位移增量 */
-const setMove = (left: number, top: number) => {
+function setMove(left: number, top: number) {
   emit('move', {
     index: props.index,
     left,
@@ -230,7 +220,7 @@ const setMove = (left: number, top: number) => {
 }
 
 /** 缩放手柄的偏移，随设计台缩放比例变化 */
-const getRangeStyle = (position: string) => {
+function getRangeStyle(position: string) {
   const calc = (10 * scaleVal.value) / 2
   const result: Record<string, string> = {}
   position.split('-').forEach((ele) => {
@@ -240,7 +230,7 @@ const getRangeStyle = (position: string) => {
 }
 
 /** 设置激活状态：父组件选中、取消选中时调用 */
-const setActive = (val: boolean) => {
+function setActive(val: boolean) {
   active.value = val
 }
 
@@ -248,13 +238,13 @@ const setActive = (val: boolean) => {
  * 让隐藏输入框拿到焦点，激活后即可用方向键微调：不经鼠标按下而选中时调用（如复制后定位到新组件）。
  * 锁定、整组拖动的不处理，与鼠标按下时一致
  */
-const focusKeyboard = () => {
+function focusKeyboard() {
   if (props.disabled || props.lock || props.externalMove) return
   inputRef.value?.focus()
 }
 
 /** 八向缩放：按 step 吸附（step 为设计台缩放比例的倒数） */
-const rangeMove = (e: MouseEvent, position: string) => {
+function rangeMove(e: MouseEvent, position: string) {
   if (props.disabled || props.lock) return
   // 移动的方向
   let x, y
@@ -325,19 +315,19 @@ const rangeMove = (e: MouseEvent, position: string) => {
   handleClear()
 }
 
-const handleOut = () => {
+function handleOut() {
   overActive.value = false
   emit('out', getPayload())
 }
 
-const handleOver = () => {
+function handleOver() {
   if (props.disabled) return
   overActive.value = true
   emit('over', getPayload())
 }
 
 /** 拖动：按 step 换算位移；传了 snap 时再按它吸附 */
-const handleMove = (e: MouseEvent) => {
+function handleMove(e: MouseEvent) {
   if (props.disabled || props.lock || props.externalMove) return
   setTimeout(() => {
     if (inputRef.value) inputRef.value.focus()
@@ -382,7 +372,7 @@ const handleMove = (e: MouseEvent) => {
 }
 
 /** 在 document 上登记 mousemove，同一时刻只保留一个 */
-const setDocumentMove = (handler: (ev: MouseEvent) => void) => {
+function setDocumentMove(handler: (ev: MouseEvent) => void) {
   removeDocumentListeners()
   docMove = (ev: MouseEvent) => {
     // 在窗口外松开、没收到 mouseup：回到页面时左键已松开，按已松手结束，不再跟随鼠标（同整组拖动）
@@ -396,7 +386,7 @@ const setDocumentMove = (handler: (ev: MouseEvent) => void) => {
 }
 
 /** 鼠标松开时移除 document 上的监听，结束拖动或缩放 */
-const handleClear = () => {
+function handleClear() {
   docUp = () => {
     removeDocumentListeners()
     handleMouseUp()
@@ -404,7 +394,7 @@ const handleClear = () => {
   document.addEventListener('mouseup', docUp)
 }
 
-const removeDocumentListeners = () => {
+function removeDocumentListeners() {
   if (docMove) {
     document.removeEventListener('mousemove', docMove)
     docMove = null
@@ -420,7 +410,7 @@ const removeDocumentListeners = () => {
  * 每次移动 1 个画布像素，不乘 step：step 是鼠标位移的换算比例，乘上后不同缩放档位下步长不同、还会出现小数坐标。
  * 锁定（disabled、lock）的不响应，与鼠标拖动一致：选中后再锁定（⌘/Ctrl + L）时仍是激活、有焦点的状态，要在这里拦下
  */
-const bindKeydown = () => {
+function bindKeydown() {
   unbindKeydown()
   docKeydown = (event) => {
     if (!focused.value || props.disabled || props.lock) return
@@ -444,7 +434,7 @@ const bindKeydown = () => {
   document.addEventListener('keydown', docKeydown)
 }
 
-const unbindKeydown = () => {
+function unbindKeydown() {
   if (docKeydown) {
     document.removeEventListener('keydown', docKeydown)
     docKeydown = null
@@ -460,17 +450,26 @@ const getPayload = (): DraggablePayload => ({
 })
 
 /** 开始拖动或缩放：通知父组件 focus */
-const handleMouseDown = () => {
+function handleMouseDown() {
   moveActive.value = true
   emit('focus', getPayload())
 }
 
 /** 结束拖动或缩放：通知父组件 blur */
-const handleMouseUp = () => {
+function handleMouseUp() {
   moveActive.value = false
   rangeActive.value = false
   emit('blur', getPayload())
 }
+
+/** 初始化 */
+onMounted(init)
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  removeDocumentListeners()
+  unbindKeydown()
+})
 
 defineExpose({ setActive, focusKeyboard })
 </script>

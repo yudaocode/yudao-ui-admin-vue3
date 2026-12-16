@@ -34,7 +34,7 @@ let previewController: AbortController | undefined // 当前模板请求：再�
 const busy = computed(() => layoutLoading.value || pdfLoading.value) // 读取模板或生成 PDF 进行中：期间不再预览、打印
 
 /** 清除当前预览：内容、页数、打印与下载状态 */
-const clearPreview = () => {
+function clearPreview() {
   previewController?.abort()
   previewController = undefined
   layoutLoading.value = false
@@ -54,7 +54,7 @@ const emptyText = computed(() => (layoutLoading.value ? '正在读取打印模�
  * @param data 打印行
  * @param code 模板编码（打印模板列表里的模板编码）
  */
-const open = (data: Record<string, any> | Record<string, any>[], code: string) => {
+function open(data: Record<string, any> | Record<string, any>[], code: string) {
   const list = Array.isArray(data) ? data : [data]
   if (list.length === 0) {
     message.warning('没有可打印的数据')
@@ -72,7 +72,7 @@ const open = (data: Record<string, any> | Record<string, any>[], code: string) =
 }
 
 /** 预览模板 */
-const handlePreview = async () => {
+async function handlePreview() {
   const code = templateCode.value
   if (!code || busy.value) return
   clearPreview()
@@ -109,24 +109,24 @@ const handlePreview = async () => {
 }
 
 /** 渲染完成：记录页数，放开打印与下载 */
-const handleRendered = (state: { pageCount: number }) => {
+function handleRendered(state: { pageCount: number }) {
   pageCount.value = state.pageCount
   rendered.value = true
 }
 
 /** 渲染失败：错误由预览组件展示，这里只禁用打印与下载 */
-const handleError = () => {
+function handleError() {
   rendered.value = false
 }
 
 /** 浏览器打印：未完成预览或上一次打印未结束时提示 */
-const handlePrint = () => {
+function handlePrint() {
   if (busy.value) return
   if (!previewRef.value?.print()) message.warning('请先完成预览，或等待上一次打印结束')
 }
 
 /** 下载 PDF：文件名为模板编码加时间戳；有图片未写进 PDF 时只提示数量 */
-const handleDownloadPdf = async () => {
+async function handleDownloadPdf() {
   if (!previewRef.value || busy.value || !rendered.value) return
   pdfLoading.value = true
   try {
@@ -147,7 +147,7 @@ const handleDownloadPdf = async () => {
 }
 
 /** 关闭后清理：预览组件随 v-if 卸载时回收宿主 iframe */
-const reset = () => {
+function reset() {
   rows.value = []
   templateCode.value = ''
   clearPreview()
