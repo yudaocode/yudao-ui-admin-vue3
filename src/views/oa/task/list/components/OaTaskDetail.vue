@@ -1,3 +1,56 @@
+<script setup lang="ts">
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { getTask as getTaskApi } from '@/api/oa/task'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
+
+import { getTaskStatusProgress } from '@/views/oa/utils'
+import OaTaskFeedbackForm from './OaTaskFeedbackForm.vue'
+
+defineOptions({ name: 'OaTaskDetail' })
+
+const dialogVisible = ref(false) // 弹窗是否显示
+const loading = ref(false) // 详情加载中
+const task = ref<OaTaskRespVO>() // 任务详情
+const detailMode = ref('published') // 详情场景
+const feedbackFormRef = ref<InstanceType<typeof OaTaskFeedbackForm>>() // 反馈表单 Ref
+
+const emit = defineEmits<{ success: [] }>()
+
+/** 打开详情 */
+async function open(id: number, mode: string) {
+  dialogVisible.value = true
+  detailMode.value = mode
+  task.value = undefined
+  await getTask(id)
+}
+
+/** 查询任务详情 */
+async function getTask(id: number) {
+  loading.value = true
+  try {
+    task.value = await getTaskApi(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开反馈表单 */
+function openFeedbackForm() {
+  if (!task.value || task.value.canceled) return
+  feedbackFormRef.value?.open(task.value, detailMode.value)
+}
+
+/** 反馈成功后刷新详情和列表 */
+async function handleFeedbackSuccess() {
+  emit('success')
+  if (task.value?.id) await getTask(task.value.id)
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="任务详情" width="900px" scroll max-height="70vh">
     <div v-loading="loading" class="flex flex-col gap-16px">
@@ -118,59 +171,6 @@
   <!-- 新增反馈弹窗，与详情分离 -->
   <OaTaskFeedbackForm v-if="dialogVisible" ref="feedbackFormRef" @success="handleFeedbackSuccess" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
-import type { OaTaskRespVO } from '@/api/oa/task'
-import { getTask as getTaskApi } from '@/api/oa/task'
-import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
-
-import { getTaskStatusProgress } from '@/views/oa/utils'
-import OaTaskFeedbackForm from './OaTaskFeedbackForm.vue'
-
-defineOptions({ name: 'OaTaskDetail' })
-
-const dialogVisible = ref(false) // 弹窗是否显示
-const loading = ref(false) // 详情加载中
-const task = ref<OaTaskRespVO>() // 任务详情
-const detailMode = ref('published') // 详情场景
-const feedbackFormRef = ref<InstanceType<typeof OaTaskFeedbackForm>>() // 反馈表单 Ref
-
-const emit = defineEmits<{ success: [] }>()
-
-/** 打开详情 */
-async function open(id: number, mode: string) {
-  dialogVisible.value = true
-  detailMode.value = mode
-  task.value = undefined
-  await getTask(id)
-}
-
-/** 查询任务详情 */
-async function getTask(id: number) {
-  loading.value = true
-  try {
-    task.value = await getTaskApi(id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开反馈表单 */
-function openFeedbackForm() {
-  if (!task.value || task.value.canceled) return
-  feedbackFormRef.value?.open(task.value, detailMode.value)
-}
-
-/** 反馈成功后刷新详情和列表 */
-async function handleFeedbackSuccess() {
-  emit('success')
-  if (task.value?.id) await getTask(task.value.id)
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>
 
 <style scoped>
 .task-descriptions :deep(.el-descriptions__label) {

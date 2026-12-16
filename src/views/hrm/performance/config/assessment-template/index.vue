@@ -1,3 +1,91 @@
+<script lang="ts" setup>
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type {
+  HrmPerformanceAssessmentTemplatePageReqVO,
+  HrmPerformanceAssessmentTemplateRespVO
+} from '@/api/hrm/performance/config/assessment-template'
+import {
+  deletePerformanceAssessmentTemplate,
+  deletePerformanceAssessmentTemplateList,
+  getPerformanceAssessmentTemplatePage
+} from '@/api/hrm/performance/config/assessment-template'
+import PerformanceAssessmentTemplateForm from './PerformanceAssessmentTemplateForm.vue'
+
+defineOptions({ name: 'HrmPerformanceAssessmentTemplate' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const loading = ref(false) // 加载中
+const total = ref(0) // 列表总数
+const list = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 列表数据
+const checkedIds = ref<number[]>([]) // 选中的编号
+const queryFormRef = ref() // 搜索表单 Ref
+const formRef = ref() // 表单 Ref
+const queryParams = reactive<HrmPerformanceAssessmentTemplatePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: ''
+})
+
+/** 查询考核模板列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPerformanceAssessmentTemplatePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 删除考核模板 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePerformanceAssessmentTemplate(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 处理表格多选 */
+function handleRowCheckboxChange(rows: HrmPerformanceAssessmentTemplateRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id).filter((id): id is number => !!id)
+}
+
+/** 批量删除考核模板 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    await deletePerformanceAssessmentTemplateList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【绩效】绩效模板、绩效计划"
@@ -92,92 +180,3 @@
 
   <PerformanceAssessmentTemplateForm ref="formRef" @success="getList" />
 </template>
-
-<script lang="ts" setup>
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type {
-  HrmPerformanceAssessmentTemplatePageReqVO,
-  HrmPerformanceAssessmentTemplateRespVO
-} from '@/api/hrm/performance/config/assessment-template'
-import {
-  deletePerformanceAssessmentTemplate,
-  deletePerformanceAssessmentTemplateList,
-  getPerformanceAssessmentTemplatePage
-} from '@/api/hrm/performance/config/assessment-template'
-import PerformanceAssessmentTemplateForm from './PerformanceAssessmentTemplateForm.vue'
-
-defineOptions({ name: 'HrmPerformanceAssessmentTemplate' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 加载中
-const total = ref(0) // 列表总数
-const list = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 列表数据
-const checkedIds = ref<number[]>([]) // 选中的编号
-const queryFormRef = ref() // 搜索表单 Ref
-const formRef = ref() // 表单 Ref
-const queryParams = reactive<HrmPerformanceAssessmentTemplatePageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: ''
-})
-
-/** 查询考核模板列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPerformanceAssessmentTemplatePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 删除考核模板 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deletePerformanceAssessmentTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 处理表格多选 */
-function handleRowCheckboxChange(rows: HrmPerformanceAssessmentTemplateRespVO[]) {
-  checkedIds.value = rows.map((row) => row.id).filter((id): id is number => !!id)
-}
-
-/** 批量删除考核模板 */
-async function handleDeleteBatch() {
-  try {
-    await message.delConfirm()
-    await deletePerformanceAssessmentTemplateList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

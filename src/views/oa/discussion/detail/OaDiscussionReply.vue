@@ -1,3 +1,178 @@
+<script setup lang="ts">
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
+import type { OaDiscussionReplyRespVO } from '@/api/oa/discussion/reply'
+import {
+  createDiscussionReply,
+  deleteDiscussionReply,
+  getDiscussionReplyPage
+} from '@/api/oa/discussion/reply'
+import { formatDateTime } from '@/utils/date'
+import { useUserStoreWithOut } from '@/store/modules/user'
+
+defineOptions({ name: 'OaDiscussionReply' })
+
+const props = defineProps<{ detail: OaDiscussionRespVO }>()
+const detail = toRef(props, 'detail') // 讨论详情
+const emit = defineEmits<{ success: [] }>() // 回复操作成功
+const message = useMessage() // 消息提示
+const { t } = useI18n() // 国际化
+const inlineContent = ref('') // 楼层内回复内容
+const submitLoading = ref(false) // 回复提交中
+const userStore = useUserStoreWithOut() // 用户信息 Store
+const currentUserId = userStore.getUser.id // 当前用户编号
+const isSuperAdmin = userStore.getRoles.includes('super_admin') // 是否为超级管理员
+const replyLoading = ref(false) // 回复加载中
+const replyList = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
+const replyTotal = ref(0) // 回复总数
+const replyContent = ref('') // 回复内容
+const replyVisible = ref(false) // 主回复输入框是否显示
+const replyInputRef = ref() // 主回复输入框
+const replyRootId = ref<number>() // 被回复对象所属楼层
+const expandedReplies = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
+const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象
+const replyScope = ref('all') // 回复查看范围
+const replySortOrder = ref('asc') // 回复时间排序
+const replyQueryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  discussionId: undefined as number | undefined,
+  userId: undefined as number | undefined,
+  sortingFields: [{ field: 'createTime', order: 'asc' }]
+}) // 回复查询参数
+
+/** 定位到主回复输入框 */
+async function focusReply() {
+  handleCancelReply()
+  replyVisible.value = true
+  await nextTick()
+  replyInputRef.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  replyInputRef.value?.focus()
+}
+
+/** 取消回复，收起输入框并清空内容 */
+function handleCancelReply() {
+  replyVisible.value = false
+  replyContent.value = ''
+  replyTarget.value = undefined
+  replyRootId.value = undefined
+  inlineContent.value = ''
+}
+
+/** 查询回复列表 */
+async function getReplyList() {
+  if (!replyQueryParams.discussionId) return
+  replyLoading.value = true
+  try {
+    const data = await getDiscussionReplyPage(replyQueryParams)
+    replyList.value = data.list
+    replyTotal.value = data.total
+  } finally {
+    replyLoading.value = false
+  }
+}
+
+/** 回复查看范围切换操作 */
+function handleReplyScopeChange() {
+  replyQueryParams.userId =
+    replyScope.value === 'owner'
+      ? detail.value?.userId
+      : replyScope.value === 'mine'
+        ? currentUserId
+        : undefined
+  replyQueryParams.pageNo = 1
+  getReplyList()
+}
+
+/** 回复时间排序切换操作 */
+function handleReplySortChange() {
+  replyQueryParams.sortingFields = [{ field: 'createTime', order: replySortOrder.value }]
+  replyQueryParams.pageNo = 1
+  getReplyList()
+}
+
+/** 点赞回复 */
+async function handleReplyLike(reply: OaDiscussionReplyRespVO) {
+  // 发起点赞或取消点赞
+  if (reply.liked) {
+    await deleteDiscussionLike(undefined, reply.id)
+  } else {
+    await createDiscussionLike(undefined, reply.id)
+  }
+  // 刷新回复列表
+  await getReplyList()
+}
+
+/** 设置回复对象 */
+function handleReply(reply: OaDiscussionReplyRespVO, rootId: number) {
+  handleCancelReply()
+  replyRootId.value = rootId
+  inlineContent.value = ''
+  replyTarget.value = reply
+}
+
+/** 获得楼层内的回复，保持父子关系顺序 */
+function getChildReplies(reply: OaDiscussionReplyRespVO): OaDiscussionReplyRespVO[] {
+  return (reply.children || []).flatMap((child) => [child, ...getChildReplies(child)])
+}
+
+/** 发表主回复或楼层内回复 */
+async function submitReply(target?: OaDiscussionReplyRespVO) {
+  if (submitLoading.value) return
+  submitLoading.value = true
+  try {
+    // 提交回复
+    await createDiscussionReply({
+      discussionId: detail.value.id!,
+      parentId: target?.id || 0,
+      content: target ? inlineContent.value : replyContent.value
+    })
+    message.success('回复成功')
+    // 清空对应输入框并刷新楼层
+    if (target) {
+      // 发表成功后展开所属楼层，便于查看刚提交的评论
+      expandedReplies[replyRootId.value!] = true
+      inlineContent.value = ''
+      replyTarget.value = undefined
+    } else {
+      replyContent.value = ''
+      replyVisible.value = false
+      replyQueryParams.pageNo = 1
+    }
+    await getReplyList()
+    emit('success')
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 删除回复及其子回复 */
+async function handleDeleteReply(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteDiscussionReply(id)
+    message.success(t('common.delSuccess'))
+    replyTarget.value = undefined
+    await getReplyList()
+    // 删除最后一层后返回上一页
+    if (!replyList.value.length && replyQueryParams.pageNo > 1) {
+      replyQueryParams.pageNo--
+      await getReplyList()
+    }
+    emit('success')
+  } catch {}
+}
+
+/** 初始化回复列表 */
+onMounted(() => {
+  replyQueryParams.discussionId = detail.value.id
+  getReplyList()
+})
+
+/** 提供正文区回复入口 */
+defineExpose({ focusReply })
+</script>
+
 <template>
   <ContentWrap>
     <!-- 回复标题和筛选 -->
@@ -200,178 +375,3 @@
     </div>
   </ContentWrap>
 </template>
-<script setup lang="ts">
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
-import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
-import type { OaDiscussionReplyRespVO } from '@/api/oa/discussion/reply'
-import {
-  createDiscussionReply,
-  deleteDiscussionReply,
-  getDiscussionReplyPage
-} from '@/api/oa/discussion/reply'
-import { formatDateTime } from '@/utils/date'
-import { useUserStoreWithOut } from '@/store/modules/user'
-
-defineOptions({ name: 'OaDiscussionReply' })
-
-const props = defineProps<{ detail: OaDiscussionRespVO }>()
-const detail = toRef(props, 'detail') // 讨论详情
-const emit = defineEmits<{ success: [] }>() // 回复操作成功
-const message = useMessage() // 消息提示
-const { t } = useI18n() // 国际化
-const inlineContent = ref('') // 楼层内回复内容
-const submitLoading = ref(false) // 回复提交中
-const userStore = useUserStoreWithOut() // 用户信息 Store
-const currentUserId = userStore.getUser.id // 当前用户编号
-const isSuperAdmin = userStore.getRoles.includes('super_admin') // 是否为超级管理员
-const replyLoading = ref(false) // 回复加载中
-const replyList = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
-const replyTotal = ref(0) // 回复总数
-const replyContent = ref('') // 回复内容
-const replyVisible = ref(false) // 主回复输入框是否显示
-const replyInputRef = ref() // 主回复输入框
-const replyRootId = ref<number>() // 被回复对象所属楼层
-const expandedReplies = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
-const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象
-const replyScope = ref('all') // 回复查看范围
-const replySortOrder = ref('asc') // 回复时间排序
-const replyQueryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  discussionId: undefined as number | undefined,
-  userId: undefined as number | undefined,
-  sortingFields: [{ field: 'createTime', order: 'asc' }]
-}) // 回复查询参数
-
-/** 定位到主回复输入框 */
-async function focusReply() {
-  handleCancelReply()
-  replyVisible.value = true
-  await nextTick()
-  replyInputRef.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  replyInputRef.value?.focus()
-}
-
-/** 取消回复，收起输入框并清空内容 */
-function handleCancelReply() {
-  replyVisible.value = false
-  replyContent.value = ''
-  replyTarget.value = undefined
-  replyRootId.value = undefined
-  inlineContent.value = ''
-}
-
-/** 查询回复列表 */
-async function getReplyList() {
-  if (!replyQueryParams.discussionId) return
-  replyLoading.value = true
-  try {
-    const data = await getDiscussionReplyPage(replyQueryParams)
-    replyList.value = data.list
-    replyTotal.value = data.total
-  } finally {
-    replyLoading.value = false
-  }
-}
-
-/** 回复查看范围切换操作 */
-function handleReplyScopeChange() {
-  replyQueryParams.userId =
-    replyScope.value === 'owner'
-      ? detail.value?.userId
-      : replyScope.value === 'mine'
-        ? currentUserId
-        : undefined
-  replyQueryParams.pageNo = 1
-  getReplyList()
-}
-
-/** 回复时间排序切换操作 */
-function handleReplySortChange() {
-  replyQueryParams.sortingFields = [{ field: 'createTime', order: replySortOrder.value }]
-  replyQueryParams.pageNo = 1
-  getReplyList()
-}
-
-/** 点赞回复 */
-async function handleReplyLike(reply: OaDiscussionReplyRespVO) {
-  // 发起点赞或取消点赞
-  if (reply.liked) {
-    await deleteDiscussionLike(undefined, reply.id)
-  } else {
-    await createDiscussionLike(undefined, reply.id)
-  }
-  // 刷新回复列表
-  await getReplyList()
-}
-
-/** 设置回复对象 */
-function handleReply(reply: OaDiscussionReplyRespVO, rootId: number) {
-  handleCancelReply()
-  replyRootId.value = rootId
-  inlineContent.value = ''
-  replyTarget.value = reply
-}
-
-/** 获得楼层内的回复，保持父子关系顺序 */
-function getChildReplies(reply: OaDiscussionReplyRespVO): OaDiscussionReplyRespVO[] {
-  return (reply.children || []).flatMap((child) => [child, ...getChildReplies(child)])
-}
-
-/** 发表主回复或楼层内回复 */
-async function submitReply(target?: OaDiscussionReplyRespVO) {
-  if (submitLoading.value) return
-  submitLoading.value = true
-  try {
-    // 提交回复
-    await createDiscussionReply({
-      discussionId: detail.value.id!,
-      parentId: target?.id || 0,
-      content: target ? inlineContent.value : replyContent.value
-    })
-    message.success('回复成功')
-    // 清空对应输入框并刷新楼层
-    if (target) {
-      // 发表成功后展开所属楼层，便于查看刚提交的评论
-      expandedReplies[replyRootId.value!] = true
-      inlineContent.value = ''
-      replyTarget.value = undefined
-    } else {
-      replyContent.value = ''
-      replyVisible.value = false
-      replyQueryParams.pageNo = 1
-    }
-    await getReplyList()
-    emit('success')
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 删除回复及其子回复 */
-async function handleDeleteReply(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    await deleteDiscussionReply(id)
-    message.success(t('common.delSuccess'))
-    replyTarget.value = undefined
-    await getReplyList()
-    // 删除最后一层后返回上一页
-    if (!replyList.value.length && replyQueryParams.pageNo > 1) {
-      replyQueryParams.pageNo--
-      await getReplyList()
-    }
-    emit('success')
-  } catch {}
-}
-
-/** 初始化回复列表 */
-onMounted(() => {
-  replyQueryParams.discussionId = detail.value.id
-  getReplyList()
-})
-
-/** 提供正文区回复入口 */
-defineExpose({ focusReply })
-</script>

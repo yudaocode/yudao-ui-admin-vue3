@@ -1,145 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="980px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="104px"
-    >
-      <!-- 调薪信息 -->
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <el-form-item label="员工" prop="employeeId">
-            <HrmEmployeeSelect
-              v-model="formData.employeeId"
-              :disabled="!!formData.id"
-              class="!w-1/1"
-              placeholder="请选择员工"
-              @change="loadSalaryEmployee"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="记录类型" prop="recordType">
-            <el-radio-group v-model="formData.recordType" disabled>
-              <el-radio :value="HrmSalaryRecordType.FIXED">定薪</el-radio>
-              <el-radio :value="HrmSalaryRecordType.CHANGE">调薪</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="调薪模板">
-            <SalaryChangeTemplateSelect
-              ref="templateSelectRef"
-              v-model="selectedTemplateId"
-              @change="applySelectedTemplate()"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :span="6">
-          <el-form-item label="生效日期" prop="effectTime">
-            <el-date-picker
-              v-model="formData.effectTime"
-              :disabled-date="disabledEffectDate"
-              value-format="x"
-              type="date"
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="调整原因" prop="changeReason">
-            <el-select v-model="formData.changeReason" class="!w-1/1">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="调整前正式">
-            <el-input-number
-              :model-value="beforeTotal"
-              :min="0"
-              :precision="2"
-              class="!w-1/1"
-              disabled
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="调整前试用">
-            <el-input-number
-              :model-value="probationBeforeTotal"
-              :min="0"
-              :precision="2"
-              class="!w-1/1"
-              disabled
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <el-alert
-        v-if="isPendingChange()"
-        type="warning"
-        :closable="false"
-        show-icon
-        class="mb-16px"
-        title="该调整将在生效日期前保持待生效，当前薪资档案不会提前变化"
-      />
-
-      <!-- 薪资明细 -->
-      <el-divider content-position="left">薪资明细</el-divider>
-      <el-table :data="salaryOptionRows" border>
-        <el-table-column label="薪资项" prop="name" min-width="180" />
-        <el-table-column label="编码" prop="code" width="120" align="center" />
-        <el-table-column label="试用期工资" width="220" align="center">
-          <template #default="scope">
-            <el-input-number
-              v-model="scope.row.probationOption.value"
-              :precision="2"
-              :min="0"
-              class="!w-1/1"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="转正后工资" width="220" align="center">
-          <template #default="scope">
-            <el-input-number
-              v-model="scope.row.regularOption.value"
-              :precision="2"
-              :min="0"
-              class="!w-1/1"
-            />
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-form-item label="备注" prop="remark" class="mt-16px">
-        <el-input
-          v-model="formData.remark"
-          :rows="3"
-          maxlength="500"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
@@ -440,3 +298,145 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="980px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="104px"
+    >
+      <!-- 调薪信息 -->
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-form-item label="员工" prop="employeeId">
+            <HrmEmployeeSelect
+              v-model="formData.employeeId"
+              :disabled="!!formData.id"
+              class="!w-1/1"
+              placeholder="请选择员工"
+              @change="loadSalaryEmployee"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="记录类型" prop="recordType">
+            <el-radio-group v-model="formData.recordType" disabled>
+              <el-radio :value="HrmSalaryRecordType.FIXED">定薪</el-radio>
+              <el-radio :value="HrmSalaryRecordType.CHANGE">调薪</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="调薪模板">
+            <SalaryChangeTemplateSelect
+              ref="templateSelectRef"
+              v-model="selectedTemplateId"
+              @change="applySelectedTemplate()"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :span="6">
+          <el-form-item label="生效日期" prop="effectTime">
+            <el-date-picker
+              v-model="formData.effectTime"
+              :disabled-date="disabledEffectDate"
+              value-format="x"
+              type="date"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row v-if="formData.recordType === HrmSalaryRecordType.CHANGE" :gutter="20">
+        <el-col :span="8">
+          <el-form-item label="调整原因" prop="changeReason">
+            <el-select v-model="formData.changeReason" class="!w-1/1">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="调整前正式">
+            <el-input-number
+              :model-value="beforeTotal"
+              :min="0"
+              :precision="2"
+              class="!w-1/1"
+              disabled
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="调整前试用">
+            <el-input-number
+              :model-value="probationBeforeTotal"
+              :min="0"
+              :precision="2"
+              class="!w-1/1"
+              disabled
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-alert
+        v-if="isPendingChange()"
+        type="warning"
+        :closable="false"
+        show-icon
+        class="mb-16px"
+        title="该调整将在生效日期前保持待生效，当前薪资档案不会提前变化"
+      />
+
+      <!-- 薪资明细 -->
+      <el-divider content-position="left">薪资明细</el-divider>
+      <el-table :data="salaryOptionRows" border>
+        <el-table-column label="薪资项" prop="name" min-width="180" />
+        <el-table-column label="编码" prop="code" width="120" align="center" />
+        <el-table-column label="试用期工资" width="220" align="center">
+          <template #default="scope">
+            <el-input-number
+              v-model="scope.row.probationOption.value"
+              :precision="2"
+              :min="0"
+              class="!w-1/1"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="转正后工资" width="220" align="center">
+          <template #default="scope">
+            <el-input-number
+              v-model="scope.row.regularOption.value"
+              :precision="2"
+              :min="0"
+              class="!w-1/1"
+            />
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-form-item label="备注" prop="remark" class="mt-16px">
+        <el-input
+          v-model="formData.remark"
+          :rows="3"
+          maxlength="500"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

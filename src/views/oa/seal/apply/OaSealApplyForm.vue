@@ -1,3 +1,93 @@
+<script setup lang="ts">
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
+import { OaSealSelect } from '@/views/oa/seal/components'
+import type { FormRules } from 'element-plus'
+import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'OaSealApplyForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaSealApplyRespVO>({ fileUrls: [] })
+const formRules = reactive<FormRules>({
+  sealId: [{ required: true, message: '印章不能为空', trigger: 'change' }],
+  reason: [{ required: true, message: '用印事由不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '用印类型不能为空', trigger: 'change' }],
+  mode: [{ required: true, message: '用印方式不能为空', trigger: 'change' }],
+  documentCount: [{ required: true, message: '文件份数不能为空', trigger: 'change' }],
+  expectedUseTime: [{ required: true, message: '预计用印时间不能为空', trigger: 'change' }],
+  urgent: [{ required: true, message: '是否紧急不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  formLoading.value = true
+  try {
+    // 修改时，设置数据
+    if (id) {
+      formData.value = await getSealApply(id)
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const emit = defineEmits(['success'])
+/** 保存草稿，提交审批由列表单独操作 */
+async function submitForm() {
+  // 1.1 校验表单
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+  // 2. 保存申请
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      formData.value.id = await createSealApply(formData.value)
+      formType.value = 'update'
+    } else {
+      await updateSealApply(formData.value)
+    }
+    message.success('保存成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    fileUrls: [],
+    type: OaSealApplyType.CONTRACT,
+    mode: OaSealUseMode.ONSITE,
+    documentCount: 1,
+    urgent: false,
+    reason: '',
+    documentTitle: '',
+    documentType: '',
+    remark: ''
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
     <el-form
@@ -158,93 +248,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
-import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
-import { OaSealSelect } from '@/views/oa/seal/components'
-import type { FormRules } from 'element-plus'
-import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-
-defineOptions({ name: 'OaSealApplyForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaSealApplyRespVO>({ fileUrls: [] })
-const formRules = reactive<FormRules>({
-  sealId: [{ required: true, message: '印章不能为空', trigger: 'change' }],
-  reason: [{ required: true, message: '用印事由不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '用印类型不能为空', trigger: 'change' }],
-  mode: [{ required: true, message: '用印方式不能为空', trigger: 'change' }],
-  documentCount: [{ required: true, message: '文件份数不能为空', trigger: 'change' }],
-  expectedUseTime: [{ required: true, message: '预计用印时间不能为空', trigger: 'change' }],
-  urgent: [{ required: true, message: '是否紧急不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formLoading.value = true
-  try {
-    // 修改时，设置数据
-    if (id) {
-      formData.value = await getSealApply(id)
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const emit = defineEmits(['success'])
-/** 保存草稿，提交审批由列表单独操作 */
-async function submitForm() {
-  // 1.1 校验表单
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-  // 2. 保存申请
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      formData.value.id = await createSealApply(formData.value)
-      formType.value = 'update'
-    } else {
-      await updateSealApply(formData.value)
-    }
-    message.success('保存成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    fileUrls: [],
-    type: OaSealApplyType.CONTRACT,
-    mode: OaSealUseMode.ONSITE,
-    documentCount: 1,
-    urgent: false,
-    reason: '',
-    documentTitle: '',
-    documentType: '',
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

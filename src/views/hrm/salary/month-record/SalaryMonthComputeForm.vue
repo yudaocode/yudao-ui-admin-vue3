@@ -1,87 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="核算工资表" width="760">
-    <el-form v-loading="formLoading" label-width="112px">
-      <!-- 核算配置 -->
-      <el-form-item label="工资表">
-        <span>{{ currentRecord?.title }}</span>
-      </el-form-item>
-      <el-form-item label="计薪人员">
-        <span>{{ payrollEmployeeCount }} 人</span>
-      </el-form-item>
-      <el-form-item label="社保数据">
-        <el-switch
-          v-model="syncInsuranceData"
-          active-text="从社保表同步"
-          inactive-text="本次不带入"
-        />
-      </el-form-item>
-      <el-form-item label="同步考勤">
-        <el-switch
-          v-model="syncAttendanceData"
-          active-text="从考勤统计同步"
-          inactive-text="使用导入文件"
-        />
-      </el-form-item>
-      <!-- 考勤数据导入 -->
-      <el-form-item label="考勤数据">
-        <div class="flex flex-wrap items-start gap-8px">
-          <el-upload
-            v-model:file-list="attendanceFiles"
-            :auto-upload="false"
-            :disabled="syncAttendanceData"
-            :limit="1"
-            accept=".xls,.xlsx"
-          >
-            <el-button :disabled="syncAttendanceData">
-              <Icon icon="ep:upload" class="mr-5px" /> 选择文件
-            </el-button>
-          </el-upload>
-          <el-button plain @click="downloadTemplate('attendance')">
-            <Icon icon="ep:download" class="mr-5px" /> 下载模板
-          </el-button>
-        </div>
-      </el-form-item>
-      <!-- 上月个税累计导入 -->
-      <el-form-item label="上月个税累计">
-        <div class="flex flex-wrap items-start gap-8px">
-          <el-upload
-            v-model:file-list="cumulativeTaxFiles"
-            :auto-upload="false"
-            :limit="1"
-            accept=".xls,.xlsx"
-          >
-            <el-button><Icon icon="ep:upload" class="mr-5px" /> 选择文件</el-button>
-          </el-upload>
-          <el-button plain @click="downloadTemplate('cumulativeTax')">
-            <Icon icon="ep:download" class="mr-5px" /> 下载模板
-          </el-button>
-        </div>
-      </el-form-item>
-      <!-- 专项附加扣除导入 -->
-      <el-form-item label="专项附加扣除">
-        <div class="flex flex-wrap items-start gap-8px">
-          <el-upload
-            v-model:file-list="additionalDeductionFiles"
-            :auto-upload="false"
-            :limit="1"
-            accept=".xls,.xlsx"
-          >
-            <el-button><Icon icon="ep:upload" class="mr-5px" /> 选择文件</el-button>
-          </el-upload>
-          <el-button plain @click="downloadTemplate('additionalDeduction')">
-            <Icon icon="ep:download" class="mr-5px" /> 下载模板
-          </el-button>
-        </div>
-      </el-form-item>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { UploadUserFile } from 'element-plus'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
@@ -183,3 +99,87 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="核算工资表" width="760">
+    <el-form v-loading="formLoading" label-width="112px">
+      <!-- 核算配置 -->
+      <el-form-item label="工资表">
+        <span>{{ currentRecord?.title }}</span>
+      </el-form-item>
+      <el-form-item label="计薪人员">
+        <span>{{ payrollEmployeeCount }} 人</span>
+      </el-form-item>
+      <el-form-item label="社保数据">
+        <el-switch
+          v-model="syncInsuranceData"
+          active-text="从社保表同步"
+          inactive-text="本次不带入"
+        />
+      </el-form-item>
+      <el-form-item label="同步考勤">
+        <el-switch
+          v-model="syncAttendanceData"
+          active-text="从考勤统计同步"
+          inactive-text="使用导入文件"
+        />
+      </el-form-item>
+      <!-- 考勤数据导入 -->
+      <el-form-item label="考勤数据">
+        <div class="flex flex-wrap items-start gap-8px">
+          <el-upload
+            v-model:file-list="attendanceFiles"
+            :auto-upload="false"
+            :disabled="syncAttendanceData"
+            :limit="1"
+            accept=".xls,.xlsx"
+          >
+            <el-button :disabled="syncAttendanceData">
+              <Icon icon="ep:upload" class="mr-5px" /> 选择文件
+            </el-button>
+          </el-upload>
+          <el-button plain @click="downloadTemplate('attendance')">
+            <Icon icon="ep:download" class="mr-5px" /> 下载模板
+          </el-button>
+        </div>
+      </el-form-item>
+      <!-- 上月个税累计导入 -->
+      <el-form-item label="上月个税累计">
+        <div class="flex flex-wrap items-start gap-8px">
+          <el-upload
+            v-model:file-list="cumulativeTaxFiles"
+            :auto-upload="false"
+            :limit="1"
+            accept=".xls,.xlsx"
+          >
+            <el-button><Icon icon="ep:upload" class="mr-5px" /> 选择文件</el-button>
+          </el-upload>
+          <el-button plain @click="downloadTemplate('cumulativeTax')">
+            <Icon icon="ep:download" class="mr-5px" /> 下载模板
+          </el-button>
+        </div>
+      </el-form-item>
+      <!-- 专项附加扣除导入 -->
+      <el-form-item label="专项附加扣除">
+        <div class="flex flex-wrap items-start gap-8px">
+          <el-upload
+            v-model:file-list="additionalDeductionFiles"
+            :auto-upload="false"
+            :limit="1"
+            accept=".xls,.xlsx"
+          >
+            <el-button><Icon icon="ep:upload" class="mr-5px" /> 选择文件</el-button>
+          </el-upload>
+          <el-button plain @click="downloadTemplate('additionalDeduction')">
+            <Icon icon="ep:download" class="mr-5px" /> 下载模板
+          </el-button>
+        </div>
+      </el-form-item>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

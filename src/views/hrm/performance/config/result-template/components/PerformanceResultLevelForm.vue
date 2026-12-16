@@ -1,82 +1,3 @@
-<template>
-  <div class="w-full">
-    <div class="mb-12px flex items-center justify-between gap-16px">
-      <span class="text-13px text-[var(--el-text-color-secondary)]">
-        分数区间须从 0 到 100 连续且不重叠；绩效系数不小于 0，分数和系数最多保留两位小数。
-      </span>
-      <el-button plain :disabled="disabled" @click="addLevel">
-        <Icon icon="ep:plus" class="mr-5px" />新增结果等级
-      </el-button>
-    </div>
-    <el-table :data="modelValue" border empty-text="暂无结果等级">
-      <el-table-column label="等级" min-width="140">
-        <template #default="scope">
-          <el-input
-            v-model.trim="scope.row.name"
-            :disabled="disabled"
-            maxlength="255"
-            placeholder="请输入等级"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="最低分数" width="150">
-        <template #default="scope">
-          <el-input-number
-            v-model="scope.row.minScore"
-            :disabled="disabled"
-            :min="0"
-            :max="100"
-            :precision="2"
-            :controls="false"
-            class="!w-1/1"
-            placeholder="0~100"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="最高分数" width="150">
-        <template #default="scope">
-          <el-input-number
-            v-model="scope.row.maxScore"
-            :disabled="disabled"
-            :min="0"
-            :max="100"
-            :precision="2"
-            :controls="false"
-            class="!w-1/1"
-            placeholder="0~100"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="绩效系数" width="150">
-        <template #default="scope">
-          <el-input-number
-            v-model="scope.row.coefficient"
-            :disabled="disabled"
-            :min="0"
-            :precision="2"
-            :controls="false"
-            class="!w-1/1"
-            placeholder="请输入系数"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" width="72">
-        <template #default="scope">
-          <el-button
-            link
-            type="danger"
-            title="删除结果等级"
-            :disabled="disabled"
-            @click="removeLevel(scope.$index)"
-          >
-            <Icon icon="ep:delete" />
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateLevel } from '@/api/hrm/performance/config/result-template'
 import {
@@ -171,3 +92,82 @@ function removeLevel(index: number) {
 
 defineExpose({ validate })
 </script>
+
+<template>
+  <div class="w-full">
+    <div class="mb-12px flex items-center justify-between gap-16px">
+      <span class="text-13px text-[var(--el-text-color-secondary)]">
+        分数区间须从 0 到 100 连续且不重叠；绩效系数不小于 0，分数和系数最多保留两位小数。
+      </span>
+      <el-button plain :disabled="disabled" @click="addLevel">
+        <Icon icon="ep:plus" class="mr-5px" />新增结果等级
+      </el-button>
+    </div>
+    <el-table :data="modelValue" border empty-text="暂无结果等级">
+      <el-table-column label="等级" min-width="140">
+        <template #default="scope">
+          <el-input
+            v-model.trim="scope.row.name"
+            :disabled="disabled"
+            maxlength="255"
+            placeholder="请输入等级"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="最低分数" width="150">
+        <template #default="scope">
+          <el-input-number
+            v-model="scope.row.minScore"
+            :disabled="disabled"
+            :min="0"
+            :max="100"
+            :precision="2"
+            :controls="false"
+            class="!w-1/1"
+            placeholder="0~100"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="最高分数" width="150">
+        <template #default="scope">
+          <el-input-number
+            v-model="scope.row.maxScore"
+            :disabled="disabled"
+            :min="0"
+            :max="100"
+            :precision="2"
+            :controls="false"
+            class="!w-1/1"
+            placeholder="0~100"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="绩效系数" width="150">
+        <template #default="scope">
+          <el-input-number
+            v-model="scope.row.coefficient"
+            :disabled="disabled"
+            :min="0"
+            :precision="2"
+            :controls="false"
+            class="!w-1/1"
+            placeholder="请输入系数"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="72">
+        <template #default="scope">
+          <el-button
+            link
+            type="danger"
+            title="删除结果等级"
+            :disabled="disabled"
+            @click="removeLevel(scope.$index)"
+          >
+            <Icon icon="ep:delete" />
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
+</template>

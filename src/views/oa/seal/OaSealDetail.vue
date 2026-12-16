@@ -1,3 +1,32 @@
+<script setup lang="ts">
+import type { OaSealRespVO } from '@/api/oa/seal'
+import { getSeal } from '@/api/oa/seal'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+defineOptions({ name: 'OaSealDetail' })
+
+const dialogVisible = ref(false) // 弹窗是否展示
+const detailLoading = ref(false) // 详情的加载中
+const detailData = ref<OaSealRespVO>({}) // 详情数据
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  // 加载印章详情
+  detailLoading.value = true
+  detailData.value = {}
+  try {
+    detailData.value = await getSeal(id)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="印章详情" width="900px">
     <!-- 印章信息 -->
@@ -44,32 +73,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { OaSealRespVO } from '@/api/oa/seal'
-import { getSeal } from '@/api/oa/seal'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-defineOptions({ name: 'OaSealDetail' })
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<OaSealRespVO>({}) // 详情数据
-
-/** 打开弹窗 */
-async function open(id: number) {
-  dialogVisible.value = true
-  // 加载印章详情
-  detailLoading.value = true
-  detailData.value = {}
-  try {
-    detailData.value = await getSeal(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>

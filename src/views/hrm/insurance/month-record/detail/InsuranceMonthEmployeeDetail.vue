@@ -1,3 +1,92 @@
+<script lang="ts" setup>
+import type { TableColumnCtx } from 'element-plus'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
+import {
+  formatHrmDate,
+  formatHrmInsuranceProjectName,
+  formatHrmMoney,
+  formatHrmRate
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmInsuranceMonthEmployeeDetail' })
+
+defineProps<{
+  editable?: boolean
+}>()
+
+type DetailProject = HrmInsuranceSchemeProjectRespVO & { totalAmount: number }
+interface SummaryParam {
+  columns: TableColumnCtx<DetailProject>[]
+  data: DetailProject[]
+}
+
+const emit = defineEmits<{
+  edit: [detail: HrmInsuranceMonthEmployeeRecordRespVO]
+}>() // 定义 edit 事件，用于打开编辑
+
+const drawerVisible = ref(false) // 抽屉的是否展示
+const loading = ref(false) // 详情的加载中
+const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>() // 员工月度社保详情
+const projects = computed<DetailProject[]>(() => {
+  if (!detail.value) {
+    return []
+  }
+  return [...detail.value.socialSecurityProjectList, ...detail.value.providentFundProjectList].map(
+    (project) => ({
+      ...project,
+      totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0)
+    })
+  )
+})
+
+/** 打开详情 */
+async function open(id?: number) {
+  if (!id) {
+    return
+  }
+  drawerVisible.value = true
+  loading.value = true
+  detail.value = undefined
+  try {
+    // 获取详情数据
+    detail.value = await getInsuranceMonthEmployeeRecord(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 编辑员工月度社保 */
+function handleEdit() {
+  if (detail.value) {
+    emit('edit', detail.value)
+  }
+}
+
+/** 计算参保项目合计 */
+function projectSummary({ columns, data }: SummaryParam) {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return '缴费总价'
+    }
+    if (!['corporateAmount', 'personalAmount', 'totalAmount'].includes(String(column.property))) {
+      return ''
+    }
+    return formatHrmMoney(
+      data.reduce(
+        (total, project) => total + Number(project[column.property as keyof DetailProject] || 0),
+        0
+      )
+    )
+  })
+}
+
+/** 供父组件打开详情抽屉 */
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" destroy-on-close size="980px" title="员工月度社保详情">
     <div v-loading="loading" class="min-h-320px">
@@ -96,92 +185,3 @@
     </div>
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import type { TableColumnCtx } from 'element-plus'
-import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
-import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
-import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
-import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
-import {
-  formatHrmDate,
-  formatHrmInsuranceProjectName,
-  formatHrmMoney,
-  formatHrmRate
-} from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmInsuranceMonthEmployeeDetail' })
-
-defineProps<{
-  editable?: boolean
-}>()
-
-type DetailProject = HrmInsuranceSchemeProjectRespVO & { totalAmount: number }
-interface SummaryParam {
-  columns: TableColumnCtx<DetailProject>[]
-  data: DetailProject[]
-}
-
-const emit = defineEmits<{
-  edit: [detail: HrmInsuranceMonthEmployeeRecordRespVO]
-}>() // 定义 edit 事件，用于打开编辑
-
-const drawerVisible = ref(false) // 抽屉的是否展示
-const loading = ref(false) // 详情的加载中
-const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>() // 员工月度社保详情
-const projects = computed<DetailProject[]>(() => {
-  if (!detail.value) {
-    return []
-  }
-  return [...detail.value.socialSecurityProjectList, ...detail.value.providentFundProjectList].map(
-    (project) => ({
-      ...project,
-      totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0)
-    })
-  )
-})
-
-/** 打开详情 */
-async function open(id?: number) {
-  if (!id) {
-    return
-  }
-  drawerVisible.value = true
-  loading.value = true
-  detail.value = undefined
-  try {
-    // 获取详情数据
-    detail.value = await getInsuranceMonthEmployeeRecord(id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 编辑员工月度社保 */
-function handleEdit() {
-  if (detail.value) {
-    emit('edit', detail.value)
-  }
-}
-
-/** 计算参保项目合计 */
-function projectSummary({ columns, data }: SummaryParam) {
-  return columns.map((column, index) => {
-    if (index === 0) {
-      return '缴费总价'
-    }
-    if (!['corporateAmount', 'personalAmount', 'totalAmount'].includes(String(column.property))) {
-      return ''
-    }
-    return formatHrmMoney(
-      data.reduce(
-        (total, project) => total + Number(project[column.property as keyof DetailProject] || 0),
-        0
-      )
-    )
-  })
-}
-
-/** 供父组件打开详情抽屉 */
-defineExpose({ open })
-</script>

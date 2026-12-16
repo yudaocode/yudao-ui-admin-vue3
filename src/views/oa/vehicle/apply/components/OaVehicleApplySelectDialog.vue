@@ -1,3 +1,83 @@
+<script setup lang="ts">
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+defineOptions({ name: 'OaVehicleApplySelectDialog' })
+
+const props = defineProps<{
+  status?: number // 审批状态，由调用方限定可选范围
+  returnStatus?: number // 还车状态，由调用方限定可选范围
+}>()
+
+const emit = defineEmits<{
+  selected: [item: OaVehicleApplyRespVO]
+}>()
+
+const dialogVisible = ref(false) // 弹窗是否展示
+const loading = ref(false) // 列表的加载中
+const list = ref<OaVehicleApplyRespVO[]>([]) // 申请列表
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined as string | undefined,
+  vehicleNo: undefined as string | undefined
+})
+const queryFormRef = ref() // 搜索的表单
+const selectedItem = ref<OaVehicleApplyRespVO>() // 当前选中的申请，翻页时保留
+
+/** 打开弹窗，恢复当前申请选择 */
+function open(item?: OaVehicleApplyRespVO) {
+  dialogVisible.value = true
+  queryParams.pageNo = 1
+  queryParams.no = undefined
+  queryParams.vehicleNo = undefined
+  selectedItem.value = item
+  getList()
+}
+
+/** 查询本人用车申请列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const params = { ...queryParams, status: props.status, returnStatus: props.returnStatus }
+    const data = await getVehicleApplyPage(params)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 选择申请 */
+function handleSelect(item: OaVehicleApplyRespVO) {
+  selectedItem.value = item
+}
+
+/** 确认选择 */
+function submitForm() {
+  if (!selectedItem.value) return
+  emit('selected', selectedItem.value)
+  dialogVisible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="选择用车申请单" width="1200px" append-to-body>
     <!-- 搜索 -->
@@ -89,83 +169,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
-import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
-import { dateTimeColumnFormatter } from '@/utils/date'
-
-defineOptions({ name: 'OaVehicleApplySelectDialog' })
-
-const props = defineProps<{
-  status?: number // 审批状态，由调用方限定可选范围
-  returnStatus?: number // 还车状态，由调用方限定可选范围
-}>()
-
-const emit = defineEmits<{
-  selected: [item: OaVehicleApplyRespVO]
-}>()
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 列表的加载中
-const list = ref<OaVehicleApplyRespVO[]>([]) // 申请列表
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined as string | undefined,
-  vehicleNo: undefined as string | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const selectedItem = ref<OaVehicleApplyRespVO>() // 当前选中的申请，翻页时保留
-
-/** 打开弹窗，恢复当前申请选择 */
-function open(item?: OaVehicleApplyRespVO) {
-  dialogVisible.value = true
-  queryParams.pageNo = 1
-  queryParams.no = undefined
-  queryParams.vehicleNo = undefined
-  selectedItem.value = item
-  getList()
-}
-
-/** 查询本人用车申请列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const params = { ...queryParams, status: props.status, returnStatus: props.returnStatus }
-    const data = await getVehicleApplyPage(params)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 选择申请 */
-function handleSelect(item: OaVehicleApplyRespVO) {
-  selectedItem.value = item
-}
-
-/** 确认选择 */
-function submitForm() {
-  if (!selectedItem.value) return
-  emit('selected', selectedItem.value)
-  dialogVisible.value = false
-}
-
-/** 供父组件打开选择器 */
-defineExpose({ open })
-</script>

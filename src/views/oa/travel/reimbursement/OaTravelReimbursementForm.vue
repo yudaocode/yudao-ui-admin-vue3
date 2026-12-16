@@ -1,3 +1,144 @@
+<script setup lang="ts">
+import dayjs from 'dayjs'
+import type { TableColumnCtx } from 'element-plus'
+import type {
+  OaTravelReimbursementRespVO,
+  TravelReimbursementItemVO
+} from '@/api/oa/travel/reimbursement'
+import {
+  createTravelReimbursement,
+  getTravelReimbursement,
+  updateTravelReimbursement
+} from '@/api/oa/travel/reimbursement'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
+import { formatFenToYuan, yuanToFen } from '@/utils'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaTravelReimbursementForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formData = ref<OaTravelReimbursementRespVO>({
+  status: BpmProcessInstanceStatus.NOT_START,
+  items: [],
+  fileUrls: []
+}) // 单据
+const formRules = reactive({
+  reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
+  startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
+  endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
+  fileUrls: [{ type: 'array', required: true, message: '请上传报销附件', trigger: 'change' }]
+})
+const formRef = ref()
+const applySelectRef = ref()
+
+const days = computed(() => {
+  if (!formData.value.startTime || !formData.value.endTime) return undefined
+  return Math.ceil(
+    dayjs(Number(formData.value.endTime)).diff(
+      dayjs(Number(formData.value.startTime)),
+      'hour',
+      true
+    ) / 24
+  )
+}) // 按经过的时长计算天数，以 24 小时为一天，向上取整
+
+const totalPrice = computed(() => {
+  const totalFen = formData.value.items.reduce((sum, item) => sum + yuanToFen(item.price ?? 0), 0)
+  return formatFenToYuan(totalFen)
+}) // 报销总金额，最终以服务端计算结果为准
+
+/** 费用表合计，与单据头部使用同一金额 */
+function getSummaries({ columns }: { columns: TableColumnCtx<TravelReimbursementItemVO>[] }) {
+  return columns.map((column, index) =>
+    index === 0 ? '合计' : column.property === 'price' ? totalPrice.value : ''
+  )
+}
+
+/** 选择关联单据，仅带入事由及出差日期，仍允许独立修改 */
+function handleApplySelect(apply: OaTravelApplyRespVO) {
+  formData.value.travelApplyId = apply.id
+  formData.value.travelApplyNo = apply.no
+  formData.value.reason = apply.reason
+  formData.value.startTime = apply.startTime
+  formData.value.endTime = apply.endTime
+}
+
+/** 新增明细 */
+function addItem() {
+  formData.value.items.push({})
+}
+
+/** 删除明细 */
+function deleteItem(index: number) {
+  formData.value.items.splice(index, 1)
+}
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type) + '差旅报销'
+  resetForm()
+  // 修改时，加载单据及明细
+  if (!id) return
+  formLoading.value = true
+  try {
+    formData.value = await getTravelReimbursement(id)
+    // TODO DONE @AI：详情直接回填，明细由接口保证，附件空值由上传组件处理。
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const emit = defineEmits(['success']) // 保存成功后刷新列表
+/** 提交表单：保存草稿，审批由列表发起 */
+async function submitForm() {
+  // 1. 校验表单及明细
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  if (!formData.value.items.length) {
+    return message.warning('请添加费用明细')
+  }
+  if (formData.value.items.some((item) => item.price === undefined || item.price === null)) {
+    return message.warning('请填写每行费用金额')
+  }
+
+  // 2. 保存单据
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateTravelReimbursement(formData.value)
+    } else {
+      formData.value.id = await createTravelReimbursement(formData.value)
+    }
+    message.success('保存成功')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单，避免再次新增时带入上次单据 */
+function resetForm() {
+  formData.value = {
+    status: BpmProcessInstanceStatus.NOT_START,
+    items: [],
+    fileUrls: []
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1200px">
     <el-form
@@ -160,144 +301,3 @@
     <OaTravelApplySelect ref="applySelectRef" @select="handleApplySelect" />
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import dayjs from 'dayjs'
-import type { TableColumnCtx } from 'element-plus'
-import type {
-  OaTravelReimbursementRespVO,
-  TravelReimbursementItemVO
-} from '@/api/oa/travel/reimbursement'
-import {
-  createTravelReimbursement,
-  getTravelReimbursement,
-  updateTravelReimbursement
-} from '@/api/oa/travel/reimbursement'
-import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
-import { OaTravelApplySelect } from '@/views/oa/travel/apply/components'
-import { formatFenToYuan, yuanToFen } from '@/utils'
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelReimbursementForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formData = ref<OaTravelReimbursementRespVO>({
-  status: BpmProcessInstanceStatus.NOT_START,
-  items: [],
-  fileUrls: []
-}) // 单据
-const formRules = reactive({
-  reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
-  startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
-  endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
-  fileUrls: [{ type: 'array', required: true, message: '请上传报销附件', trigger: 'change' }]
-})
-const formRef = ref()
-const applySelectRef = ref()
-
-const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined
-  return Math.ceil(
-    dayjs(Number(formData.value.endTime)).diff(
-      dayjs(Number(formData.value.startTime)),
-      'hour',
-      true
-    ) / 24
-  )
-}) // 按经过的时长计算天数，以 24 小时为一天，向上取整
-
-const totalPrice = computed(() => {
-  const totalFen = formData.value.items.reduce((sum, item) => sum + yuanToFen(item.price ?? 0), 0)
-  return formatFenToYuan(totalFen)
-}) // 报销总金额，最终以服务端计算结果为准
-
-/** 费用表合计，与单据头部使用同一金额 */
-function getSummaries({ columns }: { columns: TableColumnCtx<TravelReimbursementItemVO>[] }) {
-  return columns.map((column, index) =>
-    index === 0 ? '合计' : column.property === 'price' ? totalPrice.value : ''
-  )
-}
-
-/** 选择关联单据，仅带入事由及出差日期，仍允许独立修改 */
-function handleApplySelect(apply: OaTravelApplyRespVO) {
-  formData.value.travelApplyId = apply.id
-  formData.value.travelApplyNo = apply.no
-  formData.value.reason = apply.reason
-  formData.value.startTime = apply.startTime
-  formData.value.endTime = apply.endTime
-}
-
-/** 新增明细 */
-function addItem() {
-  formData.value.items.push({})
-}
-
-/** 删除明细 */
-function deleteItem(index: number) {
-  formData.value.items.splice(index, 1)
-}
-
-/** 打开表单 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type) + '差旅报销'
-  resetForm()
-  // 修改时，加载单据及明细
-  if (!id) return
-  formLoading.value = true
-  try {
-    formData.value = await getTravelReimbursement(id)
-    // TODO DONE @AI：详情直接回填，明细由接口保证，附件空值由上传组件处理。
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const emit = defineEmits(['success']) // 保存成功后刷新列表
-/** 提交表单：保存草稿，审批由列表发起 */
-async function submitForm() {
-  // 1. 校验表单及明细
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  if (!formData.value.items.length) {
-    return message.warning('请添加费用明细')
-  }
-  if (formData.value.items.some((item) => item.price === undefined || item.price === null)) {
-    return message.warning('请填写每行费用金额')
-  }
-
-  // 2. 保存单据
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateTravelReimbursement(formData.value)
-    } else {
-      formData.value.id = await createTravelReimbursement(formData.value)
-    }
-    message.success('保存成功')
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单，避免再次新增时带入上次单据 */
-function resetForm() {
-  formData.value = {
-    status: BpmProcessInstanceStatus.NOT_START,
-    items: [],
-    fileUrls: []
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

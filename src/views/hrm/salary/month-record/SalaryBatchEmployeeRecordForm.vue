@@ -1,52 +1,3 @@
-<template>
-  <Dialog
-    v-model="dialogVisible"
-    :before-close="handleBeforeClose"
-    :close-on-click-modal="false"
-    :fullscreen="false"
-    title="在线编辑工资"
-    width="calc(100vw - 32px)"
-  >
-    <!-- 员工工资列表 -->
-    <el-table v-loading="loading" :data="list" border height="calc(100vh - 300px)">
-      <el-table-column fixed="left" label="员工姓名" min-width="130" prop="employeeName" />
-      <el-table-column fixed="left" label="工号" prop="jobNumber" width="120" />
-      <el-table-column fixed="left" label="部门" min-width="130" prop="deptName" />
-      <el-table-column fixed="left" label="岗位" min-width="130" prop="postName" />
-      <el-table-column
-        v-for="option in editableOptions"
-        :key="option.code"
-        :label="option.name"
-        align="center"
-        min-width="150"
-      >
-        <template #default="scope">
-          <el-input-number
-            :model-value="getSalaryOptionNumberValue(scope.row, option.code)"
-            :controls="false"
-            :max="100000000"
-            :min="0"
-            :precision="2"
-            class="!w-1/1"
-            @update:model-value="(value) => handleOptionUpdate(scope.row, option.code, value)"
-          />
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button
-        :disabled="loading || editedEmployeeIdSet.size === 0"
-        type="primary"
-        @click="submitForm"
-      >
-        保 存
-      </el-button>
-      <el-button @click="handleCancel">放弃编辑</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
@@ -183,3 +134,52 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog
+    v-model="dialogVisible"
+    :before-close="handleBeforeClose"
+    :close-on-click-modal="false"
+    :fullscreen="false"
+    title="在线编辑工资"
+    width="calc(100vw - 32px)"
+  >
+    <!-- 员工工资列表 -->
+    <el-table v-loading="loading" :data="list" border height="calc(100vh - 300px)">
+      <el-table-column fixed="left" label="员工姓名" min-width="130" prop="employeeName" />
+      <el-table-column fixed="left" label="工号" prop="jobNumber" width="120" />
+      <el-table-column fixed="left" label="部门" min-width="130" prop="deptName" />
+      <el-table-column fixed="left" label="岗位" min-width="130" prop="postName" />
+      <el-table-column
+        v-for="option in editableOptions"
+        :key="option.code"
+        :label="option.name"
+        align="center"
+        min-width="150"
+      >
+        <template #default="scope">
+          <el-input-number
+            :model-value="getSalaryOptionNumberValue(scope.row, option.code)"
+            :controls="false"
+            :max="100000000"
+            :min="0"
+            :precision="2"
+            class="!w-1/1"
+            @update:model-value="(value) => handleOptionUpdate(scope.row, option.code, value)"
+          />
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button
+        :disabled="loading || editedEmployeeIdSet.size === 0"
+        type="primary"
+        @click="submitForm"
+      >
+        保 存
+      </el-button>
+      <el-button @click="handleCancel">放弃编辑</el-button>
+    </template>
+  </Dialog>
+</template>

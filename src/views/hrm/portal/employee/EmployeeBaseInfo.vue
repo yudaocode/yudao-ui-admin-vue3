@@ -1,3 +1,86 @@
+<script lang="ts" setup>
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
+import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
+import { getEmployeeCertificateList } from '@/api/hrm/portal/employee/certificate'
+import { getEmployeeContactList } from '@/api/hrm/portal/employee/contact'
+import { getEmployeeEducationExperienceList } from '@/api/hrm/portal/employee/education-experience'
+import { getEmployeeTrainingExperienceList } from '@/api/hrm/portal/employee/training-experience'
+import { getEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import { DICT_TYPE } from '@/utils/constants'
+import {
+  formatEmployeeIdType,
+  formatHrmDate,
+  formatHrmDateTime,
+  formatHrmDateRange
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalEmployeeBaseInfo' })
+
+const props = defineProps<{
+  employee: HrmPortalEmployeeRespVO
+  fieldConfigList: HrmEmployeeFieldConfigRespVO[]
+}>()
+const emit = defineEmits<{
+  edit: []
+}>() // 定义 edit 事件
+
+const loading = ref(false) // 列表加载中
+const educationExperienceList = ref<HrmEmployeeEducationExperienceRespVO[]>([]) // 教育经历列表
+const workExperienceList = ref<HrmEmployeeWorkExperienceRespVO[]>([]) // 工作经历列表
+const certificateList = ref<HrmEmployeeCertificateRespVO[]>([]) // 证书列表
+const trainingExperienceList = ref<HrmEmployeeTrainingExperienceRespVO[]>([]) // 培训经历列表
+const contactList = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
+const hasEditableFields = computed(() => props.fieldConfigList.some((field) => field.editable)) // 是否存在可编辑字段
+const visibleFieldNames = computed(
+  () => new Set(props.fieldConfigList.filter((field) => field.visible).map((field) => field.name))
+)
+const hasVisibleContactFields = computed(
+  () => isVisible('mobile') || isVisible('email') || isVisible('address')
+)
+const employeeReminder = computed(() =>
+  hasEditableFields.value
+    ? '可编辑的信息由公司管理员设置，如有问题，请联系公司管理员。'
+    : '您的编辑权限已被管理员关闭，如有问题，请联系公司管理员。'
+)
+
+/** 判断字段是否允许员工查看 */
+function isVisible(name: string) {
+  return visibleFieldNames.value.has(name)
+}
+
+/** 获得员工个人信息各子模块 */
+async function getList() {
+  loading.value = true
+  try {
+    const [educationExperiences, workExperiences, certificates, trainingExperiences, contacts] =
+      await Promise.all([
+        getEmployeeEducationExperienceList(),
+        getEmployeeWorkExperienceList(),
+        getEmployeeCertificateList(),
+        getEmployeeTrainingExperienceList(),
+        getEmployeeContactList()
+      ])
+    educationExperienceList.value = educationExperiences
+    workExperienceList.value = workExperiences
+    certificateList.value = certificates
+    trainingExperienceList.value = trainingExperiences
+    contactList.value = contacts
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList })
+</script>
+
 <template>
   <div v-loading="loading">
     <el-alert :title="employeeReminder" type="info" show-icon :closable="false" class="mb-15px" />
@@ -145,86 +228,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
-import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
-import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
-import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
-import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
-import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
-import { getEmployeeCertificateList } from '@/api/hrm/portal/employee/certificate'
-import { getEmployeeContactList } from '@/api/hrm/portal/employee/contact'
-import { getEmployeeEducationExperienceList } from '@/api/hrm/portal/employee/education-experience'
-import { getEmployeeTrainingExperienceList } from '@/api/hrm/portal/employee/training-experience'
-import { getEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
-import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
-import { DICT_TYPE } from '@/utils/constants'
-import {
-  formatEmployeeIdType,
-  formatHrmDate,
-  formatHrmDateTime,
-  formatHrmDateRange
-} from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPortalEmployeeBaseInfo' })
-
-const props = defineProps<{
-  employee: HrmPortalEmployeeRespVO
-  fieldConfigList: HrmEmployeeFieldConfigRespVO[]
-}>()
-const emit = defineEmits<{
-  edit: []
-}>() // 定义 edit 事件
-
-const loading = ref(false) // 列表加载中
-const educationExperienceList = ref<HrmEmployeeEducationExperienceRespVO[]>([]) // 教育经历列表
-const workExperienceList = ref<HrmEmployeeWorkExperienceRespVO[]>([]) // 工作经历列表
-const certificateList = ref<HrmEmployeeCertificateRespVO[]>([]) // 证书列表
-const trainingExperienceList = ref<HrmEmployeeTrainingExperienceRespVO[]>([]) // 培训经历列表
-const contactList = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
-const hasEditableFields = computed(() => props.fieldConfigList.some((field) => field.editable)) // 是否存在可编辑字段
-const visibleFieldNames = computed(
-  () => new Set(props.fieldConfigList.filter((field) => field.visible).map((field) => field.name))
-)
-const hasVisibleContactFields = computed(
-  () => isVisible('mobile') || isVisible('email') || isVisible('address')
-)
-const employeeReminder = computed(() =>
-  hasEditableFields.value
-    ? '可编辑的信息由公司管理员设置，如有问题，请联系公司管理员。'
-    : '您的编辑权限已被管理员关闭，如有问题，请联系公司管理员。'
-)
-
-/** 判断字段是否允许员工查看 */
-function isVisible(name: string) {
-  return visibleFieldNames.value.has(name)
-}
-
-/** 获得员工个人信息各子模块 */
-async function getList() {
-  loading.value = true
-  try {
-    const [educationExperiences, workExperiences, certificates, trainingExperiences, contacts] =
-      await Promise.all([
-        getEmployeeEducationExperienceList(),
-        getEmployeeWorkExperienceList(),
-        getEmployeeCertificateList(),
-        getEmployeeTrainingExperienceList(),
-        getEmployeeContactList()
-      ])
-    educationExperienceList.value = educationExperiences
-    workExperienceList.value = workExperiences
-    certificateList.value = certificates
-    trainingExperienceList.value = trainingExperiences
-    contactList.value = contacts
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(getList)
-
-defineExpose({ getList })
-</script>

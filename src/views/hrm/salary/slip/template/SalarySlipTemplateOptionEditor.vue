@@ -1,84 +1,3 @@
-<template>
-  <div class="w-full">
-    <div class="mb-12px flex items-center gap-12px">
-      <el-button plain type="primary" @click="addCategory">
-        <Icon class="mr-5px" icon="ep:plus" />新增分类
-      </el-button>
-      <slot name="actions"></slot>
-    </div>
-    <el-table :data="displayOptions" :max-height="props.maxHeight" border row-key="code">
-      <el-table-column align="center" label="类型" width="80">
-        <template #default="scope">
-          <el-tag
-            :type="scope.row.type === HrmSalarySlipTemplateOptionType.CATEGORY ? 'primary' : 'info'"
-          >
-            {{ scope.row.type === HrmSalarySlipTemplateOptionType.CATEGORY ? '分类' : '工资项' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="名称" min-width="160">
-        <template #default="scope">
-          <el-input v-model="scope.row.name" maxlength="64" placeholder="请输入名称" />
-        </template>
-      </el-table-column>
-      <el-table-column label="所属分类" min-width="150">
-        <template #default="scope">
-          <el-select
-            v-if="scope.row.type === HrmSalarySlipTemplateOptionType.ITEM"
-            v-model="scope.row.parentCode"
-            clearable
-            placeholder="不分类"
-          >
-            <el-option
-              v-for="category in categoryOptions"
-              :key="category.code"
-              :label="category.name"
-              :value="category.code!"
-            />
-          </el-select>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="显示" width="80">
-        <template #default="scope">
-          <el-switch
-            :model-value="!scope.row.hidden"
-            :disabled="scope.row.code === HrmSalaryOptionCode.REAL_PAY"
-            @change="handleVisibleChange(scope.row, $event)"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" min-width="190">
-        <template #default="scope">
-          <el-input
-            v-model="scope.row.remark"
-            clearable
-            maxlength="255"
-            placeholder="展示在工资条提示中"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="操作" width="138">
-        <template #default="scope">
-          <el-button link :disabled="isFirstOption(scope.row)" @click="moveOption(scope.row, -1)">
-            <Icon icon="ep:top" />
-          </el-button>
-          <el-button link :disabled="isLastOption(scope.row)" @click="moveOption(scope.row, 1)">
-            <Icon icon="ep:bottom" />
-          </el-button>
-          <el-button
-            link
-            type="danger"
-            :disabled="scope.row.code === HrmSalaryOptionCode.REAL_PAY"
-            @click="removeOption(scope.row)"
-          >
-            <Icon icon="ep:delete" />
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { SalarySlipTemplateOptionVO } from '@/api/hrm/salary/slip/template'
 import {
@@ -264,5 +183,86 @@ function getNextSort() {
   return Math.max(0, ...(props.modelValue || []).map((item) => item.sort || 0)) + 1
 }
 
-defineExpose({ getNormalizedOptions, validate }) // 提供模板明细读取和校验方法
+defineExpose({ getNormalizedOptions, validate })
 </script>
+
+<template>
+  <div class="w-full">
+    <div class="mb-12px flex items-center gap-12px">
+      <el-button plain type="primary" @click="addCategory">
+        <Icon class="mr-5px" icon="ep:plus" />新增分类
+      </el-button>
+      <slot name="actions"></slot>
+    </div>
+    <el-table :data="displayOptions" :max-height="props.maxHeight" border row-key="code">
+      <el-table-column align="center" label="类型" width="80">
+        <template #default="scope">
+          <el-tag
+            :type="scope.row.type === HrmSalarySlipTemplateOptionType.CATEGORY ? 'primary' : 'info'"
+          >
+            {{ scope.row.type === HrmSalarySlipTemplateOptionType.CATEGORY ? '分类' : '工资项' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="名称" min-width="160">
+        <template #default="scope">
+          <el-input v-model="scope.row.name" maxlength="64" placeholder="请输入名称" />
+        </template>
+      </el-table-column>
+      <el-table-column label="所属分类" min-width="150">
+        <template #default="scope">
+          <el-select
+            v-if="scope.row.type === HrmSalarySlipTemplateOptionType.ITEM"
+            v-model="scope.row.parentCode"
+            clearable
+            placeholder="不分类"
+          >
+            <el-option
+              v-for="category in categoryOptions"
+              :key="category.code"
+              :label="category.name"
+              :value="category.code!"
+            />
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="显示" width="80">
+        <template #default="scope">
+          <el-switch
+            :model-value="!scope.row.hidden"
+            :disabled="scope.row.code === HrmSalaryOptionCode.REAL_PAY"
+            @change="handleVisibleChange(scope.row, $event)"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" min-width="190">
+        <template #default="scope">
+          <el-input
+            v-model="scope.row.remark"
+            clearable
+            maxlength="255"
+            placeholder="展示在工资条提示中"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="操作" width="138">
+        <template #default="scope">
+          <el-button link :disabled="isFirstOption(scope.row)" @click="moveOption(scope.row, -1)">
+            <Icon icon="ep:top" />
+          </el-button>
+          <el-button link :disabled="isLastOption(scope.row)" @click="moveOption(scope.row, 1)">
+            <Icon icon="ep:bottom" />
+          </el-button>
+          <el-button
+            link
+            type="danger"
+            :disabled="scope.row.code === HrmSalaryOptionCode.REAL_PAY"
+            @click="removeOption(scope.row)"
+          >
+            <Icon icon="ep:delete" />
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
+</template>

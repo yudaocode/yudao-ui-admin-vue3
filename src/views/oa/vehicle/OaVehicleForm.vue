@@ -1,3 +1,99 @@
+<script setup lang="ts">
+import type { FormRules } from 'element-plus'
+import { DeptSelect } from '@/views/system/dept/components'
+import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
+
+defineOptions({ name: 'OaVehicleForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaVehicleRespVO>({ picUrl: '' })
+
+const formRules = reactive<FormRules>({
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
+  no: [{ required: true, message: '车牌号不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '车辆名称不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '车型不能为空', trigger: 'blur' }],
+  seatCount: [{ required: true, message: '座位数不能为空', trigger: 'change' }],
+  barePrice: [{ required: true, message: '裸车价格不能为空', trigger: 'change' }],
+  sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  // 修改时加载已有信息
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getVehicle(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+const emit = defineEmits(['success'])
+
+/** 提交表单 */
+async function submitForm() {
+  // 1. 校验表单
+  await formRef.value.validate()
+  // 2. 保存基础信息
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createVehicle(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateVehicle(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    no: '',
+    name: '',
+    deptId: undefined,
+    status: OA_VEHICLE_STATUS.IDLE,
+    type: '',
+    category: '',
+    brandModel: '',
+    seatCount: undefined,
+    barePrice: undefined,
+    compulsoryInsuranceExpireTime: undefined,
+    commercialInsuranceExpireTime: undefined,
+    inspectionExpireTime: undefined,
+    picUrl: '',
+    sort: 0,
+    remark: ''
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
     <el-form
@@ -160,99 +256,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { FormRules } from 'element-plus'
-import { DeptSelect } from '@/views/system/dept/components'
-import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
-import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import type { OaVehicleRespVO } from '@/api/oa/vehicle'
-import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
-
-defineOptions({ name: 'OaVehicleForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaVehicleRespVO>({ picUrl: '' })
-
-const formRules = reactive<FormRules>({
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
-  no: [{ required: true, message: '车牌号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '车辆名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '车型不能为空', trigger: 'blur' }],
-  seatCount: [{ required: true, message: '座位数不能为空', trigger: 'change' }],
-  barePrice: [{ required: true, message: '裸车价格不能为空', trigger: 'change' }],
-  sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时加载已有信息
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getVehicle(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-const emit = defineEmits(['success'])
-
-/** 提交表单 */
-async function submitForm() {
-  // 1. 校验表单
-  await formRef.value.validate()
-  // 2. 保存基础信息
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createVehicle(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateVehicle(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    id: undefined,
-    no: '',
-    name: '',
-    deptId: undefined,
-    status: OA_VEHICLE_STATUS.IDLE,
-    type: '',
-    category: '',
-    brandModel: '',
-    seatCount: undefined,
-    barePrice: undefined,
-    compulsoryInsuranceExpireTime: undefined,
-    commercialInsuranceExpireTime: undefined,
-    inspectionExpireTime: undefined,
-    picUrl: '',
-    sort: 0,
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

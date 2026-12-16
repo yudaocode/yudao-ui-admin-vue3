@@ -1,3 +1,82 @@
+<script setup lang="ts">
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import { deleteVehicle, getVehiclePage } from '@/api/oa/vehicle'
+import OaVehicleForm from './OaVehicleForm.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'OaVehicle' })
+
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(false)
+const list = ref<OaVehicleRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  // 搜索参数
+  pageNo: 1,
+  pageSize: 10,
+  no: '',
+  name: '',
+  category: '',
+  deptId: undefined,
+  status: undefined,
+  type: undefined,
+  brandModel: undefined,
+  compulsoryInsuranceExpireTime: [],
+  commercialInsuranceExpireTime: [],
+  inspectionExpireTime: []
+})
+const queryFormRef = ref()
+const formRef = ref()
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getVehiclePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 打开弹窗 */
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteVehicle(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -212,83 +291,3 @@
   <!-- 新增和修改表单 -->
   <OaVehicleForm ref="formRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type { OaVehicleRespVO } from '@/api/oa/vehicle'
-import { deleteVehicle, getVehiclePage } from '@/api/oa/vehicle'
-import OaVehicleForm from './OaVehicleForm.vue'
-import { DeptSelect } from '@/views/system/dept/components'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-
-defineOptions({ name: 'OaVehicle' })
-
-const message = useMessage()
-const { t } = useI18n()
-const loading = ref(false)
-const list = ref<OaVehicleRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  // 搜索参数
-  pageNo: 1,
-  pageSize: 10,
-  no: '',
-  name: '',
-  category: '',
-  deptId: undefined,
-  status: undefined,
-  type: undefined,
-  brandModel: undefined,
-  compulsoryInsuranceExpireTime: [],
-  commercialInsuranceExpireTime: [],
-  inspectionExpireTime: []
-})
-const queryFormRef = ref()
-const formRef = ref()
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getVehiclePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开弹窗 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteVehicle(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

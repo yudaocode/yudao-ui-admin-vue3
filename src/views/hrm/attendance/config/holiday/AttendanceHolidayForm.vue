@@ -1,39 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="520">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="88px"
-    >
-      <el-form-item label="日期" prop="date">
-        <el-date-picker
-          v-model="formData.date"
-          type="date"
-          value-format="x"
-          placeholder="请选择日期"
-          class="!w-1/1"
-        />
-      </el-form-item>
-      <el-form-item label="日期类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择日期类型" class="!w-1/1">
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus'
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
@@ -122,3 +86,39 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="520">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="88px"
+    >
+      <el-form-item label="日期" prop="date">
+        <el-date-picker
+          v-model="formData.date"
+          type="date"
+          value-format="x"
+          placeholder="请选择日期"
+          class="!w-1/1"
+        />
+      </el-form-item>
+      <el-form-item label="日期类型" prop="type">
+        <el-select v-model="formData.type" placeholder="请选择日期类型" class="!w-1/1">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

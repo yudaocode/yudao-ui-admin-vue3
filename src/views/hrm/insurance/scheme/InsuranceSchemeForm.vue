@@ -1,225 +1,3 @@
-<template>
-  <Dialog
-    v-model="dialogVisible"
-    :title="dialogTitle"
-    max-height="calc(100vh - 210px)"
-    scroll
-    top="4vh"
-    width="1120"
-  >
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="118px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="方案名称" prop="name">
-            <el-input v-model="formData.name" maxlength="64" placeholder="请输入方案名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="参保城市" prop="areaId">
-            <AreaCascader
-              v-model="formData.areaId"
-              check-strictly
-              :selectable-levels="[2, 3]"
-              class="!w-1/1"
-              placeholder="请选择参保城市"
-              @update:model-value="handleAreaChange"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="可选参保方案" prop="householdType">
-            <el-select
-              v-model="formData.householdType"
-              clearable
-              filterable
-              :loading="standardLoading"
-              class="!w-1/1"
-              placeholder="请选择参保方案"
-              @change="handleHouseTypeChange"
-            >
-              <el-option
-                v-for="insuranceType in insuranceTypeList"
-                :key="insuranceType.code"
-                :label="insuranceType.name"
-                :value="insuranceType.code"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="方案类型" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio-button :value="HrmInsuranceSchemeType.PROPORTION">
-            设置参保基数和比例
-          </el-radio-button>
-          <el-radio-button :value="HrmInsuranceSchemeType.AMOUNT"> 仅设置参保金额 </el-radio-button>
-        </el-radio-group>
-      </el-form-item>
-      <el-alert
-        class="mb-16px"
-        :closable="false"
-        type="info"
-        show-icon
-        title="比例模式：公司或个人缴纳金额 = 参保基数 × 对应比例；金额模式直接填写公司和个人缴纳金额。"
-      />
-      <el-form-item prop="projectList" label-width="0">
-        <div class="w-full">
-          <div
-            v-for="section in projectSections"
-            :key="section.key"
-            :class="section.key === 'social' ? '' : 'mt-20px'"
-          >
-            <div class="mb-12px mt-8px flex items-center justify-between">
-              <div class="flex items-center text-16px font-600 text-[var(--el-text-color-primary)]">
-                <span class="mr-10px h-18px w-4px rounded-2px bg-[var(--el-color-primary)]"></span>
-                {{ section.label }}
-              </div>
-              <el-dropdown
-                :ref="(dropdown) => setProjectDropdownRef(section.key, dropdown)"
-                :hide-on-click="false"
-                :max-height="280"
-                trigger="click"
-              >
-                <el-button> <Icon icon="ep:plus" class="mr-5px" /> 添加项目 </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item
-                      v-for="option in section.options"
-                      :key="option.value"
-                      @click.stop
-                    >
-                      <el-checkbox
-                        :model-value="isProjectTypeUsed(option.value)"
-                        @change="(checked) => handleProjectChecked(checked, option.value)"
-                      >
-                        {{ option.label }}
-                      </el-checkbox>
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      divided
-                      @click="addCustomProject(section.key, section.customType)"
-                    >
-                      <Icon icon="ep:plus" class="mr-5px" />其他
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </div>
-            <el-table
-              :data="section.projects"
-              :summary-method="getProjectSummaries"
-              border
-              show-summary
-            >
-              <el-table-column label="项目名称" min-width="150" prop="name">
-                <template #default="scope">
-                  <el-input
-                    v-if="isCustomProject(scope.row.type)"
-                    v-model="scope.row.name"
-                    maxlength="64"
-                    placeholder="请输入项目名称"
-                  />
-                  <span v-else>{{ getProjectTypeName(scope.row.type) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="默认基数" prop="baseAmount" width="140">
-                <template #default="scope">
-                  <el-input-number
-                    v-model="scope.row.baseAmount"
-                    :controls="false"
-                    :min="0"
-                    :precision="2"
-                    class="!w-1/1"
-                  />
-                </template>
-              </el-table-column>
-              <el-table-column
-                v-if="formData.type === HrmInsuranceSchemeType.PROPORTION"
-                label="公司缴纳比例"
-                prop="corporateRate"
-                width="140"
-              >
-                <template #default="scope">
-                  <el-input-number
-                    v-model="scope.row.corporateRate"
-                    :controls="false"
-                    :max="100"
-                    :min="0"
-                    :precision="2"
-                    class="!w-1/1"
-                  >
-                    <template #suffix>%</template>
-                  </el-input-number>
-                </template>
-              </el-table-column>
-              <el-table-column
-                v-if="formData.type === HrmInsuranceSchemeType.PROPORTION"
-                label="个人缴纳比例"
-                prop="personalRate"
-                width="140"
-              >
-                <template #default="scope">
-                  <el-input-number
-                    v-model="scope.row.personalRate"
-                    :controls="false"
-                    :max="100"
-                    :min="0"
-                    :precision="2"
-                    class="!w-1/1"
-                  >
-                    <template #suffix>%</template>
-                  </el-input-number>
-                </template>
-              </el-table-column>
-              <el-table-column label="公司金额" prop="corporateAmount" width="140">
-                <template #default="scope">
-                  <el-input-number
-                    v-if="formData.type === HrmInsuranceSchemeType.AMOUNT"
-                    v-model="scope.row.corporateAmount"
-                    :controls="false"
-                    :min="0"
-                    :precision="2"
-                    class="!w-1/1"
-                  />
-                  <span v-else>{{ formatHrmMoney(calculateAmount(scope.row, 'corporate')) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="个人金额" prop="personalAmount" width="140">
-                <template #default="scope">
-                  <el-input-number
-                    v-if="formData.type === HrmInsuranceSchemeType.AMOUNT"
-                    v-model="scope.row.personalAmount"
-                    :controls="false"
-                    :min="0"
-                    :precision="2"
-                    class="!w-1/1"
-                  />
-                  <span v-else>{{ formatHrmMoney(calculateAmount(scope.row, 'personal')) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column align="center" label="操作" width="80">
-                <template #default="scope">
-                  <el-button link type="danger" @click="removeProject(scope.row)">删除</el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
-        </div>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type {
   CheckboxValueType,
@@ -597,3 +375,225 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog
+    v-model="dialogVisible"
+    :title="dialogTitle"
+    max-height="calc(100vh - 210px)"
+    scroll
+    top="4vh"
+    width="1120"
+  >
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="118px"
+    >
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <el-form-item label="方案名称" prop="name">
+            <el-input v-model="formData.name" maxlength="64" placeholder="请输入方案名称" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="参保城市" prop="areaId">
+            <AreaCascader
+              v-model="formData.areaId"
+              check-strictly
+              :selectable-levels="[2, 3]"
+              class="!w-1/1"
+              placeholder="请选择参保城市"
+              @update:model-value="handleAreaChange"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="可选参保方案" prop="householdType">
+            <el-select
+              v-model="formData.householdType"
+              clearable
+              filterable
+              :loading="standardLoading"
+              class="!w-1/1"
+              placeholder="请选择参保方案"
+              @change="handleHouseTypeChange"
+            >
+              <el-option
+                v-for="insuranceType in insuranceTypeList"
+                :key="insuranceType.code"
+                :label="insuranceType.name"
+                :value="insuranceType.code"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="方案类型" prop="type">
+        <el-radio-group v-model="formData.type">
+          <el-radio-button :value="HrmInsuranceSchemeType.PROPORTION">
+            设置参保基数和比例
+          </el-radio-button>
+          <el-radio-button :value="HrmInsuranceSchemeType.AMOUNT"> 仅设置参保金额 </el-radio-button>
+        </el-radio-group>
+      </el-form-item>
+      <el-alert
+        class="mb-16px"
+        :closable="false"
+        type="info"
+        show-icon
+        title="比例模式：公司或个人缴纳金额 = 参保基数 × 对应比例；金额模式直接填写公司和个人缴纳金额。"
+      />
+      <el-form-item prop="projectList" label-width="0">
+        <div class="w-full">
+          <div
+            v-for="section in projectSections"
+            :key="section.key"
+            :class="section.key === 'social' ? '' : 'mt-20px'"
+          >
+            <div class="mb-12px mt-8px flex items-center justify-between">
+              <div class="flex items-center text-16px font-600 text-[var(--el-text-color-primary)]">
+                <span class="mr-10px h-18px w-4px rounded-2px bg-[var(--el-color-primary)]"></span>
+                {{ section.label }}
+              </div>
+              <el-dropdown
+                :ref="(dropdown) => setProjectDropdownRef(section.key, dropdown)"
+                :hide-on-click="false"
+                :max-height="280"
+                trigger="click"
+              >
+                <el-button> <Icon icon="ep:plus" class="mr-5px" /> 添加项目 </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-for="option in section.options"
+                      :key="option.value"
+                      @click.stop
+                    >
+                      <el-checkbox
+                        :model-value="isProjectTypeUsed(option.value)"
+                        @change="(checked) => handleProjectChecked(checked, option.value)"
+                      >
+                        {{ option.label }}
+                      </el-checkbox>
+                    </el-dropdown-item>
+                    <el-dropdown-item
+                      divided
+                      @click="addCustomProject(section.key, section.customType)"
+                    >
+                      <Icon icon="ep:plus" class="mr-5px" />其他
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+            <el-table
+              :data="section.projects"
+              :summary-method="getProjectSummaries"
+              border
+              show-summary
+            >
+              <el-table-column label="项目名称" min-width="150" prop="name">
+                <template #default="scope">
+                  <el-input
+                    v-if="isCustomProject(scope.row.type)"
+                    v-model="scope.row.name"
+                    maxlength="64"
+                    placeholder="请输入项目名称"
+                  />
+                  <span v-else>{{ getProjectTypeName(scope.row.type) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="默认基数" prop="baseAmount" width="140">
+                <template #default="scope">
+                  <el-input-number
+                    v-model="scope.row.baseAmount"
+                    :controls="false"
+                    :min="0"
+                    :precision="2"
+                    class="!w-1/1"
+                  />
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="formData.type === HrmInsuranceSchemeType.PROPORTION"
+                label="公司缴纳比例"
+                prop="corporateRate"
+                width="140"
+              >
+                <template #default="scope">
+                  <el-input-number
+                    v-model="scope.row.corporateRate"
+                    :controls="false"
+                    :max="100"
+                    :min="0"
+                    :precision="2"
+                    class="!w-1/1"
+                  >
+                    <template #suffix>%</template>
+                  </el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="formData.type === HrmInsuranceSchemeType.PROPORTION"
+                label="个人缴纳比例"
+                prop="personalRate"
+                width="140"
+              >
+                <template #default="scope">
+                  <el-input-number
+                    v-model="scope.row.personalRate"
+                    :controls="false"
+                    :max="100"
+                    :min="0"
+                    :precision="2"
+                    class="!w-1/1"
+                  >
+                    <template #suffix>%</template>
+                  </el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column label="公司金额" prop="corporateAmount" width="140">
+                <template #default="scope">
+                  <el-input-number
+                    v-if="formData.type === HrmInsuranceSchemeType.AMOUNT"
+                    v-model="scope.row.corporateAmount"
+                    :controls="false"
+                    :min="0"
+                    :precision="2"
+                    class="!w-1/1"
+                  />
+                  <span v-else>{{ formatHrmMoney(calculateAmount(scope.row, 'corporate')) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="个人金额" prop="personalAmount" width="140">
+                <template #default="scope">
+                  <el-input-number
+                    v-if="formData.type === HrmInsuranceSchemeType.AMOUNT"
+                    v-model="scope.row.personalAmount"
+                    :controls="false"
+                    :min="0"
+                    :precision="2"
+                    class="!w-1/1"
+                  />
+                  <span v-else>{{ formatHrmMoney(calculateAmount(scope.row, 'personal')) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column align="center" label="操作" width="80">
+                <template #default="scope">
+                  <el-button link type="danger" @click="removeProject(scope.row)">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </div>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

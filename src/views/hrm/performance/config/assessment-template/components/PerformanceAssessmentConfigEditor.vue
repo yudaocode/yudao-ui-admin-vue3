@@ -1,3 +1,115 @@
+<script lang="ts" setup>
+import type {
+  AssessmentConfigVO,
+  HrmPerformanceAssessmentTemplateDimension
+} from '@/api/hrm/performance/config/assessment-template'
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceQuotaType,
+  HrmPerformanceUpperLimitType
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import {
+  getQuotaWeightTotal,
+  isCompletionRateQuota,
+  isHundred,
+  validateAssessmentConfig
+} from '@/views/hrm/utils'
+import PerformanceAssessmentDimensionForm from '../PerformanceAssessmentDimensionForm.vue'
+
+defineOptions({ name: 'HrmPerformanceAssessmentConfigEditor' })
+
+const props = withDefaults(
+  defineProps<{
+    disabled?: boolean
+    propPrefix?: string
+    showDimensions?: boolean
+    targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
+  }>(),
+  {
+    disabled: false,
+    propPrefix: '',
+    showDimensions: true,
+    targetValueReadonly: false
+  }
+)
+
+const message = useMessage() // 消息弹窗
+const model = defineModel<AssessmentConfigVO>({ required: true }) // 考核配置
+const disabled = computed(() => props.disabled) // 是否禁用
+const propPrefix = computed(() => props.propPrefix) // 校验字段前缀
+const showDimensions = computed(() => props.showDimensions) // 是否展示维度
+const dimensionFormRef = ref<InstanceType<typeof PerformanceAssessmentDimensionForm>>() // 维度表单 Ref
+const currentDimensionIndex = ref<number>() // 当前维度下标
+const dimensionWeightTotal = computed(() =>
+  (model.value.dimensions || []).reduce(
+    (total, dimension) => total + Number(dimension.weight || 0),
+    0
+  )
+)
+
+/** 校验考核配置 */
+function validate() {
+  const errorMessage = validateAssessmentConfig(model.value)
+  if (errorMessage) {
+    message.warning(errorMessage)
+    return false
+  }
+  return true
+}
+
+/** 格式化指标类型 */
+function formatQuotaType(quotaType?: number) {
+  return quotaType === HrmPerformanceQuotaType.BEHAVIOR ? '行为态度指标' : '业绩指标'
+}
+
+/** 打开考核维度表单 */
+function openDimensionForm(index?: number) {
+  currentDimensionIndex.value = index
+  dimensionFormRef.value?.open(index === undefined ? undefined : model.value.dimensions?.[index])
+}
+
+/** 保存考核维度 */
+function handleDimensionConfirm(dimension: HrmPerformanceAssessmentTemplateDimension) {
+  model.value.dimensions ||= []
+  if (currentDimensionIndex.value === undefined) {
+    model.value.dimensions.push(dimension)
+    return
+  }
+  model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension)
+}
+
+/** 删除考核维度 */
+function removeDimension(index: number) {
+  model.value.dimensions?.splice(index, 1)
+}
+
+/** 添加考核指标 */
+function addQuota(dimensionIndex: number) {
+  const dimension = model.value.dimensions?.[dimensionIndex]
+  if (!dimension) {
+    return
+  }
+  dimension.quotas ||= []
+  dimension.quotas.push({
+    name: '',
+    illustrate: '',
+    standard: '',
+    weight: undefined,
+    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
+    targetValue: ''
+  })
+}
+
+/** 删除考核指标 */
+function removeQuota(dimensionIndex: number, quotaIndex: number) {
+  model.value.dimensions?.[dimensionIndex]?.quotas?.splice(quotaIndex, 1)
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <el-row :gutter="20">
     <el-col :span="8">
@@ -233,115 +345,3 @@
     <PerformanceAssessmentDimensionForm ref="dimensionFormRef" @confirm="handleDimensionConfirm" />
   </template>
 </template>
-
-<script lang="ts" setup>
-import type {
-  AssessmentConfigVO,
-  HrmPerformanceAssessmentTemplateDimension
-} from '@/api/hrm/performance/config/assessment-template'
-import {
-  DICT_TYPE,
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceQuotaType,
-  HrmPerformanceUpperLimitType
-} from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import {
-  getQuotaWeightTotal,
-  isCompletionRateQuota,
-  isHundred,
-  validateAssessmentConfig
-} from '@/views/hrm/utils'
-import PerformanceAssessmentDimensionForm from '../PerformanceAssessmentDimensionForm.vue'
-
-defineOptions({ name: 'HrmPerformanceAssessmentConfigEditor' })
-
-const props = withDefaults(
-  defineProps<{
-    disabled?: boolean
-    propPrefix?: string
-    showDimensions?: boolean
-    targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
-  }>(),
-  {
-    disabled: false,
-    propPrefix: '',
-    showDimensions: true,
-    targetValueReadonly: false
-  }
-)
-
-const message = useMessage() // 消息弹窗
-const model = defineModel<AssessmentConfigVO>({ required: true }) // 考核配置
-const disabled = computed(() => props.disabled) // 是否禁用
-const propPrefix = computed(() => props.propPrefix) // 校验字段前缀
-const showDimensions = computed(() => props.showDimensions) // 是否展示维度
-const dimensionFormRef = ref<InstanceType<typeof PerformanceAssessmentDimensionForm>>() // 维度表单 Ref
-const currentDimensionIndex = ref<number>() // 当前维度下标
-const dimensionWeightTotal = computed(() =>
-  (model.value.dimensions || []).reduce(
-    (total, dimension) => total + Number(dimension.weight || 0),
-    0
-  )
-)
-
-/** 校验考核配置 */
-function validate() {
-  const errorMessage = validateAssessmentConfig(model.value)
-  if (errorMessage) {
-    message.warning(errorMessage)
-    return false
-  }
-  return true
-}
-
-/** 格式化指标类型 */
-function formatQuotaType(quotaType?: number) {
-  return quotaType === HrmPerformanceQuotaType.BEHAVIOR ? '行为态度指标' : '业绩指标'
-}
-
-/** 打开考核维度表单 */
-function openDimensionForm(index?: number) {
-  currentDimensionIndex.value = index
-  dimensionFormRef.value?.open(index === undefined ? undefined : model.value.dimensions?.[index])
-}
-
-/** 保存考核维度 */
-function handleDimensionConfirm(dimension: HrmPerformanceAssessmentTemplateDimension) {
-  model.value.dimensions ||= []
-  if (currentDimensionIndex.value === undefined) {
-    model.value.dimensions.push(dimension)
-    return
-  }
-  model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension)
-}
-
-/** 删除考核维度 */
-function removeDimension(index: number) {
-  model.value.dimensions?.splice(index, 1)
-}
-
-/** 添加考核指标 */
-function addQuota(dimensionIndex: number) {
-  const dimension = model.value.dimensions?.[dimensionIndex]
-  if (!dimension) {
-    return
-  }
-  dimension.quotas ||= []
-  dimension.quotas.push({
-    name: '',
-    illustrate: '',
-    standard: '',
-    weight: undefined,
-    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
-    targetValue: ''
-  })
-}
-
-/** 删除考核指标 */
-function removeQuota(dimensionIndex: number, quotaIndex: number) {
-  model.value.dimensions?.[dimensionIndex]?.quotas?.splice(quotaIndex, 1)
-}
-
-defineExpose({ validate }) // 提供 validate 方法，用于校验表单
-</script>

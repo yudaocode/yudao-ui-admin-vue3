@@ -1,24 +1,3 @@
-<template>
-  <!-- 列表 -->
-  <el-table v-loading="loading" :data="list" border>
-    <el-table-column label="字段分组" prop="groupName" width="180" />
-    <el-table-column label="字段名称" prop="title" min-width="220" />
-    <el-table-column label="新建在职员工" align="center" width="180">
-      <template #default="scope">
-        <el-switch v-model="scope.row.activeVisible" :disabled="scope.row.activeVisibleLocked" />
-      </template>
-    </el-table-column>
-    <el-table-column label="新建待入职员工" align="center" width="180">
-      <template #default="scope">
-        <el-switch
-          v-model="scope.row.pendingEntryVisible"
-          :disabled="scope.row.pendingEntryVisibleLocked"
-        />
-      </template>
-    </el-table-column>
-  </el-table>
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import {
@@ -89,3 +68,24 @@ onMounted(getList)
 
 defineExpose({ submitForm })
 </script>
+
+<template>
+  <!-- 列表 -->
+  <el-table v-loading="loading" :data="list" border>
+    <el-table-column label="字段分组" prop="groupName" width="180" />
+    <el-table-column label="字段名称" prop="title" min-width="220" />
+    <el-table-column label="新建在职员工" align="center" width="180">
+      <template #default="scope">
+        <el-switch v-model="scope.row.activeVisible" :disabled="scope.row.activeVisibleLocked" />
+      </template>
+    </el-table-column>
+    <el-table-column label="新建待入职员工" align="center" width="180">
+      <template #default="scope">
+        <el-switch
+          v-model="scope.row.pendingEntryVisible"
+          :disabled="scope.row.pendingEntryVisibleLocked"
+        />
+      </template>
+    </el-table-column>
+  </el-table>
+</template>

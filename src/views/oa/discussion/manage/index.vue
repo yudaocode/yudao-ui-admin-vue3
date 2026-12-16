@@ -1,3 +1,98 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { deleteDiscussion, getDiscussionManagePage } from '@/api/oa/discussion'
+import { buildSortingField } from '@/utils'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { useUserStoreWithOut } from '@/store/modules/user'
+import { UserSelectV2 } from '@/views/system/user/components'
+import OaDiscussionForm from './OaDiscussionForm.vue'
+
+defineOptions({ name: 'OaDiscussionManage' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const userStore = useUserStoreWithOut()
+const currentUserId = userStore.getUser.id
+const isSuperAdmin = userStore.getRoles.includes('super_admin') // 管理员可查询全部讨论
+const loading = ref(true)
+const list = ref<OaDiscussionRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  userId: undefined as number | undefined,
+  sortingFields: [] as ReturnType<typeof buildSortingField>[]
+})
+const queryFormRef = ref()
+
+/** 查询讨论列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getDiscussionManagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 表格排序操作 */
+function handleSortChange(params: { prop: string | null; order: string | null }) {
+  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof OaDiscussionForm>>()
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+const router = useRouter()
+/** 打开讨论详情 */
+function openDetail(id: number) {
+  router.push({
+    name: 'OaDiscussionDetail',
+    params: {
+      id
+    }
+  })
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteDiscussion(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -118,99 +213,3 @@
   <!-- 添加或修改讨论对话框 -->
   <OaDiscussionForm ref="formRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
-import { deleteDiscussion, getDiscussionManagePage } from '@/api/oa/discussion'
-import { buildSortingField } from '@/utils'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { useUserStoreWithOut } from '@/store/modules/user'
-import { UserSelectV2 } from '@/views/system/user/components'
-import OaDiscussionForm from './OaDiscussionForm.vue'
-
-defineOptions({ name: 'OaDiscussionManage' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const userStore = useUserStoreWithOut()
-const currentUserId = userStore.getUser.id
-const isSuperAdmin = userStore.getRoles.includes('super_admin') // 管理员可查询全部讨论
-const loading = ref(true)
-const list = ref<OaDiscussionRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  userId: undefined as number | undefined,
-  sortingFields: [] as ReturnType<typeof buildSortingField>[]
-})
-const queryFormRef = ref()
-
-/** 查询讨论列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getDiscussionManagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 表格排序操作 */
-function handleSortChange(params: { prop: string | null; order: string | null }) {
-  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
-  handleQuery()
-}
-
-const formRef = ref<InstanceType<typeof OaDiscussionForm>>()
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-const router = useRouter()
-/** 打开讨论详情 */
-function openDetail(id: number) {
-  router.push({
-    name: 'OaDiscussionDetail',
-    params: {
-      id
-    }
-  })
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteDiscussion(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

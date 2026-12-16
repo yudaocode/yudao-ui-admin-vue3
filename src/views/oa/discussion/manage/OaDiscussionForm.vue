@@ -1,106 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="850px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="90px"
-    >
-      <!-- 讨论内容 -->
-      <el-form-item label="讨论类型" prop="type">
-        <el-select v-model="formData.type" :disabled="isUpdate" placeholder="请选择讨论类型">
-          <el-option
-            v-for="item in discussionTypeOptions"
-            :key="item.value"
-            :value="item.value"
-            :label="item.label"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="标题" prop="title">
-        <el-input
-          v-model="formData.title"
-          placeholder="请输入讨论标题"
-          maxlength="255"
-          show-word-limit
-        />
-      </el-form-item>
-      <el-form-item label="正文" prop="content">
-        <Editor v-model="formData.content" height="280px" />
-      </el-form-item>
-      <el-form-item label="附件">
-        <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-
-      <!-- 投票配置 -->
-      <template v-if="formData.type === OA_DISCUSSION_TYPE.VOTE">
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <el-form-item label="允许多选" prop="voteMultiple">
-              <el-switch v-model="formData.voteMultiple" :disabled="isUpdate" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="开始时间" prop="voteStartTime">
-              <el-date-picker
-                v-model="formData.voteStartTime"
-                type="datetime"
-                value-format="x"
-                class="!w-full"
-                :disabled="isUpdate"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item label="结束时间" prop="voteEndTime">
-              <el-date-picker
-                v-model="formData.voteEndTime"
-                type="datetime"
-                value-format="x"
-                class="!w-full"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="投票选项">
-          <div class="w-full">
-            <div
-              v-for="(option, index) in formData.voteOptions"
-              :key="index"
-              class="mb-10px flex gap-10px"
-            >
-              <el-input
-                v-model="option.title"
-                :placeholder="`选项 ${index + 1}`"
-                maxlength="200"
-                :disabled="isUpdate"
-              />
-              <el-color-picker v-model="option.color" :disabled="isUpdate" />
-              <el-button
-                v-if="!isUpdate"
-                type="danger"
-                link
-                :disabled="formData.voteOptions!.length <= 2"
-                @click="handleDeleteVoteOption(index)"
-              >
-                删除
-              </el-button>
-            </div>
-            <el-button v-if="!isUpdate" plain @click="handleAddVoteOption">
-              <Icon icon="ep:plus" /> 新增选项
-            </el-button>
-          </div>
-        </el-form-item>
-      </template>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -244,3 +141,106 @@ function createDefaultVoteOptions(): OaVoteOptionSaveReqVO[] {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="850px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="90px"
+    >
+      <!-- 讨论内容 -->
+      <el-form-item label="讨论类型" prop="type">
+        <el-select v-model="formData.type" :disabled="isUpdate" placeholder="请选择讨论类型">
+          <el-option
+            v-for="item in discussionTypeOptions"
+            :key="item.value"
+            :value="item.value"
+            :label="item.label"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="标题" prop="title">
+        <el-input
+          v-model="formData.title"
+          placeholder="请输入讨论标题"
+          maxlength="255"
+          show-word-limit
+        />
+      </el-form-item>
+      <el-form-item label="正文" prop="content">
+        <Editor v-model="formData.content" height="280px" />
+      </el-form-item>
+      <el-form-item label="附件">
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
+      </el-form-item>
+
+      <!-- 投票配置 -->
+      <template v-if="formData.type === OA_DISCUSSION_TYPE.VOTE">
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <el-form-item label="允许多选" prop="voteMultiple">
+              <el-switch v-model="formData.voteMultiple" :disabled="isUpdate" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="开始时间" prop="voteStartTime">
+              <el-date-picker
+                v-model="formData.voteStartTime"
+                type="datetime"
+                value-format="x"
+                class="!w-full"
+                :disabled="isUpdate"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="结束时间" prop="voteEndTime">
+              <el-date-picker
+                v-model="formData.voteEndTime"
+                type="datetime"
+                value-format="x"
+                class="!w-full"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="投票选项">
+          <div class="w-full">
+            <div
+              v-for="(option, index) in formData.voteOptions"
+              :key="index"
+              class="mb-10px flex gap-10px"
+            >
+              <el-input
+                v-model="option.title"
+                :placeholder="`选项 ${index + 1}`"
+                maxlength="200"
+                :disabled="isUpdate"
+              />
+              <el-color-picker v-model="option.color" :disabled="isUpdate" />
+              <el-button
+                v-if="!isUpdate"
+                type="danger"
+                link
+                :disabled="formData.voteOptions!.length <= 2"
+                @click="handleDeleteVoteOption(index)"
+              >
+                删除
+              </el-button>
+            </div>
+            <el-button v-if="!isUpdate" plain @click="handleAddVoteOption">
+              <Icon icon="ep:plus" /> 新增选项
+            </el-button>
+          </div>
+        </el-form-item>
+      </template>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

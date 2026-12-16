@@ -1,52 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="修改考勤记录">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="80px"
-    >
-      <el-form-item label="员工">
-        <el-input :model-value="formData.userName" disabled />
-      </el-form-item>
-      <el-form-item label="考勤类型">
-        <el-input
-          :model-value="getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, formData.type)"
-          disabled
-        />
-      </el-form-item>
-      <el-form-item label="考勤时间">
-        <el-input :model-value="formatDateTime(formData.attendanceTime)" disabled />
-      </el-form-item>
-      <el-form-item label="考勤状态" prop="status">
-        <el-select v-model="formData.status" placeholder="请选择考勤状态" class="!w-1/1">
-          <el-option
-            v-for="item in statusOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          type="textarea"
-          :rows="3"
-          maxlength="500"
-          show-word-limit
-          placeholder="请输入备注"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/utils/constants'
@@ -138,3 +89,52 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="修改考勤记录">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
+      <el-form-item label="员工">
+        <el-input :model-value="formData.userName" disabled />
+      </el-form-item>
+      <el-form-item label="考勤类型">
+        <el-input
+          :model-value="getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, formData.type)"
+          disabled
+        />
+      </el-form-item>
+      <el-form-item label="考勤时间">
+        <el-input :model-value="formatDateTime(formData.attendanceTime)" disabled />
+      </el-form-item>
+      <el-form-item label="考勤状态" prop="status">
+        <el-select v-model="formData.status" placeholder="请选择考勤状态" class="!w-1/1">
+          <el-option
+            v-for="item in statusOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          type="textarea"
+          :rows="3"
+          maxlength="500"
+          show-word-limit
+          placeholder="请输入备注"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

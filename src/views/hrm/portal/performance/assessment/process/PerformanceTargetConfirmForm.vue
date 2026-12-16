@@ -1,3 +1,68 @@
+<script lang="ts" setup>
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import {
+  confirmPerformanceAssessmentTarget,
+  getPerformanceAssessment
+} from '@/api/hrm/portal/performance/assessment'
+import { isCompletionRateQuota } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' })
+
+const message = useMessage() // 消息弹窗
+const drawerVisible = ref(false) // 抽屉是否展示
+const loading = ref(false) // 加载中
+const submitting = ref(false) // 提交中
+const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
+const comment = ref('') // 处理意见
+
+/** 打开弹窗 */
+async function open(assessmentId?: number, stageId?: number) {
+  if (!assessmentId || !stageId) {
+    return
+  }
+  drawerVisible.value = true
+  loading.value = true
+  comment.value = ''
+  try {
+    // 获取表单数据
+    detail.value = await getPerformanceAssessment(assessmentId, stageId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const emit = defineEmits(['success']) // 定义组件事件
+
+/** 提交目标确认 */
+async function submitConfirm(pass: number) {
+  if (!detail.value.id) {
+    return
+  }
+  if (pass === 0 && !comment.value.trim()) {
+    message.error('退回指标时请填写原因')
+    return
+  }
+  // 提交请求
+  submitting.value = true
+  try {
+    await confirmPerformanceAssessmentTarget({
+      assessmentId: detail.value.id,
+      pass,
+      comment: comment.value.trim() || (pass === 1 ? '指标确认通过' : undefined)
+    })
+    message.success(pass === 1 ? '指标已确认' : '指标已退回')
+    drawerVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 供父组件打开表单抽屉 */
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" title="确认绩效指标" size="920px" destroy-on-close>
     <div v-loading="loading">
@@ -68,68 +133,3 @@
     </template>
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
-import {
-  confirmPerformanceAssessmentTarget,
-  getPerformanceAssessment
-} from '@/api/hrm/portal/performance/assessment'
-import { isCompletionRateQuota } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' })
-
-const message = useMessage() // 消息弹窗
-const drawerVisible = ref(false) // 抽屉是否展示
-const loading = ref(false) // 加载中
-const submitting = ref(false) // 提交中
-const detail = ref<HrmPerformanceAssessmentRespVO>({}) // 详情数据
-const comment = ref('') // 处理意见
-
-/** 打开弹窗 */
-async function open(assessmentId?: number, stageId?: number) {
-  if (!assessmentId || !stageId) {
-    return
-  }
-  drawerVisible.value = true
-  loading.value = true
-  comment.value = ''
-  try {
-    // 获取表单数据
-    detail.value = await getPerformanceAssessment(assessmentId, stageId)
-  } finally {
-    loading.value = false
-  }
-}
-
-const emit = defineEmits(['success']) // 定义组件事件
-
-/** 提交目标确认 */
-async function submitConfirm(pass: number) {
-  if (!detail.value.id) {
-    return
-  }
-  if (pass === 0 && !comment.value.trim()) {
-    message.error('退回指标时请填写原因')
-    return
-  }
-  // 提交请求
-  submitting.value = true
-  try {
-    await confirmPerformanceAssessmentTarget({
-      assessmentId: detail.value.id,
-      pass,
-      comment: comment.value.trim() || (pass === 1 ? '指标确认通过' : undefined)
-    })
-    message.success(pass === 1 ? '指标已确认' : '指标已退回')
-    drawerVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 供父组件打开表单抽屉 */
-defineExpose({ open })
-</script>

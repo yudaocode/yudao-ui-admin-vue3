@@ -1,116 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="单据编号">
-        <el-input v-model="formData.no" placeholder="保存后自动生成" disabled />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="领用日期" prop="applyTime">
-            <el-date-picker
-              v-model="formData.applyTime"
-              type="date"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              placeholder="请选择领用日期"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="使用类型" prop="useType">
-            <el-select v-model="formData.useType" placeholder="请选择使用类型" class="!w-full">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="领取方式" prop="pickupMethod">
-            <el-select v-model="formData.pickupMethod" placeholder="请选择领取方式" class="!w-full">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_PICKUP_METHOD)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="申请事由" prop="reason">
-        <el-input
-          v-model="formData.reason"
-          type="textarea"
-          placeholder="请输入申请事由"
-          maxlength="500"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          type="textarea"
-          placeholder="请输入备注"
-          maxlength="500"
-        />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" :max-number="10" :max-size="20" />
-      </el-form-item>
-      <!-- 领用明细 -->
-      <div class="mb-3 flex items-center justify-between">
-        <span class="font-bold">领用明细</span>
-        <el-button type="primary" plain @click="itemSelectRef.open()">
-          <Icon icon="ep:plus" /> 添加办公用品
-        </el-button>
-      </div>
-      <el-table :data="formData.items" border show-overflow-tooltip>
-        <el-table-column type="index" label="序号" width="60" align="center" />
-        <el-table-column label="物品名称" prop="itemName" min-width="160" />
-        <el-table-column label="规格型号" prop="model" min-width="120" />
-        <el-table-column label="计量单位" prop="unit" width="90" align="center" />
-        <el-table-column label="管理类型" width="110" align="center">
-          <template #default="{ row }">
-            <DictTag :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="row.manageType" />
-          </template>
-        </el-table-column>
-        <el-table-column label="领用数量" width="140">
-          <template #default="{ row }">
-            <el-input-number
-              v-model="row.applyQuantity"
-              :min="1"
-              :precision="0"
-              size="small"
-              class="!w-full"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="80" fixed="right">
-          <template #default="{ $index }">
-            <el-button link type="danger" @click="formData.items!.splice($index, 1)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-  <OaSupplyItemSelect ref="itemSelectRef" @select="handleSelectItem" />
-</template>
-
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -232,3 +119,116 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
+      <el-form-item label="单据编号">
+        <el-input v-model="formData.no" placeholder="保存后自动生成" disabled />
+      </el-form-item>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="领用日期" prop="applyTime">
+            <el-date-picker
+              v-model="formData.applyTime"
+              type="date"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              placeholder="请选择领用日期"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="使用类型" prop="useType">
+            <el-select v-model="formData.useType" placeholder="请选择使用类型" class="!w-full">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="领取方式" prop="pickupMethod">
+            <el-select v-model="formData.pickupMethod" placeholder="请选择领取方式" class="!w-full">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.OA_SUPPLY_PICKUP_METHOD)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="申请事由" prop="reason">
+        <el-input
+          v-model="formData.reason"
+          type="textarea"
+          placeholder="请输入申请事由"
+          maxlength="500"
+        />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          type="textarea"
+          placeholder="请输入备注"
+          maxlength="500"
+        />
+      </el-form-item>
+      <el-form-item label="附件" prop="fileUrls">
+        <FileUpload v-model="formData.fileUrls" :max-number="10" :max-size="20" />
+      </el-form-item>
+      <!-- 领用明细 -->
+      <div class="mb-3 flex items-center justify-between">
+        <span class="font-bold">领用明细</span>
+        <el-button type="primary" plain @click="itemSelectRef.open()">
+          <Icon icon="ep:plus" /> 添加办公用品
+        </el-button>
+      </div>
+      <el-table :data="formData.items" border show-overflow-tooltip>
+        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column label="物品名称" prop="itemName" min-width="160" />
+        <el-table-column label="规格型号" prop="model" min-width="120" />
+        <el-table-column label="计量单位" prop="unit" width="90" align="center" />
+        <el-table-column label="管理类型" width="110" align="center">
+          <template #default="{ row }">
+            <DictTag :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="row.manageType" />
+          </template>
+        </el-table-column>
+        <el-table-column label="领用数量" width="140">
+          <template #default="{ row }">
+            <el-input-number
+              v-model="row.applyQuantity"
+              :min="1"
+              :precision="0"
+              size="small"
+              class="!w-full"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="80" fixed="right">
+          <template #default="{ $index }">
+            <el-button link type="danger" @click="formData.items!.splice($index, 1)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+  <OaSupplyItemSelect ref="itemSelectRef" @select="handleSelectItem" />
+</template>

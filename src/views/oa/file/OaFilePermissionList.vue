@@ -1,55 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="共享设置" width="850px">
-    <!-- 列表操作 -->
-    <el-button type="primary" plain class="mb-16px" :disabled="loading" @click="openForm('create')">
-      <Icon icon="ep:plus" /> 新增
-    </el-button>
-    <!-- 共享权限列表 -->
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="类型" width="80">
-        <template #default="{ row }">
-          {{ getDictLabel(DICT_TYPE.OA_FILE_SUBJECT_TYPE, row.subjectType) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="共享对象" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">{{ getSubjectName(row) }}</template>
-      </el-table-column>
-      <el-table-column label="权限" width="90">
-        <template #default="{ row }">
-          {{ getDictLabel(DICT_TYPE.OA_FILE_PERMISSION_LEVEL, row.level) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="继承" width="70">
-        <template #default="{ row }">
-          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.inherit" />
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="到期时间"
-        prop="expireTime"
-        :formatter="dateTimeColumnFormatter"
-        width="165"
-      />
-      <el-table-column label="操作" align="center" width="150">
-        <template #default="{ row }">
-          <el-button :disabled="loading" link type="primary" @click="openForm('update', row)">
-            修改
-          </el-button>
-          <el-button :disabled="loading" link type="danger" @click="handleDelete(row.id)">
-            取消共享
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
-    </template>
-
-    <!-- 新增、修改共享权限 -->
-    <OaFilePermissionForm ref="formRef" @success="handleSuccess" />
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
 import { deleteFilePermission, getFilePermissionList } from '@/api/oa/file/permission'
@@ -141,3 +89,55 @@ async function handleDelete(id: number) {
 /** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="共享设置" width="850px">
+    <!-- 列表操作 -->
+    <el-button type="primary" plain class="mb-16px" :disabled="loading" @click="openForm('create')">
+      <Icon icon="ep:plus" /> 新增
+    </el-button>
+    <!-- 共享权限列表 -->
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="类型" width="80">
+        <template #default="{ row }">
+          {{ getDictLabel(DICT_TYPE.OA_FILE_SUBJECT_TYPE, row.subjectType) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="共享对象" min-width="140" show-overflow-tooltip>
+        <template #default="{ row }">{{ getSubjectName(row) }}</template>
+      </el-table-column>
+      <el-table-column label="权限" width="90">
+        <template #default="{ row }">
+          {{ getDictLabel(DICT_TYPE.OA_FILE_PERMISSION_LEVEL, row.level) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="继承" width="70">
+        <template #default="{ row }">
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.inherit" />
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="到期时间"
+        prop="expireTime"
+        :formatter="dateTimeColumnFormatter"
+        width="165"
+      />
+      <el-table-column label="操作" align="center" width="150">
+        <template #default="{ row }">
+          <el-button :disabled="loading" link type="primary" @click="openForm('update', row)">
+            修改
+          </el-button>
+          <el-button :disabled="loading" link type="danger" @click="handleDelete(row.id)">
+            取消共享
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <template #footer>
+      <el-button @click="dialogVisible = false">关 闭</el-button>
+    </template>
+
+    <!-- 新增、修改共享权限 -->
+    <OaFilePermissionForm ref="formRef" @success="handleSuccess" />
+  </Dialog>
+</template>

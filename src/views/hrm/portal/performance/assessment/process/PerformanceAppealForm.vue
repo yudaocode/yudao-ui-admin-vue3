@@ -1,46 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="提交绩效申诉" width="680px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="110px"
-    >
-      <el-form-item label="退回评分节点" prop="reviewStageIds">
-        <el-checkbox-group v-model="formData.reviewStageIds">
-          <el-checkbox v-for="stage in completedReviewStages" :key="stage.id" :value="stage.id">
-            {{ stage.name || '评分阶段' }}
-            <span v-if="stage.handlerName">（{{ stage.handlerName }}）</span>
-          </el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-      <el-form-item label="申诉原因" prop="appealReason">
-        <el-input
-          v-model="formData.appealReason"
-          :rows="4"
-          maxlength="500"
-          placeholder="请输入申诉原因"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-      <el-form-item label="申诉附件" prop="appealFileUrls">
-        <FileUpload
-          v-model="formData.appealFileUrls"
-          :max-size="20"
-          :max-number="5"
-          directory="hrm/performance/appeal"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -135,3 +92,46 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="提交绩效申诉" width="680px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="110px"
+    >
+      <el-form-item label="退回评分节点" prop="reviewStageIds">
+        <el-checkbox-group v-model="formData.reviewStageIds">
+          <el-checkbox v-for="stage in completedReviewStages" :key="stage.id" :value="stage.id">
+            {{ stage.name || '评分阶段' }}
+            <span v-if="stage.handlerName">（{{ stage.handlerName }}）</span>
+          </el-checkbox>
+        </el-checkbox-group>
+      </el-form-item>
+      <el-form-item label="申诉原因" prop="appealReason">
+        <el-input
+          v-model="formData.appealReason"
+          :rows="4"
+          maxlength="500"
+          placeholder="请输入申诉原因"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+      <el-form-item label="申诉附件" prop="appealFileUrls">
+        <FileUpload
+          v-model="formData.appealFileUrls"
+          :max-size="20"
+          :max-number="5"
+          directory="hrm/performance/appeal"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

@@ -1,3 +1,105 @@
+<script setup lang="ts">
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import { createReimbursement, getReimbursement, updateReimbursement } from '@/api/oa/reimbursement'
+import { UserSelect } from '@/views/system/user/components'
+import type { FormRules } from 'element-plus'
+import { formatFenToYuan, yuanToFen } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+
+defineOptions({ name: 'OaReimbursementForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
+const formRules = reactive<FormRules>({
+  customerName: [{ required: true, message: '相关客户不能为空', trigger: 'blur' }],
+  title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
+  urgency: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
+  witnessUserId: [{ required: true, message: '证明人不能为空', trigger: 'change' }],
+  paymentMethod: [{ required: true, message: '报销方式不能为空', trigger: 'change' }],
+  reason: [{ required: true, message: '申请原因不能为空', trigger: 'blur' }]
+})
+const formRef = ref()
+
+const totalPrice = computed(() => {
+  const totalFen = (formData.value.items || []).reduce(
+    (total, item) => total + yuanToFen(item.price ?? 0),
+    0
+  )
+  return formatFenToYuan(totalFen)
+})
+const invoiceCount = computed(() =>
+  (formData.value.items || []).reduce((total, item) => total + (item.invoiceCount || 0), 0)
+)
+
+/** 新增费用明细 */
+function addItem() {
+  formData.value.items!.push({ invoiceCount: 0, price: 0 })
+}
+
+/** 删除费用明细 */
+function deleteItem(index: number) {
+  formData.value.items!.splice(index, 1)
+}
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getReimbursement(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+const emit = defineEmits(['success'])
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createReimbursement(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateReimbursement(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { items: [], fileUrls: [] }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1100px">
     <el-form
@@ -130,105 +232,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
-import { createReimbursement, getReimbursement, updateReimbursement } from '@/api/oa/reimbursement'
-import { UserSelect } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
-import { formatFenToYuan, yuanToFen } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-
-defineOptions({ name: 'OaReimbursementForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaReimbursementRespVO>({ items: [], fileUrls: [] })
-const formRules = reactive<FormRules>({
-  customerName: [{ required: true, message: '相关客户不能为空', trigger: 'blur' }],
-  title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
-  urgency: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
-  witnessUserId: [{ required: true, message: '证明人不能为空', trigger: 'change' }],
-  paymentMethod: [{ required: true, message: '报销方式不能为空', trigger: 'change' }],
-  reason: [{ required: true, message: '申请原因不能为空', trigger: 'blur' }]
-})
-const formRef = ref()
-
-const totalPrice = computed(() => {
-  const totalFen = (formData.value.items || []).reduce(
-    (total, item) => total + yuanToFen(item.price ?? 0),
-    0
-  )
-  return formatFenToYuan(totalFen)
-})
-const invoiceCount = computed(() =>
-  (formData.value.items || []).reduce((total, item) => total + (item.invoiceCount || 0), 0)
-)
-
-/** 新增费用明细 */
-function addItem() {
-  formData.value.items!.push({ invoiceCount: 0, price: 0 })
-}
-
-/** 删除费用明细 */
-function deleteItem(index: number) {
-  formData.value.items!.splice(index, 1)
-}
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getReimbursement(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-const emit = defineEmits(['success'])
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createReimbursement(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateReimbursement(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = { items: [], fileUrls: [] }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

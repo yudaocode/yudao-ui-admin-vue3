@@ -1,75 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="150px"
-    >
-      <el-form-item label="标题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="紧急程度" prop="urgency">
-        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="加班类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择加班类型" class="!w-full">
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.OA_OVERTIME_TYPE)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
-        <el-date-picker
-          v-model="formData.startTime"
-          type="datetime"
-          value-format="x"
-          placeholder="请选择开始时间"
-          class="!w-full"
-        />
-      </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
-        <el-date-picker
-          v-model="formData.endTime"
-          type="datetime"
-          value-format="x"
-          placeholder="请选择结束时间"
-          class="!w-full"
-        />
-      </el-form-item>
-      <el-form-item label="申请原因" prop="reason">
-        <el-input
-          v-model="formData.reason"
-          maxlength="5000"
-          placeholder="请输入申请原因"
-          type="textarea"
-          :rows="3"
-        />
-      </el-form-item>
-      <el-form-item label="天数">
-        <el-input :model-value="days" disabled>
-          <template #append>天</template>
-        </el-input>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
 import { createOvertimeApply, getOvertimeApply, updateOvertimeApply } from '@/api/oa/overtime'
@@ -156,3 +84,75 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="150px"
+    >
+      <el-form-item label="标题" prop="title">
+        <el-input v-model="formData.title" placeholder="请输入标题" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="紧急程度" prop="urgency">
+        <el-select v-model="formData.urgency" placeholder="请选择紧急程度" class="!w-full">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="加班类型" prop="type">
+        <el-select v-model="formData.type" placeholder="请选择加班类型" class="!w-full">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.OA_OVERTIME_TYPE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="开始时间" prop="startTime">
+        <el-date-picker
+          v-model="formData.startTime"
+          type="datetime"
+          value-format="x"
+          placeholder="请选择开始时间"
+          class="!w-full"
+        />
+      </el-form-item>
+      <el-form-item label="结束时间" prop="endTime">
+        <el-date-picker
+          v-model="formData.endTime"
+          type="datetime"
+          value-format="x"
+          placeholder="请选择结束时间"
+          class="!w-full"
+        />
+      </el-form-item>
+      <el-form-item label="申请原因" prop="reason">
+        <el-input
+          v-model="formData.reason"
+          maxlength="5000"
+          placeholder="请输入申请原因"
+          type="textarea"
+          :rows="3"
+        />
+      </el-form-item>
+      <el-form-item label="天数">
+        <el-input :model-value="days" disabled>
+          <template #append>天</template>
+        </el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">保 存</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

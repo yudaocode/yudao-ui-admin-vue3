@@ -1,3 +1,72 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import { deleteMailProvider, getMailProviderList } from '@/api/oa/mail/provider'
+import MailProviderForm from './MailProviderForm.vue'
+
+defineOptions({ name: 'OaMailProvider' })
+
+const { t } = useI18n() // 国际化
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表加载状态
+const list = ref<OaMailProviderRespVO[]>([]) // 邮箱服务配置列表
+
+const queryParams = reactive({
+  name: '',
+  status: undefined as number | undefined
+}) // 查询参数
+const queryFormRef = ref() // 搜索的表单
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getMailProviderList()
+    list.value = data.filter(
+      (item) =>
+        item.name.toLowerCase().includes(queryParams.name.trim().toLowerCase()) &&
+        (!Number.isInteger(queryParams.status) || item.status === queryParams.status)
+    )
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 添加 / 修改操作 */
+const formRef = ref() // 表单 Ref
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 删除操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteMailProvider(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <!-- 搜索 -->
@@ -84,72 +153,3 @@
   <!-- 新增 / 修改弹窗 -->
   <MailProviderForm ref="formRef" @success="getList" />
 </template>
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
-import { deleteMailProvider, getMailProviderList } from '@/api/oa/mail/provider'
-import MailProviderForm from './MailProviderForm.vue'
-
-defineOptions({ name: 'OaMailProvider' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表加载状态
-const list = ref<OaMailProviderRespVO[]>([]) // 邮箱服务配置列表
-
-const queryParams = reactive({
-  name: '',
-  status: undefined as number | undefined
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getMailProviderList()
-    list.value = data.filter(
-      (item) =>
-        item.name.toLowerCase().includes(queryParams.name.trim().toLowerCase()) &&
-        (!Number.isInteger(queryParams.status) || item.status === queryParams.status)
-    )
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加 / 修改操作 */
-const formRef = ref() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 删除操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteMailProvider(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

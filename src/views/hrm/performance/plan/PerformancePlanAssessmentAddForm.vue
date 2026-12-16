@@ -1,29 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="添加参评员工" width="620px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="参评员工" prop="employeeIds">
-        <HrmEmployeeSelect
-          v-model="formData.employeeIds"
-          multiple
-          :selectable="isEmployeeSelectable"
-          placeholder="请选择未加入当前计划的员工"
-          title="选择参评员工"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
@@ -96,3 +70,29 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="添加参评员工" width="620px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
+      <el-form-item label="参评员工" prop="employeeIds">
+        <HrmEmployeeSelect
+          v-model="formData.employeeIds"
+          multiple
+          :selectable="isEmployeeSelectable"
+          placeholder="请选择未加入当前计划的员工"
+          title="选择参评员工"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

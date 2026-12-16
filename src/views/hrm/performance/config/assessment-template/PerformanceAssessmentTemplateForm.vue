@@ -1,43 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="考核模板名称" prop="name">
-            <el-input
-              v-model="formData.name"
-              maxlength="50"
-              placeholder="请输入考核模板名称"
-              show-word-limit
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="考核指标说明" prop="illustrate">
-        <el-input
-          v-model="formData.illustrate"
-          :rows="3"
-          maxlength="200"
-          placeholder="请输入考核指标说明"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-      <PerformanceAssessmentConfigEditor ref="configEditorRef" v-model="formData" />
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '@/api/hrm/performance/config/assessment-template'
@@ -147,3 +107,43 @@ function createDefaultFormData(): HrmPerformanceAssessmentTemplateSaveReqVO {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="考核模板名称" prop="name">
+            <el-input
+              v-model="formData.name"
+              maxlength="50"
+              placeholder="请输入考核模板名称"
+              show-word-limit
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="考核指标说明" prop="illustrate">
+        <el-input
+          v-model="formData.illustrate"
+          :rows="3"
+          maxlength="200"
+          placeholder="请输入考核指标说明"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+      <PerformanceAssessmentConfigEditor ref="configEditorRef" v-model="formData" />
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

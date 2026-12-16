@@ -1,13 +1,3 @@
-<template>
-  <EmployeePositionChangeForm
-    ref="formRef"
-    title="调整部门/岗位"
-    :change-type="HrmEmployeeChangeType.TRANSFER"
-    :submit-request="transferEmployee"
-    @success="emit('success')"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { transferEmployee } from '@/api/hrm/employee'
@@ -28,3 +18,13 @@ const emit = defineEmits(['success']) // 定义 success 事件，用于操作成
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <EmployeePositionChangeForm
+    ref="formRef"
+    title="调整部门/岗位"
+    :change-type="HrmEmployeeChangeType.TRANSFER"
+    :submit-request="transferEmployee"
+    @success="emit('success')"
+  />
+</template>

@@ -1,103 +1,3 @@
-<template>
-  <ContentWrap title="日历" class="calendar-panel">
-    <div v-loading="loading">
-      <el-calendar v-model="calendarDate">
-        <template #date-cell="{ data }">
-          <div
-            class="relative h-full w-full flex flex-col items-center justify-center"
-            @click.stop="selectDate(data.day)"
-          >
-            <span class="leading-18px">{{ data.day.slice(8) }}</span>
-            <span
-              class="max-w-full truncate text-10px text-[var(--el-text-color-secondary)] leading-14px"
-            >
-              {{ getHrmLunarDateInfo(data.day).dayText }}
-            </span>
-            <i
-              v-if="calendarDateSet.has(data.day)"
-              class="absolute bottom-3px right-3px h-5px w-5px rounded-full bg-[var(--el-color-primary)]"
-            ></i>
-          </div>
-        </template>
-      </el-calendar>
-
-      <div
-        class="mt-16px flex items-center rounded-4px bg-[var(--el-color-primary-light-9)] px-14px py-10px"
-      >
-        <div class="mr-10px text-38px text-[var(--el-text-color-primary)] font-700 leading-none">
-          {{ formatDate(selectedDate, 'DD') }}
-        </div>
-        <div>
-          <div>{{ formatDate(selectedDate, 'dddd') }}</div>
-          <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
-            {{ getHrmLunarDateInfo(selectedDate).monthDayText }}
-          </div>
-        </div>
-        <el-button
-          v-hasPermi="['hrm:employee:personal-note:create']"
-          class="ml-auto"
-          link
-          type="primary"
-          @click="personalNoteFormRef?.open(selectedDate)"
-        >
-          <Icon icon="ep:plus" class="mr-3px" />添加备忘录
-        </el-button>
-      </div>
-
-      <div class="mt-18px font-600">当天事项</div>
-      <div class="mt-8px min-h-132px">
-        <div
-          v-for="item in visibleDayItems"
-          :key="`${item.type}-${item.personalNoteId || item.typeId || item.content}`"
-          class="min-h-32px flex items-center gap-8px"
-        >
-          <el-tag size="small" :type="eventTagType(item.type)" effect="light">
-            {{ item.typeName }}
-          </el-tag>
-          <span
-            v-if="shouldShowItemTime(item)"
-            class="flex-none text-12px text-[var(--el-text-color-secondary)] tabular-nums"
-          >
-            {{ formatDate(item.eventTime, 'HH:mm') }}
-          </span>
-          <button
-            class="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left text-[var(--el-text-color-regular)] font-inherit"
-            :class="
-              canOpenItem(item)
-                ? 'cursor-pointer !text-[var(--el-color-primary)] hover:underline'
-                : 'cursor-default'
-            "
-            type="button"
-            @click="handleItemClick(item)"
-          >
-            {{ item.content }}
-          </button>
-          <el-button
-            v-if="item.personalNoteId"
-            v-hasPermi="['hrm:employee:personal-note:delete']"
-            link
-            type="danger"
-            @click="handleDeletePersonalNote(item.personalNoteId)"
-          >
-            删除
-          </el-button>
-        </div>
-        <el-button
-          v-if="dayItems.length > 4 && !showAllEvents"
-          link
-          type="primary"
-          @click="showAllEvents = true"
-        >
-          查看更多事项
-        </el-button>
-        <el-empty v-if="dayItems.length === 0" :image-size="72" description="暂无数据" />
-      </div>
-    </div>
-
-    <PersonalNoteForm ref="personalNoteFormRef" @success="refreshCalendar" />
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
@@ -215,6 +115,106 @@ function eventTagType(type: number) {
 
 defineExpose({ refresh: refreshCalendar })
 </script>
+
+<template>
+  <ContentWrap title="日历" class="calendar-panel">
+    <div v-loading="loading">
+      <el-calendar v-model="calendarDate">
+        <template #date-cell="{ data }">
+          <div
+            class="relative h-full w-full flex flex-col items-center justify-center"
+            @click.stop="selectDate(data.day)"
+          >
+            <span class="leading-18px">{{ data.day.slice(8) }}</span>
+            <span
+              class="max-w-full truncate text-10px text-[var(--el-text-color-secondary)] leading-14px"
+            >
+              {{ getHrmLunarDateInfo(data.day).dayText }}
+            </span>
+            <i
+              v-if="calendarDateSet.has(data.day)"
+              class="absolute bottom-3px right-3px h-5px w-5px rounded-full bg-[var(--el-color-primary)]"
+            ></i>
+          </div>
+        </template>
+      </el-calendar>
+
+      <div
+        class="mt-16px flex items-center rounded-4px bg-[var(--el-color-primary-light-9)] px-14px py-10px"
+      >
+        <div class="mr-10px text-38px text-[var(--el-text-color-primary)] font-700 leading-none">
+          {{ formatDate(selectedDate, 'DD') }}
+        </div>
+        <div>
+          <div>{{ formatDate(selectedDate, 'dddd') }}</div>
+          <div class="mt-4px text-12px text-[var(--el-text-color-secondary)]">
+            {{ getHrmLunarDateInfo(selectedDate).monthDayText }}
+          </div>
+        </div>
+        <el-button
+          v-hasPermi="['hrm:employee:personal-note:create']"
+          class="ml-auto"
+          link
+          type="primary"
+          @click="personalNoteFormRef?.open(selectedDate)"
+        >
+          <Icon icon="ep:plus" class="mr-3px" />添加备忘录
+        </el-button>
+      </div>
+
+      <div class="mt-18px font-600">当天事项</div>
+      <div class="mt-8px min-h-132px">
+        <div
+          v-for="item in visibleDayItems"
+          :key="`${item.type}-${item.personalNoteId || item.typeId || item.content}`"
+          class="min-h-32px flex items-center gap-8px"
+        >
+          <el-tag size="small" :type="eventTagType(item.type)" effect="light">
+            {{ item.typeName }}
+          </el-tag>
+          <span
+            v-if="shouldShowItemTime(item)"
+            class="flex-none text-12px text-[var(--el-text-color-secondary)] tabular-nums"
+          >
+            {{ formatDate(item.eventTime, 'HH:mm') }}
+          </span>
+          <button
+            class="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left text-[var(--el-text-color-regular)] font-inherit"
+            :class="
+              canOpenItem(item)
+                ? 'cursor-pointer !text-[var(--el-color-primary)] hover:underline'
+                : 'cursor-default'
+            "
+            type="button"
+            @click="handleItemClick(item)"
+          >
+            {{ item.content }}
+          </button>
+          <el-button
+            v-if="item.personalNoteId"
+            v-hasPermi="['hrm:employee:personal-note:delete']"
+            link
+            type="danger"
+            @click="handleDeletePersonalNote(item.personalNoteId)"
+          >
+            删除
+          </el-button>
+        </div>
+        <el-button
+          v-if="dayItems.length > 4 && !showAllEvents"
+          link
+          type="primary"
+          @click="showAllEvents = true"
+        >
+          查看更多事项
+        </el-button>
+        <el-empty v-if="dayItems.length === 0" :image-size="72" description="暂无数据" />
+      </div>
+    </div>
+
+    <PersonalNoteForm ref="personalNoteFormRef" @success="refreshCalendar" />
+  </ContentWrap>
+</template>
 
 <style scoped>
 .calendar-panel :deep(.el-calendar) {

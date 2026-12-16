@@ -1,41 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="新增反馈" width="600px" :close-on-click-modal="false">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="80px"
-    >
-      <el-form-item label="任务状态" prop="status">
-        <el-select v-model="formData.status" class="w-full">
-          <el-option
-            v-for="item in statusOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="反馈内容" prop="content">
-        <el-input
-          v-model="formData.content"
-          :rows="5"
-          maxlength="1000"
-          placeholder="请输入任务反馈"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button :disabled="formLoading" @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -98,3 +60,41 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="新增反馈" width="600px" :close-on-click-modal="false">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
+      <el-form-item label="任务状态" prop="status">
+        <el-select v-model="formData.status" class="w-full">
+          <el-option
+            v-for="item in statusOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="反馈内容" prop="content">
+        <el-input
+          v-model="formData.content"
+          :rows="5"
+          maxlength="1000"
+          placeholder="请输入任务反馈"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button :disabled="formLoading" @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

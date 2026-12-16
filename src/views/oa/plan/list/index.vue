@@ -1,3 +1,76 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance } from 'element-plus'
+import type { OaPlanRespVO } from '@/api/oa/plan'
+import { deletePlan, getPlanPage } from '@/api/oa/plan'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import OaPlanForm from './OaPlanForm.vue'
+
+defineOptions({ name: 'OaPlanList' })
+
+const { t } = useI18n() // 国际化
+const message = useMessage() // 消息弹窗
+const loading = ref(true) // 列表加载中
+const list = ref<OaPlanRespVO[]>([]) // 工作计划列表
+const total = ref(0) // 列表总数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  label: undefined,
+  type: undefined,
+  status: undefined,
+  createTime: undefined
+}) // 查询参数
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
+const formRef = ref<InstanceType<typeof OaPlanForm>>() // 工作计划表单 Ref
+
+/** 查询工作计划列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPlanPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePlan(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -157,77 +230,3 @@
   <!-- 工作计划表单 -->
   <OaPlanForm ref="formRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
-import type { OaPlanRespVO } from '@/api/oa/plan'
-import { deletePlan, getPlanPage } from '@/api/oa/plan'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import OaPlanForm from './OaPlanForm.vue'
-
-defineOptions({ name: 'OaPlanList' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表加载中
-const list = ref<OaPlanRespVO[]>([]) // 工作计划列表
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  label: undefined,
-  type: undefined,
-  status: undefined,
-  createTime: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const formRef = ref<InstanceType<typeof OaPlanForm>>() // 工作计划表单 Ref
-
-/** 查询工作计划列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPlanPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deletePlan(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

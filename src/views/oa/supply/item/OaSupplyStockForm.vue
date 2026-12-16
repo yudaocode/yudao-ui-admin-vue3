@@ -1,33 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="'入库 - ' + (item.name || '')" width="550px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="物品名称"><el-input :model-value="item.name" disabled /></el-form-item>
-      <el-form-item label="当前库存">
-        <el-input-number :model-value="item.stockQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="入库数量" prop="quantity">
-        <el-input-number
-          v-model="formData.quantity"
-          placeholder="请输入入库数量"
-          :min="1"
-          :precision="0"
-          class="!w-full"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { stockInSupplyItem } from '@/api/oa/supply/item'
@@ -71,3 +41,33 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="'入库 - ' + (item.name || '')" width="550px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
+      <el-form-item label="物品名称"><el-input :model-value="item.name" disabled /></el-form-item>
+      <el-form-item label="当前库存">
+        <el-input-number :model-value="item.stockQuantity" disabled class="!w-full" />
+      </el-form-item>
+      <el-form-item label="入库数量" prop="quantity">
+        <el-input-number
+          v-model="formData.quantity"
+          placeholder="请输入入库数量"
+          :min="1"
+          :precision="0"
+          class="!w-full"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

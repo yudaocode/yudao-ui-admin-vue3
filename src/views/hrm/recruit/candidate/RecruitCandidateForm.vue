@@ -1,3 +1,129 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import {
+  createRecruitCandidate,
+  getRecruitCandidate,
+  updateRecruitCandidate
+} from '@/api/hrm/recruit/candidate'
+import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
+import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
+
+defineOptions({ name: 'HrmRecruitCandidateForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formData = ref<HrmRecruitCandidateRespVO>({
+  id: undefined,
+  name: '',
+  mobile: '',
+  sex: SystemUserSexEnum.MALE,
+  age: undefined,
+  email: '',
+  postId: undefined,
+  workTime: undefined,
+  education: undefined,
+  graduateSchool: '',
+  latestWorkPlace: '',
+  channelId: undefined,
+  remark: '',
+  resumeUrls: []
+})
+const formRules = reactive<FormRules>({
+  name: [{ required: true, message: '候选人姓名不能为空', trigger: 'blur' }],
+  mobile: [
+    { required: true, message: '手机号码不能为空', trigger: 'blur' },
+    {
+      pattern: /^(\+?0?\d{2,4}-?)?\d{6,11}$/,
+      message: '请输入正确的手机号码',
+      trigger: 'blur'
+    }
+  ],
+  sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
+  postId: [{ required: true, message: '应聘职位不能为空', trigger: 'change' }],
+  education: [{ required: true, message: '学历不能为空', trigger: 'change' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = type === 'create' ? '新建候选人' : '编辑候选人'
+  formType.value = type
+  resetForm()
+  // 修改时，设置表单数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getRecruitCandidate(id)
+      formData.value.resumeUrls ??= []
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createRecruitCandidate(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateRecruitCandidate(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    name: '',
+    mobile: '',
+    sex: SystemUserSexEnum.MALE,
+    age: undefined,
+    email: '',
+    postId: undefined,
+    workTime: undefined,
+    education: undefined,
+    graduateSchool: '',
+    latestWorkPlace: '',
+    channelId: undefined,
+    remark: '',
+    resumeUrls: []
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
     <el-form
@@ -148,129 +274,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
-import {
-  createRecruitCandidate,
-  getRecruitCandidate,
-  updateRecruitCandidate
-} from '@/api/hrm/recruit/candidate'
-import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
-import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
-
-defineOptions({ name: 'HrmRecruitCandidateForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<HrmRecruitCandidateRespVO>({
-  id: undefined,
-  name: '',
-  mobile: '',
-  sex: SystemUserSexEnum.MALE,
-  age: undefined,
-  email: '',
-  postId: undefined,
-  workTime: undefined,
-  education: undefined,
-  graduateSchool: '',
-  latestWorkPlace: '',
-  channelId: undefined,
-  remark: '',
-  resumeUrls: []
-})
-const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '候选人姓名不能为空', trigger: 'blur' }],
-  mobile: [
-    { required: true, message: '手机号码不能为空', trigger: 'blur' },
-    {
-      pattern: /^(\+?0?\d{2,4}-?)?\d{6,11}$/,
-      message: '请输入正确的手机号码',
-      trigger: 'blur'
-    }
-  ],
-  sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
-  postId: [{ required: true, message: '应聘职位不能为空', trigger: 'change' }],
-  education: [{ required: true, message: '学历不能为空', trigger: 'change' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }]
-})
-const formRef = ref<FormInstance>()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新建候选人' : '编辑候选人'
-  formType.value = type
-  resetForm()
-  // 修改时，设置表单数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getRecruitCandidate(id)
-      formData.value.resumeUrls ??= []
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-const emit = defineEmits<{
-  success: []
-}>()
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createRecruitCandidate(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateRecruitCandidate(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    id: undefined,
-    name: '',
-    mobile: '',
-    sex: SystemUserSexEnum.MALE,
-    age: undefined,
-    email: '',
-    postId: undefined,
-    workTime: undefined,
-    education: undefined,
-    graduateSchool: '',
-    latestWorkPlace: '',
-    channelId: undefined,
-    remark: '',
-    resumeUrls: []
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

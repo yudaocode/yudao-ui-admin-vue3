@@ -1,3 +1,222 @@
+<script setup lang="ts">
+import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@/utils/constants'
+import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type { OaContactRespVO } from '@/api/oa/contact'
+import {
+  deleteContact,
+  deleteReceivedContact,
+  getContact,
+  getMyContactPage,
+  getReceivedContactPage,
+  getSharedContactPage,
+  handleContactShare,
+  shareContact
+} from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import { getContactCategoryList } from '@/api/oa/contact/category'
+import { useUserStore } from '@/store/modules/user'
+import { UserSelectV2 } from '@/views/system/user/components'
+import OaContactForm from './OaContactForm.vue'
+
+defineOptions({ name: 'OaContact' })
+
+const alphabetOptions = [
+  { label: '全部', value: '' },
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((value) => ({ label: value, value }))
+] // 姓名拼音首字母选项
+
+const message = useMessage()
+const currentUserId = useUserStore().getUser.id
+const loading = ref(true)
+const list = ref<OaContactRespVO[]>([])
+const total = ref(0)
+const activeCategory = ref('all') // 左侧当前选中的分类
+const categoryList = ref<OaContactCategoryRespVO[]>([])
+const categoryDialogRef = ref<InstanceType<typeof OaContactCategoryList>>()
+const detailRef = ref<InstanceType<typeof OaContactDetail>>()
+const formRef = ref<InstanceType<typeof OaContactForm>>()
+const activeScene = ref<number>(OA_CONTACT_SCENE_TYPE.MINE) // 当前列表场景，不作为查询参数传递
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  keyword: undefined as string | undefined,
+  categoryId: undefined as number | undefined,
+  handleStatus: undefined as boolean | undefined,
+  alphabet: ''
+})
+const queryFormRef = ref()
+
+const shareDialogVisible = ref(false)
+const shareLoading = ref(false)
+const shareContactId = ref<number>()
+const shareUserIds = ref<number[]>([]) // 共享接收人编号列表
+const sharedUserIds = ref<number[]>([]) // 已共享的接收人编号列表
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleDialogTitle = ref('处理共享联系人')
+const handleContactId = ref<number>()
+const handleCategoryId = ref<number>() // 接收人的分类编号
+
+/** 查询联系人列表 */
+async function getList() {
+  loading.value = true
+  list.value = []
+  total.value = 0
+  try {
+    const getPage =
+      activeScene.value === OA_CONTACT_SCENE_TYPE.MINE
+        ? getMyContactPage
+        : activeScene.value === OA_CONTACT_SCENE_TYPE.RECEIVED
+          ? getReceivedContactPage
+          : getSharedContactPage
+    const data = await getPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查询联系人分类列表 */
+async function getCategoryList() {
+  categoryList.value = await getContactCategoryList()
+}
+
+/** 联系人分类变更操作 */
+async function handleCategoryChange() {
+  await getCategoryList()
+  // 分类编号保持稳定；已删除的分类回到全部联系人
+  if (activeCategory.value.startsWith('category-')) {
+    const category = categoryList.value.find(
+      (item) => 'category-' + item.id === activeCategory.value
+    )
+    if (!category) activeCategory.value = 'all'
+    queryParams.categoryId = category?.id
+  }
+  handleQuery()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 切换联系人分类 */
+function handleCategorySelect(index: string) {
+  activeCategory.value = index
+  queryParams.categoryId = categoryList.value.find((item) => 'category-' + item.id === index)?.id
+  handleQuery()
+}
+
+/** 切换联系人类型 */
+function handleTypeSelect(index: string) {
+  activeScene.value = Number(index)
+  queryParams.handleStatus = undefined
+  handleQuery()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  queryParams.alphabet = ''
+  handleQuery()
+}
+
+/** 判断是否为联系人创建人 */
+function isContactOwner(contact: OaContactRespVO) {
+  return contact.ownerUserId === currentUserId
+}
+
+/** 打开联系人表单 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除联系人 */
+async function handleDelete(id: number, received: boolean) {
+  try {
+    await message.delConfirm(
+      '确认移除本人持有的联系人？其他持有人不受影响，最后一人移除时才删除正文。'
+    )
+    // 发起删除
+    if (received) {
+      await deleteReceivedContact(id)
+    } else {
+      await deleteContact(id)
+    }
+    message.success('删除成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 打开共享表单 */
+async function openShareForm(contact: OaContactRespVO) {
+  shareContactId.value = contact.id
+  shareUserIds.value = []
+  sharedUserIds.value = []
+  shareDialogVisible.value = true
+  shareLoading.value = true
+  try {
+    // 查询最新共享关系，回显已有接收人，避免使用列表中的旧数据
+    const detail = await getContact(contact.id!)
+    sharedUserIds.value = (detail.shares || []).map((share) => share.userId)
+    shareUserIds.value = [...sharedUserIds.value]
+  } catch {
+    shareDialogVisible.value = false
+  } finally {
+    shareLoading.value = false
+  }
+}
+
+/** 提交联系人共享 */
+async function submitShare() {
+  if (!shareContactId.value || shareLoading.value) return
+  // 提交共享请求
+  shareLoading.value = true
+  try {
+    await shareContact(shareContactId.value, shareUserIds.value)
+    message.success('共享成功')
+    shareDialogVisible.value = false
+    await getList()
+  } finally {
+    shareLoading.value = false
+  }
+}
+
+/** 打开共享处理表单 */
+function openHandleForm(contact: OaContactRespVO) {
+  handleContactId.value = contact.id
+  handleCategoryId.value = contact.sharedCategoryId
+  handleDialogTitle.value = contact.handleStatus ? '移动联系人分类' : '处理共享联系人'
+  handleDialogVisible.value = true
+}
+
+/** 提交共享处理 */
+async function submitHandle() {
+  if (!handleContactId.value) return
+  // 提交共享处理请求
+  handleLoading.value = true
+  try {
+    await handleContactShare(handleContactId.value, handleCategoryId.value)
+    message.success('处理成功')
+    handleDialogVisible.value = false
+    await getCategoryList()
+    await getList()
+  } finally {
+    handleLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getList()
+  getCategoryList()
+})
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -306,223 +525,3 @@
   <!-- 联系人分类管理 -->
   <OaContactCategoryList ref="categoryDialogRef" @success="handleCategoryChange" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@/utils/constants'
-import { OaContactCategorySelect, OaContactCategoryList, OaContactDetail } from './components'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type { OaContactRespVO } from '@/api/oa/contact'
-import {
-  deleteContact,
-  deleteReceivedContact,
-  getContact,
-  getMyContactPage,
-  getReceivedContactPage,
-  getSharedContactPage,
-  handleContactShare,
-  shareContact
-} from '@/api/oa/contact'
-import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
-import { getContactCategoryList } from '@/api/oa/contact/category'
-import { useUserStore } from '@/store/modules/user'
-import { UserSelectV2 } from '@/views/system/user/components'
-import OaContactForm from './OaContactForm.vue'
-
-defineOptions({ name: 'OaContact' })
-
-const alphabetOptions = [
-  { label: '全部', value: '' },
-  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((value) => ({ label: value, value }))
-] // 姓名拼音首字母选项
-
-const message = useMessage()
-const currentUserId = useUserStore().getUser.id
-const loading = ref(true)
-const list = ref<OaContactRespVO[]>([])
-const total = ref(0)
-const activeCategory = ref('all') // 左侧当前选中的分类
-const categoryList = ref<OaContactCategoryRespVO[]>([])
-const categoryDialogRef = ref<InstanceType<typeof OaContactCategoryList>>()
-const detailRef = ref<InstanceType<typeof OaContactDetail>>()
-const formRef = ref<InstanceType<typeof OaContactForm>>()
-const activeScene = ref<number>(OA_CONTACT_SCENE_TYPE.MINE) // 当前列表场景，不作为查询参数传递
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  keyword: undefined as string | undefined,
-  categoryId: undefined as number | undefined,
-  handleStatus: undefined as boolean | undefined,
-  alphabet: ''
-})
-const queryFormRef = ref()
-
-const shareDialogVisible = ref(false)
-const shareLoading = ref(false)
-const shareContactId = ref<number>()
-const shareUserIds = ref<number[]>([]) // 共享接收人编号列表
-const sharedUserIds = ref<number[]>([]) // 已共享的接收人编号列表
-const handleDialogVisible = ref(false)
-const handleLoading = ref(false)
-const handleDialogTitle = ref('处理共享联系人')
-const handleContactId = ref<number>()
-const handleCategoryId = ref<number>() // 接收人的分类编号
-
-/** 查询联系人列表 */
-async function getList() {
-  loading.value = true
-  list.value = []
-  total.value = 0
-  try {
-    const getPage =
-      activeScene.value === OA_CONTACT_SCENE_TYPE.MINE
-        ? getMyContactPage
-        : activeScene.value === OA_CONTACT_SCENE_TYPE.RECEIVED
-          ? getReceivedContactPage
-          : getSharedContactPage
-    const data = await getPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询联系人分类列表 */
-async function getCategoryList() {
-  categoryList.value = await getContactCategoryList()
-}
-
-/** 联系人分类变更操作 */
-async function handleCategoryChange() {
-  await getCategoryList()
-  // 分类编号保持稳定；已删除的分类回到全部联系人
-  if (activeCategory.value.startsWith('category-')) {
-    const category = categoryList.value.find(
-      (item) => 'category-' + item.id === activeCategory.value
-    )
-    if (!category) activeCategory.value = 'all'
-    queryParams.categoryId = category?.id
-  }
-  handleQuery()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 切换联系人分类 */
-function handleCategorySelect(index: string) {
-  activeCategory.value = index
-  queryParams.categoryId = categoryList.value.find((item) => 'category-' + item.id === index)?.id
-  handleQuery()
-}
-
-/** 切换联系人类型 */
-function handleTypeSelect(index: string) {
-  activeScene.value = Number(index)
-  queryParams.handleStatus = undefined
-  handleQuery()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.alphabet = ''
-  handleQuery()
-}
-
-/** 判断是否为联系人创建人 */
-function isContactOwner(contact: OaContactRespVO) {
-  return contact.ownerUserId === currentUserId
-}
-
-/** 打开联系人表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除联系人 */
-async function handleDelete(id: number, received: boolean) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm(
-      '确认移除本人持有的联系人？其他持有人不受影响，最后一人移除时才删除正文。'
-    )
-    // 发起删除
-    if (received) {
-      await deleteReceivedContact(id)
-    } else {
-      await deleteContact(id)
-    }
-    message.success('删除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 打开共享表单 */
-async function openShareForm(contact: OaContactRespVO) {
-  shareContactId.value = contact.id
-  shareUserIds.value = []
-  sharedUserIds.value = []
-  shareDialogVisible.value = true
-  shareLoading.value = true
-  try {
-    // 查询最新共享关系，回显已有接收人，避免使用列表中的旧数据
-    const detail = await getContact(contact.id!)
-    sharedUserIds.value = (detail.shares || []).map((share) => share.userId)
-    shareUserIds.value = [...sharedUserIds.value]
-  } catch {
-    shareDialogVisible.value = false
-  } finally {
-    shareLoading.value = false
-  }
-}
-
-/** 提交联系人共享 */
-async function submitShare() {
-  if (!shareContactId.value || shareLoading.value) return
-  // 提交共享请求
-  shareLoading.value = true
-  try {
-    await shareContact(shareContactId.value, shareUserIds.value)
-    message.success('共享成功')
-    shareDialogVisible.value = false
-    await getList()
-  } finally {
-    shareLoading.value = false
-  }
-}
-
-/** 打开共享处理表单 */
-function openHandleForm(contact: OaContactRespVO) {
-  handleContactId.value = contact.id
-  handleCategoryId.value = contact.sharedCategoryId
-  handleDialogTitle.value = contact.handleStatus ? '移动联系人分类' : '处理共享联系人'
-  handleDialogVisible.value = true
-}
-
-/** 提交共享处理 */
-async function submitHandle() {
-  if (!handleContactId.value) return
-  // 提交共享处理请求
-  handleLoading.value = true
-  try {
-    await handleContactShare(handleContactId.value, handleCategoryId.value)
-    message.success('处理成功')
-    handleDialogVisible.value = false
-    await getCategoryList()
-    await getList()
-  } finally {
-    handleLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  getCategoryList()
-})
-</script>

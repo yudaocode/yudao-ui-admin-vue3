@@ -1,3 +1,150 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import dayjs from 'dayjs'
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { getSchedulePage } from '@/api/oa/schedule'
+import { formatDate } from '@/utils/date'
+import { getAllPageItems } from '@/utils'
+import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
+import { OaScheduleForm, OaScheduleDetail } from '../list/components'
+
+defineOptions({ name: 'OaScheduleCalendar' })
+
+const queryParams = reactive({
+  includeMine: true,
+  includeReceived: true,
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  priority: undefined
+})
+const queryFormRef = ref()
+const calendarLoading = ref(false)
+const calendarDate = ref(new Date())
+const calendarView = ref<'month' | 'week' | 'day'>('month')
+const viewLabel = computed(() => ({ month: '月', week: '周', day: '日' })[calendarView.value])
+const calendarRange = computed(() => {
+  const date = dayjs(calendarDate.value)
+  let beginTime = date.startOf('day')
+  let endTime = date.endOf('day')
+  if (calendarView.value === 'month') {
+    // 月历会补齐相邻月份的日期；预留首尾一周，兼容不同语言的周起始日
+    beginTime = date.startOf('month').subtract(7, 'day')
+    endTime = date.endOf('month').add(7, 'day')
+  }
+  if (calendarView.value === 'week') {
+    beginTime = beginTime.subtract((beginTime.day() + 6) % 7, 'day')
+    endTime = endTime.add(6 - ((endTime.day() + 6) % 7), 'day')
+  }
+  return [beginTime.format('YYYY-MM-DD HH:mm:ss'), endTime.format('YYYY-MM-DD HH:mm:ss')]
+}) // 当前视图覆盖的日期范围
+const visibleDates = computed(() =>
+  Array.from({ length: calendarView.value === 'week' ? 7 : 1 }, (_, index) =>
+    dayjs(calendarRange.value[0]).add(index, 'day').format('YYYY-MM-DD')
+  )
+)
+const calendarTitle = computed(() =>
+  calendarView.value === 'month'
+    ? formatDate(calendarDate.value, 'YYYY 年 MM 月')
+    : `${calendarRange.value[0].slice(0, 10)} 至 ${calendarRange.value[1].slice(0, 10)}`
+)
+const calendarList = ref<OaScheduleRespVO[]>([])
+const calendarScheduleMap = computed(() => {
+  const result = new Map<string, OaScheduleRespVO[]>()
+  // 跨天日程分别归入覆盖的每个自然日
+  calendarList.value.forEach((schedule) => {
+    let currentDate = dayjs(schedule.startTime).startOf('day')
+    let endDate = dayjs(schedule.endTime).startOf('day')
+    // TODO DONE @AI：条件分支统一使用花括号，跨天日程限制在当前显示范围内。
+    if (currentDate.isBefore(calendarRange.value[0], 'day')) {
+      currentDate = dayjs(calendarRange.value[0])
+    }
+    if (endDate.isAfter(calendarRange.value[1], 'day')) {
+      endDate = dayjs(calendarRange.value[1]).startOf('day')
+    }
+    while (!currentDate.isAfter(endDate)) {
+      const date = currentDate.format('YYYY-MM-DD')
+      result.set(date, [...(result.get(date) || []), schedule])
+      currentDate = currentDate.add(1, 'day')
+    }
+  })
+  return result
+}) // 按日期分组的日程
+
+/** 视图或显示区间变化时重新查询 */
+watch(
+  () => calendarRange.value.join(','),
+  () => {
+    getCalendarList()
+  }
+)
+
+/** 查询与当前视图时间范围相交的日程 */
+async function getCalendarList() {
+  const params = { ...queryParams, overlapTime: [...calendarRange.value] }
+  calendarLoading.value = true
+  try {
+    calendarList.value = await getAllPageItems<OaScheduleRespVO>((pageNo, pageSize) =>
+      getSchedulePage({ ...params, pageNo, pageSize })
+    )
+  } finally {
+    calendarLoading.value = false
+  }
+}
+
+/** 切换上一个或下一个显示周期 */
+function changePeriod(direction: number) {
+  calendarDate.value = dayjs(calendarDate.value).add(direction, calendarView.value).toDate()
+}
+
+/** 展开指定日期的全部日程 */
+function openDay(date: string) {
+  calendarDate.value = dayjs(date).toDate()
+  calendarView.value = 'day'
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getCalendarList()
+}
+
+/** 获得指定日期的日程 */
+function getCalendarDaySchedules(date: string) {
+  return calendarScheduleMap.value.get(date) || []
+}
+
+/** 选择日历日期 */
+function handleCalendarDateChange(date: string) {
+  calendarDate.value = dayjs(date).toDate()
+}
+
+const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
+/** 查看日程详情 */
+function openDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  queryParams.includeMine = true
+  queryParams.includeReceived = true
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof OaScheduleForm>>()
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 初始化 */
+onMounted(getCalendarList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -165,153 +312,6 @@
   <!-- 日程详情对话框 -->
   <OaScheduleDetail ref="detailRef" @edit="openForm('update', $event)" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import dayjs from 'dayjs'
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
-import { getSchedulePage } from '@/api/oa/schedule'
-import { formatDate } from '@/utils/date'
-import { getAllPageItems } from '@/utils'
-import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
-import { OaScheduleForm, OaScheduleDetail } from '../list/components'
-
-defineOptions({ name: 'OaScheduleCalendar' })
-
-const queryParams = reactive({
-  includeMine: true,
-  includeReceived: true,
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  priority: undefined
-})
-const queryFormRef = ref()
-const calendarLoading = ref(false)
-const calendarDate = ref(new Date())
-const calendarView = ref<'month' | 'week' | 'day'>('month')
-const viewLabel = computed(() => ({ month: '月', week: '周', day: '日' })[calendarView.value])
-const calendarRange = computed(() => {
-  const date = dayjs(calendarDate.value)
-  let beginTime = date.startOf('day')
-  let endTime = date.endOf('day')
-  if (calendarView.value === 'month') {
-    // 月历会补齐相邻月份的日期；预留首尾一周，兼容不同语言的周起始日
-    beginTime = date.startOf('month').subtract(7, 'day')
-    endTime = date.endOf('month').add(7, 'day')
-  }
-  if (calendarView.value === 'week') {
-    beginTime = beginTime.subtract((beginTime.day() + 6) % 7, 'day')
-    endTime = endTime.add(6 - ((endTime.day() + 6) % 7), 'day')
-  }
-  return [beginTime.format('YYYY-MM-DD HH:mm:ss'), endTime.format('YYYY-MM-DD HH:mm:ss')]
-}) // 当前视图覆盖的日期范围
-const visibleDates = computed(() =>
-  Array.from({ length: calendarView.value === 'week' ? 7 : 1 }, (_, index) =>
-    dayjs(calendarRange.value[0]).add(index, 'day').format('YYYY-MM-DD')
-  )
-)
-const calendarTitle = computed(() =>
-  calendarView.value === 'month'
-    ? formatDate(calendarDate.value, 'YYYY 年 MM 月')
-    : `${calendarRange.value[0].slice(0, 10)} 至 ${calendarRange.value[1].slice(0, 10)}`
-)
-const calendarList = ref<OaScheduleRespVO[]>([])
-const calendarScheduleMap = computed(() => {
-  const result = new Map<string, OaScheduleRespVO[]>()
-  // 跨天日程分别归入覆盖的每个自然日
-  calendarList.value.forEach((schedule) => {
-    let currentDate = dayjs(schedule.startTime).startOf('day')
-    let endDate = dayjs(schedule.endTime).startOf('day')
-    // TODO DONE @AI：条件分支统一使用花括号，跨天日程限制在当前显示范围内。
-    if (currentDate.isBefore(calendarRange.value[0], 'day')) {
-      currentDate = dayjs(calendarRange.value[0])
-    }
-    if (endDate.isAfter(calendarRange.value[1], 'day')) {
-      endDate = dayjs(calendarRange.value[1]).startOf('day')
-    }
-    while (!currentDate.isAfter(endDate)) {
-      const date = currentDate.format('YYYY-MM-DD')
-      result.set(date, [...(result.get(date) || []), schedule])
-      currentDate = currentDate.add(1, 'day')
-    }
-  })
-  return result
-}) // 按日期分组的日程
-
-/** 视图或显示区间变化时重新查询 */
-watch(
-  () => calendarRange.value.join(','),
-  () => {
-    getCalendarList()
-  }
-)
-
-/** 查询与当前视图时间范围相交的日程 */
-async function getCalendarList() {
-  const params = { ...queryParams, overlapTime: [...calendarRange.value] }
-  calendarLoading.value = true
-  try {
-    calendarList.value = await getAllPageItems<OaScheduleRespVO>((pageNo, pageSize) =>
-      getSchedulePage({ ...params, pageNo, pageSize })
-    )
-  } finally {
-    calendarLoading.value = false
-  }
-}
-
-/** 切换上一个或下一个显示周期 */
-function changePeriod(direction: number) {
-  calendarDate.value = dayjs(calendarDate.value).add(direction, calendarView.value).toDate()
-}
-
-/** 展开指定日期的全部日程 */
-function openDay(date: string) {
-  calendarDate.value = dayjs(date).toDate()
-  calendarView.value = 'day'
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getCalendarList()
-}
-
-/** 获得指定日期的日程 */
-function getCalendarDaySchedules(date: string) {
-  return calendarScheduleMap.value.get(date) || []
-}
-
-/** 选择日历日期 */
-function handleCalendarDateChange(date: string) {
-  calendarDate.value = dayjs(date).toDate()
-}
-
-const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
-/** 查看日程详情 */
-function openDetail(id: number) {
-  detailRef.value?.open(id)
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.includeMine = true
-  queryParams.includeReceived = true
-  handleQuery()
-}
-
-const formRef = ref<InstanceType<typeof OaScheduleForm>>()
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 初始化 */
-onMounted(getCalendarList)
-</script>
 
 <style scoped>
 .oa-schedule-calendar :deep(.el-calendar__header) {

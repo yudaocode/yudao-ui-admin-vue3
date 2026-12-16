@@ -1,38 +1,3 @@
-<template>
-  <!-- 操作栏 -->
-  <el-row class="mb-12px" justify="end">
-    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="openForm()">
-      <Icon icon="ep:plus" class="mr-5px" />新增
-    </el-button>
-  </el-row>
-  <!-- 列表 -->
-  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-    <el-table-column label="异动类型" prop="type" width="120">
-      <template #default="{ row }">{{ formatEmployeeChangeType(row.type) }}</template>
-    </el-table-column>
-    <el-table-column label="原部门" prop="oldDeptName" min-width="120" />
-    <el-table-column label="新部门" prop="newDeptName" min-width="120" />
-    <el-table-column label="原岗位" prop="oldPostName" min-width="120" />
-    <el-table-column label="新岗位" prop="newPostName" min-width="120" />
-    <el-table-column label="原职级" prop="oldPostLevel" min-width="100" />
-    <el-table-column label="新职级" prop="newPostLevel" min-width="100" />
-    <el-table-column label="原工作地点" prop="oldWorkAddress" min-width="140" />
-    <el-table-column label="新工作地点" prop="newWorkAddress" min-width="140" />
-    <el-table-column label="原直属上级" prop="oldLeaderEmployeeName" min-width="120" />
-    <el-table-column label="新直属上级" prop="newLeaderEmployeeName" min-width="120" />
-    <el-table-column
-      label="生效日期"
-      prop="effectTime"
-      width="120"
-      :formatter="dateColumnFormatter"
-    />
-    <el-table-column label="备注" prop="remark" min-width="160" />
-  </el-table>
-
-  <!-- 表单弹窗：员工调岗 -->
-  <EmployeeTransferForm ref="formRef" @success="handleSuccess" />
-</template>
-
 <script lang="ts" setup>
 import { dateColumnFormatter } from '@/utils/date'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
@@ -85,3 +50,38 @@ onMounted(getList)
 /** 外部异动成功后刷新列表 */
 defineExpose({ getList })
 </script>
+
+<template>
+  <!-- 操作栏 -->
+  <el-row class="mb-12px" justify="end">
+    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="openForm()">
+      <Icon icon="ep:plus" class="mr-5px" />新增
+    </el-button>
+  </el-row>
+  <!-- 列表 -->
+  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+    <el-table-column label="异动类型" prop="type" width="120">
+      <template #default="{ row }">{{ formatEmployeeChangeType(row.type) }}</template>
+    </el-table-column>
+    <el-table-column label="原部门" prop="oldDeptName" min-width="120" />
+    <el-table-column label="新部门" prop="newDeptName" min-width="120" />
+    <el-table-column label="原岗位" prop="oldPostName" min-width="120" />
+    <el-table-column label="新岗位" prop="newPostName" min-width="120" />
+    <el-table-column label="原职级" prop="oldPostLevel" min-width="100" />
+    <el-table-column label="新职级" prop="newPostLevel" min-width="100" />
+    <el-table-column label="原工作地点" prop="oldWorkAddress" min-width="140" />
+    <el-table-column label="新工作地点" prop="newWorkAddress" min-width="140" />
+    <el-table-column label="原直属上级" prop="oldLeaderEmployeeName" min-width="120" />
+    <el-table-column label="新直属上级" prop="newLeaderEmployeeName" min-width="120" />
+    <el-table-column
+      label="生效日期"
+      prop="effectTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
+    <el-table-column label="备注" prop="remark" min-width="160" />
+  </el-table>
+
+  <!-- 表单弹窗：员工调岗 -->
+  <EmployeeTransferForm ref="formRef" @success="handleSuccess" />
+</template>

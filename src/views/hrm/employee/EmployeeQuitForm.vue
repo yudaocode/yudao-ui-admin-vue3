@@ -1,95 +1,3 @@
-<template>
-  <Dialog
-    v-model="dialogVisible"
-    :title="employee?.entryStatus === HrmEmployeeEntryStatus.LEFT ? '修改离职信息' : '办理离职'"
-    width="680px"
-  >
-    <el-descriptions :column="2" border class="mb-18px">
-      <el-descriptions-item label="员工姓名">{{ employee?.name }}</el-descriptions-item>
-      <el-descriptions-item label="当前岗位">{{ employee?.postName }}</el-descriptions-item>
-    </el-descriptions>
-
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="计划离职时间" prop="planQuitTime">
-            <el-date-picker
-              v-model="formData.planQuitTime"
-              class="!w-1/1"
-              type="datetime"
-              value-format="x"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="申请离职日期" prop="applyQuitTime">
-            <el-date-picker
-              v-model="formData.applyQuitTime"
-              class="!w-1/1"
-              type="date"
-              value-format="x"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="离职类型" prop="type">
-            <el-select v-model="formData.type" class="!w-1/1" @change="handleQuitTypeChange">
-              <el-option
-                v-for="item in quitTypeOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col v-if="formData.type !== HrmEmployeeQuitType.RETIREMENT" :span="12">
-          <el-form-item label="离职原因" prop="reason">
-            <el-select v-model="formData.reason" class="!w-1/1" clearable>
-              <el-option
-                v-for="item in filteredQuitReasonOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="薪资结算日期" prop="salarySettlementTime">
-        <el-date-picker
-          v-model="formData.salarySettlementTime"
-          class="!w-240px"
-          type="date"
-          value-format="x"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          :rows="3"
-          maxlength="500"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-
-    <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
@@ -233,3 +141,95 @@ function resetForm(employeeId?: number) {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog
+    v-model="dialogVisible"
+    :title="employee?.entryStatus === HrmEmployeeEntryStatus.LEFT ? '修改离职信息' : '办理离职'"
+    width="680px"
+  >
+    <el-descriptions :column="2" border class="mb-18px">
+      <el-descriptions-item label="员工姓名">{{ employee?.name }}</el-descriptions-item>
+      <el-descriptions-item label="当前岗位">{{ employee?.postName }}</el-descriptions-item>
+    </el-descriptions>
+
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-row :gutter="18">
+        <el-col :span="12">
+          <el-form-item label="计划离职时间" prop="planQuitTime">
+            <el-date-picker
+              v-model="formData.planQuitTime"
+              class="!w-1/1"
+              type="datetime"
+              value-format="x"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="申请离职日期" prop="applyQuitTime">
+            <el-date-picker
+              v-model="formData.applyQuitTime"
+              class="!w-1/1"
+              type="date"
+              value-format="x"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="18">
+        <el-col :span="12">
+          <el-form-item label="离职类型" prop="type">
+            <el-select v-model="formData.type" class="!w-1/1" @change="handleQuitTypeChange">
+              <el-option
+                v-for="item in quitTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col v-if="formData.type !== HrmEmployeeQuitType.RETIREMENT" :span="12">
+          <el-form-item label="离职原因" prop="reason">
+            <el-select v-model="formData.reason" class="!w-1/1" clearable>
+              <el-option
+                v-for="item in filteredQuitReasonOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="薪资结算日期" prop="salarySettlementTime">
+        <el-date-picker
+          v-model="formData.salarySettlementTime"
+          class="!w-240px"
+          type="date"
+          value-format="x"
+        />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          :rows="3"
+          maxlength="500"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+
+    <template #footer>
+      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

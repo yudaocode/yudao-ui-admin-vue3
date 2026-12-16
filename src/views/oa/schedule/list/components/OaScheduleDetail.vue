@@ -1,3 +1,54 @@
+<script setup lang="ts">
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import { getSchedule, updateScheduleReadStatus } from '@/api/oa/schedule'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
+import { useUserStoreWithOut } from '@/store/modules/user'
+
+defineOptions({ name: 'OaScheduleDetail' })
+
+const dialogVisible = ref(false) // 弹窗的是否展示
+const detailLoading = ref(false) // 详情加载中
+const detail = ref<OaScheduleRespVO>() // 日程详情
+const userStore = useUserStoreWithOut() // 当前用户信息
+const emit = defineEmits(['edit']) // 修改日程事件
+
+/** 修改日程 */
+function handleEdit() {
+  if (!detail.value?.id) return
+  dialogVisible.value = false
+  emit('edit', detail.value.id)
+}
+
+/** 打开日程详情 */
+async function open(id: number) {
+  if (detailLoading.value) return
+  dialogVisible.value = true
+  detail.value = undefined
+  detailLoading.value = true
+  try {
+    // 查询并展示详情，关闭弹窗时不继续标记已读
+    const data = await getSchedule(id)
+    if (!dialogVisible.value) return
+    detail.value = data
+    await nextTick()
+    // 仅本人参与且尚未阅读时提交，列表、日历和编辑表单不调用此接口
+    const participant = detail.value?.participants?.find(
+      (item) => item.userId === userStore.getUser.id
+    )
+    if (dialogVisible.value && participant && !participant.readStatus) {
+      await updateScheduleReadStatus(id)
+      detail.value = await getSchedule(id)
+    }
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="日程详情" width="800px">
     <div v-loading="detailLoading">
@@ -60,54 +111,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
-import { getSchedule, updateScheduleReadStatus } from '@/api/oa/schedule'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
-import { useUserStoreWithOut } from '@/store/modules/user'
-
-defineOptions({ name: 'OaScheduleDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const detailLoading = ref(false) // 详情加载中
-const detail = ref<OaScheduleRespVO>() // 日程详情
-const userStore = useUserStoreWithOut() // 当前用户信息
-const emit = defineEmits(['edit']) // 修改日程事件
-
-/** 修改日程 */
-function handleEdit() {
-  if (!detail.value?.id) return
-  dialogVisible.value = false
-  emit('edit', detail.value.id)
-}
-
-/** 打开日程详情 */
-async function open(id: number) {
-  if (detailLoading.value) return
-  dialogVisible.value = true
-  detail.value = undefined
-  detailLoading.value = true
-  try {
-    // 查询并展示详情，关闭弹窗时不继续标记已读
-    const data = await getSchedule(id)
-    if (!dialogVisible.value) return
-    detail.value = data
-    await nextTick()
-    // 仅本人参与且尚未阅读时提交，列表、日历和编辑表单不调用此接口
-    const participant = detail.value?.participants?.find(
-      (item) => item.userId === userStore.getUser.id
-    )
-    if (dialogVisible.value && participant && !participant.readStatus) {
-      await updateScheduleReadStatus(id)
-      detail.value = await getSchedule(id)
-    }
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>

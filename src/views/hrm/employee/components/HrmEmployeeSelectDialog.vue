@@ -1,103 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="title" width="960" align-center append-to-body>
-    <ContentWrap>
-      <!-- 搜索工作栏 -->
-      <el-form :inline="true" :model="queryParams" class="-mb-15px" label-width="72px">
-        <el-form-item label="员工姓名">
-          <el-input
-            v-model="queryParams.name"
-            class="!w-200px"
-            clearable
-            placeholder="请输入员工姓名"
-            @keyup.enter="handleQuery"
-          />
-        </el-form-item>
-        <el-form-item label="工号">
-          <el-input
-            v-model="queryParams.jobNumber"
-            class="!w-180px"
-            clearable
-            placeholder="请输入工号"
-            @keyup.enter="handleQuery"
-          />
-        </el-form-item>
-        <el-form-item label="部门">
-          <DeptSelect v-model="queryParams.deptId" class="!w-200px" />
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleQuery">
-            <Icon class="mr-5px" icon="ep:search" />
-            搜索
-          </el-button>
-          <el-button @click="resetQuery">
-            <Icon class="mr-5px" icon="ep:refresh" />
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </ContentWrap>
-
-    <ContentWrap>
-      <!-- 列表 -->
-      <el-table
-        ref="tableRef"
-        v-loading="loading"
-        :data="list"
-        :highlight-current-row="!multiple"
-        :show-overflow-tooltip="true"
-        :stripe="true"
-        row-key="id"
-        @row-click="handleRowClick"
-        @row-dblclick="handleRowDblClick"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column
-          v-if="multiple"
-          :reserve-selection="true"
-          :selectable="rowSelectable"
-          align="center"
-          type="selection"
-          width="50"
-        />
-        <el-table-column v-else align="center" width="50">
-          <template #default="{ row }">
-            <el-radio
-              v-model="selectedRadioId"
-              class="radio-no-label"
-              :disabled="row.disabled"
-              :value="row.id"
-              @change="selectedRadioRow = row"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column align="center" label="员工姓名" min-width="120" prop="name" />
-        <el-table-column align="center" label="工号" min-width="110" prop="jobNumber" />
-        <el-table-column align="center" label="部门" min-width="120" prop="deptName">
-          <template #default="{ row }">{{ row.deptName }}</template>
-        </el-table-column>
-        <el-table-column align="center" label="手机号" min-width="130" prop="mobile" />
-        <el-table-column align="center" label="入职状态" min-width="100" prop="entryStatus">
-          <template #default="{ row }">
-            <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS" :value="row.entryStatus" />
-          </template>
-        </el-table-column>
-      </el-table>
-      <!-- 分页 -->
-      <Pagination
-        v-model:limit="queryParams.pageSize"
-        v-model:page="queryParams.pageNo"
-        :total="total"
-        @pagination="getList"
-      />
-    </ContentWrap>
-
-    <template #footer>
-      <el-button type="primary" @click="confirmSelect">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import { DICT_TYPE } from '@/utils/constants'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
@@ -317,6 +217,106 @@ function resetQueryParams() {
 /** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="title" width="960" align-center append-to-body>
+    <ContentWrap>
+      <!-- 搜索工作栏 -->
+      <el-form :inline="true" :model="queryParams" class="-mb-15px" label-width="72px">
+        <el-form-item label="员工姓名">
+          <el-input
+            v-model="queryParams.name"
+            class="!w-200px"
+            clearable
+            placeholder="请输入员工姓名"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="工号">
+          <el-input
+            v-model="queryParams.jobNumber"
+            class="!w-180px"
+            clearable
+            placeholder="请输入工号"
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="部门">
+          <DeptSelect v-model="queryParams.deptId" class="!w-200px" />
+        </el-form-item>
+        <el-form-item>
+          <el-button @click="handleQuery">
+            <Icon class="mr-5px" icon="ep:search" />
+            搜索
+          </el-button>
+          <el-button @click="resetQuery">
+            <Icon class="mr-5px" icon="ep:refresh" />
+            重置
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </ContentWrap>
+
+    <ContentWrap>
+      <!-- 列表 -->
+      <el-table
+        ref="tableRef"
+        v-loading="loading"
+        :data="list"
+        :highlight-current-row="!multiple"
+        :show-overflow-tooltip="true"
+        :stripe="true"
+        row-key="id"
+        @row-click="handleRowClick"
+        @row-dblclick="handleRowDblClick"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column
+          v-if="multiple"
+          :reserve-selection="true"
+          :selectable="rowSelectable"
+          align="center"
+          type="selection"
+          width="50"
+        />
+        <el-table-column v-else align="center" width="50">
+          <template #default="{ row }">
+            <el-radio
+              v-model="selectedRadioId"
+              class="radio-no-label"
+              :disabled="row.disabled"
+              :value="row.id"
+              @change="selectedRadioRow = row"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column align="center" label="员工姓名" min-width="120" prop="name" />
+        <el-table-column align="center" label="工号" min-width="110" prop="jobNumber" />
+        <el-table-column align="center" label="部门" min-width="120" prop="deptName">
+          <template #default="{ row }">{{ row.deptName }}</template>
+        </el-table-column>
+        <el-table-column align="center" label="手机号" min-width="130" prop="mobile" />
+        <el-table-column align="center" label="入职状态" min-width="100" prop="entryStatus">
+          <template #default="{ row }">
+            <dict-tag :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS" :value="row.entryStatus" />
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页 -->
+      <Pagination
+        v-model:limit="queryParams.pageSize"
+        v-model:page="queryParams.pageNo"
+        :total="total"
+        @pagination="getList"
+      />
+    </ContentWrap>
+
+    <template #footer>
+      <el-button type="primary" @click="confirmSelect">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>
 
 <style lang="scss" scoped>
 .radio-no-label {

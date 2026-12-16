@@ -1,36 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="删除招聘渠道" width="520">
-    <el-alert
-      :closable="false"
-      class="!mb-20px"
-      show-icon
-      title="删除后，相关员工和候选人的招聘渠道将同步变更"
-      type="warning"
-    />
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="92px"
-    >
-      <el-form-item label="删除渠道">
-        <el-input :model-value="channelName" disabled />
-      </el-form-item>
-      <el-form-item label="承接渠道" prop="transferChannelId">
-        <RecruitChannelSelect
-          v-model="formData.transferChannelId"
-          :exclude-ids="formData.id ? [formData.id] : []"
-          placeholder="请选择承接渠道"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="danger" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
@@ -106,3 +73,37 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="删除招聘渠道" width="520">
+    <el-alert
+      :closable="false"
+      class="!mb-20px"
+      show-icon
+      title="删除后，相关员工和候选人的招聘渠道将同步变更"
+      type="warning"
+    />
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="92px"
+    >
+      <el-form-item label="删除渠道">
+        <el-input :model-value="channelName" disabled />
+      </el-form-item>
+      <el-form-item label="承接渠道" prop="transferChannelId">
+        <RecruitChannelSelect
+          v-model="formData.transferChannelId"
+          :exclude-ids="formData.id ? [formData.id] : []"
+          placeholder="请选择承接渠道"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="danger" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

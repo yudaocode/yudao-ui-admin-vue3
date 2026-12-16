@@ -1,46 +1,3 @@
-<template>
-  <!-- 操作栏 -->
-  <el-row class="mb-12px" justify="end">
-    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="openForm()">
-      <Icon icon="ep:plus" class="mr-5px" />新增
-    </el-button>
-  </el-row>
-  <!-- 列表 -->
-  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
-    <el-table-column label="培训课程" prop="course" min-width="150" />
-    <el-table-column label="培训机构" prop="organizationName" min-width="150" />
-    <el-table-column
-      label="开始日期"
-      prop="startTime"
-      width="120"
-      :formatter="dateColumnFormatter"
-    />
-    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
-    <el-table-column label="培训时长" prop="duration" min-width="100" />
-    <el-table-column label="培训成绩" prop="result" min-width="100" />
-    <el-table-column label="证书名称" prop="certificateName" min-width="140" />
-    <el-table-column label="备注" prop="remark" min-width="160" />
-    <el-table-column label="操作" fixed="right" width="120">
-      <template #default="{ row }">
-        <el-button v-hasPermi="['hrm:employee:update']" link type="primary" @click="openForm(row)">
-          编辑
-        </el-button>
-        <el-button
-          v-hasPermi="['hrm:employee:delete']"
-          link
-          type="danger"
-          @click="handleDelete(row.id)"
-        >
-          删除
-        </el-button>
-      </template>
-    </el-table-column>
-  </el-table>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <EmployeeTrainingExperienceForm ref="formRef" @success="getList" />
-</template>
-
 <script lang="ts" setup>
 import { dateColumnFormatter } from '@/utils/date'
 import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
@@ -83,7 +40,6 @@ async function handleDelete(id?: number) {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteEmployeeTrainingExperience(id)
@@ -96,3 +52,46 @@ async function handleDelete(id?: number) {
 /** 初始化 */
 onMounted(getList)
 </script>
+
+<template>
+  <!-- 操作栏 -->
+  <el-row class="mb-12px" justify="end">
+    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="openForm()">
+      <Icon icon="ep:plus" class="mr-5px" />新增
+    </el-button>
+  </el-row>
+  <!-- 列表 -->
+  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+    <el-table-column label="培训课程" prop="course" min-width="150" />
+    <el-table-column label="培训机构" prop="organizationName" min-width="150" />
+    <el-table-column
+      label="开始日期"
+      prop="startTime"
+      width="120"
+      :formatter="dateColumnFormatter"
+    />
+    <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
+    <el-table-column label="培训时长" prop="duration" min-width="100" />
+    <el-table-column label="培训成绩" prop="result" min-width="100" />
+    <el-table-column label="证书名称" prop="certificateName" min-width="140" />
+    <el-table-column label="备注" prop="remark" min-width="160" />
+    <el-table-column label="操作" fixed="right" width="120">
+      <template #default="{ row }">
+        <el-button v-hasPermi="['hrm:employee:update']" link type="primary" @click="openForm(row)">
+          编辑
+        </el-button>
+        <el-button
+          v-hasPermi="['hrm:employee:delete']"
+          link
+          type="danger"
+          @click="handleDelete(row.id)"
+        >
+          删除
+        </el-button>
+      </template>
+    </el-table-column>
+  </el-table>
+
+  <!-- 表单弹窗：添加/修改 -->
+  <EmployeeTrainingExperienceForm ref="formRef" @success="getList" />
+</template>

@@ -1,33 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="批量流转候选人" width="520">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="96px"
-    >
-      <el-form-item label="候选人数">
-        <el-input :model-value="`${candidateIds.length} 人`" disabled />
-      </el-form-item>
-      <el-form-item label="目标状态" prop="status">
-        <el-select v-model="formData.status" class="!w-1/1" placeholder="请选择目标状态">
-          <el-option
-            v-for="dict in statusOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -128,3 +98,33 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="批量流转候选人" width="520">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="96px"
+    >
+      <el-form-item label="候选人数">
+        <el-input :model-value="`${candidateIds.length} 人`" disabled />
+      </el-form-item>
+      <el-form-item label="目标状态" prop="status">
+        <el-select v-model="formData.status" class="!w-1/1" placeholder="请选择目标状态">
+          <el-option
+            v-for="dict in statusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

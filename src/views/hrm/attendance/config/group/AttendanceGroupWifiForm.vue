@@ -1,20 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="WiFi 名称" prop="ssid">
-        <el-input v-model="formData.ssid" maxlength="50" placeholder="请输入 WiFi 名称" />
-      </el-form-item>
-      <el-form-item label="MAC 地址" prop="mac">
-        <el-input v-model="formData.mac" maxlength="17" placeholder="例如 00:11:22:33:44:55" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceWifi } from '@/api/hrm/attendance/group'
@@ -73,3 +56,20 @@ function createDefaultWifi(): HrmAttendanceWifi {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <el-form-item label="WiFi 名称" prop="ssid">
+        <el-input v-model="formData.ssid" maxlength="50" placeholder="请输入 WiFi 名称" />
+      </el-form-item>
+      <el-form-item label="MAC 地址" prop="mac">
+        <el-input v-model="formData.mac" maxlength="17" placeholder="例如 00:11:22:33:44:55" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

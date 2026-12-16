@@ -1,3 +1,80 @@
+<script lang="ts" setup>
+import type { HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
+import { deleteAttendanceGroup, getAttendanceGroupPage } from '@/api/hrm/attendance/group'
+import { formatHrmAttendanceWeeks } from '@/views/hrm/utils'
+import AttendanceGroupForm from './AttendanceGroupForm.vue'
+
+/** 考勤组列表 */
+defineOptions({ name: 'HrmAttendanceGroup' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<HrmAttendanceGroupRespVO[]>([]) // 列表的数据
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: ''
+})
+const queryFormRef = ref() // 搜索的表单
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getAttendanceGroupPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof AttendanceGroupForm>>() // 表单 Ref
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 刷新页面数据 */
+async function refresh() {
+  await getList()
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAttendanceGroup(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(refresh)
+</script>
+
 <template>
   <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
@@ -92,81 +169,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <AttendanceGroupForm ref="formRef" @success="refresh" />
 </template>
-
-<script lang="ts" setup>
-import type { HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
-import { deleteAttendanceGroup, getAttendanceGroupPage } from '@/api/hrm/attendance/group'
-import { formatHrmAttendanceWeeks } from '@/views/hrm/utils'
-import AttendanceGroupForm from './AttendanceGroupForm.vue'
-
-/** 考勤组列表 */
-defineOptions({ name: 'HrmAttendanceGroup' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<HrmAttendanceGroupRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: ''
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getAttendanceGroupPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const formRef = ref<InstanceType<typeof AttendanceGroupForm>>() // 表单 Ref
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 刷新页面数据 */
-async function refresh() {
-  await getList()
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteAttendanceGroup(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(refresh)
-</script>

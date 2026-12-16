@@ -1,3 +1,40 @@
+<script lang="ts" setup>
+import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import { getEmployeeQuitInfo } from '@/api/hrm/portal/employee/quit-info'
+import { DICT_TYPE } from '@/utils/constants'
+import {
+  formatEmployeeQuitReason,
+  formatEmployeeQuitType,
+  formatHrmDate,
+  formatHrmDateTime
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalEmployeePostInfo' })
+
+defineProps<{
+  employee: HrmPortalEmployeeRespVO
+}>()
+
+const loading = ref(false) // 离职信息加载中
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
+
+/** 获得当前员工离职信息 */
+async function getQuitInfo() {
+  loading.value = true
+  try {
+    quitInfo.value = await getEmployeeQuitInfo()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getQuitInfo)
+
+defineExpose({ getQuitInfo })
+</script>
+
 <template>
   <div v-loading="loading">
     <ContentWrap title="岗位信息">
@@ -72,40 +109,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
-import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
-import { getEmployeeQuitInfo } from '@/api/hrm/portal/employee/quit-info'
-import { DICT_TYPE } from '@/utils/constants'
-import {
-  formatEmployeeQuitReason,
-  formatEmployeeQuitType,
-  formatHrmDate,
-  formatHrmDateTime
-} from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPortalEmployeePostInfo' })
-
-defineProps<{
-  employee: HrmPortalEmployeeRespVO
-}>()
-
-const loading = ref(false) // 离职信息加载中
-const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
-
-/** 获得当前员工离职信息 */
-async function getQuitInfo() {
-  loading.value = true
-  try {
-    quitInfo.value = await getEmployeeQuitInfo()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(getQuitInfo)
-
-defineExpose({ getQuitInfo })
-</script>

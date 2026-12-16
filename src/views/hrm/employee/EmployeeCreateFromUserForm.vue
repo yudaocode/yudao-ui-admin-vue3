@@ -1,3 +1,131 @@
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import {
+  DICT_TYPE,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
+  HrmEmployeeStatus,
+  HrmEmployeeType
+} from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { UserRespVO } from '@/api/system/user'
+import { createEmployeeList, getBoundUserIdList } from '@/api/hrm/employee'
+import type { HrmEmployeeCreateFromUserReqVO } from '@/api/hrm/employee'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from './components'
+
+defineOptions({ name: 'HrmEmployeeCreateFromUserForm' })
+
+type EmployeeRow = HrmEmployeeCreateFromUserReqVO & {
+  index: number
+  username: string
+  nickname: string
+}
+
+const message = useMessage()
+const dialogVisible = ref(false)
+const loading = ref(false)
+const formData = reactive<{
+  employees: EmployeeRow[]
+}>({
+  employees: []
+})
+const selectedUserIds = ref<number[]>([])
+const boundUserIds = ref<number[]>([]) // 已绑定员工档案的用户编号
+const formRef = ref<FormInstance>()
+
+/** 打开批量建档弹窗 */
+async function open() {
+  dialogVisible.value = true
+  selectedUserIds.value = []
+  formData.employees = []
+  loading.value = true
+  try {
+    // 获取已绑定用户编号
+    boundUserIds.value = await getBoundUserIdList()
+  } finally {
+    loading.value = false
+  }
+}
+
+const emit = defineEmits<{ success: [] }>()
+
+/** 根据系统用户选择结果生成可编辑的员工行 */
+function handleUserChange(value: UserRespVO | UserRespVO[] | undefined) {
+  const users = Array.isArray(value) ? value : value ? [value] : []
+  const oldRows = new Map(formData.employees.map((row) => [row.userId, row]))
+  formData.employees = users.map((user, index) => {
+    const oldRow = oldRows.get(user.id)
+    if (oldRow) {
+      oldRow.index = index
+      return oldRow
+    }
+    return {
+      index,
+      userId: user.id,
+      username: user.username,
+      nickname: user.nickname,
+      mobile: user.mobile || '',
+      jobNumber: '',
+      deptId: user.deptId,
+      type: HrmEmployeeType.FORMAL,
+      probation: 0,
+      entryTime: Date.now(),
+      postName: '',
+      postLevel: '',
+      workCity: '',
+      workAddress: '',
+      remark: ''
+    }
+  })
+}
+
+/** 切换聘用形式时清理互斥字段 */
+function handleTypeChange(row: EmployeeRow) {
+  if (row.type === HrmEmployeeType.FORMAL) {
+    row.status = undefined
+    row.probation = row.probation ?? 0
+  } else {
+    row.probation = undefined
+    row.status = row.status ?? HrmEmployeeStatus.INTERN
+  }
+}
+
+/** 移除待建档用户 */
+function removeRow(index: number) {
+  const removedUserId = formData.employees[index]?.userId
+  selectedUserIds.value = selectedUserIds.value.filter((userId) => userId !== removedUserId)
+  formData.employees.splice(index, 1)
+  formData.employees.forEach((row, itemIndex) => (row.index = itemIndex))
+}
+
+/** 提交批量建档 */
+async function submitForm() {
+  if (formData.employees.length === 0) {
+    message.warning('请先选择未建档的后台用户')
+    return
+  }
+  // 校验表单
+  if (!formRef.value || !(await formRef.value.validate())) {
+    return
+  }
+  // 提交请求
+  loading.value = true
+  try {
+    const result = await createEmployeeList(formData.employees)
+    message.success(`已创建 ${result.length} 份员工档案，开通通知将在事务提交后发送`)
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="从后台用户批量建档" width="96%" top="4vh">
     <div class="mb-16px flex items-center gap-12px">
@@ -134,131 +262,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-import {
-  DICT_TYPE,
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
-  HrmEmployeeStatus,
-  HrmEmployeeType
-} from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { UserRespVO } from '@/api/system/user'
-import { createEmployeeList, getBoundUserIdList } from '@/api/hrm/employee'
-import type { HrmEmployeeCreateFromUserReqVO } from '@/api/hrm/employee'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { DeptSelect } from '@/views/system/dept/components'
-import { HrmEmployeeSelect } from './components'
-
-defineOptions({ name: 'HrmEmployeeCreateFromUserForm' })
-
-type EmployeeRow = HrmEmployeeCreateFromUserReqVO & {
-  index: number
-  username: string
-  nickname: string
-}
-
-const message = useMessage()
-const dialogVisible = ref(false)
-const loading = ref(false)
-const formData = reactive<{
-  employees: EmployeeRow[]
-}>({
-  employees: []
-})
-const selectedUserIds = ref<number[]>([])
-const boundUserIds = ref<number[]>([]) // 已绑定员工档案的用户编号
-const formRef = ref<FormInstance>()
-
-/** 打开批量建档弹窗 */
-async function open() {
-  dialogVisible.value = true
-  selectedUserIds.value = []
-  formData.employees = []
-  loading.value = true
-  try {
-    // 获取已绑定用户编号
-    boundUserIds.value = await getBoundUserIdList()
-  } finally {
-    loading.value = false
-  }
-}
-
-const emit = defineEmits<{ success: [] }>()
-
-/** 根据系统用户选择结果生成可编辑的员工行 */
-function handleUserChange(value: UserRespVO | UserRespVO[] | undefined) {
-  const users = Array.isArray(value) ? value : value ? [value] : []
-  const oldRows = new Map(formData.employees.map((row) => [row.userId, row]))
-  formData.employees = users.map((user, index) => {
-    const oldRow = oldRows.get(user.id)
-    if (oldRow) {
-      oldRow.index = index
-      return oldRow
-    }
-    return {
-      index,
-      userId: user.id,
-      username: user.username,
-      nickname: user.nickname,
-      mobile: user.mobile || '',
-      jobNumber: '',
-      deptId: user.deptId,
-      type: HrmEmployeeType.FORMAL,
-      probation: 0,
-      entryTime: Date.now(),
-      postName: '',
-      postLevel: '',
-      workCity: '',
-      workAddress: '',
-      remark: ''
-    }
-  })
-}
-
-/** 切换聘用形式时清理互斥字段 */
-function handleTypeChange(row: EmployeeRow) {
-  if (row.type === HrmEmployeeType.FORMAL) {
-    row.status = undefined
-    row.probation = row.probation ?? 0
-  } else {
-    row.probation = undefined
-    row.status = row.status ?? HrmEmployeeStatus.INTERN
-  }
-}
-
-/** 移除待建档用户 */
-function removeRow(index: number) {
-  const removedUserId = formData.employees[index]?.userId
-  selectedUserIds.value = selectedUserIds.value.filter((userId) => userId !== removedUserId)
-  formData.employees.splice(index, 1)
-  formData.employees.forEach((row, itemIndex) => (row.index = itemIndex))
-}
-
-/** 提交批量建档 */
-async function submitForm() {
-  if (formData.employees.length === 0) {
-    message.warning('请先选择未建档的后台用户')
-    return
-  }
-  // 校验表单
-  if (!formRef.value || !(await formRef.value.validate())) {
-    return
-  }
-  // 提交请求
-  loading.value = true
-  try {
-    const result = await createEmployeeList(formData.employees)
-    message.success(`已创建 ${result.length} 份员工档案，开通通知将在事务提交后发送`)
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

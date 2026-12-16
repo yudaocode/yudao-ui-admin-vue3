@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import { dateColumnFormatter } from '@/utils/date'
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+import {
+  deleteEmployeeCertificate,
+  getEmployeeCertificateList
+} from '@/api/hrm/employee/certificate'
+import EmployeeCertificateForm from './EmployeeCertificateForm.vue'
+
+defineOptions({ name: 'HrmEmployeeCertificateList' })
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const message = useMessage() // 消息弹窗
+const loading = ref(true) // 列表的加载中
+const list = ref<HrmEmployeeCertificateRespVO[]>([]) // 列表的数据
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    list.value = await getEmployeeCertificateList(props.employeeId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const formRef = ref<InstanceType<typeof EmployeeCertificateForm>>() // 表单 Ref
+
+/** 添加/修改操作 */
+function openForm(row?: HrmEmployeeCertificateRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteEmployeeCertificate(id)
+    message.success('删除成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <!-- 操作栏 -->
   <el-row class="mb-12px" justify="end">
@@ -50,59 +105,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <EmployeeCertificateForm ref="formRef" @success="getList" />
 </template>
-
-<script lang="ts" setup>
-import { dateColumnFormatter } from '@/utils/date'
-import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
-import {
-  deleteEmployeeCertificate,
-  getEmployeeCertificateList
-} from '@/api/hrm/employee/certificate'
-import EmployeeCertificateForm from './EmployeeCertificateForm.vue'
-
-defineOptions({ name: 'HrmEmployeeCertificateList' })
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表的加载中
-const list = ref<HrmEmployeeCertificateRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await getEmployeeCertificateList(props.employeeId)
-  } finally {
-    loading.value = false
-  }
-}
-
-const formRef = ref<InstanceType<typeof EmployeeCertificateForm>>() // 表单 Ref
-
-/** 添加/修改操作 */
-function openForm(row?: HrmEmployeeCertificateRespVO) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteEmployeeCertificate(id)
-    message.success('删除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

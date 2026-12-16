@@ -1,35 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="80px"
-    >
-      <el-form-item v-if="formType === 'create' || formType === 'rename'" label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" maxlength="255" />
-      </el-form-item>
-      <el-form-item v-else label="目标目录" prop="parentId">
-        <el-tree-select
-          v-model="formData.parentId"
-          :data="directoryList"
-          node-key="id"
-          :props="defaultProps"
-          check-strictly
-          default-expand-all
-          placeholder="请选择目标目录"
-          class="!w-1/1"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
@@ -141,3 +109,35 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="500px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
+      <el-form-item v-if="formType === 'create' || formType === 'rename'" label="名称" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入名称" maxlength="255" />
+      </el-form-item>
+      <el-form-item v-else label="目标目录" prop="parentId">
+        <el-tree-select
+          v-model="formData.parentId"
+          :data="directoryList"
+          node-key="id"
+          :props="defaultProps"
+          check-strictly
+          default-expand-all
+          placeholder="请选择目标目录"
+          class="!w-1/1"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

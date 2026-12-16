@@ -1,117 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="780px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="80px"
-    >
-      <!-- 基础信息 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="计划类型" prop="type">
-            <el-select
-              v-model="formData.type"
-              placeholder="请选择计划类型"
-              class="w-full"
-              @change="handlePlanTypeChange"
-            >
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计划状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择计划状态" class="w-full">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="计划标题" prop="title">
-        <el-input
-          v-model="formData.title"
-          placeholder="请输入计划标题"
-          maxlength="50"
-          show-word-limit
-        />
-      </el-form-item>
-      <el-form-item label="计划标签" prop="label">
-        <el-input v-model="formData.label" maxlength="255" placeholder="例如：重点、销售" />
-      </el-form-item>
-      <!-- 计划周期 -->
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
-              v-model="formData.startTime"
-              placeholder="请选择开始时间"
-              type="datetime"
-              value-format="x"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
-              v-model="formData.endTime"
-              placeholder="请选择结束时间"
-              type="datetime"
-              value-format="x"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 计划内容 -->
-      <el-form-item label="计划内容" prop="content">
-        <el-input
-          v-model="formData.content"
-          placeholder="请输入计划内容"
-          type="textarea"
-          :rows="5"
-        />
-      </el-form-item>
-      <el-form-item label="计划总结" prop="summary">
-        <el-input
-          v-model="formData.summary"
-          placeholder="请输入计划总结"
-          type="textarea"
-          :rows="3"
-        />
-      </el-form-item>
-      <el-form-item v-if="formType === 'update'" label="计划点评">
-        <el-input
-          :model-value="formData.comment || '暂无点评'"
-          type="textarea"
-          :rows="3"
-          readonly
-        />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -245,3 +131,117 @@ function createDefaultFormData(): OaPlanRespVO {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="780px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
+      <!-- 基础信息 -->
+      <el-row>
+        <el-col :span="12">
+          <el-form-item label="计划类型" prop="type">
+            <el-select
+              v-model="formData.type"
+              placeholder="请选择计划类型"
+              class="w-full"
+              @change="handlePlanTypeChange"
+            >
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="计划状态" prop="status">
+            <el-select v-model="formData.status" placeholder="请选择计划状态" class="w-full">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="计划标题" prop="title">
+        <el-input
+          v-model="formData.title"
+          placeholder="请输入计划标题"
+          maxlength="50"
+          show-word-limit
+        />
+      </el-form-item>
+      <el-form-item label="计划标签" prop="label">
+        <el-input v-model="formData.label" maxlength="255" placeholder="例如：重点、销售" />
+      </el-form-item>
+      <!-- 计划周期 -->
+      <el-row>
+        <el-col :span="12">
+          <el-form-item label="开始时间" prop="startTime">
+            <el-date-picker
+              v-model="formData.startTime"
+              placeholder="请选择开始时间"
+              type="datetime"
+              value-format="x"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="结束时间" prop="endTime">
+            <el-date-picker
+              v-model="formData.endTime"
+              placeholder="请选择结束时间"
+              type="datetime"
+              value-format="x"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 计划内容 -->
+      <el-form-item label="计划内容" prop="content">
+        <el-input
+          v-model="formData.content"
+          placeholder="请输入计划内容"
+          type="textarea"
+          :rows="5"
+        />
+      </el-form-item>
+      <el-form-item label="计划总结" prop="summary">
+        <el-input
+          v-model="formData.summary"
+          placeholder="请输入计划总结"
+          type="textarea"
+          :rows="3"
+        />
+      </el-form-item>
+      <el-form-item v-if="formType === 'update'" label="计划点评">
+        <el-input
+          :model-value="formData.comment || '暂无点评'"
+          type="textarea"
+          :rows="3"
+          readonly
+        />
+      </el-form-item>
+      <el-form-item label="附件" prop="fileUrls">
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

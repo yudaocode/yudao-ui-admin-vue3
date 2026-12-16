@@ -1,3 +1,84 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { OaAnnouncementDetail } from './components'
+import OaAnnouncementForm from './OaAnnouncementForm.vue'
+
+defineOptions({ name: 'OaAnnouncementList' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<OaAnnouncementRespVO[]>([])
+const total = ref(0)
+const formRef = ref<InstanceType<typeof OaAnnouncementForm>>()
+const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  priority: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 查询公告列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPublishedAnnouncementPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 打开公告详情 */
+function openDetail(announcement: OaAnnouncementRespVO) {
+  if (!announcement.id) return
+  detailRef.value?.open(announcement.id, false)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id?: number) {
+  if (!id) return
+  try {
+    await message.delConfirm()
+    // 删除本人发布的公告
+    await deleteAnnouncement(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -159,85 +240,3 @@
   <!-- 公告详情 -->
   <OaAnnouncementDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
-import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { OaAnnouncementDetail } from './components'
-import OaAnnouncementForm from './OaAnnouncementForm.vue'
-
-defineOptions({ name: 'OaAnnouncementList' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const loading = ref(true)
-const list = ref<OaAnnouncementRespVO[]>([])
-const total = ref(0)
-const formRef = ref<InstanceType<typeof OaAnnouncementForm>>()
-const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  priority: undefined,
-  createTime: []
-})
-const queryFormRef = ref()
-
-/** 查询公告列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPublishedAnnouncementPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 打开公告详情 */
-function openDetail(announcement: OaAnnouncementRespVO) {
-  if (!announcement.id) return
-  detailRef.value?.open(announcement.id, false)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) return
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 删除本人发布的公告
-    await deleteAnnouncement(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

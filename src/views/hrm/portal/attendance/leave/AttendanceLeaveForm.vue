@@ -1,79 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="请假申请" width="600px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="请假类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择请假类型" clearable class="!w-100%">
-          <el-option
-            v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="开始时间" prop="startTime">
-        <el-date-picker
-          v-model="formData.startTime"
-          type="datetime"
-          value-format="x"
-          placeholder="请选择开始时间"
-          class="!w-100%"
-        />
-      </el-form-item>
-      <el-form-item label="结束时间" prop="endTime">
-        <el-date-picker
-          v-model="formData.endTime"
-          type="datetime"
-          value-format="x"
-          placeholder="请选择结束时间"
-          class="!w-100%"
-        />
-      </el-form-item>
-      <el-form-item label="请假天数" prop="day">
-        <el-input-number
-          v-model="formData.day"
-          :min="0.01"
-          :precision="2"
-          :step="0.5"
-          controls-position="right"
-          placeholder="请输入请假天数"
-          class="!w-100%"
-        />
-      </el-form-item>
-      <el-form-item label="请假事由" prop="reason">
-        <el-input
-          v-model="formData.reason"
-          type="textarea"
-          :rows="3"
-          :maxlength="300"
-          show-word-limit
-          placeholder="请输入请假事由"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          type="textarea"
-          :rows="2"
-          :maxlength="500"
-          show-word-limit
-          placeholder="请输入备注"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
@@ -165,3 +89,79 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="请假申请" width="600px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
+      <el-form-item label="请假类型" prop="type">
+        <el-select v-model="formData.type" placeholder="请选择请假类型" clearable class="!w-100%">
+          <el-option
+            v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="开始时间" prop="startTime">
+        <el-date-picker
+          v-model="formData.startTime"
+          type="datetime"
+          value-format="x"
+          placeholder="请选择开始时间"
+          class="!w-100%"
+        />
+      </el-form-item>
+      <el-form-item label="结束时间" prop="endTime">
+        <el-date-picker
+          v-model="formData.endTime"
+          type="datetime"
+          value-format="x"
+          placeholder="请选择结束时间"
+          class="!w-100%"
+        />
+      </el-form-item>
+      <el-form-item label="请假天数" prop="day">
+        <el-input-number
+          v-model="formData.day"
+          :min="0.01"
+          :precision="2"
+          :step="0.5"
+          controls-position="right"
+          placeholder="请输入请假天数"
+          class="!w-100%"
+        />
+      </el-form-item>
+      <el-form-item label="请假事由" prop="reason">
+        <el-input
+          v-model="formData.reason"
+          type="textarea"
+          :rows="3"
+          :maxlength="300"
+          show-word-limit
+          placeholder="请输入请假事由"
+        />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          type="textarea"
+          :rows="2"
+          :maxlength="500"
+          show-word-limit
+          placeholder="请输入备注"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

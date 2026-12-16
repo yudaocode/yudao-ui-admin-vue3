@@ -1,54 +1,3 @@
-<template>
-  <div class="mb-12px mt-24px text-15px text-[var(--el-text-color-primary)] font-600">
-    我的请假申请
-  </div>
-  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
-    <el-table-column label="请假类型" align="center" width="110">
-      <template #default="scope">
-        <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
-      </template>
-    </el-table-column>
-    <el-table-column label="开始时间" align="center" width="170">
-      <template #default="scope">{{ formatDateTime(scope.row.startTime) }}</template>
-    </el-table-column>
-    <el-table-column label="结束时间" align="center" width="170">
-      <template #default="scope">{{ formatDateTime(scope.row.endTime) }}</template>
-    </el-table-column>
-    <el-table-column label="请假天数" align="center" prop="day" width="100">
-      <template #default="scope">{{ scope.row.day }} 天</template>
-    </el-table-column>
-    <el-table-column label="请假事由" align="center" prop="reason" min-width="160" />
-    <el-table-column label="审批状态" align="center" width="110">
-      <template #default="scope">
-        <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.approvalStatus" />
-      </template>
-    </el-table-column>
-    <el-table-column label="操作" align="center" width="150" fixed="right">
-      <template #default="scope">
-        <el-button
-          v-if="scope.row.processInstanceId"
-          link
-          type="primary"
-          @click="openProcessDetail(scope.row.processInstanceId)"
-        >
-          审批进度
-        </el-button>
-        <el-button
-          v-if="scope.row.approvalStatus === BpmProcessInstanceStatus.RUNNING"
-          v-hasPermi="['hrm:portal:attendance:leave']"
-          link
-          type="danger"
-          @click="handleCancel(scope.row.id)"
-        >
-          取消
-        </el-button>
-      </template>
-    </el-table-column>
-  </el-table>
-
-  <AttendanceLeaveForm ref="formRef" @success="getList" />
-</template>
-
 <script lang="ts" setup>
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -115,5 +64,56 @@ function openProcessDetail(processInstanceId?: string) {
   })
 }
 
-defineExpose({ refresh: getList, openCreate }) // 提供刷新列表和新建请假方法
+defineExpose({ refresh: getList, openCreate })
 </script>
+
+<template>
+  <div class="mb-12px mt-24px text-15px text-[var(--el-text-color-primary)] font-600">
+    我的请假申请
+  </div>
+  <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" stripe>
+    <el-table-column label="请假类型" align="center" width="110">
+      <template #default="scope">
+        <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE" :value="scope.row.type" />
+      </template>
+    </el-table-column>
+    <el-table-column label="开始时间" align="center" width="170">
+      <template #default="scope">{{ formatDateTime(scope.row.startTime) }}</template>
+    </el-table-column>
+    <el-table-column label="结束时间" align="center" width="170">
+      <template #default="scope">{{ formatDateTime(scope.row.endTime) }}</template>
+    </el-table-column>
+    <el-table-column label="请假天数" align="center" prop="day" width="100">
+      <template #default="scope">{{ scope.row.day }} 天</template>
+    </el-table-column>
+    <el-table-column label="请假事由" align="center" prop="reason" min-width="160" />
+    <el-table-column label="审批状态" align="center" width="110">
+      <template #default="scope">
+        <dict-tag :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="scope.row.approvalStatus" />
+      </template>
+    </el-table-column>
+    <el-table-column label="操作" align="center" width="150" fixed="right">
+      <template #default="scope">
+        <el-button
+          v-if="scope.row.processInstanceId"
+          link
+          type="primary"
+          @click="openProcessDetail(scope.row.processInstanceId)"
+        >
+          审批进度
+        </el-button>
+        <el-button
+          v-if="scope.row.approvalStatus === BpmProcessInstanceStatus.RUNNING"
+          v-hasPermi="['hrm:portal:attendance:leave']"
+          link
+          type="danger"
+          @click="handleCancel(scope.row.id)"
+        >
+          取消
+        </el-button>
+      </template>
+    </el-table-column>
+  </el-table>
+
+  <AttendanceLeaveForm ref="formRef" @success="getList" />
+</template>

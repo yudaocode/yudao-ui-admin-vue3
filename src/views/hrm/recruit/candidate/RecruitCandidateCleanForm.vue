@@ -1,40 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="一键清理候选人" width="560">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-form-item label="候选人状态" prop="statuses">
-        <el-select
-          v-model="formData.statuses"
-          class="!w-1/1"
-          multiple
-          placeholder="请选择候选人状态"
-        >
-          <el-option
-            v-for="dict in cleanStatusOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态持续天数" prop="days">
-        <el-select v-model="formData.days" class="!w-1/1" placeholder="请选择持续天数">
-          <el-option v-for="days in dayOptions" :key="days" :label="`${days} 天`" :value="days" />
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="danger" @click="submitForm">确认清理</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
@@ -127,3 +90,40 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="一键清理候选人" width="560">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-form-item label="候选人状态" prop="statuses">
+        <el-select
+          v-model="formData.statuses"
+          class="!w-1/1"
+          multiple
+          placeholder="请选择候选人状态"
+        >
+          <el-option
+            v-for="dict in cleanStatusOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="状态持续天数" prop="days">
+        <el-select v-model="formData.days" class="!w-1/1" placeholder="请选择持续天数">
+          <el-option v-for="days in dayOptions" :key="days" :label="`${days} 天`" :value="days" />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="danger" @click="submitForm">确认清理</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

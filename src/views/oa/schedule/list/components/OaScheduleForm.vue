@@ -1,95 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="90px"
-    >
-      <!-- 基础信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="日程类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择日程类型" class="w-full">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="优先级" prop="priority">
-            <el-select v-model="formData.priority" placeholder="请选择优先级" class="w-full">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="日程标题" prop="title">
-        <el-input
-          v-model="formData.title"
-          placeholder="请输入日程标题"
-          maxlength="255"
-          show-word-limit
-        />
-      </el-form-item>
-      <!-- 日程时间 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker
-              v-model="formData.startTime"
-              type="datetime"
-              value-format="x"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker
-              v-model="formData.endTime"
-              type="datetime"
-              value-format="x"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 参与和提醒 -->
-      <el-form-item label="参与人">
-        <UserSelectV2 v-model="formData.participantUserIds" multiple placeholder="请选择参与人" />
-      </el-form-item>
-      <el-form-item label="日程提醒" prop="remind">
-        <el-switch v-model="formData.remind" />
-      </el-form-item>
-      <el-form-item label="日程描述">
-        <el-input
-          v-model="formData.description"
-          placeholder="请输入日程描述"
-          type="textarea"
-          :rows="4"
-          maxlength="1000"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { DICT_TYPE, OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -189,3 +97,95 @@ function createDefaultFormData(): OaScheduleRespVO {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="90px"
+    >
+      <!-- 基础信息 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="日程类型" prop="type">
+            <el-select v-model="formData.type" placeholder="请选择日程类型" class="w-full">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="优先级" prop="priority">
+            <el-select v-model="formData.priority" placeholder="请选择优先级" class="w-full">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="日程标题" prop="title">
+        <el-input
+          v-model="formData.title"
+          placeholder="请输入日程标题"
+          maxlength="255"
+          show-word-limit
+        />
+      </el-form-item>
+      <!-- 日程时间 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="开始时间" prop="startTime">
+            <el-date-picker
+              v-model="formData.startTime"
+              type="datetime"
+              value-format="x"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="结束时间" prop="endTime">
+            <el-date-picker
+              v-model="formData.endTime"
+              type="datetime"
+              value-format="x"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 参与和提醒 -->
+      <el-form-item label="参与人">
+        <UserSelectV2 v-model="formData.participantUserIds" multiple placeholder="请选择参与人" />
+      </el-form-item>
+      <el-form-item label="日程提醒" prop="remind">
+        <el-switch v-model="formData.remind" />
+      </el-form-item>
+      <el-form-item label="日程描述">
+        <el-input
+          v-model="formData.description"
+          placeholder="请输入日程描述"
+          type="textarea"
+          :rows="4"
+          maxlength="1000"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

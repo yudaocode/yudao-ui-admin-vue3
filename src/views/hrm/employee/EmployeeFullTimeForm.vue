@@ -1,3 +1,80 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+import dayjs from 'dayjs'
+import type { HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { convertEmployeeToFullTime } from '@/api/hrm/employee'
+import {
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+  HrmEmployeeChangeReason,
+  HrmEmployeeChangeReasonOptions
+} from '@/utils/constants'
+import { DeptSelect } from '@/views/system/dept/components'
+import { HrmEmployeeSelect } from './components'
+
+defineOptions({ name: 'HrmEmployeeFullTimeForm' })
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<HrmEmployeeConvertToFullTimeReqVO>({})
+const formRules: FormRules = {
+  reason: [{ required: true, message: '请选择异动原因', trigger: 'change' }],
+  probation: [{ required: true, message: '请设置试用期', trigger: 'change' }],
+  effectTime: [{ required: true, message: '请选择生效日期', trigger: 'change' }]
+}
+const formRef = ref<FormInstance>()
+const employee = ref<HrmEmployeeRespVO>()
+const changeReasonOptions = HrmEmployeeChangeReasonOptions
+
+/** 打开弹窗 */
+function open(row: HrmEmployeeRespVO) {
+  dialogVisible.value = true
+  employee.value = row
+  resetForm(row)
+}
+
+const emit = defineEmits(['success'])
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value || !(await formRef.value.validate())) {
+    return
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    await convertEmployeeToFullTime(formData.value)
+    message.success('转为全职办理成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm(row: HrmEmployeeRespVO) {
+  formData.value = {
+    employeeId: row.id,
+    reason: HrmEmployeeChangeReason.ORGANIZATION_ADJUSTMENT,
+    probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+    newDeptId: row.deptId,
+    newPostName: row.postName,
+    newPostLevel: row.postLevel,
+    newWorkAddress: row.workAddress,
+    newLeaderEmployeeId: row.leaderEmployeeId,
+    effectTime: dayjs().startOf('day').valueOf()
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" title="转为全职" width="760px">
     <el-descriptions :column="2" border class="mb-18px">
@@ -99,80 +176,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
-import dayjs from 'dayjs'
-import type { HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
-import { convertEmployeeToFullTime } from '@/api/hrm/employee'
-import {
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-  HrmEmployeeChangeReason,
-  HrmEmployeeChangeReasonOptions
-} from '@/utils/constants'
-import { DeptSelect } from '@/views/system/dept/components'
-import { HrmEmployeeSelect } from './components'
-
-defineOptions({ name: 'HrmEmployeeFullTimeForm' })
-
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const formLoading = ref(false)
-const formData = ref<HrmEmployeeConvertToFullTimeReqVO>({})
-const formRules: FormRules = {
-  reason: [{ required: true, message: '请选择异动原因', trigger: 'change' }],
-  probation: [{ required: true, message: '请设置试用期', trigger: 'change' }],
-  effectTime: [{ required: true, message: '请选择生效日期', trigger: 'change' }]
-}
-const formRef = ref<FormInstance>()
-const employee = ref<HrmEmployeeRespVO>()
-const changeReasonOptions = HrmEmployeeChangeReasonOptions
-
-/** 打开弹窗 */
-function open(row: HrmEmployeeRespVO) {
-  dialogVisible.value = true
-  employee.value = row
-  resetForm(row)
-}
-
-const emit = defineEmits(['success'])
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value || !(await formRef.value.validate())) {
-    return
-  }
-  // 提交请求
-  formLoading.value = true
-  try {
-    await convertEmployeeToFullTime(formData.value)
-    message.success('转为全职办理成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm(row: HrmEmployeeRespVO) {
-  formData.value = {
-    employeeId: row.id,
-    reason: HrmEmployeeChangeReason.ORGANIZATION_ADJUSTMENT,
-    probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-    newDeptId: row.deptId,
-    newPostName: row.postName,
-    newPostLevel: row.postLevel,
-    newWorkAddress: row.workAddress,
-    newLeaderEmployeeId: row.leaderEmployeeId,
-    effectTime: dayjs().startOf('day').valueOf()
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

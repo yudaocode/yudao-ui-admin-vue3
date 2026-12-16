@@ -1,3 +1,51 @@
+<script lang="ts" setup>
+import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@/utils/constants'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import { deleteSalaryTaxRule, getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
+import SalaryTaxRuleForm from './SalaryTaxRuleForm.vue'
+
+defineOptions({ name: 'HrmSalaryTaxRule' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const loading = ref(false) // 列表加载中
+const list = ref<HrmSalaryTaxRuleRespVO[]>([]) // 计税规则列表
+const formRef = ref<InstanceType<typeof SalaryTaxRuleForm>>() // 计税规则表单
+
+/** 查询计税规则列表 */
+async function getList() {
+  loading.value = true
+  try {
+    list.value = await getSalaryTaxRuleList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开计税规则表单 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除计税规则 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSalaryTaxRule(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
@@ -87,52 +135,3 @@
   <!-- 计税规则表单 -->
   <SalaryTaxRuleForm ref="formRef" @success="getList" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@/utils/constants'
-import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
-import { deleteSalaryTaxRule, getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
-import SalaryTaxRuleForm from './SalaryTaxRuleForm.vue'
-
-defineOptions({ name: 'HrmSalaryTaxRule' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 列表加载中
-const list = ref<HrmSalaryTaxRuleRespVO[]>([]) // 计税规则列表
-const formRef = ref<InstanceType<typeof SalaryTaxRuleForm>>() // 计税规则表单
-
-/** 查询计税规则列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await getSalaryTaxRuleList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开计税规则表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除计税规则 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteSalaryTaxRule(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

@@ -1,25 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="fileName" width="900px">
-    <!-- 获得后端授权地址后预览，关闭弹窗时卸载媒体内容 -->
-    <div v-loading="loading" class="min-h-360px">
-      <FilePreview
-        v-if="dialogVisible && fileUrl"
-        :url="fileUrl"
-        :file-name="fileName"
-        :file-type="fileType"
-        :downloadable="true"
-        :download-handler="handleDownload"
-      />
-    </div>
-    <template #footer>
-      <el-button :disabled="loading || !fileUrl" type="primary" @click="handleDownload">
-        下 载
-      </el-button>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { FilePreview } from '@/components/file-preview'
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
@@ -81,3 +59,25 @@ async function handleDownload() {
 /** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="fileName" width="900px">
+    <!-- 获得后端授权地址后预览，关闭弹窗时卸载媒体内容 -->
+    <div v-loading="loading" class="min-h-360px">
+      <FilePreview
+        v-if="dialogVisible && fileUrl"
+        :url="fileUrl"
+        :file-name="fileName"
+        :file-type="fileType"
+        :downloadable="true"
+        :download-handler="handleDownload"
+      />
+    </div>
+    <template #footer>
+      <el-button :disabled="loading || !fileUrl" type="primary" @click="handleDownload">
+        下 载
+      </el-button>
+      <el-button @click="dialogVisible = false">关 闭</el-button>
+    </template>
+  </Dialog>
+</template>

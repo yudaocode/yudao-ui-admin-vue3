@@ -1,3 +1,100 @@
+<script setup lang="ts">
+import type { FormRules } from 'element-plus'
+import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaSealRespVO } from '@/api/oa/seal'
+import { createSeal, getSeal, updateSeal } from '@/api/oa/seal'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
+
+defineOptions({ name: 'OaSealForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaSealRespVO>({ picUrl: '' })
+const formRules = reactive<FormRules>({
+  deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
+  name: [{ required: true, message: '印章名称不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '印章类型不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
+  keeperUserId: [{ required: true, message: '保管人不能为空', trigger: 'change' }],
+  keeperDeptId: [{ required: true, message: '保管部门不能为空', trigger: 'change' }],
+  sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getSeal(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+const emit = defineEmits(['success'])
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createSeal(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateSeal(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    deptId: undefined,
+    no: '',
+    name: '',
+    type: undefined,
+    category: undefined,
+    status: OaSealStatus.AVAILABLE,
+    keeperUserId: undefined,
+    keeperDeptId: undefined,
+    purchaseTime: undefined,
+    enableTime: undefined,
+    disableTime: undefined,
+    picUrl: '',
+    sort: 0,
+    remark: ''
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
     <el-form
@@ -153,100 +250,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { FormRules } from 'element-plus'
-import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaSealRespVO } from '@/api/oa/seal'
-import { createSeal, getSeal, updateSeal } from '@/api/oa/seal'
-import { UserSelectV2 } from '@/views/system/user/components'
-import { DeptSelect } from '@/views/system/dept/components'
-
-defineOptions({ name: 'OaSealForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaSealRespVO>({ picUrl: '' })
-const formRules = reactive<FormRules>({
-  deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
-  name: [{ required: true, message: '印章名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '印章类型不能为空', trigger: 'blur' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
-  keeperUserId: [{ required: true, message: '保管人不能为空', trigger: 'change' }],
-  keeperDeptId: [{ required: true, message: '保管部门不能为空', trigger: 'change' }],
-  sort: [{ required: true, message: '显示顺序不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getSeal(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-const emit = defineEmits(['success'])
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createSeal(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateSeal(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    id: undefined,
-    deptId: undefined,
-    no: '',
-    name: '',
-    type: undefined,
-    category: undefined,
-    status: OaSealStatus.AVAILABLE,
-    keeperUserId: undefined,
-    keeperDeptId: undefined,
-    purchaseTime: undefined,
-    enableTime: undefined,
-    disableTime: undefined,
-    picUrl: '',
-    sort: 0,
-    remark: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

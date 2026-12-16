@@ -1,48 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="编辑工资卡" width="640">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="92px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="银行卡号" prop="bankCardNumber">
-            <el-input v-model="formData.bankCardNumber" placeholder="请输入银行卡号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="开户地区" prop="bankAreaId">
-            <AreaCascader
-              v-model="formData.bankAreaId"
-              class="!w-1/1"
-              placeholder="请选择开户地区"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="银行名称" prop="bankName">
-            <el-input v-model="formData.bankName" placeholder="请输入银行名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="开户支行" prop="bankBranchName">
-            <el-input v-model="formData.bankBranchName" placeholder="请输入开户支行" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
@@ -118,3 +73,48 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="编辑工资卡" width="640">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="92px"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="银行卡号" prop="bankCardNumber">
+            <el-input v-model="formData.bankCardNumber" placeholder="请输入银行卡号" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="开户地区" prop="bankAreaId">
+            <AreaCascader
+              v-model="formData.bankAreaId"
+              class="!w-1/1"
+              placeholder="请选择开户地区"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="银行名称" prop="bankName">
+            <el-input v-model="formData.bankName" placeholder="请输入银行名称" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="开户支行" prop="bankBranchName">
+            <el-input v-model="formData.bankBranchName" placeholder="请输入开户支行" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

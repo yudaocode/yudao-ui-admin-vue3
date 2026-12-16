@@ -1,3 +1,140 @@
+<script setup lang="ts">
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import { createSend, getSend, updateSend } from '@/api/oa/officialdoc/send'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import { getTemplate } from '@/api/oa/officialdoc/template'
+import { formatDateTime } from '@/utils/date'
+import { OaOfficialDocTemplateSelect } from '../template/components'
+import { useUserStore } from '@/store/modules/user'
+import { OaOfficialDocPreview } from '../components'
+import { DeptSelect } from '@/views/system/dept/components'
+import type { FormRules } from 'element-plus'
+
+defineOptions({ name: 'OaOfficialDocSendForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const userStore = useUserStore()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaOfficialDocSendRespVO>({
+  year: new Date().getFullYear(),
+  sequence: undefined,
+  secrecyLevel: 0,
+  urgencyLevel: 0,
+  disclosureType: 0,
+  issueTime: formatDateTime(new Date()),
+  sendDeptId: userStore.getUser.deptId,
+  mainDeptIds: [],
+  copyDeptIds: [],
+  fileUrls: [],
+  content: '',
+  formalFileUrl: ''
+})
+const formRules = reactive<FormRules>({
+  templateId: [{ required: true, message: '套红模板不能为空', trigger: 'change' }],
+  title: [{ required: true, message: '公文标题不能为空', trigger: 'blur' }],
+  secrecyLevel: [{ required: true, message: '密级不能为空', trigger: 'change' }],
+  urgencyLevel: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
+  disclosureType: [{ required: true, message: '公开类别不能为空', trigger: 'change' }],
+  issueTime: [{ required: true, message: '发文日期不能为空', trigger: 'change' }],
+  sendDeptId: [{ required: true, message: '发文部门不能为空', trigger: 'change' }],
+  mainDeptIds: [{ required: true, message: '主送部门不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详情，用于文号和预览
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  formLoading.value = true
+  try {
+    // 修改时，设置数据
+    if (id) {
+      formData.value = await getSend(id)
+      if (formData.value.templateId) {
+        selectedTemplate.value = await getTemplate(formData.value.templateId)
+      }
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const emit = defineEmits(['success'])
+/** 保存草稿，提交审批由列表单独操作 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    // 1. 保存表单
+    if (formType.value === 'create') {
+      formData.value.id = await createSend(formData.value)
+      formType.value = 'update'
+    } else {
+      await updateSend(formData.value)
+    }
+    message.success('保存成功')
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  selectedTemplate.value = undefined
+  formData.value = {
+    year: new Date().getFullYear(),
+    sequence: undefined,
+    secrecyLevel: 0,
+    urgencyLevel: 0,
+    disclosureType: 0,
+    issueTime: formatDateTime(new Date()),
+    sendDeptId: userStore.getUser.deptId,
+    mainDeptIds: [],
+    copyDeptIds: [],
+    fileUrls: [],
+    content: '',
+    formalFileUrl: ''
+  }
+  formRef.value?.resetFields()
+}
+
+/** 切换套红模板 */
+async function handleTemplateChange() {
+  const templateId = formData.value.templateId
+  selectedTemplate.value = undefined
+  formData.value.noPrefix = undefined
+  if (!templateId) return
+  formLoading.value = true
+  try {
+    const template = await getTemplate(templateId)
+    selectedTemplate.value = template
+    formData.value.noPrefix = template.noPrefix
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="90%">
     <div class="grid grid-cols-1 gap-20px xl:grid-cols-2">
@@ -151,139 +288,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
-import { createSend, getSend, updateSend } from '@/api/oa/officialdoc/send'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
-import { getTemplate } from '@/api/oa/officialdoc/template'
-import { formatDateTime } from '@/utils/date'
-import { OaOfficialDocTemplateSelect } from '../template/components'
-import { useUserStore } from '@/store/modules/user'
-import { OaOfficialDocPreview } from '../components'
-import { DeptSelect } from '@/views/system/dept/components'
-import type { FormRules } from 'element-plus'
-
-defineOptions({ name: 'OaOfficialDocSendForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const userStore = useUserStore()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaOfficialDocSendRespVO>({
-  year: new Date().getFullYear(),
-  sequence: undefined,
-  secrecyLevel: 0,
-  urgencyLevel: 0,
-  disclosureType: 0,
-  issueTime: formatDateTime(new Date()),
-  sendDeptId: userStore.getUser.deptId,
-  mainDeptIds: [],
-  copyDeptIds: [],
-  fileUrls: [],
-  content: '',
-  formalFileUrl: ''
-})
-const formRules = reactive<FormRules>({
-  templateId: [{ required: true, message: '套红模板不能为空', trigger: 'change' }],
-  title: [{ required: true, message: '公文标题不能为空', trigger: 'blur' }],
-  secrecyLevel: [{ required: true, message: '密级不能为空', trigger: 'change' }],
-  urgencyLevel: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
-  disclosureType: [{ required: true, message: '公开类别不能为空', trigger: 'change' }],
-  issueTime: [{ required: true, message: '发文日期不能为空', trigger: 'change' }],
-  sendDeptId: [{ required: true, message: '发文部门不能为空', trigger: 'change' }],
-  mainDeptIds: [{ required: true, message: '主送部门不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详情，用于文号和预览
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formLoading.value = true
-  try {
-    // 修改时，设置数据
-    if (id) {
-      formData.value = await getSend(id)
-      if (formData.value.templateId) {
-        selectedTemplate.value = await getTemplate(formData.value.templateId)
-      }
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const emit = defineEmits(['success'])
-/** 保存草稿，提交审批由列表单独操作 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    // 1. 保存表单
-    if (formType.value === 'create') {
-      formData.value.id = await createSend(formData.value)
-      formType.value = 'update'
-    } else {
-      await updateSend(formData.value)
-    }
-    message.success('保存成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  selectedTemplate.value = undefined
-  formData.value = {
-    year: new Date().getFullYear(),
-    sequence: undefined,
-    secrecyLevel: 0,
-    urgencyLevel: 0,
-    disclosureType: 0,
-    issueTime: formatDateTime(new Date()),
-    sendDeptId: userStore.getUser.deptId,
-    mainDeptIds: [],
-    copyDeptIds: [],
-    fileUrls: [],
-    content: '',
-    formalFileUrl: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 切换套红模板 */
-async function handleTemplateChange() {
-  const templateId = formData.value.templateId
-  selectedTemplate.value = undefined
-  formData.value.noPrefix = undefined
-  if (!templateId) return
-  formLoading.value = true
-  try {
-    const template = await getTemplate(templateId)
-    selectedTemplate.value = template
-    formData.value.noPrefix = template.noPrefix
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

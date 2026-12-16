@@ -1,24 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="设置参保方案" width="520">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="92px"
-    >
-      <el-form-item label="员工数量"> {{ employeeIds.length }} 人 </el-form-item>
-      <el-form-item label="社保方案" prop="schemeId">
-        <InsuranceSchemeSelect v-model="formData.schemeId" placeholder="请选择社保方案" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { updateEmployeeScheme } from '@/api/hrm/insurance/employee-info'
@@ -77,3 +56,24 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="设置参保方案" width="520">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="92px"
+    >
+      <el-form-item label="员工数量"> {{ employeeIds.length }} 人 </el-form-item>
+      <el-form-item label="社保方案" prop="schemeId">
+        <InsuranceSchemeSelect v-model="formData.schemeId" placeholder="请选择社保方案" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

@@ -1,80 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="编辑社保资料" width="720">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="126px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="社保方案" prop="schemeId">
-            <InsuranceSchemeSelect
-              v-model="formData.schemeId"
-              :clearable="false"
-              placeholder="请选择方案"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="起缴月份" prop="socialSecurityStartMonth">
-            <el-date-picker
-              v-model="formData.socialSecurityStartMonth"
-              class="!w-1/1"
-              disabled
-              type="month"
-              value-format="x"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="本地首次缴纳社保" prop="firstSocialSecurity">
-            <el-select v-model="formData.firstSocialSecurity" class="!w-1/1">
-              <el-option
-                v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
-                :key="String(dict.value)"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="本地首次缴纳公积金" prop="firstAccumulationFund">
-            <el-select v-model="formData.firstAccumulationFund" class="!w-1/1">
-              <el-option
-                v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
-                :key="String(dict.value)"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="个人社保号" prop="socialSecurityNumber">
-            <el-input v-model="formData.socialSecurityNumber" placeholder="请输入个人社保号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="个人公积金号" prop="accumulationFundNumber">
-            <el-input v-model="formData.accumulationFundNumber" placeholder="请输入个人公积金号" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
@@ -167,3 +90,80 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="编辑社保资料" width="720">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="126px"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="社保方案" prop="schemeId">
+            <InsuranceSchemeSelect
+              v-model="formData.schemeId"
+              :clearable="false"
+              placeholder="请选择方案"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="起缴月份" prop="socialSecurityStartMonth">
+            <el-date-picker
+              v-model="formData.socialSecurityStartMonth"
+              class="!w-1/1"
+              disabled
+              type="month"
+              value-format="x"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="本地首次缴纳社保" prop="firstSocialSecurity">
+            <el-select v-model="formData.firstSocialSecurity" class="!w-1/1">
+              <el-option
+                v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
+                :key="String(dict.value)"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="本地首次缴纳公积金" prop="firstAccumulationFund">
+            <el-select v-model="formData.firstAccumulationFund" class="!w-1/1">
+              <el-option
+                v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
+                :key="String(dict.value)"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="个人社保号" prop="socialSecurityNumber">
+            <el-input v-model="formData.socialSecurityNumber" placeholder="请输入个人社保号" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="个人公积金号" prop="accumulationFundNumber">
+            <el-input v-model="formData.accumulationFundNumber" placeholder="请输入个人公积金号" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

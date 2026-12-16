@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+import { DICT_TYPE, HrmPerformanceStageType } from '@/utils/constants'
+import { getFileNameFromUrl } from '@/utils/file'
+import { openSafeUrl } from '@/utils/url'
+import type {
+  HrmPortalPerformanceAssessmentRespVO,
+  HrmPerformanceProcessRecordRespVO,
+  HrmPerformanceAssessmentRespVO
+} from '@/api/hrm/portal/performance/assessment'
+import {
+  getPerformanceAssessment,
+  getPerformanceAssessmentProcessRecordList
+} from '@/api/hrm/portal/performance/assessment'
+import { PerformanceProcessRecordTimeline } from '@/views/hrm/performance/assessment/components'
+import {
+  formatHrmDate,
+  formatHrmDateTime,
+  formatHrmScore,
+  isCompletionRateQuota
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
+
+const message = useMessage()
+const drawerVisible = ref(false)
+const loading = ref(false)
+const activeTab = ref('detail')
+const assessment = ref<HrmPerformanceAssessmentRespVO>()
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([])
+
+/** 打开绩效考核详情 */
+async function open(
+  row: HrmPortalPerformanceAssessmentRespVO | HrmPerformanceAssessmentRespVO,
+  taskType?: number
+) {
+  if (!row.id) {
+    return
+  }
+  let stageId: number | undefined
+  if (taskType !== undefined) {
+    const task = row as HrmPerformanceAssessmentRespVO
+    stageId =
+      taskType === HrmPerformanceStageType.OTHER_SCORE
+        ? task.currentReviewStage?.id
+        : task.currentStage?.id
+    if (!stageId) {
+      message.error('绩效任务阶段不存在')
+      return
+    }
+  }
+  drawerVisible.value = true
+  activeTab.value = 'detail'
+  loading.value = true
+  try {
+    const [assessmentData, records] = await Promise.all([
+      getPerformanceAssessment(row.id, stageId),
+      getPerformanceAssessmentProcessRecordList(row.id, stageId)
+    ])
+    assessment.value = assessmentData
+    recordList.value = records
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情抽屉 */
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" title="绩效详情" size="760px">
     <div v-loading="loading">
@@ -152,72 +221,3 @@
     </div>
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, HrmPerformanceStageType } from '@/utils/constants'
-import { getFileNameFromUrl } from '@/utils/file'
-import { openSafeUrl } from '@/utils/url'
-import type {
-  HrmPortalPerformanceAssessmentRespVO,
-  HrmPerformanceProcessRecordRespVO,
-  HrmPerformanceAssessmentRespVO
-} from '@/api/hrm/portal/performance/assessment'
-import {
-  getPerformanceAssessment,
-  getPerformanceAssessmentProcessRecordList
-} from '@/api/hrm/portal/performance/assessment'
-import { PerformanceProcessRecordTimeline } from '@/views/hrm/performance/assessment/components'
-import {
-  formatHrmDate,
-  formatHrmDateTime,
-  formatHrmScore,
-  isCompletionRateQuota
-} from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
-
-const message = useMessage()
-const drawerVisible = ref(false)
-const loading = ref(false)
-const activeTab = ref('detail')
-const assessment = ref<HrmPerformanceAssessmentRespVO>()
-const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([])
-
-/** 打开绩效考核详情 */
-async function open(
-  row: HrmPortalPerformanceAssessmentRespVO | HrmPerformanceAssessmentRespVO,
-  taskType?: number
-) {
-  if (!row.id) {
-    return
-  }
-  let stageId: number | undefined
-  if (taskType !== undefined) {
-    const task = row as HrmPerformanceAssessmentRespVO
-    stageId =
-      taskType === HrmPerformanceStageType.OTHER_SCORE
-        ? task.currentReviewStage?.id
-        : task.currentStage?.id
-    if (!stageId) {
-      message.error('绩效任务阶段不存在')
-      return
-    }
-  }
-  drawerVisible.value = true
-  activeTab.value = 'detail'
-  loading.value = true
-  try {
-    const [assessmentData, records] = await Promise.all([
-      getPerformanceAssessment(row.id, stageId),
-      getPerformanceAssessmentProcessRecordList(row.id, stageId)
-    ])
-    assessment.value = assessmentData
-    recordList.value = records
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 供父组件打开详情抽屉 */
-defineExpose({ open })
-</script>

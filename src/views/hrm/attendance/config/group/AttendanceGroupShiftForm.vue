@@ -1,94 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top">
-      <el-form-item label="工作日" prop="weeks">
-        <el-checkbox-group v-model="formData.weeks">
-          <el-checkbox v-for="item in HRM_WEEK_OPTIONS" :key="item.value" :value="item.value">
-            {{ item.label }}
-          </el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-      <el-alert
-        class="mb-16px"
-        :closable="false"
-        type="info"
-        show-icon
-        title="打卡窗口需覆盖对应的上下班时间；结束时间早于开始时间时按次日计算，例如 18:00 至次日 04:59。"
-      />
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="上班时间" prop="startTime">
-            <el-time-picker
-              v-model="formData.startTime"
-              class="!w-1/1"
-              format="HH:mm"
-              value-format="HH:mm"
-              placeholder="请选择上班时间"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="下班时间" prop="endTime">
-            <el-time-picker
-              v-model="formData.endTime"
-              class="!w-1/1"
-              format="HH:mm"
-              value-format="HH:mm"
-              placeholder="请选择下班时间"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="上班打卡时间段" prop="clockInTimeRange">
-        <el-time-picker
-          v-model="clockInTimeRange"
-          is-range
-          class="!w-1/1"
-          format="HH:mm"
-          value-format="HH:mm"
-          range-separator="至"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-        />
-      </el-form-item>
-      <el-form-item label="下班打卡时间段" prop="clockOutTimeRange">
-        <el-time-picker
-          v-model="clockOutTimeRange"
-          is-range
-          class="!w-1/1"
-          format="HH:mm"
-          value-format="HH:mm"
-          range-separator="至"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-        />
-      </el-form-item>
-      <el-form-item label="休息时间" prop="restTimeRange">
-        <div class="flex w-1/1 items-center gap-16px">
-          <el-time-picker
-            v-model="restTimeRange"
-            is-range
-            class="!flex-1"
-            format="HH:mm"
-            value-format="HH:mm"
-            range-separator="至"
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-          />
-          <el-checkbox v-model="formData.excludeRestTime">不计入工作时长</el-checkbox>
-        </div>
-      </el-form-item>
-      <el-form-item label="合计工作时长">
-        <span>{{ formatHrmAttendanceShiftDuration(formData) }}</span>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceShift } from '@/api/hrm/attendance/group'
@@ -216,3 +125,94 @@ function createDefaultShift(): HrmAttendanceShift {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-position="top">
+      <el-form-item label="工作日" prop="weeks">
+        <el-checkbox-group v-model="formData.weeks">
+          <el-checkbox v-for="item in HRM_WEEK_OPTIONS" :key="item.value" :value="item.value">
+            {{ item.label }}
+          </el-checkbox>
+        </el-checkbox-group>
+      </el-form-item>
+      <el-alert
+        class="mb-16px"
+        :closable="false"
+        type="info"
+        show-icon
+        title="打卡窗口需覆盖对应的上下班时间；结束时间早于开始时间时按次日计算，例如 18:00 至次日 04:59。"
+      />
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="上班时间" prop="startTime">
+            <el-time-picker
+              v-model="formData.startTime"
+              class="!w-1/1"
+              format="HH:mm"
+              value-format="HH:mm"
+              placeholder="请选择上班时间"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="下班时间" prop="endTime">
+            <el-time-picker
+              v-model="formData.endTime"
+              class="!w-1/1"
+              format="HH:mm"
+              value-format="HH:mm"
+              placeholder="请选择下班时间"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="上班打卡时间段" prop="clockInTimeRange">
+        <el-time-picker
+          v-model="clockInTimeRange"
+          is-range
+          class="!w-1/1"
+          format="HH:mm"
+          value-format="HH:mm"
+          range-separator="至"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+        />
+      </el-form-item>
+      <el-form-item label="下班打卡时间段" prop="clockOutTimeRange">
+        <el-time-picker
+          v-model="clockOutTimeRange"
+          is-range
+          class="!w-1/1"
+          format="HH:mm"
+          value-format="HH:mm"
+          range-separator="至"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+        />
+      </el-form-item>
+      <el-form-item label="休息时间" prop="restTimeRange">
+        <div class="flex w-1/1 items-center gap-16px">
+          <el-time-picker
+            v-model="restTimeRange"
+            is-range
+            class="!flex-1"
+            format="HH:mm"
+            value-format="HH:mm"
+            range-separator="至"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+          />
+          <el-checkbox v-model="formData.excludeRestTime">不计入工作时长</el-checkbox>
+        </div>
+      </el-form-item>
+      <el-form-item label="合计工作时长">
+        <span>{{ formatHrmAttendanceShiftDuration(formData) }}</span>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

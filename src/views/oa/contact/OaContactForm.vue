@@ -1,90 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="90px"
-    >
-      <!-- 基础信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="姓名" prop="name">
-            <el-input v-model.trim="formData.name" placeholder="请输入姓名" maxlength="50" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="分类名称">
-            <OaContactCategorySelect v-model="formData.categoryId" class="w-full" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 联系方式 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="性别">
-            <el-radio-group v-model="formData.sex">
-              <el-radio :value="1">男</el-radio>
-              <el-radio :value="2">女</el-radio>
-              <el-radio :value="0">未知</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="手机号码" prop="mobile">
-            <el-input v-model.trim="formData.mobile" placeholder="请输入手机号码" maxlength="20" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model.trim="formData.email" placeholder="请输入邮箱" maxlength="100" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="公司电话">
-            <el-input
-              v-model.trim="formData.companyPhone"
-              placeholder="请输入公司电话"
-              maxlength="30"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 扩展信息 -->
-      <el-form-item label="公司名称">
-        <el-input
-          v-model.trim="formData.companyName"
-          placeholder="请输入公司名称"
-          maxlength="100"
-        />
-      </el-form-item>
-      <el-form-item label="联系地址">
-        <el-input v-model.trim="formData.address" placeholder="请输入联系地址" maxlength="255" />
-      </el-form-item>
-      <el-form-item label="头像">
-        <ImageUpload v-model="formData.avatar" />
-      </el-form-item>
-      <el-form-item label="备注">
-        <el-input
-          v-model.trim="formData.remark"
-          placeholder="请输入备注"
-          type="textarea"
-          :rows="3"
-          maxlength="500"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { OaContactCategorySelect } from './components'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -180,3 +93,90 @@ function createDefaultFormData(): OaContactRespVO {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="90px"
+    >
+      <!-- 基础信息 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="姓名" prop="name">
+            <el-input v-model.trim="formData.name" placeholder="请输入姓名" maxlength="50" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="分类名称">
+            <OaContactCategorySelect v-model="formData.categoryId" class="w-full" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 联系方式 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="性别">
+            <el-radio-group v-model="formData.sex">
+              <el-radio :value="1">男</el-radio>
+              <el-radio :value="2">女</el-radio>
+              <el-radio :value="0">未知</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="手机号码" prop="mobile">
+            <el-input v-model.trim="formData.mobile" placeholder="请输入手机号码" maxlength="20" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="邮箱" prop="email">
+            <el-input v-model.trim="formData.email" placeholder="请输入邮箱" maxlength="100" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="公司电话">
+            <el-input
+              v-model.trim="formData.companyPhone"
+              placeholder="请输入公司电话"
+              maxlength="30"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 扩展信息 -->
+      <el-form-item label="公司名称">
+        <el-input
+          v-model.trim="formData.companyName"
+          placeholder="请输入公司名称"
+          maxlength="100"
+        />
+      </el-form-item>
+      <el-form-item label="联系地址">
+        <el-input v-model.trim="formData.address" placeholder="请输入联系地址" maxlength="255" />
+      </el-form-item>
+      <el-form-item label="头像">
+        <ImageUpload v-model="formData.avatar" />
+      </el-form-item>
+      <el-form-item label="备注">
+        <el-input
+          v-model.trim="formData.remark"
+          placeholder="请输入备注"
+          type="textarea"
+          :rows="3"
+          maxlength="500"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

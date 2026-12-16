@@ -1,48 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="'归还确认 - ' + (item.itemName || '')" width="550px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-    >
-      <el-form-item label="物品名称">
-        <el-input :model-value="item.itemName" disabled />
-      </el-form-item>
-      <el-form-item label="实发数量">
-        <el-input-number :model-value="item.issuedQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="已归还数量">
-        <el-input-number :model-value="item.returnedQuantity" disabled class="!w-full" />
-      </el-form-item>
-      <el-form-item label="本次归还" prop="quantity">
-        <el-input-number
-          v-model="formData.quantity"
-          placeholder="请输入归还数量"
-          class="!w-full"
-          :min="1"
-          :precision="0"
-          :max="(item.issuedQuantity || 0) - (item.returnedQuantity || 0)"
-        />
-      </el-form-item>
-      <el-form-item label="归还备注" prop="returnRemark">
-        <el-input
-          v-model="formData.returnRemark"
-          placeholder="请输入归还备注"
-          type="textarea"
-          :rows="3"
-          maxlength="500"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import type { OaSupplyIssueRespVO, OaSupplyReturnReqVO } from '@/api/oa/supply/issue'
 import { returnSupplyApplyItem } from '@/api/oa/supply/issue'
@@ -106,3 +61,48 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="'归还确认 - ' + (item.itemName || '')" width="550px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
+      <el-form-item label="物品名称">
+        <el-input :model-value="item.itemName" disabled />
+      </el-form-item>
+      <el-form-item label="实发数量">
+        <el-input-number :model-value="item.issuedQuantity" disabled class="!w-full" />
+      </el-form-item>
+      <el-form-item label="已归还数量">
+        <el-input-number :model-value="item.returnedQuantity" disabled class="!w-full" />
+      </el-form-item>
+      <el-form-item label="本次归还" prop="quantity">
+        <el-input-number
+          v-model="formData.quantity"
+          placeholder="请输入归还数量"
+          class="!w-full"
+          :min="1"
+          :precision="0"
+          :max="(item.issuedQuantity || 0) - (item.returnedQuantity || 0)"
+        />
+      </el-form-item>
+      <el-form-item label="归还备注" prop="returnRemark">
+        <el-input
+          v-model="formData.returnRemark"
+          placeholder="请输入归还备注"
+          type="textarea"
+          :rows="3"
+          maxlength="500"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

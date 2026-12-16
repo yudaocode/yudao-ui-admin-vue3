@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { getFileNameFromUrl } from '@/utils/file'
+import { dateColumnFormatter } from '@/utils/date'
+import { openSafeUrl } from '@/utils/url'
+import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
+import { deleteEmployeeContract, getEmployeeContractList } from '@/api/hrm/employee/contract'
+import {
+  formatEmployeeContractStatus,
+  formatEmployeeContractType,
+  formatHrmDate
+} from '@/views/hrm/utils'
+import EmployeeContractForm from './EmployeeContractForm.vue'
+
+defineOptions({ name: 'HrmEmployeeContractList' })
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const message = useMessage() // 消息弹窗
+const loading = ref(true) // 列表的加载中
+const list = ref<HrmEmployeeContractRespVO[]>([]) // 列表的数据
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    list.value = await getEmployeeContractList(props.employeeId)
+  } finally {
+    loading.value = false
+  }
+}
+
+const formRef = ref<InstanceType<typeof EmployeeContractForm>>() // 表单 Ref
+
+/** 添加/修改操作 */
+function openForm(row?: HrmEmployeeContractRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteEmployeeContract(id)
+    message.success('删除成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <!-- 操作栏 -->
   <el-row class="mb-12px" justify="end">
@@ -69,64 +129,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <EmployeeContractForm ref="formRef" @success="getList" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { getFileNameFromUrl } from '@/utils/file'
-import { dateColumnFormatter } from '@/utils/date'
-import { openSafeUrl } from '@/utils/url'
-import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
-import { deleteEmployeeContract, getEmployeeContractList } from '@/api/hrm/employee/contract'
-import {
-  formatEmployeeContractStatus,
-  formatEmployeeContractType,
-  formatHrmDate
-} from '@/views/hrm/utils'
-import EmployeeContractForm from './EmployeeContractForm.vue'
-
-defineOptions({ name: 'HrmEmployeeContractList' })
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表的加载中
-const list = ref<HrmEmployeeContractRespVO[]>([]) // 列表的数据
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await getEmployeeContractList(props.employeeId)
-  } finally {
-    loading.value = false
-  }
-}
-
-const formRef = ref<InstanceType<typeof EmployeeContractForm>>() // 表单 Ref
-
-/** 添加/修改操作 */
-function openForm(row?: HrmEmployeeContractRespVO) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteEmployeeContract(id)
-    message.success('删除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

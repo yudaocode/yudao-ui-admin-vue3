@@ -1,32 +1,3 @@
-<template>
-  <div class="mx-auto max-w-1200px">
-    <div v-loading="templateLoading">
-      <PerformanceAssessmentConfigEditor
-        ref="configEditorRef"
-        v-model="assessmentConfig"
-        :disabled="disabled"
-        :show-dimensions="Boolean(model.assessmentTemplateId)"
-        prop-prefix="assessmentConfig."
-        target-value-readonly
-      >
-        <template #after-score-config>
-          <el-form-item label="考核指标模板" prop="assessmentTemplateId">
-            <PerformanceAssessmentTemplateSelect
-              v-model="model.assessmentTemplateId"
-              @change="handleAssessmentTemplateChange"
-            />
-          </el-form-item>
-        </template>
-      </PerformanceAssessmentConfigEditor>
-      <el-empty
-        v-if="!model.assessmentTemplateId"
-        :image-size="96"
-        description="请选择考核指标模板"
-      />
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
@@ -75,5 +46,34 @@ function validate() {
   return Boolean(model.value.assessmentTemplateId) && Boolean(configEditorRef.value?.validate())
 }
 
-defineExpose({ validate }) // 提供 validate 方法，用于校验表单
+defineExpose({ validate })
 </script>
+
+<template>
+  <div class="mx-auto max-w-1200px">
+    <div v-loading="templateLoading">
+      <PerformanceAssessmentConfigEditor
+        ref="configEditorRef"
+        v-model="assessmentConfig"
+        :disabled="disabled"
+        :show-dimensions="Boolean(model.assessmentTemplateId)"
+        prop-prefix="assessmentConfig."
+        target-value-readonly
+      >
+        <template #after-score-config>
+          <el-form-item label="考核指标模板" prop="assessmentTemplateId">
+            <PerformanceAssessmentTemplateSelect
+              v-model="model.assessmentTemplateId"
+              @change="handleAssessmentTemplateChange"
+            />
+          </el-form-item>
+        </template>
+      </PerformanceAssessmentConfigEditor>
+      <el-empty
+        v-if="!model.assessmentTemplateId"
+        :image-size="96"
+        description="请选择考核指标模板"
+      />
+    </div>
+  </div>
+</template>

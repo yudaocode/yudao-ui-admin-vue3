@@ -1,3 +1,32 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import { getNote } from '@/api/oa/note'
+
+defineOptions({ name: 'OaNoteDetail' })
+
+const dialogVisible = ref(false) // 弹窗是否显示
+const loading = ref(false) // 详情加载中
+const note = ref<OaNoteRespVO>() // 笔记详情
+
+/** 打开笔记详情 */
+async function open(id: number) {
+  dialogVisible.value = true
+  note.value = undefined
+  loading.value = true
+  try {
+    // 查询详情，由后端校验当前用户是否有权访问
+    note.value = await getNote(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 笔记详情 -->
   <Dialog v-model="dialogVisible" title="笔记详情" width="800px" :loading="loading">
@@ -36,35 +65,6 @@
     </el-descriptions>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import type { OaNoteRespVO } from '@/api/oa/note'
-import { getNote } from '@/api/oa/note'
-
-defineOptions({ name: 'OaNoteDetail' })
-
-const dialogVisible = ref(false) // 弹窗是否显示
-const loading = ref(false) // 详情加载中
-const note = ref<OaNoteRespVO>() // 笔记详情
-
-/** 打开笔记详情 */
-async function open(id: number) {
-  dialogVisible.value = true
-  note.value = undefined
-  loading.value = true
-  try {
-    // 查询详情，由后端校验当前用户是否有权访问
-    note.value = await getNote(id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>
 
 <style scoped lang="scss">
 .note-detail {

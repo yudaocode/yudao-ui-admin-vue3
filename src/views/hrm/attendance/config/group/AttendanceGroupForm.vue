@@ -1,295 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="120px"
-    >
-      <div class="section-title">基本信息</div>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="考勤组名称" prop="name">
-            <el-input v-model="formData.name" maxlength="50" placeholder="请输入考勤组名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="适用部门" prop="deptIds">
-            <DeptSelect
-              v-model="formData.deptIds"
-              multiple
-              placeholder="请选择部门"
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="适用员工" prop="employeeIds">
-            <HrmEmployeeSelect
-              v-model="formData.employeeIds"
-              class="!w-1/1"
-              multiple
-              placeholder="请选择员工"
-              title="选择考勤组员工"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <div class="section-title">考勤规则</div>
-      <el-form-item label="规则类型">
-        <el-radio :model-value="1" :value="1">早晚打卡</el-radio>
-      </el-form-item>
-      <el-form-item label="班次">
-        <div class="w-1/1">
-          <div class="mb-12px text-right">
-            <el-button @click="openShiftForm()">
-              <Icon icon="ep:plus" class="mr-5px" /> 新增班次
-            </el-button>
-          </div>
-          <el-table :data="formData.shifts" border>
-            <el-table-column label="工作日" min-width="220">
-              <template #default="scope">
-                {{ formatHrmAttendanceWeeks(scope.row.weeks) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="上下班时间" min-width="180">
-              <template #default="scope">
-                {{ scope.row.startTime }} - {{ scope.row.endTime }}
-              </template>
-            </el-table-column>
-            <el-table-column label="打卡时间段" min-width="310">
-              <template #default="scope">
-                {{ scope.row.clockInStartTime }} - {{ scope.row.clockInEndTime }} /
-                {{ scope.row.clockOutStartTime }} - {{ scope.row.clockOutEndTime }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="120" align="center">
-              <template #default="scope">
-                <el-button link type="primary" @click="openShiftForm(scope.$index)">编辑</el-button>
-                <el-button link type="danger" @click="removeShift(scope.$index)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </el-form-item>
-      <el-form-item label="节假日">
-        <el-checkbox v-model="formData.rest">法定节假日休息</el-checkbox>
-      </el-form-item>
-      <el-form-item label="特殊日期">
-        <div class="w-1/1">
-          <div class="mb-12px text-right">
-            <el-button @click="openSpecialDateForm()">
-              <Icon icon="ep:plus" class="mr-5px" /> 添加日期
-            </el-button>
-          </div>
-          <el-table :data="formData.specialDates" border>
-            <el-table-column label="日期" min-width="180">
-              <template #default="scope">
-                {{ formatDate(scope.row.date, 'YYYY-MM-DD') }}
-              </template>
-            </el-table-column>
-            <el-table-column label="上下班时间" min-width="220">
-              <template #default="scope">
-                {{ formatHrmAttendanceSpecialDate(scope.row, formData.shifts) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="120" align="center">
-              <template #default="scope">
-                <el-button link type="primary" @click="openSpecialDateForm(scope.$index)">
-                  编辑
-                </el-button>
-                <el-button link type="danger" @click="removeSpecialDate(scope.$index)">
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </el-form-item>
-
-      <div class="section-title">打卡方式</div>
-      <el-form-item label="定位打卡">
-        <div class="w-1/1">
-          <div class="mb-12px flex items-center gap-16px">
-            <el-checkbox v-model="formData.openPointCard">关联打卡地址</el-checkbox>
-            <el-button :disabled="!formData.openPointCard" @click="openPointForm()">
-              <Icon icon="ep:plus" class="mr-5px" /> 新增打卡地址
-            </el-button>
-          </div>
-          <el-table v-if="formData.openPointCard" :data="formData.points" border>
-            <el-table-column prop="name" label="地点名称" min-width="150" />
-            <el-table-column
-              prop="address"
-              label="打卡地址"
-              min-width="260"
-              show-overflow-tooltip
-            />
-            <el-table-column label="经纬度" min-width="220">
-              <template #default="scope">
-                {{ formatPointCoordinate(scope.row) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="radius" label="范围(米)" width="110" />
-            <el-table-column label="操作" width="120" align="center">
-              <template #default="scope">
-                <el-button link type="primary" @click="openPointForm(scope.$index)">编辑</el-button>
-                <el-button link type="danger" @click="removePoint(scope.$index)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </el-form-item>
-      <el-form-item label="WiFi 打卡">
-        <div class="w-1/1">
-          <div class="mb-12px flex items-center gap-16px">
-            <el-checkbox v-model="formData.openWifiCard">关联打卡 WiFi</el-checkbox>
-            <el-button :disabled="!formData.openWifiCard" @click="openWifiForm()">
-              <Icon icon="ep:plus" class="mr-5px" /> 新增打卡 WiFi
-            </el-button>
-          </div>
-          <el-table v-if="formData.openWifiCard" :data="formData.wifis" border>
-            <el-table-column prop="ssid" label="WiFi 名称" min-width="220" />
-            <el-table-column prop="mac" label="MAC 地址" min-width="220" />
-            <el-table-column label="操作" width="120" align="center">
-              <template #default="scope">
-                <el-button link type="primary" @click="openWifiForm(scope.$index)">编辑</el-button>
-                <el-button link type="danger" @click="removeWifi(scope.$index)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </el-form-item>
-
-      <div class="section-title">扣款规则</div>
-      <el-alert
-        class="mb-16px"
-        :closable="false"
-        type="info"
-        show-icon
-        title="扣款金额右侧单位随规则变化：按分钟为元/分钟，按次数为元/次，每月固定为元/月，旷工按元/天。"
-      />
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="迟到规则" prop="deductRule.lateMethod">
-            <el-select v-model="formData.deductRule.lateMethod" class="!w-1/1">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="迟到计算方式" prop="deductRule.lateDeductMoney">
-            <div class="flex w-1/1 items-center gap-10px">
-              <el-input-number
-                v-model="formData.deductRule.lateDeductMoney"
-                :controls="false"
-                :min="0"
-                :precision="2"
-                class="!flex-1"
-              />
-              <span>元/{{ formatHrmAttendanceDeductUnit(formData.deductRule.lateMethod) }}</span>
-            </div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="早退规则" prop="deductRule.earlyMethod">
-            <el-select v-model="formData.deductRule.earlyMethod" class="!w-1/1">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="早退计算方式" prop="deductRule.earlyDeductMoney">
-            <div class="flex w-1/1 items-center gap-10px">
-              <el-input-number
-                v-model="formData.deductRule.earlyDeductMoney"
-                :controls="false"
-                :min="0"
-                :precision="2"
-                class="!flex-1"
-              />
-              <span>元/{{ formatHrmAttendanceDeductUnit(formData.deductRule.earlyMethod) }}</span>
-            </div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="旷工规则" prop="deductRule.absenteeismMethod">
-            <el-select v-model="formData.deductRule.absenteeismMethod" class="!w-1/1">
-              <el-option
-                v-for="item in getIntDictOptions(
-                  DICT_TYPE.HRM_ATTENDANCE_ABSENTEEISM_DEDUCT_METHOD
-                )"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="旷工计算方式" prop="deductRule.absenteeismDeductMoney">
-            <div class="flex w-1/1 items-center gap-10px">
-              <el-input-number
-                v-model="formData.deductRule.absenteeismDeductMoney"
-                :controls="false"
-                :min="0"
-                :precision="2"
-                class="!flex-1"
-              />
-              <span>元/天</span>
-            </div>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="缺卡规则" prop="deductRule.misscardMethod">
-            <el-select v-model="formData.deductRule.misscardMethod" class="!w-1/1">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_MISSCARD_DEDUCT_METHOD)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="缺卡计算方式" prop="deductRule.misscardDeductMoney">
-            <div class="flex w-1/1 items-center gap-10px">
-              <el-input-number
-                v-model="formData.deductRule.misscardDeductMoney"
-                :controls="false"
-                :min="0"
-                :precision="2"
-                class="!flex-1"
-              />
-              <span>元/次</span>
-            </div>
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-  <AttendanceGroupShiftForm ref="shiftFormRef" @confirm="handleShiftConfirm" />
-  <AttendanceGroupSpecialDateForm ref="specialDateFormRef" @confirm="handleSpecialDateConfirm" />
-  <AttendanceGroupPointForm ref="pointFormRef" @confirm="handlePointConfirm" />
-  <AttendanceGroupWifiForm ref="wifiFormRef" @confirm="handleWifiConfirm" />
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { formatDate } from '@/utils/date'
@@ -649,6 +357,298 @@ function createDefaultDeductRule(): HrmAttendanceDeductRule {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1120">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="120px"
+    >
+      <div class="section-title">基本信息</div>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item label="考勤组名称" prop="name">
+            <el-input v-model="formData.name" maxlength="50" placeholder="请输入考勤组名称" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="适用部门" prop="deptIds">
+            <DeptSelect
+              v-model="formData.deptIds"
+              multiple
+              placeholder="请选择部门"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="适用员工" prop="employeeIds">
+            <HrmEmployeeSelect
+              v-model="formData.employeeIds"
+              class="!w-1/1"
+              multiple
+              placeholder="请选择员工"
+              title="选择考勤组员工"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <div class="section-title">考勤规则</div>
+      <el-form-item label="规则类型">
+        <el-radio :model-value="1" :value="1">早晚打卡</el-radio>
+      </el-form-item>
+      <el-form-item label="班次">
+        <div class="w-1/1">
+          <div class="mb-12px text-right">
+            <el-button @click="openShiftForm()">
+              <Icon icon="ep:plus" class="mr-5px" /> 新增班次
+            </el-button>
+          </div>
+          <el-table :data="formData.shifts" border>
+            <el-table-column label="工作日" min-width="220">
+              <template #default="scope">
+                {{ formatHrmAttendanceWeeks(scope.row.weeks) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="上下班时间" min-width="180">
+              <template #default="scope">
+                {{ scope.row.startTime }} - {{ scope.row.endTime }}
+              </template>
+            </el-table-column>
+            <el-table-column label="打卡时间段" min-width="310">
+              <template #default="scope">
+                {{ scope.row.clockInStartTime }} - {{ scope.row.clockInEndTime }} /
+                {{ scope.row.clockOutStartTime }} - {{ scope.row.clockOutEndTime }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" align="center">
+              <template #default="scope">
+                <el-button link type="primary" @click="openShiftForm(scope.$index)">编辑</el-button>
+                <el-button link type="danger" @click="removeShift(scope.$index)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </el-form-item>
+      <el-form-item label="节假日">
+        <el-checkbox v-model="formData.rest">法定节假日休息</el-checkbox>
+      </el-form-item>
+      <el-form-item label="特殊日期">
+        <div class="w-1/1">
+          <div class="mb-12px text-right">
+            <el-button @click="openSpecialDateForm()">
+              <Icon icon="ep:plus" class="mr-5px" /> 添加日期
+            </el-button>
+          </div>
+          <el-table :data="formData.specialDates" border>
+            <el-table-column label="日期" min-width="180">
+              <template #default="scope">
+                {{ formatDate(scope.row.date, 'YYYY-MM-DD') }}
+              </template>
+            </el-table-column>
+            <el-table-column label="上下班时间" min-width="220">
+              <template #default="scope">
+                {{ formatHrmAttendanceSpecialDate(scope.row, formData.shifts) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="120" align="center">
+              <template #default="scope">
+                <el-button link type="primary" @click="openSpecialDateForm(scope.$index)">
+                  编辑
+                </el-button>
+                <el-button link type="danger" @click="removeSpecialDate(scope.$index)">
+                  删除
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </el-form-item>
+
+      <div class="section-title">打卡方式</div>
+      <el-form-item label="定位打卡">
+        <div class="w-1/1">
+          <div class="mb-12px flex items-center gap-16px">
+            <el-checkbox v-model="formData.openPointCard">关联打卡地址</el-checkbox>
+            <el-button :disabled="!formData.openPointCard" @click="openPointForm()">
+              <Icon icon="ep:plus" class="mr-5px" /> 新增打卡地址
+            </el-button>
+          </div>
+          <el-table v-if="formData.openPointCard" :data="formData.points" border>
+            <el-table-column prop="name" label="地点名称" min-width="150" />
+            <el-table-column
+              prop="address"
+              label="打卡地址"
+              min-width="260"
+              show-overflow-tooltip
+            />
+            <el-table-column label="经纬度" min-width="220">
+              <template #default="scope">
+                {{ formatPointCoordinate(scope.row) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="radius" label="范围(米)" width="110" />
+            <el-table-column label="操作" width="120" align="center">
+              <template #default="scope">
+                <el-button link type="primary" @click="openPointForm(scope.$index)">编辑</el-button>
+                <el-button link type="danger" @click="removePoint(scope.$index)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </el-form-item>
+      <el-form-item label="WiFi 打卡">
+        <div class="w-1/1">
+          <div class="mb-12px flex items-center gap-16px">
+            <el-checkbox v-model="formData.openWifiCard">关联打卡 WiFi</el-checkbox>
+            <el-button :disabled="!formData.openWifiCard" @click="openWifiForm()">
+              <Icon icon="ep:plus" class="mr-5px" /> 新增打卡 WiFi
+            </el-button>
+          </div>
+          <el-table v-if="formData.openWifiCard" :data="formData.wifis" border>
+            <el-table-column prop="ssid" label="WiFi 名称" min-width="220" />
+            <el-table-column prop="mac" label="MAC 地址" min-width="220" />
+            <el-table-column label="操作" width="120" align="center">
+              <template #default="scope">
+                <el-button link type="primary" @click="openWifiForm(scope.$index)">编辑</el-button>
+                <el-button link type="danger" @click="removeWifi(scope.$index)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </el-form-item>
+
+      <div class="section-title">扣款规则</div>
+      <el-alert
+        class="mb-16px"
+        :closable="false"
+        type="info"
+        show-icon
+        title="扣款金额右侧单位随规则变化：按分钟为元/分钟，按次数为元/次，每月固定为元/月，旷工按元/天。"
+      />
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="迟到规则" prop="deductRule.lateMethod">
+            <el-select v-model="formData.deductRule.lateMethod" class="!w-1/1">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="迟到计算方式" prop="deductRule.lateDeductMoney">
+            <div class="flex w-1/1 items-center gap-10px">
+              <el-input-number
+                v-model="formData.deductRule.lateDeductMoney"
+                :controls="false"
+                :min="0"
+                :precision="2"
+                class="!flex-1"
+              />
+              <span>元/{{ formatHrmAttendanceDeductUnit(formData.deductRule.lateMethod) }}</span>
+            </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="早退规则" prop="deductRule.earlyMethod">
+            <el-select v-model="formData.deductRule.earlyMethod" class="!w-1/1">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="早退计算方式" prop="deductRule.earlyDeductMoney">
+            <div class="flex w-1/1 items-center gap-10px">
+              <el-input-number
+                v-model="formData.deductRule.earlyDeductMoney"
+                :controls="false"
+                :min="0"
+                :precision="2"
+                class="!flex-1"
+              />
+              <span>元/{{ formatHrmAttendanceDeductUnit(formData.deductRule.earlyMethod) }}</span>
+            </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="旷工规则" prop="deductRule.absenteeismMethod">
+            <el-select v-model="formData.deductRule.absenteeismMethod" class="!w-1/1">
+              <el-option
+                v-for="item in getIntDictOptions(
+                  DICT_TYPE.HRM_ATTENDANCE_ABSENTEEISM_DEDUCT_METHOD
+                )"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="旷工计算方式" prop="deductRule.absenteeismDeductMoney">
+            <div class="flex w-1/1 items-center gap-10px">
+              <el-input-number
+                v-model="formData.deductRule.absenteeismDeductMoney"
+                :controls="false"
+                :min="0"
+                :precision="2"
+                class="!flex-1"
+              />
+              <span>元/天</span>
+            </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="缺卡规则" prop="deductRule.misscardMethod">
+            <el-select v-model="formData.deductRule.misscardMethod" class="!w-1/1">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_MISSCARD_DEDUCT_METHOD)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="缺卡计算方式" prop="deductRule.misscardDeductMoney">
+            <div class="flex w-1/1 items-center gap-10px">
+              <el-input-number
+                v-model="formData.deductRule.misscardDeductMoney"
+                :controls="false"
+                :min="0"
+                :precision="2"
+                class="!flex-1"
+              />
+              <span>元/次</span>
+            </div>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+  <AttendanceGroupShiftForm ref="shiftFormRef" @confirm="handleShiftConfirm" />
+  <AttendanceGroupSpecialDateForm ref="specialDateFormRef" @confirm="handleSpecialDateConfirm" />
+  <AttendanceGroupPointForm ref="pointFormRef" @confirm="handlePointConfirm" />
+  <AttendanceGroupWifiForm ref="wifiFormRef" @confirm="handleWifiConfirm" />
+</template>
 
 <style scoped>
 .section-title {

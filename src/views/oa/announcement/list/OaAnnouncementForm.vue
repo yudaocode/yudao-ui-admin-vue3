@@ -1,68 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="90px"
-    >
-      <!-- 公告基本信息 -->
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="公告类型" prop="type">
-            <el-select v-model="formData.type" class="w-full" placeholder="请选择公告类型">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="优先级" prop="priority">
-            <el-select v-model="formData.priority" class="w-full" placeholder="请选择优先级">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="置顶" prop="top">
-            <el-switch v-model="formData.top" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 公告内容 -->
-      <el-form-item label="公告标题" prop="title">
-        <el-input
-          v-model="formData.title"
-          maxlength="255"
-          show-word-limit
-          placeholder="请输入公告标题"
-        />
-      </el-form-item>
-      <el-form-item label="相关链接" prop="url">
-        <el-input v-model="formData.url" maxlength="512" placeholder="请输入相关链接（可选）" />
-      </el-form-item>
-      <el-form-item label="公告内容" prop="content">
-        <Editor v-model="formData.content" height="300px" />
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -159,3 +94,68 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="90px"
+    >
+      <!-- 公告基本信息 -->
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <el-form-item label="公告类型" prop="type">
+            <el-select v-model="formData.type" class="w-full" placeholder="请选择公告类型">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="优先级" prop="priority">
+            <el-select v-model="formData.priority" class="w-full" placeholder="请选择优先级">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="置顶" prop="top">
+            <el-switch v-model="formData.top" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 公告内容 -->
+      <el-form-item label="公告标题" prop="title">
+        <el-input
+          v-model="formData.title"
+          maxlength="255"
+          show-word-limit
+          placeholder="请输入公告标题"
+        />
+      </el-form-item>
+      <el-form-item label="相关链接" prop="url">
+        <el-input v-model="formData.url" maxlength="512" placeholder="请输入相关链接（可选）" />
+      </el-form-item>
+      <el-form-item label="公告内容" prop="content">
+        <Editor v-model="formData.content" height="300px" />
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

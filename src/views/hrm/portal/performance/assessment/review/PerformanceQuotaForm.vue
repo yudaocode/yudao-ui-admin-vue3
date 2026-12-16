@@ -1,171 +1,3 @@
-<template>
-  <el-drawer v-model="drawerVisible" title="制定绩效指标" size="960px" destroy-on-close>
-    <div v-loading="loading">
-      <div class="mb-18px flex items-center justify-between gap-16px">
-        <div>
-          <div class="text-20px font-600">{{ detail.employeeName }}</div>
-          <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-            {{ detail.name }}
-          </div>
-        </div>
-        <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
-      </div>
-
-      <el-alert
-        v-if="detail.targetConfirmationResult === 0"
-        class="mb-16px"
-        :closable="false"
-        type="warning"
-        show-icon
-        :title="`目标已退回：${detail.targetConfirmationComment || '请调整后重新提交'}`"
-      />
-
-      <el-alert
-        class="mb-16px"
-        :closable="false"
-        type="info"
-        show-icon
-        title="可编辑维度的预置指标仅可补充目标值，不可编辑维度沿用考核模板的目标值；完成率指标的目标值须为大于 0 的数字，实际值在首个评分阶段录入。"
-      />
-
-      <section v-for="group in dimensionGroups" :key="group.key" class="mb-20px">
-        <div class="min-h-42px flex items-center justify-between gap-12px">
-          <div class="flex flex-col items-start font-600">
-            <span>{{ group.name }}</span>
-            <span class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-              维度权重 {{ group.weight }}%
-            </span>
-          </div>
-          <div class="flex items-center gap-12px">
-            <span
-              class="text-13px"
-              :class="
-                weightTotal(group) === 100
-                  ? 'text-[var(--el-color-success)]'
-                  : 'text-[var(--el-color-danger)]'
-              "
-            >
-              指标权重 {{ weightTotal(group) }}%
-            </span>
-            <el-button
-              v-if="group.allowEdit"
-              :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
-              plain
-              type="primary"
-              @click="addQuota(group)"
-            >
-              <Icon icon="ep:plus" class="mr-5px" />新增指标
-            </el-button>
-          </div>
-        </div>
-
-        <el-table :data="group.quotas" border>
-          <el-table-column label="指标名称" min-width="170">
-            <template #default="scope">
-              <div v-if="scope.row.preset" class="flex items-center justify-between gap-8px">
-                <span>{{ scope.row.name }}</span>
-                <el-tag size="small" type="info" effect="plain">预置</el-tag>
-              </div>
-              <el-input
-                v-else
-                v-model="scope.row.name"
-                maxlength="255"
-                placeholder="请输入指标名称"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="指标说明" min-width="180">
-            <template #default="scope">
-              <span v-if="scope.row.preset">{{ scope.row.description }}</span>
-              <el-input
-                v-else
-                v-model="scope.row.description"
-                maxlength="1000"
-                placeholder="请输入指标说明"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="考核标准" min-width="210">
-            <template #default="scope">
-              <span v-if="scope.row.preset">{{ scope.row.standard }}</span>
-              <el-input
-                v-else
-                v-model="scope.row.standard"
-                maxlength="1000"
-                placeholder="请输入考核标准"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="指标权重" width="125">
-            <template #default="scope">
-              <span v-if="scope.row.preset">{{ scope.row.weight || 0 }}%</span>
-              <el-input-number
-                v-else
-                v-model="scope.row.weight"
-                :min="0.01"
-                :max="100"
-                :precision="2"
-                :controls="false"
-                aria-label="指标权重"
-                class="!w-1/1"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="评分方式" width="120">
-            <template #default="scope">
-              <span v-if="scope.row.preset">
-                {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
-              </span>
-              <el-select v-else v-model="scope.row.scoreType" class="!w-1/1">
-                <el-option label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
-                <el-option label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column label="目标值" min-width="130">
-            <template #default="scope">
-              <span v-if="!group.allowEdit">{{ scope.row.targetValue }}</span>
-              <el-input
-                v-else
-                v-model="scope.row.targetValue"
-                maxlength="1000"
-                :placeholder="isCompletionRateQuota(scope.row.scoreType) ? '大于 0 的数字' : '选填'"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" width="72">
-            <template #default="scope">
-              <el-button
-                v-if="!scope.row.preset"
-                link
-                type="danger"
-                title="删除指标"
-                @click="removeQuota(scope.row)"
-              >
-                <Icon icon="ep:delete" />
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </section>
-
-      <el-empty v-if="!dimensionGroups.length" description="暂无可填写指标" />
-    </div>
-
-    <template #footer>
-      <el-button @click="drawerVisible = false">取 消</el-button>
-      <el-button
-        :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
-        :loading="submitting"
-        type="primary"
-        @click="submitQuota"
-      >
-        提交指标
-      </el-button>
-    </template>
-  </el-drawer>
-</template>
-
 <script lang="ts" setup>
 import { DICT_TYPE, HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/utils/constants'
 import type { HrmPerformanceAssessmentQuotaRespVO } from '@/api/hrm/performance/assessment'
@@ -361,3 +193,171 @@ async function submitQuota() {
 /** 供父组件打开表单抽屉 */
 defineExpose({ open })
 </script>
+
+<template>
+  <el-drawer v-model="drawerVisible" title="制定绩效指标" size="960px" destroy-on-close>
+    <div v-loading="loading">
+      <div class="mb-18px flex items-center justify-between gap-16px">
+        <div>
+          <div class="text-20px font-600">{{ detail.employeeName }}</div>
+          <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
+            {{ detail.name }}
+          </div>
+        </div>
+        <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
+      </div>
+
+      <el-alert
+        v-if="detail.targetConfirmationResult === 0"
+        class="mb-16px"
+        :closable="false"
+        type="warning"
+        show-icon
+        :title="`目标已退回：${detail.targetConfirmationComment || '请调整后重新提交'}`"
+      />
+
+      <el-alert
+        class="mb-16px"
+        :closable="false"
+        type="info"
+        show-icon
+        title="可编辑维度的预置指标仅可补充目标值，不可编辑维度沿用考核模板的目标值；完成率指标的目标值须为大于 0 的数字，实际值在首个评分阶段录入。"
+      />
+
+      <section v-for="group in dimensionGroups" :key="group.key" class="mb-20px">
+        <div class="min-h-42px flex items-center justify-between gap-12px">
+          <div class="flex flex-col items-start font-600">
+            <span>{{ group.name }}</span>
+            <span class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
+              维度权重 {{ group.weight }}%
+            </span>
+          </div>
+          <div class="flex items-center gap-12px">
+            <span
+              class="text-13px"
+              :class="
+                weightTotal(group) === 100
+                  ? 'text-[var(--el-color-success)]'
+                  : 'text-[var(--el-color-danger)]'
+              "
+            >
+              指标权重 {{ weightTotal(group) }}%
+            </span>
+            <el-button
+              v-if="group.allowEdit"
+              :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
+              plain
+              type="primary"
+              @click="addQuota(group)"
+            >
+              <Icon icon="ep:plus" class="mr-5px" />新增指标
+            </el-button>
+          </div>
+        </div>
+
+        <el-table :data="group.quotas" border>
+          <el-table-column label="指标名称" min-width="170">
+            <template #default="scope">
+              <div v-if="scope.row.preset" class="flex items-center justify-between gap-8px">
+                <span>{{ scope.row.name }}</span>
+                <el-tag size="small" type="info" effect="plain">预置</el-tag>
+              </div>
+              <el-input
+                v-else
+                v-model="scope.row.name"
+                maxlength="255"
+                placeholder="请输入指标名称"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="指标说明" min-width="180">
+            <template #default="scope">
+              <span v-if="scope.row.preset">{{ scope.row.description }}</span>
+              <el-input
+                v-else
+                v-model="scope.row.description"
+                maxlength="1000"
+                placeholder="请输入指标说明"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="考核标准" min-width="210">
+            <template #default="scope">
+              <span v-if="scope.row.preset">{{ scope.row.standard }}</span>
+              <el-input
+                v-else
+                v-model="scope.row.standard"
+                maxlength="1000"
+                placeholder="请输入考核标准"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="指标权重" width="125">
+            <template #default="scope">
+              <span v-if="scope.row.preset">{{ scope.row.weight || 0 }}%</span>
+              <el-input-number
+                v-else
+                v-model="scope.row.weight"
+                :min="0.01"
+                :max="100"
+                :precision="2"
+                :controls="false"
+                aria-label="指标权重"
+                class="!w-1/1"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="评分方式" width="120">
+            <template #default="scope">
+              <span v-if="scope.row.preset">
+                {{ isCompletionRateQuota(scope.row.scoreType) ? '完成率' : '直接输入' }}
+              </span>
+              <el-select v-else v-model="scope.row.scoreType" class="!w-1/1">
+                <el-option label="直接输入" :value="HrmPerformanceQuotaScoreType.DIRECT_INPUT" />
+                <el-option label="完成率" :value="HrmPerformanceQuotaScoreType.COMPLETION_RATE" />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="目标值" min-width="130">
+            <template #default="scope">
+              <span v-if="!group.allowEdit">{{ scope.row.targetValue }}</span>
+              <el-input
+                v-else
+                v-model="scope.row.targetValue"
+                maxlength="1000"
+                :placeholder="isCompletionRateQuota(scope.row.scoreType) ? '大于 0 的数字' : '选填'"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" width="72">
+            <template #default="scope">
+              <el-button
+                v-if="!scope.row.preset"
+                link
+                type="danger"
+                title="删除指标"
+                @click="removeQuota(scope.row)"
+              >
+                <Icon icon="ep:delete" />
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </section>
+
+      <el-empty v-if="!dimensionGroups.length" description="暂无可填写指标" />
+    </div>
+
+    <template #footer>
+      <el-button @click="drawerVisible = false">取 消</el-button>
+      <el-button
+        :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
+        :loading="submitting"
+        type="primary"
+        @click="submitQuota"
+      >
+        提交指标
+      </el-button>
+    </template>
+  </el-drawer>
+</template>

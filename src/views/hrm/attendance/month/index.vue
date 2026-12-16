@@ -1,3 +1,101 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/date'
+import type { HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import {
+  exportAttendanceMonthRecord,
+  getAttendanceMonthRecordPage
+} from '@/api/hrm/attendance/statistics'
+import { DeptSelect } from '@/views/system/dept/components'
+import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
+
+/** 月度考勤管理 */
+defineOptions({ name: 'HrmAttendanceMonth' })
+
+const message = useMessage()
+const router = useRouter()
+const loading = ref(false)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<HrmAttendanceMonthRecordRespVO[]>([])
+const queryFormRef = ref()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  month: formatDate(new Date(), 'YYYY-MM'),
+  search: '',
+  deptIds: [] as number[],
+  fullAttendance: undefined as boolean | undefined
+})
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getAttendanceMonthRecordPage(getQueryParams())
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 导出按钮操作 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportAttendanceMonthRecord(getQueryParams())
+    download.excel(data, '员工月度考勤汇总.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 打开月度考勤详情 */
+function openDetail(row: HrmAttendanceMonthRecordRespVO) {
+  router.push({
+    name: 'HrmAttendanceMonthDetail',
+    params: {
+      employeeId: row.employeeId
+    },
+    query: {
+      year: row.year,
+      month: row.month
+    }
+  })
+}
+
+/** 构建查询参数 */
+function getQueryParams() {
+  const [year, month] = queryParams.month.split('-').map(Number)
+  return {
+    ...queryParams,
+    year,
+    month
+  }
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
@@ -109,102 +207,3 @@
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import { formatDate } from '@/utils/date'
-import type { HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
-import {
-  exportAttendanceMonthRecord,
-  getAttendanceMonthRecordPage
-} from '@/api/hrm/attendance/statistics'
-import { DeptSelect } from '@/views/system/dept/components'
-import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
-
-/** 月度考勤管理 */
-defineOptions({ name: 'HrmAttendanceMonth' })
-
-const message = useMessage()
-const router = useRouter()
-const loading = ref(false)
-const exportLoading = ref(false)
-const total = ref(0)
-const list = ref<HrmAttendanceMonthRecordRespVO[]>([])
-const queryFormRef = ref()
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  month: formatDate(new Date(), 'YYYY-MM'),
-  search: '',
-  deptIds: [] as number[],
-  fullAttendance: undefined as boolean | undefined
-})
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getAttendanceMonthRecordPage(getQueryParams())
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 导出按钮操作 */
-async function handleExport() {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportAttendanceMonthRecord(getQueryParams())
-    download.excel(data, '员工月度考勤汇总.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 打开月度考勤详情 */
-function openDetail(row: HrmAttendanceMonthRecordRespVO) {
-  router.push({
-    name: 'HrmAttendanceMonthDetail',
-    params: {
-      employeeId: row.employeeId
-    },
-    query: {
-      year: row.year,
-      month: row.month
-    }
-  })
-}
-
-/** 构建查询参数 */
-function getQueryParams() {
-  const [year, month] = queryParams.month.split('-').map(Number)
-  return {
-    ...queryParams,
-    year,
-    month
-  }
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

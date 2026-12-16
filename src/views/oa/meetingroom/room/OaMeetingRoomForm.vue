@@ -1,3 +1,104 @@
+<script setup lang="ts">
+import type { UserRespVO } from '@/api/system/user'
+import type { FormRules } from 'element-plus'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
+import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'OaMeetingRoomForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaMeetingRoomRespVO>({
+  equipments: [],
+  bookingUserIds: [],
+  fileUrls: []
+})
+
+const formRules = reactive<FormRules>({
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  location: [{ required: true, message: '位置不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '类型不能为空', trigger: 'change' }],
+  managerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
+  bookingScope: [{ required: true, message: '预定范围不能为空', trigger: 'change' }],
+  bookingUserIds: [
+    { required: true, type: 'array', min: 1, message: '请选择可预定成员', trigger: 'change' }
+  ],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  formLoading.value = true
+  try {
+    if (id) {
+      formData.value = await getMeetingRoom(id)
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const emit = defineEmits(['success'])
+
+/** 选择负责人，回显联系方式 */
+function handleManagerChange(user: UserRespVO | UserRespVO[] | undefined) {
+  formData.value.managerPhone = user && !Array.isArray(user) ? user.mobile : undefined
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 1. 校验表单
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+  // 2. 保存数据
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createMeetingRoom(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateMeetingRoom(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    status: OaMeetingRoomStatus.NORMAL,
+    allowBooking: true,
+    needApproval: false,
+    bookingScope: OaMeetingRoomBookingScope.ALL,
+    bookingUserIds: [],
+    equipments: [],
+    sort: 0,
+    fileUrls: []
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="1050px">
     <el-form
@@ -160,104 +261,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { UserRespVO } from '@/api/system/user'
-import type { FormRules } from 'element-plus'
-import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
-import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
-import { DICT_TYPE, OaMeetingRoomBookingScope, OaMeetingRoomStatus } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import { UserSelectV2 } from '@/views/system/user/components'
-
-defineOptions({ name: 'OaMeetingRoomForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaMeetingRoomRespVO>({
-  equipments: [],
-  bookingUserIds: [],
-  fileUrls: []
-})
-
-const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-  location: [{ required: true, message: '位置不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '类型不能为空', trigger: 'change' }],
-  managerUserId: [{ required: true, message: '负责人不能为空', trigger: 'change' }],
-  status: [{ required: true, message: '状态不能为空', trigger: 'change' }],
-  bookingScope: [{ required: true, message: '预定范围不能为空', trigger: 'change' }],
-  bookingUserIds: [
-    { required: true, type: 'array', min: 1, message: '请选择可预定成员', trigger: 'change' }
-  ],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formLoading.value = true
-  try {
-    if (id) {
-      formData.value = await getMeetingRoom(id)
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-const emit = defineEmits(['success'])
-
-/** 选择负责人，回显联系方式 */
-function handleManagerChange(user: UserRespVO | UserRespVO[] | undefined) {
-  formData.value.managerPhone = user && !Array.isArray(user) ? user.mobile : undefined
-}
-
-/** 提交表单 */
-async function submitForm() {
-  // 1. 校验表单
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
-  // 2. 保存数据
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createMeetingRoom(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateMeetingRoom(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    status: OaMeetingRoomStatus.NORMAL,
-    allowBooking: true,
-    needApproval: false,
-    bookingScope: OaMeetingRoomBookingScope.ALL,
-    bookingUserIds: [],
-    equipments: [],
-    sort: 0,
-    fileUrls: []
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

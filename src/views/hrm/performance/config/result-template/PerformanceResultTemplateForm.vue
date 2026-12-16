@@ -1,34 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="结果设置名称" prop="name">
-            <el-input
-              v-model.trim="formData.name"
-              maxlength="255"
-              placeholder="请输入结果设置名称"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="结果等级" prop="levels">
-        <PerformanceResultLevelForm ref="resultLevelFormRef" v-model="formData.levels" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceResultTemplateSaveReqVO } from '@/api/hrm/performance/config/result-template'
@@ -126,3 +95,34 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="920">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="结果设置名称" prop="name">
+            <el-input
+              v-model.trim="formData.name"
+              maxlength="255"
+              placeholder="请输入结果设置名称"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="结果等级" prop="levels">
+        <PerformanceResultLevelForm ref="resultLevelFormRef" v-model="formData.levels" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

@@ -1,49 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="96px"
-    >
-      <!-- 工资项信息 -->
-      <el-form-item label="工资项分类" prop="parentCode">
-        <el-select
-          v-model="formData.parentCode"
-          disabled
-          class="!w-1/1"
-          placeholder="请选择工资项分类"
-        >
-          <el-option
-            v-for="option in categoryList"
-            :key="option.code"
-            :label="option.name"
-            :value="option.code"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="工资项名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入工资项名称" />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          maxlength="255"
-          placeholder="请输入备注"
-          type="textarea"
-          :rows="3"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmSalaryOptionRespVO, SalaryOptionSaveReqVO } from '@/api/hrm/salary/config/option'
@@ -118,3 +72,49 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="96px"
+    >
+      <!-- 工资项信息 -->
+      <el-form-item label="工资项分类" prop="parentCode">
+        <el-select
+          v-model="formData.parentCode"
+          disabled
+          class="!w-1/1"
+          placeholder="请选择工资项分类"
+        >
+          <el-option
+            v-for="option in categoryList"
+            :key="option.code"
+            :label="option.name"
+            :value="option.code"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="工资项名称" prop="name">
+        <el-input v-model="formData.name" maxlength="64" placeholder="请输入工资项名称" />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          maxlength="255"
+          placeholder="请输入备注"
+          type="textarea"
+          :rows="3"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

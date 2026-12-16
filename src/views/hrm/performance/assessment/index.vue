@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import type { HrmPerformanceArchiveEmployeeRespVO } from '@/api/hrm/performance/assessment'
+import {
+  deletePerformanceArchiveEmployeeRecords,
+  getPerformanceArchiveEmployeePage
+} from '@/api/hrm/performance/assessment'
+
+defineOptions({ name: 'HrmPerformanceAssessment' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const { push } = useRouter() // 路由操作
+const loading = ref(false) // 加载中
+const total = ref(0) // 列表总数
+const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 列表数据
+const selectedRows = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 选中的数据
+const selectedEmployeeIds = computed(() => selectedRows.value.map((row) => row.employeeId)) // 选中的员工编号
+const queryFormRef = ref() // 搜索表单 Ref
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  search: undefined
+})
+
+/** 查询绩效档案列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPerformanceArchiveEmployeePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    selectedRows.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+/** 选择员工 */
+function handleSelectionChange(rows: HrmPerformanceArchiveEmployeeRespVO[]) {
+  selectedRows.value = rows
+}
+
+/** 打开员工绩效档案详情 */
+function openDetail(employeeId: number) {
+  push({ name: 'HrmPerformanceAssessmentEmployee', params: { employeeId } })
+}
+
+/** 删除员工的全部绩效档案 */
+async function handleDelete(employeeIds: number[]) {
+  if (!employeeIds.length) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePerformanceArchiveEmployeeRecords(employeeIds)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【绩效】绩效考核、绩效档案"
@@ -83,83 +162,3 @@
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import type { HrmPerformanceArchiveEmployeeRespVO } from '@/api/hrm/performance/assessment'
-import {
-  deletePerformanceArchiveEmployeeRecords,
-  getPerformanceArchiveEmployeePage
-} from '@/api/hrm/performance/assessment'
-
-defineOptions({ name: 'HrmPerformanceAssessment' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由操作
-const loading = ref(false) // 加载中
-const total = ref(0) // 列表总数
-const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 列表数据
-const selectedRows = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 选中的数据
-const selectedEmployeeIds = computed(() => selectedRows.value.map((row) => row.employeeId)) // 选中的员工编号
-const queryFormRef = ref() // 搜索表单 Ref
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  search: undefined
-})
-
-/** 查询绩效档案列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPerformanceArchiveEmployeePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    selectedRows.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 选择员工 */
-function handleSelectionChange(rows: HrmPerformanceArchiveEmployeeRespVO[]) {
-  selectedRows.value = rows
-}
-
-/** 打开员工绩效档案详情 */
-function openDetail(employeeId: number) {
-  push({ name: 'HrmPerformanceAssessmentEmployee', params: { employeeId } })
-}
-
-/** 删除员工的全部绩效档案 */
-async function handleDelete(employeeIds: number[]) {
-  if (!employeeIds.length) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deletePerformanceArchiveEmployeeRecords(employeeIds)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

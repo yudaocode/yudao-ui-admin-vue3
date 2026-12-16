@@ -1,53 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
-    <!-- 邮箱服务配置 -->
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="110px"
-    >
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入邮箱服务名称" />
-      </el-form-item>
-      <template v-for="protocol in protocols" :key="protocol.key">
-        <el-divider content-position="left">{{ protocol.label }}</el-divider>
-        <el-form-item label="服务器域名" :prop="protocol.key + '.host'" :rules="hostRules">
-          <el-input v-model="formData[protocol.key].host" placeholder="请输入服务器域名" />
-        </el-form-item>
-        <el-form-item label="端口">
-          <el-input-number v-model="formData[protocol.key].port" :min="1" :max="65535" />
-        </el-form-item>
-        <el-form-item label="连接加密">
-          <el-radio-group
-            :model-value="formData[protocol.key].sslEnable"
-            @change="(value) => handleSecurityChange(protocol.key, Boolean(value))"
-          >
-            <el-radio :value="true">SSL</el-radio>
-            <el-radio :value="false">STARTTLS</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </template>
-      <el-form-item label="状态">
-        <el-radio-group v-model="formData.status">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script setup lang="ts">
 import { getIntDictOptions } from '@/utils/dict'
 import { isServerHost } from '@/utils/validator'
@@ -167,3 +117,54 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+    <!-- 邮箱服务配置 -->
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="110px"
+    >
+      <el-form-item label="名称" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入邮箱服务名称" />
+      </el-form-item>
+      <template v-for="protocol in protocols" :key="protocol.key">
+        <el-divider content-position="left">{{ protocol.label }}</el-divider>
+        <el-form-item label="服务器域名" :prop="protocol.key + '.host'" :rules="hostRules">
+          <el-input v-model="formData[protocol.key].host" placeholder="请输入服务器域名" />
+        </el-form-item>
+        <el-form-item label="端口">
+          <el-input-number v-model="formData[protocol.key].port" :min="1" :max="65535" />
+        </el-form-item>
+        <el-form-item label="连接加密">
+          <el-radio-group
+            :model-value="formData[protocol.key].sslEnable"
+            @change="(value) => handleSecurityChange(protocol.key, Boolean(value))"
+          >
+            <el-radio :value="true">SSL</el-radio>
+            <el-radio :value="false">STARTTLS</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </template>
+      <el-form-item label="状态">
+        <el-radio-group v-model="formData.status">
+          <el-radio
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+            :key="dict.value"
+            :value="dict.value"
+          >
+            {{ dict.label }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

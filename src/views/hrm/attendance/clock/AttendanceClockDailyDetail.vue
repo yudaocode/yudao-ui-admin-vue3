@@ -1,3 +1,42 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
+import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
+import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
+
+/** 每日考勤详情 */
+defineOptions({ name: 'HrmAttendanceClockDailyDetail' })
+
+const dialogVisible = ref(false) // 弹窗的是否展示
+const loading = ref(false) // 详情的加载中
+const detailData = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
+const dialogTitle = computed(() => {
+  if (!detailData.value) {
+    return '每日考勤详情'
+  }
+  return `${detailData.value.employeeName || ''} ${formatDate(detailData.value.attendanceTime, 'YYYY-MM-DD')}`
+})
+
+/** 打开弹窗 */
+async function open(employeeId: number, attendanceDate: string) {
+  dialogVisible.value = true
+  loading.value = true
+  detailData.value = undefined
+  try {
+    // 获取详情数据
+    detailData.value = await getAttendanceDailyDetail({
+      employeeId,
+      attendanceTime: formatDate(attendanceDate, 'YYYY-MM-DD HH:mm:ss')
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
     <div v-loading="loading">
@@ -44,42 +83,3 @@
     </template>
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
-import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
-
-/** 每日考勤详情 */
-defineOptions({ name: 'HrmAttendanceClockDailyDetail' })
-
-const dialogVisible = ref(false) // 弹窗的是否展示
-const loading = ref(false) // 详情的加载中
-const detailData = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
-const dialogTitle = computed(() => {
-  if (!detailData.value) {
-    return '每日考勤详情'
-  }
-  return `${detailData.value.employeeName || ''} ${formatDate(detailData.value.attendanceTime, 'YYYY-MM-DD')}`
-})
-
-/** 打开弹窗 */
-async function open(employeeId: number, attendanceDate: string) {
-  dialogVisible.value = true
-  loading.value = true
-  detailData.value = undefined
-  try {
-    // 获取详情数据
-    detailData.value = await getAttendanceDailyDetail({
-      employeeId,
-      attendanceTime: formatDate(attendanceDate, 'YYYY-MM-DD HH:mm:ss')
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>

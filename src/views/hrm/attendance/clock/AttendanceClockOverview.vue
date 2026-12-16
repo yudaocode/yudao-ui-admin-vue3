@@ -1,3 +1,119 @@
+<script lang="ts" setup>
+import dayjs from 'dayjs'
+import download from '@/utils/download'
+import { formatDate } from '@/utils/date'
+import type { HrmAttendanceMonthDailyOverviewRespVO } from '@/api/hrm/attendance/statistics'
+import {
+  exportAttendanceMonthDailyOverview,
+  getAttendanceMonthDailyOverviewPage
+} from '@/api/hrm/attendance/statistics'
+import { DeptSelect } from '@/views/system/dept/components'
+import AttendanceClockDailyDetail from './AttendanceClockDailyDetail.vue'
+
+/** 月度打卡概况列表 */
+defineOptions({ name: 'HrmAttendanceClockOverview' })
+
+const message = useMessage()
+const loading = ref(false)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<HrmAttendanceMonthDailyOverviewRespVO[]>([])
+const queryFormRef = ref()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  month: formatDate(new Date(), 'YYYY-MM'),
+  search: '',
+  deptIds: [] as number[]
+})
+
+const dailyDetailRef = ref<InstanceType<typeof AttendanceClockDailyDetail>>()
+const dayColumns = computed(() => {
+  const month = dayjs(queryParams.month)
+  return Array.from({ length: month.daysInMonth() }, (_, index) => {
+    const date = month.date(index + 1)
+    return {
+      date: formatDate(date, 'YYYY-MM-DD'),
+      day: formatDate(date, 'DD'),
+      week: `周${'日一二三四五六'[date.day()]}`
+    }
+  })
+})
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getAttendanceMonthDailyOverviewPage(getQueryParams())
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 导出按钮操作 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportAttendanceMonthDailyOverview(getQueryParams())
+    download.excel(data, '员工月度打卡概况.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 打开每日考勤详情 */
+function openDailyDetail(row: HrmAttendanceMonthDailyOverviewRespVO, attendanceDate: string) {
+  dailyDetailRef.value?.open(row.employeeId, attendanceDate)
+}
+
+/** 构建查询参数 */
+function getQueryParams() {
+  const month = dayjs(queryParams.month)
+  return {
+    ...queryParams,
+    year: month.year(),
+    month: month.month() + 1
+  }
+}
+
+/** 获得概况文字颜色 */
+function getOverviewTextClass(value?: string) {
+  if (!value || value === '休息' || value === '未排班') {
+    return 'text-[var(--el-text-color-secondary)]'
+  }
+  if (value.includes('旷工') || value.includes('缺卡')) {
+    return 'text-[var(--el-color-danger)]'
+  }
+  if (value.includes('迟到') || value.includes('早退')) {
+    return 'text-[var(--el-color-warning)]'
+  }
+  if (value.includes('正常')) {
+    return 'text-[var(--el-color-success)]'
+  }
+  return 'text-[var(--el-color-primary)]'
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -132,120 +248,3 @@
   <!-- 每日考勤详情弹窗 -->
   <AttendanceClockDailyDetail ref="dailyDetailRef" />
 </template>
-
-<script lang="ts" setup>
-import dayjs from 'dayjs'
-import download from '@/utils/download'
-import { formatDate } from '@/utils/date'
-import type { HrmAttendanceMonthDailyOverviewRespVO } from '@/api/hrm/attendance/statistics'
-import {
-  exportAttendanceMonthDailyOverview,
-  getAttendanceMonthDailyOverviewPage
-} from '@/api/hrm/attendance/statistics'
-import { DeptSelect } from '@/views/system/dept/components'
-import AttendanceClockDailyDetail from './AttendanceClockDailyDetail.vue'
-
-/** 月度打卡概况列表 */
-defineOptions({ name: 'HrmAttendanceClockOverview' })
-
-const message = useMessage()
-const loading = ref(false)
-const exportLoading = ref(false)
-const total = ref(0)
-const list = ref<HrmAttendanceMonthDailyOverviewRespVO[]>([])
-const queryFormRef = ref()
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  month: formatDate(new Date(), 'YYYY-MM'),
-  search: '',
-  deptIds: [] as number[]
-})
-
-const dailyDetailRef = ref<InstanceType<typeof AttendanceClockDailyDetail>>()
-const dayColumns = computed(() => {
-  const month = dayjs(queryParams.month)
-  return Array.from({ length: month.daysInMonth() }, (_, index) => {
-    const date = month.date(index + 1)
-    return {
-      date: formatDate(date, 'YYYY-MM-DD'),
-      day: formatDate(date, 'DD'),
-      week: `周${'日一二三四五六'[date.day()]}`
-    }
-  })
-})
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getAttendanceMonthDailyOverviewPage(getQueryParams())
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 导出按钮操作 */
-async function handleExport() {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportAttendanceMonthDailyOverview(getQueryParams())
-    download.excel(data, '员工月度打卡概况.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 打开每日考勤详情 */
-function openDailyDetail(row: HrmAttendanceMonthDailyOverviewRespVO, attendanceDate: string) {
-  dailyDetailRef.value?.open(row.employeeId, attendanceDate)
-}
-
-/** 构建查询参数 */
-function getQueryParams() {
-  const month = dayjs(queryParams.month)
-  return {
-    ...queryParams,
-    year: month.year(),
-    month: month.month() + 1
-  }
-}
-
-/** 获得概况文字颜色 */
-function getOverviewTextClass(value?: string) {
-  if (!value || value === '休息' || value === '未排班') {
-    return 'text-[var(--el-text-color-secondary)]'
-  }
-  if (value.includes('旷工') || value.includes('缺卡')) {
-    return 'text-[var(--el-color-danger)]'
-  }
-  if (value.includes('迟到') || value.includes('早退')) {
-    return 'text-[var(--el-color-warning)]'
-  }
-  if (value.includes('正常')) {
-    return 'text-[var(--el-color-success)]'
-  }
-  return 'text-[var(--el-color-primary)]'
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

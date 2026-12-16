@@ -1,13 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="用车申请详情" width="900px">
-    <!-- 复用独立业务详情，列表与 BPM 审批页保持一致 -->
-    <VehicleApplyDetail v-if="dialogVisible && detailId" :key="detailId" :id="detailId" />
-    <template #footer>
-      <el-button @click="dialogVisible = false">关 闭</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import VehicleApplyDetail from './detail/index.vue'
 
@@ -25,3 +15,13 @@ function open(id: number) {
 /** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="用车申请详情" width="900px">
+    <!-- 复用独立业务详情，列表与 BPM 审批页保持一致 -->
+    <VehicleApplyDetail v-if="dialogVisible && detailId" :key="detailId" :id="detailId" />
+    <template #footer>
+      <el-button @click="dialogVisible = false">关 闭</el-button>
+    </template>
+  </Dialog>
+</template>

@@ -1,54 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="96px"
-    >
-      <el-form-item v-if="!cancelMode" label="面试结果" prop="result">
-        <el-select v-model="formData.result" class="!w-1/1" placeholder="请选择面试结果">
-          <el-option
-            v-for="dict in resultOptions"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        v-if="formData.result === HrmRecruitInterviewResult.CANCELED"
-        label="取消原因"
-        prop="cancelReason"
-      >
-        <el-input
-          v-model="formData.cancelReason"
-          :rows="3"
-          maxlength="255"
-          placeholder="请输入取消原因"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-      <el-form-item v-else label="面试评价" prop="evaluate">
-        <el-input
-          v-model="formData.evaluate"
-          :rows="4"
-          maxlength="255"
-          placeholder="请输入面试评价"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, HrmRecruitInterviewResult } from '@/utils/constants'
@@ -150,3 +99,54 @@ function resetForm(interview: HrmRecruitInterviewRespVO, result: number) {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="96px"
+    >
+      <el-form-item v-if="!cancelMode" label="面试结果" prop="result">
+        <el-select v-model="formData.result" class="!w-1/1" placeholder="请选择面试结果">
+          <el-option
+            v-for="dict in resultOptions"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item
+        v-if="formData.result === HrmRecruitInterviewResult.CANCELED"
+        label="取消原因"
+        prop="cancelReason"
+      >
+        <el-input
+          v-model="formData.cancelReason"
+          :rows="3"
+          maxlength="255"
+          placeholder="请输入取消原因"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+      <el-form-item v-else label="面试评价" prop="evaluate">
+        <el-input
+          v-model="formData.evaluate"
+          :rows="4"
+          maxlength="255"
+          placeholder="请输入面试评价"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

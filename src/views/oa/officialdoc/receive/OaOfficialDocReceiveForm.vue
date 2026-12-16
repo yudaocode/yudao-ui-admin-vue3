@@ -1,3 +1,122 @@
+<script setup lang="ts">
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import { createReceive, getReceive, updateReceive } from '@/api/oa/officialdoc/receive'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { DeptSelect } from '@/views/system/dept/components'
+import { UserSelect } from '@/views/system/user/components'
+import type { FormRules } from 'element-plus'
+import { useUserStore } from '@/store/modules/user'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+defineOptions({ name: 'OaOfficialDocReceiveForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const userStore = useUserStore()
+
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const formData = ref<OaOfficialDocReceiveRespVO>({
+  id: undefined,
+  title: '',
+  documentNo: '',
+  receiveType: 0,
+  receiveTime: formatDateTime(new Date()),
+  receiveDeptId: userStore.getUser.deptId || undefined,
+  handlerUserId: undefined,
+  secrecyLevel: 0,
+  urgencyLevel: 0,
+  instruction: '',
+  result: '',
+  deadlineTime: undefined,
+  summary: '',
+  remark: '',
+  fileUrls: [],
+  formalFileUrl: ''
+})
+const formRules = reactive<FormRules>({
+  title: [{ required: true, message: '公文标题不能为空', trigger: 'blur' }],
+  secrecyLevel: [{ required: true, message: '密级不能为空', trigger: 'change' }],
+  urgencyLevel: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
+  receiveType: [{ required: true, message: '收文类型不能为空', trigger: 'change' }],
+  receiveTime: [{ required: true, message: '收文日期不能为空', trigger: 'change' }],
+  receiveDeptId: [{ required: true, message: '收文部门不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getReceive(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+const emit = defineEmits(['success'])
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate()
+  if (!valid) return
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value
+    if (formType.value === 'create') {
+      await createReceive(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateReceive(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    id: undefined,
+    title: '',
+    documentNo: '',
+    receiveType: 0,
+    receiveTime: formatDateTime(new Date()),
+    receiveDeptId: userStore.getUser.deptId || undefined,
+    handlerUserId: undefined,
+    secrecyLevel: 0,
+    urgencyLevel: 0,
+    instruction: '',
+    result: '',
+    deadlineTime: undefined,
+    summary: '',
+    remark: '',
+    fileUrls: [],
+    formalFileUrl: ''
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
     <el-form
@@ -198,121 +317,3 @@
     </template>
   </Dialog>
 </template>
-<script setup lang="ts">
-import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
-import { createReceive, getReceive, updateReceive } from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import { DeptSelect } from '@/views/system/dept/components'
-import { UserSelect } from '@/views/system/user/components'
-import type { FormRules } from 'element-plus'
-import { useUserStore } from '@/store/modules/user'
-import { formatDate, formatDateTime } from '@/utils/date'
-
-defineOptions({ name: 'OaOfficialDocReceiveForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const userStore = useUserStore()
-
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<OaOfficialDocReceiveRespVO>({
-  id: undefined,
-  title: '',
-  documentNo: '',
-  receiveType: 0,
-  receiveTime: formatDateTime(new Date()),
-  receiveDeptId: userStore.getUser.deptId || undefined,
-  handlerUserId: undefined,
-  secrecyLevel: 0,
-  urgencyLevel: 0,
-  instruction: '',
-  result: '',
-  deadlineTime: undefined,
-  summary: '',
-  remark: '',
-  fileUrls: [],
-  formalFileUrl: ''
-})
-const formRules = reactive<FormRules>({
-  title: [{ required: true, message: '公文标题不能为空', trigger: 'blur' }],
-  secrecyLevel: [{ required: true, message: '密级不能为空', trigger: 'change' }],
-  urgencyLevel: [{ required: true, message: '紧急程度不能为空', trigger: 'change' }],
-  receiveType: [{ required: true, message: '收文类型不能为空', trigger: 'change' }],
-  receiveTime: [{ required: true, message: '收文日期不能为空', trigger: 'change' }],
-  receiveDeptId: [{ required: true, message: '收文部门不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getReceive(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-const emit = defineEmits(['success'])
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  if (!formRef.value) return
-  const valid = await formRef.value.validate()
-  if (!valid) return
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await createReceive(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateReceive(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    id: undefined,
-    title: '',
-    documentNo: '',
-    receiveType: 0,
-    receiveTime: formatDateTime(new Date()),
-    receiveDeptId: userStore.getUser.deptId || undefined,
-    handlerUserId: undefined,
-    secrecyLevel: 0,
-    urgencyLevel: 0,
-    instruction: '',
-    result: '',
-    deadlineTime: undefined,
-    summary: '',
-    remark: '',
-    fileUrls: [],
-    formalFileUrl: ''
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

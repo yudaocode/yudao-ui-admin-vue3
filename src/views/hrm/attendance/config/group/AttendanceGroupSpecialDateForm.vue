@@ -1,29 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
-      <el-form-item label="特殊日期类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择特殊日期类型" class="!w-1/1">
-          <el-option label="上班" :value="HrmAttendanceHolidayType.WORK" />
-          <el-option label="休息" :value="HrmAttendanceHolidayType.REST" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="日期" prop="date">
-        <el-date-picker
-          v-model="formData.date"
-          type="date"
-          value-format="x"
-          placeholder="请选择日期"
-          class="!w-1/1"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
@@ -74,3 +48,29 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="560">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="120px">
+      <el-form-item label="特殊日期类型" prop="type">
+        <el-select v-model="formData.type" placeholder="请选择特殊日期类型" class="!w-1/1">
+          <el-option label="上班" :value="HrmAttendanceHolidayType.WORK" />
+          <el-option label="休息" :value="HrmAttendanceHolidayType.REST" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="日期" prop="date">
+        <el-date-picker
+          v-model="formData.date"
+          type="date"
+          value-format="x"
+          placeholder="请选择日期"
+          class="!w-1/1"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

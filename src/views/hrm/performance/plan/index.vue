@@ -1,3 +1,165 @@
+<script lang="ts" setup>
+import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import {
+  archivePerformancePlan,
+  deletePerformancePlan,
+  getPerformancePlanPage,
+  getPerformancePlanStatusCount,
+  openPerformancePlanScoring,
+  startPerformancePlanInterview,
+  terminatePerformancePlan
+} from '@/api/hrm/performance/plan'
+import { formatHrmDateRange } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPerformancePlan' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const { push } = useRouter() // 路由操作
+const loading = ref(false) // 列表的加载中
+const total = ref(0) // 列表的总页数
+const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表的数据
+const statusCount = ref<Record<number, number>>({}) // 状态数量
+const queryFormRef = ref() // 搜索的表单
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  status: HrmPerformancePlanStatus.NOT_STARTED
+})
+const statusTabs = computed(() => [
+  {
+    label: '未开始',
+    value: HrmPerformancePlanStatus.NOT_STARTED,
+    count: statusCount.value[HrmPerformancePlanStatus.NOT_STARTED] || 0
+  },
+  {
+    label: '进行中',
+    value: HrmPerformancePlanStatus.RUNNING,
+    count: statusCount.value[HrmPerformancePlanStatus.RUNNING] || 0
+  },
+  {
+    label: '已归档',
+    value: HrmPerformancePlanStatus.ARCHIVED,
+    count: statusCount.value[HrmPerformancePlanStatus.ARCHIVED] || 0
+  },
+  {
+    label: '已终止',
+    value: HrmPerformancePlanStatus.TERMINATED,
+    count: statusCount.value[HrmPerformancePlanStatus.TERMINATED] || 0
+  }
+])
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getPerformancePlanPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查询状态统计 */
+async function getStatusCount() {
+  statusCount.value = await getPerformancePlanStatusCount(queryParams)
+}
+
+/** 刷新列表和状态统计 */
+async function refresh() {
+  await Promise.all([getList(), getStatusCount()])
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  refresh()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  queryParams.status = HrmPerformancePlanStatus.NOT_STARTED
+  handleQuery()
+}
+
+/** 切换状态 */
+function handleStatusChange() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 打开 KPI 考核表单 */
+function openForm(type: string, id?: number) {
+  push({
+    name: 'HrmPerformancePlanForm',
+    query: { type, id }
+  })
+}
+
+/** 打开绩效计划详情 */
+function openDetail(id?: number, tab?: 'employees') {
+  if (!id) {
+    return
+  }
+  push({ name: 'HrmPerformancePlanDetail', params: { id }, query: tab ? { tab } : undefined })
+}
+
+/** 获得阶段人数列表 */
+function getStageCountList(plan: HrmPerformancePlanRespVO) {
+  return Object.entries(plan.stageCountMap || {})
+    .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
+    .filter((item) => item.count > 0)
+    .sort((left, right) => left.stageType - right.stageType)
+}
+
+/** 执行绩效计划操作 */
+async function handleAction(
+  plan: HrmPerformancePlanRespVO,
+  action: 'score' | 'interview' | 'archive' | 'terminate'
+) {
+  const actionName = {
+    score: '开始评分',
+    interview: '发起绩效面谈',
+    archive: '归档',
+    terminate: '终止考核'
+  }[action]
+  try {
+    await message.confirm(`确认${actionName}“${plan.name}”？`)
+    if (action === 'score') {
+      await openPerformancePlanScoring(plan.id!)
+    } else if (action === 'interview') {
+      await startPerformancePlanInterview(plan.id!)
+    } else if (action === 'archive') {
+      await archivePerformancePlan(plan.id!)
+    } else {
+      await terminatePerformancePlan(plan.id!)
+    }
+    message.success(t('common.updateSuccess'))
+    await refresh()
+  } catch {}
+}
+
+/** 删除绩效计划 */
+async function handleDelete(plan: HrmPerformancePlanRespVO) {
+  try {
+    await message.delConfirm(`确认删除绩效计划“${plan.name}”？`)
+    // 发起删除
+    await deletePerformancePlan(plan.id!)
+    message.success(t('common.delSuccess'))
+    await refresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(refresh)
+</script>
+
 <template>
   <doc-alert
     title="【绩效】绩效模板、绩效计划"
@@ -202,166 +364,3 @@
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
-import { getDictLabel } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
-import {
-  archivePerformancePlan,
-  deletePerformancePlan,
-  getPerformancePlanPage,
-  getPerformancePlanStatusCount,
-  openPerformancePlanScoring,
-  startPerformancePlanInterview,
-  terminatePerformancePlan
-} from '@/api/hrm/performance/plan'
-import { formatHrmDateRange } from '@/views/hrm/utils'
-
-defineOptions({ name: 'HrmPerformancePlan' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由操作
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表的数据
-const statusCount = ref<Record<number, number>>({}) // 状态数量
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: '',
-  status: HrmPerformancePlanStatus.NOT_STARTED
-})
-const statusTabs = computed(() => [
-  {
-    label: '未开始',
-    value: HrmPerformancePlanStatus.NOT_STARTED,
-    count: statusCount.value[HrmPerformancePlanStatus.NOT_STARTED] || 0
-  },
-  {
-    label: '进行中',
-    value: HrmPerformancePlanStatus.RUNNING,
-    count: statusCount.value[HrmPerformancePlanStatus.RUNNING] || 0
-  },
-  {
-    label: '已归档',
-    value: HrmPerformancePlanStatus.ARCHIVED,
-    count: statusCount.value[HrmPerformancePlanStatus.ARCHIVED] || 0
-  },
-  {
-    label: '已终止',
-    value: HrmPerformancePlanStatus.TERMINATED,
-    count: statusCount.value[HrmPerformancePlanStatus.TERMINATED] || 0
-  }
-])
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getPerformancePlanPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询状态统计 */
-async function getStatusCount() {
-  statusCount.value = await getPerformancePlanStatusCount(queryParams)
-}
-
-/** 刷新列表和状态统计 */
-async function refresh() {
-  await Promise.all([getList(), getStatusCount()])
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  refresh()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  queryParams.status = HrmPerformancePlanStatus.NOT_STARTED
-  handleQuery()
-}
-
-/** 切换状态 */
-function handleStatusChange() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 打开 KPI 考核表单 */
-function openForm(type: string, id?: number) {
-  push({
-    name: 'HrmPerformancePlanForm',
-    query: { type, id }
-  })
-}
-
-/** 打开绩效计划详情 */
-function openDetail(id?: number, tab?: 'employees') {
-  if (!id) {
-    return
-  }
-  push({ name: 'HrmPerformancePlanDetail', params: { id }, query: tab ? { tab } : undefined })
-}
-
-/** 获得阶段人数列表 */
-function getStageCountList(plan: HrmPerformancePlanRespVO) {
-  return Object.entries(plan.stageCountMap || {})
-    .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
-    .filter((item) => item.count > 0)
-    .sort((left, right) => left.stageType - right.stageType)
-}
-
-/** 执行绩效计划操作 */
-async function handleAction(
-  plan: HrmPerformancePlanRespVO,
-  action: 'score' | 'interview' | 'archive' | 'terminate'
-) {
-  const actionName = {
-    score: '开始评分',
-    interview: '发起绩效面谈',
-    archive: '归档',
-    terminate: '终止考核'
-  }[action]
-  try {
-    await message.confirm(`确认${actionName}“${plan.name}”？`)
-    if (action === 'score') {
-      await openPerformancePlanScoring(plan.id!)
-    } else if (action === 'interview') {
-      await startPerformancePlanInterview(plan.id!)
-    } else if (action === 'archive') {
-      await archivePerformancePlan(plan.id!)
-    } else {
-      await terminatePerformancePlan(plan.id!)
-    }
-    message.success(t('common.updateSuccess'))
-    await refresh()
-  } catch {}
-}
-
-/** 删除绩效计划 */
-async function handleDelete(plan: HrmPerformancePlanRespVO) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm(`确认删除绩效计划“${plan.name}”？`)
-    // 发起删除
-    await deletePerformancePlan(plan.id!)
-    message.success(t('common.delSuccess'))
-    await refresh()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(refresh)
-</script>

@@ -1,70 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="860">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="104px"
-    >
-      <!-- 基本信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="薪资组" prop="name">
-            <el-input v-model="formData.name" maxlength="64" placeholder="请输入薪资组名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="计税规则" prop="taxRuleId">
-            <SalaryTaxRuleSelect v-model="formData.taxRuleId" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 适用范围 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="计薪标准">
-            <span>21.75 天 / 月</span>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="调薪规则">
-            <span>按转正、调薪生效日前后的工资混合计算</span>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="部门范围" prop="deptIds">
-            <DeptSelect
-              v-model="formData.deptIds"
-              multiple
-              placeholder="请选择部门"
-              class="!w-1/1"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="员工范围" prop="employeeIds">
-            <HrmEmployeeSelect
-              v-model="formData.employeeIds"
-              class="!w-1/1"
-              multiple
-              placeholder="请选择员工"
-              title="选择薪资组员工"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
@@ -165,3 +98,70 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="860">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="104px"
+    >
+      <!-- 基本信息 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="薪资组" prop="name">
+            <el-input v-model="formData.name" maxlength="64" placeholder="请输入薪资组名称" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="计税规则" prop="taxRuleId">
+            <SalaryTaxRuleSelect v-model="formData.taxRuleId" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 适用范围 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="计薪标准">
+            <span>21.75 天 / 月</span>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="调薪规则">
+            <span>按转正、调薪生效日前后的工资混合计算</span>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="部门范围" prop="deptIds">
+            <DeptSelect
+              v-model="formData.deptIds"
+              multiple
+              placeholder="请选择部门"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="员工范围" prop="employeeIds">
+            <HrmEmployeeSelect
+              v-model="formData.employeeIds"
+              class="!w-1/1"
+              multiple
+              placeholder="请选择员工"
+              title="选择薪资组员工"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

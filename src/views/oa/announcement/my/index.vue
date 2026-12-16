@@ -1,3 +1,117 @@
+<script setup lang="ts">
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import {
+  deleteReceivedAnnouncement,
+  forwardAnnouncement,
+  getReceivedAnnouncementPage
+} from '@/api/oa/announcement'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { OaAnnouncementDetail } from '../list/components'
+
+defineOptions({ name: 'OaAnnouncementMy' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<OaAnnouncementRespVO[]>([])
+const total = ref(0)
+const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  priority: undefined,
+  readStatus: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 查询公告列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getReceivedAnnouncementPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 打开公告详情 */
+function openDetail(announcement: OaAnnouncementRespVO) {
+  if (!announcement.id) return
+  detailRef.value?.open(announcement.id, true)
+}
+
+/** 标记列表中的公告为已读 */
+function handleRead(id: number) {
+  const announcement = list.value.find((item) => item.id === id)
+  if (announcement) {
+    announcement.readStatus = true
+  }
+}
+
+const forwardingIds = ref<number[]>([]) // 正在确认或提交转发的公告编号
+/** 转发公告 */
+async function handleForward(announcement: OaAnnouncementRespVO) {
+  if (!announcement.id || announcement.forwarded || forwardingIds.value.includes(announcement.id)) {
+    return
+  }
+  forwardingIds.value.push(announcement.id)
+  try {
+    // 转发的二次确认
+    await message.confirm('确定将该公告转发给自己的下属吗？')
+    // 发起转发
+    const count = await forwardAnnouncement(announcement.id)
+    // 更新当前公告的转发状态
+    if (count > 0) {
+      message.success(`已转发给 ${count} 位下属`)
+      announcement.forwarded = true
+    } else {
+      message.info('暂无可转发的下属')
+    }
+  } catch {
+    // 取消或请求失败后刷新，同步其他页面已完成的转发状态
+    await getList()
+  } finally {
+    forwardingIds.value = forwardingIds.value.filter((id) => id !== announcement.id)
+  }
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id?: number) {
+  if (!id) return
+  try {
+    await message.delConfirm()
+    // 仅移除自己的接收关系，不影响公告和其他接收人
+    await deleteReceivedAnnouncement(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -174,118 +288,3 @@
   <!-- 公告详情 -->
   <OaAnnouncementDetail ref="detailRef" @read="handleRead" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
-import {
-  deleteReceivedAnnouncement,
-  forwardAnnouncement,
-  getReceivedAnnouncementPage
-} from '@/api/oa/announcement'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { OaAnnouncementDetail } from '../list/components'
-
-defineOptions({ name: 'OaAnnouncementMy' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const loading = ref(true)
-const list = ref<OaAnnouncementRespVO[]>([])
-const total = ref(0)
-const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  priority: undefined,
-  readStatus: undefined,
-  createTime: []
-})
-const queryFormRef = ref()
-
-/** 查询公告列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getReceivedAnnouncementPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开公告详情 */
-function openDetail(announcement: OaAnnouncementRespVO) {
-  if (!announcement.id) return
-  detailRef.value?.open(announcement.id, true)
-}
-
-/** 标记列表中的公告为已读 */
-function handleRead(id: number) {
-  const announcement = list.value.find((item) => item.id === id)
-  if (announcement) {
-    announcement.readStatus = true
-  }
-}
-
-const forwardingIds = ref<number[]>([]) // 正在确认或提交转发的公告编号
-/** 转发公告 */
-async function handleForward(announcement: OaAnnouncementRespVO) {
-  if (!announcement.id || announcement.forwarded || forwardingIds.value.includes(announcement.id)) {
-    return
-  }
-  forwardingIds.value.push(announcement.id)
-  try {
-    // 转发的二次确认
-    await message.confirm('确定将该公告转发给自己的下属吗？')
-    // 发起转发
-    const count = await forwardAnnouncement(announcement.id)
-    // 更新当前公告的转发状态
-    if (count > 0) {
-      message.success(`已转发给 ${count} 位下属`)
-      announcement.forwarded = true
-    } else {
-      message.info('暂无可转发的下属')
-    }
-  } catch {
-    // 取消或请求失败后刷新，同步其他页面已完成的转发状态
-    await getList()
-  } finally {
-    forwardingIds.value = forwardingIds.value.filter((id) => id !== announcement.id)
-  }
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) return
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 仅移除自己的接收关系，不影响公告和其他接收人
-    await deleteReceivedAnnouncement(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

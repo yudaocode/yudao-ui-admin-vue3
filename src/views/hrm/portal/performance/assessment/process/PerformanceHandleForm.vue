@@ -1,82 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="title" width="900px">
-    <div v-loading="loading">
-      <el-descriptions :column="3" border class="mb-16px">
-        <el-descriptions-item label="考核名称">{{ detail.name }}</el-descriptions-item>
-        <el-descriptions-item label="被考核人">{{ detail.employeeName }}</el-descriptions-item>
-        <el-descriptions-item label="工号">{{ detail.jobNumber }}</el-descriptions-item>
-        <el-descriptions-item label="当前节点">
-          {{ detail.currentStage?.name }}
-        </el-descriptions-item>
-        <el-descriptions-item label="绩效得分">
-          {{ formatHrmScore(detail.score) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="绩效等级">{{ detail.resultLevel }}</el-descriptions-item>
-        <template v-if="mode === 'appeal'">
-          <el-descriptions-item label="申诉原因" :span="3">
-            {{ detail.appealReason }}
-          </el-descriptions-item>
-          <el-descriptions-item label="申诉时间">
-            {{ formatHrmDateTime(detail.appealSubmitTime) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="申诉附件" :span="2">
-            <div v-if="detail.appealFileUrls?.length" class="flex flex-wrap gap-8px">
-              <el-link
-                v-for="url in detail.appealFileUrls"
-                :key="url"
-                type="primary"
-                underline="never"
-                @click="openSafeUrl(url)"
-              >
-                {{ getFileNameFromUrl(url) }}
-              </el-link>
-            </div>
-          </el-descriptions-item>
-        </template>
-      </el-descriptions>
-
-      <el-table :data="detail.quotas || []" border class="mb-16px" max-height="300">
-        <el-table-column label="维度" prop="dimensionName" min-width="120" />
-        <el-table-column label="指标" prop="name" min-width="150" show-overflow-tooltip />
-        <el-table-column label="目标值" prop="targetValue" min-width="120" show-overflow-tooltip />
-        <el-table-column label="实际值" prop="actualValue" min-width="120" show-overflow-tooltip />
-        <el-table-column label="最终分" width="90" align="center">
-          <template #default="scope">{{ formatHrmScore(scope.row.finalScore) }}</template>
-        </el-table-column>
-      </el-table>
-
-      <el-form label-width="110px">
-        <el-form-item v-if="mode === 'result-audit'" label="退回评分节点">
-          <el-checkbox-group v-model="reviewStageIds">
-            <el-checkbox v-for="stage in completedReviewStages" :key="stage.id" :value="stage.id">
-              {{ stage.name || '评分阶段' }}
-              <span v-if="stage.handlerName">（{{ stage.handlerName }}）</span>
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-        <el-form-item v-else label="申诉评分节点">
-          <span>{{ appealReviewStageNames }}</span>
-        </el-form-item>
-        <el-form-item label="处理意见">
-          <el-input
-            v-model="comment"
-            :rows="3"
-            maxlength="500"
-            placeholder="请输入处理意见"
-            show-word-limit
-            type="textarea"
-          />
-        </el-form-item>
-      </el-form>
-    </div>
-    <template #footer>
-      <el-button :disabled="loading" @click="dialogVisible = false">取 消</el-button>
-      <el-button :loading="submitting" type="danger" @click="submitForm(false)">驳 回</el-button>
-      <el-button :loading="submitting" type="primary" @click="submitForm(true)">通 过</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import { getFileNameFromUrl } from '@/utils/file'
 import { openSafeUrl } from '@/utils/url'
@@ -181,3 +102,82 @@ async function submitForm(pass: boolean) {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="title" width="900px">
+    <div v-loading="loading">
+      <el-descriptions :column="3" border class="mb-16px">
+        <el-descriptions-item label="考核名称">{{ detail.name }}</el-descriptions-item>
+        <el-descriptions-item label="被考核人">{{ detail.employeeName }}</el-descriptions-item>
+        <el-descriptions-item label="工号">{{ detail.jobNumber }}</el-descriptions-item>
+        <el-descriptions-item label="当前节点">
+          {{ detail.currentStage?.name }}
+        </el-descriptions-item>
+        <el-descriptions-item label="绩效得分">
+          {{ formatHrmScore(detail.score) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="绩效等级">{{ detail.resultLevel }}</el-descriptions-item>
+        <template v-if="mode === 'appeal'">
+          <el-descriptions-item label="申诉原因" :span="3">
+            {{ detail.appealReason }}
+          </el-descriptions-item>
+          <el-descriptions-item label="申诉时间">
+            {{ formatHrmDateTime(detail.appealSubmitTime) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="申诉附件" :span="2">
+            <div v-if="detail.appealFileUrls?.length" class="flex flex-wrap gap-8px">
+              <el-link
+                v-for="url in detail.appealFileUrls"
+                :key="url"
+                type="primary"
+                underline="never"
+                @click="openSafeUrl(url)"
+              >
+                {{ getFileNameFromUrl(url) }}
+              </el-link>
+            </div>
+          </el-descriptions-item>
+        </template>
+      </el-descriptions>
+
+      <el-table :data="detail.quotas || []" border class="mb-16px" max-height="300">
+        <el-table-column label="维度" prop="dimensionName" min-width="120" />
+        <el-table-column label="指标" prop="name" min-width="150" show-overflow-tooltip />
+        <el-table-column label="目标值" prop="targetValue" min-width="120" show-overflow-tooltip />
+        <el-table-column label="实际值" prop="actualValue" min-width="120" show-overflow-tooltip />
+        <el-table-column label="最终分" width="90" align="center">
+          <template #default="scope">{{ formatHrmScore(scope.row.finalScore) }}</template>
+        </el-table-column>
+      </el-table>
+
+      <el-form label-width="110px">
+        <el-form-item v-if="mode === 'result-audit'" label="退回评分节点">
+          <el-checkbox-group v-model="reviewStageIds">
+            <el-checkbox v-for="stage in completedReviewStages" :key="stage.id" :value="stage.id">
+              {{ stage.name || '评分阶段' }}
+              <span v-if="stage.handlerName">（{{ stage.handlerName }}）</span>
+            </el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
+        <el-form-item v-else label="申诉评分节点">
+          <span>{{ appealReviewStageNames }}</span>
+        </el-form-item>
+        <el-form-item label="处理意见">
+          <el-input
+            v-model="comment"
+            :rows="3"
+            maxlength="500"
+            placeholder="请输入处理意见"
+            show-word-limit
+            type="textarea"
+          />
+        </el-form-item>
+      </el-form>
+    </div>
+    <template #footer>
+      <el-button :disabled="loading" @click="dialogVisible = false">取 消</el-button>
+      <el-button :loading="submitting" type="danger" @click="submitForm(false)">驳 回</el-button>
+      <el-button :loading="submitting" type="primary" @click="submitForm(true)">通 过</el-button>
+    </template>
+  </Dialog>
+</template>

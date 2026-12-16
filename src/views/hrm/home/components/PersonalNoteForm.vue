@@ -1,31 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="新增备忘" width="520px">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="84px">
-      <el-form-item label="提醒时间" prop="reminderTime">
-        <el-date-picker
-          v-model="formData.reminderTime"
-          type="datetime"
-          value-format="x"
-          class="!w-1/1"
-        />
-      </el-form-item>
-      <el-form-item label="备忘内容" prop="content">
-        <el-input
-          v-model="formData.content"
-          type="textarea"
-          :rows="4"
-          :maxlength="1024"
-          show-word-limit
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :loading="submitting" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
@@ -82,3 +54,31 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="新增备忘" width="520px">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="84px">
+      <el-form-item label="提醒时间" prop="reminderTime">
+        <el-date-picker
+          v-model="formData.reminderTime"
+          type="datetime"
+          value-format="x"
+          class="!w-1/1"
+        />
+      </el-form-item>
+      <el-form-item label="备忘内容" prop="content">
+        <el-input
+          v-model="formData.content"
+          type="textarea"
+          :rows="4"
+          :maxlength="1024"
+          show-word-limit
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :loading="submitting" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

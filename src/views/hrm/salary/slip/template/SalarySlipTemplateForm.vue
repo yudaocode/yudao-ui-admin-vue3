@@ -1,50 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="104px"
-    >
-      <!-- 模板信息 -->
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="24">
-          <el-form-item label="隐藏空项">
-            <el-switch v-model="formData.hideEmpty" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 工资项选择 -->
-      <el-form-item label="工资项">
-        <SalaryOptionSelect
-          ref="optionSelectRef"
-          v-model="selectedCodes"
-          :disabled-codes="[HrmSalaryOptionCode.REAL_PAY]"
-          placeholder="请选择工资条项目"
-          @change="handleSelectedCodesChange"
-        />
-      </el-form-item>
-      <!-- 模板明细 -->
-      <el-form-item label="模板明细">
-        <SalarySlipTemplateOptionEditor
-          ref="optionEditorRef"
-          v-model="formData.options"
-          @remove="handleOptionRemove"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
@@ -242,3 +195,50 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="104px"
+    >
+      <!-- 模板信息 -->
+      <el-form-item label="模板名称" prop="name">
+        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
+      </el-form-item>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item label="隐藏空项">
+            <el-switch v-model="formData.hideEmpty" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 工资项选择 -->
+      <el-form-item label="工资项">
+        <SalaryOptionSelect
+          ref="optionSelectRef"
+          v-model="selectedCodes"
+          :disabled-codes="[HrmSalaryOptionCode.REAL_PAY]"
+          placeholder="请选择工资条项目"
+          @change="handleSelectedCodesChange"
+        />
+      </el-form-item>
+      <!-- 模板明细 -->
+      <el-form-item label="模板明细">
+        <SalarySlipTemplateOptionEditor
+          ref="optionEditorRef"
+          v-model="formData.options"
+          @remove="handleOptionRemove"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

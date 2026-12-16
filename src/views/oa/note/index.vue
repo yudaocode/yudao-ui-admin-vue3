@@ -1,3 +1,191 @@
+<script setup lang="ts">
+import { parseId } from '@/utils'
+import { DICT_TYPE, OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaNoteRespVO } from '@/api/oa/note'
+import {
+  deleteNote,
+  deleteReceivedNote,
+  getMyNotePage,
+  getReceivedNotePage,
+  updateNoteFavorite
+} from '@/api/oa/note'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+import { getNoteCategoryList } from '@/api/oa/note/category'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import OaNoteForm from './OaNoteForm.vue'
+import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
+
+defineOptions({ name: 'OaNote' })
+
+const message = useMessage()
+const shareFormRef = ref<InstanceType<typeof OaNoteShareForm>>()
+const selectedIds = ref<number[]>([])
+const deleteLoading = ref(false) // 批量删除中
+const loading = ref(true)
+const list = ref<OaNoteRespVO[]>([])
+const total = ref(0)
+const categoryList = ref<OaNoteCategoryRespVO[]>([])
+const detailRef = ref<InstanceType<typeof OaNoteDetail>>()
+const formRef = ref<InstanceType<typeof OaNoteForm>>()
+const categoryDialogRef = ref<InstanceType<typeof OaNoteCategoryList>>()
+const activeScene = ref<number>(OA_NOTE_SCENE_TYPE.MINE) // 当前列表场景，不作为查询参数传递
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  categoryId: undefined as number | undefined,
+  type: undefined as number | undefined,
+  priority: undefined,
+  favorite: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 查询笔记列表 */
+async function getList() {
+  selectedIds.value = []
+  loading.value = true
+  try {
+    const getPage =
+      activeScene.value === OA_NOTE_SCENE_TYPE.MINE ? getMyNotePage : getReceivedNotePage
+    const data = await getPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查询笔记目录 */
+async function getCategoryList() {
+  categoryList.value = await getNoteCategoryList()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 切换左侧分类 */
+function handleCategorySelect(index: string) {
+  // 目录属于本人，选择目录时回到我的笔记；最近展示当前场景全部目录。
+  queryParams.categoryId = index === 'all' ? undefined : parseId(index)
+  if (queryParams.categoryId !== undefined) {
+    activeScene.value = OA_NOTE_SCENE_TYPE.MINE
+  }
+  handleQuery()
+}
+
+/** 切换左侧笔记类型 */
+function handleTypeSelect(index: string) {
+  queryParams.type = index === 'all' ? undefined : Number(index)
+  handleQuery()
+}
+
+/** 切换笔记场景 */
+function handleSceneChange() {
+  queryParams.categoryId = undefined
+  handleQuery()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  activeScene.value = OA_NOTE_SCENE_TYPE.MINE
+  queryParams.categoryId = undefined
+  queryParams.type = undefined
+  handleQuery()
+}
+
+/** 打开笔记表单 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id, queryParams.categoryId)
+}
+
+/** 查看笔记详情 */
+function openDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 修改收藏状态 */
+async function handleFavorite(note: OaNoteRespVO) {
+  if (!note.id) return
+  await updateNoteFavorite(note.id, !note.favorite)
+  await getList()
+}
+
+/** 表格多选变更 */
+function handleSelectionChange(notes: OaNoteRespVO[]) {
+  selectedIds.value = notes.map((note) => note.id!).filter((id) => id !== undefined)
+}
+
+/** 批量删除本人笔记，单条失败不阻断其他条目 */
+async function handleDeleteList() {
+  if (deleteLoading.value || !selectedIds.value.length) return
+  const ids = [...selectedIds.value]
+  try {
+    await message.delConfirm(
+      '确认处理选中的 ' + ids.length + ' 条笔记？共享笔记仅退出本人访问，其他笔记将被删除。'
+    )
+  } catch {
+    return
+  }
+  deleteLoading.value = true
+  try {
+    const results = await Promise.allSettled(ids.map((id) => deleteNote(id)))
+    const successCount = results.filter((result) => result.status === 'fulfilled').length
+    const failedCount = results.length - successCount
+    if (failedCount) {
+      message.warning('删除成功 ' + successCount + ' 条，失败 ' + failedCount + ' 条')
+    } else {
+      message.success('删除成功 ' + successCount + ' 条')
+    }
+    await getList()
+  } finally {
+    deleteLoading.value = false
+  }
+}
+
+/** 删除笔记 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm(
+      '共享笔记仅退出本人访问，其他接收人仍可查看；非共享笔记将被删除，是否继续？'
+    )
+    // 发起删除
+    await deleteNote(id)
+    message.success('删除成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 移除收到的共享笔记 */
+async function handleDeleteReceived(id: number) {
+  try {
+    await message.delConfirm('确认移除这条共享笔记？笔记正文和其他接收人不受影响。')
+    await deleteReceivedNote(id)
+    message.success('移除成功')
+    await getList()
+  } catch {}
+}
+
+/** 目录修改成功 */
+async function handleCategoryChange() {
+  await getCategoryList()
+  queryParams.categoryId = undefined
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(() => {
+  getCategoryList()
+  getList()
+})
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -208,192 +396,3 @@
   <OaNoteForm ref="formRef" @success="getList" />
   <OaNoteCategoryList ref="categoryDialogRef" @success="handleCategoryChange" />
 </template>
-
-<script setup lang="ts">
-import { parseId } from '@/utils'
-import { DICT_TYPE, OA_NOTE_SCENE_TYPE, OA_PRIORITY } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaNoteRespVO } from '@/api/oa/note'
-import {
-  deleteNote,
-  deleteReceivedNote,
-  getMyNotePage,
-  getReceivedNotePage,
-  updateNoteFavorite
-} from '@/api/oa/note'
-import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
-import { getNoteCategoryList } from '@/api/oa/note/category'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import OaNoteForm from './OaNoteForm.vue'
-import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
-
-defineOptions({ name: 'OaNote' })
-
-const message = useMessage()
-const shareFormRef = ref<InstanceType<typeof OaNoteShareForm>>()
-const selectedIds = ref<number[]>([])
-const deleteLoading = ref(false) // 批量删除中
-const loading = ref(true)
-const list = ref<OaNoteRespVO[]>([])
-const total = ref(0)
-const categoryList = ref<OaNoteCategoryRespVO[]>([])
-const detailRef = ref<InstanceType<typeof OaNoteDetail>>()
-const formRef = ref<InstanceType<typeof OaNoteForm>>()
-const categoryDialogRef = ref<InstanceType<typeof OaNoteCategoryList>>()
-const activeScene = ref<number>(OA_NOTE_SCENE_TYPE.MINE) // 当前列表场景，不作为查询参数传递
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  categoryId: undefined as number | undefined,
-  type: undefined as number | undefined,
-  priority: undefined,
-  favorite: undefined,
-  createTime: []
-})
-const queryFormRef = ref()
-
-/** 查询笔记列表 */
-async function getList() {
-  selectedIds.value = []
-  loading.value = true
-  try {
-    const getPage =
-      activeScene.value === OA_NOTE_SCENE_TYPE.MINE ? getMyNotePage : getReceivedNotePage
-    const data = await getPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询笔记目录 */
-async function getCategoryList() {
-  categoryList.value = await getNoteCategoryList()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 切换左侧分类 */
-function handleCategorySelect(index: string) {
-  // 目录属于本人，选择目录时回到我的笔记；最近展示当前场景全部目录。
-  queryParams.categoryId = index === 'all' ? undefined : parseId(index)
-  if (queryParams.categoryId !== undefined) {
-    activeScene.value = OA_NOTE_SCENE_TYPE.MINE
-  }
-  handleQuery()
-}
-
-/** 切换左侧笔记类型 */
-function handleTypeSelect(index: string) {
-  queryParams.type = index === 'all' ? undefined : Number(index)
-  handleQuery()
-}
-
-/** 切换笔记场景 */
-function handleSceneChange() {
-  queryParams.categoryId = undefined
-  handleQuery()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  activeScene.value = OA_NOTE_SCENE_TYPE.MINE
-  queryParams.categoryId = undefined
-  queryParams.type = undefined
-  handleQuery()
-}
-
-/** 打开笔记表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id, queryParams.categoryId)
-}
-
-/** 查看笔记详情 */
-function openDetail(id: number) {
-  detailRef.value?.open(id)
-}
-
-/** 修改收藏状态 */
-async function handleFavorite(note: OaNoteRespVO) {
-  if (!note.id) return
-  await updateNoteFavorite(note.id, !note.favorite)
-  await getList()
-}
-
-/** 表格多选变更 */
-function handleSelectionChange(notes: OaNoteRespVO[]) {
-  selectedIds.value = notes.map((note) => note.id!).filter((id) => id !== undefined)
-}
-
-/** 批量删除本人笔记，单条失败不阻断其他条目 */
-async function handleDeleteList() {
-  if (deleteLoading.value || !selectedIds.value.length) return
-  const ids = [...selectedIds.value]
-  try {
-    await message.delConfirm(
-      '确认处理选中的 ' + ids.length + ' 条笔记？共享笔记仅退出本人访问，其他笔记将被删除。'
-    )
-  } catch {
-    return
-  }
-  deleteLoading.value = true
-  try {
-    const results = await Promise.allSettled(ids.map((id) => deleteNote(id)))
-    const successCount = results.filter((result) => result.status === 'fulfilled').length
-    const failedCount = results.length - successCount
-    if (failedCount) {
-      message.warning('删除成功 ' + successCount + ' 条，失败 ' + failedCount + ' 条')
-    } else {
-      message.success('删除成功 ' + successCount + ' 条')
-    }
-    await getList()
-  } finally {
-    deleteLoading.value = false
-  }
-}
-
-/** 删除笔记 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm(
-      '共享笔记仅退出本人访问，其他接收人仍可查看；非共享笔记将被删除，是否继续？'
-    )
-    // 发起删除
-    await deleteNote(id)
-    message.success('删除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 移除收到的共享笔记 */
-async function handleDeleteReceived(id: number) {
-  try {
-    await message.delConfirm('确认移除这条共享笔记？笔记正文和其他接收人不受影响。')
-    await deleteReceivedNote(id)
-    message.success('移除成功')
-    await getList()
-  } catch {}
-}
-
-/** 目录修改成功 */
-async function handleCategoryChange() {
-  await getCategoryList()
-  queryParams.categoryId = undefined
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getCategoryList()
-  getList()
-})
-</script>

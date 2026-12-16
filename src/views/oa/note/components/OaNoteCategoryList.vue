@@ -1,29 +1,3 @@
-<template>
-  <!-- 笔记目录列表 -->
-  <Dialog v-model="dialogVisible" title="管理笔记目录" width="640px">
-    <div class="mb-12px flex justify-end">
-      <el-button type="primary" @click="openForm('create')">
-        <Icon icon="ep:plus" /> 新增目录
-      </el-button>
-    </div>
-    <el-table v-loading="loading" :data="list">
-      <el-table-column label="目录名称" prop="name" min-width="180" />
-      <el-table-column label="排序" prop="sort" width="100" />
-      <el-table-column label="操作" align="center" width="140">
-        <template #default="scope">
-          <el-button type="primary" link @click="openForm('update', scope.row.id)">
-            修改
-          </el-button>
-          <el-button type="danger" link @click="handleDelete(scope.row.id)"> 删除 </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-  </Dialog>
-
-  <!-- 独立目录表单 -->
-  <OaNoteCategoryForm ref="formRef" @success="handleSuccess" />
-</template>
-
 <script setup lang="ts">
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { deleteNoteCategory, getNoteCategoryList } from '@/api/oa/note/category'
@@ -85,3 +59,29 @@ async function handleDelete(id: number) {
 /** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 笔记目录列表 -->
+  <Dialog v-model="dialogVisible" title="管理笔记目录" width="640px">
+    <div class="mb-12px flex justify-end">
+      <el-button type="primary" @click="openForm('create')">
+        <Icon icon="ep:plus" /> 新增目录
+      </el-button>
+    </div>
+    <el-table v-loading="loading" :data="list">
+      <el-table-column label="目录名称" prop="name" min-width="180" />
+      <el-table-column label="排序" prop="sort" width="100" />
+      <el-table-column label="操作" align="center" width="140">
+        <template #default="scope">
+          <el-button type="primary" link @click="openForm('update', scope.row.id)">
+            修改
+          </el-button>
+          <el-button type="danger" link @click="handleDelete(scope.row.id)"> 删除 </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </Dialog>
+
+  <!-- 独立目录表单 -->
+  <OaNoteCategoryForm ref="formRef" @success="handleSuccess" />
+</template>

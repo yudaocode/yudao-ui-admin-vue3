@@ -1,3 +1,89 @@
+<script setup lang="ts">
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import type { FormRules } from 'element-plus'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supply/item'
+import { DeptSelect } from '@/views/system/dept/components'
+
+defineOptions({ name: 'OaSupplyItemForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('') // 表单类型：create - 新增；update - 修改
+const formData = ref<OaSupplyItemRespVO>({})
+const formRules = reactive<FormRules>({
+  stockQuantity: [{ required: true, message: '库存数量不能为空', trigger: 'change' }],
+  minStockQuantity: [{ required: true, message: '最低库存预警不能为空', trigger: 'change' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'change' }],
+  deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
+  name: [{ required: true, message: '物品名称不能为空', trigger: 'blur' }],
+  category: [{ required: true, message: '类别不能为空', trigger: 'change' }],
+  manageType: [{ required: true, message: '管理类型不能为空', trigger: 'change' }]
+})
+const formRef = ref()
+
+/** 打开弹窗 */
+async function open(type: string, id?: number, category?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  formData.value.category = category
+  // 修改时，设置数据
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = await getSupplyItem(id)
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+const emit = defineEmits(['success'])
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  await formRef.value.validate()
+  // 提交请求
+  formLoading.value = true
+  try {
+    const data = formData.value
+    if (formType.value === 'create') {
+      await createSupplyItem(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateSupplyItem(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = {
+    stockQuantity: 0,
+    minStockQuantity: 0,
+    status: CommonStatusEnum.ENABLE,
+    sort: 0
+  }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="900px">
     <el-form
@@ -132,89 +218,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { FormRules } from 'element-plus'
-import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
-import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supply/item'
-import { DeptSelect } from '@/views/system/dept/components'
-
-defineOptions({ name: 'OaSupplyItemForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
-const formData = ref<OaSupplyItemRespVO>({})
-const formRules = reactive<FormRules>({
-  stockQuantity: [{ required: true, message: '库存数量不能为空', trigger: 'change' }],
-  minStockQuantity: [{ required: true, message: '最低库存预警不能为空', trigger: 'change' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'change' }],
-  deptId: [{ required: true, message: '所属部门不能为空', trigger: 'change' }],
-  name: [{ required: true, message: '物品名称不能为空', trigger: 'blur' }],
-  category: [{ required: true, message: '类别不能为空', trigger: 'change' }],
-  manageType: [{ required: true, message: '管理类型不能为空', trigger: 'change' }]
-})
-const formRef = ref()
-
-/** 打开弹窗 */
-async function open(type: string, id?: number, category?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  formData.value.category = category
-  // 修改时，设置数据
-  if (id) {
-    formLoading.value = true
-    try {
-      formData.value = await getSupplyItem(id)
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-const emit = defineEmits(['success'])
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单
-  await formRef.value.validate()
-  // 提交请求
-  formLoading.value = true
-  try {
-    const data = formData.value
-    if (formType.value === 'create') {
-      await createSupplyItem(data)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateSupplyItem(data)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = {
-    stockQuantity: 0,
-    minStockQuantity: 0,
-    status: CommonStatusEnum.ENABLE,
-    sort: 0
-  }
-  formRef.value?.resetFields()
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

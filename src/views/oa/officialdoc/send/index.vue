@@ -1,3 +1,113 @@
+<script setup lang="ts">
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import { cancelSend, deleteSend, getSendPage, submitSend } from '@/api/oa/officialdoc/send'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import OaOfficialDocSendForm from './OaOfficialDocSendForm.vue'
+import OaOfficialDocSendDetail from './OaOfficialDocSendDetail.vue'
+
+defineOptions({ name: 'OaOfficialDocSend' })
+
+const message = useMessage() // 消息弹窗
+const router = useRouter() // 路由
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表加载中
+const list = ref<OaOfficialDocSendRespVO[]>([]) // 列表数据
+const total = ref(0) // 列表总数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined as string | undefined,
+  documentNo: undefined as string | undefined,
+  status: undefined as number | undefined
+})
+const queryFormRef = ref() // 搜索表单
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getSendPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 添加/修改操作 */
+const formRef = ref() // 表单 Ref
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    await message.confirm('确认提交当前公文？')
+    await submitSend(id)
+    message.success('提交成功')
+    await getList()
+  } catch {}
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSend(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 查看详情 */
+const detailRef = ref() // 详情 Ref
+function openDetail(id: number) {
+  detailRef.value.open(id)
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(row: OaOfficialDocSendRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+/** 撤销审批 */
+async function handleCancel(id: number) {
+  try {
+    // 撤销的二次确认
+    await message.confirm('确认撤销审批吗？')
+    // 发起撤销
+    await cancelSend(id)
+    message.success('撤销成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
   <!-- 搜索工作栏 -->
@@ -165,113 +275,3 @@
   <!-- 详情弹窗 -->
   <OaOfficialDocSendDetail ref="detailRef" />
 </template>
-<script setup lang="ts">
-import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
-import { cancelSend, deleteSend, getSendPage, submitSend } from '@/api/oa/officialdoc/send'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaOfficialDocSendForm from './OaOfficialDocSendForm.vue'
-import OaOfficialDocSendDetail from './OaOfficialDocSendDetail.vue'
-
-defineOptions({ name: 'OaOfficialDocSend' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表加载中
-const list = ref<OaOfficialDocSendRespVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined as string | undefined,
-  documentNo: undefined as string | undefined,
-  status: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getSendPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    await message.confirm('确认提交当前公文？')
-    await submitSend(id)
-    message.success('提交成功')
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteSend(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 查看详情 */
-const detailRef = ref() // 详情 Ref
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(row: OaOfficialDocSendRespVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-/** 撤销审批 */
-async function handleCancel(id: number) {
-  try {
-    // 撤销的二次确认
-    await message.confirm('确认撤销审批吗？')
-    // 发起撤销
-    await cancelSend(id)
-    message.success('撤销成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

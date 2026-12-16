@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter, getDateRangeFromArray } from '@/utils/date'
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
+import { deleteAttendanceHoliday, getAttendanceHolidayPage } from '@/api/hrm/attendance/holiday'
+import { formatHrmDate } from '@/views/hrm/utils'
+import AttendanceHolidayForm from './AttendanceHolidayForm.vue'
+
+/** 考勤节假日列表 */
+defineOptions({ name: 'HrmAttendanceHoliday' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总数
+const list = ref<HrmAttendanceHolidayRespVO[]>([]) // 列表的数据
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  date: undefined as string[] | undefined,
+  type: undefined as number | undefined
+})
+const queryFormRef = ref() // 搜索表单 Ref
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const params = {
+      ...queryParams,
+      date: getDateRangeFromArray(queryParams.date)
+    }
+    const data = await getAttendanceHolidayPage(params)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof AttendanceHolidayForm>>() // 表单 Ref
+
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAttendanceHoliday(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
@@ -101,84 +181,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <AttendanceHolidayForm ref="formRef" @success="getList" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter, getDateRangeFromArray } from '@/utils/date'
-import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
-import { deleteAttendanceHoliday, getAttendanceHolidayPage } from '@/api/hrm/attendance/holiday'
-import { formatHrmDate } from '@/views/hrm/utils'
-import AttendanceHolidayForm from './AttendanceHolidayForm.vue'
-
-/** 考勤节假日列表 */
-defineOptions({ name: 'HrmAttendanceHoliday' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总数
-const list = ref<HrmAttendanceHolidayRespVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  date: undefined as string[] | undefined,
-  type: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索表单 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const params = {
-      ...queryParams,
-      date: getDateRangeFromArray(queryParams.date)
-    }
-    const data = await getAttendanceHolidayPage(params)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-const formRef = ref<InstanceType<typeof AttendanceHolidayForm>>() // 表单 Ref
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteAttendanceHoliday(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

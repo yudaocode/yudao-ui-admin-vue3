@@ -1,70 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="90px"
-    >
-      <!-- 基础信息 -->
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-form-item label="笔记类型" prop="type">
-            <el-select v-model="formData.type" placeholder="请选择笔记类型" class="w-full">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE)"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="优先级" prop="priority">
-            <el-select v-model="formData.priority" placeholder="请选择优先级" class="w-full">
-              <el-option
-                v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(
-                  (item) => item.value <= OA_PRIORITY.IMPORTANT
-                )"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="笔记目录" prop="categoryId">
-            <OaNoteCategorySelect v-model="formData.categoryId" class="w-full" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <!-- 笔记内容 -->
-      <el-form-item label="笔记标题" prop="title">
-        <el-input
-          v-model="formData.title"
-          placeholder="请输入笔记标题"
-          maxlength="255"
-          show-word-limit
-        />
-      </el-form-item>
-      <el-form-item label="笔记内容" prop="content">
-        <Editor v-model="formData.content" height="280px" />
-      </el-form-item>
-      <el-form-item label="附件">
-        <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import { OaNoteCategorySelect } from './components'
 import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
@@ -169,3 +102,70 @@ function createDefaultFormData(): OaNoteRespVO {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="800px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="90px"
+    >
+      <!-- 基础信息 -->
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <el-form-item label="笔记类型" prop="type">
+            <el-select v-model="formData.type" placeholder="请选择笔记类型" class="w-full">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE)"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="优先级" prop="priority">
+            <el-select v-model="formData.priority" placeholder="请选择优先级" class="w-full">
+              <el-option
+                v-for="item in getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(
+                  (item) => item.value <= OA_PRIORITY.IMPORTANT
+                )"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="笔记目录" prop="categoryId">
+            <OaNoteCategorySelect v-model="formData.categoryId" class="w-full" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- 笔记内容 -->
+      <el-form-item label="笔记标题" prop="title">
+        <el-input
+          v-model="formData.title"
+          placeholder="请输入笔记标题"
+          maxlength="255"
+          show-word-limit
+        />
+      </el-form-item>
+      <el-form-item label="笔记内容" prop="content">
+        <Editor v-model="formData.content" height="280px" />
+      </el-form-item>
+      <el-form-item label="附件">
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

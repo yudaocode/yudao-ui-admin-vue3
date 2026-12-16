@@ -1,65 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-form-item label="工作单位" prop="workUnit">
-        <el-input v-model="formData.workUnit" :maxlength="255" placeholder="请输入工作单位" />
-      </el-form-item>
-      <el-form-item label="职务" prop="postName">
-        <el-input v-model="formData.postName" :maxlength="255" placeholder="请输入职务" />
-      </el-form-item>
-      <el-form-item label="开始日期" prop="startTime">
-        <el-date-picker
-          v-model="formData.startTime"
-          class="!w-1/1"
-          placeholder="请选择开始日期"
-          type="date"
-          value-format="x"
-        />
-      </el-form-item>
-      <el-form-item label="结束日期" prop="endTime">
-        <el-date-picker
-          v-model="formData.endTime"
-          class="!w-1/1"
-          placeholder="请选择结束日期"
-          type="date"
-          value-format="x"
-        />
-      </el-form-item>
-      <el-form-item label="离职原因">
-        <el-input v-model="formData.reason" :maxlength="1024" placeholder="请输入离职原因" />
-      </el-form-item>
-      <el-form-item label="证明人">
-        <el-input v-model="formData.witnessName" :maxlength="255" placeholder="请输入证明人" />
-      </el-form-item>
-      <el-form-item label="证明人电话" prop="witnessPhone">
-        <el-input v-model="formData.witnessPhone" :maxlength="32" placeholder="请输入证明人电话" />
-      </el-form-item>
-      <el-form-item label="工作备注">
-        <el-input
-          v-model="formData.remark"
-          :maxlength="500"
-          :rows="3"
-          placeholder="请输入工作备注"
-          type="textarea"
-        />
-      </el-form-item>
-      <el-form-item label="排序">
-        <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
@@ -165,3 +103,65 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-form-item label="工作单位" prop="workUnit">
+        <el-input v-model="formData.workUnit" :maxlength="255" placeholder="请输入工作单位" />
+      </el-form-item>
+      <el-form-item label="职务" prop="postName">
+        <el-input v-model="formData.postName" :maxlength="255" placeholder="请输入职务" />
+      </el-form-item>
+      <el-form-item label="开始日期" prop="startTime">
+        <el-date-picker
+          v-model="formData.startTime"
+          class="!w-1/1"
+          placeholder="请选择开始日期"
+          type="date"
+          value-format="x"
+        />
+      </el-form-item>
+      <el-form-item label="结束日期" prop="endTime">
+        <el-date-picker
+          v-model="formData.endTime"
+          class="!w-1/1"
+          placeholder="请选择结束日期"
+          type="date"
+          value-format="x"
+        />
+      </el-form-item>
+      <el-form-item label="离职原因">
+        <el-input v-model="formData.reason" :maxlength="1024" placeholder="请输入离职原因" />
+      </el-form-item>
+      <el-form-item label="证明人">
+        <el-input v-model="formData.witnessName" :maxlength="255" placeholder="请输入证明人" />
+      </el-form-item>
+      <el-form-item label="证明人电话" prop="witnessPhone">
+        <el-input v-model="formData.witnessPhone" :maxlength="32" placeholder="请输入证明人电话" />
+      </el-form-item>
+      <el-form-item label="工作备注">
+        <el-input
+          v-model="formData.remark"
+          :maxlength="500"
+          :rows="3"
+          placeholder="请输入工作备注"
+          type="textarea"
+        />
+      </el-form-item>
+      <el-form-item label="排序">
+        <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

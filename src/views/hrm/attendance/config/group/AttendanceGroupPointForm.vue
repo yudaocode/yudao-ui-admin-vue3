@@ -1,60 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
-    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="地点名称" prop="name">
-        <el-input v-model="formData.name" maxlength="50" placeholder="请输入地点名称" />
-      </el-form-item>
-      <el-form-item label="打卡地址" prop="address">
-        <el-input v-model="formData.address" maxlength="255" placeholder="请选择或输入地址" />
-      </el-form-item>
-      <el-form-item label="经纬度" required>
-        <div class="flex w-1/1 items-center gap-8px">
-          <el-form-item prop="longitude" class="!mb-0 flex-1">
-            <el-input-number
-              v-model="formData.longitude"
-              :controls="false"
-              :min="-180"
-              :max="180"
-              :precision="6"
-              class="!w-1/1"
-              placeholder="经度"
-            />
-          </el-form-item>
-          <el-form-item prop="latitude" class="!mb-0 flex-1">
-            <el-input-number
-              v-model="formData.latitude"
-              :controls="false"
-              :min="-90"
-              :max="90"
-              :precision="6"
-              class="!w-1/1"
-              placeholder="纬度"
-            />
-          </el-form-item>
-          <el-button type="primary" @click="openMap">地图选点</el-button>
-        </div>
-      </el-form-item>
-      <el-form-item label="打卡范围" prop="radius">
-        <div class="flex items-center gap-10px">
-          <el-select v-model="formData.radius" class="!w-240px">
-            <el-option
-              v-for="radius in HRM_ATTENDANCE_POINT_RADIUS_OPTIONS"
-              :key="radius"
-              :label="`${radius} 米`"
-              :value="radius"
-            />
-          </el-select>
-        </div>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-  <MapDialog ref="mapDialogRef" @confirm="handleMapConfirm" />
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { MapDialog } from '@/components/map'
@@ -134,3 +77,60 @@ function createDefaultPoint(): HrmAttendancePoint {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="640">
+    <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
+      <el-form-item label="地点名称" prop="name">
+        <el-input v-model="formData.name" maxlength="50" placeholder="请输入地点名称" />
+      </el-form-item>
+      <el-form-item label="打卡地址" prop="address">
+        <el-input v-model="formData.address" maxlength="255" placeholder="请选择或输入地址" />
+      </el-form-item>
+      <el-form-item label="经纬度" required>
+        <div class="flex w-1/1 items-center gap-8px">
+          <el-form-item prop="longitude" class="!mb-0 flex-1">
+            <el-input-number
+              v-model="formData.longitude"
+              :controls="false"
+              :min="-180"
+              :max="180"
+              :precision="6"
+              class="!w-1/1"
+              placeholder="经度"
+            />
+          </el-form-item>
+          <el-form-item prop="latitude" class="!mb-0 flex-1">
+            <el-input-number
+              v-model="formData.latitude"
+              :controls="false"
+              :min="-90"
+              :max="90"
+              :precision="6"
+              class="!w-1/1"
+              placeholder="纬度"
+            />
+          </el-form-item>
+          <el-button type="primary" @click="openMap">地图选点</el-button>
+        </div>
+      </el-form-item>
+      <el-form-item label="打卡范围" prop="radius">
+        <div class="flex items-center gap-10px">
+          <el-select v-model="formData.radius" class="!w-240px">
+            <el-option
+              v-for="radius in HRM_ATTENDANCE_POINT_RADIUS_OPTIONS"
+              :key="radius"
+              :label="`${radius} 米`"
+              :value="radius"
+            />
+          </el-select>
+        </div>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+  <MapDialog ref="mapDialogRef" @confirm="handleMapConfirm" />
+</template>

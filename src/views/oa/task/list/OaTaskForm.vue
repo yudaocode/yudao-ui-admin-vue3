@@ -1,3 +1,108 @@
+<script setup lang="ts">
+import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance, FormRules } from 'element-plus'
+import dayjs from 'dayjs'
+import type { OaTaskRespVO } from '@/api/oa/task'
+import { createTask, getTask, updateTask } from '@/api/oa/task'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'OaTaskForm' })
+
+const { t } = useI18n()
+const message = useMessage()
+const dialogVisible = ref(false)
+const dialogTitle = ref('')
+const formLoading = ref(false)
+const formType = ref('create') // 表单的类型：create - 新增；update - 修改
+const formData = ref<OaTaskRespVO>(createDefaultFormData())
+const formRules = reactive<FormRules>({
+  title: [{ required: true, message: '任务标题不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '任务类型不能为空', trigger: 'change' }],
+  status: [{ required: true, message: '任务状态不能为空', trigger: 'change' }],
+  receiverUserIds: [{ required: true, message: '任务接收人不能为空', trigger: 'change' }],
+  startTime: [{ required: true, message: '开始时间不能为空', trigger: 'change' }],
+  endTime: [{ required: true, message: '结束时间不能为空', trigger: 'change' }],
+  description: [{ required: true, message: '任务描述不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+
+const emit = defineEmits<{ success: [] }>()
+
+/** 打开表单 */
+async function open(type: string, id?: number) {
+  dialogVisible.value = true
+  dialogTitle.value = t('action.' + type)
+  formType.value = type
+  resetForm()
+  // 修改时，加载任务详情
+  if (id) {
+    formLoading.value = true
+    try {
+      const task = await getTask(id)
+      formData.value = {
+        ...task,
+        receiverUserIds: task.receivers?.map((receiver) => receiver.userId) || []
+      }
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单和任务时间
+  await formRef.value?.validate()
+  if (Number(formData.value.endTime) <= Number(formData.value.startTime)) {
+    message.error('结束时间必须晚于开始时间')
+    return
+  }
+
+  // 提交请求
+  formLoading.value = true
+  try {
+    if (formType.value === 'create') {
+      await createTask(formData.value)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateTask(formData.value)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = createDefaultFormData()
+  formRef.value?.resetFields()
+}
+
+/** 创建任务默认表单数据 */
+function createDefaultFormData(): OaTaskRespVO {
+  const startTime = dayjs().second(0).millisecond(0)
+  return {
+    type: OA_TASK_TYPE.WORK,
+    status: OA_TASK_STATUS.NEW,
+    top: false,
+    canceled: false,
+    title: '',
+    description: '',
+    comment: undefined,
+    startTime: startTime.valueOf(),
+    endTime: startTime.add(1, 'day').valueOf(),
+    receiverUserIds: []
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="760px">
     <el-form
@@ -118,108 +223,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance, FormRules } from 'element-plus'
-import dayjs from 'dayjs'
-import type { OaTaskRespVO } from '@/api/oa/task'
-import { createTask, getTask, updateTask } from '@/api/oa/task'
-import { UserSelectV2 } from '@/views/system/user/components'
-
-defineOptions({ name: 'OaTaskForm' })
-
-const { t } = useI18n()
-const message = useMessage()
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const formLoading = ref(false)
-const formType = ref('create') // 表单的类型：create - 新增；update - 修改
-const formData = ref<OaTaskRespVO>(createDefaultFormData())
-const formRules = reactive<FormRules>({
-  title: [{ required: true, message: '任务标题不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '任务类型不能为空', trigger: 'change' }],
-  status: [{ required: true, message: '任务状态不能为空', trigger: 'change' }],
-  receiverUserIds: [{ required: true, message: '任务接收人不能为空', trigger: 'change' }],
-  startTime: [{ required: true, message: '开始时间不能为空', trigger: 'change' }],
-  endTime: [{ required: true, message: '结束时间不能为空', trigger: 'change' }],
-  description: [{ required: true, message: '任务描述不能为空', trigger: 'blur' }]
-})
-const formRef = ref<FormInstance>()
-
-const emit = defineEmits<{ success: [] }>()
-
-/** 打开表单 */
-async function open(type: string, id?: number) {
-  dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
-  resetForm()
-  // 修改时，加载任务详情
-  if (id) {
-    formLoading.value = true
-    try {
-      const task = await getTask(id)
-      formData.value = {
-        ...task,
-        receiverUserIds: task.receivers?.map((receiver) => receiver.userId) || []
-      }
-    } finally {
-      formLoading.value = false
-    }
-  }
-}
-
-/** 提交表单 */
-async function submitForm() {
-  // 校验表单和任务时间
-  await formRef.value?.validate()
-  if (Number(formData.value.endTime) <= Number(formData.value.startTime)) {
-    message.error('结束时间必须晚于开始时间')
-    return
-  }
-
-  // 提交请求
-  formLoading.value = true
-  try {
-    if (formType.value === 'create') {
-      await createTask(formData.value)
-      message.success(t('common.createSuccess'))
-    } else {
-      await updateTask(formData.value)
-      message.success(t('common.updateSuccess'))
-    }
-    dialogVisible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 重置表单 */
-function resetForm() {
-  formData.value = createDefaultFormData()
-  formRef.value?.resetFields()
-}
-
-/** 创建任务默认表单数据 */
-function createDefaultFormData(): OaTaskRespVO {
-  const startTime = dayjs().second(0).millisecond(0)
-  return {
-    type: OA_TASK_TYPE.WORK,
-    status: OA_TASK_STATUS.NEW,
-    top: false,
-    canceled: false,
-    title: '',
-    description: '',
-    comment: undefined,
-    startTime: startTime.valueOf(),
-    endTime: startTime.add(1, 'day').valueOf(),
-    receiverUserIds: []
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

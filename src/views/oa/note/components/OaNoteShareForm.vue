@@ -1,20 +1,3 @@
-<template>
-  <!-- 笔记共享设置，独立于内容编辑 -->
-  <Dialog v-model="dialogVisible" title="共享笔记" width="600px">
-    <el-form v-loading="formLoading" label-width="80px">
-      <el-form-item label="笔记标题">{{ title }}</el-form-item>
-      <el-form-item label="共享给">
-        <UserSelectV2 v-model="receiverUserIds" multiple placeholder="请选择共享接收人" />
-      </el-form-item>
-      <div class="text-13px text-gray-500">清空接收人后保存，将取消这篇笔记的全部共享。</div>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script setup lang="ts">
 import type { OaNoteRespVO } from '@/api/oa/note'
 import { getNote, updateNoteShare } from '@/api/oa/note'
@@ -66,3 +49,20 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 笔记共享设置，独立于内容编辑 -->
+  <Dialog v-model="dialogVisible" title="共享笔记" width="600px">
+    <el-form v-loading="formLoading" label-width="80px">
+      <el-form-item label="笔记标题">{{ title }}</el-form-item>
+      <el-form-item label="共享给">
+        <UserSelectV2 v-model="receiverUserIds" multiple placeholder="请选择共享接收人" />
+      </el-form-item>
+      <div class="text-13px text-gray-500">清空接收人后保存，将取消这篇笔记的全部共享。</div>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

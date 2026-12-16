@@ -1,3 +1,124 @@
+<script setup lang="ts">
+import { DeptSelect } from '@/views/system/dept/components'
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import {
+  cancelVehicleReturn,
+  deleteVehicleReturn,
+  getVehicleReturnPage,
+  submitVehicleReturn
+} from '@/api/oa/vehicle/return'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
+import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
+
+defineOptions({ name: 'OaVehicleReturn' })
+
+const router = useRouter()
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(true)
+const list = ref<OaVehicleReturnRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: undefined,
+  vehicleNo: undefined,
+  applyNo: undefined,
+  deptId: undefined,
+  createTime: []
+})
+const queryFormRef = ref()
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getVehicleReturnPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value.resetFields()
+  handleQuery()
+}
+
+const formRef = ref()
+/** 添加/修改操作 */
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 审批进度 */
+function handleProcessDetail(row: OaVehicleReturnRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+const detailRef = ref()
+/** 查看详情操作 */
+function openDetail(id: number) {
+  detailRef.value.open(id)
+}
+
+/** 删除按钮操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteVehicleReturn(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    // 操作的二次确认
+    await message.confirm('确认提交还车申请？')
+    // 提交申请并发起审批
+    await submitVehicleReturn(id)
+    message.success('提交成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 取消按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    // 操作的二次确认
+    await message.confirm('确认取消还车申请？')
+    // 发起取消
+    await cancelVehicleReturn(id)
+    message.success('取消成功')
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -192,125 +313,3 @@
   <!-- 详情弹窗 -->
   <OaVehicleReturnDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import { DeptSelect } from '@/views/system/dept/components'
-import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
-import {
-  cancelVehicleReturn,
-  deleteVehicleReturn,
-  getVehicleReturnPage,
-  submitVehicleReturn
-} from '@/api/oa/vehicle/return'
-import { getIntDictOptions } from '@/utils/dict'
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
-import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
-
-defineOptions({ name: 'OaVehicleReturn' })
-
-const router = useRouter()
-const message = useMessage()
-const { t } = useI18n()
-const loading = ref(true)
-const list = ref<OaVehicleReturnRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: undefined,
-  vehicleNo: undefined,
-  applyNo: undefined,
-  deptId: undefined,
-  createTime: []
-})
-const queryFormRef = ref()
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getVehicleReturnPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const formRef = ref()
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 审批进度 */
-function handleProcessDetail(row: OaVehicleReturnRespVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-const detailRef = ref()
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteVehicleReturn(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    // 操作的二次确认
-    await message.confirm('确认提交还车申请？')
-    // 提交申请并发起审批
-    await submitVehicleReturn(id)
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 取消按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    // 操作的二次确认
-    await message.confirm('确认取消还车申请？')
-    // 发起取消
-    await cancelVehicleReturn(id)
-    message.success('取消成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

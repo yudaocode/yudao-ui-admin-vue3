@@ -1,121 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" width="980px" title="批量调薪">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="104px"
-    >
-      <!-- 调薪信息 -->
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="部门范围">
-            <DeptSelect
-              v-model="formData.deptIds"
-              class="!w-1/1"
-              multiple
-              placeholder="请选择调薪部门"
-              @change="formRef?.validateField('employeeIds')"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="指定员工" prop="employeeIds">
-            <HrmEmployeeSelect
-              v-model="formData.employeeIds"
-              class="!w-1/1"
-              multiple
-              placeholder="请选择调薪员工"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="调整原因" prop="changeReason">
-            <el-select v-model="formData.changeReason" class="!w-1/1">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="生效日期" prop="effectTime">
-            <el-date-picker
-              v-model="formData.effectTime"
-              :disabled-date="disabledEffectDate"
-              class="!w-1/1"
-              type="date"
-              value-format="x"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <el-alert
-        v-if="isPendingChange()"
-        :closable="false"
-        class="mb-16px"
-        show-icon
-        title="批量调整将在生效日期前保持待生效，不会提前修改所选员工的薪资档案。"
-        type="warning"
-      />
-
-      <!-- 调薪方式 -->
-      <el-form-item label="调薪方式" prop="type">
-        <el-radio-group v-model="formData.type">
-          <el-radio :value="HrmSalaryBatchAdjustType.PERCENT">按比例调薪</el-radio>
-          <el-radio :value="HrmSalaryBatchAdjustType.AMOUNT">按金额调薪</el-radio>
-        </el-radio-group>
-      </el-form-item>
-
-      <!-- 调薪项 -->
-      <el-table :data="formData.salaryOptions" border max-height="260">
-        <el-table-column label="调薪项" min-width="180" prop="name" />
-        <el-table-column align="center" label="编码" prop="code" width="120" />
-        <el-table-column
-          align="center"
-          :label="formData.type === HrmSalaryBatchAdjustType.PERCENT ? '调薪比例' : '调薪金额'"
-          width="240"
-        >
-          <template #default="scope">
-            <div class="flex items-center justify-center">
-              <el-input-number
-                v-model="scope.row.value"
-                :controls="false"
-                :max="formData.type === HrmSalaryBatchAdjustType.PERCENT ? 9999.99 : 9999999.99"
-                :precision="2"
-                class="!w-180px"
-              />
-              <span class="ml-8px w-16px text-left">
-                {{ formData.type === HrmSalaryBatchAdjustType.PERCENT ? '%' : '元' }}
-              </span>
-            </div>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-form-item class="mt-16px" label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          :rows="3"
-          maxlength="500"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
@@ -236,3 +118,121 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" width="980px" title="批量调薪">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="104px"
+    >
+      <!-- 调薪信息 -->
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="部门范围">
+            <DeptSelect
+              v-model="formData.deptIds"
+              class="!w-1/1"
+              multiple
+              placeholder="请选择调薪部门"
+              @change="formRef?.validateField('employeeIds')"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="指定员工" prop="employeeIds">
+            <HrmEmployeeSelect
+              v-model="formData.employeeIds"
+              class="!w-1/1"
+              multiple
+              placeholder="请选择调薪员工"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="调整原因" prop="changeReason">
+            <el-select v-model="formData.changeReason" class="!w-1/1">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="生效日期" prop="effectTime">
+            <el-date-picker
+              v-model="formData.effectTime"
+              :disabled-date="disabledEffectDate"
+              class="!w-1/1"
+              type="date"
+              value-format="x"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-alert
+        v-if="isPendingChange()"
+        :closable="false"
+        class="mb-16px"
+        show-icon
+        title="批量调整将在生效日期前保持待生效，不会提前修改所选员工的薪资档案。"
+        type="warning"
+      />
+
+      <!-- 调薪方式 -->
+      <el-form-item label="调薪方式" prop="type">
+        <el-radio-group v-model="formData.type">
+          <el-radio :value="HrmSalaryBatchAdjustType.PERCENT">按比例调薪</el-radio>
+          <el-radio :value="HrmSalaryBatchAdjustType.AMOUNT">按金额调薪</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <!-- 调薪项 -->
+      <el-table :data="formData.salaryOptions" border max-height="260">
+        <el-table-column label="调薪项" min-width="180" prop="name" />
+        <el-table-column align="center" label="编码" prop="code" width="120" />
+        <el-table-column
+          align="center"
+          :label="formData.type === HrmSalaryBatchAdjustType.PERCENT ? '调薪比例' : '调薪金额'"
+          width="240"
+        >
+          <template #default="scope">
+            <div class="flex items-center justify-center">
+              <el-input-number
+                v-model="scope.row.value"
+                :controls="false"
+                :max="formData.type === HrmSalaryBatchAdjustType.PERCENT ? 9999.99 : 9999999.99"
+                :precision="2"
+                class="!w-180px"
+              />
+              <span class="ml-8px w-16px text-left">
+                {{ formData.type === HrmSalaryBatchAdjustType.PERCENT ? '%' : '元' }}
+              </span>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-form-item class="mt-16px" label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          :rows="3"
+          maxlength="500"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

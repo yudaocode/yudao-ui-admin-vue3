@@ -1,3 +1,109 @@
+<script setup lang="ts">
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import {
+  deleteMailAccount,
+  getMailAccountList,
+  testMailAccountConnection,
+  updateMailAccountDefault
+} from '@/api/oa/mail/account'
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
+import MailAccountForm from './MailAccountForm.vue'
+
+defineOptions({ name: 'OaMailAccount' })
+
+const { t } = useI18n() // 国际化
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表加载状态
+const list = ref<OaMailAccountRespVO[]>([]) // 本人账号列表
+const providers = ref<OaMailProviderRespVO[]>([]) // 服务配置列表
+const testingId = ref<number>() // 当前测试账号编号
+
+const queryParams = reactive({
+  mail: '',
+  status: undefined as number | undefined
+}) // 查询参数
+const queryFormRef = ref() // 搜索的表单
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const [accounts, mailProviders] = await Promise.all([
+      getMailAccountList(),
+      getSimpleMailProviderList()
+    ])
+    providers.value = mailProviders
+    // 接口仅返回本人完整账号列表，搜索不改变账号归属范围
+    list.value = accounts.filter(
+      (item: OaMailAccountRespVO) =>
+        item.mail.toLowerCase().includes(queryParams.mail.trim().toLowerCase()) &&
+        (!Number.isInteger(queryParams.status) || item.status === queryParams.status)
+    )
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 添加 / 修改操作 */
+const formRef = ref() // 表单 Ref
+function openForm(type: string, id?: number) {
+  formRef.value.open(type, id)
+}
+
+/** 测试连接，不发测试邮件 */
+async function handleTest(id: number) {
+  testingId.value = id
+  try {
+    const result = await testMailAccountConnection(id)
+    const text =
+      'IMAP：' +
+      (result.imap ? '连接成功' : '连接失败') +
+      '；SMTP：' +
+      (result.smtp ? '连接成功' : '连接失败')
+    await message.alert(text)
+  } finally {
+    testingId.value = undefined
+  }
+}
+
+/** 设置默认账号 */
+async function handleDefault(id: number) {
+  await updateMailAccountDefault(id)
+  message.success('设置成功')
+  await getList()
+}
+
+/** 删除操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteMailAccount(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert title="【办公】企业邮箱" url="https://doc.iocoder.cn/oa/mail/" />
   <!-- 搜索 -->
@@ -104,109 +210,3 @@
   <!-- 绑定 / 修改弹窗 -->
   <MailAccountForm ref="formRef" @success="getList" />
 </template>
-<script setup lang="ts">
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
-import {
-  deleteMailAccount,
-  getMailAccountList,
-  testMailAccountConnection,
-  updateMailAccountDefault
-} from '@/api/oa/mail/account'
-import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
-import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
-import MailAccountForm from './MailAccountForm.vue'
-
-defineOptions({ name: 'OaMailAccount' })
-
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表加载状态
-const list = ref<OaMailAccountRespVO[]>([]) // 本人账号列表
-const providers = ref<OaMailProviderRespVO[]>([]) // 服务配置列表
-const testingId = ref<number>() // 当前测试账号编号
-
-const queryParams = reactive({
-  mail: '',
-  status: undefined as number | undefined
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const [accounts, mailProviders] = await Promise.all([
-      getMailAccountList(),
-      getSimpleMailProviderList()
-    ])
-    providers.value = mailProviders
-    // 接口仅返回本人完整账号列表，搜索不改变账号归属范围
-    list.value = accounts.filter(
-      (item: OaMailAccountRespVO) =>
-        item.mail.toLowerCase().includes(queryParams.mail.trim().toLowerCase()) &&
-        (!Number.isInteger(queryParams.status) || item.status === queryParams.status)
-    )
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加 / 修改操作 */
-const formRef = ref() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 测试连接，不发测试邮件 */
-async function handleTest(id: number) {
-  testingId.value = id
-  try {
-    const result = await testMailAccountConnection(id)
-    const text =
-      'IMAP：' +
-      (result.imap ? '连接成功' : '连接失败') +
-      '；SMTP：' +
-      (result.smtp ? '连接成功' : '连接失败')
-    await message.alert(text)
-  } finally {
-    testingId.value = undefined
-  }
-}
-
-/** 设置默认账号 */
-async function handleDefault(id: number) {
-  await updateMailAccountDefault(id)
-  message.success('设置成功')
-  await getList()
-}
-
-/** 删除操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteMailAccount(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

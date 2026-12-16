@@ -1,3 +1,140 @@
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import {
+  dateTimeColumnFormatter,
+  dateColumnFormatter,
+  getDateRange,
+  getMonthRange
+} from '@/utils/date'
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+import {
+  cancelWorkReport,
+  deleteWorkReport,
+  getWorkReportPage,
+  submitWorkReport
+} from '@/api/oa/workreport'
+import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils'
+import OaWorkReportForm from './OaWorkReportForm.vue'
+import { DeptSelect } from '@/views/system/dept/components'
+
+defineOptions({ name: 'OaWorkReport' })
+
+const { t } = useI18n()
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<OaWorkReportRespVO[]>([])
+const total = ref(0)
+const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  type: Number(OA_WORK_REPORT_TYPE.DAILY),
+  no: undefined,
+  deptId: undefined,
+  reportWeek: undefined as string | undefined,
+  reportMonth: undefined as string | undefined,
+  startTime: undefined,
+  endTime: undefined,
+  status: undefined,
+  createTime: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaWorkReportForm>>()
+
+/** 查询工作汇报列表 */
+async function getList() {
+  // 1. 将周次或月份转换为完整周期的开始时间范围
+  let periodTime: string[] | undefined
+  if (queryParams.reportWeek) {
+    if (
+      !/^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$/.test(queryParams.reportWeek) ||
+      formatWorkReportWeek(getWorkReportWeekStart(queryParams.reportWeek).valueOf()) !==
+        queryParams.reportWeek
+    ) {
+      message.warning('周次格式为 yyyy-ww')
+      return
+    }
+    const weekStartTime = getWorkReportWeekStart(queryParams.reportWeek)
+    periodTime = getDateRange(weekStartTime, weekStartTime.add(6, 'day'))
+  } else if (queryParams.reportMonth) {
+    periodTime = getMonthRange(queryParams.reportMonth + '-01')
+  }
+
+  // 2. 查询工作汇报列表，不向接口传递页面的周次、月份字段
+  loading.value = true
+  try {
+    const { reportWeek, reportMonth, ...filters } = queryParams
+    const params = { ...filters, periodTime }
+    const data = await getWorkReportPage(params)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换汇报类型 */
+function handleTypeChange(type: string | number) {
+  queryParams.type = Number(type)
+  queryParams.reportWeek = undefined
+  queryParams.reportMonth = undefined
+  handleQuery()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  queryParams.type = activeType.value
+  handleQuery()
+}
+
+/** 提交或取消提交工作汇报 */
+async function handleStatusChange(row: OaWorkReportRespVO) {
+  const isDraft = row.status === OA_WORK_REPORT_STATUS.DRAFT
+  try {
+    // 1. 确认汇报状态操作
+    await message.confirm(isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？')
+    // 2. 更新状态并刷新列表，不发起审批
+    if (isDraft) {
+      await submitWorkReport(row.id!)
+    } else {
+      await cancelWorkReport(row.id!)
+    }
+    message.success(isDraft ? '提交成功' : '取消提交成功')
+    await getList()
+  } catch {}
+}
+
+/** 添加、修改或查看操作 */
+function openForm(type: string, id?: number) {
+  formRef.value?.open(type, id, activeType.value)
+}
+
+/** 删除工作汇报 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteWorkReport(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -211,141 +348,3 @@
   <!-- 工作汇报表单 -->
   <OaWorkReportForm ref="formRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import type { FormInstance } from 'element-plus'
-import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import {
-  dateTimeColumnFormatter,
-  dateColumnFormatter,
-  getDateRange,
-  getMonthRange
-} from '@/utils/date'
-import type { OaWorkReportRespVO } from '@/api/oa/workreport'
-import {
-  cancelWorkReport,
-  deleteWorkReport,
-  getWorkReportPage,
-  submitWorkReport
-} from '@/api/oa/workreport'
-import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils'
-import OaWorkReportForm from './OaWorkReportForm.vue'
-import { DeptSelect } from '@/views/system/dept/components'
-
-defineOptions({ name: 'OaWorkReport' })
-
-const { t } = useI18n()
-const message = useMessage()
-
-const loading = ref(true)
-const list = ref<OaWorkReportRespVO[]>([])
-const total = ref(0)
-const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: Number(OA_WORK_REPORT_TYPE.DAILY),
-  no: undefined,
-  deptId: undefined,
-  reportWeek: undefined as string | undefined,
-  reportMonth: undefined as string | undefined,
-  startTime: undefined,
-  endTime: undefined,
-  status: undefined,
-  createTime: undefined
-})
-const queryFormRef = ref<FormInstance>()
-const formRef = ref<InstanceType<typeof OaWorkReportForm>>()
-
-/** 查询工作汇报列表 */
-async function getList() {
-  // 1. 将周次或月份转换为完整周期的开始时间范围
-  let periodTime: string[] | undefined
-  if (queryParams.reportWeek) {
-    if (
-      !/^[0-9]{4}-(0[1-9]|[1-4][0-9]|5[0-3])$/.test(queryParams.reportWeek) ||
-      formatWorkReportWeek(getWorkReportWeekStart(queryParams.reportWeek).valueOf()) !==
-        queryParams.reportWeek
-    ) {
-      message.warning('周次格式为 yyyy-ww')
-      return
-    }
-    const weekStartTime = getWorkReportWeekStart(queryParams.reportWeek)
-    periodTime = getDateRange(weekStartTime, weekStartTime.add(6, 'day'))
-  } else if (queryParams.reportMonth) {
-    periodTime = getMonthRange(queryParams.reportMonth + '-01')
-  }
-
-  // 2. 查询工作汇报列表，不向接口传递页面的周次、月份字段
-  loading.value = true
-  try {
-    const { reportWeek, reportMonth, ...filters } = queryParams
-    const params = { ...filters, periodTime }
-    const data = await getWorkReportPage(params)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换汇报类型 */
-function handleTypeChange(type: string | number) {
-  queryParams.type = Number(type)
-  queryParams.reportWeek = undefined
-  queryParams.reportMonth = undefined
-  handleQuery()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.type = activeType.value
-  handleQuery()
-}
-
-/** 提交或取消提交工作汇报 */
-async function handleStatusChange(row: OaWorkReportRespVO) {
-  const isDraft = row.status === OA_WORK_REPORT_STATUS.DRAFT
-  try {
-    // 1. 确认汇报状态操作
-    await message.confirm(isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？')
-    // 2. 更新状态并刷新列表，不发起审批
-    if (isDraft) {
-      await submitWorkReport(row.id!)
-    } else {
-      await cancelWorkReport(row.id!)
-    }
-    message.success(isDraft ? '提交成功' : '取消提交成功')
-    await getList()
-  } catch {}
-}
-
-/** 添加、修改或查看操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id, activeType.value)
-}
-
-/** 删除工作汇报 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteWorkReport(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

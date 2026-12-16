@@ -1,437 +1,3 @@
-<template>
-  <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
-
-  <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form
-      ref="queryFormRef"
-      :inline="true"
-      :model="queryParams"
-      class="-mb-15px"
-      label-width="88px"
-    >
-      <el-form-item label="候选人" prop="search">
-        <el-input
-          v-model="queryParams.search"
-          class="!w-240px"
-          clearable
-          placeholder="请输入姓名、手机号或邮箱"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="应聘职位" prop="postId">
-        <RecruitPostSelect
-          v-model="queryParams.postId"
-          class="!w-240px"
-          placeholder="请选择应聘职位"
-        />
-      </el-form-item>
-      <el-form-item label="招聘负责人" prop="ownerEmployeeId">
-        <HrmEmployeeSelect
-          v-model="queryParams.ownerEmployeeId"
-          class="!w-240px"
-          :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-          placeholder="请选择招聘负责人"
-          title="选择招聘负责人"
-        />
-      </el-form-item>
-      <el-form-item label="招聘渠道" prop="channelId">
-        <RecruitChannelSelect
-          v-model="queryParams.channelId"
-          class="!w-240px"
-          placeholder="请选择招聘渠道"
-        />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="性别" prop="sex">
-        <el-select v-model="queryParams.sex" class="!w-240px" clearable placeholder="请选择性别">
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="年龄" prop="minAge">
-        <div class="flex w-240px items-center gap-8px">
-          <el-input-number
-            v-model="queryParams.minAge"
-            :controls="false"
-            :max="99"
-            :min="0"
-            class="!w-0 flex-1"
-            placeholder="最小年龄"
-          />
-          <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
-          <el-input-number
-            v-model="queryParams.maxAge"
-            :controls="false"
-            :max="99"
-            :min="0"
-            class="!w-0 flex-1"
-            placeholder="最大年龄"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="工作年限" prop="minWorkTime">
-        <div class="flex w-240px items-center gap-8px">
-          <el-input-number
-            v-model="queryParams.minWorkTime"
-            :controls="false"
-            :min="0"
-            class="!w-0 flex-1"
-            placeholder="最小年限"
-          />
-          <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
-          <el-input-number
-            v-model="queryParams.maxWorkTime"
-            :controls="false"
-            :min="0"
-            class="!w-0 flex-1"
-            placeholder="最大年限"
-          />
-        </div>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="学历" prop="education">
-        <el-select
-          v-model="queryParams.education"
-          class="!w-240px"
-          clearable
-          placeholder="请选择学历"
-        >
-          <el-option
-            v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION)"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="毕业院校" prop="graduateSchool">
-        <el-input
-          v-model="queryParams.graduateSchool"
-          class="!w-240px"
-          clearable
-          placeholder="请输入毕业院校"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="最近单位" prop="latestWorkPlace">
-        <el-input
-          v-model="queryParams.latestWorkPlace"
-          class="!w-240px"
-          clearable
-          placeholder="请输入最近工作单位"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="面试官" prop="interviewEmployeeId">
-        <HrmEmployeeSelect
-          v-model="queryParams.interviewEmployeeId"
-          class="!w-240px"
-          :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-          placeholder="请选择面试官"
-          title="选择面试官"
-        />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="面试时间" prop="interviewTime">
-        <el-date-picker
-          v-model="queryParams.interviewTime"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-360px"
-          end-placeholder="结束时间"
-          range-separator="-"
-          start-placeholder="开始时间"
-          type="datetimerange"
-          value-format="YYYY-MM-DD HH:mm:ss"
-        />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="创建人" prop="creator">
-        <UserSelect v-model="queryParams.creator" class="!w-240px" placeholder="请选择创建人" />
-      </el-form-item>
-      <el-form-item v-show="showMoreQuery" label="创建时间" prop="createTime">
-        <el-date-picker
-          v-model="queryParams.createTime"
-          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-          class="!w-360px"
-          end-placeholder="结束时间"
-          range-separator="-"
-          start-placeholder="开始时间"
-          type="datetimerange"
-          value-format="YYYY-MM-DD HH:mm:ss"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
-        <el-button link type="primary" @click="showMoreQuery = !showMoreQuery">
-          <Icon class="mr-5px" :icon="showMoreQuery ? 'ep:arrow-up' : 'ep:arrow-down'" />
-          {{ showMoreQuery ? '收起' : '展开' }}
-        </el-button>
-        <el-button
-          v-hasPermi="['hrm:recruit:candidate:create']"
-          plain
-          type="primary"
-          @click="openForm('create')"
-        >
-          <Icon class="mr-5px" icon="ep:plus" />新增
-        </el-button>
-        <el-dropdown
-          v-if="hasBatchPermission"
-          :disabled="!hasBatchOperations || !selectedIds.length"
-          class="ml-12px"
-          @command="handleBatchCommand"
-        >
-          <el-button :disabled="!hasBatchOperations || !selectedIds.length" plain type="primary">
-            <Icon class="mr-5px" icon="ep:operation" />批量操作
-            <Icon class="ml-5px" icon="ep:arrow-down" />
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-if="canBatchUpdateStatus && checkPermi(['hrm:recruit:candidate:update'])"
-                command="status"
-              >
-                批量流转
-              </el-dropdown-item>
-              <el-dropdown-item
-                v-if="canBatchInterview && checkPermi(['hrm:recruit:interview:create'])"
-                command="interview"
-              >
-                批量面试
-              </el-dropdown-item>
-              <el-dropdown-item
-                v-if="canBatchUpdatePostOrChannel && checkPermi(['hrm:recruit:candidate:update'])"
-                command="post"
-              >
-                修改职位
-              </el-dropdown-item>
-              <el-dropdown-item
-                v-if="canBatchUpdatePostOrChannel && checkPermi(['hrm:recruit:candidate:update'])"
-                command="channel"
-              >
-                修改渠道
-              </el-dropdown-item>
-              <el-dropdown-item
-                v-if="canBatchEliminate && checkPermi(['hrm:recruit:candidate:update'])"
-                command="eliminate"
-              >
-                批量淘汰
-              </el-dropdown-item>
-              <el-dropdown-item
-                v-if="canBatchDelete && checkPermi(['hrm:recruit:candidate:delete'])"
-                command="delete"
-                :divided="hasBatchNonDeleteOperations"
-              >
-                批量删除
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <el-button
-          v-hasPermi="['hrm:recruit:candidate:delete']"
-          class="ml-12px"
-          plain
-          type="warning"
-          @click="openCleanForm"
-        >
-          <Icon class="mr-5px" icon="ep:brush" />一键清理
-        </el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-
-  <!-- 列表 -->
-  <ContentWrap>
-    <el-tabs v-model="activeStatus" @tab-click="handleStatusTabClick">
-      <el-tab-pane name="all">
-        <template #label>
-          全部<span class="text-[var(--el-text-color-secondary)]">（{{ allStatusCount }}）</span>
-        </template>
-      </el-tab-pane>
-      <el-tab-pane v-for="item in statusTabOptions" :key="item.value" :name="item.value">
-        <template #label>
-          <span class="inline-flex">
-            <span>{{ item.label }}</span>
-            <span class="text-[var(--el-text-color-secondary)]">（{{ item.count }}）</span>
-          </span>
-        </template>
-      </el-tab-pane>
-    </el-tabs>
-
-    <el-table
-      v-loading="loading"
-      :data="list"
-      :show-overflow-tooltip="true"
-      stripe
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        :selectable="isCandidateSelectable"
-        align="center"
-        fixed="left"
-        type="selection"
-        width="50"
-      />
-      <el-table-column align="center" fixed="left" label="姓名" min-width="110" prop="name">
-        <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
-            {{ scope.row.name }}
-          </el-link>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="应聘职位" min-width="160" prop="postName" />
-      <el-table-column align="center" label="用人部门" min-width="130" prop="deptName" />
-      <el-table-column align="center" label="候选人状态" prop="status" width="190">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS" :value="scope.row.status" />
-          <span
-            v-if="
-              scope.row.status === HrmRecruitCandidateStatus.INTERVIEW &&
-              scope.row.interviewResult &&
-              scope.row.interviewResult !== HrmRecruitInterviewResult.UNFINISHED
-            "
-          >
-            （面试{{
-              getDictLabel(DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT, scope.row.interviewResult)
-            }}）
-          </span>
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="手机号码" prop="mobile" width="130" />
-      <el-table-column align="center" label="性别" prop="sex" width="80">
-        <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="年龄" prop="age" width="80" />
-      <el-table-column align="center" label="邮箱" min-width="180" prop="email" />
-      <el-table-column align="center" label="招聘负责人" min-width="130" prop="ownerEmployeeName" />
-      <el-table-column align="center" label="工作年限" prop="workTime" width="100">
-        <template #default="scope">
-          {{ scope.row.workTime != null ? `${scope.row.workTime} 年` : '' }}
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="学历" prop="education" width="90">
-        <template #default="scope">
-          <dict-tag
-            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
-            :value="scope.row.education"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="毕业院校" min-width="140" prop="graduateSchool" />
-      <el-table-column align="center" label="最近工作单位" min-width="150" prop="latestWorkPlace" />
-      <el-table-column align="center" label="招聘渠道" min-width="120" prop="channelName" />
-      <el-table-column
-        :formatter="dateTimeColumnFormatter"
-        align="center"
-        label="面试时间"
-        prop="interviewTime"
-        width="180"
-      />
-      <el-table-column align="center" label="面试轮次" prop="stageNumber" width="100" />
-      <el-table-column
-        align="center"
-        label="主面试官"
-        min-width="120"
-        prop="interviewEmployeeName"
-      />
-      <el-table-column align="center" label="面试方式" prop="interviewType" width="110">
-        <template #default="scope">
-          <dict-tag
-            v-if="scope.row.interviewType != null"
-            :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
-            :value="scope.row.interviewType"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column align="center" label="其他面试官" min-width="150">
-        <template #default="scope">
-          {{ scope.row.otherInterviewEmployeeNames?.join('、') }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        :formatter="dateTimeColumnFormatter"
-        align="center"
-        label="创建时间"
-        prop="createTime"
-        width="180"
-      />
-      <el-table-column align="center" fixed="right" label="操作" width="180">
-        <template #default="scope">
-          <el-button
-            v-hasPermi="['hrm:recruit:candidate:update']"
-            link
-            type="primary"
-            @click="openForm('update', scope.row.id)"
-          >
-            编辑
-          </el-button>
-          <template
-            v-for="actions in [getCandidateActions(scope.row)]"
-            :key="actions.primary?.command || actions.more.length"
-          >
-            <el-button
-              v-if="actions.primary"
-              link
-              type="primary"
-              @click="handlePrimaryAction(actions.primary.command, scope.row)"
-            >
-              {{ actions.primary.label }}
-            </el-button>
-            <el-dropdown
-              v-if="actions.more.length"
-              class="!align-middle ml-12px"
-              @command="(command) => handleMoreCommand(command, scope.row)"
-            >
-              <el-button link type="primary">更多</el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    v-for="(action, index) in actions.more"
-                    :key="action.command"
-                    :command="action.command"
-                    :divided="index > 0 && action.command === 'delete'"
-                  >
-                    {{ action.label }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-        </template>
-      </el-table-column>
-    </el-table>
-    <!-- 分页 -->
-    <Pagination
-      v-model:limit="queryParams.pageSize"
-      v-model:page="queryParams.pageNo"
-      :total="total"
-      @pagination="getList"
-    />
-  </ContentWrap>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <RecruitCandidateForm ref="formRef" @success="refreshList" />
-  <!-- 表单弹窗：批量流转 -->
-  <RecruitCandidateStatusListForm ref="statusListFormRef" @success="handleBatchSuccess" />
-  <!-- 表单弹窗：批量修改应聘职位 -->
-  <RecruitCandidatePostListForm ref="postListFormRef" @success="handleBatchSuccess" />
-  <!-- 表单弹窗：批量修改招聘渠道 -->
-  <RecruitCandidateChannelListForm ref="channelListFormRef" @success="handleBatchSuccess" />
-  <!-- 表单弹窗：淘汰候选人 -->
-  <RecruitCandidateEliminateForm ref="eliminateFormRef" @success="handleBatchSuccess" />
-  <!-- 表单弹窗：候选人转员工、确认员工入职 -->
-  <EmployeeForm ref="employeeFormRef" @success="refreshList" />
-  <!-- 表单弹窗：清理候选人 -->
-  <RecruitCandidateCleanForm ref="cleanFormRef" @success="refreshList" />
-  <!-- 表单弹窗：安排面试 -->
-  <RecruitInterviewForm ref="interviewFormRef" @success="handleBatchSuccess" />
-  <!-- 表单弹窗：登记面试结果 -->
-  <RecruitInterviewResultForm ref="interviewResultFormRef" @success="refreshList" />
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 import {
@@ -1063,3 +629,437 @@ onMounted(() => {
   refreshList()
 })
 </script>
+
+<template>
+  <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
+
+  <ContentWrap>
+    <!-- 搜索工作栏 -->
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="88px"
+    >
+      <el-form-item label="候选人" prop="search">
+        <el-input
+          v-model="queryParams.search"
+          class="!w-240px"
+          clearable
+          placeholder="请输入姓名、手机号或邮箱"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="应聘职位" prop="postId">
+        <RecruitPostSelect
+          v-model="queryParams.postId"
+          class="!w-240px"
+          placeholder="请选择应聘职位"
+        />
+      </el-form-item>
+      <el-form-item label="招聘负责人" prop="ownerEmployeeId">
+        <HrmEmployeeSelect
+          v-model="queryParams.ownerEmployeeId"
+          class="!w-240px"
+          :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+          placeholder="请选择招聘负责人"
+          title="选择招聘负责人"
+        />
+      </el-form-item>
+      <el-form-item label="招聘渠道" prop="channelId">
+        <RecruitChannelSelect
+          v-model="queryParams.channelId"
+          class="!w-240px"
+          placeholder="请选择招聘渠道"
+        />
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="性别" prop="sex">
+        <el-select v-model="queryParams.sex" class="!w-240px" clearable placeholder="请选择性别">
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="年龄" prop="minAge">
+        <div class="flex w-240px items-center gap-8px">
+          <el-input-number
+            v-model="queryParams.minAge"
+            :controls="false"
+            :max="99"
+            :min="0"
+            class="!w-0 flex-1"
+            placeholder="最小年龄"
+          />
+          <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
+          <el-input-number
+            v-model="queryParams.maxAge"
+            :controls="false"
+            :max="99"
+            :min="0"
+            class="!w-0 flex-1"
+            placeholder="最大年龄"
+          />
+        </div>
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="工作年限" prop="minWorkTime">
+        <div class="flex w-240px items-center gap-8px">
+          <el-input-number
+            v-model="queryParams.minWorkTime"
+            :controls="false"
+            :min="0"
+            class="!w-0 flex-1"
+            placeholder="最小年限"
+          />
+          <span class="shrink-0 text-[var(--el-text-color-secondary)]">至</span>
+          <el-input-number
+            v-model="queryParams.maxWorkTime"
+            :controls="false"
+            :min="0"
+            class="!w-0 flex-1"
+            placeholder="最大年限"
+          />
+        </div>
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="学历" prop="education">
+        <el-select
+          v-model="queryParams.education"
+          class="!w-240px"
+          clearable
+          placeholder="请选择学历"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="毕业院校" prop="graduateSchool">
+        <el-input
+          v-model="queryParams.graduateSchool"
+          class="!w-240px"
+          clearable
+          placeholder="请输入毕业院校"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="最近单位" prop="latestWorkPlace">
+        <el-input
+          v-model="queryParams.latestWorkPlace"
+          class="!w-240px"
+          clearable
+          placeholder="请输入最近工作单位"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="面试官" prop="interviewEmployeeId">
+        <HrmEmployeeSelect
+          v-model="queryParams.interviewEmployeeId"
+          class="!w-240px"
+          :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+          placeholder="请选择面试官"
+          title="选择面试官"
+        />
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="面试时间" prop="interviewTime">
+        <el-date-picker
+          v-model="queryParams.interviewTime"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-360px"
+          end-placeholder="结束时间"
+          range-separator="-"
+          start-placeholder="开始时间"
+          type="datetimerange"
+          value-format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="创建人" prop="creator">
+        <UserSelect v-model="queryParams.creator" class="!w-240px" placeholder="请选择创建人" />
+      </el-form-item>
+      <el-form-item v-show="showMoreQuery" label="创建时间" prop="createTime">
+        <el-date-picker
+          v-model="queryParams.createTime"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+          class="!w-360px"
+          end-placeholder="结束时间"
+          range-separator="-"
+          start-placeholder="开始时间"
+          type="datetimerange"
+          value-format="YYYY-MM-DD HH:mm:ss"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
+        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+        <el-button link type="primary" @click="showMoreQuery = !showMoreQuery">
+          <Icon class="mr-5px" :icon="showMoreQuery ? 'ep:arrow-up' : 'ep:arrow-down'" />
+          {{ showMoreQuery ? '收起' : '展开' }}
+        </el-button>
+        <el-button
+          v-hasPermi="['hrm:recruit:candidate:create']"
+          plain
+          type="primary"
+          @click="openForm('create')"
+        >
+          <Icon class="mr-5px" icon="ep:plus" />新增
+        </el-button>
+        <el-dropdown
+          v-if="hasBatchPermission"
+          :disabled="!hasBatchOperations || !selectedIds.length"
+          class="ml-12px"
+          @command="handleBatchCommand"
+        >
+          <el-button :disabled="!hasBatchOperations || !selectedIds.length" plain type="primary">
+            <Icon class="mr-5px" icon="ep:operation" />批量操作
+            <Icon class="ml-5px" icon="ep:arrow-down" />
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-if="canBatchUpdateStatus && checkPermi(['hrm:recruit:candidate:update'])"
+                command="status"
+              >
+                批量流转
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canBatchInterview && checkPermi(['hrm:recruit:interview:create'])"
+                command="interview"
+              >
+                批量面试
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canBatchUpdatePostOrChannel && checkPermi(['hrm:recruit:candidate:update'])"
+                command="post"
+              >
+                修改职位
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canBatchUpdatePostOrChannel && checkPermi(['hrm:recruit:candidate:update'])"
+                command="channel"
+              >
+                修改渠道
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canBatchEliminate && checkPermi(['hrm:recruit:candidate:update'])"
+                command="eliminate"
+              >
+                批量淘汰
+              </el-dropdown-item>
+              <el-dropdown-item
+                v-if="canBatchDelete && checkPermi(['hrm:recruit:candidate:delete'])"
+                command="delete"
+                :divided="hasBatchNonDeleteOperations"
+              >
+                批量删除
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <el-button
+          v-hasPermi="['hrm:recruit:candidate:delete']"
+          class="ml-12px"
+          plain
+          type="warning"
+          @click="openCleanForm"
+        >
+          <Icon class="mr-5px" icon="ep:brush" />一键清理
+        </el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <el-tabs v-model="activeStatus" @tab-click="handleStatusTabClick">
+      <el-tab-pane name="all">
+        <template #label>
+          全部<span class="text-[var(--el-text-color-secondary)]">（{{ allStatusCount }}）</span>
+        </template>
+      </el-tab-pane>
+      <el-tab-pane v-for="item in statusTabOptions" :key="item.value" :name="item.value">
+        <template #label>
+          <span class="inline-flex">
+            <span>{{ item.label }}</span>
+            <span class="text-[var(--el-text-color-secondary)]">（{{ item.count }}）</span>
+          </span>
+        </template>
+      </el-tab-pane>
+    </el-tabs>
+
+    <el-table
+      v-loading="loading"
+      :data="list"
+      :show-overflow-tooltip="true"
+      stripe
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column
+        :selectable="isCandidateSelectable"
+        align="center"
+        fixed="left"
+        type="selection"
+        width="50"
+      />
+      <el-table-column align="center" fixed="left" label="姓名" min-width="110" prop="name">
+        <template #default="scope">
+          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+            {{ scope.row.name }}
+          </el-link>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="应聘职位" min-width="160" prop="postName" />
+      <el-table-column align="center" label="用人部门" min-width="130" prop="deptName" />
+      <el-table-column align="center" label="候选人状态" prop="status" width="190">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS" :value="scope.row.status" />
+          <span
+            v-if="
+              scope.row.status === HrmRecruitCandidateStatus.INTERVIEW &&
+              scope.row.interviewResult &&
+              scope.row.interviewResult !== HrmRecruitInterviewResult.UNFINISHED
+            "
+          >
+            （面试{{
+              getDictLabel(DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT, scope.row.interviewResult)
+            }}）
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="手机号码" prop="mobile" width="130" />
+      <el-table-column align="center" label="性别" prop="sex" width="80">
+        <template #default="scope">
+          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="年龄" prop="age" width="80" />
+      <el-table-column align="center" label="邮箱" min-width="180" prop="email" />
+      <el-table-column align="center" label="招聘负责人" min-width="130" prop="ownerEmployeeName" />
+      <el-table-column align="center" label="工作年限" prop="workTime" width="100">
+        <template #default="scope">
+          {{ scope.row.workTime != null ? `${scope.row.workTime} 年` : '' }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="学历" prop="education" width="90">
+        <template #default="scope">
+          <dict-tag
+            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
+            :value="scope.row.education"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="毕业院校" min-width="140" prop="graduateSchool" />
+      <el-table-column align="center" label="最近工作单位" min-width="150" prop="latestWorkPlace" />
+      <el-table-column align="center" label="招聘渠道" min-width="120" prop="channelName" />
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="面试时间"
+        prop="interviewTime"
+        width="180"
+      />
+      <el-table-column align="center" label="面试轮次" prop="stageNumber" width="100" />
+      <el-table-column
+        align="center"
+        label="主面试官"
+        min-width="120"
+        prop="interviewEmployeeName"
+      />
+      <el-table-column align="center" label="面试方式" prop="interviewType" width="110">
+        <template #default="scope">
+          <dict-tag
+            v-if="scope.row.interviewType != null"
+            :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
+            :value="scope.row.interviewType"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="其他面试官" min-width="150">
+        <template #default="scope">
+          {{ scope.row.otherInterviewEmployeeNames?.join('、') }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="创建时间"
+        prop="createTime"
+        width="180"
+      />
+      <el-table-column align="center" fixed="right" label="操作" width="180">
+        <template #default="scope">
+          <el-button
+            v-hasPermi="['hrm:recruit:candidate:update']"
+            link
+            type="primary"
+            @click="openForm('update', scope.row.id)"
+          >
+            编辑
+          </el-button>
+          <template
+            v-for="actions in [getCandidateActions(scope.row)]"
+            :key="actions.primary?.command || actions.more.length"
+          >
+            <el-button
+              v-if="actions.primary"
+              link
+              type="primary"
+              @click="handlePrimaryAction(actions.primary.command, scope.row)"
+            >
+              {{ actions.primary.label }}
+            </el-button>
+            <el-dropdown
+              v-if="actions.more.length"
+              class="!align-middle ml-12px"
+              @command="(command) => handleMoreCommand(command, scope.row)"
+            >
+              <el-button link type="primary">更多</el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-for="(action, index) in actions.more"
+                    :key="action.command"
+                    :command="action.command"
+                    :divided="index > 0 && action.command === 'delete'"
+                  >
+                    {{ action.label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="getList"
+    />
+  </ContentWrap>
+
+  <!-- 表单弹窗：添加/修改 -->
+  <RecruitCandidateForm ref="formRef" @success="refreshList" />
+  <!-- 表单弹窗：批量流转 -->
+  <RecruitCandidateStatusListForm ref="statusListFormRef" @success="handleBatchSuccess" />
+  <!-- 表单弹窗：批量修改应聘职位 -->
+  <RecruitCandidatePostListForm ref="postListFormRef" @success="handleBatchSuccess" />
+  <!-- 表单弹窗：批量修改招聘渠道 -->
+  <RecruitCandidateChannelListForm ref="channelListFormRef" @success="handleBatchSuccess" />
+  <!-- 表单弹窗：淘汰候选人 -->
+  <RecruitCandidateEliminateForm ref="eliminateFormRef" @success="handleBatchSuccess" />
+  <!-- 表单弹窗：候选人转员工、确认员工入职 -->
+  <EmployeeForm ref="employeeFormRef" @success="refreshList" />
+  <!-- 表单弹窗：清理候选人 -->
+  <RecruitCandidateCleanForm ref="cleanFormRef" @success="refreshList" />
+  <!-- 表单弹窗：安排面试 -->
+  <RecruitInterviewForm ref="interviewFormRef" @success="handleBatchSuccess" />
+  <!-- 表单弹窗：登记面试结果 -->
+  <RecruitInterviewResultForm ref="interviewResultFormRef" @success="refreshList" />
+</template>

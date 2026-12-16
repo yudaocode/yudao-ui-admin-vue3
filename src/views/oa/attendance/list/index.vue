@@ -1,3 +1,76 @@
+<script setup lang="ts">
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import { deleteAttendance, getAttendancePage } from '@/api/oa/attendance'
+import { UserSelectV2 } from '@/views/system/user/components'
+import OaAttendanceForm from './OaAttendanceForm.vue'
+
+defineOptions({ name: 'OaAttendanceList' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<OaAttendanceRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined as number | undefined,
+  type: undefined as number | undefined,
+  status: undefined as number | undefined,
+  attendanceTime: [] as string[]
+})
+const queryFormRef = ref()
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getAttendancePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const formRef = ref()
+/** 修改操作 */
+function openForm(id: number) {
+  formRef.value.open(id)
+}
+
+/** 删除操作 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAttendance(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await getList()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <doc-alert
     title="【流程】考勤、请假、加班、转正与离职"
@@ -124,77 +197,3 @@
   <!-- 修改考勤记录弹窗 -->
   <OaAttendanceForm ref="formRef" @success="getList" />
 </template>
-
-<script setup lang="ts">
-import { dateTimeColumnFormatter } from '@/utils/date'
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
-import type { OaAttendanceRespVO } from '@/api/oa/attendance'
-import { deleteAttendance, getAttendancePage } from '@/api/oa/attendance'
-import { UserSelectV2 } from '@/views/system/user/components'
-import OaAttendanceForm from './OaAttendanceForm.vue'
-
-defineOptions({ name: 'OaAttendanceList' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-const loading = ref(true)
-const list = ref<OaAttendanceRespVO[]>([])
-const total = ref(0)
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined as number | undefined,
-  type: undefined as number | undefined,
-  status: undefined as number | undefined,
-  attendanceTime: [] as string[]
-})
-const queryFormRef = ref()
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getAttendancePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-const formRef = ref()
-/** 修改操作 */
-function openForm(id: number) {
-  formRef.value.open(id)
-}
-
-/** 删除操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await deleteAttendance(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(getList)
-</script>

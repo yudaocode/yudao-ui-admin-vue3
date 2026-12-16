@@ -1,3 +1,69 @@
+<script setup lang="ts">
+import dayjs from 'dayjs'
+import { formatDate, dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import { getWorkReportWeekStart } from '@/views/oa/utils'
+import type { OaWorkReportStatisticsReqVO, OaWorkReportUserStatisticsVO } from '@/api/oa/workreport'
+import OaWorkReportForm from '../OaWorkReportForm.vue'
+
+defineOptions({ name: 'OaWorkReportStatisticsDetail' })
+
+const dialogVisible = ref(false) // 弹窗是否显示
+const detailTab = ref('submitted') // 汇报明细当前 Tab
+const currentUser = ref<OaWorkReportUserStatisticsVO>() // 当前查看的员工
+const queryParams = ref<OaWorkReportStatisticsReqVO>({
+  type: OA_WORK_REPORT_TYPE.DAILY,
+  startTime: '',
+  endTime: '',
+  queryStartTime: '',
+  queryEndTime: ''
+}) // 当前明细的统计条件
+const workReportFormRef = ref<InstanceType<typeof OaWorkReportForm>>() // 工作汇报详情 Ref
+
+const missingRows = computed(() =>
+  (currentUser.value?.missingPeriodKeys || []).map((periodKey) => {
+    const periodStartTime =
+      queryParams.value.type === OA_WORK_REPORT_TYPE.WEEKLY
+        ? getWorkReportWeekStart(periodKey)
+        : dayjs(
+            queryParams.value.type === OA_WORK_REPORT_TYPE.MONTHLY ? periodKey + '-01' : periodKey
+          )
+    const startTime = periodStartTime.isBefore(queryParams.value.startTime, 'day')
+      ? dayjs(queryParams.value.startTime)
+      : periodStartTime
+    return {
+      periodKey,
+      startDate: startTime.format('YYYY-MM-DD'),
+      weekDay: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][startTime.day()],
+      overdueDays: Math.max(0, dayjs().startOf('day').diff(startTime.startOf('day'), 'day'))
+    }
+  })
+) // 未填明细，逾期从统计范围内的周期起始日期计算
+
+/** 打开弹窗 */
+function open(
+  user: OaWorkReportUserStatisticsVO,
+  tab: string,
+  params: OaWorkReportStatisticsReqVO
+) {
+  // 1. 回填员工及统计条件
+  currentUser.value = user
+  detailTab.value = tab
+  queryParams.value = { ...params }
+
+  // 2. 展示汇报明细
+  dialogVisible.value = true
+}
+
+/** 打开工作汇报详情 */
+function openReportDetail(id: number) {
+  workReportFormRef.value?.open('detail', id)
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <Dialog v-model="dialogVisible" :title="`${currentUser?.userName || ''}的汇报明细`" width="760px">
     <el-descriptions :column="3" class="mb-16px">
@@ -66,69 +132,3 @@
   <!-- 工作汇报详情 -->
   <OaWorkReportForm ref="workReportFormRef" />
 </template>
-
-<script setup lang="ts">
-import dayjs from 'dayjs'
-import { formatDate, dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
-import { getWorkReportWeekStart } from '@/views/oa/utils'
-import type { OaWorkReportStatisticsReqVO, OaWorkReportUserStatisticsVO } from '@/api/oa/workreport'
-import OaWorkReportForm from '../OaWorkReportForm.vue'
-
-defineOptions({ name: 'OaWorkReportStatisticsDetail' })
-
-const dialogVisible = ref(false) // 弹窗是否显示
-const detailTab = ref('submitted') // 汇报明细当前 Tab
-const currentUser = ref<OaWorkReportUserStatisticsVO>() // 当前查看的员工
-const queryParams = ref<OaWorkReportStatisticsReqVO>({
-  type: OA_WORK_REPORT_TYPE.DAILY,
-  startTime: '',
-  endTime: '',
-  queryStartTime: '',
-  queryEndTime: ''
-}) // 当前明细的统计条件
-const workReportFormRef = ref<InstanceType<typeof OaWorkReportForm>>() // 工作汇报详情 Ref
-
-const missingRows = computed(() =>
-  (currentUser.value?.missingPeriodKeys || []).map((periodKey) => {
-    const periodStartTime =
-      queryParams.value.type === OA_WORK_REPORT_TYPE.WEEKLY
-        ? getWorkReportWeekStart(periodKey)
-        : dayjs(
-            queryParams.value.type === OA_WORK_REPORT_TYPE.MONTHLY ? periodKey + '-01' : periodKey
-          )
-    const startTime = periodStartTime.isBefore(queryParams.value.startTime, 'day')
-      ? dayjs(queryParams.value.startTime)
-      : periodStartTime
-    return {
-      periodKey,
-      startDate: startTime.format('YYYY-MM-DD'),
-      weekDay: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][startTime.day()],
-      overdueDays: Math.max(0, dayjs().startOf('day').diff(startTime.startOf('day'), 'day'))
-    }
-  })
-) // 未填明细，逾期从统计范围内的周期起始日期计算
-
-/** 打开弹窗 */
-function open(
-  user: OaWorkReportUserStatisticsVO,
-  tab: string,
-  params: OaWorkReportStatisticsReqVO
-) {
-  // 1. 回填员工及统计条件
-  currentUser.value = user
-  detailTab.value = tab
-  queryParams.value = { ...params }
-
-  // 2. 展示汇报明细
-  dialogVisible.value = true
-}
-
-/** 打开工作汇报详情 */
-function openReportDetail(id: number) {
-  workReportFormRef.value?.open('detail', id)
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>

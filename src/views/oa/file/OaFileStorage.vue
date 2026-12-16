@@ -1,3 +1,24 @@
+<script setup lang="ts">
+import type { OaFileStorageRespVO } from '@/api/oa/file/node'
+import { getFileStorage } from '@/api/oa/file/node'
+import { formatFileSize } from '@/utils/file'
+
+defineOptions({ name: 'OaFileStorage' })
+
+const storage = ref<OaFileStorageRespVO>() // 云盘容量与共享统计
+
+/** 查询云盘概览 */
+async function getStorage() {
+  storage.value = await getFileStorage()
+}
+
+/** 初始化 */
+onMounted(getStorage)
+
+/** 文件发生变化时，由列表刷新概览 */
+defineExpose({ getStorage })
+</script>
+
 <template>
   <ContentWrap v-if="storage">
     <div class="mb-12px text-14px font-bold">云盘概览</div>
@@ -30,24 +51,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import type { OaFileStorageRespVO } from '@/api/oa/file/node'
-import { getFileStorage } from '@/api/oa/file/node'
-import { formatFileSize } from '@/utils/file'
-
-defineOptions({ name: 'OaFileStorage' })
-
-const storage = ref<OaFileStorageRespVO>() // 云盘容量与共享统计
-
-/** 查询云盘概览 */
-async function getStorage() {
-  storage.value = await getFileStorage()
-}
-
-/** 初始化 */
-onMounted(getStorage)
-
-/** 文件发生变化时，由列表刷新概览 */
-defineExpose({ getStorage })
-</script>

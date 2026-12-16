@@ -1,29 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" title="新建首月社保表" width="500px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="104px"
-    >
-      <el-form-item label="社保月份" prop="yearMonth">
-        <el-date-picker
-          v-model="formData.yearMonth"
-          class="!w-1/1"
-          placeholder="请选择社保月份"
-          type="month"
-          value-format="YYYY-MM"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
@@ -75,3 +49,29 @@ async function submitForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="新建首月社保表" width="500px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="104px"
+    >
+      <el-form-item label="社保月份" prop="yearMonth">
+        <el-date-picker
+          v-model="formData.yearMonth"
+          class="!w-1/1"
+          placeholder="请选择社保月份"
+          type="month"
+          value-format="YYYY-MM"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

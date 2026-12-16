@@ -1,45 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="92px"
-    >
-      <el-form-item label="渠道名称" prop="name">
-        <el-input
-          v-model="formData.name"
-          :disabled="formData.systemFlag"
-          maxlength="255"
-          placeholder="请输入渠道名称"
-        />
-      </el-form-item>
-      <el-form-item label="显示顺序" prop="sort">
-        <el-input-number
-          v-model="formData.sort"
-          :controls="false"
-          :min="0"
-          class="!w-1/1"
-          placeholder="请输入显示顺序"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          :rows="3"
-          maxlength="500"
-          placeholder="请输入备注"
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import {
@@ -131,3 +89,46 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="620">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="92px"
+    >
+      <el-form-item label="渠道名称" prop="name">
+        <el-input
+          v-model="formData.name"
+          :disabled="formData.systemFlag"
+          maxlength="255"
+          placeholder="请输入渠道名称"
+        />
+      </el-form-item>
+      <el-form-item label="显示顺序" prop="sort">
+        <el-input-number
+          v-model="formData.sort"
+          :controls="false"
+          :min="0"
+          class="!w-1/1"
+          placeholder="请输入显示顺序"
+        />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          :rows="3"
+          maxlength="500"
+          placeholder="请输入备注"
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

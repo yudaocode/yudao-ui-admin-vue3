@@ -1,3 +1,30 @@
+<script setup lang="ts">
+import type { OaContactRespVO } from '@/api/oa/contact'
+import { getContact } from '@/api/oa/contact'
+import { DICT_TYPE } from '@/utils/constants'
+
+defineOptions({ name: 'OaContactDetail' })
+
+const dialogVisible = ref(false) // 弹窗是否展示
+const loading = ref(false) // 详情加载中
+const detailData = ref<OaContactRespVO>({ name: '' }) // 联系人详情
+
+/** 打开详情 */
+async function open(id: number) {
+  dialogVisible.value = true
+  detailData.value = { name: '' }
+  loading.value = true
+  try {
+    detailData.value = await getContact(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 联系人详情 -->
   <Dialog v-model="dialogVisible" title="联系人详情" width="720px">
@@ -30,30 +57,3 @@
     </el-descriptions>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import type { OaContactRespVO } from '@/api/oa/contact'
-import { getContact } from '@/api/oa/contact'
-import { DICT_TYPE } from '@/utils/constants'
-
-defineOptions({ name: 'OaContactDetail' })
-
-const dialogVisible = ref(false) // 弹窗是否展示
-const loading = ref(false) // 详情加载中
-const detailData = ref<OaContactRespVO>({ name: '' }) // 联系人详情
-
-/** 打开详情 */
-async function open(id: number) {
-  dialogVisible.value = true
-  detailData.value = { name: '' }
-  loading.value = true
-  try {
-    detailData.value = await getContact(id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 供父组件打开详情弹窗 */
-defineExpose({ open })
-</script>

@@ -1,94 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="title" width="760px">
-    <el-descriptions :column="2" border class="mb-18px">
-      <el-descriptions-item label="员工姓名">{{ employee?.name }}</el-descriptions-item>
-      <el-descriptions-item label="当前岗位">{{ employee?.postName }}</el-descriptions-item>
-    </el-descriptions>
-
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="异动原因" prop="reason">
-            <el-select v-model="formData.reason" class="!w-1/1">
-              <el-option
-                v-for="item in changeReasonOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="生效日期" prop="effectTime">
-            <el-date-picker
-              v-model="formData.effectTime"
-              class="!w-1/1"
-              type="date"
-              value-format="x"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="新部门" prop="newDeptId">
-            <DeptSelect v-model="formData.newDeptId" class="!w-1/1" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="新岗位" prop="newPostName">
-            <el-input v-model="formData.newPostName" maxlength="255" placeholder="请输入新岗位" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="18">
-        <el-col :span="12">
-          <el-form-item label="新职级" prop="newPostLevel">
-            <el-input v-model="formData.newPostLevel" maxlength="255" placeholder="请输入新职级" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="新直属上级" prop="newLeaderEmployeeId">
-            <HrmEmployeeSelect
-              v-model="formData.newLeaderEmployeeId"
-              :disabled-ids="formData.employeeId ? [formData.employeeId] : []"
-              placeholder="请选择新直属上级"
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="新工作地点" prop="newWorkAddress">
-        <el-input
-          v-model="formData.newWorkAddress"
-          maxlength="255"
-          placeholder="请输入新工作地点"
-        />
-      </el-form-item>
-      <el-form-item label="备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          :rows="3"
-          maxlength="500"
-          show-word-limit
-          type="textarea"
-        />
-      </el-form-item>
-    </el-form>
-
-    <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
@@ -179,3 +88,94 @@ function resetForm(row: HrmEmployeeRespVO) {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="title" width="760px">
+    <el-descriptions :column="2" border class="mb-18px">
+      <el-descriptions-item label="员工姓名">{{ employee?.name }}</el-descriptions-item>
+      <el-descriptions-item label="当前岗位">{{ employee?.postName }}</el-descriptions-item>
+    </el-descriptions>
+
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-row :gutter="18">
+        <el-col :span="12">
+          <el-form-item label="异动原因" prop="reason">
+            <el-select v-model="formData.reason" class="!w-1/1">
+              <el-option
+                v-for="item in changeReasonOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="生效日期" prop="effectTime">
+            <el-date-picker
+              v-model="formData.effectTime"
+              class="!w-1/1"
+              type="date"
+              value-format="x"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="18">
+        <el-col :span="12">
+          <el-form-item label="新部门" prop="newDeptId">
+            <DeptSelect v-model="formData.newDeptId" class="!w-1/1" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="新岗位" prop="newPostName">
+            <el-input v-model="formData.newPostName" maxlength="255" placeholder="请输入新岗位" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="18">
+        <el-col :span="12">
+          <el-form-item label="新职级" prop="newPostLevel">
+            <el-input v-model="formData.newPostLevel" maxlength="255" placeholder="请输入新职级" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="新直属上级" prop="newLeaderEmployeeId">
+            <HrmEmployeeSelect
+              v-model="formData.newLeaderEmployeeId"
+              :disabled-ids="formData.employeeId ? [formData.employeeId] : []"
+              placeholder="请选择新直属上级"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="新工作地点" prop="newWorkAddress">
+        <el-input
+          v-model="formData.newWorkAddress"
+          maxlength="255"
+          placeholder="请输入新工作地点"
+        />
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          :rows="3"
+          maxlength="500"
+          show-word-limit
+          type="textarea"
+        />
+      </el-form-item>
+    </el-form>
+
+    <template #footer>
+      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

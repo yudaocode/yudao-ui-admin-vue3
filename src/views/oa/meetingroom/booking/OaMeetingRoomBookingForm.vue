@@ -1,105 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="120px"
-    >
-      <el-form-item label="会议室" prop="roomId">
-        <el-input
-          v-model="formData.roomName"
-          placeholder="请选择会议室"
-          readonly
-          class="cursor-pointer"
-          @click="roomSelectRef.open(formData.roomId)"
-        >
-          <template #suffix><Icon icon="ep:search" /></template>
-        </el-input>
-      </el-form-item>
-      <el-form-item label="会议室位置">
-        <el-input v-model="formData.roomLocation" disabled placeholder="选择会议室后显示" />
-      </el-form-item>
-      <el-form-item label="会议主题" prop="title">
-        <el-input v-model="formData.title" placeholder="请输入会议主题" maxlength="200" />
-      </el-form-item>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="会议开始时间" prop="startTime">
-            <el-date-picker
-              v-model="formData.startTime"
-              type="datetime"
-              value-format="x"
-              placeholder="请选择开始时间"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议结束时间" prop="endTime">
-            <el-date-picker
-              v-model="formData.endTime"
-              type="datetime"
-              value-format="x"
-              placeholder="请选择结束时间"
-              class="!w-full"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="主持人" prop="moderatorUserId">
-            <UserSelectV2 v-model="formData.moderatorUserId" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="会议提醒" prop="reminderType">
-            <el-select v-model="formData.reminderType" placeholder="请选择提醒方式" class="!w-full">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-form-item label="参会人员" prop="attendeeUserIds">
-        <UserSelectV2 v-model="formData.attendeeUserIds" :multiple="true" />
-      </el-form-item>
-      <el-form-item label="会议说明" prop="description">
-        <el-input
-          v-model="formData.description"
-          type="textarea"
-          :rows="3"
-          placeholder="请输入会议内容"
-          maxlength="500"
-          show-word-limit
-        />
-      </el-form-item>
-      <el-form-item label="申请备注" prop="remark">
-        <el-input
-          v-model="formData.remark"
-          type="textarea"
-          :rows="2"
-          placeholder="请输入备注"
-          maxlength="500"
-          show-word-limit
-        />
-      </el-form-item>
-      <el-form-item label="附件" prop="fileUrls">
-        <FileUpload v-model="formData.fileUrls" :max-number="5" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-  <OaMeetingRoomSelectDialog ref="roomSelectRef" @select="handleRoomSelect" />
-</template>
-
 <script setup lang="ts">
 import { OaMeetingRoomSelectDialog } from '../room/components'
 import type { FormRules } from 'element-plus'
@@ -213,3 +111,105 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="1000px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="120px"
+    >
+      <el-form-item label="会议室" prop="roomId">
+        <el-input
+          v-model="formData.roomName"
+          placeholder="请选择会议室"
+          readonly
+          class="cursor-pointer"
+          @click="roomSelectRef.open(formData.roomId)"
+        >
+          <template #suffix><Icon icon="ep:search" /></template>
+        </el-input>
+      </el-form-item>
+      <el-form-item label="会议室位置">
+        <el-input v-model="formData.roomLocation" disabled placeholder="选择会议室后显示" />
+      </el-form-item>
+      <el-form-item label="会议主题" prop="title">
+        <el-input v-model="formData.title" placeholder="请输入会议主题" maxlength="200" />
+      </el-form-item>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="会议开始时间" prop="startTime">
+            <el-date-picker
+              v-model="formData.startTime"
+              type="datetime"
+              value-format="x"
+              placeholder="请选择开始时间"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="会议结束时间" prop="endTime">
+            <el-date-picker
+              v-model="formData.endTime"
+              type="datetime"
+              value-format="x"
+              placeholder="请选择结束时间"
+              class="!w-full"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="主持人" prop="moderatorUserId">
+            <UserSelectV2 v-model="formData.moderatorUserId" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="会议提醒" prop="reminderType">
+            <el-select v-model="formData.reminderType" placeholder="请选择提醒方式" class="!w-full">
+              <el-option
+                v-for="dict in getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE)"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="参会人员" prop="attendeeUserIds">
+        <UserSelectV2 v-model="formData.attendeeUserIds" :multiple="true" />
+      </el-form-item>
+      <el-form-item label="会议说明" prop="description">
+        <el-input
+          v-model="formData.description"
+          type="textarea"
+          :rows="3"
+          placeholder="请输入会议内容"
+          maxlength="500"
+          show-word-limit
+        />
+      </el-form-item>
+      <el-form-item label="申请备注" prop="remark">
+        <el-input
+          v-model="formData.remark"
+          type="textarea"
+          :rows="2"
+          placeholder="请输入备注"
+          maxlength="500"
+          show-word-limit
+        />
+      </el-form-item>
+      <el-form-item label="附件" prop="fileUrls">
+        <FileUpload v-model="formData.fileUrls" :max-number="5" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+  <OaMeetingRoomSelectDialog ref="roomSelectRef" @select="handleRoomSelect" />
+</template>

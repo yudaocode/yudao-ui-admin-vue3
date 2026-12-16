@@ -1,31 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="96px"
-    >
-      <!-- 基本信息 -->
-      <el-form-item label="模板名称" prop="name">
-        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
-      </el-form-item>
-      <el-form-item label="默认模板" prop="defaultStatus">
-        <el-switch v-model="formData.defaultStatus" />
-      </el-form-item>
-      <el-form-item label="调薪项" prop="options">
-        <SalaryChangeOptionSelect ref="optionSelectRef" v-model="formData.options" />
-      </el-form-item>
-    </el-form>
-    <!-- 表单按钮 -->
-    <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
@@ -113,3 +85,31 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="720px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="96px"
+    >
+      <!-- 基本信息 -->
+      <el-form-item label="模板名称" prop="name">
+        <el-input v-model="formData.name" maxlength="64" placeholder="请输入模板名称" />
+      </el-form-item>
+      <el-form-item label="默认模板" prop="defaultStatus">
+        <el-switch v-model="formData.defaultStatus" />
+      </el-form-item>
+      <el-form-item label="调薪项" prop="options">
+        <SalaryChangeOptionSelect ref="optionSelectRef" v-model="formData.options" />
+      </el-form-item>
+    </el-form>
+    <!-- 表单按钮 -->
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

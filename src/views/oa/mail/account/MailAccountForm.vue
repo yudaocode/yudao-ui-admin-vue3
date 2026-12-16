@@ -1,62 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
-    <!-- 账号配置 -->
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="110px"
-    >
-      <el-form-item label="邮箱地址" prop="mail">
-        <el-input
-          v-model="formData.mail"
-          :disabled="formType !== 'create'"
-          placeholder="请输入邮箱地址"
-          @blur="handleMailBlur"
-        />
-      </el-form-item>
-      <el-form-item label="邮箱服务" prop="providerId">
-        <MailProviderSelect v-model="formData.providerId" :disabled="formType !== 'create'" />
-      </el-form-item>
-      <el-form-item label="登录名" prop="username">
-        <el-input
-          v-model="formData.username"
-          :disabled="formType !== 'create'"
-          placeholder="请输入登录名"
-        />
-      </el-form-item>
-      <el-form-item label="授权码/密码" prop="password">
-        <el-input
-          v-model="formData.password"
-          type="password"
-          show-password
-          autocomplete="new-password"
-          :placeholder="formType === 'create' ? '请输入授权码或密码' : '留空表示不修改'"
-        />
-      </el-form-item>
-      <el-form-item label="设为默认">
-        <el-checkbox v-model="formData.defaultStatus">默认账号</el-checkbox>
-      </el-form-item>
-      <el-form-item label="状态">
-        <el-radio-group v-model="formData.status">
-          <el-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
-    <!-- 表单操作 -->
-    <template #footer>
-      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
-      <el-button @click="dialogVisible = false">取 消</el-button>
-    </template>
-  </Dialog>
-</template>
 <script setup lang="ts">
 import { getIntDictOptions } from '@/utils/dict'
 import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
@@ -172,3 +113,63 @@ watch(dialogVisible, (visible) => {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
+    <!-- 账号配置 -->
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="110px"
+    >
+      <el-form-item label="邮箱地址" prop="mail">
+        <el-input
+          v-model="formData.mail"
+          :disabled="formType !== 'create'"
+          placeholder="请输入邮箱地址"
+          @blur="handleMailBlur"
+        />
+      </el-form-item>
+      <el-form-item label="邮箱服务" prop="providerId">
+        <MailProviderSelect v-model="formData.providerId" :disabled="formType !== 'create'" />
+      </el-form-item>
+      <el-form-item label="登录名" prop="username">
+        <el-input
+          v-model="formData.username"
+          :disabled="formType !== 'create'"
+          placeholder="请输入登录名"
+        />
+      </el-form-item>
+      <el-form-item label="授权码/密码" prop="password">
+        <el-input
+          v-model="formData.password"
+          type="password"
+          show-password
+          autocomplete="new-password"
+          :placeholder="formType === 'create' ? '请输入授权码或密码' : '留空表示不修改'"
+        />
+      </el-form-item>
+      <el-form-item label="设为默认">
+        <el-checkbox v-model="formData.defaultStatus">默认账号</el-checkbox>
+      </el-form-item>
+      <el-form-item label="状态">
+        <el-radio-group v-model="formData.status">
+          <el-radio
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+            :key="dict.value"
+            :value="dict.value"
+          >
+            {{ dict.label }}
+          </el-radio>
+        </el-radio-group>
+      </el-form-item>
+    </el-form>
+    <!-- 表单操作 -->
+    <template #footer>
+      <el-button type="primary" :disabled="formLoading" @click="submitForm">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

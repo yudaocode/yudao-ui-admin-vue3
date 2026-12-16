@@ -1,73 +1,3 @@
-<template>
-  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
-    <el-form
-      ref="formRef"
-      v-loading="formLoading"
-      :model="formData"
-      :rules="formRules"
-      label-width="112px"
-    >
-      <el-form-item label="培训课程" prop="course">
-        <el-input v-model="formData.course" :maxlength="128" placeholder="请输入培训课程" />
-      </el-form-item>
-      <el-form-item label="培训机构">
-        <el-input
-          v-model="formData.organizationName"
-          :maxlength="128"
-          placeholder="请输入培训机构"
-        />
-      </el-form-item>
-      <el-form-item label="开始日期" prop="startTime">
-        <el-date-picker
-          v-model="formData.startTime"
-          class="!w-1/1"
-          placeholder="请选择开始日期"
-          type="date"
-          value-format="x"
-        />
-      </el-form-item>
-      <el-form-item label="结束日期" prop="endTime">
-        <el-date-picker
-          v-model="formData.endTime"
-          class="!w-1/1"
-          placeholder="请选择结束日期"
-          type="date"
-          value-format="x"
-        />
-      </el-form-item>
-      <el-form-item label="培训时长">
-        <el-input v-model="formData.duration" :maxlength="64" placeholder="请输入培训时长" />
-      </el-form-item>
-      <el-form-item label="培训成绩">
-        <el-input v-model="formData.result" :maxlength="64" placeholder="请输入培训成绩" />
-      </el-form-item>
-      <el-form-item label="证书名称">
-        <el-input
-          v-model="formData.certificateName"
-          :maxlength="128"
-          placeholder="请输入证书名称"
-        />
-      </el-form-item>
-      <el-form-item label="备注">
-        <el-input
-          v-model="formData.remark"
-          :maxlength="500"
-          :rows="3"
-          placeholder="请输入备注"
-          type="textarea"
-        />
-      </el-form-item>
-      <el-form-item label="排序">
-        <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
-      <el-button @click="dialogVisible = false">取消</el-button>
-    </template>
-  </Dialog>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
@@ -171,3 +101,73 @@ function resetForm() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="dialogTitle" width="680px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="112px"
+    >
+      <el-form-item label="培训课程" prop="course">
+        <el-input v-model="formData.course" :maxlength="128" placeholder="请输入培训课程" />
+      </el-form-item>
+      <el-form-item label="培训机构">
+        <el-input
+          v-model="formData.organizationName"
+          :maxlength="128"
+          placeholder="请输入培训机构"
+        />
+      </el-form-item>
+      <el-form-item label="开始日期" prop="startTime">
+        <el-date-picker
+          v-model="formData.startTime"
+          class="!w-1/1"
+          placeholder="请选择开始日期"
+          type="date"
+          value-format="x"
+        />
+      </el-form-item>
+      <el-form-item label="结束日期" prop="endTime">
+        <el-date-picker
+          v-model="formData.endTime"
+          class="!w-1/1"
+          placeholder="请选择结束日期"
+          type="date"
+          value-format="x"
+        />
+      </el-form-item>
+      <el-form-item label="培训时长">
+        <el-input v-model="formData.duration" :maxlength="64" placeholder="请输入培训时长" />
+      </el-form-item>
+      <el-form-item label="培训成绩">
+        <el-input v-model="formData.result" :maxlength="64" placeholder="请输入培训成绩" />
+      </el-form-item>
+      <el-form-item label="证书名称">
+        <el-input
+          v-model="formData.certificateName"
+          :maxlength="128"
+          placeholder="请输入证书名称"
+        />
+      </el-form-item>
+      <el-form-item label="备注">
+        <el-input
+          v-model="formData.remark"
+          :maxlength="500"
+          :rows="3"
+          placeholder="请输入备注"
+          type="textarea"
+        />
+      </el-form-item>
+      <el-form-item label="排序">
+        <el-input-number v-model="formData.sort" :min="0" class="!w-1/1" placeholder="请输入排序" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button type="primary" :loading="formLoading" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>
