@@ -107,6 +107,7 @@ function close() {
 
 defineExpose({ play, close })
 
+/** 卸载 */
 onBeforeUnmount(() => audioRef.value?.pause())
 onDeactivated(() => audioRef.value?.pause())
 </script>

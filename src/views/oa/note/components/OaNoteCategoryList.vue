@@ -71,7 +71,6 @@ async function handleSuccess() {
 /** 删除按钮操作 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认
     await message.delConfirm(
       '删除目录会同时删除目录内的笔记，所有共享接收人也将无法查看，是否继续？'
     )

@@ -285,6 +285,7 @@ const start = () => {
   timer = setInterval(tick, interTime.value)
 }
 
+/** 初始化 */
 onMounted(async () => {
   document.addEventListener('visibilitychange', handleVisibility)
   const pos = startPos()
@@ -294,6 +295,8 @@ onMounted(async () => {
   }
   start()
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   running = false
   document.removeEventListener('visibilitychange', handleVisibility)

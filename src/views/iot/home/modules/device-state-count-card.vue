@@ -69,9 +69,7 @@ function initGaugeChart(el: any, value: number, color: string) {
             fontFamily: 'Inter, sans-serif',
             color: color,
             offsetCenter: [0, '0'],
-            formatter: (value: number) => {
-              return `${value} 个`
-            }
+            formatter: (value: number) => `${value} 个`
           },
           data: [{ value: value }]
         }

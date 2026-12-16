@@ -44,8 +44,7 @@ interface MediaTypeContext {
 }
 
 interface MediaTypeHandler {
-  /** 中文名，仅日志用（替代之前散落 9 处的 kind 字符串） */
-  kind: string
+  kind: string // 中文名，仅日志用（替代之前散落 9 处的 kind 字符串）
   /** 由 file + url + context 生成 payload；占位时 url 是 blob URL，commit 时是真实 url */
   build: (file: File, url: string, context: MediaTypeContext) => MediaPayload
   /** 重传场景：从旧 content 提取 context（让重传不需要重做 probe / 重录语音） */
@@ -99,16 +98,11 @@ export const mediaTypeHandlers: Partial<Record<number, MediaTypeHandler>> = {
 /** 单次媒体上传的入参（image / file / voice 走 uploadAndSendMedia；video 走低层 helper 自行组装） */
 interface UploadAndSendMediaOptions {
   file: File
-  /** 对齐 ImContentType；mediaTypeHandlers 必须有对应项 */
-  type: number
-  /** 媒体特定的元数据（如语音时长 / 视频元信息）；不传按空对象处理 */
-  context?: MediaTypeContext
-  /** 引用消息（若有），写进 payload.quote */
-  quote?: QuoteMessage
-  /** 锁定起始会话，上传期间会话切走则放弃发送 */
-  conversation: Conversation
-  /** 重试已有占位消息时复用的客户端消息编号 */
-  existingClientMessageId?: string
+  type: number // 对齐 ImContentType；mediaTypeHandlers 必须有对应项
+  context?: MediaTypeContext // 媒体特定的元数据（如语音时长 / 视频元信息）；不传按空对象处理
+  quote?: QuoteMessage // 引用消息（若有），写进 payload.quote
+  conversation: Conversation // 锁定起始会话，上传期间会话切走则放弃发送
+  existingClientMessageId?: string // 重试已有占位消息时复用的客户端消息编号
 }
 
 /**

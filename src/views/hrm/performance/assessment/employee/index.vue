@@ -212,7 +212,6 @@ async function handleDelete(ids: number[]) {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deletePerformanceArchiveRecords(ids)

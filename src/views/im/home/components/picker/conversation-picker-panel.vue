@@ -31,8 +31,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:selectedKeys': [value: string[]]
   'create-chat': []
-  /** 用户在「最近转发」段进入移除模式后点 ×；业务壳收到后调 conversationStore.removeRecentForwardConversationKey 落盘 */
-  'remove-recent': [key: string]
+  'remove-recent': [key: string] // 用户在「最近转发」段进入移除模式后点 ×；业务壳收到后调 conversationStore.removeRecentForwardConversationKey 落盘
 }>()
 
 const message = useMessage()

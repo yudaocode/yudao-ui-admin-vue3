@@ -215,6 +215,7 @@ onMounted(() => {
   handleRefresh()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   clearTimeout(pollingTimer)
 })

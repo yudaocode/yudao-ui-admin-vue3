@@ -89,7 +89,7 @@ watch(
   }
 )
 
-// maxHeight 变化时同步高度；全屏时保持全屏高度，退出全屏时由上方 watch 取最新 maxHeight
+/** maxHeight 变化时同步高度；全屏时保持全屏高度，退出全屏时由上方 watch 取最新 maxHeight */
 watch(
   () => props.maxHeight,
   (val) => {

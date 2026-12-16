@@ -121,7 +121,7 @@ function handleCommand(command: string, row: AjReportRespVO) {
 /** 删除数据报表 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认：后端会连带删除报表内容，并同时撤销该报表的全部分享
+    // 后端会连带删除报表内容，并同时撤销该报表的全部分享
     await message.delConfirm(
       '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
     )
@@ -152,7 +152,7 @@ function handleCheckAll(checked: boolean) {
 /** 批量删除数据报表 */
 async function handleDeleteBatch() {
   try {
-    // 删除的二次确认：后端会连带删除报表内容，并同时撤销该报表的全部分享
+    // 后端会连带删除报表内容，并同时撤销该报表的全部分享
     await message.delConfirm(
       '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？'
     )

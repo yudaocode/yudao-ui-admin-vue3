@@ -34,6 +34,8 @@ const updateDocumentation = () => {
     documentation: [documentations]
   })
 }
+
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null
 })

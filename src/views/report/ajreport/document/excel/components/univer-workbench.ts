@@ -62,8 +62,7 @@ export interface UniverWorkbenchMountOptions {
   cellMetaLayout?: UniverMountOptions['cellMetaLayout']
   placeholderSyntax?: UniverMountOptions['placeholderSyntax']
   implicitExpand?: UniverMountOptions['implicitExpand']
-  /** 拖入单元格时读取的字段 MIME，按顺序取第一个有值的 */
-  dragFieldMimeTypes?: string[]
+  dragFieldMimeTypes?: string[] // 拖入单元格时读取的字段 MIME，按顺序取第一个有值的
   chartComponentKey?: string
   prepareSnapshot?: UniverMountOptions['prepareSnapshot']
   transformSavedSnapshot?: UniverMountOptions['transformSavedSnapshot']

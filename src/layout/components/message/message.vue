@@ -39,7 +39,7 @@ const goMyList = () => {
   })
 }
 
-// ========== 初始化 =========
+/** 初始化 */
 onMounted(() => {
   // 首次加载小红点
   getUnreadCount()
@@ -56,6 +56,7 @@ onMounted(() => {
   )
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   if (unreadCountTimer) {
     clearInterval(unreadCountTimer)

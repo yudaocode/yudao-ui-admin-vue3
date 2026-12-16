@@ -94,8 +94,7 @@ function handleModelLoaded(list: AiModelRespVO[]) {
   modelId.value ??= list[0]?.id
 }
 
-/** 按场景显示的字段 */
-const originalLabel = computed(() => AiWriteOriginalLabels[formData.value.type] || '')
+const originalLabel = computed(() => AiWriteOriginalLabels[formData.value.type] || '') // 按场景显示的字段
 const promptLabel = computed(() => AiWritePromptLabels[formData.value.type])
 const promptRequired = computed(() =>
   [

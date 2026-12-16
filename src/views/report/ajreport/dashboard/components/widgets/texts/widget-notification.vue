@@ -167,6 +167,7 @@ onMounted(() => {
   setOptionsData()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   // 离开预览、分享页面时，关闭仍在显示的通知（定时取数由 useWidget 清理）；之后返回的取数结果不再弹出
   unmounted = true

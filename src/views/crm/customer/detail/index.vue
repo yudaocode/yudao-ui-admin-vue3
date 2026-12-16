@@ -77,7 +77,6 @@ function handleEdit() {
 async function handleUpdateDealStatus() {
   const dealStatus = !detailData.value.dealStatus
   try {
-    // 更新状态的二次确认
     await message.confirm(`确定更新成交状态为【${dealStatus ? '已成交' : '未成交'}】吗？`)
     // 发起更新
     await updateCustomerDealStatus(customerId.value, dealStatus)

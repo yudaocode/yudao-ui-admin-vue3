@@ -124,10 +124,12 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('resize', handleResize)
 })
 
+/** 卸载 */
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })

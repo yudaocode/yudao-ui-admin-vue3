@@ -60,7 +60,6 @@ function handleForm(id?: number) {
 /** 删除数据源 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteDataSource(id)
@@ -79,7 +78,6 @@ function handleRowCheckboxChange(rows: AjDataSourceRespVO[]) {
 /** 批量删除数据源 */
 async function handleDeleteBatch() {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
     await deleteDataSourceList(checkedIds.value)

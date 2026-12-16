@@ -59,7 +59,7 @@ function open(id: number) {
   activeTab.value = ''
   queryParams.pageNo = 1
   queryParams.status = undefined
-  // 加载数据
+  // 加载升级任务详情、统计和升级记录
   getTaskInfo()
   getStatistics()
   getRecordList()

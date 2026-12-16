@@ -19,26 +19,19 @@
 export const HIPRINT_ENGINE_VERSION = '0.0.62'
 
 export interface HiprintRuntimeResource {
-  /** 资源名，用于提示与去重 */
-  name: string
-  /** 依赖版本 */
-  version: string
+  name: string // 资源名，用于提示与去重
+  version: string // 依赖版本
   kind: 'script' | 'print-style'
   url: string
-  /** 应用固定的 SRI 摘要 */
-  integrity: string
+  integrity: string // 应用固定的 SRI 摘要
 }
 
 /** 一套可加载的运行时：资源地址与宿主 iframe CSP 允许的来源 */
 export interface HiprintRuntimeSource {
-  /** 来源说明，用于提示 */
-  label: string
-  /** 宿主 iframe CSP 允许的脚本、样式来源 */
-  origin: string
-  /** 预览、设计、打印用 */
-  resources: HiprintRuntimeResource[]
-  /** 下载 PDF 用：多 jspdf、canvg */
-  pdfResources: HiprintRuntimeResource[]
+  label: string // 来源说明，用于提示
+  origin: string // 宿主 iframe CSP 允许的脚本、样式来源
+  resources: HiprintRuntimeResource[] // 预览、设计、打印用
+  pdfResources: HiprintRuntimeResource[] // 下载 PDF 用：多 jspdf、canvg
 }
 
 type RuntimeFile = Omit<HiprintRuntimeResource, 'url'> & { path: string }

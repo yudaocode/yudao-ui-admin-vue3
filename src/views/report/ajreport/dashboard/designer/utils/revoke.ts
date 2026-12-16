@@ -25,21 +25,17 @@ interface WidgetSummary {
 /** 一条历史记录 */
 interface HistoryEntry {
   snapshot: string
-  /** 可读说明 */
-  label: string
-  /** 记录时间（毫秒） */
-  time: number
+  label: string // 可读说明
+  time: number // 记录时间（毫秒）
   summary: WidgetSummary[]
 }
 
 /** 历史面板的一行 */
 export interface HistoryItem {
-  /** 在全部记录里的位置，传给 goTo */
-  index: number
+  index: number // 在全部记录里的位置，传给 goTo
   label: string
   time: number
-  /** past 已做（可撤销到）、current 当前、future 已撤销（可重做到） */
-  state: 'past' | 'current' | 'future'
+  state: 'past' | 'current' | 'future' // past 已做（可撤销到）、current 当前、future 已撤销（可重做到）
 }
 
 /** 组件的显示名称：图层名称，没有时用组件类型 */
@@ -137,8 +133,7 @@ export class Revoke {
   // 上次插入数据时间
   time = 0
 
-  /** 最多保留的记录数（不含当前记录），超过时丢弃最早的 */
-  static readonly MAX = 2000
+  static readonly MAX = 2000 // 最多保留的记录数（不含当前记录），超过时丢弃最早的
 
   /** 新记录的说明：与上一条已入栈的记录比较 */
   private entryOf(snapshot: string, record: unknown): HistoryEntry {

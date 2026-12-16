@@ -331,6 +331,7 @@ watch(
 
 editorOptions()
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget()
 })

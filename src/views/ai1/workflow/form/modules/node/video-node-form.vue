@@ -164,7 +164,7 @@ function handleModeChange() {
   pruneConfig()
 }
 
-// 海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p：时长、生成音频变化后，可选分辨率随之变化
+/** 海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p：时长、生成音频变化后，可选分辨率随之变化 */
 watch(() => [config.value.duration, config.value.options?.generateAudio], handleModeChange)
 
 function handleAddInput(role: string) {
@@ -191,6 +191,7 @@ function handleInsert(reference: string) {
   config.value.prompt = (config.value.prompt || '') + reference
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!config.value.options) {
     config.value.options = {}

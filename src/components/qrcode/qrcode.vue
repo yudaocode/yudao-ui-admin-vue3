@@ -147,7 +147,7 @@ const initQrcode = async () => {
   }
 }
 
-// 内容、宽度、配置、logo、标签变化时重新绘制
+/** 内容、宽度、配置、logo、标签变化时重新绘制 */
 watch(
   () => [renderText.value, props.width, props.options, props.logo, props.tag],
   () => {
@@ -159,6 +159,7 @@ watch(
   }
 )
 
+/** 卸载 */
 onBeforeUnmount(() => {
   isUnmounted = true
   renderId++

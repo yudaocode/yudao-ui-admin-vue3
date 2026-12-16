@@ -17,10 +17,8 @@ import {
  * - 监听挂在 window 上，卸载时移除
  */
 export const useShortcuts = (ctx: {
-  /** 有设计权限时才绑定 */
-  enabled: boolean
-  /** 画布滚动区（.workbench-container） */
-  container: Ref<HTMLElement | undefined>
+  enabled: boolean // 有设计权限时才绑定
+  container: Ref<HTMLElement | undefined> // 画布滚动区（.workbench-container）
   /** 快捷键动作 */
   run: (action: ShortcutAction) => void
   /** 缩放画布一档：1 放大、-1 缩小 */

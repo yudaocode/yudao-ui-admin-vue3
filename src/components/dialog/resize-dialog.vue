@@ -85,7 +85,7 @@ const handleUpdate = (value: boolean) => {
   emit('update:modelValue', value)
 }
 
-// 打开时尽早绑定（打开动画结束的 opened 事件会再次确认）；关闭、卸载时立即清理监听
+/** 打开时尽早绑定（打开动画结束的 opened 事件会再次确认）；关闭、卸载时立即清理监听 */
 watch(
   () => props.modelValue,
   async (visible) => {
@@ -98,6 +98,8 @@ watch(
   },
   { immediate: true }
 )
+
+/** 卸载 */
 onBeforeUnmount(() => {
   isUnmounted = true
   detach()

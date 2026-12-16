@@ -973,6 +973,8 @@ onMounted(() => {
 })
 onActivated(addPageShortcutListener)
 onDeactivated(removePageShortcutListener)
+
+/** 卸载 */
 onBeforeUnmount(removePageShortcutListener)
 </script>
 

@@ -996,7 +996,6 @@ async function handleDelete(id?: number) {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteRecruitCandidate(id)
@@ -1012,7 +1011,6 @@ async function handleBatchDelete() {
     return
   }
   try {
-    // 删除的二次确认
     await message.confirm(`确认删除选中的 ${selectedIds.value.length} 位候选人吗？`)
     const hasSuccess = await executeBatch(selectedIds.value.map((id) => deleteRecruitCandidate(id)))
     if (!hasSuccess) {

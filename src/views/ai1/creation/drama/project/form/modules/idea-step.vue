@@ -46,7 +46,7 @@ const {
   clear: clearCreate,
   watchJob
 } = useScriptCreate()
-// 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
+/** 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载 */
 const creating = computed(() => !project && createRunning.value)
 const skillList = ref<AiSkillRespVO[]>([]) // 启用的技能
 const chatModelList = ref<AiModelRespVO[]>([]) // 对话模型：高级设置的标题显示所选模型的名称
@@ -185,7 +185,7 @@ async function handleGenerate() {
   }
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(async () => {
   const [skills, models] = await Promise.all([
     getSimpleSkillList(),

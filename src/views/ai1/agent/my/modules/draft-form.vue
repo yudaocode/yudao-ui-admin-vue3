@@ -71,6 +71,8 @@ function abort() {
   controller = undefined
   formLoading.value = false
 }
+
+/** 卸载 */
 onBeforeUnmount(abort)
 
 /** 重置表单：丢弃旧请求，清空描述和校验；生成模型保留上次的选择 */

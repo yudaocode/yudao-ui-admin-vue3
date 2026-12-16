@@ -10,6 +10,8 @@ const frameRef = ref<HTMLIFrameElement | null>(null)
 const handleLoad = () => {
   loading.value = false
 }
+
+/** 卸载 */
 onBeforeUnmount(() => {
   if (!frameRef.value) return
   frameRef.value.src = 'about:blank'

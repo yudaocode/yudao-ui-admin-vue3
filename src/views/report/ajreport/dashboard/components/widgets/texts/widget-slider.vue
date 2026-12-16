@@ -51,8 +51,7 @@ const interTime = computed(() => {
   const t = Number(setup.value.tabTime)
   return Number.isFinite(t) && t > 0 ? Math.max(500, t) : SLIDER_DEFAULT_INTERVAL
 })
-// 切换动画时长（毫秒）
-const delayTime = computed(() => Math.min(500, interTime.value / 2))
+const delayTime = computed(() => Math.min(500, interTime.value / 2)) // 切换动画时长（毫秒）
 const isLoop = true // 固定循环轮播
 const boxStyle = computed(() => {
   const p = position.value
@@ -156,17 +155,20 @@ const prev = async () => {
 }
 const goTo = (index: number) => go(index)
 
-// 配置变化（图片列表、方向、轮播时间）：回到第一张并按新参数重新计时
+/** 配置变化（图片列表、方向、轮播时间）：回到第一张并按新参数重新计时 */
 watch(slidesKey, () => reset())
 watch(isVertical, () => reset())
 watch(interTime, () => startAuto())
 
 setOptionsData()
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
   startAuto()
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   stopAuto()
   clearTimeout(snapTimer)

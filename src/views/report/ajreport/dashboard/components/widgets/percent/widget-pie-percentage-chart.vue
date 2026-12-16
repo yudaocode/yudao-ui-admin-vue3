@@ -284,6 +284,7 @@ watch(
 
 editorOptions()
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })

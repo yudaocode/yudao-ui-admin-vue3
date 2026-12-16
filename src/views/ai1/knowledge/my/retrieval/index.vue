@@ -261,7 +261,7 @@ async function loadKnowledge() {
   knowledge.value = await getKnowledge(knowledgeId.value!)
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(async () => {
   // 如果知识库 ID 不存在，显示错误提示并关闭页面
   const id = parseId(route.query.knowledgeId)

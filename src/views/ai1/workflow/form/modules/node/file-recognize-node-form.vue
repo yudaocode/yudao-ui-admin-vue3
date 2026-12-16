@@ -47,6 +47,7 @@ function handleInsert(reference: string) {
   config.value.fileUrl = (config.value.fileUrl || '') + reference
 }
 
+/** 初始化 */
 onMounted(async () => {
   modelLoading.value = true
   try {

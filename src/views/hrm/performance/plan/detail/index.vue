@@ -487,7 +487,6 @@ async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' |
 /** 删除绩效计划 */
 async function handleDelete() {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deletePerformancePlan(id)

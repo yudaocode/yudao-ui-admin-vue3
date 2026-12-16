@@ -193,23 +193,17 @@ export interface TextMessage extends Quotable {
 /** 图片消息 payload */
 export interface ImageMessage extends Quotable {
   url: string
-  /** 缩略图 URL */
-  thumbnailUrl?: string
-  /** 图片宽度 */
-  width?: number
-  /** 图片高度 */
-  height?: number
-  /** 文件大小（字节） */
-  size?: number
+  thumbnailUrl?: string // 缩略图 URL
+  width?: number // 图片宽度
+  height?: number // 图片高度
+  size?: number // 文件大小（字节）
 }
 
 /** 语音消息 payload（ImContentType 保留 VOICE 命名） */
 export interface AudioMessage extends Quotable {
   url: string
-  /** 时长（秒） */
-  duration: number
-  /** 文件大小（字节） */
-  size?: number
+  duration: number // 时长（秒）
+  size?: number // 文件大小（字节）
 }
 
 /** 文件消息 payload */
@@ -217,21 +211,17 @@ export interface FileMessage extends Quotable {
   url: string
   name: string
   size: number
-  /** MIME 类型 */
-  type?: string
+  type?: string // MIME 类型
 }
 
 /** 视频消息 payload（暂未接入渲染） */
 export interface VideoMessage extends Quotable {
   url: string
-  /** 封面 URL */
-  coverUrl?: string
-  /** 时长（秒） */
-  duration?: number
+  coverUrl?: string // 封面 URL
+  duration?: number // 时长（秒）
   width?: number
   height?: number
-  /** 文件大小（字节） */
-  size?: number
+  size?: number // 文件大小（字节）
 }
 
 /**
@@ -242,16 +232,11 @@ export interface VideoMessage extends Quotable {
  * - GROUP：targetId = 群编号，name = 群名，可带 memberCount
  */
 export interface CardMessage extends Quotable {
-  /** 名片对象类型 */
-  targetType: ImConversationTypeValue
-  /** 目标对象编号：PRIVATE 时 = userId；GROUP 时 = groupId */
-  targetId: number
-  /** 显示名快照：PRIVATE 时 = 用户昵称；GROUP 时 = 群名 */
-  name: string
-  /** 头像（快照） */
-  avatar?: string
-  /** 群成员数（仅 targetType = GROUP；接收端展示「N 人群聊」） */
-  memberCount?: number
+  targetType: ImConversationTypeValue // 名片对象类型
+  targetId: number // 目标对象编号：PRIVATE 时 = userId；GROUP 时 = groupId
+  name: string // 显示名快照：PRIVATE 时 = 用户昵称；GROUP 时 = 群名
+  avatar?: string // 头像（快照）
+  memberCount?: number // 群成员数（仅 targetType = GROUP；接收端展示「N 人群聊」）
 }
 
 /**
@@ -303,32 +288,21 @@ export function getCardLabelInfo(card: { targetType?: number } | null | undefine
 
 /** 表情消息 payload（Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
 export interface FaceMessage extends Quotable {
-  /** 表情图 URL */
-  url: string
-  /** 渲染宽度（像素），避免布局抖动；可选，缺失时调用方走 CSS max-w 兜底 */
-  width?: number
-  /** 渲染高度（像素），可选 */
-  height?: number
-  /** 表情名（系统包通常有，个人表情包通常无） */
-  name?: string
+  url: string // 表情图 URL
+  width?: number // 渲染宽度（像素），避免布局抖动；可选，缺失时调用方走 CSS max-w 兜底
+  height?: number // 渲染高度（像素），可选
+  name?: string // 表情名（系统包通常有，个人表情包通常无）
 }
 
 /** 合并转发的单条内嵌消息快照 */
 interface MergeMessageItem {
-  /** 原消息编号；仅做溯源标识 */
-  messageId: number
-  /** 发送人编号 */
-  senderId: number
-  /** 发送人昵称快照；对端可能不在原会话里，无法实时查到 */
-  senderNickname: string
-  /** 发送人头像快照 */
-  senderAvatar?: string
-  /** 内容类型，对齐 ImContentType */
-  type: number
-  /** 原消息 content（JSON）；嵌套合并消息时仍按本结构层层展开 */
-  content: string
-  /** 发送时间戳（毫秒） */
-  sendTime: number
+  messageId: number // 原消息编号；仅做溯源标识
+  senderId: number // 发送人编号
+  senderNickname: string // 发送人昵称快照；对端可能不在原会话里，无法实时查到
+  senderAvatar?: string // 发送人头像快照
+  type: number // 内容类型，对齐 ImContentType
+  content: string // 原消息 content（JSON）；嵌套合并消息时仍按本结构层层展开
+  sendTime: number // 发送时间戳（毫秒）
 }
 
 /** 合并转发消息 payload */

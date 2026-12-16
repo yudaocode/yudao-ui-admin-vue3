@@ -532,6 +532,7 @@ const save = async () => {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasDesignPermission) return
   const workbench = await checkPdfWorkbench()

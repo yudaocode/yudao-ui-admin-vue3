@@ -80,6 +80,7 @@ function setOptionsData(e, paramsConfig) {
   //这里，button按钮是要通过【按钮】联动触发其他组件，本身没有要展示的动态数据，所以无需执行 dynamicDataFn
 }
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })

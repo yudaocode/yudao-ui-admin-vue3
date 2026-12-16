@@ -422,11 +422,13 @@ function zeroAmounts(): InitialAmounts {
 
 watch(accountSetId, () => loadPage())
 
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('beforeunload', handleBeforeUnload)
   loadPage()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload)
 })

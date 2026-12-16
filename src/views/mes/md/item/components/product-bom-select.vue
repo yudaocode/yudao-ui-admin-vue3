@@ -53,17 +53,13 @@ const hovering = ref(false)
 
 const selectedBom = ref<MesMdProductBomRespVO | undefined>()
 
-const displayLabel = computed(() => {
-  return selectedBom.value?.bomItemName ?? ''
-})
+const displayLabel = computed(() => selectedBom.value?.bomItemName ?? '')
 
 const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && props.modelValue != null
 })
 
-const suffixIcon = computed(() => {
-  return showClear.value ? CircleClose : Search
-}) // 后缀图标：悬停且有值时显示清除，否则显示搜索
+const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 
 /** 根据 bomItemId 从 BOM 列表中回显（用于编辑回显） */
 async function resolveBomById(bomItemId: number | undefined) {

@@ -95,7 +95,7 @@ const reset = () => {
   }
 }
 
-// 每次打开都按当前设置重建表单。不用 el-dialog 的 open 事件：组件按需加载，首次挂载时已是打开状态，不会触发 open
+/** 每次打开都按当前设置重建表单。不用 el-dialog 的 open 事件：组件按需加载，首次挂载时已是打开状态，不会触发 open */
 watch(
   () => props.modelValue,
   (visible) => visible && reset(),

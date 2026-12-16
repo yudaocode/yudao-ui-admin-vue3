@@ -70,7 +70,6 @@ function openForm() {
 /** 删除工资卡 */
 async function handleDelete() {
   try {
-    // 删除的二次确认
     await message.delConfirm('确定删除当前员工的工资卡信息吗？')
     // 发起删除
     await deleteEmployeeSalaryCard(props.employeeId)

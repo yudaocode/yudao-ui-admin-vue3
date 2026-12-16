@@ -106,6 +106,8 @@ watch(
     }
   }
 )
+
+/** 卸载 */
 onBeforeUnmount(stopPolling)
 
 async function open() {

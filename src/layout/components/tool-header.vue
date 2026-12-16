@@ -40,8 +40,7 @@ const layout = computed(() => appStore.getLayout)
 
 const locale = computed(() => appStore.getLocale)
 
-// 消息图标
-const message = computed(() => appStore.getMessage)
+const message = computed(() => appStore.getMessage) // 消息图标
 
 const im = computed(() => appStore.getIm) // IM即时通讯图标
 

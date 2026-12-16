@@ -14,12 +14,9 @@ defineOptions({ name: 'PrintPreview' })
 
 const props = withDefaults(
   defineProps<{
-    /** 模板内容（content 列的 JSON 对象） */
-    content: Record<string, any>
-    /** 单条传对象；批量传数组，每条一份，页码续排 */
-    data: Record<string, any> | Record<string, any>[]
-    /** 宿主 iframe 的 CSP 模式 */
-    cspMode?: HiprintCspMode
+    content: Record<string, any> // 模板内容（content 列的 JSON 对象）
+    data: Record<string, any> | Record<string, any>[] // 单条传对象；批量传数组，每条一份，页码续排
+    cspMode?: HiprintCspMode // 宿主 iframe 的 CSP 模式
     /**
      * 调用方明确信任的图片来源（http(s) origin，如独立部署的文件服务），加进宿主 iframe 的 img-src；
      * 默认空，只允许本站与 data:、blob:。不放宽 connect-src
@@ -205,6 +202,7 @@ const destroy = () => {
 /** 宿主 iframe（验收脚本检查用） */
 const getHost = () => host
 
+/** 卸载 */
 onBeforeUnmount(destroy)
 
 defineExpose({ render, print, downloadPdf, destroy, getHost })

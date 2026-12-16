@@ -64,7 +64,11 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
     event.returnValue = '' // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue
   }
 }
+
+/** 初始化 */
 onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
+
+/** 卸载 */
 onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 
 const { delView } = useTagsViewStore()
@@ -80,7 +84,7 @@ async function handleBack() {
   }
 }
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(async () => {
   if (!skillId) {
     message.warning('参数错误，技能不能为空！')

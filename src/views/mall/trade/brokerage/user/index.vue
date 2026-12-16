@@ -103,7 +103,6 @@ function openCreateUserForm() {
 /** 清除上级推广人 */
 async function handleClearBindUser(row: BrokerageUserRespVO) {
   try {
-    // 二次确认
     await message.confirm(`确认要清除"${row.nickname}"的上级推广人吗？`)
     // 发起修改
     await clearBindUser({ id: row.id })
@@ -116,7 +115,6 @@ async function handleClearBindUser(row: BrokerageUserRespVO) {
 /** 推广资格：开通/关闭 */
 async function handleBrokerageEnabledChange(row: BrokerageUserRespVO) {
   try {
-    // 二次确认
     const text = row.brokerageEnabled ? '开通' : '关闭'
     await message.confirm(`确认要${text}"${row.nickname}"的推广资格吗？`)
     // 发起修改

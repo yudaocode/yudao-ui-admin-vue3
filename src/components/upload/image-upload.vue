@@ -70,7 +70,6 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
 
 // ========== 单图 ==========
 
-/** 单图地址 */
 const singleUrl = computed(() => (isString(props.modelValue) ? props.modelValue : ''))
 
 /** 单图：重新选择图片 */
@@ -101,7 +100,7 @@ const toUrls = (val?: string | string[]) => {
   return isString(val) ? val.split(',').filter((url) => !!url) : val
 }
 
-// 监听模型绑定值变动，同步多图列表
+/** 监听模型绑定值变动，同步多图列表 */
 watch(
   () => props.modelValue,
   (val) => {

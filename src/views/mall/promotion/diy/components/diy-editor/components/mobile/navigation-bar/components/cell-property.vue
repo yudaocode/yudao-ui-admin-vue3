@@ -20,8 +20,7 @@ const props = withDefaults(
 const emit = defineEmits<{ 'update:modelValue': [value: NavigationBarCellProperty[]] }>()
 const cellList = useVModel(props, 'modelValue', emit)
 
-// 单元格数量：小程序6个（右侧胶囊按钮占了2个），其它平台8个
-const cellCount = computed(() => (props.isMp ? 6 : 8))
+const cellCount = computed(() => (props.isMp ? 6 : 8)) // 单元格数量：小程序6个（右侧胶囊按钮占了2个），其它平台8个
 
 // 选中的热区
 const selectedHotAreaIndex = ref(0)

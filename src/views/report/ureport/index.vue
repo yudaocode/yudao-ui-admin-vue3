@@ -53,7 +53,6 @@ function openFrame(type: 'design' | 'preview', name?: string) {
 /** 删除 UReport2 报表模板 */
 async function handleDelete(row: UReport2FileRespVO) {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteUReportFile(row.id)

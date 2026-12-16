@@ -39,8 +39,7 @@ interface SendExtOptions {
    * 不要求该会话当前是激活状态（适合发给「非当前会话」的多个目标）
    */
   conversation?: Conversation
-  /** 被引用消息（可选）：写进 content.quote 用于乐观渲染，服务端按 quote.messageId 反查重算覆盖 */
-  quote?: QuoteMessage
+  quote?: QuoteMessage // 被引用消息（可选）：写进 content.quote 用于乐观渲染，服务端按 quote.messageId 反查重算覆盖
   /**
    * 复用已存在的本地占位消息 clientMessageId（媒体上传场景）
    *

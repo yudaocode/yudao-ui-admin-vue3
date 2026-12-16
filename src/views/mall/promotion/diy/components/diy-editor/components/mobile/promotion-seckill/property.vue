@@ -15,6 +15,8 @@ const props = defineProps<{ modelValue: PromotionSeckillProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: PromotionSeckillProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 const activityList = ref<SeckillActivityRespVO[]>([])
+
+/** 初始化 */
 onMounted(async () => {
   const { list } = await getSeckillActivityPage({
     status: CommonStatusEnum.ENABLE

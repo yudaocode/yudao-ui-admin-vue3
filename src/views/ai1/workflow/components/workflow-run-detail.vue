@@ -284,6 +284,7 @@ watch(
   { immediate: true }
 )
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   clearPoll()

@@ -191,7 +191,7 @@ onMounted(async () => {
         </el-button>
       </div>
 
-      <!-- 搜索栏 -->
+      <!-- 搜索 -->
       <el-form :model="queryParams" :inline="true" class="-mb-15px">
         <el-form-item label="NodeId" prop="nodeId">
           <el-input

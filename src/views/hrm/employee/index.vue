@@ -799,7 +799,6 @@ const exportLoading = ref(false)
 /** 导出按钮操作 */
 async function handleExport() {
   try {
-    // 导出的二次确认
     await message.exportConfirm()
     exportLoading.value = true
     // 发起导出
@@ -817,7 +816,6 @@ async function handleDelete(id?: number) {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteEmployee(id)

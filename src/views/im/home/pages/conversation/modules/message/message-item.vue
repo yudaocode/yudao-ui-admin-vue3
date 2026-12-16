@@ -77,12 +77,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** 引用块点击 → MessagePanel 滚定位 + 高亮 */
-  locate: [messageId: number]
-  /** 禁言：需要父组件打开时长选择弹窗 */
-  mute: [groupId: number, userId: number, displayName: string]
-  /** 数据变更后刷新群信息 */
-  reload: []
+  locate: [messageId: number] // 引用块点击 → MessagePanel 滚定位 + 高亮
+  mute: [groupId: number, userId: number, displayName: string] // 禁言：需要父组件打开时长选择弹窗
+  reload: [] // 数据变更后刷新群信息
 }>()
 
 // ==================== Stores / Hooks ====================

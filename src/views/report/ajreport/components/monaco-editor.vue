@@ -154,7 +154,7 @@ watch(
   }
 )
 
-// 跟随宿主亮/暗主题（Monaco 的主题是全局的）
+/** 跟随宿主亮/暗主题（Monaco 的主题是全局的） */
 watch(
   () => appStore.getIsDark,
   () => monaco.editor.setTheme(getTheme())

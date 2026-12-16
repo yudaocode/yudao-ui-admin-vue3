@@ -13,7 +13,7 @@ const props = defineProps<{ modelValue: SearchProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: SearchProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
-// 监听热词数组变化
+/** 监听热词数组变化 */
 watch(
   () => formData.value.hotKeywords,
   (newVal) => {

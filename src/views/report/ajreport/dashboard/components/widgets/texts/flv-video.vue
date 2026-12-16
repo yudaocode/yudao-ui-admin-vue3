@@ -288,6 +288,7 @@ watch(
   { immediate: true, deep: true }
 )
 
+/** 初始化 */
 onMounted(async () => {
   try {
     // 动态导入 mpegts.js（flv.js 的维护版，接口兼容），避免首屏加载
@@ -302,6 +303,7 @@ onMounted(async () => {
   }
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   isUnmounted = true
   if (timer) {

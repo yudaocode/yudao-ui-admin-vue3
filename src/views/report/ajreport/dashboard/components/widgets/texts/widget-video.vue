@@ -63,7 +63,7 @@ const mountHls = async () => {
   }
 }
 
-// 地址、循环、自动播放真的变化时才重建播放器（拖动位置、改尺寸不重建）；v-if 切换后等容器渲染出来
+/** 地址、循环、自动播放真的变化时才重建播放器（拖动位置、改尺寸不重建）；v-if 切换后等容器渲染出来 */
 watch(
   () =>
     JSON.stringify([
@@ -73,7 +73,11 @@ watch(
     ]),
   () => nextTick(mountHls)
 )
+
+/** 初始化 */
 onMounted(mountHls)
+
+/** 卸载 */
 onBeforeUnmount(unmountHls)
 </script>
 

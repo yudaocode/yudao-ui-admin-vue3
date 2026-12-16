@@ -158,7 +158,6 @@ async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm(`确认删除“${row.title}”吗？`)
     // 发起删除
     await deleteInsuranceMonthRecord(row.id)

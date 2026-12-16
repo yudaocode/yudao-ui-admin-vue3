@@ -24,7 +24,7 @@ const columns = ref(2)
 const scrollbarWidth = ref('100%')
 const imageSize = ref('0')
 const gridTemplateColumns = ref('')
-// 计算布局参数
+/** 计算布局参数 */
 watch(
   () => [props.property, phoneWidth, spuList.value.length],
   () => {
@@ -52,6 +52,8 @@ watch(
   },
   { immediate: true, deep: true }
 )
+
+/** 初始化 */
 onMounted(() => {
   // 提取手机宽度
   phoneWidth.value = containerRef.value?.wrapRef?.offsetWidth || 375

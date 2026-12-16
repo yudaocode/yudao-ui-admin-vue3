@@ -60,9 +60,7 @@ async function handleDelete(id: number) {
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const lineFormType = ref<string>('create')
-const dialogTitle = computed(() => {
-  return lineFormType.value === 'create' ? '添加物料' : '编辑物料'
-})
+const dialogTitle = computed(() => (lineFormType.value === 'create' ? '添加物料' : '编辑物料'))
 const formData = ref<Partial<MesWmMiscReceiptLineRespVO>>({
   id: undefined,
   receiptId: props.receiptId,

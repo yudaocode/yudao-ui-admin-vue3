@@ -48,17 +48,13 @@ const hovering = ref(false)
 
 const selectedItem = ref<MesCalTeamRespVO | undefined>()
 
-const displayLabel = computed(() => {
-  return selectedItem.value?.name ?? ''
-})
+const displayLabel = computed(() => selectedItem.value?.name ?? '')
 
 const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && props.modelValue != null
 })
 
-const suffixIcon = computed(() => {
-  return showClear.value ? CircleClose : Search
-})
+const suffixIcon = computed(() => (showClear.value ? CircleClose : Search))
 
 /** 根据 ID 查询班组信息（编辑回显） */
 async function resolveItemById(id: number | undefined) {

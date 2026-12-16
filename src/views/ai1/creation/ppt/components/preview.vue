@@ -196,6 +196,8 @@ function handleClosed() {
   editVisible.value = false
   pptId = undefined
 }
+
+/** 卸载 */
 onBeforeUnmount(handleClosed)
 </script>
 

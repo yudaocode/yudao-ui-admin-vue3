@@ -27,9 +27,7 @@ export const useI18n = (
   t: I18nGlobalTranslation
 } => {
   const normalFn = {
-    t: (key: string) => {
-      return getKey(namespace, key)
-    }
+    t: (key: string) => getKey(namespace, key)
   }
 
   if (!i18n) {

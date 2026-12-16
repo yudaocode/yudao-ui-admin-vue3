@@ -115,9 +115,12 @@ async function handleSubmit() {
 
 watch(() => [props.runId, props.nodeKey, props.iterationIndex], load, { immediate: true })
 
+/** 初始化 */
 onMounted(() => {
   timer = setInterval(() => (now.value = Date.now()), 30000)
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   timer && clearInterval(timer)

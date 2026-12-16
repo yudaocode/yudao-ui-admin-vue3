@@ -298,7 +298,7 @@ const layoutWidgets = (ratio: number) => {
   })
 }
 
-// 同一页面改了查询参数 ajDashboardFit（不重建页面）：按新的适配方式重新缩放
+/** 同一页面改了查询参数 ajDashboardFit（不重建页面）：按新的适配方式重新缩放 */
 watch(fitMode, () => nextTick(() => setScale()))
 
 // 匿名分享：取数前切到令牌接口
@@ -306,6 +306,7 @@ if (props.shareToken) {
   setShareAccessToken(props.shareToken)
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasPermission) return
   getData()
@@ -329,6 +330,7 @@ watch(getReportCode, (reportCode) => {
   getData()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   dashboardRequest = null // 卸载前发出的取数返回后，不再渲染、不再安排定时刷新
   window.removeEventListener('resize', onWindowResize)

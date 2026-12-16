@@ -202,6 +202,7 @@ onMounted(() => {
   init()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   removeDocumentListeners()
   unbindKeydown()

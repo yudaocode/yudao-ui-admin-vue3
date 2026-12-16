@@ -47,6 +47,7 @@ watch(
   }
 )
 
+/** 卸载 */
 onBeforeUnmount(() => {
   document.body.removeEventListener('click', closeMenu)
 })

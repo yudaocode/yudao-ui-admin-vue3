@@ -202,6 +202,7 @@ const change = (event) => {
   emitLinkage({ startTime: event[0], endTime: event[1] }) // 联动-源组件逻辑
 }
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
 })

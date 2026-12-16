@@ -122,7 +122,7 @@ function renderingFn(list: unknown[]) {
   editorOptions()
 }
 
-// 尺寸变化时力导向参数随之缩放
+/** 尺寸变化时力导向参数随之缩放 */
 watch(
   () => [props.value!.setup, props.value!.position?.width, props.value!.position?.height],
   () => editorOptions(),

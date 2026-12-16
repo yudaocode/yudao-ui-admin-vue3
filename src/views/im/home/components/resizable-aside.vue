@@ -22,6 +22,7 @@ const isResizing = ref(false)
 let startX = 0
 let startWidth = 0
 
+/** 初始化 */
 onMounted(() => {
   const saved = localStorage.getItem(props.storageKey)
   if (saved) {
@@ -34,6 +35,7 @@ onMounted(() => {
   document.addEventListener('mouseup', stopResize)
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   // 拖拽中卸载：复用 stopResize 复位 body cursor/userSelect 并写回当前宽度，避免全局状态泄漏
   if (isResizing.value) {

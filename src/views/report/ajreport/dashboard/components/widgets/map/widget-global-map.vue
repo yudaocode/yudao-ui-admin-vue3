@@ -278,11 +278,14 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   console.log(props.value!.setup)
   editorOptions()
   registerLinkageTarget() // 联动-目标组件逻辑
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   mapLoadSeq++ // 作废还在进行的地图加载；定时刷新由 useWidget 在卸载时清理
 })

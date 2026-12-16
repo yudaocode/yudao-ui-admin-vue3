@@ -56,7 +56,7 @@ const qrOptions = computed(() => {
   }
 })
 
-// 内容、配置变化后重新尝试生成
+/** 内容、配置变化后重新尝试生成 */
 watch([text, qrOptions], () => {
   failed.value = false
 })
@@ -77,7 +77,7 @@ const setOptionsData = () => {
   })
 }
 
-// 只在数据配置变化时重新取数：设计器里拖动、缩放（坐标变化）不重复请求
+/** 只在数据配置变化时重新取数：设计器里拖动、缩放（坐标变化）不重复请求 */
 watch(optionsData, () => setOptionsData(), { deep: true })
 
 onMounted(() => {

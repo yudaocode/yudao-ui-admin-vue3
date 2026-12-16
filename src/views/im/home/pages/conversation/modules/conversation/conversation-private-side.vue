@@ -53,14 +53,14 @@ function handleOpenCreateGroup() {
 const displayNamePopoverVisible = ref(false)
 const editDisplayName = ref('')
 
-// popover 弹出时把当前备注灌进编辑态，避免上次未保存的脏值
+/** popover 弹出时把当前备注灌进编辑态，避免上次未保存的脏值 */
 watch(displayNamePopoverVisible, (open) => {
   if (open) {
     editDisplayName.value = props.friend?.displayName || ''
   }
 })
 
-// 抽屉关闭时把还没收掉的 popover 一并清掉，避免下次打开闪一下
+/** 抽屉关闭时把还没收掉的 popover 一并清掉，避免下次打开闪一下 */
 watch(visible, (open) => {
   if (!open) {
     displayNamePopoverVisible.value = false

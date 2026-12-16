@@ -12,8 +12,7 @@ import { validatePrintContent, type PrintContent } from '../runtime/template-saf
 defineOptions({ name: 'BizPrintDialog' })
 
 defineProps<{
-  /** 业务名称，用于弹窗标题 */
-  title: string
+  title: string // 业务名称，用于弹窗标题
 }>()
 
 const message = useMessage()
@@ -103,7 +102,7 @@ const handlePreview = async () => {
     if (stale()) return
     await previewRef.value?.render()
   } catch (error) {
-    // 主动中止的请求静默结束；接口错误已由请求层提示，原样抛出
+    // 主动中止的请求静默结束，其余错误原样抛出
     if (!isCancel(error)) throw error
   } finally {
     // 只结束自己的加载状态，不影响之后发起的请求

@@ -31,7 +31,7 @@ onMounted(() => {
 
 const { width } = useWindowSize()
 
-// 监听窗口变化
+/** 监听窗口变化 */
 watch(
   () => width.value,
   (width: number) => {

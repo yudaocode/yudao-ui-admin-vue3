@@ -113,7 +113,6 @@ function updatePrice() {
 /** 核销 */
 async function handlePickUp() {
   try {
-    // 二次确认
     await message.confirm('确认核销订单吗？')
     // 提交
     await pickUpOrderById(detailData.value.id!)

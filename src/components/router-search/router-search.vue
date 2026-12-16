@@ -101,7 +101,7 @@ function setTopSearch(visible: boolean) {
   }
 }
 
-// 打开搜索时刷新路由快照（弹框：Ctrl+K、openSearch；顶栏：点击图标、openSearch）
+/** 打开搜索时刷新路由快照（弹框：Ctrl+K、openSearch；顶栏：点击图标、openSearch） */
 watch([showSearch, showTopSearch], ([modalVisible, topVisible]) => {
   if (modalVisible || topVisible) refreshRoutes()
 })
@@ -114,11 +114,13 @@ function openSearch() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('keydown', listenKey)
   window.addEventListener('click', hiddenTopSearch)
 })
 
+/** 卸载 */
 onUnmounted(() => {
   window.removeEventListener('keydown', listenKey)
   window.removeEventListener('click', hiddenTopSearch)

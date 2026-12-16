@@ -342,7 +342,6 @@ async function handleDelete() {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm(
       '删除当前工资表后，上月工资表将恢复为当前工资表且支持修改。请确认要删除当前工资表吗？'
     )

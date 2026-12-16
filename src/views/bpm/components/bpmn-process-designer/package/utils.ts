@@ -19,9 +19,7 @@ export function createListenerObject(options, isTask, prefix) {
   }
   // 注入字段
   if (options.fields) {
-    listenerObj.fields = options.fields.map((field) => {
-      return createFieldObject(field, prefix)
-    })
+    listenerObj.fields = options.fields.map((field) => createFieldObject(field, prefix))
   }
   // 任务监听器的 定时器 设置
   if (isTask && options.event === 'timeout' && !!options.eventDefinitionType) {

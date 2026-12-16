@@ -234,9 +234,9 @@ function handleDetailSuccess(lineId: number) {
   detailListRefs.value[lineId]?.handleRefresh()
 }
 
-// ==================== 初始化 ====================
 defineExpose({ handleRefresh })
 
+/** 初始化 */
 onMounted(handleRefresh)
 </script>
 

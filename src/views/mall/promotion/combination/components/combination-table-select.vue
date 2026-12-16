@@ -187,6 +187,7 @@ function calculateIsCheckAll() {
 
 const categoryList = ref()
 const categoryTreeList = ref()
+
 /** 初始化 */
 onMounted(async () => {
   await handleRefresh()

@@ -196,8 +196,7 @@ export interface DesignSelection {
   type: string
   title: string
   options: Record<string, any>
-  /** 引擎对该元素开放、且在允许清单里的属性名 */
-  optionNames: string[]
+  optionNames: string[] // 引擎对该元素开放、且在允许清单里的属性名
 }
 
 export interface DesignerCallbacks {
@@ -261,8 +260,7 @@ const fitPanelToPaper = (panel: Record<string, any>, before: { width: number; he
 
 export class PrintDesigner {
   readonly host: HiprintHost
-  /** 打开时未交给引擎的属性位置（无害的额外属性不交给引擎，保存后不再保留） */
-  readonly droppedKeys: string[] = []
+  readonly droppedKeys: string[] = [] // 打开时未交给引擎的属性位置（无害的额外属性不交给引擎，保存后不再保留）
   private hiprint: any
   private template: any
   private selected: any = null

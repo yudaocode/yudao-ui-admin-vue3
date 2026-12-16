@@ -218,6 +218,7 @@ async function handleDeleteAudio(id: number) {
   } catch {}
 }
 
+/** 初始化 */
 onMounted(async () => {
   // Midjourney 不支持，不展示
   imageModels.value = (await getSimpleModelList(AiModelTypeEnum.IMAGE)).filter(

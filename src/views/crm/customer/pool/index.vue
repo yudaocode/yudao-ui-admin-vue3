@@ -75,7 +75,6 @@ function handleDetail(id: number) {
 /** 导出公海客户 */
 async function handleExport() {
   try {
-    // 导出的二次确认
     await message.exportConfirm()
     // 发起导出
     exportLoading.value = true

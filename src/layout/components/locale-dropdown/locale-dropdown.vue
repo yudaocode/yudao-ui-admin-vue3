@@ -20,8 +20,7 @@ const localeStore = useLocaleStore()
 
 const langMap = computed(() => localeStore.getLocaleMap)
 
-// 当前语言，对应菜单项禁用
-const currentLang = computed(() => localeStore.getCurrentLocale.lang)
+const currentLang = computed(() => localeStore.getCurrentLocale.lang) // 当前语言，对应菜单项禁用
 
 const { changeLocale } = useLocale()
 

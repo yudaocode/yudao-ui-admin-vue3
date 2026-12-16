@@ -40,8 +40,7 @@ const untilAborted = <Value>(value: MaybePromise<Value>, signal: AbortSignal) =>
   })
 
 export interface RequestConfig<Data = unknown> extends AxiosRequestConfig<Data> {
-  /** 取消登记的键，只用于 cancelRequest，发送前移除，不会传给 axios */
-  requestKey?: string
+  requestKey?: string // 取消登记的键，只用于 cancelRequest，发送前移除，不会传给 axios
 }
 
 export interface CreateRequestOptions {

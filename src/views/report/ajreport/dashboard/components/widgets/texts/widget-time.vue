@@ -87,10 +87,12 @@ const displayTime = () => {
       : formatFunction(new Date(), timeFormat)
 }
 
+/** 初始化 */
 onMounted(() => {
   timer = setInterval(displayTime, 1000)
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   // 卸载时清除定时器
   if (timer) clearInterval(timer)

@@ -50,17 +50,13 @@ const hovering = ref(false)
 
 const selectedItem = ref<MesQcIndicatorRespVO | undefined>()
 
-const displayLabel = computed(() => {
-  return selectedItem.value?.name ?? ''
-}) // 输入框显示文本：只展示指标名称，保持简洁
+const displayLabel = computed(() => selectedItem.value?.name ?? '') // 输入框显示文本：只展示指标名称，保持简洁
 
 const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && props.modelValue != null
 })
 
-const suffixIcon = computed(() => {
-  return showClear.value ? CircleClose : Search
-}) // 后缀图标：悬停且有值时显示清除，否则显示搜索
+const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 
 /** 根据 ID 单条查询指标信息（用于编辑回显） */
 async function resolveItemById(id: number | undefined) {

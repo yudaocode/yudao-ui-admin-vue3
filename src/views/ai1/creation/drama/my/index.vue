@@ -19,6 +19,8 @@ function handleForm(id?: number) {
 
 /** 初始化：首次加载列表（页面未缓存时只有 onMounted）；从项目表单返回时，刷新列表 */
 let activated = false // 是否已激活过：缓存页面首次激活紧随 onMounted，不重复加载
+
+/** 初始化 */
 onMounted(() => {
   myListRef.value.getList()
 })

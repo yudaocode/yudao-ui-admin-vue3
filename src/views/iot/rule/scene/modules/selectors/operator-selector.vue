@@ -190,9 +190,7 @@ const availableOperators = computed(() => {
   )
 }) // 当前属性类型可用的操作符
 
-const selectedOperator = computed(() => {
-  return allOperators.find((op) => op.value === localValue.value)
-})
+const selectedOperator = computed(() => allOperators.find((op) => op.value === localValue.value))
 
 /** 处理操作符选择变化 */
 function handleChange(value: string) {

@@ -34,6 +34,7 @@ watch(
   }
 )
 
+/** 初始化 */
 onMounted(() => {
   colorValue.value = props.value
 })

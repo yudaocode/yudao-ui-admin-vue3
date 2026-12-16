@@ -396,9 +396,7 @@ function getOptionsBarTrunk(optionsSetup, arrColor, allData, heightRate) {
     },
     lineStyle: {
       width: optionsSetup.barWidth, // 尾迹线条宽度
-      color: (params) => {
-        return arrColor[params.dataIndex]
-      },
+      color: (params) => arrColor[params.dataIndex],
       opacity: 1, // 尾迹线条透明度
       curveness: 0 // 尾迹线条曲直度
     },
@@ -427,9 +425,7 @@ function getOptionsBarTop(optionsSetup, arrColor, allData, heightRate) {
         cnNum: {
           // 数值字号
           fontSize: optionsSetup.fontDataSize,
-          color: (params) => {
-            return arrColor[params.dataIndex]
-          },
+          color: (params) => arrColor[params.dataIndex],
           fontWeight: optionsSetup.fontDataWeight,
           fontStyle: optionsSetup.fontDataStyle,
           fontFamily: optionsSetup.fontDataFamily
@@ -440,9 +436,7 @@ function getOptionsBarTop(optionsSetup, arrColor, allData, heightRate) {
     symbol: 'circle',
     symbolSize: [optionsSetup.barWidth, 10],
     itemStyle: {
-      color: (params) => {
-        return arrColor[params.dataIndex]
-      },
+      color: (params) => arrColor[params.dataIndex],
       opacity: 1
     },
     silent: true,
@@ -467,9 +461,7 @@ function getOptionsBarBottom(optionsSetup, arrColor, allData) {
       formatter: '{b}',
       position: 'bottom',
       fontSize: optionsSetup.fontTextSize,
-      color: (params) => {
-        return arrColor[params.dataIndex]
-      },
+      color: (params) => arrColor[params.dataIndex],
       fontWeight: optionsSetup.fontTextWeight,
       fontStyle: optionsSetup.fontTextStyle,
       fontFamily: optionsSetup.fontTextFamily,
@@ -478,9 +470,7 @@ function getOptionsBarBottom(optionsSetup, arrColor, allData) {
     symbol: 'circle',
     symbolSize: [optionsSetup.barWidth, 10],
     itemStyle: {
-      color: (params) => {
-        return arrColor[params.dataIndex]
-      },
+      color: (params) => arrColor[params.dataIndex],
       opacity: 1
     },
     silent: true,
@@ -633,10 +623,13 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   editorOptions()
   registerLinkageTarget() // 联动-目标组件逻辑
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   mapLoadSeq++ // 作废还在进行的地图加载；定时刷新由 useWidget 在卸载时清理
 })

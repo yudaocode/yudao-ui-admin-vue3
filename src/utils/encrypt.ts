@@ -134,16 +134,11 @@ export const RSA = {
  * API 加解密配置接口
  */
 export interface ApiEncryptConfig {
-  /** 加密算法 */
-  algorithm: 'AES' | 'RSA'
-  /** 是否启用加解密 */
-  enable: boolean
-  /** 加密头名称 */
-  header: string
-  /** 请求加密密钥（AES密钥或RSA公钥） */
-  requestKey: string
-  /** 响应解密密钥（AES密钥或RSA私钥） */
-  responseKey: string
+  algorithm: 'AES' | 'RSA' // 加密算法
+  enable: boolean // 是否启用加解密
+  header: string // 加密头名称
+  requestKey: string // 请求加密密钥（AES密钥或RSA公钥）
+  responseKey: string // 响应解密密钥（AES密钥或RSA私钥）
 }
 
 /**

@@ -66,6 +66,7 @@ function handleChange(val: number | number[] | undefined) {
   emit('change', item)
 }
 
+/** 初始化 */
 onMounted(loadUserList)
 </script>
 

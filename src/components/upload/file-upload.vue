@@ -126,7 +126,7 @@ const handleRemove = (file: UploadFile) => {
   }
 }
 
-// 监听模型绑定值变动
+/** 监听模型绑定值变动 */
 watch(
   () => props.modelValue,
   (val: string | string[] | undefined) => {

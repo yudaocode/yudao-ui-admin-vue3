@@ -41,6 +41,7 @@ async function handleGenerate() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   models.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
   formData.value.modelId = models.value[0]?.id

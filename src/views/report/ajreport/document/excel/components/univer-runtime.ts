@@ -104,14 +104,10 @@ export interface UniverMountOptions {
   ) => UniverChartInstance | void
   onSelection?: (cell: UniverCellInfo) => void
   onDrop?: (cell: { row: number; column: number; sheetId: string }) => void
-  /** 单元格属性的写法：'flat' 只写顶层 expand、group、hideIf、auto，不写 yudaoMeta；默认 'nested' */
-  cellMetaLayout?: 'nested' | 'flat'
-  /** 绑定、拖入字段生成的占位符：'hash' 为 #{数据集.字段}；默认 'dollar' */
-  placeholderSyntax?: 'dollar' | 'hash'
-  /** 没设 expand 的普通占位符默认的扩展方向与角标：'v' 纵向；默认 'none' */
-  implicitExpand?: 'none' | 'v'
-  /** 图表的浮动组件键，与存量快照、后端 AjUniverSnapshotUtil 一致 */
-  chartComponentKey?: string
+  cellMetaLayout?: 'nested' | 'flat' // 单元格属性的写法：'flat' 只写顶层 expand、group、hideIf、auto，不写 yudaoMeta；默认 'nested'
+  placeholderSyntax?: 'dollar' | 'hash' // 绑定、拖入字段生成的占位符：'hash' 为 #{数据集.字段}；默认 'dollar'
+  implicitExpand?: 'none' | 'v' // 没设 expand 的普通占位符默认的扩展方向与角标：'v' 纵向；默认 'none'
+  chartComponentKey?: string // 图表的浮动组件键，与存量快照、后端 AjUniverSnapshotUtil 一致
   /** 挂载前处理快照（在副本上改，返回要挂载的快照） */
   prepareSnapshot?: (
     snapshot: Record<string, any>,

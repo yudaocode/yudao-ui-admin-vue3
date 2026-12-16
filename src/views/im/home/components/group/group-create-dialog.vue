@@ -12,8 +12,7 @@ import FriendPickerPanel from '../picker/friend-picker-panel.vue'
 defineOptions({ name: 'ImGroupCreateDialog' })
 
 const emit = defineEmits<{
-  /** 创建成功，携带新群编号；父侧通常用来跳转到新群会话 */
-  created: [groupId: number]
+  created: [groupId: number] // 创建成功，携带新群编号；父侧通常用来跳转到新群会话
 }>()
 
 const message = useMessage()

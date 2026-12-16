@@ -23,6 +23,7 @@ const handleChange = (id: number) => {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   tenants.value = await getSimpleTenantList()
 })

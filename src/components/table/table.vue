@@ -690,19 +690,13 @@ export default defineComponent({
               {unref(getProps)?.data?.length ? (
                 unref(getProps)?.data.map((item) => {
                   const cardSlots: Recordable = {
-                    default: () => {
-                      return slots.content?.(item) ?? null
-                    }
+                    default: () => slots.content?.(item) ?? null
                   }
                   if (slots['content-header']) {
-                    cardSlots['header'] = () => {
-                      return slots['content-header']?.(item) ?? null
-                    }
+                    cardSlots['header'] = () => slots['content-header']?.(item) ?? null
                   }
                   if (slots['content-footer']) {
-                    cardSlots['footer'] = () => {
-                      return slots['content-footer']?.(item) ?? null
-                    }
+                    cardSlots['footer'] = () => slots['content-footer']?.(item) ?? null
                   }
                   return (
                     <ElCard

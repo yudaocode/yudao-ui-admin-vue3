@@ -682,6 +682,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   editorOptions()
   registerLinkageTarget() // 联动-目标组件逻辑

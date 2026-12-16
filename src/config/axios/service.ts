@@ -70,9 +70,7 @@ const service: AxiosInstance = axios.create({
   timeout: request_timeout, // 请求超时时间
   withCredentials: false, // 禁用 Cookie 等信息
   // 自定义参数序列化函数
-  paramsSerializer: (params) => {
-    return qs.stringify(params, { allowDots: true })
-  }
+  paramsSerializer: (params) => qs.stringify(params, { allowDots: true })
 })
 
 // request拦截器

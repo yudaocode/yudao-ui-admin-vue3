@@ -224,17 +224,20 @@ function getSupportedVoiceMimeType() {
   return VOICE_MIME_TYPE_OPTIONS.find((item) => MediaRecorder.isTypeSupported(item.mimeType))
 }
 
+/** 初始化 */
 onMounted(() => {
   if (props.modelValue) {
     document.addEventListener('click', handleDocumentClick)
   }
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   disposed = true
   resetAll()
 })
 
+/** 卸载 */
 onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick)
 })

@@ -20,9 +20,7 @@ const config = useVModel(props, 'modelValue', emit) as Ref<IotDataSinkHttpConfig
 /** URL处理 */
 const urlPrefix = ref('http://')
 const urlPath = ref('')
-const fullUrl = computed(() => {
-  return urlPath.value ? urlPrefix.value + urlPath.value : ''
-})
+const fullUrl = computed(() => (urlPath.value ? urlPrefix.value + urlPath.value : ''))
 
 /** 监听 URL 变化 */
 watch([urlPrefix, urlPath], () => {

@@ -51,8 +51,7 @@ export interface FileViewerToolbarOptions {
   zoom?: boolean
   search?: boolean
   theme?: boolean
-  /** 硬性开关：false 时同时拦截内置工具栏与 controller API 调用 */
-  permissions?: Partial<Record<FileViewerOperationType, boolean>>
+  permissions?: Partial<Record<FileViewerOperationType, boolean>> // 硬性开关：false 时同时拦截内置工具栏与 controller API 调用
 }
 
 /** viewer 配置，对应 FileViewerOptions 中用到的字段 */
@@ -60,12 +59,9 @@ export interface FileViewerOptions {
   theme?: 'light' | 'dark' | 'system'
   locale?: string
   toolbar?: boolean | FileViewerToolbarOptions
-  /** 压缩包内条目预览时的下载按钮 */
-  archive?: { entryActions?: { download?: boolean } }
-  /** CAD 渲染器自带的 PNG/JPEG 导出按钮 */
-  cad?: { showImageExport?: boolean }
-  /** 全局操作前置钩子；viewer 会依次执行顶层与 toolbar 上的钩子，只在一处注册避免重复执行 */
-  beforeOperation?: FileViewerBeforeOperation
+  archive?: { entryActions?: { download?: boolean } } // 压缩包内条目预览时的下载按钮
+  cad?: { showImageExport?: boolean } // CAD 渲染器自带的 PNG/JPEG 导出按钮
+  beforeOperation?: FileViewerBeforeOperation // 全局操作前置钩子；viewer 会依次执行顶层与 toolbar 上的钩子，只在一处注册避免重复执行
 }
 
 /** 挂载/加载参数，对应 ViewerMountOptions 中用到的字段；type 为扩展名而非 MIME */

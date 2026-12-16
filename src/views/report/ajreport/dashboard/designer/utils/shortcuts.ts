@@ -15,8 +15,7 @@ export type ShortcutAction =
 export interface ShortcutHelpItem {
   label: string
   keys: string
-  /** 补充说明：作用对象、前提 */
-  note?: string
+  note?: string // 补充说明：作用对象、前提
 }
 
 interface ShortcutDef {
@@ -26,8 +25,7 @@ interface ShortcutDef {
   /** 帮助里显示的按键 */
   keys: (mac: boolean) => string
   match: (event: KeyboardEvent, mac: boolean) => boolean
-  /** 在文本输入里也响应 */
-  allowInText?: boolean
+  allowInText?: boolean // 在文本输入里也响应
 }
 
 /** 是否 macOS：⌘ 作修饰键 */

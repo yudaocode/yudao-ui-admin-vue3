@@ -55,13 +55,10 @@ const getWidgetParams = (index: number) => {
   }
 }
 
-/** 当前选择联动的目标组件的数据集参数 */
-const currentTargetParams = computed(() => getWidgetParams(targetIndex.value))
+const currentTargetParams = computed(() => getWidgetParams(targetIndex.value)) // 当前选择联动的目标组件的数据集参数
 
 const widgetIdList = computed(() => {
-  return props.formData.map((item) => {
-    return +item.widgetValue.split('-$-')[0]
-  })
+  return props.formData.map((item) => +item.widgetValue.split('-$-')[0])
 })
 
 /** 回传修改后的数组 */

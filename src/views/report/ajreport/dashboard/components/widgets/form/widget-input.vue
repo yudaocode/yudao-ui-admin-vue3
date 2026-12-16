@@ -47,7 +47,7 @@ const change = (val) => {
   emitLinkage({ value: val, label: val })
 }
 
-// 默认值变化时同步到输入框（设计器里改配置立即可见）
+/** 默认值变化时同步到输入框（设计器里改配置立即可见） */
 watch(
   () => optionsSetup.value.defaultValue,
   (val) => {
@@ -55,6 +55,7 @@ watch(
   }
 )
 
+/** 初始化 */
 onMounted(() => {
   inputValue.value = toInputText(optionsSetup.value.defaultValue)
 })

@@ -47,8 +47,7 @@ export interface AjPdfHostDataset {
 export interface AjPdfMountOptions {
   mode?: AjPdfMountMode
   snapshot?: AjPdfSnapshot
-  /** 左栏字段树的数据集 */
-  datasets?: AjPdfHostDataset[]
+  datasets?: AjPdfHostDataset[] // 左栏字段树的数据集
   locale?: 'zh-CN' | 'en-US'
   /** 只在调用 handle.save() 时回调（入口没有保存快捷键）；宿主保存走自己的工具栏，不调用 handle.save() */
   onSave?: (snapshot: AjPdfSnapshot) => Promise<void> | void
@@ -124,8 +123,7 @@ export interface AjPdfDecodeResult {
 /** pdf 入口只读查看（view 模式）的选项：显示浏览器生成的 PDF */
 export interface AjPdfViewOptions {
   mode: 'view'
-  /** 要显示的 PDF（PDF 二进制，或不带 data: 前缀的 base64） */
-  pdf: Blob | Uint8Array | string
+  pdf: Blob | Uint8Array | string // 要显示的 PDF（PDF 二进制，或不带 data: 前缀的 base64）
 }
 
 /** 浏览器渲染的结构化告警（资源包的 IPdfRenderWarning） */
@@ -186,8 +184,7 @@ export interface UniverPdfRuntime {
       options?: {
         validator?: AjPdfValidator
         stripSampleDataWhenNoData?: boolean
-        /** 浏览器渲染选项：宿主字体、表格分页 */
-        render?: AjPdfRenderOptions
+        render?: AjPdfRenderOptions // 浏览器渲染选项：宿主字体、表格分页
       }
     ) => Promise<Uint8Array>
     /** 表格单页可容纳的行数：严格浏览器生成（表格分页）的能力 */

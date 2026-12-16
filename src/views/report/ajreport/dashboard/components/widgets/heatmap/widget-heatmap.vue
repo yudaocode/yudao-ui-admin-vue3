@@ -340,9 +340,7 @@ function setOptionsVisualMap() {
     max: optionsSetup.dataMax,
     calculable: true,
     inRange: {
-      color: optionsSetup.legendColorList.map((x) => {
-        return x.color
-      })
+      color: optionsSetup.legendColorList.map((x) => x.color)
     },
     left: optionsSetup.lateralPosition,
     top: optionsSetup.longitudinalPosition,

@@ -73,7 +73,6 @@ async function handleDelay(row: AjShareRespVO, days: number) {
 /** 删除分享 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteShare(id)
@@ -110,7 +109,6 @@ function handleRowCheckboxChange(rows: AjShareRespVO[]) {
 /** 批量删除分享 */
 async function handleDeleteBatch() {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起批量删除
     await deleteShareList(checkedIds.value)

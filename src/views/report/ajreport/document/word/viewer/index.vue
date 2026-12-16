@@ -375,12 +375,14 @@ const handlePrint = async () => {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasViewPermission.value) return
   docxExportCapable.value = !!(await getUniverIoCapabilities('docs')).docxExport
   loadInitial()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   removePrintFrame()

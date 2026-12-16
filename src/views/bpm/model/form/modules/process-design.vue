@@ -8,9 +8,7 @@ const modelData = defineModel<any>()
 
 const processData = inject('processData') as Ref
 
-const showDesigner = computed(() => {
-  return Boolean(modelData.value?.key && modelData.value?.name)
-})
+const showDesigner = computed(() => Boolean(modelData.value?.key && modelData.value?.name))
 
 /** 表单校验 */
 async function validate() {

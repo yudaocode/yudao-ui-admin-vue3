@@ -12,8 +12,7 @@
  */
 
 export interface PrintPaper {
-  /** 纸张宽、高，毫米 */
-  width: number
+  width: number // 纸张宽、高，毫米
   height: number
 }
 
@@ -397,17 +396,14 @@ interface RawAlias {
   image: boolean
 }
 interface TableRawAlias {
-  /** 表格绑定的数据路径 */
-  tablePath: string
+  tablePath: string // 表格绑定的数据路径
   columns: RawAlias[]
 }
 
 /** 交给引擎的模板与数据准备计划 */
 export interface PreparedPrint {
-  /** HiPrint 的 template（已归一化） */
-  template: { panels: any[] }
-  /** 被丢弃（未交给引擎）的属性位置，供提示 */
-  droppedKeys: string[]
+  template: { panels: any[] } // HiPrint 的 template（已归一化）
+  droppedKeys: string[] // 被丢弃（未交给引擎）的属性位置，供提示
   /** 按同一份计划准备数据：单条传对象，批量传数组（每条一份，页码续排） */
   prepareData: (data: Record<string, any> | Record<string, any>[]) => any
   /** 模板与已准备数据引用的图片地址（不含 data URL），下载 PDF 前转 data URL 用 */

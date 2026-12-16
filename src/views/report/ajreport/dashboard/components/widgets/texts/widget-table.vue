@@ -130,8 +130,7 @@ const rollOptions = computed(() => ({
 }))
 
 // ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 tableTree.ts） ==========
-/** 树形配置：两个字段都填了才开启 */
-const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value))
+const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value)) // 树形配置：两个字段都填了才开启
 /** 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint） */
 const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value)
 /** 每层缩进的像素 */
@@ -186,7 +185,7 @@ const treeHint = computed(() => {
   const issues = treeResult.value ? describeTreeIssues(treeResult.value.issues) : ''
   return issues ? '树形数据异常：' + issues + '（已升为根或挂成叶子显示）' : ''
 })
-// 预览、分享不弹提示，只在控制台告警
+/** 预览、分享不弹提示，只在控制台告警 */
 watch(treeHint, (hint) => {
   if (hint && props.ispreview) console.warn('[大屏表格]', hint)
 })
@@ -800,6 +799,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   initData()
   registerLinkageTarget() // 联动-目标组件逻辑
@@ -808,6 +808,7 @@ onMounted(() => {
   window.addEventListener('resize', checkDeviceType)
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   // 移除窗口大小变化监听（动态数据刷新定时器由 useWidget 在卸载时清理）
   window.removeEventListener('resize', checkDeviceType)

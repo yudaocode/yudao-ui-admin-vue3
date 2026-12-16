@@ -121,10 +121,12 @@ watch(showRightMenu, (val) => {
 })
 
 const timer = ref<any>()
+
 /** 初始化 */
 onMounted(() => {
   timer.value = setInterval(calculationLastMessageTime, 1000 * 10) // 十秒计算一次
 })
+
 /** 组件卸载前 */
 onBeforeUnmount(() => {
   clearInterval(timer.value)

@@ -46,8 +46,7 @@ const shape = computed(() => {
   }
 })
 
-/** 线条在图形内侧画满：边框不被裁掉一半 */
-const inset = computed(() => shape.value.strokeWidth / 2)
+const inset = computed(() => shape.value.strokeWidth / 2) // 线条在图形内侧画满：边框不被裁掉一半
 const arrowSize = 4
 /** 直线、箭头两端留出箭头长度，箭头尖端不出组件 */
 const lineStart = computed(() =>

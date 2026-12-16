@@ -19,7 +19,7 @@ const groups = reactive<any[]>([])
 // 展开的折叠面板
 const extendGroups = reactive<string[]>([])
 
-// 监听 list 属性，按照 DiyComponentLibrary 的 name 分组
+/** 监听 list 属性，按照 DiyComponentLibrary 的 name 分组 */
 watch(
   () => props.list,
   () => {

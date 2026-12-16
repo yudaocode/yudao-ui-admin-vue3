@@ -105,6 +105,7 @@ function handleClose(done?: () => void) {
   done?.()
 }
 
+/** 卸载 */
 onBeforeUnmount(() => {
   controller?.abort()
   release()

@@ -213,9 +213,7 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
       return unref(elTableRef)
     },
     // 按当前页码与查询参数重新获取数据
-    refresh: (): Promise<void> => {
-      return methods.getList()
-    },
+    refresh: (): Promise<void> => methods.getList(),
     // 与Search组件结合
     setSearchParams: (data: Recordable) => {
       tableObject.params = Object.assign(tableObject.params, {

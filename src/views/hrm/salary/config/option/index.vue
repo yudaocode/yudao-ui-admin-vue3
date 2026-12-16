@@ -260,7 +260,6 @@ async function handleSync() {
 /** 删除企业可选薪资项 */
 async function handleDelete(option: HrmSalaryOptionRespVO) {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 标准薪资项仅停用，企业自定义薪资项直接删除
     if (option.templateId) {

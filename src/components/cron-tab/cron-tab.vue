@@ -296,6 +296,8 @@ watch(
     defaultValue.value = props.modelValue
   }
 )
+
+/** 初始化 */
 onMounted(() => {
   defaultValue.value = props.modelValue
 })

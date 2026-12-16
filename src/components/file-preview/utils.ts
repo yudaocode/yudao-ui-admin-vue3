@@ -20,16 +20,11 @@ export type FilePreviewDownloadHandler = () => void | Promise<void>
 
 /** 文件预览公共参数，供 FilePreviewDialog.open 使用 */
 export interface FilePreviewOptions {
-  /** 文件地址，需可被浏览器直接 fetch（公开地址或后端签发的临时地址） */
-  url: string
-  /** 文件名称，用于弹窗标题、类型识别和下载文件名 */
-  fileName?: string
-  /** 文件类型，支持扩展名（如 docx）或 MIME（如 application/pdf） */
-  fileType?: string
-  /** 是否允许下载、打印、导出 HTML，缺省不允许 */
-  downloadable?: boolean
-  /** 自定义下载，仅在 downloadable 为 true 时生效；缺省使用 viewer 内置下载 */
-  downloadHandler?: FilePreviewDownloadHandler
+  url: string // 文件地址，需可被浏览器直接 fetch（公开地址或后端签发的临时地址）
+  fileName?: string // 文件名称，用于弹窗标题、类型识别和下载文件名
+  fileType?: string // 文件类型，支持扩展名（如 docx）或 MIME（如 application/pdf）
+  downloadable?: boolean // 是否允许下载、打印、导出 HTML，缺省不允许
+  downloadHandler?: FilePreviewDownloadHandler // 自定义下载，仅在 downloadable 为 true 时生效；缺省使用 viewer 内置下载
 }
 
 /**

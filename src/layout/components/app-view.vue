@@ -11,9 +11,7 @@ const footer = computed(() => appStore.getFooter)
 
 const tagsViewStore = useTagsViewStore()
 
-const getCaches = computed((): string[] => {
-  return tagsViewStore.getCachedViews
-})
+const getCaches = computed((): string[] => tagsViewStore.getCachedViews)
 
 //region 无感刷新
 const routerAlive = ref(true)

@@ -81,6 +81,8 @@ const init = () => {
     proxy.$parent.$emit('ready', proxy)
   })
 }
+
+/** 初始化 */
 onMounted(() => {
   // 禁止拖拽
   init()

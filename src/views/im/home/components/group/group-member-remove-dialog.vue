@@ -9,8 +9,7 @@ import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue'
 defineOptions({ name: 'ImGroupMemberRemoveDialog' })
 
 const emit = defineEmits<{
-  /** 移出成功；父侧通常用来 reload 群数据 */
-  reload: []
+  reload: [] // 移出成功；父侧通常用来 reload 群数据
 }>()
 
 const message = useMessage()
@@ -27,8 +26,7 @@ defineExpose({
   open(opts: {
     groupId: number
     members: GroupMemberLite[]
-    /** 隐藏 userId：群主始终隐藏；管理员视角额外隐藏其它管理员 */
-    hideIds?: number[]
+    hideIds?: number[] // 隐藏 userId：群主始终隐藏；管理员视角额外隐藏其它管理员
   }) {
     groupId.value = opts.groupId
     members.value = opts.members

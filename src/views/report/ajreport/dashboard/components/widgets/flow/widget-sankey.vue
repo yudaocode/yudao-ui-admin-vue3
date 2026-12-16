@@ -119,7 +119,7 @@ function renderingFn(rows: unknown[]) {
   options.value.series[0].right = resolveRight() // 末列标签随数据变化
 }
 
-// 样式配置变化只刷新 options；数据配置变化由 useFlowChartData 重新取数
+/** 样式配置变化只刷新 options；数据配置变化由 useFlowChartData 重新取数 */
 watch(
   () => props.value!.setup,
   () => editorOptions(),

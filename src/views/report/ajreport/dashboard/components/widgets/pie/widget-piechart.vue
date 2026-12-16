@@ -309,6 +309,7 @@ watch(
 editorOptions()
 registerLinkageTarget() // 联动-目标组件逻辑
 
+/** 初始化 */
 onMounted(() => {
   registerChartLinkage(myVChart) // 联动-源组件逻辑（需要 myVChart 的 chart，所以放在 mounted）
 })

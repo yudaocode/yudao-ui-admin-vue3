@@ -320,7 +320,6 @@ async function handleCancelQuit() {
 
 /** 删除员工档案 */
 async function handleDelete() {
-  // 删除的二次确认
   await message.delConfirm(`确认删除员工“${employee.value.name}”的档案吗？`)
   // 发起删除
   await deleteEmployee(employeeId)

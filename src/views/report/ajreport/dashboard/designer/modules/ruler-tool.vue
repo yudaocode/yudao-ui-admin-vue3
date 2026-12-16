@@ -331,6 +331,7 @@ const keyboard = (event: KeyboardEvent) => {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   document.addEventListener('mousemove', dottedLineMove, false)
   document.addEventListener('mouseup', dottedLineUp, false)
@@ -339,6 +340,7 @@ onMounted(() => {
   window.addEventListener('resize', windowResize, false)
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   document.removeEventListener('mousemove', dottedLineMove, false)
   document.removeEventListener('mouseup', dottedLineUp, false)

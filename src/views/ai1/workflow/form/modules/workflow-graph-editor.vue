@@ -164,6 +164,8 @@ const SUMMARY_MODEL_TYPES = [
 const modelNames = ref(new Map<number, string>())
 const knowledgeNames = ref(new Map<number, string>())
 const agentNames = ref(new Map<number, string>())
+
+/** 初始化 */
 onMounted(async () => {
   // TODO @AI：一些 agent select 会更好噢？看看优化下？
   const [modelLists, knowledges, agents] = await Promise.all([

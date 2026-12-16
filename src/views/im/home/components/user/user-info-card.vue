@@ -63,7 +63,10 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
+/** 初始化 */
 onMounted(() => window.addEventListener('keydown', handleKeydown))
+
+/** 卸载 */
 onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
 /** 发消息：UserInfo 抛上来的"发消息"，由本组件接力做 openConversation + 跳消息 Tab + 关浮层 */

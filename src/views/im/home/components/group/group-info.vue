@@ -18,10 +18,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** member 点「进入群聊」；父级负责切会话 + 关浮层 */
-  chat: [group: GroupLite]
-  /** stranger 点「加入群聊」；父级负责弹申请理由 + 调 applyJoinGroup */
-  apply: [group: GroupLite]
+  chat: [group: GroupLite] // member 点「进入群聊」；父级负责切会话 + 关浮层
+  apply: [group: GroupLite] // stranger 点「加入群聊」；父级负责弹申请理由 + 调 applyJoinGroup
 }>()
 
 const groupStore = useGroupStore()

@@ -276,6 +276,7 @@ const handleMultiInstanceSourceTypeChange = () => {
   configForm.value.multiInstanceSource = ''
 }
 
+/** 初始化 */
 onMounted(async () => {
   childProcessOptions.value = await getModelList(undefined)
 })

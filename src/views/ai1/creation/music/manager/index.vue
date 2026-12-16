@@ -93,6 +93,7 @@ onMounted(() => {
   handleRefresh()
 })
 
+/** 卸载 */
 onBeforeUnmount(stopPlay)
 onDeactivated(stopPlay)
 </script>

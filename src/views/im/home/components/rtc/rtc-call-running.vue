@@ -67,6 +67,8 @@ watch(
   },
   { immediate: true }
 )
+
+/** 卸载 */
 onUnmounted(() => {
   if (tick) {
     clearInterval(tick)

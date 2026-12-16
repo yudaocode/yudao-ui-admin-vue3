@@ -113,7 +113,7 @@ const displayMembers = computed(() =>
     : visibleMembers.value
 )
 
-// 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开）
+/** 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开） */
 watch(visible, (v) => {
   if (!v) {
     searchText.value = ''
@@ -132,7 +132,7 @@ const editNotice = ref('')
 const editRemark = ref('')
 const editGroupRemark = ref('')
 
-// popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值
+/** popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值 */
 watch(namePopoverVisible, (v) => {
   if (v) editName.value = props.group?.name || ''
 })
@@ -146,7 +146,7 @@ watch(groupRemarkPopoverVisible, (v) => {
   if (v) editGroupRemark.value = props.group?.groupRemark || ''
 })
 
-// 抽屉关闭时清掉所有 popover，避免下次打开仍弹着
+/** 抽屉关闭时清掉所有 popover，避免下次打开仍弹着 */
 watch(visible, (v) => {
   if (!v) {
     namePopoverVisible.value = false

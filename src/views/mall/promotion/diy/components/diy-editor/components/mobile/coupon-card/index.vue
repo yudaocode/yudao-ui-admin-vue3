@@ -29,7 +29,7 @@ const phoneWidth = ref(375)
 const containerRef = ref()
 const scrollbarWidth = ref('100%')
 const couponWidth = ref(375)
-// 计算布局参数
+/** 计算布局参数 */
 watch(
   () => [props.property, phoneWidth, couponList.value.length],
   () => {
@@ -45,6 +45,8 @@ watch(
   },
   { immediate: true, deep: true }
 )
+
+/** 初始化 */
 onMounted(() => {
   // 提取手机宽度
   phoneWidth.value = containerRef.value?.wrapRef?.offsetWidth || 375

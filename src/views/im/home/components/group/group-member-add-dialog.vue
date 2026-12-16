@@ -14,8 +14,7 @@ import FriendPickerPanel from '../picker/friend-picker-panel.vue'
 defineOptions({ name: 'ImGroupMemberAddDialog' })
 
 const emit = defineEmits<{
-  /** 邀请成功，携带被邀请的好友 id 列表；父侧通常用来 reload 群成员 */
-  reload: [friendIds: number[]]
+  reload: [friendIds: number[]] // 邀请成功，携带被邀请的好友 id 列表；父侧通常用来 reload 群成员
 }>()
 
 const message = useMessage()

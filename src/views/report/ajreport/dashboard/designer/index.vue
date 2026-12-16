@@ -703,6 +703,7 @@ const handleWindowResize = () => {
   middleHeight.value = document.body.clientHeight
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasDesignPermission) return
   widgets.value = []
@@ -713,6 +714,7 @@ onMounted(() => {
   })
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('mouseup', handleWindowMouseup)
   window.removeEventListener('resize', handleWindowResize)

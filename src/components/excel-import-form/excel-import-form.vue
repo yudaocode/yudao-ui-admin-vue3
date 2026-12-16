@@ -56,7 +56,7 @@ async function submitForm() {
   if (formLoading.value) return
   formLoading.value = true
   try {
-    // 提交请求：失败提示由请求层给出，保留已选文件便于重试
+    // 提交请求：失败时保留已选文件，便于重试
     const result = await props.importApi(file, updateSupport.value)
     const text = props.formatResult?.(result)
     if (text) showResult(text)

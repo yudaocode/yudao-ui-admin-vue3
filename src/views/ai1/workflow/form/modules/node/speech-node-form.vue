@@ -48,6 +48,7 @@ function handleInsert(reference: string) {
   config.value.inputText = (config.value.inputText || '') + reference
 }
 
+/** 初始化 */
 onMounted(async () => {
   modelLoading.value = true
   try {

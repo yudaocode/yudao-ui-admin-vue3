@@ -130,6 +130,7 @@ defineExpose({
   isReady
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   destroyed = true
   destroy()

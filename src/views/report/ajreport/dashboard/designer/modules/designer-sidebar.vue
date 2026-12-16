@@ -50,7 +50,7 @@ const layerTypeOptions = computed(() => {
   }))
 })
 
-// 选中类型的图层都被删掉后，清空类型筛选
+/** 选中类型的图层都被删掉后，清空类型筛选 */
 watch(layerTypeOptions, (options) => {
   if (layerType.value && !options.some((option) => option.code === layerType.value)) {
     layerType.value = ''

@@ -10,8 +10,7 @@ defineOptions({ name: 'ImRtcCallMemberPickerDialog' })
 type PickerMode = 'invite' | 'add'
 
 const emit = defineEmits<{
-  /** 选完点完成；携带选中的 userId 列表 */
-  success: [selectedIds: number[]]
+  success: [selectedIds: number[]] // 选完点完成；携带选中的 userId 列表
 }>()
 
 const groupStore = useGroupStore()

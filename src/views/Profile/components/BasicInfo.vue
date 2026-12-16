@@ -83,7 +83,7 @@ const formData = ref<Recordable>({
 })
 const formRef = ref<FormInstance>() // 表单 Ref
 
-// 监听 userStore 中头像的变化，同步更新表单数据
+/** 监听 userStore 中头像的变化，同步更新表单数据 */
 watch(
   () => userStore.getUser.avatar,
   (newAvatar) => {

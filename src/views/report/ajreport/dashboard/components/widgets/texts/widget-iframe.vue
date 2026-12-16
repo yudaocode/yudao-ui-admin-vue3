@@ -29,11 +29,8 @@ const iframeStyle = {
   height: '100%',
   border: 'none'
 }
-// 获取iframe地址数组
 const iframeUrls = computed<any[]>(() => transStyle.value.iframeUrls || [])
-// 判断是否有iframe地址配置
 const hasIframes = computed(() => iframeUrls.value.length > 0)
-// 判断是否有多个iframe地址
 const hasMultipleUrls = computed(() => iframeUrls.value.length > 1)
 // 当前显示的iframe地址
 const currentIframeUrl = computed(() => {
@@ -113,11 +110,13 @@ watch(
 )
 watch(currentIframeUrl, () => updateUrl())
 
+/** 初始化 */
 onMounted(() => {
   setupAutoSwitch()
   updateUrl()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   // 组件销毁前清除定时器
   clearSwitchTimer()

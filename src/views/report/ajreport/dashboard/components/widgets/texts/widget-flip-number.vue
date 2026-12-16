@@ -83,8 +83,7 @@ const boxStyle = computed(() => {
   }
 })
 
-/** 每张牌的背景 */
-const cardStyle = computed(() => ({ background: optionsSetup.value.cardBackground }))
+const cardStyle = computed(() => ({ background: optionsSetup.value.cardBackground })) // 每张牌的背景
 
 /** 数据解析：静态数值由 displayValue 直接读配置；动态数据立即取一次，预览时按刷新时间定时取数 */
 const setOptionsData = () => {

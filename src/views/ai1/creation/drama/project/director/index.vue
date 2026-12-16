@@ -738,6 +738,8 @@ watch(dialogVisible, (value) => {
     autoSave.cancel()
   }
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   stop()
   controller?.abort()

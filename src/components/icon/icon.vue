@@ -54,9 +54,7 @@ const getSvgClass = computed(() => {
   return `iconify ${svgClass}`
 })
 
-const getHoverClass = computed(() => {
-  return props.hoverColor ? `${prefixCls}--hover` : ''
-})
+const getHoverClass = computed(() => (props.hoverColor ? `${prefixCls}--hover` : ''))
 
 const getHoverStyle = computed(() => {
   return props.hoverColor ? { '--icon-hover-color': props.hoverColor } : undefined

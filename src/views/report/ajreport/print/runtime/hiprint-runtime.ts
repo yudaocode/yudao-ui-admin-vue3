@@ -21,13 +21,10 @@ import {
 export type HiprintCspMode = 'strict' | 'compat'
 
 export interface HiprintHostOptions {
-  /** 运行时来源：决定资源地址与 CSP 允许的来源 */
-  runtime: HiprintRuntimeSource
+  runtime: HiprintRuntimeSource // 运行时来源：决定资源地址与 CSP 允许的来源
   cspMode?: HiprintCspMode
-  /** 单个资源的超时，毫秒，默认 20 秒 */
-  timeoutMs?: number
-  /** 额外允许的图片来源（CSP img-src），默认只有本站与 data:、blob: */
-  imageOrigins?: string[]
+  timeoutMs?: number // 单个资源的超时，毫秒，默认 20 秒
+  imageOrigins?: string[] // 额外允许的图片来源（CSP img-src），默认只有本站与 data:、blob:
 }
 
 /** 资源加载失败：带资源名、版本、地址与诊断到的 HTTP 状态 */
@@ -212,10 +209,8 @@ export class HiprintHost {
   readonly frame: HTMLIFrameElement
   readonly cspMode: HiprintCspMode
   readonly runtime: HiprintRuntimeSource
-  /** 宿主 iframe 内记录到的 CSP 违规（连接、eval、外部资源被拦） */
-  readonly violations: string[] = []
-  /** 已加载资源的耗时 */
-  readonly records: HiprintLoadRecord[] = []
+  readonly violations: string[] = [] // 宿主 iframe 内记录到的 CSP 违规（连接、eval、外部资源被拦）
+  readonly records: HiprintLoadRecord[] = [] // 已加载资源的耗时
 
   private readonly timeoutMs: number
   private framePromise: Promise<Window>

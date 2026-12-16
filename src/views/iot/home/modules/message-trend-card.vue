@@ -29,9 +29,7 @@ const queryParams = reactive<IotStatisticsDeviceMessageReqVO>({
   ]
 })
 
-const hasData = computed(() => {
-  return messageData.value && messageData.value.length > 0
-})
+const hasData = computed(() => messageData.value && messageData.value.length > 0)
 
 /** 搜索消息趋势 */
 function handleQuery() {

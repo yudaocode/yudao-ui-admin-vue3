@@ -190,7 +190,7 @@ watch(running, (value) => {
   }
 })
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(() => {
   if (isCreate) {
     return
@@ -202,6 +202,8 @@ onMounted(() => {
   }
   loadDetail()
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   stopPolling()
 })

@@ -183,11 +183,13 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget()
   setOptionsData()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   // 卸载时清理全部定时器（动态数据刷新由 useWidget 清理，播放器由 FlvVideo 自己在卸载时销毁）
   if (timer) clearTimeout(timer)

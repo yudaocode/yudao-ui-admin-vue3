@@ -149,7 +149,11 @@ function handleKeydown(event: KeyboardEvent) {
     handleSave()
   }
 }
+
+/** 初始化 */
 onMounted(() => window.addEventListener('keydown', handleKeydown))
+
+/** 卸载 */
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 

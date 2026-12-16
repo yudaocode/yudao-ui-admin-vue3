@@ -45,12 +45,9 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  /** 备注落库成功后通知父级，用于同步父级持有的本地 FriendLite / Friend 副本（如 contact 页的 selection） */
-  saved: [value: string]
-  /** 用户点"发消息"：导航 / 关浮层等场景相关动作由父级承担（比如 UserInfoCard 要 close） */
-  chat: [user: User]
-  /** 删除联系人成功后通知父级（confirm + 调 store 都在本组件内做完）：父级关浮层 / 清选中等 */
-  deleted: [user: User]
+  saved: [value: string] // 备注落库成功后通知父级，用于同步父级持有的本地 FriendLite / Friend 副本（如 contact 页的 selection）
+  chat: [user: User] // 用户点"发消息"：导航 / 关浮层等场景相关动作由父级承担（比如 UserInfoCard 要 close）
+  deleted: [user: User] // 删除联系人成功后通知父级（confirm + 调 store 都在本组件内做完）：父级关浮层 / 清选中等
 }>()
 
 const message = useMessage()

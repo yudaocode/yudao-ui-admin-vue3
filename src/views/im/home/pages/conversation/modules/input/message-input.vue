@@ -303,12 +303,14 @@ function onDocMousedown(e: MouseEvent) {
   closeMention()
 }
 
+/** 初始化 */
 onMounted(() => {
   document.addEventListener('selectionchange', onSelectionChange)
   document.addEventListener('mousedown', onDocMousedown)
   restoreDraftToEditor()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   document.removeEventListener('selectionchange', onSelectionChange)
   document.removeEventListener('mousedown', onDocMousedown)

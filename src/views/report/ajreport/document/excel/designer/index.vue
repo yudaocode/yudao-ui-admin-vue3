@@ -558,6 +558,7 @@ const handleHideIfChange = (hideIf: string) => {
   frameRef.value?.setCellCustom(cellForm.r, cellForm.c, { hideIf: hideIf.trim() })
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasDesignPermission) return
   // 工作台由 WorkbenchDesigner 自己加载

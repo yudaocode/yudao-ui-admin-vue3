@@ -96,22 +96,11 @@ const tableCellStyle = computed(() => ({
   paddingLeft: '10px'
 }))
 
-/** 权限校验：通过 computed 解决列表的卡顿问题 */
-const hasPermiCreate = computed(() => {
-  return checkPermi(['bpm:model:create'])
-})
-const hasPermiUpdate = computed(() => {
-  return checkPermi(['bpm:model:update'])
-})
-const hasPermiDelete = computed(() => {
-  return checkPermi(['bpm:model:delete'])
-})
-const hasPermiDeploy = computed(() => {
-  return checkPermi(['bpm:model:deploy'])
-})
-const hasPermiExport = computed(() => {
-  return checkPermi(['bpm:model:export'])
-})
+const hasPermiCreate = computed(() => checkPermi(['bpm:model:create'])) // 权限校验：通过 computed 解决列表的卡顿问题
+const hasPermiUpdate = computed(() => checkPermi(['bpm:model:update']))
+const hasPermiDelete = computed(() => checkPermi(['bpm:model:delete']))
+const hasPermiDeploy = computed(() => checkPermi(['bpm:model:deploy']))
+const hasPermiExport = computed(() => checkPermi(['bpm:model:export']))
 const hasPermiMore = computed(() => {
   return checkPermi([
     'bpm:process-definition:query',
@@ -122,9 +111,7 @@ const hasPermiMore = computed(() => {
     'bpm:model:clean'
   ])
 })
-const hasPermiPdQuery = computed(() => {
-  return checkPermi(['bpm:process-definition:query'])
-})
+const hasPermiPdQuery = computed(() => checkPermi(['bpm:process-definition:query']))
 
 /** '更多'操作按钮 */
 function handleModelCommand(command: string, row: any) {

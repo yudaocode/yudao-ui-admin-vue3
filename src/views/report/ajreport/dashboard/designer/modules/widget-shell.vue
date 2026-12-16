@@ -70,6 +70,8 @@ watch(
     )
   }
 )
+
+/** 卸载 */
 onBeforeUnmount(() => {
   if (entranceTimer) clearTimeout(entranceTimer)
 })

@@ -59,10 +59,8 @@ export type SqlParamHintKind = 'value' | 'fragment' | 'login'
 export interface SqlParamHint {
   name: string
   kind: SqlParamHintKind
-  /** 参数描述，显示在补全项右侧 */
-  description?: string
-  /** 写法说明，显示在补全项的详情里；为空时按 kind 给出默认说明 */
-  usage?: string
+  description?: string // 参数描述，显示在补全项右侧
+  usage?: string // 写法说明，显示在补全项的详情里；为空时按 kind 给出默认说明
 }
 
 const PARAM_KIND_DETAIL: Record<SqlParamHintKind, string> = {

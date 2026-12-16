@@ -65,7 +65,6 @@ function handleForm(id: number) {
 /** 删除按钮操作 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认
     await message.delConfirm('删除后将根据历史对话重新生成该记忆，是否确认删除？')
     // 发起删除
     await deleteMemory(id)
@@ -83,7 +82,6 @@ function handleRowCheckboxChange(rows: AiAgentMemoryRespVO[]) {
 /** 批量删除按钮操作 */
 async function handleDeleteBatch() {
   try {
-    // 删除的二次确认
     await message.delConfirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？')
     // 发起批量删除
     await deleteMemoryList(checkedIds.value)

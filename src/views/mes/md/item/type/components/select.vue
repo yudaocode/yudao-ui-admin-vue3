@@ -63,6 +63,7 @@ watch(
   }
 )
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleItemTypeList()
   treeData.value = markParentsDisabled(handleTree(allList.value))

@@ -41,10 +41,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** 名片点击：调用方决定弹卡片 / 跳群等行为 */
-  'click-card': [card: CardMessage, e: MouseEvent]
-  /** 合并消息气泡点击：调用方决定开 dialog 或栈内 push */
-  'open-merge': [content: string]
+  'click-card': [card: CardMessage, e: MouseEvent] // 名片点击：调用方决定弹卡片 / 跳群等行为
+  'open-merge': [content: string] // 合并消息气泡点击：调用方决定开 dialog 或栈内 push
 }>()
 
 const isText = computed(() => props.type === ImContentType.TEXT)

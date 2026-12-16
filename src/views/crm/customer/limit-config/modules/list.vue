@@ -54,7 +54,6 @@ function handleForm(type: string, id?: number) {
 /** 删除客户限制配置 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteCustomerLimitConfig(id)

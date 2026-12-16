@@ -54,7 +54,6 @@ function handleReset() {
 /** 删除按钮操作 */
 async function handleDelete(id: number) {
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteWorkflow(id)

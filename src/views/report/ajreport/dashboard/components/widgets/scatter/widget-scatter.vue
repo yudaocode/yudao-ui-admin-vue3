@@ -321,9 +321,7 @@ function staticDataFn(val) {
       } else {
         series[i].itemStyle = {
           normal: {
-            color: (params) => {
-              return arrColor[params.dataIndex]
-            }
+            color: (params) => arrColor[params.dataIndex]
           }
         }
       }
@@ -421,9 +419,7 @@ function renderingFn(optionsSetup, val) {
       } else {
         obj.itemStyle = {
           normal: {
-            color: (params) => {
-              return arrColor[params.dataIndex]
-            }
+            color: (params) => arrColor[params.dataIndex]
           }
         }
       }
@@ -485,6 +481,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   editorOptions()
   registerLinkageTarget() // 联动-目标组件逻辑

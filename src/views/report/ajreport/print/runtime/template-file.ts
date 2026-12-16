@@ -26,8 +26,7 @@ export interface PrintFile extends PrintFileMeta {
 export interface ParsedPrintFile {
   meta: PrintFileMeta
   content: PrintContent
-  /** 版本差异等提示，不阻止导入 */
-  warnings: string[]
+  warnings: string[] // 版本差异等提示，不阻止导入
 }
 
 /** 生成导出文件的内容 */

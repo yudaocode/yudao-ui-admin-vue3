@@ -1383,8 +1383,7 @@ export const PRINT_OPTION_CATALOG: Record<string, PrintOptionMeta> = {
 /** 开关属性的序列化合同：开、关各写什么值，当前值（含缺省）是否按开处理 */
 export interface PrintSwitchContract {
   on: any
-  /** 关闭时写入的值；undefined 表示删除该键（缺省即关） */
-  off: any
+  off: any // 关闭时写入的值；undefined 表示删除该键（缺省即关）
   /** 判断当前值是否为开 */
   isOn: (value: unknown) => boolean
 }

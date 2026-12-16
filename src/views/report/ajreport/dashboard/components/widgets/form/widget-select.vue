@@ -112,6 +112,7 @@ watch(
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   setOptions()
   registerLinkageTarget() // 联动-目标组件逻辑

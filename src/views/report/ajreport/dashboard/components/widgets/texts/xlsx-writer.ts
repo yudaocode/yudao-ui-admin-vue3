@@ -197,8 +197,7 @@ const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 interface XlsxOptions {
   sheetName?: string
-  /** 列宽，单位为字符数（Excel 列宽） */
-  colWidths?: number[]
+  colWidths?: number[] // 列宽，单位为字符数（Excel 列宽）
 }
 
 /**

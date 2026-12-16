@@ -63,7 +63,6 @@ async function getDetail() {
 /** 同意售后 */
 async function agree() {
   try {
-    // 二次确认
     await message.confirm('是否同意售后？')
     await agreeAfterSale(detailData.value.id!)
     // 提示成功
@@ -80,7 +79,6 @@ async function disagree() {
 /** 确认收货 */
 async function receive() {
   try {
-    // 二次确认
     await message.confirm('是否确认收货？')
     await receiveAfterSale(detailData.value.id!)
     // 提示成功
@@ -92,7 +90,6 @@ async function receive() {
 /** 拒绝收货 */
 async function refuse() {
   try {
-    // 二次确认
     await message.confirm('是否拒绝收货？')
     await refuseAfterSale(detailData.value.id!)
     // 提示成功
@@ -104,7 +101,6 @@ async function refuse() {
 /** 确认退款 */
 async function refund() {
   try {
-    // 二次确认
     await message.confirm('是否确认退款？')
     await refundAfterSale(detailData.value.id!)
     // 提示成功

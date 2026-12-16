@@ -59,6 +59,8 @@ const handleZoom = () => {
     zIndex: 9999
   })
 }
+
+/** 卸载 */
 onBeforeUnmount(() => closeViewer?.())
 
 /**
@@ -153,13 +155,14 @@ function setOptionsData(e?, paramsConfig?) {
   }
 }
 
-// 只在数据配置变化时重新取数；样式（旋转、透明度等）变化不取数
+/** 只在数据配置变化时重新取数；样式（旋转、透明度等）变化不取数 */
 watch(
   () => props.value!.data,
   () => setOptionsData(),
   { deep: true }
 )
 
+/** 初始化 */
 onMounted(() => {
   registerLinkageTarget() // 联动-目标组件逻辑
   setOptionsData()

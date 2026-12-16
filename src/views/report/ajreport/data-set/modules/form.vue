@@ -480,7 +480,7 @@ const buildQueryReq = () => ({
   transforms: buildTransforms()
 })
 
-// 影响取数结果的配置有任何修改，测试结果失效，需要重新测试预览
+/** 影响取数结果的配置有任何修改，测试结果失效，需要重新测试预览 */
 watch(
   () => JSON.stringify([formData.value.type, buildQueryReq()]),
   () => {

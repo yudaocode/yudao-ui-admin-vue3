@@ -16,8 +16,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  /** 点击置顶消息 → 父级 MessagePanel 滚动定位到原消息位置 */
-  locate: [messageId: number]
+  locate: [messageId: number] // 点击置顶消息 → 父级 MessagePanel 滚动定位到原消息位置
 }>()
 
 const groupStore = useGroupStore()

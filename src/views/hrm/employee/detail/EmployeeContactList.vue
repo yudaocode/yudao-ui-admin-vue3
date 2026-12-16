@@ -72,7 +72,6 @@ async function handleDelete(id?: number) {
     return
   }
   try {
-    // 删除的二次确认
     await message.delConfirm()
     // 发起删除
     await deleteEmployeeContact(id)

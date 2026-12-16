@@ -483,6 +483,7 @@ const handlePrint = () => {
   printFrame = frame
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasViewPermission.value) return
   loadInitial()

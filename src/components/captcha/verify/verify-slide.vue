@@ -90,9 +90,7 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
   transitionWidth = ref(''),
   startLeft = ref(0)
 
-const barArea = computed(() => {
-  return proxy.$el.querySelector('.verify-bar-area')
-})
+const barArea = computed(() => proxy.$el.querySelector('.verify-bar-area'))
 const handleMove = (e) => {
   move(e)
 }
@@ -133,6 +131,8 @@ const init = () => {
 watch(type, () => {
   init()
 })
+
+/** 初始化 */
 onMounted(() => {
   // 禁止拖拽
   init()
@@ -140,6 +140,8 @@ onMounted(() => {
     return false
   }
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   removeDragListeners()
 })

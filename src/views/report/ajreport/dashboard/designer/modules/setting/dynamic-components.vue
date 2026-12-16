@@ -241,12 +241,14 @@ const applyPending = (): boolean => {
 
 const pendingDataAppliers = inject(PENDING_DATA_APPLIERS_KEY, undefined)
 
+/** 初始化 */
 onMounted(() => {
   pendingDataAppliers?.add(applyPending)
   loadDataSet()
   echoDataSet(props.formData)
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   pendingDataAppliers?.delete(applyPending)
 })

@@ -23,9 +23,7 @@ const authPasswordVisible = ref(false)
 const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO)
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>()
 
-const hasLocation = computed(() => {
-  return device.longitude != null && device.latitude != null
-})
+const hasLocation = computed(() => device.longitude != null && device.latitude != null)
 
 /** 打开地图弹窗 */
 function openMapDialog() {

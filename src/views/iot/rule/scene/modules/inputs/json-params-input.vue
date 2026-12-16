@@ -298,7 +298,7 @@ function handleDataDisplay(value: string) {
   }
 }
 
-// 监听外部值变化（编辑模式数据回显）
+/** 监听外部值变化（编辑模式数据回显） */
 watch(
   () => localValue.value,
   async (newValue, oldValue) => {
@@ -320,7 +320,7 @@ onMounted(async () => {
   }
 })
 
-// 监听配置变化
+/** 监听配置变化 */
 watch(
   () => props.config,
   (newConfig, oldConfig) => {

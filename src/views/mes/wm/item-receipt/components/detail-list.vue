@@ -48,6 +48,7 @@ async function handleDelete(detailId: number) {
   } catch {}
 }
 
+/** 初始化 */
 onMounted(handleRefresh)
 
 defineExpose({ handleRefresh })

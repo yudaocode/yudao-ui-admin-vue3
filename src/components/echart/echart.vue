@@ -43,7 +43,7 @@ const darkMode = computed(() => {
   return echartTheme
 })
 
-// ECharts 内置主题：暗色 'dark'、浅色 'default'；指定了固定主题时用固定主题
+/** ECharts 内置主题：暗色 'dark'、浅色 'default'；指定了固定主题时用固定主题 */
 const echartThemeName = computed(() => props.theme ?? (unref(isDark) ? 'dark' : 'default'))
 
 // 浅拷贝后再设置 darkMode，不原地修改父组件传入的 options；固定主题时不注入 darkMode
@@ -379,6 +379,7 @@ const contentResizeHandler = async (e: TransitionEvent) => {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   // Dialog 等 v-show 容器在子组件 mounted 之后才显示，延后到本轮更新完成再初始化，避免画布宽度为 0
   nextTick(initChart)
@@ -396,6 +397,7 @@ onMounted(() => {
   }
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   isUnmounted = true
   // 作废等待词云扩展加载中的配置更新

@@ -50,9 +50,7 @@ const showClear = computed(() => {
   return props.clearable && !props.disabled && hovering.value && selectedIds.value.length > 0
 })
 
-const suffixIcon = computed(() => {
-  return showClear.value ? CircleClose : Search
-})
+const suffixIcon = computed(() => (showClear.value ? CircleClose : Search))
 
 /** 根据编号查询会员信息，用于编辑回显 */
 async function resolveItemById(ids: number[]) {

@@ -650,7 +650,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
 }
 defineExpose({ dirty, confirmLeave })
 
-/** 初始化 **/
+/** 初始化 */
 onMounted(async () => {
   window.addEventListener('beforeunload', handleBeforeUnload)
   await loadCanvas()
@@ -663,6 +663,8 @@ onMounted(async () => {
   )
   voiceModels.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload)
 })

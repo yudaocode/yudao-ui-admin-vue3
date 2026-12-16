@@ -15,6 +15,8 @@ const props = defineProps<{ modelValue: PromotionCombinationProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: PromotionCombinationProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 const activityList = ref<CombinationActivityPageItemRespVO[]>([])
+
+/** 初始化 */
 onMounted(async () => {
   const { list } = await getCombinationActivityPage({
     status: CommonStatusEnum.ENABLE

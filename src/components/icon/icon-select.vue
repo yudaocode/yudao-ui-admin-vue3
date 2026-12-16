@@ -205,20 +205,20 @@ function locateSelected() {
 
 onClickOutside(selectorRef, () => (visible.value = false), { ignore: [`.${POPPER_CLASS}`] })
 
-// 绑定值变化（含编辑回显）时定位
+/** 绑定值变化（含编辑回显）时定位 */
 watch(() => props.modelValue, locateSelected, { immediate: true })
-// 每次打开弹层时重新定位，浏览其它图标集或页后未选择而关闭，再次打开仍回到选中图标
+/** 每次打开弹层时重新定位，浏览其它图标集或页后未选择而关闭，再次打开仍回到选中图标 */
 watch(visible, (value) => {
   if (value) {
     locateSelected()
   }
 })
-// 搜索时回到第 1 页；清空搜索时，若选中图标属于当前图标集，则回到其所在页
+/** 搜索时回到第 1 页；清空搜索时，若选中图标属于当前图标集，则回到其所在页 */
 watch(keyword, (value) => {
   const selected = !value.trim() && getSelectedPrefix() === currentPrefix.value
   currentPage.value = selected ? getIconPage(props.modelValue) : 1
 })
-// 在线图标集变化时清空已加载的结果，回到第一个本地图标集
+/** 在线图标集变化时清空已加载的结果，回到第一个本地图标集 */
 watch(onlinePrefix, () => {
   onlineIconSet.value = undefined
   onlineError.value = false
@@ -226,7 +226,7 @@ watch(onlinePrefix, () => {
     currentPrefix.value = ICON_SETS[0].prefix
   }
 })
-// 弹层打开且浏览在线图标集时才请求，未打开弹层不产生网络请求
+/** 弹层打开且浏览在线图标集时才请求，未打开弹层不产生网络请求 */
 watch([visible, currentPrefix], ([value, prefix]) => {
   if (value && prefix === onlinePrefix.value) {
     loadOnlineIconSet()

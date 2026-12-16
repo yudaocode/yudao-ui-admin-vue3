@@ -198,6 +198,7 @@ function useView() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   try {
     renderer = directorRenderer()
@@ -306,6 +307,7 @@ onMounted(() => {
 watch(() => props.document, rebuild)
 watch(() => [props.selected, props.joint, props.tool, props.playing], attach)
 
+/** 卸载 */
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   observer?.disconnect()

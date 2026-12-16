@@ -11,8 +11,7 @@ const props = withDefaults(
     fileName?: string
     fileType?: string
     downloadable?: boolean
-    /** 自定义下载：downloadable 为 true 时接管 viewer 的下载按钮，如 OA 下载前重新校验权限 */
-    downloadHandler?: FilePreviewDownloadHandler
+    downloadHandler?: FilePreviewDownloadHandler // 自定义下载：downloadable 为 true 时接管 viewer 的下载按钮，如 OA 下载前重新校验权限
     height?: string
   }>(),
   {

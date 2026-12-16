@@ -236,7 +236,6 @@ function handlePeriodDateChange() {
 
 /** 更新统计周期 */
 function updatePeriod() {
-  // 查询时间覆盖整个自然周期，从开始日 00:00:00.000 到结束日 23:59:59.999
   const beginTime = getPeriodBeginTime(dayjs(periodDate.value))
   periodDate.value = beginTime.format('YYYY-MM-DD')
   const endTime =

@@ -24,10 +24,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
-  /** 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道 */
-  'select-emoji': [emoji: string]
-  /** 选中表情贴图，调用方应走 FACE 消息发送 */
-  'select-face': [face: { url: string; width: number; height: number; name?: string }]
+  'select-emoji': [emoji: string] // 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道
+  'select-face': [face: { url: string; width: number; height: number; name?: string }] // 选中表情贴图，调用方应走 FACE 消息发送
 }>()
 
 const rootRef = useTemplateRef<HTMLDivElement>('rootRef')
@@ -148,6 +146,7 @@ function handleDocumentClick(e: MouseEvent) {
   }
 }
 
+/** 卸载 */
 onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick)
 })

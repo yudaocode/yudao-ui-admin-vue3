@@ -153,7 +153,6 @@ async function handleExport() {
 /** 添加到仓库 / 回收站的状态 */
 async function handleStatus02Change(row: any, newStatus: number) {
   try {
-    // 二次确认
     const text = newStatus === ProductSpuStatusEnum.RECYCLE.status ? '加入到回收站' : '恢复到仓库'
     await message.confirm(`确认要"${row.name}"${text}吗？`)
     // 发起修改
@@ -169,7 +168,6 @@ async function handleStatus02Change(row: any, newStatus: number) {
 /** 更新上架/下架状态 */
 async function handleStatusChange(row: any) {
   try {
-    // 二次确认
     const text = row.status ? '上架' : '下架'
     await message.confirm(`确认要${text}"${row.name}"吗？`)
     // 发起修改

@@ -117,5 +117,7 @@ watch(
   },
   { immediate: true }
 )
+
+/** 卸载 */
 onBeforeUnmount(() => stopPolling())
 </script>

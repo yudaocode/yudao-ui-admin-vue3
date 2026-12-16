@@ -26,10 +26,8 @@ export interface WaterfallRow {
 /** 瀑布图的一根柱子：start、end 为柱子两端的累计值 */
 export interface WaterfallBar {
   name: string
-  /** start 期初（从 0 画到数值）、increase 增加、decrease 减少、total 合计（从 0 画到当前累计） */
-  kind: 'start' | 'increase' | 'decrease' | 'total'
-  /** 本行数值：期初为数值本身，增减为变化量，合计为当前累计 */
-  change: number
+  kind: 'start' | 'increase' | 'decrease' | 'total' // start 期初（从 0 画到数值）、increase 增加、decrease 减少、total 合计（从 0 画到当前累计）
+  change: number // 本行数值：期初为数值本身，增减为变化量，合计为当前累计
   start: number
   end: number
 }
@@ -130,10 +128,8 @@ export interface GraphRow {
 
 export interface GraphNode {
   name: string
-  /** 连线数（度） */
-  degree: number
-  /** 分类序号，对应 categories；没有分类时为 undefined */
-  category?: number
+  degree: number // 连线数（度）
+  category?: number // 分类序号，对应 categories；没有分类时为 undefined
 }
 
 export interface GraphLink {
@@ -417,10 +413,8 @@ export type ParallelRow = Record<string, unknown>
 
 export interface ParallelAxis {
   name: string
-  /** 有非数字的值时为分类轴 */
-  type: 'value' | 'category'
-  /** 分类轴的取值，按第一次出现的顺序 */
-  data?: string[]
+  type: 'value' | 'category' // 有非数字的值时为分类轴
+  data?: string[] // 分类轴的取值，按第一次出现的顺序
 }
 
 /** 动态数据的一根坐标轴：key 为行里的键（原字段名），name 为轴名（显示名） */

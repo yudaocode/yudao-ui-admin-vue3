@@ -16,23 +16,17 @@ export interface WidgetOptionItem {
   label: string
   name: string
   required?: boolean
-  /** 拼写固定（已保存的数据），与 required 二选一 */
-  require?: boolean
-  /** widget-bar-stack-more-show 的 fontDataName 写成了数字 0 */
-  placeholder?: string | number
-  /** widget-image 的背景颜色没有缺省值；widget-scale-vertical 的动态数据缺省为 null */
-  value?: WidgetOptionValue
-  /** widget-gauge 的起止角度写成了空串 */
-  selectOptions?: WidgetSelectOption[] | ''
+  require?: boolean // 拼写固定（已保存的数据），与 required 二选一
+  placeholder?: string | number // widget-bar-stack-more-show 的 fontDataName 写成了数字 0
+  value?: WidgetOptionValue // widget-image 的背景颜色没有缺省值；widget-scale-vertical 的动态数据缺省为 null
+  selectOptions?: WidgetSelectOption[] | '' // widget-gauge 的起止角度写成了空串
   // 以下只出现在 data 区：数据来源切换、动态数据集
   selectValue?: boolean
-  /** 拼写固定：按哪个配置项的值显示 */
-  relactiveDom?: string
+  relactiveDom?: string // 拼写固定：按哪个配置项的值显示
   relactiveDomValue?: string
   chartType?: string
   dictKey?: string
-  /** 滑块（step、min、max、showStops）或数字框（min、max、precision 小数位数）的参数；大屏根配置的刷新间隔用数字框的 min、max */
-  options?: { step?: number; min?: number; max?: number; showStops?: boolean; precision?: number }
+  options?: { step?: number; min?: number; max?: number; showStops?: boolean; precision?: number } // 滑块（step、min、max、showStops）或数字框（min、max、precision 小数位数）的参数；大屏根配置的刷新间隔用数字框的 min、max
 }
 
 /** setup 里的折叠分组 */
@@ -43,24 +37,18 @@ export interface WidgetOptionGroup {
 
 /** 一个组件的工具栏与配置定义（configure 下每个文件导出一份） */
 export interface WidgetTool {
-  /** 与渲染注册表和保存数据里的 type 对应 */
-  code: string
-  /** 工具栏分组 */
-  type: string
+  code: string // 与渲染注册表和保存数据里的 type 对应
+  type: string // 工具栏分组
   tabName: string
   label: string
   icon: string
   options: {
-    /** 配置项与折叠分组可以交替出现 */
-    setup: (WidgetOptionItem | WidgetOptionGroup[])[]
-    /** widget-input 没有 data 区 */
-    data?: WidgetOptionItem[]
+    setup: (WidgetOptionItem | WidgetOptionGroup[])[] // 配置项与折叠分组可以交替出现
+    data?: WidgetOptionItem[] // widget-input 没有 data 区
     position: WidgetOptionItem[]
-    /** widget-barchart、widget-scatter 保留的空数组 */
-    methods?: unknown[]
+    methods?: unknown[] // widget-barchart、widget-scatter 保留的空数组
   }
-  /** 工具栏分组时写入的空串 */
-  widgetId?: string
+  widgetId?: string // 工具栏分组时写入的空串
 }
 
 /** 大屏根配置：没有工具栏分组 */

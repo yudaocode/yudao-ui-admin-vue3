@@ -63,6 +63,7 @@ async function pollProcess() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   const ids = ((props.modelValue as any).documentIds || []) as number[]
   if (!ids.length) {
@@ -74,6 +75,7 @@ onMounted(async () => {
   }
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   clearTimeout(pollingTimer)
 })

@@ -151,7 +151,7 @@ function renderingFn(list: unknown[]) {
   editorOptions()
 }
 
-// 样式配置变化只按最近一次的数据重算 options；数据配置变化由 useFlowChartData 重新取数
+/** 样式配置变化只按最近一次的数据重算 options；数据配置变化由 useFlowChartData 重新取数 */
 watch(
   () => props.value!.setup,
   () => editorOptions(),
