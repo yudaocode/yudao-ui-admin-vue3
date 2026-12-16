@@ -44,7 +44,6 @@ const STANDARD_PAPER_SIZE: Record<'A4' | 'B5', { width: number; height: number }
 const VOUCHER_PRINT_BASE_MARGIN = 8 // 凭证打印基础页边距，单位：毫米
 const VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE = 4
 
-/** 默认凭证打印设置 */
 export const DEFAULT_VOUCHER_PRINT_SETTING: VoucherPrintSetting = {
   paperType: 'B5',
   orientation: 'landscape',
@@ -53,7 +52,7 @@ export const DEFAULT_VOUCHER_PRINT_SETTING: VoucherPrintSetting = {
   marginLeft: 0,
   marginTop: 0,
   fontSize: 16
-}
+} // 默认凭证打印设置
 
 /** 构建凭证打印 HTML */
 export function buildVoucherPrintHtml(

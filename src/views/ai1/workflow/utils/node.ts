@@ -15,7 +15,6 @@ import {
 } from '@/utils/constants'
 import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '@/views/ai1/utils'
 
-/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
 export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.START]: '开始',
   [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
@@ -36,15 +35,13 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
   [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
   [AiWorkflowNodeTypeEnum.END]: '结束'
-}
+} // AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典
 
-/** 条件节点默认出口的 sourceHandle */
-export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default'
+export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default' // 条件节点默认出口的 sourceHandle
 
 /** 条件分支出口的 sourceHandle */
 export const toConditionCaseHandle = (caseId: string) => `case:${caseId}`
 
-/** 各节点可被引用的输出字段，即 {{节点编号.字段}} 中的字段 */
 export const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.LLM]: ['text', 'usage.totalTokens'],
   [AiWorkflowNodeTypeEnum.KNOWLEDGE]: ['text', 'chunks', 'degraded'],
@@ -69,7 +66,7 @@ export const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.MINDMAP]: ['text', 'mindMapId', 'usage.totalTokens']
   // JS 代码：输出为 main 返回的对象，字段由代码决定，见 getWorkflowCodeOutputFields
   // 循环、人工确认：字段由配置决定，见 getWorkflowLoopOutputFields、getWorkflowConfirmOutputFields
-}
+} // 各节点可被引用的输出字段，即 {{节点编号.字段}} 中的字段
 
 // ========== 联网搜索、循环、人工确认、生图 ==========
 
@@ -81,11 +78,10 @@ export interface WorkflowSearchConfig {
   maxRetries?: number // 0 ~ 2，默认 0
 }
 
-/** 循环模式 */
 export const WORKFLOW_LOOP_MODES = [
   { value: 'ARRAY', label: '遍历数组' },
   { value: 'COUNT', label: '固定次数' }
-]
+] // 循环模式
 
 export interface WorkflowLoopConfig {
   mode: 'ARRAY' | 'COUNT'
@@ -95,8 +91,7 @@ export interface WorkflowLoopConfig {
   outputs?: WorkflowNameValue[] // 每轮结束时计算，逐轮收集为数组；值可以引用循环体内的节点
 }
 
-/** 循环体内可引用的循环字段：当前元素、当前轮次（从 0 开始） */
-export const WORKFLOW_LOOP_ITEM_FIELDS = ['item', 'index']
+export const WORKFLOW_LOOP_ITEM_FIELDS = ['item', 'index'] // 循环体内可引用的循环字段：当前元素、当前轮次（从 0 开始）
 
 /** 循环之后可引用的字段：各输出（数组）与实际轮数 count */
 export const getWorkflowLoopOutputFields = (config?: Record<string, any>): string[] => [
@@ -106,14 +101,13 @@ export const getWorkflowLoopOutputFields = (config?: Record<string, any>): strin
   'count'
 ]
 
-/** 人工确认的表单字段类型 */
 export const WORKFLOW_CONFIRM_FIELD_TYPES = [
   { value: 'text', label: '单行文本' },
   { value: 'textarea', label: '多行文本' },
   { value: 'number', label: '数字' },
   { value: 'boolean', label: '是 / 否' },
   { value: 'select', label: '单选' }
-]
+] // 人工确认的表单字段类型
 
 export interface WorkflowConfirmField {
   name: string // 字段名，也是输出字段
@@ -138,12 +132,11 @@ export const getWorkflowConfirmOutputFields = (config?: Record<string, any>): st
   'confirmTime'
 ]
 
-/** 生图：MJ 可选的生成方式 */
 export const WORKFLOW_IMAGE_MIDJOURNEY_MODES = [
   { value: 20, label: '文生图' },
   { value: 21, label: '图生图' },
   { value: 24, label: '一致性' }
-]
+] // 生图：MJ 可选的生成方式
 
 /**
  * 生图：参数名与画图页（AiImageDrawReqVO、AiMidjourneyImagineReqVO）一致，运行时按同一个 VO 校验；
@@ -168,9 +161,6 @@ export interface WorkflowImageConfig {
 
 // ========== 文字识别、语音识别、语音合成、生成视频、生成音乐、思维导图 ==========
 
-/**
- * 多媒体节点的超时秒数：默认值、上限；都不重试（每次提交都会计费）
- */
 export const WORKFLOW_MEDIA_TIMEOUTS: Record<string, { default: number; max: number }> = {
   [AiWorkflowNodeTypeEnum.OCR]: { default: 120, max: 600 },
   [AiWorkflowNodeTypeEnum.ASR]: { default: 120, max: 600 },
@@ -178,7 +168,7 @@ export const WORKFLOW_MEDIA_TIMEOUTS: Record<string, { default: number; max: num
   [AiWorkflowNodeTypeEnum.VIDEO]: { default: 1800, max: 3600 },
   [AiWorkflowNodeTypeEnum.MUSIC]: { default: 600, max: 1800 },
   [AiWorkflowNodeTypeEnum.MINDMAP]: { default: 120, max: 300 }
-}
+} // 多媒体节点的超时秒数：默认值、上限；都不重试（每次提交都会计费）
 
 /** 文字识别、语音识别：文件地址为 http(s) 地址或引用，运行时只接受 http(s) */
 export interface WorkflowFileRecognizeConfig {
@@ -245,16 +235,14 @@ function getRequiredVideoInputRoles(type: number, mode?: string): string[] {
   return []
 }
 
-/** HTTP 请求方法 */
-export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE']
+export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE'] // HTTP 请求方法
 
-/** HTTP 请求体类型 */
 export const WORKFLOW_HTTP_BODY_TYPES = [
   { value: 'none', label: '无' },
   { value: 'json', label: 'JSON' },
   { value: 'form', label: '表单' },
   { value: 'text', label: '文本' }
-]
+] // HTTP 请求体类型
 
 /** 名称、值对：HTTP 查询参数、请求头、表单字段，JS 代码的输入变量 */
 export interface WorkflowNameValue {
@@ -286,9 +274,8 @@ export interface WorkflowAgentConfig {
   timeoutSeconds?: number // 1 ~ 300，默认 120
 }
 
-/** JS 代码节点默认的代码 */
 export const WORKFLOW_CODE_DEFAULT =
-  'function main(input) {\n  // input 为输入变量组成的对象，返回对象的字段即节点输出\n  return { result: input.text }\n}'
+  'function main(input) {\n  // input 为输入变量组成的对象，返回对象的字段即节点输出\n  return { result: input.text }\n}' // JS 代码节点默认的代码
 
 /**
  * JS 代码节点的输出字段：取代码中最后一个 return { ... } 的第一层字段名，只用于提示可引用变量；

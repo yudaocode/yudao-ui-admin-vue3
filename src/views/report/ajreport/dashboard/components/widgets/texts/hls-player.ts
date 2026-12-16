@@ -17,8 +17,7 @@ export const isHlsUrl = (url: unknown): url is string =>
 export interface HlsOptions {
   loop?: boolean
   autoplay?: boolean
-  /** 开始加载时回报实际播放方式：mse（VHS）或 native（浏览器原生），便于排查和验收 */
-  onMode?: (mode: 'mse' | 'native') => void
+  onMode?: (mode: 'mse' | 'native') => void // 开始加载时回报实际播放方式：mse（VHS）或 native（浏览器原生），便于排查和验收
 }
 
 /**

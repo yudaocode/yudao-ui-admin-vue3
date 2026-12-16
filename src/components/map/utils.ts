@@ -75,8 +75,7 @@ export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
   return loadPromise
 }
 
-/** 地图预览页面加载失败时发给父页面的消息类型 */
-export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error'
+export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error' // 地图预览页面加载失败时发给父页面的消息类型
 
 /**
  * 生成单点地图只读预览页面，作为 iframe 的 srcdoc 使用
@@ -121,8 +120,7 @@ export const buildBaiduMapPreviewHtml = (
   ].join('\n')
 }
 
-/** 地图 iframe 中 SDK 加载完成时发给父页面的消息类型 */
-export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready'
+export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready' // 地图 iframe 中 SDK 加载完成时发给父页面的消息类型
 
 /**
  * 生成只加载 SDK 的地图页面，作为 iframe 的 srcdoc 使用

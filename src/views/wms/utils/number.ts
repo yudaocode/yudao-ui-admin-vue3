@@ -6,14 +6,10 @@ import { formatCount, formatDecimal, formatYuan, isNullOrUndefined } from '@/uti
 
 type DecimalValue = number | string | null | undefined
 
-/** 数量小数位 */
-export const QUANTITY_PRECISION = 2
-/** 金额小数位 */
-export const PRICE_PRECISION = 2
-/** 重量小数位 */
-export const WEIGHT_PRECISION = 3
-/** 长宽高小数位 */
-export const DIMENSION_PRECISION = 1
+export const QUANTITY_PRECISION = 2 // 数量小数位
+export const PRICE_PRECISION = 2 // 金额小数位
+export const WEIGHT_PRECISION = 3 // 重量小数位
+export const DIMENSION_PRECISION = 1 // 长宽高小数位
 
 /** 转换成有限小数，空值、空串和非法值返回 undefined */
 function toFiniteDecimal(value: DecimalValue) {

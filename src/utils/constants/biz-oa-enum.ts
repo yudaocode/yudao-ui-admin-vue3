@@ -12,8 +12,7 @@ export const OaOfficialDocHandleStatus = {
   COMPLETED: 3
 } as const
 
-/** OA 云盘根目录编号 */
-export const OA_FILE_PARENT_ID_ROOT = 0
+export const OA_FILE_PARENT_ID_ROOT = 0 // OA 云盘根目录编号
 
 /** OA 云盘节点类型 */
 export const OA_FILE_NODE_TYPE = {

@@ -456,8 +456,7 @@ export const parseMessage = <T>(content: string): T | null => {
 /** 序列化消息 payload 为 content JSON 字符串；与 parseMessage 对称 */
 export const serializeMessage = <T>(payload: T): string => JSON.stringify(payload)
 
-/** `URL.createObjectURL(file)` 生成的 URL 前缀；占位 / revoke / 重传旧值识别共用 */
-export const BLOB_URL_PREFIX = 'blob:'
+export const BLOB_URL_PREFIX = 'blob:' // `URL.createObjectURL(file)` 生成的 URL 前缀；占位 / revoke / 重传旧值识别共用
 
 /**
  * 媒体 payload 里可能包含 blob URL 的字段（图片/文件/视频/语音都对齐这套 url 字段命名）

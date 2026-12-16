@@ -75,7 +75,6 @@ export const DRAMA_CANVAS_ICONS: Record<DramaCanvasKind, string> = {
   group: 'ep:folder'
 }
 
-/** 可从工具条添加的节点：分组由「成组」产生 */
 export const DRAMA_CANVAS_ADD_KINDS: DramaCanvasKind[] = [
   'text',
   'script',
@@ -83,7 +82,7 @@ export const DRAMA_CANVAS_ADD_KINDS: DramaCanvasKind[] = [
   'video',
   'audio',
   'previs'
-]
+] // 可从工具条添加的节点：分组由「成组」产生
 
 export const DRAMA_IMAGE_PURPOSES: { label: string; value: DramaImagePurpose }[] = [
   { label: '角色', value: 'character' },

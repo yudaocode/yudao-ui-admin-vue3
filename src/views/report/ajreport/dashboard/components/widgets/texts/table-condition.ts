@@ -13,7 +13,6 @@ export interface TableConditionRule {
   backgroundColor?: string
 }
 
-/** 编辑列弹窗的「条件」选项；大于、小于等只比较数字，等于、不等于两边都是数字时按数值比较，否则按文本比较 */
 export const AJ_TABLE_CONDITION_OPERATOR_OPTIONS = [
   { label: '大于', value: '>' },
   { label: '大于等于', value: '>=' },
@@ -23,7 +22,7 @@ export const AJ_TABLE_CONDITION_OPERATOR_OPTIONS = [
   { label: '不等于', value: '!=' },
   { label: '包含', value: 'includes' },
   { label: '为空', value: 'empty' }
-]
+] // 编辑列弹窗的「条件」选项；大于、小于等只比较数字，等于、不等于两边都是数字时按数值比较，否则按文本比较
 
 /** 空值：null、undefined、空串或只有空白的字符串 */
 const isEmptyValue = (value: unknown) =>

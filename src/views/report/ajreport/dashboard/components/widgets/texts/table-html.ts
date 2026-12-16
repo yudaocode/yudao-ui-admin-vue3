@@ -11,12 +11,11 @@ import { buildVueDompurifyHTMLDirective } from 'vue-dompurify-html'
 /** 列的显示方式，存在列配置 dynamicAddTable[].displayType；缺字段按纯文本 */
 export const AJ_TABLE_COLUMN_DISPLAY_TYPE = { TEXT: 'text', HTML: 'html', IMAGE: 'image' } as const
 
-/** 编辑列弹窗的「显示方式」选项 */
 export const AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS = [
   { label: '纯文本', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT },
   { label: 'HTML', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.HTML },
   { label: '图片', value: AJ_TABLE_COLUMN_DISPLAY_TYPE.IMAGE }
-]
+] // 编辑列弹窗的「显示方式」选项
 
 /** 是否按 HTML 显示：只认显式配置的 html，缺字段或其他值都按纯文本 */
 export const isHtmlColumn = (column?: { displayType?: string } | null) =>

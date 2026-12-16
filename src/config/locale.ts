@@ -21,8 +21,7 @@ export const localeRegistry = {
 
 export type LocaleCode = keyof typeof localeRegistry
 
-// 默认语言，也是 i18n 缺失文案时的回退语言
-export const DEFAULT_LOCALE: LocaleCode = 'zh-CN'
+export const DEFAULT_LOCALE: LocaleCode = 'zh-CN' // 默认语言，也是 i18n 缺失文案时的回退语言
 
 // 只认注册表自身登记的语言：`in` 会沿原型链把 'toString'、'constructor' 等判为合法；
 // 非字符串（null、数字、对象等）与原型链上的键一律返回 false

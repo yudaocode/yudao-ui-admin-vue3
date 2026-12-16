@@ -2,19 +2,16 @@
 
 /** 数据解析脚本的最大字节数（UTF-8） */
 export const SCRIPT_CONTENT_MAX_BYTES = 32 * 1024
-/** 透传载荷的最大字节数 */
-export const RAW_PAYLOAD_MAX_BYTES = 4096
-/** Modbus 透传 PDU 的最小、最大字节数 */
-export const MODBUS_PDU_MIN_BYTES = 5
+export const RAW_PAYLOAD_MAX_BYTES = 4096 // 透传载荷的最大字节数
+export const MODBUS_PDU_MIN_BYTES = 5 // Modbus 透传 PDU 的最小、最大字节数
 export const MODBUS_PDU_MAX_BYTES = 253
 
-/** Modbus 写操作的功能码 */
 export const MODBUS_WRITE_FUNCTION_CODES: Record<number, string> = {
   0x05: '写单个线圈',
   0x06: '写单个寄存器',
   0x0f: '写多个线圈',
   0x10: '写多个寄存器'
-}
+} // Modbus 写操作的功能码
 
 /** 解析 HEX 字符串（允许空格、换行），格式不正确时返回 undefined */
 export const parseHex = (hex: string): number[] | undefined => {

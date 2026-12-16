@@ -28,8 +28,7 @@ export const getFileNameFromUrl = (url: null | string | undefined): string => {
   }
 }
 
-/** 默认图片类型（扩展名） */
-export const defaultImageAccepts = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']
+export const defaultImageAccepts = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'] // 默认图片类型（扩展名）
 
 /** 图片类 MIME 子类型到扩展名的别名；未列出的子类型按字面量与扩展名比较 */
 const IMAGE_MIME_SUBTYPE_ALIASES: Record<string, string[]> = {

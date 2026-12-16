@@ -8,8 +8,7 @@
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { validateWorkflowExtraNode } from './node'
 
-/** 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE */
-export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output'
+export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output' // 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE
 
 /** 开始节点的参数（data.config.parameters），运行时作为调用参数填写 */
 export interface WorkflowStartParameter {
@@ -34,11 +33,9 @@ export interface WorkflowGraphNode {
   height?: number // 循环容器的高，只影响展示
 }
 
-/** 循环容器的默认尺寸 */
-export const WORKFLOW_LOOP_DEFAULT_SIZE = { width: 560, height: 260 }
+export const WORKFLOW_LOOP_DEFAULT_SIZE = { width: 560, height: 260 } // 循环容器的默认尺寸
 
-/** 循环容器的内边距：头部高度、体内新节点的起始位置 */
-export const WORKFLOW_LOOP_BODY_OFFSET = { x: 30, y: 90 }
+export const WORKFLOW_LOOP_BODY_OFFSET = { x: 30, y: 90 } // 循环容器的内边距：头部高度、体内新节点的起始位置
 
 /** 节点排序：Vue Flow 要求父节点在子节点之前，循环体内的节点排到最后，其余保持原顺序 */
 export const sortParentNodesFirst = <T extends { parentNode?: string }>(nodes: T[]): T[] => [
@@ -191,8 +188,7 @@ export function nextTemplateNodeId(ids: string[]): string {
   return `template_${max + 1}`
 }
 
-/** 开始节点的参数名：字母、数字、下划线、中划线（引用表达式的字段规则） */
-export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/
+export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/ // 开始节点的参数名：字母、数字、下划线、中划线（引用表达式的字段规则）
 
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */
 export function validateWorkflowGraph(graph: WorkflowGraph): string | undefined {

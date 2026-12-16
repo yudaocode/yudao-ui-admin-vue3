@@ -14,8 +14,7 @@ addCollection(faSolidIcons)
 // 在首次渲染前同步注册；在线模式下为空，图标仍按需请求 Iconify API
 collections.forEach((collection) => addCollection(collection))
 
-// 是否为离线图标模式
-export const isOfflineIcon = offline
+export const isOfflineIcon = offline // 是否为离线图标模式
 
 // 图标数据是否已注册（含别名）；离线模式下未注册的图标不能交给 IconifyIcon，否则会请求 Iconify API
 export const isIconAvailable = (name?: string) => !!name && iconLoaded(name)

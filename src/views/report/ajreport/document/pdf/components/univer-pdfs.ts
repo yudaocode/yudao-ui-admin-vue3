@@ -19,13 +19,10 @@ import {
   type UniverIoCapabilities
 } from '../../excel/components/univer-runtime'
 
-/** PDF 的文件类型 */
-export const PDF_MIME_TYPE = 'application/pdf'
+export const PDF_MIME_TYPE = 'application/pdf' // PDF 的文件类型
 
-/** 查看器入口名 */
-export const UNIVER_PDF_ENTRY = 'pdf' as const
-/** 设计器工作台入口名 */
-export const UNIVER_PDF_WORKBENCH_ENTRY = 'pdf-workbench' as const
+export const UNIVER_PDF_ENTRY = 'pdf' as const // 查看器入口名
+export const UNIVER_PDF_WORKBENCH_ENTRY = 'pdf-workbench' as const // 设计器工作台入口名
 
 /** PDF 快照（yudao-univer 的 IPdfUnitData），宿主只读写 metadata，其余原样保存 */
 export type AjPdfSnapshot = Record<string, any>
@@ -49,12 +46,9 @@ export interface AjPdfMountOptions {
   snapshot?: AjPdfSnapshot
   datasets?: AjPdfHostDataset[] // 左栏字段树的数据集
   locale?: 'zh-CN' | 'en-US'
-  /** 只在调用 handle.save() 时回调（入口没有保存快捷键）；宿主保存走自己的工具栏，不调用 handle.save() */
-  onSave?: (snapshot: AjPdfSnapshot) => Promise<void> | void
-  /** 组件自带的、不在 AJ 合同里的能力被拦截时回调（显示原因） */
-  onBlocked?: (blocked: { commandId: string; reason: string }) => void
-  /** 需要告知用户的结果（如浏览器解析去掉了脚本、页数变化） */
-  onNotice?: (text: string) => void
+  onSave?: (snapshot: AjPdfSnapshot) => Promise<void> | void // 只在调用 handle.save() 时回调（入口没有保存快捷键）；宿主保存走自己的工具栏，不调用 handle.save()
+  onBlocked?: (blocked: { commandId: string; reason: string }) => void // 组件自带的、不在 AJ 合同里的能力被拦截时回调（显示原因）
+  onNotice?: (text: string) => void // 需要告知用户的结果（如浏览器解析去掉了脚本、页数变化）
   // ---- 以下为宿主传入的 AJ 合同选项，取值见 buildAjPdfHostOptions ----
   features?: {
     datasetBinding?: boolean
@@ -99,8 +93,7 @@ export interface AjPdfHandle {
    * 设计器不用它，浏览器导入改走 runtime.io.decodePdf + buildImportedSnapshot
    */
   importFile: (file: File, options?: { target?: AjPdfIoTarget }) => Promise<AjPdfSnapshot>
-  /** 更新左栏字段树：入口只改 metadata.datasets，不进撤销栈（pdfs.mutation.update-unit-props） */
-  setDatasets: (datasets: AjPdfHostDataset[]) => void | Promise<void>
+  setDatasets: (datasets: AjPdfHostDataset[]) => void | Promise<void> // 更新左栏字段树：入口只改 metadata.datasets，不进撤销栈（pdfs.mutation.update-unit-props）
   save: () => Promise<void>
   dispose: () => void
 }
@@ -187,8 +180,7 @@ export interface UniverPdfRuntime {
         render?: AjPdfRenderOptions // 浏览器渲染选项：宿主字体、表格分页
       }
     ) => Promise<Uint8Array>
-    /** 表格单页可容纳的行数：严格浏览器生成（表格分页）的能力 */
-    calculateTableRowCapacity?: (...args: unknown[]) => unknown
+    calculateTableRowCapacity?: (...args: unknown[]) => unknown // 表格单页可容纳的行数：严格浏览器生成（表格分页）的能力
     /**
      * 独立开放许可字库包 @yudaocode/univer-pdf-fonts 的字体条目：纯函数，只生成地址与完整性摘要，
      * 生成 PDF 时才由资源包下载；默认只要常规体
@@ -378,7 +370,6 @@ export const createAjPdfValidator =
 /** 浏览器生成范围的校验：浏览器导出（io.encodePdf）、浏览器预览、inspect().browserProblems */
 export const ajPdfBrowserValidator = createAjPdfValidator(AJ_PDF_SCOPE, '浏览器生成范围')
 
-/** 工作台里不开放的组件能力：命令编号 → 原因（blockedCommands） */
 export const AJ_PDF_BLOCKED_COMMANDS: Record<string, string> = {
   'pdfs-ui.operation.upload-base-pdf':
     '组件自带的导入不能选择处理方式；请用顶部「导入PDF」（按次选择服务端或浏览器）',
@@ -395,7 +386,7 @@ export const AJ_PDF_BLOCKED_COMMANDS: Record<string, string> = {
   'pdfs.command.replace-native-text': '底图原生文字编辑不在 AJ PDF 合同里，服务端导出不处理',
   'pdfs.command.set-page-crop-box': '页面裁剪不在 AJ PDF 合同里，服务端导出不处理',
   'pdfs.command.rotate-page': '页面旋转不在 AJ PDF 合同里，服务端导出不处理'
-}
+} // 工作台里不开放的组件能力：命令编号 → 原因（blockedCommands）
 
 const isAllowedElement = (scope: AjPdfScope, type: string, shapeType?: string) =>
   scope.elementTypes.includes(type) &&
@@ -511,11 +502,10 @@ export const buildAjPdfHostOptions = (
  */
 export const AJ_PDF_DECODE_OPTIONS = { rejectRotatedOrCroppedPages: true, flattenAcroForm: true }
 
-/** 浏览器生成 PDF 的选项（io.encodePdf 的第二个参数）：限定在浏览器生成范围 */
 export const AJ_PDF_ENCODE_OPTIONS = {
   validator: ajPdfBrowserValidator,
   stripSampleDataWhenNoData: true
-}
+} // 浏览器生成 PDF 的选项（io.encodePdf 的第二个参数）：限定在浏览器生成范围
 
 // ========== 浏览器生成 PDF ==========
 
@@ -678,8 +668,7 @@ export const parsePdfSnapshot = (content?: string | null): AjPdfSnapshot | null 
   return snapshot
 }
 
-/** 报表内容（content 列 mediumtext）的上限：JSON 的 UTF-8 字节数 */
-export const AJ_PDF_CONTENT_MAX_BYTES = 16777215
+export const AJ_PDF_CONTENT_MAX_BYTES = 16777215 // 报表内容（content 列 mediumtext）的上限：JSON 的 UTF-8 字节数
 
 /** 快照的 JSON 超过 content 列上限时报错（浏览器导入替换当前内容前检查；服务端导入由后端校验） */
 export const assertContentSize = (snapshot: AjPdfSnapshot) => {

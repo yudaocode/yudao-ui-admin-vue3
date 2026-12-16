@@ -11,17 +11,11 @@ export const AJ_DATA_SET_PERMISSION = {
 /** 数据集类型取值；下拉、展示用字典 DICT_TYPE.REPORT_AJ_DATA_SET_TYPE */
 export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' }
 
-/**
- * 经 HTTP 请求执行的数据源类型；
- * 数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库（JDBC）
- */
-export const AJ_HTTP_DATA_SOURCE_TYPES = ['http', 'elasticsearch_sql']
+export const AJ_HTTP_DATA_SOURCE_TYPES = ['http', 'elasticsearch_sql'] // 经 HTTP 请求执行的数据源类型； 数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库（JDBC）
 
-/** MongoDB 数据源类型：数据集的查询是 JSON 查询配置，见后端 AjMongoExecutor */
-export const AJ_MONGODB_DATA_SOURCE_TYPES = ['mongodb']
+export const AJ_MONGODB_DATA_SOURCE_TYPES = ['mongodb'] // MongoDB 数据源类型：数据集的查询是 JSON 查询配置，见后端 AjMongoExecutor
 
-/** Redis 数据源类型：数据集的查询是 JSON 查询配置，见后端 AjRedisExecutor */
-export const AJ_REDIS_DATA_SOURCE_TYPES = ['redis']
+export const AJ_REDIS_DATA_SOURCE_TYPES = ['redis'] // Redis 数据源类型：数据集的查询是 JSON 查询配置，见后端 AjRedisExecutor
 
 /** 数据源的执行方式：数据集表单按它切换查询写法、参数说明和补全 */
 export const AJ_DATA_SOURCE_FAMILY = {
@@ -47,29 +41,21 @@ export const AJ_TRANSFORM_TYPE = { JS: 'js', GROOVY: 'javaBean', DICT: 'dict' }
 /** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
 export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' }
 
-/** 属于脚本的转换类型 */
-export const AJ_SCRIPT_TRANSFORM_TYPES = [AJ_TRANSFORM_TYPE.JS, AJ_TRANSFORM_TYPE.GROOVY]
+export const AJ_SCRIPT_TRANSFORM_TYPES = [AJ_TRANSFORM_TYPE.JS, AJ_TRANSFORM_TYPE.GROOVY] // 属于脚本的转换类型
 
-/** 数据集结果缓存时长上限（秒）；实际还受 yudao.report.ajreport.cache.max-ttl-seconds 限制 */
-export const AJ_DATA_SET_CACHE_TIME_MAX = 86400
+export const AJ_DATA_SET_CACHE_TIME_MAX = 86400 // 数据集结果缓存时长上限（秒）；实际还受 yudao.report.ajreport.cache.max-ttl-seconds 限制
 
-/** 分页参数名：数据集里带这两个参数时名称不可改 */
-export const AJ_PAGE_PARAM_NAMES = ['pageNo', 'pageSize']
+export const AJ_PAGE_PARAM_NAMES = ['pageNo', 'pageSize'] // 分页参数名：数据集里带这两个参数时名称不可改
 
-/** 查询内容长度上限（query 是 text 列；HTTP 类型的请求配置也存在 query） */
-export const AJ_QUERY_MAX_LENGTH = 21845
+export const AJ_QUERY_MAX_LENGTH = 21845 // 查询内容长度上限（query 是 text 列；HTTP 类型的请求配置也存在 query）
 
-/** 结果样例长度上限（sample_result 是 mediumtext 列） */
-export const AJ_SAMPLE_RESULT_MAX_LENGTH = 262144
+export const AJ_SAMPLE_RESULT_MAX_LENGTH = 262144 // 结果样例长度上限（sample_result 是 mediumtext 列）
 
-/** 参数校验规则长度上限 */
-export const AJ_VALIDATION_SCRIPT_MAX_LENGTH = 2048
+export const AJ_VALIDATION_SCRIPT_MAX_LENGTH = 2048 // 参数校验规则长度上限
 
-/** 数据转换内容长度上限 */
-export const AJ_TRANSFORM_SCRIPT_MAX_LENGTH = 10800
+export const AJ_TRANSFORM_SCRIPT_MAX_LENGTH = 10800 // 数据转换内容长度上限
 
-/** 编码类字段允许的字符：英文字母、数字、下划线（同源 validateEngOrNum） */
-export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/
+export const AJ_CODE_PATTERN = /^[_a-zA-Z0-9]+$/ // 编码类字段允许的字符：英文字母、数字、下划线（同源 validateEngOrNum）
 
 /** 报表类型取值；下拉、展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
 export const AJ_REPORT_TYPE = {
@@ -80,12 +66,11 @@ export const AJ_REPORT_TYPE = {
   PRINT: 'print'
 } as const
 
-/** 数据报表（文档域）可新建的类型：Excel、Word、PDF */
 export const AJ_DOCUMENT_TYPES: string[] = [
   AJ_REPORT_TYPE.EXCEL,
   AJ_REPORT_TYPE.WORD,
   AJ_REPORT_TYPE.PDF
-]
+] // 数据报表（文档域）可新建的类型：Excel、Word、PDF
 
 /** 可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
@@ -123,8 +108,7 @@ export const AJ_EXCEL_PARAM_TYPE = {
   SELECT: 'select'
 } as const
 
-/** 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回 */
-export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'
+export const AJ_SHARE_LINK_INVALID_CODE = '1003002191' // 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回
 
 /** 权限码 */
 export const AJ_PERMISSION = {

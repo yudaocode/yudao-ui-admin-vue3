@@ -124,8 +124,7 @@ export function buildSankeyData(rows: SankeyRow[] | null | undefined) {
   return { nodes: nodeNames.map((name) => ({ name })), links, dropped }
 }
 
-/** 矩形树图路径的默认分隔符 */
-export const TREEMAP_PATH_SEPARATOR = '/'
+export const TREEMAP_PATH_SEPARATOR = '/' // 矩形树图路径的默认分隔符
 
 /**
  * 矩形树图的层级数据

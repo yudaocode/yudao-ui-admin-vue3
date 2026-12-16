@@ -127,11 +127,10 @@ export async function loadMap(name: string): Promise<string> {
 const SOUTH_SEA_LINE_ADCODE = '990000'
 /** 整体位于这条纬线以南的岛礁多边形归入小图：海南岛本岛最南约北纬 18.16°，留在主图 */
 const SOUTH_SEA_MAX_LAT = 18.1
-/** 小图的显示范围（经纬度）：含全部断续线和南海诸岛 */
 export const SOUTH_SEA_BOUNDING_COORDS: [number, number][] = [
   [106.5, 25],
   [123.5, 2.5]
-]
+] // 小图的显示范围（经纬度）：含全部断续线和南海诸岛
 
 /** 一组坐标（任意嵌套）的最大纬度 */
 const maxLatOf = (coords: any): number =>

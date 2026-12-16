@@ -200,10 +200,8 @@ export interface DesignSelection {
 }
 
 export interface DesignerCallbacks {
-  /** 选区变化：null 表示没有选中元素（显示纸张属性） */
-  onSelect: (selection: DesignSelection | null) => void
-  /** 画布内容变化（拖拽、改属性、撤销等） */
-  onChange: () => void
+  onSelect: (selection: DesignSelection | null) => void // 选区变化：null 表示没有选中元素（显示纸张属性）
+  onChange: () => void // 画布内容变化（拖拽、改属性、撤销等）
 }
 
 const PX_TO_PT = 0.75

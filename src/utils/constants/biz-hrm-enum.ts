@@ -54,7 +54,6 @@ export const HrmEmployeeStatus = {
   OUTSOURCE: 8 // 外包
 } as const
 
-/** 非正式员工支持的员工状态 */
 export const HRM_EMPLOYEE_NON_FORMAL_STATUSES = [
   HrmEmployeeStatus.INTERN,
   HrmEmployeeStatus.PART_TIME,
@@ -62,7 +61,7 @@ export const HRM_EMPLOYEE_NON_FORMAL_STATUSES = [
   HrmEmployeeStatus.CONSULTANT,
   HrmEmployeeStatus.REHIRE,
   HrmEmployeeStatus.OUTSOURCE
-] as const
+] as const // 非正式员工支持的员工状态
 
 /** 员工聘用形式枚举 */
 export const HrmEmployeeType = {
@@ -119,12 +118,11 @@ export const HrmEmployeeQuitType = {
   RETIREMENT: 3 // 退休
 } as const
 
-/** 员工离职类型选项 */
 export const HrmEmployeeQuitTypeOptions = [
   { label: '主动离职', value: HrmEmployeeQuitType.VOLUNTARY },
   { label: '被动离职', value: HrmEmployeeQuitType.INVOLUNTARY },
   { label: '退休', value: HrmEmployeeQuitType.RETIREMENT }
-] as const
+] as const // 员工离职类型选项
 
 /** 员工离职原因枚举 */
 export const HrmEmployeeQuitReason = {
@@ -146,7 +144,6 @@ export const HrmEmployeeQuitReason = {
   OTHER_INVOLUNTARY_REASON: 16 // 其他原因
 } as const
 
-/** 员工离职原因选项 */
 export const HrmEmployeeQuitReasonOptions = [
   {
     label: '家庭原因',
@@ -228,7 +225,7 @@ export const HrmEmployeeQuitReasonOptions = [
     value: HrmEmployeeQuitReason.OTHER_INVOLUNTARY_REASON,
     quitType: HrmEmployeeQuitType.INVOLUNTARY
   }
-] as const
+] as const // 员工离职原因选项
 
 /** 工资表状态 */
 export const HrmSalaryMonthStatus = {
@@ -313,14 +310,13 @@ export const HrmEmployeeIdType = {
   OTHER: 5 // 其他
 } as const
 
-/** 员工证件类型选项 */
 export const HrmEmployeeIdTypeOptions = [
   { label: '身份证', value: HrmEmployeeIdType.ID_CARD },
   { label: '港澳通行证', value: HrmEmployeeIdType.HONG_KONG_MACAO_PASS },
   { label: '台湾通行证', value: HrmEmployeeIdType.TAIWAN_PASS },
   { label: '护照', value: HrmEmployeeIdType.PASSPORT },
   { label: '其他', value: HrmEmployeeIdType.OTHER }
-] as const
+] as const // 员工证件类型选项
 
 /** 员工教育经历教学方式枚举 */
 export const HrmEmployeeTeachingMethod = {
@@ -331,14 +327,13 @@ export const HrmEmployeeTeachingMethod = {
   OTHER: 5 // 其他
 } as const
 
-/** 员工教育经历教学方式选项 */
 export const HrmEmployeeTeachingMethodOptions = [
   { label: '全日制', value: HrmEmployeeTeachingMethod.FULL_TIME },
   { label: '成人教育', value: HrmEmployeeTeachingMethod.ADULT_EDUCATION },
   { label: '远程教育', value: HrmEmployeeTeachingMethod.DISTANCE_EDUCATION },
   { label: '自学考试', value: HrmEmployeeTeachingMethod.SELF_STUDY_EXAMINATION },
   { label: '其他', value: HrmEmployeeTeachingMethod.OTHER }
-] as const
+] as const // 员工教育经历教学方式选项
 
 /** 员工合同类型枚举 */
 export const HrmEmployeeContractType = {
@@ -353,7 +348,6 @@ export const HrmEmployeeContractType = {
   OTHER: 9 // 其他
 } as const
 
-/** 员工合同类型选项 */
 export const HrmEmployeeContractTypeOptions = [
   { label: '固定期限劳动合同', value: HrmEmployeeContractType.FIXED_TERM_LABOR_CONTRACT },
   { label: '无固定期限劳动合同', value: HrmEmployeeContractType.NON_FIXED_TERM_LABOR_CONTRACT },
@@ -367,7 +361,7 @@ export const HrmEmployeeContractTypeOptions = [
   { label: '劳务派遣合同', value: HrmEmployeeContractType.LABOR_DISPATCH_CONTRACT },
   { label: '借调合同', value: HrmEmployeeContractType.SECONDMENT_CONTRACT },
   { label: '其他', value: HrmEmployeeContractType.OTHER }
-] as const
+] as const // 员工合同类型选项
 
 /** 员工合同状态枚举 */
 export const HrmEmployeeContractStatus = {
@@ -376,12 +370,11 @@ export const HrmEmployeeContractStatus = {
   EXPIRED: 2 // 已到期
 } as const
 
-/** 员工合同状态选项 */
 export const HrmEmployeeContractStatusOptions = [
   { label: '未执行', value: HrmEmployeeContractStatus.NOT_PERFORMED },
   { label: '执行中', value: HrmEmployeeContractStatus.IN_PROGRESS },
   { label: '已到期', value: HrmEmployeeContractStatus.EXPIRED }
-] as const
+] as const // 员工合同状态选项
 
 /** 招聘职位状态枚举 */
 export const HrmRecruitPostStatus = {
@@ -393,11 +386,9 @@ export const HrmRecruitPostStatus = {
 export type HrmRecruitPostStatusValue =
   (typeof HrmRecruitPostStatus)[keyof typeof HrmRecruitPostStatus]
 
-/** 薪资面议值 */
-export const SALARY_NEGOTIABLE_VALUE = -1
+export const SALARY_NEGOTIABLE_VALUE = -1 // 薪资面议值
 
-/** 年龄不限值 */
-export const AGE_UNLIMITED_VALUE = -1
+export const AGE_UNLIMITED_VALUE = -1 // 年龄不限值
 
 /** 绩效考核周期类型 */
 export const HrmPerformanceCycleType = {
@@ -409,7 +400,6 @@ export const HrmPerformanceCycleType = {
   OTHER: 6 // 其他
 } as const
 
-/** 绩效考核周期类型选项 */
 export const HrmPerformanceCycleTypeOptions = [
   { label: '月度', value: HrmPerformanceCycleType.MONTH },
   { label: '季度', value: HrmPerformanceCycleType.QUARTER },
@@ -417,7 +407,7 @@ export const HrmPerformanceCycleTypeOptions = [
   { label: '下半年', value: HrmPerformanceCycleType.SECOND_HALF_YEAR },
   { label: '全年', value: HrmPerformanceCycleType.YEAR },
   { label: '其他', value: HrmPerformanceCycleType.OTHER }
-] as const
+] as const // 绩效考核周期类型选项
 
 /** 绩效指标制定类型 */
 export const HrmPerformanceQuotaSettingType = {
@@ -487,7 +477,6 @@ export const HrmSalaryTaxCycleType = {
   JANUARY_TO_DECEMBER: 2 // 本年 1 月至 12 月
 } as const
 
-/** 薪资计税周期类型选项 */
 export const HrmSalaryTaxCycleTypeOptions = [
   {
     label: '上年 12 月至今年 11 月（对应的工资发放方式为次月发上月工资）',
@@ -497,7 +486,7 @@ export const HrmSalaryTaxCycleTypeOptions = [
     label: '今年 1 月至 12 月（对应的工资发放方式为当月发当月工资）',
     value: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER
   }
-] as const
+] as const // 薪资计税周期类型选项
 
 /** 薪资对应社保月份类型枚举 */
 export const HrmSalarySocialSecurityMonthType = {
@@ -506,12 +495,11 @@ export const HrmSalarySocialSecurityMonthType = {
   NEXT_MONTH: 2 // 次月
 } as const
 
-/** 薪资对应社保月份类型选项 */
 export const HrmSalarySocialSecurityMonthTypeOptions = [
   { label: '上月', value: HrmSalarySocialSecurityMonthType.PREVIOUS_MONTH },
   { label: '当月', value: HrmSalarySocialSecurityMonthType.CURRENT_MONTH },
   { label: '次月', value: HrmSalarySocialSecurityMonthType.NEXT_MONTH }
-] as const
+] as const // 薪资对应社保月份类型选项
 
 /** 招聘候选人学历枚举（对齐 hrm_recruit_candidate_education 字典） */
 export const HrmRecruitCandidateEducation = {
@@ -560,14 +548,12 @@ export const HrmTeamHomeCompanyAgeRangeType = {
   YEARS_10_AND_ABOVE: 7 // 10 年以上
 } as const
 
-/** 新建员工支持的入职状态 */
 export const HRM_EMPLOYEE_CREATE_ENTRY_STATUSES = [
   HrmEmployeeEntryStatus.ACTIVE,
   HrmEmployeeEntryStatus.PENDING_ENTRY
-] as const
+] as const // 新建员工支持的入职状态
 
-/** 无试用期的月数 */
-export const HRM_EMPLOYEE_NO_PROBATION_MONTHS = 0
+export const HRM_EMPLOYEE_NO_PROBATION_MONTHS = 0 // 无试用期的月数
 
 /** 员工最高学历枚举（对齐 hrm_employee_education 字典） */
 export const HrmEmployeeEducation = {
@@ -585,7 +571,6 @@ export const HrmEmployeeEducation = {
   OTHER: 12 // 其他
 } as const
 
-/** 候选人学历转员工最高学历，避免两套字典同值不同义 */
 export const HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP: Readonly<Record<number, number>> = {
   [HrmRecruitCandidateEducation.PRIMARY_SCHOOL]: HrmEmployeeEducation.PRIMARY_SCHOOL,
   [HrmRecruitCandidateEducation.JUNIOR_HIGH_SCHOOL]: HrmEmployeeEducation.JUNIOR_HIGH_SCHOOL,
@@ -594,9 +579,8 @@ export const HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP: Readonly<Record<numbe
   [HrmRecruitCandidateEducation.BACHELOR]: HrmEmployeeEducation.BACHELOR,
   [HrmRecruitCandidateEducation.MASTER]: HrmEmployeeEducation.MASTER,
   [HrmRecruitCandidateEducation.DOCTOR]: HrmEmployeeEducation.DOCTOR
-}
+} // 候选人学历转员工最高学历，避免两套字典同值不同义
 
-/** 员工异动类型选项 */
 export const HrmEmployeeChangeTypeOptions = [
   { label: '办理转正', value: HrmEmployeeChangeType.REGULAR },
   { label: '调整部门/岗位', value: HrmEmployeeChangeType.TRANSFER },
@@ -604,7 +588,7 @@ export const HrmEmployeeChangeTypeOptions = [
   { label: '降级', value: HrmEmployeeChangeType.DEMOTION },
   { label: '转为全职', value: HrmEmployeeChangeType.FULL_TIME },
   { label: '再入职', value: HrmEmployeeChangeType.REHIRE }
-] as const
+] as const // 员工异动类型选项
 
 /** 员工异动原因枚举 */
 export const HrmEmployeeChangeReason = {
@@ -617,7 +601,6 @@ export const HrmEmployeeChangeReason = {
   UNSUITABLE_POSITION: 7 // 不适应当前岗位
 } as const
 
-/** 员工异动原因选项 */
 export const HrmEmployeeChangeReasonOptions = [
   { label: '组织架构调整', value: HrmEmployeeChangeReason.ORGANIZATION_ADJUSTMENT },
   { label: '个人申请', value: HrmEmployeeChangeReason.PERSONAL_APPLICATION },
@@ -626,7 +609,7 @@ export const HrmEmployeeChangeReasonOptions = [
   { label: '绩效不达标', value: HrmEmployeeChangeReason.UNDERPERFORMANCE },
   { label: '个人身体原因', value: HrmEmployeeChangeReason.HEALTH_REASON },
   { label: '不适应当前岗位', value: HrmEmployeeChangeReason.UNSUITABLE_POSITION }
-] as const
+] as const // 员工异动原因选项
 
 /** 工资表员工异动分类 */
 export const HrmSalaryEmployeeChangeType = {
@@ -683,7 +666,6 @@ export const HrmSalarySlipSort = {
   REAL_PAY_DESC: 4 // 按实发工资降序
 } as const
 
-/** 工资条排序选项及其接口参数 */
 export const HRM_SALARY_SLIP_SORT_OPTIONS = [
   {
     label: '按最近发放',
@@ -709,7 +691,7 @@ export const HRM_SALARY_SLIP_SORT_OPTIONS = [
     orderType: HrmSalarySlipOrderType.REAL_PAY_SALARY,
     order: HrmSalarySlipOrder.DESC
   }
-] as const
+] as const // 工资条排序选项及其接口参数
 
 /** 预置薪资项编码 */
 export const HrmSalaryOptionCode = {
@@ -756,7 +738,6 @@ export const HrmSalaryOptionType = {
   CALCULATED: 2 // 计算项
 } as const
 
-/** 工资表系统计算项编码 */
 export const HRM_SALARY_COMPUTED_OPTION_CODES = new Set<number>([
   HrmSalaryOptionCode.EXPECTED_PAY,
   HrmSalaryOptionCode.TAXABLE,
@@ -768,7 +749,7 @@ export const HRM_SALARY_COMPUTED_OPTION_CODES = new Set<number>([
   HrmSalaryOptionCode.CURRENT_CUMULATIVE_ADDITIONAL_DEDUCTION,
   HrmSalaryOptionCode.CURRENT_CUMULATIVE_TAXABLE,
   HrmSalaryOptionCode.CURRENT_CUMULATIVE_TAX
-])
+]) // 工资表系统计算项编码
 
 /** 工资条模板明细类型 */
 export const HrmSalarySlipTemplateOptionType = {
@@ -804,12 +785,10 @@ export const HrmAttendanceMisscardDeductMethod = {
   BY_COUNT: 1 // 按缺卡次数扣款
 } as const
 
-/** 考勤地点有效打卡半径 */
 export const HRM_ATTENDANCE_POINT_RADIUS_OPTIONS = [
   100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000
-] as const
+] as const // 考勤地点有效打卡半径
 
-/** 星期选项 */
 export const HRM_WEEK_OPTIONS = [
   { label: '周一', value: 1 },
   { label: '周二', value: 2 },
@@ -818,13 +797,12 @@ export const HRM_WEEK_OPTIONS = [
   { label: '周五', value: 5 },
   { label: '周六', value: 6 },
   { label: '周日', value: 7 }
-] as const
+] as const // 星期选项
 
-/** 员工合同期限选项 */
 export const HrmEmployeeContractTermOptions = Array.from({ length: 10 }, (_, index) => ({
   label: `${index + 1} 年`,
   value: index + 1
-}))
+})) // 员工合同期限选项
 
 /** 员工材料附件类型枚举 */
 export const HrmEmployeeFileType = {
@@ -849,7 +827,6 @@ export const HrmEmployeeFileType = {
   LEAVE_OTHER: 33 // 其他
 } as const
 
-/** 员工材料附件分组 */
 export const HrmEmployeeFileGroups = [
   {
     label: '员工基本资料',
@@ -885,7 +862,7 @@ export const HrmEmployeeFileGroups = [
       { label: '其他', value: HrmEmployeeFileType.LEAVE_OTHER }
     ]
   }
-] as const
+] as const // 员工材料附件分组
 
 /** 招聘工作性质枚举（对齐 hrm_recruit_job_nature 字典） */
 export const HrmRecruitJobNature = {
@@ -926,8 +903,7 @@ export const HrmRecruitEmergencyLevel = {
   NORMAL: 2 // 一般
 } as const
 
-/** 薪资面议单位值 */
-export const SALARY_NEGOTIABLE_UNIT_VALUE = -1
+export const SALARY_NEGOTIABLE_UNIT_VALUE = -1 // 薪资面议单位值
 
 /** 绩效考核范围类型 */
 export const HrmPerformancePlanScopeType = {
@@ -935,21 +911,18 @@ export const HrmPerformancePlanScopeType = {
   EMPLOYMENT: 2 // 聘用形式
 } as const
 
-/** 绩效流程处理人类型选项 */
 export const HrmPerformanceHandlerTypeOptions = [
   { label: '上级', value: HrmPerformanceRaterType.SUPERIOR },
   { label: '部门负责人', value: HrmPerformanceRaterType.DEPT_LEADER },
   { label: '指定员工', value: HrmPerformanceRaterType.SPECIFIED }
-] as const
+] as const // 绩效流程处理人类型选项
 
-/** 绩效评分人类型选项 */
 export const HrmPerformanceRaterTypeOptions = [
   ...HrmPerformanceHandlerTypeOptions,
   { label: '被考核人', value: HrmPerformanceRaterType.SELF }
-] as const
+] as const // 绩效评分人类型选项
 
-/** 绩效评分人最大层级 */
-export const HRM_PERFORMANCE_RATER_MAX_LEVEL = 10
+export const HRM_PERFORMANCE_RATER_MAX_LEVEL = 10 // 绩效评分人最大层级
 
 /** 绩效评分方式 */
 export const HrmPerformanceReviewScoringType = {

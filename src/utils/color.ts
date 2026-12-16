@@ -74,7 +74,6 @@ const addLight = (color: string, amount: number) => {
   return c.toString(16).length > 1 ? c.toString(16) : `0${c.toString(16)}`
 }
 
-// 预设颜色
 export const PREDEFINE_COLORS = [
   '#ff4500',
   '#ff8c00',
@@ -93,7 +92,7 @@ export const PREDEFINE_COLORS = [
   '#00babd',
   '#1f73c3',
   '#711f57'
-]
+] // 预设颜色
 
 /**
  * Mixes two colors.

@@ -62,7 +62,6 @@ export interface PageConfig {
 
 export type PageComponent = Pick<DiyComponent<any>, 'id' | 'property'> // 页面组件，只保留组件 ID，组件属性
 
-/** 页面组件库 */
 export const PAGE_LIBS = [
   {
     name: '基础组件',
@@ -107,4 +106,4 @@ export const PAGE_LIBS = [
       'PromotionArticle'
     ]
   }
-] as DiyComponentLibrary[]
+] as DiyComponentLibrary[] // 页面组件库

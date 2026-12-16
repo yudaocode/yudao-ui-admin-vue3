@@ -23,11 +23,10 @@ export const AJ_MONGODB_QUERY_EXAMPLE = `{
   "sort": { "createTime": -1 },
   "limit": 100
 }`
-/** Redis 数据集的查询配置示例：dataType 为 string、list、hash、set、zset，按单个 key 只读 */
 export const AJ_REDIS_QUERY_EXAMPLE = `{
   "dataType": "hash",
   "key": "report:sales:\${month}"
-}`
+}` // Redis 数据集的查询配置示例：dataType 为 string、list、hash、set、zset，按单个 key 只读
 /**
  * AjMonacoEditor 的模式（Monaco 语言 id）：JSON 按 JSON.parse 校验，用于测试预览的结果；
  * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
@@ -39,11 +38,10 @@ export const AJ_EDITOR_MODE = {
   JAVA: 'java',
   TEXT: 'plaintext'
 } as const
-/** 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑，同源） */
 export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<string, { mode: string; title: string }> = {
   [AJ_TRANSFORM_TYPE.JS]: { mode: AJ_EDITOR_MODE.JAVASCRIPT, title: 'JS 脚本' },
   [AJ_TRANSFORM_TYPE.GROOVY]: { mode: AJ_EDITOR_MODE.JAVA, title: 'Java 脚本' }
-}
+} // 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑，同源）
 
 /**
  * 参数数据类型（源字典 RULE_PARAM_TYPE，源里只有 int；页面允许手工输入其他类型）
@@ -87,13 +85,12 @@ export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
   }
 ]
 
-/** HTTP 数据集的请求方法（同源下拉提供 GET、POST、PUT、DELETE；后端按 HttpMethod 接受其他方法，例如导入的定义） */
 export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'GET', value: 'GET' },
   { label: 'POST', value: 'POST' },
   { label: 'PUT', value: 'PUT' },
   { label: 'DELETE', value: 'DELETE' }
-]
+] // HTTP 数据集的请求方法（同源下拉提供 GET、POST、PUT、DELETE；后端按 HttpMethod 接受其他方法，例如导入的定义）
 
 /**
  * 大屏查看器的适配方式（大屏设置「适配方式」fitMode，保存在大屏上，后台预览、匿名分享都按它显示）：
@@ -106,7 +103,6 @@ export const AJ_HTTP_METHOD_OPTIONS = [
  * 查询参数沿用文字，不随保存值改成数字；ajDashboardFit 不并入组件取数参数，业务自己的 fit 等参数照常并入
  */
 export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'
-/** 适配方式的选项（大屏设置、设计器预览下拉共用）；query 是查询参数 ajDashboardFit 的取值 */
 export const AJ_DASHBOARD_FIT_OPTIONS: {
   code: AjDashboardFitMode
   query: string
@@ -123,7 +119,7 @@ export const AJ_DASHBOARD_FIT_OPTIONS: {
     name: '宽度自适应',
     tip: '组件宽度随窗口伸缩，高度和字号不变，高度超出时上下滚动'
   }
-]
+] // 适配方式的选项（大屏设置、设计器预览下拉共用）；query 是查询参数 ajDashboardFit 的取值
 /** 是否合法的适配方式；不合法（含空值、新大屏还没有保存）时调用方按等比居中处理 */
 export const isAjDashboardFitMode = (value: unknown): value is AjDashboardFitMode =>
   AJ_DASHBOARD_FIT_OPTIONS.some((option) => option.code === value)
@@ -134,8 +130,7 @@ export const parseAjDashboardFitQuery = (value: unknown): AjDashboardFitMode | u
 export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
   AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query
 
-/** Excel 查看设置：展示分页的每页行数选项，第一个为默认（上游跟进 AF.23） */
-export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500]
+export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500] // Excel 查看设置：展示分页的每页行数选项，第一个为默认（上游跟进 AF.23）
 
 /** Excel 查看设置：导出、打印的 A4 纸张方向（上游跟进 UP-F03） */
 export const AJ_EXCEL_PAGE_ORIENTATION = {
@@ -155,8 +150,7 @@ export const getShareTokenRefreshDelay = (remainMs: number) => {
   return Math.max(remainMs - lead, Math.floor(remainMs / 2))
 }
 
-/** 续期遇到临时错误时最多重试的次数 */
-export const AJ_SHARE_TOKEN_MAX_RETRY = 3
+export const AJ_SHARE_TOKEN_MAX_RETRY = 3 // 续期遇到临时错误时最多重试的次数
 
 /**
  * 续期遇到临时错误时的重试延迟（毫秒）：令牌到期前重试，间隔取剩余时间的一半、最多 15 秒
@@ -206,15 +200,10 @@ export const getReportPagePath = (reportType: string | undefined, page: 'viewer'
   return `/report/aj/dashboard/${page}`
 }
 
-/** JS 参数校验规则的初始模板（同源） */
-export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//自定义脚本内容\n\t//可返回true/false单纯校验键入的data正确性\n\t//可返回文本，实时替换,比如当前时间等\n\t//return "2099-01-01 00:00:00";\n\treturn true;\n}`
+export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//自定义脚本内容\n\t//可返回true/false单纯校验键入的data正确性\n\t//可返回文本，实时替换,比如当前时间等\n\t//return "2099-01-01 00:00:00";\n\treturn true;\n}` // JS 参数校验规则的初始模板（同源）
 
-/** JS 数据转换脚本的初始模板（同源） */
-export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}`
+export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}` // JS 数据转换脚本的初始模板（同源）
 
-/**
- * Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，数据行为 Fastjson2 的 JSONObject，其余同源
- */
 export const AJ_GROOVY_TRANSFORM_TEMPLATE = `package com;
 
 import com.alibaba.fastjson2.JSONObject;
@@ -229,7 +218,7 @@ public class DemoGroovyHandler implements AjGroovyHandler {
 
         return data;
     }
-}`
+}` // Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，数据行为 Fastjson2 的 JSONObject，其余同源
 
 /** 表格是否开启分页 */
 export const isAjPageEnabled = (value: unknown): boolean =>

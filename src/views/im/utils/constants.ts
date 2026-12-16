@@ -103,8 +103,7 @@ export const ImRtcCallStage = {
 /** ImRtcCallStage 取值类型 */
 export type ImRtcCallStageValue = (typeof ImRtcCallStage)[keyof typeof ImRtcCallStage]
 
-/** @全体成员 的展示名（对齐微信 PC） */
-export const IM_AT_ALL_NICKNAME = '所有人'
+export const IM_AT_ALL_NICKNAME = '所有人' // @全体成员 的展示名（对齐微信 PC）
 
 /** 转发模式：SINGLE 逐条原样转 / MERGE 打包成 MergeMessage */
 export const ImForwardMode = {

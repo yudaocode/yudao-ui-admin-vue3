@@ -1,14 +1,10 @@
 import { useDesign } from '@/hooks/web/useDesign'
 
 export interface UseResizeOptions {
-  // 最小宽度（px）
-  minWidth: () => number
-  // 最小内容高度（px）
-  minHeight: () => number
-  // 宽度变化：拖拽中实时回调
-  onWidthChange: (width: number) => void
-  // 内容高度变化：拖拽中实时回调
-  onHeightChange: (height: number) => void
+  minWidth: () => number // 最小宽度（px）
+  minHeight: () => number // 最小内容高度（px）
+  onWidthChange: (width: number) => void // 宽度变化：拖拽中实时回调
+  onHeightChange: (height: number) => void // 内容高度变化：拖拽中实时回调
 }
 
 // 距离对话框边缘多少像素内可以拖拽调整尺寸

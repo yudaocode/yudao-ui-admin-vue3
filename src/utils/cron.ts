@@ -23,7 +23,6 @@ export interface CronFieldConfig {
   names?: Record<string, number> // 名称映射，如月份名称
 }
 
-/** CRON 字段配置常量 */
 export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
   [CronFieldType.SECOND]: { key: CronFieldType.SECOND, label: '秒', min: 0, max: 59 },
   [CronFieldType.MINUTE]: { key: CronFieldType.MINUTE, label: '分', min: 0, max: 59 },
@@ -65,7 +64,7 @@ export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
     }
   },
   [CronFieldType.YEAR]: { key: CronFieldType.YEAR, label: '年', min: 1970, max: 2099 }
-}
+} // CRON 字段配置常量
 
 /** 解析后的 CRON 字段 */
 export interface ParsedCronField {

@@ -85,12 +85,11 @@ export const getDataTypeTagType = (
   return tagMap[dataType] || 'info'
 }
 
-/** 物模型组标签常量 */
 export const THING_MODEL_GROUP_LABELS = {
   PROPERTY: '设备属性',
   EVENT: '设备事件',
   SERVICE: '设备服务'
-} as const
+} as const // 物模型组标签常量
 
 /** 判断是否为设备触发器类型 */
 export const isDeviceTrigger = (type: number): boolean => {
@@ -208,7 +207,6 @@ export const JSON_PARAMS_INPUT_CONSTANTS = {
   }
 } as const
 
-/** JSON 参数输入组件图标常量 */
 export const JSON_PARAMS_INPUT_ICONS = {
   // 标题图标
   TITLE_ICONS: {
@@ -233,9 +231,8 @@ export const JSON_PARAMS_INPUT_ICONS = {
     ERROR: 'ep:warning',
     SUCCESS: 'ep:circle-check'
   }
-} as const
+} as const // JSON 参数输入组件图标常量
 
-/** JSON 参数输入组件示例值常量 */
 export const JSON_PARAMS_EXAMPLE_VALUES = {
   [IoTDataSpecsDataTypeEnum.INT]: { display: '25', value: 25 },
   [IoTDataSpecsDataTypeEnum.FLOAT]: { display: '25.5', value: 25.5 },
@@ -246,7 +243,7 @@ export const JSON_PARAMS_EXAMPLE_VALUES = {
   [IoTDataSpecsDataTypeEnum.STRUCT]: { display: '{}', value: {} },
   [IoTDataSpecsDataTypeEnum.ARRAY]: { display: '[]', value: [] },
   DEFAULT: { display: '""', value: '' }
-} as const
+} as const // JSON 参数输入组件示例值常量
 
 /** 根据数据类型获取字节序选项 */
 export const getByteOrderOptions = (rawDataType: string) => {

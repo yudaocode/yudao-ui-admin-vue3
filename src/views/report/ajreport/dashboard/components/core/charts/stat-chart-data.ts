@@ -84,8 +84,7 @@ export function buildWaterfallData(
   return bars
 }
 
-/** ECharts 堆叠柱的空位 */
-export const EMPTY_VALUE = '-'
+export const EMPTY_VALUE = '-' // ECharts 堆叠柱的空位
 
 /**
  * 柱子 → 三个堆叠系列：透明垫底 assist、正半段 positive、负半段 negative。

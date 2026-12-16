@@ -41,7 +41,6 @@ export interface BusinessStatusFormItem {
   key?: string // 阶段标识，仅前端展示
 }
 
-/** 默认商机状态 */
 export const DEFAULT_STATUSES = [
   {
     endStatus: 1,
@@ -61,7 +60,7 @@ export const DEFAULT_STATUSES = [
     name: '无效',
     percent: 0
   }
-] satisfies BusinessStatusFormItem[]
+] satisfies BusinessStatusFormItem[] // 默认商机状态
 
 /** 查询商机状态分页 */
 export const getBusinessStatusPage = async (params: PageParam) => {

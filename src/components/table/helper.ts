@@ -1,7 +1,6 @@
 import type { ColumnFixed, TableColumn } from './types'
 
-// 列设置中不参与显隐/排序/固定的特殊列（与上游 constants 一致，仅在 Table 内使用）
-export const DEFAULT_FILTER_COLUMN = ['expand', 'selection']
+export const DEFAULT_FILTER_COLUMN = ['expand', 'selection'] // 列设置中不参与显隐/排序/固定的特殊列（与上游 constants 一致，仅在 Table 内使用）
 
 // 列的稳定标识（列设置偏好与 ElTableColumn 的 VNode key 共用）：
 // 优先显式 columnKey（区分同 field 的列），其次 field，再次 type，最后 label

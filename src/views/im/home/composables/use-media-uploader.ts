@@ -45,10 +45,8 @@ interface MediaTypeContext {
 
 interface MediaTypeHandler {
   kind: string // 中文名，仅日志用（替代之前散落 9 处的 kind 字符串）
-  /** 由 file + url + context 生成 payload；占位时 url 是 blob URL，commit 时是真实 url */
-  build: (file: File, url: string, context: MediaTypeContext) => MediaPayload
-  /** 重传场景：从旧 content 提取 context（让重传不需要重做 probe / 重录语音） */
-  extractResendContext: (oldContent: string) => MediaTypeContext
+  build: (file: File, url: string, context: MediaTypeContext) => MediaPayload // 由 file + url + context 生成 payload；占位时 url 是 blob URL，commit 时是真实 url
+  extractResendContext: (oldContent: string) => MediaTypeContext // 重传场景：从旧 content 提取 context（让重传不需要重做 probe / 重录语音）
 }
 
 /** 媒体类型注册表：image / file / voice / video 各自的 kind + 首发 / 重传共用的 build / extract */

@@ -47,10 +47,8 @@ export interface CreateRequestOptions {
   axiosConfig?: CreateAxiosDefaults
   beforeRequest?: <Data>(config: RequestConfig<Data>) => MaybePromise<RequestConfig<Data>>
   transformResponse?: (response: AxiosResponse) => MaybePromise<unknown>
-  /** 请求前置、发送、响应转换中的错误都会经过这里（包括取消，可用 isCancel 区分），之后原样抛出 */
-  onError?: (error: unknown) => MaybePromise<void>
-  /** 未传 requestKey 时生成取消键；默认不设置，取消键回退为 url。返回空串时只能被 cancelAllRequest 取消 */
-  getRequestKey?: <Data>(config: RequestConfig<Data>) => string
+  onError?: (error: unknown) => MaybePromise<void> // 请求前置、发送、响应转换中的错误都会经过这里（包括取消，可用 isCancel 区分），之后原样抛出
+  getRequestKey?: <Data>(config: RequestConfig<Data>) => string // 未传 requestKey 时生成取消键；默认不设置，取消键回退为 url。返回空串时只能被 cancelAllRequest 取消
 }
 
 export interface RequestClient {

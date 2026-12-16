@@ -27,8 +27,7 @@ const ignoreMsgs = [
   '无效的刷新令牌', // 刷新令牌被删除时，不用提示
   '刷新令牌已过期' // 使用刷新令牌，刷新获取新的访问令牌时，结果因为过期失败，此时需要忽略。否则，会导致继续 401，无法跳转到登出界面
 ]
-// 是否显示重新登录
-export const isRelogin = { show: false }
+export const isRelogin = { show: false } // 是否显示重新登录
 /**
  * 请求选项 silent 为 true 时，业务错误、500、网络与 HTTP 错误不弹出提示，改以要提示的文字拒绝（SilentRequestError），由调用方自行提示；
  * 默认 false。401 刷新令牌与登出、忽略的提示、901、空响应与解密失败、请求取消的处理不变（仍由这里提示或原样拒绝）

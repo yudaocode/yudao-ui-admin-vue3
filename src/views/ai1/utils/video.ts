@@ -399,15 +399,13 @@ export function getVideoInputRoles(type: number, mode?: string): string[] {
   }
 }
 
-/** 生成方式的名称 */
 export const VIDEO_MODE_LABELS: Record<string, string> = {
   text: '文生视频',
   image: '图生视频',
   first_last: '首尾帧',
   reference: '参考生视频'
-}
+} // 生成方式的名称
 
-/** 输入文件角色的名称 */
 export const VIDEO_ROLE_LABELS: Record<string, string> = {
   first_frame: '首帧',
   last_frame: '尾帧',
@@ -417,9 +415,8 @@ export const VIDEO_ROLE_LABELS: Record<string, string> = {
   image: '人物图片',
   audio: '驱动音频',
   video: '动作视频'
-}
+} // 输入文件角色的名称
 
-/** 生成参数的名称 */
 export const VIDEO_OPTION_LABELS: Record<string, string> = {
   resolution: '分辨率',
   ratio: '比例',
@@ -435,4 +432,4 @@ export const VIDEO_OPTION_LABELS: Record<string, string> = {
   quality: '生成模式',
   shotType: '镜头类型',
   outputResolution: '输出分辨率'
-}
+} // 生成参数的名称

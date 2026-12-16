@@ -21,10 +21,8 @@ import type {
   AjWordSelection
 } from './univer-docs'
 
-/** 工作台入口名 */
-export const UNIVER_DOCS_WORKBENCH_ENTRY = 'docs-workbench' as const
-/** 前端按这个接口版本调用工作台入口 */
-export const UNIVER_DOCS_WORKBENCH_API = 1
+export const UNIVER_DOCS_WORKBENCH_ENTRY = 'docs-workbench' as const // 工作台入口名
+export const UNIVER_DOCS_WORKBENCH_API = 1 // 前端按这个接口版本调用工作台入口
 
 /** 字段树的数据集：fields 是字段名，字段键为「数据集编码.字段」 */
 export interface AjWordWorkbenchDataset {
@@ -39,7 +37,6 @@ export interface AjWordWorkbenchBlocked {
   reason: string
 }
 
-/** 工作台里不开放的组件能力：命令编号 → 原因（经 blockedCommands 选项传入，执行前拦截） */
 export const AJ_WORD_BLOCKED_COMMANDS: Record<string, string> = {
   'yudao-docs.command.fill-dataset':
     '浏览器填数会把数据写进模板；AJ 的数据由服务端预览按数据集取数',
@@ -75,19 +72,17 @@ export const AJ_WORD_BLOCKED_COMMANDS: Record<string, string> = {
     '行内公式的结果在浏览器算好写死进模板，AJ 后端不重算',
   'yudao-docs.command.insert-bookmark': '书签不在 AJ 的 Word 合同里',
   'yudao-docs.command.set-active-role': '多方协同签署角色不在 AJ 的 Word 合同里'
-}
+} // 工作台里不开放的组件能力：命令编号 → 原因（经 blockedCommands 选项传入，执行前拦截）
 
-/** 隐藏的组件菜单：导入、套打预览导出、样例填数、表单校验弹窗 */
 export const AJ_WORD_HIDDEN_MENUS = [
   'yudao-docs-ui.menu.import',
   'yudao-docs-ui.menu.preview-export',
   'yudao-docs-ui.menu.fill-sample',
   'yudao-docs-ui.menu.form-check'
-]
+] // 隐藏的组件菜单：导入、套打预览导出、样例填数、表单校验弹窗
 
-/** 光标在页眉页脚时点击插入绑定字段（SDT）的拦截原因：组件的插入命令只改正文 */
 export const AJ_WORD_SDT_OUTSIDE_BODY =
-  '绑定字段只能插入正文；页眉、页脚请把字段拖进去（写成 #{数据集.字段}），或用顶部「插入 #{} 文本」'
+  '绑定字段只能插入正文；页眉、页脚请把字段拖进去（写成 #{数据集.字段}），或用顶部「插入 #{} 文本」' // 光标在页眉页脚时点击插入绑定字段（SDT）的拦截原因：组件的插入命令只改正文
 
 /**
  * docs-workbench 的 AJ 宿主选项（挂载时传入）：

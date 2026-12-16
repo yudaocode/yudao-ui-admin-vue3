@@ -9,24 +9,21 @@ export const PmsWorkbenchTab = {
   ITERATION: 'iteration'
 } as const
 
-/** PMS 工作台页签选项 */
 export const PmsWorkbenchTabOptions = [
   { label: '全部事项', value: PmsWorkbenchTab.ALL, countKey: 'allCount' },
   { label: '需求', value: PmsWorkbenchTab.REQUIREMENT, countKey: 'requirementCount' },
   { label: '任务', value: PmsWorkbenchTab.TASK, countKey: 'taskCount' },
   { label: '缺陷', value: PmsWorkbenchTab.DEFECT, countKey: 'defectCount' },
   { label: '迭代', value: PmsWorkbenchTab.ITERATION, countKey: 'iterationCount' }
-] as const
+] as const // PMS 工作台页签选项
 
-/** PMS 迭代概览统计卡片 */
 export const PmsIterationOverviewCardOptions = [
   { label: '总事项', field: 'totalCount' },
   { label: '未开始', field: 'pendingCount' },
   { label: '进行中', field: 'processingCount' },
   { label: '已完成', field: 'completedCount' }
-] as const
+] as const // PMS 迭代概览统计卡片
 
-/** PMS 工作项协作配置选项 */
 export const PmsWorkItemConfigurationOptions = [
   {
     type: PmsWorkItemType.REQUIREMENT,
@@ -43,4 +40,4 @@ export const PmsWorkItemConfigurationOptions = [
     projectTypes: [PmsProjectType.AGILE],
     description: '配置缺陷的状态流转和看板分组。'
   }
-] as const
+] as const // PMS 工作项协作配置选项

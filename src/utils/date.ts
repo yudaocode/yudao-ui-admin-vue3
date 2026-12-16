@@ -1,9 +1,6 @@
 import dayjs from 'dayjs'
 import type { TableColumnCtx } from 'element-plus'
 
-/**
- * 日期快捷选项适用于 el-date-picker
- */
 export const defaultShortcuts = [
   {
     text: '今天',
@@ -49,7 +46,7 @@ export const defaultShortcuts = [
       return [date.startOf('year').toDate(), date.endOf('day').toDate()]
     }
   }
-]
+] // 日期快捷选项适用于 el-date-picker
 
 /**
  * 格式化日期，默认只展示日期
@@ -368,11 +365,10 @@ export function getThisMonthRange(): [string, string] {
   return getRangeUntilYesterday(today.startOf('M'), today)
 }
 
-/** 日期范围选择器默认起止时间 */
 export const DEFAULT_TIME_RANGE: [Date, Date] = [
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59)
-]
+] // 日期范围选择器默认起止时间
 
 /**
  * 获取最近1年的开始时间、截止时间

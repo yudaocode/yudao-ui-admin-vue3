@@ -12,7 +12,6 @@
 import type { WidgetOptionGroup } from '@/views/report/ajreport/dashboard/designer/tools/types'
 import '../../styles/entrance.scss'
 
-/** 动画类型：code 与关键帧 aj-entrance-<code> 对应 */
 export const AJ_ENTRANCE_OPTIONS = [
   { code: 'none', name: '无' },
   { code: 'fade', name: '淡入' },
@@ -22,14 +21,13 @@ export const AJ_ENTRANCE_OPTIONS = [
   { code: 'slide-down', name: '自上而下' },
   { code: 'slide-left', name: '自右向左' },
   { code: 'slide-right', name: '自左向右' }
-]
+] // 动画类型：code 与关键帧 aj-entrance-<code> 对应
 
 const ENTRANCE_CODES = new Set(
   AJ_ENTRANCE_OPTIONS.map((item) => item.code).filter((code) => code !== 'none')
 )
 
-/** 默认时长、时长与延迟的取值范围（毫秒） */
-export const AJ_ENTRANCE_DURATION = 800
+export const AJ_ENTRANCE_DURATION = 800 // 默认时长、时长与延迟的取值范围（毫秒）
 const MIN_DURATION = 100
 const MAX_DURATION = 10000
 const MAX_DELAY = 60000

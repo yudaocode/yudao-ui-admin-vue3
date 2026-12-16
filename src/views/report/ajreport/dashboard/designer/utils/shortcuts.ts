@@ -22,8 +22,7 @@ interface ShortcutDef {
   action: ShortcutAction
   label: string
   note?: string
-  /** 帮助里显示的按键 */
-  keys: (mac: boolean) => string
+  keys: (mac: boolean) => string // 帮助里显示的按键
   match: (event: KeyboardEvent, mac: boolean) => boolean
   allowInText?: boolean // 在文本输入里也响应
 }

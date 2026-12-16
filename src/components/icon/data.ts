@@ -17,12 +17,11 @@ function getIconNames(collection: IconifyJSON) {
   return Object.keys(collection.icons).map((name) => `${collection.prefix}:${name}`)
 }
 
-/** 与 src/plugins/svgIcon 全量注册的图标集一致，列出的图标都能离线渲染 */
 export const ICON_SETS: IconSet[] = [
   { label: 'Element Plus', prefix: 'ep', icons: getIconNames(epIcons) },
   { label: 'Font Awesome 4', prefix: 'fa', icons: getIconNames(faIcons) },
   { label: 'Font Awesome 5 Solid', prefix: 'fa-solid', icons: getIconNames(faSolidIcons) }
-]
+] // 与 src/plugins/svgIcon 全量注册的图标集一致，列出的图标都能离线渲染
 
 /** Iconify API `/collection` 的响应，只列用到的字段 */
 interface IconifyCollectionResponse {

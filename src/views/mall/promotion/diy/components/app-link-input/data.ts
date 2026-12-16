@@ -26,7 +26,6 @@ export enum APP_LINK_TYPE_ENUM {
   PRODUCT_DETAIL_SECKILL // 秒杀商品详情
 }
 
-/** APP 链接列表（做一下持久化？） */
 export const APP_LINK_GROUP_LIST = [
   {
     name: '商城',
@@ -217,4 +216,4 @@ export const APP_LINK_GROUP_LIST = [
       }
     ]
   }
-] as AppLinkGroup[]
+] as AppLinkGroup[] // APP 链接列表（做一下持久化？）

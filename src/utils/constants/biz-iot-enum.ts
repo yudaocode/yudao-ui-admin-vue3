@@ -229,7 +229,6 @@ export const IotRuleSceneTriggerTypeEnum = {
   TIMER: 100 // 定时触发
 } as const
 
-/** 触发器类型选项配置 */
 export const triggerTypeOptions = [
   {
     value: IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE,
@@ -251,7 +250,7 @@ export const triggerTypeOptions = [
     value: IotRuleSceneTriggerTypeEnum.TIMER,
     label: '定时触发'
   }
-]
+] // 触发器类型选项配置
 
 // ========== 场景联动规则执行器相关常量 ==========
 
@@ -475,13 +474,12 @@ export const ModbusFunctionCodeEnum = {
   READ_INPUT_REGISTERS: 4 // 读输入寄存器
 } as const
 
-/** Modbus 功能码选项 */
 export const ModbusFunctionCodeOptions = [
   { value: 1, label: '01 - 读线圈 (Coils)', description: '可读写布尔值' },
   { value: 2, label: '02 - 读离散输入 (Discrete Inputs)', description: '只读布尔值' },
   { value: 3, label: '03 - 读保持寄存器 (Holding Registers)', description: '可读写 16 位数据' },
   { value: 4, label: '04 - 读输入寄存器 (Input Registers)', description: '只读 16 位数据' }
-]
+] // Modbus 功能码选项
 
 /** Modbus 原始数据类型枚举 */
 export const ModbusRawDataTypeEnum = {
@@ -495,7 +493,6 @@ export const ModbusRawDataTypeEnum = {
   STRING: 'STRING'
 } as const
 
-/** Modbus 原始数据类型选项 */
 export const ModbusRawDataTypeOptions = [
   { value: 'INT16', label: 'INT16', description: '有符号16位整数', registerCount: 1 },
   { value: 'UINT16', label: 'UINT16', description: '无符号16位整数', registerCount: 1 },
@@ -505,21 +502,19 @@ export const ModbusRawDataTypeOptions = [
   { value: 'DOUBLE', label: 'DOUBLE', description: '64位浮点数', registerCount: 4 },
   { value: 'BOOLEAN', label: 'BOOLEAN', description: '布尔值', registerCount: 1 },
   { value: 'STRING', label: 'STRING', description: '字符串', registerCount: 0 }
-]
+] // Modbus 原始数据类型选项
 
-/** Modbus 字节序选项 - 16位 */
 export const ModbusByteOrder16Options = [
   { value: 'AB', label: 'AB', description: '大端序' },
   { value: 'BA', label: 'BA', description: '小端序' }
-]
+] // Modbus 字节序选项 - 16位
 
-/** Modbus 字节序选项 - 32位 */
 export const ModbusByteOrder32Options = [
   { value: 'ABCD', label: 'ABCD', description: '大端序' },
   { value: 'CDAB', label: 'CDAB', description: '大端字交换' },
   { value: 'DCBA', label: 'DCBA', description: '小端序' },
   { value: 'BADC', label: 'BADC', description: '小端字交换' }
-]
+] // Modbus 字节序选项 - 32位
 
 // ========== IoT OPC UA ==========
 
@@ -538,10 +533,9 @@ export const OpcUaSecurityModeEnum = {
   SIGN_AND_ENCRYPT: 'SignAndEncrypt'
 } as const
 
-/** OPC UA 安全模式选项 */
 export const OpcUaSecurityModeOptions = [
   { value: OpcUaSecurityModeEnum.SIGN_AND_ENCRYPT, label: 'SignAndEncrypt（签名并加密）' }
-]
+] // OPC UA 安全模式选项
 
 /** OPC UA 认证方式枚举 */
 export const OpcUaAuthTypeEnum = {
@@ -549,11 +543,10 @@ export const OpcUaAuthTypeEnum = {
   USERNAME: 2 // 用户名（账号口令保存在网关本地，按凭据别名引用）
 } as const
 
-/** OPC UA 认证方式选项：只支持用户名认证；匿名只用于展示历史数据 */
 export const OpcUaAuthTypeOptions = [
   { value: OpcUaAuthTypeEnum.ANONYMOUS, label: '匿名（不支持）' },
   { value: OpcUaAuthTypeEnum.USERNAME, label: '用户名（网关本地凭据）' }
-]
+] // OPC UA 认证方式选项：只支持用户名认证；匿名只用于展示历史数据
 
 /** OPC UA 采集方式枚举 */
 export const OpcUaCollectModeEnum = {
@@ -561,11 +554,10 @@ export const OpcUaCollectModeEnum = {
   SUBSCRIBE: 2 // MonitoredItem 订阅
 } as const
 
-/** OPC UA 采集方式选项 */
 export const OpcUaCollectModeOptions = [
   { value: OpcUaCollectModeEnum.SUBSCRIBE, label: '订阅（MonitoredItem）' },
   { value: OpcUaCollectModeEnum.POLL, label: '轮询（Read）' }
-]
+] // OPC UA 采集方式选项
 
 // ========== IoT Redis ==========
 
@@ -579,7 +571,6 @@ export const IotRedisDataStructureEnum = {
   STRING: 6
 } as const
 
-/** Redis 数据结构选项 */
 export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [
   { label: 'Stream', value: IotRedisDataStructureEnum.STREAM },
   { label: 'Hash', value: IotRedisDataStructureEnum.HASH },
@@ -587,4 +578,4 @@ export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [
   { label: 'Set', value: IotRedisDataStructureEnum.SET },
   { label: 'ZSet', value: IotRedisDataStructureEnum.ZSET },
   { label: 'String', value: IotRedisDataStructureEnum.STRING }
-]
+] // Redis 数据结构选项

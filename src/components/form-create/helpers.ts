@@ -131,10 +131,8 @@ export function parseFormFields(
   }
 }
 
-/** 表格表单（tableForm）的类型 */
-export const TABLE_FORM_TYPE = 'tableForm'
-/** 子表单（group）的类型 */
-export const GROUP_FORM_TYPE = 'group'
+export const TABLE_FORM_TYPE = 'tableForm' // 表格表单（tableForm）的类型
+export const GROUP_FORM_TYPE = 'group' // 子表单（group）的类型
 
 /** 是否为子表单：表格表单、子表单，值都是对象数组 */
 export function isSubForm(rule?: Record<string, any>) {

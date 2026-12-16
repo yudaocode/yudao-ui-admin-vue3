@@ -101,6 +101,5 @@ export const parseDocSnapshot = (content?: string | null): Record<string, any> |
   return snapshot
 }
 
-/** docx 的文件类型 */
 export const DOCX_MIME_TYPE =
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // docx 的文件类型

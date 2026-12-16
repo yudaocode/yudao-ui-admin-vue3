@@ -1,8 +1,7 @@
 import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 import { StyleValue } from 'vue'
 
-// 热区的最小宽高
-export const HOT_ZONE_MIN_SIZE = 100
+export const HOT_ZONE_MIN_SIZE = 100 // 热区的最小宽高
 
 // 控制的类型
 export enum CONTROL_TYPE_ENUM {
@@ -19,7 +18,6 @@ export interface ControlDot {
   style: StyleValue
 }
 
-// 热区的8个控制点
 export const CONTROL_DOT_LIST = [
   {
     position: '左上角',
@@ -66,11 +64,10 @@ export const CONTROL_DOT_LIST = [
     types: [CONTROL_TYPE_ENUM.LEFT, CONTROL_TYPE_ENUM.WIDTH],
     style: { left: '-5px', top: '50%', cursor: 'w-resize', transform: 'translateX(-50%)' }
   }
-] as ControlDot[]
+] as ControlDot[] // 热区的8个控制点
 
 //region 热区的缩放
-// 热区的缩放比例
-export const HOT_ZONE_SCALE_RATE = 2
+export const HOT_ZONE_SCALE_RATE = 2 // 热区的缩放比例
 // 缩小：缩回适合手机屏幕的大小
 export const zoomOut = (list?: HotZoneItemProperty[]) => {
   return (

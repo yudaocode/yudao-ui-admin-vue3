@@ -19,8 +19,7 @@ import {
   type UniverMountOptions
 } from './univer-runtime'
 
-/** 工作台入口名 */
-export const UNIVER_WORKBENCH_ENTRY = 'sheets-workbench' as const
+export const UNIVER_WORKBENCH_ENTRY = 'sheets-workbench' as const // 工作台入口名
 /** 字段树的数据集：fields 是字段名，键为「数据集编码.字段」；unavailable 的数据集只显示、不列字段 */
 export interface UniverWorkbenchDataset {
   code: string
@@ -49,12 +48,11 @@ export interface UniverWorkbenchBlocked {
 /** mountWorkbench 的选项 */
 export interface UniverWorkbenchMountOptions {
   datasets?: UniverWorkbenchDataset[] // 左栏字段树的数据集
-  /** 图表由宿主的 ECharts 画在运行时提供的容器里（见 univer-sheet.vue） */
   renderChart?: (
     element: HTMLElement,
     chart: AjExcelChart,
     context: { mode: 'edit'; chartId: string; sheetId?: string }
-  ) => UniverChartInstance | void
+  ) => UniverChartInstance | void // 图表由宿主的 ECharts 画在运行时提供的容器里（见 univer-sheet.vue）
   onSelection?: (cell: UniverCellInfo) => void // 选区变化
   onDrop?: (cell: { row: number; column: number; sheetId: string }) => void // 字段拖入单元格
   onBlocked?: (info: UniverWorkbenchBlocked) => void // 组件被拦截的命令（显示原因）
@@ -76,8 +74,7 @@ export interface UniverWorkbenchMountOptions {
 export interface UniverWorkbenchHandle extends UniverHandle {
   setDatasets: (datasets: UniverWorkbenchDataset[]) => void
   getBlocked: () => (UniverWorkbenchBlocked & { at: string })[]
-  /** 右侧属性面板是否显示；显示或收起 */
-  isInspectorOpen: () => boolean
+  isInspectorOpen: () => boolean // 右侧属性面板是否显示；显示或收起
   setInspectorOpen: (open: boolean) => void
 }
 
@@ -116,7 +113,6 @@ const ajTransformSavedSnapshot: NonNullable<UniverMountOptions['transformSavedSn
   return snapshot
 }
 
-/** Excel 经典（sheets）、工作台（sheets-workbench）两个入口共用的 AJ 合同选项 */
 export const AJ_SHEETS_CONTRACT_OPTIONS = {
   // 单元格属性只写顶层 expand、group（'1'、'0'）、hideIf、auto（'1'），不写 yudaoMeta
   cellMetaLayout: 'flat',
@@ -135,7 +131,7 @@ export const AJ_SHEETS_CONTRACT_OPTIONS = {
   | 'chartComponentKey'
   | 'prepareSnapshot'
   | 'transformSavedSnapshot'
->
+> // Excel 经典（sheets）、工作台（sheets-workbench）两个入口共用的 AJ 合同选项
 
 /**
  * 工作台的界面裁剪：只留数据集绑定与 AJ 后端读取的单元格属性，其余面板项关闭；
@@ -190,7 +186,6 @@ const AJ_WORKBENCH_BLOCKED_COMMANDS: Record<string, string> = {
   'yudao-sheets-ui.operation.update-features': '工作台的能力开关由 AJ 宿主决定'
 }
 
-/** 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加拖拽字段、界面裁剪、菜单与命令限制 */
 export const AJ_WORKBENCH_OPTIONS = {
   ...AJ_SHEETS_CONTRACT_OPTIONS,
   // 组件左栏字段树的 MIME，外加 AJ 字段的 MIME
@@ -205,7 +200,7 @@ export const AJ_WORKBENCH_OPTIONS = {
       sidebar: { inspectorTitle: '单元格绑定与扩展' }
     }
   }
-} satisfies UniverWorkbenchMountOptions
+} satisfies UniverWorkbenchMountOptions // 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加拖拽字段、界面裁剪、菜单与命令限制
 
 /**
  * 合同摘要（保存前检查）：工作表、图表、格式标记、绑定格，以及不该出现在 AJ 快照里的 yudao 键

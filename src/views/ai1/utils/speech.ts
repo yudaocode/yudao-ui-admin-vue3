@@ -6,8 +6,7 @@ import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { AiSpeechStatusEnum } from '@/utils/constants'
 
-/** 朗读文本的计数单位：GBK 字节 */
-export const SPEECH_TEXT_UNIT_GBK = 'gbk'
+export const SPEECH_TEXT_UNIT_GBK = 'gbk' // 朗读文本的计数单位：GBK 字节
 
 /** 语音合成平台的能力：上限、格式、语速，提交时后端会再校验 */
 export interface SpeechPlatformConfig {
@@ -20,7 +19,6 @@ export interface SpeechPlatformConfig {
   voices: { value: string; name: string }[] // 推荐音色，也可输入服务商的其它音色
 }
 
-/** 语音合成平台的能力，key 为 AI 平台 */
 export const SPEECH_PLATFORM_CONFIGS: Record<string, SpeechPlatformConfig> = {
   // 阿里云：通义千问 Qwen TTS
   ALIBABA: {
@@ -95,7 +93,7 @@ export const SPEECH_PLATFORM_CONFIGS: Record<string, SpeechPlatformConfig> = {
       { value: 'tide', name: '暗潮（男声）' }
     ]
   }
-}
+} // 语音合成平台的能力，key 为 AI 平台
 
 /** 语音模型：AI 模型 + 平台的能力 */
 export type SpeechModel = Pick<AiModelRespVO, 'id' | 'name' | 'model' | 'platform'> &

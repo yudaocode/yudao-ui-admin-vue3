@@ -1384,8 +1384,7 @@ export const PRINT_OPTION_CATALOG: Record<string, PrintOptionMeta> = {
 export interface PrintSwitchContract {
   on: any
   off: any // 关闭时写入的值；undefined 表示删除该键（缺省即关）
-  /** 判断当前值是否为开 */
-  isOn: (value: unknown) => boolean
+  isOn: (value: unknown) => boolean // 判断当前值是否为开
 }
 
 /**

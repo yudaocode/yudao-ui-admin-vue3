@@ -137,7 +137,6 @@ export const resolveFileName = (extension: string, fileName?: string, url?: stri
 
 // ========== 提示文案 ==========
 
-/** 预览组件自身的提示文案，跟随项目语言（zh-CN / en） */
 export const FILE_PREVIEW_MESSAGES = {
   'zh-CN': {
     dialogTitle: '文件预览',
@@ -174,7 +173,7 @@ export const FILE_PREVIEW_MESSAGES = {
     unsupportedNoPermission: 'Your account does not have download permission.',
     retry: 'Retry'
   }
-}
+} // 预览组件自身的提示文案，跟随项目语言（zh-CN / en）
 
 export type FilePreviewMessages = (typeof FILE_PREVIEW_MESSAGES)['zh-CN']
 
