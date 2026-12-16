@@ -88,7 +88,7 @@
             scope.row.receivers
               ?.map((receiver) => receiver.userName)
               .filter(Boolean)
-              .join('、') || '-'
+              .join('、')
           }}
         </template>
       </el-table-column>

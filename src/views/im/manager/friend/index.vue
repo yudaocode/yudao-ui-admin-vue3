@@ -140,13 +140,13 @@ onMounted(() => {
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="用户" align="center" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          <span>{{ row.userNickname || '-' }}</span>
+          <span>{{ row.userNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.userId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="好友" align="center" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          <span>{{ row.friendNickname || '-' }}</span>
+          <span>{{ row.friendNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.friendUserId }})</span>
         </template>
       </el-table-column>

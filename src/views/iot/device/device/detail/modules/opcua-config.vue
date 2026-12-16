@@ -153,25 +153,25 @@ onMounted(async () => {
       <!-- 详情展示 -->
       <el-descriptions :column="3" border direction="horizontal">
         <el-descriptions-item label="端点地址" :span="3">
-          {{ opcUaConfig.endpointUrl || '-' }}
+          {{ opcUaConfig.endpointUrl }}
         </el-descriptions-item>
         <el-descriptions-item label="安全策略">
-          {{ opcUaConfig.securityPolicy || '-' }}
+          {{ opcUaConfig.securityPolicy }}
         </el-descriptions-item>
         <el-descriptions-item label="安全模式">
-          {{ opcUaConfig.securityMode || '-' }}
+          {{ opcUaConfig.securityMode }}
         </el-descriptions-item>
         <el-descriptions-item label="认证方式">
           {{ formatOption(OpcUaAuthTypeOptions, opcUaConfig.authType) }}
         </el-descriptions-item>
         <el-descriptions-item label="凭据别名">
-          {{ opcUaConfig.credentialAlias || '-' }}
+          {{ opcUaConfig.credentialAlias }}
         </el-descriptions-item>
         <el-descriptions-item label="请求超时">
-          {{ opcUaConfig.timeout ? `${opcUaConfig.timeout} ms` : '-' }}
+          {{ opcUaConfig.timeout ? `${opcUaConfig.timeout} ms` : '' }}
         </el-descriptions-item>
         <el-descriptions-item label="重试间隔">
-          {{ opcUaConfig.retryInterval ? `${opcUaConfig.retryInterval} ms` : '-' }}
+          {{ opcUaConfig.retryInterval ? `${opcUaConfig.retryInterval} ms` : '' }}
         </el-descriptions-item>
         <el-descriptions-item label="状态">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="opcUaConfig.status" />

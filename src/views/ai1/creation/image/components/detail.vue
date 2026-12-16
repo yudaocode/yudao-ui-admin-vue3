@@ -200,10 +200,10 @@ defineExpose({ open })
               {{ detailData.userId }}
             </el-descriptions-item>
             <el-descriptions-item v-if="scope === 'admin'" label="供应商编号">
-              {{ detailData.providerId ?? '-' }}
+              {{ detailData.providerId }}
             </el-descriptions-item>
             <el-descriptions-item label="上游任务号" :span="2">
-              <span class="break-all">{{ detailData.taskId || '-' }}</span>
+              <span class="break-all">{{ detailData.taskId }}</span>
             </el-descriptions-item>
           </template>
         </el-descriptions>
@@ -212,7 +212,7 @@ defineExpose({ open })
         <div class="mt-16px text-13px font-bold">提示词</div>
         <el-descriptions :column="1" size="small" border class="mt-6px">
           <el-descriptions-item label="画面描述">
-            <div class="whitespace-pre-wrap break-all">{{ detailData.prompt || '-' }}</div>
+            <div class="whitespace-pre-wrap break-all">{{ detailData.prompt }}</div>
           </el-descriptions-item>
           <el-descriptions-item v-if="detailData.negativePrompt" label="不希望出现">
             <div class="whitespace-pre-wrap break-all">{{ detailData.negativePrompt }}</div>

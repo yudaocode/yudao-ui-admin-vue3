@@ -182,7 +182,6 @@ onMounted(handleRefresh)
             :type="DICT_TYPE.MES_TM_MAINTEN_TYPE"
             :value="scope.row.maintenType"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="保养周期" align="center" prop="maintenPeriod" width="100">
@@ -202,7 +201,6 @@ onMounted(handleRefresh)
           >
             {{ scope.row.maintenPeriod }} 次
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="150" />

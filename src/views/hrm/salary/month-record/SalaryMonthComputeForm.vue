@@ -3,7 +3,7 @@
     <el-form v-loading="formLoading" label-width="112px">
       <!-- 核算配置 -->
       <el-form-item label="工资表">
-        <span>{{ currentRecord?.title || '-' }}</span>
+        <span>{{ currentRecord?.title }}</span>
       </el-form-item>
       <el-form-item label="计薪人员">
         <span>{{ payrollEmployeeCount }} 人</span>

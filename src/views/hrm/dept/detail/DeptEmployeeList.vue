@@ -39,18 +39,17 @@
         </template>
       </el-table-column>
       <el-table-column label="工号" align="center" prop="jobNumber" min-width="120">
-        <template #default="{ row }">{{ row.jobNumber || '-' }}</template>
+        <template #default="{ row }">{{ row.jobNumber }}</template>
       </el-table-column>
       <el-table-column label="部门" align="center" prop="deptName" min-width="140">
-        <template #default="{ row }">{{ row.deptName || '-' }}</template>
+        <template #default="{ row }">{{ row.deptName }}</template>
       </el-table-column>
       <el-table-column label="岗位" align="center" prop="postName" min-width="140">
-        <template #default="{ row }">{{ row.postName || '-' }}</template>
+        <template #default="{ row }">{{ row.postName }}</template>
       </el-table-column>
       <el-table-column label="聘用形式" align="center" prop="type" width="110">
         <template #default="{ row }">
           <dict-tag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

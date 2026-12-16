@@ -84,8 +84,8 @@ onMounted(async () => {
   <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
         <div>是否主单位：{{ selectedItem.primaryFlag ? '是' : '否' }}</div>
         <div v-if="!selectedItem.primaryFlag && selectedItem.changeRate != null">
           换算比例：{{ selectedItem.changeRate }}

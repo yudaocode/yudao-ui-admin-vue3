@@ -96,7 +96,7 @@
         </template>
       </el-table-column>
       <el-table-column align="center" label="工作城市" prop="areaName" width="200">
-        <template #default="scope">{{ scope.row.areaName || '-' }}</template>
+        <template #default="scope">{{ scope.row.areaName }}</template>
       </el-table-column>
       <el-table-column align="center" label="招聘人数" prop="recruitNum" width="100" />
       <el-table-column align="center" label="已入职人数" prop="hasEntryNum" width="110">
@@ -142,9 +142,7 @@
       <el-table-column align="center" label="招聘负责人" prop="ownerEmployeeName" width="120" />
       <el-table-column align="center" label="职位类型" prop="postTypeName" width="120" />
       <el-table-column align="center" label="面试官" prop="interviewEmployeeNames" width="160">
-        <template #default="scope">
-          {{ scope.row.interviewEmployeeNames?.join('、') || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.interviewEmployeeNames?.join('、') }}</template>
       </el-table-column>
       <el-table-column align="center" label="状态" prop="status" width="100">
         <template #default="scope">

@@ -57,7 +57,7 @@ defineExpose({ open })
             <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
           </el-descriptions-item>
           <el-descriptions-item label="描述" :span="2">
-            {{ detailData.description || '-' }}
+            {{ detailData.description }}
           </el-descriptions-item>
         </el-descriptions>
         <el-divider content-position="left">

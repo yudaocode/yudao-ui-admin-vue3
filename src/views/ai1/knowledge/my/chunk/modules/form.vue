@@ -88,7 +88,7 @@ async function submitForm() {
         <el-form-item label="来源">
           <DictTag :type="DICT_TYPE.AI_KNOWLEDGE_CHUNK_SOURCE" :value="formData.source!" />
         </el-form-item>
-        <el-form-item label="Token 数">{{ formData.tokens ?? '-' }}</el-form-item>
+        <el-form-item label="Token 数">{{ formData.tokens }}</el-form-item>
         <el-form-item v-if="isView" label="召回次数">
           <span>{{ formData.retrievalCount ?? 0 }}</span>
         </el-form-item>

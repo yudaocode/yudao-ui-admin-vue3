@@ -47,7 +47,7 @@ defineExpose({ open })
         </el-avatar>
       </el-descriptions-item>
       <el-descriptions-item label="群主">
-        {{ detailData.ownerNickname || '-' }} ({{ detailData.ownerUserId }})
+        {{ detailData.ownerNickname }} ({{ detailData.ownerUserId }})
       </el-descriptions-item>
       <el-descriptions-item label="成员数">{{ detailData.memberCount ?? 0 }}</el-descriptions-item>
       <el-descriptions-item label="群状态">
@@ -63,9 +63,7 @@ defineExpose({ open })
         <el-tag v-if="detailData.mutedAll" type="danger">已禁言</el-tag>
         <el-tag v-else type="info">未禁言</el-tag>
       </el-descriptions-item>
-      <el-descriptions-item label="群公告" :span="2">{{
-        detailData.notice || '-'
-      }}</el-descriptions-item>
+      <el-descriptions-item label="群公告" :span="2">{{ detailData.notice }}</el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
         {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
@@ -91,7 +89,7 @@ defineExpose({ open })
         </template>
       </el-table-column>
       <el-table-column label="昵称" prop="nickname" min-width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.nickname || '-' }}</template>
+        <template #default="{ row }">{{ row.nickname }}</template>
       </el-table-column>
       <el-table-column
         label="组内显示名"
@@ -99,10 +97,10 @@ defineExpose({ open })
         min-width="120"
         show-overflow-tooltip
       >
-        <template #default="{ row }">{{ row.displayUserName || '-' }}</template>
+        <template #default="{ row }">{{ row.displayUserName }}</template>
       </el-table-column>
       <el-table-column label="群备注" prop="groupRemark" min-width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.groupRemark || '-' }}</template>
+        <template #default="{ row }">{{ row.groupRemark }}</template>
       </el-table-column>
       <el-table-column label="免打扰" prop="silent" width="80" align="center">
         <template #default="{ row }">
@@ -134,7 +132,6 @@ defineExpose({ open })
             <el-tag type="danger">禁言中</el-tag>
             <div class="text-xs text-gray-400 mt-2px">{{ formatDateTime(row.muteEndTime) }}</div>
           </template>
-          <span v-else class="text-gray-400">-</span>
         </template>
       </el-table-column>
     </el-table>

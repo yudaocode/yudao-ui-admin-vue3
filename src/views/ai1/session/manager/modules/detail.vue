@@ -88,9 +88,7 @@ function openSubAgent(subAgent: SessionMessageSubAgent) {
       <el-descriptions-item label="思考档位">
         {{ getReasoningLevelLabel(session?.reasoningLevel) || '模型默认' }}
       </el-descriptions-item>
-      <el-descriptions-item label="消息数">
-        {{ session?.messageCount ?? '-' }}
-      </el-descriptions-item>
+      <el-descriptions-item label="消息数">{{ session?.messageCount }}</el-descriptions-item>
       <el-descriptions-item label="创建时间">
         {{ formatDateTime(session?.createTime) }}
       </el-descriptions-item>

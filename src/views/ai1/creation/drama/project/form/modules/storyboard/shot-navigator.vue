@@ -81,7 +81,7 @@ const visibleGroups = computed(() =>
         <div
           class="mt-2px flex items-center gap-6px text-12px text-[var(--el-text-color-secondary)]"
         >
-          <span>{{ item.duration ? `${item.duration} 秒` : '-' }}</span>
+          <span>{{ item.duration ? `${item.duration} 秒` : '' }}</span>
           <div class="flex-1"></div>
           <DictTag
             v-if="item.videoStatus"

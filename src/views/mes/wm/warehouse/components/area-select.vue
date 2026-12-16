@@ -104,10 +104,10 @@ onMounted(async () => {
   <el-tooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>所属仓库：{{ selectedItem.warehouseName || '-' }}</div>
-        <div>所属库区：{{ selectedItem.locationName || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>所属仓库：{{ selectedItem.warehouseName }}</div>
+        <div>所属库区：{{ selectedItem.locationName }}</div>
       </div>
     </template>
     <el-select

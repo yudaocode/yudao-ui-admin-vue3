@@ -256,7 +256,6 @@ const confirm = () => {
               placeholder="固定选项，每行一个：值=显示名"
             />
           </template>
-          <span v-else class="text-[#909399]">-</span>
         </template>
       </el-table-column>
       <el-table-column label="默认值" width="140">

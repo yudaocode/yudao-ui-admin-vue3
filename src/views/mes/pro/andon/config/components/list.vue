@@ -155,7 +155,7 @@ defineExpose({ open })
             v-model="scope.row.handlerRoleId"
             placeholder="请选择角色"
           />
-          <span v-else>{{ scope.row.handlerRoleName || '-' }}</span>
+          <span v-else>{{ scope.row.handlerRoleName }}</span>
         </template>
       </el-table-column>
       <el-table-column label="处置人" align="center" width="180">
@@ -166,13 +166,13 @@ defineExpose({ open })
             placeholder="请选择处置人"
             clearable
           />
-          <span v-else>{{ scope.row.handlerUserNickname || scope.row.handlerUserId || '-' }}</span>
+          <span v-else>{{ scope.row.handlerUserNickname || scope.row.handlerUserId }}</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" width="150">
         <template #default="scope">
           <el-input v-if="scope.row.editing" v-model="scope.row.remark" placeholder="请输入备注" />
-          <span v-else>{{ scope.row.remark || '-' }}</span>
+          <span v-else>{{ scope.row.remark }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="200" fixed="right">

@@ -142,13 +142,13 @@ onMounted(() => {
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="群" align="center" min-width="180">
         <template #default="{ row }">
-          <span>{{ row.groupName || '-' }}</span>
+          <span>{{ row.groupName }}</span>
           <span class="text-gray-400 ml-5px">({{ row.groupId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="发送人" align="center" min-width="160">
         <template #default="{ row }">
-          <span>{{ row.senderNickname || '-' }}</span>
+          <span>{{ row.senderNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.senderId }})</span>
         </template>
       </el-table-column>
@@ -185,7 +185,6 @@ onMounted(() => {
               </template>
             </span>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

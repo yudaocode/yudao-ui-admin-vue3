@@ -82,7 +82,7 @@ const emit = defineEmits<{
           <div
             class="mt-6px flex items-center justify-between text-12px text-[var(--el-text-color-secondary)]"
           >
-            <span>{{ square ? item.userNickname || '-' : formatDateTime(item.createTime) }}</span>
+            <span>{{ square ? item.userNickname : formatDateTime(item.createTime) }}</span>
             <span v-if="item.duration">{{ item.duration }} 秒</span>
           </div>
           <div class="mt-8px flex items-center justify-between">

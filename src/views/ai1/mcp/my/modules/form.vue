@@ -476,10 +476,10 @@ function resetForm() {
           />
           <el-descriptions :column="2" :label-width="100" border class="mt-12px w-full">
             <el-descriptions-item label="服务名称">
-              {{ testResult.serverName || '-' }}
+              {{ testResult.serverName }}
             </el-descriptions-item>
             <el-descriptions-item label="服务版本">
-              {{ testResult.serverVersion || '-' }}
+              {{ testResult.serverVersion }}
             </el-descriptions-item>
             <el-descriptions-item label="耗时">{{
               formatMsDuration(testResult.elapsedMs)
@@ -488,7 +488,7 @@ function resetForm() {
               {{ testResult.toolCount }} 个
             </el-descriptions-item>
             <el-descriptions-item label="测试过程" :span="2">
-              <span class="whitespace-pre-wrap break-all">{{ testResult.message || '-' }}</span>
+              <span class="whitespace-pre-wrap break-all">{{ testResult.message }}</span>
             </el-descriptions-item>
           </el-descriptions>
         </template>

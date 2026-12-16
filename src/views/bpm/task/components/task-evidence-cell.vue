@@ -68,5 +68,4 @@ withDefaults(
       />
     </div>
   </div>
-  <span v-else class="text-[var(--el-text-color-placeholder)]">-</span>
 </template>

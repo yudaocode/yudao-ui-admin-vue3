@@ -178,7 +178,6 @@ onMounted(() => {
               <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
             </el-tooltip>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

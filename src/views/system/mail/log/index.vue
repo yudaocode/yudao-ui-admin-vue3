@@ -194,7 +194,6 @@ onMounted(async () => {
             <DictTag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
             <div>{{ '(' + scope.row.userId + ')' }}</div>
           </div>
-          <div v-else>-</div>
         </template>
       </el-table-column>
       <el-table-column label="接收信息" align="center" width="300">

@@ -137,7 +137,7 @@ function handleSelected(rows: MesDvCheckPlanRespVO[]) {
           <div>编码：{{ selectedItem.code }}</div>
           <div>名称：{{ selectedItem.name }}</div>
           <div>
-            频度：{{ selectedItem.cycleCount || '-' }}
+            频度：{{ selectedItem.cycleCount }}
             <DictTag
               class="ml-4px"
               :type="DICT_TYPE.MES_DV_CYCLE_TYPE"

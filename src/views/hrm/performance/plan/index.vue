@@ -103,7 +103,6 @@
               }}（{{ item.count }}）
             </el-tag>
           </div>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

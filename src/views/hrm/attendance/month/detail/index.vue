@@ -1,20 +1,12 @@
 <template>
   <ContentWrap v-loading="loading">
     <el-descriptions :column="4" border>
-      <el-descriptions-item label="员工">
-        {{ detail?.summary.employeeName || '-' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="工号">
-        {{ detail?.summary.jobNumber || '-' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="部门">
-        {{ detail?.summary.deptName || '-' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="岗位">
-        {{ detail?.summary.postName || '-' }}
-      </el-descriptions-item>
+      <el-descriptions-item label="员工">{{ detail?.summary.employeeName }}</el-descriptions-item>
+      <el-descriptions-item label="工号">{{ detail?.summary.jobNumber }}</el-descriptions-item>
+      <el-descriptions-item label="部门">{{ detail?.summary.deptName }}</el-descriptions-item>
+      <el-descriptions-item label="岗位">{{ detail?.summary.postName }}</el-descriptions-item>
       <el-descriptions-item label="考勤组">
-        {{ detail?.summary.attendanceGroupName || '-' }}
+        {{ detail?.summary.attendanceGroupName }}
       </el-descriptions-item>
       <el-descriptions-item label="入职时间">
         {{ formatHrmDateTime(detail?.summary.entryTime) }}
@@ -25,10 +17,9 @@
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="detail.summary.employeeStatus"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="工作城市">
-        {{ detail?.summary.workCity || '-' }}
+        {{ detail?.summary.workCity }}
       </el-descriptions-item>
       <el-descriptions-item label="月份">{{ yearMonth }}</el-descriptions-item>
       <el-descriptions-item label="应出勤">
@@ -119,7 +110,7 @@
               >
                 <dict-tag :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE" :value="clock.type" />
                 <span class="flex-1 text-right">
-                  {{ formatDate(clock.clockTime, 'HH:mm') || '-' }}
+                  {{ formatDate(clock.clockTime, 'HH:mm') }}
                 </span>
                 <dict-tag
                   :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"

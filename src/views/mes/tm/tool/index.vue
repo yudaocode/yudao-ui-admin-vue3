@@ -227,11 +227,8 @@ onMounted(handleRefresh)
                 {{ scope.row.nextMaintenDate ? formatDateTime(scope.row.nextMaintenDate) : '-' }}
               </span>
               <span v-else-if="scope.row.maintenType === MesMaintenTypeEnum.USAGE">
-                {{
-                  scope.row.nextMaintenPeriod != null ? scope.row.nextMaintenPeriod + ' 次' : '-'
-                }}
+                {{ scope.row.nextMaintenPeriod != null ? scope.row.nextMaintenPeriod + ' 次' : '' }}
               </span>
-              <span v-else>-</span>
             </template>
           </el-table-column>
           <el-table-column label="状态" align="center" prop="status" width="100">

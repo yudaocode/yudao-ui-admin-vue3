@@ -175,8 +175,8 @@ onMounted(async () => {
         <template #default="scope">
           {{
             scope.row.chargeUserId
-              ? userList.find((user) => user.id === scope.row.chargeUserId)?.nickname || '-'
-              : '-'
+              ? userList.find((user) => user.id === scope.row.chargeUserId)?.nickname
+              : ''
           }}
         </template>
       </el-table-column>

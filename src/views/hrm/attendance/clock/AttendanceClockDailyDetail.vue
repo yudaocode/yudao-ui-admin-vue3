@@ -2,9 +2,9 @@
   <Dialog v-model="dialogVisible" :title="dialogTitle" width="820px">
     <div v-loading="loading">
       <el-descriptions v-if="detailData" :column="2" border>
-        <el-descriptions-item label="班次">{{ detailData.shiftName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="班次">{{ detailData.shiftName }}</el-descriptions-item>
         <el-descriptions-item label="考勤结果">
-          {{ detailData.attendanceResult || '-' }}
+          {{ detailData.attendanceResult }}
         </el-descriptions-item>
         <el-descriptions-item label="应打卡次数">
           {{ detailData.requiredClockCount || 0 }}

@@ -264,7 +264,6 @@ onMounted(async () => {
             </template>
             <pre>{{ scope.row.deviceMessage }}</pre>
           </el-popover>
-          <span v-else class="text-gray-400">-</span>
         </template>
       </el-table-column>
       <el-table-column label="是否处理" align="center" prop="processStatus">

@@ -117,13 +117,12 @@
       <el-table-column label="部门" prop="deptName" width="120" />
       <el-table-column label="点评" min-width="180">
         <template #default="scope">
-          <div class="whitespace-pre-line">{{ scope.row.comment || '-' }}</div>
+          <div class="whitespace-pre-line">{{ scope.row.comment }}</div>
         </template>
       </el-table-column>
       <el-table-column label="附件" width="80" align="center">
         <template #default="scope">
           <span v-if="scope.row.fileUrls?.length">{{ scope.row.fileUrls.length }}</span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="140" fixed="right">

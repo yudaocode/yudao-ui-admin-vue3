@@ -214,7 +214,6 @@ onMounted(async () => {
               >
                 {{ scope.row.batchCode }}
               </el-button>
-              <span v-else>-</span>
             </template>
           </el-table-column>
           <el-table-column label="仓库" align="center" prop="warehouseName" min-width="100" />
@@ -229,7 +228,6 @@ onMounted(async () => {
               >
                 {{ scope.row.areaName }}
               </el-button>
-              <span v-else>-</span>
             </template>
           </el-table-column>
           <el-table-column

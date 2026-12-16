@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
       v-else
       class="mb-12px max-h-200px overflow-auto whitespace-pre-wrap break-all rounded-4px bg-[var(--el-bg-color)] px-10px py-8px text-13px"
     >
-      {{ inputs?.message || '-' }}
+      {{ inputs?.message }}
     </div>
     <el-form v-if="fields.length > 0" label-position="top" size="default" :disabled="submitting">
       <el-form-item

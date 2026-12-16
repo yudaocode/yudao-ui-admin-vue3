@@ -60,14 +60,13 @@ function stopPlay() {
   <Dialog v-model="dialogVisible" title="音乐详情" width="800px" @closed="stopPlay">
     <el-descriptions v-loading="loading" :column="2" :label-width="120" border>
       <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{ detailData.userNickname || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="用户">{{ detailData.userNickname }}</el-descriptions-item>
       <el-descriptions-item label="音乐状态">
         <DictTag
           v-if="detailData.status !== undefined"
           :type="DICT_TYPE.AI_MUSIC_STATUS"
           :value="detailData.status"
         />
-        <span v-else>-</span>
         <span
           v-if="isAiMusicRunning(detailData.status)"
           class="ml-8px text-[var(--el-text-color-secondary)]"
@@ -81,15 +80,14 @@ function stopPlay() {
           :type="DICT_TYPE.AI_GENERATE_MODE"
           :value="detailData.generateMode"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
-      <el-descriptions-item label="模型">{{ detailData.model || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
       <el-descriptions-item label="模型供应商">
-        {{ detailData.providerName || '-' }}
+        {{ detailData.providerName }}
       </el-descriptions-item>
-      <el-descriptions-item label="任务编号">{{ detailData.taskId || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="任务编号">{{ detailData.taskId }}</el-descriptions-item>
       <el-descriptions-item label="歌曲编号(clip)">
-        {{ detailData.clipId || '-' }}
+        {{ detailData.clipId }}
       </el-descriptions-item>
       <el-descriptions-item label="时长">
         {{ formatSeconds(detailData.duration) }}
@@ -105,7 +103,6 @@ function stopPlay() {
             （从 {{ formatSeconds(detailData.extendSeconds) }} 续写）
           </span>
         </template>
-        <template v-else>-</template>
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
         {{ formatDateTime(detailData.createTime) }}
@@ -118,7 +115,7 @@ function stopPlay() {
         label="失败原因"
         :span="2"
       >
-        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage || '-' }}</span>
+        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="封面" :span="2">
         <el-image
@@ -129,7 +126,6 @@ function stopPlay() {
           fit="cover"
           class="h-80px w-80px rounded-4px"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="描述 / 风格" :span="2">
         <div v-if="detailData.prompt">{{ detailData.prompt }}</div>
@@ -143,7 +139,6 @@ function stopPlay() {
         >
           {{ detailData.lyric }}
         </div>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="音频" :span="2">
         <div
@@ -161,7 +156,6 @@ function stopPlay() {
             {{ formatSeconds(detailData.duration) }}
           </span>
         </div>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="视频" :span="2">
         <template v-if="detailData.videoUrl">
@@ -176,7 +170,6 @@ function stopPlay() {
             下载视频
           </el-link>
         </template>
-        <span v-else>-</span>
       </el-descriptions-item>
     </el-descriptions>
     <template #footer>

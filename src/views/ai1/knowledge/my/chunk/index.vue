@@ -180,7 +180,7 @@ onMounted(async () => {
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="文档内序号" align="center" width="100">
         <template #default="scope">
-          {{ scope.row.sort != null ? `#${scope.row.sort}` : '-' }}
+          {{ scope.row.sort != null ? `#${scope.row.sort}` : '' }}
         </template>
       </el-table-column>
       <el-table-column label="来源" align="center" width="100">

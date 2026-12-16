@@ -191,7 +191,6 @@ onMounted(() => {
               `{"code":${scope.row.reply.code},"msg":"${scope.row.reply.msg}","data":${scope.row.reply.data}\}`
             }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
     </el-table>

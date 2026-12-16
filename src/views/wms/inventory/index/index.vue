@@ -224,13 +224,11 @@ onMounted(handleRefresh)
     >
       <template v-if="warehouseDimensionList.includes(queryParams.type)">
         <el-table-column label="仓库" min-width="160" prop="warehouseId">
-          <template #default="scope">
-            {{ scope.row.warehouseName || '-' }}
-          </template>
+          <template #default="scope">{{ scope.row.warehouseName }}</template>
         </el-table-column>
         <el-table-column label="商品信息" min-width="240" prop="warehouseItemId">
           <template #default="scope">
-            <div>{{ scope.row.itemName || '-' }}</div>
+            <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
@@ -238,7 +236,7 @@ onMounted(handleRefresh)
         </el-table-column>
         <el-table-column label="规格信息" min-width="220" prop="skuId">
           <template #default="scope">
-            <div>{{ scope.row.skuName || '-' }}</div>
+            <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>
@@ -248,7 +246,7 @@ onMounted(handleRefresh)
       <template v-else>
         <el-table-column label="商品信息" min-width="240" prop="itemId">
           <template #default="scope">
-            <div>{{ scope.row.itemName || '-' }}</div>
+            <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
@@ -256,16 +254,14 @@ onMounted(handleRefresh)
         </el-table-column>
         <el-table-column label="规格信息" min-width="220" prop="skuId">
           <template #default="scope">
-            <div>{{ scope.row.skuName || '-' }}</div>
+            <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>
           </template>
         </el-table-column>
         <el-table-column label="仓库" min-width="160" prop="skuWarehouseId">
-          <template #default="scope">
-            {{ scope.row.warehouseName || '-' }}
-          </template>
+          <template #default="scope">{{ scope.row.warehouseName }}</template>
         </el-table-column>
       </template>
       <el-table-column align="right" label="库存" min-width="130" prop="quantity">

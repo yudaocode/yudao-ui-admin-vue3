@@ -133,8 +133,8 @@ function handleSelected(rows: ImGroupManagerRespVO[]) {
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>群名称：{{ selectedItem.name }}</div>
-          <div>群主：{{ selectedItem.ownerNickname || '-' }}</div>
-          <div>成员数：{{ selectedItem.memberCount ?? '-' }}</div>
+          <div>群主：{{ selectedItem.ownerNickname }}</div>
+          <div>成员数：{{ selectedItem.memberCount }}</div>
         </div>
       </template>
       <el-input

@@ -382,9 +382,9 @@ onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))
             />
           </template>
           <div class="side-label">{{ source === SOURCE.DATA_SET ? '查询结果' : '样例数据' }}</div>
-          <div class="side-value">{{ emptyResult ? '查询结果为空' : rowSummary || '-' }}</div>
+          <div class="side-value">{{ emptyResult ? '查询结果为空' : rowSummary }}</div>
           <div class="side-label">页数</div>
-          <div class="side-value">{{ state?.pageCount ?? '-' }}</div>
+          <div class="side-value">{{ state?.pageCount }}</div>
           <div class="side-tip">
             {{
               source === SOURCE.DATA_SET

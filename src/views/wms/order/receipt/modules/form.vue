@@ -408,7 +408,7 @@ defineExpose({ open })
       >
         <el-table-column label="商品信息" min-width="220">
           <template #default="scope">
-            <div>{{ scope.row.itemName || '-' }}</div>
+            <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
@@ -416,7 +416,7 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column label="规格信息" min-width="220">
           <template #default="scope">
-            <div>{{ scope.row.skuName || '-' }}</div>
+            <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>

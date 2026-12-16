@@ -181,7 +181,6 @@ onMounted(() => {
           >
             <Icon icon="ep:video-play" class="mr-4px" /> 播放
           </el-link>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="用户" align="center" prop="userNickname" min-width="120" />
@@ -203,7 +202,7 @@ onMounted(() => {
       <el-table-column label="模型" align="center" prop="model" min-width="160" />
       <el-table-column label="提示词" prop="prompt" min-width="200" />
       <el-table-column label="时长" align="center" prop="duration" width="80">
-        <template #default="{ row }">{{ row.duration ? row.duration + ' 秒' : '-' }}</template>
+        <template #default="{ row }">{{ row.duration ? row.duration + ' 秒' : '' }}</template>
       </el-table-column>
       <el-table-column label="是否公开" align="center" prop="publicStatus" width="90">
         <template #default="{ row }">
@@ -215,9 +214,8 @@ onMounted(() => {
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiVideoStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
-            {{ row.errorMessage || '-' }}
+            {{ row.errorMessage }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

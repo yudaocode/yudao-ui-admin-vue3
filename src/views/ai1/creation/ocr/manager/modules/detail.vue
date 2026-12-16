@@ -39,12 +39,11 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
   <Dialog v-model="dialogVisible" title="识别详情" width="900px">
     <el-descriptions v-loading="loading" :column="2" :label-width="120" border>
       <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{ detailData.userNickname || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="用户">{{ detailData.userNickname }}</el-descriptions-item>
       <el-descriptions-item label="状态">
         <template v-if="detailData.status !== undefined">
           {{ detailData.status === AiOcrStatusEnum.SUCCESS ? '识别成功' : '识别失败' }}
         </template>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="平台">
         <DictTag
@@ -52,10 +51,9 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
           :type="DICT_TYPE.AI_PLATFORM"
           :value="detailData.platform"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="模型">
-        {{ detailData.modelName || detailData.model || '-' }}
+        {{ detailData.modelName || detailData.model }}
       </el-descriptions-item>
       <el-descriptions-item label="耗时">
         {{ formatMsDuration(detailData.duration) }}
@@ -74,7 +72,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
         label="失败原因"
         :span="2"
       >
-        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage || '-' }}</span>
+        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="图片" :span="2">
         <el-image
@@ -85,7 +83,6 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
           fit="contain"
           class="max-h-200px max-w-full"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="识别原文" :span="2">
         <div
@@ -94,7 +91,6 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
         >
           {{ detailData.originalText }}
         </div>
-        <span v-else>-</span>
       </el-descriptions-item>
     </el-descriptions>
     <template #footer>

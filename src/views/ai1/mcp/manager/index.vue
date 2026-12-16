@@ -158,7 +158,7 @@ onMounted(() => {
       <el-table-column label="描述" align="center" prop="description" min-width="140" />
       <el-table-column label="创建者" align="center" width="110">
         <template #default="scope">
-          {{ scope.row.userId ? `用户#${scope.row.userId}` : '-' }}
+          {{ scope.row.userId ? `用户#${scope.row.userId}` : '' }}
         </template>
       </el-table-column>
       <el-table-column label="公开状态" align="center" width="100">
@@ -187,7 +187,6 @@ onMounted(() => {
               <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
             </el-tooltip>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

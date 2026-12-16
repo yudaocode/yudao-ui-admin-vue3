@@ -136,7 +136,6 @@
           >
             审批进度
           </el-button>
-          <span v-else>-</span>
         </template>
       </el-table-column>
     </el-table>

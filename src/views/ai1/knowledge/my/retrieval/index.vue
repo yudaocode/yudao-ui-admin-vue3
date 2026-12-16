@@ -287,15 +287,15 @@ onMounted(async () => {
       <!-- 当前库配置（只读） -->
       <div class="mb-12px rounded bg-gray-50 p-10px text-12px text-gray-600">
         <div>
-          当前配置：{{ modeLabel }} · Top K {{ libConfig.topK ?? '-' }} · 阈值
-          {{ libConfig.similarityThreshold ?? '-' }} · 相邻 {{ libConfig.neighborChunkCount ?? 0 }}
+          当前配置：{{ modeLabel }} · Top K {{ libConfig.topK }} · 阈值
+          {{ libConfig.similarityThreshold }} · 相邻 {{ libConfig.neighborChunkCount ?? 0 }}
         </div>
         <div v-if="knowledge?.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID" class="mt-2px">
           融合
           <!-- DONE @AI：libConfig.fusionStrategy === KnowledgeFusionStrategyEnum.WEIGHTED_SUM ? '加权和' : 'RRF' 有字典么？ -->
           {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY, libConfig.fusionStrategy) }}
           · 候选
-          {{ libConfig.recallCandidateCount ?? '-' }}
+          {{ libConfig.recallCandidateCount }}
         </div>
       </div>
 

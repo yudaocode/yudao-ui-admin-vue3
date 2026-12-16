@@ -234,12 +234,11 @@
       </el-table-column>
       <el-table-column label="手机号" align="center" prop="mobile" min-width="130" />
       <el-table-column label="招聘渠道" align="center" prop="channelName" min-width="120">
-        <template #default="{ row }">{{ row.channelName || '-' }}</template>
+        <template #default="{ row }">{{ row.channelName }}</template>
       </el-table-column>
       <el-table-column label="性别" align="center" prop="sex" width="80">
         <template #default="{ row }">
           <dict-tag v-if="row.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -256,7 +255,6 @@
       <el-table-column label="聘用形式" align="center" prop="type" width="100">
         <template #default="{ row }">
           <dict-tag v-if="row.type != null" :type="DICT_TYPE.HRM_EMPLOYEE_TYPE" :value="row.type" />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="员工状态" align="center" prop="status" width="100">
@@ -266,7 +264,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="row.status"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="入职状态" align="center" prop="entryStatus" width="100">
@@ -276,7 +273,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
             :value="row.entryStatus"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

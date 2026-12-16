@@ -68,9 +68,9 @@ function stopPlay() {
   <Dialog v-model="dialogVisible" title="语音详情" width="800px" @closed="stopPlay">
     <el-descriptions v-loading="loading" :column="2" :label-width="120" border>
       <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{ detailData.userNickname || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="用户">{{ detailData.userNickname }}</el-descriptions-item>
       <el-descriptions-item label="状态">
-        {{ detailData.status !== undefined ? AiSpeechStatusLabels[detailData.status] || '-' : '-' }}
+        {{ detailData.status !== undefined ? AiSpeechStatusLabels[detailData.status] : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="平台">
         <DictTag
@@ -78,9 +78,8 @@ function stopPlay() {
           :type="DICT_TYPE.AI_PLATFORM"
           :value="detailData.platform"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
-      <el-descriptions-item label="模型">{{ detailData.model || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="模型">{{ detailData.model }}</el-descriptions-item>
       <el-descriptions-item label="音色">
         {{ detailData.platform ? getSpeechVoiceLabel(detailData as AiSpeechRespVO) : '' }}
       </el-descriptions-item>
@@ -104,7 +103,7 @@ function stopPlay() {
         label="失败原因"
         :span="2"
       >
-        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage || '-' }}</span>
+        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="朗读文本" :span="2">
         <div
@@ -113,7 +112,6 @@ function stopPlay() {
         >
           {{ detailData.inputText }}
         </div>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="音频" :span="2">
         <div v-if="canPlaySpeech(detailData as AiSpeechRespVO)" class="flex items-center gap-12px">
@@ -125,7 +123,6 @@ function stopPlay() {
             >下载</el-link
           >
         </div>
-        <span v-else>-</span>
       </el-descriptions-item>
     </el-descriptions>
     <template #footer>

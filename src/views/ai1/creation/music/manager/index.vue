@@ -238,7 +238,6 @@ onDeactivated(stopPlay)
                   {{ row.lyric }}
                 </div>
               </el-popover>
-              <span v-else class="text-12px text-[var(--el-text-color-placeholder)]">-</span>
             </div>
           </div>
         </template>
@@ -276,9 +275,8 @@ onDeactivated(stopPlay)
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiMusicStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
-            {{ row.errorMessage || '-' }}
+            {{ row.errorMessage }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

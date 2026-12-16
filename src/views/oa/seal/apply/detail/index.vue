@@ -12,9 +12,7 @@
           :value="detailData.sealType"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="保管部门">
-        {{ detailData.keeperDeptName || '-' }}
-      </el-descriptions-item>
+      <el-descriptions-item label="保管部门">{{ detailData.keeperDeptName }}</el-descriptions-item>
       <el-descriptions-item label="保管人">{{ detailData.keeperName }}</el-descriptions-item>
       <el-descriptions-item label="申请人">{{ detailData.userName }}</el-descriptions-item>
       <el-descriptions-item label="申请部门">{{ detailData.deptName }}</el-descriptions-item>

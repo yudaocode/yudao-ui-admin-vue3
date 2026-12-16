@@ -265,9 +265,7 @@ async function handleRawPush() {
                       width="120"
                     />
                     <el-table-column align="center" label="数据类型" width="100">
-                      <template #default="{ row }">
-                        {{ row.property?.dataType ?? '-' }}
-                      </template>
+                      <template #default="{ row }">{{ row.property?.dataType }}</template>
                     </el-table-column>
                     <el-table-column align="left" label="数据定义" min-width="200">
                       <template #default="{ row }">
@@ -313,9 +311,7 @@ async function handleRawPush() {
                       width="120"
                     />
                     <el-table-column align="center" label="数据类型" width="100">
-                      <template #default="{ row }">
-                        {{ row.event?.dataType ?? '-' }}
-                      </template>
+                      <template #default="{ row }">{{ row.event?.dataType }}</template>
                     </el-table-column>
                     <el-table-column align="left" label="数据定义" min-width="200">
                       <template #default="{ row }">
@@ -383,9 +379,7 @@ async function handleRawPush() {
                       width="120"
                     />
                     <el-table-column align="center" label="数据类型" width="100">
-                      <template #default="{ row }">
-                        {{ row.property?.dataType ?? '-' }}
-                      </template>
+                      <template #default="{ row }">{{ row.property?.dataType }}</template>
                     </el-table-column>
                     <el-table-column align="left" label="数据定义" min-width="200">
                       <template #default="{ row }">

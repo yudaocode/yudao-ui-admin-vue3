@@ -138,7 +138,7 @@ function handleSelected(rows: MesWmStockTakingPlanRespVO[]) {
             盘点类型：{{
               selectedItem.type != null
                 ? getDictLabel(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, selectedItem.type)
-                : '-'
+                : ''
             }}
           </div>
           <div>是否盲盘：{{ selectedItem.blindFlag ? '是' : '否' }}</div>

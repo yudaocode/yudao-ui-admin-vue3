@@ -180,7 +180,7 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column label="商品信息" min-width="220">
         <template #default="scope">
-          <div class="text-14px">{{ scope.row.itemName || '-' }}</div>
+          <div class="text-14px">{{ scope.row.itemName }}</div>
           <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
             商品编号：{{ scope.row.itemCode }}
           </div>
@@ -188,26 +188,20 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column label="规格信息" min-width="180">
         <template #default="scope">
-          <div class="text-14px">{{ scope.row.skuName || '-' }}</div>
+          <div class="text-14px">{{ scope.row.skuName }}</div>
           <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
             规格编号：{{ scope.row.skuCode }}
           </div>
         </template>
       </el-table-column>
       <el-table-column label="仓库" min-width="160">
-        <template #default="scope">
-          {{ scope.row.warehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.warehouseName }}</template>
       </el-table-column>
       <el-table-column align="right" label="操作前" min-width="110">
-        <template #default="scope">
-          {{ formatQuantity(scope.row.beforeQuantity) || '-' }}
-        </template>
+        <template #default="scope">{{ formatQuantity(scope.row.beforeQuantity) }}</template>
       </el-table-column>
       <el-table-column align="right" label="操作后" min-width="110">
-        <template #default="scope">
-          {{ formatQuantity(scope.row.afterQuantity) || '-' }}
-        </template>
+        <template #default="scope">{{ formatQuantity(scope.row.afterQuantity) }}</template>
       </el-table-column>
       <el-table-column label="数量/金额(元)" min-width="150">
         <template #default="scope">

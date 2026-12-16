@@ -114,10 +114,8 @@ defineExpose({ open })
     <div v-loading="loading">
       <div class="mb-16px text-18px font-bold">单据信息</div>
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="盘库单号">{{ detailData.no || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="仓库">
-          {{ detailData.warehouseName || '-' }}
-        </el-descriptions-item>
+        <el-descriptions-item label="盘库单号">{{ detailData.no }}</el-descriptions-item>
+        <el-descriptions-item label="仓库">{{ detailData.warehouseName }}</el-descriptions-item>
         <el-descriptions-item label="单据日期">
           {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
         </el-descriptions-item>
@@ -127,11 +125,10 @@ defineExpose({ open })
             :type="DICT_TYPE.WMS_ORDER_STATUS"
             :value="detailData.status"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="盈亏数量">
           <span :class="getLossClass(detailData.totalQuantity)">
-            {{ formatQuantity(detailData.totalQuantity) || '-' }}
+            {{ formatQuantity(detailData.totalQuantity) }}
           </span>
         </el-descriptions-item>
         <el-descriptions-item label="总金额">
@@ -149,7 +146,7 @@ defineExpose({ open })
           {{ formatDateTime(detailData.createTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="创建人">
-          {{ detailData.creatorName || detailData.creator || '-' }}
+          {{ detailData.creatorName || detailData.creator }}
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
           {{ formatDateTime(detailData.updateTime, '-') }}
@@ -158,7 +155,7 @@ defineExpose({ open })
           {{ detailData.updaterName || detailData.updater || '-' }}
         </el-descriptions-item>
         <el-descriptions-item :span="2" label="备注">
-          {{ detailData.remark || '-' }}
+          {{ detailData.remark }}
         </el-descriptions-item>
       </el-descriptions>
 
@@ -166,7 +163,7 @@ defineExpose({ open })
       <el-table :data="detailData.details || []" :summary-method="getSummaries" border show-summary>
         <el-table-column label="商品信息" min-width="200">
           <template #default="{ row }">
-            <div>{{ row.itemName || '-' }}</div>
+            <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
@@ -174,20 +171,20 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column label="规格信息" min-width="200">
           <template #default="{ row }">
-            <div>{{ row.skuName || '-' }}</div>
+            <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
         </el-table-column>
         <el-table-column align="right" label="账面数量" prop="quantity" width="120">
-          <template #default="{ row }">{{ formatQuantity(row.quantity) || '-' }}</template>
+          <template #default="{ row }">{{ formatQuantity(row.quantity) }}</template>
         </el-table-column>
         <el-table-column align="right" label="单价(元)" prop="price" width="120">
           <template #default="{ row }">{{ formatYuan(row.price) }}</template>
         </el-table-column>
         <el-table-column align="right" label="实盘数量" prop="checkQuantity" width="120">
-          <template #default="{ row }">{{ formatQuantity(row.checkQuantity) || '-' }}</template>
+          <template #default="{ row }">{{ formatQuantity(row.checkQuantity) }}</template>
         </el-table-column>
         <el-table-column align="right" label="实际金额(元)" prop="actualPrice" width="140">
           <template #default="{ row }">{{ formatYuan(getActualPrice(row)) }}</template>
@@ -195,7 +192,7 @@ defineExpose({ open })
         <el-table-column align="right" label="盈亏数量" prop="differenceQuantity" width="120">
           <template #default="{ row }">
             <span :class="getLossClass(getDifferenceQuantity(row))">
-              {{ formatQuantity(getDifferenceQuantity(row)) || '-' }}
+              {{ formatQuantity(getDifferenceQuantity(row)) }}
             </span>
           </template>
         </el-table-column>

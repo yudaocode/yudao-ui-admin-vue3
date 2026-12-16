@@ -17,7 +17,7 @@
       </template>
       <el-descriptions :column="4" border>
         <el-descriptions-item v-if="isVisible('name')" label="姓名">
-          {{ employee.name || '-' }}
+          {{ employee.name }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('sex')" label="性别">
           <dict-tag
@@ -25,22 +25,21 @@
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="employee.sex"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('birthday')" label="出生时间">
           {{ formatHrmDateTime(employee.birthday) }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('age')" label="年龄">
-          {{ employee.age ?? '-' }}
+          {{ employee.age }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('country')" label="国家或地区">
-          {{ employee.country || '-' }}
+          {{ employee.country }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('nation')" label="民族">
-          {{ employee.nation || '-' }}
+          {{ employee.nation }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('nativePlace')" label="籍贯">
-          {{ employee.nativePlace || '-' }}
+          {{ employee.nativePlace }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('highestEducation')" label="最高学历">
           <dict-tag
@@ -48,13 +47,12 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="employee.highestEducation"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('idType')" label="证件类型">
           {{ formatEmployeeIdType(employee.idType) }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('idNumber')" label="证件号码">
-          {{ employee.idNumber || '-' }}
+          {{ employee.idNumber }}
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
@@ -62,13 +60,13 @@
     <ContentWrap v-if="hasVisibleContactFields" title="通讯信息">
       <el-descriptions :column="4" border>
         <el-descriptions-item v-if="isVisible('mobile')" label="手机号">
-          {{ employee.mobile || '-' }}
+          {{ employee.mobile }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('email')" label="邮箱">
-          {{ employee.email || '-' }}
+          {{ employee.email }}
         </el-descriptions-item>
         <el-descriptions-item v-if="isVisible('address')" label="户籍地址" :span="4">
-          {{ employee.address || '-' }}
+          {{ employee.address }}
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>

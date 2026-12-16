@@ -466,7 +466,7 @@ onMounted(async () => {
       <el-table-column label="所属产品" align="center" prop="productId">
         <template #default="scope">
           <el-link @click="openProductDetail(scope.row.productId)">
-            {{ products.find((p) => p.id === scope.row.productId)?.name || '-' }}
+            {{ products.find((p) => p.id === scope.row.productId)?.name }}
           </el-link>
         </template>
       </el-table-column>

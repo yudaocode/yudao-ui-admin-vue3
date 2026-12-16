@@ -248,7 +248,7 @@ defineExpose({ open })
         />
         <el-table-column label="商品信息" min-width="220">
           <template #default="{ row }">
-            <div>{{ row.itemName || '-' }}</div>
+            <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
@@ -256,16 +256,14 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column label="规格信息" min-width="220">
           <template #default="{ row }">
-            <div>{{ row.skuName || '-' }}</div>
+            <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
         </el-table-column>
         <el-table-column label="仓库" min-width="180">
-          <template #default="{ row }">
-            {{ row.warehouseName || '-' }}
-          </template>
+          <template #default="{ row }">{{ row.warehouseName }}</template>
         </el-table-column>
         <el-table-column align="right" label="可用库存" width="130">
           <template #default="{ row }">

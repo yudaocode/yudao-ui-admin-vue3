@@ -177,7 +177,6 @@ onMounted(() => {
               · 实例#{{ scope.row.sandboxInstanceId }}
             </span>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="用户" align="center" prop="userNickname" min-width="140">

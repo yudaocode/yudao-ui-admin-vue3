@@ -138,7 +138,7 @@ onMounted(() => {
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="群" align="center" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          <span>{{ row.groupName || '-' }}</span>
+          <span>{{ row.groupName }}</span>
           <span class="text-gray-400 ml-5px">({{ row.groupId }})</span>
         </template>
       </el-table-column>
@@ -149,14 +149,14 @@ onMounted(() => {
         show-overflow-tooltip
       >
         <template #default="{ row }">
-          <span>{{ row.userNickname || '-' }}</span>
+          <span>{{ row.userNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.userId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="邀请人" align="center" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">
           <template v-if="row.inviterUserId">
-            <span>{{ row.inviterNickname || '-' }}</span>
+            <span>{{ row.inviterNickname }}</span>
             <span class="text-gray-400 ml-5px">({{ row.inviterUserId }})</span>
           </template>
           <span v-else class="text-gray-400">主动申请</span>
@@ -182,10 +182,9 @@ onMounted(() => {
       <el-table-column label="处理人" align="center" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">
           <template v-if="row.handleUserId">
-            <span>{{ row.handleNickname || '-' }}</span>
+            <span>{{ row.handleNickname }}</span>
             <span class="text-gray-400 ml-5px">({{ row.handleUserId }})</span>
           </template>
-          <span v-else class="text-gray-400">-</span>
         </template>
       </el-table-column>
       <el-table-column

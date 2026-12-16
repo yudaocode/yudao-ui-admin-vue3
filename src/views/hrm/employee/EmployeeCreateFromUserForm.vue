@@ -26,7 +26,7 @@
       >
         <el-table-column label="后台用户" min-width="170" fixed>
           <template #default="{ row }">
-            <div>{{ row.nickname || '-' }}</div>
+            <div>{{ row.nickname }}</div>
             <div class="text-12px text-[var(--el-text-color-secondary)]">{{ row.username }}</div>
           </template>
         </el-table-column>

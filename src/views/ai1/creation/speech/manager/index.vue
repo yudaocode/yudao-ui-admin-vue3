@@ -168,7 +168,7 @@ onMounted(() => {
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template #default="{ row }">
           <el-tag :type="getStatusTagType(row.status)">
-            {{ AiSpeechStatusLabels[row.status] || '-' }}
+            {{ AiSpeechStatusLabels[row.status] }}
           </el-tag>
         </template>
       </el-table-column>
@@ -193,9 +193,8 @@ onMounted(() => {
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiSpeechStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
-            {{ row.errorMessage || '-' }}
+            {{ row.errorMessage }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

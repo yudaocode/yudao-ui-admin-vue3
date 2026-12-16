@@ -257,8 +257,8 @@ const handleConfirm = () => {
         <!-- 第二行：坐标显示 -->
         <el-form-item label="当前坐标">
           <div class="flex items-center gap-4">
-            <span>经度: {{ state.longitude || '-' }}</span>
-            <span>纬度: {{ state.latitude || '-' }}</span>
+            <span>经度: {{ state.longitude }}</span>
+            <span>纬度: {{ state.latitude }}</span>
           </div>
         </el-form-item>
       </el-form>

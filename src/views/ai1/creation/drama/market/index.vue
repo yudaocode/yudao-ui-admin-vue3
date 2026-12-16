@@ -135,7 +135,7 @@ onMounted(() => {
             <div
               class="mt-4px flex justify-between text-12px text-[var(--el-text-color-secondary)]"
             >
-              <span class="truncate">{{ item.userNickname || '-' }}</span>
+              <span class="truncate">{{ item.userNickname }}</span>
               <span v-if="item.aspectRatio">{{ item.aspectRatio }}</span>
             </div>
           </div>

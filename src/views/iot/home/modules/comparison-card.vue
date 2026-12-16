@@ -36,7 +36,6 @@ const props = withDefaults(
       <div class="flex justify-between items-center text-gray-400 text-sm">
         <span>今日新增</span>
         <span class="text-green-500" v-if="todayCount !== -1">+{{ todayCount }}</span>
-        <span v-else>--</span>
       </div>
     </div>
   </el-card>

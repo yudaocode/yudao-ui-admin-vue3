@@ -42,7 +42,6 @@
             :type="DICT_TYPE.HRM_SALARY_OPTION_TYPE"
             :value="scope.row.type"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="计税" prop="taxEnabled" width="90">
@@ -52,7 +51,6 @@
             :type="DICT_TYPE.HRM_SALARY_YES_NO"
             :value="scope.row.taxEnabled ? 1 : 0"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -71,7 +69,6 @@
             v-model="scope.row.visible"
             @change="handleUpdateVisible(scope.row)"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="180" prop="remark" show-overflow-tooltip />
@@ -112,7 +109,6 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-            <span v-else>-</span>
           </template>
           <el-button
             v-else-if="isEnterpriseOption(scope.row)"
@@ -123,7 +119,6 @@
           >
             删除
           </el-button>
-          <span v-else>-</span>
         </template>
       </el-table-column>
     </el-table>

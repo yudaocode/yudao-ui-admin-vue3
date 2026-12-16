@@ -125,7 +125,7 @@
       <el-table-column fixed="left" label="姓名" min-width="130" prop="employeeName">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="detailRef?.open(scope.row.id)">
-            {{ scope.row.employeeName || '-' }}
+            {{ scope.row.employeeName }}
           </el-link>
         </template>
       </el-table-column>

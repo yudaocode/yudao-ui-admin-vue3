@@ -49,11 +49,10 @@
             <el-tag v-if="scope.row.resultLevel" type="success" effect="plain">
               {{ scope.row.resultLevel }}
             </el-tag>
-            <span v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column label="绩效系数" width="100" align="center">
-          <template #default="scope">{{ scope.row.coefficient ?? '-' }}</template>
+          <template #default="scope">{{ scope.row.coefficient }}</template>
         </el-table-column>
         <el-table-column label="归档时间" width="180">
           <template #default="scope">{{ formatHrmDateTime(scope.row.archiveTime) }}</template>

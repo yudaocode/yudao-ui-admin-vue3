@@ -133,9 +133,9 @@ function handleSelected(rows: MesWmArrivalNoticeRespVO[]) {
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>编号：{{ selectedItem.code }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
-          <div>供应商：{{ selectedItem.vendorName || '-' }}</div>
-          <div>采购订单：{{ selectedItem.purchaseOrderCode || '-' }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
+          <div>供应商：{{ selectedItem.vendorName }}</div>
+          <div>采购订单：{{ selectedItem.purchaseOrderCode }}</div>
         </div>
       </template>
       <el-input

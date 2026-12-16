@@ -53,7 +53,7 @@ defineExpose({ open })
             <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="result.connectable" />
           </el-descriptions-item>
           <el-descriptions-item label="测试过程" :span="2">
-            <span class="whitespace-pre-wrap break-all">{{ result.message || '-' }}</span>
+            <span class="whitespace-pre-wrap break-all">{{ result.message }}</span>
           </el-descriptions-item>
         </el-descriptions>
       </template>

@@ -36,7 +36,6 @@
               :value="category.code!"
             />
           </el-select>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="显示" width="80">

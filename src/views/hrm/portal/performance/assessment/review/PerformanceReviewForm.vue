@@ -4,10 +4,10 @@
       <div class="mb-16px flex items-start justify-between gap-16px">
         <div>
           <div class="text-20px text-[var(--el-text-color-primary)] font-600">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </div>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <div class="flex items-center gap-8px whitespace-nowrap">
@@ -28,7 +28,7 @@
           <div class="flex flex-col">
             <span>{{ stage.name }}</span>
             <span class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-              {{ stage.handlerName || '-' }}
+              {{ stage.handlerName }}
             </span>
           </div>
           <span>{{ stage.weight || 0 }}%</span>
@@ -47,7 +47,7 @@
             待评分
           </el-tag>
           <el-tag v-else type="info" effect="plain">未开始</el-tag>
-          <span class="text-right">{{ stage.score ?? '-' }}</span>
+          <span class="text-right">{{ stage.score }}</span>
         </div>
       </div>
 
@@ -113,7 +113,7 @@
         <el-table-column label="实际值" min-width="125">
           <template #default="scope">
             <span v-if="isCompletionRateQuota(scope.row.scoreType) && !actualValueEditable">
-              {{ scope.row.actualValue || '-' }}
+              {{ scope.row.actualValue }}
             </span>
             <el-input
               v-else-if="isCompletionRateQuota(scope.row.scoreType)"
@@ -133,7 +133,7 @@
         <el-table-column label="评分" width="110">
           <template #default="scope">
             <div v-if="isCompletionRateQuota(scope.row.scoreType)" class="flex flex-col">
-              <span>{{ quotaPreviewScoreMap.get(scope.row.id) ?? '-' }}</span>
+              <span>{{ quotaPreviewScoreMap.get(scope.row.id) }}</span>
               <span class="text-12px text-[var(--el-text-color-secondary)]">完成率计算</span>
             </div>
             <el-input-number

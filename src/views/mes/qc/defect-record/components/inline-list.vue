@@ -201,7 +201,7 @@ defineExpose({ open })
               v-model="scope.row.remark"
               placeholder="请输入备注"
             />
-            <span v-else>{{ scope.row.remark || '-' }}</span>
+            <span v-else>{{ scope.row.remark }}</span>
           </template>
         </el-table-column>
         <el-table-column v-if="!isDetail" label="操作" align="center" width="130" fixed="right">

@@ -1,8 +1,8 @@
 <template>
   <Dialog v-model="dialogVisible" title="办理转正" width="760px">
     <el-descriptions :column="2" border class="mb-18px">
-      <el-descriptions-item label="员工姓名">{{ employee?.name || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="当前岗位">{{ employee?.postName || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="员工姓名">{{ employee?.name }}</el-descriptions-item>
+      <el-descriptions-item label="当前岗位">{{ employee?.postName }}</el-descriptions-item>
     </el-descriptions>
 
     <el-form

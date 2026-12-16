@@ -7,10 +7,10 @@
         </template>
         <el-descriptions :column="3">
           <el-descriptions-item label="考核模板">
-            {{ plan.assessmentTemplateName || '-' }}
+            {{ plan.assessmentTemplateName }}
           </el-descriptions-item>
           <el-descriptions-item label="结果模板">
-            {{ plan.resultTemplateName || '-' }}
+            {{ plan.resultTemplateName }}
           </el-descriptions-item>
           <el-descriptions-item label="考核周期">
             {{ formatHrmPerformancePlanCycle(plan) }}
@@ -22,7 +22,7 @@
                   (level) =>
                     `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`
                 )
-                .join('；') || '-'
+                .join('；')
             }}
           </el-descriptions-item>
           <el-descriptions-item label="开始日期">
@@ -31,9 +31,7 @@
           <el-descriptions-item label="结束日期">
             {{ formatHrmDate(plan.endTime) }}
           </el-descriptions-item>
-          <el-descriptions-item label="计薪月份">
-            {{ plan.paidForMonth || '-' }}
-          </el-descriptions-item>
+          <el-descriptions-item label="计薪月份">{{ plan.paidForMonth }}</el-descriptions-item>
           <el-descriptions-item v-if="plan.terminateTime" label="终止时间">
             {{ formatDateTime(plan.terminateTime) }}
           </el-descriptions-item>
@@ -56,7 +54,7 @@
             {{ formatHrmPerformanceAppealTimeout(plan) }}
           </el-descriptions-item>
           <el-descriptions-item label="考核说明" :span="3">
-            {{ plan.description || '-' }}
+            {{ plan.description }}
           </el-descriptions-item>
         </el-descriptions>
       </el-collapse-item>

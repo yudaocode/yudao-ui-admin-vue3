@@ -2,23 +2,19 @@
   <Dialog v-model="dialogVisible" :title="title" width="900px">
     <div v-loading="loading">
       <el-descriptions :column="3" border class="mb-16px">
-        <el-descriptions-item label="考核名称">{{ detail.name || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="被考核人">
-          {{ detail.employeeName || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="工号">{{ detail.jobNumber || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="考核名称">{{ detail.name }}</el-descriptions-item>
+        <el-descriptions-item label="被考核人">{{ detail.employeeName }}</el-descriptions-item>
+        <el-descriptions-item label="工号">{{ detail.jobNumber }}</el-descriptions-item>
         <el-descriptions-item label="当前节点">
-          {{ detail.currentStage?.name || '-' }}
+          {{ detail.currentStage?.name }}
         </el-descriptions-item>
         <el-descriptions-item label="绩效得分">
           {{ formatHrmScore(detail.score) }}
         </el-descriptions-item>
-        <el-descriptions-item label="绩效等级">
-          {{ detail.resultLevel || '-' }}
-        </el-descriptions-item>
+        <el-descriptions-item label="绩效等级">{{ detail.resultLevel }}</el-descriptions-item>
         <template v-if="mode === 'appeal'">
           <el-descriptions-item label="申诉原因" :span="3">
-            {{ detail.appealReason || '-' }}
+            {{ detail.appealReason }}
           </el-descriptions-item>
           <el-descriptions-item label="申诉时间">
             {{ formatHrmDateTime(detail.appealSubmitTime) }}
@@ -35,7 +31,6 @@
                 {{ getFileNameFromUrl(url) }}
               </el-link>
             </div>
-            <span v-else>-</span>
           </el-descriptions-item>
         </template>
       </el-descriptions>
@@ -60,7 +55,7 @@
           </el-checkbox-group>
         </el-form-item>
         <el-form-item v-else label="申诉评分节点">
-          <span>{{ appealReviewStageNames || '-' }}</span>
+          <span>{{ appealReviewStageNames }}</span>
         </el-form-item>
         <el-form-item label="处理意见">
           <el-input

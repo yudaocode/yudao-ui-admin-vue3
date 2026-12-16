@@ -70,12 +70,8 @@ defineExpose({ open })
       <el-descriptions-item label="业务编号">
         {{ detailData.bizId }}
       </el-descriptions-item>
-      <el-descriptions-item label="Agent 编号">
-        {{ detailData.agentId ?? '-' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="会话编号">
-        {{ detailData.sessionId ?? '-' }}
-      </el-descriptions-item>
+      <el-descriptions-item label="Agent 编号">{{ detailData.agentId }}</el-descriptions-item>
+      <el-descriptions-item label="会话编号">{{ detailData.sessionId }}</el-descriptions-item>
       <el-descriptions-item label="用户编号" :span="2">
         {{ detailData.userId }}
       </el-descriptions-item>

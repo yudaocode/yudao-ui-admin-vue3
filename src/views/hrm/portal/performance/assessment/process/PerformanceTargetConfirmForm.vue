@@ -3,18 +3,18 @@
     <div v-loading="loading">
       <div class="mb-16px flex items-start justify-between gap-16px">
         <div>
-          <div class="text-20px font-600">{{ detail.employeeName || '-' }}</div>
+          <div class="text-20px font-600">{{ detail.employeeName }}</div>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <el-tag type="warning" effect="plain">待指标确认</el-tag>
       </div>
 
       <el-descriptions :column="3" border class="mb-16px">
-        <el-descriptions-item label="工号">{{ detail.jobNumber || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="工号">{{ detail.jobNumber }}</el-descriptions-item>
         <el-descriptions-item label="确认人">
-          {{ detail.targetConfirmationEmployeeName || '-' }}
+          {{ detail.targetConfirmationEmployeeName }}
         </el-descriptions-item>
         <el-descriptions-item label="指标数">
           {{ detail.quotas?.length || 0 }}
@@ -42,7 +42,7 @@
           </template>
         </el-table-column>
         <el-table-column label="目标值" min-width="110" show-overflow-tooltip>
-          <template #default="scope">{{ scope.row.targetValue || '-' }}</template>
+          <template #default="scope">{{ scope.row.targetValue }}</template>
         </el-table-column>
       </el-table>
 

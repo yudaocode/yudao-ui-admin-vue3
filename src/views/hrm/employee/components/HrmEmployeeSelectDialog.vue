@@ -73,7 +73,7 @@
         <el-table-column align="center" label="员工姓名" min-width="120" prop="name" />
         <el-table-column align="center" label="工号" min-width="110" prop="jobNumber" />
         <el-table-column align="center" label="部门" min-width="120" prop="deptName">
-          <template #default="{ row }">{{ row.deptName || '-' }}</template>
+          <template #default="{ row }">{{ row.deptName }}</template>
         </el-table-column>
         <el-table-column align="center" label="手机号" min-width="130" prop="mobile" />
         <el-table-column align="center" label="入职状态" min-width="100" prop="entryStatus">

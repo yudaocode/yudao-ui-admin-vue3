@@ -25,9 +25,9 @@ defineExpose({ open })
   <el-dialog v-model="dialogVisible" title="群聊消息详情" width="700">
     <el-descriptions :column="2" border>
       <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="客户端编号">{{
-        detailData.clientMessageId || '-'
-      }}</el-descriptions-item>
+      <el-descriptions-item label="客户端编号">
+        {{ detailData.clientMessageId }}
+      </el-descriptions-item>
       <el-descriptions-item label="群">
         {{ detailData.groupName }} ({{ detailData.groupId }})
       </el-descriptions-item>
@@ -54,7 +54,6 @@ defineExpose({ open })
             </template>
           </span>
         </template>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="发送时间" :span="2">
         {{ formatDateTime(detailData.sendTime) }}

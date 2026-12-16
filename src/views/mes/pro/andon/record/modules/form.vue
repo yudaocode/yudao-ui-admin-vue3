@@ -192,7 +192,7 @@ defineExpose({ open })
           :status="MesProWorkOrderStatusEnum.CONFIRMED"
           placeholder="请选择工单（可选）"
         />
-        <el-input v-else :model-value="formData.workOrderCode || '-'" disabled />
+        <el-input v-else :model-value="formData.workOrderCode" disabled />
       </el-form-item>
       <el-form-item label="工序" prop="processId">
         <ProProcessSelect
@@ -200,7 +200,7 @@ defineExpose({ open })
           v-model="formData.processId"
           placeholder="请选择工序（可选）"
         />
-        <el-input v-else :model-value="formData.processName || '-'" disabled />
+        <el-input v-else :model-value="formData.processName" disabled />
       </el-form-item>
       <el-form-item label="呼叫原因" prop="configId">
         <AndonConfigSelect
@@ -237,11 +237,11 @@ defineExpose({ open })
             placeholder="请选择处置时间"
             class="!w-full"
           />
-          <el-input v-else :model-value="formData.handleTime || '-'" disabled />
+          <el-input v-else :model-value="formData.handleTime" disabled />
         </el-form-item>
         <el-form-item label="处置人">
           <UserSelectV2 v-if="formType === 'update'" v-model="formData.handlerUserId" />
-          <el-input v-else :model-value="formData.handlerUserNickname || '-'" disabled />
+          <el-input v-else :model-value="formData.handlerUserNickname" disabled />
         </el-form-item>
       </template>
 
@@ -253,7 +253,7 @@ defineExpose({ open })
           type="textarea"
           placeholder="请输入备注"
         />
-        <span v-else>{{ formData.remark || '-' }}</span>
+        <span v-else>{{ formData.remark }}</span>
       </el-form-item>
     </el-form>
 

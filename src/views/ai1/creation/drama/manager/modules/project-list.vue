@@ -208,7 +208,6 @@ onMounted(() => {
             :type="DICT_TYPE.AI_DRAMA_STATUS"
             :value="row.composeStatus"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="是否公开" align="center" prop="publicStatus" width="90">

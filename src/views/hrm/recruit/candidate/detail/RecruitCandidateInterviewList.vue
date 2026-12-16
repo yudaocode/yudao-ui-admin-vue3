@@ -16,7 +16,7 @@
       />
       <el-table-column align="center" label="其他面试官" min-width="160">
         <template #default="scope">
-          {{ scope.row.otherInterviewEmployeeNames?.join('、') || '-' }}
+          {{ scope.row.otherInterviewEmployeeNames?.join('、') }}
         </template>
       </el-table-column>
       <el-table-column

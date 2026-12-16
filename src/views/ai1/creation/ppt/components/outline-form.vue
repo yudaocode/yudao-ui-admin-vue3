@@ -80,7 +80,7 @@ defineExpose({ open }) // 提供 open 方法，用于打开弹窗
               <span v-if="slide.theme" class="text-[var(--el-text-color-secondary)]">
                 {{ slide.theme }} ·
               </span>
-              {{ slide.title || '-' }}
+              {{ slide.title }}
             </div>
             <ul v-if="slide.points?.length" class="m-0 mt-4px pl-18px">
               <li v-for="(point, index) in slide.points" :key="index">{{ point }}</li>

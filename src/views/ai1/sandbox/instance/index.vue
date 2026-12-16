@@ -134,7 +134,6 @@ onMounted(() => {
       <el-table-column label="容器" align="center" prop="containerId" width="130">
         <template #default="scope">
           <span v-if="scope.row.containerId">{{ scope.row.containerId.slice(0, 12) }}</span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="模式" align="center" width="80">
@@ -150,7 +149,6 @@ onMounted(() => {
               {{ session.title || `会话#${session.id}` }}
             </div>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="用户" align="center" min-width="110">
@@ -159,9 +157,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="Agent" align="center" min-width="120">
-        <template #default="scope">
-          {{ scope.row.agentName || scope.row.agentId || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.agentName || scope.row.agentId }}</template>
       </el-table-column>
       <el-table-column
         label="最后活跃"

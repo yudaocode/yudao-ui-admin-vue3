@@ -134,8 +134,8 @@ function handleSelected(rows: MesWmPackageRespVO[]) {
       <template #content>
         <div v-if="selectedItem" class="leading-6">
           <div>编号：{{ selectedItem.code }}</div>
-          <div>客户：{{ selectedItem.clientName || '-' }}</div>
-          <div>销售订单：{{ selectedItem.salesOrderCode || '-' }}</div>
+          <div>客户：{{ selectedItem.clientName }}</div>
+          <div>销售订单：{{ selectedItem.salesOrderCode }}</div>
           <div>状态：{{ selectedItem.status }}</div>
         </div>
       </template>

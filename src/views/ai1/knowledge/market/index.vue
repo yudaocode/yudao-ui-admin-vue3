@@ -103,7 +103,7 @@ onMounted(() => {
             icon="ep:collection"
           >
             <template #meta>
-              <span class="truncate">{{ item.ownerName || '-' }}</span>
+              <span class="truncate">{{ item.ownerName }}</span>
               <span>文档 {{ item.documentCount ?? 0 }}</span>
               <span>分段 {{ item.chunkCount ?? 0 }}</span>
               <span>引用 Agent {{ item.agentCount ?? 0 }}</span>

@@ -4,12 +4,12 @@
       <div class="mb-18px flex items-start justify-between gap-16px">
         <div class="min-w-0">
           <div class="flex items-center gap-10px">
-            <span class="truncate text-20px font-600">{{ detail?.employeeName || '--' }}</span>
+            <span class="truncate text-20px font-600">{{ detail?.employeeName }}</span>
             <dict-tag :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS" :value="detail?.status ?? ''" />
           </div>
           <div class="mt-6px text-13px text-[var(--el-text-color-secondary)]">
             {{ detail?.postName || '--' }} · {{ detail?.year || '--' }} 年
-            {{ detail?.month || '--' }} 月
+            {{ detail?.month }} 月
           </div>
         </div>
         <el-button
@@ -30,32 +30,30 @@
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="detail.sex"
           />
-          <span v-else>--</span>
         </el-descriptions-item>
-        <el-descriptions-item label="年龄">{{ detail?.age ?? '--' }}</el-descriptions-item>
-        <el-descriptions-item label="工号">{{ detail?.jobNumber || '--' }}</el-descriptions-item>
-        <el-descriptions-item label="部门">{{ detail?.deptName || '--' }}</el-descriptions-item>
+        <el-descriptions-item label="年龄">{{ detail?.age }}</el-descriptions-item>
+        <el-descriptions-item label="工号">{{ detail?.jobNumber }}</el-descriptions-item>
+        <el-descriptions-item label="部门">{{ detail?.deptName }}</el-descriptions-item>
         <el-descriptions-item label="员工状态">
           <dict-tag
             v-if="detail?.employeeStatus != null"
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="detail.employeeStatus"
           />
-          <span v-else>--</span>
         </el-descriptions-item>
         <el-descriptions-item label="入职日期">
           {{ formatHrmDate(detail?.entryTime) }}
         </el-descriptions-item>
-        <el-descriptions-item label="参保城市">{{ detail?.areaName || '--' }}</el-descriptions-item>
-        <el-descriptions-item label="身份证号">{{ detail?.idNumber || '--' }}</el-descriptions-item>
+        <el-descriptions-item label="参保城市">{{ detail?.areaName }}</el-descriptions-item>
+        <el-descriptions-item label="身份证号">{{ detail?.idNumber }}</el-descriptions-item>
         <el-descriptions-item label="个人社保号">
-          {{ detail?.socialSecurityNumber || '--' }}
+          {{ detail?.socialSecurityNumber }}
         </el-descriptions-item>
         <el-descriptions-item label="个人公积金号">
-          {{ detail?.accumulationFundNumber || '--' }}
+          {{ detail?.accumulationFundNumber }}
         </el-descriptions-item>
         <el-descriptions-item label="参保方案">
-          {{ detail?.schemeName || '--' }}
+          {{ detail?.schemeName }}
         </el-descriptions-item>
       </el-descriptions>
 

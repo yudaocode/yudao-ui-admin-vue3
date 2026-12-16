@@ -28,7 +28,7 @@
         </el-table-column>
         <el-table-column label="参保方案" min-width="210">
           <template #default="scope">
-            <div>{{ scope.row.schemeName || '-' }}</div>
+            <div>{{ scope.row.schemeName }}</div>
             <div
               v-if="scope.row.schemeCity"
               class="mt-3px text-12px text-[var(--el-text-color-secondary)]"
@@ -44,7 +44,6 @@
               :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
               :value="scope.row.schemeType"
             />
-            <span v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column label="个人社保" min-width="130" align="right">

@@ -113,9 +113,7 @@
         width="180"
       />
       <el-table-column label="参与人" min-width="150" show-overflow-tooltip>
-        <template #default="scope">
-          {{ scope.row.participantUserNames?.join('、') || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.participantUserNames?.join('、') }}</template>
       </el-table-column>
       <el-table-column label="发布人" prop="creatorName" min-width="100" />
       <el-table-column label="部门" prop="creatorDeptName" min-width="120" show-overflow-tooltip />

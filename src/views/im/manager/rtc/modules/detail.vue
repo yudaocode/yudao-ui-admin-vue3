@@ -39,7 +39,7 @@ defineExpose({ open })
       <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
       <el-descriptions-item label="业务通话编号">{{ detailData.room }}</el-descriptions-item>
       <el-descriptions-item label="发起人">
-        {{ detailData.inviterNickname || '-' }} ({{ detailData.inviterUserId }})
+        {{ detailData.inviterNickname }} ({{ detailData.inviterUserId }})
       </el-descriptions-item>
       <el-descriptions-item label="会话类型">
         <DictTag
@@ -49,9 +49,8 @@ defineExpose({ open })
       </el-descriptions-item>
       <el-descriptions-item label="群">
         <span v-if="detailData.groupId">
-          {{ detailData.groupName || '-' }} ({{ detailData.groupId }})
+          {{ detailData.groupName }} ({{ detailData.groupId }})
         </span>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="媒体类型">
         <DictTag :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE" :value="detailData.mediaType" />
@@ -65,7 +64,6 @@ defineExpose({ open })
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
           :value="detailData.endReason"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="发起时间">{{
         formatDateTime(detailData.startTime)
@@ -84,7 +82,7 @@ defineExpose({ open })
     <el-table v-loading="loading" :data="participants" border>
       <el-table-column label="用户编号" prop="userId" width="120" align="center" />
       <el-table-column label="昵称" prop="userNickname" min-width="160" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.userNickname || '-' }}</template>
+        <template #default="{ row }">{{ row.userNickname }}</template>
       </el-table-column>
       <el-table-column label="参与角色" prop="role" width="120" align="center">
         <template #default="{ row }">

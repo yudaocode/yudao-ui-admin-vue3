@@ -132,8 +132,8 @@ function handleSelected(rows: MesMdClientRespVO[]) {
         <div v-if="selectedItem" class="leading-6">
           <div>编码：{{ selectedItem.code }}</div>
           <div>名称：{{ selectedItem.name }}</div>
-          <div>简称：{{ selectedItem.nickname || '-' }}</div>
-          <div>电话：{{ selectedItem.telephone || '-' }}</div>
+          <div>简称：{{ selectedItem.nickname }}</div>
+          <div>电话：{{ selectedItem.telephone }}</div>
         </div>
       </template>
       <el-input

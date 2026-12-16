@@ -115,19 +115,13 @@ function download() {
       </el-tab-pane>
       <el-tab-pane label="解析摘要" :name="AiKnowledgeDocumentPreviewTypeEnum.SUMMARY">
         <el-descriptions v-if="summary" :column="2" border>
-          <el-descriptions-item label="页数">{{ summary.pageCount ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="结构元素">{{
-            summary.elementCount ?? '-'
-          }}</el-descriptions-item>
-          <el-descriptions-item label="表格">{{ summary.tableCount ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="页数">{{ summary.pageCount }}</el-descriptions-item>
+          <el-descriptions-item label="结构元素">{{ summary.elementCount }}</el-descriptions-item>
+          <el-descriptions-item label="表格">{{ summary.tableCount }}</el-descriptions-item>
           <el-descriptions-item label="图片">{{ summary.imageCount ?? 0 }}</el-descriptions-item>
-          <el-descriptions-item label="分段数">
-            {{ summary.chunkCount ?? '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="字符数">
-            {{ summary.contentLength ?? '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="Token 数">{{ summary.tokens ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="分段数">{{ summary.chunkCount }}</el-descriptions-item>
+          <el-descriptions-item label="字符数">{{ summary.contentLength }}</el-descriptions-item>
+          <el-descriptions-item label="Token 数">{{ summary.tokens }}</el-descriptions-item>
           <el-descriptions-item>
             <template #label>
               <Tooltip

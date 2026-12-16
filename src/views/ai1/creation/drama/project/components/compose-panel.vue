@@ -141,7 +141,7 @@ async function submitForm() {
           <el-checkbox v-for="item in orderedStoryboards" :key="item.id" :value="item.id">
             镜 {{ item.sceneNo }} {{ item.title || '未命名镜头' }}
             <span class="text-12px text-[var(--el-text-color-secondary)]"
-              >（{{ item.duration || '-' }} 秒）</span
+              >（{{ item.duration }} 秒）</span
             >
           </el-checkbox>
         </el-checkbox-group>

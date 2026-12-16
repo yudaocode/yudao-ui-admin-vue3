@@ -33,7 +33,7 @@
       <el-table-column fixed="left" label="工资表" min-width="180" prop="title">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
-            {{ scope.row.title || '-' }}
+            {{ scope.row.title }}
           </el-link>
         </template>
       </el-table-column>

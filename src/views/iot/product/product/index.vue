@@ -294,7 +294,6 @@ onMounted(() => {
             :src="scope.row.icon"
             class="w-40px h-40px"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="产品图片" prop="picture">
@@ -305,7 +304,6 @@ onMounted(() => {
             :src="scope.row.picUrl"
             class="w-40px h-40px"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

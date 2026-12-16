@@ -231,7 +231,6 @@ onMounted(async () => {
       <el-table-column label="来源" align="center" prop="parentId" width="100">
         <template #default="scope">
           <span v-if="scope.row.parentId">#{{ scope.row.parentId }}</span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="是否发布" align="center" prop="publicStatus">

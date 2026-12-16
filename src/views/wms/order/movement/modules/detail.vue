@@ -61,12 +61,12 @@ defineExpose({ open })
     <div v-loading="loading">
       <div class="mb-16px text-18px font-bold">单据信息</div>
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="移库单号">{{ detailData.no || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="移库单号">{{ detailData.no }}</el-descriptions-item>
         <el-descriptions-item label="来源仓库">
-          {{ detailData.sourceWarehouseName || '-' }}
+          {{ detailData.sourceWarehouseName }}
         </el-descriptions-item>
         <el-descriptions-item label="目标仓库">
-          {{ detailData.targetWarehouseName || '-' }}
+          {{ detailData.targetWarehouseName }}
         </el-descriptions-item>
         <el-descriptions-item label="单据日期">
           {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
@@ -77,10 +77,9 @@ defineExpose({ open })
             :type="DICT_TYPE.WMS_ORDER_STATUS"
             :value="detailData.status"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="总数量">
-          {{ formatQuantity(detailData.totalQuantity) || '-' }}
+          {{ formatQuantity(detailData.totalQuantity) }}
         </el-descriptions-item>
         <el-descriptions-item label="总金额">
           {{ formatYuan(detailData.totalPrice) }}
@@ -89,7 +88,7 @@ defineExpose({ open })
           {{ formatDateTime(detailData.createTime, '-') }}
         </el-descriptions-item>
         <el-descriptions-item label="创建人">
-          {{ detailData.creatorName || detailData.creator || '-' }}
+          {{ detailData.creatorName || detailData.creator }}
         </el-descriptions-item>
         <el-descriptions-item label="更新时间">
           {{ formatDateTime(detailData.updateTime, '-') }}
@@ -98,7 +97,7 @@ defineExpose({ open })
           {{ detailData.updaterName || detailData.updater || '-' }}
         </el-descriptions-item>
         <el-descriptions-item :span="2" label="备注">
-          {{ detailData.remark || '-' }}
+          {{ detailData.remark }}
         </el-descriptions-item>
       </el-descriptions>
 
@@ -106,7 +105,7 @@ defineExpose({ open })
       <el-table :data="detailRows" :summary-method="getSummaries" border show-summary>
         <el-table-column label="商品信息" min-width="200">
           <template #default="{ row }">
-            <div>{{ row.itemName || '-' }}</div>
+            <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
@@ -114,14 +113,14 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column label="规格信息" min-width="200">
           <template #default="{ row }">
-            <div>{{ row.skuName || '-' }}</div>
+            <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
           </template>
         </el-table-column>
         <el-table-column align="right" label="数量" prop="quantity" width="120">
-          <template #default="{ row }">{{ formatQuantity(row.quantity) || '-' }}</template>
+          <template #default="{ row }">{{ formatQuantity(row.quantity) }}</template>
         </el-table-column>
         <el-table-column align="right" label="单价(元)" prop="price" width="140">
           <template #default="{ row }">{{ formatYuan(row.price) }}</template>

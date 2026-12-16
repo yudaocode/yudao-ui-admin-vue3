@@ -184,7 +184,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="编号" align="center" prop="id" width="90" />
       <el-table-column label="项目" min-width="150">
-        <template #default="{ row }">{{ row.projectName || '-' }}（{{ row.projectId }}）</template>
+        <template #default="{ row }">{{ row.projectName }}（{{ row.projectId }}）</template>
       </el-table-column>
       <el-table-column label="用户" align="center" prop="userNickname" min-width="110" />
       <el-table-column label="名称" prop="title" min-width="140" />
@@ -204,15 +204,13 @@ onMounted(() => {
           <el-link v-if="row.resultUrl" type="primary" :href="row.resultUrl" target="_blank">
             查看
           </el-link>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiDramaStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
-            {{ row.errorMessage || '-' }}
+            {{ row.errorMessage }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

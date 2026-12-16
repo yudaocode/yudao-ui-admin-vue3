@@ -2,16 +2,13 @@
   <Dialog v-model="dialogVisible" :title="`${record?.month || ''} 月社保表`" width="1060px">
     <div v-loading="loading">
       <el-descriptions :column="2" border class="mb-16px">
-        <el-descriptions-item label="参保方案">
-          {{ record?.schemeName || '-' }}
-        </el-descriptions-item>
+        <el-descriptions-item label="参保方案">{{ record?.schemeName }}</el-descriptions-item>
         <el-descriptions-item label="方案类型">
           <dict-tag
             v-if="record?.schemeType"
             :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
             :value="record.schemeType"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="个人缴纳">
           ¥ {{ formatHrmMoney(personalTotal) }}

@@ -73,18 +73,18 @@ function handleSame() {
             {{ VIDEO_MODE_LABELS[detailData.mode] || detailData.mode }}
           </el-descriptions-item>
           <el-descriptions-item v-if="scope !== 'admin'" label="作者">
-            {{ detailData.userNickname || '-' }}
+            {{ detailData.userNickname }}
           </el-descriptions-item>
           <template v-if="scope === 'admin'">
             <el-descriptions-item label="模型供应商">
-              {{ detailData.providerName || detailData.providerId || '-' }}
+              {{ detailData.providerName || detailData.providerId }}
             </el-descriptions-item>
             <el-descriptions-item label="服务商任务" :span="2">
-              <span class="break-all">{{ detailData.taskId || '-' }}</span>
+              <span class="break-all">{{ detailData.taskId }}</span>
             </el-descriptions-item>
           </template>
           <el-descriptions-item label="提示词" :span="2">
-            <span class="whitespace-pre-wrap break-all">{{ detailData.prompt || '-' }}</span>
+            <span class="whitespace-pre-wrap break-all">{{ detailData.prompt }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="参数" :span="2">
             <span class="break-all">{{ formatVideoOptions(detailData) }}</span>

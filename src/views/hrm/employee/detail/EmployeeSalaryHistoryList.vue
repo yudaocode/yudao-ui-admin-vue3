@@ -8,7 +8,7 @@
       </el-table-column>
       <el-table-column label="计薪周期" min-width="150">
         <template #default="scope">
-          {{ scope.row.actualWorkDay ?? '-' }} / {{ scope.row.needWorkDay ?? '-' }} 天
+          {{ scope.row.actualWorkDay }} / {{ scope.row.needWorkDay }} 天
         </template>
       </el-table-column>
       <el-table-column label="应发工资" align="right" width="130">
@@ -41,7 +41,7 @@
         {{ formatHrmYearMonth(detail?.year, detail?.month) }}
       </el-descriptions-item>
       <el-descriptions-item label="出勤天数">
-        {{ detail?.actualWorkDay ?? '-' }} / {{ detail?.needWorkDay ?? '-' }} 天
+        {{ detail?.actualWorkDay }} / {{ detail?.needWorkDay }} 天
       </el-descriptions-item>
       <el-descriptions-item label="应发工资">
         {{ formatHrmMoney(detail?.expectedPaySalary) }}

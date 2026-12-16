@@ -8,12 +8,8 @@
         </template>
         <el-descriptions :column="2" border class="task-descriptions">
           <el-descriptions-item label="任务标题" :span="2">{{ task.title }}</el-descriptions-item>
-          <el-descriptions-item label="发布人">
-            {{ task.publisherUserName || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="发布部门">
-            {{ task.publisherDeptName || '-' }}
-          </el-descriptions-item>
+          <el-descriptions-item label="发布人">{{ task.publisherUserName }}</el-descriptions-item>
+          <el-descriptions-item label="发布部门">{{ task.publisherDeptName }}</el-descriptions-item>
           <el-descriptions-item label="任务类型">
             <dict-tag :type="DICT_TYPE.OA_TASK_TYPE" :value="task.type ?? ''" />
           </el-descriptions-item>
@@ -36,7 +32,7 @@
             <div class="whitespace-pre-wrap">{{ task.description }}</div>
           </el-descriptions-item>
           <el-descriptions-item label="任务评价" :span="2">
-            <div class="whitespace-pre-wrap">{{ task.comment || '-' }}</div>
+            <div class="whitespace-pre-wrap">{{ task.comment }}</div>
           </el-descriptions-item>
         </el-descriptions>
 

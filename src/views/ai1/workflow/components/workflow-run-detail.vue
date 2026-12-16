@@ -312,7 +312,7 @@ defineExpose({ refresh, stop: handleStop, run, statusMap })
           </el-button>
         </el-descriptions-item>
         <el-descriptions-item label="工作流">
-          {{ run.workflowName || '-' }}
+          {{ run.workflowName }}
           <span class="text-[var(--el-text-color-secondary)]">#{{ run.workflowId }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="耗时">

@@ -177,12 +177,8 @@ function downloadImage() {
             />
           </div>
           <el-descriptions :column="2" border size="small" class="mt-12px">
-            <el-descriptions-item label="来源页">
-              {{ current.pageNo ?? '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="页内顺序">
-              {{ current.sort ?? '-' }}
-            </el-descriptions-item>
+            <el-descriptions-item label="来源页">{{ current.pageNo }}</el-descriptions-item>
+            <el-descriptions-item label="页内顺序">{{ current.sort }}</el-descriptions-item>
             <el-descriptions-item v-if="current.sectionTitle" label="章节" :span="2">
               {{ current.sectionTitle }}
             </el-descriptions-item>

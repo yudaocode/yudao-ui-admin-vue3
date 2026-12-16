@@ -134,8 +134,8 @@ function handleSelected(rows: MesDvSubjectRespVO[]) {
         <div v-if="selectedItem" class="leading-6">
           <div>编码：{{ selectedItem.code }}</div>
           <div>名称：{{ selectedItem.name }}</div>
-          <div>内容：{{ selectedItem.content || '-' }}</div>
-          <div>标准：{{ selectedItem.standard || '-' }}</div>
+          <div>内容：{{ selectedItem.content }}</div>
+          <div>标准：{{ selectedItem.standard }}</div>
         </div>
       </template>
       <el-input

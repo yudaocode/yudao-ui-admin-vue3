@@ -19,7 +19,7 @@
     />
     <el-table-column label="结束日期" prop="endTime" width="120" :formatter="dateColumnFormatter" />
     <el-table-column label="期限" prop="term" width="90">
-      <template #default="{ row }">{{ row.term != null ? `${row.term} 年` : '-' }}</template>
+      <template #default="{ row }">{{ row.term != null ? `${row.term} 年` : '' }}</template>
     </el-table-column>
     <el-table-column label="合同状态" prop="status" width="110">
       <template #default="{ row }">{{ formatEmployeeContractStatus(row.status) }}</template>
@@ -47,7 +47,6 @@
             {{ getFileNameFromUrl(url) }}
           </el-link>
         </div>
-        <span v-else>-</span>
       </template>
     </el-table-column>
     <el-table-column label="操作" fixed="right" width="120">

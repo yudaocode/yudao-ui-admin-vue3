@@ -131,8 +131,8 @@ function handleSelected(rows: MesQcIndicatorRespVO[]) {
         <div v-if="selectedItem" class="leading-6">
           <div>编码：{{ selectedItem.code }}</div>
           <div>名称：{{ selectedItem.name }}</div>
-          <div>类型：{{ selectedItem.type || '-' }}</div>
-          <div>检测工具：{{ selectedItem.tool || '-' }}</div>
+          <div>类型：{{ selectedItem.type }}</div>
+          <div>检测工具：{{ selectedItem.tool }}</div>
         </div>
       </template>
       <el-input

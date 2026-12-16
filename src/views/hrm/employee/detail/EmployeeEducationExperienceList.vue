@@ -14,7 +14,6 @@
           :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
           :value="row.education"
         />
-        <span v-else>-</span>
       </template>
     </el-table-column>
     <el-table-column label="毕业院校" prop="graduateSchool" min-width="150" />

@@ -148,10 +148,10 @@ defineExpose({ open })
         </template>
       </el-table-column>
       <el-table-column prop="deptName" label="部门" min-width="140" show-overflow-tooltip>
-        <template #default="scope">{{ scope.row.deptName || '-' }}</template>
+        <template #default="scope">{{ scope.row.deptName }}</template>
       </el-table-column>
       <el-table-column prop="mobile" label="手机号码" width="140">
-        <template #default="scope">{{ scope.row.mobile || '-' }}</template>
+        <template #default="scope">{{ scope.row.mobile }}</template>
       </el-table-column>
       <el-table-column label="状态" width="90" align="center">
         <template #default="scope">

@@ -8,13 +8,13 @@
         placement="top"
       >
         <div class="flex items-center justify-between gap-12px">
-          <span class="font-600">{{ record.title || '-' }}</span>
+          <span class="font-600">{{ record.title }}</span>
           <span v-if="record.operatorName" class="text-13px text-[var(--el-text-color-secondary)]">
             {{ record.operatorName }}
           </span>
         </div>
         <div class="mt-6px whitespace-pre-wrap text-[var(--el-text-color-regular)] leading-[1.6]">
-          {{ record.content || '-' }}
+          {{ record.content }}
         </div>
         <div v-if="record.fileUrls?.length" class="mt-6px flex flex-wrap gap-12px">
           <el-link

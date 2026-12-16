@@ -134,7 +134,7 @@ onMounted(() => {
         <el-table-column align="center" label="标识符" prop="identifier" />
         <el-table-column align="center" label="数据类型" prop="identifier">
           <template #default="{ row }">
-            {{ getDataTypeOptionsLabel(row.property?.dataType) ?? '-' }}
+            {{ getDataTypeOptionsLabel(row.property?.dataType) }}
           </template>
         </el-table-column>
         <el-table-column align="left" label="数据定义" prop="identifier">

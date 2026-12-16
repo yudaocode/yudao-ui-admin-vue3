@@ -17,7 +17,6 @@
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="salaryEmployee.changeReason"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="档案状态">
           <dict-tag
@@ -25,9 +24,8 @@
             :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
             :value="salaryEmployee.changeType"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
-        <el-descriptions-item label="备注">{{ salaryEmployee.remark || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="备注">{{ salaryEmployee.remark }}</el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
 

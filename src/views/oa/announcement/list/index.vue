@@ -82,7 +82,6 @@
       <el-table-column label="置顶" width="70" align="center">
         <template #default="scope">
           <el-tag v-if="scope.row.top" type="danger" effect="plain">置顶</el-tag>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="公告标题" prop="title" min-width="220" show-overflow-tooltip>
@@ -108,9 +107,7 @@
         min-width="120"
         show-overflow-tooltip
       >
-        <template #default="scope">
-          {{ scope.row.publisherUserName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.publisherUserName }}</template>
       </el-table-column>
       <!-- 所属部门为发布人的部门 -->
       <el-table-column
@@ -119,7 +116,7 @@
         min-width="140"
         show-overflow-tooltip
       >
-        <template #default="scope">{{ scope.row.publisherDeptName || '-' }}</template>
+        <template #default="scope">{{ scope.row.publisherDeptName }}</template>
       </el-table-column>
       <el-table-column
         label="发布时间"

@@ -7,7 +7,7 @@
         </el-button>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-10px">
-            <span class="break-all text-xl font-bold">{{ plan.name || '-' }}</span>
+            <span class="break-all text-xl font-bold">{{ plan.name }}</span>
             <dict-tag
               v-if="plan.status != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
@@ -20,7 +20,7 @@
             />
           </div>
           <div class="mt-6px text-sm text-[var(--el-text-color-secondary)]">
-            计划编号：{{ plan.id || '-' }}
+            计划编号：{{ plan.id }}
           </div>
         </div>
       </div>
@@ -37,7 +37,7 @@
           {{ formatHrmDateRange(plan.startTime, plan.endTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="考核模板">
-          {{ plan.assessmentTemplateName || '-' }}
+          {{ plan.assessmentTemplateName }}
         </el-descriptions-item>
         <el-descriptions-item label="参评人数">{{ plan.employeeCount || 0 }}</el-descriptions-item>
         <el-descriptions-item label="完成人数">{{ plan.finishedCount || 0 }}</el-descriptions-item>

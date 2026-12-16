@@ -159,7 +159,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" prop="modelName" min-width="160">
-        <template #default="{ row }">{{ row.modelName || row.model || '-' }}</template>
+        <template #default="{ row }">{{ row.modelName || row.model }}</template>
       </el-table-column>
       <el-table-column label="耗时" align="center" prop="duration" width="100">
         <template #default="{ row }">{{ formatMsDuration(row.duration) }}</template>
@@ -167,7 +167,7 @@ onMounted(() => {
       <el-table-column label="识别文本" prop="originalText" min-width="240">
         <template #default="{ row }">
           <span v-if="row.status === AiAsrStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
-            {{ row.errorMessage || '-' }}
+            {{ row.errorMessage }}
           </span>
           <span v-else>{{ row.originalText }}</span>
         </template>

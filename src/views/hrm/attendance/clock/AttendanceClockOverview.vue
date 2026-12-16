@@ -117,7 +117,6 @@
               </span>
             </span>
           </el-button>
-          <span v-else class="text-[var(--el-text-color-placeholder)]">-</span>
         </template>
       </el-table-column>
     </el-table>

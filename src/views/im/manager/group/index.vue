@@ -200,7 +200,7 @@ onMounted(() => {
       />
       <el-table-column label="群主" align="center" min-width="160">
         <template #default="{ row }">
-          <span>{{ row.ownerNickname || '-' }}</span>
+          <span>{{ row.ownerNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.ownerUserId }})</span>
         </template>
       </el-table-column>

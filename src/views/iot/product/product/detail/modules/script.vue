@@ -283,7 +283,7 @@ async function handleDebug() {
                 {{ debugResult.standard ? '按标准消息下发' : '下发脚本输出的字节' }}
               </el-descriptions-item>
               <el-descriptions-item v-if="!debugResult.standard" label="输出 HEX">
-                <span class="font-mono break-all">{{ debugResult.outputHex || '-' }}</span>
+                <span class="font-mono break-all">{{ debugResult.outputHex }}</span>
               </el-descriptions-item>
             </template>
           </el-descriptions>

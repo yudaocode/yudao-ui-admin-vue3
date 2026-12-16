@@ -102,9 +102,7 @@ async function copyText() {
     <div v-loading="loading" class="min-h-200px">
       <template v-if="detailData">
         <div class="flex flex-wrap items-center gap-8px">
-          <el-tag :type="statusTagType">{{
-            AiSpeechStatusLabels[detailData.status] || '-'
-          }}</el-tag>
+          <el-tag :type="statusTagType">{{ AiSpeechStatusLabels[detailData.status] }}</el-tag>
           <el-button
             type="primary"
             size="small"

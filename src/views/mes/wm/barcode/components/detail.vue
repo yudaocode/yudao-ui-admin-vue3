@@ -224,10 +224,10 @@ defineExpose({ open, openByBusiness })
           </el-tooltip>
         </el-descriptions-item>
         <el-descriptions-item label="业务编码" label-align="left" align="left">
-          {{ barcodeData.bizCode || '-' }}
+          {{ barcodeData.bizCode }}
         </el-descriptions-item>
         <el-descriptions-item label="业务名称" label-align="left" align="left">
-          {{ barcodeData.bizName || '-' }}
+          {{ barcodeData.bizName }}
         </el-descriptions-item>
         <el-descriptions-item label="状态" label-align="left" align="left">
           <DictTag

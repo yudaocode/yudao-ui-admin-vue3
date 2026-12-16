@@ -5,7 +5,7 @@
         <template #default="shareScope">
           <div class="flex items-center gap-8px">
             <el-avatar :src="shareScope.row.userAvatar" :size="26" />
-            <span>{{ shareScope.row.userName || '-' }}</span>
+            <span>{{ shareScope.row.userName }}</span>
           </div>
         </template>
       </el-table-column>

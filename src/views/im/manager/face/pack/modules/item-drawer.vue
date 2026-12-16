@@ -198,7 +198,6 @@ defineExpose({ open })
           <span v-if="scope.row.width || scope.row.height">
             {{ scope.row.width || '?' }} × {{ scope.row.height || '?' }}
           </span>
-          <span v-else>—</span>
         </template>
       </el-table-column>
       <el-table-column label="排序" align="center" prop="sort" width="80" />

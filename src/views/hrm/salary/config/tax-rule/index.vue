@@ -34,8 +34,7 @@
       <el-table-column label="计税周期" align="center" prop="cycleType" min-width="360">
         <template #default="scope">
           {{
-            HrmSalaryTaxCycleTypeOptions.find((item) => item.value === scope.row.cycleType)
-              ?.label || '-'
+            HrmSalaryTaxCycleTypeOptions.find((item) => item.value === scope.row.cycleType)?.label
           }}
         </template>
       </el-table-column>

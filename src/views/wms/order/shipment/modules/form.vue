@@ -431,7 +431,7 @@ defineExpose({ open })
       >
         <el-table-column label="商品信息" min-width="220">
           <template #default="scope">
-            <div>{{ scope.row.itemName || '-' }}</div>
+            <div>{{ scope.row.itemName }}</div>
             <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
               商品编号：{{ scope.row.itemCode }}
             </div>
@@ -439,16 +439,14 @@ defineExpose({ open })
         </el-table-column>
         <el-table-column label="规格信息" min-width="220">
           <template #default="scope">
-            <div>{{ scope.row.skuName || '-' }}</div>
+            <div>{{ scope.row.skuName }}</div>
             <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
               规格编号：{{ scope.row.skuCode }}
             </div>
           </template>
         </el-table-column>
         <el-table-column align="right" label="可用库存" width="120">
-          <template #default="scope">
-            {{ formatQuantity(scope.row.availableQuantity) || '-' }}
-          </template>
+          <template #default="scope">{{ formatQuantity(scope.row.availableQuantity) }}</template>
         </el-table-column>
         <el-table-column label="出库数量" prop="quantity" width="160">
           <template #default="scope">

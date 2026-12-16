@@ -150,9 +150,7 @@
           </el-table-column>
           <el-table-column label="创建人" prop="creatorUserName" width="120" />
           <el-table-column label="共享给" min-width="160" show-overflow-tooltip>
-            <template #default="scope">
-              {{ scope.row.receiverUserNames?.join('、') || '-' }}
-            </template>
+            <template #default="scope">{{ scope.row.receiverUserNames?.join('、') }}</template>
           </el-table-column>
           <el-table-column
             label="创建时间"

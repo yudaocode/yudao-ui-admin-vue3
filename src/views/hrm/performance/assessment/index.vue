@@ -63,7 +63,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="scope.row.employeeStatus"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

@@ -167,7 +167,7 @@ onMounted(() => {
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="发起人" align="center" min-width="160">
         <template #default="{ row }">
-          <span>{{ row.inviterNickname || '-' }}</span>
+          <span>{{ row.inviterNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.inviterUserId }})</span>
         </template>
       </el-table-column>
@@ -179,10 +179,9 @@ onMounted(() => {
       <el-table-column label="群" align="center" min-width="160">
         <template #default="{ row }">
           <span v-if="row.groupId">
-            {{ row.groupName || '-' }}
+            {{ row.groupName }}
             <span class="text-gray-400 ml-5px">({{ row.groupId }})</span>
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="媒体类型" align="center" prop="mediaType" width="100">
@@ -202,7 +201,6 @@ onMounted(() => {
             :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
             :value="row.endReason"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="通话时长" align="center" width="120">

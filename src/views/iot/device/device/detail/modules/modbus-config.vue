@@ -128,24 +128,18 @@ onMounted(async () => {
       <el-descriptions :column="3" border direction="horizontal">
         <!-- Client 模式专有字段 -->
         <template v-if="isClient">
-          <el-descriptions-item label="IP 地址">
-            {{ modbusConfig.ip || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="端口">
-            {{ modbusConfig.port || '-' }}
-          </el-descriptions-item>
+          <el-descriptions-item label="IP 地址">{{ modbusConfig.ip }}</el-descriptions-item>
+          <el-descriptions-item label="端口">{{ modbusConfig.port }}</el-descriptions-item>
         </template>
         <!-- 公共字段 -->
-        <el-descriptions-item label="从站地址">
-          {{ modbusConfig.slaveId || '-' }}
-        </el-descriptions-item>
+        <el-descriptions-item label="从站地址">{{ modbusConfig.slaveId }}</el-descriptions-item>
         <!-- Client 模式专有字段 -->
         <template v-if="isClient">
           <el-descriptions-item label="连接超时">
-            {{ modbusConfig.timeout ? `${modbusConfig.timeout} ms` : '-' }}
+            {{ modbusConfig.timeout ? `${modbusConfig.timeout} ms` : '' }}
           </el-descriptions-item>
           <el-descriptions-item label="重试间隔">
-            {{ modbusConfig.retryInterval ? `${modbusConfig.retryInterval} ms` : '-' }}
+            {{ modbusConfig.retryInterval ? `${modbusConfig.retryInterval} ms` : '' }}
           </el-descriptions-item>
         </template>
         <!-- Server 模式专有字段 -->

@@ -309,7 +309,7 @@
       <el-table-column align="center" label="招聘负责人" min-width="130" prop="ownerEmployeeName" />
       <el-table-column align="center" label="工作年限" prop="workTime" width="100">
         <template #default="scope">
-          {{ scope.row.workTime != null ? `${scope.row.workTime} 年` : '-' }}
+          {{ scope.row.workTime != null ? `${scope.row.workTime} 年` : '' }}
         </template>
       </el-table-column>
       <el-table-column align="center" label="学历" prop="education" width="90">
@@ -344,12 +344,11 @@
             :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
             :value="scope.row.interviewType"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="其他面试官" min-width="150">
         <template #default="scope">
-          {{ scope.row.otherInterviewEmployeeNames?.join('、') || '-' }}
+          {{ scope.row.otherInterviewEmployeeNames?.join('、') }}
         </template>
       </el-table-column>
       <el-table-column

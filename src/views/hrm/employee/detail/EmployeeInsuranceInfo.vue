@@ -13,16 +13,16 @@
     </template>
     <el-descriptions :column="3" border>
       <el-descriptions-item label="社保编号">
-        {{ insuranceInfo?.socialSecurityNumber || '-' }}
+        {{ insuranceInfo?.socialSecurityNumber }}
       </el-descriptions-item>
       <el-descriptions-item label="公积金编号">
-        {{ insuranceInfo?.accumulationFundNumber || '-' }}
+        {{ insuranceInfo?.accumulationFundNumber }}
       </el-descriptions-item>
       <el-descriptions-item label="社保起始月">
         {{ formatHrmMonth(insuranceInfo?.socialSecurityStartMonth) }}
       </el-descriptions-item>
       <el-descriptions-item label="参保方案">
-        {{ insuranceInfo?.schemeName || insuranceInfo?.schemeId || '-' }}
+        {{ insuranceInfo?.schemeName || insuranceInfo?.schemeId }}
       </el-descriptions-item>
       <el-descriptions-item label="本地首次缴纳社保">
         {{ formatHrmYesNo(insuranceInfo?.firstSocialSecurity) }}

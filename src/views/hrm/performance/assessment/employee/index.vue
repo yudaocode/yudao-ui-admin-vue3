@@ -11,7 +11,7 @@
           <Icon icon="ep:arrow-left" />
         </el-button>
         <el-avatar :size="44">{{ employee.employeeName?.slice(0, 1) }}</el-avatar>
-        <div class="text-20px font-600">{{ employee.employeeName || '-' }}的绩效档案</div>
+        <div class="text-20px font-600">{{ employee.employeeName }}的绩效档案</div>
       </div>
       <el-button
         v-hasPermi="['hrm:performance:archive:delete']"
@@ -24,16 +24,15 @@
       </el-button>
     </div>
     <el-descriptions :column="4" border class="mb-16px">
-      <el-descriptions-item label="部门">{{ employee.deptName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="职位">{{ employee.postName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="工号">{{ employee.jobNumber || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="部门">{{ employee.deptName }}</el-descriptions-item>
+      <el-descriptions-item label="职位">{{ employee.postName }}</el-descriptions-item>
+      <el-descriptions-item label="工号">{{ employee.jobNumber }}</el-descriptions-item>
       <el-descriptions-item label="聘用形式">
         <dict-tag
           v-if="employee.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="employee.employeeType"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
@@ -63,7 +62,7 @@
       <el-table-column label="考核方案名称" prop="name" min-width="180" show-overflow-tooltip>
         <template #default="scope">
           <el-button link type="primary" @click="openAssessmentDetail(scope.row.id)">
-            {{ scope.row.name || '-' }}
+            {{ scope.row.name }}
           </el-button>
         </template>
       </el-table-column>

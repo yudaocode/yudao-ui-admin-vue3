@@ -40,12 +40,11 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" title="识别详情" width="900px">
     <el-descriptions v-loading="loading" :column="2" :label-width="120" border>
       <el-descriptions-item label="编号">{{ detailData.id }}</el-descriptions-item>
-      <el-descriptions-item label="用户">{{ detailData.userNickname || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="用户">{{ detailData.userNickname }}</el-descriptions-item>
       <el-descriptions-item label="状态">
         <template v-if="detailData.status !== undefined">
           {{ detailData.status === AiAsrStatusEnum.SUCCESS ? '识别成功' : '识别失败' }}
         </template>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="平台">
         <DictTag
@@ -53,10 +52,9 @@ defineExpose({ open })
           :type="DICT_TYPE.AI_PLATFORM"
           :value="detailData.platform"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="模型">
-        {{ detailData.modelName || detailData.model || '-' }}
+        {{ detailData.modelName || detailData.model }}
       </el-descriptions-item>
       <el-descriptions-item label="耗时">
         {{ formatMsDuration(detailData.duration) }}
@@ -75,7 +73,7 @@ defineExpose({ open })
         label="失败原因"
         :span="2"
       >
-        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage || '-' }}</span>
+        <span class="text-[var(--el-color-danger)]">{{ detailData.errorMessage }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="音频" :span="2">
         <audio
@@ -84,7 +82,6 @@ defineExpose({ open })
           controls
           class="w-full"
         ></audio>
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="识别原文" :span="2">
         <div
@@ -93,7 +90,6 @@ defineExpose({ open })
         >
           {{ detailData.originalText }}
         </div>
-        <span v-else>-</span>
       </el-descriptions-item>
     </el-descriptions>
     <template #footer>

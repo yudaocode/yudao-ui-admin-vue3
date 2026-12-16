@@ -5,7 +5,7 @@
         <el-tab-pane label="绩效详情" name="detail">
           <el-descriptions v-if="assessment" :column="2" border>
             <el-descriptions-item label="考核名称" :span="2">
-              {{ assessment.name || '-' }}
+              {{ assessment.name }}
             </el-descriptions-item>
             <el-descriptions-item label="开始日期">
               {{ formatHrmDate(assessment.startTime) }}
@@ -23,16 +23,16 @@
               {{ formatHrmScore(assessment.score) }}
             </el-descriptions-item>
             <el-descriptions-item label="绩效等级">
-              {{ assessment.resultLevel || '-' }}
+              {{ assessment.resultLevel }}
             </el-descriptions-item>
             <el-descriptions-item label="绩效系数">
-              {{ assessment.coefficient ?? '-' }}
+              {{ assessment.coefficient }}
             </el-descriptions-item>
             <el-descriptions-item label="归档时间" :span="2">
               {{ formatHrmDateTime(assessment.archiveTime) }}
             </el-descriptions-item>
             <el-descriptions-item label="指标确认人">
-              {{ assessment.targetConfirmationEmployeeName || '-' }}
+              {{ assessment.targetConfirmationEmployeeName }}
             </el-descriptions-item>
             <el-descriptions-item label="指标确认结果">
               <el-tag
@@ -49,22 +49,21 @@
               >
                 已退回
               </el-tag>
-              <span v-else>-</span>
             </el-descriptions-item>
             <el-descriptions-item label="自评说明" :span="2">
-              {{ assessment.selfComment || '-' }}
+              {{ assessment.selfComment }}
             </el-descriptions-item>
             <el-descriptions-item label="评分说明" :span="2">
-              {{ assessment.reviewerComment || '-' }}
+              {{ assessment.reviewerComment }}
             </el-descriptions-item>
             <el-descriptions-item label="结果说明" :span="2">
-              {{ assessment.resultComment || '-' }}
+              {{ assessment.resultComment }}
             </el-descriptions-item>
             <el-descriptions-item label="结果确认时间" :span="2">
               {{ formatHrmDateTime(assessment.resultConfirmationTime) }}
             </el-descriptions-item>
             <el-descriptions-item label="指标确认意见" :span="2">
-              {{ assessment.targetConfirmationComment || '-' }}
+              {{ assessment.targetConfirmationComment }}
             </el-descriptions-item>
             <el-descriptions-item label="申诉状态">
               <dict-tag
@@ -79,7 +78,7 @@
               {{ formatHrmDateTime(assessment.appealTime) }}
             </el-descriptions-item>
             <el-descriptions-item label="申诉原因" :span="2">
-              {{ assessment.appealReason || '-' }}
+              {{ assessment.appealReason }}
             </el-descriptions-item>
             <el-descriptions-item label="申诉附件" :span="2">
               <div v-if="assessment.appealFileUrls?.length" class="flex flex-col items-start">
@@ -93,10 +92,9 @@
                   {{ getFileNameFromUrl(url) }}
                 </el-link>
               </div>
-              <span v-else>-</span>
             </el-descriptions-item>
             <el-descriptions-item label="申诉审批意见" :span="2">
-              {{ assessment.appealComment || '-' }}
+              {{ assessment.appealComment }}
             </el-descriptions-item>
           </el-descriptions>
 
@@ -119,10 +117,10 @@
               </template>
             </el-table-column>
             <el-table-column label="目标值" min-width="110">
-              <template #default="scope">{{ scope.row.targetValue || '-' }}</template>
+              <template #default="scope">{{ scope.row.targetValue }}</template>
             </el-table-column>
             <el-table-column label="实际值" min-width="110">
-              <template #default="scope">{{ scope.row.actualValue || '-' }}</template>
+              <template #default="scope">{{ scope.row.actualValue }}</template>
             </el-table-column>
             <el-table-column label="最终得分" width="90" align="center">
               <template #default="scope">{{ formatHrmScore(scope.row.finalScore) }}</template>

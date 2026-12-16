@@ -55,7 +55,7 @@
             scope.row.levels
               ?.map((level) => level.name)
               .filter(Boolean)
-              .join('、') || '-'
+              .join('、')
           }}
         </template>
       </el-table-column>

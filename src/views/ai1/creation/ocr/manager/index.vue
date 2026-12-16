@@ -154,7 +154,6 @@ onMounted(() => {
             fit="cover"
             class="h-40px w-40px rounded-4px"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="文件名" prop="fileName" min-width="200" />
@@ -172,7 +171,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="模型" align="center" prop="modelName" min-width="160">
-        <template #default="{ row }">{{ row.modelName || row.model || '-' }}</template>
+        <template #default="{ row }">{{ row.modelName || row.model }}</template>
       </el-table-column>
       <el-table-column label="耗时" align="center" prop="duration" width="100">
         <template #default="{ row }">{{ formatMsDuration(row.duration) }}</template>
@@ -180,9 +179,8 @@ onMounted(() => {
       <el-table-column label="失败原因" prop="errorMessage" min-width="200">
         <template #default="{ row }">
           <span v-if="row.status === AiOcrStatusEnum.FAIL" class="text-[var(--el-color-danger)]">
-            {{ row.errorMessage || '-' }}
+            {{ row.errorMessage }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

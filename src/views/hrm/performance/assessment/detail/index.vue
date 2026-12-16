@@ -11,7 +11,7 @@
         <el-avatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</el-avatar>
         <div class="min-w-0">
           <div class="flex items-center gap-8px">
-            <span class="truncate text-20px font-600">{{ detail.name || '-' }}</span>
+            <span class="truncate text-20px font-600">{{ detail.name }}</span>
             <dict-tag
               v-if="detail.status != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
@@ -19,19 +19,19 @@
             />
           </div>
           <div class="mt-6px text-[var(--el-text-color-secondary)]">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }} · {{ detail.jobNumber }}
           </div>
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-32px text-center">
         <div>
           <div class="text-13px text-[var(--el-text-color-secondary)]">绩效得分</div>
-          <div class="mt-4px text-24px font-600">{{ detail.score ?? '-' }}</div>
+          <div class="mt-4px text-24px font-600">{{ detail.score }}</div>
         </div>
         <div>
           <div class="text-13px text-[var(--el-text-color-secondary)]">考核结果</div>
           <div class="mt-4px text-18px font-600">
-            {{ detail.resultLevel || '-' }}
+            {{ detail.resultLevel }}
             <span v-if="detail.coefficient != null" class="text-13px font-400">
               （系数 {{ detail.coefficient }}）
             </span>
@@ -44,16 +44,15 @@
       <el-descriptions-item label="考核周期">
         {{ formatHrmPerformanceCycleType(detail.cycleType) }}
       </el-descriptions-item>
-      <el-descriptions-item label="周期范围">{{ detail.cycle || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="部门">{{ detail.deptName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="职位">{{ detail.postName || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="周期范围">{{ detail.cycle }}</el-descriptions-item>
+      <el-descriptions-item label="部门">{{ detail.deptName }}</el-descriptions-item>
+      <el-descriptions-item label="职位">{{ detail.postName }}</el-descriptions-item>
       <el-descriptions-item label="聘用形式">
         <dict-tag
           v-if="detail.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="detail.employeeType"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="当前阶段">
         <dict-tag
@@ -61,10 +60,9 @@
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
           :value="detail.stageType"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="当前处理人">
-        {{ detail.currentHandlerName || '-' }}
+        {{ detail.currentHandlerName }}
       </el-descriptions-item>
       <el-descriptions-item label="考核时间">
         {{ formatHrmDateRange(detail.startTime, detail.endTime) }}
@@ -143,14 +141,12 @@
             考核评语
           </div>
           <el-descriptions :column="3" border>
-            <el-descriptions-item label="自评说明">{{
-              detail.selfComment || '-'
-            }}</el-descriptions-item>
+            <el-descriptions-item label="自评说明">{{ detail.selfComment }}</el-descriptions-item>
             <el-descriptions-item label="评分说明">
-              {{ detail.reviewerComment || '-' }}
+              {{ detail.reviewerComment }}
             </el-descriptions-item>
             <el-descriptions-item label="结果说明">
-              {{ detail.resultComment || '-' }}
+              {{ detail.resultComment }}
             </el-descriptions-item>
           </el-descriptions>
         </template>

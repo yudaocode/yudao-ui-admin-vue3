@@ -233,7 +233,7 @@
               <el-form-item label="员工状态" prop="status">
                 <el-input
                   v-if="formData.type === HrmEmployeeType.FORMAL"
-                  :model-value="getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, formData.status) || '-'"
+                  :model-value="getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, formData.status)"
                   disabled
                   placeholder="保存后自动计算"
                 />

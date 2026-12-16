@@ -39,20 +39,19 @@ function handleDownload() {
           class="max-h-480px w-full rounded-6px bg-black"
         ></video>
         <el-descriptions :column="2" border label-width="90px" class="mt-12px">
-          <el-descriptions-item label="作者">{{ detail.userNickname || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="时长">{{
-            formatSeconds(detail.composeDuration)
-          }}</el-descriptions-item>
+          <el-descriptions-item label="作者">{{ detail.userNickname }}</el-descriptions-item>
+          <el-descriptions-item label="时长">
+            {{ formatSeconds(detail.composeDuration) }}
+          </el-descriptions-item>
           <el-descriptions-item label="画风">
             <DictTag v-if="detail.style" :type="DICT_TYPE.AI_DRAMA_STYLE" :value="detail.style" />
-            <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="画幅 / 镜头">
             {{ detail.aspectRatio || '-' }} /
             {{ detail.storyboardCount ? `${detail.storyboardCount} 个` : '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="剧情大纲" :span="2">
-            <span class="whitespace-pre-wrap break-all">{{ detail.outline || '-' }}</span>
+            <span class="whitespace-pre-wrap break-all">{{ detail.outline }}</span>
           </el-descriptions-item>
         </el-descriptions>
         <div v-if="detail.characters?.length" class="mt-12px">

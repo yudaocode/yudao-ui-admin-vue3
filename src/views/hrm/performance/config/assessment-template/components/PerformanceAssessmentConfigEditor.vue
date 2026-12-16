@@ -73,7 +73,7 @@
                   : 'text-[var(--el-color-danger)]'
             "
           >
-            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '--' }}
+            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '' }}
           </span>
         </span>
       </div>
@@ -205,7 +205,7 @@
           </el-table-column>
           <el-table-column label="默认目标值" width="140">
             <template #default="scope">
-              <span v-if="props.targetValueReadonly">{{ scope.row.targetValue || '-' }}</span>
+              <span v-if="props.targetValueReadonly">{{ scope.row.targetValue }}</span>
               <el-input
                 v-else
                 v-model="scope.row.targetValue"

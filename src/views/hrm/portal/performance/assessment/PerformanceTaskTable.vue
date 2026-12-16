@@ -22,7 +22,7 @@
               activeTab === HrmPerformanceStageType.RESULT_CONFIRM
             "
           >
-            {{ scope.row.currentStage?.name || '-' }}
+            {{ scope.row.currentStage?.name }}
           </span>
           <dict-tag
             v-else
@@ -39,11 +39,10 @@
           <el-tag v-if="scope.row.resultLevel" type="success" effect="plain">
             {{ scope.row.resultLevel }}
           </el-tag>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="绩效系数" width="100" align="center">
-        <template #default="scope">{{ scope.row.coefficient ?? '-' }}</template>
+        <template #default="scope">{{ scope.row.coefficient }}</template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="260" align="center">
         <template #default="scope">
@@ -94,7 +93,7 @@
       <el-table-column label="考核名称" prop="name" min-width="220" show-overflow-tooltip />
       <el-table-column label="被考核人" min-width="160">
         <template #default="scope">
-          {{ scope.row.employeeName || '-' }}
+          {{ scope.row.employeeName }}
           <span class="ml-6px text-12px text-[var(--el-text-color-secondary)]">
             {{ scope.row.jobNumber || '' }}
           </span>

@@ -21,17 +21,11 @@
       </el-button>
     </template>
     <el-descriptions :column="3" border>
-      <el-descriptions-item label="银行卡号">
-        {{ salaryCard?.bankCardNumber || '-' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="开户地区">
-        {{ salaryCard?.bankAreaName || '-' }}
-      </el-descriptions-item>
-      <el-descriptions-item label="银行名称">
-        {{ salaryCard?.bankName || '-' }}
-      </el-descriptions-item>
+      <el-descriptions-item label="银行卡号">{{ salaryCard?.bankCardNumber }}</el-descriptions-item>
+      <el-descriptions-item label="开户地区">{{ salaryCard?.bankAreaName }}</el-descriptions-item>
+      <el-descriptions-item label="银行名称">{{ salaryCard?.bankName }}</el-descriptions-item>
       <el-descriptions-item label="开户支行" :span="3">
-        {{ salaryCard?.bankBranchName || '-' }}
+        {{ salaryCard?.bankBranchName }}
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>

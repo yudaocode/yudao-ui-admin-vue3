@@ -187,7 +187,7 @@
             <el-table-column label="员工姓名" prop="employeeName" min-width="130">
               <template #default="scope">
                 <el-button link type="primary" @click="openAssessmentDetail(scope.row.id)">
-                  {{ scope.row.employeeName || '-' }}
+                  {{ scope.row.employeeName }}
                 </el-button>
               </template>
             </el-table-column>

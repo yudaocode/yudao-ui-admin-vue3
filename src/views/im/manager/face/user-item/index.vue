@@ -143,7 +143,7 @@ onMounted(() => {
       />
       <el-table-column label="所属用户" align="center" min-width="160">
         <template #default="scope">
-          <span>{{ scope.row.userNickname || '—' }}</span>
+          <span>{{ scope.row.userNickname }}</span>
           <span class="ml-1 text-12px text-[var(--el-text-color-placeholder)]">
             ({{ scope.row.userId }})
           </span>
@@ -154,7 +154,6 @@ onMounted(() => {
           <span v-if="scope.row.width || scope.row.height">
             {{ scope.row.width || '?' }} × {{ scope.row.height || '?' }}
           </span>
-          <span v-else>—</span>
         </template>
       </el-table-column>
       <el-table-column

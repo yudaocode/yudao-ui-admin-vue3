@@ -413,7 +413,7 @@ onMounted(handleRefresh)
           <el-table :data="detailMap[scope.row.id] || []" border>
             <el-table-column label="商品信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.itemName || '-' }}</div>
+                <div>{{ detailScope.row.itemName }}</div>
                 <div v-if="detailScope.row.itemCode" class="text-12px text-gray-500">
                   商品编号：{{ detailScope.row.itemCode }}
                 </div>
@@ -421,7 +421,7 @@ onMounted(handleRefresh)
             </el-table-column>
             <el-table-column label="规格信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.skuName || '-' }}</div>
+                <div>{{ detailScope.row.skuName }}</div>
                 <div v-if="detailScope.row.skuCode" class="text-12px text-gray-500">
                   规格编号：{{ detailScope.row.skuCode }}
                 </div>
@@ -469,18 +469,14 @@ onMounted(handleRefresh)
         label="来源仓库"
         min-width="180"
       >
-        <template #default="scope">
-          {{ scope.row.sourceWarehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.sourceWarehouseName }}</template>
       </el-table-column>
       <el-table-column
         v-if="isTableColumnVisible('targetWarehouse')"
         label="目标仓库"
         min-width="180"
       >
-        <template #default="scope">
-          {{ scope.row.targetWarehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.targetWarehouseName }}</template>
       </el-table-column>
       <el-table-column
         v-if="isTableColumnVisible('quantityAmount')"
@@ -502,11 +498,11 @@ onMounted(handleRefresh)
         <template #default="scope">
           <div>
             创建：{{ formatDateTime(scope.row.createTime, '-') }} /
-            {{ scope.row.creatorName || scope.row.creator || '-' }}
+            {{ scope.row.creatorName || scope.row.creator }}
           </div>
           <div>
             更新：{{ formatDateTime(scope.row.updateTime, '-') }} /
-            {{ scope.row.updaterName || scope.row.updater || '-' }}
+            {{ scope.row.updaterName || scope.row.updater }}
           </div>
         </template>
       </el-table-column>

@@ -300,7 +300,6 @@ onBeforeUnmount(() => {
           <el-button v-if="scope.row.imageCount" link type="primary" @click="openImages(scope.row)">
             查看图片（{{ scope.row.imageCount }}）
           </el-button>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="处理状态" align="center" width="150">
@@ -324,9 +323,8 @@ onBeforeUnmount(() => {
             v-if="scope.row.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
             class="text-[var(--el-color-danger)]"
           >
-            {{ scope.row.processErrorMessage || '-' }}
+            {{ scope.row.processErrorMessage }}
           </span>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column

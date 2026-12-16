@@ -98,7 +98,7 @@
       <el-table-column fixed="left" label="员工姓名" min-width="140">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="openDetail(scope.row.employeeId)">
-            {{ scope.row.employeeName || '-' }}
+            {{ scope.row.employeeName }}
           </el-link>
         </template>
       </el-table-column>
@@ -112,7 +112,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="scope.row.status"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -143,7 +142,6 @@
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="scope.row.changeReason"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="工资合计" width="130">

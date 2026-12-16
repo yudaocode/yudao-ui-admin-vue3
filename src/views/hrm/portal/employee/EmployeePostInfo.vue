@@ -2,14 +2,12 @@
   <div v-loading="loading">
     <ContentWrap title="岗位信息">
       <el-descriptions :column="4" border>
-        <el-descriptions-item label="工号">{{ employee.jobNumber || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="部门">{{ employee.deptName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="岗位">{{ employee.postName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="岗位职级">{{
-          employee.postLevel || '-'
-        }}</el-descriptions-item>
+        <el-descriptions-item label="工号">{{ employee.jobNumber }}</el-descriptions-item>
+        <el-descriptions-item label="部门">{{ employee.deptName }}</el-descriptions-item>
+        <el-descriptions-item label="岗位">{{ employee.postName }}</el-descriptions-item>
+        <el-descriptions-item label="岗位职级">{{ employee.postLevel }}</el-descriptions-item>
         <el-descriptions-item label="直属上级">
-          {{ employee.leaderEmployeeName || '-' }}
+          {{ employee.leaderEmployeeName }}
         </el-descriptions-item>
         <el-descriptions-item label="入职状态">
           <dict-tag
@@ -17,7 +15,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
             :value="employee.entryStatus"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="员工状态">
           <dict-tag
@@ -25,7 +22,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="employee.status"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="聘用形式">
           <dict-tag
@@ -33,7 +29,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
             :value="employee.type"
           />
-          <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="入职时间">
           {{ formatHrmDateTime(employee.entryTime) }}
@@ -42,17 +37,17 @@
           {{ formatHrmDateTime(employee.regularTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="试用期">
-          {{ employee.probation != null ? `${employee.probation} 个月` : '-' }}
+          {{ employee.probation != null ? `${employee.probation} 个月` : '' }}
         </el-descriptions-item>
         <el-descriptions-item label="司龄">
           {{ employee.companyAge != null ? `${employee.companyAge} 年` : '-' }}
         </el-descriptions-item>
-        <el-descriptions-item label="工作城市">{{ employee.workCity || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="工作城市">{{ employee.workCity }}</el-descriptions-item>
         <el-descriptions-item label="工作地点">
-          {{ employee.workAddress || '-' }}
+          {{ employee.workAddress }}
         </el-descriptions-item>
         <el-descriptions-item label="详细地址" :span="2">
-          {{ employee.workDetailAddress || '-' }}
+          {{ employee.workDetailAddress }}
         </el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
@@ -74,9 +69,7 @@
         <el-descriptions-item label="离职原因">
           {{ formatEmployeeQuitReason(quitInfo.reason) }}
         </el-descriptions-item>
-        <el-descriptions-item label="备注" :span="3">
-          {{ quitInfo.remark || '-' }}
-        </el-descriptions-item>
+        <el-descriptions-item label="备注" :span="3">{{ quitInfo.remark }}</el-descriptions-item>
       </el-descriptions>
     </ContentWrap>
   </div>

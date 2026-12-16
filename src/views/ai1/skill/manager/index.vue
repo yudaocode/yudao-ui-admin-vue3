@@ -136,7 +136,7 @@ onMounted(() => {
       <el-table-column label="文件数" align="center" prop="fileCount" width="80" />
       <el-table-column label="所有者" align="center" width="110">
         <template #default="scope">
-          {{ scope.row.userId ? `用户#${scope.row.userId}` : '-' }}
+          {{ scope.row.userId ? `用户#${scope.row.userId}` : '' }}
         </template>
       </el-table-column>
       <el-table-column label="公开状态" align="center" width="100">
@@ -165,7 +165,6 @@ onMounted(() => {
               <el-tag type="info">+{{ scope.row.agentNames.length - 2 }}</el-tag>
             </el-tooltip>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="90">

@@ -13,7 +13,6 @@
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="scope.row.changeReason"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -44,7 +43,6 @@
             :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS"
             :value="scope.row.status"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="160" prop="remark" />

@@ -3,9 +3,9 @@
     <div v-loading="loading">
       <div class="mb-18px flex items-center justify-between gap-16px">
         <div>
-          <div class="text-20px font-600">{{ detail.employeeName || '-' }}</div>
+          <div class="text-20px font-600">{{ detail.employeeName }}</div>
           <div class="mt-4px text-13px text-[var(--el-text-color-secondary)]">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <dict-tag :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS" :value="detail.stageType ?? 0" />
@@ -63,7 +63,7 @@
           <el-table-column label="指标名称" min-width="170">
             <template #default="scope">
               <div v-if="scope.row.preset" class="flex items-center justify-between gap-8px">
-                <span>{{ scope.row.name || '-' }}</span>
+                <span>{{ scope.row.name }}</span>
                 <el-tag size="small" type="info" effect="plain">预置</el-tag>
               </div>
               <el-input
@@ -76,7 +76,7 @@
           </el-table-column>
           <el-table-column label="指标说明" min-width="180">
             <template #default="scope">
-              <span v-if="scope.row.preset">{{ scope.row.description || '-' }}</span>
+              <span v-if="scope.row.preset">{{ scope.row.description }}</span>
               <el-input
                 v-else
                 v-model="scope.row.description"
@@ -87,7 +87,7 @@
           </el-table-column>
           <el-table-column label="考核标准" min-width="210">
             <template #default="scope">
-              <span v-if="scope.row.preset">{{ scope.row.standard || '-' }}</span>
+              <span v-if="scope.row.preset">{{ scope.row.standard }}</span>
               <el-input
                 v-else
                 v-model="scope.row.standard"
@@ -124,7 +124,7 @@
           </el-table-column>
           <el-table-column label="目标值" min-width="130">
             <template #default="scope">
-              <span v-if="!group.allowEdit">{{ scope.row.targetValue || '-' }}</span>
+              <span v-if="!group.allowEdit">{{ scope.row.targetValue }}</span>
               <el-input
                 v-else
                 v-model="scope.row.targetValue"

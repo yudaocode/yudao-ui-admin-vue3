@@ -90,13 +90,12 @@
             :type="DICT_TYPE.OA_PLAN_STATUS"
             :value="scope.row.status"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="总结" prop="summary" min-width="180" show-overflow-tooltip />
       <el-table-column label="点评" min-width="180">
         <template #default="scope">
-          <div class="whitespace-pre-line">{{ scope.row.comment || '-' }}</div>
+          <div class="whitespace-pre-line">{{ scope.row.comment }}</div>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="90" fixed="right">
