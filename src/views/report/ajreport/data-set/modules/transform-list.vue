@@ -94,6 +94,7 @@ function canMoveTransform(index: number, offset: number) {
   if (hasScript.value) return true
   return !isScriptTransform(transforms.value[index]) && !isScriptTransform(transforms.value[target])
 }
+
 function moveTransform(index: number, offset: number) {
   const list = transforms.value
   const [item] = list.splice(index, 1)
@@ -150,6 +151,7 @@ interface DictField {
 const dictDialogVisible = ref(false)
 const dictRows = ref<DictField[]>([])
 const newDictItem = (): DictItem => ({ name: '', value: '' })
+
 const newDictField = (): DictField => ({ name: '', children: [newDictItem()] })
 
 const isPlainObject = (value: unknown): value is Record<string, any> =>

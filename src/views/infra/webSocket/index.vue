@@ -104,6 +104,7 @@ const filteredMessages = computed(() =>
 )
 const countOf = (direction: Direction) =>
   messageList.value.filter((item) => item.direction === direction).length
+
 function append(direction: Direction, type: string, text: string) {
   messageList.value.unshift({
     id: `${Date.now()}-${Math.random()}`,

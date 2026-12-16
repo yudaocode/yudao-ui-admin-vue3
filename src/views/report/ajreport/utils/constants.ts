@@ -123,9 +123,11 @@ export const AJ_DASHBOARD_FIT_OPTIONS: {
 /** 是否合法的适配方式；不合法（含空值、新大屏还没有保存）时调用方按等比居中处理 */
 export const isAjDashboardFitMode = (value: unknown): value is AjDashboardFitMode =>
   AJ_DASHBOARD_FIT_OPTIONS.some((option) => option.code === value)
+
 /** 查询参数 ajDashboardFit 的取值转适配方式；不认识时返回 undefined */
 export const parseAjDashboardFitQuery = (value: unknown): AjDashboardFitMode | undefined =>
   AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.query === value)?.code
+
 /** 适配方式转查询参数 ajDashboardFit 的取值；不合法时返回 undefined */
 export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
   AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query

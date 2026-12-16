@@ -131,12 +131,14 @@ function degrees(q: Quaternion): Vec3 {
   const e = new Euler().setFromQuaternion(q, 'XYZ')
   return [e.x, e.y, e.z].map((n) => Number(MathUtils.radToDeg(n).toFixed(3))) as Vec3
 }
+
 function basis(x: Vector3, y: Vector3) {
   x.normalize()
   const z = x.clone().cross(y).normalize()
   y = z.clone().cross(x).normalize()
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 }
+
 function fullBody(image: PoseLandmark[]) {
   return (
     [23, 24, 25, 26, 27, 28].every((i) => image[i]![1] < 1.04 && image[i]![1] > 0) &&

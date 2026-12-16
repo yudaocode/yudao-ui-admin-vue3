@@ -16,6 +16,7 @@ const formRules = reactive<FormRules>({
 async function validate() {
   await formRef.value?.validate()
 }
+
 defineExpose({
   validate
 })

@@ -52,6 +52,7 @@ function handleKeyDown(event: PointerEvent, id: string, from: number) {
   target.setPointerCapture(event.pointerId)
   drag.value = { id, from, to: from, left: rect.left, width: rect.width, x: event.clientX }
 }
+
 function handleKeyMove(event: PointerEvent) {
   if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
     return
@@ -59,6 +60,7 @@ function handleKeyMove(event: PointerEvent) {
   const to = Math.round(((event.clientX - drag.value.left) / drag.value.width) * end.value)
   drag.value = { ...drag.value, to: Math.max(0, Math.min(end.value, to)) }
 }
+
 function handleKeyUp(event: PointerEvent) {
   const value = drag.value
   if (!value) {

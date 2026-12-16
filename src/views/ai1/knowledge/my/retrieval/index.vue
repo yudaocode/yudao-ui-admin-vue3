@@ -131,6 +131,7 @@ const compare = reactive<Record<CompareMode, CompareColumn>>({
   HYBRID: { status: 'idle' }
 })
 const compareList = (mode: CompareMode) => compare[mode].resp?.list || []
+
 const inBothCompareLists = (chunkId: number) =>
   compareList('VECTOR').some((item) => item.chunkId === chunkId) &&
   compareList('HYBRID').some((item) => item.chunkId === chunkId)

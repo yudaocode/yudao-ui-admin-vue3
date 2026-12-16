@@ -118,6 +118,7 @@ function startPolling() {
     }
   }, POLL_INTERVAL)
 }
+
 function stopPolling() {
   if (pollTimer) {
     clearInterval(pollTimer)

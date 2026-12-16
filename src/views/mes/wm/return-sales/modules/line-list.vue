@@ -39,6 +39,7 @@ const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
 const isStock = computed(() => props.formType === 'stock') // 是否为上架模式
 
 // ==================== 列表 ====================
+
 const loading = ref(false)
 const list = ref<MesWmReturnSalesLineRespVO[]>([])
 const total = ref(0)
@@ -74,6 +75,7 @@ async function handleDelete(id: number) {
 }
 
 // ==================== 添加/编辑表单 ====================
+
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
@@ -151,6 +153,7 @@ function resetForm() {
 }
 
 // ==================== 展开行：上架明细 ====================
+
 const detailListRefs = ref<Record<number, InstanceType<typeof ReturnSalesDetailList>>>({})
 
 /** 缓存子组件 ref */
@@ -161,6 +164,7 @@ function setDetailListRef(lineId: number, el: any) {
 }
 
 // ==================== 上架明细表单（LineList 层级持有） ====================
+
 const detailFormRef = ref<InstanceType<typeof ReturnSalesDetailForm>>()
 
 /** 上架：直接打开明细创建表单 */

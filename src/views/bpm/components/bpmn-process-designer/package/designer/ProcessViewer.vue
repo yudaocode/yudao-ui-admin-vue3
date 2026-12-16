@@ -39,6 +39,7 @@ type BpmnCanvas = Omit<Canvas, 'zoom'> & {
 }
 
 const getCanvas = () => bpmnViewer.value?.get<BpmnCanvas>('canvas')
+
 const getElementRegistry = () => bpmnViewer.value?.get<ElementRegistry>('elementRegistry')
 
 /** Zoom：恢复 */

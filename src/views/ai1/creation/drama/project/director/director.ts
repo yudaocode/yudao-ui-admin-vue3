@@ -149,9 +149,11 @@ export const directorEases: Record<DirectorEase, string> = {
 export function cloneDirector<T>(value: T): T {
   return JSON.parse(JSON.stringify(value))
 }
+
 export function totalFrames(doc: DirectorDocument) {
   return doc.duration * doc.fps
 }
+
 export function emptyDirector(): DirectorDocument {
   return {
     schema: 1,
@@ -162,6 +164,7 @@ export function emptyDirector(): DirectorDocument {
     camera: { keys: [{ frame: 0, position: [5, 3, 7], target: [0, 1, 0], fov: 45, roll: 0 }] }
   }
 }
+
 export function newDirectorObject(kind: DirectorKind, count = 0): DirectorObject {
   return {
     id: crypto.randomUUID(),
@@ -174,6 +177,7 @@ export function newDirectorObject(kind: DirectorKind, count = 0): DirectorObject
     keys: [{ frame: 0, position: [(count % 3) * 1.8, 0, 0], yaw: 0, action: 'idle' }]
   }
 }
+
 function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T, number] {
   const a =
     keys
@@ -183,15 +187,19 @@ function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T,
   const b = keys.find((k) => k.frame > frame) || a
   return [a, b, a === b ? 0 : Math.max(0, (frame - a.frame) / (b.frame - a.frame))]
 }
+
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t
 }
+
 function vector(a: Vec3, b: Vec3, t: number): Vec3 {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 }
+
 export function easeValue(t: number, ease?: DirectorEase) {
   return ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
 }
+
 export function interpolatePose(
   a: DirectorPose = {},
   b: DirectorPose = {},
@@ -215,6 +223,7 @@ export function interpolatePose(
     pose.height = lerp(a.height || 0, b.height || 0, t)
   return pose
 }
+
 export function objectAt(object: DirectorObject, frame: number): ObjectKey {
   const [a, b, raw] = interval(object.keys, frame),
     t = easeValue(raw, a.ease)
@@ -246,6 +255,7 @@ export function objectAt(object: DirectorObject, frame: number): ObjectKey {
     ...(a.ease ? { ease: a.ease } : {})
   }
 }
+
 export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   const [a, b, raw] = interval(doc.camera.keys, frame),
     t = easeValue(raw, a.ease)
@@ -267,11 +277,13 @@ export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   }
   return key
 }
+
 export function upsertKey<T extends { frame: number }>(keys: T[], key: T): T[] {
   return [...keys.filter((k) => k.frame !== key.frame), cloneDirector(key)].sort(
     (a, b) => a.frame - b.frame
   )
 }
+
 /** Shorten a clip without throwing away its former end pose. */
 export function resizeDirector(doc: DirectorDocument, duration: number): DirectorDocument {
   const next = cloneDirector(doc),
@@ -302,6 +314,7 @@ export function resizeDirector(doc: DirectorDocument, duration: number): Directo
   if (next.markers) next.markers = next.markers.filter((m) => m.frame <= end)
   return next
 }
+
 export function validateDirector(value: unknown): DirectorDocument {
   const doc = value as DirectorDocument
   const fail = (message: string): never => {

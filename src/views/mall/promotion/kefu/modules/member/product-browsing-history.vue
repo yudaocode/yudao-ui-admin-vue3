@@ -39,6 +39,7 @@ async function loadMore() {
   total.value = res.total
   concat(list.value, res.list)
 }
+
 defineExpose({ getHistoryList, loadMore })
 </script>
 

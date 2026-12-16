@@ -48,6 +48,7 @@ export async function exportDirectorVideo(
     renderer.forceContextLoss()
   }
 }
+
 export async function exportDirectorFrame(doc: DirectorDocument, frame: number): Promise<Blob> {
   const world = createDirectorWorld(doc),
     renderer = directorRenderer()

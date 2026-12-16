@@ -1,6 +1,8 @@
 // ====================================================================
+
 // IM 图片工具
 // ====================================================================
+
 // - probeImageSize：加载本地 File 或远程 URL，读出 naturalWidth / naturalHeight
 // - loadImage：加载远程 URL 到 HTMLImageElement（失败返回 null，不抛错），供 canvas 绘制使用
 // - getImageUrl：取图片消息展示地址，优先缩略图

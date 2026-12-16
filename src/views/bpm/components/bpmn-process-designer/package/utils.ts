@@ -1,4 +1,5 @@
 const bpmnInstances = () => (window as any)?.bpmnInstances
+
 // 创建监听器实例
 export function createListenerObject(options, isTask, prefix) {
   const listenerObj = Object.create(null)

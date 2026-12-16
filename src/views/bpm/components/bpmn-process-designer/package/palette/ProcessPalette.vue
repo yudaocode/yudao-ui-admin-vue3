@@ -4,6 +4,7 @@ import { assign } from 'min-dash'
 defineOptions({ name: 'MyProcessPalette' })
 
 const bpmnInstances = () => (window as any).bpmnInstances
+
 function addTask(event, options: any = {}) {
   const ElementFactory = bpmnInstances().elementFactory
   const create = bpmnInstances().modeler.get('create')

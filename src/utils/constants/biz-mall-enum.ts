@@ -1,4 +1,5 @@
 // ========== MALL - 商品模块 ==========
+
 /**
  * 商品 SPU 状态
  */
@@ -18,6 +19,7 @@ export const ProductSpuStatusEnum = {
 }
 
 // ========== MALL - 营销模块 ==========
+
 /**
  * 优惠劵模板的有限期类型的枚举
  */
@@ -119,6 +121,7 @@ export const WebSocketMessageTypeConstants = {
 }
 
 // ========== MALL - 交易模块 ==========
+
 /**
  * 分销关系绑定模式枚举
  */

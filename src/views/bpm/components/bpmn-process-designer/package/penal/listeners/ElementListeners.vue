@@ -54,6 +54,7 @@ function resetListenersList() {
     initListenerType(listener)
   )
 }
+
 // 打开 监听器详情 侧边栏
 function openListenerForm(listener, index?) {
   // debugger
@@ -81,6 +82,7 @@ function openListenerForm(listener, index?) {
     }
   })
 }
+
 // 打开监听器字段编辑弹窗
 function openListenerFieldForm(field, index?) {
   listenerFieldForm.value = field ? JSON.parse(JSON.stringify(field)) : {}
@@ -92,6 +94,7 @@ function openListenerFieldForm(field, index?) {
     }
   })
 }
+
 // 保存监听器注入字段
 async function saveListenerFiled() {
   // debugger
@@ -109,6 +112,7 @@ async function saveListenerFiled() {
     listenerFieldForm.value = {}
   })
 }
+
 // 移除监听器字段
 function removeListenerField(index) {
   // debugger
@@ -122,6 +126,7 @@ function removeListenerField(index) {
     })
     .catch(() => console.info('操作取消'))
 }
+
 // 移除监听器
 function removeListener(index) {
   ElMessageBox.confirm('确认移除该监听器吗？', '提示', {
@@ -141,6 +146,7 @@ function removeListener(index) {
     })
     .catch(() => console.info('操作取消'))
 }
+
 // 保存监听器配置
 async function saveListenerConfig() {
   // debugger
@@ -176,6 +182,7 @@ const processListenerDialogRef = ref()
 async function openProcessListenerDialog() {
   processListenerDialogRef.value.open('execution')
 }
+
 function selectProcessListener(listener) {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return

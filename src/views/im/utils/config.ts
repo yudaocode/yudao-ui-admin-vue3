@@ -40,6 +40,7 @@ export const MESSAGE_GROUP_PULL_SIZE = 100 // 每次拉取群聊消息的最大�
 export const FRIEND_REQUEST_PAGE_SIZE = 100 // 「我相关」好友申请列表的单次拉取条数（游标分页 page size）
 
 // ==================== 上传安全策略 ====================
+
 // 单文件上限取自 Spring multipart 配置 `spring.servlet.multipart.max-file-size = 16MB`
 // 后端调大后这里同步调；不要单边放宽，否则用户上传完到后端 413
 
@@ -95,6 +96,7 @@ export const CONVERSATION_RECENT_FORWARD_MAX = 12 // 最近转发会话 key 列�
 export const RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS = 60 * 1000
 
 // ==================== 前端独有：WebSocket 自动重连 ====================
+
 // 指数退避：base * 2^attempt，上限封顶；每次再叠加 0~jitter ms 随机偏移
 // 避免服务端重启时全量客户端在同一秒打过来形成「惊群」；不设次数上限，持续重连直到链路恢复
 

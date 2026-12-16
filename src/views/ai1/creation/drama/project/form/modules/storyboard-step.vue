@@ -94,6 +94,7 @@ function openCreate() {
   const sceneNos = props.detail.storyboards.map((item) => item.sceneNo || 0)
   formRef.value.open(undefined, sceneNos.length ? Math.max(...sceneNos) + 1 : 1)
 }
+
 /** 镜头已新增：选中它并刷新 */
 function handleCreated(id: number) {
   selectedId.value = id

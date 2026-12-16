@@ -46,10 +46,12 @@ const loginOut = async () => {
   await userStore.loginOut().catch(() => {})
   replace('/login?redirect=/index')
 }
+
 /** 跳转个人中心 */
 const toProfile = async () => {
   push('/user/profile')
 }
+
 /** 打开项目文档 */
 const toDocument = () => {
   window.open('https://doc.iocoder.cn/')

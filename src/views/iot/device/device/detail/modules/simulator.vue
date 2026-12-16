@@ -52,6 +52,7 @@ function getFormValue(identifier: string | number | undefined) {
   if (!identifier) return ''
   return formData.value[String(identifier)] || ''
 }
+
 /** 设置模拟值 */
 function setFormValue(identifier: string | number | undefined, value: string) {
   if (!identifier) return

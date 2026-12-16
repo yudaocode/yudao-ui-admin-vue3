@@ -43,6 +43,7 @@ function resetAttributesList() {
   // 复制 显示
   elementPropertyList.value = JSON.parse(JSON.stringify(bpmnElementPropertyList.value ?? []))
 }
+
 function openAttributesForm(attr, index) {
   editingPropertyIndex.value = index
   propertyForm.value = index === -1 ? {} : JSON.parse(JSON.stringify(attr))
@@ -51,6 +52,7 @@ function openAttributesForm(attr, index) {
     if (attributeFormRef.value) attributeFormRef.value.clearValidate()
   })
 }
+
 function removeAttributes(attr, index) {
   console.log(attr, 'attr')
   ElMessageBox.confirm('确认移除该属性吗？', '提示', {
@@ -69,6 +71,7 @@ function removeAttributes(attr, index) {
     })
     .catch(() => console.info('操作取消'))
 }
+
 function saveAttribute() {
   console.log(propertyForm.value, 'propertyForm.value')
   const { name, value } = propertyForm.value
@@ -101,6 +104,7 @@ function saveAttribute() {
   propertyFormModelVisible.value = false
   resetAttributesList()
 }
+
 function updateElementExtensions(properties) {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return

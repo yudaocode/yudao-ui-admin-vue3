@@ -131,6 +131,7 @@ function handleGroupCreated(groupId: number) {
 }
 
 // ==================== 滚动到下一个未读 ====================
+
 // 工具栏「消息」Tab 二次点击 → uiStore.nextUnreadJumpNonce 递增 → 本页 watch 滚动到下一条未读
 // 含免打扰会话（小红点也算未读）；通过维护 lastJumpedConversationKey 让连续点击顺序穿过整个未读列表
 

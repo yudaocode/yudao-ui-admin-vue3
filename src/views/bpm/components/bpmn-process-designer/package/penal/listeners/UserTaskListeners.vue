@@ -58,6 +58,7 @@ function resetListenersList() {
     initListenerType(listener)
   )
 }
+
 function openListenerForm(listener, index?) {
   if (listener) {
     listenerForm.value = initListenerForm(listener)
@@ -81,6 +82,7 @@ function openListenerForm(listener, index?) {
     if (listenerFormRef.value) listenerFormRef.value.clearValidate()
   })
 }
+
 // 移除监听器
 function removeListener(listener, index?) {
   console.log(listener, 'listener')
@@ -101,6 +103,7 @@ function removeListener(listener, index?) {
     })
     .catch(() => console.info('操作取消'))
 }
+
 // 保存监听器
 async function saveListenerConfig() {
   let validateStatus = await listenerFormRef.value.validate()
@@ -129,6 +132,7 @@ async function saveListenerConfig() {
   listenerFormModelVisible.value = false
   listenerForm.value = {}
 }
+
 // 打开监听器字段编辑弹窗
 function openListenerFieldForm(field, index?) {
   listenerFieldForm.value = field ? JSON.parse(JSON.stringify(field)) : {}
@@ -138,6 +142,7 @@ function openListenerFieldForm(field, index?) {
     if (listenerFieldFormRef.value) listenerFieldFormRef.value.clearValidate()
   })
 }
+
 // 保存监听器注入字段
 async function saveListenerFiled() {
   let validateStatus = await listenerFieldFormRef.value.validate()
@@ -154,6 +159,7 @@ async function saveListenerFiled() {
     listenerFieldForm.value = {}
   })
 }
+
 // 移除监听器字段
 function removeListenerField(field, index) {
   console.log(field, 'field')
@@ -173,6 +179,7 @@ const processListenerDialogRef = ref()
 async function openProcessListenerDialog() {
   processListenerDialogRef.value.open('task')
 }
+
 function selectProcessListener(listener) {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) return

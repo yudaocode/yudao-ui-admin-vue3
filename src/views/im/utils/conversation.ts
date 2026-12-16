@@ -1,6 +1,8 @@
 // ====================================================================
+
 // IM 会话 / 撤回展示 utility
 // ====================================================================
+
 // 基于 conversation 上下文 + sender 信息实时算"展示文案"。
 // 1. 发送人名一律由 utils/user.getSenderDisplayName 实时算，本文件只负责拼"撤回 tip / 摘要"等文案。
 // 2. fallbackName 由调用方传入（典型来源：Conversation.lastSenderDisplayName 快照），透传到 getSenderDisplayName 内部，算不出真名时兜底

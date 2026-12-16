@@ -20,6 +20,7 @@ const workflowDesignRef = ref() // 工作流设计步骤
 async function validateBasic() {
   await basicInfoRef.value?.validate()
 }
+
 /** 校验工作流设计：同步画布数据并做基础校验，未通过时抛出异常 */
 async function validateWorkflow() {
   await workflowDesignRef.value?.validate()

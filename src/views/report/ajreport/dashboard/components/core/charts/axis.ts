@@ -75,6 +75,7 @@ export function axisLabelInterval(v: string | number | null | undefined): number
 }
 
 // ========== Y 轴标签固定宽度 ==========
+
 //
 // Y 轴标签固定宽度（柱状图、折线图的「Y轴设置 - 标签宽度」）：多个图表并排时，绘图区左边（Y 轴在右侧时为右边）对齐，
 // 不随标签文字长短变化。没配置时不改 grid，旧大屏显示不变。

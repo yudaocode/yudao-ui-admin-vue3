@@ -38,6 +38,7 @@ const isUpdate = computed(() => ['create', 'update'].includes(props.formType))
 const isStock = computed(() => props.formType === 'stock')
 
 // ==================== 列表 ====================
+
 const loading = ref(false)
 const list = ref<MesWmProductReceiptLineRespVO[]>([])
 const total = ref(0)
@@ -73,6 +74,7 @@ async function handleDelete(id: number) {
 }
 
 // ==================== 添加/编辑表单 ====================
+
 const dialogVisible = ref(false)
 const title = computed(() => `${lineFormType.value === 'update' ? '修改' : '添加'}物料入库单行`)
 const lineFormType = ref('')
@@ -160,6 +162,7 @@ function resetForm() {
 }
 
 // ==================== 展开行：上架明细 ====================
+
 const detailListRefs = ref<Record<number, InstanceType<typeof ProductReceiptDetailList>>>({})
 
 /** 缓存子组件 ref */
@@ -170,6 +173,7 @@ function setDetailListRef(lineId: number, el: any) {
 }
 
 // ==================== 上架明细表单（LineList 层级持有） ====================
+
 const detailFormRef = ref()
 
 /** 上架：直接打开明细创建表单 */

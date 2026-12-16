@@ -61,6 +61,7 @@ const importing = ref(false)
 function triggerImport() {
   importInputRef.value?.click()
 }
+
 async function handleImportChange(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]

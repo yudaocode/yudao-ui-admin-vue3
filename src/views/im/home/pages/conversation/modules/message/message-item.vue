@@ -133,6 +133,7 @@ const isChannelConversation = computed(
 ) // 当前是否在公众号 / 频道会话内：限制右键菜单只展示转发 / 删除
 
 // ==================== 事件消息（撤回 / 好友 / 群广播） ====================
+
 // 这三类不走普通气泡，渲染成居中灰色 tip；判断 + 文案配对放一起，新增第四类事件只需在本块改完
 
 const isRecall = computed(() => props.message.type === ImContentType.RECALL) // 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type

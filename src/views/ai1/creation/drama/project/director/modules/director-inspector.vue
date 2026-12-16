@@ -137,6 +137,7 @@ function resetFormData() {
     height: follow?.height ?? 0
   }
 }
+
 watch(() => [props.document, props.selected, props.frame, props.joint], resetFormData, {
   immediate: true
 })

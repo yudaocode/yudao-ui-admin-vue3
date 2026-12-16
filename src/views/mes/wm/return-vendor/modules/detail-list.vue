@@ -48,6 +48,7 @@ async function handleDelete(detailId: number) {
 
 /** 初始化 */
 onMounted(handleRefresh)
+
 defineExpose({ handleRefresh })
 </script>
 

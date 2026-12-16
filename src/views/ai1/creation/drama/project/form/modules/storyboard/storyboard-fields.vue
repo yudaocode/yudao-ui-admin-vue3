@@ -60,6 +60,7 @@ function getState(): StoryboardFieldsState {
     manualStartFrameUrl: manualStartFrameUrl.value
   }
 }
+
 function snapshot() {
   return JSON.stringify(getState())
 }

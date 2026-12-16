@@ -22,6 +22,7 @@ const keFuChatBoxRef = ref<InstanceType<typeof KeFuMessageList>>()
 const memberInfoRef = ref<InstanceType<typeof MemberInfo>>()
 
 // ======================= WebSocket start =======================
+
 const server = ref(
   (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') +
     '?token=' +
@@ -74,6 +75,7 @@ watch(
     immediate: false // 不立即执行
   }
 )
+
 // ======================= WebSocket end =======================
 
 /** 加载指定会话的消息列表 */

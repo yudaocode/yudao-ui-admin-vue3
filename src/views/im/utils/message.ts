@@ -16,8 +16,10 @@ import { useGroupStore } from '../home/store/group-store'
 export type { QuoteMessage } from '../home/types'
 
 // ====================================================================
+
 // IM 消息 content 编解码 & 展示工具
 // ====================================================================
+
 // 约定：消息的 content 字段是 JSON 字符串，字段名、结构见
 // cn.iocoder.yudao.module.im.service.websocket.notification.message.* 下的 DTO。
 // 解析统一用 parseMessage<T>，
@@ -46,6 +48,7 @@ export function getPrivateMessagePeerId(
 }
 
 // ==================== 文本片段（tip 文案 + TEXT 气泡共用） ====================
+
 // 既用于灰条 tip（"XX 邀请 YY 加入群聊"），也用于 TEXT 气泡正文（@xxx 高亮 + URL 自动识别）。
 // mention 段携带 userId 用于挂点击弹 UserInfoCard；link 段携带 href 用于 <a> 跳转；
 // text 段是纯文本兜底。渲染层（TipSegments.vue）按 type 分发统一处理。

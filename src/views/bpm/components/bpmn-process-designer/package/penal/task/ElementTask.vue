@@ -17,6 +17,7 @@ const witchTaskComponent = ref()
 const bpmnElement = ref()
 
 const bpmnInstances = () => (window as any).bpmnInstances
+
 function changeTaskAsync() {
   if (!taskConfigForm.value.asyncBefore && !taskConfigForm.value.asyncAfter) {
     taskConfigForm.value.exclusive = false

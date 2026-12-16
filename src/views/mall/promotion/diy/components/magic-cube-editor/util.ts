@@ -27,6 +27,7 @@ export const isOverlap = (a: Rect, b: Rect): boolean => {
     a.height + a.top > b.top
   )
 }
+
 /**
  * 检查坐标点是否在矩形内
  * @param hotArea 矩形

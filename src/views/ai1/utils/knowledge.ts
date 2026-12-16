@@ -52,6 +52,7 @@ export const getDefaultSearchConfig = () => ({
   denseWeight: 0.5,
   rerankCandidateCount: 20
 })
+
 export const getDefaultParseConfig = () => ({
   engine: KnowledgeParseEngineEnum.BUILTIN,
   ocrEnabled: false,
@@ -59,6 +60,7 @@ export const getDefaultParseConfig = () => ({
   imageExtractEnabled: true,
   imageOcrEnabled: false
 })
+
 export const getDefaultDedupConfig = () => ({
   strategy: KnowledgeDedupStrategyEnum.CONTENT,
   action: KnowledgeDedupActionEnum.REJECT

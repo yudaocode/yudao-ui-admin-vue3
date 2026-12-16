@@ -85,6 +85,7 @@ const APPROVAL_ATTACHMENT_FILE_TYPES = [
 const APPROVAL_ATTACHMENT_FILE_SIZE = 5
 
 // ========== 审批信息 ==========
+
 const runningTask = ref<any>()
 const approveForm = ref<any>({}) // 审批通过时，额外的补充信息
 const approveFormFApi = ref<any>({}) // approveForms 的 fAPi
@@ -333,6 +334,7 @@ const debouncedInitNextAssigneesFormField = useDebounceFn(initNextAssigneesFormF
 function selectNextAssigneesConfirm(id: string, userList: any[]) {
   approveReasonForm.nextAssignees[id] = userList?.map((item: any) => item.id)
 }
+
 /** 审批通过时，校验每个自选审批人的节点是否都已配置了审批人 */
 function validateNextAssignees() {
   if (Object.keys(nextAssigneesActivityNode.value).length === 0) {
@@ -594,6 +596,7 @@ function getDeleteSignUserLabel(task: any): string {
   const nickname = task?.assigneeUser?.nickname || task?.ownerUser?.nickname
   return `${nickname} ( 所属部门：${deptName} )`
 }
+
 /** 处理减签 */
 async function handleDeleteSign() {
   formLoading.value = true
@@ -616,6 +619,7 @@ async function handleDeleteSign() {
     formLoading.value = false
   }
 }
+
 /** 重新加载数据 */
 function reload() {
   emit('success')

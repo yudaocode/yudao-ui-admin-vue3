@@ -1,4 +1,5 @@
 // ========== COMMON 模块 ==========
+
 // 全局通用状态枚举
 export const CommonStatusEnum = {
   ENABLE: 0, // 开启
@@ -12,6 +13,7 @@ export const UserTypeEnum = {
 }
 
 // ========== SYSTEM 模块 ==========
+
 /**
  * 菜单的类型枚举
  */
@@ -68,6 +70,7 @@ export const SystemUserSexEnum = {
 }
 
 // ========== SYSTEM - 地区模块 ==========
+
 /**
  * 地区选择器层级枚举
  */

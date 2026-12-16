@@ -144,6 +144,7 @@ function handleCheck(id: number, checked: boolean) {
     ? checkedIds.value.concat(id)
     : checkedIds.value.filter((item) => item !== id)
 }
+
 /** 全选或取消全选当前页的数据报表 */
 function handleCheckAll(checked: boolean) {
   checkedIds.value = checked ? list.value.map((row) => row.id!) : []

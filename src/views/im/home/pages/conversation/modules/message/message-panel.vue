@@ -53,6 +53,7 @@ const rtcStore = useRtcStore()
 const listRef = ref<HTMLElement>()
 
 // ==================== 转发 / 合并消息详情：本地 dialog 浮层 ====================
+
 // MessageItem / MessageMultiSelectBar / MessageHistory 通过 inject 触发；不挂全局 store
 
 const forwardDialogRef = ref<InstanceType<typeof MessageForwardDialog>>()
@@ -67,6 +68,7 @@ provide(IM_RTC_REDIAL_KEY, (mediaType: number) => {
 }) // 私聊 RTC_CALL_END 气泡点击重拨；MessageItem 注入后调用
 
 // ==================== 多选模式 ====================
+
 // 模块级单例 state（composable）；本组件仅做切会话退出 + template 显隐判定
 
 const multiSelect = useMessageMultiSelect()

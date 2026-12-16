@@ -39,6 +39,7 @@ const isPick = computed(() => props.formType === 'stock') // 是否为拣货模�
 const hasNoticeId = computed(() => !!props.noticeId)
 
 // ==================== 列表 ====================
+
 const loading = ref(false)
 const list = ref<MesWmProductSalesLineRespVO[]>([])
 const total = ref(0)
@@ -74,6 +75,7 @@ async function handleDelete(id: number) {
 }
 
 // ==================== 添加/编辑表单 ====================
+
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
@@ -162,6 +164,7 @@ function resetForm() {
 }
 
 // ==================== 展开行：拣货明细 ====================
+
 const detailListRefs = ref<Record<number, InstanceType<typeof ProductSalesDetailList>>>({})
 
 /** 缓存子组件 ref */
@@ -172,6 +175,7 @@ function setDetailListRef(lineId: number, el: any) {
 }
 
 // ==================== 拣货明细表单（LineList 层级持有） ====================
+
 const detailFormRef = ref<InstanceType<typeof ProductSalesDetailForm>>()
 
 /** 拣货：直接打开明细创建表单 */

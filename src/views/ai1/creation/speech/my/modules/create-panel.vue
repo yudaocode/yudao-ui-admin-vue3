@@ -130,6 +130,7 @@ function fill(speech: AiSpeechRespVO) {
   )
   formRef.value?.clearValidate()
 }
+
 defineExpose({ fill })
 </script>
 

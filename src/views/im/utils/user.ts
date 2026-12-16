@@ -1,6 +1,8 @@
 // ====================================================================
+
 // IM 用户展示 utility
 // ====================================================================
+
 // 职责：统一回答"某个用户在 UI 上应该如何展示"，包含：
 // 1. 显示名（getFriendDisplayName / getMemberDisplayName / getGroupDisplayName / getSenderDisplayName 等）
 // 2. 上下文感知名（tryGetSenderDisplayName / getSenderRealNickname）：渲染时按 conversation 上下文实时查 friendStore / groupStore / userStore，让备注 / 群昵称 / 真实昵称变更后所有历史消息立即响应式刷新
