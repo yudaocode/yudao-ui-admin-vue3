@@ -80,6 +80,7 @@
       <el-table-column label="编号" align="center" prop="id" width="80" />
       <el-table-column label="名称" prop="name" min-width="140" />
       <el-table-column label="标识" prop="code" min-width="140" />
+      <el-table-column label="备注" prop="remark" min-width="160" />
       <el-table-column label="所属用户" align="center" min-width="100">
         <template #default="scope">
           {{ scope.row.userNickname || scope.row.userId }}

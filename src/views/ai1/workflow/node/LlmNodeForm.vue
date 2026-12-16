@@ -2,15 +2,12 @@
 <template>
   <el-form label-position="top" size="default">
     <el-form-item label="对话模型" required>
-      <el-select
+      <ModelSelect
         v-model="config.modelId"
-        class="w-full"
+        :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
-        filterable
-        :loading="modelLoading"
-      >
-        <el-option v-for="model in models" :key="model.id" :label="model.name" :value="model.id!" />
-      </el-select>
+        class="w-full"
+      />
     </el-form-item>
     <el-form-item label="系统提示词">
       <el-input
@@ -83,6 +80,7 @@
         />
       </el-form-item>
     </div>
+    <StructuredOutputField v-model:config="config" />
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       输出：<code v-pre>{{ 节点编号.text }}</code
       >（模型回复）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
@@ -92,9 +90,10 @@
 </template>
 
 <script setup lang="ts">
-import { ModelApi, type ModelVO } from '@/api/ai1/model'
 import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
 import NodeReferenceTags from './NodeReferenceTags.vue'
+import StructuredOutputField from './StructuredOutputField.vue'
 
 /** AI 工作流：大模型节点配置 */
 defineOptions({ name: 'AiWorkflowLlmNodeForm' })
@@ -105,8 +104,6 @@ defineProps<{
 
 const config = defineModel<Record<string, any>>('config', { required: true })
 
-const models = ref<ModelVO[]>([])
-const modelLoading = ref(false)
 const focusedField = ref<'systemPrompt' | 'userPrompt'>('userPrompt')
 
 /** 点击变量：追加到最近聚焦的提示词 */
@@ -114,13 +111,4 @@ const handleInsert = (reference: string) => {
   const field = focusedField.value
   config.value[field] = (config.value[field] || '') + reference
 }
-
-onMounted(async () => {
-  modelLoading.value = true
-  try {
-    models.value = await ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT)
-  } finally {
-    modelLoading.value = false
-  }
-})
 </script>

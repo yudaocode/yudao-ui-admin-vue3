@@ -1,6 +1,6 @@
 <!-- AI 工作流：运行记录。按工作流查看历史运行，可查看详情与停止运行中的记录 -->
 <template>
-  <Dialog v-model="visible" :title="title" width="960px">
+  <Dialog v-model="visible" :title="title" width="1080px">
     <el-form inline :model="queryParams" class="-mb-15px">
       <el-form-item label="状态">
         <el-select v-model="queryParams.status" class="!w-140px" placeholder="全部" clearable>
@@ -10,6 +10,12 @@
             :label="item.label"
             :value="item.value"
           />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="运行类型">
+        <el-select v-model="queryParams.debug" class="!w-140px" placeholder="全部" clearable>
+          <el-option label="正式运行" :value="false" />
+          <el-option label="草稿调试" :value="true" />
         </el-select>
       </el-form-item>
       <el-form-item label="开始时间">
@@ -33,6 +39,14 @@
       <el-table-column label="运行编号" prop="id" width="100" />
       <el-table-column v-if="!queryParams.workflowId" label="工作流" min-width="140">
         <template #default="{ row }">{{ row.workflowName || `#${row.workflowId}` }}</template>
+      </el-table-column>
+      <el-table-column label="运行类型" width="120" align="center">
+        <template #default="{ row }">
+          <el-tag v-if="row.version" type="success" size="small">
+            正式运行 v{{ row.version }}
+          </el-tag>
+          <el-tag v-else type="info" size="small">草稿调试</el-tag>
+        </template>
       </el-table-column>
       <el-table-column label="状态" width="90" align="center">
         <template #default="{ row }">
@@ -97,6 +111,7 @@ const queryParams = reactive({
   pageSize: 10,
   workflowId: undefined as number | undefined, // 工作流编号；为空时查看全部
   status: undefined as number | undefined, // 运行状态
+  debug: undefined as boolean | undefined, // 运行类型：true 草稿调试，false 正式运行
   startTime: [] as string[] // 开始时间范围
 })
 let currentQuery = {} // 最近一次查询：只回填它的结果与加载状态，较早发出、较晚返回的结果丢弃
@@ -135,6 +150,7 @@ const handleQuery = () => {
 /** 重置按钮操作：保留工作流范围，只清空状态和时间筛选 */
 const resetQuery = () => {
   queryParams.status = undefined
+  queryParams.debug = undefined
   queryParams.startTime = []
   handleQuery()
 }
@@ -144,6 +160,7 @@ const open = (workflowId?: number, name?: string) => {
   queryParams.workflowId = workflowId
   workflowName.value = name
   queryParams.status = undefined
+  queryParams.debug = undefined
   queryParams.startTime = []
   queryParams.pageNo = 1
   list.value = []
@@ -169,6 +186,7 @@ const handleStop = async (id: number) => {
     await WorkflowRunApi.stopWorkflowRun(id)
     message.success('已停止')
   } catch {
+    // TODO @AI：这里是不是不用写注释噢？agents md 让 opus5.5 补充下；
     // 错误已由请求拦截器提示（例如该运行已结束），这里不再抛出
   } finally {
     await getList()
