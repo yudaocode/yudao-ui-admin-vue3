@@ -7,6 +7,7 @@ import {
   CouponDiscountDesc,
   CouponValidTerm
 } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/coupon-card/component'
+import type { ScrollbarInstance } from 'element-plus'
 
 /** 商品卡片 */
 defineOptions({ name: 'CouponCard' })
@@ -26,7 +27,7 @@ watch(
 )
 
 const phoneWidth = ref(375)
-const containerRef = ref()
+const containerRef = ref<ScrollbarInstance>()
 const scrollbarWidth = ref('100%')
 const couponWidth = ref(375)
 /** 计算布局参数 */

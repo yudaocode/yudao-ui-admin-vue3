@@ -11,6 +11,7 @@ import {
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsVoucherTemplateCategoryForm from './modules/category-form.vue'
+import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsVoucherTemplate' })
 
@@ -22,7 +23,7 @@ const loading = ref(true)
 const templates = ref<FmsVoucherTemplateRespVO[]>([]) // 凭证模板列表
 const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 凭证模板分类列表
 const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>() // 当前凭证模板分类
-const categoryTableRef = ref()
+const categoryTableRef = ref<TableInstance>()
 const categoryFormRef = ref<InstanceType<typeof FmsVoucherTemplateCategoryForm>>()
 
 const accountSetId = computed(() => fmsStore.getAccountSetId)

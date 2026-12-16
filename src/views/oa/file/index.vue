@@ -48,10 +48,10 @@ const userStore = useUserStore() // 当前用户
 const loading = ref(false) // 列表加载中
 const list = ref<OaFileNodeRespVO[]>([]) // 文件列表
 const total = ref(0) // 总数
-const storageRef = ref() // 云盘概览 Ref
-const formRef = ref() // 节点表单
-const previewRef = ref() // 文件预览 Ref
-const permissionRef = ref() // 共享列表
+const storageRef = ref<InstanceType<typeof OaFileStorage>>() // 云盘概览 Ref
+const formRef = ref<InstanceType<typeof OaFileNodeForm>>() // 节点表单
+const previewRef = ref<InstanceType<typeof OaFilePreview>>() // 文件预览 Ref
+const permissionRef = ref<InstanceType<typeof OaFilePermissionList>>() // 共享列表
 const scope = ref<string>(OA_FILE_SCOPE.MY) // 当前文件范围
 const currentParentId = ref<number>(OA_FILE_PARENT_ID_ROOT) // 当前目录
 const currentLevel = ref<number>(OA_FILE_PERMISSION_LEVEL.MANAGE) // 当前目录权限
@@ -81,17 +81,17 @@ const canCreate = computed(
 
 /** 打开节点表单 */
 function openForm(type: string, row?: OaFileNodeRespVO) {
-  formRef.value.open(type, row?.parentId ?? currentParentId.value, row)
+  formRef.value?.open(type, row?.parentId ?? currentParentId.value, row)
 }
 
 /** 打开共享设置 */
 function openPermissionForm(id: number) {
-  permissionRef.value.open(id)
+  permissionRef.value?.open(id)
 }
 
 /** 操作成功后刷新列表与概览 */
 async function handleSuccess() {
-  await Promise.all([getList(), storageRef.value.getStorage()])
+  await Promise.all([getList(), storageRef.value?.getStorage()])
 }
 
 /** 查询文件列表 */
@@ -153,7 +153,7 @@ function resetQuery() {
 /** 打开文件或目录 */
 function handleOpen(row: OaFileNodeRespVO) {
   if (row.type === OA_FILE_NODE_TYPE.FILE) {
-    previewRef.value.open(row)
+    previewRef.value?.open(row)
     return
   }
   currentParentId.value = row.id!

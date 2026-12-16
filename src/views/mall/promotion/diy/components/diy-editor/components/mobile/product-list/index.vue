@@ -3,6 +3,7 @@ import { ProductListProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import { getSpuList } from '@/api/mall/product/spu'
 import { formatFenToYuan } from '@/utils'
+import type { ScrollbarInstance } from 'element-plus'
 
 /** 商品栏 */
 defineOptions({ name: 'ProductList' })
@@ -19,7 +20,7 @@ watch(
   }
 )
 const phoneWidth = ref(375)
-const containerRef = ref()
+const containerRef = ref<ScrollbarInstance>()
 const columns = ref(2)
 const scrollbarWidth = ref('100%')
 const imageSize = ref('0')

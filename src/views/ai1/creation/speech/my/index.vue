@@ -21,9 +21,9 @@ const { t } = useI18n()
 
 const POLL_INTERVAL = 3000 // 有生成中的语音时的刷新间隔
 
-const createPanelRef = ref()
-const playerRef = ref()
-const detailRef = ref()
+const createPanelRef = ref<InstanceType<typeof SpeechCreatePanel>>()
+const playerRef = ref<InstanceType<typeof SpeechPlayer>>()
+const detailRef = ref<InstanceType<typeof SpeechDetailDrawer>>()
 const playerState = ref<{ id?: number; playing: boolean }>({ playing: false })
 
 // ========== 模型 ==========

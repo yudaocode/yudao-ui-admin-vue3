@@ -11,8 +11,8 @@ import type { FormInstance } from 'element-plus'
 defineOptions({ name: 'AiMusicMarket' })
 
 const route = useRoute()
-const playerRef = ref()
-const detailRef = ref()
+const playerRef = ref<InstanceType<typeof MusicPlayer>>()
+const detailRef = ref<InstanceType<typeof MusicDetailDrawer>>()
 const playerState = ref<{ id?: number; playing: boolean }>({ playing: false })
 
 const loading = ref(false)

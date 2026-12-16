@@ -12,10 +12,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: HotZoneProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
 // 热区编辑对话框
-const editDialogRef = ref()
+const editDialogRef = ref<InstanceType<typeof HotZoneEditDialog>>()
 /** 打开热区编辑对话框 */
 function handleOpenEditDialog() {
-  editDialogRef.value.open()
+  editDialogRef.value?.open()
 }
 </script>
 

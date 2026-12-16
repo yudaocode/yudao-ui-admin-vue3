@@ -48,7 +48,7 @@ const queryParams = reactive<MesProWorkOrderPageReqVO>({
 })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof WorkOrderForm>>()
-const barcodeDetailRef = ref()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 
 /** 刷新列表：分页查询后，由前端 handleTree 拼接子工单树 */
 async function handleRefresh() {
@@ -108,7 +108,7 @@ async function handleDelete(id: number) {
 
 /** 查看工单条码 */
 async function handleBarcode(row: MesProWorkOrderRespVO) {
-  await barcodeDetailRef.value.openByBusiness(
+  await barcodeDetailRef.value?.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.WORKORDER,
     row.code,

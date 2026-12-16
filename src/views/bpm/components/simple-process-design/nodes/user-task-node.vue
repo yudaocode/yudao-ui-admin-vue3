@@ -26,7 +26,7 @@ const tasks = inject<Ref<any[]>>('tasks', ref([]))
 const currentNode = useWatchNode(props)
 // 节点名称编辑
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.START_USER_NODE)
-const nodeSetting = ref()
+const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>()
 
 function nodeClick() {
   if (readonly) {
@@ -40,8 +40,8 @@ function nodeClick() {
     }
   } else {
     // 编辑模式，打开节点配置、把当前节点传递给配置组件
-    nodeSetting.value.showUserTaskNodeConfig(currentNode.value)
-    nodeSetting.value.openDrawer()
+    nodeSetting.value?.showUserTaskNodeConfig(currentNode.value)
+    nodeSetting.value?.openDrawer()
   }
 }
 

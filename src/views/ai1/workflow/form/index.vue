@@ -13,8 +13,8 @@ const { delView } = useTagsViewStore()
 const route = useRoute()
 const message = useMessage()
 
-const basicInfoRef = ref() // 基本信息步骤
-const workflowDesignRef = ref() // 工作流设计步骤
+const basicInfoRef = ref<InstanceType<typeof BasicInfo>>() // 基本信息步骤
+const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>() // 工作流设计步骤
 
 /** 校验基本信息：未通过时抛出异常 */
 async function validateBasic() {

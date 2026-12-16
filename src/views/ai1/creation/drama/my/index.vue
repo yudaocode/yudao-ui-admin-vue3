@@ -6,7 +6,7 @@ defineOptions({ name: 'AiDrama' })
 
 const { push } = useRouter()
 
-const myListRef = ref()
+const myListRef = ref<InstanceType<typeof DramaProjectMyList>>()
 
 /** 新增或编辑项目：同一个独立路由的项目表单，可刷新、返回 */
 function handleForm(id?: number) {
@@ -22,14 +22,14 @@ let activated = false // 是否已激活过：缓存页面首次激活紧随 onM
 
 /** 初始化 */
 onMounted(() => {
-  myListRef.value.getList()
+  myListRef.value?.getList()
 })
 onActivated(() => {
   if (!activated) {
     activated = true
     return
   }
-  myListRef.value.getList()
+  myListRef.value?.getList()
 })
 </script>
 

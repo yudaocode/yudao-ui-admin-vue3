@@ -69,10 +69,10 @@ function getStatusTagType(status: number) {
   return status === AiSpeechStatusEnum.FAIL ? 'danger' : 'primary'
 }
 
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof SpeechDetail>>()
 /** 详情 */
 function handleDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 删除按钮操作 */

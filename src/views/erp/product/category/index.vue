@@ -40,7 +40,7 @@ const exportLoading = ref(false)
 const tableRef = ref<TableInstance>()
 const isExpandAll = ref(true) // 是否展开，默认全部展开
 const formRef = ref<InstanceType<typeof ProductCategoryForm>>()
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {

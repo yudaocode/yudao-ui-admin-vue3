@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { UploadUserFile } from 'element-plus'
+import type { UploadInstance, UploadUserFile } from 'element-plus'
 
 import {
   getInitialBalanceImportTemplate,
@@ -17,7 +17,7 @@ const templateLoading = ref(false) // 模板的下载中
 const accountSetId = ref(0)
 const fileList = ref<UploadUserFile[]>([])
 const result = ref<number>() // 导入数量
-const uploadRef = ref()
+const uploadRef = ref<UploadInstance>()
 
 /** 打开弹窗 */
 function open(id: number) {

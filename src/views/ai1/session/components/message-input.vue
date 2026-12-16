@@ -5,6 +5,7 @@ import { getReasoningLevelLabel } from '@/views/ai1/utils'
 import { ModelSelect } from '@/views/ai1/model/components'
 
 import SessionFileUpload from './file-upload.vue'
+import type { InputInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSessionMessageInput' })
 
@@ -29,8 +30,8 @@ const attachmentUrls = defineModel<string[]>('attachmentUrls', { required: true 
 const webSearch = defineModel<boolean>('webSearch', { required: true })
 const reasoningLevel = defineModel<string>('reasoningLevel')
 
-const inputRef = ref()
-const fileUploadRef = ref()
+const inputRef = ref<InputInstance>()
+const fileUploadRef = ref<InstanceType<typeof SessionFileUpload>>()
 const canSend = computed(() => !props.disabled && !props.streaming && !!prompt.value.trim())
 
 /** 提交：发送按钮与回车共用 */

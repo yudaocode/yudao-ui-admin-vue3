@@ -10,7 +10,7 @@ const props = defineProps({
 // 当前的链接
 const appLink = ref('')
 // 选择对话框
-const dialogRef = ref()
+const dialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>()
 /** 处理打开对话框 */
 const handleOpenDialog = () => dialogRef.value?.open(appLink.value)
 

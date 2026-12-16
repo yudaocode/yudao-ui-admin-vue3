@@ -17,10 +17,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: CouponCardProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
 const couponList = ref<CouponTemplateRespVO[]>([])
-const couponSelectDialog = ref()
+const couponSelectDialog = ref<InstanceType<typeof CouponSelect>>()
 /** 添加优惠券 */
 function handleAddCoupon() {
-  couponSelectDialog.value.open()
+  couponSelectDialog.value?.open()
 }
 
 function handleCouponSelect() {

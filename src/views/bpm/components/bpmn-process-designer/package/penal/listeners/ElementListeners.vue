@@ -181,9 +181,9 @@ async function saveListenerConfig() {
 }
 
 // 打开监听器弹窗
-const processListenerDialogRef = ref()
+const processListenerDialogRef = ref<InstanceType<typeof ProcessListenerDialog>>()
 async function openProcessListenerDialog() {
-  processListenerDialogRef.value.open('execution')
+  processListenerDialogRef.value?.open('execution')
 }
 
 function selectProcessListener(listener) {

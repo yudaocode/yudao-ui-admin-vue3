@@ -35,8 +35,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 const formRef = ref()
-const detailRef = ref()
-const returnFormRef = ref()
+const detailRef = ref<InstanceType<typeof OaVehicleApplyDetail>>()
+const returnFormRef = ref<InstanceType<typeof OaVehicleReturnForm>>()
 const router = useRouter()
 
 /** 保存还车草稿后进入还车列表继续提交 */
@@ -83,12 +83,12 @@ function handleProcessDetail(row: OaVehicleApplyRespVO) {
 
 /** 查看详情 */
 function openDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 还车按钮操作 */
 function openReturnForm(applyId: number) {
-  returnFormRef.value.open('create', undefined, applyId)
+  returnFormRef.value?.open('create', undefined, applyId)
 }
 
 /** 删除按钮操作 */

@@ -20,10 +20,10 @@ const { push } = useRouter()
 
 const POLL_INTERVAL = 5000 // 有未结束作品时的刷新间隔
 
-const createPanelRef = ref()
-const playerRef = ref()
-const detailRef = ref()
-const editRef = ref()
+const createPanelRef = ref<InstanceType<typeof MusicCreatePanel>>()
+const playerRef = ref<InstanceType<typeof MusicPlayer>>()
+const detailRef = ref<InstanceType<typeof MusicDetailDrawer>>()
+const editRef = ref<InstanceType<typeof MusicEditDialog>>()
 const playerState = ref<{ id?: number; playing: boolean }>({ playing: false })
 
 // ========== 我的作品 ==========

@@ -29,7 +29,7 @@ const saving = ref(false)
 const content = ref('')
 const editorMode = ref<'edit' | 'preview'>('edit') // 编辑模式：edit - 编辑；preview - 预览
 const originals = reactive<Record<number, string>>({}) // 各文件已加载或已保存的内容
-const draftFormRef = ref()
+const draftFormRef = ref<InstanceType<typeof SkillDraftForm>>()
 
 const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
 const isMarkdown = computed(() => props.file?.fileType === 'md')

@@ -51,9 +51,9 @@ function resetQuery() {
 }
 
 /** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
+const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>() // 表单 Ref
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 提交审批 */
@@ -79,9 +79,9 @@ async function handleDelete(id: number) {
 }
 
 /** 查看详情 */
-const detailRef = ref() // 详情 Ref
+const detailRef = ref<InstanceType<typeof OaOfficialDocSendDetail>>() // 详情 Ref
 function openDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 查看审批进度 */

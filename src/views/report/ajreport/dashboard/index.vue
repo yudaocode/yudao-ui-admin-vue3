@@ -55,10 +55,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof DashboardForm>>()
 /** 新增或编辑大屏 */
 function handleForm(id?: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 const copyFormRef = ref()
@@ -99,10 +99,10 @@ function handleCommand(command: string, row: AjReportRespVO) {
   }
 }
 
-const shareFormRef = ref()
+const shareFormRef = ref<InstanceType<typeof ShareForm>>()
 /** 分享大屏 */
 function handleShare(row: AjReportRespVO) {
-  shareFormRef.value.open({
+  shareFormRef.value?.open({
     reportCode: row.code,
     reportName: row.name,
     reportType: AJ_REPORT_TYPE.DASHBOARD

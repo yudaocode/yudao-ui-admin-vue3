@@ -10,13 +10,13 @@ defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ success: [] }>()
 
 const dialogVisible = ref(false)
-const panelRef = ref()
+const panelRef = ref<InstanceType<typeof DramaComposePanel>>()
 
 /** 打开：storyboardIds 为画布中视频节点的顺序，为空时按镜头顺序 */
 async function open(storyboardIds?: number[]) {
   dialogVisible.value = true
   await nextTick()
-  panelRef.value.reset(storyboardIds)
+  panelRef.value?.reset(storyboardIds)
 }
 
 /** 已提交合成：关闭弹窗 */

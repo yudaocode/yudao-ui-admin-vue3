@@ -33,7 +33,7 @@ const message = useMessage()
 const basicInfoRef = ref()
 const formDesignRef = ref()
 const processDesignRef = ref()
-const extraSettingsRef = ref()
+const extraSettingsRef = ref<InstanceType<typeof ExtraSettings>>()
 
 const currentStep = ref(-1) // 当前步骤，-1 表示数据初始化完成前全部不展示
 const steps = [
@@ -165,7 +165,7 @@ async function initData() {
   currentStep.value = 0
 
   // 兼容，以前未配置更多设置的流程
-  extraSettingsRef.value.initData()
+  extraSettingsRef.value?.initData()
 }
 
 /** 校验所有步骤数据是否完整 */

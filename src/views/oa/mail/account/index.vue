@@ -61,9 +61,9 @@ function resetQuery() {
 }
 
 /** 添加 / 修改操作 */
-const formRef = ref() // 表单 Ref
+const formRef = ref<InstanceType<typeof MailAccountForm>>() // 表单 Ref
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 测试连接，不发测试邮件 */

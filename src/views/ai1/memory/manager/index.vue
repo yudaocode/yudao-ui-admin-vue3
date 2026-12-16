@@ -51,16 +51,16 @@ function handleReset() {
   handleQuery()
 }
 
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof MemoryDetail>>()
 /** 查看详情 */
 function handleDetail(row: AiAgentMemoryRespVO) {
-  detailRef.value.open(row)
+  detailRef.value?.open(row)
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof MemoryForm>>()
 /** 修改操作 */
 function handleForm(id: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 /** 删除按钮操作 */

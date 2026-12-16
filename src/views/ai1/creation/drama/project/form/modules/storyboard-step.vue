@@ -39,10 +39,10 @@ const emit = defineEmits<{ refresh: [] }>()
 const message = useMessage()
 const { t } = useI18n()
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof StoryboardForm>>()
 const audioFormRef = ref()
-const planReviewRef = ref()
-const frameBatchRef = ref()
+const planReviewRef = ref<InstanceType<typeof PlanReviewDialog>>()
+const frameBatchRef = ref<InstanceType<typeof FrameBatchForm>>()
 const musicRef = ref()
 const motionFormRef = ref()
 const generatingDetail = ref('') // 生成中的镜头设计名称
@@ -92,7 +92,7 @@ watch(selectedIndex, (index) => {
 /** 新增镜头：默认排在最后，保存后选中它 */
 function openCreate() {
   const sceneNos = props.detail.storyboards.map((item) => item.sceneNo || 0)
-  formRef.value.open(undefined, sceneNos.length ? Math.max(...sceneNos) + 1 : 1)
+  formRef.value?.open(undefined, sceneNos.length ? Math.max(...sceneNos) + 1 : 1)
 }
 
 /** 镜头已新增：选中它并刷新 */
@@ -145,7 +145,7 @@ function getSceneNos(storyboardIds: number[]) {
 
 /** 从剧本生成分镜：打开规划审阅并立即逐场规划；审阅后导入时才替换已有镜头，确认前原分镜保留 */
 function handleGenerateStoryboards() {
-  planReviewRef.value.open({ autoPlan: true })
+  planReviewRef.value?.open({ autoPlan: true })
 }
 
 /** 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容 */
@@ -182,7 +182,7 @@ function handleMoreCommand(command: string) {
 /** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
 async function handleBatchCommand(command: string) {
   if (command === 'frame') {
-    frameBatchRef.value.open()
+    frameBatchRef.value?.open()
     return
   }
   generatingBatch.value = true

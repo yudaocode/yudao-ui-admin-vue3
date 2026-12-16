@@ -244,11 +244,11 @@ function openDetail(id?: number) {
   router.push({ name: 'HrmEmployeeDetail', params: { id } })
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof EmployeeForm>>()
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 const createFromUserFormRef = ref<InstanceType<typeof EmployeeCreateFromUserForm>>()
@@ -258,11 +258,11 @@ function openCreateFromUser() {
   createFromUserFormRef.value?.open()
 }
 
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof EmployeeImportForm>>()
 
 /** 导入按钮操作 */
 function handleImport() {
-  importFormRef.value.open()
+  importFormRef.value?.open()
 }
 
 /** 打开再入职表单 */
@@ -270,7 +270,7 @@ function openRehire(id?: number) {
   if (id === undefined) {
     return
   }
-  formRef.value.open('rehire', id)
+  formRef.value?.open('rehire', id)
 }
 
 const insuranceSchemeFormRef = ref<InstanceType<typeof EmployeeInsuranceSchemeForm>>()
@@ -369,7 +369,7 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
   }
   // 确认入职
   if (command === 'confirm-entry') {
-    formRef.value.open('confirm', employee.id)
+    formRef.value?.open('confirm', employee.id)
     return
   }
   // 办理再入职

@@ -17,7 +17,7 @@ const dialogVisible = ref(false)
 const loading = ref(false)
 const nodeId = ref(0)
 const list = ref<OaFilePermissionRespVO[]>([])
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaFilePermissionForm>>()
 const userList = ref<UserSimpleRespVO[]>([])
 const deptList = ref<DeptSimpleRespVO[]>([])
 
@@ -60,7 +60,7 @@ function getSubjectName(row: OaFilePermissionRespVO) {
 
 /** 打开新增、修改表单 */
 function openForm(type: string, row?: OaFilePermissionRespVO) {
-  formRef.value.open(type, nodeId.value, row)
+  formRef.value?.open(type, nodeId.value, row)
 }
 
 const emit = defineEmits(['success'])

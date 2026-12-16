@@ -23,15 +23,15 @@ const readonly = inject<Boolean>('readonly')
 const currentNode = useWatchNode(props)
 // 节点名称编辑
 const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.CHILD_PROCESS_NODE)
-const nodeSetting = ref()
+const nodeSetting = ref<InstanceType<typeof ChildProcessNodeConfig>>()
 
 /** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return
   }
-  nodeSetting.value.showChildProcessNodeConfig(currentNode.value)
-  nodeSetting.value.openDrawer()
+  nodeSetting.value?.showChildProcessNodeConfig(currentNode.value)
+  nodeSetting.value?.openDrawer()
 }
 
 /** 删除节点。更新当前节点为孩子节点 */

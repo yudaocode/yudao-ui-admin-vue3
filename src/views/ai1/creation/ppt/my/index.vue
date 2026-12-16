@@ -56,16 +56,16 @@ function handleSubmitted() {
   handleRefresh()
 }
 
-const previewRef = ref()
+const previewRef = ref<InstanceType<typeof PptPreview>>()
 /** 预览 */
 function openPreview(item: AiPptRespVO) {
-  previewRef.value.open(item.id)
+  previewRef.value?.open(item.id)
 }
 
-const outlineRef = ref()
+const outlineRef = ref<InstanceType<typeof PptOutlineForm>>()
 /** 查看大纲 */
 function openOutline(item: AiPptRespVO) {
-  outlineRef.value.open(item.id)
+  outlineRef.value?.open(item.id)
 }
 
 const resumingId = ref<number>() // 继续生成中的 PPT 编号

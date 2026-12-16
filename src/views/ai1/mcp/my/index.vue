@@ -53,10 +53,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof McpForm>>()
 /** 添加/修改操作 */
 function handleForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 删除按钮操作 */

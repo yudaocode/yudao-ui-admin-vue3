@@ -60,10 +60,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof DataSetForm>>()
 /** 新增或编辑数据集：新增时指定数据集类型（sql、http） */
 function handleForm(id?: number, dataSetType?: string) {
-  formRef.value.open(id, dataSetType)
+  formRef.value?.open(id, dataSetType)
 }
 
 /** 数据预览、复制操作 */

@@ -22,7 +22,7 @@ const loading = ref(false)
 const list = ref<OaTravelApplyRespVO[]>([])
 const total = ref(0)
 const formRef = ref()
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof OaTravelApplyDetail>>()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -60,7 +60,7 @@ function resetQuery() {
 
 /** 打开详情 */
 function openDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 修改当前单据 */

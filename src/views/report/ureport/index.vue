@@ -45,10 +45,10 @@ function handleReset() {
   handleQuery()
 }
 
-const frameRef = ref()
+const frameRef = ref<InstanceType<typeof UReportFrame>>()
 /** 新建、设计、预览操作 */
 function openFrame(type: 'design' | 'preview', name?: string) {
-  frameRef.value.open(type, name)
+  frameRef.value?.open(type, name)
 }
 
 /** 删除 UReport2 报表模板 */

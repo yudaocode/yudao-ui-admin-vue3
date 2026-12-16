@@ -19,11 +19,11 @@ const queryParams = reactive({
   userId: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaAttendanceForm>>()
 
 /** 修改考勤记录 */
 function openForm(id: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 const weekDays = computed(() => {

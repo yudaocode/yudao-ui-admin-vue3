@@ -46,8 +46,8 @@ const queryParams = reactive({
   type: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
-const importFormRef = ref()
+const formRef = ref<InstanceType<typeof ModelForm>>()
+const importFormRef = ref<InstanceType<typeof ModelImportForm>>()
 const testingId = ref<number>()
 
 /** 刷新列表：按选中的供应商分页 */
@@ -83,7 +83,7 @@ function handleReset() {
 
 /** 新增或编辑模型：新增时带上选中的供应商 */
 function handleForm(id?: number) {
-  formRef.value.open(id, {
+  formRef.value?.open(id, {
     providerId: selectedProvider.value?.id,
     platform: selectedProvider.value?.platform
   })
@@ -103,7 +103,9 @@ async function handleDelete(id: number) {
 
 /** 从选中的供应商导入远程模型 */
 function handleImport() {
-  importFormRef.value.open(selectedProvider.value?.id)
+  const providerId = selectedProvider.value?.id
+  if (!providerId) return
+  importFormRef.value?.open(providerId)
 }
 
 /** 验证模型：按类型实际调用一次，展示根因 */

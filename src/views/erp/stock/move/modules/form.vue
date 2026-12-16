@@ -49,7 +49,7 @@ const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof StockMoveItemForm>>()
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
 /** 打开表单 */
 async function open(type: string, id?: number) {

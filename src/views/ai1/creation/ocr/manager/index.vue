@@ -54,10 +54,10 @@ function handleReset() {
   handleQuery()
 }
 
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof OcrDetail>>()
 /** 详情 */
 function handleDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 删除按钮操作 */

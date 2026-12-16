@@ -16,21 +16,22 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const editing = ref(false) // 是否编辑：否则为新增
-const fieldsRef = ref()
+const fieldsRef = ref<InstanceType<typeof StoryboardFields>>()
 
 /** 打开表单：编辑时复制一份分镜，修改不影响列表；新增时默认排在最后 */
 async function open(storyboard?: AiDramaStoryboardRespVO, defaultSceneNo?: number) {
   dialogVisible.value = true
   editing.value = !!storyboard
   await nextTick()
-  fieldsRef.value.load(storyboard)
-  if (!storyboard && defaultSceneNo) {
+  fieldsRef.value?.load(storyboard)
+  if (!storyboard && defaultSceneNo && fieldsRef.value) {
     fieldsRef.value.getState().formData.sceneNo = defaultSceneNo
   }
 }
 
 /** 提交表单 */
 async function submitForm() {
+  if (!fieldsRef.value) return
   const data = fieldsRef.value.buildData()
   formLoading.value = true
   try {

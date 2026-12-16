@@ -39,7 +39,7 @@ const queryParams = reactive<ErpCustomerPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const formRef = ref<InstanceType<typeof CustomerForm>>()
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {

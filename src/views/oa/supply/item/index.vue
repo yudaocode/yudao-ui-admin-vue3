@@ -26,7 +26,7 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>() // 搜索表单
-const formRef = ref() // 物品表单
+const formRef = ref<InstanceType<typeof OaSupplyItemForm>>() // 物品表单
 const stockFormRef = ref() // 入库表单
 
 /** 查询列表 */
@@ -55,7 +55,7 @@ function resetQuery() {
 
 /** 新增和修改操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id, queryParams.category)
+  formRef.value?.open(type, id, queryParams.category)
 }
 
 /** 删除按钮操作 */

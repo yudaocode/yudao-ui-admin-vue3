@@ -54,16 +54,16 @@ function handleReset() {
   handleQuery()
 }
 
-const previewRef = ref()
+const previewRef = ref<InstanceType<typeof PptPreview>>()
 /** 预览 */
 function openPreview(id: number) {
-  previewRef.value.open(id)
+  previewRef.value?.open(id)
 }
 
-const outlineRef = ref()
+const outlineRef = ref<InstanceType<typeof PptOutlineForm>>()
 /** 查看大纲 */
 function openOutline(id: number) {
-  outlineRef.value.open(id)
+  outlineRef.value?.open(id)
 }
 
 const exportingId = ref<number>() // 导出中的 PPT 编号

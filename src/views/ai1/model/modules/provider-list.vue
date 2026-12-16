@@ -26,8 +26,8 @@ const { t } = useI18n()
 const list = ref<AiModelProviderRespVO[]>([]) // 列表的数据，包含禁用的供应商
 const keyword = ref('')
 const selectedId = ref<number>()
-const formRef = ref()
-const testFormRef = ref()
+const formRef = ref<InstanceType<typeof ProviderForm>>()
+const testFormRef = ref<InstanceType<typeof ProviderTestForm>>()
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
@@ -73,7 +73,7 @@ function handleSelect(id: number) {
 
 /** 新增或编辑模型供应商 */
 function handleForm(id?: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 /** 保存成功：刷新列表；选中的供应商平台、状态可能已变，始终通知父组件 */
@@ -84,7 +84,7 @@ async function handleFormSuccess() {
 
 /** 测试模型供应商的连通性 */
 function handleTest(row: AiModelProviderRespVO) {
-  testFormRef.value.open(row.id, row.name)
+  testFormRef.value?.open(row.id, row.name)
 }
 
 /**

@@ -65,10 +65,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof KnowledgeChunkForm>>()
 /** 查看/添加/修改操作 */
 function handleForm(type: string, id?: number) {
-  formRef.value.open(type, id, queryParams.documentId, documentName.value)
+  formRef.value?.open(type, id, queryParams.documentId, documentName.value)
 }
 
 /** 删除按钮操作 */

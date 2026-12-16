@@ -84,7 +84,7 @@ const formRules = reactive<FormRules>({
   requestDate: [{ required: true, message: '需求日期不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
-const barcodeDetailRef = ref()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
 
 /** 查看条码 */

@@ -3,6 +3,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
+import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmEmployeeSelectDialog' })
 
@@ -45,7 +46,7 @@ const queryParams = reactive({
 
 // ==================== 选中状态 ====================
 
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 const selectedRowMap = ref(new Map<number, EmployeeSelectRow>()) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const selectedRadioRow = ref<EmployeeSelectRow>() // 单选模式：选中行

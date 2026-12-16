@@ -46,7 +46,7 @@ const queryFormRef = ref<FormInstance>()
 const tableRef = ref()
 const selectedIds = ref<number[]>([])
 const previewRef = ref()
-const imagesRef = ref()
+const imagesRef = ref<InstanceType<typeof KnowledgeDocumentImages>>()
 let pollingTimer: ReturnType<typeof setTimeout> | undefined
 
 /** 查询列表；存在处理中的文档时 5 秒后自动刷新 */
@@ -115,7 +115,7 @@ function handleChunk(id: number) {
 
 /** 预览、图片 */
 function openImages(row: AiKnowledgeDocumentRespVO) {
-  imagesRef.value.open(row)
+  imagesRef.value?.open(row)
 }
 
 /** 更多菜单 */

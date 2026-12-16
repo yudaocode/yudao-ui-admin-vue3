@@ -38,8 +38,8 @@ const queryParams = reactive({
   urgent: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
-const detailRef = ref()
+const formRef = ref<InstanceType<typeof OaSealApplyForm>>()
+const detailRef = ref<InstanceType<typeof OaSealApplyDetail>>()
 
 /** 查询列表 */
 async function getList() {
@@ -67,12 +67,12 @@ function resetQuery() {
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 查看详情操作 */
 function openDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 查看审批进度操作 */

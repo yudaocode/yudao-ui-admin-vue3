@@ -68,10 +68,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof KnowledgeForm>>()
 /** 添加/修改操作 */
 function handleForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 文档管理：本人始终可新增、编辑、删除文档与分段 */

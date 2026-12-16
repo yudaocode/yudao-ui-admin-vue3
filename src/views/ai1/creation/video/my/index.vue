@@ -20,8 +20,8 @@ const { push, replace } = useRouter()
 
 const POLL_INTERVAL = 5000 // 有未结束作品时的刷新间隔
 
-const createPanelRef = ref()
-const detailRef = ref()
+const createPanelRef = ref<InstanceType<typeof VideoCreatePanel>>()
+const detailRef = ref<InstanceType<typeof VideoDetailDialog>>()
 
 // ========== 我的作品 ==========
 

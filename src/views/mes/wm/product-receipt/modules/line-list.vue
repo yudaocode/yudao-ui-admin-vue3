@@ -174,7 +174,7 @@ function setDetailListRef(lineId: number, el: any) {
 
 // ==================== 上架明细表单（LineList 层级持有） ====================
 
-const detailFormRef = ref()
+const detailFormRef = ref<InstanceType<typeof ProductReceiptDetailForm>>()
 
 /** 上架：直接打开明细创建表单 */
 function handleStock(lineId: number) {
@@ -184,7 +184,7 @@ function handleStock(lineId: number) {
 
 /** 打开上架明细表单 */
 function openDetailForm(type: string, lineId: number, itemId?: number, detailId?: number) {
-  detailFormRef.value.open(type, lineId, itemId, detailId)
+  detailFormRef.value?.open(type, lineId, itemId, detailId)
 }
 
 /** 明细表单提交成功后，刷新已展开行的 DetailList */
@@ -192,11 +192,11 @@ function onDetailFormSuccess(lineId: number) {
   detailListRefs.value[lineId]?.handleRefresh()
 }
 
-const barcodeDetailRef = ref()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 /** 查看物料条码 */
 async function handleBarcode(row: MesWmProductReceiptLineRespVO) {
   // 产品入库使用物料 ID 作为业务 ID
-  await barcodeDetailRef.value.openByBusiness(
+  await barcodeDetailRef.value?.openByBusiness(
     row.itemId,
     BarcodeBizTypeEnum.ITEM,
     row.itemCode,

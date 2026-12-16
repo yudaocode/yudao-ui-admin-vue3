@@ -246,11 +246,11 @@ function handlePrintTemplateEnableChange(val: boolean) {
   }
 }
 
-const printTemplateRef = ref()
+const printTemplateRef = ref<InstanceType<typeof PrintTemplate>>()
 
 /** 编辑打印模板 */
 function handleEditPrintTemplate() {
-  printTemplateRef.value.open(modelData.value.printTemplateSetting.template)
+  printTemplateRef.value?.open(modelData.value.printTemplateSetting.template)
 }
 
 /** 确认打印模板 */

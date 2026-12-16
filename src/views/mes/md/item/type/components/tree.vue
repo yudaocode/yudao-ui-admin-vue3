@@ -20,6 +20,7 @@ import { Search as iconSearch } from '@element-plus/icons-vue'
 
 import { getSimpleItemTypeList } from '@/api/mes/md/item/type'
 import { handleTree } from '@/utils/tree'
+import type { TreeInstance } from 'element-plus'
 
 defineOptions({ name: 'MdItemTypeTree' })
 
@@ -27,7 +28,7 @@ const emit = defineEmits<{
   nodeClick: [data: MesMdItemTypeRespVO | undefined]
 }>()
 
-const treeRef = ref()
+const treeRef = ref<TreeInstance>()
 const filterText = ref('')
 const treeData = ref<MesMdItemTypeRespVO[]>([])
 const treeProps = { children: 'children', label: 'name' }

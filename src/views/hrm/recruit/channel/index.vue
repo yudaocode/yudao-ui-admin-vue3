@@ -48,11 +48,11 @@ function resetQuery() {
   handleQuery()
 }
 
-const formRef = ref() // 表单 Ref
+const formRef = ref<InstanceType<typeof RecruitChannelForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 修改招聘渠道状态 */
@@ -75,11 +75,11 @@ async function handleStatusChange(row: HrmRecruitChannelRespVO) {
   }
 }
 
-const deleteFormRef = ref() // 删除表单 Ref
+const deleteFormRef = ref<InstanceType<typeof RecruitChannelDeleteForm>>() // 删除表单 Ref
 
 /** 删除按钮操作 */
 function openDeleteForm(channel: HrmRecruitChannelRespVO) {
-  deleteFormRef.value.open(channel)
+  deleteFormRef.value?.open(channel)
 }
 
 /** 初始化 */

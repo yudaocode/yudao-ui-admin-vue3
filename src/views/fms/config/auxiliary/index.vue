@@ -8,6 +8,7 @@ import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsAuxiliaryItemPanel from './modules/item-panel.vue'
 import FmsAuxiliaryTypeForm from './modules/type-form.vue'
+import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsAuxiliary' })
 
@@ -19,7 +20,7 @@ const fmsStore = useFmsStore()
 const loading = ref(true)
 const list = ref<FmsAuxiliaryTypeRespVO[]>([])
 const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
-const typeTableRef = ref()
+const typeTableRef = ref<TableInstance>()
 const formRef = ref<InstanceType<typeof FmsAuxiliaryTypeForm>>()
 
 const accountSetId = computed(() => fmsStore.getAccountSetId)

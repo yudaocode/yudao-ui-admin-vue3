@@ -187,7 +187,7 @@ const {
   cTimeoutJumpNodeId
 } = useTimeoutHandler()
 
-const userTaskListenerRef = ref()
+const userTaskListenerRef = ref<InstanceType<typeof UserTaskListener>>()
 
 const processExpressionDialogRef = ref()
 /** 选择已保存的流程表达式 */
@@ -218,7 +218,7 @@ async function saveConfig() {
   }
 
   if (!formRef.value) return false
-  if (!userTaskListenerRef) return false
+  if (!userTaskListenerRef.value) return false
   const valid = (await formRef.value.validate()) && (await userTaskListenerRef.value.validate())
   if (!valid) return false
   const showText = getShowText()

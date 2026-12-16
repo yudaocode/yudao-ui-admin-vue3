@@ -69,10 +69,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof DocumentForm>>()
 /** 新增或编辑数据报表 */
 function handleForm(id?: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 /** 「更多」里至少有一个有权限的操作时才显示 */

@@ -29,7 +29,7 @@ const queryParams = reactive({
   status: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
+const sandboxConfigSelectRef = ref<InstanceType<typeof SandboxConfigSelect>>() // 沙箱配置筛选：含已停用
 
 /** 沙箱配置名称：已删除时显示编号 */
 const getSandboxConfigName = (id: number) =>

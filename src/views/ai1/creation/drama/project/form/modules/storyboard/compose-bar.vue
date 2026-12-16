@@ -13,7 +13,7 @@ const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()
 
 const expanded = ref(false)
-const panelRef = ref()
+const panelRef = ref<InstanceType<typeof DramaComposePanel>>()
 
 const project = computed(() => props.detail.project)
 /** 有成片文件：重新合成中、合成失败、待重新合成时，上次的成片仍可播放、下载 */

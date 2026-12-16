@@ -52,10 +52,10 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof DataSourceForm>>()
 /** 新增或编辑数据源 */
 function handleForm(id?: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 /** 删除数据源 */

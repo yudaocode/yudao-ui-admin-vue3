@@ -255,8 +255,8 @@ async function handleSessionDelete(session: AiSessionRespVO) {
 const prompt = ref('')
 const attachmentUrls = ref<string[]>([])
 const webSearch = ref(false)
-const messageInputRef = ref()
-const memoryRef = ref()
+const messageInputRef = ref<InstanceType<typeof SessionMessageInput>>()
+const memoryRef = ref<InstanceType<typeof SessionMemoryDrawer>>()
 const draftModelId = ref<number>() // 新会话（尚未创建）选择的模型
 const currentModelId = computed(() =>
   activeSessionId.value ? activeSession.value?.modelId : draftModelId.value
@@ -344,7 +344,7 @@ async function handleModelChange(modelId?: number) {
 
 const messageList = ref<AiSessionMessageItem[]>([])
 const messageLoading = ref(false)
-const messageListRef = ref()
+const messageListRef = ref<InstanceType<typeof SessionMessageList>>()
 const welcomeVisible = computed(
   () =>
     agentList.value.length > 0 &&

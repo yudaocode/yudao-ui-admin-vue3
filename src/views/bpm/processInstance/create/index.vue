@@ -24,7 +24,7 @@ const categoryActive: any = ref({})
 const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([])
 const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([])
 const selectProcessDefinition = ref()
-const processDefinitionDetailRef = ref()
+const processDefinitionDetailRef = ref<InstanceType<typeof ProcessDefinitionDetail>>()
 
 const processDefinitionGroup: any = computed(() => {
   if (!processDefinitionList.value?.length) {

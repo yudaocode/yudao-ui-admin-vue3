@@ -55,16 +55,16 @@ function handleReset() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof PrintForm>>()
 /** 新增或编辑打印模板 */
 function handleForm(id?: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
-const copyFormRef = ref()
+const copyFormRef = ref<InstanceType<typeof PrintCopyForm>>()
 /** 复制打印模板 */
 function handleCopy(row: AjReportRespVO) {
-  copyFormRef.value.open(row)
+  copyFormRef.value?.open(row)
 }
 
 /** 删除打印模板 */
@@ -77,10 +77,10 @@ async function handleDelete(row: AjReportRespVO) {
   } catch {}
 }
 
-const shareFormRef = ref()
+const shareFormRef = ref<InstanceType<typeof ShareForm>>()
 /** 分享打印模板：编码、类型传给分享弹窗（需 report:aj:print:share） */
 function handleShare(row: AjReportRespVO) {
-  shareFormRef.value.open({
+  shareFormRef.value?.open({
     reportCode: row.code,
     reportName: row.name,
     reportType: AJ_REPORT_TYPE.PRINT

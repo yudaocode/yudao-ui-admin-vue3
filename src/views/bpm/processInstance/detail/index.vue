@@ -62,9 +62,9 @@ const activityNodes = ref<BpmApprovalDetailActivityNode[]>([])
 const BusinessFormComponent = ref<any>(null) // 业务表单的异步组件
 const userOptions = ref<UserSimpleRespVO[]>([])
 const activeTab = ref('form')
-const operationButtonRef = ref()
-const commentListRef = ref()
-const printRef = ref()
+const operationButtonRef = ref<InstanceType<typeof ProcessInstanceOperationButton>>()
+const commentListRef = ref<InstanceType<typeof ProcessInstanceCommentList>>()
+const printRef = ref<InstanceType<typeof PrintDialog>>()
 const auditIconsMap = {
   [BpmTaskStatusEnum.RUNNING]: runningSvg,
   [BpmTaskStatusEnum.APPROVE]: approveSvg,
@@ -243,7 +243,7 @@ async function handleResubmit() {
 
 /** 打印流程实例 */
 async function handlePrint() {
-  printRef.value.open(props.id, fieldsPermission.value)
+  printRef.value?.open(props.id, fieldsPermission.value)
 }
 
 /** 初始化 */

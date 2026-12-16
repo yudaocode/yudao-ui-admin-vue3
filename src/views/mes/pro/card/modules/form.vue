@@ -57,7 +57,7 @@ const formRules = reactive<FormRules>({
   transferedQuantity: [{ required: true, message: '流转数量不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
-const barcodeDetailRef = ref()
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 const originalFormData = ref<string>('') // 原始表单数据快照，用于脏检查
 
 /** 打开表单 */

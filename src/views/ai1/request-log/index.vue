@@ -37,7 +37,7 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>()
 const searchParams = ref({}) // 已搜索的筛选条件，分页与统计共用
 const statisticsRef = ref<InstanceType<typeof RequestLogStatistics>>()
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof RequestLogDetail>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -71,7 +71,7 @@ function handleReset() {
 
 /** 查看请求日志详情 */
 function handleDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 初始化 */

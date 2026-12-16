@@ -4,6 +4,7 @@ import type { AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
 import { useClipboard } from '@vueuse/core'
 
 import { TokenUsage } from '@/views/ai1/components'
+import type { InputInstance } from 'element-plus'
 
 const message = useMessage()
 const { copied, copy } = useClipboard({ legacy: true })
@@ -38,7 +39,7 @@ const compContent = computed({
   }
 })
 
-const inputRef = ref() // 滚动：编辑框内部滚动，生成过程中滚到底部
+const inputRef = ref<InputInstance>() // 滚动：编辑框内部滚动，生成过程中滚到底部
 
 const showCopy = computed(() => props.content && !props.isWriting) // 是否展示复制按钮，在生成内容完成的时候展示
 /** 点击复制的时候复制内容 */

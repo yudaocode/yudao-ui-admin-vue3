@@ -48,7 +48,7 @@ const emit = defineEmits<{
   change: [bom: MesMdProductBomRespVO | undefined]
 }>()
 
-const dialogRef = ref()
+const dialogRef = ref<InstanceType<typeof MdProductBomSelectDialog>>()
 const hovering = ref(false)
 
 const selectedBom = ref<MesMdProductBomRespVO | undefined>()
@@ -115,7 +115,7 @@ function handleClick(e: MouseEvent) {
     return
   }
   // 打开弹窗
-  dialogRef.value.open(props.itemId, props.modelValue)
+  dialogRef.value?.open(props.itemId, props.modelValue)
 }
 
 /** 弹窗选中回调 */

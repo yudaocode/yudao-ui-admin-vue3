@@ -4,7 +4,7 @@ import { BasicInfo, ProfileUser, ResetPwd, UserSocial } from './components'
 const { t } = useI18n()
 defineOptions({ name: 'Profile' })
 const activeName = ref('basicInfo')
-const profileUserRef = ref()
+const profileUserRef = ref<InstanceType<typeof ProfileUser>>()
 
 /** 处理基本信息更新成功 */
 async function handleBasicInfoSuccess() {

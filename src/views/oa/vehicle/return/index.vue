@@ -58,10 +58,10 @@ function resetQuery() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaVehicleReturnForm>>()
 /** 添加/修改操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 审批进度 */
@@ -72,10 +72,10 @@ function handleProcessDetail(row: OaVehicleReturnRespVO) {
   })
 }
 
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof OaVehicleReturnDetail>>()
 /** 查看详情操作 */
 function openDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 删除按钮操作 */

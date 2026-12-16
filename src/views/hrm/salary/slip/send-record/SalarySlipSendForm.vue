@@ -12,6 +12,7 @@ import { formatHrmMoney } from '@/views/hrm/utils'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 import SalarySlipTemplateForm from '../template/SalarySlipTemplateForm.vue'
 import SalarySlipTemplateOptionEditor from '../template/SalarySlipTemplateOptionEditor.vue'
+import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmSalarySlipSendForm' })
 
@@ -32,7 +33,7 @@ const selectedTemplateId = ref<number>()
 const sendTemplate = ref<HrmSalarySlipTemplateRespVO>() // 本次发放的模板快照
 const templateFormRef = ref<InstanceType<typeof SalarySlipTemplateForm>>()
 const templateEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>()
-const employeeTableRef = ref()
+const employeeTableRef = ref<TableInstance>()
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

@@ -168,7 +168,7 @@ function setDetailListRef(lineId: number, el: any) {
 
 // ==================== 上架明细表单（LineList 层级持有） ====================
 
-const detailFormRef = ref()
+const detailFormRef = ref<InstanceType<typeof ItemReceiptDetailForm>>()
 
 /** 上架：直接打开明细创建表单 */
 function handleStock(lineId: number) {
@@ -178,7 +178,7 @@ function handleStock(lineId: number) {
 
 /** 打开上架明细表单 */
 function openDetailForm(type: string, lineId: number, itemId?: number, detailId?: number) {
-  detailFormRef.value.open(type, lineId, itemId, detailId)
+  detailFormRef.value?.open(type, lineId, itemId, detailId)
 }
 
 /** 明细表单提交成功后，刷新已展开行的 DetailList */

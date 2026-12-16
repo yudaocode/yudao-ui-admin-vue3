@@ -66,10 +66,10 @@ function handleReset() {
 /** 用户昵称：用户已删除时显示编号 */
 const getUserNickname = (userId: number) => userMap.value.get(userId) || `用户#${userId}`
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof SandboxForm>>()
 /** 添加/修改操作 */
 function handleForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
 import { isEmpty } from '@/utils'
+import type { TableInstance } from 'element-plus'
 
 /** 远程模型 */
 interface RemoteModel {
@@ -23,7 +24,7 @@ const providerId = ref<number>()
 const list = ref<RemoteModel[]>([])
 const keyword = ref('')
 const checkedModels = ref<RemoteModel[]>([])
-const tableRef = ref()
+const tableRef = ref<TableInstance>()
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()

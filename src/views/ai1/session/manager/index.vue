@@ -32,7 +32,7 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 const sandboxQueryable = checkPermi(['ai1:sandbox:query']) // 沙箱配置筛选：有沙箱查询权限时展示
-const sandboxConfigSelectRef = ref() // 沙箱配置筛选：含已停用
+const sandboxConfigSelectRef = ref<InstanceType<typeof SandboxConfigSelect>>() // 沙箱配置筛选：含已停用
 
 /** 沙箱配置名称：已删除或无权查看时显示编号 */
 const getSandboxConfigName = (id: number) =>
@@ -80,10 +80,10 @@ watch(
   }
 )
 
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof SessionDetail>>()
 /** 查看会话明细 */
 function handleDetail(row: AiSessionRespVO) {
-  detailRef.value.open(row)
+  detailRef.value?.open(row)
 }
 
 /** 初始化 */

@@ -136,10 +136,10 @@ function handleClose() {
 }
 
 const activeHotZone = ref<HotZoneItemProperty>()
-const appLinkDialogRef = ref()
+const appLinkDialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>()
 function handleShowAppLinkDialog(hotZone: HotZoneItemProperty) {
   activeHotZone.value = hotZone
-  appLinkDialogRef.value.open(hotZone.url)
+  appLinkDialogRef.value?.open(hotZone.url)
 }
 
 function handleAppLinkChange(appLink: AppLink) {

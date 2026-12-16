@@ -44,9 +44,9 @@ const message = useMessage()
 const { t } = useI18n()
 
 const fieldsRef = ref()
-const submissionRef = ref()
-const voiceRef = ref()
-const importVideoRef = ref()
+const submissionRef = ref<InstanceType<typeof VideoSubmissionDialog>>()
+const voiceRef = ref<InstanceType<typeof VoiceDialog>>()
+const importVideoRef = ref<InstanceType<typeof ImportVideoForm>>()
 const saving = ref(false)
 const generating = ref(false)
 const drafts = new Map<number, StoryboardFieldsState>() // 未保存的修改：切换镜头时暂存，切回时恢复；不弹确认
@@ -172,11 +172,11 @@ async function handleDelete() {
 async function handleCommand(command: string) {
   const storyboard = props.storyboard
   if (command === 'submission') {
-    submissionRef.value.open(storyboard)
+    submissionRef.value?.open(storyboard)
   } else if (command === 'voice') {
-    voiceRef.value.open(storyboard)
+    voiceRef.value?.open(storyboard)
   } else if (command === 'importVideo') {
-    importVideoRef.value.open(storyboard)
+    importVideoRef.value?.open(storyboard)
   } else if (command === 'material') {
     // 素材成片：素材图片直接渲染为镜头视频，不调用视频模型
     await renderDramaStoryboardMaterial(storyboard.id)

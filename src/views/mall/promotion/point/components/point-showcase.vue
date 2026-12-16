@@ -31,11 +31,11 @@ const canAdd = computed(() => {
   return pointActivityList.value.length < props.limit
 })
 const pointActivityList = ref<PointActivityRespVO[]>([])
-const pointActivityTableSelectRef = ref()
+const pointActivityTableSelectRef = ref<InstanceType<typeof PointTableSelect>>()
 
 /** 打开积分商城活动选择对话框 */
 function openPointActivityTableSelect() {
-  pointActivityTableSelectRef.value.open(pointActivityList.value)
+  pointActivityTableSelectRef.value?.open(pointActivityList.value)
 }
 
 /**

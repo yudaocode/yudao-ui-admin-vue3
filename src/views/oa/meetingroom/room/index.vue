@@ -26,7 +26,7 @@ const queryParams = reactive({
   status: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaMeetingRoomForm>>()
 const scheduleRef = ref()
 
 /** 查询列表 */
@@ -55,7 +55,7 @@ function resetQuery() {
 
 /** 新增、修改操作 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 删除按钮操作 */

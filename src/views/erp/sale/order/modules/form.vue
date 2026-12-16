@@ -69,7 +69,7 @@ const accountList = ref<ErpAccountRespVO[]>([])
 const userList = ref<UserSimpleRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof SaleOrderItemForm>>()
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
 /** 计算 discountPrice、totalPrice 价格 */
 watch(

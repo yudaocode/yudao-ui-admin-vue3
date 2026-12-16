@@ -44,7 +44,7 @@ const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
 const categoryList = ref<ErpProductCategoryRespVO[]>([])
 const formRef = ref<InstanceType<typeof ProductForm>>()
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {

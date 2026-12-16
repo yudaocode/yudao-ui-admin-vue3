@@ -48,9 +48,9 @@ function resetQuery() {
 }
 
 /** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
+const formRef = ref<InstanceType<typeof OaOfficialDocTemplateForm>>() // 表单 Ref
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 删除按钮操作 */

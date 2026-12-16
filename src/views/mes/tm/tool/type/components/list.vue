@@ -20,6 +20,7 @@ import { Search as iconSearch } from '@element-plus/icons-vue'
 import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
 
 import { getSimpleToolTypeList } from '@/api/mes/tm/tool/type'
+import type { TreeInstance } from 'element-plus'
 
 defineOptions({ name: 'TmToolTypeList' })
 
@@ -27,7 +28,7 @@ const emit = defineEmits<{
   nodeClick: [data: MesTmToolTypeRespVO | undefined]
 }>()
 
-const treeRef = ref()
+const treeRef = ref<TreeInstance>()
 const filterText = ref('')
 const listData = ref<MesTmToolTypeRespVO[]>([]) // 列表数据（扁平，每项是独立根节点）
 const treeProps = { children: 'children', label: 'name' }

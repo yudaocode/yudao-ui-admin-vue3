@@ -51,10 +51,10 @@ function handleReset() {
   handleQuery()
 }
 
-const previewRef = ref()
+const previewRef = ref<InstanceType<typeof McpPreview>>()
 /** 预览：只读查看摘要与工具，不测试连接 */
 function openPreview(id: number) {
-  previewRef.value.open(id)
+  previewRef.value?.open(id)
 }
 
 /** 公开 / 不公开 */

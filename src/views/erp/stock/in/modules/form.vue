@@ -49,7 +49,7 @@ const formRef = ref<FormInstance>()
 const supplierList = ref<ErpSupplierRespVO[]>([])
 const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof StockInItemForm>>()
-const importFormRef = ref()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 
 /** 打开表单 */
 async function open(type: string, id?: number) {

@@ -28,8 +28,8 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
-const draftFormRef = ref()
+const formRef = ref<InstanceType<typeof AgentForm>>()
+const draftFormRef = ref<InstanceType<typeof AgentDraftForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -57,17 +57,17 @@ function handleReset() {
 
 /** 新增或编辑 Agent */
 function handleForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 智能创建 Agent 草稿 */
 function openDraftForm() {
-  draftFormRef.value.open()
+  draftFormRef.value?.open()
 }
 
 /** 草稿生成成功：打开新增表单回填，确认后再保存 */
 function handleDraftSuccess(draft: AiAgentDraftRespVO) {
-  formRef.value.open('create', undefined, draft)
+  formRef.value?.open('create', undefined, draft)
 }
 
 /** 开始对话 */

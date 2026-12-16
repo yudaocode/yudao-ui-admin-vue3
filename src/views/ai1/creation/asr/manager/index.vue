@@ -29,7 +29,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof AsrDetail>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -57,7 +57,7 @@ function handleReset() {
 
 /** 查看识别记录详情 */
 function handleDetail(id: number) {
-  detailRef.value.open(id)
+  detailRef.value?.open(id)
 }
 
 /** 删除识别记录 */

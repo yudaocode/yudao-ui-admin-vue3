@@ -39,7 +39,7 @@ const list = ref<MesMdItemRespVO[]>([])
 const total = ref(0)
 
 const tableRef = ref()
-const typeTreeRef = ref()
+const typeTreeRef = ref<InstanceType<typeof MdItemTypeTree>>()
 const selectedRows = ref<MesMdItemRespVO[]>([]) // 多选模式：选中行
 const selectedRadioId = ref<number>() // 单选模式：选中 ID
 const currentRadioRow = ref<MesMdItemRespVO>() // 单选模式：选中行对象

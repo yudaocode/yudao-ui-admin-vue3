@@ -178,9 +178,9 @@ function removeListenerField(field, index) {
 }
 
 // 打开监听器弹窗
-const processListenerDialogRef = ref()
+const processListenerDialogRef = ref<InstanceType<typeof ProcessListenerDialog>>()
 async function openProcessListenerDialog() {
-  processListenerDialogRef.value.open('task')
+  processListenerDialogRef.value?.open('task')
 }
 
 function selectProcessListener(listener) {

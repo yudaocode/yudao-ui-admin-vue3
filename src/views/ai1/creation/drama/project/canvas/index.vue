@@ -72,7 +72,7 @@ const inspectorNode = computed(() => doc.value.nodes.find((item) => item.id === 
 const flowRef = ref<HTMLElement>()
 const directorVisible = ref(false) // 是否已打开过 3D 导演
 const directorRef = ref()
-const composeRef = ref()
+const composeRef = ref<InstanceType<typeof ComposeForm>>()
 
 const imageModels = ref<AiModelRespVO[]>([])
 const videoModels = ref<AiModelRespVO[]>([])
@@ -610,7 +610,7 @@ function handleCompose() {
     message.warning('画布中还没有保存到项目的视频节点')
     return
   }
-  composeRef.value.open(storyboardIds)
+  composeRef.value?.open(storyboardIds)
 }
 
 /**

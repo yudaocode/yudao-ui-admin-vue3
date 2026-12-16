@@ -20,7 +20,7 @@ const emit = defineEmits<{
 }>()
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
-const conditionRef = ref() // 条件表单 Ref
+const conditionRef = ref<InstanceType<typeof Condition>>() // 条件表单 Ref
 
 /** 打开弹窗，conditionObj 非空时回显已有的条件配置 */
 function open(conditionObj: any | undefined) {

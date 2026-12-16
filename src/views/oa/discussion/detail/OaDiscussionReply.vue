@@ -9,6 +9,7 @@ import {
 } from '@/api/oa/discussion/reply'
 import { formatDateTime } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
+import type { InputInstance } from 'element-plus'
 
 defineOptions({ name: 'OaDiscussionReply' })
 
@@ -27,7 +28,7 @@ const replyList = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
 const replyTotal = ref(0) // 回复总数
 const replyContent = ref('') // 回复内容
 const replyVisible = ref(false) // 主回复输入框是否显示
-const replyInputRef = ref() // 主回复输入框
+const replyInputRef = ref<InputInstance>() // 主回复输入框
 const replyRootId = ref<number>() // 被回复对象所属楼层
 const expandedReplies = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
 const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象

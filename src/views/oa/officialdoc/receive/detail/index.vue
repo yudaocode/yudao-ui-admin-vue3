@@ -28,9 +28,10 @@ async function getInfo() {
 }
 
 /** 查看关联发文 */
-const sendDetailRef = ref() // 关联发文详情 Ref
+const sendDetailRef = ref<InstanceType<typeof OaOfficialDocSendDetail>>() // 关联发文详情 Ref
 function openSendDetail() {
-  sendDetailRef.value.open(detail.value.sendId)
+  if (!detail.value.sendId) return
+  sendDetailRef.value?.open(detail.value.sendId)
 }
 
 /** 初始化及切换公文 */

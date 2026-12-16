@@ -24,7 +24,7 @@ const queryParams = reactive({
   prompt: undefined as string | undefined
 })
 const queryFormRef = ref<FormInstance>()
-const detailRef = ref()
+const detailRef = ref<InstanceType<typeof VideoDetailDialog>>()
 
 /** 刷新列表 */
 async function handleRefresh() {

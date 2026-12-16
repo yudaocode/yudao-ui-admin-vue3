@@ -45,7 +45,7 @@ const emit = defineEmits<{
   change: [item: MesProCardRespVO | undefined]
 }>()
 
-const dialogRef = ref()
+const dialogRef = ref<InstanceType<typeof ProCardSelectDialog>>()
 const hovering = ref(false)
 
 const selectedItem = ref<MesProCardRespVO | undefined>()
@@ -99,7 +99,7 @@ function handleClick(e: MouseEvent) {
   }
   // 打开弹窗，传入当前选中 ID 用于预选高亮
   const selectedIds = props.modelValue != null ? [props.modelValue] : []
-  dialogRef.value.open(selectedIds)
+  dialogRef.value?.open(selectedIds)
 }
 
 /** 弹窗选中回调 */

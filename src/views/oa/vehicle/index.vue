@@ -31,7 +31,7 @@ const queryParams = reactive({
   inspectionExpireTime: []
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaVehicleForm>>()
 
 /** 查询列表 */
 async function getList() {
@@ -59,7 +59,7 @@ function resetQuery() {
 
 /** 打开弹窗 */
 function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
+  formRef.value?.open(type, id)
 }
 
 /** 删除按钮操作 */

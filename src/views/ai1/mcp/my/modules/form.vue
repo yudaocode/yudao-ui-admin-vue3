@@ -1,7 +1,7 @@
 <!-- MCP 新增和编辑表单：保存为私有，公开、下架由管理员在控制台操作 -->
 <script setup lang="ts">
 import type { AiMcpConnectRespVO, AiMcpRespVO, AiMcpTool } from '@/api/ai1/mcp'
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TableInstance } from 'element-plus'
 
 import { pick } from 'lodash-es'
 
@@ -84,7 +84,7 @@ const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测�
 const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
 const selectedTools = ref<string[]>([])
-const toolTableRef = ref()
+const toolTableRef = ref<TableInstance>()
 
 /** 打开弹窗 */
 async function open(type: string, id?: number) {

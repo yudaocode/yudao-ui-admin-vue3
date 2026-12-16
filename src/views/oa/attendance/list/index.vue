@@ -50,10 +50,10 @@ function resetQuery() {
   handleQuery()
 }
 
-const formRef = ref()
+const formRef = ref<InstanceType<typeof OaAttendanceForm>>()
 /** 修改操作 */
 function openForm(id: number) {
-  formRef.value.open(id)
+  formRef.value?.open(id)
 }
 
 /** 删除操作 */
