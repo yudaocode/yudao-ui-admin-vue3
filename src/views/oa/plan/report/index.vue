@@ -245,8 +245,8 @@ function updatePeriod() {
         ? beginTime.add(6, 'day')
         : beginTime.endOf('month')
   queryParams.createTime = [
-    formatDate(beginTime.startOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS'),
-    formatDate(endTime.endOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS')
+    formatDate(beginTime.startOf('day'), 'YYYY-MM-DD HH:mm:ss'),
+    formatDate(endTime.endOf('day'), 'YYYY-MM-DD HH:mm:ss')
   ]
 }
 
