@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import dayjs from 'dayjs'
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import { getSchedulePage } from '@/api/oa/schedule'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
 import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
 import { OaScheduleForm, OaScheduleDetail } from '../list/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaScheduleCalendar' })
 

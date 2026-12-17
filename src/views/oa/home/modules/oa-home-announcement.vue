@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import OaHomePanel from './oa-home-panel.vue'
 import { OaAnnouncementDetail } from '@/views/oa/announcement/list/components'
-import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'

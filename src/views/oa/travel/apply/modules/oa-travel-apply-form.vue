@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import dayjs from 'dayjs'
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import type { FormInstance } from 'element-plus'
+import dayjs from 'dayjs'
 import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
 import { AreaCascader } from '@/views/system/area/components'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaTravelApplyForm' })
 

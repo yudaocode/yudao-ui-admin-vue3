@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import type { FormInstance } from 'element-plus'
 import { getApprovedTravelApplyList } from '@/api/oa/travel/apply'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaTravelApplySelect' })
 

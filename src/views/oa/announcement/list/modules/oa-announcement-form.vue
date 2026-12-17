@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/oa/announcement'
 
 defineOptions({ name: 'OaAnnouncementForm' })

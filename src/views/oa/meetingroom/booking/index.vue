@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import type { FormInstance } from 'element-plus'
 import {
   cancelMeetingRoomBooking,
   deleteMeetingRoomBooking,
@@ -15,7 +16,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { BpmProcessInstanceStatus, DICT_TYPE, OaMeetingRoomUseStatus } from '@/utils/constants'
 import OaMeetingRoomBookingDetail from './modules/oa-meeting-room-booking-detail.vue'
 import OaMeetingRoomBookingForm from './modules/oa-meeting-room-booking-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMeetingRoomBooking' })
 

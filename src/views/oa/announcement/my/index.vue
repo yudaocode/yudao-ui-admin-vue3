@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import {
   deleteReceivedAnnouncement,
   forwardAnnouncement,
@@ -9,7 +10,6 @@ import {
 } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from '../list/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAnnouncementMy' })
 

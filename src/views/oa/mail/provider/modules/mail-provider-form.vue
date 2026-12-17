@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import type { FormInstance } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import { isServerHost } from '@/utils/validator'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import { createMailProvider, getMailProvider, updateMailProvider } from '@/api/oa/mail/provider'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMailProviderForm' })
 

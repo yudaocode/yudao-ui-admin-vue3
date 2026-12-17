@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
 import { parseId } from '@/utils'
 
-import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
 import { getLeaveApply } from '@/api/oa/leave'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'

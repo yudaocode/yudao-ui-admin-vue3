@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaNoteRespVO } from '@/api/oa/note'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import type { OaNoteRespVO } from '@/api/oa/note'
 import { getNote } from '@/api/oa/note'
 
 defineOptions({ name: 'OaNoteDetail' })

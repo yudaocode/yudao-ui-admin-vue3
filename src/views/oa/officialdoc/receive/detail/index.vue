@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import { parseId } from '@/utils'
 
-import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import { getReceive } from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'

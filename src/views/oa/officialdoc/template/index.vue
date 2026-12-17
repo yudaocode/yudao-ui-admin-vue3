@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import type { FormInstance } from 'element-plus'
 import { deleteTemplate, getTemplatePage } from '@/api/oa/officialdoc/template'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import OaOfficialDocTemplateForm from './modules/oa-official-doc-template-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocTemplate' })
 

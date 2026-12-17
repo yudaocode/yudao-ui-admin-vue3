@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { getIntDictOptions } from '@/utils/dict'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { createSupplyItem, getSupplyItem, updateSupplyItem } from '@/api/oa/supply/item'
 import { DeptSelect } from '@/views/system/dept/components'
 

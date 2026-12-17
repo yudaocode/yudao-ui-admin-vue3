@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
 import { parseId } from '@/utils'
 
-import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
 import { getOvertimeApply } from '@/api/oa/overtime'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
+import type { OaSealRespVO } from '@/api/oa/seal'
 import { DICT_TYPE, OaSealStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaSealRespVO } from '@/api/oa/seal'
 import { createSeal, getSeal, updateSeal } from '@/api/oa/seal'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'

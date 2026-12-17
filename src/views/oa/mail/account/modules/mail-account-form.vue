@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { getIntDictOptions } from '@/utils/dict'
 import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
+import type { FormInstance, FormRules } from 'element-plus'
+import { getIntDictOptions } from '@/utils/dict'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
 import { MailProviderSelect } from '../../provider/components'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaMailAccountForm' })
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { deleteDiscussion, getDiscussionManagePage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
 import OaDiscussionForm from './modules/oa-discussion-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaDiscussionManage' })
 

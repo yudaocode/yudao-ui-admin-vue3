@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import type { FormInstance } from 'element-plus'
 import OaTravelApplyForm from './modules/oa-travel-apply-form.vue'
 import OaTravelApplyDetail from './modules/oa-travel-apply-detail.vue'
-import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
 import {
   cancelTravelApply,
   deleteTravelApply,
@@ -12,7 +13,6 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaTravelApply' })
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { OaSupplyIssueReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
-import { issueSupplyApplyItem } from '@/api/oa/supply/issue'
 import type { FormInstance, FormRules } from 'element-plus'
+import { issueSupplyApplyItem } from '@/api/oa/supply/issue'
 
 defineOptions({ name: 'OaSupplyIssueForm' })
 

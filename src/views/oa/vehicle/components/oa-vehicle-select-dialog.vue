@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import type { FormInstance } from 'element-plus'
+import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleSelectDialog' })
 

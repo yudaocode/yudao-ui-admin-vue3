@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { parseId } from '@/utils'
 
-import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { getSealApply } from '@/api/oa/seal/apply'
 import { formatDateTime } from '@/utils/date'
 import {

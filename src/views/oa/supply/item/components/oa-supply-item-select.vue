@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
 import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaSupplyItemSelect' })

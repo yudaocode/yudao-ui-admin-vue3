@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { parseId } from '@/utils'
 
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { getDiscussion } from '@/api/oa/discussion'
 import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
 import { formatDateTime } from '@/utils/date'

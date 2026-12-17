@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import type { FormInstance, FormRules } from 'element-plus'
 import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
 import { OaSealSelect } from '@/views/oa/seal/components'
-import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 

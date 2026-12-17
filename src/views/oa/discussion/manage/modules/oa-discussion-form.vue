@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaDiscussionSaveReqVO } from '@/api/oa/discussion'
-import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
 import type { OaVoteOptionSaveReqVO } from '@/api/oa/discussion/vote'
+import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
 
 defineOptions({ name: 'OaDiscussionForm' })
 

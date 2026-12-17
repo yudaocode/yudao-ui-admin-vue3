@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import type { FormInstance } from 'element-plus'
 import { cancelSend, deleteSend, getSendPage, submitSend } from '@/api/oa/officialdoc/send'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaOfficialDocSendForm from './oa-official-doc-send-form.vue'
 import OaOfficialDocSendDetail from './oa-official-doc-send-detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocSend' })
 

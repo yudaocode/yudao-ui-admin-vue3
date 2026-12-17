@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
-import { deleteFilePermission, getFilePermissionList } from '@/api/oa/file/permission'
 import type { UserSimpleRespVO } from '@/api/system/user'
-import { getSimpleUserList } from '@/api/system/user'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
+import { deleteFilePermission, getFilePermissionList } from '@/api/oa/file/permission'
+import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'

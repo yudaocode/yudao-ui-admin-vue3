@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
+import type { FormInstance } from 'element-plus'
 import { getLeaveApplyPage, submitLeaveApply } from '@/api/oa/leave'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaLeaveApplyForm from './modules/oa-leave-apply-form.vue'
 import OaLeaveApplyDetail from './modules/oa-leave-apply-detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaLeaveApply' })
 

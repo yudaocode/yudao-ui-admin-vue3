@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE, OA_VEHICLE_STATUS } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
 
 defineOptions({ name: 'OaVehicleForm' })

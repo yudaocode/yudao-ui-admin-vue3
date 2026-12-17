@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { OaPlanRespVO } from '@/api/oa/plan'
 import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
-import type { OaPlanRespVO } from '@/api/oa/plan'
 import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
 
 defineOptions({ name: 'OaPlanForm' })

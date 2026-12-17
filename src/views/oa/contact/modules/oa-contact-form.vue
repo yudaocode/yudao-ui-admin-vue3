@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import OaContactCategorySelect from './oa-contact-category-select.vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaContactRespVO } from '@/api/oa/contact'
+import OaContactCategorySelect from './oa-contact-category-select.vue'
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
 
 defineOptions({ name: 'OaContactForm' })

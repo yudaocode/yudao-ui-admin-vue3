@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import type { FormInstance, FormRules } from 'element-plus'
 import { createSend, getSend, updateSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { getTemplate } from '@/api/oa/officialdoc/template'
 import { formatDateTime } from '@/utils/date'
 import { OaOfficialDocTemplateSelect } from '../template/components'
 import { useUserStore } from '@/store/modules/user'
 import { OaOfficialDocPreview } from '../components'
 import { DeptSelect } from '@/views/system/dept/components'
-import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocSendForm' })
 

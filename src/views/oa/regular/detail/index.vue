@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaRegularApplyRespVO } from '@/api/oa/regular'
 import { parseId } from '@/utils'
 
-import type { OaRegularApplyRespVO } from '@/api/oa/regular'
 import { getRegularApply } from '@/api/oa/regular'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'

@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { parseId } from '@/utils'
 
 import OaOfficialDocSendForm from '../oa-official-doc-send-form.vue'
 import { useUserStore } from '@/store/modules/user'
-import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import { getSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { getTemplate } from '@/api/oa/officialdoc/template'
 import { OaOfficialDocPreview } from '../../components'
 

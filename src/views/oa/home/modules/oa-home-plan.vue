@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import OaHomePanel from './oa-home-panel.vue'
 import type { OaPlanRespVO } from '@/api/oa/plan'
+import OaHomePanel from './oa-home-panel.vue'
 import { getPlanPage } from '@/api/oa/plan'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'

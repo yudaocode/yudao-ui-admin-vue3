@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 
 defineOptions({ name: 'OaNoteSidebar' })
 

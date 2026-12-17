@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { DeptSelect } from '@/views/system/dept/components'
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import type { FormInstance } from 'element-plus'
+import { DeptSelect } from '@/views/system/dept/components'
 import {
   cancelVehicleApply,
   deleteVehicleApply,
@@ -13,7 +14,6 @@ import { DICT_TYPE, BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@
 import OaVehicleApplyForm from './modules/oa-vehicle-apply-form.vue'
 import OaVehicleApplyDetail from './modules/oa-vehicle-apply-detail.vue'
 import OaVehicleReturnForm from '../return/oa-vehicle-return-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleApply' })
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { OaNoteRespVO } from '@/api/oa/note'
 import OaNoteCategorySelect from './oa-note-category-select.vue'
 import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance, FormRules } from 'element-plus'
-import type { OaNoteRespVO } from '@/api/oa/note'
 import { createNote, getNote, updateNote } from '@/api/oa/note'
 
 defineOptions({ name: 'OaNoteForm' })

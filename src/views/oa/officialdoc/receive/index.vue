@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import type { FormInstance } from 'element-plus'
 import {
   cancelReceive,
   claimReceive,
@@ -13,7 +14,6 @@ import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '
 import { useUserStore } from '@/store/modules/user'
 import OaOfficialDocReceiveForm from './modules/oa-official-doc-receive-form.vue'
 import OaOfficialDocReceiveDetail from './modules/oa-official-doc-receive-detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocReceive' })
 

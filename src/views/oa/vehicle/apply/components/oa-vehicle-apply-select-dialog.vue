@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import type { FormInstance } from 'element-plus'
 import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleApplySelectDialog' })
 

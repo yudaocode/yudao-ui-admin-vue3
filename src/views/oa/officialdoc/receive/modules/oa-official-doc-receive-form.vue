@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import type { FormInstance, FormRules } from 'element-plus'
 import { createReceive, getReceive, updateReceive } from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
-import type { FormInstance, FormRules } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
 import { formatDate, formatDateTime } from '@/utils/date'
 

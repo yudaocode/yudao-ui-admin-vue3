@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaFilePermissionRespVO } from '@/api/oa/file/permission'
+import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { saveFilePermission } from '@/api/oa/file/permission'
 import { UserSelect } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'

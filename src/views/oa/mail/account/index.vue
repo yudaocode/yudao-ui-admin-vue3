@@ -1,17 +1,17 @@
 <script setup lang="ts">
+import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
+import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
+import type { FormInstance } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
-import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
 import {
   deleteMailAccount,
   getMailAccountList,
   testMailAccountConnection,
   updateMailAccountDefault
 } from '@/api/oa/mail/account'
-import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
 import MailAccountForm from './modules/mail-account-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMailAccount' })
 

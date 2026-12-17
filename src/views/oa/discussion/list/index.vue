@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { getDiscussionPage } from '@/api/oa/discussion'
 import { buildSortingField } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaDiscussionList' })
 

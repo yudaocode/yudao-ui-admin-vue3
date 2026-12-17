@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import type { FormInstance, FormRules } from 'element-plus'
 import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
-import type { FormInstance, FormRules } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 

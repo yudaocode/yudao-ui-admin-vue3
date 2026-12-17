@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { OaDiscussionRespVO } from '@/api/oa/discussion'
-import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
 import type { OaDiscussionReplyRespVO } from '@/api/oa/discussion/reply'
+import type { InputInstance } from 'element-plus'
+import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
 import {
   createDiscussionReply,
   deleteDiscussionReply,
@@ -9,7 +10,6 @@ import {
 } from '@/api/oa/discussion/reply'
 import { formatDateTime } from '@/utils/date'
 import { useUserStoreWithOut } from '@/store/modules/user'
-import type { InputInstance } from 'element-plus'
 
 defineOptions({ name: 'OaDiscussionReply' })
 

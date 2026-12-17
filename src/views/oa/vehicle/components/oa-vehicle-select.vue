@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useFormItem } from 'element-plus'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import { useFormItem } from 'element-plus'
 import OaVehicleSelectDialog from './oa-vehicle-select-dialog.vue'
 
 defineOptions({ name: 'OaVehicleSelect' })

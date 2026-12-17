@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { parseId } from '@/utils'
 
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { getSimpleTemplateList } from '@/api/oa/officialdoc/template'
 
 defineOptions({ name: 'OaOfficialDocTemplateSelect' })

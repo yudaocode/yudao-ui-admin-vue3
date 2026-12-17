@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
 import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -8,7 +9,6 @@ import {
   getDateRange,
   getMonthRange
 } from '@/utils/date'
-import type { OaWorkReportRespVO } from '@/api/oa/workreport'
 import {
   cancelWorkReport,
   deleteWorkReport,

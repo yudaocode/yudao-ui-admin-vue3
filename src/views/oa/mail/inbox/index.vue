@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
-import { getMailAccountList } from '@/api/oa/mail/account'
 import type { MailMessageVO } from '@/api/oa/mail/message'
+import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
+import { getMailAccountList } from '@/api/oa/mail/account'
 import {
   deleteMailMessage,
   getMailMessage,
@@ -15,7 +16,6 @@ import MailMessageForm from './modules/mail-message-form.vue'
 import MailFolderList from './modules/mail-folder-list.vue'
 import MailMessageList from './modules/mail-message-list.vue'
 import MailMessageDetail from './modules/mail-message-detail.vue'
-import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
 import { getMailFolderList } from '@/api/oa/mail/folder'
 import { CommonStatusEnum, OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { OaMeetingRoomSelectDialog } from '../../room/components'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import { OaMeetingRoomSelectDialog } from '../../room/components'
 import {
   createMeetingRoomBooking,
   getMeetingRoomBooking,
@@ -10,7 +11,6 @@ import {
 import { DICT_TYPE, OaMeetingRoomReminderType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
-import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 
 defineOptions({ name: 'OaMeetingRoomBookingForm' })
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
+import type { FormInstance, FormRules } from 'element-plus'
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, OA_ATTENDANCE_STATUS, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 import { getAttendance, updateAttendance } from '@/api/oa/attendance'
-import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceForm' })
 

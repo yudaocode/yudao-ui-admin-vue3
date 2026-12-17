@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { parseId } from '@/utils'
 
-import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { getResignApply } from '@/api/oa/resign'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { formatDateTime } from '@/utils/date'

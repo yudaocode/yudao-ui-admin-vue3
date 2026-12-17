@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import type { FormInstance } from 'element-plus'
 import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
@@ -7,7 +8,6 @@ import { getIntDictOptions } from '@/utils/dict'
 
 import OaMeetingRoomForm from './modules/oa-meeting-room-form.vue'
 import { OaMeetingRoomScheduleDialog } from './components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMeetingRoom' })
 

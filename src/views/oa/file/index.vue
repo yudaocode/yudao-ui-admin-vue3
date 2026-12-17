@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+import type { FormInstance } from 'element-plus'
 import {
   DICT_TYPE,
   OA_FILE_CATEGORY,
@@ -8,7 +10,6 @@ import {
   OA_FILE_SCOPE
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { OaFileNodeRespVO } from '@/api/oa/file/node'
 import {
   deleteFileNode,
   getFileNode,
@@ -29,7 +30,6 @@ import OaFileUpload from './modules/oa-file-upload.vue'
 import { OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
 
 import { downloadFileFromBlobPart } from '@/utils/download'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaFile' })
 

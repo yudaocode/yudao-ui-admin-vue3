@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { parseId } from '@/utils'
 
-import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
 
 defineOptions({ name: 'OaContactCategorySelect' })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import type { OaTaskRespVO } from '@/api/oa/task'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import { getTask as getTaskApi } from '@/api/oa/task'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 

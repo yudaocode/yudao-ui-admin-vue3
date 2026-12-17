@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { MailAccountSelect } from '../../account/components'
 import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
 import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
+import { MailAccountSelect } from '../../account/components'
 
 defineOptions({ name: 'OaMailFolderList' })
 

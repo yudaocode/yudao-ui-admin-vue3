@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import type { FormInstance } from 'element-plus'
 import type { OaTaskRespVO } from '@/api/oa/task'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { OaTaskDetail } from './components'

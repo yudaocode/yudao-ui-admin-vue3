@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import type { OaSealRespVO } from '@/api/oa/seal'
 import { parseId } from '@/utils'
 
 import { getSealPage } from '@/api/oa/seal/apply'
-import type { OaSealRespVO } from '@/api/oa/seal'
 
 defineOptions({ name: 'OaSealSelect' })
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { EChartsOption } from 'echarts'
+import type { OaTaskRankingRespVO } from '@/api/oa/task'
 import OaHomePanel from './oa-home-panel.vue'
 import { Echart } from '@/components/echart'
-import type { EChartsOption } from 'echarts'
 import { formatRatioAsPercent } from '@/utils'
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
-import type { OaTaskRankingRespVO } from '@/api/oa/task'
 import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
 
 defineOptions({ name: 'OaHomeTaskStatistics' })

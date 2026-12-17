@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { DeptSelect } from '@/views/system/dept/components'
 import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import type { FormInstance } from 'element-plus'
+import { DeptSelect } from '@/views/system/dept/components'
 import {
   cancelVehicleReturn,
   deleteVehicleReturn,
@@ -12,7 +13,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaVehicleReturnForm from './oa-vehicle-return-form.vue'
 import OaVehicleReturnDetail from './modules/oa-vehicle-return-detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleReturn' })
 

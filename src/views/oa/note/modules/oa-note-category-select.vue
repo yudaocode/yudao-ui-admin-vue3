@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { parseId } from '@/utils'
 
-import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
 
 defineOptions({ name: 'OaNoteCategorySelect' })

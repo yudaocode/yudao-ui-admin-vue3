@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import type { FormInstance } from 'element-plus'
 import { getResignApplyPage, submitResignApply } from '@/api/oa/resign'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import OaResignApplyForm from './modules/oa-resign-apply-form.vue'
 import OaResignApplyDetail from './modules/oa-resign-apply-detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaResignApply' })
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import dayjs from 'dayjs'
 import type { OaRegularApplyRespVO } from '@/api/oa/regular'
-import { createRegularApply, getRegularApply, updateRegularApply } from '@/api/oa/regular'
 import type { FormInstance, FormRules } from 'element-plus'
+import dayjs from 'dayjs'
+import { createRegularApply, getRegularApply, updateRegularApply } from '@/api/oa/regular'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 

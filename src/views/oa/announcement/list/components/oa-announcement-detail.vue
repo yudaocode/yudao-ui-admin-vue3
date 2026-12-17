@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { DICT_TYPE } from '@/utils/constants'
 import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { DICT_TYPE } from '@/utils/constants'
 import { getAnnouncement, updateAnnouncementReadStatus } from '@/api/oa/announcement'
 import { formatDateTime } from '@/utils/date'
 

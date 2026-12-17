@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
+import type { OaWorkReportSaveReqVO } from '@/api/oa/workreport'
 import dayjs from 'dayjs'
 import {
   formatWorkReportWeek,
@@ -7,7 +8,6 @@ import {
   getWorkReportWeekStart,
   getWorkReportWeekOptions
 } from '@/views/oa/utils'
-import type { OaWorkReportSaveReqVO } from '@/api/oa/workreport'
 import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/workreport'
 import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 
