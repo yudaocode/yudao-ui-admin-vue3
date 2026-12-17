@@ -1,3 +1,4 @@
+import type { AiAutomationLogRespVO } from '@/api/ai1/automation'
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
@@ -6,6 +7,7 @@ import dayjs from 'dayjs'
 import {
   DICT_TYPE,
   AI_REASONING_LEVEL_LABELS,
+  AiAutomationLogStatusEnum,
   AiMcpTransportEnum,
   AiPptLanguageEnum,
   AiSessionMessagePartTypeEnum
@@ -253,4 +255,14 @@ export function formatWorkflowJson(value: unknown) {
     return value
   }
   return JSON.stringify(value, null, 2)
+}
+
+// ========== 【定时任务】相关 ==========
+
+/** 定时任务执行结果摘要：失败时失败原因在前、已有的输出摘要在后，其它状态显示输出摘要 */
+export function formatAutomationLogSummary(log: AiAutomationLogRespVO) {
+  if (log.status === AiAutomationLogStatusEnum.FAILED) {
+    return [log.errorMessage, log.outputSummary].filter(Boolean).join('\n\n')
+  }
+  return log.outputSummary ?? ''
 }

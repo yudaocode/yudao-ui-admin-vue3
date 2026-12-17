@@ -17,7 +17,6 @@ const visible = ref(false)
 const loading = ref(false)
 const saving = ref(false)
 const memory = ref<AiAgentMemoryRespVO>()
-const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限
 const content = ref('')
 
 /** 打开抽屉 */
@@ -44,10 +43,6 @@ async function getMemory() {
 async function handleSave() {
   if (!content.value.trim()) {
     message.warning('记忆正文不能为空；如需删除，请使用“清空”')
-    return
-  }
-  if (content.value.trim().length > MEMORY_MAX_LENGTH) {
-    message.warning(`记忆正文不能超过 ${MEMORY_MAX_LENGTH} 个字符，请精简后再保存`)
     return
   }
   saving.value = true
@@ -89,8 +84,6 @@ defineExpose({ open })
         type="textarea"
         :rows="18"
         resize="none"
-        maxlength="2000"
-        show-word-limit
         placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
       />
       <div v-if="memory?.updateTime" class="mt-8px text-12px text-[var(--el-text-color-secondary)]">

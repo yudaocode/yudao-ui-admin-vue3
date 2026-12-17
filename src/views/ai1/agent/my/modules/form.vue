@@ -7,11 +7,14 @@ import { createAgentMy, getAgentMy, updateAgentMy } from '@/api/ai1/agent'
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { AgentSelect } from '@/views/ai1/agent/components'
+import { HookSelect } from '@/views/ai1/hook/components'
 import { KnowledgeSelect } from '@/views/ai1/knowledge/components'
 import { McpSelect } from '@/views/ai1/mcp/components'
 import { ModelProviderSelect, ModelSelect } from '@/views/ai1/model/components'
+import { SensitiveWordConfigSelect } from '@/views/ai1/safety/components'
 import { SandboxConfigSelect } from '@/views/ai1/sandbox/components'
 import { SkillSelect } from '@/views/ai1/skill/components'
+import { ToolSelect } from '@/views/ai1/tool/components'
 
 defineOptions({ name: 'AiAgentForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -40,13 +43,18 @@ const createFormData = (): Partial<AiAgentRespVO> => ({
   skillIds: [],
   mcpEnabled: false,
   mcpIds: [],
+  toolEnabled: false,
+  toolIds: [],
   knowledgeEnabled: false,
   knowledgeBaseIds: [],
   webSearchEnabled: false,
   memoryEnabled: false,
   subAgentEnabled: false,
   subAgentIds: [],
-  sandboxConfigId: undefined // 默认「无」
+  sandboxConfigId: undefined, // 默认「无」
+  sensitiveFilterEnabled: false,
+  sensitiveWordConfigId: undefined,
+  hookIds: []
 })
 const formData = ref<Partial<AiAgentRespVO>>(createFormData())
 const formRules = reactive({
@@ -104,6 +112,7 @@ async function submitForm() {
   try {
     const data = { ...formData.value } as AiAgentSaveReqVO
     data.sandboxConfigId = data.sandboxConfigId || undefined // 清空时按「无」提交
+    data.sensitiveWordConfigId = data.sensitiveWordConfigId || undefined // 清空时按未选择提交
     if (!formData.value.id) {
       await createAgentMy(data)
       message.success(t('common.createSuccess'))
@@ -307,6 +316,20 @@ defineExpose({ open })
           />
         </div>
       </el-form-item>
+      <el-form-item label="工具" prop="toolIds">
+        <div class="w-1/1 flex items-center gap-12px">
+          <el-switch v-model="formData.toolEnabled" aria-label="启用工具" class="flex-shrink-0" />
+          <ToolSelect
+            v-model="formData.toolIds"
+            multiple
+            clearable
+            :disabled="!formData.toolEnabled"
+            aria-label="关联工具"
+            placeholder="请选择工具"
+            class="min-w-0 flex-1"
+          />
+        </div>
+      </el-form-item>
       <el-form-item label="知识库" prop="knowledgeBaseIds">
         <div class="w-1/1 flex items-center gap-12px">
           <el-switch
@@ -350,6 +373,37 @@ defineExpose({ open })
           clearable
           aria-label="沙箱配置"
           placeholder="无（不使用沙箱）"
+        />
+      </el-form-item>
+      <el-form-item label="敏感词" prop="sensitiveWordConfigId">
+        <div class="w-1/1 flex items-center gap-12px">
+          <el-switch
+            v-model="formData.sensitiveFilterEnabled"
+            aria-label="开启敏感词过滤"
+            class="flex-shrink-0"
+          />
+          <SensitiveWordConfigSelect
+            v-model="formData.sensitiveWordConfigId"
+            clearable
+            :disabled="!formData.sensitiveFilterEnabled"
+            aria-label="敏感词配置"
+            placeholder="请选择敏感词配置"
+            class="min-w-0 flex-1"
+          />
+        </div>
+      </el-form-item>
+      <el-form-item prop="hookIds">
+        <template #label>
+          <Tooltip
+            title="Hook"
+            message="在每条回复的模型执行前后、每次工具执行前后依次调用，选择顺序就是执行顺序"
+          />
+        </template>
+        <HookSelect
+          v-model="formData.hookIds"
+          clearable
+          aria-label="Hook"
+          placeholder="无（不使用 Hook）"
         />
       </el-form-item>
       <el-row>

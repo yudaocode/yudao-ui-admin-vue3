@@ -64,10 +64,10 @@ defineExpose({ open })
         </el-descriptions>
         <el-divider content-position="left">
           工具列表（允许 {{ detailData.allowedTools?.length ?? 0 }} / 已发现
-          {{ detailData.snapshotTools?.length ?? 0 }}）
+          {{ detailData.toolSchemas?.length ?? 0 }}）
         </el-divider>
         <McpToolTable
-          :tools="detailData.snapshotTools"
+          :tools="detailData.toolSchemas"
           :allowed-tools="detailData.allowedTools"
           show-allowed
           :empty-text="emptyText"

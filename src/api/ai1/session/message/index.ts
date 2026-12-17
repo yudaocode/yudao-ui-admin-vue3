@@ -14,8 +14,10 @@ export interface SessionMessageToolCall {
   error?: string // 错误信息
   startTime?: number // 开始时间
   endTime?: number // 结束时间
-  ask?: SessionMessageAsk // 提问，仅 ask_question 有
-  todos?: SessionMessageTodo[] // 计划清单快照，仅 todo_write 有
+  confirmStatus?: number // 确认状态，只有调用前需要用户确认的工具才有：10 待确认；20 已允许；30 已拒绝；40 已失效；50 已取消
+  ask?: SessionMessageAsk // 提问，仅 ask_question 有；调用前需要用户确认的工具也有（confirm 为 true，没有题目）
+  // TODO @AI：新的话，是不是要改成 tasks，相关的都要改下噢；
+  todos?: SessionMessageTodo[] // 任务清单快照，仅 todo_write 有
   subAgent?: SessionMessageSubAgent // 子会话，仅 call_agent 有
 }
 
@@ -67,13 +69,15 @@ export interface SessionMessageAskAnswer {
 export interface SessionMessageAsk {
   toolCallId: string // 工具调用编号，回答时回传
   toolName?: string // 工具名
-  questions: SessionMessageAskQuestion[] // 问题
+  questions?: SessionMessageAskQuestion[] // 问题；工具调用确认没有
   answers?: SessionMessageAskAnswer[] // 回答：为空时待回答，非空时已回答
-  answerTime?: number // 回答时间
+  answerTime?: number // 回答、确认时间
   continuationMessageId?: number // 续接的助手消息编号
+  confirm?: boolean // 是否为工具调用前的用户确认
+  approved?: boolean // 用户的决定：为空时待确认，true 已允许，false 已拒绝
 }
 
-/** todo_write 的计划事项 */
+/** todo_write 的任务项 */
 export interface SessionMessageTodo {
   content: string // 事项
   activeForm?: string // 进行中的描述
@@ -156,6 +160,13 @@ export interface AiSessionMessageAnswerReqVO {
     text?: string // 自定义回答
     skipped?: boolean // 是否跳过本题
   }[] // 回答，与问题一一对应；跳过的题传 skipped 为 true
+}
+
+/** AI 会话消息确认工具调用 Request VO */
+export interface AiSessionMessageConfirmToolReqVO {
+  messageId: number // 待确认工具所在的助手消息编号
+  partId: string // 待确认工具的消息片段编号
+  approved: boolean // 是否允许调用
 }
 
 /** AI 会话消息 SSE 事件 */
@@ -268,6 +279,14 @@ export const stopSessionMessageMy = async (messageId: number) => {
     url: '/ai1/session/message/stop-my?messageId=' + messageId,
     silent: true
   })
+}
+
+/** 确认工具调用：允许或拒绝助手消息里待确认的工具，返回续接占位的助手消息编号，按它续传接收流式结果 */
+export const confirmSessionMessageTool = async (
+  data: AiSessionMessageConfirmToolReqVO,
+  silent = false
+) => {
+  return await request.post<number>({ url: '/ai1/session/message/confirm-tool', data, silent })
 }
 
 /** 发送消息（流式） */

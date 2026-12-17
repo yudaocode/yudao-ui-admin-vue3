@@ -45,6 +45,35 @@ export interface AiSkillDraftOptimizeReqVO {
   content: string // 当前 SKILL.md 内容
 }
 
+/** AI 技能 ZIP 导入预览 Response VO */
+export interface AiSkillImportZipPreviewRespVO {
+  name: string // 技能名称，取自 SKILL.md 头信息
+  description: string // 技能简介，取自 SKILL.md 头信息的 description
+  version: string // 版本，取自 SKILL.md 头信息的 version；没有写时为默认版本
+  fileCount: number // 文件数量
+  directoryCount: number // 目录数量
+  content: string // SKILL.md 的内容
+  exists: boolean // 我是否已有同名技能
+}
+
+/** AI 技能 Git 导入 Request VO */
+export interface AiSkillImportGitReqVO {
+  url: string // 仓库地址，只支持 http / https
+  branch?: string // 分支；为空时取仓库的默认分支
+  directory?: string // 子目录；为空表示仓库根目录
+  token?: string // 访问令牌；只用于本次拉取，不保存
+  overwrite?: boolean // 我已有同名技能时是否覆盖
+}
+
+/** AI 技能 Git 导入 Response VO */
+export interface AiSkillImportGitRespVO {
+  id: number // 技能编号
+  name: string // 技能名称
+  fileCount: number // 导入的文件数量
+  skippedCount: number // 没有导入的文件数量
+  skippedPaths?: string[] // 没有导入的文件路径，最多 50 条
+}
+
 /** AI 技能文件 Response VO */
 export interface AiSkillFileRespVO {
   id: number // 编号
@@ -118,11 +147,33 @@ export const createSkillMy = async (data: AiSkillSaveReqVO) => {
   return await request.post<number>({ url: '/ai1/skill/create-my', data })
 }
 
-/** ZIP 导入【我的】技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md */
-export const importSkillMy = async (file: File) => {
+/** ZIP 导入【我的】技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md；overwrite 为 true 时覆盖我已有的同名技能 */
+export const importSkillZipMy = async (file: File, overwrite?: boolean) => {
   const data = new FormData()
   data.append('file', file)
-  return await request.upload<number>({ url: '/ai1/skill/import-my', data })
+  data.append('overwrite', String(!!overwrite))
+  const res = await request.upload<IResponse<number>>({ url: '/ai1/skill/import-zip-my', data })
+  return res.data
+}
+
+/** 解析【我的】技能 ZIP 包：导入前确认用，不落库 */
+export const previewSkillZipImportMy = async (file: File) => {
+  const data = new FormData()
+  data.append('file', file)
+  const res = await request.upload<IResponse<AiSkillImportZipPreviewRespVO>>({
+    url: '/ai1/skill/import-zip-preview-my',
+    data
+  })
+  return res.data
+}
+
+/** 从 Git 导入【我的】技能：一次性拉取，仓库较大时耗时较长 */
+export const importSkillGitMy = async (data: AiSkillImportGitReqVO) => {
+  return await request.post<AiSkillImportGitRespVO>({
+    url: '/ai1/skill/import-git-my',
+    data,
+    timeout: 150000
+  })
 }
 
 /** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */

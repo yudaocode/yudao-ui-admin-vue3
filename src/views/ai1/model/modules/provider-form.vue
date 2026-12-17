@@ -34,16 +34,7 @@ const headerList = ref<{ key: string; value: string }[]>([])
 const formRules = reactive({
   name: [{ required: true, message: '模型供应商不能为空', trigger: 'blur' }],
   platform: [{ required: true, message: '所属平台不能为空', trigger: 'change' }],
-  // 新增时必填；编辑时留空表示保持原密钥
-  apiKey: [
-    {
-      validator: (_rule: unknown, value: string | undefined, callback: (error?: Error) => void) =>
-        !formData.value.id && !value
-          ? callback(new Error('API 密钥不能为空'))
-          : callback(),
-      trigger: 'blur'
-    }
-  ],
+  apiKey: [{ required: true, message: 'API 密钥不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
@@ -58,14 +49,7 @@ async function open(id?: number) {
     formLoading.value = true
     try {
       const data = await getModelProvider(id)
-      formData.value = {
-        ...data,
-        // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
-        apiKey:
-          data.apiKey?.match(/^\$\{[a-zA-Z_][a-zA-Z0-9_.-]*\}$/)?.[0] === data.apiKey
-            ? data.apiKey
-            : undefined
-      }
+      formData.value = data
       headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({
         key,
         value: value as string
@@ -177,17 +161,13 @@ defineExpose({ open })
       <el-form-item label="API 密钥" prop="apiKey">
         <template #label>
           <Tooltip
-            :message="
-              (formData.id ? '留空则保持原密钥不变；' : '') +
-              '可填写明文密钥，或 ${OPENAI_API_KEY} 这样的环境变量；${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置'
-            "
+            message="可填写明文密钥，或 ${OPENAI_API_KEY} 这样的环境变量；${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置"
             title="API 密钥"
           />
         </template>
-        <!-- 留空表示不修改 -->
         <el-input
           v-model="formData.apiKey"
-          :placeholder="formData.id ? '留空则保持原密钥不变' : '请输入 API 密钥'"
+          placeholder="请输入 API 密钥"
           type="password"
           show-password
           autocomplete="new-password"

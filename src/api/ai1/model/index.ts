@@ -34,6 +34,8 @@ export interface AiModelSaveReqVO {
   sort: number // 排序
   status: number // 状态，参见 CommonStatusEnum 枚举
   temperature?: number // 温度参数
+  topP?: number // 核采样参数 Top-P，为空时使用厂商默认值
+  topK?: number // Top-K 候选词采样参数，为空时使用厂商默认值
   contextTokens?: number // 上下文窗口 Token 数，对话模型必填
   maxOutputTokens?: number // 输出 Token 上限，对话模型必填
   inputModalities?: string[] // 输入模态数组，参见 AiModelInputModalityEnum 枚举
@@ -53,6 +55,8 @@ export interface AiModelRespVO {
   sort?: number // 排序
   status?: number // 状态，参见 CommonStatusEnum 枚举
   temperature?: number // 温度参数
+  topP?: number // 核采样参数 Top-P，为空时使用厂商默认值
+  topK?: number // Top-K 候选词采样参数，为空时使用厂商默认值
   contextTokens?: number // 上下文窗口 Token 数
   maxOutputTokens?: number // 输出 Token 上限
   inputModalities?: string[] // 输入模态数组，参见 AiModelInputModalityEnum 枚举

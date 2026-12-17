@@ -1,4 +1,4 @@
-<!-- 我的技能列表页：新增、ZIP 导入和维护，公开技能在「Skills 市场」浏览 -->
+<!-- 我的技能列表页：新增、导入（ZIP、Git）和维护，公开技能在「Skills 市场」浏览 -->
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
 import type { FormInstance } from 'element-plus'
@@ -6,9 +6,10 @@ import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
+import { deleteSkillMy, getSkillMyPage } from '@/api/ai1/skill'
 
 import SkillForm from './modules/form.vue'
+import SkillImportForm from './modules/import-form.vue'
 
 defineOptions({ name: 'AiSkillConfig' })
 
@@ -25,8 +26,6 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const importInputRef = ref<HTMLInputElement>()
-const importing = ref(false)
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -58,30 +57,10 @@ function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-function triggerImport() {
-  importInputRef.value?.click()
-}
-
-async function handleImportChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = '' // 允许重复选择同一个文件
-  if (!file) {
-    return
-  }
-  if (!file.name.toLowerCase().endsWith('.zip')) {
-    message.warning('请选择 .zip 文件')
-    return
-  }
-  importing.value = true
-  try {
-    await importSkillMy(file)
-    message.success('导入成功')
-    await handleRefresh()
-  } finally {
-    importing.value = false
-  }
+const importFormRef = ref<InstanceType<typeof SkillImportForm>>()
+/** 导入：上传 ZIP 或从 Git 拉取，一次导入一个技能；导入后默认私有 */
+function openImport() {
+  importFormRef.value?.open()
 }
 
 const { push } = useRouter()
@@ -154,22 +133,9 @@ onMounted(handleRefresh)
         <el-button @click="openMarket">
           <Icon icon="ep:shop" class="mr-5px" /> Skills 市场
         </el-button>
-        <el-button
-          type="success"
-          plain
-          :loading="importing"
-          @click="triggerImport"
-          v-hasPermi="['ai1:skill:create']"
-        >
-          <Icon icon="ep:upload" class="mr-5px" /> ZIP 导入
+        <el-button type="success" plain @click="openImport" v-hasPermi="['ai1:skill:create']">
+          <Icon icon="ep:upload" class="mr-5px" /> 导入
         </el-button>
-        <input
-          ref="importInputRef"
-          type="file"
-          accept=".zip,application/zip"
-          class="hidden"
-          @change="handleImportChange"
-        />
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -248,4 +214,7 @@ onMounted(handleRefresh)
 
   <!-- 表单弹窗：添加/修改 -->
   <SkillForm ref="formRef" @success="handleRefresh" />
+
+  <!-- 导入弹窗：上传 ZIP、从 Git 拉取 -->
+  <SkillImportForm ref="importFormRef" @success="handleRefresh" />
 </template>

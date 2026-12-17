@@ -15,10 +15,7 @@ const formData = ref({
   content: ''
 })
 const formRules = reactive({
-  content: [
-    { required: true, message: '记忆内容不能为空', trigger: 'blur' },
-    { max: 2000, message: '记忆内容不能超过 2000 个字符', trigger: 'blur' }
-  ]
+  content: [{ required: true, whitespace: true, message: '记忆内容不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
@@ -79,8 +76,6 @@ defineExpose({ open })
           v-model="formData.content"
           type="textarea"
           :rows="20"
-          maxlength="2000"
-          show-word-limit
           placeholder="请输入记忆内容"
         />
       </el-form-item>

@@ -3,6 +3,7 @@
 import { AiModelTypeEnum } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai1/model/components'
 import NodeReferenceTags from './node-reference-tags.vue'
+import StructuredOutputField from './structured-output-field.vue'
 
 defineOptions({ name: 'AiWorkflowLlmNodeForm' })
 
@@ -102,6 +103,7 @@ function handleInsert(reference: string) {
         />
       </el-form-item>
     </div>
+    <StructuredOutputField v-model:config="config" />
     <div class="text-12px text-[var(--el-text-color-secondary)]">
       输出：<code v-pre>{{ 节点编号.text }}</code
       >（模型回复）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>

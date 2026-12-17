@@ -4,6 +4,7 @@ import request from '@/config/axios'
 export interface AiWorkflowRunPageReqVO extends PageParam {
   workflowId?: number // 工作流编号
   status?: number // 状态，参见 AiWorkflowRunStatusEnum 枚举
+  debug?: boolean // 是否草稿调试：true 只查草稿调试，false 只查正式运行
   startTime?: string[] // 开始时间
 }
 
@@ -14,7 +15,24 @@ export interface AiWorkflowRunDebugReqVO {
   inputs?: Record<string, any> // 调用参数
 }
 
-/** AI 工作流运行 Request VO：运行已保存的工作流定义 */
+/** AI 工作流单节点试跑 Request VO：按当前画布只执行一个节点，上游输出手填；不落运行记录 */
+export interface AiWorkflowNodeDebugReqVO {
+  workflowId: number // 工作流编号，工作流需已保存
+  graph: string // 当前画布的图 JSON
+  nodeKey: string // 试跑的节点编号
+  state: Record<string, any> // 手填的上游输出：key 为节点编号，value 为该节点的输出
+}
+
+/** AI 工作流单节点试跑 Response VO */
+export interface AiWorkflowNodeDebugRespVO {
+  status: number // 节点状态，参见 AiWorkflowNodeRunStatusEnum 枚举：成功或失败
+  inputs?: Record<string, unknown> | null // 解析引用后的输入
+  outputs?: Record<string, unknown> | null // 输出，仅成功时有值
+  errorMessage?: string | null // 失败原因
+  duration: number // 耗时，单位：毫秒
+}
+
+/** AI 工作流运行 Request VO：运行工作流的线上版本 */
 export interface AiWorkflowRunCreateReqVO {
   workflowId: number // 工作流编号
   inputs?: Record<string, any> // 调用参数
@@ -33,6 +51,7 @@ export interface AiWorkflowRunRespVO {
   id: number // 运行编号
   workflowId: number // 工作流编号
   workflowName?: string | null // 工作流名称；工作流已删除时为空
+  version?: number | null // 版本号：正式运行使用的工作流版本；为空表示草稿调试
   status: number // 状态，参见 AiWorkflowRunStatusEnum 枚举
   userId?: number | null // 触发用户编号
   inputs?: Record<string, unknown> | null // 调用参数；分页不返回
@@ -75,7 +94,15 @@ export const debugWorkflowRun = async (data: AiWorkflowRunDebugReqVO) => {
   return await request.post<number>({ url: '/ai1/workflow/run/debug', data })
 }
 
-/** 运行 AI 工作流：运行已保存的图，返回运行编号 */
+/** 单节点试跑 AI 工作流：同步返回这个节点的输入输出 */
+export const debugWorkflowNode = async (data: AiWorkflowNodeDebugReqVO) => {
+  return await request.post<AiWorkflowNodeDebugRespVO>({
+    url: '/ai1/workflow/run/debug-node',
+    data
+  })
+}
+
+/** 运行 AI 工作流：运行线上版本，返回运行编号 */
 export const createWorkflowRun = async (data: AiWorkflowRunCreateReqVO) => {
   return await request.post<number>({ url: '/ai1/workflow/run/create', data })
 }

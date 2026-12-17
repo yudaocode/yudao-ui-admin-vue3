@@ -1,4 +1,4 @@
-<!-- AI 沙箱配置：管理员登记执行后端（首版只接入 Docker），Agent 选择后在会话内执行命令、读写文件；配置的增删改查，查看容器时切到沙箱实例页签 -->
+<!-- AI 沙箱配置：管理员登记执行后端（Docker、本机 Runner、远程 Runner），Agent 选择后在会话内执行命令、读写文件；配置的增删改查，查看容器时切到沙箱实例页签 -->
 <script setup lang="ts">
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 import type { FormInstance } from 'element-plus'
@@ -193,7 +193,16 @@ onMounted(async () => {
           <DictTag :type="DICT_TYPE.AI_SANDBOX_BACKEND_TYPE" :value="scope.row.backendType" />
         </template>
       </el-table-column>
-      <el-table-column label="镜像" align="center" prop="image" min-width="180" />
+      <el-table-column label="容器镜像" align="center" prop="backendConfig.image" min-width="160" />
+      <el-table-column label="远程主机" align="center" min-width="180">
+        <template #default="scope">
+          <template v-if="scope.row.backendConfig?.host">
+            {{ scope.row.backendConfig.username }}@{{ scope.row.backendConfig.host }}:{{
+              scope.row.backendConfig.port
+            }}
+          </template>
+        </template>
+      </el-table-column>
       <el-table-column label="可用用户" align="center" min-width="180">
         <template #default="scope">
           <template v-if="scope.row.userIds?.length">

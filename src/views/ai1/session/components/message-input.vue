@@ -17,6 +17,7 @@ const props = defineProps<{
   webSearchEnabled?: boolean // Agent 是否开启联网搜索
   reasoningLevels: string[] // 生效模型可选的思考档位，为空时不展示
   modelId?: number // 会话模型，为空时使用 Agent 的默认模型
+  remote?: boolean // 是否为远端 A2A 的 Agent：不展示会话模型与附件（附件不会转发给远端）
 }>()
 
 const emit = defineEmits<{
@@ -74,8 +75,11 @@ defineExpose({
     />
     <div class="mt-6px flex items-center gap-8px">
       <div class="min-w-0 flex flex-1 flex-wrap items-center gap-6px">
+        <!-- 远端 A2A 的 Agent：由对方运行，没有本地模型可选 -->
+        <el-tag v-if="remote" type="success" round>远端 A2A 智能体</el-tag>
         <!-- 会话模型：为空时使用 Agent 的默认模型 -->
         <ModelSelect
+          v-else
           :model-value="modelId"
           :type="AiModelTypeEnum.CHAT"
           clearable
@@ -129,6 +133,7 @@ defineExpose({
       <!-- 右侧：附件、发送 / 停止 -->
       <div class="flex flex-shrink-0 items-center gap-4px self-end">
         <SessionFileUpload
+          v-if="!remote"
           ref="fileUploadRef"
           v-model="attachmentUrls"
           :limit="5"

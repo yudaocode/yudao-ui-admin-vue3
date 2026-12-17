@@ -609,6 +609,17 @@ export const AiToolCallStatusEnum = {
 } as const
 
 /**
+ * AI 会话消息中工具调用确认状态的枚举，对应后端 AiSessionMessageToolConfirmStatusEnum
+ */
+export const AiToolConfirmStatusEnum = {
+  WAITING: 10, // 待确认
+  APPROVED: 20, // 已允许
+  REJECTED: 30, // 已拒绝
+  EXPIRED: 40, // 已失效：用户没有确认就发送了新消息
+  CANCELED: 50 // 已取消
+} as const
+
+/**
  * AI 会话消息中 todo_write 计划项状态的枚举
  */
 export const AiSessionMessageTodoStatusEnum = {
@@ -688,8 +699,90 @@ export const AiUsageGranularityEnum = {
  * AI 沙箱执行后端的枚举
  */
 export const AiSandboxBackendTypeEnum = {
-  RUNNER: 1, // Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
-  DOCKER: 2 // Docker：Linux 容器
+  RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
+  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 主机执行，SFTP 同步工作文件；同受 runner-enabled 开关控制
+  DOCKER: 10 // Docker：Linux 容器
+} as const
+
+/**
+ * AI 沙箱远程 Runner 的 SSH 认证方式
+ */
+export const AiSandboxSshAuthTypeEnum = {
+  PASSWORD: 'password', // 口令
+  PRIVATE_KEY: 'privateKey' // 私钥
+} as const
+
+/**
+ * AI 敏感词命中动作的枚举，对应后端 AiSensitiveWordActionEnum
+ */
+export const AiSensitiveWordActionEnum = {
+  BLOCK: 1, // 阻断：用户输入命中时拒绝发送
+  REPLACE: 2, // 替换：命中的词替换成替换文本后再发送
+  WARN: 3 // 仅告警：只记录日志
+} as const
+
+/**
+ * AI Agent 工具选择策略的枚举，对应后端 AiToolChoiceStrategyEnum
+ */
+export const AiToolChoiceStrategyEnum = {
+  NONE: 0, // 不使用：要求模型不调用工具
+  AUTO: 1, // 自动：由模型决定是否调用工具
+  REQUIRED: 2, // 必须使用：要求模型调用工具，达到最大迭代轮数后收尾
+  SPECIFIC: 3 // 指定工具：要求模型调用指定的工具，达到最大迭代轮数后收尾
+} as const
+
+/**
+ * AI Agent 类型的枚举，对应后端 AiAgentModeEnum
+ */
+export const AiAgentModeEnum = {
+  LOCAL: 1, // 本地 ReAct：使用本地的模型、系统指令与挂载的资源
+  A2A: 2 // 远端 A2A：把提问转发给远端的 A2A 智能体
+} as const
+
+/**
+ * AI Agent 远端 A2A 连接方式的枚举，对应后端 AiA2aTypeEnum
+ */
+export const AiA2aTypeEnum = {
+  WELLKNOWN: 1, // Well-Known 地址：按「服务地址 + Agent Card 路径」读取 Agent Card
+  NACOS: 2 // Nacos 注册中心：按 Agent 名称读取 Agent Card
+} as const
+
+/**
+ * AI 脚本类型的枚举，对应后端 AiScriptTypeEnum：Hook、工具共用
+ */
+export const AiScriptTypeEnum = {
+  BEAN: 1, // Spring Bean：代码里实现的内置 Hook、内置工具
+  GROOVY: 2, // Groovy：与后端同进程执行，需要平台开启 groovy-enabled
+  JAVASCRIPT: 3 // JavaScript：只做 JSON 数据转换，Hook 不支持；平台可关闭 javascript-enabled
+} as const
+
+export const AI_HOOK_SCRIPT_TYPES: number[] = [AiScriptTypeEnum.BEAN, AiScriptTypeEnum.GROOVY] // Hook 支持的脚本类型：BEAN 为内置，GROOVY 为自定义
+
+/**
+ * AI 消息渠道类型的枚举，对应后端 AiChannelTypeEnum
+ */
+export const AiChannelTypeEnum = {
+  FEISHU: 1, // 飞书：群自定义机器人 Webhook
+  DING_TALK: 2, // 钉钉：群自定义机器人 Webhook
+  WE_COM: 3, // 企业微信：群机器人 Webhook
+  MAIL: 4 // 邮件：SMTP
+} as const
+
+/**
+ * AI 定时任务目标类型的枚举，对应后端 AiAutomationTargetTypeEnum
+ */
+export const AiAutomationTargetTypeEnum = {
+  AGENT: 1, // Agent：新建会话，发送触发输入
+  WORKFLOW: 2 // 工作流：正式运行线上版本，触发输入作为开始节点参数
+} as const
+
+/**
+ * AI 定时任务执行状态的枚举，对应后端 AiAutomationLogStatusEnum
+ */
+export const AiAutomationLogStatusEnum = {
+  RUNNING: 0, // 执行中
+  SUCCESS: 20, // 成功：工作流运行到人工确认节点时也记为成功
+  FAILED: 30 // 失败
 } as const
 
 /**
@@ -725,6 +818,10 @@ export const AiWorkflowNodeTypeEnum = {
   VIDEO: 'video', // 生成视频
   MUSIC: 'music', // 生成音乐
   MINDMAP: 'mindmap', // 思维导图
+  MCP: 'mcp', // MCP 调用
+  TOOL: 'tool', // 工具执行
+  INTENT: 'intent', // 意图识别
+  CHANNEL: 'channel', // 渠道消息
   END: 'end' // 结束
 }
 

@@ -1,4 +1,5 @@
-<!-- AI 会话消息的计划进度：展示本条回复里最新一份 todo_write 清单 -->
+<!-- AI 会话消息的任务进度：展示本条回复里最新一份 todo_write 清单 -->
+<!-- TODO @AI：感觉要换成 task？ -->
 <script setup lang="ts">
 import type { SessionMessageTodo } from '@/api/ai1/session/message'
 
@@ -7,7 +8,7 @@ import { AiSessionMessageTodoStatusEnum } from '@/utils/constants'
 defineOptions({ name: 'AiSessionMessageTodo' })
 
 const props = defineProps<{
-  todos: SessionMessageTodo[] // 计划清单
+  todos: SessionMessageTodo[] // 任务清单
 }>()
 
 const completedCount = computed(
@@ -32,7 +33,7 @@ function getIcon(status: SessionMessageTodo['status']) {
   <div class="session-todo my-6px rounded-8px px-14px py-10px">
     <div class="mb-6px flex items-center text-13px text-[var(--el-text-color-secondary)]">
       <Icon icon="ep:list" :size="13" class="mr-4px" />
-      计划
+      任务
       <span class="ml-6px">{{ completedCount }}/{{ todos.length }}</span>
     </div>
     <ul class="m-0 list-none p-0">

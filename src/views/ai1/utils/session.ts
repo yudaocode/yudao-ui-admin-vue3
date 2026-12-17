@@ -23,6 +23,10 @@ import type {
 export const AI_SESSION_UPDATE_KEY: InjectionKey<{ version: Ref<number>; viewers: Ref<number> }> =
   Symbol('AiSessionUpdate')
 
+/** 会话页向工具分块注入「是否展示工具调用的入参与结果」（Agent 的 showToolProcess）；没有注入时按展示 */
+export const AI_SHOW_TOOL_PROCESS_KEY: InjectionKey<Readonly<Ref<boolean>>> =
+  Symbol('AiShowToolProcess')
+
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
 export interface AiSessionMessageItem extends AiSessionMessageRespVO {
   errorMessage?: string // 错误提示：来自 SSE 的 error 事件，不落库

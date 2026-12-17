@@ -38,6 +38,8 @@ const formData = ref<Partial<AiModelSaveReqVO>>({
   sort: undefined,
   status: CommonStatusEnum.ENABLE,
   temperature: undefined,
+  topP: undefined,
+  topK: undefined,
   contextTokens: undefined,
   maxOutputTokens: undefined,
   inputModalities: [AiModelInputModalityEnum.TEXT] as string[] // 输入模态，默认 text
@@ -196,6 +198,8 @@ async function submitForm() {
     const data = { ...formData.value, ...reasoningData } as AiModelSaveReqVO
     if (data.type !== AiModelTypeEnum.CHAT) {
       delete data.temperature
+      delete data.topP
+      delete data.topK
       delete data.contextTokens
       delete data.maxOutputTokens
       delete data.inputModalities
@@ -230,6 +234,8 @@ function resetForm() {
     sort: undefined,
     status: CommonStatusEnum.ENABLE,
     temperature: undefined,
+    topP: undefined,
+    topK: undefined,
     contextTokens: undefined,
     maxOutputTokens: undefined,
     inputModalities: [AiModelInputModalityEnum.TEXT]
@@ -324,6 +330,35 @@ defineExpose({ open })
           :min="0"
           :max="2"
           :precision="2"
+          class="!w-1/1"
+        />
+      </el-form-item>
+      <el-form-item label="Top-P" prop="topP" v-if="formData.type === AiModelTypeEnum.CHAT">
+        <template #label>
+          <Tooltip message="核采样参数，取值 0 ~ 1；选填，为空时使用厂商默认值" title="Top-P" />
+        </template>
+        <el-input-number
+          v-model="formData.topP"
+          placeholder="为空时使用厂商默认值"
+          :min="0"
+          :max="1"
+          :step="0.1"
+          :precision="2"
+          class="!w-1/1"
+        />
+      </el-form-item>
+      <el-form-item label="Top-K" prop="topK" v-if="formData.type === AiModelTypeEnum.CHAT">
+        <template #label>
+          <Tooltip
+            message="候选词采样个数；选填，为空时使用厂商默认值。OpenAI 协议的平台没有该参数，不发送"
+            title="Top-K"
+          />
+        </template>
+        <el-input-number
+          v-model="formData.topK"
+          placeholder="为空时使用厂商默认值"
+          :min="1"
+          :precision="0"
           class="!w-1/1"
         />
       </el-form-item>

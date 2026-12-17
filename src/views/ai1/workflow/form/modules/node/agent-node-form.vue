@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { AgentSelect } from '@/views/ai1/agent/components'
 import NodeReferenceTags from './node-reference-tags.vue'
+import StructuredOutputField from './structured-output-field.vue'
 
 defineOptions({ name: 'AiWorkflowAgentNodeForm' })
 
@@ -45,6 +46,7 @@ function handleInsert(reference: string) {
         placeholder="默认 120"
       />
     </el-form-item>
+    <StructuredOutputField v-model:config="config" />
     <div class="mb-8px text-12px leading-18px text-[var(--el-text-color-secondary)]">
       使用 Agent 的系统指令、模型与知识库、MCP、技能工具，单次回答，不创建会话、不重试； Agent
       开启联网且已配置搜索平台时可联网搜索；不支持提问用户、计划清单、子 Agent、沙箱与长期记忆

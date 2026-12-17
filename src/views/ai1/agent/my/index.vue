@@ -4,12 +4,11 @@ import type { AiAgentDraftRespVO, AiAgentRespVO } from '@/api/ai1/agent'
 import type { FormInstance } from 'element-plus'
 
 import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
-import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, CommonStatusEnum, AiAgentModeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
 import AgentDraftForm from './modules/draft-form.vue'
-import AgentForm from './modules/form.vue'
 
 defineOptions({ name: 'AiAgentConfig' })
 
@@ -28,7 +27,6 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
-const formRef = ref<InstanceType<typeof AgentForm>>()
 const draftFormRef = ref<InstanceType<typeof AgentDraftForm>>()
 
 /** 刷新列表 */
@@ -55,9 +53,22 @@ function handleReset() {
   handleQuery()
 }
 
-/** 新增或编辑 Agent */
+/** 新增或编辑 Agent：进入编排台 */
 function handleForm(id?: number) {
-  formRef.value?.open(id)
+  if (id) {
+    router.push({ name: 'AiAgentDesign', params: { id } })
+  } else {
+    router.push({ name: 'AiAgentDesignCreate' })
+  }
+}
+
+/** 新增下拉菜单：智能创建；远端 A2A 经路由 query 的 agentMode 进入编排台 */
+function handleCreateCommand(command: string) {
+  if (command === 'a2a') {
+    router.push({ name: 'AiAgentDesignCreate', query: { agentMode: String(AiAgentModeEnum.A2A) } })
+    return
+  }
+  openDraftForm()
 }
 
 /** 智能创建 Agent 草稿 */
@@ -65,9 +76,9 @@ function openDraftForm() {
   draftFormRef.value?.open()
 }
 
-/** 草稿生成成功：打开新增表单回填，确认后再保存 */
+/** 草稿生成成功：带着草稿进入编排台，检查后再保存 */
 function handleDraftSuccess(draft: AiAgentDraftRespVO) {
-  formRef.value?.open(undefined, draft)
+  router.push({ name: 'AiAgentDesignCreate', state: { draft: { ...draft } } })
 }
 
 /** 开始对话 */
@@ -143,20 +154,23 @@ onMounted(handleRefresh)
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <!-- 新增：主按钮打开普通表单；悬停箭头可选「智能创建」，生成草稿后再打开新增表单 -->
+        <!-- 新增：主按钮新建本地 ReAct 并进入编排台；悬停箭头可选「智能创建」（本地 ReAct，生成草稿后带着草稿进入编排台）或「远端 A2A」 -->
         <el-dropdown
           split-button
           type="primary"
           :button-props="{ plain: true }"
           class="mx-12px"
           @click="handleForm()"
-          @command="openDraftForm"
+          @command="handleCreateCommand"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="draft">
                 <Icon icon="ep:magic-stick" class="mr-5px" /> 智能创建
+              </el-dropdown-item>
+              <el-dropdown-item command="a2a">
+                <Icon icon="ep:connection" class="mr-5px" /> 远端 A2A
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -235,8 +249,6 @@ onMounted(handleRefresh)
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <AgentForm ref="formRef" @success="handleRefresh" />
-  <!-- 智能创建弹窗：生成草稿后交给表单弹窗新增 -->
+  <!-- 智能创建弹窗：生成草稿后交给编排台新增 -->
   <AgentDraftForm ref="draftFormRef" @success="handleDraftSuccess" />
 </template>

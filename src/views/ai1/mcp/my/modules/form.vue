@@ -83,6 +83,7 @@ const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测�
 const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
 const selectedTools = ref<string[]>([])
+const confirmTools = ref<string[]>([]) // 调用前需要用户确认的工具
 const toolTableRef = ref<TableInstance>()
 
 /** 打开弹窗 */
@@ -98,9 +99,10 @@ async function open(id?: number) {
       formData.value = pick(data, Object.keys(formData.value))
       parseConfigForm(data)
       // 回显已保存的工具快照与允许的工具，对应当前（已保存的）连接配置
-      tools.value = data.snapshotTools ?? []
+      tools.value = data.toolSchemas ?? []
       toolsConfig.value = previewConfig.value
       selectedTools.value = data.allowedTools ?? []
+      confirmTools.value = data.confirmTools ?? []
       await syncToolSelection()
     } catch (error) {
       dialogVisible.value = false
@@ -137,6 +139,13 @@ const toolsEmptyText = computed(() => {
 /** 勾选工具 */
 function handleToolSelectionChange(rows: AiMcpTool[]) {
   selectedTools.value = rows.map((tool) => tool.name)
+}
+
+/** 勾选调用前确认 */
+function handleToolConfirmChange(name: string, checked: boolean) {
+  confirmTools.value = checked
+    ? [...confirmTools.value, name]
+    : confirmTools.value.filter((item) => item !== name)
 }
 
 /** 按 selectedTools 回显表格的勾选 */
@@ -269,7 +278,7 @@ async function buildSubmitData(connectOnly = false): Promise<AiMcpRespVO | undef
   // 2. 组装请求
   const config = buildConfig()
   const headers = isStdio ? undefined : jsonParseObject(configForm.value.headers)
-  // 只提交表单字段：回显的 snapshotTools 等不随表单保存，工具快照由后端按连接配置实时获取
+  // 只提交表单字段：回显的 toolSchemas 等不随表单保存，工具快照由后端按连接配置实时获取
   return {
     ...formData.value,
     url: isStdio ? undefined : config?.url,
@@ -289,8 +298,10 @@ async function submitForm() {
     message.warning('请先测试连接，并至少勾选一个允许 Agent 使用的工具')
     return
   }
-  // 2. 允许的工具：连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
+  // 2.1 允许的工具：连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
   data.allowedTools = toolsExpired.value ? [] : selectedTools.value
+  // 2.2 调用前确认的工具：只保留仍被允许的工具
+  data.confirmTools = confirmTools.value.filter((name) => data.allowedTools!.includes(name))
 
   // 3. 提交请求
   formLoading.value = true
@@ -332,6 +343,7 @@ function resetForm() {
   tools.value = []
   toolsConfig.value = undefined
   selectedTools.value = []
+  confirmTools.value = []
   formRef.value?.resetFields()
 }
 
@@ -536,6 +548,21 @@ defineExpose({ open })
           <el-table-column label="序号" type="index" width="60" align="center" />
           <el-table-column label="工具名称" prop="name" min-width="160" align="center" />
           <el-table-column label="介绍" prop="description" min-width="220" align="center" />
+          <el-table-column label="调用前确认" width="110" align="center">
+            <template #header>
+              <Tooltip
+                title="调用前确认"
+                message="勾选后，Agent 调用该工具前需要用户在对话中确认；只对已允许的工具生效"
+              />
+            </template>
+            <template #default="scope">
+              <el-checkbox
+                :model-value="confirmTools.includes(scope.row.name)"
+                :disabled="toolsExpired || !selectedTools.includes(scope.row.name)"
+                @change="(value) => handleToolConfirmChange(scope.row.name, !!value)"
+              />
+            </template>
+          </el-table-column>
         </el-table>
       </el-form-item>
     </el-form>
