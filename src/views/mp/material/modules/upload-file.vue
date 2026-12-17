@@ -51,8 +51,9 @@ const onUploadSuccess: UploadProps['onSuccess'] = () => {
     :file-list="fileList"
     :before-upload="onBeforeUpload"
     :on-success="onUploadSuccess"
+    :disabled="accountId === -1"
   >
-    <el-button type="primary" plain> 点击上传 </el-button>
+    <el-button type="primary" plain :disabled="accountId === -1"> 点击上传 </el-button>
     <template #tip>
       <span class="el-upload__tip" style="margin-left: 5px">
         <slot></slot>

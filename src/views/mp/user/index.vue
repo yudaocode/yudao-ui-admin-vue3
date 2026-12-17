@@ -65,6 +65,7 @@ async function handleRefresh() {
 
 /** 搜索列表 */
 function handleQuery() {
+  if (queryParams.accountId === -1) return // 未选中公众号时不查询
   queryParams.pageNo = 1
   handleRefresh()
   if (isDialog.value) {
@@ -163,7 +164,7 @@ defineExpose({
           plain
           @click="handleSync"
           v-hasPermi="['mp:user:sync']"
-          :disabled="queryParams.accountId === 0"
+          :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步
         </el-button>

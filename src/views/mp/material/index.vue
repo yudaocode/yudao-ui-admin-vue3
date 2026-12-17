@@ -57,6 +57,7 @@ async function handleRefresh() {
 
 /** 搜索列表 */
 function handleQuery() {
+  if (queryParams.accountId === -1) return // 未选中公众号时不查询
   queryParams.pageNo = 1
   handleRefresh()
 }
@@ -146,6 +147,7 @@ async function handleDelete(id: number) {
           v-hasPermi="['mp:material:upload-permanent']"
           type="primary"
           plain
+          :disabled="accountId === -1"
           @click="showCreateVideo = true"
         >
           新建视频

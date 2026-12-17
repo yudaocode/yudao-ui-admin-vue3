@@ -72,6 +72,7 @@ async function handleRefresh() {
 
 /** 搜索列表 */
 function handleQuery() {
+  if (queryParams.accountId === -1) return // 未选中公众号时不查询
   queryParams.pageNo = 1
   handleRefresh()
 }
@@ -209,6 +210,7 @@ function handleCancel() {
             plain
             @click="handleCreate"
             v-hasPermi="['mp:auto-reply:create']"
+            :disabled="queryParams.accountId === -1"
             v-if="msgType !== AutoReplyMsgType.Follow || list.length <= 0"
           >
             <Icon icon="ep:plus" />新增

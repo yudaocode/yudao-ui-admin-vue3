@@ -40,6 +40,7 @@ function onAccountChanged(id: number) {
 
 /** 搜索列表 */
 function handleQuery() {
+  if (queryParams.accountId === -1) return // 未选中公众号时不查询
   queryParams.pageNo = 1
   handleRefresh()
 }

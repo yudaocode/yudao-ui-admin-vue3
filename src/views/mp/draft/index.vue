@@ -157,7 +157,7 @@ async function handleDelete(item: MpDraftItem) {
           plain
           @click="handleCreate"
           v-hasPermi="['mp:draft:create']"
-          :disabled="accountId === 0"
+          :disabled="accountId === -1"
         >
           <Icon icon="ep:plus" />新增
         </el-button>

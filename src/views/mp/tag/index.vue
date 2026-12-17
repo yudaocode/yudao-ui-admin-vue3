@@ -95,7 +95,7 @@ async function handleSync() {
           plain
           @click="handleForm()"
           v-hasPermi="['mp:tag:create']"
-          :disabled="queryParams.accountId === 0"
+          :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
@@ -104,7 +104,7 @@ async function handleSync() {
           plain
           @click="handleSync"
           v-hasPermi="['mp:tag:sync']"
-          :disabled="queryParams.accountId === 0"
+          :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步
         </el-button>
