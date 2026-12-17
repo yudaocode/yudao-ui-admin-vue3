@@ -4,6 +4,9 @@ import { MarkerType, VueFlow, useVueFlow, type Connection, type GraphNode } from
 import { Background } from '@vue-flow/background'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
+import type { AiAgentRespVO } from '@/api/ai1/agent'
+import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { getSimpleKnowledgeList } from '@/api/ai1/knowledge'
 import { getSimpleAgentList } from '@/api/ai1/agent'
@@ -148,6 +151,8 @@ function buildInitialGraph() {
 const initialGraph = buildInitialGraph() // 只在创建时读取一次，之后以 Vue Flow 内部状态为准
 
 const selectedId = ref<string>() // 选中的节点编号，右侧面板编辑该节点
+const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次校验的错误，用于标记节点、连线
+const runStatusMap = ref<Record<string, number>>({}) // 最近一次运行中各节点的状态，用于画布着色；连线变化后不清除，以便对照
 const selectedNode = computed(() => (selectedId.value ? findNode(selectedId.value) : undefined)) // 选中的节点；已删除时为空
 
 /** 节点卡片摘要中需要模型名称的模型类型：对话（大模型、思维导图）、图片及多媒体节点 */
@@ -424,7 +429,6 @@ function getData(): WorkflowGraph {
   )
 }
 
-const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次校验的错误，用于标记节点、连线
 /** 节点的校验错误：用于节点卡片标红和右侧面板展示 */
 const errorsOf = (nodeId: string) => graphErrors.value.filter((item) => item.nodeId === nodeId)
 
@@ -450,8 +454,6 @@ function selectNode(nodeId: string) {
   }
 }
 
-/** 最近一次运行中各节点的状态，用于画布着色；连线变化后不清除，以便对照 */
-const runStatusMap = ref<Record<string, number>>({})
 /** 设置节点运行状态：nodeKey → 节点运行状态，由运行抽屉每次轮询回传 */
 function setRunStatus(statusMap: Record<string, number>) {
   runStatusMap.value = { ...statusMap }
@@ -468,19 +470,16 @@ onEdgesChange(() => {
 
 /** 初始化 */
 onMounted(async () => {
-  // TODO @AI：一些 agent select 会更好噢？看看优化下？
   const [modelLists, knowledges, agents] = await Promise.all([
-    Promise.all(SUMMARY_MODEL_TYPES.map((type) => getSimpleModelList(type).catch(() => []))),
-    getSimpleKnowledgeList().catch(() => []),
-    getSimpleAgentList().catch(() => [])
+    Promise.all(
+      SUMMARY_MODEL_TYPES.map((type) => getSimpleModelList(type).catch((): AiModelRespVO[] => []))
+    ),
+    getSimpleKnowledgeList().catch((): AiKnowledgeRespVO[] => []),
+    getSimpleAgentList().catch((): AiAgentRespVO[] => [])
   ])
-  modelNames.value = new Map<number, string>(
-    (modelLists as any[][]).flat().map((item) => [item.id, item.name])
-  )
-  knowledgeNames.value = new Map<number, string>(
-    (knowledges as any[]).map((item) => [item.id, item.name])
-  )
-  agentNames.value = new Map<number, string>((agents as any[]).map((item) => [item.id, item.name]))
+  modelNames.value = new Map(modelLists.flat().map((item) => [item.id, item.name]))
+  knowledgeNames.value = new Map(knowledges.map((item) => [item.id, item.name]))
+  agentNames.value = new Map(agents.map((item) => [item.id, item.name]))
 })
 
 defineExpose({ getData, markErrors, selectNode, setRunStatus })
