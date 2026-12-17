@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
 import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+import type { TableInstance } from 'element-plus'
 
 import { deleteVoucherTemplate, getVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import {
@@ -11,7 +12,6 @@ import {
 import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsVoucherTemplateCategoryForm from './modules/category-form.vue'
-import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsVoucherTemplate' })
 

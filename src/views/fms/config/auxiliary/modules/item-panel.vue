@@ -4,6 +4,7 @@ import type {
   FmsAuxiliaryItemRespVO
 } from '@/api/fms/config/auxiliary/item'
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FormInstance } from 'element-plus'
 
 import {
   deleteAuxiliaryItemList,
@@ -18,7 +19,6 @@ import { useFmsStore } from '@/views/fms/store/fms'
 
 import { FmsAuxiliaryItemForm } from '../components'
 import FmsAuxiliaryItemImportForm from './item-import-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsAuxiliaryItemPanel' })
 

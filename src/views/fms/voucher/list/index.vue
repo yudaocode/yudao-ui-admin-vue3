@@ -3,6 +3,7 @@
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '@/api/fms/voucher'
+import type { FormInstance } from 'element-plus'
 
 import dayjs from 'dayjs'
 
@@ -31,7 +32,6 @@ import FmsVoucherAttachmentForm from './modules/attachment-form.vue'
 import FmsVoucherImportForm from './modules/import-form.vue'
 import FmsVoucherMoveForm from './modules/move-form.vue'
 import FmsVoucherTidyForm from './modules/tidy-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsVoucherList' })
 

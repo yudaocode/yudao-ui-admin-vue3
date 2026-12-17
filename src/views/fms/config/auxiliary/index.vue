@@ -1,6 +1,7 @@
 <!-- 辅助核算列表页 -->
 <script lang="ts" setup>
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { TableInstance } from 'element-plus'
 
 import { deleteAuxiliaryType, getAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { parseId } from '@/utils'
@@ -8,7 +9,6 @@ import { useFmsStore } from '@/views/fms/store/fms'
 
 import FmsAuxiliaryItemPanel from './modules/item-panel.vue'
 import FmsAuxiliaryTypeForm from './modules/type-form.vue'
-import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'FmsAuxiliary' })
 
