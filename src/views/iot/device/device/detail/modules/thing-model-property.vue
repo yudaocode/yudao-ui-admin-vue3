@@ -234,7 +234,7 @@ onMounted(handleRefresh)
       </el-table-column>
     </el-table>
 
-    <!-- 表单弹窗：添加/修改 -->
+    <!-- 弹窗：属性历史 -->
     <DeviceDetailsThingModelPropertyHistory ref="historyRef" :deviceId="props.deviceId" />
   </ContentWrap>
 </template>
