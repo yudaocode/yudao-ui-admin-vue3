@@ -24,8 +24,8 @@ async function getList() {
 }
 
 /** 打开参保方案表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除参保方案 */
@@ -56,7 +56,7 @@ onMounted(getList)
         v-hasPermi="['hrm:insurance:scheme:create']"
         plain
         type="primary"
-        @click="openForm('create')"
+        @click="openForm()"
       >
         <Icon icon="ep:plus" class="mr-5px" />新建参保方案
       </el-button>
@@ -92,7 +92,7 @@ onMounted(getList)
             v-hasPermi="['hrm:insurance:scheme:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             编辑
           </el-button>

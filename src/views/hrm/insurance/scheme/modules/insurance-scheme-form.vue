@@ -52,7 +52,6 @@ const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND]
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('')
 const standardLoading = ref(false)
 const insuranceTypeList = ref<HrmInsuranceStandardTypeRespVO[]>([]) // 标准参保方案列表
 const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData())
@@ -84,14 +83,14 @@ const projectSections = computed(() => [
 ])
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (!id) {
     return
   }
+  formData.value.id = id
   formLoading.value = true
   try {
     // 获取表单数据
@@ -99,6 +98,9 @@ async function open(type: string, id?: number) {
     if (formData.value.areaId) {
       await getInsuranceTypeList(formData.value.areaId)
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -116,7 +118,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createInsuranceScheme(formData.value)
       message.success(t('common.createSuccess'))
     } else {
