@@ -19,9 +19,8 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}频道`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}频道`)
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 编辑
 const defaultData: ImChannelSaveReqVO = {
   id: undefined,
   code: '',
@@ -50,12 +49,15 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getManagerChannel(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -68,7 +70,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = formData.value
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createManagerChannel(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -105,7 +107,7 @@ defineExpose({ open })
         <el-input
           v-model="formData.code"
           placeholder="如 system_notice"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
         />
       </el-form-item>
       <el-form-item label="频道名称" prop="name">
