@@ -23,8 +23,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}回款`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}回款`)
 const formLoading = ref(false)
 const formData = ref<Partial<CrmReceivableRespVO>>({})
 const formRules = reactive<FormRules>({
@@ -46,17 +45,20 @@ const receivablePlanList = ref<CrmReceivablePlanRespVO[]>([])
  * @param id 回款编号，修改时加载详情
  * @param receivablePlan 预填的客户、合同或回款计划
  */
-async function open(type: string, id?: number, receivablePlan?: Partial<CrmReceivablePlanRespVO>) {
+async function open(id?: number, receivablePlan?: Partial<CrmReceivablePlanRespVO>) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = (await getReceivable(id)) as CrmReceivableRespVO
       formData.value = data
       contractList.value = await getSimpleContractList(data.customerId!)
       formData.value.contractId = data?.contract?.id
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -64,7 +66,7 @@ async function open(type: string, id?: number, receivablePlan?: Partial<CrmRecei
   userOptions.value = await getSimpleUserList()
   customerList.value = await getSimpleCustomerList()
   // 新增时默认负责人为当前用户
-  if (formType.value === 'create') {
+  if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
   }
   // 预填客户、合同和回款计划
@@ -93,7 +95,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as CrmReceivableSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createReceivable(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -180,7 +182,7 @@ defineExpose({ open })
           <el-form-item label="负责人" prop="ownerUserId">
             <el-select
               v-model="formData.ownerUserId"
-              :disabled="formType !== 'create'"
+              :disabled="!!formData.id"
               class="w-1/1"
             >
               <el-option
@@ -198,7 +200,7 @@ defineExpose({ open })
           <el-form-item label="客户名称" prop="customerId">
             <el-select
               v-model="formData.customerId"
-              :disabled="formType !== 'create'"
+              :disabled="!!formData.id"
               class="w-1/1"
               filterable
               placeholder="请选择客户"
@@ -217,7 +219,7 @@ defineExpose({ open })
           <el-form-item label="合同名称" prop="contractId">
             <el-select
               v-model="formData.contractId"
-              :disabled="formType !== 'create' || !formData.customerId"
+              :disabled="!!formData.id || !formData.customerId"
               class="w-1/1"
               filterable
               placeholder="请选择合同"
@@ -239,7 +241,7 @@ defineExpose({ open })
           <el-form-item label="回款期数" prop="planId">
             <el-select
               v-model="formData.planId"
-              :disabled="formType !== 'create' || !formData.contractId"
+              :disabled="!!formData.id || !formData.contractId"
               class="!w-1/1"
               placeholder="请选择回款期数"
               @change="handleReceivablePlanChange"

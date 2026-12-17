@@ -54,7 +54,7 @@ async function getOperateLog(receivablePlanId: number) {
 
 /** 编辑回款计划 */
 function handleEdit() {
-  formRef.value?.open('update', detailData.value.id)
+  formRef.value?.open(detailData.value.id)
 }
 
 /** 关闭当前标签页 */

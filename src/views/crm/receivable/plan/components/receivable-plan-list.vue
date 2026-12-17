@@ -64,8 +64,8 @@ function handleQuery() {
 }
 
 /** 新增或编辑回款计划，预填当前客户和合同 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id, props.customerId, props.contractId)
+function handleForm(id?: number) {
+  formRef.value?.open(id, props.customerId, props.contractId)
 }
 
 /** 按回款计划创建回款，交给父组件打开回款表单 */
@@ -102,7 +102,7 @@ watch(
 <template>
   <!-- 操作栏 -->
   <el-row justify="end">
-    <el-button @click="handleForm('create')">
+    <el-button @click="handleForm()">
       <Icon class="mr-5px" icon="icon-park:income" />
       创建回款计划
     </el-button>
@@ -153,7 +153,7 @@ watch(
             v-hasPermi="['crm:receivable-plan:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

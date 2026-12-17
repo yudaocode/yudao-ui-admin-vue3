@@ -55,7 +55,7 @@ async function getOperateLog(receivableId: number) {
 
 /** 编辑回款 */
 function handleEdit() {
-  formRef.value?.open('update', detailData.value.id)
+  formRef.value?.open(detailData.value.id)
 }
 
 /** 关闭当前标签页 */

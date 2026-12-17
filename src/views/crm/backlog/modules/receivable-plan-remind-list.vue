@@ -44,7 +44,7 @@ function handleQuery() {
 
 /** 创建回款 */
 function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
-  receivableFormRef.value?.open('create', undefined, row)
+  receivableFormRef.value?.open(undefined, row)
 }
 
 /** 打开回款计划详情 */

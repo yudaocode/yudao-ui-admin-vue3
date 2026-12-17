@@ -73,8 +73,8 @@ function handleTabClick(tab: TabsPaneContext) {
 }
 
 /** 新增或编辑回款 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看回款详情 */
@@ -189,7 +189,7 @@ onMounted(async () => {
           v-hasPermi="['crm:receivable:create']"
           plain
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -300,7 +300,7 @@ onMounted(async () => {
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

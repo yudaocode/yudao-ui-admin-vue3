@@ -79,13 +79,13 @@ function handleTabClick(tab: TabsPaneContext) {
 }
 
 /** 新增或编辑回款计划 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 按回款计划创建回款 */
 function handleReceivableForm(row: CrmReceivablePlanRespVO) {
-  receivableFormRef.value?.open('create', undefined, row)
+  receivableFormRef.value?.open(undefined, row)
 }
 
 /** 查看回款计划详情 */
@@ -182,7 +182,7 @@ onMounted(async () => {
           v-hasPermi="['crm:receivable-plan:create']"
           plain
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -314,7 +314,7 @@ onMounted(async () => {
             v-hasPermi="['crm:receivable-plan:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

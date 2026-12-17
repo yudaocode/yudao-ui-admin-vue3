@@ -59,8 +59,8 @@ function handleQuery() {
 }
 
 /** 新增或编辑回款，预填当前客户和合同 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id, {
+function handleForm(id?: number) {
+  formRef.value?.open(id, {
     customerId: props.customerId,
     contractId: props.contractId
   })
@@ -81,7 +81,7 @@ async function handleDelete(id: number) {
 /** 从回款计划创建回款 */
 function createReceivable(planData: any) {
   const data = planData as CrmReceivablePlanRespVO
-  formRef.value?.open('create', undefined, data)
+  formRef.value?.open(undefined, data)
 }
 
 /** 监听 customerId + contractId，加载最新的列表 */
@@ -103,7 +103,7 @@ defineExpose({ createReceivable })
 <template>
   <!-- 操作栏 -->
   <el-row justify="end">
-    <el-button @click="handleForm('create')">
+    <el-button @click="handleForm()">
       <Icon class="mr-5px" icon="icon-park:income-one" />
       创建回款
     </el-button>
@@ -141,7 +141,7 @@ defineExpose({ createReceivable })
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
