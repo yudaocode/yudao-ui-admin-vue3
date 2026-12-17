@@ -19,7 +19,12 @@ const formData = ref<MemberConfigSaveReqVO & { id?: number }>({
   pointTradeDeductMaxPrice: 0,
   pointTradeGivePoint: 0
 })
-const formRules = reactive<FormRules>({})
+const formRules = reactive<FormRules>({
+  pointTradeDeductMaxPrice: [
+    { required: true, message: '积分抵扣最大值不能为空', trigger: 'blur' }
+  ],
+  pointTradeGivePoint: [{ required: true, message: '1 元赠送多少分不能为空', trigger: 'blur' }]
+})
 const formRef = ref<FormInstance>()
 
 const computedPointTradeDeductUnitPrice = computed({

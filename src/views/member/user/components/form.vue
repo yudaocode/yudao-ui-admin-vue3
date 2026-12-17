@@ -37,6 +37,7 @@ const defaultData: Partial<MemberUserUpdateReqVO> = {
 const formData = ref<Partial<MemberUserUpdateReqVO>>({ ...defaultData, tagIds: [] })
 const formRules = reactive<FormRules<MemberUserUpdateReqVO>>({
   mobile: [{ required: true, message: '手机号不能为空', trigger: 'blur' }],
+  nickname: [{ required: true, message: '用户昵称不能为空', trigger: 'blur' }],
   email: [{ type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
