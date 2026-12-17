@@ -99,7 +99,13 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getSensitiveWordConfig(id)
+      const data = await getSensitiveWordConfig(id)
+      if (!data) {
+        message.error('敏感词配置不存在')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error

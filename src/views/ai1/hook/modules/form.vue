@@ -100,7 +100,13 @@ async function open(id?: number) {
     formData.value.id = id
     formLoading.value = true
     try {
-      formData.value = await getHook(id)
+      const data = await getHook(id)
+      if (!data) {
+        message.error('Hook 不存在')
+        dialogVisible.value = false
+        return
+      }
+      formData.value = data
     } catch (error) {
       dialogVisible.value = false
       throw error

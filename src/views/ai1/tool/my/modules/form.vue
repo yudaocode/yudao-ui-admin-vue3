@@ -101,6 +101,11 @@ async function open(id?: number) {
     formLoading.value = true
     try {
       const data = await getToolMy(id)
+      if (!data) {
+        message.error('工具不存在或无权查看')
+        dialogVisible.value = false
+        return
+      }
       formData.value = pick(data, Object.keys(formData.value))
     } catch (error) {
       dialogVisible.value = false
@@ -326,7 +331,7 @@ defineExpose({ open })
           />
         </el-form-item>
         <el-form-item label="执行">
-          <el-button :loading="testing" @click="handleTest">
+          <el-button :loading="testing" @click="handleTest" v-hasPermi="['ai1:tool:update']">
             <Icon icon="ep:video-play" class="mr-5px" /> 试运行
           </el-button>
           <span class="ml-12px text-12px text-[var(--el-text-color-secondary)]">
