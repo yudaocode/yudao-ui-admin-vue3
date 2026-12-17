@@ -41,6 +41,11 @@ function handleForm(type: string, id?: number) {
 
 /** 发布产品 */
 async function confirmPublish(id: number) {
+  try {
+    await message.confirm(`确认要发布产品「${product.name}」吗？`)
+  } catch {
+    return
+  }
   await updateProductStatus(id, ProductStatusEnum.PUBLISHED)
   message.success('发布成功')
   formRef.value!.close() // 关闭弹框
@@ -49,6 +54,11 @@ async function confirmPublish(id: number) {
 
 /** 撤销发布产品 */
 async function confirmUnpublish(id: number) {
+  try {
+    await message.confirm(`确认要撤销发布产品「${product.name}」吗？`)
+  } catch {
+    return
+  }
   await updateProductStatus(id, ProductStatusEnum.UNPUBLISHED)
   message.success('撤销发布成功')
   formRef.value!.close() // 关闭弹框

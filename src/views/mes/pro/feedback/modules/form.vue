@@ -273,8 +273,9 @@ async function handleSubmit() {
 
 /** 审批通过 */
 async function handleApprove() {
-  formLoading.value = true
   try {
+    await message.confirm('确认审批通过该报工单？')
+    formLoading.value = true
     const finished = await approveFeedback(formData.value.id!)
     if (finished) {
       message.success('报工单已审批完成')
@@ -284,6 +285,7 @@ async function handleApprove() {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
+  } catch {
   } finally {
     formLoading.value = false
   }
@@ -291,13 +293,15 @@ async function handleApprove() {
 
 /** 审批不通过（驳回） */
 async function handleReject() {
-  formLoading.value = true
   try {
+    await message.confirm('确认驳回该报工单？')
+    formLoading.value = true
     await rejectFeedback(formData.value.id!)
     message.success('报工单已驳回')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
+  } catch {
   } finally {
     formLoading.value = false
   }
