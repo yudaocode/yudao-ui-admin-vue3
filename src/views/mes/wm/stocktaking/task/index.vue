@@ -159,6 +159,7 @@ onMounted(handleRefresh)
         <el-date-picker
           v-model="queryParams.takingDate"
           type="daterange"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           value-format="YYYY-MM-DD HH:mm:ss"
           start-placeholder="开始日期"
           end-placeholder="结束日期"

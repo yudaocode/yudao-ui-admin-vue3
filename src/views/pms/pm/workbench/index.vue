@@ -346,6 +346,7 @@ onBeforeUnmount(() => {
           end-placeholder="结束日期"
           start-placeholder="开始日期"
           type="daterange"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
       </el-form-item>

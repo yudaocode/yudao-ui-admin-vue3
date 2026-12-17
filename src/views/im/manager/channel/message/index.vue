@@ -101,6 +101,7 @@ onMounted(handleRefresh)
           v-model="queryParams.sendTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           start-placeholder="开始"
           end-placeholder="结束"
           class="!w-300px"
