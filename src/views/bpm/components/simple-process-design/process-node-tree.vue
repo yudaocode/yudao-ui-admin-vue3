@@ -94,21 +94,21 @@ function recursiveFindParentNode(
   <ExclusiveNode
     v-if="currentNode && currentNode.type === BpmNodeTypeEnum.CONDITION_BRANCH_NODE"
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find:parent-node="findFromParentNode"
   />
   <!-- 并行节点 -->
   <ParallelNode
     v-if="currentNode && currentNode.type === BpmNodeTypeEnum.PARALLEL_BRANCH_NODE"
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find:parent-node="findFromParentNode"
   />
   <!-- 包容分支节点 -->
   <InclusiveNode
     v-if="currentNode && currentNode.type === BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE"
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find:parent-node="findFromParentNode"
   />
   <!-- 延迟器节点 -->

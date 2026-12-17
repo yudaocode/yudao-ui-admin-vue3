@@ -165,41 +165,41 @@ onMounted(getDetail)
       <el-tab-pane label="基础设置" name="info">
         <InfoForm
           ref="infoRef"
-          v-model:activeName="activeName"
           :is-detail="isDetail"
           :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
         />
       </el-tab-pane>
       <el-tab-pane label="价格库存" name="sku">
         <SkuForm
           ref="skuRef"
-          v-model:activeName="activeName"
           :is-detail="isDetail"
           :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
         />
       </el-tab-pane>
       <el-tab-pane label="物流设置" name="delivery">
         <DeliveryForm
           ref="deliveryRef"
-          v-model:activeName="activeName"
           :is-detail="isDetail"
           :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
         />
       </el-tab-pane>
       <el-tab-pane label="商品详情" name="description">
         <DescriptionForm
           ref="descriptionRef"
-          v-model:activeName="activeName"
           :is-detail="isDetail"
           :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
         />
       </el-tab-pane>
       <el-tab-pane label="其它设置" name="other">
         <OtherForm
           ref="otherRef"
-          v-model:activeName="activeName"
           :is-detail="isDetail"
           :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
         />
       </el-tab-pane>
     </el-tabs>

@@ -194,7 +194,7 @@ defineExpose({
 
         <!-- 第三步：处理并完成 -->
         <div v-if="currentStep === 2" class="mx-auto w-760px">
-          <ProcessStep v-model="formData" ref="processCompleteRef" />
+          <ProcessStep :model-value="formData" ref="processCompleteRef" />
         </div>
       </div>
     </div>
