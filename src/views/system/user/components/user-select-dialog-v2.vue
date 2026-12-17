@@ -15,7 +15,7 @@
 <script lang="ts" setup>
 import type { TableInstance } from 'element-plus'
 
-import type { UserRespVO } from '@/api/system/user'
+import type { UserPageReqVO, UserRespVO } from '@/api/system/user'
 
 import { getUserPage } from '@/api/system/user'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -51,14 +51,14 @@ const loading = ref(false)
 const list = ref<UserSelectRow[]>([])
 const total = ref(0)
 const activityId = ref() // 打开弹窗时透传的业务标识，随 selected 事件回传
-const queryParams = reactive({
+const queryParams = reactive<UserPageReqVO>({
   pageNo: 1,
   pageSize: 10,
-  username: undefined as string | undefined,
-  nickname: undefined as string | undefined,
-  mobile: undefined as string | undefined,
-  status: CommonStatusEnum.ENABLE as number | undefined, // 默认只查启用
-  deptId: undefined as number | undefined // 左侧部门树选中的部门
+  username: undefined,
+  nickname: undefined,
+  mobile: undefined,
+  status: CommonStatusEnum.ENABLE, // 默认只查启用
+  deptId: undefined // 左侧部门树选中的部门
 })
 const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>()
 const tableRef = ref<TableInstance>()
@@ -94,6 +94,7 @@ async function handleQuery() {
 /** 重置：恢复默认条件并清空部门树选中 */
 async function handleReset() {
   queryParams.username = undefined
+  queryParams.nickname = undefined
   queryParams.mobile = undefined
   queryParams.status = CommonStatusEnum.ENABLE
   queryParams.deptId = undefined
@@ -199,6 +200,7 @@ async function open(selectedIds?: number[], disabledIds?: number[], _activityId?
   dialogVisible.value = true
   // 重置查询条件和页码，避免二次打开继承上次过滤上下文
   queryParams.username = undefined
+  queryParams.nickname = undefined
   queryParams.mobile = undefined
   queryParams.status = CommonStatusEnum.ENABLE
   queryParams.deptId = props.deptId

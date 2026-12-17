@@ -3,6 +3,7 @@ import request from '@/config/axios'
 /** 用户分页 Request VO */
 export interface UserPageReqVO extends PageParam {
   username?: string // 用户账号，模糊匹配
+  nickname?: string // 用户昵称，模糊匹配
   mobile?: string // 手机号码，模糊匹配
   status?: number // 展示状态，参见 CommonStatusEnum 枚举
   createTime?: string[] // 创建时间
