@@ -12,7 +12,7 @@ export interface AiModelProviderSaveReqVO {
   id?: number // 编号
   name: string // 名称
   platform: string // 平台，参见 AiPlatformEnum 枚举，对应 ai1_platform 字典
-  apiKey?: string // API 密钥；修改时留空表示不变
+  apiKey: string // API 密钥
   url?: string // 自定义 API 地址
   headers?: Record<string, string> // 请求 Header
   status: number // 状态，参见 CommonStatusEnum 枚举
@@ -25,7 +25,7 @@ export interface AiModelProviderRespVO {
   id: number // 编号
   name: string // 名称
   platform: string // 平台，参见 AiPlatformEnum 枚举，对应 ai1_platform 字典
-  apiKey: string // API 密钥（脱敏）
+  apiKey?: string // API 密钥：只在详情接口、且有更新权限时返回；${ENV} 占位符原样返回
   url?: string // 自定义 API 地址
   headers?: Record<string, string> // 请求 Header
   status: number // 状态，参见 CommonStatusEnum 枚举
