@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
+import request from '@/config/axios'
 
 /** 群 Response VO */
 export interface ImGroupRespVO {
