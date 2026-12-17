@@ -20,8 +20,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}计量单位`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}计量单位`)
 const formLoading = ref(false)
 const defaultData: Partial<MesMdUnitMeasureRespVO> = {
   id: undefined,
@@ -46,14 +45,17 @@ const primaryUnitList = ref<MesMdUnitMeasureRespVO[]>([]) // 主单位选项
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
-  // 加载主单位选项（用于辅单位选择主单位）
-  await getPrimaryUnitList()
-  if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
+    // 加载主单位选项（用于辅单位选择主单位）
+    await getPrimaryUnitList()
+    if (!id) return
     formData.value = await getUnitMeasure(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -79,7 +81,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesMdUnitMeasureSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateUnitMeasure(data)
       message.success(t('common.updateSuccess'))
     } else {
