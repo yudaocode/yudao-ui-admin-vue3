@@ -14,8 +14,6 @@ const list = ref<ProductFavoriteRespVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  name: null,
-  createTime: [],
   userId: NaN
 })
 
