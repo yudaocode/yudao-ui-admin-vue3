@@ -62,8 +62,8 @@ function resetQuery() {
 
 /** 添加 / 修改操作 */
 const formRef = ref<InstanceType<typeof MailAccountForm>>() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 测试连接，不发测试邮件 */
@@ -142,7 +142,7 @@ onMounted(getList)
           v-hasPermi="['oa:mail-account:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -174,7 +174,7 @@ onMounted(getList)
             v-hasPermi="['oa:mail-account:update']"
             type="primary"
             link
-            @click="openForm('update', row.id)"
+            @click="openForm(row.id)"
           >
             修改
           </el-button>

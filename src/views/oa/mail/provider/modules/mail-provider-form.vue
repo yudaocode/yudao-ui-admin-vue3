@@ -14,7 +14,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载状态
-const formType = ref('create') // 表单类型
 const protocols = [
   { key: 'imap' as const, label: 'IMAP 收信配置' },
   { key: 'smtp' as const, label: 'SMTP 发信配置' }
@@ -47,16 +46,19 @@ const hostRules = [
 const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getMailProvider(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -80,7 +82,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createMailProvider(formData.value)
       message.success(t('common.createSuccess'))
     } else {

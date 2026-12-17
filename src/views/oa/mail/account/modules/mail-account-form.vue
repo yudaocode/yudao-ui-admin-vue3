@@ -14,7 +14,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('create')
 const formData = ref<OaMailAccountSaveReqVO>({
   providerId: undefined,
   mail: '',
@@ -36,7 +35,7 @@ const formRef = ref<FormInstance>()
 
 /** 校验新增账号的授权码或密码，修改时允许留空 */
 function validatePassword(_rule: unknown, value: string, callback: (error?: Error) => void) {
-  if (formType.value === 'create' && !value?.trim()) {
+  if (!formData.value.id && !value?.trim()) {
     callback(new Error('请输入授权码或密码'))
     return
   }
@@ -44,17 +43,20 @@ function validatePassword(_rule: unknown, value: string, callback: (error?: Erro
 }
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
-  dialogTitle.value = t('action.' + type)
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
     if (id) {
+      formData.value.id = id
       // 修改时，设置数据；密码不回显
       formData.value = { ...(await getMailAccount(id)), password: '' }
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -77,7 +79,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createMailAccount(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -128,18 +130,18 @@ defineExpose({ open })
       <el-form-item label="邮箱地址" prop="mail">
         <el-input
           v-model="formData.mail"
-          :disabled="formType !== 'create'"
+          :disabled="!!formData.id"
           placeholder="请输入邮箱地址"
           @blur="handleMailBlur"
         />
       </el-form-item>
       <el-form-item label="邮箱服务" prop="providerId">
-        <MailProviderSelect v-model="formData.providerId" :disabled="formType !== 'create'" />
+        <MailProviderSelect v-model="formData.providerId" :disabled="!!formData.id" />
       </el-form-item>
       <el-form-item label="登录名" prop="username">
         <el-input
           v-model="formData.username"
-          :disabled="formType !== 'create'"
+          :disabled="!!formData.id"
           placeholder="请输入登录名"
         />
       </el-form-item>
@@ -149,7 +151,7 @@ defineExpose({ open })
           type="password"
           show-password
           autocomplete="new-password"
-          :placeholder="formType === 'create' ? '请输入授权码或密码' : '留空表示不修改'"
+          :placeholder="formData.id ? '留空表示不修改' : '请输入授权码或密码'"
         />
       </el-form-item>
       <el-form-item label="设为默认">
