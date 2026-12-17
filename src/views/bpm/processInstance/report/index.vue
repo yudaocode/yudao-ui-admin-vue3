@@ -45,26 +45,19 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 const userList = ref<UserSimpleRespVO[]>([])
-let listRequestId = 0 // 列表请求的序号，避免较早的请求较晚返回时，覆盖较新的结果
 
 /** 刷新列表 */
 async function handleRefresh() {
-  const requestId = ++listRequestId
   loading.value = true
   try {
     const data = await getProcessInstanceManagerPage({
       ...queryParams,
       formFieldsParams: JSON.stringify(queryParams.formFieldsParams)
     })
-    if (requestId !== listRequestId) {
-      return
-    }
     list.value = data.list
     total.value = data.total
   } finally {
-    if (requestId === listRequestId) {
-      loading.value = false
-    }
+    loading.value = false
   }
 }
 
