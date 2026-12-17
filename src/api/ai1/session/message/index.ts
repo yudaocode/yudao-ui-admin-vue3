@@ -1,8 +1,8 @@
+import type { AiSessionMessageRoleEnum } from '@/utils/constants'
 import request from '@/config/axios'
 import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import { config } from '@/config/axios/config'
-import type { AiSessionMessageRoleEnum } from '@/utils/constants'
 
 /** 消息片段的工具调用 */
 export interface SessionMessageToolCall {
