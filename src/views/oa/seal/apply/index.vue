@@ -66,8 +66,8 @@ function resetQuery() {
 }
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看详情操作 */
@@ -252,7 +252,7 @@ onMounted(getList)
           v-hasPermi="['oa:seal-apply:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -337,7 +337,7 @@ onMounted(getList)
               v-hasPermi="['oa:seal-apply:update']"
               link
               type="primary"
-              @click="openForm('update', row.id)"
+              @click="openForm(row.id)"
             >
               修改
             </el-button>
