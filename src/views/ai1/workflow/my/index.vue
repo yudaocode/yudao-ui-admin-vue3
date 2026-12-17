@@ -365,6 +365,6 @@ onActivated(handleActivated)
   <WorkflowRunDrawer ref="runDrawerRef" />
   <!-- 运行记录：查看工作流的历史运行 -->
   <WorkflowRunRecordList ref="recordListRef" />
-  <!-- 版本：版本列表、画布快照、恢复为草稿 -->
-  <WorkflowVersionList ref="versionListRef" />
+  <!-- 版本：版本列表、画布快照、恢复为草稿；恢复后刷新列表 -->
+  <WorkflowVersionList ref="versionListRef" @restored="handleRefresh" />
 </template>
