@@ -1,9 +1,8 @@
 <!-- 知识库文档搜索页 -->
 <script lang="ts" setup>
-import { formatFileSize } from '@/utils/file'
 import type { FormInstance } from 'element-plus'
-
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import { formatFileSize } from '@/utils/file'
 
 import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import { DICT_TYPE } from '@/utils/constants'

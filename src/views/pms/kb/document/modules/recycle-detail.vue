@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import { formatFileSize } from '@/utils/file'
 import type {
   PmsKnowledgeRecycleDetailRespVO,
   PmsKnowledgeRecyclePreviewRespVO,
   PmsKnowledgeRecycleRespVO
 } from '@/api/pms/kb/recycle'
+import { formatFileSize } from '@/utils/file'
 
 import { getKnowledgeContentRecyclePreview } from '@/api/pms/kb/recycle'
 import { FilePreview } from '@/components/file-preview'
