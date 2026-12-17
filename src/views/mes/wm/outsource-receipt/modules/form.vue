@@ -64,6 +64,7 @@ const formRules = reactive<FormRules>({
   code: [{ required: true, message: '入库单编号不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '入库单名称不能为空', trigger: 'blur' }],
   workOrderId: [{ required: true, message: '请选择外协工单', trigger: 'change' }],
+  vendorId: [{ required: true, message: '供应商不能为空', trigger: 'change' }],
   receiptDate: [{ required: true, message: '入库日期不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
