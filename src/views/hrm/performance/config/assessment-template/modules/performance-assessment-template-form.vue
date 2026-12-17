@@ -17,7 +17,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<HrmPerformanceAssessmentTemplateSaveReqVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [
@@ -33,12 +32,12 @@ const formRef = ref<FormInstance>()
 const configEditorRef = ref<InstanceType<typeof PerformanceAssessmentConfigEditor>>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       // 获取表单数据
@@ -52,6 +51,9 @@ async function open(type: string, id?: number) {
         upperLimitScore: data.upperLimitScore,
         dimensions: data.dimensions
       }
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -70,7 +72,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createPerformanceAssessmentTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {

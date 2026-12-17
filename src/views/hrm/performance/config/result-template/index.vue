@@ -116,7 +116,7 @@ onMounted(getList)
         <el-button
           type="primary"
           plain
-          @click="formRef?.open('create')"
+          @click="formRef?.open()"
           v-hasPermi="['hrm:performance:result-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -161,7 +161,7 @@ onMounted(getList)
           <el-button
             link
             type="primary"
-            @click="formRef?.open('update', scope.row.id)"
+            @click="formRef?.open(scope.row.id)"
             v-hasPermi="['hrm:performance:result-template:update']"
           >
             编辑
