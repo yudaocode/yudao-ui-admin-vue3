@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
+import type { FormInstance } from 'element-plus'
 
 import { useIcon } from '@/hooks/web/useIcon'
 
@@ -8,7 +9,6 @@ import { Verify } from '@/components/captcha'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
-import type { FormInstance } from 'element-plus'
 import * as authUtil from '@/utils/auth'
 import { useValidator } from '@/hooks/web/useValidator'
 defineOptions({ name: 'ForgetPasswordForm' })

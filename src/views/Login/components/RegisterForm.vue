@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import { ElLoading } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
+import { ElLoading } from 'element-plus'
 import { Verify } from '@/components/captcha'
 import LoginFormTitle from './LoginFormTitle.vue'
-import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'
 import * as authUtil from '@/utils/auth'
 import {

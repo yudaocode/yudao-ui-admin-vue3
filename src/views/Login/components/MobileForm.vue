@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
+import type { FormInstance } from 'element-plus'
 
 import { useIcon } from '@/hooks/web/useIcon'
 
@@ -9,7 +10,6 @@ import { useValidator } from '@/hooks/web/useValidator'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'MobileForm' })
 

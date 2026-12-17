@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 import { getQueryParam, kebabToCamelCase } from '@/utils'
 import { clearSocialCallback, getSocialCallback } from '@/utils/social'
 
 import { ElLoading } from 'element-plus'
-import type { FormInstance } from 'element-plus'
 // 仅本页使用 animate.css 的进场动画，局部引入，不再全局加载
 import 'animate.css'
 

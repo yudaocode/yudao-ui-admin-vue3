@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import type { AuthQrcodeCreateRespVO } from '@/api/login'
 import logoImg from '@/assets/imgs/logo.png'
 import { createQrcode as createQrcodeApi, pollQrcode } from '@/api/login'
 import { AuthQrcodeStatusEnum } from '@/utils/constants'
-import type { AuthQrcodeCreateRespVO } from '@/api/login'
 import { setToken } from '@/utils/auth'
 import { deleteUserCache } from '@/hooks/web/useCache'
 

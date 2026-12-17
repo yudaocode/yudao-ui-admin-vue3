@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { authorize, getAuthorize } from '@/api/login/oauth2'
 import { LoginStateEnum, useLoginState } from './useLogin'
-import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
 defineOptions({ name: 'SSOLogin' })
 
