@@ -14,7 +14,6 @@ const { t } = useI18n()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<OaFilePermissionRespVO>({
   id: undefined,
   nodeId: 0,
@@ -32,10 +31,9 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, nodeId: number, row?: OaFilePermissionRespVO) {
+async function open(nodeId: number, row?: OaFilePermissionRespVO) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type) + '共享'
-  formType.value = type
+  dialogTitle.value = t(row ? 'action.update' : 'action.create') + '共享'
   resetForm(nodeId)
   // 修改时回显已有授权，仅调整权限、继承和到期时间
   if (row) {
@@ -61,7 +59,7 @@ async function submitForm() {
   try {
     await saveFilePermission(formData.value)
     message.success(
-      t(formType.value === 'create' ? 'common.createSuccess' : 'common.updateSuccess')
+      t(formData.value.id ? 'common.updateSuccess' : 'common.createSuccess')
     )
     dialogVisible.value = false
     emit('success')
@@ -104,7 +102,7 @@ defineExpose({ open })
               v-model="formData.subjectType"
               placeholder="请选择共享类型"
               @change="handleSubjectTypeChange"
-              :disabled="formType === 'update'"
+              :disabled="!!formData.id"
             >
               <el-option
                 v-for="item in getIntDictOptions(DICT_TYPE.OA_FILE_SUBJECT_TYPE)"
@@ -120,12 +118,12 @@ defineExpose({ open })
             <UserSelect
               v-if="formData.subjectType === OA_FILE_SUBJECT_TYPE.USER"
               v-model="formData.subjectId"
-              :disabled="formType === 'update'"
+              :disabled="!!formData.id"
             />
             <DeptSelect
               v-else
               v-model="formData.subjectId"
-              :disabled="formType === 'update'"
+              :disabled="!!formData.id"
               class="!w-1/1"
             />
           </el-form-item>

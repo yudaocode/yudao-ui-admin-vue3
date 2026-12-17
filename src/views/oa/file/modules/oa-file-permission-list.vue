@@ -59,8 +59,8 @@ function getSubjectName(row: OaFilePermissionRespVO) {
 }
 
 /** 打开新增、修改表单 */
-function openForm(type: string, row?: OaFilePermissionRespVO) {
-  formRef.value?.open(type, nodeId.value, row)
+function openForm(row?: OaFilePermissionRespVO) {
+  formRef.value?.open(nodeId.value, row)
 }
 
 const emit = defineEmits(['success'])
@@ -93,7 +93,7 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="共享设置" width="850px">
     <!-- 列表操作 -->
-    <el-button type="primary" plain class="mb-16px" :disabled="loading" @click="openForm('create')">
+    <el-button type="primary" plain class="mb-16px" :disabled="loading" @click="openForm()">
       <Icon icon="ep:plus" /> 新增
     </el-button>
     <!-- 共享权限列表 -->
@@ -124,7 +124,7 @@ defineExpose({ open })
       />
       <el-table-column label="操作" align="center" width="150">
         <template #default="{ row }">
-          <el-button :disabled="loading" link type="primary" @click="openForm('update', row)">
+          <el-button :disabled="loading" link type="primary" @click="openForm(row)">
             修改
           </el-button>
           <el-button :disabled="loading" link type="danger" @click="handleDelete(row.id)">
