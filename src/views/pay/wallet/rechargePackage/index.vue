@@ -61,8 +61,8 @@ async function handleReset() {
 }
 
 /** 新增或编辑充值套餐 */
-function handleForm(type: string, id?: number) {
-  return formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
 }
 
 /** 删除充值套餐 */
@@ -127,7 +127,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['pay:wallet-recharge-package:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -164,7 +164,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['pay:wallet-recharge-package:update']"
           >
             编辑

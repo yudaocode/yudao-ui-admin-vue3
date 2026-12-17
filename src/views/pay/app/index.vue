@@ -77,8 +77,8 @@ async function handleReset() {
 }
 
 /** 新增或编辑支付应用 */
-function handleForm(type: string, id?: number) {
-  return formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
 }
 
 /** 删除支付应用 */
@@ -190,7 +190,7 @@ onMounted(handleQuery)
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['pay:app:create']" plain type="primary" @click="handleForm('create')">
+        <el-button v-hasPermi="['pay:app:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -325,7 +325,7 @@ onMounted(handleQuery)
             v-hasPermi="['pay:app:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
