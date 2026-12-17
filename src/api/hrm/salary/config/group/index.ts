@@ -24,6 +24,12 @@ export interface HrmSalaryGroupSaveReqVO {
   employeeIds?: number[] // 适用员工编号列表
 }
 
+/** HRM 薪资组分页 Request VO */
+export interface HrmSalaryGroupPageReqVO extends PageParam {
+  name?: string // 薪资组名称
+  taxRuleId?: number // 计税规则编号
+}
+
 /** 新增薪资组 */
 export const createSalaryGroup = async (data: HrmSalaryGroupSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/group/create', data })
@@ -45,7 +51,7 @@ export const getSalaryGroup = async (id: number) => {
 }
 
 /** 获得薪资组分页 */
-export const getSalaryGroupPage = async (params: PageParam) => {
+export const getSalaryGroupPage = async (params: HrmSalaryGroupPageReqVO) => {
   return await request.get<PageResult<HrmSalaryGroupRespVO>>({
     url: '/hrm/salary/group/page',
     params

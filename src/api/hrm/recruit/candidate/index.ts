@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import request from '@/config/axios'
 
 // 招聘候选人 VO
 export interface HrmRecruitCandidateRespVO {
@@ -99,8 +99,29 @@ export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeRespVO {
   candidateId: number // 候选人编号
 }
 
+/** HRM 招聘候选人分页 Request VO */
+export interface HrmRecruitCandidatePageReqVO extends PageParam {
+  search?: string // 姓名、手机号码或邮箱，模糊匹配
+  postId?: number // 职位编号
+  ownerEmployeeId?: number // 招聘负责人员工编号
+  sex?: number // 性别
+  minAge?: number // 最小年龄
+  maxAge?: number // 最大年龄
+  minWorkTime?: number // 最小工作年限
+  maxWorkTime?: number // 最大工作年限
+  education?: number // 学历
+  graduateSchool?: string // 毕业院校，模糊匹配
+  latestWorkPlace?: string // 最近工作单位，模糊匹配
+  channelId?: number // 渠道编号
+  interviewEmployeeId?: number // 面试官员工编号
+  interviewTime?: string[] // 面试时间
+  creator?: number // 创建人用户编号
+  status?: number // 候选人状态
+  createTime?: string[] // 创建时间
+}
+
 /** 查询招聘候选人分页 */
-export const getRecruitCandidatePage = async (params: PageParam) => {
+export const getRecruitCandidatePage = async (params: HrmRecruitCandidatePageReqVO) => {
   return await request.get<PageResult<HrmRecruitCandidateRespVO>>({
     url: '/hrm/recruit/candidate/page',
     params
@@ -115,7 +136,7 @@ export const getRecruitCandidate = async (id: number) => {
 }
 
 /** 获得招聘候选人状态统计 */
-export const getRecruitCandidateStatusCount = async (params: PageParam) => {
+export const getRecruitCandidateStatusCount = async (params: HrmRecruitCandidatePageReqVO) => {
   return await request.get<HrmRecruitStatusCountRespVO[]>({
     url: '/hrm/recruit/candidate/status-count',
     params

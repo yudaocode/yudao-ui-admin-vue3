@@ -1,7 +1,7 @@
 import type { AxiosRequestConfig } from 'axios'
+import type { SalaryOptionValueVO } from '../config/option'
 
 import request from '@/config/axios'
-import type { SalaryOptionValueVO } from '../config/option'
 
 // 员工薪资信息 VO
 export interface HrmSalaryEmployeeInfoRespVO {
@@ -76,8 +76,21 @@ export interface HrmEmployeeStatusCountRespVO {
   count: number // 数量
 }
 
+/** HRM 员工薪资信息分页 Request VO */
+export interface HrmSalaryEmployeeInfoPageReqVO extends PageParam {
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+  changeType?: number // 调整类型
+  search?: string // 员工姓名或工号
+  deptId?: number // 部门编号
+  postName?: string // 岗位名称
+  status?: number // 员工状态
+  entryStatus?: number // 入职状态
+  statusCategory?: number // 员工状态页签
+}
+
 /** 获得员工薪资信息分页 */
-export const getSalaryEmployeeInfoPage = async (params: PageParam) => {
+export const getSalaryEmployeeInfoPage = async (params: HrmSalaryEmployeeInfoPageReqVO) => {
   return await request.get<PageResult<HrmSalaryEmployeeInfoRespVO>>({
     url: '/hrm/salary/employee-info/page',
     params
@@ -85,7 +98,7 @@ export const getSalaryEmployeeInfoPage = async (params: PageParam) => {
 }
 
 /** 获得员工薪资信息状态数量 */
-export const getSalaryEmployeeInfoStatusCount = async (params: PageParam) => {
+export const getSalaryEmployeeInfoStatusCount = async (params: HrmSalaryEmployeeInfoPageReqVO) => {
   return await request.get<HrmEmployeeStatusCountRespVO[]>({
     url: '/hrm/salary/employee-info/status-count',
     params

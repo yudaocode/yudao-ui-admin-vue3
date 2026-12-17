@@ -191,6 +191,29 @@ export interface HrmPerformanceProcessRecordRespVO {
   fileUrls?: string[] // 附件地址列表
 }
 
+/** HRM 绩效归档分页 Request VO */
+export interface HrmPerformanceArchivePageReqVO extends PageParam {
+  planId?: number // 绩效计划编号
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+}
+
+/** HRM 绩效计划员工分页 Request VO */
+export interface HrmPerformanceAssessmentPageReqVO extends PageParam {
+  planId?: number // 绩效计划编号
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+  search?: string // 员工姓名或工号
+  deptId?: number // 部门编号
+  employeeType?: number // 聘用形式
+  employeeStatus?: number // 员工状态
+  status?: number // 考核状态
+  stageType?: number // 阶段状态
+  appealStatus?: number // 申诉状态
+  resultLevel?: string // 结果等级
+  resultLevelEmpty?: boolean // 结果等级是否为空
+}
+
 /** 添加员工绩效考核 */
 export const addPerformancePlanEmployees = async (data: {
   planId?: number
@@ -208,7 +231,7 @@ export const removePerformancePlanEmployees = async (data: {
 }
 
 /** 获得员工绩效考核分页 */
-export const getPerformanceAssessmentPage = async (params: PageParam) => {
+export const getPerformanceAssessmentPage = async (params: HrmPerformanceAssessmentPageReqVO) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/page',
     params
@@ -239,7 +262,9 @@ export const getPerformanceAssessmentProcessRecordList = async (id: number) => {
 }
 
 /** 获得绩效归档分页 */
-export const getPerformanceAssessmentArchivePage = async (params: PageParam) => {
+export const getPerformanceAssessmentArchivePage = async (
+  params: HrmPerformanceArchivePageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/performance/assessment/archive-page',
     params

@@ -31,8 +31,14 @@ export interface HrmRecruitChannelDeleteReqVO {
   transferChannelId: number // 承接招聘渠道编号
 }
 
+/** HRM 招聘渠道分页 Request VO */
+export interface HrmRecruitChannelPageReqVO extends PageParam {
+  name?: string // 渠道名称，模糊匹配
+  status?: number // 状态
+}
+
 /** 查询招聘渠道分页 */
-export const getRecruitChannelPage = async (params: PageParam) => {
+export const getRecruitChannelPage = async (params: HrmRecruitChannelPageReqVO) => {
   return await request.get<PageResult<HrmRecruitChannelRespVO>>({
     url: '/hrm/recruit/channel/page',
     params

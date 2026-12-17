@@ -83,8 +83,14 @@ export interface HrmAttendanceGroupSaveReqVO {
   deductRule?: HrmAttendanceDeductRule // 扣款规则
 }
 
+/** HRM 考勤组分页 Request VO */
+export interface HrmAttendanceGroupPageReqVO extends PageParam {
+  name?: string // 考勤组名称
+  defaultStatus?: boolean // 是否默认考勤组
+}
+
 /** 获得考勤组分页 */
-export const getAttendanceGroupPage = async (params: PageParam) => {
+export const getAttendanceGroupPage = async (params: HrmAttendanceGroupPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceGroupRespVO>>({
     url: '/hrm/attendance/group/page',
     params

@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { SalaryOptionValueVO, HrmSalaryOptionRespVO } from '../config/option'
+import request from '@/config/axios'
 
 // 月度工资表 VO
 export interface HrmSalaryMonthRecordRespVO {
@@ -54,6 +54,23 @@ export interface HrmSalaryPayrollReadinessRespVO {
   noSalaryGroupEmployees?: SalaryPayrollReadinessEmployeeVO[] // 未分配薪资组员工
 }
 
+/** HRM 员工工资列表 Request VO */
+export interface HrmSalaryMonthEmployeeRecordListReqVO {
+  monthRecordId?: number // 工资表编号
+  employeeId?: number // 员工编号
+  employeeName?: string // 员工姓名
+  jobNumber?: string // 工号
+  deptId?: number // 部门编号
+  employeeChangeType?: number // 员工异动类型
+}
+
+/** HRM 月度工资表分页 Request VO */
+export interface HrmSalaryMonthRecordPageReqVO extends PageParam {
+  year?: number // 年份
+  month?: number // 月份
+  status?: number // 核算状态
+}
+
 /** 创建下月工资表 */
 export const createNextSalaryMonthRecord = async () => {
   return await request.post<number>({ url: '/hrm/salary/month-record/create-next' })
@@ -75,7 +92,7 @@ export const deleteSalaryMonthRecord = async (id: number) => {
 }
 
 /** 获得月度工资表分页 */
-export const getSalaryMonthRecordPage = async (params: PageParam) => {
+export const getSalaryMonthRecordPage = async (params: HrmSalaryMonthRecordPageReqVO) => {
   return await request.get<PageResult<HrmSalaryMonthRecordRespVO>>({
     url: '/hrm/salary/month-record/page',
     params
@@ -127,7 +144,9 @@ export const getSalaryAdditionalDeductionImportTemplate = async (monthRecordId?:
 }
 
 /** 获得月度工资薪资项汇总 */
-export const getSalaryMonthOptionSummary = async (params: PageParam) => {
+export const getSalaryMonthOptionSummary = async (
+  params: HrmSalaryMonthEmployeeRecordListReqVO
+) => {
   return await request.get<SalaryOptionValueVO[]>({
     url: '/hrm/salary/month-record/option-summary',
     params

@@ -1,10 +1,10 @@
-import request from '@/config/axios'
 import type {
   HrmPerformanceAssessmentRespVO,
   HrmPerformanceProcessRecordRespVO,
   PerformanceReviewRejectReqVO,
   PerformanceScorePreviewVO
 } from '@/api/hrm/performance/assessment'
+import request from '@/config/axios'
 
 // 员工端绩效考核摘要 VO
 export interface HrmPortalPerformanceAssessmentRespVO {
@@ -114,8 +114,22 @@ export interface PerformanceQuotaReqVO {
   quotas: PerformanceAssessmentQuotaSaveVO[] // 指标列表
 }
 
+/** HRM 员工端绩效任务分页 Request VO */
+export interface HrmPortalPerformanceTaskPageReqVO extends PageParam {
+  search?: string // 绩效计划名称、员工姓名或工号
+  stageStatus?: number // 阶段处理状态
+}
+
+/** HRM 员工端我的绩效分页 Request VO */
+export interface HrmPortalPerformanceAssessmentPageReqVO extends PageParam {
+  search?: string // 绩效计划名称
+  archived?: boolean // 是否已归档
+}
+
 /** 获得我的绩效分页 */
-export const getPerformanceAssessmentPage = async (params: PageParam) => {
+export const getPerformanceAssessmentPage = async (
+  params: HrmPortalPerformanceAssessmentPageReqVO
+) => {
   return await request.get<PageResult<HrmPortalPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/page',
     params
@@ -147,7 +161,9 @@ export const getPerformanceAssessmentProcessRecordList = async (id: number, stag
 }
 
 /** 获得我的绩效指标填写任务分页 */
-export const getPerformanceAssessmentFillQuotaTaskPage = async (params: PageParam) => {
+export const getPerformanceAssessmentFillQuotaTaskPage = async (
+  params: HrmPortalPerformanceTaskPageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/fill-quota-task-page',
     params
@@ -155,7 +171,9 @@ export const getPerformanceAssessmentFillQuotaTaskPage = async (params: PagePara
 }
 
 /** 获得我的绩效目标确认任务分页 */
-export const getPerformanceAssessmentTargetConfirmationTaskPage = async (params: PageParam) => {
+export const getPerformanceAssessmentTargetConfirmationTaskPage = async (
+  params: HrmPortalPerformanceTaskPageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/target-confirmation-task-page',
     params
@@ -163,7 +181,9 @@ export const getPerformanceAssessmentTargetConfirmationTaskPage = async (params:
 }
 
 /** 获得我的绩效评分任务分页 */
-export const getPerformanceAssessmentReviewTaskPage = async (params: PageParam) => {
+export const getPerformanceAssessmentReviewTaskPage = async (
+  params: HrmPortalPerformanceTaskPageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/review-task-page',
     params
@@ -171,7 +191,9 @@ export const getPerformanceAssessmentReviewTaskPage = async (params: PageParam) 
 }
 
 /** 获得我的绩效结果审核任务分页 */
-export const getPerformanceAssessmentResultAuditTaskPage = async (params: PageParam) => {
+export const getPerformanceAssessmentResultAuditTaskPage = async (
+  params: HrmPortalPerformanceTaskPageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/result-audit-task-page',
     params
@@ -179,7 +201,9 @@ export const getPerformanceAssessmentResultAuditTaskPage = async (params: PagePa
 }
 
 /** 获得我的绩效结果确认任务分页 */
-export const getPerformanceAssessmentResultConfirmationTaskPage = async (params: PageParam) => {
+export const getPerformanceAssessmentResultConfirmationTaskPage = async (
+  params: HrmPortalPerformanceTaskPageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/result-confirmation-task-page',
     params
@@ -187,7 +211,9 @@ export const getPerformanceAssessmentResultConfirmationTaskPage = async (params:
 }
 
 /** 获得我的绩效申诉处理任务分页 */
-export const getPerformanceAssessmentAppealTaskPage = async (params: PageParam) => {
+export const getPerformanceAssessmentAppealTaskPage = async (
+  params: HrmPortalPerformanceTaskPageReqVO
+) => {
   return await request.get<PageResult<HrmPerformanceAssessmentRespVO>>({
     url: '/hrm/portal/performance/assessment/appeal-task-page',
     params

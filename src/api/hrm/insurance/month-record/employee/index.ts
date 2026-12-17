@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import request from '@/config/axios'
 
 // 员工月度社保项目 VO
 export interface HrmInsuranceMonthEmployeeProjectRespVO {
@@ -76,8 +76,20 @@ export interface InsuranceMonthEmployeeCreateListReqVO {
   employeeIds: number[] // 员工编号数组
 }
 
+/** HRM 员工月度社保分页 Request VO */
+export interface HrmInsuranceMonthEmployeeRecordPageReqVO extends PageParam {
+  monthRecordId?: number // 月度社保表编号
+  employeeId?: number // 员工编号
+  employeeName?: string // 员工姓名
+  schemeId?: number // 社保方案编号
+  areaId?: number // 参保地区编号
+  status?: number // 参保状态
+}
+
 /** 查询员工月度社保分页 */
-export const getInsuranceMonthEmployeeRecordPage = async (params: PageParam) => {
+export const getInsuranceMonthEmployeeRecordPage = async (
+  params: HrmInsuranceMonthEmployeeRecordPageReqVO
+) => {
   return await request.get<PageResult<HrmInsuranceMonthEmployeeRecordRespVO>>({
     url: '/hrm/insurance/month-employee-record/page',
     params

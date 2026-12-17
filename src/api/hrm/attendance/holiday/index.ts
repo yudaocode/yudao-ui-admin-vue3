@@ -15,8 +15,14 @@ export interface HrmAttendanceHolidaySaveReqVO {
   type: number // 日期类型
 }
 
+/** HRM 考勤节假日分页 Request VO */
+export interface HrmAttendanceHolidayPageReqVO extends PageParam {
+  date?: string[] // 日期范围
+  type?: number // 节假日类型
+}
+
 /** 获得考勤节假日分页 */
-export const getAttendanceHolidayPage = async (params: PageParam) => {
+export const getAttendanceHolidayPage = async (params: HrmAttendanceHolidayPageReqVO) => {
   return await request.get<PageResult<HrmAttendanceHolidayRespVO>>({
     url: '/hrm/attendance/holiday/page',
     params

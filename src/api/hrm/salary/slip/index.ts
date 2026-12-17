@@ -38,8 +38,19 @@ export interface SalarySlipRemarkReqVO {
   remark?: string // 备注
 }
 
+/** HRM 工资条分页 Request VO */
+export interface HrmSalarySlipPageReqVO extends PageParam {
+  sendRecordId?: number // 工资条记录编号
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+  search?: string // 搜索关键字
+  deptId?: number // 部门编号
+  readStatus?: number // 已读状态
+  remark?: string // 备注
+}
+
 /** 获得工资条分页 */
-export const getSalarySlipPage = async (params: PageParam) => {
+export const getSalarySlipPage = async (params: HrmSalarySlipPageReqVO) => {
   return await request.get<PageResult<HrmSalarySlipRespVO>>({
     url: '/hrm/salary/slip/page',
     params

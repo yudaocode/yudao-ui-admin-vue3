@@ -1,10 +1,10 @@
-import request from '@/config/axios'
 import type { AssessmentConfigVO } from '@/api/hrm/performance/config/assessment-template'
 import type { HrmPerformanceResultTemplateLevel } from '@/api/hrm/performance/config/result-template'
 import type {
   PerformanceLevelCountVO,
   PerformanceStageCountVO
 } from '@/api/hrm/performance/assessment'
+import request from '@/config/axios'
 
 // 绩效计划处理节点 VO
 export interface PerformanceHandlerStageVO {
@@ -110,6 +110,13 @@ export interface HrmPerformancePlanSaveReqVO {
   paidForMonth?: string // 计薪月份
 }
 
+/** HRM 绩效计划分页 Request VO */
+export interface HrmPerformancePlanPageReqVO extends PageParam {
+  name?: string // 绩效计划名称
+  status?: number // 绩效计划状态
+  stageType?: number // 阶段状态
+}
+
 /** 创建绩效计划 */
 export const createPerformancePlan = async (data: HrmPerformancePlanSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/performance/plan/create', data })
@@ -131,7 +138,7 @@ export const getPerformancePlan = async (id: number) => {
 }
 
 /** 获得绩效计划分页 */
-export const getPerformancePlanPage = async (params: PageParam) => {
+export const getPerformancePlanPage = async (params: HrmPerformancePlanPageReqVO) => {
   return await request.get<PageResult<HrmPerformancePlanRespVO>>({
     url: '/hrm/performance/plan/page',
     params
@@ -164,7 +171,7 @@ export const terminatePerformancePlan = async (id: number) => {
 }
 
 /** 获得绩效计划状态统计 */
-export const getPerformancePlanStatusCount = async (params: PageParam) => {
+export const getPerformancePlanStatusCount = async (params: HrmPerformancePlanPageReqVO) => {
   return await request.get<Record<number, number>>({
     url: '/hrm/performance/plan/status-count',
     params
