@@ -13,8 +13,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update' | ''>('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}公众号标签`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}公众号标签`)
 const formLoading = ref(false)
 const formData = ref<Partial<MpTagCreateReqVO & MpTagUpdateReqVO>>({
   accountId: -1,
@@ -28,13 +27,16 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id: number | undefined, accountId: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   formData.value.accountId = accountId
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getTag(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -50,7 +52,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createTag(data as MpTagCreateReqVO)
       message.success(t('common.createSuccess'))
     } else {
