@@ -1,8 +1,8 @@
 import type { AxiosRequestConfig } from 'axios'
-
-import request from '@/config/axios'
 import type { PmsWorkItemLabelRespVO } from './label'
 import type { PmsWorkItemStatusRespVO } from './status'
+
+import request from '@/config/axios'
 
 /** 工作项分页 Request VO */
 export interface PmsWorkItemPageReqVO extends PageParam {

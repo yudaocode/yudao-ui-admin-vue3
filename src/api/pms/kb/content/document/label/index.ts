@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { PmsKnowledgeDocumentRespVO } from '..'
+import request from '@/config/axios'
 
 /** 知识库文档标签 Response VO */
 export interface PmsKnowledgeDocumentLabelRespVO {

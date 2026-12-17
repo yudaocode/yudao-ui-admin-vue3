@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { PmsKnowledgeInteractionItemRespVO } from '../types'
+import request from '@/config/axios'
 
 /** 知识收藏（关注）分页 Request VO */
 export interface PmsKnowledgeFavoritePageReqVO extends PageParam {

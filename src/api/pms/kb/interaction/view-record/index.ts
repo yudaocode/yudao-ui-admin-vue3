@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { PmsKnowledgeInteractionItemRespVO } from '../types'
+import request from '@/config/axios'
 
 /** 知识最近浏览 Response VO */
 export interface PmsKnowledgeRecentListRespVO {
