@@ -34,8 +34,8 @@ async function handleRefresh() {
 }
 
 /** 新增或编辑商机状态组 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除商机状态组 */
@@ -71,7 +71,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['crm:business-status:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -105,7 +105,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['crm:business-status:update']"
           >
             编辑

@@ -66,7 +66,7 @@ function handleReset() {
 
 /** 新增商机 */
 function handleForm() {
-  formRef.value?.open('create')
+  formRef.value?.open()
 }
 
 /** 查看商机详情 */

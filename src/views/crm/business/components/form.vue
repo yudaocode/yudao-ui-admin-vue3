@@ -30,8 +30,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}商机`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商机`)
 const formLoading = ref(false)
 /** 默认表单数据；products 每次新建数组，避免子表 push 污染默认值 */
 function buildDefaultData(): BusinessFormData {
@@ -92,15 +91,18 @@ watch(
  * @param customerId 新增时预填且锁定的客户编号
  * @param contactId 新增时关联的联系人编号
  */
-async function open(type: string, id?: number, customerId?: number, contactId?: number) {
+async function open(id?: number, customerId?: number, contactId?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getBusiness(id)
       formData.value = { ...data, products: data.products ?? [] } // 详情接口的 products 为可选字段
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -117,7 +119,7 @@ async function open(type: string, id?: number, customerId?: number, contactId?: 
   statusTypeList.value = await getSimpleBusinessStatusTypeList()
   userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为当前用户
-  if (formType.value === 'create') {
+  if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
   }
 }
@@ -133,7 +135,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as CrmBusinessSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createBusiness(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -177,7 +179,7 @@ defineExpose({ open })
           <el-form-item label="负责人" prop="ownerUserId">
             <el-select
               v-model="formData.ownerUserId"
-              :disabled="formType !== 'create'"
+              :disabled="!!formData.id"
               class="w-1/1"
             >
               <el-option
@@ -215,7 +217,7 @@ defineExpose({ open })
               placeholder="请选择商机状态组"
               clearable
               class="w-1/1"
-              :disabled="formType !== 'create'"
+              :disabled="!!formData.id"
             >
               <el-option
                 v-for="item in statusTypeList"

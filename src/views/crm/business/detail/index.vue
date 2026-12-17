@@ -61,7 +61,7 @@ async function getOperateLog(id: number) {
 
 /** 编辑商机 */
 function handleEdit() {
-  formRef.value?.open('update', detailData.value.id)
+  formRef.value?.open(detailData.value.id)
 }
 
 /** 变更商机状态 */

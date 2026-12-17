@@ -27,8 +27,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}商机状态组`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商机状态组`)
 const formLoading = ref(false)
 const formData = ref<BusinessStatusFormData>({
   id: undefined,
@@ -45,11 +44,11 @@ const treeRef = ref<TreeInstance>()
 const checkStrictly = ref(true) // 是否严格模式，即父子不关联
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getBusinessStatus(id)
@@ -57,6 +56,9 @@ async function open(type: string, id?: number) {
       if (formData.value.statuses.length == 0) {
         handleStatusAdd()
       }
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -78,7 +80,7 @@ async function submitForm() {
     // 提交请求
     const data = formData.value as CrmBusinessStatusSaveReqVO
     data.deptIds = treeRef.value!.getCheckedKeys(false) as number[]
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createBusinessStatus(data)
       message.success(t('common.createSuccess'))
     } else {

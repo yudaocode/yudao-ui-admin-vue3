@@ -75,8 +75,8 @@ function handleCustomerDetail(id: number) {
 }
 
 /** 新增或编辑商机 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除商机 */
@@ -143,7 +143,7 @@ onMounted(handleRefresh)
         <el-button
           v-hasPermi="['crm:business:create']"
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -254,7 +254,7 @@ onMounted(handleRefresh)
             v-hasPermi="['crm:business:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

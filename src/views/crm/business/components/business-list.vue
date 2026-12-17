@@ -72,7 +72,7 @@ function handleQuery() {
 
 /** 新增商机，预填当前客户和联系人 */
 function handleForm() {
-  formRef.value?.open('create', undefined, props.customerId, props.contactId)
+  formRef.value?.open(undefined, props.customerId, props.contactId)
 }
 
 /** 查看商机详情 */
