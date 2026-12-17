@@ -38,7 +38,6 @@ const dialogVisible = ref(false)
 const queryParams = ref({
   pageNo: 1,
   pageSize: 10,
-  name: null,
   status: undefined
 })
 const getRedeemedQuantity = computed(() => (row: any) => (row.totalStock || 0) - (row.stock || 0))
@@ -91,7 +90,6 @@ function handleReset() {
   queryParams.value = {
     pageNo: 1,
     pageSize: 10,
-    name: null,
     status: undefined
   }
   handleRefresh()
