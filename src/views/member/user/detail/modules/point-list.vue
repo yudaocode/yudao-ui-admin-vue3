@@ -13,12 +13,12 @@ const { userId } = defineProps<{ userId: number }>()
 const loading = ref(true)
 const total = ref(0)
 const list = ref<MemberPointRecordRespVO[]>([])
-const queryParams = reactive<MemberPointRecordPageReqVO & { createDate?: string[] }>({
+const queryParams = reactive<MemberPointRecordPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   bizType: undefined,
   title: undefined,
-  createDate: [],
+  createTime: [],
   userId: NaN
 })
 const queryFormRef = ref<FormInstance>()
@@ -88,9 +88,9 @@ onMounted(() => {
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="获得时间" prop="createDate">
+      <el-form-item label="获得时间" prop="createTime">
         <el-date-picker
-          v-model="queryParams.createDate"
+          v-model="queryParams.createTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
           start-placeholder="开始日期"

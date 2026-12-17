@@ -6,6 +6,7 @@ export interface MemberPointRecordPageReqVO extends PageParam {
   userId?: number // 用户编号
   bizType?: number // 业务类型，参见 MemberPointBizTypeEnum 枚举
   title?: string // 积分标题
+  createTime?: string[] // 创建时间
 }
 
 /** 用户积分记录 Response VO */
