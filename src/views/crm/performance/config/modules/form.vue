@@ -46,8 +46,7 @@ const monthFields = [
 ] as const
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}业绩目标`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}业绩目标`)
 const formLoading = ref(false)
 const formData = ref<any>(buildDefaultData()) // 表单数据；年份选择器的值是 YYYY 文本，提交前转成数字
 const formRules = reactive<FormRules>({
@@ -89,19 +88,22 @@ function buildDefaultData() {
 }
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
-  await loadOptions()
-  if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
+    await loadOptions()
+    if (!id) return
     const data = await getPerformanceConfig(id)
     formData.value = {
       ...data,
       year: String(data.year)
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -120,7 +122,7 @@ async function submitForm() {
       ...formData.value,
       year: Number(formData.value.year)
     } as CrmPerformanceConfigSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createPerformanceConfig(data)
       message.success(t('common.createSuccess'))
     } else {

@@ -98,8 +98,8 @@ function handleReset() {
 }
 
 /** 新增或编辑业绩目标 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除业绩目标 */
@@ -233,7 +233,7 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['crm:performance-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />
@@ -282,7 +282,7 @@ onMounted(async () => {
           <el-button
             link
             type="primary"
-            @click="handleForm('update', row.id)"
+            @click="handleForm(row.id)"
             v-hasPermi="['crm:performance-config:update']"
           >
             编辑
