@@ -28,6 +28,7 @@ const formData = ref<
 })
 const formRules = reactive({
   templateCode: [{ required: true, message: '模版编号不能为空', trigger: 'blur' }],
+  toMails: [{ required: true, message: '收件邮箱不能为空', trigger: 'change' }],
   templateParams: {}
 })
 const formRef = ref<FormInstance>()

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance, TreeInstance } from 'element-plus'
+import type { FormInstance, FormRules, TreeInstance } from 'element-plus'
 
 import type { PermissionAssignRoleDataScopeReqVO } from '@/api/system/permission'
 import type { RoleRespVO } from '@/api/system/role'
@@ -24,6 +24,9 @@ const formData = reactive({
   code: '',
   dataScope: undefined as number | undefined,
   dataScopeDeptIds: []
+})
+const formRules = reactive<FormRules>({
+  dataScope: [{ required: true, message: '数据范围不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const deptOptions = ref<any[]>([])
@@ -51,6 +54,10 @@ async function open(row: RoleRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
   // 非自定义范围时清空部门；自定义范围取部门树勾选，树未挂载时不提交
   let dataScopeDeptIds: number[] = []
   if (formData.dataScope === SystemDataScopeEnum.DEPT_CUSTOM) {
@@ -114,14 +121,20 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="数据权限" width="800">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
       <el-form-item label="角色名称">
         <el-tag>{{ formData.name }}</el-tag>
       </el-form-item>
       <el-form-item label="角色标识">
         <el-tag>{{ formData.code }}</el-tag>
       </el-form-item>
-      <el-form-item label="权限范围">
+      <el-form-item label="权限范围" prop="dataScope">
         <el-select v-model="formData.dataScope">
           <el-option
             v-for="item in getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE)"
