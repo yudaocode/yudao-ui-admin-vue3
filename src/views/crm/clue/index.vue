@@ -59,8 +59,8 @@ function handleReset() {
 }
 
 /** 新增或编辑线索 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看线索详情 */
@@ -154,7 +154,7 @@ onMounted(handleRefresh)
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" @click="handleForm('create')" v-hasPermi="['crm:clue:create']">
+        <el-button type="primary" @click="handleForm()" v-hasPermi="['crm:clue:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button
@@ -242,7 +242,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['crm:clue:update']"
           >
             编辑

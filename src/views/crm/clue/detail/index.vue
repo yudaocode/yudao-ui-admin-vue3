@@ -53,7 +53,7 @@ async function getOperateLog() {
 
 /** 编辑线索 */
 function handleEdit() {
-  formRef.value?.open('update', clueId.value)
+  formRef.value?.open(clueId.value)
 }
 
 /** 转移线索 */
