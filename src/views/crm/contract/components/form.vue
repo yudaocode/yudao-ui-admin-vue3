@@ -55,7 +55,8 @@ const formRules = reactive<FormRules>({
   name: [{ required: true, message: '合同名称不能为空', trigger: 'blur' }],
   customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
   orderDate: [{ required: true, message: '下单日期不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }]
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }],
+  discountPercent: [{ required: true, message: '整单折扣不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 const userOptions = ref<UserSimpleRespVO[]>([])
