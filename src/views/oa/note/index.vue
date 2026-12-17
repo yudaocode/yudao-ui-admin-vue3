@@ -104,8 +104,8 @@ function resetQuery() {
 }
 
 /** 打开笔记表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id, queryParams.categoryId)
+function openForm(id?: number) {
+  formRef.value?.open(id, queryParams.categoryId)
 }
 
 /** 查看笔记详情 */
@@ -280,7 +280,7 @@ onMounted(() => {
               type="primary"
               plain
               v-hasPermi="['oa:note:create']"
-              @click="openForm('create')"
+              @click="openForm()"
             >
               <Icon icon="ep:plus" /> 新增
             </el-button>
@@ -357,7 +357,7 @@ onMounted(() => {
                   type="primary"
                   link
                   v-hasPermi="['oa:note:update']"
-                  @click="openForm('update', scope.row.id)"
+                  @click="openForm(scope.row.id)"
                 >
                   修改
                 </el-button>

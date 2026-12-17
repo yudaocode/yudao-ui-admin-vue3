@@ -11,7 +11,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<OaNoteCategoryRespVO>({
   id: undefined,
   name: '',
@@ -25,10 +24,9 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置目录数据
   if (id !== undefined) {
@@ -54,7 +52,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createNoteCategory(formData.value)
       message.success(t('common.createSuccess'))
     } else {

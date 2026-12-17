@@ -14,7 +14,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('create') // 表单的类型：create - 新增；update - 修改
 const formData = ref<OaNoteRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '笔记类型不能为空', trigger: 'change' }],
@@ -37,20 +36,23 @@ async function validateContent() {
 }
 
 /** 打开弹窗 */
-async function open(type: string, id?: number, categoryId?: number) {
+async function open(id?: number, categoryId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新增笔记' : '修改笔记'
-  formType.value = type
+  dialogTitle.value = id ? '修改笔记' : '新增笔记'
   resetForm()
-  if (type === 'create') {
+  if (!id) {
     formData.value.categoryId = categoryId
   }
   formLoading.value = true
   try {
     // 修改时，加载笔记详情
     if (id) {
+      formData.value.id = id
       formData.value = await getNote(id)
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -67,7 +69,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createNote(formData.value)
       message.success(t('common.createSuccess'))
     } else {
