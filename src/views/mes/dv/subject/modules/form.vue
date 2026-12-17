@@ -16,8 +16,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}点检保养项目`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}点检保养项目`)
 const formLoading = ref(false)
 const defaultData: Partial<MesDvSubjectRespVO> = {
   id: undefined,
@@ -46,13 +45,16 @@ async function generateCode() {
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getSubject(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -67,7 +69,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesDvSubjectSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateSubject(data)
       message.success(t('common.updateSuccess'))
     } else {

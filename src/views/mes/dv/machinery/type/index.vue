@@ -54,8 +54,8 @@ function handleReset() {
 }
 
 /** 新增或编辑设备类型 */
-function handleForm(type: string, id?: number, parentId?: number) {
-  formRef.value?.open(type, id, parentId)
+function handleForm(id?: number, parentId?: number) {
+  formRef.value?.open(id, parentId)
 }
 
 /** 删除设备类型 */
@@ -119,7 +119,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['mes:dv-machinery-type:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -162,7 +162,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('create', undefined, scope.row.id)"
+            @click="handleForm(undefined, scope.row.id)"
             v-hasPermi="['mes:dv-machinery-type:create']"
           >
             新增子类型
@@ -170,7 +170,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:dv-machinery-type:update']"
           >
             编辑
