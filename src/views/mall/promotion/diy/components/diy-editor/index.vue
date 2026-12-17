@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util'
+import type { PropType } from 'vue'
 import draggable from 'vuedraggable'
 import ComponentLibrary from './components/component-library.vue'
 import { cloneDeep, isEmpty, isString } from '@/utils'
@@ -10,9 +12,7 @@ import {
   NavigationBarProperty
 } from './components/mobile/navigation-bar/config'
 import { component as TAB_BAR_COMPONENT } from './components/mobile/tab-bar/config'
-import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util'
 import { componentConfigs, components } from './components/mobile'
-import type { PropType } from 'vue'
 import ComponentContainer from './components/component-container.vue'
 import { IFrame } from '@/components/iframe'
 

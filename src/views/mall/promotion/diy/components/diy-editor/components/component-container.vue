@@ -7,8 +7,8 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import type { PropType } from 'vue'
+import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import VerticalButtonGroup from '@/views/mall/promotion/diy/components/vertical-button-group/index.vue'
 
 /**

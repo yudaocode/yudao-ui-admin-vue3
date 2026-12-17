@@ -1,6 +1,7 @@
 <!-- 秒杀时段新增和编辑表单 -->
 <script setup lang="ts">
 import type { SeckillConfigSaveReqVO } from '@/api/mall/promotion/seckill/seckill-config'
+import type { FormInstance } from 'element-plus'
 
 import {
   createSeckillConfig,
@@ -9,7 +10,6 @@ import {
 } from '@/api/mall/promotion/seckill/seckill-config'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'SeckillConfigForm' })
 const emit = defineEmits<{ success: [] }>()

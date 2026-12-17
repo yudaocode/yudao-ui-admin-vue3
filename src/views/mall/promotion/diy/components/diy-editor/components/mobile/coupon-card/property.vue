@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { CouponCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { formatFenToYuan, percentToDiscount } from '@/utils'
 import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'

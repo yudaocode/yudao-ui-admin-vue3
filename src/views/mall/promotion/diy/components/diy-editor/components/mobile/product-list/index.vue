@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ProductListProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
+import type { ScrollbarInstance } from 'element-plus'
+import { ProductListProperty } from './config'
 import { getSpuList } from '@/api/mall/product/spu'
 import { formatFenToYuan } from '@/utils'
-import type { ScrollbarInstance } from 'element-plus'
 
 /** 商品栏 */
 defineOptions({ name: 'ProductList' })

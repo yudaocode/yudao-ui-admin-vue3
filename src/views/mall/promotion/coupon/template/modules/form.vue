@@ -1,6 +1,7 @@
 <!-- 优惠券模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { CouponTemplateSaveReqVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { FormInstance } from 'element-plus'
 
 import {
   createCouponTemplate,
@@ -17,7 +18,6 @@ import {
 import { getIntDictOptions } from '@/utils/dict'
 import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { SpuShowcase } from '@/views/mall/product/spu/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'CouponTemplateForm' })
 const emit = defineEmits<{ success: [] }>()

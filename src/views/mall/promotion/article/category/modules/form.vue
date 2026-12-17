@@ -1,6 +1,7 @@
 <!-- 文章分类新增和编辑表单 -->
 <script lang="ts" setup>
 import type { ArticleCategorySaveReqVO } from '@/api/mall/promotion/article-category'
+import type { FormInstance } from 'element-plus'
 
 import {
   createArticleCategory,
@@ -9,7 +10,6 @@ import {
 } from '@/api/mall/promotion/article-category'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'PromotionArticleCategoryForm' })
 const emit = defineEmits<{ success: [] }>()

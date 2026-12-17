@@ -1,8 +1,8 @@
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { PropType } from 'vue'
 import { CouponTemplateValidityTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatFenToYuan, percentToDiscount } from '@/utils'
 import { formatDate } from '@/utils/date'
-import type { PropType } from 'vue'
 
 // 优惠值
 export const CouponDiscount = defineComponent({

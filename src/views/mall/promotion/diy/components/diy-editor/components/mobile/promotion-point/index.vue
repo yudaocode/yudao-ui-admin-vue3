@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { PromotionPointProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import { getSpuList } from '@/api/mall/product/spu'
 import type { PointActivityRespVO } from '@/api/mall/promotion/point'
+import { PromotionPointProperty } from './config'
+import { getSpuList } from '@/api/mall/product/spu'
 import { getPointActivityListByIds } from '@/api/mall/promotion/point'
 import { formatFenToYuan } from '@/utils'
 

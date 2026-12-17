@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { ArticleRespVO } from '@/api/mall/promotion/article'
 import { PromotionArticleProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import type { ArticleRespVO } from '@/api/mall/promotion/article'
 import { getArticlePage } from '@/api/mall/promotion/article'
 import ComponentContainerProperty from '../../component-container-property.vue'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { PromotionArticleProperty } from './config'
 import type { ArticleRespVO } from '@/api/mall/promotion/article'
+import { PromotionArticleProperty } from './config'
 import { getArticle } from '@/api/mall/promotion/article'
 
 /** 营销文章 */

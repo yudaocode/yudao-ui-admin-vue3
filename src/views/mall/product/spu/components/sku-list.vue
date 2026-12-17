@@ -4,14 +4,13 @@ import type { PropType, Ref } from 'vue'
 
 import type { ProductSkuRespVO, ProductSkuSavePropertyReqVO } from '@/api/mall/product/spu'
 import type { RuleConfig } from '@/views/mall/product/spu/components/index'
+import type { PropertyAndValues, SkuListSpu, SkuRow } from './index'
 
 import { ElTable } from 'element-plus'
 
 import { createImageViewer } from '@/components/image-viewer'
 import { ImageUpload } from '@/components/upload'
 import { assignExistingKeys, formatFenToYuan, getNestedValue, isEmpty } from '@/utils'
-
-import type { PropertyAndValues, SkuListSpu, SkuRow } from './index'
 
 defineOptions({ name: 'SkuList' })
 

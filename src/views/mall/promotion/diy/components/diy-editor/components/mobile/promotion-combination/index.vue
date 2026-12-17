@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { PromotionCombinationProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import { getSpuList } from '@/api/mall/product/spu'
 import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combination-activity'
+import { PromotionCombinationProperty } from './config'
+import { getSpuList } from '@/api/mall/product/spu'
 import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combination-activity'
 import { formatFenToYuan, parseId, isIdType } from '@/utils'
 

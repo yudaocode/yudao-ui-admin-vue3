@@ -1,13 +1,13 @@
 <!-- 装修模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { DiyTemplateSaveReqVO } from '@/api/mall/promotion/diy/template'
+import type { FormInstance } from 'element-plus'
 
 import {
   createDiyTemplate,
   getDiyTemplate,
   updateDiyTemplate
 } from '@/api/mall/promotion/diy/template'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'DiyTemplateForm' })
 const emit = defineEmits<{ success: [] }>()

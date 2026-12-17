@@ -1,9 +1,9 @@
 <!-- 装修页面新增和编辑表单 -->
 <script lang="ts" setup>
 import type { DiyPageSaveReqVO } from '@/api/mall/promotion/diy/page'
+import type { FormInstance } from 'element-plus'
 
 import { createDiyPage, getDiyPage, updateDiyPage } from '@/api/mall/promotion/diy/page'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'DiyPageForm' })
 const emit = defineEmits<{ success: [] }>()

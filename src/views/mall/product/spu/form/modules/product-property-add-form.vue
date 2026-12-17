@@ -4,9 +4,9 @@ import type { PropType } from 'vue'
 
 import type { ProductPropertyRespVO, ProductPropertySaveReqVO } from '@/api/mall/product/property'
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
+import type { FormInstance } from 'element-plus'
 
 import { createProperty, getSimplePropertyList } from '@/api/mall/product/property'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ProductPropertyAddForm' })
 

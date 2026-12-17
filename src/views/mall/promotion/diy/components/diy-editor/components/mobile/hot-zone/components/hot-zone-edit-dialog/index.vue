@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 import type { PropType } from 'vue'
+import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 import {
   CONTROL_DOT_LIST,
   CONTROL_TYPE_ENUM,

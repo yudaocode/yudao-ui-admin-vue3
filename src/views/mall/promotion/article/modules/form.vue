@@ -3,6 +3,7 @@
 import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 import type { ArticleSaveReqVO } from '@/api/mall/promotion/article'
 import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
+import type { FormInstance } from 'element-plus'
 
 import { getSimpleSpuList } from '@/api/mall/product/spu'
 import { createArticle, getArticle, updateArticle } from '@/api/mall/promotion/article'
@@ -10,7 +11,6 @@ import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-categ
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { SpuSelect } from '@/views/mall/promotion/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'PromotionArticleForm' })
 const emit = defineEmits<{ success: [] }>()

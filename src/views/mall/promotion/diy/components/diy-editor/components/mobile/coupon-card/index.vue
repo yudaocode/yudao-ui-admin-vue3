@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { CouponCardProperty } from './config'
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { ScrollbarInstance } from 'element-plus'
+import { CouponCardProperty } from './config'
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { CouponDiscount } from './component'
 import {
   CouponDiscountDesc,
   CouponValidTerm
 } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/coupon-card/component'
-import type { ScrollbarInstance } from 'element-plus'
 
 /** 商品卡片 */
 defineOptions({ name: 'CouponCard' })

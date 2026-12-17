@@ -1,11 +1,11 @@
 <!-- Banner 新增和编辑表单 -->
 <script lang="ts" setup>
 import type { BannerSaveReqVO } from '@/api/mall/promotion/banner'
+import type { FormInstance } from 'element-plus'
 
 import { createBanner, getBanner, updateBanner } from '@/api/mall/promotion/banner'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
 
 const emit = defineEmits<{ success: [] }>()
 

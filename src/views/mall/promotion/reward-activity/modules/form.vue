@@ -1,6 +1,7 @@
 <!-- 满减送活动新增和编辑表单 -->
 <script lang="ts" setup>
 import type { RewardActivitySaveReqVO } from '@/api/mall/promotion/reward/reward-activity'
+import type { FormInstance } from 'element-plus'
 
 import {
   createRewardActivity,
@@ -14,7 +15,6 @@ import { ProductCategorySelect } from '@/views/mall/product/category/components'
 import { SpuShowcase } from '@/views/mall/product/spu/components'
 
 import RewardRule from './reward-rule.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'PromotionRewardActivityForm' })
 const emit = defineEmits<{ success: [] }>()

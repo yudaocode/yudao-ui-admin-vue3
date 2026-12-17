@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { PromotionSeckillProperty } from './config'
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import { getSpuList } from '@/api/mall/product/spu'
 import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
+import { PromotionSeckillProperty } from './config'
+import { getSpuList } from '@/api/mall/product/spu'
 import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckill-activity'
 import { formatFenToYuan, parseId, isIdType } from '@/utils'
 

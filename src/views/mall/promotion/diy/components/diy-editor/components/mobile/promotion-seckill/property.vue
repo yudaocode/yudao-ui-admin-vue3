@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
 import { PromotionSeckillProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
 import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-activity'
 import { CommonStatusEnum } from '@/utils/constants'
 import { SeckillShowcase } from '@/views/mall/promotion/seckill/components'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combination-activity'
 import { PromotionCombinationProperty } from './config'
 import { useVModel } from '@vueuse/core'
-import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combination-activity'
 import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combination-activity'
 import { CommonStatusEnum } from '@/utils/constants'
 import { CombinationShowcase } from '@/views/mall/promotion/combination/components'
