@@ -49,13 +49,29 @@ export interface OaPlanReportRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 工作计划分页 Request VO */
+export interface OaPlanPageReqVO extends PageParam {
+  title?: string // 标题
+  label?: string // 标签
+  type?: number // 计划类型
+  status?: number // 计划状态
+  createTime?: string[] // 创建时间范围
+}
+
+/** OA 工作计划报表分页 Request VO */
+export interface OaPlanReportPageReqVO extends PageParam {
+  userName?: string // 成员昵称
+  type?: number // 计划类型
+  createTime?: string[] // 创建时间范围
+}
+
 /** 查询工作计划分页 */
-export const getPlanPage = (params: PageParam) => {
+export const getPlanPage = (params: OaPlanPageReqVO) => {
   return request.get<PageResult<OaPlanRespVO>>({ url: '/oa/plan/page', params })
 }
 
 /** 查询工作计划报表分页 */
-export const getPlanReportPage = (params: PageParam) => {
+export const getPlanReportPage = (params: OaPlanReportPageReqVO) => {
   return request.get<PageResult<OaPlanReportRespVO>>({ url: '/oa/plan/report-page', params })
 }
 

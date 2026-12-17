@@ -40,8 +40,22 @@ export interface OaSealSaveReqVO {
   remark?: string // 备注
 }
 
+/** 印章分页 Request VO */
+export interface OaSealPageReqVO extends PageParam {
+  no?: string // 编号
+  name?: string // 名称
+  category?: number // 分类
+  type?: number // 类型
+  keeperUserId?: number // 保管人编号
+  deptId?: number // 所属部门编号
+  status?: number // 状态
+  purchaseTime?: string[] // 购买时间范围
+  enableTime?: string[] // 启用时间范围
+  disableTime?: string[] // 停用时间范围
+}
+
 /** 查询印章分页 */
-export const getSealPage = (params: PageParam) => {
+export const getSealPage = (params: OaSealPageReqVO) => {
   return request.get<PageResult<OaSealRespVO>>({ url: '/oa/seal/page', params })
 }
 

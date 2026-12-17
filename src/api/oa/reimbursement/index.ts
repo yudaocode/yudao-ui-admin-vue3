@@ -41,13 +41,19 @@ export interface Item {
   price?: number // 报销金额
 }
 
+/** 费用报销分页 Request VO */
+export interface OaReimbursementPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建费用报销草稿 */
 export const createReimbursement = (data: OaReimbursementSaveReqVO) => {
   return request.post<number>({ url: '/oa/reimbursement/create', data })
 }
 
 /** 查询本人费用报销分页 */
-export const getReimbursementPage = (params: PageParam) => {
+export const getReimbursementPage = (params: OaReimbursementPageReqVO) => {
   return request.get<PageResult<OaReimbursementRespVO>>({ url: '/oa/reimbursement/page', params })
 }
 

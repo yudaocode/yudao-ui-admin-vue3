@@ -36,13 +36,19 @@ export interface OaRegularApplySaveReqVO {
   suggestion?: string // 产品意见建议
 }
 
+/** 转正申请分页 Request VO */
+export interface OaRegularApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建转正申请草稿 */
 export const createRegularApply = (data: OaRegularApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/regular-apply/create', data })
 }
 
 /** 查询本人转正申请分页 */
-export const getRegularApplyPage = (params: PageParam) => {
+export const getRegularApplyPage = (params: OaRegularApplyPageReqVO) => {
   return request.get<PageResult<OaRegularApplyRespVO>>({ url: '/oa/regular-apply/page', params })
 }
 

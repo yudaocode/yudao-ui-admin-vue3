@@ -34,13 +34,22 @@ export interface OaFileStorageRespVO {
   receivedCount: number // 共享给我的入口数量
 }
 
+/** 云盘文件分页 Request VO */
+export interface OaFileNodePageReqVO extends PageParam {
+  scope?: string // 列表范围：my、shared、favorite、recycle
+  parentId?: number // 父目录编号，不传时查询范围内全部文件
+  name?: string // 名称
+  category?: number // 文件分类
+  createTime?: string[] // 创建时间范围
+}
+
 /** 查询本人云盘概览 */
 export const getFileStorage = () => {
   return request.get<OaFileStorageRespVO>({ url: '/oa/file-node/get-storage' })
 }
 
 /** 查询文件分页 */
-export const getFileNodePage = (params: any) => {
+export const getFileNodePage = (params: OaFileNodePageReqVO) => {
   return request.get<PageResult<OaFileNodeRespVO>>({ url: '/oa/file-node/page', params })
 }
 

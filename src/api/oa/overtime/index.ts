@@ -28,13 +28,19 @@ export interface OaOvertimeApplySaveReqVO {
   reason?: string // 申请原因
 }
 
+/** 加班申请分页 Request VO */
+export interface OaOvertimeApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建加班申请草稿 */
 export const createOvertimeApply = (data: OaOvertimeApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/overtime-apply/create', data })
 }
 
 /** 查询本人加班申请分页 */
-export const getOvertimeApplyPage = (params: PageParam) => {
+export const getOvertimeApplyPage = (params: OaOvertimeApplyPageReqVO) => {
   return request.get<PageResult<OaOvertimeApplyRespVO>>({ url: '/oa/overtime-apply/page', params })
 }
 

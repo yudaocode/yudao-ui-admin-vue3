@@ -28,13 +28,23 @@ export interface OaNoteSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** OA 笔记分页 Request VO */
+export interface OaNotePageReqVO extends PageParam {
+  title?: string // 标题
+  categoryId?: number // 目录编号
+  type?: number // 笔记类型
+  priority?: number // 优先级
+  favorite?: boolean // 是否收藏
+  createTime?: string[] // 创建时间范围
+}
+
 /** 查询我的笔记分页 */
-export const getMyNotePage = (params: PageParam) => {
+export const getMyNotePage = (params: OaNotePageReqVO) => {
   return request.get<PageResult<OaNoteRespVO>>({ url: '/oa/note/my-page', params })
 }
 
 /** 查询共享给我的笔记分页 */
-export const getReceivedNotePage = (params: PageParam) => {
+export const getReceivedNotePage = (params: OaNotePageReqVO) => {
   return request.get<PageResult<OaNoteRespVO>>({ url: '/oa/note/received-page', params })
 }
 

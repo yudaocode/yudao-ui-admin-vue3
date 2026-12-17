@@ -43,8 +43,23 @@ export interface OaMeetingRoomBookingSaveReqVO {
   fileUrls: string[] // 附件
 }
 
+/** 会议室预定分页 Request VO */
+export interface OaMeetingRoomBookingPageReqVO extends PageParam {
+  no?: string // 单据编号
+  roomName?: string // 会议室名称
+  title?: string // 会议主题
+  moderatorName?: string // 主持人姓名
+  deptId?: number // 申请部门编号
+  status?: number // 审批状态
+  useStatus?: number // 使用状态
+  startTime?: string[] // 会议开始时间
+  endTime?: string[] // 会议结束时间
+  creator?: string // 创建人编号
+  createTime?: string[] // 创建时间
+}
+
 /** 查询会议室预定分页 */
-export const getMeetingRoomBookingPage = (params: PageParam) => {
+export const getMeetingRoomBookingPage = (params: OaMeetingRoomBookingPageReqVO) => {
   return request.get<PageResult<OaMeetingRoomBookingRespVO>>({
     url: '/oa/meeting-room-booking/page',
     params

@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { OaVoteOptionRespVO, OaVoteOptionSaveReqVO } from './vote'
+import request from '@/config/axios'
 
 export interface OaDiscussionRespVO {
   id?: number // 讨论编号
@@ -34,13 +34,22 @@ export interface OaDiscussionSaveReqVO {
   voteOptions?: OaVoteOptionSaveReqVO[] // 投票选项列表
 }
 
+/** OA 讨论分页 Request VO */
+export interface OaDiscussionPageReqVO extends PageParam {
+  sortingFields?: { field: string; order: string }[] // 排序字段
+  title?: string // 标题
+  type?: number // 讨论类型
+  userId?: number // 发布人用户编号
+  createTime?: string[] // 创建时间范围
+}
+
 /** 查询讨论分页 */
-export const getDiscussionPage = (params: PageParam) => {
+export const getDiscussionPage = (params: OaDiscussionPageReqVO) => {
   return request.get<PageResult<OaDiscussionRespVO>>({ url: '/oa/discussion/page', params })
 }
 
 /** 查询管理范围内的讨论分页 */
-export const getDiscussionManagePage = (params: PageParam) => {
+export const getDiscussionManagePage = (params: OaDiscussionPageReqVO) => {
   return request.get<PageResult<OaDiscussionRespVO>>({ url: '/oa/discussion/manage-page', params })
 }
 

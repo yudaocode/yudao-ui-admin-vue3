@@ -38,8 +38,19 @@ export interface OaVehicleReturnSaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** 还车申请分页 Request VO */
+export interface OaVehicleReturnPageReqVO extends PageParam {
+  no?: string // 还车申请单号
+  applyId?: number // 用车申请编号
+  status?: number // 审批状态
+  vehicleNo?: string // 车牌号
+  applyNo?: string // 用车申请单号
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间
+}
+
 /** 查询本人还车申请分页 */
-export const getVehicleReturnPage = (params: PageParam) => {
+export const getVehicleReturnPage = (params: OaVehicleReturnPageReqVO) => {
   return request.get<PageResult<OaVehicleReturnRespVO>>({ url: '/oa/vehicle-return/page', params })
 }
 

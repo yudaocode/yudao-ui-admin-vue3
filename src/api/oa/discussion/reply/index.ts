@@ -23,8 +23,15 @@ export interface OaDiscussionReplyCreateReqVO {
   content: string // 回复内容
 }
 
+/** OA 讨论回复分页 Request VO */
+export interface OaDiscussionReplyPageReqVO extends PageParam {
+  sortingFields?: { field: string; order: string }[] // 排序字段
+  discussionId?: number // 讨论编号
+  userId?: number // 回复人用户编号
+}
+
 /** 查询讨论回复分页 */
-export const getDiscussionReplyPage = (params: PageParam) => {
+export const getDiscussionReplyPage = (params: OaDiscussionReplyPageReqVO) => {
   return request.get<PageResult<OaDiscussionReplyRespVO>>({
     url: '/oa/discussion-reply/page',
     params

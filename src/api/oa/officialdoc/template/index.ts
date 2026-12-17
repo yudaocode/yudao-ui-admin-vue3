@@ -29,8 +29,14 @@ export interface OaOfficialDocTemplateSaveReqVO {
   remark?: string // 备注
 }
 
+/** 套红模板分页 Request VO */
+export interface OaOfficialDocTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称
+  status?: number // 状态
+}
+
 /** 查询套红模板分页 */
-export const getTemplatePage = (params: PageParam) => {
+export const getTemplatePage = (params: OaOfficialDocTemplatePageReqVO) => {
   return request.get<PageResult<OaOfficialDocTemplateRespVO>>({
     url: '/oa/officialdoc-template/page',
     params

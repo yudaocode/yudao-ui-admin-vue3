@@ -36,13 +36,24 @@ export interface OaScheduleSaveReqVO {
   participantUserIds?: number[] // 参与人用户编号列表
 }
 
+/** OA 日程分页 Request VO */
+export interface OaSchedulePageReqVO extends PageParam {
+  includeMine?: boolean // 是否包含我的日程
+  includeReceived?: boolean // 是否包含共享给我的日程
+  title?: string // 标题
+  type?: number // 日程类型
+  priority?: number // 优先级
+  startTime?: string[] // 开始时间范围
+  overlapTime?: string[] // 日历显示时间范围，查询与该范围相交的日程
+}
+
 /** 查询所选范围内的日程分页 */
-export const getSchedulePage = (params: PageParam) => {
+export const getSchedulePage = (params: OaSchedulePageReqVO) => {
   return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/page', params })
 }
 
 /** 查询我的日程分页 */
-export const getMySchedulePage = (params: PageParam) => {
+export const getMySchedulePage = (params: OaSchedulePageReqVO) => {
   return request.get<PageResult<OaScheduleRespVO>>({ url: '/oa/schedule/my-page', params })
 }
 

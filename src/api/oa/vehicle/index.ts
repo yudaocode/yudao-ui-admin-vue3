@@ -41,8 +41,22 @@ export interface OaVehicleSaveReqVO {
   remark?: string // 备注
 }
 
+/** 车辆分页 Request VO */
+export interface OaVehiclePageReqVO extends PageParam {
+  no?: string // 车牌号
+  name?: string // 车辆名称
+  deptId?: number // 所属部门编号
+  category?: string // 分类
+  status?: number // 状态
+  type?: string // 车型
+  brandModel?: string // 品牌型号
+  compulsoryInsuranceExpireTime?: string[] // 交强险到期时间
+  commercialInsuranceExpireTime?: string[] // 商业险到期时间
+  inspectionExpireTime?: string[] // 年检到期时间
+}
+
 /** 查询车辆分页 */
-export const getVehiclePage = (params: PageParam) => {
+export const getVehiclePage = (params: OaVehiclePageReqVO) => {
   return request.get<PageResult<OaVehicleRespVO>>({ url: '/oa/vehicle/page', params })
 }
 

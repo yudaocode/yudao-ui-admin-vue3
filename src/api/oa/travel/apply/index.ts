@@ -44,8 +44,17 @@ export interface TravelApplyItemVO {
   remark?: string // 备注
 }
 
+/** 出差申请分页 Request VO */
+export interface OaTravelApplyPageReqVO extends PageParam {
+  no?: string // 单据编号
+  status?: number // 审批状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间
+  reimburseStatus?: boolean // 报销状态
+}
+
 /** 获得本人出差申请分页 */
-export const getTravelApplyPage = (params: PageParam) => {
+export const getTravelApplyPage = (params: OaTravelApplyPageReqVO) => {
   return request.get<PageResult<OaTravelApplyRespVO>>({ url: '/oa/travel-apply/page', params })
 }
 

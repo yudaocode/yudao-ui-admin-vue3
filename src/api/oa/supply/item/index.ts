@@ -39,13 +39,22 @@ export interface OaSupplyItemSaveReqVO {
   remark?: string // 备注
 }
 
+/** 办公用品分页 Request VO */
+export interface OaSupplyItemPageReqVO extends PageParam {
+  name?: string // 物品名称
+  no?: string // 物品编码
+  category?: number // 类别
+  manageType?: number // 管理类型
+  status?: number // 状态
+}
+
 /** 查询办公用品分页 */
-export const getSupplyItemPage = (params: PageParam) => {
+export const getSupplyItemPage = (params: OaSupplyItemPageReqVO) => {
   return request.get<PageResult<OaSupplyItemRespVO>>({ url: '/oa/supply-item/page', params })
 }
 
 /** 查询可领用物品分页 */
-export const getSupplyItemSelectPage = (params: PageParam) => {
+export const getSupplyItemSelectPage = (params: OaSupplyItemPageReqVO) => {
   return request.get<PageResult<OaSupplyItemRespVO>>({ url: '/oa/supply-item/select-page', params })
 }
 

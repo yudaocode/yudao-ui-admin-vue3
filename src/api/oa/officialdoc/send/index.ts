@@ -52,8 +52,15 @@ export interface OaOfficialDocSendSaveReqVO {
   remark?: string // 附注
 }
 
+/** 公文发文分页 Request VO */
+export interface OaOfficialDocSendPageReqVO extends PageParam {
+  title?: string // 公文标题
+  documentNo?: string // 发文字号
+  status?: number // 流程状态
+}
+
 /** 查询公文发文分页 */
-export const getSendPage = (params: PageParam) => {
+export const getSendPage = (params: OaOfficialDocSendPageReqVO) => {
   return request.get<PageResult<OaOfficialDocSendRespVO>>({
     url: '/oa/officialdoc-send/page',
     params

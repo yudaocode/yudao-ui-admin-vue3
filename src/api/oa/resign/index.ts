@@ -28,13 +28,19 @@ export interface OaResignApplySaveReqVO {
   hasPendingReimbursement?: boolean // 是否有费用报销未完成
 }
 
+/** 离职申请分页 Request VO */
+export interface OaResignApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建离职申请草稿 */
 export const createResignApply = (data: OaResignApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/resign-apply/create', data })
 }
 
 /** 查询本人离职申请分页 */
-export const getResignApplyPage = (params: PageParam) => {
+export const getResignApplyPage = (params: OaResignApplyPageReqVO) => {
   return request.get<PageResult<OaResignApplyRespVO>>({ url: '/oa/resign-apply/page', params })
 }
 

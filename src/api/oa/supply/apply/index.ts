@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { OaSupplyIssueRespVO } from '../issue'
+import request from '@/config/axios'
 
 export interface OaSupplyApplyRespVO {
   id?: number // 编号
@@ -35,8 +35,16 @@ export interface OaSupplyApplySaveReqVO {
   }[] // 领用明细
 }
 
+/** 用品领用申请分页 Request VO */
+export interface OaSupplyApplyPageReqVO extends PageParam {
+  no?: string // 申请单号
+  status?: number // 单据状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间
+}
+
 /** 查询本人领用申请分页 */
-export const getSupplyApplyPage = (params: PageParam) => {
+export const getSupplyApplyPage = (params: OaSupplyApplyPageReqVO) => {
   return request.get<PageResult<OaSupplyApplyRespVO>>({ url: '/oa/supply-apply/page', params })
 }
 

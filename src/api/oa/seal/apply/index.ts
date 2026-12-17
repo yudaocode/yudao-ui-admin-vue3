@@ -1,5 +1,5 @@
+import type { OaSealPageReqVO, OaSealRespVO } from '../index'
 import request from '@/config/axios'
-import type { OaSealRespVO } from '../index'
 
 export interface OaSealApplyRespVO {
   id?: number // 编号
@@ -57,8 +57,23 @@ export interface OaSealApplySaveReqVO {
   actualReturnTime?: Date // 实际归还时间
 }
 
+/** 用印申请分页 Request VO */
+export interface OaSealApplyPageReqVO extends PageParam {
+  no?: string // 申请单号
+  sealId?: number // 印章编号
+  sealName?: string // 印章名称
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间范围
+  expectedUseTime?: string[] // 预计用印时间范围
+  status?: number // 审批状态
+  useStatus?: number // 用印状态
+  type?: number // 用印类型
+  mode?: number // 用印方式
+  urgent?: boolean // 紧急
+}
+
 /** 查询本人用印申请分页 */
-export const getSealApplyPage = (params: PageParam) => {
+export const getSealApplyPage = (params: OaSealApplyPageReqVO) => {
   return request.get<PageResult<OaSealApplyRespVO>>({ url: '/oa/seal-apply/page', params })
 }
 
@@ -68,7 +83,7 @@ export const getSealApply = (id: number) => {
 }
 
 /** 查询可申请的印章分页 */
-export const getSealPage = (params: PageParam) => {
+export const getSealPage = (params: OaSealPageReqVO) => {
   return request.get<PageResult<OaSealRespVO>>({ url: '/oa/seal-apply/seal-page', params })
 }
 

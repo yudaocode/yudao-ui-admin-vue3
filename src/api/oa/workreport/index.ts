@@ -88,8 +88,20 @@ export interface OaWorkReportStatisticsReqVO {
   deptId?: number // 部门编号
 }
 
+/** OA 我的工作汇报分页 Request VO */
+export interface OaWorkReportPageReqVO extends PageParam {
+  type?: number // 汇报类型
+  status?: number // 汇报状态
+  no?: string // 汇报单号
+  deptId?: number // 部门编号
+  periodTime?: string[] // 汇报开始时间范围
+  startTime?: string // 开始日期
+  endTime?: string // 结束日期
+  createTime?: string[] // 创建时间
+}
+
 /** 查询我的工作汇报分页 */
-export const getWorkReportPage = (params: PageParam) => {
+export const getWorkReportPage = (params: OaWorkReportPageReqVO) => {
   return request.get<PageResult<OaWorkReportRespVO>>({ url: '/oa/work-report/page', params })
 }
 

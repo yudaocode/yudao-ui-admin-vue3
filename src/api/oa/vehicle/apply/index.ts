@@ -1,5 +1,5 @@
+import type { OaVehiclePageReqVO, OaVehicleRespVO } from '../index'
 import request from '@/config/axios'
-import type { OaVehicleRespVO } from '../index'
 
 export interface OaVehicleApplyRespVO {
   id?: number // 编号
@@ -38,8 +38,18 @@ export interface OaVehicleApplySaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** 用车申请分页 Request VO */
+export interface OaVehicleApplyPageReqVO extends PageParam {
+  no?: string // 申请单号
+  vehicleNo?: string // 车牌号
+  status?: number // 审批状态
+  returnStatus?: number // 还车状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间
+}
+
 /** 查询本人用车申请分页 */
-export const getVehicleApplyPage = (params: PageParam) => {
+export const getVehicleApplyPage = (params: OaVehicleApplyPageReqVO) => {
   return request.get<PageResult<OaVehicleApplyRespVO>>({ url: '/oa/vehicle-apply/page', params })
 }
 
@@ -49,7 +59,7 @@ export const getVehicleApply = (id: number) => {
 }
 
 /** 查询可申请的车辆分页 */
-export const getAvailableVehiclePage = (params: PageParam) => {
+export const getAvailableVehiclePage = (params: OaVehiclePageReqVO) => {
   return request.get<PageResult<OaVehicleRespVO>>({ url: '/oa/vehicle-apply/vehicle-page', params })
 }
 

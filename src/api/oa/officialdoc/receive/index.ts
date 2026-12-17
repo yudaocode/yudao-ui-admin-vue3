@@ -52,8 +52,15 @@ export interface OaOfficialDocReceiveSaveReqVO {
   formalFileUrl?: string // 正式公文地址
 }
 
+/** 公文收文分页 Request VO */
+export interface OaOfficialDocReceivePageReqVO extends PageParam {
+  title?: string // 公文标题
+  documentNo?: string // 来文字号
+  status?: number // 流程状态
+}
+
 /** 查询公文收文分页 */
-export const getReceivePage = (params: PageParam) => {
+export const getReceivePage = (params: OaOfficialDocReceivePageReqVO) => {
   return request.get<PageResult<OaOfficialDocReceiveRespVO>>({
     url: '/oa/officialdoc-receive/page',
     params

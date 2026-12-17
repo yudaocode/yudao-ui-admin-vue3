@@ -30,13 +30,19 @@ export interface OaLeaveApplySaveReqVO {
   fileUrls: string[] // 附件地址列表
 }
 
+/** 请假申请分页 Request VO */
+export interface OaLeaveApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建请假申请草稿 */
 export const createLeaveApply = (data: OaLeaveApplySaveReqVO) => {
   return request.post<number>({ url: '/oa/leave-apply/create', data })
 }
 
 /** 查询本人请假申请分页 */
-export const getLeaveApplyPage = (params: PageParam) => {
+export const getLeaveApplyPage = (params: OaLeaveApplyPageReqVO) => {
   return request.get<PageResult<OaLeaveApplyRespVO>>({ url: '/oa/leave-apply/page', params })
 }
 

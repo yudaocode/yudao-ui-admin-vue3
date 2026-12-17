@@ -44,8 +44,17 @@ export interface TravelReimbursementItemVO {
   description?: string // 费用说明
 }
 
+/** 出差报销分页 Request VO */
+export interface OaTravelReimbursementPageReqVO extends PageParam {
+  no?: string // 单据编号
+  status?: number // 审批状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间
+  payStatus?: boolean // 支付状态
+}
+
 /** 获得本人出差报销分页 */
-export const getTravelReimbursementPage = (params: PageParam) => {
+export const getTravelReimbursementPage = (params: OaTravelReimbursementPageReqVO) => {
   return request.get<PageResult<OaTravelReimbursementRespVO>>({
     url: '/oa/travel-reimbursement/page',
     params

@@ -30,8 +30,17 @@ export interface OaAnnouncementSaveReqVO {
   top: boolean // 是否置顶
 }
 
+/** OA 公告分页 Request VO */
+export interface OaAnnouncementPageReqVO extends PageParam {
+  title?: string // 公告标题，模糊匹配
+  type?: number // 公告类型
+  priority?: number // 优先级
+  readStatus?: boolean // 是否已读
+  createTime?: string[] // 发布时间范围
+}
+
 /** 查询我发布的公告分页 */
-export const getPublishedAnnouncementPage = (params: PageParam) => {
+export const getPublishedAnnouncementPage = (params: OaAnnouncementPageReqVO) => {
   return request.get<PageResult<OaAnnouncementRespVO>>({
     url: '/oa/announcement/published-page',
     params
@@ -39,7 +48,7 @@ export const getPublishedAnnouncementPage = (params: PageParam) => {
 }
 
 /** 查询接收的公告分页 */
-export const getReceivedAnnouncementPage = (params: PageParam) => {
+export const getReceivedAnnouncementPage = (params: OaAnnouncementPageReqVO) => {
   return request.get<PageResult<OaAnnouncementRespVO>>({
     url: '/oa/announcement/received-page',
     params

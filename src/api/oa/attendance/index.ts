@@ -53,13 +53,21 @@ export interface OaAttendanceMonthReportRespVO {
   absentDays: number // 旷工天数
 }
 
+/** OA 考勤分页 Request VO */
+export interface OaAttendancePageReqVO extends PageParam {
+  userId?: number // 用户编号
+  type?: number // 考勤类型
+  status?: number // 考勤状态
+  attendanceTime?: string[] // 考勤时间范围
+}
+
 /** 查询考勤记录分页 */
-export const getAttendancePage = (params: PageParam) => {
+export const getAttendancePage = (params: OaAttendancePageReqVO) => {
   return request.get<PageResult<OaAttendanceRespVO>>({ url: '/oa/attendance/page', params })
 }
 
 /** 查询我的考勤记录分页 */
-export const getMyAttendancePage = (params: PageParam) => {
+export const getMyAttendancePage = (params: OaAttendancePageReqVO) => {
   return request.get<PageResult<OaAttendanceRespVO>>({ url: '/oa/attendance/my-page', params })
 }
 

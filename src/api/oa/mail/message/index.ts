@@ -19,6 +19,15 @@ export interface MailMessageVO {
   mode?: string // 写信方式
 }
 
+/** 邮件分页 Request VO */
+export interface OaMailMessagePageReqVO extends PageParam {
+  accountId?: number // 邮箱账号编号
+  folderKey?: string // 文件夹类型
+  keyword?: string // 主题或发件人
+  readStatus?: boolean // 是否已读
+  hasAttach?: boolean // 是否有附件
+}
+
 /** 全量同步远端邮件索引，不受列表分页条件影响 */
 export const syncMailMessageList = (accountId: number) => {
   return request.post<number>({
@@ -29,7 +38,7 @@ export const syncMailMessageList = (accountId: number) => {
 }
 
 /** 获得邮件分页 */
-export const getMailMessagePage = (params: any) => {
+export const getMailMessagePage = (params: OaMailMessagePageReqVO) => {
   return request.get<PageResult<MailMessageVO>>({ url: '/oa/mail-message/page', params })
 }
 

@@ -42,8 +42,17 @@ export interface OaMeetingRoomSaveReqVO {
   fileUrls: string[] // 附件
 }
 
+/** 会议室分页 Request VO */
+export interface OaMeetingRoomPageReqVO extends PageParam {
+  name?: string // 会议室名称
+  location?: string // 位置
+  type?: number // 类型
+  status?: number // 可用状态
+  managerName?: string // 负责人姓名
+}
+
 /** 查询会议室分页 */
-export const getMeetingRoomPage = (params: PageParam) => {
+export const getMeetingRoomPage = (params: OaMeetingRoomPageReqVO) => {
   return request.get<PageResult<OaMeetingRoomRespVO>>({ url: '/oa/meeting-room/page', params })
 }
 
@@ -68,7 +77,7 @@ export const deleteMeetingRoom = (id: number) => {
 }
 
 /** 查询可预定的会议室分页 */
-export const getBookableMeetingRoomPage = (params: PageParam) => {
+export const getBookableMeetingRoomPage = (params: OaMeetingRoomPageReqVO) => {
   return request.get<PageResult<OaMeetingRoomRespVO>>({
     url: '/oa/meeting-room/bookable-page',
     params

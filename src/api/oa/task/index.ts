@@ -69,13 +69,23 @@ export interface OaTaskRankingRespVO {
   completedCount: number // 完成任务数量
 }
 
+/** OA 任务分页 Request VO */
+export interface OaTaskPageReqVO extends PageParam {
+  title?: string // 标题
+  type?: number // 任务类型
+  status?: number // 任务状态
+  canceled?: boolean // 是否取消
+  publisherUserId?: number // 发布人用户编号
+  publishTime?: string[] // 发布时间范围
+}
+
 /** 查询我发布的任务分页 */
-export const getPublishedTaskPage = (params: PageParam) => {
+export const getPublishedTaskPage = (params: OaTaskPageReqVO) => {
   return request.get<PageResult<OaTaskRespVO>>({ url: '/oa/task/published-page', params })
 }
 
 /** 查询我的任务分页 */
-export const getReceivedTaskPage = (params: PageParam) => {
+export const getReceivedTaskPage = (params: OaTaskPageReqVO) => {
   return request.get<PageResult<OaTaskRespVO>>({ url: '/oa/task/received-page', params })
 }
 
