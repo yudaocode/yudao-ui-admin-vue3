@@ -17,7 +17,8 @@ const dialogTitle = ref('')
 const formLoading = ref(false)
 const formData = ref<HrmSalaryChangeTemplateRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }]
+  name: [{ required: true, message: '模板名称不能为空', trigger: 'blur' }],
+  options: [{ required: true, message: '调薪项配置不能为空', trigger: 'change' }]
 })
 const formRef = ref<FormInstance>()
 const optionSelectRef = ref<InstanceType<typeof SalaryChangeOptionSelect>>()
