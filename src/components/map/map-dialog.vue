@@ -78,16 +78,6 @@ const handleFrameMessage = (event: MessageEvent) => {
   initMapInstance(container)
 }
 
-/** 初始化 */
-onMounted(() => {
-  window.addEventListener('message', handleFrameMessage)
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  window.removeEventListener('message', handleFrameMessage)
-})
-
 /** 初始化地图实例 */
 const initMapInstance = (container: HTMLElement) => {
   // 初始化地图和地理编码器
@@ -223,6 +213,16 @@ const handleConfirm = () => {
   }
   dialogVisible.value = false
 }
+
+/** 初始化 */
+onMounted(() => {
+  window.addEventListener('message', handleFrameMessage)
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  window.removeEventListener('message', handleFrameMessage)
+})
 
 /** 供父组件打开弹窗 */
 defineExpose({ open })
