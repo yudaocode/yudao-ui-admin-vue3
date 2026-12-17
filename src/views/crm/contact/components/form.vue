@@ -28,8 +28,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}联系人`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}联系人`)
 const formLoading = ref(false)
 const defaultData: ContactFormData = {
   id: undefined,
@@ -64,14 +63,17 @@ const customerList = ref<CrmCustomerRespVO[]>([])
 const contactList = ref<CrmContactRespVO[]>([]) // 当前客户的联系人，用于选择直属上级
 
 /** 打开表单 */
-async function open(type: string, id?: number, customerId?: number, businessId?: number) {
+async function open(id?: number, customerId?: number, businessId?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getContact(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -92,7 +94,7 @@ async function open(type: string, id?: number, customerId?: number, businessId?:
   // 加载负责人选项
   userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为自己
-  if (formType.value === 'create') {
+  if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
   }
 }
@@ -122,7 +124,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as CrmContactSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createContact(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -166,7 +168,7 @@ defineExpose({ open })
           <el-form-item label="负责人" prop="ownerUserId">
             <el-select
               v-model="formData.ownerUserId"
-              :disabled="formType !== 'create'"
+              :disabled="!!formData.id"
               class="w-1/1"
             >
               <el-option

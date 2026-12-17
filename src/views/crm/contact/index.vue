@@ -64,8 +64,8 @@ function handleReset() {
 }
 
 /** 新增或编辑联系人 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看联系人详情 */
@@ -204,7 +204,7 @@ onMounted(async () => {
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm('create')">
+        <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -309,7 +309,7 @@ onMounted(async () => {
             v-hasPermi="['crm:contact:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

@@ -57,7 +57,7 @@ async function getOperateLog(contactId: number) {
 
 /** 编辑联系人 */
 function handleEdit() {
-  formRef.value?.open('update', detailData.value.id)
+  formRef.value?.open(detailData.value.id)
 }
 
 /** 转移联系人 */

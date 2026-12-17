@@ -79,7 +79,7 @@ function handleQuery() {
 
 /** 新增联系人 */
 function handleForm() {
-  formRef.value?.open('create', undefined, props.customerId, props.businessId)
+  formRef.value?.open(undefined, props.customerId, props.businessId)
 }
 
 /** 查看联系人详情 */

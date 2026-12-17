@@ -69,7 +69,7 @@ function handleReset() {
 
 /** 新增联系人 */
 function handleForm() {
-  formRef.value?.open('create')
+  formRef.value?.open()
 }
 
 /** 查看联系人详情 */
