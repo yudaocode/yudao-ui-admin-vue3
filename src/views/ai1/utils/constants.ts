@@ -850,7 +850,7 @@ export const AiUsageGranularityEnum = {
  */
 export const AiSandboxBackendTypeEnum = {
   RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
-  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 主机执行，SFTP 同步工作文件；同受 runner-enabled 开关控制
+  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 或 Windows 主机执行（自动识别），SFTP 同步工作文件；同受 runner-enabled 开关控制
   DOCKER: 10 // Docker：Linux 容器
 } as const
 

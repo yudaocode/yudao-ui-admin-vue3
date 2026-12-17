@@ -52,7 +52,7 @@
             <el-form-item label="远程主机" prop="backendConfig.host">
               <el-input
                 v-model="formData.backendConfig!.host"
-                placeholder="Linux 主机的域名或 IP，例如：10.0.0.8"
+                placeholder="Linux 或 Windows 主机的域名或 IP，例如：10.0.0.8"
                 maxlength="255"
                 @input="clearLoadedCredential"
               />
@@ -75,7 +75,7 @@
         <el-form-item label="用户名" prop="backendConfig.username">
           <el-input
             v-model="formData.backendConfig!.username"
-            placeholder="SSH 登录用户，建议使用专用的非 root 用户"
+            placeholder="SSH 登录用户，建议使用专用的非 root、非管理员用户"
             maxlength="64"
             @input="clearLoadedCredential"
           />
@@ -116,7 +116,9 @@
               <template #content>
                 <div class="max-w-320px leading-20px">
                   连接时校验远程主机的公钥，不一致即拒绝连接。可在远程主机执行 ssh-keygen -lf
-                  /etc/ssh/ssh_host_ed25519_key.pub 获取 SHA256: 开头的指纹
+                  /etc/ssh/ssh_host_ed25519_key.pub（Windows 为
+                  C:\ProgramData\ssh\ssh_host_ed25519_key.pub）获取 SHA256: 开头的指纹。
+                  系统自动识别：Linux 用 bash，Windows 需 OpenSSH 服务端与 PowerShell 5.1
                 </div>
               </template>
               <span tabindex="0" aria-label="主机指纹说明" class="ml-1px cursor-help">
