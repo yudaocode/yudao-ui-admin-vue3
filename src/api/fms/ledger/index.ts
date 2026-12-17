@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import request from '@/config/axios'
 
 /** FMS 账簿列表查询 Request VO */
 export interface FmsLedgerListReqVO {
