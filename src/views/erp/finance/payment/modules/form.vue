@@ -100,7 +100,7 @@ async function open(type: string, id?: number) {
   // 加载账户列表
   accountList.value = await getAccountSimpleList()
   const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (defaultAccount) {
+  if (!id && defaultAccount) {
     formData.value.accountId = defaultAccount.id
   }
 }

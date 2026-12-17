@@ -105,7 +105,7 @@ async function open(type: string, id?: number) {
   userList.value = await getSimpleUserList()
   accountList.value = await getAccountSimpleList()
   const defaultAccount = accountList.value.find((item) => item.defaultStatus)
-  if (defaultAccount) {
+  if (!id && defaultAccount) {
     formData.value.accountId = defaultAccount.id
   }
 }
