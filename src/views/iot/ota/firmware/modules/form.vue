@@ -20,8 +20,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'} OTA 固件`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'} OTA 固件`)
 const formLoading = ref(false)
 const productList = ref<IotProductRespVO[]>([])
 const defaultData: Partial<IotOtaFirmwareRespVO> = {
@@ -42,14 +41,17 @@ const formRules = reactive<FormRules<IotOtaFirmwareCreateReqVO>>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getOtaFirmware(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -67,11 +69,10 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createOtaFirmware(formData.value as IotOtaFirmwareCreateReqVO)
       message.success(t('common.createSuccess'))
     } else {
-      // 更新时只提交可编辑的字段，id 来自详情接口
       const { id, name, description } = formData.value as IotOtaFirmwareUpdateReqVO
       await updateOtaFirmware({ id, name, description })
       message.success(t('common.updateSuccess'))
@@ -120,7 +121,7 @@ defineExpose({ open })
           placeholder="请选择产品"
           clearable
           class="!w-100%"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
         >
           <el-option
             v-for="product in productList"
@@ -130,14 +131,14 @@ defineExpose({ open })
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="版本号" prop="version" v-if="formType === 'create'">
+      <el-form-item label="版本号" prop="version" v-if="!formData.id">
         <el-input v-model="formData.version" placeholder="请输入版本号" />
       </el-form-item>
-      <el-form-item label="固件文件" prop="fileUrl" v-if="formType === 'create'">
+      <el-form-item label="固件文件" prop="fileUrl" v-if="!formData.id">
         <FileUpload v-model="formData.fileUrl" :accept="['bin', 'zip', 'pdf']" :max-size="50" />
       </el-form-item>
       <!-- 更新时显示只读信息 -->
-      <template v-if="formType === 'update'">
+      <template v-if="!!formData.id">
         <el-form-item label="版本号">
           <el-input v-model="formData.version" readonly />
         </el-form-item>

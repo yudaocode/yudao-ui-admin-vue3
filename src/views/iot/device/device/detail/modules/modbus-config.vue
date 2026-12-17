@@ -78,8 +78,8 @@ function handleReset() {
 }
 
 /** 新增或编辑点位 */
-function handlePointForm(type: 'create' | 'update', id?: number) {
-  pointFormRef.value?.open(type, id)
+function handlePointForm(id?: number) {
+  pointFormRef.value?.open(id)
 }
 
 /** 删除点位 */
@@ -164,7 +164,7 @@ onMounted(async () => {
         <span class="text-lg font-medium">点位配置</span>
         <el-button
           type="primary"
-          @click="handlePointForm('create')"
+          @click="handlePointForm()"
           v-hasPermi="['iot:device:create']"
         >
           <Icon icon="ep:plus" class="mr-1" />
@@ -243,7 +243,7 @@ onMounted(async () => {
             <el-button
               link
               type="primary"
-              @click="handlePointForm('update', scope.row.id)"
+              @click="handlePointForm(scope.row.id)"
               v-hasPermi="['iot:device:update']"
             >
               编辑

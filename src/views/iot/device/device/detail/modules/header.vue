@@ -17,8 +17,8 @@ const router = useRouter()
 const formRef = ref<InstanceType<typeof DeviceForm>>()
 
 /** 编辑设备 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 复制到剪贴板 */
@@ -53,7 +53,7 @@ function goToProductDetail(productId: number) {
       <div>
         <!-- 右上：按钮 -->
         <el-button
-          @click="handleForm('update', device.id)"
+          @click="handleForm(device.id)"
           v-hasPermi="['iot:device:update']"
           v-if="product.status === 0"
         >

@@ -62,8 +62,8 @@ function handleReset() {
 }
 
 /** 新增或编辑 OTA 固件 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看 OTA 固件详情 */
@@ -147,7 +147,7 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['iot:ota-firmware:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -207,7 +207,7 @@ onMounted(async () => {
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['iot:ota-firmware:update']"
           >
             编辑

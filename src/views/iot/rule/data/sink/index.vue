@@ -55,8 +55,8 @@ function handleReset() {
 }
 
 /** 新增或编辑数据目的 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 删除数据目的 */
@@ -148,7 +148,7 @@ onMounted(handleRefresh)
           v-hasPermi="['iot:data-sink:create']"
           plain
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -186,7 +186,7 @@ onMounted(handleRefresh)
             v-hasPermi="['iot:data-sink:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

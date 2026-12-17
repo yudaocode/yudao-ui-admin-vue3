@@ -36,8 +36,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'} Modbus 点位`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'} Modbus 点位`)
 const formLoading = ref(false)
 const formData = ref<Partial<IotDeviceModbusPointRespVO>>({
   deviceId: props.deviceId,
@@ -94,14 +93,17 @@ const currentByteOrderOptions = computed(() => {
 }) // 当前字节序选项（根据数据类型动态变化）
 
 /** 打开表单 */
-async function open(type: 'create' | 'update', id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
-  if (type === 'update' && id) {
+  if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getDeviceModbusPoint(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -145,7 +147,7 @@ async function submitForm() {
       ...formData.value,
       bitIndex: showBitIndex.value ? formData.value.bitIndex : undefined
     } as IotDeviceModbusPointSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createDeviceModbusPoint(data)
       message.success('创建成功')
     } else {

@@ -34,8 +34,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'} OPC UA 点位`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'} OPC UA 点位`)
 const formLoading = ref(false)
 const formData = ref<Partial<IotDeviceOpcUaPointRespVO>>(buildDefaultFormData())
 const formRef = ref<FormInstance>()
@@ -97,16 +96,19 @@ function clearWritableIfNotAllowed() {
 }
 
 /** 打开表单 */
-async function open(type: 'create' | 'update', id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
-  if (type === 'update' && id) {
+  if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getDeviceOpcUaPoint(id)
       // 物模型属性后来改为只读或已删除：加载后立即关闭可写（watch 只在变化时触发，加载前后都不可写时不会触发）
       clearWritableIfNotAllowed()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -127,7 +129,7 @@ async function submitForm() {
       nodeId: formData.value.nodeId!.trim(),
       writable: writableAllowed.value && !!formData.value.writable
     } as IotDeviceOpcUaPointSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createDeviceOpcUaPoint(data)
       message.success('创建成功')
     } else {

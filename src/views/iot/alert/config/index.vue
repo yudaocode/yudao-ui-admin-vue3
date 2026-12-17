@@ -53,8 +53,8 @@ function handleReset() {
 }
 
 /** 新增或编辑告警配置 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 删除告警配置 */
@@ -124,7 +124,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['iot:alert-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -182,7 +182,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['iot:alert-config:update']"
           >
             编辑

@@ -51,8 +51,8 @@ function handleReset() {
 }
 
 /** 新增或编辑设备分组 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 删除设备分组 */
@@ -107,7 +107,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['iot:device-group:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -140,7 +140,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['iot:device-group:update']"
           >
             编辑

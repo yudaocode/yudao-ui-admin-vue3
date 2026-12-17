@@ -18,8 +18,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}设备`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}设备`)
 const formLoading = ref(false)
 const formData = ref<
   Omit<Partial<IotDeviceSaveReqVO>, 'latitude' | 'longitude'> & {
@@ -125,14 +124,17 @@ const products = ref<IotProductRespVO[]>([])
 const deviceGroups = ref<any[]>([])
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getDevice(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -153,7 +155,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as IotDeviceSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createDevice(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -231,7 +233,7 @@ defineExpose({ open })
         <el-select
           v-model="formData.productId"
           placeholder="请选择产品"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
           clearable
           @change="handleProductChange"
         >
@@ -247,7 +249,7 @@ defineExpose({ open })
         <el-input
           v-model="formData.deviceName"
           placeholder="请输入 DeviceName"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
         />
       </el-form-item>
 

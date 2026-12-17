@@ -35,8 +35,8 @@ function goToDeviceList(productId: number) {
 }
 
 /** 编辑产品 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 发布产品 */
@@ -79,7 +79,7 @@ async function confirmUnpublish(id: number) {
       <div>
         <!-- 右上：按钮 -->
         <el-button
-          @click="handleForm('update', product.id)"
+          @click="handleForm(product.id)"
           v-hasPermi="['iot:product:update']"
           :disabled="product.status === ProductStatusEnum.PUBLISHED"
         >

@@ -19,8 +19,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}产品`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}产品`)
 const formLoading = ref(false)
 const defaultData: Partial<IotProductSaveReqVO> = {
   id: undefined,
@@ -56,14 +55,17 @@ const formRef = ref<FormInstance>()
 const categoryList = ref<IotProductCategoryRespVO[]>([])
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getProduct(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -90,7 +92,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as IotProductSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProduct(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -132,10 +134,10 @@ defineExpose({ open, close })
         <el-input
           v-model="formData.productKey"
           placeholder="请输入 ProductKey"
-          :readonly="formType === 'update'"
+          :readonly="!!formData.id"
         >
           <template #append>
-            <el-button @click="generateProductKey" :disabled="formType === 'update'">
+            <el-button @click="generateProductKey" :disabled="!!formData.id">
               重新生成
             </el-button>
           </template>
@@ -155,7 +157,7 @@ defineExpose({ open, close })
         </el-select>
       </el-form-item>
       <el-form-item label="设备类型" prop="deviceType">
-        <el-radio-group v-model="formData.deviceType" :disabled="formType === 'update'">
+        <el-radio-group v-model="formData.deviceType" :disabled="!!formData.id">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE)"
             :key="dict.value"

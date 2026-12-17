@@ -51,8 +51,8 @@ function handleQuery() {
 }
 
 /** 新增或编辑物模型 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 删除物模型 */
@@ -107,7 +107,7 @@ onMounted(handleRefresh)
           v-hasPermi="['iot:thing-model:create']"
           plain
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           添加功能
@@ -146,7 +146,7 @@ onMounted(handleRefresh)
               v-hasPermi="['iot:thing-model:update']"
               link
               type="primary"
-              @click="handleForm('update', scope.row.id)"
+              @click="handleForm(scope.row.id)"
             >
               编辑
             </el-button>

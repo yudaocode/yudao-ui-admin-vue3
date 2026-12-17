@@ -60,8 +60,8 @@ function handleReset() {
 }
 
 /** 新增或编辑产品 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看产品详情 */
@@ -156,7 +156,7 @@ onMounted(() => {
           v-hasPermi="['iot:product:create']"
           plain
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -236,7 +236,7 @@ onMounted(() => {
                 class="flex-1 !px-2 !h-[32px] text-[13px]"
                 plain
                 type="primary"
-                @click="handleForm('update', item.id)"
+                @click="handleForm(item.id)"
               >
                 <Icon class="mr-1" icon="ep:edit-pen" />
                 编辑
@@ -327,7 +327,7 @@ onMounted(() => {
             v-hasPermi="['iot:product:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

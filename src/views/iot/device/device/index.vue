@@ -81,8 +81,8 @@ function handleReset() {
 }
 
 /** 新增或编辑设备 */
-function handleForm(type: string, id?: number) {
-  formRef.value!.open(type, id)
+function handleForm(id?: number) {
+  formRef.value!.open(id)
 }
 
 /** 查看设备详情 */
@@ -281,7 +281,7 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['iot:device:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />
@@ -406,7 +406,7 @@ onMounted(async () => {
                   class="flex-1 !px-2 !h-[32px] text-[13px]"
                   type="primary"
                   plain
-                  @click="handleForm('update', item.id)"
+                  @click="handleForm(item.id)"
                   v-hasPermi="['iot:device:update']"
                 >
                   <Icon icon="ep:edit-pen" class="mr-1" />
@@ -510,7 +510,7 @@ onMounted(async () => {
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['iot:device:update']"
           >
             编辑
