@@ -214,7 +214,7 @@ function handleDetail(workItem: PmsWorkItemRespVO) {
 
 /** 新增工作项 */
 function handleCreate() {
-  formRef.value?.open('create', undefined, {
+  formRef.value?.open(undefined, {
     projectId: props.projectId,
     projectType: props.projectType,
     type: props.type,
@@ -230,7 +230,7 @@ async function handleDataChanged() {
 
 /** 编辑工作项 */
 function handleEdit(workItem: PmsWorkItemRespVO) {
-  formRef.value?.open('update', workItem.id)
+  formRef.value?.open(workItem.id)
 }
 
 /** 归档工作项 */

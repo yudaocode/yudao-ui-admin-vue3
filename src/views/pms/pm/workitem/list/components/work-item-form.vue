@@ -22,8 +22,6 @@ import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components'
 defineOptions({ name: 'PmsWorkItemForm' })
 const emit = defineEmits<{ success: [] }>()
 
-type WorkItemFormType = 'create' | 'update'
-
 interface WorkItemCreateContext {
   projectId: number
   projectType: number
@@ -34,13 +32,12 @@ interface WorkItemCreateContext {
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<WorkItemFormType>('create')
 const projectId = ref(0)
 const projectType = ref<number>(PmsProjectType.GENERAL)
 const type = ref<number>(PmsWorkItemType.TASK)
 const workItemTypeName = computed(() => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value))
 const title = computed(
-  () => `${formType.value === 'create' ? '新建' : '编辑'}${workItemTypeName.value}`
+  () => `${formData.value.id ? '编辑' : '新建'}${workItemTypeName.value}`
 )
 const formLoading = ref(false)
 const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData())
@@ -59,15 +56,10 @@ const labelManageRef = ref<InstanceType<typeof WorkItemLabelList>>()
 const labelSelectRef = ref<InstanceType<typeof WorkItemLabelSelect>>()
 
 /** 打开表单 */
-async function open(
-  currentFormType: WorkItemFormType,
-  id?: number,
-  createContext?: WorkItemCreateContext
-) {
-  formType.value = currentFormType
+async function open(id?: number, createContext?: WorkItemCreateContext) {
   formLoading.value = true
   try {
-    if (currentFormType === 'update' && id) {
+    if (id) {
       // 修改场景通过工作项详情确定项目和事项类型
       const workItem = await getWorkItem(id)
       projectId.value = workItem.projectId
@@ -120,7 +112,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createWorkItem(formData.value)
       message.success('创建成功')
     } else {
@@ -314,7 +306,7 @@ defineExpose({ open })
       <el-form-item label="附件" prop="fileUrls">
         <FileUpload v-model="formData.fileUrls" :max-number="5" />
       </el-form-item>
-      <template v-if="formType === 'create'">
+      <template v-if="!formData.id">
         <el-form-item label="子工作项">
           <div class="flex w-100% flex-col gap-8px">
             <div

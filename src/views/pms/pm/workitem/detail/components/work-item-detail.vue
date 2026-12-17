@@ -109,7 +109,7 @@ async function loadWorkItem(id: number) {
 /** 编辑工作项 */
 function handleEdit() {
   if (workItem.value?.id) {
-    workItemFormRef.value?.open('update', workItem.value.id)
+    workItemFormRef.value?.open(workItem.value.id)
   }
 }
 

@@ -15,8 +15,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create') // 按打开时的入参区分，标题在加载标签前确定
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}标签`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}标签`)
 const formLoading = ref(false)
 const formData = ref<PmsWorkItemLabelSaveReqVO>(getDefaultFormData())
 const formRules = reactive<FormRules<PmsWorkItemLabelSaveReqVO>>({
@@ -28,11 +27,16 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (!id) return
-  const label = (await getWorkItemLabelList()).find((item) => item.id === id)
-  if (label) formData.value = { ...label }
+  formData.value.id = id
+  try {
+    const label = (await getWorkItemLabelList()).find((item) => item.id === id)
+    if (label) formData.value = { ...label }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
+  }
 }
 
 /** 提交表单 */

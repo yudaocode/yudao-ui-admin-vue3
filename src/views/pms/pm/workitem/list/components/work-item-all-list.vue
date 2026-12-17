@@ -98,7 +98,7 @@ function handleDetail(workItem: PmsWorkItemRespVO) {
 
 /** 新增工作项 */
 function handleCreate(type: number) {
-  formRef.value?.open('create', undefined, {
+  formRef.value?.open(undefined, {
     projectId: props.projectId,
     projectType: props.projectType,
     type,

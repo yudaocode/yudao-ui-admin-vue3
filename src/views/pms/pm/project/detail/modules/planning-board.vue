@@ -159,7 +159,7 @@ function toggleIteration(iteration: PlanningIteration) {
 /** 处理工作项更多操作 */
 function handleWorkItemCommand(command: string, workItem: PmsWorkItemRespVO) {
   if (command === 'edit') {
-    workItemFormRef.value?.open('update', workItem.id)
+    workItemFormRef.value?.open(workItem.id)
   } else if (command === 'recycle') {
     handleRecycleWorkItem(workItem)
   }
@@ -182,7 +182,7 @@ function handleIterationCommand(command: string, iteration: PlanningIteration) {
   } else if (command === 'complete') {
     handleCompleteIteration(iteration)
   } else if (command === 'edit') {
-    iterationFormRef.value?.open('update', props.projectId, iteration.id)
+    iterationFormRef.value?.open(props.projectId, iteration.id)
   } else if (command === 'delete') {
     handleDeleteIteration(iteration)
   }
