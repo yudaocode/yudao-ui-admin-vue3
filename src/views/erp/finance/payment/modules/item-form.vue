@@ -151,7 +151,11 @@ defineExpose({ validate })
       </el-table-column>
       <el-table-column label="本次付款" prop="paymentPrice" fixed="right" min-width="115">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.paymentPrice`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.paymentPrice`"
+            :rules="formRules.paymentPrice"
+            class="mb-0px!"
+          >
             <el-input-number
               v-model="row.paymentPrice"
               controls-position="right"

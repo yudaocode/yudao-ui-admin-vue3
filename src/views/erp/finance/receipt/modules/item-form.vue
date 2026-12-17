@@ -151,7 +151,11 @@ defineExpose({ validate })
       </el-table-column>
       <el-table-column label="本次收款" prop="receiptPrice" fixed="right" min-width="115">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.receiptPrice`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.receiptPrice`"
+            :rules="formRules.receiptPrice"
+            class="mb-0px!"
+          >
             <el-input-number
               v-model="row.receiptPrice"
               controls-position="right"
