@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { DICT_TYPE, HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/utils/constants'
 import type { HrmPerformanceAssessmentQuotaRespVO } from '@/api/hrm/performance/assessment'
 import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import { DICT_TYPE, HrmPerformanceQuotaScoreType, HrmPerformanceStageType } from '@/utils/constants'
 import {
   fillPerformanceAssessmentQuota,
   getPerformanceAssessment

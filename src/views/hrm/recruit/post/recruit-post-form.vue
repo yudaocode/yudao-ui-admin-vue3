@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import type { FormInstance, FormRules } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   AGE_UNLIMITED_VALUE,
@@ -14,10 +16,8 @@ import {
   SALARY_NEGOTIABLE_VALUE
 } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { createRecruitPost, getRecruitPost, updateRecruitPost } from '@/api/hrm/recruit/post'
 import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
-import type { FormInstance, FormRules } from 'element-plus'
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'

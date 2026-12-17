@@ -1,5 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { SalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryOptionRespVO, SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
+import type {
+  HrmSalaryChangeOptionVO,
+  HrmSalaryChangeTemplateRespVO
+} from '@/api/hrm/salary/config/change-template'
 import dayjs from 'dayjs'
 import {
   DICT_TYPE,
@@ -9,18 +15,12 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { getSalaryChangeRecord } from '@/api/hrm/salary/change-record'
-import type { SalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
 import {
   getSalaryAdjustmentMinEffectDate,
   getSalaryEmployeeInfo,
   updateSalaryEmployeeInfo
 } from '@/api/hrm/salary/employee-info'
-import type { HrmSalaryOptionRespVO, SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
-import type {
-  HrmSalaryChangeOptionVO,
-  HrmSalaryChangeTemplateRespVO
-} from '@/api/hrm/salary/config/change-template'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { SalaryChangeTemplateSelect } from '../config/change-template/components'
 

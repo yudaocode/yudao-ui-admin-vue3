@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmPortalPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import type { FormInstance } from 'element-plus'
 import { getPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
 import {
   checkHrmPortalAccess,
@@ -8,7 +9,6 @@ import {
   formatHrmDateTime
 } from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from '../detail/index.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPortalPerformanceHistory' })
 

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
 import {
   DICT_TYPE,
   HrmPerformanceAppealStatus,
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType
 } from '@/utils/constants'
-import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
 import { formatHrmDateRange, formatHrmScore } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTable' })

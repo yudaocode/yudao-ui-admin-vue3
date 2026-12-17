@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { createRecruitInterview, updateRecruitInterview } from '@/api/hrm/recruit/interview'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { useBatchOperation } from '@/views/hrm/utils'

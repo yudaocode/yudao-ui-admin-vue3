@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { DeptRespVO } from '@/api/system/dept'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import type { DeptRespVO } from '@/api/system/dept'
 
 defineOptions({ name: 'HrmDeptDetailsInfo' })
 

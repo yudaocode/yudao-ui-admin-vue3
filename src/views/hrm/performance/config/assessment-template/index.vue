@@ -1,16 +1,16 @@
 <script lang="ts" setup>
-import { dateTimeColumnFormatter } from '@/utils/date'
 import type {
   HrmPerformanceAssessmentTemplatePageReqVO,
   HrmPerformanceAssessmentTemplateRespVO
 } from '@/api/hrm/performance/config/assessment-template'
+import type { FormInstance } from 'element-plus'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import {
   deletePerformanceAssessmentTemplate,
   deletePerformanceAssessmentTemplateList,
   getPerformanceAssessmentTemplatePage
 } from '@/api/hrm/performance/config/assessment-template'
 import PerformanceAssessmentTemplateForm from './modules/performance-assessment-template-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPerformanceAssessmentTemplate' })
 

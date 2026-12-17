@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, HrmRecruitInterviewResult } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import type {
   HrmRecruitInterviewRespVO,
   HrmRecruitInterviewResultReqVO
 } from '@/api/hrm/recruit/interview'
+import { DICT_TYPE, HrmRecruitInterviewResult } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { updateRecruitInterviewResult } from '@/api/hrm/recruit/interview'
 
 defineOptions({ name: 'HrmRecruitInterviewResultForm' })

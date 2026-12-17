@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { SalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
 import dayjs from 'dayjs'
 import {
   DICT_TYPE,
@@ -8,7 +9,6 @@ import {
   HrmSalaryOptionCategoryCode
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { SalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
 import {
   getSalaryAdjustmentMinEffectDate,
   updateSalaryEmployeeInfoList

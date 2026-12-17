@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import { DICT_TYPE, HrmSalaryChangeRecordStatus, HrmSalaryRecordType } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
-import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import {
   cancelSalaryChangeRecord,
   deleteSalaryChangeRecord,

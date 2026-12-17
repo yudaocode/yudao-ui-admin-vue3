@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions } from '@/utils/dict'
-import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
 import {
   getInsuranceEmployeeInfo,
   saveInsuranceEmployeeInfo

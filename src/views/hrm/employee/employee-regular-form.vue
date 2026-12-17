@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import dayjs from 'dayjs'
 import type { HrmEmployeeRegularReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import dayjs from 'dayjs'
 import { regularEmployee } from '@/api/hrm/employee'
 import { HrmEmployeeChangeReason, HrmEmployeeChangeReasonOptions } from '@/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'

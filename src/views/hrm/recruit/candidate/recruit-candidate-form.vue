@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import {
   createRecruitCandidate,
   getRecruitCandidate,

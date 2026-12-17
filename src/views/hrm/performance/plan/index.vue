@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import {
   archivePerformancePlan,
   deletePerformancePlan,
@@ -13,7 +14,6 @@ import {
   terminatePerformancePlan
 } from '@/api/hrm/performance/plan'
 import { formatHrmDateRange } from '@/views/hrm/utils'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPerformancePlan' })
 

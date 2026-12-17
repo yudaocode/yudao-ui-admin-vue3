@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import type {
   HrmInsuranceMonthEmployeeProjectRespVO,
   InsuranceMonthEmployeeProjectUpdateReqVO
 } from '@/api/hrm/insurance/month-record/employee'
-import { updateInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { updateInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { formatHrmRate, useBatchOperation } from '@/views/hrm/utils'
 import { InsuranceSchemeSelect } from '../../../scheme/components'

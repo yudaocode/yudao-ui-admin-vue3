@@ -1,3 +1,8 @@
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import type { HrmAttendanceShift, HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
+import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
+import type { HrmPerformancePlanRespVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import dayjs from 'dayjs'
 import {
   AGE_UNLIMITED_VALUE,
@@ -21,11 +26,6 @@ import {
 } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate, formatDateTime } from '@/utils/date'
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
-import type { HrmAttendanceShift, HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
-import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
-import type { HrmPerformancePlanRespVO, PerformanceReviewStageVO } from '@/api/hrm/performance/plan'
-import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 
 /** 格式化 HRM 参保项目名称 */
 export function formatHrmInsuranceProjectName(project: HrmInsuranceSchemeProjectRespVO): string {

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import {
   deleteSalarySlipSendRecord,
   getSalarySlipSendRecordPage

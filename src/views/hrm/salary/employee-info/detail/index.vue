@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { getEmployee } from '@/api/hrm/employee'
-import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
-import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import EmployeeDetailsHeader from '@/views/hrm/employee/detail/employee-details-header.vue'
 import SalaryEmployeeInfoForm from '../salary-employee-info-form.vue'

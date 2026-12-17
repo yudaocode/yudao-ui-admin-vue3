@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { DeptRespVO } from '@/api/system/dept'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'HrmDeptDetailsHeader' })
 

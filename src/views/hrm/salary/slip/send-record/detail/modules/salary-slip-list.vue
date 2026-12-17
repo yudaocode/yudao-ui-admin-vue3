@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { FormInstance, TableInstance } from 'element-plus'
+import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
 import { getSalarySlipPage, updateSalarySlipRemark } from '@/api/hrm/salary/slip'
 import { DeptSelect } from '@/views/system/dept/components'
 import { useBatchOperation, formatHrmMoney } from '@/views/hrm/utils'

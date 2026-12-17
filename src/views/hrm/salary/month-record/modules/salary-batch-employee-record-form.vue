@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import {
   getSalaryMonthEmployeeRecordList,
   updateSalaryMonthEmployeeRecordList
@@ -11,7 +12,6 @@ import {
   getSalaryOptionNumberValue,
   updateSalaryOptionValue
 } from '@/views/hrm/utils'
-import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' })
 

@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmPerformanceAssessmentStageRespVO } from '@/api/hrm/performance/assessment'
 import {
   getPerformanceAssessment,
   submitPerformanceAssessmentAppeal
 } from '@/api/hrm/portal/performance/assessment'
-import type { HrmPerformanceAssessmentStageRespVO } from '@/api/hrm/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmPortalPerformanceAppealForm' })

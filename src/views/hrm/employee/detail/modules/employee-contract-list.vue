@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
 import { DICT_TYPE } from '@/utils/constants'
 import { getFileNameFromUrl } from '@/utils/file'
 import { dateColumnFormatter } from '@/utils/date'
 import { openSafeUrl } from '@/utils/url'
-import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
 import { deleteEmployeeContract, getEmployeeContractList } from '@/api/hrm/employee/contract'
 import {
   formatEmployeeContractStatus,

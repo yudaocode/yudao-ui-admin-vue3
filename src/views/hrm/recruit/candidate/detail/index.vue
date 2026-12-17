@@ -1,13 +1,13 @@
 <script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { getRecruitCandidate } from '@/api/hrm/recruit/candidate'
-import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { getRecruitInterviewListByCandidate } from '@/api/hrm/recruit/interview'
 import RecruitCandidateForm from '@/views/hrm/recruit/candidate/recruit-candidate-form.vue'
 import { HrmBizType } from '@/utils/constants'

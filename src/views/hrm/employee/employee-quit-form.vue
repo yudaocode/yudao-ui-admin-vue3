@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmEmployeeQuitReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import dayjs from 'dayjs'
 import { quitEmployee } from '@/api/hrm/employee'
-import type { HrmEmployeeQuitReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import {
   HrmEmployeeQuitReason,

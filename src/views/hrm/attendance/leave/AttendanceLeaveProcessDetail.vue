@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { parseId } from '@/utils'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
 
 defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' })

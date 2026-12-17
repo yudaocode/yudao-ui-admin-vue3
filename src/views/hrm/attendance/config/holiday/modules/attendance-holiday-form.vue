@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import {
   createAttendanceHoliday,
   getAttendanceHoliday,

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatRecruitPostProgress } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitPostDetailsHeader' })

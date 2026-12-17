@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
 import { DICT_TYPE, HrmEmployeeTeachingMethodOptions } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
 import {
   createEmployeeEducationExperience,
   updateEmployeeEducationExperience

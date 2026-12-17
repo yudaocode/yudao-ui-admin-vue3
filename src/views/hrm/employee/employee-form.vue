@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmRecruitCandidateEntryReqVO } from '@/api/hrm/recruit/candidate'
 
 import {
   DICT_TYPE,
@@ -13,7 +15,6 @@ import {
   HrmEmployeeType
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import {
   confirmEmployeeEntry,
   createEmployee,
@@ -22,7 +23,6 @@ import {
   updateEmployee
 } from '@/api/hrm/employee'
 import { getEmployeeCreateFieldConfigList } from '@/api/hrm/employee/config'
-import type { HrmRecruitCandidateEntryReqVO } from '@/api/hrm/recruit/candidate'
 import { convertRecruitCandidateToEmployee } from '@/api/hrm/recruit/candidate'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'

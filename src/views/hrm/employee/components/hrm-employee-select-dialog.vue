@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { TableInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
 import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
-import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmEmployeeSelectDialog' })
 

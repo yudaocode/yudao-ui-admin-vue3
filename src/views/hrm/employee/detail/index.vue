@@ -1,13 +1,13 @@
 <script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
 
 import { ElMessageBox } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { checkPermi } from '@/utils/permission'
-import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
 import EmployeeDemoteForm from '../employee-demote-form.vue'
 import EmployeeForm from '../employee-form.vue'

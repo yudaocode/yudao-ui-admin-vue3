@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import { getPerformanceAssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
 import {
   PerformanceAssessmentConfigEditor,
   PerformanceAssessmentTemplateSelect

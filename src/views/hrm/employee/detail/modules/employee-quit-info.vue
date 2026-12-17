@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
+import { DICT_TYPE } from '@/utils/constants'
 import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import {
   formatEmployeeQuitReason,

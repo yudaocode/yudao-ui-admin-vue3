@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
-import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { getInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
 import InsuranceRecordDetail from './modules/insurance-record-detail.vue'

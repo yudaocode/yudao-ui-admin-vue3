@@ -1,14 +1,14 @@
 <script lang="ts" setup>
+import type {
+  HrmAttendanceDailyDetailRespVO,
+  HrmAttendanceMonthDetailRespVO
+} from '@/api/hrm/attendance/statistics'
 import { parseId } from '@/utils'
 
 import dayjs from 'dayjs'
 import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
-import type {
-  HrmAttendanceDailyDetailRespVO,
-  HrmAttendanceMonthDetailRespVO
-} from '@/api/hrm/attendance/statistics'
 import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
 import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 

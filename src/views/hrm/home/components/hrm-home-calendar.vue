@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { deleteEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
-import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import { formatDate } from '@/utils/date'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { getHrmLunarDateInfo } from '@/views/hrm/utils/lunar'

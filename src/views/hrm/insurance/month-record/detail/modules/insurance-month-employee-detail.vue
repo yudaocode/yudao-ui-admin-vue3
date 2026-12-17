@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
-import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
-import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeProjectRespVO } from '@/api/hrm/insurance/scheme'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import {
   formatHrmDate,
   formatHrmInsuranceProjectName,

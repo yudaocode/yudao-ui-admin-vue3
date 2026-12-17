@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { getSalaryEmployeeMonthRecordPage } from '@/api/hrm/salary/month-record/employee'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import { getSalaryEmployeeMonthRecordPage } from '@/api/hrm/salary/month-record/employee'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 

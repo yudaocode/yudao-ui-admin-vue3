@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import { DICT_TYPE } from '@/utils/constants'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
 

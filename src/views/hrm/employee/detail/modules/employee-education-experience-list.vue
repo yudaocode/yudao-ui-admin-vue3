@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
-import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
 import {
   deleteEmployeeEducationExperience,
   getEmployeeEducationExperienceList

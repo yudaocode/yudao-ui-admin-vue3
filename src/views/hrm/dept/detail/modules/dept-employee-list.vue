@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { getEmployeePage } from '@/api/hrm/employee'
 
 defineOptions({ name: 'HrmDeptEmployeeList' })

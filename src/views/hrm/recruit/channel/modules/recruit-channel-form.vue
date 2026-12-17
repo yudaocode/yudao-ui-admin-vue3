@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+import type { FormInstance, FormRules } from 'element-plus'
 import {
   createRecruitChannel,
   getRecruitChannel,
   updateRecruitChannel
 } from '@/api/hrm/recruit/channel'
-import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'HrmRecruitChannelForm' })
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@/utils/constants'
 import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@/utils/constants'
 import { deleteSalaryTaxRule, getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
 import SalaryTaxRuleForm from './modules/salary-tax-rule-form.vue'
 

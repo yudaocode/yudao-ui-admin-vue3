@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import dayjs from 'dayjs'
 import type { HrmEmployeePersonalNoteCreateReqVO } from '@/api/hrm/employee/personal-note'
+import dayjs from 'dayjs'
 import { createEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
 import { formatDate } from '@/utils/date'
 

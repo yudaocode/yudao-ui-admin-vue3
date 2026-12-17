@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import {
   createNextSalaryMonthRecord,
   deleteSalaryMonthRecord,
@@ -8,7 +9,6 @@ import {
   getSalaryMonthOptionSummary,
   getSalaryMonthRecord
 } from '@/api/hrm/salary/month-record'
-import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import {
   getSalaryMonthEmployeeChangeCount,
   getSalaryMonthEmployeeRecordPage

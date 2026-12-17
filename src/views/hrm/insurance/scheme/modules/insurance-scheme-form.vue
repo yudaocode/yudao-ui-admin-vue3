@@ -6,18 +6,18 @@ import type {
   FormRules,
   TableColumnCtx
 } from 'element-plus'
-import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
-import { getDictLabel } from '@/utils/dict'
 import type {
   HrmInsuranceSchemeProjectSaveReqVO,
   HrmInsuranceSchemeSaveReqVO
 } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceStandardTypeRespVO } from '@/api/hrm/insurance/standard'
+import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
 import {
   createInsuranceScheme,
   getInsuranceScheme,
   updateInsuranceScheme
 } from '@/api/hrm/insurance/scheme'
-import type { HrmInsuranceStandardTypeRespVO } from '@/api/hrm/insurance/standard'
 import {
   getInsuranceStandardProjectList,
   getInsuranceStandardTypeList

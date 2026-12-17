@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import SalaryMonthEmployeeRecordList from './modules/salary-month-employee-record-list.vue'

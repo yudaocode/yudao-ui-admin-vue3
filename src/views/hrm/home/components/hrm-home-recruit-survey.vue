@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import dayjs from 'dayjs'
 import type { HrmHrHomeRecruitSurveyVO } from '@/api/hrm/home'
+import dayjs from 'dayjs'
 import { checkPermi } from '@/utils/permission'
 import { HrmRecruitCandidateStatus } from '@/utils/constants'
 

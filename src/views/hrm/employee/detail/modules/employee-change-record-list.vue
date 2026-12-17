@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { dateColumnFormatter } from '@/utils/date'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { HrmEmployeeChangeRecordRespVO } from '@/api/hrm/employee/change-record'
+import { dateColumnFormatter } from '@/utils/date'
 import { getEmployeeChangeRecordList } from '@/api/hrm/employee/change-record'
 import { formatEmployeeChangeType } from '@/views/hrm/utils'
 import EmployeeTransferForm from '../../employee-transfer-form.vue'

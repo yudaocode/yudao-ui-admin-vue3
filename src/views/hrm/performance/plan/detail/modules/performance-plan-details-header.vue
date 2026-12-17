@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatHrmDateRange, formatHrmPerformancePlanCycle } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPerformancePlanDetailsHeader' })

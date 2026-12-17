@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { formatRecruitPostAge, formatRecruitPostSalary } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitPostDetailsInfo' })

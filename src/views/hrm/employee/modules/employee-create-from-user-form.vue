@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
+import type { UserRespVO } from '@/api/system/user'
+import type { HrmEmployeeCreateFromUserReqVO } from '@/api/hrm/employee'
 import {
   DICT_TYPE,
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
@@ -7,9 +9,7 @@ import {
   HrmEmployeeType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { UserRespVO } from '@/api/system/user'
 import { createEmployeeList, getBoundUserIdList } from '@/api/hrm/employee'
-import type { HrmEmployeeCreateFromUserReqVO } from '@/api/hrm/employee'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '../components'

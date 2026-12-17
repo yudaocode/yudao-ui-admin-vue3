@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 import {
   DICT_TYPE,
   HrmSalaryTaxCycleType,
@@ -7,7 +8,6 @@ import {
   HrmSalaryTaxType
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 import {
   createSalaryTaxRule,
   getSalaryTaxRule,

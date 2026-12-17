@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { formatDate } from '@/utils/date'
 import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
+import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'HrmPortalAttendanceCalendar' })
 

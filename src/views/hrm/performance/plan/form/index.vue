@@ -1,8 +1,15 @@
 <script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
+import type {
+  HrmPerformancePlanRespVO,
+  PerformanceHandlerStageVO,
+  PerformanceReviewStageVO,
+  PerformanceScopeVO
+} from '@/api/hrm/performance/plan'
 import { isPositiveId, parseId } from '@/utils'
 
 import dayjs from 'dayjs'
-import type { FormInstance, FormRules } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import {
   CommonStatusEnum,
@@ -15,14 +22,7 @@ import {
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
 } from '@/utils/constants'
-import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
-import type {
-  HrmPerformancePlanRespVO,
-  PerformanceHandlerStageVO,
-  PerformanceReviewStageVO,
-  PerformanceScopeVO
-} from '@/api/hrm/performance/plan'
 import {
   createPerformancePlan,
   getPerformancePlan,

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
-import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
 import type { FormInstance, FormRules } from 'element-plus'
+import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
 import { RecruitChannelSelect } from '../components'
 
 defineOptions({ name: 'HrmRecruitChannelDeleteForm' })

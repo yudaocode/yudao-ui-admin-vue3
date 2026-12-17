@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
 
 /** 每日考勤详情 */

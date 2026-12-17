@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import type { DeptRespVO } from '@/api/system/dept'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
-import type { DeptRespVO } from '@/api/system/dept'
 import { getDept, getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import DeptDetailsHeader from './modules/dept-details-header.vue'

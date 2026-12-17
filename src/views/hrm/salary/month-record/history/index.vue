@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
-import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth, formatHrmMoney } from '@/views/hrm/utils'
 

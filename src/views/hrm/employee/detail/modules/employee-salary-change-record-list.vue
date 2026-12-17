@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import { DICT_TYPE, HrmSalaryRecordType } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
-import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import { getSalaryChangeRecordList } from '@/api/hrm/salary/change-record'
 import { formatHrmMoney } from '@/views/hrm/utils'
 

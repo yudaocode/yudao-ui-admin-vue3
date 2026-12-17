@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
 import { parseId, isPositiveId } from '@/utils'
 
-import type { FormInstance } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
 import { getInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
-import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
 import {
   getInsuranceMonthEmployeeRecordPage,
   stopInsuranceMonthEmployeeRecordList

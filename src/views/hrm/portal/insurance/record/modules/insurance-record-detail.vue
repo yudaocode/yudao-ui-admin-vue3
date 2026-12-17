@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus'
-import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import type {
   HrmPortalInsuranceRecordRespVO,
   InsuranceSchemeProjectVO
 } from '@/api/hrm/portal/insurance/record'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { getInsuranceRecord } from '@/api/hrm/portal/insurance/record'
 import { formatHrmMoney, formatHrmRate } from '@/views/hrm/utils'
 

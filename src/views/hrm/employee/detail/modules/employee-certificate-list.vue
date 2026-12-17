@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { dateColumnFormatter } from '@/utils/date'
 import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+import { dateColumnFormatter } from '@/utils/date'
 import {
   deleteEmployeeCertificate,
   getEmployeeCertificateList

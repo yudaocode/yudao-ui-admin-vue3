@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-
-import { DICT_TYPE, HrmEmployeeIdType } from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
 import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import type {
   HrmPortalEmployeeRespVO,
   HrmPortalEmployeeUpdateReqVO
 } from '@/api/hrm/portal/employee'
+
+import { DICT_TYPE, HrmEmployeeIdType } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import { updateEmployee } from '@/api/hrm/portal/employee'
 
 defineOptions({ name: 'HrmPortalEmployeeForm' })

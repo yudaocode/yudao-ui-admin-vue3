@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { parseId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { getSalarySlipSendRecord } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils'
 import SalarySlipList from './modules/salary-slip-list.vue'

@@ -1,4 +1,10 @@
 <script lang="ts" setup>
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceAssessmentStageRespVO,
+  HrmPerformanceProcessRecordRespVO
+} from '@/api/hrm/performance/assessment'
 import { parseId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -7,12 +13,6 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformancePlanStatus
 } from '@/utils/constants'
-import type {
-  HrmPerformanceAssessmentQuotaRespVO,
-  HrmPerformanceAssessmentRespVO,
-  HrmPerformanceAssessmentStageRespVO,
-  HrmPerformanceProcessRecordRespVO
-} from '@/api/hrm/performance/assessment'
 import {
   getPerformanceAssessment,
   getPerformanceAssessmentArchive,

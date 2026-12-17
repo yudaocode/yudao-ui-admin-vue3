@@ -5,12 +5,12 @@ import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
 import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
 import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { getEmployeeCertificateList } from '@/api/hrm/portal/employee/certificate'
 import { getEmployeeContactList } from '@/api/hrm/portal/employee/contact'
 import { getEmployeeEducationExperienceList } from '@/api/hrm/portal/employee/education-experience'
 import { getEmployeeTrainingExperienceList } from '@/api/hrm/portal/employee/training-experience'
 import { getEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
-import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { DICT_TYPE } from '@/utils/constants'
 import {
   formatEmployeeIdType,

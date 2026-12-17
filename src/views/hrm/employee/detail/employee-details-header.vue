@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/constants'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import { DICT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeDetailsHeader' })
 

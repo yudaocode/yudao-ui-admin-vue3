@@ -1,9 +1,10 @@
 <script lang="ts" setup>
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
+import type { FormInstance } from 'element-plus'
 import { DICT_TYPE, HrmAttendanceClockSource } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { formatDate, dateTimeColumnFormatter, getMonthRange } from '@/utils/date'
-import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import {
   deleteAttendanceClock,
   deleteAttendanceClockList,
@@ -12,7 +13,6 @@ import {
 } from '@/api/hrm/attendance/clock'
 import { DeptSelect } from '@/views/system/dept/components'
 import AttendanceClockForm from './attendance-clock-form.vue'
-import type { FormInstance } from 'element-plus'
 
 /** 打卡记录列表 */
 defineOptions({ name: 'HrmAttendanceClockRecordList' })

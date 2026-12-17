@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { dateTimeColumnFormatter } from '@/utils/date'
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import { dateTimeColumnFormatter } from '@/utils/date'
 import {
   deleteSalaryChangeTemplate,
   getSalaryChangeTemplateList

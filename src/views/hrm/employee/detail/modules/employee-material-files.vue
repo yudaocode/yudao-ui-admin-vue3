@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import type { HrmEmployeeFileRespVO } from '@/api/hrm/employee/file'
 import { HrmEmployeeFileGroups } from '@/utils/constants'
 import { checkPermi } from '@/utils/permission'
-import type { HrmEmployeeFileRespVO } from '@/api/hrm/employee/file'
 import { getEmployeeFileList, saveEmployeeFiles } from '@/api/hrm/employee/file'
 
 defineOptions({ name: 'HrmEmployeeMaterialFiles' })

@@ -1,14 +1,18 @@
 <script lang="ts" setup>
+import type { FormInstance, TableInstance } from 'element-plus'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type {
+  HrmPerformanceAssessmentRespVO,
+  PerformanceStageCountVO
+} from '@/api/hrm/performance/assessment'
 import { OperateLog } from '@/components/operate-log'
 import { parseId } from '@/utils'
 
-import type { FormInstance, TableInstance } from 'element-plus'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE, HrmBizType, HrmPerformancePlanStatus } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
-import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import {
   archivePerformancePlan,
   deletePerformancePlan,
@@ -20,10 +24,6 @@ import {
   startPerformancePlanInterview,
   terminatePerformancePlan
 } from '@/api/hrm/performance/plan'
-import type {
-  HrmPerformanceAssessmentRespVO,
-  PerformanceStageCountVO
-} from '@/api/hrm/performance/assessment'
 import {
   getPerformanceAssessmentPage,
   removePerformancePlanEmployees

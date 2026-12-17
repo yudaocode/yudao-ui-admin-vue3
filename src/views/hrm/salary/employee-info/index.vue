@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { dateColumnFormatter } from '@/utils/date'
-import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import {
   getSalaryEmployeeInfoPage,
   getSalaryEmployeeInfoStatusCount

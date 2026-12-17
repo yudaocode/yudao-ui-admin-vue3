@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import { parseId } from '@/utils'
-
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE } from '@/utils/constants'
 import type {
   HrmPerformanceArchiveEmployeeRespVO,
   HrmPerformanceAssessmentRespVO,
   HrmPerformancePlanRespVO
 } from '@/api/hrm/performance/assessment'
+import { parseId } from '@/utils'
+
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { DICT_TYPE } from '@/utils/constants'
 import {
   deletePerformanceArchiveRecords,
   getPerformanceArchivePlanSimpleList,

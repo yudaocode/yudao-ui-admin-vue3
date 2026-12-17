@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import dayjs from 'dayjs'
 import type { HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import dayjs from 'dayjs'
 import { convertEmployeeToFullTime } from '@/api/hrm/employee'
 import {
   HRM_EMPLOYEE_NO_PROBATION_MONTHS,

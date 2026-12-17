@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import {
   createInsuranceMonthEmployeeRecordList,
   getUninsuredEmployeeList
 } from '@/api/hrm/insurance/month-record/employee'
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmInsuranceAddEmployeeForm' })

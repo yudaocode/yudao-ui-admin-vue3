@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { HrmSalarySlipSendEmployeeRespVO } from '@/api/hrm/salary/slip/send-record'
-import { getSalarySlipSendEmployeePage, sendSalarySlip } from '@/api/hrm/salary/slip/send-record'
 import type { HrmSalarySlipTemplateRespVO } from '@/api/hrm/salary/slip/template'
+import type { TableInstance } from 'element-plus'
+import { getSalarySlipSendEmployeePage, sendSalarySlip } from '@/api/hrm/salary/slip/send-record'
 import {
   createSalarySlipTemplate,
   deleteSalarySlipTemplate,
@@ -12,7 +13,6 @@ import { formatHrmMoney } from '@/views/hrm/utils'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 import SalarySlipTemplateForm from '../template/salary-slip-template-form.vue'
 import SalarySlipTemplateOptionEditor from '../template/salary-slip-template-option-editor.vue'
-import type { TableInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmSalarySlipSendForm' })
 

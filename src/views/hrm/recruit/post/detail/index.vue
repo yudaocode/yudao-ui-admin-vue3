@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { OperateLog } from '@/components/operate-log'
 import { parseId, isPositiveId } from '@/utils'
 
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { getRecruitPost } from '@/api/hrm/recruit/post'
 import RecruitPostForm from '@/views/hrm/recruit/post/recruit-post-form.vue'
 import { HrmBizType } from '@/utils/constants'
