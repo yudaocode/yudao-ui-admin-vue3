@@ -17,7 +17,7 @@ const props = withDefaults(
   }
 )
 
-const view = ref({
+const view = ref<Record<string, any>>({
   bpmnXml: ''
 })
 
@@ -26,7 +26,6 @@ watch(
   () => props.modelView,
   async (newModelView) => {
     if (newModelView) {
-      //@ts-ignore
       view.value = {
         ...newModelView,
         bpmnXml: newModelView.bpmnXml || ''
@@ -46,7 +45,6 @@ watch(
 /** 初始同步 props 到 view */
 function syncView() {
   if (props.modelView) {
-    //@ts-ignore
     view.value = props.modelView
   }
   if (props.bpmnXml) {

@@ -68,7 +68,9 @@ const isCustomForm = computed(() => formType?.value === BpmModelFormType.CUSTOM)
 const triggerTypeOptions = computed(() => {
   if (isCustomForm.value) {
     return TRIGGER_TYPES.filter(
-      (item) => ![BpmTriggerTypeEnum.FORM_UPDATE, BpmTriggerTypeEnum.FORM_DELETE].includes(item.value)
+      (item) =>
+        item.value !== BpmTriggerTypeEnum.FORM_UPDATE &&
+        item.value !== BpmTriggerTypeEnum.FORM_DELETE
     )
   }
   return TRIGGER_TYPES

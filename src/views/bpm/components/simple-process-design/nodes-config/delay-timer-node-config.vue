@@ -62,7 +62,7 @@ async function saveConfig() {
 function getShowText(): string {
   let showText = ''
   if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
-    showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES.find((item) => item.value === configForm.value.timeUnit).label}`
+    showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES.find((item) => item.value === configForm.value.timeUnit)?.label ?? ''}`
   }
   if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     showText = `延迟至${configForm.value.dateTime.replace('T', ' ')}`

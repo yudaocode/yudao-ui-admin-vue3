@@ -601,8 +601,8 @@ const getFormFieldTitle = (fieldOptions: Array<Record<string, any>>, field: stri
   return item?.title ?? field
 }
 
-/** 获取操作符名称 */
+/** 获取操作符名称。找不到时直接返回操作符 */
 const getOpName = (opCode: string): string => {
   const opName = COMPARISON_OPERATORS.find((item: any) => item.value === opCode)
-  return opName?.label
+  return opName?.label ?? opCode
 }

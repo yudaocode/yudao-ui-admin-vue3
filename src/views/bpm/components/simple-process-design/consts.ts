@@ -1,5 +1,3 @@
-// @ts-ignore
-import { DictDataVO } from '@/api/system/dict/types'
 import {
   BpmUserTaskApproveTypeEnum,
   BpmUserTaskApproveMethodEnum,
@@ -17,6 +15,12 @@ import {
   BpmCandidateStrategyEnum,
   BpmTaskOperationButtonTypeEnum
 } from '@/utils/constants'
+
+/** 设计器内置的选项 */
+interface DictDataVO {
+  label: string
+  value: number | string
+}
 
 /**
  *  节点结构定义
@@ -316,7 +320,7 @@ export const ASSIGN_START_USER_HANDLER_TYPES: DictDataVO[] = [
   { label: '转交给部门负责人审批', value: 3 }
 ]
 
-export const COMPARISON_OPERATORS: DictDataVO = [
+export const COMPARISON_OPERATORS: DictDataVO[] = [
   {
     value: '==',
     label: '等于'
@@ -386,7 +390,7 @@ export const START_USER_BUTTON_SETTING: ButtonSetting[] = [
   { id: BpmTaskOperationButtonTypeEnum.RETURN, displayName: '退回', enable: false }
 ] // 发起人的按钮权限。暂时定死，不可以编辑
 
-export const MULTI_LEVEL_DEPT: DictDataVO = [
+export const MULTI_LEVEL_DEPT: DictDataVO[] = [
   { label: '第 1 级部门', value: 1 },
   { label: '第 2 级部门', value: 2 },
   { label: '第 3 级部门', value: 3 },
