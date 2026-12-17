@@ -63,7 +63,7 @@ function handleQuery() {
 
 /** 新增合同 */
 function handleForm() {
-  formRef.value?.open('create')
+  formRef.value?.open()
 }
 
 /** 查看合同详情 */

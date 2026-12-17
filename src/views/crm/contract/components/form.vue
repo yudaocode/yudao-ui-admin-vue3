@@ -27,8 +27,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}合同`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}合同`)
 const formLoading = ref(false)
 /** 默认表单数据；products 每次新建数组，避免子表 push 污染默认值 */
 function buildDefaultData(): ContractFormData {
@@ -93,15 +92,18 @@ watch(
 )
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getContract(id)
       formData.value = { ...data, products: data.products ?? [] } // 详情接口的 products 为可选字段
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -109,7 +111,7 @@ async function open(type: string, id?: number) {
   customerList.value = await getSimpleCustomerList()
   userOptions.value = await getSimpleUserList()
   // 新增时默认负责人为当前用户
-  if (formType.value === 'create') {
+  if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
   }
   contactList.value = await getSimpleContactList()
@@ -128,7 +130,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = unref(formData.value) as CrmContractSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createContract(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -197,7 +199,7 @@ defineExpose({ open })
           <el-form-item label="负责人" prop="ownerUserId">
             <el-select
               v-model="formData.ownerUserId"
-              :disabled="formType !== 'create'"
+              :disabled="!!formData.id"
               class="w-1/1"
             >
               <el-option

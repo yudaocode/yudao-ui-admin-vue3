@@ -61,7 +61,7 @@ async function getOperateLog(contractId: number) {
 
 /** 编辑合同 */
 function handleEdit() {
-  formRef.value?.open('update', detailData.value.id)
+  formRef.value?.open(detailData.value.id)
 }
 
 /** 从回款计划创建回款 */
