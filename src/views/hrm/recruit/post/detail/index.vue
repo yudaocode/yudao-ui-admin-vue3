@@ -60,7 +60,7 @@ const formRef = ref<InstanceType<typeof RecruitPostForm>>()
 
 /** 编辑 */
 function openForm() {
-  formRef.value?.open('update', postId)
+  formRef.value?.open(postId)
 }
 
 /** 初始化 */

@@ -30,7 +30,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<HrmRecruitPostRespVO>({
   id: undefined,
   postName: '',
@@ -99,10 +98,9 @@ const formRef = ref<FormInstance>()
 const postTypeTree = ref<Tree[]>([])
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新建招聘职位' : '编辑招聘职位'
-  formType.value = type
+  dialogTitle.value = id ? '编辑招聘职位' : '新建招聘职位'
   resetForm()
   formLoading.value = true
   try {
@@ -112,6 +110,7 @@ async function open(type: string, id?: number) {
     )
     // 修改时，设置表单数据
     if (id) {
+      formData.value.id = id
       const data = await getRecruitPost(id)
       // 将后端特殊值转换为表单的“面议”和“不限”选中状态
       salaryNegotiable.value =
@@ -133,6 +132,9 @@ async function open(type: string, id?: number) {
         formData.value.maxAge = undefined
       }
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -173,7 +175,7 @@ async function submitForm() {
       minAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.minAge,
       maxAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.maxAge
     }
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createRecruitPost(data)
       message.success(t('common.createSuccess'))
     } else {

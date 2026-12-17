@@ -15,7 +15,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<HrmRecruitChannelRespVO>({
   id: undefined,
   name: '',
@@ -29,16 +28,19 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getRecruitChannel(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -60,7 +62,7 @@ async function submitForm() {
     delete data.systemFlag
     delete data.status
     delete data.createTime
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createRecruitChannel(data)
       message.success(t('common.createSuccess'))
     } else {

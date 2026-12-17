@@ -19,7 +19,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<HrmRecruitCandidateRespVO>({
   id: undefined,
   name: '',
@@ -54,17 +53,20 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新建候选人' : '编辑候选人'
-  formType.value = type
+  dialogTitle.value = id ? '编辑候选人' : '新建候选人'
   resetForm()
   // 修改时，设置表单数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getRecruitCandidate(id)
       formData.value.resumeUrls ??= []
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -84,7 +86,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createRecruitCandidate(formData.value)
       message.success(t('common.createSuccess'))
     } else {

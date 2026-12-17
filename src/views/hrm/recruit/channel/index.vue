@@ -51,8 +51,8 @@ function resetQuery() {
 const formRef = ref<InstanceType<typeof RecruitChannelForm>>() // 表单 Ref
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 修改招聘渠道状态 */
@@ -123,7 +123,7 @@ onMounted(getList)
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
           v-hasPermi="['hrm:recruit:channel:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -175,7 +175,7 @@ onMounted(getList)
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
             v-hasPermi="['hrm:recruit:channel:update']"
           >
             编辑

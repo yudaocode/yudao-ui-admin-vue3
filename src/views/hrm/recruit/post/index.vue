@@ -1,14 +1,11 @@
 <script lang="ts" setup>
-import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
-import { formatDate } from '@/utils/date'
-import {
-  DICT_TYPE,
-  HrmEmployeeEntryStatus,
-  HrmRecruitPostStatus,
-  type HrmRecruitPostStatusValue
-} from '@/utils/constants'
-import { getIntDictOptions } from '@/utils/dict'
+import type { FormInstance, TabsPaneContext } from 'element-plus'
+import type { HrmRecruitPostStatusValue } from '@/utils/constants'
 import type { HrmRecruitPostRespVO, HrmRecruitStatusCountRespVO } from '@/api/hrm/recruit/post'
+import { ElMessageBox } from 'element-plus'
+import { formatDate } from '@/utils/date'
+import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitPostStatus } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
 import {
   getRecruitPostPage,
   getRecruitPostStatusCount,
@@ -103,8 +100,8 @@ function handleStatusTabClick(tab: TabsPaneContext) {
 const formRef = ref<InstanceType<typeof RecruitPostForm>>()
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 const { push } = useRouter()
@@ -229,7 +226,7 @@ onMounted(refreshList)
           v-hasPermi="['hrm:recruit:post:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -320,7 +317,7 @@ onMounted(refreshList)
             v-hasPermi="['hrm:recruit:post:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             编辑
           </el-button>

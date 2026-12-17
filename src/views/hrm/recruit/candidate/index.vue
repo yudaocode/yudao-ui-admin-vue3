@@ -1,5 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
+import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
+import type {
+  HrmRecruitCandidateRespVO,
+  HrmRecruitStatusCountRespVO
+} from '@/api/hrm/recruit/candidate'
 import {
   DICT_TYPE,
   HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
@@ -7,16 +12,11 @@ import {
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmRecruitCandidateStatus,
-  type HrmRecruitCandidateStatusValue,
   HrmRecruitInterviewResult
 } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import type {
-  HrmRecruitCandidateRespVO,
-  HrmRecruitStatusCountRespVO
-} from '@/api/hrm/recruit/candidate'
 import {
   deleteRecruitCandidate,
   getRecruitCandidatePage,
@@ -222,8 +222,8 @@ function handleSelectionChange(rows: HrmRecruitCandidateRespVO[]) {
 const formRef = ref<InstanceType<typeof RecruitCandidateForm>>()
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 const { push } = useRouter()
@@ -804,7 +804,7 @@ onMounted(() => {
           v-hasPermi="['hrm:recruit:candidate:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />新增
         </el-button>
@@ -996,7 +996,7 @@ onMounted(() => {
             v-hasPermi="['hrm:recruit:candidate:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             编辑
           </el-button>
