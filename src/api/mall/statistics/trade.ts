@@ -1,7 +1,7 @@
+import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 import request from '@/config/axios'
 import dayjs from 'dayjs'
 import { formatDateTime } from '@/utils/date'
-import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
 
 /** 交易统计 Response VO */
 export interface TradeSummaryRespVO {

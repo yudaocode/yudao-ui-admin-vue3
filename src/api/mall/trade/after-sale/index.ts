@@ -1,10 +1,10 @@
-import request from '@/config/axios'
 import type {
   ProductPropertyValueDetailRespVO,
   TradeOrderItemRespVO,
   TradeOrderRespVO
 } from '@/api/mall/trade/order'
 import type { MemberUserRespVO } from '@/api/member/user'
+import request from '@/config/axios'
 
 /** 交易售后分页 Request VO */
 export interface AfterSalePageReqVO extends PageParam {

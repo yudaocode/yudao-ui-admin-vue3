@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { BargainActivityRespVO } from '@/api/mall/promotion/bargain/bargain-activity'
+import request from '@/config/axios'
 
 /** 砍价记录分页 Request VO */
 export interface BargainRecordPageReqVO extends PageParam {

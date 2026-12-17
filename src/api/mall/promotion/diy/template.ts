@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { DiyPagePropertyRespVO } from '@/api/mall/promotion/diy/page'
+import request from '@/config/axios'
 
 /** 装修模板分页 Request VO */
 export interface DiyTemplatePageReqVO extends PageParam {

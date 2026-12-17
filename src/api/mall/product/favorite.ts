@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import request from '@/config/axios'
 
 /** 商品收藏分页 Request VO */
 export interface ProductFavoritePageReqVO extends PageParam {

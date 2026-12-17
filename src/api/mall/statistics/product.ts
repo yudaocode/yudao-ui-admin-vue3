@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
+import request from '@/config/axios'
 
 /** 商品统计分析 Request VO */
 export interface ProductStatisticsReqVO {

@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { UserSimpleRespVO } from '@/api/system/user'
+import request from '@/config/axios'
 
 /** 自提门店分页 Request VO */
 export interface DeliveryPickUpStorePageReqVO extends PageParam {

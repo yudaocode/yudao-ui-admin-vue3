@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combination-activity'
+import request from '@/config/axios'
 
 /** 拼团记录分页 Request VO */
 export interface CombinationRecordReqPageVO extends PageParam {

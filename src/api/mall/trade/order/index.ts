@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { MemberUserRespVO } from '@/api/member/user'
+import request from '@/config/axios'
 
 /** 交易订单的分页 Request VO */
 export interface TradeOrderPageReqVO extends PageParam {
