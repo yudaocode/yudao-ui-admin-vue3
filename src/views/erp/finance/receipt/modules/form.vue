@@ -113,6 +113,9 @@ async function submitForm() {
   if (!formRef.value || !itemFormRef.value) return
   const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
+  if (!formData.value.items.length) {
+    return message.warning('收款项列表不能为空')
+  }
   await itemFormRef.value.validate()
   formLoading.value = true
   try {
