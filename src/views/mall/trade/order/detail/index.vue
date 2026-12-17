@@ -67,17 +67,17 @@ function getUserTypeColor(type: number) {
 async function getDetail() {
   if (id) {
     const res = (await getOrderDetail(id)) as TradeOrderDetailRespVO
-    // 没有表单信息则关闭页面返回
+    // 订单不存在时关闭页面返回
     if (!res) {
       message.error('交易订单不存在')
       close()
+      return
     }
     detailData.value = res
   }
 }
 
-/** 订单详情是否已加载，未加载时不打开操作弹窗 */
-// TODO @AI：感觉这个不太合理，类似这种，应该 id 不存在的时候，disabled 下更合理噢；写到 agents md 里，其它类似也处理下；包括 admin uniapp、vue3、vben
+/** 订单详情是否已加载，未加载时禁用操作按钮 */
 function isDetailLoaded(data: Partial<TradeOrderDetailRespVO>): data is TradeOrderDetailRespVO {
   return data.id !== undefined
 }
@@ -186,7 +186,9 @@ onMounted(async () => {
         >
           调整价格
         </el-button>
-        <el-button type="primary" @click="remark">备注</el-button>
+        <el-button type="primary" :disabled="!isDetailLoaded(detailData)" @click="remark">
+          备注
+        </el-button>
         <!-- 待发货 -->
         <template v-if="detailData.status! === TradeOrderStatusEnum.UNDELIVERED.status">
           <!-- 快递发货 -->
