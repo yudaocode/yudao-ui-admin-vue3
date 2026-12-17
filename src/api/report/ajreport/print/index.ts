@@ -1,7 +1,7 @@
-import request from '@/config/axios'
-import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 import type { AjDataSetCodeRespVO } from '../data-set'
 import type { AjReportPageReqVO, AjReportRespVO } from '../report'
+import request from '@/config/axios'
+import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** 打印模板 Response VO */
 export interface AjPrintRespVO {

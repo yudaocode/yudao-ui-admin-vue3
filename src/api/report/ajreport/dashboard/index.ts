@@ -1,11 +1,11 @@
-import request from '@/config/axios'
-import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 import type {
   AjReportCopyReqVO,
   AjReportPageReqVO,
   AjReportRespVO,
   AjReportSaveReqVO
 } from '../report'
+import request from '@/config/axios'
+import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** 大屏组件的值：内容由设计器决定，后端按 JSON 原样存取 */
 export interface AjDashboardWidgetValueVO {
