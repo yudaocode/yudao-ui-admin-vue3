@@ -13,13 +13,13 @@ const dialogVisible = ref(false)
 const loading = ref(true)
 const total = ref(0)
 const list = ref<BrokerageUserRespVO[]>([])
-const queryParams = reactive<Omit<BrokerageUserPageReqVO, 'level'> & { level?: string }>({
+const queryParams = reactive<BrokerageUserPageReqVO>({
   pageNo: 1,
   pageSize: 10,
   bindUserId: undefined,
-  level: '',
+  level: undefined,
   bindUserTime: []
-}) // level 为单选按钮值（字符串），空串表示全部
+})
 const queryFormRef = ref<FormInstance>()
 
 /** 打开弹窗 */
@@ -33,7 +33,7 @@ async function open(bindUserId: any) {
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getBrokerageUserPage(queryParams as BrokerageUserPageReqVO)
+    const data = await getBrokerageUserPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -70,9 +70,9 @@ defineExpose({ open })
       >
         <el-form-item label="用户类型" prop="level">
           <el-radio-group v-model="queryParams.level" @change="handleQuery">
-            <el-radio-button checked>全部</el-radio-button>
-            <el-radio-button value="1">一级推广人</el-radio-button>
-            <el-radio-button value="2">二级推广人</el-radio-button>
+            <el-radio-button>全部</el-radio-button>
+            <el-radio-button :value="1">一级推广人</el-radio-button>
+            <el-radio-button :value="2">二级推广人</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="绑定时间" prop="bindUserTime">
