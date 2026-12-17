@@ -33,9 +33,17 @@ const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT) // 注入
 
 /** 刷新列表 */
 async function handleRefresh() {
+  // 未加载到产品时不发请求，产品编号为必填条件
+  const productId = product?.value?.id
+  if (!productId) {
+    list.value = []
+    total.value = 0
+    loading.value = false
+    return
+  }
   loading.value = true
   try {
-    queryParams.productId = product?.value?.id || -1
+    queryParams.productId = productId
     const data = await getThingModelPage(queryParams)
     list.value = data.list
     total.value = data.total
