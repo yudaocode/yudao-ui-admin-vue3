@@ -21,8 +21,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}知识库分组`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}知识库分组`)
 const formLoading = ref(false)
 const formData = ref<KnowledgeGroupFormData>(getDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -33,12 +32,15 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getKnowledgeGroup(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -54,7 +56,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createKnowledgeGroup(formData.value)
       message.success(t('common.createSuccess'))
     } else {

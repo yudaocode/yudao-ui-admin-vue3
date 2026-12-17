@@ -17,8 +17,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 编辑
-const title = computed(() => `${formType.value === 'create' ? '新建' : '编辑'}文件夹`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新建'}文件夹`)
 const formLoading = ref(false)
 const formData = ref<PmsKnowledgeFolderSaveReqVO>(getDefaultFormData())
 const formRules = reactive<FormRules>({
@@ -27,13 +26,13 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, libraryId: number, parentId = 0, id?: number) {
+async function open(libraryId: number, parentId = 0, id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   formData.value.libraryId = libraryId
   formData.value.parentId = parentId
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const folder = await getKnowledgeFolder(id)
@@ -43,6 +42,9 @@ async function open(type: string, libraryId: number, parentId = 0, id?: number) 
         parentId: folder.parentId,
         title: folder.title
       }
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -58,7 +60,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createKnowledgeFolder(formData.value)
       message.success('创建成功')
     } else {

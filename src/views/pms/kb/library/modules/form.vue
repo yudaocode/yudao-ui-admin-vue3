@@ -26,11 +26,10 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
 const templateSelecting = ref(false)
 const title = computed(() => {
   if (templateSelecting.value) return '选择知识库模板'
-  return formType.value === 'update' ? '编辑知识库' : '新建知识库'
+  return formData.value.id ? '编辑知识库' : '新建知识库'
 })
 const formLoading = ref(false)
 const templateLoading = ref(false)
@@ -53,13 +52,13 @@ const selectedTemplate = computed(() =>
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   templateSelecting.value = !id
   selectedTemplateId.value = 0
   resetForm()
   if (!id) {
     await getTemplateList()
   } else {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = {
@@ -68,6 +67,9 @@ async function open(id?: number) {
         memberUserIds: [],
         templateId: undefined
       }
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -134,14 +136,14 @@ async function submitForm() {
   if (!formRef.value) return
   const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
-  if (formType.value === 'create' && !validateInitialMembers()) {
+  if (!formData.value.id && !validateInitialMembers()) {
     message.warning('同一用户不能同时设置为初始管理员和普通成员')
     return
   }
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createKnowledgeLibrary({
         ...formData.value,
         adminUserIds: [...initialAdminUserIds.value],
@@ -189,7 +191,7 @@ defineExpose({ open })
   <Dialog v-model="dialogVisible" :title="title" width="680px">
     <!-- 知识库模板选择 -->
     <div
-      v-if="formType === 'create' && templateSelecting"
+      v-if="!formData.id && templateSelecting"
       v-loading="templateLoading"
       class="grid min-h-420px grid-cols-2 gap-16px"
     >
@@ -326,13 +328,13 @@ defineExpose({ open })
       <el-form-item label="可见范围" prop="openStatus">
         <el-radio-group
           v-model="formData.openStatus"
-          :disabled="formType === 'update' && formData.creatorUserId !== currentUserId"
+          :disabled="!!formData.id && formData.creatorUserId !== currentUserId"
         >
           <el-radio :value="false">私有：只有知识库成员可以查看</el-radio>
           <el-radio :value="true">公开：所有人可以查看，成员可以协作</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item v-if="formType === 'create'" label="初始管理员">
+      <el-form-item v-if="!formData.id" label="初始管理员">
         <UserSelectV2
           v-model="initialAdminUserIds"
           :disabled-ids="[currentUserId]"
@@ -343,7 +345,7 @@ defineExpose({ open })
           可管理知识库信息和成员；创建人由系统自动加入
         </div>
       </el-form-item>
-      <el-form-item v-if="formType === 'create'" label="普通成员">
+      <el-form-item v-if="!formData.id" label="普通成员">
         <UserSelectV2
           v-model="initialMemberUserIds"
           :disabled-ids="[currentUserId]"
@@ -358,7 +360,7 @@ defineExpose({ open })
     <template #footer>
       <div class="flex items-center justify-between">
         <el-button
-          v-if="formType === 'update'"
+          v-if="!!formData.id"
           v-hasPermi="['pms:kb:library:update']"
           @click="handleMemberForm"
         >
@@ -367,7 +369,7 @@ defineExpose({ open })
         <span v-else></span>
         <div>
           <el-button
-            v-if="formType === 'create' && templateSelecting"
+            v-if="!formData.id && templateSelecting"
             :disabled="templateLoading"
             type="primary"
             @click="handleTemplateNext"
@@ -376,7 +378,7 @@ defineExpose({ open })
           </el-button>
           <template v-else>
             <el-button
-              v-if="formType === 'create'"
+              v-if="!formData.id"
               :disabled="formLoading"
               @click="handleTemplateBack"
             >

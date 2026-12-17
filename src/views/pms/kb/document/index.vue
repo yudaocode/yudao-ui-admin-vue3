@@ -204,7 +204,7 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     if (command === 'create-document') {
       documentCreateFormRef.value?.open(libraryId.value, node.entityId, PmsKnowledgeRootId)
     } else if (command === 'create-folder') {
-      folderFormRef.value?.open('create', libraryId.value, node.entityId)
+      folderFormRef.value?.open(libraryId.value, node.entityId)
     } else {
       fileUploadFormRef.value?.open(libraryId.value, node.entityId, PmsKnowledgeRootId)
     }
@@ -213,7 +213,7 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
   if (node.kind === 'folder') {
     const folder = await getKnowledgeFolder(node.entityId)
     if (command === 'rename') {
-      folderFormRef.value?.open('update', libraryId.value, folder.parentId, folder.id)
+      folderFormRef.value?.open(libraryId.value, folder.parentId, folder.id)
     } else if (command === 'move') {
       moveDialogRef.value?.open('folder', folder)
     } else if (command === 'delete') {
@@ -286,7 +286,6 @@ function handleCreateCommand(command: 'document' | 'folder' | 'upload') {
 /** 打开文件夹表单 */
 function openFolderForm(type: string) {
   folderFormRef.value?.open(
-    type,
     libraryId.value,
     type === 'create' ? selectedFolder.value?.id || PmsKnowledgeRootId : PmsKnowledgeRootId,
     type === 'update' ? selectedFolder.value?.id : undefined
