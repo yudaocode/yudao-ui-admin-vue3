@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { SalaryOptionValueVO } from '../config/option'
+import request from '@/config/axios'
 
 // 员工调薪记录 VO
 export interface HrmSalaryChangeRecordRespVO {

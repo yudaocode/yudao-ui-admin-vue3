@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import request from '@/config/axios'
 
 /** 获得当前员工的档案字段配置 */
 export const getEmployeeFieldConfigList = async () => {

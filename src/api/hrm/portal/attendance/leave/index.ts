@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import request from '@/config/axios'
 
 export type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 

@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { HrmAttendanceMonthDetailRespVO } from '@/api/hrm/attendance/statistics'
+import request from '@/config/axios'
 
 export type { HrmAttendanceMonthDetailRespVO } from '@/api/hrm/attendance/statistics'
 

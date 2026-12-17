@@ -1,6 +1,6 @@
-import request from '@/config/axios'
 import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import request from '@/config/axios'
 
 // HRM 月度考勤汇总 VO
 export interface HrmAttendanceMonthRecordRespVO {
