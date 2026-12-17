@@ -39,8 +39,8 @@ async function handleRefresh() {
 }
 
 /** 新增或编辑账套 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 初始化账套 */
@@ -74,7 +74,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['fms:config:account-set:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -123,7 +123,7 @@ onMounted(handleRefresh)
             v-if="scope.row.level === FmsAccountUserLevelEnum.OWNER"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['fms:config:account-set:update']"
           >
             编辑

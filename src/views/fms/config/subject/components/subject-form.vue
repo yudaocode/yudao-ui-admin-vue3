@@ -53,10 +53,9 @@ const message = useMessage()
 const fmsStore = useFmsStore()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const explicitParent = ref(false) // 是否由“新增下级”入口明确指定上级
 const title = computed(() =>
-  formType.value === 'update' ? '编辑科目' : explicitParent.value ? '新增下级科目' : '新增科目'
+  formData.value.id ? '编辑科目' : explicitParent.value ? '新增下级科目' : '新增科目'
 )
 const formLoading = ref(false)
 const formData = ref<SubjectFormData>({} as SubjectFormData)
@@ -96,10 +95,10 @@ const categoryOptions = computed(() =>
     }))
 ) // 当前科目类型的类别选项
 const codeDisabled = computed(
-  () => formType.value === 'update' && subjectUsage.value.childCount > 0
+  () => !!formData.value.id && subjectUsage.value.childCount > 0
 ) // 存在下级科目时不允许修改编码
 const parentSubjectUsed = computed(
-  () => formType.value === 'create' && Boolean(parentSubject.value) && subjectUsage.value.used
+  () => !formData.value.id && Boolean(parentSubject.value) && subjectUsage.value.used
 ) // 新增下级时，上级科目是否已有业务数据
 const parentDataMigrationBlocked = computed(
   () => parentSubjectUsed.value && subjectUsage.value.childCount > 0
@@ -112,7 +111,7 @@ const auxiliaryTypeDisabled = computed(
 )
 const auxiliaryMigrationRequired = computed(
   () =>
-    formType.value === 'update' &&
+    !!formData.value.id &&
     subjectUsage.value.voucherEntryCount > 0 &&
     originalAuxiliaryTypeIds.value.length === 0 &&
     formData.value.auxiliaryTypeIds.length > 0
@@ -120,7 +119,6 @@ const auxiliaryMigrationRequired = computed(
 
 /** 打开表单 */
 async function open(
-  type: string,
   subjectType: number,
   row?: FmsSubjectRespVO,
   parent?: FmsSubjectRespVO
@@ -128,12 +126,12 @@ async function open(
   const accountSetId = fmsStore.getAccountSetId
   if (!accountSetId) return
   dialogVisible.value = true
-  formType.value = type
   resetForm(accountSetId, subjectType, parent)
   formLoading.value = true
   try {
     // 修改时，设置科目数据
-    if (type === 'update' && row) {
+    if (row) {
+      formData.value.id = row.id
       const [financeParameter, subject, usage] = await Promise.all([
         getFinanceParameter(accountSetId),
         getSubject(accountSetId, row.id),
@@ -168,6 +166,9 @@ async function open(
       formData.value.cash = parent.cash
       subjectUsage.value = parentUsage!
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -187,7 +188,7 @@ async function submitForm() {
     if (!formData.value.quantityAccounting) {
       formData.value.quantityUnit = undefined
     }
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       const duplicateSubject = subjectCandidates.value.find(
         (subject) =>
           subject.parentId === formData.value.parentId &&
@@ -322,7 +323,7 @@ function suggestChildCode(parent: FmsSubjectRespVO) {
 
 /** 根据完整科目编码识别上级科目 */
 async function handleCodeBlur() {
-  if (formType.value !== 'create' || explicitParent.value) return
+  if (formData.value.id || explicitParent.value) return
   const code = formData.value.code?.trim()
   const parent = findParentByCode(code)
   if (!parent) {
@@ -381,7 +382,7 @@ defineExpose({ open })
       label-width="112px"
     >
       <el-alert
-        v-if="formType === 'create' && parentSubjectUsed"
+        v-if="!formData.id && parentSubjectUsed"
         :closable="false"
         class="!mb-16px"
         type="warning"
@@ -395,7 +396,7 @@ defineExpose({ open })
         </template>
       </el-alert>
       <el-alert
-        v-if="formType === 'update' && (subjectUsage.used || subjectUsage.childCount > 0)"
+        v-if="!!formData.id && (subjectUsage.used || subjectUsage.childCount > 0)"
         :closable="false"
         class="!mb-16px"
         type="warning"

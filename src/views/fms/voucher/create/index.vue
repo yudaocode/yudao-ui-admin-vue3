@@ -479,7 +479,7 @@ async function loadEntryAuxiliaryBalance(entry: VoucherEntryForm) {
 
 /** 打开新增科目表单 */
 function openSubjectForm(subjectType: number) {
-  subjectFormRef.value?.open('create', subjectType)
+  subjectFormRef.value?.open(subjectType)
 }
 
 /** 刷新会计科目选项 */

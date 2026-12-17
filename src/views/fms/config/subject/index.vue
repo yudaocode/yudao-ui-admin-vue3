@@ -54,9 +54,9 @@ async function handleRefresh() {
 }
 
 /** 新增或编辑科目 */
-function handleForm(type: string, row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
-  const parentSubject = type === 'update' ? findSubjectById(list.value, row?.parentId) : parent
-  formRef.value?.open(type, subjectType.value, row, parentSubject)
+function handleForm(row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
+  const parentSubject = row ? findSubjectById(list.value, row.parentId) : parent
+  formRef.value?.open(subjectType.value, row, parentSubject)
 }
 
 /** 导入科目 */
@@ -209,7 +209,7 @@ onMounted(handleRefresh)
           v-hasPermi="['fms:config:subject:create']"
           plain
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon class="mr-5px" icon="ep:plus" />新增
@@ -330,7 +330,7 @@ onMounted(handleRefresh)
             v-hasPermi="['fms:config:subject:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row)"
+            @click="handleForm(scope.row)"
             v-if="fmsStore.isAccountSetWritable"
           >
             编辑
@@ -339,7 +339,7 @@ onMounted(handleRefresh)
             v-hasPermi="['fms:config:subject:create']"
             link
             type="primary"
-            @click="handleForm('create', undefined, scope.row)"
+            @click="handleForm(undefined, scope.row)"
             v-if="fmsStore.isAccountSetWritable"
           >
             新增下级
