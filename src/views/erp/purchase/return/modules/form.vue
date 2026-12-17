@@ -58,7 +58,8 @@ const formData = ref<PurchaseReturnFormData>({
 })
 const formRules = reactive<FormRules<PurchaseReturnFormData>>({
   supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
-  returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }]
+  returnTime: [{ required: true, message: '退货时间不能为空', trigger: 'blur' }],
+  accountId: [{ required: true, message: '结算账户不能为空', trigger: 'change' }]
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
