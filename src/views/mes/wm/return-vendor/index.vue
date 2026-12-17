@@ -240,7 +240,7 @@ onMounted(handleRefresh)
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
-            v-hasPermi="['mes:wm-return-vendor:update-status']"
+            v-hasPermi="['mes:wm-return-vendor:finish']"
             v-if="scope.row.status === MesWmReturnVendorStatusEnum.APPROVED"
           >
             完成退货
