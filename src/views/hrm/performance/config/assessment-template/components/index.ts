@@ -1,2 +1,2 @@
-export { default as PerformanceAssessmentConfigEditor } from './PerformanceAssessmentConfigEditor.vue'
-export { default as PerformanceAssessmentTemplateSelect } from './PerformanceAssessmentTemplateSelect.vue'
+export { default as PerformanceAssessmentConfigEditor } from './performance-assessment-config-editor.vue'
+export { default as PerformanceAssessmentTemplateSelect } from './performance-assessment-template-select.vue'

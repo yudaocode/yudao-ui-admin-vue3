@@ -4,8 +4,8 @@ import { getSupplyApplyItemPage } from '@/api/oa/supply/issue'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import OaSupplyIssueForm from './OaSupplyIssueForm.vue'
-import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
+import OaSupplyIssueForm from './modules/oa-supply-issue-form.vue'
+import OaSupplyReturnForm from './modules/oa-supply-return-form.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyIssue' })

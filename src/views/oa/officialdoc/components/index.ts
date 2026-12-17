@@ -1,1 +1,1 @@
-export { default as OaOfficialDocPreview } from './OaOfficialDocPreview.vue'
+export { default as OaOfficialDocPreview } from './oa-official-doc-preview.vue'

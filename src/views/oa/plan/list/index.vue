@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { OaPlanRespVO } from '@/api/oa/plan'
 import { deletePlan, getPlanPage } from '@/api/oa/plan'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import OaPlanForm from './OaPlanForm.vue'
+import OaPlanForm from './modules/oa-plan-form.vue'
 
 defineOptions({ name: 'OaPlanList' })
 

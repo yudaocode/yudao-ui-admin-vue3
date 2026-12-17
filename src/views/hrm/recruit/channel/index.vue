@@ -6,8 +6,8 @@ import { checkPermi } from '@/utils/permission'
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { getRecruitChannelPage, updateRecruitChannelStatus } from '@/api/hrm/recruit/channel'
 import type { FormInstance } from 'element-plus'
-import RecruitChannelForm from './RecruitChannelForm.vue'
-import RecruitChannelDeleteForm from './RecruitChannelDeleteForm.vue'
+import RecruitChannelForm from './modules/recruit-channel-form.vue'
+import RecruitChannelDeleteForm from './modules/recruit-channel-delete-form.vue'
 
 defineOptions({ name: 'HrmRecruitChannel' })
 

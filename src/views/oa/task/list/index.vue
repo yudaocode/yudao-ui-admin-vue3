@@ -6,7 +6,7 @@ import type { OaTaskRespVO } from '@/api/oa/task'
 import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { OaTaskDetail } from './components'
-import OaTaskForm from './OaTaskForm.vue'
+import OaTaskForm from './modules/oa-task-form.vue'
 
 import { getTaskStatusProgress } from '@/views/oa/utils'
 

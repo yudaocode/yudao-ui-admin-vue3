@@ -5,7 +5,7 @@ import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { OaAnnouncementDetail } from './components'
-import OaAnnouncementForm from './OaAnnouncementForm.vue'
+import OaAnnouncementForm from './modules/oa-announcement-form.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAnnouncementList' })

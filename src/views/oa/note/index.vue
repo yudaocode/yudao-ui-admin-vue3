@@ -13,8 +13,11 @@ import {
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { getNoteCategoryList } from '@/api/oa/note/category'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import OaNoteForm from './OaNoteForm.vue'
-import { OaNoteShareForm, OaNoteSidebar, OaNoteDetail, OaNoteCategoryList } from './components'
+import OaNoteForm from './modules/oa-note-form.vue'
+import OaNoteShareForm from './modules/oa-note-share-form.vue'
+import OaNoteSidebar from './modules/oa-note-sidebar.vue'
+import OaNoteDetail from './modules/oa-note-detail.vue'
+import OaNoteCategoryList from './modules/oa-note-category-list.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaNote' })

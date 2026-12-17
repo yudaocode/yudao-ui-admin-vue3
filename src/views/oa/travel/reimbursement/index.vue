@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import OaTravelReimbursementForm from './OaTravelReimbursementForm.vue'
-import OaTravelReimbursementDetail from './OaTravelReimbursementDetail.vue'
+import OaTravelReimbursementForm from './modules/oa-travel-reimbursement-form.vue'
+import OaTravelReimbursementDetail from './modules/oa-travel-reimbursement-detail.vue'
 import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
 import {
   cancelTravelReimbursement,

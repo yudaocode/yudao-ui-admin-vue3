@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import OaTravelApplyForm from './OaTravelApplyForm.vue'
-import OaTravelApplyDetail from './OaTravelApplyDetail.vue'
+import OaTravelApplyForm from './modules/oa-travel-apply-form.vue'
+import OaTravelApplyDetail from './modules/oa-travel-apply-detail.vue'
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
 import {
   cancelTravelApply,

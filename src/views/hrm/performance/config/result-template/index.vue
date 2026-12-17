@@ -9,7 +9,7 @@ import {
   deletePerformanceResultTemplateList,
   getPerformanceResultTemplatePage
 } from '@/api/hrm/performance/config/result-template'
-import PerformanceResultTemplateForm from './PerformanceResultTemplateForm.vue'
+import PerformanceResultTemplateForm from './modules/performance-result-template-form.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'HrmPerformanceResultTemplate' })

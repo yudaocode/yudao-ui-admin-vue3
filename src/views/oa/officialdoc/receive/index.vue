@@ -11,8 +11,8 @@ import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '@/utils/constants'
 import { useUserStore } from '@/store/modules/user'
-import OaOfficialDocReceiveForm from './OaOfficialDocReceiveForm.vue'
-import OaOfficialDocReceiveDetail from './OaOfficialDocReceiveDetail.vue'
+import OaOfficialDocReceiveForm from './modules/oa-official-doc-receive-form.vue'
+import OaOfficialDocReceiveDetail from './modules/oa-official-doc-receive-detail.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocReceive' })

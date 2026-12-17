@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import EmployeeArchiveFieldConfig from './EmployeeArchiveFieldConfig.vue'
-import EmployeeCreateFieldConfig from './EmployeeCreateFieldConfig.vue'
+import EmployeeArchiveFieldConfig from './modules/employee-archive-field-config.vue'
+import EmployeeCreateFieldConfig from './modules/employee-create-field-config.vue'
 
 defineOptions({ name: 'HrmEmployeeConfig' })
 

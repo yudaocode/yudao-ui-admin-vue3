@@ -10,8 +10,8 @@ import {
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
-import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
+import OaVehicleReturnForm from './oa-vehicle-return-form.vue'
+import OaVehicleReturnDetail from './modules/oa-vehicle-return-detail.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaVehicleReturn' })

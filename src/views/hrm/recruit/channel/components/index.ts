@@ -1,1 +1,1 @@
-export { default as RecruitChannelSelect } from './RecruitChannelSelect.vue'
+export { default as RecruitChannelSelect } from './recruit-channel-select.vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { parseId } from '@/utils'
 
-import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
+import OaOfficialDocSendForm from '../oa-official-doc-send-form.vue'
 import { useUserStore } from '@/store/modules/user'
 import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import { getSend } from '@/api/oa/officialdoc/send'

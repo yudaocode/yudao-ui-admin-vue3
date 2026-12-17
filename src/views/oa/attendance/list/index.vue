@@ -5,7 +5,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 import { deleteAttendance, getAttendancePage } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
-import OaAttendanceForm from './OaAttendanceForm.vue'
+import OaAttendanceForm from './oa-attendance-form.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaAttendanceList' })

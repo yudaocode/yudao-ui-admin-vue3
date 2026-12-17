@@ -1,1 +1,1 @@
-export { default as PerformanceResultLevelForm } from './PerformanceResultLevelForm.vue'
+export { default as PerformanceResultLevelForm } from './performance-result-level-form.vue'

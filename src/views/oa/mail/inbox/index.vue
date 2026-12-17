@@ -11,10 +11,10 @@ import {
   syncMailMessageList,
   updateMailMessageRead
 } from '@/api/oa/mail/message'
-import MailMessageForm from './MailMessageForm.vue'
-import { MailFolderList } from './components'
-import MailMessageList from './MailMessageList.vue'
-import MailMessageDetail from './MailMessageDetail.vue'
+import MailMessageForm from './modules/mail-message-form.vue'
+import MailFolderList from './modules/mail-folder-list.vue'
+import MailMessageList from './modules/mail-message-list.vue'
+import MailMessageDetail from './modules/mail-message-detail.vue'
 import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
 import { getMailFolderList } from '@/api/oa/mail/folder'
 import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils'

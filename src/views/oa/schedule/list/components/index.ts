@@ -1,2 +1,2 @@
-export { default as OaScheduleForm } from './OaScheduleForm.vue'
-export { default as OaScheduleDetail } from './OaScheduleDetail.vue'
+export { default as OaScheduleForm } from './oa-schedule-form.vue'
+export { default as OaScheduleDetail } from './oa-schedule-detail.vue'

@@ -1,1 +1,1 @@
-export { default as SalaryChangeTemplateSelect } from './SalaryChangeTemplateSelect.vue'
+export { default as SalaryChangeTemplateSelect } from './salary-change-template-select.vue'

@@ -5,7 +5,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
-import OaMeetingRoomForm from './OaMeetingRoomForm.vue'
+import OaMeetingRoomForm from './modules/oa-meeting-room-form.vue'
 import { OaMeetingRoomScheduleDialog } from './components'
 import type { FormInstance } from 'element-plus'
 

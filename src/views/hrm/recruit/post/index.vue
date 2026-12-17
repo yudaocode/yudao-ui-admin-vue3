@@ -17,7 +17,7 @@ import {
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import RecruitPostForm from './RecruitPostForm.vue'
+import RecruitPostForm from './recruit-post-form.vue'
 import {
   formatRecruitPostAge,
   formatRecruitPostSalary,

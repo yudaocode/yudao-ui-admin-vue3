@@ -5,7 +5,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { getSalarySlipSendRecord } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils'
-import SalarySlipList from './SalarySlipList.vue'
+import SalarySlipList from './modules/salary-slip-list.vue'
 
 defineOptions({ name: 'HrmSalarySlipSendRecordDetail' })
 

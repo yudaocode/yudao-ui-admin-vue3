@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import AttendanceClockOverview from './AttendanceClockOverview.vue'
-import AttendanceClockRecordList from './AttendanceClockRecordList.vue'
+import AttendanceClockOverview from './modules/attendance-clock-overview.vue'
+import AttendanceClockRecordList from './modules/attendance-clock-record-list.vue'
 
 /** 考勤打卡管理 */
 defineOptions({ name: 'HrmAttendanceClock' })

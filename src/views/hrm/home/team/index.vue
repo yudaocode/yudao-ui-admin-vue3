@@ -3,7 +3,8 @@ import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/a
 import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { HrmHomeCalendar } from '../components'
-import { HrmTeamOverview, HrmTeamSurvey } from './components'
+import HrmTeamOverview from './modules/hrm-team-overview.vue'
+import HrmTeamSurvey from './modules/hrm-team-survey.vue'
 
 defineOptions({ name: 'HrmTeamHome' })
 

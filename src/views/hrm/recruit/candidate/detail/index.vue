@@ -9,12 +9,12 @@ import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { getRecruitCandidate } from '@/api/hrm/recruit/candidate'
 import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { getRecruitInterviewListByCandidate } from '@/api/hrm/recruit/interview'
-import RecruitCandidateForm from '@/views/hrm/recruit/candidate/RecruitCandidateForm.vue'
+import RecruitCandidateForm from '@/views/hrm/recruit/candidate/recruit-candidate-form.vue'
 import { HrmBizType } from '@/utils/constants'
-import RecruitCandidateDetailsHeader from './RecruitCandidateDetailsHeader.vue'
-import RecruitCandidateDetailsInfo from './RecruitCandidateDetailsInfo.vue'
-import RecruitCandidateInterviewList from './RecruitCandidateInterviewList.vue'
-import RecruitCandidateMaterialFiles from './RecruitCandidateMaterialFiles.vue'
+import RecruitCandidateDetailsHeader from './modules/recruit-candidate-details-header.vue'
+import RecruitCandidateDetailsInfo from './modules/recruit-candidate-details-info.vue'
+import RecruitCandidateInterviewList from './modules/recruit-candidate-interview-list.vue'
+import RecruitCandidateMaterialFiles from './modules/recruit-candidate-material-files.vue'
 
 defineOptions({ name: 'HrmRecruitCandidateDetail' })
 

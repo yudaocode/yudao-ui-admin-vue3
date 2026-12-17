@@ -5,8 +5,8 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { deleteSupplyItem, getSupplyItemPage } from '@/api/oa/supply/item'
-import OaSupplyItemForm from './OaSupplyItemForm.vue'
-import OaSupplyStockForm from './OaSupplyStockForm.vue'
+import OaSupplyItemForm from './modules/oa-supply-item-form.vue'
+import OaSupplyStockForm from './modules/oa-supply-stock-form.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSupplyItem' })

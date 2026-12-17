@@ -16,13 +16,13 @@ import {
 import { HrmPerformanceAssessmentStageStatus, HrmPerformanceStageType } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/views/hrm/utils'
 import PerformanceAssessmentDetail from './detail/index.vue'
-import PerformanceTaskTable from './PerformanceTaskTable.vue'
-import PerformanceTaskTabs from './PerformanceTaskTabs.vue'
-import PerformanceAppealForm from './process/PerformanceAppealForm.vue'
-import PerformanceHandleForm from './process/PerformanceHandleForm.vue'
-import PerformanceTargetConfirmForm from './process/PerformanceTargetConfirmForm.vue'
-import PerformanceQuotaForm from './review/PerformanceQuotaForm.vue'
-import PerformanceReviewForm from './review/PerformanceReviewForm.vue'
+import PerformanceTaskTable from './modules/performance-task-table.vue'
+import PerformanceTaskTabs from './modules/performance-task-tabs.vue'
+import PerformanceAppealForm from './modules/process/performance-appeal-form.vue'
+import PerformanceHandleForm from './modules/process/performance-handle-form.vue'
+import PerformanceTargetConfirmForm from './modules/process/performance-target-confirm-form.vue'
+import PerformanceQuotaForm from './modules/review/performance-quota-form.vue'
+import PerformanceReviewForm from './modules/review/performance-review-form.vue'
 
 defineOptions({ name: 'HrmPortalPerformanceAssessment' })
 

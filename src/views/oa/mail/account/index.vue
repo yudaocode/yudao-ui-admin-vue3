@@ -10,7 +10,7 @@ import {
 } from '@/api/oa/mail/account'
 import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
-import MailAccountForm from './MailAccountForm.vue'
+import MailAccountForm from './modules/mail-account-form.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaMailAccount' })

@@ -1,1 +1,1 @@
-export { default as RoleSelect } from './RoleSelect.vue'
+export { default as RoleSelect } from './role-select.vue'

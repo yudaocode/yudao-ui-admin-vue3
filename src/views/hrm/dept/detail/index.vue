@@ -6,9 +6,9 @@ import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
 import type { DeptRespVO } from '@/api/system/dept'
 import { getDept, getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
-import DeptDetailsHeader from './DeptDetailsHeader.vue'
-import DeptDetailsInfo from './DeptDetailsInfo.vue'
-import DeptEmployeeList from './DeptEmployeeList.vue'
+import DeptDetailsHeader from './modules/dept-details-header.vue'
+import DeptDetailsInfo from './modules/dept-details-info.vue'
+import DeptEmployeeList from './modules/dept-employee-list.vue'
 
 defineOptions({ name: 'HrmDeptDetail' })
 

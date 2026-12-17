@@ -1,5 +1,0 @@
-export { default as OaNoteCategorySelect } from './OaNoteCategorySelect.vue'
-export { default as OaNoteShareForm } from './OaNoteShareForm.vue'
-export { default as OaNoteSidebar } from './OaNoteSidebar.vue'
-export { default as OaNoteDetail } from './OaNoteDetail.vue'
-export { default as OaNoteCategoryList } from './OaNoteCategoryList.vue'

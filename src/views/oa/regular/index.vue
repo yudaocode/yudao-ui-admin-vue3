@@ -4,8 +4,8 @@ import { getRegularApplyPage, submitRegularApply } from '@/api/oa/regular'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaRegularApplyForm from './OaRegularApplyForm.vue'
-import OaRegularApplyDetail from './OaRegularApplyDetail.vue'
+import OaRegularApplyForm from './modules/oa-regular-apply-form.vue'
+import OaRegularApplyDetail from './modules/oa-regular-apply-detail.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaRegularApply' })

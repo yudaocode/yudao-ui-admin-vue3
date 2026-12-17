@@ -1,1 +1,1 @@
-export { default as RecruitPostSelect } from './RecruitPostSelect.vue'
+export { default as RecruitPostSelect } from './recruit-post-select.vue'

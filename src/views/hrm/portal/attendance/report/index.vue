@@ -8,8 +8,8 @@ import {
   getAttendanceMonthDetail
 } from '@/api/hrm/portal/attendance/statistics'
 import { checkHrmPortalAccess, formatHrmDays } from '@/views/hrm/utils'
-import AttendanceCalendar from './AttendanceCalendar.vue'
-import AttendanceLeaveList from './AttendanceLeaveList.vue'
+import AttendanceCalendar from './modules/attendance-calendar.vue'
+import AttendanceLeaveList from './modules/attendance-leave-list.vue'
 
 defineOptions({ name: 'HrmPortalAttendanceReport' })
 

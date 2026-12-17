@@ -1,1 +1,1 @@
-export { default as NotifyTemplateSelect } from './NotifyTemplateSelect.vue'
+export { default as NotifyTemplateSelect } from './notify-template-select.vue'

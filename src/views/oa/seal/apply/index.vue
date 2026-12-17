@@ -11,8 +11,8 @@ import {
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaSealApplyForm from './OaSealApplyForm.vue'
-import OaSealApplyDetail from './OaSealApplyDetail.vue'
+import OaSealApplyForm from './modules/oa-seal-apply-form.vue'
+import OaSealApplyDetail from './modules/oa-seal-apply-detail.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaSealApply' })

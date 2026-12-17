@@ -1,1 +1,1 @@
-export { default as OaTaskDetail } from './OaTaskDetail.vue'
+export { default as OaTaskDetail } from './oa-task-detail.vue'

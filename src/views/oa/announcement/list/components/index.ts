@@ -1,1 +1,1 @@
-export { default as OaAnnouncementDetail } from './OaAnnouncementDetail.vue'
+export { default as OaAnnouncementDetail } from './oa-announcement-detail.vue'

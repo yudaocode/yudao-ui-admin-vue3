@@ -8,7 +8,7 @@ import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import { HrmHomeCalendar } from '@/views/hrm/home/components'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/views/hrm/utils'
-import EmployeeSurvey from './EmployeeSurvey.vue'
+import EmployeeSurvey from './modules/employee-survey.vue'
 
 defineOptions({ name: 'HrmPortalHome' })
 

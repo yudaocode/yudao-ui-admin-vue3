@@ -1,1 +1,1 @@
-export { default as HrmEmployeeSelect } from './HrmEmployeeSelect.vue'
+export { default as HrmEmployeeSelect } from './hrm-employee-select.vue'

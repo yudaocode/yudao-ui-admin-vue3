@@ -10,7 +10,7 @@ import type {
 import { getWorkReportStatistics } from '@/api/oa/workreport'
 import { DeptTreeSelect } from '@/views/system/dept/components'
 import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
-import OaWorkReportStatisticsDetail from './OaWorkReportStatisticsDetail.vue'
+import OaWorkReportStatisticsDetail from './modules/oa-work-report-statistics-detail.vue'
 
 defineOptions({ name: 'OaWorkReportStatistics' })
 

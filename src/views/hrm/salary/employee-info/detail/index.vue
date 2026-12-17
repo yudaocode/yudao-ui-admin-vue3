@@ -7,10 +7,10 @@ import { getEmployee } from '@/api/hrm/employee'
 import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
-import EmployeeDetailsHeader from '@/views/hrm/employee/detail/EmployeeDetailsHeader.vue'
-import SalaryEmployeeInfoForm from '../SalaryEmployeeInfoForm.vue'
-import SalaryChangeRecordList from './SalaryChangeRecordList.vue'
-import SalaryEmployeeInfoDetails from './SalaryEmployeeInfoDetails.vue'
+import EmployeeDetailsHeader from '@/views/hrm/employee/detail/employee-details-header.vue'
+import SalaryEmployeeInfoForm from '../salary-employee-info-form.vue'
+import SalaryChangeRecordList from './modules/salary-change-record-list.vue'
+import SalaryEmployeeInfoDetails from './modules/salary-employee-info-details.vue'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoDetail' })
 

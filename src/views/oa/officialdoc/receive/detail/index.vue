@@ -5,7 +5,7 @@ import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import { getReceive } from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import OaOfficialDocSendDetail from '../../send/OaOfficialDocSendDetail.vue'
+import OaOfficialDocSendDetail from '../../send/oa-official-doc-send-detail.vue'
 import { FilePreview } from '@/components/file-preview'
 
 defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })

@@ -1,2 +1,2 @@
-export { default as OaMeetingRoomSelectDialog } from './OaMeetingRoomSelectDialog.vue'
-export { default as OaMeetingRoomScheduleDialog } from './OaMeetingRoomScheduleDialog.vue'
+export { default as OaMeetingRoomSelectDialog } from './oa-meeting-room-select-dialog.vue'
+export { default as OaMeetingRoomScheduleDialog } from './oa-meeting-room-schedule-dialog.vue'

@@ -9,7 +9,7 @@ import {
   updateSalaryOptionEnabled,
   updateSalaryOptionVisible
 } from '@/api/hrm/salary/config/option'
-import SalaryOptionForm from './SalaryOptionForm.vue'
+import SalaryOptionForm from './modules/salary-option-form.vue'
 
 defineOptions({ name: 'HrmSalaryOption' })
 

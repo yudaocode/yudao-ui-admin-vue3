@@ -22,10 +22,10 @@ import {
   getSalaryLeafOptions,
   getSalaryOptionValue
 } from '@/views/hrm/utils'
-import SalaryBatchEmployeeRecordForm from './SalaryBatchEmployeeRecordForm.vue'
-import SalaryMonthComputeForm from './SalaryMonthComputeForm.vue'
-import SalaryPayrollReadinessAlert from './SalaryPayrollReadinessAlert.vue'
-import SalarySlipSendForm from '../slip/send-record/SalarySlipSendForm.vue'
+import SalaryBatchEmployeeRecordForm from './modules/salary-batch-employee-record-form.vue'
+import SalaryMonthComputeForm from './modules/salary-month-compute-form.vue'
+import SalaryPayrollReadinessAlert from './modules/salary-payroll-readiness-alert.vue'
+import SalarySlipSendForm from '../slip/send-record/salary-slip-send-form.vue'
 
 defineOptions({ name: 'HrmSalaryMonthRecord' })
 

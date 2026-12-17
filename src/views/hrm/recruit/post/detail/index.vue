@@ -7,10 +7,10 @@ import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { getRecruitPost } from '@/api/hrm/recruit/post'
-import RecruitPostForm from '@/views/hrm/recruit/post/RecruitPostForm.vue'
+import RecruitPostForm from '@/views/hrm/recruit/post/recruit-post-form.vue'
 import { HrmBizType } from '@/utils/constants'
-import RecruitPostDetailsHeader from './RecruitPostDetailsHeader.vue'
-import RecruitPostDetailsInfo from './RecruitPostDetailsInfo.vue'
+import RecruitPostDetailsHeader from './modules/recruit-post-details-header.vue'
+import RecruitPostDetailsInfo from './modules/recruit-post-details-info.vue'
 
 defineOptions({ name: 'HrmRecruitPostDetail' })
 

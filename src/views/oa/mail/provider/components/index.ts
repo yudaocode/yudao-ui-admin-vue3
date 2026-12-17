@@ -1,1 +1,1 @@
-export { default as MailProviderSelect } from './MailProviderSelect.vue'
+export { default as MailProviderSelect } from './mail-provider-select.vue'

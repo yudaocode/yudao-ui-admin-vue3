@@ -4,8 +4,8 @@ import { getOvertimeApplyPage, submitOvertimeApply } from '@/api/oa/overtime'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
-import OaOvertimeApplyForm from './OaOvertimeApplyForm.vue'
-import OaOvertimeApplyDetail from './OaOvertimeApplyDetail.vue'
+import OaOvertimeApplyForm from './modules/oa-overtime-apply-form.vue'
+import OaOvertimeApplyDetail from './modules/oa-overtime-apply-detail.vue'
 import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'OaOvertimeApply' })

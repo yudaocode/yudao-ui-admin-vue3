@@ -16,7 +16,7 @@ import {
   submitWorkReport
 } from '@/api/oa/workreport'
 import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils'
-import OaWorkReportForm from './OaWorkReportForm.vue'
+import OaWorkReportForm from './oa-work-report-form.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaWorkReport' })

@@ -32,10 +32,10 @@ import {
   createDefaultAssessmentConfig,
   formatHrmPerformanceReviewStageName
 } from '@/views/hrm/utils'
-import PerformancePlanBasicForm from './PerformancePlanBasicForm.vue'
-import PerformancePlanIndicatorForm from './PerformancePlanIndicatorForm.vue'
-import PerformancePlanProcessForm from './PerformancePlanProcessForm.vue'
-import PerformancePlanResultForm from './PerformancePlanResultForm.vue'
+import PerformancePlanBasicForm from './modules/performance-plan-basic-form.vue'
+import PerformancePlanIndicatorForm from './modules/performance-plan-indicator-form.vue'
+import PerformancePlanProcessForm from './modules/performance-plan-process-form.vue'
+import PerformancePlanResultForm from './modules/performance-plan-result-form.vue'
 
 defineOptions({ name: 'HrmPerformancePlanForm' })
 

@@ -5,8 +5,8 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
-import SalaryMonthEmployeeRecordList from './SalaryMonthEmployeeRecordList.vue'
-import SalaryMonthRecordDetailsInfo from './SalaryMonthRecordDetailsInfo.vue'
+import SalaryMonthEmployeeRecordList from './modules/salary-month-employee-record-list.vue'
+import SalaryMonthRecordDetailsInfo from './modules/salary-month-record-details-info.vue'
 
 defineOptions({ name: 'HrmSalaryHistoryDetail' })
 

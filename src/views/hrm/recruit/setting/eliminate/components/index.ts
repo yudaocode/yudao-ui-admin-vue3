@@ -1,1 +1,1 @@
-export { default as RecruitEliminateReasonSelect } from './RecruitEliminateReasonSelect.vue'
+export { default as RecruitEliminateReasonSelect } from './recruit-eliminate-reason-select.vue'

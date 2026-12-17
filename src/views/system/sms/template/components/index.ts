@@ -1,1 +1,1 @@
-export { default as SmsTemplateSelect } from './SmsTemplateSelect.vue'
+export { default as SmsTemplateSelect } from './sms-template-select.vue'

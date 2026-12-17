@@ -2,7 +2,7 @@
 import { dateTimeColumnFormatter } from '@/utils/date'
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { deleteVehicle, getVehiclePage } from '@/api/oa/vehicle'
-import OaVehicleForm from './OaVehicleForm.vue'
+import OaVehicleForm from './modules/oa-vehicle-form.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'

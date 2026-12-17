@@ -1,1 +1,1 @@
-export { default as HrmPerformanceRaterLevelSelect } from './HrmPerformanceRaterLevelSelect.vue'
+export { default as HrmPerformanceRaterLevelSelect } from './hrm-performance-rater-level-select.vue'
