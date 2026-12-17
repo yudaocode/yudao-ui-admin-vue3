@@ -1,11 +1,11 @@
+import type { ImConversationTypeValue } from '@/utils/constants'
+import type { Conversation, Message, User, GroupLite, QuoteMessage } from '../home/types'
 import {
   ImRtcCallEndReason,
   ImRtcCallMediaType,
   ImConversationType,
   ImContentType
 } from '@/utils/constants'
-import type { ImConversationTypeValue } from '@/utils/constants'
-import type { Conversation, Message, User, GroupLite, QuoteMessage } from '../home/types'
 import { generateUUID, parseId } from '@/utils'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
