@@ -14,8 +14,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}仓库`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}仓库`)
 const formLoading = ref(false)
 const defaultData: Partial<WmsWarehouseSaveReqVO> = {
   id: undefined,
@@ -35,12 +34,15 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getWarehouse(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -54,7 +56,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as WmsWarehouseSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateWarehouse(data)
       message.success(t('common.updateSuccess'))
     } else {

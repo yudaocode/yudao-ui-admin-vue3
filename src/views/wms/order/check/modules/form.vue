@@ -53,8 +53,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}盘库单`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}盘库单`)
 const formLoading = ref(false)
 const originalFormData = ref('') // 表单原始数据快照，完成盘库前用来判断是否需要先保存
 const warehouseDialogVisible = ref(false) // 新增盘库单前先选择仓库的弹窗
@@ -138,7 +137,6 @@ const isSavedPrepareOrder = computed(
 
 /** 打开表单：新增时先选择仓库，编辑时加载盘库单 */
 async function open(id?: number) {
-  formType.value = id ? 'update' : 'create'
   if (!id) {
     dialogVisible.value = false
     resetForm()
@@ -151,10 +149,14 @@ async function open(id?: number) {
   }
   dialogVisible.value = true
   resetForm()
+  formData.value.id = id
   formLoading.value = true
   try {
     const order = await getCheckOrder(id)
     formData.value = { ...order, details: normalizeDetails(order.details || []) }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -402,7 +404,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = buildSubmitData()
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateCheckOrder(data)
       message.success(t('common.updateSuccess'))
     } else {
