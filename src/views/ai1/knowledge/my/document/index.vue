@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="handleRefresh"
+      @pagination="handleRefresh()"
     />
   </ContentWrap>
 

@@ -203,7 +203,7 @@ onBeforeUnmount(stopPolling)
             :total="myTotal"
             v-model:page="myQuery.pageNo"
             v-model:limit="myQuery.pageSize"
-            @pagination="getMyList"
+            @pagination="getMyList()"
           />
         </div>
       </ContentWrap>
