@@ -6,10 +6,10 @@ import type {
   IotSceneRuleSaveReqVO,
   IotSceneRuleTrigger
 } from '@/api/iot/rule/scene'
+import type { FormInstance } from 'element-plus'
 
 import { useVModel } from '@vueuse/core'
 import { ElMessage } from 'element-plus'
-import type { FormInstance } from 'element-plus'
 
 import { createSceneRule, updateSceneRule } from '@/api/iot/rule/scene'
 import { CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
