@@ -161,10 +161,7 @@ async function handleTest() {
   testResult.value = undefined
   testing.value = true
   try {
-    // TODO @AI：是不是直接 data 反正参数 整体是一致的。
-    testResult.value = await testMcp(
-      pick(data, ['transport', 'url', 'headers', 'config', 'requestTimeoutMs'])
-    )
+    testResult.value = await testMcp(data)
     if (!testResult.value.connectable) {
       return
     }
