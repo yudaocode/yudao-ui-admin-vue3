@@ -57,8 +57,8 @@ function resetQuery() {
 
 const formRef = ref<InstanceType<typeof OaScheduleForm>>()
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除按钮操作 */
@@ -157,7 +157,7 @@ onMounted(getList)
           type="primary"
           plain
           v-hasPermi="['oa:schedule:create']"
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -220,7 +220,7 @@ onMounted(getList)
             type="primary"
             link
             v-hasPermi="['oa:schedule:update']"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -248,5 +248,5 @@ onMounted(getList)
   <!-- 添加或修改日程对话框 -->
   <OaScheduleForm ref="formRef" @success="getList" />
   <!-- 日程详情对话框 -->
-  <OaScheduleDetail ref="detailRef" @edit="openForm('update', $event)" />
+  <OaScheduleDetail ref="detailRef" @edit="openForm($event)" />
 </template>

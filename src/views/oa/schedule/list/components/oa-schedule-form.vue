@@ -14,7 +14,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('create') // 表单的类型：create - 新增；update - 修改
 const formData = ref<OaScheduleRespVO>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '日程类型不能为空', trigger: 'change' }],
@@ -26,17 +25,20 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '新增日程' : '修改日程'
-  formType.value = type
+  dialogTitle.value = id ? '修改日程' : '新增日程'
   resetForm()
 
   // 修改时，加载日程详情
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getSchedule(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -59,7 +61,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createSchedule(formData.value)
       message.success(t('common.createSuccess'))
     } else {
