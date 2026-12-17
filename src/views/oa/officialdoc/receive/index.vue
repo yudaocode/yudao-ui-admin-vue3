@@ -60,8 +60,8 @@ function resetQuery() {
 
 /** 修改操作 */
 const formRef = ref<InstanceType<typeof OaOfficialDocReceiveForm>>() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 提交审批 */
@@ -176,7 +176,7 @@ onMounted(getList)
           v-hasPermi="['oa:officialdoc-receive:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -285,7 +285,7 @@ onMounted(getList)
             v-hasPermi="['oa:officialdoc-receive:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="openForm(row.id)"
           >
             修改
           </el-button>

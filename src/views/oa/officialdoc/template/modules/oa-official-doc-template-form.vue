@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+import type { FormInstance, FormRules } from 'element-plus'
 import { createTemplate, getTemplate, updateTemplate } from '@/api/oa/officialdoc/template'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, OaOfficialDocSeparatorType } from '@/utils/constants'
-
-import type { FormInstance, FormRules } from 'element-plus'
 
 defineOptions({ name: 'OaOfficialDocTemplateForm' })
 
@@ -14,7 +13,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<OaOfficialDocTemplateRespVO>({
   id: undefined,
   name: '',
@@ -38,16 +36,19 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getTemplate(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -64,7 +65,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createTemplate(formData.value)
       message.success(t('common.createSuccess'))
     } else {

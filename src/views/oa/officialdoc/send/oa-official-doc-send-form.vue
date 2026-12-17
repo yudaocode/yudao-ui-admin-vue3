@@ -21,7 +21,6 @@ const userStore = useUserStore()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<OaOfficialDocSendRespVO>({
   year: new Date().getFullYear(),
   sequence: undefined,
@@ -50,20 +49,23 @@ const formRef = ref<FormInstance>()
 const selectedTemplate = ref<OaOfficialDocTemplateRespVO>() // 当前模板详情，用于文号和预览
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
     // 修改时，设置数据
     if (id) {
+      formData.value.id = id
       formData.value = await getSend(id)
       if (formData.value.templateId) {
         selectedTemplate.value = await getTemplate(formData.value.templateId)
       }
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -80,9 +82,8 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 1. 保存表单
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       formData.value.id = await createSend(formData.value)
-      formType.value = 'update'
     } else {
       await updateSend(formData.value)
     }

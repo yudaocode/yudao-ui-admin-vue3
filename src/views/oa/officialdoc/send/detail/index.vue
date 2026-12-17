@@ -56,7 +56,7 @@ watch(
       v-hasPermi="['oa:officialdoc-send:update']"
       class="mb-16px"
       type="primary"
-      @click="formRef?.open('update', detail.id)"
+      @click="formRef?.open(detail.id)"
     >
       编辑公文
     </el-button>
