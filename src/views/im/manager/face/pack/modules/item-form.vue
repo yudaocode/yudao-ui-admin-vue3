@@ -38,6 +38,7 @@ const formData = ref<Partial<ImFacePackItemSaveReqVO>>({
 const formRules = reactive<FormRules>({
   url: [{ required: true, message: '表情图不能为空', trigger: 'change' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   // 宽高自动探测后允许手改，但提交前必须落 1-2048 范围；防止用户清空后 submit 让后端报错
   // 范围 rule 加 transform 把 null/undefined 透传给 async-validator，让空值只触发上面的 required 文案
   width: [

@@ -31,6 +31,7 @@ const defaultData: ImFacePackSaveReqVO = {
 const formData = ref<ImFacePackSaveReqVO>({ ...defaultData })
 const formRules = reactive({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
