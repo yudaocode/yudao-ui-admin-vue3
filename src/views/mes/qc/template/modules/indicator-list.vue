@@ -45,8 +45,7 @@ async function handleRefresh() {
 }
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}检测指标项`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}检测指标项`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const defaultData: Partial<MesQcTemplateIndicatorRespVO> = {
@@ -69,13 +68,16 @@ const formRules = reactive<FormRules>({
 /** 新增或编辑检测指标项 */
 async function handleForm(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   formData.value.templateId = props.templateId
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getTemplateIndicator(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -91,7 +93,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = formData.value as MesQcTemplateIndicatorSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateTemplateIndicator(data)
       message.success(t('common.updateSuccess'))
     } else {
