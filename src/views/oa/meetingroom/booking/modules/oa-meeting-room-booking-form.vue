@@ -19,7 +19,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<OaMeetingRoomBookingRespVO>({
   attendeeUserIds: [],
   fileUrls: []
@@ -52,16 +51,19 @@ const formRef = ref<FormInstance>()
 const roomSelectRef = ref<InstanceType<typeof OaMeetingRoomSelectDialog>>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   formLoading.value = true
   try {
     if (id) {
+      formData.value.id = id
       formData.value = await getMeetingRoomBooking(id)
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -85,7 +87,7 @@ async function submitForm() {
   // 2. 保存数据
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createMeetingRoomBooking(formData.value)
       message.success(t('common.createSuccess'))
     } else {
