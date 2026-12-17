@@ -11,6 +11,7 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
@@ -133,7 +134,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.WORD, 'viewer'),
     query: { reportCode }
   })
-  window.open(routeUrl.href, '_blank')
+  openWindow(routeUrl.href)
 }
 
 /** 加载已保存的设计：创建文档，再加入已引用且仍开启的数据集 */

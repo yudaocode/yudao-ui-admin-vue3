@@ -9,6 +9,7 @@
  !-->
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
@@ -494,7 +495,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.EXCEL, 'viewer'),
     query: { reportCode }
   })
-  window.open(routeUrl.href, '_blank')
+  openWindow(routeUrl.href)
 }
 
 /** 加入弹窗里勾选的数据集 */

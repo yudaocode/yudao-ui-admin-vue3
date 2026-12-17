@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import { deleteDashboard, getDashboardPage } from '@/api/report/ajreport/dashboard'
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
@@ -69,7 +70,7 @@ function handleOpenPage(row: { code: string }, page: 'viewer' | 'designer') {
     path: `/report/aj/dashboard/${page}`,
     query: { reportCode: row.code }
   })
-  window.open(route.href, '_blank')
+  openWindow(route.href)
 }
 
 const hasMoreAction = computed(() =>

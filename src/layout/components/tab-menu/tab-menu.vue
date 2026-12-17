@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon'
 import { Menu } from '@/layout/components/menu'
 import { pathResolve } from '@/utils/router-helper'
 import { cloneDeep, isHttpUrl } from '@/utils'
+import { openWindow } from '@/utils/window'
 import { filterMenusPath, initTabMap, tabPathMap } from './helper'
 import { useDesign } from '@/hooks/web/useDesign'
 import { createRouteLocation } from '@/utils/route-params'
@@ -249,11 +250,11 @@ export default defineComponent({
     const tabClick = (item: AppRouteRecordRaw) => {
       const link = item.meta?.link
       if (typeof link === 'string') {
-        window.open(link)
+        openWindow(link)
         return
       }
       if (isHttpUrl(item.path)) {
-        window.open(item.path)
+        openWindow(item.path)
         return
       }
       const newPath = normalizeMenuTargetPath(item.path)

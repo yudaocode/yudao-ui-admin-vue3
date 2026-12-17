@@ -1,5 +1,6 @@
 import { computed, inject, onBeforeUnmount, ref, watch, type PropType, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { openWindow } from '@/utils/window'
 import type { ECharts } from 'echarts'
 import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
 import { linkageState, type ComponentLinkage, type LinkageParam } from '../linkage/linkage-state'
@@ -111,7 +112,7 @@ export const useWidget = (
     } else if (setup.clickJumpMode === 'self') {
       window.location.assign(url)
     } else {
-      window.open(url, '_blank', 'noopener')
+      openWindow(url)
     }
   }
 

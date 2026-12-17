@@ -11,6 +11,7 @@ import {
 } from '@/api/report/ajreport/data-set'
 import { parseId, uniqueByField } from '@/utils'
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import PropertyPanel from './modules/property-panel.vue'
 import {
   DESIGN_ELEMENT_TYPES,
@@ -530,7 +531,7 @@ function openPreview() {
     path: '/report/aj/print/viewer',
     query: { id: template.value.id }
   })
-  window.open(target.href, '_blank')
+  openWindow(target.href)
 }
 
 /** 快捷键 Ctrl / Cmd + S 保存 */

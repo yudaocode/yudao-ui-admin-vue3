@@ -18,6 +18,7 @@
 // 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
 import { VueDraggable as AjFieldDraggable, type SortableEvent } from 'vue-draggable-plus'
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
@@ -491,7 +492,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.EXCEL, 'viewer'),
     query: { reportCode }
   })
-  window.open(routeUrl.href, '_blank')
+  openWindow(routeUrl.href)
 }
 
 /** 加入弹窗里勾选的数据集 */

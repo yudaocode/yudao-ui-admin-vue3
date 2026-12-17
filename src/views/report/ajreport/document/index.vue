@@ -1,6 +1,7 @@
 <!-- 数据报表列表页 -->
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/report/ajreport/document'
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { DICT_TYPE, AJ_DOCUMENT_TYPES, AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
@@ -91,7 +92,7 @@ function handleOpenPage(row: { code: string; type: string }, page: 'viewer' | 'd
     path: getReportPagePath(row.type, page),
     query: { reportCode: row.code }
   })
-  window.open(route.href, '_blank')
+  openWindow(route.href)
 }
 
 const copyFormRef = ref<InstanceType<typeof DocumentCopyForm>>()

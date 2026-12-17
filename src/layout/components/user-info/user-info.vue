@@ -7,6 +7,7 @@ import { useUserStore } from '@/store/modules/user'
 import LockDialog from './components/lock-dialog.vue'
 import LockPage from './components/lock-page.vue'
 import { useLockStore } from '@/store/modules/lock'
+import { openWindow } from '@/utils/window'
 
 defineOptions({ name: 'UserInfo' })
 
@@ -54,7 +55,7 @@ const toProfile = async () => {
 
 /** 打开项目文档 */
 const toDocument = () => {
-  window.open('https://doc.iocoder.cn/')
+  openWindow('https://doc.iocoder.cn/')
 }
 </script>
 

@@ -10,6 +10,7 @@ import { useDesign } from '@/hooks/web/useDesign'
 import { createRouteLocation, resolveDynamicPath } from '@/utils/route-params'
 import { isHeaderNavLayout, isHorizontalMenuLayout, isTwoColumnLayout } from '@/utils/layout'
 import { cloneDeep, isHttpUrl } from '@/utils'
+import { openWindow } from '@/utils/window'
 import { pathResolve } from '@/utils/router-helper'
 import { getRouteTitle } from '@/utils/route-title'
 import {
@@ -408,14 +409,14 @@ export default defineComponent({
       }
       // 自定义事件
       if (isHttpUrl(index)) {
-        window.open(index)
+        openWindow(index)
       } else {
         const routeInfo = props.rootOnly
           ? getRootMenuRoute(permissionStore.getRouters, index)
           : findRouteByPath(permissionStore.getRouters, index)
         const link = routeInfo?.route.meta?.link
         if (typeof link === 'string') {
-          window.open(link)
+          openWindow(link)
           return
         }
         const targetPath =

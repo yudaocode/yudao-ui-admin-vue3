@@ -1,6 +1,7 @@
 <script lang="tsx">
 import { defineComponent, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import router from '@/router'
+import { openWindow } from '@/utils/window'
 import { Message } from '@/layout/components/message'
 import { Collapse } from '@/layout/components/collapse'
 import { UserInfo } from '@/layout/components/user-info'
@@ -57,7 +58,7 @@ const hasTenantVisitPermission = computed(
 const goToChat = () => {
   // 用路由 name resolve 出完整 URL，在新标签页打开 IM 主页
   const { href } = router.resolve({ name: 'ImHome' })
-  window.open(href, '_blank')
+  openWindow(href)
 }
 
 export default defineComponent({

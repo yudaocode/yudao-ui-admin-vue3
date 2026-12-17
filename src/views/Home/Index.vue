@@ -2,6 +2,7 @@
 import { EChartsOption } from 'echarts'
 import { set } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { openWindow } from '@/utils/window'
 
 import { useUserStore } from '@/store/modules/user'
 import { useLocaleStore } from '@/store/modules/locale'
@@ -240,7 +241,7 @@ watch(
 )
 
 function handleProjectClick(message: string) {
-  window.open(`https://${message}`, '_blank')
+  openWindow(`https://${message}`)
 }
 
 function handleShortcutClick(url: string) {

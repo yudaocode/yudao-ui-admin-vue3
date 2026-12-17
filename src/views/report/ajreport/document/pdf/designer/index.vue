@@ -12,6 +12,7 @@
 <script lang="ts" setup>
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
@@ -155,7 +156,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.PDF, 'viewer'),
     query: { reportCode }
   })
-  window.open(routeUrl.href, '_blank')
+  openWindow(routeUrl.href)
 }
 
 // ========== 工作台挂载 ==========

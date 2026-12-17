@@ -14,6 +14,7 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { openWindow } from '@/utils/window'
 
 import FileConfigForm from './modules/form.vue'
 
@@ -110,7 +111,7 @@ async function handleTest(id: number) {
   try {
     const response = await testFileConfig(id)
     await message.confirm('是否要访问该文件？', '测试上传成功')
-    window.open(response, '_blank')
+    openWindow(response)
   } catch {}
 }
 

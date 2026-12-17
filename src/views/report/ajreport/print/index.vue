@@ -1,6 +1,7 @@
 <!-- 打印模板列表页：独立功能，不进报表管理；新建、编辑、复制、删除都在本页，设计、预览在新窗口打开 -->
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import { formatDateTime } from '@/utils/date'
 import { deletePrint, getPrintPage } from '@/api/report/ajreport/print'
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
@@ -90,7 +91,7 @@ function handleShare(row: AjReportRespVO) {
 /** 在新窗口打开设计器、预览打印页 */
 function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   const route = router.resolve({ path: `/report/aj/print/${page}`, query: { id: row.id } })
-  window.open(route.href, '_blank')
+  openWindow(route.href)
 }
 
 const hasMoreAction = computed(() =>

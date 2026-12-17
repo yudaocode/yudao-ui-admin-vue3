@@ -4,6 +4,7 @@ import type { UploadRequestOptions } from 'element-plus'
 import { cloneDeep, isPlainObject } from '@/utils'
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import type {
   AjDashboardContentVO,
   AjDashboardDesignReqVO,
@@ -262,7 +263,7 @@ export const usePersist = (ctx: {
       path: '/report/aj/dashboard/viewer',
       query: query ? { reportCode, [AJ_DASHBOARD_FIT_QUERY]: query } : { reportCode }
     })
-    window.open(routeUrl.href, '_blank')
+    openWindow(routeUrl.href)
   }
 
   /** 导出 ZIP；showDataSet 取值见 AJ_DASHBOARD_EXPORT_TYPE */
