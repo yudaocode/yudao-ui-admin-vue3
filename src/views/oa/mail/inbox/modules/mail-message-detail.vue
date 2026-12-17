@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { downloadMailMessageAttachment } from '@/api/oa/mail/message'
-import { OA_MAIL_FOLDER_KEY } from '@/utils/constants'
+import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 import { downloadFileFromBlobPart } from '@/utils/download'
 import type { MailMessageVO } from '@/api/oa/mail/message'
 import { formatDateTime } from '@/utils/date'
-import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaMailMessageDetail' })
 

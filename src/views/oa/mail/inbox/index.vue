@@ -17,8 +17,7 @@ import MailMessageList from './modules/mail-message-list.vue'
 import MailMessageDetail from './modules/mail-message-detail.vue'
 import type { OaMailFolderRespVO } from '@/api/oa/mail/folder'
 import { getMailFolderList } from '@/api/oa/mail/folder'
-import { OA_MAIL_COMPOSE_MODE } from '@/views/oa/utils'
-import { CommonStatusEnum, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
+import { CommonStatusEnum, OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 
 defineOptions({ name: 'OaMailInbox' })
 

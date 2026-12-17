@@ -1,6 +1,16 @@
 // ========== MALL - 商品模块 ==========
 
 /**
+ * 商品 首页 日期类型
+ */
+export enum TimeRangeTypeEnum {
+  DAY30 = 1,
+  WEEK = 7,
+  MONTH = 30,
+  YEAR = 365
+}
+
+/**
  * 商品 SPU 状态
  */
 export const ProductSpuStatusEnum = {

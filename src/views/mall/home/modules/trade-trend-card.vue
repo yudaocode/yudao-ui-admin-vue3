@@ -7,18 +7,12 @@ import dayjs from 'dayjs'
 import { getOrderCountTrendComparison } from '@/api/mall/statistics/trade'
 import { CardTitle } from '@/components/card'
 import { fenToYuan } from '@/utils'
+import { TimeRangeTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 /** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' })
 
-/** 日期类型 */
-enum TimeRangeTypeEnum {
-  DAY30 = 1,
-  WEEK = 7,
-  MONTH = 30,
-  YEAR = 365
-}
 const timeRangeType = ref(TimeRangeTypeEnum.DAY30) // 日期快捷选择按钮, 默认30天
 const loading = ref(true)
 const timeRange = new Map()

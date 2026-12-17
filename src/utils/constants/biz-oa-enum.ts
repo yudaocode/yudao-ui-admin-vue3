@@ -28,6 +28,14 @@ export const OA_FILE_PERMISSION_LEVEL = {
   MANAGE: 4
 } as const
 
+/** 云盘文件范围 */
+export const OA_FILE_SCOPE = {
+  MY: 'my',
+  SHARED: 'shared',
+  FAVORITE: 'favorite',
+  RECYCLE: 'recycle'
+} as const
+
 /** OA 云盘共享主体类型 */
 export const OA_FILE_SUBJECT_TYPE = {
   USER: 1,
@@ -158,6 +166,15 @@ export const OA_MAIL_FOLDER_KEY = {
   SENT: 'SENT',
   DRAFTS: 'DRAFTS',
   TRASH: 'TRASH'
+} as const
+
+/** OA 邮箱写信方式 */
+export const OA_MAIL_COMPOSE_MODE = {
+  NEW: 'new',
+  DRAFT: 'draft',
+  REPLY: 'reply',
+  REPLY_ALL: 'replyAll',
+  FORWARD: 'forward'
 } as const
 
 /** OA 车辆归还状态 */

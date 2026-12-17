@@ -4,7 +4,8 @@ import {
   OA_FILE_CATEGORY,
   OA_FILE_NODE_TYPE,
   OA_FILE_PARENT_ID_ROOT,
-  OA_FILE_PERMISSION_LEVEL
+  OA_FILE_PERMISSION_LEVEL,
+  OA_FILE_SCOPE
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
@@ -25,7 +26,7 @@ import OaFilePreview from './modules/oa-file-preview.vue'
 import OaFilePermissionList from './modules/oa-file-permission-list.vue'
 import OaFileStorage from './modules/oa-file-storage.vue'
 import OaFileUpload from './modules/oa-file-upload.vue'
-import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
+import { OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
 
 import { downloadFileFromBlobPart } from '@/utils/download'
 import type { FormInstance } from 'element-plus'
