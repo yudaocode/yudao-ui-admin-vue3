@@ -106,13 +106,8 @@ const options = ref<any>({
       },
       detail: {
         valueAnimation: true,
-        formatter: function (value) {
-          // 这里引用了未定义的 series：setOptions 在首帧前整体换掉 detail，此 formatter 不会被调用
-          // @ts-expect-error 原版遗留：series 未定义
-          const max = series[0].max // 获取最大值
-          const formattedValue = ((value / max) * 100).toFixed(0) // 计算格式化后的数值
-          return formattedValue + ' %' // 拼接百分号
-        },
+        // 初始未设 min、max，按 ECharts 默认的 0–100 显示百分比；setOptions 首帧前会整体替换 detail
+        formatter: (value: number) => value.toFixed(0) + ' %',
         color: 'white',
         fontSize: 18
       },
