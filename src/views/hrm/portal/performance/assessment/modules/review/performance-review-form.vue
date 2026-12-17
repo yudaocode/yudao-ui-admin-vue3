@@ -56,12 +56,6 @@ watch(drawerVisible, (visible) => {
   }
 })
 
-/** 清理页面样式和进行中的试算 */
-onBeforeUnmount(() => {
-  document.body.classList.remove('hrm-performance-review-open')
-  invalidatePreview()
-})
-
 /** 打开弹窗 */
 async function open(assessmentId?: number, stageId?: number) {
   if (!assessmentId || !stageId) {
@@ -230,6 +224,12 @@ async function submitReview() {
     submitting.value = false
   }
 }
+
+/** 清理页面样式和进行中的试算 */
+onBeforeUnmount(() => {
+  document.body.classList.remove('hrm-performance-review-open')
+  invalidatePreview()
+})
 
 /** 供父组件打开表单抽屉 */
 defineExpose({ open })

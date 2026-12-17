@@ -47,26 +47,6 @@ function markError() {
   })
 }
 
-/** 初始化 */
-onMounted(() => {
-  if (!containerRef.value) return
-  editor = CodeMirror(containerRef.value, {
-    value: props.value,
-    mode: props.mode,
-    readOnly: props.readonly,
-    theme: getTheme(),
-    tabSize: 2,
-    lineNumbers: true,
-    lineWrapping: true
-  })
-  editor.on('change', (instance, change) => {
-    // 外部赋值（setValue）不回写
-    if (change.origin === 'setValue') return
-    emit('change', instance.getValue())
-  })
-  markError()
-})
-
 watch(
   () => props.value,
   (value) => {
@@ -92,6 +72,26 @@ watch(
   () => appStore.getIsDark,
   () => editor?.setOption('theme', getTheme())
 )
+
+/** 初始化 */
+onMounted(() => {
+  if (!containerRef.value) return
+  editor = CodeMirror(containerRef.value, {
+    value: props.value,
+    mode: props.mode,
+    readOnly: props.readonly,
+    theme: getTheme(),
+    tabSize: 2,
+    lineNumbers: true,
+    lineWrapping: true
+  })
+  editor.on('change', (instance, change) => {
+    // 外部赋值（setValue）不回写
+    if (change.origin === 'setValue') return
+    emit('change', instance.getValue())
+  })
+  markError()
+})
 
 // 容器尺寸变化（含所在标签页从隐藏切到显示）时重新测量，避免行号和内容错位
 useResizeObserver(containerRef, () => editor?.refresh())
