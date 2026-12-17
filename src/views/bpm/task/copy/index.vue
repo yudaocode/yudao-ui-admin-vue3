@@ -17,7 +17,6 @@ const list = ref<BpmProcessInstanceCopyRespVO[]>([])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  processInstanceId: '',
   processInstanceName: '',
   createTime: []
 })
