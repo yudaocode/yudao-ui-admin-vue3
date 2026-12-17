@@ -20,6 +20,7 @@ import {
 } from '@/utils/constants'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
+import { parseId } from '@/utils'
 import { createAgentMy, generateAgentDraft, getAgentMy, updateAgentMy } from '@/api/ai1/agent'
 import { AgentSelect } from '@/views/ai1/agent/components'
 import { KnowledgeSelect } from '@/views/ai1/knowledge/components'
@@ -46,7 +47,7 @@ const userStore = useUserStore()
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 /** 是否新增：新增、修改是两个路由，修改的路由带编号 */
-const creating = computed(() => !route.params.id)
+const creating = computed(() => route.params.id === undefined)
 /** 新增时的智能体类型：由列表页经路由 query 的 agentMode 指定，刷新后保留；缺省为本地 ReAct。修改时以后端为准 */
 const createAgentMode =
   creating.value && Number(route.query.agentMode) === AiAgentModeEnum.A2A
@@ -140,8 +141,8 @@ async function getDetail() {
     return
   }
   // 编号无效、读不到时提示并返回，避免停留在空表单里被当成新增保存
-  const id = Number(route.params.id)
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = parseId(route.params.id)
+  if (!id) {
     message.error('Agent 编号无效')
     return handleBack()
   }
@@ -165,6 +166,9 @@ async function getDetail() {
       a2aConfig:
         agentMode === AiAgentModeEnum.A2A ? (data.a2aConfig ?? createA2aConfig()) : data.a2aConfig
     }
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     formLoading.value = false
   }

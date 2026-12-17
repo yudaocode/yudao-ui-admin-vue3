@@ -208,7 +208,7 @@ onMounted(handleRefresh)
       </el-table-column>
       <el-table-column label="模型" align="center" min-width="180">
         <template #default="scope">
-          {{ scope.row.providerName }} / {{ scope.row.modelName }}
+          {{ [scope.row.providerName, scope.row.modelName].filter(Boolean).join(' / ') }}
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
