@@ -204,7 +204,7 @@ function handleStartForm() {
 function handleIterationCommand(command: 'edit' | 'delete') {
   if (!iteration.value) return
   if (command === 'edit') {
-    formRef.value?.open('update', iteration.value.projectId, iteration.value.id)
+    formRef.value?.open(iteration.value.projectId, iteration.value.id)
     return
   }
   handleDelete()

@@ -92,15 +92,15 @@ function handleIterationCommand(command: string, iteration: PmsIterationRespVO) 
   } else if (command === 'complete') {
     handleComplete(iteration)
   } else if (command === 'edit') {
-    handleForm('update', iteration.id)
+    handleForm(iteration.id)
   } else if (command === 'delete') {
     handleDelete(iteration)
   }
 }
 
 /** 新增或编辑迭代 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, props.projectId, id)
+function handleForm(id?: number) {
+  formRef.value?.open(props.projectId, id)
 }
 
 /** 开始迭代 */
@@ -204,7 +204,7 @@ defineExpose({ refresh: handleRefresh })
       v-if="editable"
       v-hasPermi="['pms:pm:iteration:create']"
       type="primary"
-      @click="handleForm('create')"
+      @click="handleForm()"
     >
       新建迭代
     </el-button>

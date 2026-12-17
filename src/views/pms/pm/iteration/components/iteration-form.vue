@@ -13,8 +13,7 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create - 新增；update - 编辑
-const title = computed(() => `${formType.value === 'create' ? '新建' : '编辑'}迭代`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新建'}迭代`)
 const formLoading = ref(false)
 const projectId = ref(0)
 const memberList = ref<PmsProjectMemberRespVO[]>([])
@@ -25,15 +24,18 @@ const formRules = reactive<FormRules<PmsIterationSaveReqVO>>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: string, currentProjectId: number, id?: number) {
+async function open(currentProjectId: number, id?: number) {
   dialogVisible.value = true
-  formType.value = type
   projectId.value = currentProjectId
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getIteration(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -58,7 +60,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createIteration(formData.value)
       message.success('创建成功')
     } else {
