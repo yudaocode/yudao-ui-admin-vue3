@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { SimpleFlowNode, NodeType, NODE_DEFAULT_TEXT } from '../consts'
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
+import { BpmNodeTypeEnum } from '@/utils/constants'
 import NodeHandler from '../node-handler.vue'
 import { useNodeName2, useWatchNode, useTaskStatusClass } from '../node'
 import RouterNodeConfig from '../nodes-config/router-node-config.vue'
@@ -23,7 +24,7 @@ const readonly = inject<Boolean>('readonly')
 // 监控节点的变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
-const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.ROUTER_BRANCH_NODE)
+const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTypeEnum.ROUTER_BRANCH_NODE)
 
 const nodeSetting = ref<InstanceType<typeof RouterNodeConfig>>()
 /** 打开节点配置 */
@@ -73,7 +74,7 @@ function deleteNode() {
             {{ currentNode.showText }}
           </div>
           <div class="node-text" v-else>
-            {{ NODE_DEFAULT_TEXT.get(NodeType.ROUTER_BRANCH_NODE) }}
+            {{ NODE_DEFAULT_TEXT.get(BpmNodeTypeEnum.ROUTER_BRANCH_NODE) }}
           </div>
           <Icon v-if="!readonly" icon="ep:arrow-right-bold" />
         </div>

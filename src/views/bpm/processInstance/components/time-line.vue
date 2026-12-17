@@ -16,8 +16,7 @@ import finishSvg from '@/assets/svgs/bpm/finish.svg'
 import parallelSvg from '@/assets/svgs/bpm/parallel.svg'
 import starterSvg from '@/assets/svgs/bpm/starter.svg'
 import transactorSvg from '@/assets/svgs/bpm/transactor.svg'
-import { CandidateStrategy, NodeType } from '@/views/bpm/components/simple-process-design/consts'
-import { BpmTaskStatusEnum } from '@/utils/constants'
+import { BpmTaskStatusEnum, BpmCandidateStrategyEnum, BpmNodeTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { isEmpty } from '@/utils'
 import { TaskEvidenceCell } from '@/views/bpm/task/components'
@@ -92,21 +91,21 @@ const statusIconMap = {
 
 const nodeTypeSvgMap = {
   // 结束节点
-  [NodeType.END_EVENT_NODE]: { color: '#909398', svg: finishSvg },
+  [BpmNodeTypeEnum.END_EVENT_NODE]: { color: '#909398', svg: finishSvg },
   // 发起人节点
-  [NodeType.START_USER_NODE]: { color: '#909398', svg: starterSvg },
+  [BpmNodeTypeEnum.START_USER_NODE]: { color: '#909398', svg: starterSvg },
   // 审批人节点
-  [NodeType.USER_TASK_NODE]: { color: '#ff943e', svg: auditorSvg },
+  [BpmNodeTypeEnum.USER_TASK_NODE]: { color: '#ff943e', svg: auditorSvg },
   // 办理人节点
-  [NodeType.TRANSACTOR_NODE]: { color: '#ff943e', svg: transactorSvg },
+  [BpmNodeTypeEnum.TRANSACTOR_NODE]: { color: '#ff943e', svg: transactorSvg },
   // 抄送人节点
-  [NodeType.COPY_TASK_NODE]: { color: '#3296fb', svg: copySvg },
+  [BpmNodeTypeEnum.COPY_TASK_NODE]: { color: '#3296fb', svg: copySvg },
   // 条件分支节点
-  [NodeType.CONDITION_NODE]: { color: '#14bb83', svg: conditionSvg },
+  [BpmNodeTypeEnum.CONDITION_NODE]: { color: '#14bb83', svg: conditionSvg },
   // 并行分支节点
-  [NodeType.PARALLEL_BRANCH_NODE]: { color: '#14bb83', svg: parallelSvg },
+  [BpmNodeTypeEnum.PARALLEL_BRANCH_NODE]: { color: '#14bb83', svg: parallelSvg },
   // 子流程节点
-  [NodeType.CHILD_PROCESS_NODE]: { color: '#14bb83', svg: childProcessSvg }
+  [BpmNodeTypeEnum.CHILD_PROCESS_NODE]: { color: '#14bb83', svg: childProcessSvg }
 }
 
 const onlyStatusIconShow = [
@@ -121,22 +120,22 @@ const userSelectModalRef = ref<InstanceType<typeof UserSelectModal>>()
 const selectedActivityNodeId = ref<string>() // 正在选择审批人的节点编号
 
 /** 获得时间线上的节点图标 */
-function getApprovalNodeImg(nodeType: NodeType) {
+function getApprovalNodeImg(nodeType: BpmNodeTypeEnum) {
   return nodeTypeSvgMap[nodeType]?.svg
 }
 
 /** 获得节点状态图标 */
-function getApprovalNodeIcon(taskStatus: number, nodeType: NodeType) {
+function getApprovalNodeIcon(taskStatus: number, nodeType: BpmNodeTypeEnum) {
   if (taskStatus == BpmTaskStatusEnum.NOT_START) {
     return statusIconMap[taskStatus]?.icon
   }
 
   if (
-    nodeType === NodeType.START_USER_NODE ||
-    nodeType === NodeType.USER_TASK_NODE ||
-    nodeType === NodeType.TRANSACTOR_NODE ||
-    nodeType === NodeType.CHILD_PROCESS_NODE ||
-    nodeType === NodeType.END_EVENT_NODE
+    nodeType === BpmNodeTypeEnum.START_USER_NODE ||
+    nodeType === BpmNodeTypeEnum.USER_TASK_NODE ||
+    nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE ||
+    nodeType === BpmNodeTypeEnum.CHILD_PROCESS_NODE ||
+    nodeType === BpmNodeTypeEnum.END_EVENT_NODE
   ) {
     return statusIconMap[taskStatus]?.icon
   }
@@ -149,7 +148,7 @@ function getApprovalNodeColor(taskStatus: number) {
 
 /** 获得节点展示的时间 */
 function getApprovalNodeTime(node: BpmApprovalDetailActivityNode) {
-  if (node.nodeType === NodeType.START_USER_NODE && node.startTime) {
+  if (node.nodeType === BpmNodeTypeEnum.START_USER_NODE && node.startTime) {
     return `${formatDateTime(node.startTime)}`
   }
   if (node.endTime) {
@@ -163,11 +162,11 @@ function getApprovalNodeTime(node: BpmApprovalDetailActivityNode) {
 /** 是否展示审批意见、附件和签名 */
 function shouldShowTaskEvidence(
   task: BpmApprovalDetailActivityNodeTask,
-  nodeType: NodeType,
+  nodeType: BpmNodeTypeEnum,
   nodeIndex: number
 ) {
   // 第一个发起人节点系统自动通过的，不展示审批意见
-  if (nodeType === NodeType.START_USER_NODE && nodeIndex === 0) {
+  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) {
     return false
   }
   return (
@@ -177,13 +176,13 @@ function shouldShowTaskEvidence(
       task.attachments?.length ||
       task.signPicUrl
     ) &&
-    [NodeType.START_USER_NODE, NodeType.USER_TASK_NODE, NodeType.TRANSACTOR_NODE].includes(nodeType)
+    [BpmNodeTypeEnum.START_USER_NODE, BpmNodeTypeEnum.USER_TASK_NODE, BpmNodeTypeEnum.TRANSACTOR_NODE].includes(nodeType)
   )
 }
 
 /** 获取任务留痕意见标题 */
-function getTaskEvidenceReasonLabel(nodeType: NodeType) {
-  return nodeType === NodeType.TRANSACTOR_NODE ? '办理意见' : '审批意见'
+function getTaskEvidenceReasonLabel(nodeType: BpmNodeTypeEnum) {
+  return nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理意见' : '审批意见'
 }
 
 /** 选择自定义审批人 */
@@ -269,7 +268,7 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
             {{ getApprovalNodeTime(activity) }}
           </div>
         </div>
-        <div v-if="activity.nodeType === NodeType.CHILD_PROCESS_NODE">
+        <div v-if="activity.nodeType === BpmNodeTypeEnum.CHILD_PROCESS_NODE">
           <el-button
             type="primary"
             plain
@@ -285,13 +284,13 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers })
           class="flex flex-wrap gap2 items-center"
           v-if="
             isEmpty(activity.tasks) &&
-            ((CandidateStrategy.START_USER_SELECT === activity.candidateStrategy &&
+            ((BpmCandidateStrategyEnum.START_USER_SELECT === activity.candidateStrategy &&
               isEmpty(activity.candidateUsers)) ||
               (props.enableApproveUserSelect &&
-                CandidateStrategy.APPROVE_USER_SELECT === activity.candidateStrategy))
+                BpmCandidateStrategyEnum.APPROVE_USER_SELECT === activity.candidateStrategy))
           "
         >
-          <!--  && activity.nodeType === NodeType.USER_TASK_NODE -->
+          <!--  && activity.nodeType === BpmNodeTypeEnum.USER_TASK_NODE -->
           <el-tooltip content="添加用户" placement="left">
             <el-button
               class="!px-6px"

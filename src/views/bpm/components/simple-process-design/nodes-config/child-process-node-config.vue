@@ -3,19 +3,21 @@ import { getModelList } from '@/api/bpm/model'
 import { getForm } from '@/api/bpm/form'
 import {
   SimpleFlowNode,
-  NodeType,
   TIME_UNIT_TYPES,
   TimeUnitType,
-  DelayTypeEnum,
   DELAY_TYPE,
   IOParameter,
-  ChildProcessStartUserTypeEnum,
   CHILD_PROCESS_START_USER_TYPE,
-  ChildProcessStartUserEmptyTypeEnum,
   CHILD_PROCESS_START_USER_EMPTY_TYPE,
-  CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE,
-  ChildProcessMultiInstanceSourceTypeEnum
+  CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE
 } from '../consts'
+import {
+  BpmChildProcessMultiInstanceSourceTypeEnum,
+  BpmChildProcessStartUserEmptyTypeEnum,
+  BpmChildProcessStartUserTypeEnum,
+  BpmDelayTimerTypeEnum,
+  BpmNodeTypeEnum
+} from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsAndStartUser } from '../node'
 import { parseFormFields } from '@/components/form-create'
 import { convertTimeUnit } from '../utils'
@@ -34,7 +36,7 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.CHILD_PROCESS_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.CHILD_PROCESS_NODE)
 // 激活的 Tab 标签页
 const activeTabName = ref('child')
 // 子流程表单配置
@@ -63,18 +65,18 @@ type ChildProcessFormType = {
   skipStartUserNode: boolean
   inVariables?: IOParameter[]
   outVariables?: IOParameter[]
-  startUserType: ChildProcessStartUserTypeEnum
-  startUserEmptyType: ChildProcessStartUserEmptyTypeEnum
+  startUserType: BpmChildProcessStartUserTypeEnum
+  startUserEmptyType: BpmChildProcessStartUserEmptyTypeEnum
   startUserFormField: string
   timeoutEnable: boolean
-  timeoutType: DelayTypeEnum
+  timeoutType: BpmDelayTimerTypeEnum
   timeDuration: number
   timeUnit: TimeUnitType
   dateTime: string
   multiInstanceEnable: boolean
   sequential: boolean
   approveRatio: number
-  multiInstanceSourceType: ChildProcessMultiInstanceSourceTypeEnum
+  multiInstanceSourceType: BpmChildProcessMultiInstanceSourceTypeEnum
   multiInstanceSource: string
 }
 const configForm = ref<ChildProcessFormType>({
@@ -83,18 +85,18 @@ const configForm = ref<ChildProcessFormType>({
   skipStartUserNode: false,
   inVariables: [],
   outVariables: [],
-  startUserType: ChildProcessStartUserTypeEnum.MAIN_PROCESS_START_USER,
-  startUserEmptyType: ChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER,
+  startUserType: BpmChildProcessStartUserTypeEnum.MAIN_PROCESS_START_USER,
+  startUserEmptyType: BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER,
   startUserFormField: '',
   timeoutEnable: false,
-  timeoutType: DelayTypeEnum.FIXED_TIME_DURATION,
+  timeoutType: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION,
   timeDuration: 1,
   timeUnit: TimeUnitType.HOUR,
   dateTime: '',
   multiInstanceEnable: false,
   sequential: false,
   approveRatio: 100,
-  multiInstanceSourceType: ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY,
+  multiInstanceSourceType: BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY,
   multiInstanceSource: ''
 })
 const childProcessOptions = ref()
@@ -147,10 +149,10 @@ async function saveConfig() {
     }
     if (configForm.value.timeoutEnable) {
       currentNode.value.childProcessSetting.timeoutSetting.type = configForm.value.timeoutType
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_TIME_DURATION) {
+      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression = getIsoTimeDuration()
       }
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_DATE_TIME) {
+      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           configForm.value.dateTime
       }
@@ -195,15 +197,15 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
     configForm.value.startUserType = node.childProcessSetting.startUserSetting.type
     configForm.value.startUserEmptyType =
       node.childProcessSetting.startUserSetting.emptyType ??
-      ChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER
+      BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER
     configForm.value.startUserFormField = node.childProcessSetting.startUserSetting.formField ?? ''
     // 7. 超时设置
     configForm.value.timeoutEnable = node.childProcessSetting.timeoutSetting.enable ?? false
     if (configForm.value.timeoutEnable) {
       configForm.value.timeoutType =
-        node.childProcessSetting.timeoutSetting.type ?? DelayTypeEnum.FIXED_TIME_DURATION
+        node.childProcessSetting.timeoutSetting.type ?? BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
       // 固定时长
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_TIME_DURATION) {
+      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
         const strTimeDuration = node.childProcessSetting.timeoutSetting.timeExpression ?? ''
         let parseTime = strTimeDuration.match(/\d+/)?.[0] ?? ''
         let parseTimeUnit = strTimeDuration.slice(strTimeDuration.length - 1)
@@ -211,7 +213,7 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
         configForm.value.timeUnit = convertTimeUnit(parseTimeUnit)
       }
       // 固定日期时间
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_DATE_TIME) {
+      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
         configForm.value.dateTime = node.childProcessSetting.timeoutSetting.timeExpression ?? ''
       }
     }
@@ -225,7 +227,7 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
         node.childProcessSetting.multiInstanceSetting.approveRatio ?? 100
       configForm.value.multiInstanceSourceType =
         node.childProcessSetting.multiInstanceSetting.sourceType ??
-        ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
+        BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
       configForm.value.multiInstanceSource =
         node.childProcessSetting.multiInstanceSetting.source ?? ''
     }
@@ -462,7 +464,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
               </el-radio-group>
             </el-form-item>
             <el-form-item
-              v-if="configForm.startUserType === ChildProcessStartUserTypeEnum.FROM_FORM"
+              v-if="configForm.startUserType === BpmChildProcessStartUserTypeEnum.FROM_FORM"
               label="当子流程发起人为空时"
               prop="startUserType"
             >
@@ -510,7 +512,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                   />
                 </el-radio-group>
               </el-form-item>
-              <el-form-item v-if="configForm.timeoutType === DelayTypeEnum.FIXED_TIME_DURATION">
+              <el-form-item v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION">
                 <el-form-item prop="timeDuration">
                   <el-input-number
                     class="mr-2"
@@ -531,7 +533,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                 <el-text>后进入下一节点</el-text>
               </el-form-item>
               <el-form-item
-                v-if="configForm.timeoutType === DelayTypeEnum.FIXED_DATE_TIME"
+                v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
                 prop="dateTime"
               >
                 <el-date-picker
@@ -589,7 +591,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
               <el-form-item
                 v-if="
                   configForm.multiInstanceSourceType ===
-                  ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
+                  BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
                 "
               >
                 <el-input-number v-model="multiInstanceSourceNumber" :min="1" />
@@ -597,7 +599,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
               <el-form-item
                 v-if="
                   configForm.multiInstanceSourceType ===
-                  ChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM
+                  BpmChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM
                 "
               >
                 <el-select class="w-200px!" v-model="configForm.multiInstanceSource">
@@ -612,7 +614,7 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
               <el-form-item
                 v-if="
                   configForm.multiInstanceSourceType ===
-                  ChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM
+                  BpmChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM
                 "
               >
                 <el-select class="w-200px!" v-model="configForm.multiInstanceSource">

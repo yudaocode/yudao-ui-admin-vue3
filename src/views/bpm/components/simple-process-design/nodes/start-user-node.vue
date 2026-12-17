@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import NodeHandler from '../node-handler.vue'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT, NodeType } from '../consts'
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
 import StartUserNodeConfig from '../nodes-config/start-user-node-config.vue'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 defineOptions({
   name: 'StartEventNode'
 })
@@ -23,7 +23,7 @@ const emits = defineEmits<{
 // 监控节点变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
-const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.START_USER_NODE)
+const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTypeEnum.START_USER_NODE)
 
 const nodeSetting = ref<InstanceType<typeof StartUserNodeConfig>>()
 /** 只读时查看节点任务，编辑时打开节点配置 */
@@ -82,7 +82,7 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
             {{ currentNode.showText }}
           </div>
           <div class="node-text" v-else>
-            {{ NODE_DEFAULT_TEXT.get(NodeType.START_USER_NODE) }}
+            {{ NODE_DEFAULT_TEXT.get(BpmNodeTypeEnum.START_USER_NODE) }}
           </div>
           <Icon icon="ep:arrow-right-bold" v-if="!readonly" />
         </div>

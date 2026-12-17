@@ -20,16 +20,18 @@ import {
   returnTask,
   transferTask
 } from '@/api/bpm/task'
-import {
-  CandidateStrategy,
-  NodeType,
-  OPERATION_BUTTON_NAME,
-  OperationButtonType
-} from '@/views/bpm/components/simple-process-design/consts'
+import { OPERATION_BUTTON_NAME } from '@/views/bpm/components/simple-process-design/consts'
 import { FileUpload } from '@/components/upload'
 import { useFormCreate } from '@/plugins/formCreate'
 import { getCurrentUserId } from '@/utils/auth'
-import { BpmModelFormType, BpmProcessInstanceStatus, BpmTaskStatusEnum } from '@/utils/constants'
+import {
+  BpmModelFormType,
+  BpmProcessInstanceStatus,
+  BpmTaskStatusEnum,
+  BpmCandidateStrategyEnum,
+  BpmNodeTypeEnum,
+  BpmTaskOperationButtonTypeEnum
+} from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
 import { isEmpty } from '@/utils'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
@@ -298,10 +300,10 @@ async function initNextAssigneesFormField() {
         // 情况一：当前节点没有审批人，并且是发起人自选
         (isEmpty(node.tasks) &&
           isEmpty(node.candidateUsers) &&
-          CandidateStrategy.START_USER_SELECT === node.candidateStrategy) ||
+          BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy) ||
         // 情况二：当前节点是审批人自选
         (isEmpty(node.candidateUsers) &&
-          CandidateStrategy.APPROVE_USER_SELECT === node.candidateStrategy)
+          BpmCandidateStrategyEnum.APPROVE_USER_SELECT === node.candidateStrategy)
       ) {
         nextAssigneesActivityNode.value.push(node)
       }
@@ -648,7 +650,7 @@ function isEndProcessStatus(status: number) {
 }
 
 /** 是否显示按钮 */
-function isShowButton(btnType: OperationButtonType): boolean {
+function isShowButton(btnType: BpmTaskOperationButtonTypeEnum): boolean {
   let isShow = true
   if (runningTask.value?.buttonsSetting && runningTask.value?.buttonsSetting[btnType]) {
     isShow = runningTask.value.buttonsSetting[btnType].enable
@@ -657,7 +659,7 @@ function isShowButton(btnType: OperationButtonType): boolean {
 }
 
 /** 获取按钮的显示名称 */
-function getButtonDisplayName(btnType: OperationButtonType) {
+function getButtonDisplayName(btnType: BpmTaskOperationButtonTypeEnum) {
   let displayName = OPERATION_BUTTON_NAME.get(btnType)
   if (runningTask.value?.buttonsSetting && runningTask.value?.buttonsSetting[btnType]) {
     displayName = runningTask.value.buttonsSetting[btnType].displayName
@@ -675,7 +677,7 @@ function loadTodoTask(task: any) {
   pendingNextNodesTask = null
   resetNextAssignees()
   reasonRequire.value = task?.reasonRequire ?? false
-  nodeTypeName.value = task?.nodeType === NodeType.TRANSACTOR_NODE ? '办理' : '审批'
+  nodeTypeName.value = task?.nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理' : '审批'
   // 处理 approve 表单
   if (task && task.formId && task.formConf) {
     const tempApproveForm: { option?: any; rule?: any; value?: any } = {}
@@ -758,11 +760,11 @@ defineExpose({ loadTodoTask })
       placement="top-end"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.APPROVE)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.APPROVE)"
     >
       <template #reference>
         <el-button plain type="success" @click="openPopover('approve')">
-          <Icon icon="ep:select" />&nbsp; {{ getButtonDisplayName(OperationButtonType.APPROVE) }}
+          <Icon icon="ep:select" />&nbsp; {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
         </el-button>
       </template>
       <!-- 审批表单 -->
@@ -838,7 +840,7 @@ defineExpose({ loadTodoTask })
               type="success"
               @click="handleAudit(true, approveFormRef)"
             >
-              {{ getButtonDisplayName(OperationButtonType.APPROVE) }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
             </el-button>
             <el-button @click="closePopover('approve', approveFormRef)"> 取消 </el-button>
           </el-form-item>
@@ -852,11 +854,11 @@ defineExpose({ loadTodoTask })
       placement="top-end"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.REJECT)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.REJECT)"
     >
       <template #reference>
         <el-button plain type="danger" @click="openPopover('reject')">
-          <Icon icon="ep:close" />&nbsp; {{ getButtonDisplayName(OperationButtonType.REJECT) }}
+          <Icon icon="ep:close" />&nbsp; {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
         </el-button>
       </template>
       <!-- 审批表单 -->
@@ -892,7 +894,7 @@ defineExpose({ loadTodoTask })
               type="danger"
               @click="handleAudit(false, rejectFormRef)"
             >
-              {{ getButtonDisplayName(OperationButtonType.REJECT) }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
             </el-button>
             <el-button @click="closePopover('reject', rejectFormRef)"> 取消 </el-button>
           </el-form-item>
@@ -949,12 +951,12 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.COPY)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.COPY)"
     >
       <template #reference>
         <div @click="openPopover('copy')" class="hover-bg-gray-100 rounded-xl p-6px">
           <Icon :size="14" icon="svg-icon:send" />&nbsp;
-          {{ getButtonDisplayName(OperationButtonType.COPY) }}
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
@@ -993,7 +995,7 @@ defineExpose({ loadTodoTask })
           </el-form-item>
           <el-form-item>
             <el-button :disabled="formLoading" type="primary" @click="handleCopy">
-              {{ getButtonDisplayName(OperationButtonType.COPY) }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
             </el-button>
             <el-button @click="closePopover('copy', copyFormRef)"> 取消 </el-button>
           </el-form-item>
@@ -1007,12 +1009,12 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.TRANSFER)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.TRANSFER)"
     >
       <template #reference>
         <div @click="openPopover('transfer')" class="hover-bg-gray-100 rounded-xl p-6px">
           <Icon :size="14" icon="fa:share-square-o" />&nbsp;
-          {{ getButtonDisplayName(OperationButtonType.TRANSFER) }}
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.TRANSFER) }}
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
@@ -1045,7 +1047,7 @@ defineExpose({ loadTodoTask })
           </el-form-item>
           <el-form-item>
             <el-button :disabled="formLoading" type="primary" @click="handleTransfer()">
-              {{ getButtonDisplayName(OperationButtonType.TRANSFER) }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.TRANSFER) }}
             </el-button>
             <el-button @click="closePopover('transfer', transferFormRef)"> 取消 </el-button>
           </el-form-item>
@@ -1059,12 +1061,12 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.DELEGATE)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.DELEGATE)"
     >
       <template #reference>
         <div @click="openPopover('delegate')" class="hover-bg-gray-100 rounded-xl p-6px">
           <Icon :size="14" icon="ep:position" />&nbsp;
-          {{ getButtonDisplayName(OperationButtonType.DELEGATE) }}
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.DELEGATE) }}
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
@@ -1097,7 +1099,7 @@ defineExpose({ loadTodoTask })
           </el-form-item>
           <el-form-item>
             <el-button :disabled="formLoading" type="primary" @click="handleDelegate()">
-              {{ getButtonDisplayName(OperationButtonType.DELEGATE) }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.DELEGATE) }}
             </el-button>
             <el-button @click="closePopover('delegate', delegateFormRef)"> 取消 </el-button>
           </el-form-item>
@@ -1111,12 +1113,12 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.ADD_SIGN)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.ADD_SIGN)"
     >
       <template #reference>
         <div @click="openPopover('addSign')" class="hover-bg-gray-100 rounded-xl p-6px">
           <Icon :size="14" icon="ep:plus" />&nbsp;
-          {{ getButtonDisplayName(OperationButtonType.ADD_SIGN) }}
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN) }}
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
@@ -1149,10 +1151,10 @@ defineExpose({ loadTodoTask })
           </el-form-item>
           <el-form-item>
             <el-button :disabled="formLoading" type="primary" @click="handleAddSign('before')">
-              向前{{ getButtonDisplayName(OperationButtonType.ADD_SIGN) }}
+              向前{{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN) }}
             </el-button>
             <el-button :disabled="formLoading" type="primary" @click="handleAddSign('after')">
-              向后{{ getButtonDisplayName(OperationButtonType.ADD_SIGN) }}
+              向后{{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN) }}
             </el-button>
             <el-button @click="closePopover('addSign', addSignFormRef)"> 取消 </el-button>
           </el-form-item>
@@ -1217,12 +1219,12 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(OperationButtonType.RETURN)"
+      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.RETURN)"
     >
       <template #reference>
         <div @click="openPopover('return')" class="hover-bg-gray-100 rounded-xl p-6px">
           <Icon :size="14" icon="ep:back" />&nbsp;
-          {{ getButtonDisplayName(OperationButtonType.RETURN) }}
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.RETURN) }}
         </div>
       </template>
       <div class="flex flex-col flex-1 pt-20px px-20px" v-loading="formLoading">
@@ -1255,7 +1257,7 @@ defineExpose({ loadTodoTask })
           </el-form-item>
           <el-form-item>
             <el-button :disabled="formLoading" type="primary" @click="handleReturn()">
-              {{ getButtonDisplayName(OperationButtonType.RETURN) }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.RETURN) }}
             </el-button>
             <el-button @click="closePopover('return', returnFormRef)"> 取消 </el-button>
           </el-form-item>

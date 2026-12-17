@@ -10,22 +10,24 @@
 <script lang="ts" setup>
 import {
   ASSIGN_START_USER_HANDLER_TYPES,
-  RejectHandlerType,
   REJECT_HANDLER_TYPES,
   ASSIGN_EMPTY_HANDLER_TYPES,
-  AssignEmptyHandlerType,
   OPERATION_BUTTON_NAME,
   DEFAULT_BUTTON_SETTING,
-  FieldPermissionType,
   APPROVE_TYPE,
-  ApproveType,
   ButtonSetting
 } from '@/views/bpm/components/simple-process-design/consts'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'
 import FieldsPermissionSetting from '@/views/bpm/components/simple-process-design/nodes-config/components/fields-permission-setting.vue'
-import { BpmModelFormType } from '@/utils/constants'
+import {
+  BpmModelFormType,
+  BpmFieldPermissionType,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum
+} from '@/utils/constants'
 
 type BpmnElement = {
   id: string
@@ -71,9 +73,9 @@ function btnDisplayNameBlurEvent(index: number) {
 
 const fieldsPermissionEl = ref<any[]>([])
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
-  useFormFieldsPermission(FieldPermissionType.READ)
+  useFormFieldsPermission(BpmFieldPermissionType.READ)
 
-const approveType = ref({ value: ApproveType.USER })
+const approveType = ref({ value: BpmUserTaskApproveTypeEnum.USER })
 
 const signEnable = ref({ value: false })
 
@@ -100,7 +102,7 @@ function resetCustomConfigList() {
   // 审批类型
   approveType.value =
     elExtensionElements.value.values?.filter((ex) => ex.$type === `${prefix}:ApproveType`)?.[0] ||
-    bpmnInstances().moddle.create(`${prefix}:ApproveType`, { value: ApproveType.USER })
+    bpmnInstances().moddle.create(`${prefix}:ApproveType`, { value: BpmUserTaskApproveTypeEnum.USER })
 
   // 审批人与提交人为同一人时
   assignStartUserHandlerTypeEl.value =
@@ -375,7 +377,7 @@ onMounted(async () => {
       </el-radio-group>
     </el-form-item>
     <el-form-item
-      v-if="rejectHandlerType == RejectHandlerType.RETURN_USER_TASK"
+      v-if="rejectHandlerType == BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK"
       label="驳回节点"
       prop="returnNodeId"
     >
@@ -400,7 +402,7 @@ onMounted(async () => {
       </el-radio-group>
     </el-form-item>
     <el-form-item
-      v-if="assignEmptyHandlerType == AssignEmptyHandlerType.ASSIGN_USER"
+      v-if="assignEmptyHandlerType == BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER"
       label="指定用户"
       prop="assignEmptyHandlerUserIds"
       span="24"

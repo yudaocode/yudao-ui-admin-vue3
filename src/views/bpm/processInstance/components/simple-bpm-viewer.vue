@@ -2,8 +2,7 @@
 import type { SimpleFlowNode } from '@/views/bpm/components/simple-process-design/consts'
 
 import { SimpleProcessViewer } from '@/views/bpm/components/simple-process-design'
-import { NodeType } from '@/views/bpm/components/simple-process-design/consts'
-import { BpmTaskStatusEnum } from '@/utils/constants'
+import { BpmTaskStatusEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
 defineOptions({ name: 'BpmProcessInstanceSimpleViewer' })
 
@@ -35,7 +34,7 @@ function setSimpleModelNodeTaskStatus(
     return
   }
   // 结束节点
-  if (simpleModel.type === NodeType.END_EVENT_NODE) {
+  if (simpleModel.type === BpmNodeTypeEnum.END_EVENT_NODE) {
     if (finishedActivityIds.includes(simpleModel.id)) {
       simpleModel.activityStatus = processStatus
     } else {
@@ -45,10 +44,10 @@ function setSimpleModelNodeTaskStatus(
   }
   // 审批节点
   if (
-    simpleModel.type === NodeType.START_USER_NODE ||
-    simpleModel.type === NodeType.USER_TASK_NODE ||
-    simpleModel.type === NodeType.TRANSACTOR_NODE ||
-    simpleModel.type === NodeType.CHILD_PROCESS_NODE
+    simpleModel.type === BpmNodeTypeEnum.START_USER_NODE ||
+    simpleModel.type === BpmNodeTypeEnum.USER_TASK_NODE ||
+    simpleModel.type === BpmNodeTypeEnum.TRANSACTOR_NODE ||
+    simpleModel.type === BpmNodeTypeEnum.CHILD_PROCESS_NODE
   ) {
     simpleModel.activityStatus = BpmTaskStatusEnum.NOT_START
     if (rejectedTaskActivityIds.includes(simpleModel.id)) {
@@ -62,7 +61,7 @@ function setSimpleModelNodeTaskStatus(
     }
   }
   // 抄送节点
-  if (simpleModel.type === NodeType.COPY_TASK_NODE) {
+  if (simpleModel.type === BpmNodeTypeEnum.COPY_TASK_NODE) {
     // 抄送节点,只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
       simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
@@ -71,7 +70,7 @@ function setSimpleModelNodeTaskStatus(
     }
   }
   // 延迟器节点
-  if (simpleModel.type === NodeType.DELAY_TIMER_NODE) {
+  if (simpleModel.type === BpmNodeTypeEnum.DELAY_TIMER_NODE) {
     // 延迟器节点,只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
       simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
@@ -80,7 +79,7 @@ function setSimpleModelNodeTaskStatus(
     }
   }
   // 触发器节点
-  if (simpleModel.type === NodeType.TRIGGER_NODE) {
+  if (simpleModel.type === BpmNodeTypeEnum.TRIGGER_NODE) {
     // 触发器节点,只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {
       simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
@@ -90,7 +89,7 @@ function setSimpleModelNodeTaskStatus(
   }
 
   // 条件节点对应 SequenceFlow
-  if (simpleModel.type === NodeType.CONDITION_NODE) {
+  if (simpleModel.type === BpmNodeTypeEnum.CONDITION_NODE) {
     // 条件节点,只有通过和未执行状态
     if (finishedSequenceFlowActivityIds.includes(simpleModel.id)) {
       simpleModel.activityStatus = BpmTaskStatusEnum.APPROVE
@@ -100,10 +99,10 @@ function setSimpleModelNodeTaskStatus(
   }
   // 网关节点
   if (
-    simpleModel.type === NodeType.CONDITION_BRANCH_NODE ||
-    simpleModel.type === NodeType.PARALLEL_BRANCH_NODE ||
-    simpleModel.type === NodeType.INCLUSIVE_BRANCH_NODE ||
-    simpleModel.type === NodeType.ROUTER_BRANCH_NODE
+    simpleModel.type === BpmNodeTypeEnum.CONDITION_BRANCH_NODE ||
+    simpleModel.type === BpmNodeTypeEnum.PARALLEL_BRANCH_NODE ||
+    simpleModel.type === BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE ||
+    simpleModel.type === BpmNodeTypeEnum.ROUTER_BRANCH_NODE
   ) {
     // 网关节点。只有通过和未执行状态
     if (finishedActivityIds.includes(simpleModel.id)) {

@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import NodeHandler from '../node-handler.vue'
 import ProcessNodeTree from '../process-node-tree.vue'
-import {
-  SimpleFlowNode,
-  NodeType,
-  ConditionType,
-  DEFAULT_CONDITION_GROUP_VALUE,
-  NODE_DEFAULT_TEXT
-} from '../consts'
+import { SimpleFlowNode, DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_TEXT } from '../consts'
+import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { getDefaultConditionNodeName } from '../utils'
 import { useTaskStatusClass } from '../node'
 import { cloneDeep, generateUUID } from '@/utils'
@@ -75,12 +70,12 @@ function addCondition() {
       id: 'Flow_' + generateUUID(),
       name: '条件' + len,
       showText: '',
-      type: NodeType.CONDITION_NODE,
+      type: BpmNodeTypeEnum.CONDITION_NODE,
       childNode: undefined,
       conditionNodes: [],
       conditionSetting: {
         defaultFlow: false,
-        conditionType: ConditionType.RULE,
+        conditionType: BpmSimpleModeConditionTypeEnum.RULE,
         conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE)
       }
     }
@@ -119,13 +114,13 @@ function recursiveFindParentNode(
   node: SimpleFlowNode,
   nodeType: number
 ) {
-  if (!node || node.type === NodeType.START_USER_NODE) {
+  if (!node || node.type === BpmNodeTypeEnum.START_USER_NODE) {
     return
   }
   if (node.type === nodeType) {
     nodeList.push(node)
   }
-  // 条件节点 (NodeType.CONDITION_NODE) 比较特殊。需要调用其父节点条件分支节点（NodeType.EXCLUSIVE_NODE) 继续查找
+  // 条件节点 (BpmNodeTypeEnum.CONDITION_NODE) 比较特殊。需要调用其父节点条件分支节点（BpmNodeTypeEnum.EXCLUSIVE_NODE) 继续查找
   emits('find:parentNode', nodeList, nodeType)
 }
 </script>
@@ -184,7 +179,7 @@ function recursiveFindParentNode(
                   {{ item.showText }}
                 </div>
                 <div class="branch-node-text" v-else>
-                  {{ NODE_DEFAULT_TEXT.get(NodeType.CONDITION_NODE) }}
+                  {{ NODE_DEFAULT_TEXT.get(BpmNodeTypeEnum.CONDITION_NODE) }}
                 </div>
               </div>
               <div

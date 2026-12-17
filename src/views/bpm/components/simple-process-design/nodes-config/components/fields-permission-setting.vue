@@ -1,6 +1,6 @@
 <!-- 表单字段权限设置：用于发起人、审批、抄送节点，以及 BPMN 设计器的用户任务 -->
 <script setup lang="ts">
-import { FieldPermissionType } from '../../consts'
+import { BpmFieldPermissionType } from '@/utils/constants'
 import { getSubFieldPermission } from '../../utils'
 
 defineOptions({ name: 'FieldsPermissionSetting' })
@@ -23,17 +23,17 @@ const emit = defineEmits(['change']) // 用户修改权限后触发
 const fieldsPermission = defineModel<Array<Record<string, any>>>({ required: true })
 
 const PERMISSION_OPTIONS = [
-  { label: '只读', value: FieldPermissionType.READ },
-  { label: '可编辑', value: FieldPermissionType.WRITE },
-  { label: '隐藏', value: FieldPermissionType.NONE }
+  { label: '只读', value: BpmFieldPermissionType.READ },
+  { label: '可编辑', value: BpmFieldPermissionType.WRITE },
+  { label: '隐藏', value: BpmFieldPermissionType.NONE }
 ]
 
 /** 是否禁用权限选项：不允许「可编辑」时；子字段不能超过子表单的权限 */
 function isPermissionDisabled(permission: string, subFormPermission?: string) {
-  if (permission !== FieldPermissionType.WRITE) {
+  if (permission !== BpmFieldPermissionType.WRITE) {
     return false
   }
-  return !props.writable || subFormPermission === FieldPermissionType.READ
+  return !props.writable || subFormPermission === BpmFieldPermissionType.READ
 }
 
 /** 批量设置字段权限：子表单的子字段，一并恢复为继承 */
@@ -100,7 +100,7 @@ function updateSubFieldPermission(
         <el-radio-group
           class="field-setting-item-group"
           :model-value="getSubFieldPermission(item.permission, child.permission)"
-          :disabled="item.permission === FieldPermissionType.NONE"
+          :disabled="item.permission === BpmFieldPermissionType.NONE"
           @change="(value) => updateSubFieldPermission(item, child, value)"
         >
           <div v-for="option in PERMISSION_OPTIONS" :key="option.value" class="item-radio-wrap">

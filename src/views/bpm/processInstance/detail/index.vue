@@ -15,7 +15,6 @@ import approveSvg from '@/assets/svgs/bpm/approve.svg'
 import cancelSvg from '@/assets/svgs/bpm/cancel.svg'
 import rejectSvg from '@/assets/svgs/bpm/reject.svg'
 import runningSvg from '@/assets/svgs/bpm/running.svg'
-import { FieldPermissionType } from '@/views/bpm/components/simple-process-design/consts'
 import {
   applySubFormsPermission,
   hasSubForm,
@@ -23,7 +22,13 @@ import {
 } from '@/views/bpm/components/simple-process-design/utils'
 import { useFormCreate } from '@/plugins/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE, BpmModelFormType, BpmModelType, BpmTaskStatusEnum } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  BpmModelFormType,
+  BpmModelType,
+  BpmTaskStatusEnum,
+  BpmFieldPermissionType
+} from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
@@ -180,17 +185,17 @@ async function getProcessModelView() {
 
 /** 设置表单权限 */
 function setFieldPermission(field: string, permission: string) {
-  if (permission === FieldPermissionType.READ) {
+  if (permission === BpmFieldPermissionType.READ) {
     fApi.value?.disabled(true, field)
   }
-  if (permission === FieldPermissionType.WRITE) {
+  if (permission === BpmFieldPermissionType.WRITE) {
     fApi.value?.disabled(false, field)
     // 加入可以编辑的字段。子字段全部隐藏的子表单已经隐藏，不加入，避免提交看不到的值
     if (!fApi.value?.getRule(field)?.hidden) {
       writableFields.push(field)
     }
   }
-  if (permission === FieldPermissionType.NONE) {
+  if (permission === BpmFieldPermissionType.NONE) {
     fApi.value?.hidden(true, field)
   }
 }

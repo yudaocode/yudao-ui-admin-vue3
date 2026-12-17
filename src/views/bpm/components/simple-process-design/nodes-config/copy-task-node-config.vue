@@ -1,12 +1,10 @@
 <script setup lang="ts">
+import { SimpleFlowNode, CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../consts'
 import {
-  SimpleFlowNode,
-  CandidateStrategy,
-  NodeType,
-  CANDIDATE_STRATEGY,
-  FieldPermissionType,
-  MULTI_LEVEL_DEPT
-} from '../consts'
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmNodeTypeEnum
+} from '@/utils/constants'
 import {
   useWatchNode,
   useDrawer,
@@ -29,7 +27,7 @@ const props = defineProps({
 })
 const deptLevelLabel = computed(() => {
   let label = '部门负责人来源'
-  if (configForm.value.candidateStrategy == CandidateStrategy.MULTI_LEVEL_DEPT_LEADER) {
+  if (configForm.value.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER) {
     label = label + '(指定部门向上)'
   } else {
     label = label + '(发起人部门向上)'
@@ -41,7 +39,7 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_TASK_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.COPY_TASK_NODE)
 // 激活的 Tab 标签页
 const activeTabName = ref('user')
 // 表单字段权限配置
@@ -51,7 +49,7 @@ const {
   formFieldOptions,
   getNodeConfigFormFields,
   getFieldsPermission
-} = useFormFieldsPermission(FieldPermissionType.READ)
+} = useFormFieldsPermission(BpmFieldPermissionType.READ)
 // 表单内用户字段选项, 必须是必填和用户选择器
 const userFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
@@ -85,11 +83,11 @@ const {
   getShowText,
   handleCandidateParam,
   parseCandidateParam
-} = useNodeForm(NodeType.COPY_TASK_NODE)
+} = useNodeForm(BpmNodeTypeEnum.COPY_TASK_NODE)
 const configForm = tempConfigForm as Ref<CopyTaskFormType>
 // 抄送人策略， 去掉发起人自选 和 发起人自己
 const copyUserStrategies = computed(() => {
-  return CANDIDATE_STRATEGY.filter((item) => item.value !== CandidateStrategy.START_USER)
+  return CANDIDATE_STRATEGY.filter((item) => item.value !== BpmCandidateStrategyEnum.START_USER)
 })
 /** 改变抄送人设置策略 */
 function changeCandidateStrategy() {
@@ -178,7 +176,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
             </el-form-item>
 
             <el-form-item
-              v-if="configForm.candidateStrategy == CandidateStrategy.ROLE"
+              v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.ROLE"
               label="指定角色"
               prop="roleIds"
             >
@@ -193,9 +191,9 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
             </el-form-item>
             <el-form-item
               v-if="
-                configForm.candidateStrategy == CandidateStrategy.DEPT_MEMBER ||
-                configForm.candidateStrategy == CandidateStrategy.DEPT_LEADER ||
-                configForm.candidateStrategy == CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_MEMBER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
               "
               label="指定部门"
               prop="deptIds"
@@ -214,7 +212,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               />
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy == CandidateStrategy.POST"
+              v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.POST"
               label="指定岗位"
               prop="postIds"
               span="24"
@@ -229,7 +227,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy == CandidateStrategy.USER"
+              v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.USER"
               label="指定用户"
               prop="userIds"
               span="24"
@@ -244,7 +242,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.USER_GROUP"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP"
               label="指定用户组"
               prop="userGroups"
             >
@@ -258,7 +256,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.FORM_USER"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER"
               label="表单内用户字段"
               prop="formUser"
             >
@@ -273,7 +271,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_DEPT_LEADER"
               label="表单内部门字段"
               prop="formDept"
             >
@@ -289,11 +287,11 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
             </el-form-item>
             <el-form-item
               v-if="
-                configForm.candidateStrategy == CandidateStrategy.MULTI_LEVEL_DEPT_LEADER ||
-                configForm.candidateStrategy == CandidateStrategy.START_USER_DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
                 configForm.candidateStrategy ==
-                  CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER ||
-                configForm.candidateStrategy == CandidateStrategy.FORM_DEPT_LEADER
+                  BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.FORM_DEPT_LEADER
               "
               :label="deptLevelLabel!"
               prop="deptLevel"
@@ -309,7 +307,7 @@ defineExpose({ openDrawer, showCopyTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.EXPRESSION"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION"
               label="流程表达式"
               prop="expression"
             >

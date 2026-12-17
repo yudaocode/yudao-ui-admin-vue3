@@ -1,4 +1,16 @@
-import { BpmTaskStatusEnum } from '@/utils/constants'
+import {
+  BpmTaskStatusEnum,
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmNodeTypeEnum,
+  BpmReturnApproveModeEnum,
+  BpmSimpleModeConditionTypeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskAssignStartUserHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+  ProcessVariableEnum
+} from '@/utils/constants'
 import type { RoleRespVO } from '@/api/system/role'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { PostSimpleRespVO } from '@/api/system/post'
@@ -6,18 +18,8 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import {
   SimpleFlowNode,
-  CandidateStrategy,
-  NodeType,
-  ApproveMethodType,
-  RejectHandlerType,
-  ReturnApproveMode,
   NODE_DEFAULT_NAME,
-  AssignStartUserHandlerType,
-  AssignEmptyHandlerType,
-  FieldPermissionType,
   HttpRequestParam,
-  ProcessVariableEnum,
-  ConditionType,
   ConditionGroup,
   COMPARISON_OPERATORS
 } from './consts'
@@ -49,7 +51,7 @@ const parseFormCreateFields = (formFields?: string[]) => {
 /**
  * @description 表单数据权限配置，用于发起人节点 、审批节点、抄送节点
  */
-export function useFormFieldsPermission(defaultPermission: FieldPermissionType) {
+export function useFormFieldsPermission(defaultPermission: BpmFieldPermissionType) {
   // 字段权限配置. 需要有 field, title,  permissioin 属性；子表单还有 children 子字段权限
   const fieldsPermissionConfig = ref<Array<Record<string, any>>>([])
 
@@ -125,8 +127,8 @@ export function useFormFieldsAndStartUser() {
 }
 
 export type UserTaskFormType = {
-  candidateStrategy: CandidateStrategy
-  approveMethod: ApproveMethodType
+  candidateStrategy: BpmCandidateStrategyEnum
+  approveMethod: BpmUserTaskApproveMethodEnum
   roleIds?: number[] // 角色
   deptIds?: number[] // 部门
   deptLevel?: number // 部门层级
@@ -137,15 +139,15 @@ export type UserTaskFormType = {
   formUser?: string // 表单内用户字段
   formDept?: string // 表单内部门字段
   approveRatio?: number
-  rejectHandlerType?: RejectHandlerType
-  returnApproveMode?: ReturnApproveMode
+  rejectHandlerType?: BpmUserTaskRejectHandlerTypeEnum
+  returnApproveMode?: BpmReturnApproveModeEnum
   returnNodeId?: string
   timeoutHandlerEnable?: boolean
   timeoutHandlerType?: number
   timeoutJumpNodeId?: string
-  assignEmptyHandlerType?: AssignEmptyHandlerType
+  assignEmptyHandlerType?: BpmUserTaskAssignEmptyHandlerTypeEnum
   assignEmptyHandlerUserIds?: number[]
-  assignStartUserHandlerType?: AssignStartUserHandlerType
+  assignStartUserHandlerType?: BpmUserTaskAssignStartUserHandlerTypeEnum
   timeDuration?: number
   maxRemindCount?: number
   buttonsSetting: any[]
@@ -173,7 +175,7 @@ export type UserTaskFormType = {
 }
 
 export type CopyTaskFormType = {
-  candidateStrategy: CandidateStrategy
+  candidateStrategy: BpmCandidateStrategyEnum
   roleIds?: number[] // 角色
   deptIds?: number[] // 部门
   deptLevel?: number // 部门层级
@@ -188,7 +190,7 @@ export type CopyTaskFormType = {
 /**
  * @description 节点表单数据。 用于审批节点、抄送节点
  */
-export function useNodeForm(nodeType: NodeType) {
+export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([]))
   const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([]))
   const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([]))
@@ -197,14 +199,14 @@ export function useNodeForm(nodeType: NodeType) {
   const deptTreeOptions = inject('deptTree', ref())
   const formFields = inject<Ref<string[]>>('formFields', ref([]))
   const configForm = ref<UserTaskFormType | CopyTaskFormType>()
-  if (nodeType === NodeType.USER_TASK_NODE || nodeType === NodeType.TRANSACTOR_NODE) {
+  if (nodeType === BpmNodeTypeEnum.USER_TASK_NODE || nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE) {
     configForm.value = {
-      candidateStrategy: CandidateStrategy.USER,
-      approveMethod: ApproveMethodType.SEQUENTIAL_APPROVE,
+      candidateStrategy: BpmCandidateStrategyEnum.USER,
+      approveMethod: BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE,
       approveRatio: 100,
-      rejectHandlerType: RejectHandlerType.FINISH_PROCESS,
-      returnApproveMode: ReturnApproveMode.RESTART,
-      assignStartUserHandlerType: AssignStartUserHandlerType.START_USER_AUDIT,
+      rejectHandlerType: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS,
+      returnApproveMode: BpmReturnApproveModeEnum.RESTART,
+      assignStartUserHandlerType: BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
       returnNodeId: '',
       timeoutHandlerEnable: false,
       timeoutHandlerType: 1,
@@ -214,14 +216,14 @@ export function useNodeForm(nodeType: NodeType) {
     }
   } else {
     configForm.value = {
-      candidateStrategy: CandidateStrategy.USER
+      candidateStrategy: BpmCandidateStrategyEnum.USER
     }
   }
 
   const getShowText = (): string => {
     let showText = ''
     // 指定成员
-    if (configForm.value?.candidateStrategy === CandidateStrategy.USER) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.USER) {
       if (configForm.value?.userIds!.length > 0) {
         const candidateNames: string[] = []
         userOptions?.value.forEach((item) => {
@@ -233,7 +235,7 @@ export function useNodeForm(nodeType: NodeType) {
       }
     }
     // 指定角色
-    if (configForm.value?.candidateStrategy === CandidateStrategy.ROLE) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.ROLE) {
       if (configForm.value.roleIds!.length > 0) {
         const candidateNames: string[] = []
         roleOptions?.value.forEach((item) => {
@@ -246,9 +248,9 @@ export function useNodeForm(nodeType: NodeType) {
     }
     // 指定部门
     if (
-      configForm.value?.candidateStrategy === CandidateStrategy.DEPT_MEMBER ||
-      configForm.value?.candidateStrategy === CandidateStrategy.DEPT_LEADER ||
-      configForm.value?.candidateStrategy === CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+      configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.DEPT_MEMBER ||
+      configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.DEPT_LEADER ||
+      configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
     ) {
       if (configForm.value?.deptIds!.length > 0) {
         const candidateNames: string[] = []
@@ -257,9 +259,9 @@ export function useNodeForm(nodeType: NodeType) {
             candidateNames.push(item.name)
           }
         })
-        if (configForm.value.candidateStrategy === CandidateStrategy.DEPT_MEMBER) {
+        if (configForm.value.candidateStrategy === BpmCandidateStrategyEnum.DEPT_MEMBER) {
           showText = `部门成员：${candidateNames.join(',')}`
-        } else if (configForm.value.candidateStrategy === CandidateStrategy.DEPT_LEADER) {
+        } else if (configForm.value.candidateStrategy === BpmCandidateStrategyEnum.DEPT_LEADER) {
           showText = `部门的负责人：${candidateNames.join(',')}`
         } else {
           showText = `多级部门的负责人：${candidateNames.join(',')}`
@@ -268,7 +270,7 @@ export function useNodeForm(nodeType: NodeType) {
     }
 
     // 指定岗位
-    if (configForm.value?.candidateStrategy === CandidateStrategy.POST) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.POST) {
       if (configForm.value.postIds!.length > 0) {
         const candidateNames: string[] = []
         postOptions?.value.forEach((item) => {
@@ -280,7 +282,7 @@ export function useNodeForm(nodeType: NodeType) {
       }
     }
     // 指定用户组
-    if (configForm.value?.candidateStrategy === CandidateStrategy.USER_GROUP) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP) {
       if (configForm.value?.userGroups!.length > 0) {
         const candidateNames: string[] = []
         userGroupOptions?.value.forEach((item) => {
@@ -293,42 +295,42 @@ export function useNodeForm(nodeType: NodeType) {
     }
 
     // 表单内用户字段
-    if (configForm.value?.candidateStrategy === CandidateStrategy.FORM_USER) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER) {
       const formFieldOptions = parseFormCreateFields(unref(formFields))
       const item = formFieldOptions.find((item) => item.field === configForm.value?.formUser)
       showText = `表单用户：${item?.title}`
     }
 
     // 表单内部门负责人
-    if (configForm.value?.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.FORM_DEPT_LEADER) {
       showText = `表单内部门负责人`
     }
 
     // 审批人自选
-    if (configForm.value?.candidateStrategy === CandidateStrategy.APPROVE_USER_SELECT) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.APPROVE_USER_SELECT) {
       showText = `审批人自选`
     }
 
     // 发起人自选
-    if (configForm.value?.candidateStrategy === CandidateStrategy.START_USER_SELECT) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.START_USER_SELECT) {
       showText = `发起人自选`
     }
     // 发起人自己
-    if (configForm.value?.candidateStrategy === CandidateStrategy.START_USER) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.START_USER) {
       showText = `发起人自己`
     }
     // 发起人的部门负责人
-    if (configForm.value?.candidateStrategy === CandidateStrategy.START_USER_DEPT_LEADER) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.START_USER_DEPT_LEADER) {
       showText = `发起人的部门负责人`
     }
     // 发起人的部门负责人
     if (
-      configForm.value?.candidateStrategy === CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER
+      configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
     ) {
       showText = `发起人连续部门负责人`
     }
     // 流程表达式
-    if (configForm.value?.candidateStrategy === CandidateStrategy.EXPRESSION) {
+    if (configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION) {
       showText = `流程表达式：${configForm.value.expression}`
     }
     return showText
@@ -343,42 +345,42 @@ export function useNodeForm(nodeType: NodeType) {
       return candidateParam
     }
     switch (configForm.value.candidateStrategy) {
-      case CandidateStrategy.USER:
+      case BpmCandidateStrategyEnum.USER:
         candidateParam = configForm.value.userIds!.join(',')
         break
-      case CandidateStrategy.ROLE:
+      case BpmCandidateStrategyEnum.ROLE:
         candidateParam = configForm.value.roleIds!.join(',')
         break
-      case CandidateStrategy.POST:
+      case BpmCandidateStrategyEnum.POST:
         candidateParam = configForm.value.postIds!.join(',')
         break
-      case CandidateStrategy.USER_GROUP:
+      case BpmCandidateStrategyEnum.USER_GROUP:
         candidateParam = configForm.value.userGroups!.join(',')
         break
-      case CandidateStrategy.FORM_USER:
+      case BpmCandidateStrategyEnum.FORM_USER:
         candidateParam = configForm.value.formUser!
         break
-      case CandidateStrategy.EXPRESSION:
+      case BpmCandidateStrategyEnum.EXPRESSION:
         candidateParam = configForm.value.expression!
         break
-      case CandidateStrategy.DEPT_MEMBER:
-      case CandidateStrategy.DEPT_LEADER:
+      case BpmCandidateStrategyEnum.DEPT_MEMBER:
+      case BpmCandidateStrategyEnum.DEPT_LEADER:
         candidateParam = configForm.value.deptIds!.join(',')
         break
       // 发起人部门负责人
-      case CandidateStrategy.START_USER_DEPT_LEADER:
-      case CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER:
+      case BpmCandidateStrategyEnum.START_USER_DEPT_LEADER:
+      case BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER:
         candidateParam = configForm.value.deptLevel + ''
         break
       // 指定连续多级部门的负责人
-      case CandidateStrategy.MULTI_LEVEL_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER: {
         // 候选人参数格式: | 分隔 。左边为部门（多个部门用 , 分隔）。 右边为部门层级
         const deptIds = configForm.value.deptIds!.join(',')
         candidateParam = deptIds.concat('|' + configForm.value.deptLevel + '')
         break
       }
       // 表单内部门的负责人
-      case CandidateStrategy.FORM_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.FORM_DEPT_LEADER: {
         // 候选人参数格式: | 分隔 。左边为表单内部门字段。 右边为部门层级
         const deptFieldOnForm = configForm.value.formDept!
         candidateParam = deptFieldOnForm.concat('|' + configForm.value.deptLevel + '')
@@ -393,43 +395,43 @@ export function useNodeForm(nodeType: NodeType) {
    *  解析候选人参数
    */
   const parseCandidateParam = (
-    candidateStrategy: CandidateStrategy,
+    candidateStrategy: BpmCandidateStrategyEnum,
     candidateParam: string | undefined
   ) => {
     if (!configForm.value || !candidateParam) {
       return
     }
     switch (candidateStrategy) {
-      case CandidateStrategy.USER: {
+      case BpmCandidateStrategyEnum.USER: {
         configForm.value.userIds = candidateParam.split(',').map((item) => +item)
         break
       }
-      case CandidateStrategy.ROLE:
+      case BpmCandidateStrategyEnum.ROLE:
         configForm.value.roleIds = candidateParam.split(',').map((item) => +item)
         break
-      case CandidateStrategy.POST:
+      case BpmCandidateStrategyEnum.POST:
         configForm.value.postIds = candidateParam.split(',').map((item) => +item)
         break
-      case CandidateStrategy.USER_GROUP:
+      case BpmCandidateStrategyEnum.USER_GROUP:
         configForm.value.userGroups = candidateParam.split(',').map((item) => +item)
         break
-      case CandidateStrategy.FORM_USER:
+      case BpmCandidateStrategyEnum.FORM_USER:
         configForm.value.formUser = candidateParam
         break
-      case CandidateStrategy.EXPRESSION:
+      case BpmCandidateStrategyEnum.EXPRESSION:
         configForm.value.expression = candidateParam
         break
-      case CandidateStrategy.DEPT_MEMBER:
-      case CandidateStrategy.DEPT_LEADER:
+      case BpmCandidateStrategyEnum.DEPT_MEMBER:
+      case BpmCandidateStrategyEnum.DEPT_LEADER:
         configForm.value.deptIds = candidateParam.split(',').map((item) => +item)
         break
       // 发起人部门负责人
-      case CandidateStrategy.START_USER_DEPT_LEADER:
-      case CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER:
+      case BpmCandidateStrategyEnum.START_USER_DEPT_LEADER:
+      case BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER:
         configForm.value.deptLevel = +candidateParam
         break
       // 指定连续多级部门的负责人
-      case CandidateStrategy.MULTI_LEVEL_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER: {
         // 候选人参数格式: | 分隔 。左边为部门（多个部门用 , 分隔）。 右边为部门层级
         const paramArray = candidateParam.split('|')
         configForm.value.deptIds = paramArray[0].split(',').map((item) => +item)
@@ -437,7 +439,7 @@ export function useNodeForm(nodeType: NodeType) {
         break
       }
       // 表单内的部门负责人
-      case CandidateStrategy.FORM_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.FORM_DEPT_LEADER: {
         // 候选人参数格式: | 分隔 。左边为表单内的部门字段。 右边为部门层级
         const paramArray = candidateParam.split('|')
         configForm.value.formDept = paramArray[0]
@@ -484,7 +486,7 @@ export function useDrawer() {
 /**
  * @description 节点名称配置
  */
-export function useNodeName(nodeType: NodeType) {
+export function useNodeName(nodeType: BpmNodeTypeEnum) {
   const nodeName = ref<string>()
   const showInput = ref(false)
   // 点击节点名称编辑图标
@@ -504,7 +506,7 @@ export function useNodeName(nodeType: NodeType) {
   }
 }
 
-export function useNodeName2(node: Ref<SimpleFlowNode>, nodeType: NodeType) {
+export function useNodeName2(node: Ref<SimpleFlowNode>, nodeType: BpmNodeTypeEnum) {
   const showInput = ref(false)
   // 节点名称输入框失去焦点
   const blurEvent = () => {
@@ -546,18 +548,18 @@ export function useTaskStatusClass(taskStatus: number | undefined): string {
 
 /** 条件组件文字展示 */
 export function getConditionShowText(
-  conditionType: ConditionType | undefined,
+  conditionType: BpmSimpleModeConditionTypeEnum | undefined,
   conditionExpression: string | undefined,
   conditionGroups: ConditionGroup | undefined,
   fieldOptions: Array<Record<string, any>>
 ) {
   let showText = ''
-  if (conditionType === ConditionType.EXPRESSION) {
+  if (conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION) {
     if (conditionExpression) {
       showText = `表达式：${conditionExpression}`
     }
   }
-  if (conditionType === ConditionType.RULE) {
+  if (conditionType === BpmSimpleModeConditionTypeEnum.RULE) {
     // 条件组是否为与关系
     const groupAnd = conditionGroups?.and
     let warningMessage: undefined | string = undefined

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ConditionType, ConditionGroup, DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
+import { ConditionGroup, DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
+import { BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import Condition from './condition.vue'
 import { cloneDeep } from '@/utils'
 defineOptions({
@@ -7,11 +8,11 @@ defineOptions({
 })
 
 const condition = ref<{
-  conditionType: ConditionType
+  conditionType: BpmSimpleModeConditionTypeEnum
   conditionExpression?: string
   conditionGroups?: ConditionGroup
 }>({
-  conditionType: ConditionType.RULE,
+  conditionType: BpmSimpleModeConditionTypeEnum.RULE,
   conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE)
 }) // 编辑中的条件数据
 
@@ -25,7 +26,7 @@ const conditionRef = ref<InstanceType<typeof Condition>>() // 条件表单 Ref
 /** 打开弹窗，conditionObj 非空时回显已有的条件配置 */
 function open(conditionObj: any | undefined) {
   condition.value = {
-    conditionType: conditionObj?.conditionType ?? ConditionType.RULE,
+    conditionType: conditionObj?.conditionType ?? BpmSimpleModeConditionTypeEnum.RULE,
     conditionExpression: conditionObj?.conditionExpression,
     conditionGroups: cloneDeep(conditionObj?.conditionGroups ?? DEFAULT_CONDITION_GROUP_VALUE)
   }

@@ -2,14 +2,8 @@
 import {
   SimpleFlowNode,
   APPROVE_TYPE,
-  ApproveType,
   APPROVE_METHODS,
-  CandidateStrategy,
-  NodeType,
-  ApproveMethodType,
   TimeUnitType,
-  RejectHandlerType,
-  ReturnApproveMode,
   TIMEOUT_HANDLER_TYPES,
   SIMPLE_TIMEOUT_HANDLER_TYPES,
   TIME_UNIT_TYPES,
@@ -21,13 +15,21 @@ import {
   MULTI_LEVEL_DEPT,
   CANDIDATE_STRATEGY,
   ASSIGN_START_USER_HANDLER_TYPES,
-  TimeoutHandlerType,
   ASSIGN_EMPTY_HANDLER_TYPES,
-  AssignEmptyHandlerType,
-  FieldPermissionType,
-  ProcessVariableEnum,
   TRANSACTOR_DEFAULT_BUTTON_SETTING
 } from '../consts'
+import {
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmNodeTypeEnum,
+  BpmReturnApproveModeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+  BpmUserTaskTimeoutHandlerTypeEnum,
+  ProcessVariableEnum
+} from '@/utils/constants'
 
 import {
   useWatchNode,
@@ -59,9 +61,9 @@ const emits = defineEmits<{
 }>()
 const deptLevelLabel = computed(() => {
   let label = '部门负责人来源'
-  if (configForm.value.candidateStrategy == CandidateStrategy.MULTI_LEVEL_DEPT_LEADER) {
+  if (configForm.value.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER) {
     label = label + '(指定部门向上)'
-  } else if (configForm.value.candidateStrategy == CandidateStrategy.FORM_DEPT_LEADER) {
+  } else if (configForm.value.candidateStrategy == BpmCandidateStrategyEnum.FORM_DEPT_LEADER) {
     label = label + '(表单内部门向上)'
   } else {
     label = label + '(发起人部门向上)'
@@ -71,7 +73,7 @@ const deptLevelLabel = computed(() => {
 const currentNode = useWatchNode(props) // 监控节点的变化
 const processNodeTree = inject<Ref<SimpleFlowNode | undefined>>('processNodeTree', ref()) // 整个流程的节点树，用于选择超时自动跳转的节点
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.USER_TASK_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.USER_TASK_NODE)
 const activeTabName = ref('user')
 // 表单字段权限设置
 const {
@@ -80,7 +82,7 @@ const {
   formFieldOptions,
   getNodeConfigFormFields,
   getFieldsPermission
-} = useFormFieldsPermission(FieldPermissionType.READ)
+} = useFormFieldsPermission(BpmFieldPermissionType.READ)
 const userFieldOnFormOptions = computed(() => {
   // 固定添加发起人 ID 字段
   formFieldOptions.unshift({
@@ -96,7 +98,7 @@ const deptFieldOnFormOptions = computed(() => {
 }) // 表单内部门字段选项, 必须是必填和部门选择器
 const { buttonsSetting, btnDisplayNameEdit, changeBtnDisplayName, btnDisplayNameBlurEvent } =
   useButtonsSetting()
-const approveType = ref(ApproveType.USER)
+const approveType = ref(BpmUserTaskApproveTypeEnum.USER)
 // 审批人表单设置
 const formRef = ref<FormInstance>()
 const formRules = reactive({
@@ -119,7 +121,7 @@ const formRules = reactive({
     {
       validator: () => {
         if (
-          configForm.value.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP &&
+          configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP &&
           !timeoutJumpSupported.value
         ) {
           return Promise.reject(new Error('当前节点位于并行分支、包容分支内，不支持自动跳转'))
@@ -159,13 +161,13 @@ function changeCandidateStrategy() {
   configForm.value.deptLevel = 1
   configForm.value.formUser = ''
   configForm.value.formDept = ''
-  configForm.value.approveMethod = ApproveMethodType.SEQUENTIAL_APPROVE
+  configForm.value.approveMethod = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE
 }
 
 /** 审批方式改变 */
 function approveMethodChanged() {
-  configForm.value.rejectHandlerType = RejectHandlerType.FINISH_PROCESS
-  if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
+  configForm.value.rejectHandlerType = BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS
+  if (configForm.value.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = 100
   }
   formRef.value?.clearValidate('approveRatio')
@@ -196,7 +198,7 @@ function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
 }
 
 const nodeTypeName = computed(() => {
-  return currentNode.value.type === NodeType.TRANSACTOR_NODE ? '办理' : '审批'
+  return currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理' : '审批'
 })
 
 /** 保存配置 */
@@ -207,9 +209,9 @@ async function saveConfig() {
   // 设置审批类型
   currentNode.value.approveType = approveType.value
   // 如果不是人工审批。返回
-  if (approveType.value !== ApproveType.USER) {
+  if (approveType.value !== BpmUserTaskApproveTypeEnum.USER) {
     // 自动跳转仅对人工审批生效，切换为自动通过/拒绝时清除；原有的提醒/同意/拒绝配置保持不变
-    if (currentNode.value.timeoutHandler?.type === TimeoutHandlerType.AUTO_JUMP) {
+    if (currentNode.value.timeoutHandler?.type === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP) {
       currentNode.value.timeoutHandler = { enable: false }
     }
     currentNode.value.showText = getApproveTypeText(approveType.value)
@@ -229,7 +231,7 @@ async function saveConfig() {
   currentNode.value.candidateParam = handleCandidateParam()
   // 设置审批方式
   currentNode.value.approveMethod = configForm.value.approveMethod
-  if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
+  if (configForm.value.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
     currentNode.value.approveRatio = configForm.value.approveRatio
   }
   // 设置拒绝处理
@@ -238,7 +240,7 @@ async function saveConfig() {
     returnNodeId: configForm.value.returnNodeId
   }
   currentNode.value.returnApproveMode =
-    configForm.value.returnApproveMode ?? ReturnApproveMode.RESTART
+    configForm.value.returnApproveMode ?? BpmReturnApproveModeEnum.RESTART
   // 设置超时处理
   currentNode.value.timeoutHandler = {
     enable: configForm.value.timeoutHandlerEnable!,
@@ -251,7 +253,7 @@ async function saveConfig() {
   currentNode.value.assignEmptyHandler = {
     type: configForm.value.assignEmptyHandlerType!,
     userIds:
-      configForm.value.assignEmptyHandlerType === AssignEmptyHandlerType.ASSIGN_USER
+      configForm.value.assignEmptyHandlerType === BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
         ? configForm.value.assignEmptyHandlerUserIds
         : undefined
   }
@@ -298,7 +300,7 @@ async function saveConfig() {
 function showUserTaskNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name
   // 1 审批类型
-  approveType.value = node.approveType ? node.approveType : ApproveType.USER
+  approveType.value = node.approveType ? node.approveType : BpmUserTaskApproveTypeEnum.USER
   // 1.1 设置审批超时处理：先于非人工审批的提前返回，从节点回填，避免取消的草稿在切换为人工审批后复活
   configForm.value.timeoutHandlerEnable = node.timeoutHandler?.enable
   if (node.timeoutHandler?.enable && node.timeoutHandler?.timeDuration) {
@@ -313,7 +315,7 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   configForm.value.timeoutJumpNodeId = node.timeoutHandler?.jumpNodeId
   loadTimeoutJumpNodes()
   // 如果审批类型不是人工审批返回
-  if (approveType.value !== ApproveType.USER) {
+  if (approveType.value !== BpmUserTaskApproveTypeEnum.USER) {
     return
   }
 
@@ -323,12 +325,12 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   parseCandidateParam(node.candidateStrategy!, node?.candidateParam)
   // 2.2 设置审批方式
   configForm.value.approveMethod = node.approveMethod!
-  if (node.approveMethod == ApproveMethodType.APPROVE_BY_RATIO) {
+  if (node.approveMethod == BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = node.approveRatio!
   }
   // 2.3 设置审批拒绝处理
   configForm.value.rejectHandlerType = node.rejectHandler?.type
-  configForm.value.returnApproveMode = node.returnApproveMode ?? ReturnApproveMode.RESTART
+  configForm.value.returnApproveMode = node.returnApproveMode ?? BpmReturnApproveModeEnum.RESTART
   configForm.value.returnNodeId = node.rejectHandler?.returnNodeId
   const matchNodeList = []
   emits('find:returnTaskNodes', matchNodeList)
@@ -341,7 +343,7 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   // 3. 操作按钮设置
   buttonsSetting.value =
     cloneDeep(node.buttonsSetting) ||
-    (node.type === NodeType.TRANSACTOR_NODE
+    (node.type === BpmNodeTypeEnum.TRANSACTOR_NODE
       ? TRANSACTOR_DEFAULT_BUTTON_SETTING
       : DEFAULT_BUTTON_SETTING)
   // 4. 表单字段权限配置
@@ -418,7 +420,7 @@ function useTimeoutHandler() {
 
   // 超时处理动作改变
   const timeoutHandlerTypeChanged = () => {
-    if (configForm.value.timeoutHandlerType === TimeoutHandlerType.REMINDER) {
+    if (configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
       configForm.value.maxRemindCount = 1 // 超时提醒次数，默认为1
     }
   }
@@ -459,7 +461,7 @@ function useTimeoutHandler() {
     if (!configForm.value.timeoutHandlerEnable) {
       return undefined
     }
-    if (configForm.value.timeoutHandlerType !== TimeoutHandlerType.REMINDER) {
+    if (configForm.value.timeoutHandlerType !== BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
       return undefined
     }
     return configForm.value.maxRemindCount
@@ -478,10 +480,10 @@ function useTimeoutHandler() {
         supported = !concurrent
       } else if (
         !concurrent &&
-        node.type === NodeType.USER_TASK_NODE &&
-        node.approveType === ApproveType.USER &&
-        node.candidateStrategy !== CandidateStrategy.APPROVE_USER_SELECT &&
-        node.candidateStrategy !== CandidateStrategy.START_USER_SELECT
+        node.type === BpmNodeTypeEnum.USER_TASK_NODE &&
+        node.approveType === BpmUserTaskApproveTypeEnum.USER &&
+        node.candidateStrategy !== BpmCandidateStrategyEnum.APPROVE_USER_SELECT &&
+        node.candidateStrategy !== BpmCandidateStrategyEnum.START_USER_SELECT
       ) {
         jumpNodes.push(node)
       }
@@ -497,14 +499,14 @@ function useTimeoutHandler() {
   const timeoutHandlerTypes = computed(() => {
     if (
       timeoutJumpSupported.value ||
-      configForm.value.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP
+      configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
     ) {
       return SIMPLE_TIMEOUT_HANDLER_TYPES
     }
     return TIMEOUT_HANDLER_TYPES
   })
   const cTimeoutJumpNodeId = computed(() => {
-    if (cTimeoutType.value !== TimeoutHandlerType.AUTO_JUMP) {
+    if (cTimeoutType.value !== BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP) {
       return undefined
     }
     return configForm.value.timeoutJumpNodeId
@@ -540,8 +542,8 @@ function traverseNodeWithConcurrent(
   if (node.conditionNodes && node.conditionNodes.length > 0) {
     const branchConcurrent =
       concurrent ||
-      node.type === NodeType.PARALLEL_BRANCH_NODE ||
-      node.type === NodeType.INCLUSIVE_BRANCH_NODE
+      node.type === BpmNodeTypeEnum.PARALLEL_BRANCH_NODE ||
+      node.type === BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE
     node.conditionNodes.forEach((item) =>
       traverseNodeWithConcurrent(item.childNode, branchConcurrent, callback)
     )
@@ -580,7 +582,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
         <div class="divide-line"></div>
       </div>
     </template>
-    <div v-if="currentNode.type === NodeType.USER_TASK_NODE" class="flex flex-items-center mb-3">
+    <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE" class="flex flex-items-center mb-3">
       <span class="font-size-16px mr-3">审批类型 :</span>
       <el-radio-group v-model="approveType">
         <el-radio
@@ -593,7 +595,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
         </el-radio>
       </el-radio-group>
     </div>
-    <el-tabs type="border-card" v-model="activeTabName" v-if="approveType === ApproveType.USER">
+    <el-tabs type="border-card" v-model="activeTabName" v-if="approveType === BpmUserTaskApproveTypeEnum.USER">
       <el-tab-pane :label="`${nodeTypeName}人`" name="user">
         <div>
           <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
@@ -612,7 +614,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-radio-group>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy == CandidateStrategy.ROLE"
+              v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.ROLE"
               label="指定角色"
               prop="roleIds"
             >
@@ -633,9 +635,9 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
             </el-form-item>
             <el-form-item
               v-if="
-                configForm.candidateStrategy == CandidateStrategy.DEPT_MEMBER ||
-                configForm.candidateStrategy == CandidateStrategy.DEPT_LEADER ||
-                configForm.candidateStrategy == CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_MEMBER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
               "
               label="指定部门"
               prop="deptIds"
@@ -655,7 +657,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               />
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy == CandidateStrategy.POST"
+              v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.POST"
               label="指定岗位"
               prop="postIds"
               span="24"
@@ -676,7 +678,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy == CandidateStrategy.USER"
+              v-if="configForm.candidateStrategy == BpmCandidateStrategyEnum.USER"
               label="指定用户"
               prop="userIds"
               span="24"
@@ -697,7 +699,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.USER_GROUP"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP"
               label="指定用户组"
               prop="userGroups"
             >
@@ -717,7 +719,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.FORM_USER"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER"
               label="表单内用户字段"
               prop="formUser"
             >
@@ -732,7 +734,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_DEPT_LEADER"
               label="表单内部门字段"
               prop="formDept"
             >
@@ -748,11 +750,11 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
             </el-form-item>
             <el-form-item
               v-if="
-                configForm.candidateStrategy == CandidateStrategy.MULTI_LEVEL_DEPT_LEADER ||
-                configForm.candidateStrategy == CandidateStrategy.START_USER_DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
                 configForm.candidateStrategy ==
-                  CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER ||
-                configForm.candidateStrategy == CandidateStrategy.FORM_DEPT_LEADER
+                  BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
+                configForm.candidateStrategy == BpmCandidateStrategyEnum.FORM_DEPT_LEADER
               "
               :label="deptLevelLabel!"
               prop="deptLevel"
@@ -768,7 +770,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-select>
             </el-form-item>
             <el-form-item
-              v-if="configForm.candidateStrategy === CandidateStrategy.EXPRESSION"
+              v-if="configForm.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION"
               label="流程表达式"
               prop="expression"
             >
@@ -811,8 +813,8 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                         :step="10"
                         size="small"
                         v-if="
-                          item.value === ApproveMethodType.APPROVE_BY_RATIO &&
-                          configForm.approveMethod === ApproveMethodType.APPROVE_BY_RATIO
+                          item.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
+                          configForm.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
                         "
                       />
                     </el-form-item>
@@ -821,7 +823,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-radio-group>
             </el-form-item>
 
-            <div v-if="currentNode.type === NodeType.USER_TASK_NODE">
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
               <el-divider content-position="left">审批人拒绝时</el-divider>
               <el-form-item prop="rejectHandlerType">
                 <el-radio-group v-model="configForm.rejectHandlerType">
@@ -833,7 +835,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                 </el-radio-group>
               </el-form-item>
               <el-form-item
-                v-if="configForm.rejectHandlerType == RejectHandlerType.RETURN_USER_TASK"
+                v-if="configForm.rejectHandlerType == BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK"
                 label="驳回节点"
                 prop="returnNodeId"
               >
@@ -854,7 +856,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
             </div>
 
             <!-- 仅流程表单支持：修改人只能修改目标节点有编辑权限的表单字段 -->
-            <div v-if="currentNode.type === NodeType.USER_TASK_NODE && formType === 10">
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE && formType === 10">
               <el-divider content-position="left">退回后的审批方式</el-divider>
               <el-form-item prop="returnApproveMode">
                 <div>
@@ -875,7 +877,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-form-item>
             </div>
 
-            <div v-if="currentNode.type === NodeType.USER_TASK_NODE">
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
               <el-divider content-position="left">审批人超时未处理时</el-divider>
               <el-form-item label="启用开关" prop="timeoutHandlerEnable">
                 <el-switch
@@ -905,7 +907,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               <el-form-item
                 v-if="
                   configForm.timeoutHandlerEnable &&
-                  configForm.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP
+                  configForm.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
                 "
                 label="跳转节点"
                 prop="timeoutJumpNodeId"
@@ -980,7 +982,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-radio-group>
             </el-form-item>
             <el-form-item
-              v-if="configForm.assignEmptyHandlerType == AssignEmptyHandlerType.ASSIGN_USER"
+              v-if="configForm.assignEmptyHandlerType == BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER"
               label="指定用户"
               prop="assignEmptyHandlerUserIds"
               span="24"
@@ -1001,7 +1003,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-select>
             </el-form-item>
 
-            <div v-if="currentNode.type === NodeType.USER_TASK_NODE">
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
               <el-divider content-position="left">审批人与提交人为同一人时</el-divider>
               <el-form-item prop="assignStartUserHandlerType">
                 <el-radio-group v-model="configForm.assignStartUserHandlerType">
@@ -1014,14 +1016,14 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-form-item>
             </div>
 
-            <div v-if="currentNode.type === NodeType.USER_TASK_NODE">
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
               <el-divider content-position="left">是否需要签名</el-divider>
               <el-form-item prop="signEnable">
                 <el-switch v-model="configForm.signEnable" active-text="是" inactive-text="否" />
               </el-form-item>
             </div>
 
-            <div v-if="currentNode.type === NodeType.USER_TASK_NODE">
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
               <el-divider content-position="left">审批意见</el-divider>
               <el-form-item prop="reasonRequire">
                 <el-switch
@@ -1042,7 +1044,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
       </el-tab-pane>
       <el-tab-pane
         label="操作按钮设置"
-        v-if="currentNode.type === NodeType.USER_TASK_NODE"
+        v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE"
         name="buttons"
       >
         <div class="button-setting-pane">

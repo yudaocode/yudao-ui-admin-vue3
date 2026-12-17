@@ -97,8 +97,8 @@ export interface BpmApprovalDetailActivityNodeTask {
 export interface BpmApprovalDetailActivityNode {
   id: string // 节点编号
   name: string // 节点名称
-  nodeType: number // 节点类型，参见 NodeType 枚举
-  candidateStrategy?: number // 候选人策略，参见 CandidateStrategy 枚举
+  nodeType: number // 节点类型，参见 BpmNodeTypeEnum 枚举
+  candidateStrategy?: number // 候选人策略，参见 BpmCandidateStrategyEnum 枚举
   candidateUserIds?: number[] // 候选人编号数组
   status: number // 节点状态，参见 BpmTaskStatusEnum 枚举
   startTime?: Date // 开始时间

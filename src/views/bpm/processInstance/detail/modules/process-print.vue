@@ -10,13 +10,12 @@ import {
   parseSubFormFields,
   decodeFields
 } from '@/components/form-create'
-import { FieldPermissionType } from '@/views/bpm/components/simple-process-design/consts'
 import {
   getSubFieldPermission,
   getSubFieldPermissionField
 } from '@/views/bpm/components/simple-process-design/utils'
 import { useUserStore } from '@/store/modules/user'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, BpmFieldPermissionType } from '@/utils/constants'
 import {
   getBoolDictOptions,
   getDictLabel,
@@ -126,7 +125,7 @@ async function parseFormFields() {
     const fieldKey = String(item.field ?? '')
     // 隐藏的字段不打印；子表单的子字段都隐藏时，与审批页一致，整个子表单不打印
     if (
-      fieldsPermission.value?.[fieldKey] === FieldPermissionType.NONE ||
+      fieldsPermission.value?.[fieldKey] === BpmFieldPermissionType.NONE ||
       isSubFormFieldsHidden(item)
     ) {
       printDataMap.value[fieldKey] = ''
@@ -485,7 +484,7 @@ function getPrintSubFormFields(rule: FormFieldRule) {
       getSubFieldPermission(
         fieldsPermission.value?.[subFormField],
         fieldsPermission.value?.[getSubFieldPermissionField(subFormField, item.field)]
-      ) !== FieldPermissionType.NONE
+      ) !== BpmFieldPermissionType.NONE
   )
 }
 

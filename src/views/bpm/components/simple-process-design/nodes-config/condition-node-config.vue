@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { SimpleFlowNode, ConditionType } from '../consts'
+import { SimpleFlowNode } from '../consts'
+import { BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { getDefaultConditionNodeName } from '../utils'
 import { useFormFieldsAndStartUser, getConditionShowText } from '../node'
 import Condition from './components/condition.vue'
@@ -21,7 +22,7 @@ const props = defineProps({
 const settingVisible = ref(false)
 const currentNode = ref<SimpleFlowNode>(props.conditionNode)
 const condition = ref<any>({
-  conditionType: ConditionType.RULE, // 设置默认值
+  conditionType: BpmSimpleModeConditionTypeEnum.RULE, // 设置默认值
   conditionExpression: '',
   conditionGroups: {
     and: true,
@@ -46,7 +47,7 @@ function open() {
   } else {
     // 重置为默认值
     condition.value = {
-      conditionType: ConditionType.RULE,
+      conditionType: BpmSimpleModeConditionTypeEnum.RULE,
       conditionExpression: '',
       conditionGroups: {
         and: true,
@@ -127,11 +128,11 @@ async function saveConfig() {
       ...currentNode.value.conditionSetting,
       conditionType: condition.value?.conditionType,
       conditionExpression:
-        condition.value?.conditionType === ConditionType.EXPRESSION
+        condition.value?.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION
           ? condition.value?.conditionExpression
           : undefined,
       conditionGroups:
-        condition.value?.conditionType === ConditionType.RULE
+        condition.value?.conditionType === BpmSimpleModeConditionTypeEnum.RULE
           ? condition.value?.conditionGroups
           : undefined
     })

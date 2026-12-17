@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import {
-  HttpRequestParam,
-  BPM_HTTP_REQUEST_PARAM_TYPES,
-  BpmHttpRequestParamTypeEnum
-} from '../../consts'
+import { HttpRequestParam, BPM_HTTP_REQUEST_PARAM_TYPES } from '../../consts'
+import { BpmHttpRequestParamTypeEnum } from '@/utils/constants'
 import { useFormFieldsAndStartUser } from '../../node'
 defineOptions({
   name: 'HttpRequestParamSetting'

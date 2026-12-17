@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import {
-  SimpleFlowNode,
-  NodeType,
-  TIME_UNIT_TYPES,
-  TimeUnitType,
-  DelayTypeEnum,
-  DELAY_TYPE
-} from '../consts'
+import { SimpleFlowNode, TIME_UNIT_TYPES, TimeUnitType, DELAY_TYPE } from '../consts'
+import { BpmDelayTimerTypeEnum, BpmNodeTypeEnum } from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import { convertTimeUnit } from '../utils'
 import type { FormInstance } from 'element-plus'
@@ -24,7 +18,7 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.DELAY_TIMER_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.DELAY_TIMER_NODE)
 // 抄送人表单配置
 const formRef = ref<FormInstance>() // 表单 Ref
 // 表单校验规则
@@ -35,7 +29,7 @@ const formRules = reactive({
 })
 // 配置表单数据
 const configForm = ref({
-  delayType: DelayTypeEnum.FIXED_TIME_DURATION,
+  delayType: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION,
   timeDuration: 1,
   timeUnit: TimeUnitType.HOUR,
   dateTime: ''
@@ -49,13 +43,13 @@ async function saveConfig() {
   if (!showText) return false
   currentNode.value.name = nodeName.value!
   currentNode.value.showText = showText
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: getIsoTimeDuration()
     }
   }
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: configForm.value.dateTime
@@ -67,10 +61,10 @@ async function saveConfig() {
 
 function getShowText(): string {
   let showText = ''
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
     showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES.find((item) => item.value === configForm.value.timeUnit).label}`
   }
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     showText = `延迟至${configForm.value.dateTime.replace('T', ' ')}`
   }
   return showText
@@ -96,7 +90,7 @@ function showDelayTimerNodeConfig(node: SimpleFlowNode) {
   if (node.delaySetting) {
     configForm.value.delayType = node.delaySetting.delayType
     // 固定时长
-    if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+    if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
       const strTimeDuration = node.delaySetting.delayTime
       let parseTime = strTimeDuration.match(/\d+/)?.[0] ?? ''
       let parseTimeUnit = strTimeDuration.slice(strTimeDuration.length - 1)
@@ -104,7 +98,7 @@ function showDelayTimerNodeConfig(node: SimpleFlowNode) {
       configForm.value.timeUnit = convertTimeUnit(parseTimeUnit)
     }
     // 固定日期时间
-    if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+    if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
       configForm.value.dateTime = node.delaySetting.delayTime
     }
   }
@@ -150,7 +144,7 @@ defineExpose({ openDrawer, showDelayTimerNodeConfig })
             />
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="configForm.delayType === DelayTypeEnum.FIXED_TIME_DURATION">
+        <el-form-item v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION">
           <el-form-item prop="timeDuration">
             <el-input-number
               class="mr-2"
@@ -170,7 +164,7 @@ defineExpose({ openDrawer, showDelayTimerNodeConfig })
           </el-select>
           <el-text>后进入下一节点</el-text>
         </el-form-item>
-        <el-form-item v-if="configForm.delayType === DelayTypeEnum.FIXED_DATE_TIME" prop="dateTime">
+        <el-form-item v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME" prop="dateTime">
           <el-date-picker
             class="mr-2"
             v-model="configForm.dateTime"

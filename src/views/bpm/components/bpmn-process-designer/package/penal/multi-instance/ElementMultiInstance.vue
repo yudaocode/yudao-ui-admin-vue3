@@ -1,8 +1,6 @@
 <script lang="ts" setup>
-import {
-  ApproveMethodType,
-  APPROVE_METHODS
-} from '@/views/bpm/components/simple-process-design/consts'
+import { APPROVE_METHODS } from '@/views/bpm/components/simple-process-design/consts'
+import { BpmUserTaskApproveMethodEnum } from '@/utils/constants'
 
 defineOptions({ name: 'ElementMultiInstance' })
 
@@ -170,7 +168,7 @@ function getElementLoopNew() {
       extensionElements.values.filter((ex) => ex.$type !== `${prefix}:ApproveMethod`) ?? []
 
     if (!approveMethod.value) {
-      approveMethod.value = ApproveMethodType.SEQUENTIAL_APPROVE
+      approveMethod.value = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE
       updateLoopCharacteristics()
     }
   }
@@ -190,12 +188,12 @@ function updateLoopCharacteristics() {
     return
   }
   // 根据ApproveMethod生成multiInstanceLoopCharacteristics节点
-  if (approveMethod.value === ApproveMethodType.RANDOM_SELECT_ONE_APPROVE) {
+  if (approveMethod.value === BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE) {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       loopCharacteristics: null
     })
   } else {
-    if (approveMethod.value === ApproveMethodType.APPROVE_BY_RATIO) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
         { isSequential: false, collection: '${coll_userList}' }
@@ -207,7 +205,7 @@ function updateLoopCharacteristics() {
         }
       )
     }
-    if (approveMethod.value === ApproveMethodType.ANY_APPROVE) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.ANY_APPROVE) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
         { isSequential: false, collection: '${coll_userList}' }
@@ -219,7 +217,7 @@ function updateLoopCharacteristics() {
         }
       )
     }
-    if (approveMethod.value === ApproveMethodType.SEQUENTIAL_APPROVE) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
         { isSequential: true, collection: '${coll_userList}' }
@@ -299,8 +297,8 @@ onBeforeUnmount(() => {
               :step="10"
               size="small"
               v-if="
-                item.value === ApproveMethodType.APPROVE_BY_RATIO &&
-                approveMethod === ApproveMethodType.APPROVE_BY_RATIO
+                item.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
+                approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
               "
               @change="onApproveRatioChange"
             />

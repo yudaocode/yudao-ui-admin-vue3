@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SimpleProcessModel from './simple-process-model.vue'
-import { SimpleFlowNode, NodeType, NodeId, NODE_DEFAULT_TEXT } from './consts'
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
 import { getForm } from '@/api/bpm/form'
 import { handleTree } from '@/utils/tree'
 import type { RoleRespVO } from '@/api/system/role'
@@ -13,7 +13,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
-import { BpmModelFormType } from '@/utils/constants'
+import { BpmModelFormType, BpmNodeIdEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
 defineOptions({
   name: 'SimpleProcessDesigner'
@@ -106,12 +106,12 @@ function updateModel() {
   if (!processNodeTree.value) {
     processNodeTree.value = {
       name: '发起人',
-      type: NodeType.START_USER_NODE,
-      id: NodeId.START_USER_NODE_ID,
+      type: BpmNodeTypeEnum.START_USER_NODE,
+      id: BpmNodeIdEnum.START_USER_NODE_ID,
       childNode: {
-        id: NodeId.END_EVENT_NODE_ID,
+        id: BpmNodeIdEnum.END_EVENT_NODE_ID,
         name: '结束',
-        type: NodeType.END_EVENT_NODE
+        type: BpmNodeTypeEnum.END_EVENT_NODE
       }
     }
     // 初始化时也触发一次保存
@@ -138,18 +138,18 @@ async function saveSimpleFlowModel(simpleModelNode: SimpleFlowNode) {
 const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) => {
   if (node) {
     const { type, showText, conditionNodes } = node
-    if (type == NodeType.END_EVENT_NODE) {
+    if (type == BpmNodeTypeEnum.END_EVENT_NODE) {
       return
     }
-    if (type == NodeType.START_USER_NODE) {
+    if (type == BpmNodeTypeEnum.START_USER_NODE) {
       // 发起人节点暂时不用校验，直接校验孩子节点
       validateNode(node.childNode, errorNodes)
     }
 
     if (
-      type === NodeType.USER_TASK_NODE ||
-      type === NodeType.COPY_TASK_NODE ||
-      type === NodeType.CONDITION_NODE
+      type === BpmNodeTypeEnum.USER_TASK_NODE ||
+      type === BpmNodeTypeEnum.COPY_TASK_NODE ||
+      type === BpmNodeTypeEnum.CONDITION_NODE
     ) {
       if (!showText) {
         errorNodes.push(node)
@@ -158,9 +158,9 @@ const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNo
     }
 
     if (
-      type == NodeType.CONDITION_BRANCH_NODE ||
-      type == NodeType.PARALLEL_BRANCH_NODE ||
-      type == NodeType.INCLUSIVE_BRANCH_NODE
+      type == BpmNodeTypeEnum.CONDITION_BRANCH_NODE ||
+      type == BpmNodeTypeEnum.PARALLEL_BRANCH_NODE ||
+      type == BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE
     ) {
       // 分支节点
       // 1. 先校验各个分支

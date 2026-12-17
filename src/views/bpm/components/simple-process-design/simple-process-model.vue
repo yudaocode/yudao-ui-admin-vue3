@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ProcessNodeTree from './process-node-tree.vue'
-import { SimpleFlowNode, NodeType, NODE_DEFAULT_TEXT } from './consts'
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
+import { BpmNodeTypeEnum } from '@/utils/constants'
 import { useWatchNode } from './node'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
 import { isString } from '@/utils'
@@ -104,18 +105,18 @@ let errorNodes: SimpleFlowNode[] = []
 function validateNode(node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) {
   if (node) {
     const { type, showText, conditionNodes } = node
-    if (type == NodeType.END_EVENT_NODE) {
+    if (type == BpmNodeTypeEnum.END_EVENT_NODE) {
       return
     }
-    if (type == NodeType.START_USER_NODE) {
+    if (type == BpmNodeTypeEnum.START_USER_NODE) {
       // 发起人节点暂时不用校验，直接校验孩子节点
       validateNode(node.childNode, errorNodes)
     }
 
     if (
-      type === NodeType.USER_TASK_NODE ||
-      type === NodeType.COPY_TASK_NODE ||
-      type === NodeType.CONDITION_NODE
+      type === BpmNodeTypeEnum.USER_TASK_NODE ||
+      type === BpmNodeTypeEnum.COPY_TASK_NODE ||
+      type === BpmNodeTypeEnum.CONDITION_NODE
     ) {
       if (!showText) {
         errorNodes.push(node)
@@ -124,9 +125,9 @@ function validateNode(node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNo
     }
 
     if (
-      type == NodeType.CONDITION_BRANCH_NODE ||
-      type == NodeType.PARALLEL_BRANCH_NODE ||
-      type == NodeType.INCLUSIVE_BRANCH_NODE
+      type == BpmNodeTypeEnum.CONDITION_BRANCH_NODE ||
+      type == BpmNodeTypeEnum.PARALLEL_BRANCH_NODE ||
+      type == BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE
     ) {
       // 分支节点
       // 1. 先校验各个分支

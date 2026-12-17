@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { SimpleFlowNode, NodeType, NODE_DEFAULT_TEXT } from '../consts'
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
 import NodeHandler from '../node-handler.vue'
 import UserTaskNodeConfig from '../nodes-config/user-task-node-config.vue'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 defineOptions({
   name: 'UserTaskNode'
 })
@@ -16,7 +16,7 @@ const props = defineProps({
 })
 const emits = defineEmits<{
   'update:flowNode': [node: SimpleFlowNode | undefined]
-  'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: NodeType]
+  'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: BpmNodeTypeEnum]
 }>()
 
 // 是否只读
@@ -25,7 +25,7 @@ const tasks = inject<Ref<any[]>>('tasks', ref([]))
 // 监控节点变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
-const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, NodeType.START_USER_NODE)
+const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTypeEnum.START_USER_NODE)
 const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>()
 
 function nodeClick() {
@@ -54,7 +54,7 @@ const findReturnTaskNodes = (
   matchNodeList: SimpleFlowNode[] // 匹配的节点
 ) => {
   // 从父节点查找
-  emits('find:parentNode', matchNodeList, NodeType.USER_TASK_NODE)
+  emits('find:parentNode', matchNodeList, BpmNodeTypeEnum.USER_TASK_NODE)
 }
 
 // 任务的弹窗显示，用于只读模式
@@ -75,10 +75,10 @@ const selectTasks = ref<any[] | undefined>([]) // 选中的任务数组
       >
         <div class="node-title-container">
           <div
-            :class="`node-title-icon ${currentNode.type === NodeType.TRANSACTOR_NODE ? 'transactor-task' : 'user-task'}`"
+            :class="`node-title-icon ${currentNode.type === BpmNodeTypeEnum.TRANSACTOR_NODE ? 'transactor-task' : 'user-task'}`"
           >
             <span
-              :class="`iconfont ${currentNode.type === NodeType.TRANSACTOR_NODE ? 'icon-transactor' : 'icon-approve'}`"
+              :class="`iconfont ${currentNode.type === BpmNodeTypeEnum.TRANSACTOR_NODE ? 'icon-transactor' : 'icon-approve'}`"
             >
             </span>
           </div>

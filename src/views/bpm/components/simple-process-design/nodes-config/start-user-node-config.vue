@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { SimpleFlowNode, NodeType, FieldPermissionType, START_USER_BUTTON_SETTING } from '../consts'
+import { SimpleFlowNode, START_USER_BUTTON_SETTING } from '../consts'
+import { BpmFieldPermissionType, BpmNodeTypeEnum } from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsPermission } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import type { UserSimpleRespVO } from '@/api/system/user'
@@ -19,10 +20,10 @@ const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList')
 const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList')
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 const currentNode = useWatchNode(props)
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.COPY_TASK_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.COPY_TASK_NODE)
 const activeTabName = ref('user')
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
-  useFormFieldsPermission(FieldPermissionType.WRITE)
+  useFormFieldsPermission(BpmFieldPermissionType.WRITE)
 function getUserNicknames(userIds: number[]): string {
   if (!userIds || userIds.length === 0) {
     return ''

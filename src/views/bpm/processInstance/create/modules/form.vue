@@ -12,18 +12,19 @@ import {
   getApprovalDetail as getApprovalDetailApi
 } from '@/api/bpm/process-instance'
 import {
-  CandidateStrategy,
-  FieldPermissionType,
-  NodeId
-} from '@/views/bpm/components/simple-process-design/consts'
-import {
   applySubFormsPermission,
   hasSubForm,
   isSubFieldPermissionField
 } from '@/views/bpm/components/simple-process-design/utils'
 import { useFormCreate } from '@/plugins/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { BpmModelFormType, BpmModelType } from '@/utils/constants'
+import {
+  BpmModelFormType,
+  BpmModelType,
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmNodeIdEnum
+} from '@/utils/constants'
 import { decodeFields, setPreviewConfAndFields } from '@/components/form-create'
 import {
   ProcessInstanceBpmnViewer,
@@ -109,7 +110,7 @@ async function getApprovalDetail(row: any) {
   // 补充说明：没有“发起人节点”的流程（例如说，BPMN 设计器未创建该节点），返回的权限为空，表单不做限制
   const data = await getApprovalDetailApi({
     processDefinitionId: row.id,
-    activityId: NodeId.START_USER_NODE_ID,
+    activityId: BpmNodeIdEnum.START_USER_NODE_ID,
     processVariablesStr: row.processVariablesStr // 解决 GET 无法传递对象的问题，后端 String 再转 JSON
   })
 
@@ -123,7 +124,7 @@ async function getApprovalDetail(row: any) {
   // 获取发起人自选的任务
   startUserSelectTasks.value = data.activityNodes?.filter(
     (node: BpmApprovalDetailActivityNode) =>
-      CandidateStrategy.START_USER_SELECT === node.candidateStrategy
+      BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy
   )
   // 恢复之前的选择审批人
   if (startUserSelectTasks.value?.length > 0) {
@@ -188,7 +189,7 @@ function collectFormFields(rules: Record<string, any>[], fields = new Set<string
 
 /** 设置表单权限 */
 function setFieldPermission(field: string, permission: string) {
-  if (permission === FieldPermissionType.READ) {
+  if (permission === BpmFieldPermissionType.READ) {
     // 1. 设置字段为只读
     fApi.value?.disabled(true, field)
     // 2. 只读字段， 去掉验证规则
@@ -207,10 +208,10 @@ function setFieldPermission(field: string, permission: string) {
       console.warn('修改字段验证规则失败:', error)
     }
   }
-  if (permission === FieldPermissionType.WRITE) {
+  if (permission === BpmFieldPermissionType.WRITE) {
     fApi.value?.disabled(false, field)
   }
-  if (permission === FieldPermissionType.NONE) {
+  if (permission === BpmFieldPermissionType.NONE) {
     fApi.value?.hidden(true, field)
   }
 }

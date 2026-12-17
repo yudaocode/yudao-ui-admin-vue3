@@ -8,9 +8,8 @@ import dayjs from 'dayjs'
 import { getProcessDefinition } from '@/api/bpm/definition'
 import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
 import { getApprovalDetail as getApprovalDetailApi } from '@/api/bpm/process-instance'
-import { CandidateStrategy, NodeId } from '@/views/bpm/components/simple-process-design/consts'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, BpmCandidateStrategyEnum, BpmNodeIdEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { parseId } from '@/utils'
 import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
@@ -128,7 +127,7 @@ async function getApprovalDetail() {
   const data = await getApprovalDetailApi({
     processDefinitionId: processDefinitionId.value,
     // TODO 小北：可以支持 processDefinitionKey 查询
-    activityId: NodeId.START_USER_NODE_ID,
+    activityId: BpmNodeIdEnum.START_USER_NODE_ID,
     processVariablesStr: JSON.stringify({ day: daysDifference() }) // 解决 GET 无法传递对象的问题，后端 String 再转 JSON
   })
 
@@ -142,7 +141,7 @@ async function getApprovalDetail() {
   // 获取发起人自选的任务
   startUserSelectTasks.value = data.activityNodes?.filter(
     (node: BpmApprovalDetailActivityNode) =>
-      CandidateStrategy.START_USER_SELECT === node.candidateStrategy
+      BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy
   )
   // 恢复之前的选择审批人
   if (startUserSelectTasks.value?.length > 0) {

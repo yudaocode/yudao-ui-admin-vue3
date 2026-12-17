@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Plus } from '@element-plus/icons-vue'
 import type { ComponentPublicInstance } from 'vue'
-import { SimpleFlowNode, NodeType, ConditionType, RouterSetting } from '../consts'
+import { SimpleFlowNode, RouterSetting } from '../consts'
+import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import Condition from './components/condition.vue'
 
@@ -21,7 +22,7 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(NodeType.ROUTER_BRANCH_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.ROUTER_BRANCH_NODE)
 const routerGroups = ref<RouterSetting[]>([])
 const nodeOptions = ref<Array<{ label: string; value: string }>>([])
 type ConditionRef = ComponentPublicInstance & {
@@ -68,11 +69,11 @@ function getShowText() {
       message.warning('请完善路由配置项！')
       return ''
     }
-    if (route.conditionType === ConditionType.EXPRESSION && !route.conditionExpression) {
+    if (route.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION && !route.conditionExpression) {
       message.warning('请完善路由配置项！')
       return ''
     }
-    if (route.conditionType === ConditionType.RULE) {
+    if (route.conditionType === BpmSimpleModeConditionTypeEnum.RULE) {
       for (const condition of route.conditionGroups.conditions) {
         for (const rule of condition.rules) {
           if (!rule.leftSide || !rule.rightSide) {
@@ -89,7 +90,7 @@ function getShowText() {
 function addRouterGroup() {
   routerGroups.value.push({
     nodeId: '',
-    conditionType: ConditionType.RULE,
+    conditionType: BpmSimpleModeConditionTypeEnum.RULE,
     conditionExpression: '',
     conditionGroups: {
       and: true,
@@ -120,13 +121,13 @@ function getRouterNode(node?: SimpleFlowNode) {
   // 条件分支节点可以向上跳转到外部节点
   while (true) {
     if (!node) break
-    if (node.type !== NodeType.ROUTER_BRANCH_NODE && node.type !== NodeType.CONDITION_NODE) {
+    if (node.type !== BpmNodeTypeEnum.ROUTER_BRANCH_NODE && node.type !== BpmNodeTypeEnum.CONDITION_NODE) {
       nodeOptions.value.push({
         label: node.name,
         value: node.id
       })
     }
-    if (!node.childNode || node.type === NodeType.END_EVENT_NODE) {
+    if (!node.childNode || node.type === BpmNodeTypeEnum.END_EVENT_NODE) {
       break
     }
     if (node.conditionNodes && node.conditionNodes.length) {

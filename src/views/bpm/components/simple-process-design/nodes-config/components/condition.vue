@@ -2,11 +2,13 @@
 import {
   COMPARISON_OPERATORS,
   CONDITION_CONFIG_TYPES,
-  ConditionType,
-  DEFAULT_CONDITION_GROUP_VALUE,
-  ProcessVariableEnum
+  DEFAULT_CONDITION_GROUP_VALUE
 } from '../../consts'
-import { BpmModelFormType } from '@/utils/constants'
+import {
+  BpmModelFormType,
+  BpmSimpleModeConditionTypeEnum,
+  ProcessVariableEnum
+} from '@/utils/constants'
 import { useFormFieldsAndStartUser } from '../../node'
 import { cloneDeep } from '@/utils'
 import type { FormInstance } from 'element-plus'
@@ -49,7 +51,7 @@ const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 切换条件配置方式 */
 function changeConditionType() {
-  if (condition.value.conditionType === ConditionType.RULE) {
+  if (condition.value.conditionType === BpmSimpleModeConditionTypeEnum.RULE) {
     if (!condition.value.conditionGroups) {
       condition.value.conditionGroups = cloneDeep(DEFAULT_CONDITION_GROUP_VALUE)
     }
@@ -110,7 +112,7 @@ defineExpose({ validate })
       </el-radio-group>
     </el-form-item>
     <el-form-item
-      v-if="condition.conditionType === ConditionType.RULE && condition.conditionGroups"
+      v-if="condition.conditionType === BpmSimpleModeConditionTypeEnum.RULE && condition.conditionGroups"
       label="条件规则"
     >
       <div class="condition-group-tool">
@@ -236,7 +238,7 @@ defineExpose({ validate })
       </div>
     </el-form-item>
     <el-form-item
-      v-if="condition.conditionType === ConditionType.EXPRESSION"
+      v-if="condition.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION"
       label="条件表达式"
       prop="conditionExpression"
     >

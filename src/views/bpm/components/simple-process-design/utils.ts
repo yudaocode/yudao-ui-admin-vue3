@@ -1,4 +1,5 @@
-import { TimeUnitType, ApproveType, APPROVE_TYPE, FieldPermissionType } from './consts'
+import { TimeUnitType, APPROVE_TYPE } from './consts'
+import { BpmFieldPermissionType, BpmUserTaskApproveTypeEnum } from '@/utils/constants'
 import {
   collectFieldRules,
   isSubForm,
@@ -41,7 +42,7 @@ export const convertTimeUnit = (strTimeUnit: string) => {
   return TimeUnitType.HOUR
 }
 
-export const getApproveTypeText = (approveType: ApproveType): string => {
+export const getApproveTypeText = (approveType: BpmUserTaskApproveTypeEnum): string => {
   let approveTypeText = ''
   APPROVE_TYPE.forEach((item) => {
     if (item.value === approveType) {
@@ -69,11 +70,11 @@ export const isSubFieldPermissionField = (field: string) => {
  * @param permission 子字段的权限，未单独设置时为空
  */
 export const getSubFieldPermission = (subFormPermission?: string, permission?: string) => {
-  if (subFormPermission === FieldPermissionType.NONE) {
-    return FieldPermissionType.NONE
+  if (subFormPermission === BpmFieldPermissionType.NONE) {
+    return BpmFieldPermissionType.NONE
   }
-  if (subFormPermission === FieldPermissionType.READ && permission === FieldPermissionType.WRITE) {
-    return FieldPermissionType.READ
+  if (subFormPermission === BpmFieldPermissionType.READ && permission === BpmFieldPermissionType.WRITE) {
+    return BpmFieldPermissionType.READ
   }
   return permission ?? subFormPermission
 }
@@ -119,7 +120,7 @@ const applySubFormPermission = (
   const subFormPermission = fieldsPermission[rule.field]
   const subFields = parseSubFormFields(rule)
   // 子表单隐藏时，由表单字段权限隐藏整个子表单；没有子字段时（如表格表单未配置列），无需处理
-  if (subFormPermission === FieldPermissionType.NONE || subFields.length === 0) {
+  if (subFormPermission === BpmFieldPermissionType.NONE || subFields.length === 0) {
     return
   }
   let hiddenCount = 0
@@ -128,13 +129,13 @@ const applySubFormPermission = (
       subFormPermission,
       fieldsPermission[getSubFieldPermissionField(rule.field, field)]
     )
-    if (permission === FieldPermissionType.READ) {
+    if (permission === BpmFieldPermissionType.READ) {
       item.props = { ...item.props, disabled: true }
-    } else if (permission === FieldPermissionType.NONE) {
+    } else if (permission === BpmFieldPermissionType.NONE) {
       item.hidden = true
       hiddenCount++
     }
-    if (permission === FieldPermissionType.READ || permission === FieldPermissionType.NONE) {
+    if (permission === BpmFieldPermissionType.READ || permission === BpmFieldPermissionType.NONE) {
       item.$required = false
       item.validate = []
     }
