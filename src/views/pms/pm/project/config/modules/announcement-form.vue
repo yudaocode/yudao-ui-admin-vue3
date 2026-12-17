@@ -17,8 +17,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const title = computed(() => (formType.value === 'create' ? '发布公告' : '编辑公告'))
+const title = computed(() => (formData.value.id ? '编辑公告' : '发布公告'))
 const formLoading = ref(false)
 const formData = ref<Partial<PmsProjectAnnouncementSaveReqVO>>(getDefaultFormData())
 const formRules = reactive<FormRules<PmsProjectAnnouncementSaveReqVO>>({
@@ -29,13 +28,16 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(projectId: number, id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   formData.value.projectId = projectId
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getProjectAnnouncement(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -51,7 +53,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as PmsProjectAnnouncementSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProjectAnnouncement(data)
       message.success(t('common.createSuccess'))
     } else {

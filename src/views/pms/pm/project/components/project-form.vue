@@ -15,8 +15,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}项目`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}项目`)
 const formLoading = ref(false)
 const formData = ref<PmsProjectSaveReqVO>(getDefaultFormData())
 const formRules = reactive<FormRules<PmsProjectSaveReqVO>>({
@@ -54,12 +53,15 @@ function validateProjectTimeRange(
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getProject(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -74,7 +76,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProject(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -125,7 +127,7 @@ defineExpose({ open })
       label-width="96px"
     >
       <!-- 项目基本信息 -->
-      <el-form-item v-if="formType === 'create'" label="项目类型" prop="type">
+      <el-form-item v-if="!formData.id" label="项目类型" prop="type">
         <div class="w-100%">
           <el-radio-group v-model="formData.type">
             <el-radio-button :value="PmsProjectType.GENERAL">通用项目</el-radio-button>
@@ -197,7 +199,7 @@ defineExpose({ open })
         </el-radio-group>
       </el-form-item>
       <el-form-item
-        v-if="formType === 'create' && !formData.openStatus"
+        v-if="!formData.id && !formData.openStatus"
         label="项目成员"
         prop="memberUserIds"
       >

@@ -15,10 +15,9 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
 const projectName = ref('')
 const title = computed(
-  () => `${projectName.value} - ${formType.value === 'create' ? '新增成员' : '修改成员'}`
+  () => `${projectName.value} - ${currentMember.value ? '修改成员' : '新增成员'}`
 )
 const formLoading = ref(false)
 const projectId = ref<number>()
@@ -36,7 +35,6 @@ const assignableLevelOptions = getIntDictOptions(DICT_TYPE.PMS_PROJECT_MEMBER_LE
 
 /** 打开表单 */
 function open(
-  type: 'create' | 'update',
   id: number,
   name: string,
   memberList: PmsProjectMemberRespVO[],
@@ -44,7 +42,6 @@ function open(
 ) {
   dialogVisible.value = true
   resetForm()
-  formType.value = type
   projectName.value = name
   projectId.value = id
   currentMember.value = member
@@ -66,7 +63,7 @@ async function submitForm() {
       projectId.value,
       formData.value.userIds.map((userId) => ({ userId, level: formData.value.level }))
     )
-    message.success(formType.value === 'create' ? '成员添加成功' : '成员修改成功')
+    message.success(currentMember.value ? '成员修改成功' : '成员添加成功')
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
@@ -105,7 +102,7 @@ defineExpose({ open })
       :rules="formRules"
       label-width="88px"
     >
-      <el-form-item v-if="formType === 'create'" label="项目成员" prop="userIds">
+      <el-form-item v-if="!currentMember" label="项目成员" prop="userIds">
         <UserSelectV2
           v-model="formData.userIds"
           :disabled-ids="existingUserIds"

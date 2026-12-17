@@ -57,7 +57,7 @@ onMounted(handleRefresh)
         v-if="project.adminStatus && editable"
         v-hasPermi="['pms:pm:project-member:update']"
         type="primary"
-        @click="memberFormRef?.open('create', project.id, project.name, memberList)"
+        @click="memberFormRef?.open(project.id, project.name, memberList)"
       >
         新增成员
       </el-button>
@@ -96,7 +96,7 @@ onMounted(handleRefresh)
             :disabled="scope.row.creatorStatus"
             link
             type="primary"
-            @click="memberFormRef?.open('update', project.id, project.name, memberList, scope.row)"
+            @click="memberFormRef?.open(project.id, project.name, memberList, scope.row)"
           >
             修改
           </el-button>

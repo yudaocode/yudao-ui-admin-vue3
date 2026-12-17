@@ -30,8 +30,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}项目模板`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}项目模板`)
 const formLoading = ref(false)
 const activeTab = ref<ProjectTemplateTab>('basic')
 const previousProjectType = ref<number>(PmsProjectType.GENERAL)
@@ -65,14 +64,17 @@ const statusGroups = computed(() =>
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   activeTab.value = 'basic'
   resetForm()
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getProjectTemplate(id)
     previousProjectType.value = formData.value.projectType
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -281,7 +283,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProjectTemplate(data)
       message.success(t('common.createSuccess'))
     } else {
