@@ -3,6 +3,7 @@ import type { RouteRecordNormalized } from 'vue-router'
 import { getRouteTitle } from '@/utils/route-title'
 import { createRouteLocation, resolveDynamicPath } from '@/utils/route-params'
 import { isHttpUrl } from '@/utils'
+import { openWindow } from '@/utils/window'
 
 const props = withDefaults(
   defineProps<{
@@ -79,11 +80,11 @@ function handleChange(path: string) {
   if (!route) return
   const link = route.meta?.link
   if (typeof link === 'string') {
-    window.open(link)
+    openWindow(link)
     return
   }
   if (isHttpUrl(route.path)) {
-    window.open(route.path)
+    openWindow(route.path)
     return
   }
   const name = typeof route.name === 'string' ? route.name : undefined
