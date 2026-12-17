@@ -38,7 +38,9 @@ const formLoading = ref(false)
 const formData = ref<FinancePaymentFormData>(buildDefaultData())
 const formRules = reactive<FormRules<ErpFinancePaymentSaveReqVO>>({
   supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
-  paymentTime: [{ required: true, message: '付款时间不能为空', trigger: 'blur' }]
+  paymentTime: [{ required: true, message: '付款时间不能为空', trigger: 'blur' }],
+  accountId: [{ required: true, message: '付款账户不能为空', trigger: 'blur' }],
+  discountPrice: [{ required: true, message: '优惠金额不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()

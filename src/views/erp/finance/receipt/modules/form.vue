@@ -38,7 +38,9 @@ const formLoading = ref(false)
 const formData = ref<FinanceReceiptFormData>(buildDefaultData())
 const formRules = reactive<FormRules<ErpFinanceReceiptSaveReqVO>>({
   customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
-  receiptTime: [{ required: true, message: '收款时间不能为空', trigger: 'blur' }]
+  receiptTime: [{ required: true, message: '收款时间不能为空', trigger: 'blur' }],
+  accountId: [{ required: true, message: '收款账户不能为空', trigger: 'blur' }],
+  discountPrice: [{ required: true, message: '优惠金额不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
