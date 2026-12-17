@@ -28,7 +28,7 @@ const formLoading = ref(false)
 const formData = ref<BusinessProduct[]>([])
 const formRules = reactive({
   productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
-  businessPrice: [{ required: true, message: '合同价格不能为空', trigger: 'blur' }],
+  businessPrice: [{ required: true, message: '售价不能为空', trigger: 'blur' }],
   count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
@@ -157,7 +157,11 @@ defineExpose({ validate })
       </el-table-column>
       <el-table-column label="售价（元）" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.businessPrice`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.businessPrice`"
+            :rules="formRules.businessPrice"
+            class="mb-0px!"
+          >
             <el-input-number
               v-model="row.businessPrice"
               controls-position="right"

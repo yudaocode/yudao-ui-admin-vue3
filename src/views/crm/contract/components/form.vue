@@ -125,9 +125,9 @@ async function submitForm() {
   if (!formRef.value) return
   const valid = await formRef.value.validate(() => undefined)
   if (!valid) return
-  formLoading.value = true
   // 校验产品子表
-  productFormRef.value!.validate()
+  await productFormRef.value!.validate()
+  formLoading.value = true
   try {
     // 提交请求
     const data = unref(formData.value) as CrmContractSaveReqVO

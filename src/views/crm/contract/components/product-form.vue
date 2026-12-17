@@ -157,7 +157,11 @@ defineExpose({ validate })
       </el-table-column>
       <el-table-column label="售价（元）" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.contractPrice`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.contractPrice`"
+            :rules="formRules.contractPrice"
+            class="mb-0px!"
+          >
             <el-input-number
               v-model="row.contractPrice"
               controls-position="right"
