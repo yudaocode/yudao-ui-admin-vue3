@@ -23,8 +23,8 @@ async function getList() {
 }
 
 /** 打开计税规则表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除计税规则 */
@@ -58,7 +58,7 @@ onMounted(getList)
       v-hasPermi="['hrm:salary:tax-rule:create']"
       plain
       type="primary"
-      @click="openForm('create')"
+      @click="openForm()"
     >
       <Icon class="mr-5px" icon="ep:plus" />新增计税规则
     </el-button>
@@ -115,7 +115,7 @@ onMounted(getList)
             v-hasPermi="['hrm:salary:tax-rule:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             编辑
           </el-button>

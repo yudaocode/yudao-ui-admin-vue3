@@ -21,7 +21,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中
-const formType = ref('') // 表单类型
 const formData = ref<HrmSalaryTaxRuleRespVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
@@ -80,16 +79,19 @@ function createDefaultFormData(): HrmSalaryTaxRuleRespVO {
 }
 
 /** 打开新增/修改表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       // 获取表单数据
       formData.value = await getSalaryTaxRule(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -126,7 +128,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createSalaryTaxRule(formData.value)
       message.success(t('common.createSuccess'))
     } else {

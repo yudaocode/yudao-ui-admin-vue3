@@ -31,8 +31,8 @@ async function getList() {
 }
 
 /** 打开新增/修改表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除薪资组 */
@@ -63,7 +63,7 @@ onMounted(getList)
       v-hasPermi="['hrm:salary:group:create']"
       plain
       type="primary"
-      @click="openForm('create')"
+      @click="openForm()"
     >
       <Icon class="mr-5px" icon="ep:plus" />新增
     </el-button>
@@ -107,7 +107,7 @@ onMounted(getList)
             v-hasPermi="['hrm:salary:group:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id!)"
+            @click="openForm(scope.row.id!)"
           >
             <Icon icon="ep:edit" />编辑
           </el-button>

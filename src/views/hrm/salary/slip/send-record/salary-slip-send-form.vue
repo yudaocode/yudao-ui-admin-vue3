@@ -279,14 +279,14 @@ defineExpose({ open })
               v-hasPermi="['hrm:salary:slip:update']"
               plain
               type="primary"
-              @click="templateFormRef?.open('create')"
+              @click="templateFormRef?.open()"
             >
               <Icon class="mr-5px" icon="ep:plus" />新增模板
             </el-button>
             <el-button
               v-hasPermi="['hrm:salary:slip:update']"
               :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
-              @click="templateFormRef?.open('update', selectedTemplateId)"
+              @click="templateFormRef?.open(selectedTemplateId)"
             >
               <Icon class="mr-5px" icon="ep:edit" />编辑模板
             </el-button>

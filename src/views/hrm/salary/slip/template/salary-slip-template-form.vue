@@ -24,7 +24,6 @@ const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
-const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formLoading = ref(false)
 const formData = ref<HrmSalarySlipTemplateRespVO>({
   id: undefined,
@@ -43,12 +42,11 @@ const optionSelectRef = ref<InstanceType<typeof SalaryOptionSelect>>()
 const optionEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>()
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
   await nextTick()
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   formLoading.value = true
   try {
     // 1. 初始化薪资项
@@ -61,6 +59,7 @@ async function open(type: string, id?: number) {
 
     // 2. 修改时加载工资条模板
     if (id) {
+      formData.value.id = id
       formData.value = await getSalarySlipTemplate(id)
       formData.value.options = (formData.value.options || []).map((item) => ({
         ...item,
@@ -76,6 +75,9 @@ async function open(type: string, id?: number) {
         handleSelectedCodesChange(selectedCodes.value)
       }
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -98,7 +100,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     formData.value.options = optionEditorRef.value?.getNormalizedOptions() || []
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateSalarySlipTemplate(formData.value)
       message.success(t('common.updateSuccess'))
     } else {
@@ -188,7 +190,6 @@ function resetForm() {
     options: []
   }
   selectedCodes.value = []
-  formType.value = ''
   formRef.value?.resetFields()
 }
 

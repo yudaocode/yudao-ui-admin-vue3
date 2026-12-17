@@ -26,8 +26,8 @@ async function getList() {
 }
 
 /** 打开调薪模板表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除调薪模板 */
@@ -57,7 +57,7 @@ onMounted(getList)
     <el-button
       v-hasPermi="['hrm:salary:change-template:create']"
       type="primary"
-      @click="openForm('create')"
+      @click="openForm()"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 新增
     </el-button>
@@ -93,7 +93,7 @@ onMounted(getList)
             v-hasPermi="['hrm:salary:change-template:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             编辑
           </el-button>
