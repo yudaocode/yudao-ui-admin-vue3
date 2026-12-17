@@ -19,6 +19,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { formatFileSize } from '@/utils/file'
+import { openSafeUrl } from '@/utils/url'
 import { isKnowledgeDocumentProcessing, isKnowledgeDocumentUnfinished } from '@/views/ai1/utils'
 
 import KnowledgeDocumentPreview from './modules/preview.vue'
@@ -125,7 +126,7 @@ function handleCommand(command: string, row: AiKnowledgeDocumentRespVO) {
       previewRef.value?.open(row.id)
       break
     case 'download':
-      window.open(row.url, '_blank')
+      openSafeUrl(row.url)
       break
     case 'images':
       openImages(row)

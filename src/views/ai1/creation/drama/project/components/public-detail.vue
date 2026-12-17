@@ -5,6 +5,7 @@ import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
 
 import { getDramaProjectMarketDetail } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/constants'
+import { openSafeUrl } from '@/utils/url'
 
 defineOptions({ name: 'AiDramaPublicDetail' })
 
@@ -24,7 +25,7 @@ async function open(id: number) {
 }
 
 function handleDownload() {
-  window.open(detail.value!.composeFileUrl, '_blank')
+  openSafeUrl(detail.value!.composeFileUrl)
 }
 
 /** 供父组件打开详情弹窗 */

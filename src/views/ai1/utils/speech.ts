@@ -5,6 +5,7 @@
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
 import type { AiModelRespVO } from '@/api/ai1/model'
 import { AiSpeechStatusEnum } from '@/utils/constants'
+import { openSafeUrl } from '@/utils/url'
 
 export const SPEECH_TEXT_UNIT_GBK = 'gbk' // 朗读文本的计数单位：GBK 字节
 
@@ -160,6 +161,6 @@ export async function downloadSpeech(speech: AiSpeechRespVO) {
     document.body.removeChild(link)
     URL.revokeObjectURL(href)
   } catch {
-    window.open(speech.audioUrl, '_blank', 'noopener')
+    openSafeUrl(speech.audioUrl)
   }
 }

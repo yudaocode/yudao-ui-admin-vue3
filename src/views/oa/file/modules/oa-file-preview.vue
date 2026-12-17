@@ -3,6 +3,7 @@ import { FilePreview } from '@/components/file-preview'
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
 import { getFileNode } from '@/api/oa/file/node'
 import { OA_FILE_PERMISSION_LEVEL } from '@/utils/constants'
+import { openSafeUrl } from '@/utils/url'
 
 defineOptions({ name: 'OaFilePreview' })
 
@@ -53,7 +54,7 @@ async function handleDownload() {
     message.warning('当前文件不可下载')
     return
   }
-  window.open(data.url, '_blank', 'noopener,noreferrer')
+  openSafeUrl(data.url)
 }
 
 /** 供父组件打开预览弹窗 */

@@ -2,6 +2,7 @@
 import type { MpMaterialRespVO } from '@/api/mp/material'
 
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { openSafeUrl } from '@/utils/url'
 import { WxVideoPlayer } from '@/views/mp/components/wx-video-play'
 
 const props = defineProps<{
@@ -16,7 +17,7 @@ const emit = defineEmits<{
 
 /** 下载视频 */
 function handleDownload(url: string) {
-  window.open(url, '_blank')
+  openSafeUrl(url)
 }
 </script>
 

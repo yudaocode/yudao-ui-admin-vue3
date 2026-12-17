@@ -3,6 +3,7 @@
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/creation/drama/storyboard'
 
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
+import { openSafeUrl } from '@/utils/url'
 
 defineOptions({ name: 'AiDramaShotVideoResult' })
 
@@ -25,7 +26,7 @@ function handleZoom() {
 
 /** 下载镜头视频 */
 function handleDownload() {
-  window.open(props.storyboard.videoUrl, '_blank')
+  openSafeUrl(props.storyboard.videoUrl)
 }
 </script>
 

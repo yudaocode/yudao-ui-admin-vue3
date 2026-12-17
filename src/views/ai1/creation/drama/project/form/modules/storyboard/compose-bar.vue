@@ -4,6 +4,7 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/projec
 
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 import { formatDate, formatSeconds } from '@/utils/date'
+import { openSafeUrl } from '@/utils/url'
 
 import { DramaComposePanel } from '../../../components'
 
@@ -58,7 +59,7 @@ async function toggle() {
 
 /** 下载成片 */
 function handleDownload() {
-  window.open(project.value.composeFileUrl, '_blank')
+  openSafeUrl(project.value.composeFileUrl)
 }
 </script>
 

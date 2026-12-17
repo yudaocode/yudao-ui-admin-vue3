@@ -3,6 +3,7 @@
 import type { AiSessionMessageRespVO } from '@/api/ai1/session/message'
 
 import { getFileIcon } from '@/utils/file'
+import { openSafeUrl } from '@/utils/url'
 
 defineOptions({ name: 'SessionMessageFiles' })
 
@@ -12,9 +13,7 @@ defineProps<{
 
 /** 点击文件 */
 function handleFileClick(url?: string) {
-  if (url) {
-    window.open(url, '_blank')
-  }
+  openSafeUrl(url)
 }
 </script>
 

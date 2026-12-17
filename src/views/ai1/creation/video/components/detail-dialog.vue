@@ -5,6 +5,7 @@ import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import { getVideo, getVideoDetail } from '@/api/ai1/creation/video'
 import { DICT_TYPE, AiVideoStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { openSafeUrl } from '@/utils/url'
 import { formatVideoOptions, VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '@/views/ai1/utils'
 
 defineOptions({ name: 'AiVideoDetailDialog' })
@@ -31,7 +32,7 @@ async function open(id: number, detailScope = 'mine') {
 }
 
 function handleDownload() {
-  window.open(detailData.value!.videoUrl, '_blank')
+  openSafeUrl(detailData.value!.videoUrl)
 }
 
 function handleSame() {
