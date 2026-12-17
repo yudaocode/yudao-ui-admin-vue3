@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TradeOrderDetailRespVO, TradeOrderUpdatePriceReqVO } from '@/api/mall/trade/order'
 
@@ -38,6 +38,9 @@ watch(
   }
 )
 
+const formRules = reactive<FormRules>({
+  adjustPrice: [{ required: true, message: '订单调价价格不能为空', trigger: 'blur' }]
+})
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
@@ -53,6 +56,10 @@ async function open(row: TradeOrderDetailRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
   formLoading.value = true
   try {
     // 提交请求
@@ -84,11 +91,17 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="订单调价" width="25%">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="100px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+    >
       <el-form-item label="应付金额(总)">
         <el-input v-model="formData.payPrice" disabled />
       </el-form-item>
-      <el-form-item label="订单调价">
+      <el-form-item label="订单调价" prop="adjustPrice">
         <el-input-number v-model="formData.adjustPrice" :precision="2" :step="0.1" class="w-100%" />
         <el-tag class="ml-10px" type="warning">订单调价。 正数，加价；负数，减价</el-tag>
       </el-form-item>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 import type { TradeOrderDeliveryReqVO, TradeOrderDetailRespVO } from '@/api/mall/trade/order'
@@ -22,6 +22,9 @@ const formData = ref<Partial<TradeOrderDeliveryReqVO>>({
   logisticsId: undefined, // 物流公司编号
   logisticsNo: '' // 物流编号
 })
+const formRules = reactive<FormRules<TradeOrderDeliveryReqVO>>({
+  logisticsId: [{ required: true, message: '发货物流公司不能为空', trigger: 'change' }]
+})
 const formRef = ref<FormInstance>()
 const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
 
@@ -38,6 +41,10 @@ async function open(row: TradeOrderDetailRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
   formLoading.value = true
   try {
     // 提交请求
@@ -77,7 +84,13 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="订单发货" width="25%">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
       <el-form-item label="发货方式">
         <el-radio-group v-model="expressType">
           <el-radio border value="express">快递物流</el-radio>
@@ -85,7 +98,7 @@ defineExpose({ open })
         </el-radio-group>
       </el-form-item>
       <template v-if="expressType === 'express'">
-        <el-form-item label="物流公司">
+        <el-form-item label="物流公司" prop="logisticsId">
           <el-select v-model="formData.logisticsId" placeholder="请选择" style="width: 100%">
             <el-option
               v-for="item in deliveryExpressList"

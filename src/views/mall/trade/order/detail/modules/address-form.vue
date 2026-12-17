@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TradeOrderDetailRespVO, TradeOrderUpdateAddressReqVO } from '@/api/mall/trade/order'
 
@@ -22,6 +22,12 @@ const formData = ref<Partial<TradeOrderUpdateAddressReqVO>>({
   receiverAreaId: undefined, //收件人地区编号
   receiverDetailAddress: '' //收件人详细地址
 })
+const formRules = reactive<FormRules<TradeOrderUpdateAddressReqVO>>({
+  receiverName: [{ required: true, message: '收件人名称不能为空', trigger: 'blur' }],
+  receiverMobile: [{ required: true, message: '收件人手机不能为空', trigger: 'blur' }],
+  receiverAreaId: [{ required: true, message: '收件人地区不能为空', trigger: 'change' }],
+  receiverDetailAddress: [{ required: true, message: '收件人详细地址不能为空', trigger: 'blur' }]
+})
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
@@ -34,6 +40,10 @@ async function open(row: TradeOrderDetailRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
   formLoading.value = true
   try {
     // 提交请求
@@ -65,21 +75,27 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="修改订单收货地址" width="35%">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="120px">
-      <el-form-item label="收件人">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="120px"
+    >
+      <el-form-item label="收件人" prop="receiverName">
         <el-input v-model="formData.receiverName" placeholder="请输入收件人名称" />
       </el-form-item>
-      <el-form-item label="手机号">
+      <el-form-item label="手机号" prop="receiverMobile">
         <el-input v-model="formData.receiverMobile" placeholder="请输入收件人手机号" />
       </el-form-item>
-      <el-form-item label="所在地">
+      <el-form-item label="所在地" prop="receiverAreaId">
         <AreaCascader
           v-model="formData.receiverAreaId"
           class="!w-1/1"
           placeholder="请选择收件人所在地"
         />
       </el-form-item>
-      <el-form-item label="详细地址">
+      <el-form-item label="详细地址" prop="receiverDetailAddress">
         <el-input
           v-model="formData.receiverDetailAddress"
           :rows="3"

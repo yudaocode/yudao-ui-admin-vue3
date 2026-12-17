@@ -22,7 +22,9 @@ const formData = ref({
   name: '',
   verifyUsers: [] as UserSimpleRespVO[]
 })
-const formRules = reactive({})
+const formRules = reactive({
+  verifyUsers: [{ required: true, message: '门店店员不能为空', trigger: 'change' }]
+})
 const formRef = ref<FormInstance>()
 const storeStaffTableSelect = ref<InstanceType<typeof StoreStaffTableSelect>>()
 
@@ -107,7 +109,7 @@ defineExpose({ open })
       </el-row>
       <el-row>
         <el-col :span="24">
-          <el-form-item label="门店店员" prop="verifyUserIds">
+          <el-form-item label="门店店员" prop="verifyUsers">
             <el-button type="primary" @click="storeStaffTableSelect?.open()">选择店员</el-button>
           </el-form-item>
           <!-- 店员列表 -->

@@ -35,6 +35,8 @@ const formData = ref<Partial<TradeConfigRespVO> & { brokeragePosterUrls: string[
   brokerageWithdrawTypes: []
 })
 const formRules = reactive({
+  afterSaleRefundReasons: [{ required: true, message: '退款理由不能为空', trigger: 'change' }],
+  afterSaleReturnReasons: [{ required: true, message: '退货理由不能为空', trigger: 'change' }],
   deliveryExpressFreePrice: [{ required: true, message: '满额包邮不能为空', trigger: 'blur' }],
   brokerageEnabledCondition: [{ required: true, message: '分佣模式不能为空', trigger: 'blur' }],
   brokerageBindMode: [{ required: true, message: '分销关系绑定模式不能为空', trigger: 'blur' }],

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TradeOrderDetailRespVO, TradeOrderRemarkReqVO } from '@/api/mall/trade/order'
 
@@ -17,6 +17,9 @@ const formData = ref<Partial<TradeOrderRemarkReqVO>>({
   id: undefined, // 订单编号
   remark: '' // 订单备注
 })
+const formRules = reactive<FormRules<TradeOrderRemarkReqVO>>({
+  remark: [{ required: true, message: '订单备注不能为空', trigger: 'blur' }]
+})
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
@@ -30,6 +33,10 @@ async function open(row: TradeOrderDetailRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
+  if (!formRef.value) return
+  const valid = await formRef.value.validate(() => undefined)
+  if (!valid) return
   formLoading.value = true
   try {
     // 提交请求
@@ -58,8 +65,14 @@ defineExpose({ open })
 
 <template>
   <Dialog v-model="dialogVisible" title="商家备注" width="45%">
-    <el-form ref="formRef" v-loading="formLoading" :model="formData" label-width="80px">
-      <el-form-item label="备注">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="80px"
+    >
+      <el-form-item label="备注" prop="remark">
         <el-input
           v-model="formData.remark"
           :rows="3"
