@@ -56,8 +56,8 @@ function handleReset() {
 }
 
 /** 新增或编辑 Agent */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 智能创建 Agent 草稿 */
@@ -67,7 +67,7 @@ function openDraftForm() {
 
 /** 草稿生成成功：打开新增表单回填，确认后再保存 */
 function handleDraftSuccess(draft: AiAgentDraftRespVO) {
-  formRef.value?.open('create', undefined, draft)
+  formRef.value?.open(undefined, draft)
 }
 
 /** 开始对话 */
@@ -149,7 +149,7 @@ onMounted(handleRefresh)
           type="primary"
           :button-props="{ plain: true }"
           class="mx-12px"
-          @click="handleForm('create')"
+          @click="handleForm()"
           @command="openDraftForm"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -219,7 +219,7 @@ onMounted(handleRefresh)
           >
             开始对话
           </el-button>
-          <el-button link type="primary" @click="handleForm('update', scope.row.id)"
+          <el-button link type="primary" @click="handleForm(scope.row.id)"
             >编辑</el-button
           >
           <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>

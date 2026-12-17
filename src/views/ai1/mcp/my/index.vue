@@ -55,8 +55,8 @@ function handleReset() {
 
 const formRef = ref<InstanceType<typeof McpForm>>()
 /** 添加/修改操作 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除按钮操作 */
@@ -115,7 +115,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['ai1:mcp:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -191,7 +191,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['ai1:mcp:update']"
           >
             编辑

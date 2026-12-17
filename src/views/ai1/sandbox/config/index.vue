@@ -68,8 +68,8 @@ const getUserNickname = (userId: number) => userMap.value.get(userId) || `用户
 
 const formRef = ref<InstanceType<typeof SandboxForm>>()
 /** 添加/修改操作 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */
@@ -168,7 +168,7 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['ai1:sandbox:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -283,7 +283,7 @@ onMounted(async () => {
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['ai1:sandbox:update']"
           >
             编辑

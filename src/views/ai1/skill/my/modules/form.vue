@@ -14,8 +14,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}技能`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}技能`)
 const formData = ref({
   id: undefined as number | undefined,
   name: undefined as string | undefined,
@@ -40,12 +39,12 @@ const formRules = reactive({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getSkill(id)
@@ -56,6 +55,9 @@ async function open(type: string, id?: number) {
         version: data.version,
         status: data.status
       }
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -72,7 +74,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = formData.value as AiSkillRespVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createSkillMy(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -114,7 +116,7 @@ defineExpose({ open })
     >
       <!-- 新增时提示 -->
       <el-alert
-        v-if="formType === 'create'"
+        v-if="!formData.id"
         class="!mb-18px"
         type="info"
         :closable="false"
@@ -127,7 +129,7 @@ defineExpose({ open })
         </template>
         <el-input
           v-model="formData.name"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
           placeholder="请输入技能名称"
           maxlength="100"
         />

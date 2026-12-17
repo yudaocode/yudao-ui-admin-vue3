@@ -24,8 +24,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'} MCP`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'} MCP`)
 const formData = ref<Partial<AiMcpRespVO>>({
   id: undefined,
   name: undefined,
@@ -87,12 +86,12 @@ const selectedTools = ref<string[]>([])
 const toolTableRef = ref<TableInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getMcpMy(id)
@@ -103,6 +102,9 @@ async function open(type: string, id?: number) {
       toolsConfig.value = previewConfig.value
       selectedTools.value = data.allowedTools ?? []
       await syncToolSelection()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -116,7 +118,7 @@ const toolsExpired = computed(
 /** 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存 */
 const saveDisabled = computed(
   () =>
-    formType.value === 'create' &&
+    !formData.value.id &&
     (!testResult.value?.connectable ||
       toolsConfig.value === undefined ||
       toolsExpired.value ||
@@ -127,7 +129,7 @@ const toolsEmptyText = computed(() => {
   if (testResult.value?.connectable && toolsConfig.value === previewConfig.value) {
     return '未发现可用工具'
   }
-  return formType.value === 'create'
+  return !formData.value.id
     ? '请先测试连接，成功后至少勾选一个工具'
     : '暂无已发现的工具，请先测试连接'
 })
@@ -246,7 +248,7 @@ const previewConfig = computed(() => {
 
 /** 校验并组装请求：保存、测试连接共用；connectOnly 为 true 时（测试连接）只校验连接字段；校验不通过时返回 undefined */
 async function buildSubmitData(connectOnly = false): Promise<AiMcpRespVO | undefined> {
-  // 1.1 校验表单：测试连接不要求名称、状态等保存字段
+  // 1.1 校验表单
   if (!formRef.value) return undefined
   if (connectOnly) {
     await formRef.value.validateField(['transport', 'url', 'command', 'requestTimeoutMs'])
@@ -293,7 +295,7 @@ async function submitForm() {
   // 3. 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createMcpMy(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -494,12 +496,12 @@ defineExpose({ open })
           </el-descriptions>
         </template>
       </el-form-item>
-      <el-form-item label="允许的工具" :required="formType === 'create'">
+      <el-form-item label="允许的工具" :required="!formData.id">
         <el-alert
           v-if="toolsExpired"
           type="warning"
           :title="
-            formType === 'create'
+            !formData.id
               ? '连接配置已修改，请重新测试连接，并至少勾选一个工具'
               : '连接配置已修改，请重新测试连接；直接保存将清空允许的工具'
           "
@@ -509,7 +511,7 @@ defineExpose({ open })
         />
         <div class="w-full text-12px text-[var(--el-text-color-secondary)]">
           勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} /
-          {{ tools.length }}{{ formType === 'create' ? '；新增时至少勾选一个' : '' }}
+          {{ tools.length }}{{ formData.id ? '' : '；新增时至少勾选一个' }}
         </div>
         <el-table
           ref="toolTableRef"

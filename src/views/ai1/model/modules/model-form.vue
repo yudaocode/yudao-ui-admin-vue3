@@ -24,8 +24,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}模型`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}模型`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiModelSaveReqVO>>({
   id: undefined,
@@ -146,7 +145,6 @@ function getReasoningFormValue(): AiReasoningFormValue {
 /** 打开表单；新增时可传入默认的供应商，例如说模型页左侧选中的供应商 */
 async function open(id?: number, defaults?: { providerId?: number; platform?: string }) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (!id && defaults) {
     formData.value.providerId = defaults.providerId
@@ -154,6 +152,7 @@ async function open(id?: number, defaults?: { providerId?: number; platform?: st
   }
   // 编辑时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getModel(id)
@@ -165,6 +164,9 @@ async function open(id?: number, defaults?: { providerId?: number; platform?: st
       formData.value = data
       // 回显思考配置
       setReasoningForm(data)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -199,7 +201,7 @@ async function submitForm() {
       delete data.inputModalities
       delete data.reasoningConfig
     }
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createModel(data)
       message.success(t('common.createSuccess'))
     } else {

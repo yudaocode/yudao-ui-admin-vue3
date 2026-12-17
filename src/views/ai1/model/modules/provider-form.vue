@@ -18,8 +18,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}模型供应商`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}模型供应商`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiModelProviderSaveReqVO>>({
   id: undefined,
@@ -39,7 +38,7 @@ const formRules = reactive({
   apiKey: [
     {
       validator: (_rule: unknown, value: string | undefined, callback: (error?: Error) => void) =>
-        formType.value === 'create' && !value
+        !formData.value.id && !value
           ? callback(new Error('API 密钥不能为空'))
           : callback(),
       trigger: 'blur'
@@ -52,10 +51,10 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   // 编辑时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getModelProvider(id)
@@ -71,6 +70,9 @@ async function open(id?: number) {
         key,
         value: value as string
       }))
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -103,7 +105,7 @@ async function submitForm() {
       ...formData.value,
       headers: Object.fromEntries(headers.map(({ key, value }) => [key, value]))
     } as AiModelProviderSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createModelProvider(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -176,7 +178,7 @@ defineExpose({ open })
         <template #label>
           <Tooltip
             :message="
-              (formType === 'update' ? '留空则保持原密钥不变；' : '') +
+              (formData.id ? '留空则保持原密钥不变；' : '') +
               '可填写明文密钥，或 ${OPENAI_API_KEY} 这样的环境变量；${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置'
             "
             title="API 密钥"
@@ -185,7 +187,7 @@ defineExpose({ open })
         <!-- 留空表示不修改 -->
         <el-input
           v-model="formData.apiKey"
-          :placeholder="formType === 'update' ? '留空则保持原密钥不变' : '请输入 API 密钥'"
+          :placeholder="formData.id ? '留空则保持原密钥不变' : '请输入 API 密钥'"
           type="password"
           show-password
           autocomplete="new-password"

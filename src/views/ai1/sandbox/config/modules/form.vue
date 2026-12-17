@@ -22,8 +22,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}沙箱配置`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}沙箱配置`)
 const createFormData = (): AiSandboxConfigSaveReqVO => ({
   id: undefined,
   name: '',
@@ -82,15 +81,15 @@ const testLoading = ref(false)
 const testResult = ref<AiSandboxConfigTestRespVO>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   formLoading.value = true
   try {
     userList.value = await getSimpleUserList()
     // 修改时，设置数据
     if (id) {
+      formData.value.id = id
       const data = await getSandboxConfig(id)
       formData.value = {
         ...data,
@@ -99,6 +98,9 @@ async function open(type: string, id?: number) {
         userIds: data.userIds ?? []
       }
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -131,7 +133,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = { ...formData.value }
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createSandboxConfig(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -193,7 +195,7 @@ defineExpose({ open })
             </span>
           </el-tooltip>
         </template>
-        <el-radio-group v-model="formData.backendType" :disabled="formType === 'update'">
+        <el-radio-group v-model="formData.backendType" :disabled="!!formData.id">
           <el-radio
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE)"
             :key="dict.value"

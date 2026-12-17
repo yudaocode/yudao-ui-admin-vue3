@@ -21,8 +21,7 @@ const message = useMessage()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref('') // 表单类型：create 新增，update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'} Agent`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'} Agent`)
 const createFormData = (): Partial<AiAgentRespVO> => ({
   id: undefined,
   name: undefined,
@@ -74,18 +73,21 @@ const formRules = reactive({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗；draft 为智能创建生成的草稿，仅新增时回填，保存前可继续修改 */
-async function open(type: string, id?: number, draft?: AiAgentDraftRespVO) {
+async function open(id?: number, draft?: AiAgentDraftRespVO) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (draft) {
     formData.value = { ...formData.value, ...draft, presetQuestions: draft.presetQuestions ?? [] }
     message.success('草稿已填入表单，请检查后点击「确定」保存')
   }
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getAgentMy(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -102,7 +104,7 @@ async function submitForm() {
   try {
     const data = { ...formData.value } as AiAgentSaveReqVO
     data.sandboxConfigId = data.sandboxConfigId || undefined // 清空时按「无」提交
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createAgentMy(data)
       message.success(t('common.createSuccess'))
     } else {
