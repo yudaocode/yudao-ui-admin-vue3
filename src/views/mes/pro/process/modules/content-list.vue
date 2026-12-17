@@ -28,7 +28,6 @@ const list = ref<MesProProcessContentRespVO[]>([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formRef = ref<FormInstance>()
 const formData = ref<Partial<MesProProcessContentRespVO>>({
   id: undefined,
@@ -55,11 +54,10 @@ async function handleRefresh() {
 }
 
 /** 新增或编辑工序内容 */
-function handleForm(type: string, row?: MesProProcessContentRespVO) {
+function handleForm(row?: MesProProcessContentRespVO) {
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加操作步骤' : '编辑操作步骤'
-  formType.value = type
+  dialogTitle.value = row ? '编辑操作步骤' : '添加操作步骤'
   resetForm(props.processId, maxSort)
   // 修改时，设置数据
   if (row) {
@@ -77,7 +75,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = formData.value as MesProProcessContentSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProcessContent(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -135,7 +133,7 @@ watch(
   <div>
     <!-- 操作栏 -->
     <el-row class="mb-10px">
-      <el-button type="primary" plain @click="handleForm('create')">
+      <el-button type="primary" plain @click="handleForm()">
         <Icon icon="ep:plus" class="mr-5px" /> 添加步骤
       </el-button>
     </el-row>
@@ -149,7 +147,7 @@ watch(
       <el-table-column label="备注" align="center" prop="remark" min-width="120" />
       <el-table-column label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>

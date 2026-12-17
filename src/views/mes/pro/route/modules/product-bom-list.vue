@@ -65,7 +65,6 @@ function handleTabChange() {
 const formVisible = ref(false)
 const formTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<any>({})
 const formRules = reactive<FormRules>({
   itemId: [{ required: true, message: 'BOM 物料不能为空', trigger: 'change' }],
@@ -74,11 +73,10 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 新增或编辑BOM 物料 */
-function handleForm(type: string, row?: MesProRouteProductBomRespVO) {
+function handleForm(row?: MesProRouteProductBomRespVO) {
   formVisible.value = true
-  formTitle.value = type === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料'
-  formType.value = type
-  if (type === 'create') {
+  formTitle.value = row ? '编辑 BOM 物料' : '添加 BOM 物料'
+  if (!row) {
     formData.value = {
       routeId: props.routeId,
       processId: parseId(activeProcessId.value),
@@ -105,7 +103,7 @@ async function submitForm() {
   if (!valid) return
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createRouteProductBom(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -147,7 +145,7 @@ onMounted(loadProcessList)
     </el-tabs>
     <!-- 操作栏 -->
     <el-row class="mb-10px">
-      <el-button type="primary" plain @click="handleForm('create')" :disabled="!activeProcessId">
+      <el-button type="primary" plain @click="handleForm()" :disabled="!activeProcessId">
         <Icon icon="ep:plus" class="mr-5px" /> 添加 BOM 物料
       </el-button>
     </el-row>
@@ -161,7 +159,7 @@ onMounted(loadProcessList)
       <el-table-column label="备注" align="center" prop="remark" min-width="120" />
       <el-table-column label="操作" align="center" width="130" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm('update', scope.row)">编辑</el-button>
+          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
