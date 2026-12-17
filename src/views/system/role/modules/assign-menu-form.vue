@@ -60,7 +60,7 @@ async function submitForm() {
   if (!valid) return
   formLoading.value = true
   try {
-    // 提交请求：全选节点和半选的父节点一并提交
+    // 提交请求
     const data: PermissionAssignRoleMenuReqVO = {
       roleId: formData.id!,
       menuIds: [

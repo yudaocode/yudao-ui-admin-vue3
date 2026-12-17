@@ -72,7 +72,6 @@ async function load() {
     values.value = initial
     loaded.value = true
   } catch {
-    // 错误已由请求统一提示
     if (isCurrent()) {
       loadFailed.value = true
     }

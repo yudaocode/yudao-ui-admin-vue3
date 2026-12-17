@@ -472,7 +472,7 @@ async function handleTransfer() {
     // 1.1 校验表单
     if (!transferFormRef.value) return
     await transferFormRef.value.validate()
-    // 1.2 提交转交（新审批人为必填项，已由表单校验保证）
+    // 1.2 提交转交
     const data = {
       id: runningTask.value.id,
       reason: transferForm.reason,
@@ -496,7 +496,7 @@ async function handleDelegate() {
     // 1.1 校验表单
     if (!delegateFormRef.value) return
     await delegateFormRef.value.validate()
-    // 1.2 处理委派（接收人为必填项，已由表单校验保证）
+    // 1.2 处理委派
     const data = {
       id: runningTask.value.id,
       reason: delegateForm.reason,
@@ -521,7 +521,7 @@ async function handleAddSign(type: string) {
     // 1.1 校验表单
     if (!addSignFormRef.value) return
     await addSignFormRef.value.validate()
-    // 1.2 提交加签（加签处理人为必填项，已由表单校验保证）
+    // 1.2 提交加签
     const data = {
       id: runningTask.value.id,
       type,
@@ -546,7 +546,7 @@ async function handleReturn() {
     // 1.1 校验表单
     if (!returnFormRef.value) return
     await returnFormRef.value.validate()
-    // 1.2 提交退回（退回节点为必填项，已由表单校验保证）
+    // 1.2 提交退回
     const data = {
       id: runningTask.value.id,
       reason: returnForm.returnReason,
@@ -606,7 +606,7 @@ async function handleDeleteSign() {
     // 1.1 校验表单
     if (!deleteSignFormRef.value) return
     await deleteSignFormRef.value.validate()
-    // 1.2 提交减签（减签人员为必填项，已由表单校验保证）
+    // 1.2 提交减签
     const data = {
       id: deleteSignForm.deleteSignTaskId!,
       reason: deleteSignForm.reason

@@ -65,7 +65,7 @@ async function submitForm() {
   try {
     const data = formData.value
     if (isUpdate.value) {
-      // 只提交基本信息：版式内容不回传
+      // 版式内容不回传
       const { id, code, name, remark, version } = data
       await updatePrint({ id, code, name, remark, version })
       message.success('修改成功')

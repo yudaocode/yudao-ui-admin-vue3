@@ -87,7 +87,7 @@ async function submitForm() {
     return message.warning('请填写工作总结、计划说明或工作明细')
   }
 
-  // 3. 保存草稿，提交由列表单独操作；日期边界和明细只作用于提交副本
+  // 3. 保存草稿，提交由列表单独操作
   formLoading.value = true
   try {
     const data = {

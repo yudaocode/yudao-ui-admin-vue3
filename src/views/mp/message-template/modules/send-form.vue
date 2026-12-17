@@ -79,7 +79,7 @@ async function submitForm() {
   if (!valid) return
   loading.value = true
   try {
-    // 沿用原有提交内容：表单字段全部提交（miniProgramAppId、miniProgramPagePath 后端不接收）
+    // 提交请求：miniProgramAppId、miniProgramPagePath 后端不接收
     const sendData: Omit<SendFormData, 'data'> & { data?: string | Record<string, string> } = {
       ...formData.value
     }

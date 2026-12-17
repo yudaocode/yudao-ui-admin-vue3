@@ -125,7 +125,7 @@ function openCommentForm(planId: number) {
 async function submitComment() {
   // 1. 校验点评内容
   await commentFormRef.value?.validate()
-  // 2. 提交请求，禁用按钮避免重复点评
+  // 2. 提交请求
   commentLoading.value = true
   try {
     await addPlanComment(commentFormData.value.id, commentFormData.value.comment.trim())

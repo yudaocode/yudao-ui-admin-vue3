@@ -255,7 +255,6 @@ function handleUploadSuccess() {
 }
 
 function handleUploadError() {
-  // 失败原因已由请求拦截器提示
   uploading.value = false
 }
 

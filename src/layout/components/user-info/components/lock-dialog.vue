@@ -48,7 +48,7 @@ const locking = ref(false) // 锁定处理中，避免连续回车重复执行
 const handleLock = async () => {
   if (!formRef.value || locking.value) return
   locking.value = true
-  // 校验表单，校验失败时安全退出
+  // 校验表单
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) {
     locking.value = false

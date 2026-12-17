@@ -111,7 +111,7 @@ async function open(type: string, id?: number) {
 const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
-  // 校验表单：失败时切到所在页签
+  // 校验表单
   if (!formRef.value) return
   const valid = await formRef.value
     .validate((_valid, fields) => {

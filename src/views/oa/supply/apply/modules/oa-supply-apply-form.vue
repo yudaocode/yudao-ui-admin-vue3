@@ -67,7 +67,6 @@ async function submitForm() {
   if (!formData.value.items?.length) {
     return message.warning('请添加领用明细')
   }
-  // 领用明细只提交用品编号和领用数量
   const items: NonNullable<OaSupplyApplySaveReqVO['items']> = []
   for (const item of formData.value.items) {
     if (item.itemId === undefined) {
@@ -92,7 +91,6 @@ async function submitForm() {
       remark: formData.value.remark,
       items
     }
-    // 保存成功后记录申请编号
     if (formData.value.id) {
       await updateSupplyApply(data)
     } else {

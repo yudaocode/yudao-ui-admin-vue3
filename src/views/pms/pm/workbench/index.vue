@@ -231,7 +231,7 @@ async function handleQuickUpdate(item: PmsWorkbenchWorkItemRespVO, field: QuickU
   try {
     // 查询完整工作项，避免快速修改覆盖未展示字段
     const workItem = await getWorkItem(item.id)
-    // 合并并提交当前字段
+    // 提交请求
     await updateWorkItem({ ...workItem, [field]: item[field] })
     message.success('工作项已更新')
   } finally {

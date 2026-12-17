@@ -45,7 +45,7 @@ async function submitForm() {
   // 校验表单
   if (!formRef.value) return
   await formRef.value.validate()
-  // 保存成功后关闭弹窗，并通知详情刷新；失败时保留输入内容
+  // 提交请求
   formLoading.value = true
   try {
     await feedbackTask(formData.value)
