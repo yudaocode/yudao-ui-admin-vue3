@@ -7,9 +7,7 @@ import { toRowArray } from '@/views/report/ajreport/dashboard/components/core/ch
  *
  * - 联动收到的参数只保存在组件运行时（同文本、图片组件），不写回 props：一次联动只取一次数，不因改写 props 再触发监听；
  * - 没有选数据集（dynamicData 为空串、空对象）时不取数，按没有数据显示；
- * - 只在数据配置（data）变化时重新取数，样式配置变化由组件自己刷新 options；
- * - 每次取数（含定时刷新的每一次）都是一个新的请求对象，只有最近一次的结果能渲染：
- *   换数据集、取消绑定、切到静态、联动改参数，或同一配置的慢刷新晚于新刷新返回时，旧结果都丢弃。
+ * - 只在数据配置（data）变化时重新取数，样式配置变化由组件自己刷新 options。
  */
 export const useFlowChartData = (
   props: { value?: Record<string, any>; ispreview: boolean },
@@ -42,24 +40,14 @@ export const useFlowChartData = (
     return { ...dynamicData, contextData }
   }
 
-  // 最近一次取数的请求对象；为 undefined 时没有要渲染的动态结果
-  let latestRequest: object | undefined
-
-  /** 取一次动态数据：返回时不是最近一次请求就丢弃 */
+  /** 取一次动态数据 */
   const fetchData = (params: NonNullable<ReturnType<typeof getDynamicData>>) => {
-    const request = {}
-    latestRequest = request
-    queryEchartsData(params).then((res) => {
-      if (latestRequest === request) {
-        render(toRowArray(res))
-      }
-    })
+    queryEchartsData(params).then((res) => render(toRowArray(res)))
   }
 
   /** 取数并渲染；也是联动目标收到消息时的处理 */
   function setOptionsData(e?, paramsConfig?) {
     stopRefresh() // 先停掉上一次的定时任务，避免重复刷新
-    latestRequest = undefined // 之前发出的取数一律作废
     if (e && paramsConfig) {
       paramsConfig.forEach((conf) => {
         if (conf.targetKey) {

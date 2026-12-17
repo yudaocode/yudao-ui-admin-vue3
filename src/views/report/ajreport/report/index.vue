@@ -45,12 +45,8 @@ const hostHeight = computed(
     }2 * var(--app-content-padding))`
 )
 
-/**
- * 按编码取报表类型
- *
- * @param isStale 编码已经变了、或页面已离开时返回 true：晚到的结果丢弃，不盖掉新编码的内容
- */
-async function load(code: string, isStale: () => boolean) {
+/** 按编码取报表类型 */
+async function load(code: string) {
   report.value = undefined
   errorMessage.value = ''
   if (!code) {
@@ -61,7 +57,6 @@ async function load(code: string, isStale: () => boolean) {
   loading.value = true
   try {
     const result = await getReportByCode(code, true)
-    if (isStale()) return
     if (!result) {
       errorMessage.value = '报表不存在或没有查看权限'
     } else if (!viewers[result.type]) {
@@ -70,22 +65,13 @@ async function load(code: string, isStale: () => boolean) {
       report.value = result
     }
   } catch (error: any) {
-    if (isStale()) return
     errorMessage.value = error?.message || '报表不存在或没有查看权限'
   } finally {
-    if (!isStale()) loading.value = false
+    loading.value = false
   }
 }
 
-watch(
-  reportCode,
-  (code, _oldCode, onCleanup) => {
-    let stale = false
-    onCleanup(() => (stale = true))
-    load(code, () => stale)
-  },
-  { immediate: true }
-)
+watch(reportCode, (code) => load(code), { immediate: true })
 </script>
 
 <template>

@@ -114,15 +114,9 @@ function getDynamicData() {
   return { ...dynamicData, contextData }
 }
 
-// 最近一次取数的请求对象：换数据集、取消绑定、切到静态、联动改参数或新的定时刷新后，之前的结果都丢弃
-let latestRequest: object | undefined
-
-/** 取一次动态地址：返回时不是最近一次请求就丢弃 */
+/** 取一次动态地址 */
 function fetchData(params: NonNullable<ReturnType<typeof getDynamicData>>) {
-  const request = {}
-  latestRequest = request
   queryEchartsData(params).then((res: any) => {
-    if (latestRequest !== request) return
     // 映射的是标量字段（同文本组件），取第一行；没有行时为空，显示默认图
     dynamicValue.value = res && res.length ? res[0].value : undefined
     dynamicFailed.value = false
@@ -132,7 +126,6 @@ function fetchData(params: NonNullable<ReturnType<typeof getDynamicData>>) {
 /** 取数；也是联动目标收到消息时的处理。静态数据不取数 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh()
-  latestRequest = undefined // 之前发出的取数一律作废
   if (e && paramsConfig) {
     paramsConfig.forEach((conf) => {
       if (conf.targetKey) {
