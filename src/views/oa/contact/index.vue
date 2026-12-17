@@ -133,8 +133,8 @@ function isContactOwner(contact: OaContactRespVO) {
 }
 
 /** 打开联系人表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除联系人 */
@@ -338,7 +338,7 @@ onMounted(() => {
               v-hasPermi="['oa:contact:create']"
               type="primary"
               plain
-              @click="openForm('create')"
+              @click="openForm()"
             >
               <Icon icon="ep:plus" /> 新增
             </el-button>
@@ -428,7 +428,7 @@ onMounted(() => {
                     v-hasPermi="['oa:contact:update']"
                     type="primary"
                     link
-                    @click="openForm('update', scope.row.id)"
+                    @click="openForm(scope.row.id)"
                   >
                     修改
                   </el-button>
