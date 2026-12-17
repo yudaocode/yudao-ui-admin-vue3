@@ -4,13 +4,16 @@ import { getRouteTitle } from '@/utils/route-title'
 import { createRouteLocation, resolveDynamicPath } from '@/utils/route-params'
 import { isHttpUrl } from '@/utils'
 
-const props = defineProps({
-  isModal: {
-    type: Boolean,
-    default: true
-  },
-  color: { type: String, default: '' }
-})
+const props = withDefaults(
+  defineProps<{
+    isModal?: boolean
+    color?: string
+  }>(),
+  {
+    isModal: true,
+    color: ''
+  }
+)
 
 const { t } = useI18n()
 const router = useRouter() // 路由对象
