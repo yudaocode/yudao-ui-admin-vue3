@@ -1,12 +1,9 @@
 <script lang="ts" setup>
-import dayjs from 'dayjs'
 import type { HrmHrHomeEmployeeSurveyVO } from '@/api/hrm/home'
+import type { HrmEmployeeSurveyTypeValue } from '@/utils/constants'
+import dayjs from 'dayjs'
 import { checkPermi } from '@/utils/permission'
-import {
-  HrmEmployeeStatusTab,
-  HrmEmployeeSurveyType,
-  type HrmEmployeeSurveyTypeValue
-} from '@/utils/constants'
+import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/utils/constants'
 
 defineOptions({ name: 'HrmHomeEmployeeSurvey' })
 

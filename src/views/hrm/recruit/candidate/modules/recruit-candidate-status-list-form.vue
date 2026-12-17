@@ -1,10 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
-import {
-  DICT_TYPE,
-  HrmRecruitCandidateStatus,
-  type HrmRecruitCandidateStatusValue
-} from '@/utils/constants'
+import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
+import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { updateRecruitCandidateStatus } from '@/api/hrm/recruit/candidate'
 import { useBatchOperation } from '@/views/hrm/utils'

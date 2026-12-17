@@ -1,13 +1,12 @@
 <!-- AI 工作流：条件分支节点配置。按顺序求值，第一个命中的分支生效，都不命中走「默认」 -->
 <script setup lang="ts">
+import type { WorkflowCondition, WorkflowConditionCase } from '@/views/ai1/workflow/utils'
 import {
   WORKFLOW_CONDITION_OPERATORS,
   createWorkflowCondition,
   isUnaryConditionOperator,
   nextConditionCaseId,
-  toConditionCaseHandle,
-  type WorkflowCondition,
-  type WorkflowConditionCase
+  toConditionCaseHandle
 } from '@/views/ai1/workflow/utils'
 import NodeReferenceTags from './node-reference-tags.vue'
 

@@ -1,12 +1,19 @@
 <!-- AI 工作流：Vue Flow 图编辑器。节点配置保存在 data.config，条件节点的出边用 sourceHandle 区分分支 -->
 <script setup lang="ts">
-import { MarkerType, VueFlow, useVueFlow, type Connection, type GraphNode } from '@vue-flow/core'
-import { Background } from '@vue-flow/background'
-import '@vue-flow/core/dist/style.css'
-import '@vue-flow/core/dist/theme-default.css'
+import type { Connection, GraphNode } from '@vue-flow/core'
 import type { AiAgentRespVO } from '@/api/ai1/agent'
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
 import type { AiModelRespVO } from '@/api/ai1/model'
+import type {
+  WorkflowGraph,
+  WorkflowGraphError,
+  WorkflowGraphNode,
+  WorkflowStartParameter
+} from '@/views/ai1/workflow/utils'
+import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
+import { Background } from '@vue-flow/background'
+import '@vue-flow/core/dist/style.css'
+import '@vue-flow/core/dist/theme-default.css'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { getSimpleKnowledgeList } from '@/api/ai1/knowledge'
 import { getSimpleAgentList } from '@/api/ai1/agent'
@@ -30,11 +37,7 @@ import {
   normalizeEdgeIds,
   sortParentNodesFirst,
   summarizeWorkflowExtraNode,
-  summarizeWorkflowNode,
-  type WorkflowGraph,
-  type WorkflowGraphError,
-  type WorkflowGraphNode,
-  type WorkflowStartParameter
+  summarizeWorkflowNode
 } from '@/views/ai1/workflow/utils'
 import { WorkflowNodeCard, LoopNodeCard } from '../../components'
 import LlmNodeForm from './node/llm-node-form.vue'

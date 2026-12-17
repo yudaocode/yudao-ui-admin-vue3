@@ -1,12 +1,13 @@
-import axios, { type AxiosRequestConfig } from 'axios'
-import { config } from '@/config/axios/config'
-import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
+import type { AxiosRequestConfig } from 'axios'
 import type {
   AjDashboardGetDataReqVO,
   AjDashboardDataPageRespVO,
   AjDashboardDataRespVO,
   AjDashboardDesignRespVO
 } from '../dashboard'
+import axios from 'axios'
+import { config } from '@/config/axios/config'
+import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** 分享信息 Response VO：只有渲染入口需要的字段 */
 export interface AjShareInfoRespVO {

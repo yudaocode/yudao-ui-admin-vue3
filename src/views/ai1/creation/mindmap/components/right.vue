@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { MindMapStatus } from '@/views/ai1/utils'
 import { Markmap } from 'markmap-view'
 import { Transformer } from 'markmap-lib'
 import { Toolbar } from 'markmap-toolbar'
@@ -6,7 +7,6 @@ import markdownit from 'markdown-it'
 
 import { TokenUsage } from '@/views/ai1/components'
 import {
-  type MindMapStatus,
   buildMindMapFileName,
   getMindMapExportScale,
   processMindMapContent

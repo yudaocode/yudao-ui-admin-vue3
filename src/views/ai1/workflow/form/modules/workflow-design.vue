@@ -1,15 +1,12 @@
 <!-- AI 工作流：设计步骤。画布编辑、运行前完整校验、按当前画布调试与运行记录 -->
 <script setup lang="ts">
 import type { AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
+import type { WorkflowGraph, WorkflowGraphError } from '@/views/ai1/workflow/utils'
 import { validateWorkflow } from '@/api/ai1/workflow'
 import { checkPermi } from '@/utils/permission'
 import WorkflowGraphEditor from './workflow-graph-editor.vue'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from '../../components'
-import {
-  validateWorkflowGraph,
-  type WorkflowGraph,
-  type WorkflowGraphError
-} from '@/views/ai1/workflow/utils'
+import { validateWorkflowGraph } from '@/views/ai1/workflow/utils'
 
 defineOptions({ name: 'AiWorkflowDesign' })
 

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
+import type { HrmEmployeeRespVO, HrmEmployeeStatusCountRespVO } from '@/api/hrm/employee'
 import { parseId, isPositiveId } from '@/utils'
 
-import { ElMessageBox, type FormInstance, type TabsPaneContext } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import {
   DICT_TYPE,
   HrmEmployeeEntryStatus,
@@ -14,7 +16,6 @@ import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import type { HrmEmployeeRespVO, HrmEmployeeStatusCountRespVO } from '@/api/hrm/employee'
 import {
   cancelEmployeeQuit,
   deleteEmployee,

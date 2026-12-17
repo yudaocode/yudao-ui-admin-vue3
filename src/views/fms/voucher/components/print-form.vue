@@ -2,14 +2,11 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { FmsVoucherRespVO } from '@/api/fms/voucher'
+import type { VoucherPrintSetting } from './print'
 
 import { useCache } from '@/hooks/web/useCache'
 
-import {
-  buildVoucherPrintHtml,
-  DEFAULT_VOUCHER_PRINT_SETTING,
-  type VoucherPrintSetting
-} from './print'
+import { buildVoucherPrintHtml, DEFAULT_VOUCHER_PRINT_SETTING } from './print'
 
 defineOptions({ name: 'FmsVoucherPrintForm' })
 

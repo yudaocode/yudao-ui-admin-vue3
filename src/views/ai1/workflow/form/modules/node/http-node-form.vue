@@ -1,10 +1,7 @@
 <!-- AI 工作流：HTTP 请求节点配置 -->
 <script setup lang="ts">
-import {
-  WORKFLOW_HTTP_BODY_TYPES,
-  WORKFLOW_HTTP_METHODS,
-  type WorkflowNameValue
-} from '@/views/ai1/workflow/utils'
+import type { WorkflowNameValue } from '@/views/ai1/workflow/utils'
+import { WORKFLOW_HTTP_BODY_TYPES, WORKFLOW_HTTP_METHODS } from '@/views/ai1/workflow/utils'
 import NameValueList from './name-value-list.vue'
 import NodeReferenceTags from './node-reference-tags.vue'
 
