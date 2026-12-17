@@ -51,8 +51,8 @@ function resetQuery() {
 }
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除按钮操作 */
@@ -146,7 +146,7 @@ onMounted(getList)
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button type="primary" plain v-hasPermi="['oa:plan:create']" @click="openForm('create')">
+        <el-button type="primary" plain v-hasPermi="['oa:plan:create']" @click="openForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -204,7 +204,7 @@ onMounted(getList)
             type="primary"
             link
             v-hasPermi="['oa:plan:update']"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             修改
           </el-button>

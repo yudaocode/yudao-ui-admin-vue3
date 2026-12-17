@@ -13,7 +13,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
 const dialogTitle = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('create') // 表单类型：create - 新增；update - 修改
 const formData = ref<OaPlanRespVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '计划类型不能为空', trigger: 'change' }],
@@ -46,18 +45,21 @@ const formRef = ref<FormInstance>() // 表单 Ref
 const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
 
   // 修改时，加载工作计划详情
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getPlan(id)
       formData.value.fileUrls ??= []
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -77,7 +79,7 @@ async function submitForm() {
   // 3. 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createPlan(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -226,7 +228,7 @@ defineExpose({ open })
           :rows="3"
         />
       </el-form-item>
-      <el-form-item v-if="formType === 'update'" label="计划点评">
+      <el-form-item v-if="!!formData.id" label="计划点评">
         <el-input
           :model-value="formData.comment || '暂无点评'"
           type="textarea"
