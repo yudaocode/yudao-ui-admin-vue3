@@ -24,10 +24,7 @@ import OaContactForm from './modules/oa-contact-form.vue'
 
 defineOptions({ name: 'OaContact' })
 
-const alphabetOptions = [
-  { label: '全部', value: '' },
-  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((value) => ({ label: value, value }))
-] // 姓名拼音首字母选项
+const alphabetOptions = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((value) => ({ label: value, value })) // 姓名拼音首字母选项
 
 const message = useMessage()
 const currentUserId = useUserStore().getUser.id
@@ -46,7 +43,7 @@ const queryParams = reactive({
   keyword: undefined as string | undefined,
   categoryId: undefined as number | undefined,
   handleStatus: undefined as boolean | undefined,
-  alphabet: ''
+  alphabet: undefined as string | undefined
 })
 const queryFormRef = ref<FormInstance>()
 
@@ -123,7 +120,7 @@ function handleTypeSelect(index: string) {
 /** 重置按钮操作 */
 function resetQuery() {
   queryFormRef.value?.resetFields()
-  queryParams.alphabet = ''
+  queryParams.alphabet = undefined
   handleQuery()
 }
 
