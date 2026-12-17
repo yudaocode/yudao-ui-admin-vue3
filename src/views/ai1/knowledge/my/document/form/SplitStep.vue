@@ -261,9 +261,8 @@ import {
 } from '@/api/ai1/knowledge/document'
 import { KnowledgeVO } from '@/api/ai1/knowledge'
 import { ModelApi, ModelVO } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
-import { getDictLabel, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import {
+  AiModelTypeEnum,
   getDefaultParseConfig,
   KnowledgeChunkStrategyEnum,
   KnowledgeDelimiterPresets,
@@ -271,7 +270,8 @@ import {
   KnowledgeImportResultOptions,
   KnowledgeParseEngineEnum,
   KnowledgeRegexPresets
-} from '../../../constants'
+} from '@/views/ai1/utils/constants'
+import { getDictLabel, getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 
 const props = defineProps({
   modelValue: {

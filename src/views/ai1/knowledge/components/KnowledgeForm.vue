@@ -261,8 +261,8 @@ import { getIntDictOptions, getStrDictOptions, DICT_TYPE } from '@/utils/dict'
 import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
 import { CommonStatusEnum } from '@/utils/constants'
 import ModelSelect from '@/views/ai1/model/components/ModelSelect.vue'
-import { AiModelTypeEnum } from '../../utils/constants'
 import {
+  AiModelTypeEnum,
   getDefaultDedupConfig,
   getDefaultParseConfig,
   getDefaultSearchConfig,
@@ -270,7 +270,7 @@ import {
   KnowledgeFusionStrategyEnum,
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum
-} from '../constants'
+} from '@/views/ai1/utils/constants'
 
 /** AI 知识库表单：居中弹窗，基本信息／检索／解析三个页签；detail 时只读，读取权限同知识库详情接口 */
 defineOptions({ name: 'KnowledgeForm' })

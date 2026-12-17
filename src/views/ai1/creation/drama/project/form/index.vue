@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { ElMessageBox } from 'element-plus'
 import { parseId } from '@/utils/id'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DramaProjectApi, DramaProjectDetailVO } from '@/api/ai1/creation/drama/project'

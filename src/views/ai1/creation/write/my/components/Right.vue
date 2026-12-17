@@ -55,7 +55,7 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
 import { AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
-import TokenUsage from '@/views/ai1/components/TokenUsage.vue'
+import { TokenUsage } from '@/views/ai1/components/token-usage'
 
 const message = useMessage() // 消息弹窗
 const { copied, copy } = useClipboard({ legacy: true }) // 粘贴板

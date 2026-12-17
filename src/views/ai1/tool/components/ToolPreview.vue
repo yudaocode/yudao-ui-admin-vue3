@@ -45,13 +45,13 @@
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
 import { jsonParseObject } from '@/utils'
-import { Tool } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 
 /** AI 工具只读预览：市场与控制台共用，数据由调用方按各自权限的接口获取 */
 defineOptions({ name: 'AiToolPreview' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const tool = ref<Tool>() // 预览的工具
+const tool = ref<AiToolRespVO>() // 预览的工具
 
 /** 格式化 JSON Schema */
 const formatSchema = (schema?: string) => {
@@ -60,7 +60,7 @@ const formatSchema = (schema?: string) => {
 }
 
 /** 打开弹窗 */
-const open = (data: Tool) => {
+const open = (data: AiToolRespVO) => {
   tool.value = data
   dialogVisible.value = true
 }

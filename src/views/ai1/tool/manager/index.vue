@@ -175,7 +175,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { ToolApi, Tool } from '@/api/ai1/tool'
+import { getTool, getToolPage, updateToolPublicStatus } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 import { AiScriptTypeEnum } from '@/views/ai1/utils/constants'
 import ToolPreview from '../components/ToolPreview.vue'
 
@@ -185,7 +186,7 @@ defineOptions({ name: 'AiToolManager' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Tool[]>([]) // 列表的数据
+const list = ref<AiToolRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -201,7 +202,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ToolApi.getToolPage(queryParams)
+    const data = await getToolPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -223,18 +224,18 @@ const resetQuery = () => {
 
 /** 预览：只读查看，含脚本代码，便于公开前审核 */
 const previewRef = ref()
-const openPreview = async (row: Tool) => {
-  previewRef.value.open(await ToolApi.getTool(row.id!))
+const openPreview = async (row: AiToolRespVO) => {
+  previewRef.value.open(await getTool(row.id!))
 }
 
 /** 公开 / 不公开 */
-const handlePublicStatus = async (row: Tool) => {
+const handlePublicStatus = async (row: AiToolRespVO) => {
   const publicStatus = !row.publicStatus
   try {
     await message.confirm(
       `确认要将工具【${row.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？`
     )
-    await ToolApi.updateToolPublicStatus(row.id!, publicStatus)
+    await updateToolPublicStatus(row.id!, publicStatus)
     message.success('操作成功')
     await getList()
   } catch {}

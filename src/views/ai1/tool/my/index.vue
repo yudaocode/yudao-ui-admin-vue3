@@ -162,7 +162,8 @@
 <script setup lang="ts">
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
-import { ToolApi, Tool } from '@/api/ai1/tool'
+import { deleteToolMy, getToolMyPage } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 import { AiScriptTypeEnum } from '@/views/ai1/utils/constants'
 import ToolForm from '../ToolForm.vue'
 
@@ -175,7 +176,7 @@ const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Tool[]>([]) // 列表的数据
+const list = ref<AiToolRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -190,7 +191,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ToolApi.getToolMyPage(queryParams)
+    const data = await getToolMyPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -217,10 +218,10 @@ const openForm = (type: string, id?: number) => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row: Tool) => {
+const handleDelete = async (row: AiToolRespVO) => {
   try {
     await message.delConfirm(`是否确认删除工具【${row.name}】？`)
-    await ToolApi.deleteToolMy(row.id!)
+    await deleteToolMy(row.id!)
     message.success(t('common.delSuccess'))
     await getList()
   } catch {}

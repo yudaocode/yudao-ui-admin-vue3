@@ -1,6 +1,5 @@
 <!-- AI Agent 编排台：新增、修改【我的】Agent。左栏是基础信息、模型与对话设定，右栏是能力配置与能力预览；运行控制等在「高级设置」里。
      智能体类型为「远端 A2A」时，右栏换成 A2A 连接配置，本地的模型、系统指令、能力配置与高级设置不生效 -->
-<!-- TODO @AI：是不是还是叫 form 更合理噢？ -->
 <template>
   <ContentWrap v-loading="formLoading">
     <!-- 顶栏 -->
@@ -17,7 +16,11 @@
       <el-tag size="small" round>v{{ formData.version || '1.0.0' }}</el-tag>
       <div class="flex-1"></div>
       <span class="flex-shrink-0 text-14px text-[var(--el-text-color-regular)]">智能体类型</span>
-      <dict-tag :type="DICT_TYPE.AI_AGENT_MODE" :value="formData.agentMode" class="flex-shrink-0" />
+      <dict-tag
+        :type="DICT_TYPE.AI_AGENT_MODE"
+        :value="formData.agentMode!"
+        class="flex-shrink-0"
+      />
       <el-button :disabled="a2a" @click="openAdvanced">
         <Icon icon="ep:setting" class="mr-5px" /> 高级设置
       </el-button>

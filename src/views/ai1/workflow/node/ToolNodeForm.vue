@@ -69,7 +69,8 @@
 </template>
 
 <script setup lang="ts">
-import { ToolApi, type Tool } from '@/api/ai1/tool'
+import { getToolSimpleList } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 import { AiWorkflowNodeTypeEnum } from '@/views/ai1/utils/constants'
 import {
   WORKFLOW_TOOL_TIMEOUTS,
@@ -90,7 +91,7 @@ defineProps<{
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.TOOL]
-const tools = ref<Tool[]>([])
+const tools = ref<AiToolRespVO[]>([])
 const loading = ref(false)
 const focusedIndex = ref<number>() // 最近聚焦的入参下标，用于插入变量
 
@@ -119,7 +120,7 @@ const handleInsert = (reference: string) => {
 onMounted(async () => {
   loading.value = true
   try {
-    tools.value = await ToolApi.getToolSimpleList()
+    tools.value = await getToolSimpleList()
   } finally {
     loading.value = false
   }

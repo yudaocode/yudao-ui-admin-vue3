@@ -106,7 +106,7 @@
         <div class="mb-8px w-full text-12px text-[var(--el-text-color-secondary)]">
           {{
             formData.type === AiScriptTypeEnum.GROOVY
-              ? 'Groovy 脚本与后端同进程执行、没有隔离：需要平台开启 yudao.ai1.custom-tool.java-enabled'
+              ? 'Groovy 脚本与后端同进程执行、没有隔离：需要平台开启 yudao.ai1.custom-tool.groovy-enabled'
               : 'JavaScript 只做数据转换：定义 function main(input)，返回值作为工具结果'
           }}
         </div>
@@ -190,7 +190,14 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { jsonParseObject } from '@/utils'
 import { pick } from 'lodash-es'
-import { ToolApi, Tool, ToolTestResult } from '@/api/ai1/tool'
+import {
+  createToolMy,
+  getToolBeanNameList,
+  getToolMy,
+  testToolMy,
+  updateToolMy
+} from '@/api/ai1/tool'
+import type { AiToolSaveReqVO, AiToolTestRespVO } from '@/api/ai1/tool'
 import { AiScriptTypeEnum } from '@/views/ai1/utils/constants'
 
 /** AI 工具表单：位于“工具配置”，保存为私有；公开、下架由管理员在控制台操作 */
@@ -203,7 +210,7 @@ const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const formData = ref<Partial<Tool>>({
+const formData = ref<Partial<AiToolSaveReqVO>>({
   id: undefined,
   code: undefined,
   name: undefined,
@@ -263,7 +270,7 @@ const scriptPlaceholder = computed(() =>
 
 const testing = ref(false) // 试运行中
 const testArguments = ref('') // 试运行的入参
-const testResult = ref<ToolTestResult>() // 本次打开后最近一次试运行结果
+const testResult = ref<AiToolTestRespVO>() // 本次打开后最近一次试运行结果
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
@@ -272,12 +279,12 @@ const open = async (type: string, id?: number) => {
   formType.value = type
   resetForm()
   // 加载内置工具 Bean 名称
-  ToolApi.getToolBeanNameList().then((data) => (beanNames.value = data))
+  getToolBeanNameList().then((data) => (beanNames.value = data))
   // 修改时，设置数据
   if (id) {
     formLoading.value = true
     try {
-      const data = await ToolApi.getToolMy(id)
+      const data = await getToolMy(id)
       formData.value = pick(data, Object.keys(formData.value))
     } finally {
       formLoading.value = false
@@ -295,7 +302,7 @@ const handleTest = async () => {
   testResult.value = undefined
   testing.value = true
   try {
-    testResult.value = await ToolApi.testToolMy(formData.value.id!, testArguments.value)
+    testResult.value = await testToolMy(formData.value.id!, testArguments.value)
   } finally {
     testing.value = false
   }
@@ -308,7 +315,7 @@ const submitForm = async () => {
   // 提交请求
   formLoading.value = true
   try {
-    const data = { ...formData.value } as Tool
+    const data = { ...formData.value } as AiToolSaveReqVO
     // 只提交当前脚本类型的实现字段
     if (data.type === AiScriptTypeEnum.BEAN) {
       data.scriptCode = undefined
@@ -316,10 +323,10 @@ const submitForm = async () => {
       data.beanName = undefined
     }
     if (formType.value === 'create') {
-      await ToolApi.createToolMy(data)
+      await createToolMy(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ToolApi.updateToolMy(data)
+      await updateToolMy(data)
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false

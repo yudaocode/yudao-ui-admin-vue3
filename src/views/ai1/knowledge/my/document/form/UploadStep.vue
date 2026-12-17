@@ -94,7 +94,7 @@ import { useUpload } from '@/components/UploadFile/src/useUpload'
 import { generateAcceptedFileTypes } from '@/utils'
 import { Icon } from '@/components/Icon'
 import { isUrl } from '@/utils/is'
-import { KnowledgeDocumentSourceEnum } from '../../../constants'
+import { KnowledgeDocumentSourceEnum } from '@/views/ai1/utils/constants'
 
 const props = defineProps({
   modelValue: {

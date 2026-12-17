@@ -66,7 +66,7 @@
 
 <script setup lang="ts">
 import { SkillApi, SkillVO } from '@/api/ai1/skill'
-import MarketCard from '@/views/ai1/components/MarketCard.vue'
+import { MarketCard } from '@/views/ai1/components/market-card'
 
 /** AI 技能市场 */
 defineOptions({ name: 'AiSkillMarket' })

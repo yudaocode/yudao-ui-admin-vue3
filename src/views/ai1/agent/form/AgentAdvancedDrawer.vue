@@ -169,7 +169,8 @@
 </template>
 <script setup lang="ts">
 import { Agent, AgentCompactionConfig } from '@/api/ai1/agent'
-import { ToolApi, Tool } from '@/api/ai1/tool'
+import { getToolSimpleList } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 import HookSelect from '@/views/ai1/hook/components/HookSelect.vue'
 import SensitiveWordConfigSelect from '@/views/ai1/safety/components/SensitiveWordConfigSelect.vue'
 import { AiToolChoiceStrategyEnum } from '@/views/ai1/utils/constants'
@@ -228,7 +229,7 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 
-const toolList = ref<Pick<Tool, 'id' | 'name' | 'code'>[]>([]) // 当前用户可用的工具
+const toolList = ref<Pick<AiToolRespVO, 'id' | 'name' | 'code'>[]>([]) // 当前用户可用的工具
 const selectedToolIds = ref<number[]>([]) // 编排台已选用的工具编号；没有开启工具时为空
 /** 可指定的工具：只能从已选用的工具里选 */
 const toolOptions = computed(() =>
@@ -255,7 +256,7 @@ const open = async (agent: Partial<Agent>) => {
   formRef.value?.clearValidate()
   // 工具列表只加载一次
   if (toolList.value.length === 0) {
-    toolList.value = await ToolApi.getToolSimpleList()
+    toolList.value = await getToolSimpleList()
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开抽屉

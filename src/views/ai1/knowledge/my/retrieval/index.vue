@@ -381,9 +381,12 @@ import {
 } from '@/api/ai1/knowledge/chunk'
 import { KnowledgeApi, KnowledgeSearchConfig, KnowledgeVO } from '@/api/ai1/knowledge'
 import { ModelApi, ModelVO } from '@/api/ai1/model'
-import { AiModelTypeEnum } from '@/views/ai1/utils/constants'
+import {
+  AiModelTypeEnum,
+  getDefaultSearchConfig,
+  KnowledgeRetrievalModeEnum
+} from '@/views/ai1/utils/constants'
 import { getIntDictOptions, getDictLabel, DICT_TYPE } from '@/utils/dict'
-import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../../constants'
 
 /** 知识库召回测试：知识库列表行操作进入的独立页面 */
 defineOptions({ name: 'KnowledgeRetrieval' })

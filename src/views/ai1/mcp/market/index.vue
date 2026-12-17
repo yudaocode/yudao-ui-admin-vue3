@@ -77,7 +77,7 @@
 import { McpApi, Mcp } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/views/ai1/utils/constants'
 import McpToolTable from '../components/McpToolTable.vue'
-import MarketCard from '@/views/ai1/components/MarketCard.vue'
+import { MarketCard } from '@/views/ai1/components/market-card'
 
 /** AI MCP 市场 */
 defineOptions({ name: 'AiMcpMarket' })

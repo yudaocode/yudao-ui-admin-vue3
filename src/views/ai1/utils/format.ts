@@ -85,9 +85,8 @@ export const formatHomeDelta = (current: number, previous: number, percent: bool
   return `${sign}${diff.toLocaleString()}`
 }
 
-/** 格式化首页的 Agent 名称：当前不可用的 Agent 不展示原名称 */
-// TODO @AI：应该有可替代的；agent#编号？如果看不到？
-export const formatHomeAgentName = (name?: string) => name || '已不可用的 Agent'
+/** 格式化首页的 Agent 名称：当前不可用的 Agent 不展示原名称，改用编号区分 */
+export const formatHomeAgentName = (id: number, name?: string) => name || `Agent #${id}`
 
 /** 格式化 Agent 头像占位文字：没有头像时取名称首字 */
 export const formatAgentAvatarText = (name?: string) => (name || 'A').trim().charAt(0).toUpperCase()
@@ -310,4 +309,21 @@ export const formatAutomationLogSummary = (log: AiAutomationLogRespVO) => {
     return [log.errorMessage, log.outputSummary].filter(Boolean).join('\n\n')
   }
   return log.outputSummary ?? ''
+}
+
+// ========== 【知识库】相关 ==========
+
+/** 格式化文件大小 */
+export const formatFileSize = (size?: number) => {
+  if (size === undefined || size === null) return '-'
+  if (size < 1024) return `${size} B`
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
+  return `${(size / 1024 / 1024).toFixed(1)} MB`
+}
+
+/** 格式化耗时 */
+export const formatDuration = (ms?: number) => {
+  if (ms === undefined || ms === null) return '-'
+  if (ms < 1000) return `${ms} ms`
+  return `${(ms / 1000).toFixed(1)} s`
 }

@@ -126,7 +126,7 @@
   <SkillForm ref="formRef" @success="getList" />
 
   <!-- 导入弹窗：上传 ZIP、从 Git 拉取 -->
-  <SkillImportDialog ref="importRef" @success="getList" />
+  <SkillImportForm ref="importRef" @success="getList" />
 </template>
 
 <script setup lang="ts">
@@ -134,7 +134,7 @@ import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import { SkillApi, SkillVO } from '@/api/ai1/skill'
 import SkillForm from '../SkillForm.vue'
-import SkillImportDialog from '../SkillImportDialog.vue'
+import SkillImportForm from '../SkillImportForm.vue'
 
 /** Skills 配置：我的 AI 技能的新增、导入（ZIP、Git）、维护；公开技能在独立的「Skills 市场」浏览 */
 defineOptions({ name: 'AiSkillConfig' })

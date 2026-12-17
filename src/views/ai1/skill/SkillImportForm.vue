@@ -1,5 +1,4 @@
 <!-- AI 技能导入：上传 ZIP（先解析确认再导入）、从 Git 拉取（一次性，不做持续同步） -->
-<!-- TODO @AI：我们一般叫 importForm！ -->
 <template>
   <Dialog title="导入 Skill" v-model="dialogVisible" width="640px">
     <el-tabs v-model="activeTab">
@@ -141,7 +140,7 @@ import { formatFileSize } from '@/utils/file'
 import { SkillApi, SkillImportZipPreviewRespVO } from '@/api/ai1/skill'
 
 /** AI 技能导入弹窗：上传 ZIP、从 Git 拉取 */
-defineOptions({ name: 'AiSkillImportDialog' })
+defineOptions({ name: 'AiSkillImportForm' })
 
 const ZIP_SIZE_MAX_MB = 4 // 压缩包的最大体积，与后端 AiSkillUtils.ZIP_SIZE_MAX 一致
 const FILE_TYPES = 'md、txt、json、yaml、yml、csv' // 允许导入的文件类型，与后端 AiSkillUtils.FILE_TYPES 一致
@@ -158,7 +157,6 @@ const zipFile = ref<File>() // 已选的压缩包
 const parsing = ref(false) // 解析中
 const preview = ref<SkillImportZipPreviewRespVO>() // 解析结果；解析失败时为空
 const zipOverwrite = ref(true) // 已有同名技能时是否覆盖
-let parseSeq = 0 // 解析的序号：连续选择文件时，只采用最后一次的结果 TODO @AI：不要类似 seq这种，都去掉；ai 其它模块有类似的，也去掉！
 
 /** 选择了压缩包：先解析，确认后再导入 */
 const handleFileChange = async (uploadFile: UploadFile) => {
@@ -174,22 +172,16 @@ const handleFileChange = async (uploadFile: UploadFile) => {
     message.warning(`压缩包不能超过 ${ZIP_SIZE_MAX_MB} MB`)
     return
   }
-  const seq = ++parseSeq
   zipFile.value = file
   preview.value = undefined
   zipOverwrite.value = true
   parsing.value = true
   try {
-    const data = await SkillApi.previewSkillZipImportMy(file)
-    if (seq === parseSeq) {
-      preview.value = data
-    }
+    preview.value = await SkillApi.previewSkillZipImportMy(file)
   } catch {
     // 失败原因已由请求层提示，这里只保留「解析失败」的状态
   } finally {
-    if (seq === parseSeq) {
-      parsing.value = false
-    }
+    parsing.value = false
   }
 }
 
@@ -216,11 +208,12 @@ const gitRules = reactive({
 const open = () => {
   dialogVisible.value = true
   activeTab.value = 'zip'
-  parseSeq++
-  zipFile.value = undefined
-  preview.value = undefined
-  parsing.value = false
-  zipOverwrite.value = true
+  // 上次的压缩包仍在解析时保留它的状态（解析中不能另选文件），避免旧结果配上新文件
+  if (!parsing.value) {
+    zipFile.value = undefined
+    preview.value = undefined
+    zipOverwrite.value = true
+  }
   gitForm.value = { url: '', branch: '', directory: '', token: '', overwrite: true }
   gitFormRef.value?.clearValidate()
 }

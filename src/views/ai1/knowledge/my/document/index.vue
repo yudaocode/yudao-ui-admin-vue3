@@ -190,13 +190,12 @@ import KnowledgeDocumentPreview from './KnowledgeDocumentPreview.vue'
 import KnowledgeDocumentImages from './KnowledgeDocumentImages.vue'
 import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
 import {
-  formatDuration,
-  formatFileSize,
   isKnowledgeDocumentProcessing,
   isKnowledgeDocumentUnfinished,
   KnowledgeChunkStrategyEnum,
   KnowledgeDocumentProcessStatusEnum
-} from '../../constants'
+} from '@/views/ai1/utils/constants'
+import { formatDuration, formatFileSize } from '@/views/ai1/utils/format'
 
 /** AI 知识库文档 列表 */
 defineOptions({ name: 'KnowledgeDocument' })

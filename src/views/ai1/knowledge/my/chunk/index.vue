@@ -110,7 +110,7 @@ import { KnowledgeChunkApi, KnowledgeChunkVO } from '@/api/ai1/knowledge/chunk'
 import { KnowledgeDocumentApi } from '@/api/ai1/knowledge/document'
 import KnowledgeChunkForm from './KnowledgeChunkForm.vue'
 import { CommonStatusEnum } from '@/utils/constants'
-import { KnowledgeChunkSourceEnum } from '../../constants'
+import { KnowledgeChunkSourceEnum } from '@/views/ai1/utils/constants'
 
 /** AI 知识库分段：从文档行进入，可按 chunkId 精确定位 */
 defineOptions({ name: 'AiKnowledgeChunk' })

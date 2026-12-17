@@ -61,7 +61,7 @@
         <div class="mb-8px w-full text-12px text-[var(--el-text-color-secondary)]">
           一个实现 AiAgentHook 接口的 Groovy 类，按需重写
           beforeModel、afterModel、beforeTool、afterTool。脚本与后端同进程执行、没有隔离，保存时预编译；需要平台开启
-          yudao.ai1.custom-tool.java-enabled。
+          yudao.ai1.custom-tool.groovy-enabled。
           <el-button link type="primary" @click="fillExample">填入示例</el-button>
         </div>
         <el-input

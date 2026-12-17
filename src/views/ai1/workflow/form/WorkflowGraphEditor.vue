@@ -394,7 +394,7 @@ import { ModelApi } from '@/api/ai1/model'
 import { KnowledgeApi } from '@/api/ai1/knowledge'
 import { AgentApi } from '@/api/ai1/agent'
 import { McpApi } from '@/api/ai1/mcp'
-import { ToolApi } from '@/api/ai1/tool'
+import { getToolSimpleList } from '@/api/ai1/tool'
 import { ChannelApi } from '@/api/ai1/channel'
 import {
   AiModelTypeEnum,
@@ -603,7 +603,7 @@ onMounted(async () => {
     KnowledgeApi.getKnowledgeSimpleList().catch(() => []),
     AgentApi.getAgentSimpleList().catch(() => []),
     McpApi.getMcpSimpleList().catch(() => []),
-    ToolApi.getToolSimpleList().catch(() => []),
+    getToolSimpleList().catch(() => []),
     ChannelApi.getChannelSimpleList().catch(() => [])
   ])
   mcpNames.value = new Map<number, string>((mcps as any[]).map((item) => [item.id, item.name]))

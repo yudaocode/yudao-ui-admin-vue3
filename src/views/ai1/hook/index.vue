@@ -61,7 +61,7 @@
       type="info"
       :closable="false"
       show-icon
-      title="Hook 在 Agent 每条回复的模型执行前后、每次工具执行前后被调用。内置 Hook 是 Spring Bean，只能开启、停用；自定义 Hook 是与后端同进程执行的 Groovy 脚本，需要平台开启 java-enabled。"
+      title="Hook 在 Agent 每条回复的模型执行前后、每次工具执行前后被调用。内置 Hook 是 Spring Bean，只能开启、停用；自定义 Hook 是与后端同进程执行的 Groovy 脚本，需要平台开启 groovy-enabled。"
     />
     <el-table
       row-key="id"

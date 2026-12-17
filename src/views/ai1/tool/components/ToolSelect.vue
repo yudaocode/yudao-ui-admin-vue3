@@ -14,7 +14,8 @@
   </el-select>
 </template>
 <script lang="ts" setup>
-import { ToolApi, Tool } from '@/api/ai1/tool'
+import { getToolSimpleList } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 
 /** AI 工具选择器：当前用户可用的（本人的，或已公开且启用的） */
 defineOptions({ name: 'AiToolSelect', inheritAttrs: false })
@@ -32,7 +33,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
 }>()
 
-const list = ref<Pick<Tool, 'id' | 'name' | 'code'>[]>([]) // 工具列表
+const list = ref<Pick<AiToolRespVO, 'id' | 'name' | 'code'>[]>([]) // 工具列表
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -40,6 +41,6 @@ const selectValue = computed({
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await ToolApi.getToolSimpleList()
+  list.value = await getToolSimpleList()
 })
 </script>

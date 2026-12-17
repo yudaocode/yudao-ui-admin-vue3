@@ -1162,7 +1162,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'agent/design',
-        component: () => import('@/views/ai1/agent/design/index.vue'),
+        component: () => import('@/views/ai1/agent/form/index.vue'),
         name: 'AiAgentDesignCreate',
         meta: {
           noCache: true,
@@ -1174,7 +1174,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
       },
       {
         path: 'agent/design/:id',
-        component: () => import('@/views/ai1/agent/design/index.vue'),
+        component: () => import('@/views/ai1/agent/form/index.vue'),
         name: 'AiAgentDesign',
         meta: {
           noCache: true,

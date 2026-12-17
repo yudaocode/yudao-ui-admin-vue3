@@ -62,7 +62,7 @@ import {
   KnowledgeDocumentProcessStatusEnum,
   KnowledgeImportResultEnum,
   KnowledgeImportResultOptions
-} from '../../../constants'
+} from '@/views/ai1/utils/constants'
 
 const props = defineProps({
   modelValue: {

@@ -84,7 +84,7 @@
 <script setup lang="ts">
 import { AgentApi, Agent } from '@/api/ai1/agent'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import MarketCard from '@/views/ai1/components/MarketCard.vue'
+import { MarketCard } from '@/views/ai1/components/market-card'
 
 /** Agent 市场 */
 defineOptions({ name: 'AiAgentMarket' })

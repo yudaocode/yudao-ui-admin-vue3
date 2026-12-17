@@ -67,7 +67,7 @@ import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import { Agent, AgentApi } from '@/api/ai1/agent'
 import { ModelApi } from '@/api/ai1/model'
-import { ToolApi } from '@/api/ai1/tool'
+import { getToolSimpleList } from '@/api/ai1/tool'
 import * as WorkflowApi from '@/api/ai1/workflow'
 import { McpApi } from '@/api/ai1/mcp'
 import { KnowledgeApi } from '@/api/ai1/knowledge'
@@ -223,7 +223,7 @@ const loadNames = async () => {
   try {
     const loaders: Record<string, () => Promise<{ id?: number; name?: string }[]>> = {
       model: () => ModelApi.getModelSimpleList(AiModelTypeEnum.CHAT),
-      tool: () => ToolApi.getToolSimpleList(),
+      tool: () => getToolSimpleList(),
       workflow: () => WorkflowApi.getWorkflowSimpleList(),
       mcp: () => McpApi.getMcpSimpleList(),
       knowledge: () => KnowledgeApi.getKnowledgeSimpleList(),

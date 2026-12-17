@@ -69,15 +69,16 @@
 
 <script setup lang="ts">
 import { DICT_TYPE } from '@/utils/dict'
-import { ToolApi, Tool } from '@/api/ai1/tool'
+import { getToolMarketPage } from '@/api/ai1/tool'
+import type { AiToolRespVO } from '@/api/ai1/tool'
 import ToolPreview from '../components/ToolPreview.vue'
-import MarketCard from '@/views/ai1/components/MarketCard.vue'
+import { MarketCard } from '@/views/ai1/components/market-card'
 
 /** AI 工具市场 */
 defineOptions({ name: 'AiToolMarket' })
 
 const loading = ref(true) // 列表的加载中
-const list = ref<Tool[]>([]) // 列表的数据
+const list = ref<AiToolRespVO[]>([]) // 列表的数据
 const total = ref(0) // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -90,7 +91,7 @@ const queryFormRef = ref() // 搜索的表单
 const getList = async () => {
   loading.value = true
   try {
-    const data = await ToolApi.getToolMarketPage(queryParams)
+    const data = await getToolMarketPage(queryParams)
     list.value = data.list
     total.value = data.total
   } finally {
@@ -112,7 +113,7 @@ const resetQuery = () => {
 
 /** 查看详情 */
 const previewRef = ref()
-const openPreview = (item: Tool) => {
+const openPreview = (item: AiToolRespVO) => {
   previewRef.value.open(item)
 }
 

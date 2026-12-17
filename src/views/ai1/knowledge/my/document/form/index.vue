@@ -74,7 +74,7 @@ import SplitStep from './SplitStep.vue'
 import ProcessStep from './ProcessStep.vue'
 import { KnowledgeDocumentApi } from '@/api/ai1/knowledge/document'
 import { KnowledgeApi, KnowledgeVO } from '@/api/ai1/knowledge'
-import { KnowledgeChunkStrategyEnum } from '../../../constants'
+import { KnowledgeChunkStrategyEnum } from '@/views/ai1/utils/constants'
 import { pick } from 'lodash-es'
 
 const { delView } = useTagsViewStore() // 视图操作
