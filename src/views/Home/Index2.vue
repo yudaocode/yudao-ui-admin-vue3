@@ -1,10 +1,10 @@
 <script lang="ts" setup>
+import type { AnalysisTotalTypes } from './types'
 import { cloneDeep, set } from '@/utils'
 import { EChartsOption } from 'echarts'
 
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
-import type { AnalysisTotalTypes } from './types'
 import { barOptions, lineOptions, pieOptions } from './echarts-data'
 
 defineOptions({ name: 'Home2' })
