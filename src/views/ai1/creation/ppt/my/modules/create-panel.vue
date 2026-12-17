@@ -57,6 +57,7 @@ const formData = reactive({
 const duration = ref<'short' | 'default' | undefined>('default') // 时长；页数不是 6 / 10 时为空
 const formRules = reactive<FormRules>({
   imageModelId: [{ required: true, message: '请选择绘图模型', trigger: 'change' }],
+  pageCount: [{ required: true, message: 'PPT 页数不能为空', trigger: 'blur' }],
   content: [{ required: true, whitespace: true, message: '请输入大纲内容', trigger: 'blur' }],
   fileUrl: [{ required: true, message: '请上传材料文件', trigger: 'change' }]
 })
@@ -140,7 +141,7 @@ async function handleSubmit() {
   }
   submitting.value = true
   try {
-    // 绘图模型为必填项，已通过表单校验
+    // 提交请求
     await generatePpt({ ...formData, imageModelId: formData.imageModelId! })
     message.success('任务已提交，正在生成分镜')
     emit('submitted')
