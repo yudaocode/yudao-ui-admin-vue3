@@ -58,8 +58,8 @@ function resetQuery() {
 }
 
 /** 打开弹窗 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除按钮操作 */
@@ -193,7 +193,7 @@ onMounted(getList)
           v-hasPermi="['oa:vehicle:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -265,7 +265,7 @@ onMounted(getList)
             v-hasPermi="['oa:vehicle:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="openForm(row.id)"
           >
             修改
           </el-button>

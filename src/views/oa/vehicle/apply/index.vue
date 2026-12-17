@@ -69,8 +69,8 @@ function resetQuery() {
 }
 
 /** 新增和修改按钮操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 审批进度 */
@@ -88,7 +88,7 @@ function openDetail(id: number) {
 
 /** 还车按钮操作 */
 function openReturnForm(applyId: number) {
-  returnFormRef.value?.open('create', undefined, applyId)
+  returnFormRef.value?.open(undefined, applyId)
 }
 
 /** 删除按钮操作 */
@@ -218,7 +218,7 @@ onMounted(getList)
           v-hasPermi="['oa:vehicle-apply:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -311,7 +311,7 @@ onMounted(getList)
               v-hasPermi="['oa:vehicle-apply:update']"
               link
               type="primary"
-              @click="formRef?.open('update', row.id)"
+              @click="formRef?.open(row.id)"
             >
               修改
             </el-button>
