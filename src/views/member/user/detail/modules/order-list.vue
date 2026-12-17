@@ -35,7 +35,7 @@ const queryParams = ref({
   type: undefined, // 订单类型
   deliveryType: undefined, // 配送方式
   logisticsId: undefined, // 快递公司
-  pickUpStoreId: undefined, // 自提门店
+  pickUpStoreId: undefined as number[] | undefined, // 自提门店
   pickUpVerifyCode: undefined // 自提核销码
 })
 const queryType = reactive({ queryParam: '' }) // 订单聚合搜索的查询字段
@@ -49,7 +49,11 @@ const dynamicSearchList = ref([
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getOrderPage(queryParams.value)
+    const { pickUpStoreId, ...params } = unref(queryParams)
+    const data = await getOrderPage({
+      ...params,
+      pickUpStoreIds: pickUpStoreId?.length ? pickUpStoreId : undefined
+    })
     list.value = data.list
     total.value = data.total
   } finally {
