@@ -86,9 +86,9 @@ export function formatHomeDelta(current: number, previous: number, percent: bool
   return `${sign}${diff.toLocaleString()}`
 }
 
-/** 格式化首页的 Agent 名称：当前不可用的 Agent 不展示原名称 */
-// TODO @AI：应该有可替代的；agent#编号？如果看不到？
-export const formatHomeAgentName = (name?: string) => name || '已不可用的 Agent'
+/** 格式化首页的 Agent 名称：当前不可用的 Agent 不返回原名称，显示编号 */
+export const formatHomeAgentName = (name: string | undefined, agentId: number) =>
+  name || `Agent#${agentId}`
 
 /** 格式化 Agent 头像占位文字：没有头像时取名称首字 */
 export const formatAgentAvatarText = (name?: string) => (name || 'A').trim().charAt(0).toUpperCase()
