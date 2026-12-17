@@ -10,7 +10,7 @@ import type {
   PointProductSaveReqVO
 } from '@/api/mall/promotion/point'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
-import type { SpuProperty } from '../../../components'
+import type { SpuAndSkuListExpose, SpuProperty } from '../../../components'
 
 import { getSpuList } from '@/api/mall/product/spu'
 import {
@@ -31,7 +31,7 @@ interface SpuExtension extends ProductSpuRespVO {
 
 /** 带积分商城商品配置的 SKU */
 type SkuExtension = ProductSkuRespVO & {
-  productConfig: Partial<PointProductSaveReqVO>
+  productConfig: PointProductSaveReqVO
 }
 
 defineOptions({ name: 'PromotionPointActivityForm' })
@@ -67,7 +67,7 @@ const rules = reactive<FormRules>({
 // ================= 商品选择相关 =================
 
 const spuSelectRef = ref<InstanceType<typeof SpuSelect>>() // 商品和属性选择 Ref
-const spuAndSkuListRef = ref() // SKU 积分商城商品配置组件 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<SkuExtension['productConfig']>>() // SKU 积分商城商品配置组件 Ref
 const ruleConfig: RuleConfig[] = [
   {
     name: 'productConfig.stock',
@@ -183,6 +183,7 @@ async function submitForm() {
     const valid = await formRef.value.validate()
     // 校验期间已关闭弹窗：不再提交
     if (!valid || !dialogVisible.value) return
+    if (!spuAndSkuListRef.value) return
     // 获取积分商城商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: SkuExtension['productConfig']) => {

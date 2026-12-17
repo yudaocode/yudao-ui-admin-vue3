@@ -48,14 +48,14 @@ export interface PointActivitySaveReqVO {
 /** 积分商城商品新增/修改 Request VO */
 export interface PointProductSaveReqVO {
   id?: number // 积分商城商品编号
-  activityId: number // 积分商城活动 id
-  spuId: number // 商品 SPU 编号
+  activityId?: number // 积分商城活动 id
+  spuId?: number // 商品 SPU 编号
   skuId: number // 商品 SKU 编号
   count: number // 可兑换数量
   point: number // 兑换积分
   price: number // 兑换金额，单位：分
   stock: number // 积分商城商品库存
-  activityStatus: number // 积分商城商品状态
+  activityStatus?: number // 积分商城商品状态
 }
 
 /** 查询积分商城活动分页 */
