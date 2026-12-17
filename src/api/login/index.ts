@@ -1,6 +1,6 @@
-import request from '@/config/axios'
 import type { TenantRespVO } from '@/api/system/tenant'
 import type { RegisterVO, TokenType, UserLoginVO } from './types'
+import request from '@/config/axios'
 
 /** 登录用户的菜单信息 Response VO */
 export interface AuthMenuRespVO {
