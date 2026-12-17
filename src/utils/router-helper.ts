@@ -1,4 +1,5 @@
 import type { RouteLocationNormalized, RouteMeta, Router, RouteRecordNormalized } from 'vue-router'
+import type { Component } from 'vue'
 import { defineComponent, h } from 'vue'
 import { createRouter, createWebHashHistory, RouteRecordRaw, RouterView } from 'vue-router'
 import { isHttpUrl } from './inference'
@@ -15,7 +16,7 @@ import {
 
 // AJ 报表的设计器、查看器、匿名分享页走 remaining.ts 的静态路由，它们内部的近百个组件不会作为菜单页面被解析；
 // 排除后不进入这张按路径查找页面的映射表，避免首屏入口随之变大
-const modules = import.meta.glob([
+const modules = import.meta.glob<{ default: Component }>([
   '../views/**/*.{vue,tsx}',
   '!../views/report/ajreport/dashboard/{designer,viewer,components}/**',
   '!../views/report/ajreport/document/excel/{designer,viewer,components}/**',
@@ -48,7 +49,6 @@ export const registerComponent = (componentPath: string) => {
   const key = resolveViewModuleKey(componentPath)
   if (key) {
     // 使用异步组件的方式来动态加载组件
-    // @ts-ignore
     return defineAsyncComponent(modules[key])
   }
 }
