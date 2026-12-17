@@ -70,7 +70,7 @@ async function getOperateLog() {
 
 /** 编辑客户 */
 function handleEdit() {
-  formRef.value?.open('update', customerId.value)
+  formRef.value?.open(customerId.value)
 }
 
 /** 更新成交状态 */

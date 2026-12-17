@@ -21,8 +21,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}客户限制配置`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}客户限制配置`)
 const formLoading = ref(false)
 const defaultData: Partial<CrmCustomerLimitConfigSaveReqVO> = {
   id: undefined,
@@ -42,15 +41,18 @@ const deptTree = ref()
 const userOptions = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
-async function open(type: string, limitConfType: LimitConfType, id?: number) {
+async function open(limitConfType: LimitConfType, id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getCustomerLimitConfig(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -73,7 +75,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     const data = formData.value as CrmCustomerLimitConfigSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createCustomerLimitConfig(data)
       message.success(t('common.createSuccess'))
     } else {

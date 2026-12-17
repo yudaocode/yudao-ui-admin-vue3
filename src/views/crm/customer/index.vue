@@ -64,8 +64,8 @@ function handleReset() {
 }
 
 /** 新增或编辑客户 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看客户详情 */
@@ -210,7 +210,7 @@ onMounted(handleRefresh)
         <el-button
           v-hasPermi="['crm:customer:create']"
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -319,7 +319,7 @@ onMounted(handleRefresh)
             v-hasPermi="['crm:customer:update']"
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
