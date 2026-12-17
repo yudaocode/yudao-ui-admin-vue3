@@ -34,11 +34,10 @@ async function handleRefresh() {
   }
 }
 
-// TODO DONE @AI：type string 啊。type 按 System 表单风格使用 string。
 /** 新增或编辑财务指标 */
-function handleForm(type: string, id?: number) {
+function handleForm(id?: number) {
   if (!accountSetId.value) return
-  formRef.value?.open(type, accountSetId.value, id)
+  formRef.value?.open(accountSetId.value, id)
 }
 
 /** 删除财务指标 */
@@ -74,7 +73,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['fms:config:finance-indicator:create']"
           v-if="fmsStore.isAccountSetWritable"
         >
@@ -106,7 +105,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['fms:config:finance-indicator:update']"
             v-if="fmsStore.isAccountSetWritable"
           >

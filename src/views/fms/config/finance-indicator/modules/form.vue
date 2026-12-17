@@ -19,8 +19,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}财务指标`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}财务指标`)
 const formLoading = ref(false)
 const formData = ref<FmsFinanceIndicatorSaveReqVO>({
   accountSetId: 0,
@@ -41,15 +40,18 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: string, accountSetId: number, id?: number) {
+async function open(accountSetId: number, id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm(accountSetId)
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getFinanceIndicator(accountSetId, id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -65,7 +67,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createFinanceIndicator(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -113,7 +115,7 @@ defineExpose({ open })
       <el-form-item label="指标编码" prop="code">
         <el-input
           v-model="formData.code"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
           maxlength="64"
           placeholder="请输入指标编码"
         />
