@@ -12,6 +12,8 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
+const message = useMessage()
+
 const formLoading = ref(false)
 const formData = ref<any[]>([])
 const formRules = reactive<FormRules>({
@@ -99,8 +101,15 @@ async function setStockCount(row: any) {
 }
 
 /** 校验采购入库项 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  await formRef.value!.validate()
+  // 产品单位随采购订单项带出且不可编辑，缺失时提示到行
+  const index = formData.value.findIndex((item) => !item.productUnitId)
+  if (index !== -1) {
+    const errorMessage = `第 ${index + 1} 行：产品单位不能为空`
+    message.error(errorMessage)
+    throw new Error(errorMessage)
+  }
 }
 
 /** 初始化 */
