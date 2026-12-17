@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { CrmBusinessRespVO } from '@/api/crm/business'
+import request from '@/config/axios'
 
 /** 跟进记录分页 Request VO */
 export interface CrmFollowUpRecordPageReqVO extends PageParam {

@@ -1,6 +1,6 @@
-import request from '@/config/axios'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
+import request from '@/config/axios'
 
 /** 客户限制配置分页 Request VO */
 export interface CrmCustomerLimitConfigPageReqVO extends PageParam {
