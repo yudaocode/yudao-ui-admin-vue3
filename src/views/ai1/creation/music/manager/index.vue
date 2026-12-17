@@ -1,6 +1,7 @@
 <!-- 音乐生成管理列表页 -->
 <script setup lang="ts">
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import type { FormInstance } from 'element-plus'
 
 import { getMusicPage, updateMusic } from '@/api/ai1/creation/music'
 import { DICT_TYPE, AiMusicStatusEnum, isAiMusicRunning } from '@/utils/constants'
@@ -8,7 +9,6 @@ import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter, formatSeconds } from '@/utils/date'
 import { getMusicTitle } from '@/views/ai1/utils'
 import { UserSelect } from '@/views/system/user/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMusicManager' })
 

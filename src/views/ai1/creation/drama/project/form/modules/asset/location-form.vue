@@ -1,6 +1,7 @@
 <!-- AI 短剧：新增 / 编辑场景 -->
 <script setup lang="ts">
 import type { AiDramaLocationRespVO } from '@/api/ai1/creation/drama/asset'
+import type { FormInstance } from 'element-plus'
 
 import {
   createDramaLocation,
@@ -9,7 +10,6 @@ import {
 } from '@/api/ai1/creation/drama/asset'
 
 import AssetImage from './asset-image.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaLocationForm' })
 

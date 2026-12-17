@@ -1,6 +1,7 @@
 <!-- 我的 Agent 列表页：新增、编辑、删除和对话；公开 Agent 在「Agent 市场」浏览 -->
 <script setup lang="ts">
 import type { AiAgentDraftRespVO, AiAgentRespVO } from '@/api/ai1/agent'
+import type { FormInstance } from 'element-plus'
 
 import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -9,7 +10,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import AgentDraftForm from './modules/draft-form.vue'
 import AgentForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentConfig' })
 

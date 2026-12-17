@@ -1,12 +1,12 @@
 <!-- Agent 管理列表页：只做查询和公开 / 不公开，新增、编辑、删除在【我的 Agent】 -->
 <script setup lang="ts">
 import type { AiAgentRespVO } from '@/api/ai1/agent'
+import type { FormInstance } from 'element-plus'
 
 import { getAgentPage, updateAgentPublicStatus } from '@/api/ai1/agent'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgent' })
 

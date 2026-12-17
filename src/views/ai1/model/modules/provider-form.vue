@@ -1,6 +1,7 @@
 <!-- 模型供应商新增和编辑表单 -->
 <script setup lang="ts">
 import type { AiModelProviderSaveReqVO } from '@/api/ai1/model/provider'
+import type { FormInstance } from 'element-plus'
 
 import {
   createModelProvider,
@@ -9,7 +10,6 @@ import {
 } from '@/api/ai1/model/provider'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiModelProviderForm' })
 const emit = defineEmits<{ success: [] }>()

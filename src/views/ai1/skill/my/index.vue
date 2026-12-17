@@ -1,6 +1,7 @@
 <!-- 我的技能列表页：新增、ZIP 导入和维护，公开技能在「Skills 市场」浏览 -->
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -8,7 +9,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteSkillMy, getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
 
 import SkillForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkillConfig' })
 

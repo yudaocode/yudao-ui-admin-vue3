@@ -1,6 +1,7 @@
 <!-- 知识库分段列表页：从文档行进入，可按 chunkId 精确定位 -->
 <script setup lang="ts">
 import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
+import type { FormInstance } from 'element-plus'
 
 import { getIntDictOptions } from '@/utils/dict'
 import { parseId } from '@/utils'
@@ -13,7 +14,6 @@ import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { CommonStatusEnum, DICT_TYPE, KnowledgeChunkSourceEnum } from '@/utils/constants'
 
 import KnowledgeChunkForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiKnowledgeChunk' })
 

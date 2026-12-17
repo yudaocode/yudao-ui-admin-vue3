@@ -1,9 +1,9 @@
 <!-- AI 音乐：修改名称与封面 -->
 <script setup lang="ts">
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import type { FormInstance } from 'element-plus'
 
 import { updateMyMusic } from '@/api/ai1/creation/music'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMusicEditDialog' })
 

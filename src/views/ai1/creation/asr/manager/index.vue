@@ -1,6 +1,7 @@
 <!-- 语音识别记录列表页 -->
 <script setup lang="ts">
 import type { AiAsrRespVO } from '@/api/ai1/creation/asr'
+import type { FormInstance } from 'element-plus'
 
 import { deleteAsr, getAsrPage } from '@/api/ai1/creation/asr'
 import { DICT_TYPE, AiAsrStatusEnum } from '@/utils/constants'
@@ -9,7 +10,6 @@ import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import AsrDetail from './modules/detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAsrManager' })
 

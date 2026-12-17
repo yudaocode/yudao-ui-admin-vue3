@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { AiDramaTaskRespVO } from '@/api/ai1/creation/drama/task'
 import type { AiModelRespVO } from '@/api/ai1/model'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -15,7 +16,6 @@ import {
 } from '@/api/ai1/creation/drama/task'
 import { UserSelect } from '@/views/system/user/components'
 import { ModelSelect } from '@/views/ai1/model/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaTaskList' })
 

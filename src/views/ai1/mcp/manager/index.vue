@@ -1,6 +1,7 @@
 <!-- MCP 管理列表页：只负责查询和公开、不公开，新增、编辑、测试、授权在「MCP 配置」 -->
 <script setup lang="ts">
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiMcpTransportOptions } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -9,7 +10,6 @@ import { getMcp, getMcpPage, updateMcpPublicStatus } from '@/api/ai1/mcp'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils'
 
 import { McpPreview } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMcp' })
 

@@ -5,6 +5,7 @@ import type {
   AiDramaCharacterRespVO,
   AiDramaCharacterSaveReqVO
 } from '@/api/ai1/creation/drama/asset'
+import type { FormInstance } from 'element-plus'
 
 import {
   createDramaAppearance,
@@ -29,7 +30,6 @@ import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 import { DramaAudioGenerateForm } from '../../../components'
 import AssetImage from './asset-image.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaCharacterDrawer' })
 

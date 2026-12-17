@@ -1,7 +1,7 @@
 <!-- AI 短剧：添加动作参考视频；可在镜头的动作参考视频中选用 -->
 <script setup lang="ts">
-import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
 import type { FormInstance } from 'element-plus'
+import { createDramaMotionReference } from '@/api/ai1/creation/drama/asset'
 
 defineOptions({ name: 'AiDramaMotionReferenceForm' })
 

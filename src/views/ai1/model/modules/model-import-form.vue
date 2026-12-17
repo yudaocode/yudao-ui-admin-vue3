@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import type { TableInstance } from 'element-plus'
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai1/model/provider'
 import { isEmpty } from '@/utils'
-import type { TableInstance } from 'element-plus'
 
 /** 远程模型 */
 interface RemoteModel {

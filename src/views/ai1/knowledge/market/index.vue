@@ -1,6 +1,7 @@
 <!-- 知识库市场页：只展示摘要，在 Agent 表单中选择使用 -->
 <script setup lang="ts">
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import type { FormInstance } from 'element-plus'
 
 import { formatDate } from '@/utils/date'
 import { useUserStore } from '@/store/modules/user'
@@ -8,7 +9,6 @@ import { getKnowledgeMarketPage } from '@/api/ai1/knowledge'
 import { MarketCard } from '@/views/ai1/components'
 
 import { KnowledgeForm } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiKnowledgeMarket' })
 

@@ -1,6 +1,7 @@
 <!-- 语音生成管理列表页 -->
 <script setup lang="ts">
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import type { FormInstance } from 'element-plus'
 
 import { deleteSpeech, getSpeechPage } from '@/api/ai1/creation/speech'
 import { DICT_TYPE, AiSpeechStatusEnum, AiSpeechStatusLabels } from '@/utils/constants'
@@ -16,7 +17,6 @@ import {
 import { UserSelect } from '@/views/system/user/components'
 
 import SpeechDetail from './modules/detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSpeechManager' })
 

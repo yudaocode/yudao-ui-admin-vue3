@@ -1,6 +1,7 @@
 <!-- 知识库分段查看、新增和编辑表单 -->
 <script setup lang="ts">
 import type { AiKnowledgeChunkRespVO, AiKnowledgeChunkSaveReqVO } from '@/api/ai1/knowledge/chunk'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import {
@@ -8,7 +9,6 @@ import {
   getKnowledgeChunk,
   updateKnowledgeChunk
 } from '@/api/ai1/knowledge/chunk'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'KnowledgeChunkForm' })
 

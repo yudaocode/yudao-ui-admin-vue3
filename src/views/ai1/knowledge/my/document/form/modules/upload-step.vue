@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 import { PropType, ref, computed, inject, getCurrentInstance } from 'vue'
 
 import { useMessage } from '@/hooks/web/useMessage'
@@ -7,7 +8,6 @@ import { isHttpUrl } from '@/utils'
 import { KnowledgeDocumentSourceEnum } from '@/utils/constants'
 import { getAcceptString } from '@/utils/file'
 import { Icon } from '@/components/icon'
-import type { FormInstance } from 'element-plus'
 
 const props = defineProps({
   modelValue: {

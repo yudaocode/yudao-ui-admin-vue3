@@ -2,11 +2,11 @@
 <script setup lang="ts">
 import type { AiAgentDraftRespVO } from '@/api/ai1/agent'
 import type { AiModelRespVO } from '@/api/ai1/model'
+import type { FormInstance } from 'element-plus'
 
 import { generateAgentDraft } from '@/api/ai1/agent'
 import { ModelSelect } from '@/views/ai1/model/components'
 import { AiModelTypeEnum } from '@/utils/constants'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentDraftForm' })
 const emit = defineEmits<{ success: [draft: AiAgentDraftRespVO] }>()

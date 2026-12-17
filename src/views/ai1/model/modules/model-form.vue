@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { AiModelRespVO, AiModelSaveReqVO } from '@/api/ai1/model'
 import type { AiReasoningFormRow, AiReasoningFormValue } from '@/views/ai1/utils'
+import type { FormInstance } from 'element-plus'
 
 import { createModel, getModel, updateModel } from '@/api/ai1/model'
 import {
@@ -15,7 +16,6 @@ import {
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { ModelProviderSelect } from '@/views/ai1/model/components'
 import { buildReasoningSaveData, validateReasoningFormValue } from '@/views/ai1/utils'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ModelForm' })
 const emit = defineEmits<{ success: [] }>()

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { AiWriteGenerateRespVO } from '@/api/ai1/creation/write'
+import type { InputInstance } from 'element-plus'
 
 import { useClipboard } from '@vueuse/core'
 
 import { TokenUsage } from '@/views/ai1/components'
-import type { InputInstance } from 'element-plus'
 
 const message = useMessage()
 const { copied, copy } = useClipboard({ legacy: true })

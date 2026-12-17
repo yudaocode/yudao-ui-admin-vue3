@@ -1,10 +1,10 @@
 <!-- 技能市场页 -->
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+import type { FormInstance } from 'element-plus'
 
 import { getSkillMarketPage } from '@/api/ai1/skill'
 import { MarketCard } from '@/views/ai1/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkillMarket' })
 

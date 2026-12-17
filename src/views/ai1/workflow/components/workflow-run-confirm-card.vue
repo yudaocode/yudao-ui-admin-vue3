@@ -1,7 +1,7 @@
 <!-- AI 工作流：等待人工确认的卡片。展示确认提示与剩余时间，填写表单后提交并继续，或终止运行 -->
 <script setup lang="ts">
-import { confirmWorkflowRun, getWorkflowRunNode } from '@/api/ai1/workflow/run'
 import type { WorkflowConfirmField } from '@/views/ai1/workflow/utils'
+import { confirmWorkflowRun, getWorkflowRunNode } from '@/api/ai1/workflow/run'
 
 defineOptions({ name: 'AiWorkflowRunConfirmCard' })
 

@@ -1,14 +1,14 @@
 <!-- 绘图作品管理列表页 -->
 <script setup lang="ts">
 import type { AiImageRespVO } from '@/api/ai1/creation/image'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { FormInstance } from 'element-plus'
 
 import { getImagePage, updateImage } from '@/api/ai1/creation/image'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE, AiImageStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiImageManager' })
 

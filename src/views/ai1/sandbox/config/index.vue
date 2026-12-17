@@ -1,6 +1,7 @@
 <!-- AI 沙箱配置：管理员登记执行后端（首版只接入 Docker），Agent 选择后在会话内执行命令、读写文件；配置的增删改查，查看容器时切到沙箱实例页签 -->
 <script setup lang="ts">
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
+import type { FormInstance } from 'element-plus'
 
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
@@ -14,7 +15,6 @@ import {
 import { getSimpleUserList } from '@/api/system/user'
 
 import SandboxForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSandboxConfigList' })
 

@@ -1,13 +1,13 @@
 <!-- 视频生成管理列表页 -->
 <script setup lang="ts">
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+import type { FormInstance } from 'element-plus'
 
 import { getVideoPage, updateVideo } from '@/api/ai1/creation/video'
 import { DICT_TYPE, AiVideoStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions, getBoolDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiVideoManager' })
 

@@ -1,6 +1,7 @@
 <!-- 我的 MCP 列表页：新增、编辑（弹窗内测试连接与选择工具），公开 MCP 在「MCP 市场」浏览 -->
 <script setup lang="ts">
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiMcpTransportOptions } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -9,7 +10,6 @@ import { deleteMcpMy, getMcpMyPage } from '@/api/ai1/mcp'
 import { formatMcpDisplayUrl } from '@/views/ai1/utils'
 
 import McpForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMcpConfig' })
 

@@ -1,6 +1,7 @@
 <!-- AI 短剧制作管理：项目列表 -->
 <script setup lang="ts">
 import type { AiDramaProjectRespVO } from '@/api/ai1/creation/drama/project'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE, AiDramaStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
@@ -11,7 +12,6 @@ import {
 } from '@/api/ai1/creation/drama/project'
 import { UserSelect } from '@/views/system/user/components'
 import { DRAMA_ASPECT_RATIOS } from '@/views/ai1/utils'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaProjectList' })
 

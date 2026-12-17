@@ -1,8 +1,8 @@
 <!-- AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询、等待确认时每 5 秒轮询，终态停止 -->
 <script setup lang="ts">
 import type { TableInstance } from 'element-plus'
-import { formatDateTime, formatMsDuration } from '@/utils/date'
 import type { AiWorkflowNodeRunRespVO, AiWorkflowRunRespVO } from '@/api/ai1/workflow/run'
+import { formatDateTime, formatMsDuration } from '@/utils/date'
 import {
   getWorkflowRun,
   getWorkflowRunGraph,

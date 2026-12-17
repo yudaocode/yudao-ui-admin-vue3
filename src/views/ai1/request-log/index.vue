@@ -1,6 +1,7 @@
 <!-- 请求日志列表页 -->
 <script setup lang="ts">
 import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
+import type { FormInstance } from 'element-plus'
 
 import { getRequestLogPage } from '@/api/ai1/request-log'
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
@@ -13,7 +14,6 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 import RequestLogDetail from './modules/detail.vue'
 import RequestLogStatistics from './modules/statistics.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiRequestLog' })
 

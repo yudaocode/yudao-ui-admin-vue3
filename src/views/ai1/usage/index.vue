@@ -1,6 +1,7 @@
 <!-- 用量分析页 -->
 <script setup lang="ts">
 import type { AiUsageReqVO } from '@/api/ai1/usage'
+import type { FormInstance } from 'element-plus'
 
 import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
 import { parseId } from '@/utils'
@@ -12,7 +13,6 @@ import { UserSelectV2 } from '@/views/system/user/components'
 import UsageDetailTable from './modules/detail-table.vue'
 import UsageSummaryCard from './modules/summary-card.vue'
 import UsageTrendChart from './modules/trend-chart.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiUsage' })
 

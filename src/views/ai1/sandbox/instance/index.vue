@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { AiSandboxConfigRespVO } from '@/api/ai1/sandbox'
 import type { AiSandboxInstanceRespVO } from '@/api/ai1/sandbox/instance'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -9,7 +10,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { getSandboxInstancePage } from '@/api/ai1/sandbox/instance'
 
 import { SandboxConfigSelect } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSandboxInstanceList' })
 

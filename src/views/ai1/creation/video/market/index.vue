@@ -1,6 +1,7 @@
 <!-- AI 视频：视频市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script setup lang="ts">
 import type { AiVideoRespVO } from '@/api/ai1/creation/video'
+import type { FormInstance } from 'element-plus'
 
 import { getVideoMarketPage } from '@/api/ai1/creation/video'
 import { DICT_TYPE } from '@/utils/constants'
@@ -8,7 +9,6 @@ import { getIntDictOptions } from '@/utils/dict'
 
 import { VideoDetailDialog, VideoList } from '../components'
 import { setPendingSameId } from '../same'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiVideoMarket' })
 

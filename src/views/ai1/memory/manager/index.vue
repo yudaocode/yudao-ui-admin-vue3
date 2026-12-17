@@ -1,6 +1,7 @@
 <!-- 长期记忆管理列表页 -->
 <script setup lang="ts">
 import type { AiAgentMemoryRespVO } from '@/api/ai1/memory'
+import type { FormInstance } from 'element-plus'
 
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteMemory, deleteMemoryList, getMemoryPage } from '@/api/ai1/memory'
@@ -9,7 +10,6 @@ import { UserSelect } from '@/views/system/user/components'
 
 import MemoryDetail from './modules/detail.vue'
 import MemoryForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMemory' })
 

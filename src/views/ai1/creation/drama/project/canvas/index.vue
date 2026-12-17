@@ -7,16 +7,16 @@ import type {
   NodeMouseEvent,
   OnConnectStartParams
 } from '@vue-flow/core'
+import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
+import type { AiModelRespVO } from '@/api/ai1/model'
 import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { MiniMap } from '@vue-flow/minimap'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/minimap/dist/style.css'
-import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 import { getDramaProjectDetailMy } from '@/api/ai1/creation/drama/project'
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/creation/drama/canvas'
-import type { AiModelRespVO } from '@/api/ai1/model'
 import { getSimpleModelList } from '@/api/ai1/model'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum } from '@/utils/constants'
 import { isVideoModelOfType, getSelectedImageUrl } from '@/views/ai1/utils'

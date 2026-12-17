@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { AiSandboxConfigSaveReqVO, AiSandboxConfigTestRespVO } from '@/api/ai1/sandbox'
 import type { FormInstance } from 'element-plus'
+import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum, AiSandboxBackendTypeEnum } from '@/utils/constants'
@@ -12,7 +13,6 @@ import {
   testSandboxConfig,
   updateSandboxConfig
 } from '@/api/ai1/sandbox'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 
 defineOptions({ name: 'AiSandboxForm' })

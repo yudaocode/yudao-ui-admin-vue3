@@ -1,11 +1,11 @@
 <!-- 技能新增和编辑表单 -->
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+import type { FormInstance } from 'element-plus'
 
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { createSkillMy, getSkill, updateSkillMy } from '@/api/ai1/skill'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkillForm' })
 

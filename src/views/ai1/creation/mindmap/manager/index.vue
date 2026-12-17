@@ -1,15 +1,15 @@
 <!-- 思维导图管理列表页 -->
 <script setup lang="ts">
 import type { AiMindMapRespVO } from '@/api/ai1/creation/mindmap'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { FormInstance } from 'element-plus'
 
 import { deleteMindMap, getMindMapPage } from '@/api/ai1/creation/mindmap'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils'
 
 import { MindMapRight } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMindMapManager' })
 

@@ -1,12 +1,12 @@
 <!-- AI 音乐：音乐市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script setup lang="ts">
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import type { FormInstance } from 'element-plus'
 
 import { getMusicMarketPage } from '@/api/ai1/creation/music'
 import { parseId } from '@/utils'
 
 import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMusicMarket' })
 

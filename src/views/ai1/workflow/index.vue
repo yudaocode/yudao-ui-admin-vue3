@@ -1,13 +1,13 @@
 <!-- AI 工作流运行列表页 -->
 <script setup lang="ts">
 import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
+import type { FormInstance } from 'element-plus'
 import { getIntDictOptions } from '@/utils/dict'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { deleteWorkflow, getWorkflow, getWorkflowPage } from '@/api/ai1/workflow'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from './components'
 import { parseWorkflowGraph } from '@/views/ai1/workflow/utils'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiWorkflow' })
 

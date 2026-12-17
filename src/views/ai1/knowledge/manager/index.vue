@@ -1,6 +1,7 @@
 <!-- 知识库管理列表页：只负责查询和公开、不公开，新增、编辑、删除在「我的知识库」 -->
 <script setup lang="ts">
 import type { AiKnowledgeRespVO } from '@/api/ai1/knowledge'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -8,7 +9,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { getKnowledgePage, updateKnowledgePublicStatus } from '@/api/ai1/knowledge'
 
 import { KnowledgeForm } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiKnowledge' })
 

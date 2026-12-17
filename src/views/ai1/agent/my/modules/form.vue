@@ -1,6 +1,7 @@
 <!-- 我的 Agent 新增和编辑表单 -->
 <script setup lang="ts">
 import type { AiAgentDraftRespVO, AiAgentRespVO, AiAgentSaveReqVO } from '@/api/ai1/agent'
+import type { FormInstance } from 'element-plus'
 
 import { createAgentMy, getAgentMy, updateAgentMy } from '@/api/ai1/agent'
 import { DICT_TYPE, AiModelTypeEnum } from '@/utils/constants'
@@ -11,7 +12,6 @@ import { McpSelect } from '@/views/ai1/mcp/components'
 import { ModelProviderSelect, ModelSelect } from '@/views/ai1/model/components'
 import { SandboxConfigSelect } from '@/views/ai1/sandbox/components'
 import { SkillSelect } from '@/views/ai1/skill/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiAgentForm' })
 const emit = defineEmits<{ success: [] }>()

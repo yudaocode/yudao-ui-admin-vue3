@@ -1,9 +1,9 @@
 <!-- AI 短剧：新增 / 编辑道具；道具即类型为道具的视觉资产 -->
 <script setup lang="ts">
 import type { AiDramaVisualAssetRespVO } from '@/api/ai1/creation/drama/asset'
+import type { FormInstance } from 'element-plus'
 
 import { createDramaVisualAsset, updateDramaVisualAsset } from '@/api/ai1/creation/drama/asset'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaPropForm' })
 

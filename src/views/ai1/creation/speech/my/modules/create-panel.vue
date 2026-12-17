@@ -1,6 +1,7 @@
 <!-- AI 语音：合成面板 -->
 <script setup lang="ts">
 import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import type { FormInstance } from 'element-plus'
 
 import { generateSpeech } from '@/api/ai1/creation/speech'
 import { DICT_TYPE } from '@/utils/constants'
@@ -11,7 +12,6 @@ import {
   SPEECH_TEXT_UNIT_GBK,
   SpeechModel
 } from '@/views/ai1/utils'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSpeechCreatePanel' })
 

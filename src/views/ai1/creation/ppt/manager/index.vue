@@ -1,6 +1,7 @@
 <!-- PPT 管理列表页 -->
 <script setup lang="ts">
 import type { AiPptRespVO } from '@/api/ai1/creation/ppt'
+import type { FormInstance } from 'element-plus'
 
 import { deletePpt, exportPpt, getPptPage } from '@/api/ai1/creation/ppt'
 import { DICT_TYPE, AiPptExportFormatEnum, AiPptStatusEnum } from '@/utils/constants'
@@ -10,7 +11,6 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import { PptPreview, PptOutlineForm } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiPptManager' })
 

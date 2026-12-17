@@ -1,13 +1,13 @@
 <!-- AI 短剧：短剧市场，展示管理员公开的成片；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script setup lang="ts">
 import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
+import type { FormInstance } from 'element-plus'
 
 import { getDramaProjectMarketPage } from '@/api/ai1/creation/drama/project'
 import { formatSeconds } from '@/utils/date'
 import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '@/views/ai1/utils'
 
 import { DramaProjectPublicDetail } from '../project/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaMarket' })
 

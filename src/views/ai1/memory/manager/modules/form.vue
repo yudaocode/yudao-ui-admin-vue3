@@ -1,7 +1,7 @@
 <!-- 长期记忆编辑表单 -->
 <script setup lang="ts">
-import { getMemory, updateMemory } from '@/api/ai1/memory'
 import type { FormInstance } from 'element-plus'
+import { getMemory, updateMemory } from '@/api/ai1/memory'
 
 defineOptions({ name: 'AiMemoryForm' })
 

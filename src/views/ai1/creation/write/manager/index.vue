@@ -1,15 +1,15 @@
 <!-- 写作管理列表页 -->
 <script setup lang="ts">
 import type { AiWritePageReqVO, AiWriteRespVO, AiWriteSceneParams } from '@/api/ai1/creation/write'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { FormInstance } from 'element-plus'
 
 import { deleteWrite, getWritePage } from '@/api/ai1/creation/write'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { formatTokenCount } from '@/views/ai1/utils'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiWriteManager' })
 

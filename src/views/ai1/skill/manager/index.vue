@@ -1,12 +1,12 @@
 <!-- 技能管理列表页：只负责查询和公开、不公开，新增、导入、编辑、删除在「Skills 配置」 -->
 <script setup lang="ts">
 import type { AiSkillRespVO } from '@/api/ai1/skill'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getSkillPage, updateSkillPublicStatus } from '@/api/ai1/skill'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiSkill' })
 

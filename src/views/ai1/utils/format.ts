@@ -1,3 +1,7 @@
+import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
+import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
+import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import dayjs from 'dayjs'
 import {
   DICT_TYPE,
@@ -7,10 +11,6 @@ import {
   AiSessionMessagePartTypeEnum
 } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
-import type { AiMcpRespVO } from '@/api/ai1/mcp'
-import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
-import type { AiSpeechRespVO } from '@/api/ai1/creation/speech'
-import type { AiVideoRespVO } from '@/api/ai1/creation/video'
 import { SPEECH_PLATFORM_CONFIGS } from './speech'
 import { VIDEO_OPTION_LABELS } from './video'
 

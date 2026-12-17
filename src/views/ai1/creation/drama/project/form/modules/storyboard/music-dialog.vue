@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 import type { AiMusicRespVO } from '@/api/ai1/creation/music'
+import type { FormInstance } from 'element-plus'
 
 import { createDramaMusicAudio } from '@/api/ai1/creation/drama/asset'
 import { generateMusic, getMusicMyPage } from '@/api/ai1/creation/music'
@@ -15,7 +16,6 @@ import {
 } from '@/utils/constants'
 import { formatSeconds } from '@/utils/date'
 import { ModelSelect } from '@/views/ai1/model/components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaMusicDialog' })
 

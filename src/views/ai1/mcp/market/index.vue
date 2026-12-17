@@ -1,13 +1,13 @@
 <!-- MCP 市场页 -->
 <script setup lang="ts">
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
+import type { FormInstance } from 'element-plus'
 
 import { getMcpMarketPage } from '@/api/ai1/mcp'
 import { AiMcpTransportOptions } from '@/utils/constants'
 import { MarketCard } from '@/views/ai1/components'
 
 import { McpToolTable } from '../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiMcpMarket' })
 

@@ -2,10 +2,10 @@
 <script setup lang="ts">
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/creation/drama/project'
 import type { AiDramaAudioRespVO } from '@/api/ai1/creation/drama/asset'
+import type { FormInstance } from 'element-plus'
 
 import { createDramaAudio, updateDramaAudio } from '@/api/ai1/creation/drama/asset'
 import { AiDramaAudioTypeEnum } from '@/utils/constants'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiDramaAudioForm' })
 

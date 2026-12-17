@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai1/model'
 import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
+import type { FormInstance } from 'element-plus'
 
 import { deleteModel, getModelPage, testModel } from '@/api/ai1/model'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -12,7 +13,6 @@ import { checkPermi } from '@/utils/permission'
 import ModelForm from './modules/model-form.vue'
 import ModelImportForm from './modules/model-import-form.vue'
 import ProviderList from './modules/provider-list.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiModel' })
 
