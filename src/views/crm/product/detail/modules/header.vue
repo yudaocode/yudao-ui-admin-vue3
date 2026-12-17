@@ -13,7 +13,7 @@ const formRef = ref<InstanceType<typeof ProductForm>>()
 
 /** 编辑产品 */
 function handleEdit() {
-  formRef.value?.open('update', product.id)
+  formRef.value?.open(product.id)
 }
 </script>
 

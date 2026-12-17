@@ -20,8 +20,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-const title = computed(() => `${formType.value === 'create' ? '新增' : '编辑'}产品`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}产品`)
 const formLoading = ref(false)
 const userId = getCurrentUserId() // 当前登录用户编号，新增时作为默认负责人
 const defaultData: Partial<CrmProductSaveReqVO> = {
@@ -49,14 +48,17 @@ const productCategoryList = ref<any[]>([]) // 产品分类树
 const userList = ref<UserSimpleRespVO[]>([])
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = type
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getProduct(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -75,7 +77,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as CrmProductSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProduct(data)
       message.success(t('common.createSuccess'))
     } else {
