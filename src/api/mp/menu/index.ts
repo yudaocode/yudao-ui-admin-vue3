@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { MpMessageArticle } from '@/api/mp/message'
+import request from '@/config/axios'
 
 /** 公众号菜单保存 Request VO */
 export interface MpMenuSaveReqVO {

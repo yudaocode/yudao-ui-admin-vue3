@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { MpMessageArticle } from '@/api/mp/message'
+import request from '@/config/axios'
 
 /** 公众号自动回复的分页 Request VO */
 export interface MpAutoReplyPageReqVO extends PageParam {
