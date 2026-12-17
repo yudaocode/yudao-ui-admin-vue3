@@ -1,4 +1,4 @@
-import dayjs from 'dayjs'
+import { formatDate } from '@/utils/date'
 
 /** 格式化科目展示名称 */
 export function formatSubjectDisplay(
@@ -19,7 +19,7 @@ export function buildPeriodFilename(title: string, startMonth: string, endMonth:
 
 /** 格式化会计期间文案 */
 export function formatPeriodLabel(startMonth: string, endMonth: string) {
-  const startLabel = dayjs(`${startMonth}-01`).format('YYYY年第MM期')
-  const endLabel = dayjs(`${endMonth}-01`).format('YYYY年第MM期')
+  const startLabel = formatDate(`${startMonth}-01`, 'YYYY年第MM期')
+  const endLabel = formatDate(`${endMonth}-01`, 'YYYY年第MM期')
   return startLabel === endLabel ? startLabel : `${startLabel} 至 ${endLabel}`
 }
