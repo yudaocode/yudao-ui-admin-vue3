@@ -42,8 +42,7 @@ const { required } = useValidator()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}拼团活动`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}拼团活动`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 
@@ -148,10 +147,10 @@ async function open(id?: number) {
   // 上一次的加载或保存未结束时不重新打开，避免旧请求的结果写入新表单
   if (formLoading.value) return
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   await resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = (await getCombinationActivity(id)) as CombinationActivityRespVO
@@ -162,6 +161,9 @@ async function open(id?: number) {
       )
       // 合并接口返回的全部字段（与原表单 setValues 一致：隔离接口对象）
       Object.assign(formData.value, cloneDeep(data))
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -201,7 +203,7 @@ async function submitForm() {
     const data = cloneDeep(formData.value) as CombinationActivitySaveReqVO
     data.products = products
     // 真正提交
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createCombinationActivity(data)
       message.success(t('common.createSuccess'))
     } else {

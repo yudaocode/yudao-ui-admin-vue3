@@ -33,8 +33,7 @@ type CouponTemplateFormData = Partial<CouponTemplateSaveReqVO> & {
 }
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}优惠券模板`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}优惠券模板`)
 const formLoading = ref(false)
 const formData = ref<CouponTemplateFormData>({
   id: undefined,
@@ -82,10 +81,10 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data = await getCouponTemplate(id)
@@ -100,6 +99,9 @@ async function open(id?: number) {
       }
       // 获得商品范围
       await getProductScope()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -139,7 +141,7 @@ async function submitForm() {
     // 设置商品范围
     setProductScopeValues(data)
 
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createCouponTemplate(data)
       message.success(t('common.createSuccess'))
     } else {

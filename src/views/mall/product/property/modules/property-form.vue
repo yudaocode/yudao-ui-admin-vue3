@@ -13,8 +13,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}商品属性`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商品属性`)
 const formLoading = ref(false)
 const formData = ref<Partial<ProductPropertySaveReqVO>>({
   id: undefined,
@@ -29,12 +28,15 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getProperty(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -51,7 +53,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProperty(data as ProductPropertySaveReqVO)
       message.success(t('common.createSuccess'))
     } else {

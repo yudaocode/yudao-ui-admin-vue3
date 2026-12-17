@@ -23,8 +23,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}满减送活动`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}满减送活动`)
 const formLoading = ref(false)
 /** 表单数据：后端 VO + 仅前端使用的活动时间段、商品/分类选择 */
 type RewardActivityFormData = Partial<RewardActivitySaveReqVO> & {
@@ -54,9 +53,9 @@ const rewardRuleRef = ref<InstanceType<typeof RewardRule>>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       const data: RewardActivityFormData = {
@@ -79,6 +78,9 @@ async function open(id?: number) {
       formData.value = data
       // 获得商品范围
       await getProductScope()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -111,7 +113,7 @@ async function submitForm() {
     // 设置商品范围
     setProductScopeValues(data)
     // 提交请求
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createRewardActivity(data as RewardActivitySaveReqVO)
       message.success(t('common.createSuccess'))
     } else {

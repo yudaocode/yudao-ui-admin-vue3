@@ -30,8 +30,7 @@ const defaultProps2 = {
 } // 区域级联选择的配置：多选
 
 const dialogVisible = ref(false)
-const formType = ref('') // 表单类型：create 新增；update 编辑
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}快递运费模板`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}快递运费模板`)
 const formLoading = ref(false)
 const formData = ref<
   Partial<DeliveryExpressTemplateSaveReqVO> & {
@@ -69,10 +68,10 @@ function getColumnTitle(chargeMode: number) {
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   try {
     if (id) {
+      formData.value.id = id
       formLoading.value = true
       formData.value = await getDeliveryExpressTemplate(id)
       columnTitle.value = getColumnTitle(formData.value.chargeMode)
@@ -85,6 +84,9 @@ async function open(id?: number) {
         item.freePrice = fenToYuan(item.freePrice)
       })
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -100,7 +102,6 @@ async function submitForm() {
   try {
     // 提交请求
     const data = cloneDeep(formData.value)
-    // 前端价格以元展示，提交到后端。用分计算
     data.charges.forEach((item) => {
       item.startPrice = yuanToFen(item.startPrice)
       item.extraPrice = yuanToFen(item.extraPrice)
@@ -108,7 +109,7 @@ async function submitForm() {
     data.frees.forEach((item) => {
       item.freePrice = yuanToFen(item.freePrice)
     })
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createDeliveryExpressTemplate(data as DeliveryExpressTemplateSaveReqVO)
       message.success(t('common.createSuccess'))
     } else {
