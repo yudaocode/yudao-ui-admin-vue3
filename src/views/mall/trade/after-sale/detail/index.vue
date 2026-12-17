@@ -28,7 +28,7 @@ const { delView } = useTagsViewStore()
 const detailData = ref<Partial<AfterSaleDetailRespVO>>({
   logs: []
 })
-const updateAuditReasonFormRef = ref() // 拒绝售后表单 Ref
+const updateAuditReasonFormRef = ref<InstanceType<typeof UpdateAuditReasonForm>>() // 拒绝售后表单 Ref
 
 /** 获得 userType 颜色 */
 function getUserTypeColor(type: number) {

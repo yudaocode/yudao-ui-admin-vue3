@@ -29,11 +29,10 @@ const queryParams = reactive<MesQcPendingInspectPageReqVO>({
   itemId: undefined
 })
 const queryFormRef = ref<FormInstance>()
-// 检验单表单的 open 预填参数为部分字段，不使用 InstanceType 约束
-const iqcFormRef = ref()
-const ipqcFormRef = ref()
-const rqcFormRef = ref()
-const oqcFormRef = ref()
+const iqcFormRef = ref<InstanceType<typeof IqcForm>>()
+const ipqcFormRef = ref<InstanceType<typeof IpqcForm>>()
+const rqcFormRef = ref() // 预填的 clientId 等字段不在退货检验单 VO 中，不用 InstanceType 约束
+const oqcFormRef = ref<InstanceType<typeof OqcForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -61,7 +60,7 @@ function handleReset() {
 
 /** 新增来料检验单（IQC） */
 function handleCreateIqc(row: MesQcPendingInspectRespVO) {
-  iqcFormRef.value.open('create', undefined, {
+  iqcFormRef.value?.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
     sourceLineId: row.sourceLineId,
@@ -76,7 +75,7 @@ function handleCreateIqc(row: MesQcPendingInspectRespVO) {
 
 /** 新增过程检验单（IPQC） */
 function handleCreateIpqc(row: MesQcPendingInspectRespVO) {
-  ipqcFormRef.value.open('create', undefined, {
+  ipqcFormRef.value?.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
     sourceLineId: row.sourceLineId,
@@ -110,7 +109,7 @@ function handleCreateRqc(row: MesQcPendingInspectRespVO) {
 
 /** 新增出货检验单（OQC） */
 function handleCreateOqc(row: MesQcPendingInspectRespVO) {
-  oqcFormRef.value.open('create', undefined, {
+  oqcFormRef.value?.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
     sourceLineId: row.sourceLineId,

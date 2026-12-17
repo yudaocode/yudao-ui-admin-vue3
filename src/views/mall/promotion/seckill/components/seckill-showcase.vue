@@ -30,11 +30,11 @@ const canAdd = computed(() => {
   return seckillActivityList.value.length < props.limit
 })
 const seckillActivityList = ref<SeckillActivityRespVO[]>([]) // 秒杀活动列表
-const seckillActivityTableSelectRef = ref()
+const seckillActivityTableSelectRef = ref<InstanceType<typeof SeckillTableSelect>>()
 
 /** 打开秒杀活动选择对话框 */
 function openSeckillActivityTableSelect() {
-  seckillActivityTableSelectRef.value.open(seckillActivityList.value)
+  seckillActivityTableSelectRef.value?.open(seckillActivityList.value)
 }
 
 /**

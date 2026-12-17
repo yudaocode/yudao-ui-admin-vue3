@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combination-activity'
+import type {
+  CombinationActivityPageItemRespVO,
+  CombinationActivityRespVO
+} from '@/api/mall/promotion/combination/combination-activity'
 
 import { CHANGE_EVENT } from 'element-plus'
 
@@ -47,7 +50,7 @@ const queryParams = ref({
 })
 
 /** 打开弹窗 */
-function open(combinationList?: CombinationActivityVO[]) {
+function open(combinationList?: CombinationActivityRespVO[]) {
   // 重置
   checkedActivities.value = []
   checkedStatus.value = {}
@@ -110,7 +113,7 @@ function formatCombinationPrice(products) {
 
 const isCheckAll = ref(false)
 const isIndeterminate = ref(false) // 全选框是否处于中间状态：不是全部选中 && 任意一个选中
-const checkedActivities = ref<CombinationActivityVO[]>([])
+const checkedActivities = ref<Array<CombinationActivityVO | CombinationActivityRespVO>>([]) // 已选活动：分页行或打开时传入的活动
 const checkedStatus = ref<Record<string, boolean>>({}) // 选中状态：key为活动ID，value为是否选中
 
 const selectedActivityId = ref()

@@ -63,7 +63,7 @@ const designerConfig = ref({
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [] // 定义渲染规则所需的formData
 })
-const designer = ref()
+const designer = ref<InstanceType<typeof FcDesigner>>()
 useFormCreateDesigner(designer) // 表单设计器增强
 const dialogVisible = ref(false)
 const formLoading = ref(false)

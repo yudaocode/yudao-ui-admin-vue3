@@ -10,7 +10,7 @@ import type {
 } from '@/api/mall/promotion/seckill/seckill-activity'
 import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill/seckill-config'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
-import type { SpuProperty } from '../../../components'
+import type { SpuAndSkuListExpose, SpuProperty } from '../../../components'
 
 import { omit } from 'lodash-es'
 
@@ -89,7 +89,7 @@ async function loadSeckillConfigList() {
 // ================= 商品选择相关 =================
 
 const spuSelectRef = ref<InstanceType<typeof SpuSelect>>() // 商品和属性选择 Ref
-const spuAndSkuListRef = ref() // SKU 秒杀配置组件 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<SkuExtension['productConfig']>>() // SKU 秒杀配置组件 Ref
 const ruleConfig: RuleConfig[] = [
   {
     name: 'productConfig.stock',
@@ -198,6 +198,7 @@ async function submitForm() {
     const valid = await formRef.value.validate()
     // 校验期间已关闭弹窗：不再提交
     if (!valid || !dialogVisible.value) return
+    if (!spuAndSkuListRef.value) return
     // 获取秒杀商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: SkuExtension['productConfig']) => {

@@ -49,14 +49,14 @@ const queryParams = ref<ProductSpuPageReqVO>({
 })
 const isCheckAll = ref(false)
 const isIndeterminate = ref(false) // 全选框是否处于中间状态：不是全部选中 && 任意一个选中
-const checkedSpus = ref<Spu[]>([])
+const checkedSpus = ref<ProductSpuRespVO[]>([])
 const checkedStatus = ref<Record<string, boolean>>({}) // 选中状态：key 为商品编号，value 为是否选中
 const selectedSpuId = ref() // 单选模式下上次选中的商品编号
 const categoryList = ref()
 const categoryTreeList = ref()
 
 /** 打开弹窗 */
-function open(spuList?: Spu[]) {
+function open(spuList?: ProductSpuRespVO[]) {
   // 重置
   checkedSpus.value = []
   checkedStatus.value = {}

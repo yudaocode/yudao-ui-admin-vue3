@@ -14,14 +14,12 @@ const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  type: '',
   status: CommonStatusEnum.ENABLE
 })
 
 /** 打开弹窗 */
-function open(type: string) {
+function open() {
   queryParams.pageNo = 1
-  queryParams.type = type
   getList()
   dialogVisible.value = true
 }

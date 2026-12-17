@@ -47,7 +47,7 @@ const queryParams = ref({
 })
 
 /** 打开弹窗 */
-function open(seckillList?: SeckillActivityVO[]) {
+function open(seckillList?: SeckillActivityRespVO[]) {
   // 重置
   checkedActivities.value = []
   checkedStatus.value = {}
@@ -108,7 +108,7 @@ function formatSeckillPrice(products) {
 
 const isCheckAll = ref(false)
 const isIndeterminate = ref(false) // 全选框是否处于中间状态：不是全部选中 && 任意一个选中
-const checkedActivities = ref<SeckillActivityVO[]>([])
+const checkedActivities = ref<SeckillActivityRespVO[]>([])
 const checkedStatus = ref<Record<string, boolean>>({}) // 选中状态：key为活动ID，value为是否选中
 
 const selectedActivityId = ref()

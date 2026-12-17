@@ -5,7 +5,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { BargainActivityRespVO } from '@/api/mall/promotion/bargain/bargain-activity'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
-import type { SpuProperty } from '@/views/mall/promotion/components'
+import type { SpuAndSkuListExpose, SpuProperty } from '@/views/mall/promotion/components'
 
 import { getSpuList } from '@/api/mall/product/spu'
 import {
@@ -79,7 +79,7 @@ const rules = reactive<FormRules>({
 // ================= 商品选择相关 =================
 
 const spuSelectRef = ref<InstanceType<typeof SpuSelect>>() // 商品和属性选择 Ref
-const spuAndSkuListRef = ref() // SKU 砍价配置组件 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<SkuExtension['productConfig']>>() // SKU 砍价配置组件 Ref
 const spuList = ref<SpuExtension[]>([]) // 选择的 spu
 const spuPropertyList = ref<SpuProperty<SpuExtension>[]>([])
 const ruleConfig: RuleConfig[] = [
@@ -220,6 +220,7 @@ async function submitForm() {
       message.warning('请选择商品')
       return
     }
+    if (!spuAndSkuListRef.value) return
     const data = cloneDeep(formData.value) as BargainActivityRespVO
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: BargainProduct) => {

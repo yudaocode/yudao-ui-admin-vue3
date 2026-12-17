@@ -8,7 +8,7 @@ import type {
   DiscountActivityRespVO
 } from '@/api/mall/promotion/discount/discount-activity'
 import type { RuleConfig } from '@/views/mall/product/spu/components'
-import type { SpuProperty } from '../../components'
+import type { SpuAndSkuListExpose, SpuProperty } from '../../components'
 
 import { getSpuList } from '@/api/mall/product/spu'
 import {
@@ -77,7 +77,7 @@ const rules = reactive<FormRules>({
 // ================= 商品选择相关 =================
 
 const spuSelectRef = ref<InstanceType<typeof SpuSelect>>() // 商品和属性选择 Ref
-const spuAndSkuListRef = ref() // SKU 限时折扣配置组件 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<SkuExtension['productConfig']>>() // SKU 限时折扣配置组件 Ref
 const ruleConfig: RuleConfig[] = [
   {
     name: 'productConfig.discountPrice',
@@ -197,6 +197,7 @@ async function submitForm() {
       message.warning('请选择商品')
       return
     }
+    if (!spuAndSkuListRef.value) return
     // 获取折扣商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: DiscountActivityProductVO) => {

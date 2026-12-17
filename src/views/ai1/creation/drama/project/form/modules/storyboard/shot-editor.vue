@@ -43,7 +43,7 @@ const emit = defineEmits<{ select: [offset: number]; create: []; refresh: [] }>(
 const message = useMessage()
 const { t } = useI18n()
 
-const fieldsRef = ref()
+const fieldsRef = ref<InstanceType<typeof StoryboardFields>>()
 const submissionRef = ref<InstanceType<typeof VideoSubmissionDialog>>()
 const voiceRef = ref<InstanceType<typeof VoiceDialog>>()
 const importVideoRef = ref<InstanceType<typeof ImportVideoForm>>()
@@ -100,13 +100,15 @@ function isCurrent(storyboardId: number) {
  * @return 保存的镜头编号
  */
 async function save(): Promise<number> {
+  const fields = fieldsRef.value
+  if (!fields) throw new Error('镜头字段未加载')
   const storyboard = props.storyboard
-  const data = { ...fieldsRef.value.buildData(), id: storyboard.id }
-  const state = JSON.stringify(fieldsRef.value.getState())
+  const data = { ...fields.buildData(), id: storyboard.id }
+  const state = JSON.stringify(fields.getState())
   await updateDramaStoryboard(data)
   if (isCurrent(storyboard.id)) {
-    if (JSON.stringify(fieldsRef.value.getState()) === state) {
-      fieldsRef.value.load({ ...storyboard, ...data })
+    if (JSON.stringify(fields.getState()) === state) {
+      fields.load({ ...storyboard, ...data })
     }
   } else {
     const draft = drafts.get(storyboard.id)
@@ -139,7 +141,7 @@ async function handleGenerateVideo() {
   const resolution = props.resolution
   generating.value = true
   try {
-    const saved = fieldsRef.value.dirty
+    const saved = dirty.value
     if (saved) {
       await save()
     }
@@ -228,7 +230,7 @@ async function handleUndoFrame(id: number) {
 
 /** 承接上一镜：上一镜视频的尾帧作为本镜的手动起始帧；有未保存的修改时提示，避免保存时覆盖 */
 async function handleUsePreviousLastFrame() {
-  if (fieldsRef.value.dirty) {
+  if (dirty.value) {
     message.warning('请先保存本镜的修改，再承接上一镜')
     return
   }

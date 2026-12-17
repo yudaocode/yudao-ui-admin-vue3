@@ -32,7 +32,7 @@ const message = useMessage()
 
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>()
 const formDesignRef = ref<InstanceType<typeof FormDesign>>()
-const processDesignRef = ref()
+const processDesignRef = ref<InstanceType<typeof ProcessDesign>>()
 const extraSettingsRef = ref<InstanceType<typeof ExtraSettings>>()
 
 const currentStep = ref(-1) // 当前步骤，-1 表示数据初始化完成前全部不展示
@@ -301,16 +301,6 @@ async function handleStepClick(index: number) {
 
     // 切换步骤
     currentStep.value = index
-
-    // 如果切换到流程设计步骤，等待组件渲染完成后刷新设计器
-    if (index === 2) {
-      await nextTick()
-      // 等待更长时间确保组件完全初始化
-      await new Promise((resolve) => setTimeout(resolve, 200))
-      if (processDesignRef.value?.refresh) {
-        await processDesignRef.value.refresh()
-      }
-    }
   } catch (error) {
     console.error('步骤切换失败:', error)
     message.warning('请先完善当前步骤必填信息')
@@ -348,7 +338,7 @@ onBeforeUnmount(() => {
   // 清理所有的引用
   basicInfoRef.value = undefined
   formDesignRef.value = undefined
-  processDesignRef.value = null
+  processDesignRef.value = undefined
 })
 </script>
 

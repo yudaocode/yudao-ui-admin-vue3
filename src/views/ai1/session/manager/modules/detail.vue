@@ -49,7 +49,7 @@ function open(row: AiSessionRespVO) {
   getList()
 }
 
-const subAgentDetailRef = ref()
+const subAgentDetailRef = ref<{ open: typeof open }>() // 递归引用本组件，按本组件暴露的 open 声明
 /** 查看子 Agent 会话：子会话只读，按子会话编号加载消息 */
 function openSubAgent(subAgent: SessionMessageSubAgent) {
   subAgentDetailRef.value?.open({

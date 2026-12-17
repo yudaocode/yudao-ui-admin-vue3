@@ -214,10 +214,10 @@ function updateSkipExpression() {
   }
 }
 
-const processExpressionDialogRef = ref()
+const processExpressionDialogRef = ref<InstanceType<typeof ProcessExpressionDialog>>()
 // 打开监听器弹窗
 async function openProcessExpressionDialog() {
-  processExpressionDialogRef.value.open()
+  processExpressionDialogRef.value?.open()
 }
 
 function selectProcessExpression(expression: BpmProcessExpressionRespVO) {

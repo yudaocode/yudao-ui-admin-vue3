@@ -191,7 +191,7 @@ const {
 
 const userTaskListenerRef = ref<InstanceType<typeof UserTaskListener>>()
 
-const processExpressionDialogRef = ref()
+const processExpressionDialogRef = ref<InstanceType<typeof ProcessExpressionDialog>>()
 /** 选择已保存的流程表达式 */
 function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
   configForm.value.expression = expression.expression
@@ -784,7 +784,7 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                 class="mt-5px"
                 type="success"
                 size="small"
-                @click="processExpressionDialogRef.open()"
+                @click="processExpressionDialogRef?.open()"
               >
                 <Icon icon="ep:select" class="mr-1px" /> 选择表达式
               </el-button>

@@ -89,7 +89,7 @@ async function handleGenerateCode() {
 }
 
 /** 打开表单 */
-async function open(type: string, id?: number, data?: MesQcIqcRespVO) {
+async function open(type: string, id?: number, data?: Partial<MesQcIqcRespVO>) {
   dialogVisible.value = true
   formType.value = type
   activeTab.value = 'line'

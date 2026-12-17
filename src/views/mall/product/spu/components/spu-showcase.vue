@@ -22,7 +22,7 @@ const props = withDefaults(
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const productSpus = ref<ProductSpuRespVO[]>([])
-const spuTableSelectRef = ref()
+const spuTableSelectRef = ref<InstanceType<typeof SpuTableSelect>>()
 
 const canAdd = computed(() => {
   // 情况一：禁用时不可以添加
@@ -35,7 +35,7 @@ const canAdd = computed(() => {
 
 /** 打开商品选择对话框 */
 function openSpuTableSelect() {
-  spuTableSelectRef.value.open(productSpus.value)
+  spuTableSelectRef.value?.open(productSpus.value)
 }
 
 /**

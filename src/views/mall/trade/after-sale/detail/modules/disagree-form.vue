@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { AfterSaleDisagreeReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
+import type { AfterSaleDetailRespVO, AfterSaleDisagreeReqVO } from '@/api/mall/trade/after-sale'
 
 import { disagreeAfterSale } from '@/api/mall/trade/after-sale'
 
@@ -20,7 +20,7 @@ const formData = ref<Partial<AfterSaleDisagreeReqVO>>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(row: AfterSaleRespPageItemVO) {
+async function open(row: Partial<AfterSaleDetailRespVO>) {
   resetForm()
   // 设置数据
   formData.value.id = row.id

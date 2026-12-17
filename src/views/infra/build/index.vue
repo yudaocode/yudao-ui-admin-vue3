@@ -1,5 +1,8 @@
 <!-- 表单构建页 -->
 <script lang="ts" setup>
+import type { Options, Rule } from '@form-create/element-ui'
+import type FcDesigner from '@form-create/designer'
+
 import { useFormCreateDesigner } from '@/components/form-create'
 import { useClipboard } from '@vueuse/core'
 import { isString } from '@/utils'
@@ -46,11 +49,11 @@ const designerConfig = ref({
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [] // 定义渲染规则所需的formData
 })
-const designer = ref()
+const designer = ref<InstanceType<typeof FcDesigner>>()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formType = ref(-1) // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
-const formData = ref('')
+const formData = shallowRef<Options | Rule[] | string>('')
 useFormCreateDesigner(designer) // 表单设计器增强
 
 /** 打开弹窗 */
@@ -61,6 +64,7 @@ function openModel(title: string) {
 
 /** 生成 JSON */
 function showJson() {
+  if (!designer.value) return
   openModel('生成 JSON')
   formType.value = 0
   formData.value = designer.value.getRule()
@@ -68,6 +72,7 @@ function showJson() {
 
 /** 生成 Options */
 function showOption() {
+  if (!designer.value) return
   openModel('生成 Options')
   formType.value = 1
   formData.value = designer.value.getOption()
@@ -75,15 +80,14 @@ function showOption() {
 
 /** 生成组件 */
 function showTemplate() {
+  if (!designer.value) return
   openModel('生成组件')
   formType.value = 2
-  formData.value = makeTemplate()
+  formData.value = makeTemplate(designer.value.getRule(), designer.value.getOption())
 }
 
 /** 生成组件模板代码 */
-function makeTemplate() {
-  const rule = designer.value.getRule()
-  const opt = designer.value.getOption()
+function makeTemplate(rule: Rule[], opt: Options) {
   return `<template>
     <form-create
       v-model:api="fApi"
@@ -108,7 +112,7 @@ function makeTemplate() {
 }
 
 /** 复制 */
-async function handleCopy(text: string) {
+async function handleCopy(text: Options | Rule[] | string) {
   const textToCopy = JSON.stringify(text, null, 2)
   const { copy, copied, isSupported } = useClipboard({ legacy: true, source: textToCopy })
   if (!isSupported) {
@@ -122,7 +126,7 @@ async function handleCopy(text: string) {
 }
 
 /** 代码高亮 */
-function highlightedCode(code: string) {
+function highlightedCode(code: Options | Rule[] | string) {
   // 处理语言和代码
   let language = 'json'
   if (formType.value === 2) {

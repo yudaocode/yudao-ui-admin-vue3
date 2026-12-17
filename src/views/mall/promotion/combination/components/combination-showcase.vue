@@ -30,11 +30,11 @@ const canAdd = computed(() => {
   return combinationActivityList.value.length < props.limit
 })
 const combinationActivityList = ref<CombinationActivityRespVO[]>([]) // 拼团活动列表
-const combinationActivityTableSelectRef = ref()
+const combinationActivityTableSelectRef = ref<InstanceType<typeof CombinationTableSelect>>()
 
 /** 打开拼团活动选择对话框 */
 function openCombinationActivityTableSelect() {
-  combinationActivityTableSelectRef.value.open(combinationActivityList.value)
+  combinationActivityTableSelectRef.value?.open(combinationActivityList.value)
 }
 
 /**

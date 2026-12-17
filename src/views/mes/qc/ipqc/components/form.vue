@@ -118,7 +118,7 @@ function handleWorkOrderChange() {
 }
 
 /** 打开表单 */
-async function open(type: string, id?: number, data?: MesQcIpqcRespVO) {
+async function open(type: string, id?: number, data?: Partial<MesQcIpqcRespVO>) {
   dialogVisible.value = true
   formType.value = type
   activeTab.value = 'line'
