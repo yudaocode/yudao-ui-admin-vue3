@@ -25,7 +25,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const shiftLoading = ref(false)
 const shiftInfo = ref<HrmAttendanceClockShiftRespVO>() // 员工当天实际班次
 const formData = ref<HrmAttendanceClockRespVO>({
@@ -45,17 +44,20 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getAttendanceClock(id)
       await loadShift()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -95,7 +97,7 @@ async function submitForm() {
     }
     formData.value.attendanceTime = dayjs(attendanceTime).valueOf()
     formData.value.clockTime = clockTime.getTime()
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createAttendanceClock(formData.value)
       message.success(t('common.createSuccess'))
     } else {
@@ -222,7 +224,7 @@ defineExpose({ open })
           <el-form-item label="员工" prop="employeeId">
             <HrmEmployeeSelect
               v-model="formData.employeeId"
-              :disabled="formType === 'update'"
+              :disabled="!!formData.id"
               @update:model-value="handleShiftConditionChange"
             />
           </el-form-item>

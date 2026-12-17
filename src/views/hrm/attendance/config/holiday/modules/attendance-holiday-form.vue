@@ -18,7 +18,6 @@ const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
-const formType = ref('') // 表单类型：create - 新增；update - 修改
 const formData = ref<HrmAttendanceHolidayRespVO>({
   id: undefined,
   date: undefined,
@@ -31,16 +30,19 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       // 获取表单数据
       formData.value = await getAttendanceHoliday(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -58,7 +60,7 @@ async function submitForm() {
   // 提交请求
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createAttendanceHoliday(formData.value)
       message.success(t('common.createSuccess'))
     } else {

@@ -76,8 +76,8 @@ function resetQuery() {
 const formRef = ref<InstanceType<typeof AttendanceClockForm>>()
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 导出按钮操作 */
@@ -221,7 +221,7 @@ onMounted(getList)
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="openForm()"
           v-hasPermi="['hrm:attendance:clock:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -291,7 +291,7 @@ onMounted(getList)
             link
             type="primary"
             :disabled="!isManualClock(scope.row)"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
             v-hasPermi="['hrm:attendance:clock:update']"
           >
             编辑

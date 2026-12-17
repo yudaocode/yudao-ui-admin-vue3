@@ -1,5 +1,13 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
+import type {
+  HrmAttendanceDeductRule,
+  HrmAttendanceGroupRespVO,
+  HrmAttendancePoint,
+  HrmAttendanceShift,
+  HrmAttendanceSpecialDate,
+  HrmAttendanceWifi
+} from '@/api/hrm/attendance/group'
 import { formatDate } from '@/utils/date'
 import {
   DICT_TYPE,
@@ -9,14 +17,6 @@ import {
   HrmAttendanceMisscardDeductMethod
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import type {
-  HrmAttendanceDeductRule,
-  HrmAttendanceGroupRespVO,
-  HrmAttendancePoint,
-  HrmAttendanceShift,
-  HrmAttendanceSpecialDate,
-  HrmAttendanceWifi
-} from '@/api/hrm/attendance/group'
 import {
   createAttendanceGroup,
   getAttendanceGroup,
@@ -47,7 +47,6 @@ type AttendanceGroupFormData = HrmAttendanceGroupRespVO & {
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formData = ref<AttendanceGroupFormData>(createDefaultFormData())
 const formRules = reactive<FormRules>({
   name: [{ required: true, message: '考勤组名称不能为空', trigger: 'blur' }],
@@ -83,14 +82,14 @@ const currentPointIndex = ref<number>()
 const currentWifiIndex = ref<number>()
 
 /** 打开弹窗 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
   if (!id) {
     return
   }
+  formData.value.id = id
   formLoading.value = true
   try {
     // 获取表单数据
@@ -99,6 +98,9 @@ async function open(type: string, id?: number) {
       ...createDefaultFormData(),
       ...data
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -125,7 +127,7 @@ async function submitForm() {
       points: formData.value.openPointCard ? formData.value.points : [],
       wifis: formData.value.openWifiCard ? formData.value.wifis : []
     }
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createAttendanceGroup(data)
       message.success(t('common.createSuccess'))
     } else {
