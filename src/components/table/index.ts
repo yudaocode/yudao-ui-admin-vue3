@@ -3,7 +3,6 @@ import type { TableColumn, TableSetProps } from './types'
 
 export { default as Table } from './table.vue'
 export { default as TableColumnSetting } from './table-column-setting.vue'
-export { default as TableSelectForm } from './table-select-form.vue'
 
 export type {
   ColumnFixed,
