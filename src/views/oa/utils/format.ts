@@ -61,3 +61,11 @@ export function getWorkReportWeekOptions(year: number) {
     }
   })
 }
+
+/** 获得工作汇报保存的起止时间：开始取当日零点，结束取当日末秒并舍去毫秒，避免后端保存进位到次日 */
+export function getWorkReportSaveTime(startTime: Date | number, endTime: Date | number) {
+  return {
+    startTime: dayjs(Number(startTime)).startOf('day').valueOf(),
+    endTime: dayjs(Number(endTime)).endOf('day').millisecond(0).valueOf()
+  }
+}

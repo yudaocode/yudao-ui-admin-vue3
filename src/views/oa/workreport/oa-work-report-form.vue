@@ -3,10 +3,11 @@ import type { FormInstance, FormRules } from 'element-plus'
 import dayjs from 'dayjs'
 import {
   formatWorkReportWeek,
+  getWorkReportSaveTime,
   getWorkReportWeekStart,
   getWorkReportWeekOptions
 } from '@/views/oa/utils'
-import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+import type { OaWorkReportSaveReqVO } from '@/api/oa/workreport'
 import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/workreport'
 import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 
@@ -22,7 +23,7 @@ const formType = ref('') // 表单类型：create - 新增；update - 修改；d
 const reportWeek = ref('') // 当前汇报周次
 const weekOptions = ref(getWorkReportWeekOptions(dayjs().year())) // 周次选项
 const periodValue = ref<string | number>() // 当前选择的汇报周期
-const formData = ref<OaWorkReportRespVO>(createDefaultFormData()) // 表单数据
+const formData = ref<OaWorkReportSaveReqVO>(createDefaultFormData()) // 表单数据
 const formRules = reactive<FormRules>({
   type: [{ required: true, message: '汇报类型不能为空', trigger: 'change' }],
   startTime: [{ required: true, message: '开始日期不能为空', trigger: 'change' }],
@@ -43,8 +44,23 @@ async function open(type: string, id?: number, reportType: number = OA_WORK_REPO
   if (id) {
     formLoading.value = true
     try {
-      formData.value = await getWorkReport(id)
-      periodValue.value = Number(formData.value.startTime)
+      const data = await getWorkReport(id)
+      // 只回填可保存字段，单号、状态、汇报人等只读字段不随保存提交
+      formData.value = {
+        id: data.id,
+        type: data.type,
+        title: data.title,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        summary: data.summary,
+        plan: data.plan,
+        problem: data.problem,
+        workItems: data.workItems,
+        planItems: data.planItems,
+        fileUrls: data.fileUrls,
+        remark: data.remark
+      }
+      periodValue.value = Number(data.startTime)
       reportWeek.value = formatWorkReportWeek(periodValue.value)
       weekOptions.value = getWorkReportWeekOptions(Number(reportWeek.value.split('-')[0]))
     } finally {
@@ -59,31 +75,31 @@ async function submitForm() {
   // 1. 校验表单
   await formRef.value?.validate()
 
-  // TODO @AI：是不是有什么方法，可以提供下噢。方便点；
-  // 2. 统一日期边界（结束时间舍去毫秒，避免后端保存进位到次日），忽略尚未填写的表格空白行
-  formData.value.startTime = dayjs(Number(formData.value.startTime)).startOf('day').valueOf()
-  formData.value.endTime = dayjs(Number(formData.value.endTime))
-    .endOf('day')
-    .millisecond(0)
-    .valueOf()
-  formData.value.workItems = formData.value.workItems.filter((item) => item.content)
-  formData.value.planItems = formData.value.planItems.filter((item) => item.content)
+  // 2. 忽略尚未填写的表格空白行
+  const workItems = formData.value.workItems.filter((item) => item.content)
+  const planItems = formData.value.planItems.filter((item) => item.content)
   if (
     !formData.value.summary?.trim() &&
     !formData.value.plan?.trim() &&
-    !formData.value.workItems.length &&
-    !formData.value.planItems.length
+    !workItems.length &&
+    !planItems.length
   ) {
     return message.warning('请填写工作总结、计划说明或工作明细')
   }
 
-  // 3. 保存草稿，提交由列表单独操作
+  // 3. 保存草稿，提交由列表单独操作；日期边界和明细只作用于提交副本
   formLoading.value = true
   try {
+    const data = {
+      ...formData.value,
+      ...getWorkReportSaveTime(formData.value.startTime, formData.value.endTime),
+      workItems,
+      planItems
+    }
     if (formType.value === 'create') {
-      formData.value.id = await createWorkReport(formData.value)
+      formData.value.id = await createWorkReport(data)
     } else {
-      await updateWorkReport(formData.value)
+      await updateWorkReport(data)
     }
     dialogVisible.value = false
     message.success('保存成功')
@@ -154,7 +170,9 @@ function resetForm(reportType: number) {
 }
 
 /** 创建工作汇报默认表单数据 */
-function createDefaultFormData(reportType: number = OA_WORK_REPORT_TYPE.DAILY): OaWorkReportRespVO {
+function createDefaultFormData(
+  reportType: number = OA_WORK_REPORT_TYPE.DAILY
+): OaWorkReportSaveReqVO {
   return {
     type: reportType,
     title: '',
