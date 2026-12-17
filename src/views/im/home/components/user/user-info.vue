@@ -57,7 +57,7 @@ const full = ref<User | null>(props.user) // 起手 user + getSimpleUser 合并�
 
 const headerName = computed(() => props.displayName || full.value?.nickname || '') // 主标题：备注优先（好友场景），其次原昵称
 
-const deptText = computed(() => full.value?.deptName || '-')
+const deptText = computed(() => full.value?.deptName)
 
 const genderIcon = computed(() => getGenderIcon(full.value?.sex))
 const genderColor = computed(() => getGenderColor(full.value?.sex))

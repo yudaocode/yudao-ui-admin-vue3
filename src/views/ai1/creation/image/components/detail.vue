@@ -28,18 +28,18 @@ const inputImages = computed(() => detailData.value?.inputImages || [])
 const sizeText = computed(() => {
   const image = detailData.value
   if (!image) {
-    return '-'
+    return ''
   }
   if (image.mode !== AiImageModeEnum.DRAW) {
     return (
       image.midjourneyOptions?.aspectRatio ||
-      (image.width && image.height ? `${image.width}:${image.height}` : '-')
+      (image.width && image.height ? `${image.width}:${image.height}` : '')
     )
   }
   if (image.seedreamOptions) {
-    return image.seedreamOptions.resultSize || image.seedreamOptions.size || '-'
+    return image.seedreamOptions.resultSize || image.seedreamOptions.size || ''
   }
-  return image.width && image.height ? `${image.width}x${image.height}` : '-'
+  return image.width && image.height ? `${image.width}x${image.height}` : ''
 }) // 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知
 
 const PARAM_LABELS: Record<string, string> = {

@@ -71,12 +71,12 @@ function getServiceName(identifier: string | undefined) {
 
 /** 获取调用方式 */
 function getCallType(identifier: string | undefined) {
-  if (!identifier) return '-'
+  if (!identifier) return ''
   const service = serviceThingModels.value.find(
     (item: IotThingModelRespVO) => item.identifier === identifier
   )
-  if (!service?.service?.callType) return '-'
-  return getThingModelServiceCallTypeLabel(service.service.callType) || '-'
+  if (!service?.service?.callType) return ''
+  return getThingModelServiceCallTypeLabel(service.service.callType)
 }
 
 /** 解析参数 */

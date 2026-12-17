@@ -88,7 +88,7 @@ function initMap() {
       <div style="padding: 8px; min-width: 180px;">
         <div style="font-weight: bold; margin-bottom: 8px; font-size: 14px;">${device.nickname || device.deviceName}</div>
         <div style="color: #666; font-size: 12px; line-height: 1.8;">
-          <div>产品: ${device.productName || '-'}</div>
+          <div>产品: ${device.productName ?? ''}</div>
           <div>状态: <span style="color: ${config.color}; font-weight: 500;">${config.name}</span></div>
         </div>
         <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">

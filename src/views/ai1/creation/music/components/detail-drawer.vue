@@ -31,13 +31,14 @@ const sourceText = computed(() => {
   if (!item) {
     return ''
   }
-  const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode) || '-'
+  const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode)
+  const prefix = mode ? `${mode} · ` : ''
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
     const start = formatSeconds(item.extendSeconds)
-    return `${mode} · 续写自 #${item.refMusicId}，从 ${start} 起`
+    return `${prefix}续写自 #${item.refMusicId}，从 ${start} 起`
   }
   if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
-    return `${mode} · 由续写作品 #${item.refMusicId} 与原曲合并`
+    return `${prefix}由续写作品 #${item.refMusicId} 与原曲合并`
   }
   return mode
 })

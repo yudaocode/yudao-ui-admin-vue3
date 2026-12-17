@@ -64,7 +64,7 @@ const displayLabel = computed(() => {
   if (!item) {
     return ''
   }
-  return `${item.warehouseName || '-'} / ${item.batchCode || '-'} / 数量:${item.quantity}`
+  return [item.warehouseName, item.batchCode, `数量:${item.quantity}`].filter(Boolean).join(' / ')
 }) // 输入框显示文本：展示 仓库 / 批次 / 数量，保持简洁
 
 const showClear = computed(() => {

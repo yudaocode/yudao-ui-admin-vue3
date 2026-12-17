@@ -71,12 +71,12 @@ function getEventName(identifier: string | undefined) {
 
 /** 获取事件类型 */
 function getEventType(identifier: string | undefined) {
-  if (!identifier) return '-'
+  if (!identifier) return ''
   const event = eventThingModels.value.find(
     (item: IotThingModelRespVO) => item.identifier === identifier
   )
-  if (!event?.event?.type) return '-'
-  return getEventTypeLabel(event.event.type) || '-'
+  if (!event?.event?.type) return ''
+  return getEventTypeLabel(event.event.type)
 }
 
 /** 解析参数 */
