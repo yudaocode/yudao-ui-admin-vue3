@@ -73,6 +73,9 @@ const dimensions = ref('SQUARE')
 const swapSourceUrl = ref('')
 const swapTargetUrl = ref('')
 
+const optimizing = ref(false)
+const submitting = ref(false)
+
 const getChipClass = (active: boolean) => [
   'flex cursor-pointer flex-col gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-10px py-6px leading-18px',
   active
@@ -148,7 +151,6 @@ function handleRandomHotWord() {
     ImageHotEnglishWords[Math.floor(Math.random() * ImageHotEnglishWords.length)]
 }
 
-const optimizing = ref(false)
 /** 生成专业绘画指令 */
 async function handleOptimizePrompt() {
   if (!formData.value.prompt?.trim()) {
@@ -164,7 +166,6 @@ async function handleOptimizePrompt() {
   }
 }
 
-const submitting = ref(false)
 /** 提交 */
 async function handleSubmit() {
   // 1. 校验各模式需要的图片

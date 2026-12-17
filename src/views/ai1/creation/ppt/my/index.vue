@@ -21,6 +21,8 @@ const loading = ref(false)
 const list = ref<AiPptRespVO[]>([])
 const total = ref(0)
 const queryParams = reactive({ pageNo: 1, pageSize: 10 })
+const resumingId = ref<number>() // 继续生成中的 PPT 编号
+const exportingId = ref<number>() // 导出中的 PPT 编号
 const hasRunning = computed(() =>
   list.value.some((item) => item.status === AiPptStatusEnum.IN_PROGRESS)
 ) // 是否有生成中的任务：有则轮询刷新
@@ -68,7 +70,6 @@ function openOutline(item: AiPptRespVO) {
   outlineRef.value?.open(item.id)
 }
 
-const resumingId = ref<number>() // 继续生成中的 PPT 编号
 /** 继续生成 */
 async function handleResume(item: AiPptRespVO) {
   resumingId.value = item.id
@@ -81,7 +82,6 @@ async function handleResume(item: AiPptRespVO) {
   }
 }
 
-const exportingId = ref<number>() // 导出中的 PPT 编号
 /** 导出：文件名取标题 */
 async function handleExport(item: AiPptRespVO, format: AiPptExportFormatEnum) {
   exportingId.value = item.id

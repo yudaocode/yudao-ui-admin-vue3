@@ -20,6 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
+const { httpRequest: uploadFile } = useUpload()
 
 const MUSIC_PRESET_TAGS = [
   { label: '女声', value: 'female vocals' },
@@ -39,6 +40,7 @@ const MUSIC_PRESET_TAGS = [
   { label: '贝斯', value: 'bass' },
   { label: '嘻哈', value: 'hip hop' }
 ] // 预置音乐风格：中文显示，英文写入（与 GeekAI 一致）
+const MAX_UPLOAD_MB = 50 // 上传音频的大小上限，单位 MB
 
 const formRef = ref<FormInstance>()
 const formData = reactive({
@@ -52,6 +54,9 @@ const formData = reactive({
   extendSeconds: undefined as number | undefined
 })
 const extendSource = ref<AiMusicRespVO>() // 续写来源；为空表示普通创作
+const lyricLoading = ref(false)
+const submitting = ref(false)
+const uploading = ref(false)
 const isInspiration = computed(
   () => !extendSource.value && formData.generateMode === AiMusicGenerateModeEnum.INSPIRATION
 )
@@ -123,7 +128,6 @@ function handleTagClick(value: string) {
   formData.tags = joined
 }
 
-const lyricLoading = ref(false)
 /** AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称 */
 async function handleGenerateLyric() {
   const prompt = formData.lyric.trim()
@@ -144,7 +148,6 @@ async function handleGenerateLyric() {
   }
 }
 
-const submitting = ref(false)
 /** 提交创作或续写 */
 async function handleSubmit() {
   if (!formRef.value) return
@@ -215,10 +218,7 @@ function cancelExtend() {
   nextTick(() => formRef.value?.clearValidate())
 }
 
-/** 上传音频：先上传到文件服务，再提交上传任务 */
-const { httpRequest: uploadFile } = useUpload()
-const uploading = ref(false)
-const MAX_UPLOAD_MB = 50
+/** 上传前校验：已选模型，音频为 mp3、wav 且不超过大小上限 */
 function beforeUpload(file: File) {
   if (!formData.modelId) {
     message.warning('请先选择模型')
@@ -237,6 +237,7 @@ function beforeUpload(file: File) {
   return true
 }
 
+/** 上传音频：先上传到文件服务，再提交上传任务 */
 async function httpRequest(options: UploadRequestOptions) {
   const url = await uploadFile(options.file)
   const name = options.file.name.replace(/\.[^.]+$/, '')

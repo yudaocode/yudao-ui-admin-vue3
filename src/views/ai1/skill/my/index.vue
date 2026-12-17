@@ -25,6 +25,8 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const importInputRef = ref<HTMLInputElement>()
+const importing = ref(false)
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -57,8 +59,6 @@ function handleForm(type: string, id?: number) {
 }
 
 /** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-const importInputRef = ref<HTMLInputElement>()
-const importing = ref(false)
 function triggerImport() {
   importInputRef.value?.click()
 }

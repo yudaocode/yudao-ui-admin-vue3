@@ -28,6 +28,10 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 const userList = ref<UserSimpleRespVO[]>([])
+const previewVisible = ref(false) // drawer 的显示隐藏
+const previewVisible2 = ref(false) // right 的显示隐藏
+const previewContent = ref<string | undefined>('') // 预览的导图内容；生成中、失败的记录为空
+const previewRow = ref<AiMindMapRespVO>() // 预览的记录，用于展示 Token 业务快照
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -65,10 +69,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-const previewVisible = ref(false) // drawer 的显示隐藏
-const previewVisible2 = ref(false) // right 的显示隐藏
-const previewContent = ref<string | undefined>('') // 预览的导图内容；生成中、失败的记录为空
-const previewRow = ref<AiMindMapRespVO>() // 预览的记录，用于展示 Token 业务快照
 /** 预览操作按钮 */
 async function openPreview(row: AiMindMapRespVO) {
   previewRow.value = row

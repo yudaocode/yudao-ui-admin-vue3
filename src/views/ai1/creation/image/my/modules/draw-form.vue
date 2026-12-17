@@ -49,6 +49,8 @@ function buildInitialFormData() {
 }
 const formData = ref<Record<string, any>>(buildInitialFormData())
 const customSize = ref(false)
+const optimizing = ref(false)
+const submitting = ref(false)
 
 const acceptText = computed(() =>
   (props.capability.reference.accept || []).map((type) => type.replace('image/', '')).join(' / ')
@@ -78,7 +80,6 @@ function handleRandomHotWord() {
   formData.value.prompt = ImageHotWords[Math.floor(Math.random() * ImageHotWords.length)]
 }
 
-const optimizing = ref(false)
 /** 生成专业绘画指令 */
 async function handleOptimizePrompt() {
   if (!formData.value.prompt?.trim()) {
@@ -94,7 +95,6 @@ async function handleOptimizePrompt() {
   }
 }
 
-const submitting = ref(false)
 /** 提交 */
 async function handleSubmit() {
   const data = formData.value

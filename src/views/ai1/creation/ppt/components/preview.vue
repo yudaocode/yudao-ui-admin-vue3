@@ -94,6 +94,7 @@ function getCurrentPrompt(slide: Slide) {
 
 const editVisible = ref(false)
 const editPrompt = ref<string | undefined>('') // 编辑中的生图提示词；该页没有提示词时为空
+const redrawing = ref(false)
 
 /** 打开修改本页：带入本页当前版本的提示词 */
 function openEdit() {
@@ -104,7 +105,6 @@ function openEdit() {
   editVisible.value = true
 }
 
-const redrawing = ref(false)
 /** 重新生成：异步重绘，任务回到生成中 */
 async function handleRedraw() {
   if (!ppt.value || !currentSlide.value) {

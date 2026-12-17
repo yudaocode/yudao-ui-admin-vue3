@@ -29,6 +29,7 @@ const queryParams = reactive({
   createTime: []
 })
 const queryFormRef = ref<FormInstance>()
+const exportingId = ref<number>() // 导出中的 PPT 编号
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -66,7 +67,6 @@ function openOutline(id: number) {
   outlineRef.value?.open(id)
 }
 
-const exportingId = ref<number>() // 导出中的 PPT 编号
 /** 导出：文件名取标题 */
 async function handleExport(row: AiPptRespVO, format: AiPptExportFormatEnum) {
   exportingId.value = row.id

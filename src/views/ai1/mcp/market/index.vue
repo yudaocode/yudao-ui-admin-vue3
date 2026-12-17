@@ -20,6 +20,8 @@ const queryParams = reactive({
   name: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const detailVisible = ref(false)
+const detail = ref<AiMcpRespVO>()
 
 /** 传输方式名称 */
 const transportLabel = (transport: string) =>
@@ -49,8 +51,6 @@ function handleReset() {
   handleQuery()
 }
 
-const detailVisible = ref(false)
-const detail = ref<AiMcpRespVO>()
 /** 查看 Tool */
 function handleDetail(item: AiMcpRespVO) {
   detail.value = item

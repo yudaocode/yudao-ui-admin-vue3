@@ -21,6 +21,8 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const loading = ref(false)
 const detailData = ref<Partial<AiSpeechRespVO>>({})
+const audioRef = ref<HTMLAudioElement>()
+const playing = ref(false)
 
 /** 打开弹窗 */
 async function open(id: number) {
@@ -41,8 +43,6 @@ async function open(id: number) {
   }
 }
 
-const audioRef = ref<HTMLAudioElement>()
-const playing = ref(false)
 /** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value

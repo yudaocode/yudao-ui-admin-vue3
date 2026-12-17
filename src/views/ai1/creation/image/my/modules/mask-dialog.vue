@@ -10,6 +10,7 @@ defineOptions({ name: 'AiImageMaskDialog' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const { httpRequest } = useUpload()
 
 const PROMPT_MAX = 1200 // 与 AiMidjourneyModalReqVO.prompt 上限一致
 const BRUSH_COLOR = '#409eff' // 涂抹层的显示颜色
@@ -27,6 +28,7 @@ const tool = ref<'brush' | 'eraser'>('brush')
 const brushSize = ref(60) // 屏幕像素
 const strokes = ref<Stroke[]>([])
 const canvasRef = ref<HTMLCanvasElement>()
+const submitting = ref(false)
 let drawing: Stroke | undefined // 正在绘制的笔画
 // TODO DONE @AI：openCount 是不是去掉噢？有点过度了。。。（已去掉，改为提交完成时按 source.id 判断是否关闭弹窗）
 
@@ -163,8 +165,6 @@ async function buildMaskFile(source: AiImageRespVO): Promise<File> {
   return new File([blob], `mask-${source.id}-${Date.now()}.png`, { type: 'image/png' })
 }
 
-const { httpRequest } = useUpload()
-const submitting = ref(false)
 /** 提交：蒙版上传到文件服务，再提交局部重绘 */
 async function handleSubmit() {
   if (!strokes.value.some((stroke) => stroke.tool === 'brush')) {

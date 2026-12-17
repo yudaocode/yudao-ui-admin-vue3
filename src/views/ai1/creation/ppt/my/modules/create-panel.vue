@@ -24,6 +24,7 @@ const emit = defineEmits<{
 }>()
 
 const message = useMessage()
+const { httpRequest } = useUpload()
 
 const MODE_OPTIONS = [
   {
@@ -59,6 +60,10 @@ const formRules = reactive<FormRules>({
   content: [{ required: true, whitespace: true, message: '请输入大纲内容', trigger: 'blur' }],
   fileUrl: [{ required: true, message: '请上传材料文件', trigger: 'change' }]
 })
+const imageModels = ref<AiModelRespVO[]>([]) // 可用的绘图模型
+const imageModelsLoaded = ref(false) // 是否已加载：加载完仍为空时提示去配置
+const uploadFile = ref<{ raw: File; uploading: boolean }>() // 已选的材料
+const submitting = ref(false)
 
 /** 时长：只是把页数设为 6 / 10，不提交后端 */
 function handleDurationChange(value: 'short' | 'default') {
@@ -72,9 +77,7 @@ function handlePageCountChange(value?: number) {
   )
 }
 
-/** 绘图模型：默认选中第一个 */
-const imageModels = ref<AiModelRespVO[]>([]) // 可用的绘图模型
-const imageModelsLoaded = ref(false) // 是否已加载：加载完仍为空时提示去配置
+/** 加载绘图模型：默认选中第一个 */
 async function getImageModels() {
   const list: AiModelRespVO[] = await getSimpleModelList(AiModelTypeEnum.IMAGE)
   imageModels.value = list.filter((item) => AiPptImagePlatforms.includes(item.platform!))
@@ -84,8 +87,6 @@ async function getImageModels() {
   }
 }
 
-const { httpRequest } = useUpload()
-const uploadFile = ref<{ raw: File; uploading: boolean }>() // 已选的材料
 /** 选择材料：校验后立即上传到文件服务，成功后记录 fileUrl */
 async function handleFileChange(file: UploadFile) {
   const raw = file.raw
@@ -125,7 +126,6 @@ function handleFileRemove() {
   formData.fileUrl = ''
 }
 
-const submitting = ref(false)
 /** 提交生成：上传材料时，文件已先上传到文件服务，只提交地址 */
 async function handleSubmit() {
   if (formData.source === AiPptSourceEnum.UPLOAD && uploadFile.value?.uploading) {
