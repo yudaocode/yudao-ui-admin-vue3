@@ -31,7 +31,7 @@ const queryParams = reactive<MesQcPendingInspectPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const iqcFormRef = ref<InstanceType<typeof IqcForm>>()
 const ipqcFormRef = ref<InstanceType<typeof IpqcForm>>()
-const rqcFormRef = ref() // 预填的 clientId 等字段不在退货检验单 VO 中，不用 InstanceType 约束
+const rqcFormRef = ref<InstanceType<typeof RqcForm>>()
 const oqcFormRef = ref<InstanceType<typeof OqcForm>>()
 
 /** 刷新列表 */
@@ -92,14 +92,11 @@ function handleCreateIpqc(row: MesQcPendingInspectRespVO) {
 
 /** 新增退货检验单（RQC） */
 function handleCreateRqc(row: MesQcPendingInspectRespVO) {
-  rqcFormRef.value.open('create', undefined, {
+  rqcFormRef.value?.open('create', undefined, {
     sourceDocType: row.sourceDocType,
     sourceDocId: row.sourceDocId,
     sourceLineId: row.sourceLineId,
     sourceDocCode: row.sourceDocCode,
-    clientId: row.clientId,
-    workOrderId: row.workOrderId,
-    workstationId: row.workstationId,
     itemId: row.itemId,
     checkQuantity: row.quantity,
     inspectDate: row.recordTime,
