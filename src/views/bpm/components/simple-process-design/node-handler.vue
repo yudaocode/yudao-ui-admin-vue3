@@ -25,7 +25,9 @@ const props = defineProps({
     required: true
   }
 })
-const emits = defineEmits(['update:childNode'])
+const emits = defineEmits<{
+  'update:childNode': [node: SimpleFlowNode]
+}>()
 
 const readonly = inject<Boolean>('readonly') // 是否只读
 

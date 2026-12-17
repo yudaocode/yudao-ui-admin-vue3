@@ -8,12 +8,9 @@ import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 defineOptions({
   name: 'UserTaskNode'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 const emits = defineEmits<{
   'update:flowNode': [node: SimpleFlowNode | undefined]
   'find:parentNode': [nodeList: SimpleFlowNode[], nodeType: BpmNodeTypeEnum]
