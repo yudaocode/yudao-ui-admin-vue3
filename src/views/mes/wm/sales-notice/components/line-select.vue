@@ -13,9 +13,8 @@
     change(item)      — 选中行变化时触发，传递完整 MesWmSalesNoticeLineRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesWmSalesNoticeLineRespVO } from '@/api/mes/wm/sales-notice/line'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getSalesNoticeLine } from '@/api/mes/wm/sales-notice/line'
 

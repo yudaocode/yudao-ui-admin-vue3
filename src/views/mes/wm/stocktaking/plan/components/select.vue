@@ -12,9 +12,8 @@
     change(item)      — 选中盘点方案变化时触发，传递完整 StockTakingPlanApi.MesWmStockTakingPlanRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
 import { DICT_TYPE } from '@/utils/constants'

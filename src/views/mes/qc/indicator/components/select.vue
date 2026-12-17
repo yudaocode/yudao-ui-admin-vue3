@@ -12,9 +12,8 @@
     change(item)      — 选中指标变化时触发，传递完整 MesQcIndicatorRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getIndicator } from '@/api/mes/qc/indicator'
 

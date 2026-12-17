@@ -1,8 +1,7 @@
 <!-- 首页 -->
 <script lang="ts" setup>
-import { useRouter } from 'vue-router'
-
 import type { MesHomeSummaryRespVO } from '@/api/mes/home'
+import { useRouter } from 'vue-router'
 
 import { getHomeSummary } from '@/api/mes/home'
 

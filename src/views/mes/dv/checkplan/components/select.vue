@@ -13,9 +13,8 @@
     change(item)      — 选中变化时触发，传递完整 MesDvCheckPlanRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getCheckPlan } from '@/api/mes/dv/check-plan'
 import { DICT_TYPE } from '@/utils/constants'

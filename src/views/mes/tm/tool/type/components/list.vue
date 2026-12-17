@@ -15,12 +15,11 @@
     reset() — 重置整个组件状态（清高亮 + 清搜索词）
 -->
 <script lang="ts" setup>
+import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
+import type { TreeInstance } from 'element-plus'
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
-import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
-
 import { getSimpleToolTypeList } from '@/api/mes/tm/tool/type'
-import type { TreeInstance } from 'element-plus'
 
 defineOptions({ name: 'TmToolTypeList' })
 

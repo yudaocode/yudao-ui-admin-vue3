@@ -13,9 +13,8 @@
     change(item)      — 选中发货通知单变化时触发，传递完整 MesWmSalesNoticeRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesWmSalesNoticeRespVO } from '@/api/mes/wm/sales-notice'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getSalesNotice } from '@/api/mes/wm/sales-notice'
 

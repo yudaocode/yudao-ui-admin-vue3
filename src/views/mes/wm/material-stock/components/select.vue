@@ -16,9 +16,8 @@
     change(item)      — 选中库存变化时触发，传递完整 MesWmMaterialStockRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getMaterialStock } from '@/api/mes/wm/material-stock'
 

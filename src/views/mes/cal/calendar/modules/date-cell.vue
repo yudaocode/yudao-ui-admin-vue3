@@ -1,8 +1,7 @@
 <!-- 排班日历 - 日历格子（公共组件） -->
 <script lang="ts" setup>
-import { SolarDay } from 'tyme4ts'
-
 import type { CalCalendarDayVO } from '@/api/mes/cal/calendar'
+import { SolarDay } from 'tyme4ts'
 
 import { MesCalShiftTypeEnum } from '@/utils/constants'
 

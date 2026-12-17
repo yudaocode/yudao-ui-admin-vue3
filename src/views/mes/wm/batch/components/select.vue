@@ -16,9 +16,8 @@
     change(item)      — 选中批次变化时触发，传递完整 BatchVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getBatch } from '@/api/mes/wm/batch'
 

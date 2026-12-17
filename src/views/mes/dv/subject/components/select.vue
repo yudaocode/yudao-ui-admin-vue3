@@ -13,9 +13,8 @@
     change(item)      — 选中项目变化时触发，传递完整 MesDvSubjectRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getSubject } from '@/api/mes/dv/subject'
 

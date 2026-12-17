@@ -15,12 +15,12 @@
 -->
 <script lang="ts" setup>
 import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
+import type { TreeInstance } from 'element-plus'
 
 import { Search as iconSearch } from '@element-plus/icons-vue'
 
 import { getSimpleItemTypeList } from '@/api/mes/md/item/type'
 import { handleTree } from '@/utils/tree'
-import type { TreeInstance } from 'element-plus'
 
 defineOptions({ name: 'MdItemTypeTree' })
 

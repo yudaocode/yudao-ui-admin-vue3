@@ -1,10 +1,9 @@
 <!-- 假期设置日历页 -->
 <script lang="ts" setup>
+import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { SolarDay } from 'tyme4ts'
-
-import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
 
 import { getHolidayList } from '@/api/mes/cal/holiday'
 import { formatDate } from '@/utils/date'

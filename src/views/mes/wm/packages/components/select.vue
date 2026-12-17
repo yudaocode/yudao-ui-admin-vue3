@@ -12,9 +12,8 @@
     change(item)      — 选中装箱单变化时触发，传递完整 MesWmPackageRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getPackage } from '@/api/mes/wm/packages'
 

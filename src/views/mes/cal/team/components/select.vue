@@ -12,9 +12,8 @@
     change(item)      — 选中班组变化时触发，传递完整 MesCalTeamRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesCalTeamRespVO } from '@/api/mes/cal/team'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getTeam } from '@/api/mes/cal/team'
 

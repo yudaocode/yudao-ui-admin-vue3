@@ -12,9 +12,8 @@
     change(item)      — 选中工具变化时触发，传递完整 MesTmToolRespVO（清空时为 undefined）
 -->
 <script lang="ts" setup>
-import { CircleClose, Search } from '@element-plus/icons-vue'
-
 import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
+import { CircleClose, Search } from '@element-plus/icons-vue'
 
 import { getTool } from '@/api/mes/tm/tool'
 
