@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import request from '@/config/axios'
 
 /** 流程任务分页查询 Request VO */
 export interface BpmTaskPageReqVO extends PageParam {

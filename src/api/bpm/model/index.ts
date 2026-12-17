@@ -1,6 +1,6 @@
-import request from '@/config/axios'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import type { DeptSimpleBaseVO, UserSimpleBaseVO } from '@/api/bpm/process-instance'
+import request from '@/config/axios'
 
 /** 流程模型的元数据 VO */
 export interface BpmModelMetaInfoVO {

@@ -1,6 +1,6 @@
-import request from '@/config/axios'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import type { BpmTaskRespVO } from '@/api/bpm/task'
+import request from '@/config/axios'
 
 /** 用户精简信息 VO */
 export interface UserSimpleBaseVO {

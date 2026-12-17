@@ -1,5 +1,5 @@
-import request from '@/config/axios'
 import type { BpmModelMetaInfoVO } from '@/api/bpm/model'
+import request from '@/config/axios'
 
 /** 流程定义分页查询 Request VO */
 export interface BpmProcessDefinitionPageReqVO extends PageParam {
