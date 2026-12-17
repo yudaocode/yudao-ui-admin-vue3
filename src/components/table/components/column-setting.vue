@@ -9,7 +9,7 @@ import {
   ElText
 } from 'element-plus'
 import type { CheckboxValueType } from 'element-plus'
-import { computed, PropType, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { Icon } from '@/components/icon'
 import type { ColumnFixed, ColumnPreference, TableColumn } from '../types'
@@ -25,18 +25,15 @@ interface SettingItem {
 
 const modelValue = defineModel<boolean>()
 
-const props = defineProps({
-  // 当前列（Table 传入已叠加用户偏好的渲染列）
-  columns: {
-    type: Array as PropType<TableColumn[]>,
-    default: () => []
-  },
-  // “还原”使用的默认列；未传或为空时，使用第一份非空 columns 的备份
-  defaultColumns: {
-    type: Array as PropType<TableColumn[]>,
-    default: undefined
+const props = withDefaults(
+  defineProps<{
+    columns?: TableColumn[] // 当前列（Table 传入已叠加用户偏好的渲染列）
+    defaultColumns?: TableColumn[] // “还原”使用的默认列；未传或为空时，使用第一份非空 columns 的备份
+  }>(),
+  {
+    columns: () => []
   }
-})
+)
 
 const emit = defineEmits<{
   confirm: [preferences: ColumnPreference[]]

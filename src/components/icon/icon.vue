@@ -10,13 +10,19 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('icon')
 
-const props = defineProps({
-  icon: { type: String }, // 图标名，如 ep:close、svg-icon:xxx
-  color: { type: String },
-  size: { type: [Number, String], default: 16 }, // 数字按 px，也可传 '1.5em'、'2rem'、'var(--x)' 等 CSS 尺寸
-  svgClass: { type: String, default: '' },
-  hoverColor: { type: String } // 悬停颜色，仅传值时生效
-})
+const props = withDefaults(
+  defineProps<{
+    icon?: string // 图标名，如 ep:close、svg-icon:xxx
+    color?: string
+    size?: number | string // 数字按 px，也可传 '1.5em'、'2rem'、'var(--x)' 等 CSS 尺寸
+    svgClass?: string
+    hoverColor?: string // 悬停颜色，仅传值时生效
+  }>(),
+  {
+    size: 16,
+    svgClass: ''
+  }
+)
 
 const ICON_PREFIX = 'vi-' // 上游图标名前缀（如 vi-ep:close），解析时去掉一次，等同 ep:close
 

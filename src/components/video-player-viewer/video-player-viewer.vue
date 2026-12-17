@@ -5,24 +5,19 @@ import { ElOverlay } from 'element-plus'
 import { ref, nextTick } from 'vue'
 import { Icon } from '@/components/icon'
 
-const props = defineProps({
-  show: {
-    type: Boolean,
-    default: false
-  },
-  url: {
-    type: String,
-    required: true
-  },
-  poster: {
-    type: String,
-    default: ''
-  },
-  id: {
-    type: String,
-    default: ''
+const props = withDefaults(
+  defineProps<{
+    show?: boolean
+    url: string
+    poster?: string
+    id?: string
+  }>(),
+  {
+    show: false,
+    poster: '',
+    id: ''
   }
-})
+)
 
 // 关闭后通知创建方卸载组件并移除容器，自身不直接操作 DOM
 const emit = defineEmits<{

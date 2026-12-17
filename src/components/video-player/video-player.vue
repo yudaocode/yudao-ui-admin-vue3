@@ -3,16 +3,15 @@ import Player from 'xgplayer'
 import { ref, unref, onMounted, watch, onBeforeUnmount } from 'vue'
 import 'xgplayer/dist/index.min.css'
 
-const props = defineProps({
-  url: {
-    type: String,
-    required: true
-  },
-  poster: {
-    type: String,
-    default: ''
+const props = withDefaults(
+  defineProps<{
+    url: string
+    poster?: string
+  }>(),
+  {
+    poster: ''
   }
-})
+)
 
 const playerRef = ref<Player>()
 

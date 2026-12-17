@@ -6,19 +6,33 @@ defineOptions({ name: 'Dialog', inheritAttrs: false })
 
 const { t } = useI18n()
 const slots = useSlots()
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  title: { type: String, default: 'Dialog' },
-  fullscreen: { type: Boolean, default: true },
-  defaultFullscreen: { type: Boolean, default: false },
-  width: { type: [String, Number] }, // 不设默认值，由 ElDialog 取 Element Plus 默认 50%
-  scroll: { type: Boolean, default: false }, // 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度
-  maxHeight: { type: [String, Number], default: '400px' },
-  loading: { type: Boolean, default: false },
-  closeOnClickModal: { type: Boolean, default: false } // 点击遮罩是否关闭；声明为 prop 由 Vue 归一化写法，未传与 undefined 取 false
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: boolean
+    title?: string
+    fullscreen?: boolean
+    defaultFullscreen?: boolean
+    width?: string | number // 不设默认值，由 ElDialog 取 Element Plus 默认 50%
+    scroll?: boolean // 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度
+    maxHeight?: string | number
+    loading?: boolean
+    closeOnClickModal?: boolean // 点击遮罩是否关闭；声明为 prop 由 Vue 归一化写法，未传与 undefined 取 false
+  }>(),
+  {
+    modelValue: false,
+    title: 'Dialog',
+    fullscreen: true,
+    defaultFullscreen: false,
+    scroll: false,
+    maxHeight: '400px',
+    loading: false,
+    closeOnClickModal: false
+  }
+)
 
 const attrs = useAttrs()
 

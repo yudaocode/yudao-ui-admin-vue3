@@ -12,26 +12,25 @@ watchEffect(() => {
   isSmall.value = layoutCurrentSize.value === 'small'
 })
 
-const props = defineProps({
-  total: {
-    required: true,
-    type: Number
-  }, // 总条目数
-  page: {
-    type: Number,
-    default: 1
-  }, // 当前页数，对应 pageNo
-  limit: {
-    type: Number,
-    default: 20
-  }, // 每页条数，对应 pageSize
-  pagerCount: {
-    type: Number,
-    default: document.body.clientWidth < 992 ? 5 : 7
-  } // 最大页码按钮数，超过时折叠；窄屏（< 992px）默认 5
-})
+const props = withDefaults(
+  defineProps<{
+    total: number // 总条目数
+    page?: number // 当前页数，对应 pageNo
+    limit?: number // 每页条数，对应 pageSize
+    pagerCount?: number // 最大页码按钮数，超过时折叠；窄屏（< 992px）默认 5
+  }>(),
+  {
+    page: 1,
+    limit: 20,
+    pagerCount: document.body.clientWidth < 992 ? 5 : 7
+  }
+)
 
-const emit = defineEmits(['update:page', 'update:limit', 'pagination'])
+const emit = defineEmits<{
+  'update:page': [value: number]
+  'update:limit': [value: number]
+  pagination: [value: { page: number; limit: number }]
+}>()
 const currentPage = computed({
   get() {
     return props.page

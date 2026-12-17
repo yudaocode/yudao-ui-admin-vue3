@@ -1,14 +1,8 @@
 <script setup lang="ts">
-const { label } = defineProps({
-  label: {
-    type: String,
-    required: true
-  },
-  icon: {
-    type: String,
-    required: false
-  }
-})
+const { label } = defineProps<{
+  label: string
+  icon?: string
+}>()
 </script>
 
 <template>

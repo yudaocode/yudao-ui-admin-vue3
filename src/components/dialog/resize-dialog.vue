@@ -13,17 +13,28 @@ import { useResize } from './use-resize'
  */
 defineOptions({ name: 'ResizeDialog', inheritAttrs: false })
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  width: { type: [String, Number], default: '40%' }, // 初始宽度；默认 40%，不随 Dialog 回落 50%
-  maxHeight: { type: [String, Number], default: '400px' }, // 内容区初始高度
-  initWidth: { type: Number }, // 初始宽度（px），设置时优先于 width
-  initHeight: { type: Number }, // 内容区初始高度（px），设置时优先于 maxHeight
-  minResizeWidth: { type: Number, default: 300 }, // 拖拽最小宽度（px）
-  minResizeHeight: { type: Number, default: 100 } // 拖拽最小内容高度（px）
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: boolean
+    width?: string | number // 初始宽度；默认 40%，不随 Dialog 回落 50%
+    maxHeight?: string | number // 内容区初始高度
+    initWidth?: number // 初始宽度（px），设置时优先于 width
+    initHeight?: number // 内容区初始高度（px），设置时优先于 maxHeight
+    minResizeWidth?: number // 拖拽最小宽度（px）
+    minResizeHeight?: number // 拖拽最小内容高度（px）
+  }>(),
+  {
+    modelValue: false,
+    width: '40%',
+    maxHeight: '400px',
+    minResizeWidth: 300,
+    minResizeHeight: 100
+  }
+)
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
 
 const { getPrefixCls, variables } = useDesign()
 const prefixCls = getPrefixCls('resize-dialog')

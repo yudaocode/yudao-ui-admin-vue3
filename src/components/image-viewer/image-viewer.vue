@@ -1,20 +1,26 @@
 <script lang="ts" setup>
-import { PropType } from 'vue'
-
 defineOptions({ name: 'ImageViewer' })
 
-const props = defineProps({
-  urlList: {
-    type: Array as PropType<string[]>,
-    default: (): string[] => []
-  },
-  zIndex: { type: Number, default: 200 },
-  initialIndex: { type: Number, default: 0 },
-  infinite: { type: Boolean, default: true },
-  hideOnClickModal: { type: Boolean, default: false },
-  teleported: { type: Boolean, default: false },
-  show: { type: Boolean, default: false }
-})
+const props = withDefaults(
+  defineProps<{
+    urlList?: string[]
+    zIndex?: number
+    initialIndex?: number
+    infinite?: boolean
+    hideOnClickModal?: boolean
+    teleported?: boolean
+    show?: boolean
+  }>(),
+  {
+    urlList: () => [],
+    zIndex: 200,
+    initialIndex: 0,
+    infinite: true,
+    hideOnClickModal: false,
+    teleported: false,
+    show: false
+  }
+)
 
 const getBindValue = computed(() => {
   const propsData: Recordable = { ...props }
@@ -23,7 +29,7 @@ const getBindValue = computed(() => {
 })
 
 // 关闭时通知外部（程序式 createImageViewer 据此卸载并移除容器）
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{ close: [] }>()
 
 const show = ref(props.show)
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { FunctionalComponent, PropType, VNodeChild } from 'vue'
+import { FunctionalComponent, VNodeChild } from 'vue'
 import dayjs from 'dayjs'
 import { get } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -16,28 +16,27 @@ const attrs = useAttrs()
 
 const slots = useSlots()
 
-const props = defineProps({
-  title: { type: String, default: '' },
-  message: { type: String, default: '' },
-  collapse: { type: Boolean, default: true },
-  // 默认两列；传 1 可恢复单列
-  columns: { type: Number, default: 2 },
-  schema: {
-    type: Array as PropType<DescriptionsSchema[]>,
-    default: () => []
-  },
-  data: {
-    type: Object as PropType<any>,
-    default: () => ({})
-  },
-  // 普通字段值为 null / undefined 时显示的占位文字，默认 '-'；传 '' 可恢复空白显示
-  emptyText: { type: String, default: '-' },
-  // 内容区内边距：按需传入实现紧凑显示。0 表示无内边距，数字按 px，字符串原样；未传保持默认 p-20px
-  contentPadding: {
-    type: [Number, String] as PropType<number | string>,
-    default: undefined
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    message?: string
+    collapse?: boolean
+    columns?: number // 默认两列；传 1 可恢复单列
+    schema?: DescriptionsSchema[]
+    data?: Record<string, any>
+    emptyText?: string // 普通字段值为 null / undefined 时显示的占位文字，默认 '-'；传 '' 可恢复空白显示
+    contentPadding?: number | string // 内容区内边距：0 表示无内边距，数字按 px，字符串原样；未传保持默认 p-20px
+  }>(),
+  {
+    title: '',
+    message: '',
+    collapse: true,
+    columns: 2,
+    schema: () => [],
+    data: () => ({}),
+    emptyText: '-'
   }
-})
+)
 
 const { getPrefixCls } = useDesign()
 

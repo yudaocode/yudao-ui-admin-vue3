@@ -1,11 +1,18 @@
 <script lang="ts" setup>
 defineOptions({ name: 'Tooltip' })
 
-defineProps({
-  title: { type: String, default: '' },
-  message: { type: String, default: '' },
-  icon: { type: String, default: 'ep:question-filled' }
-})
+withDefaults(
+  defineProps<{
+    title?: string
+    message?: string
+    icon?: string
+  }>(),
+  {
+    title: '',
+    message: '',
+    icon: 'ep:question-filled'
+  }
+)
 </script>
 <template>
   <span>{{ title }}</span>

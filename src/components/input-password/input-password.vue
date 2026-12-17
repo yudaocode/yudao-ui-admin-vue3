@@ -10,11 +10,16 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('input-password')
 
-const props = defineProps({
-  // 是否显示密码强度
-  strength: { type: Boolean, default: false },
-  modelValue: { type: String, default: '' }
-})
+const props = withDefaults(
+  defineProps<{
+    strength?: boolean // 是否显示密码强度
+    modelValue?: string
+  }>(),
+  {
+    strength: false,
+    modelValue: ''
+  }
+)
 
 watch(
   () => props.modelValue,
@@ -26,7 +31,9 @@ watch(
 
 const { configGlobal } = useConfigGlobal()
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+}>()
 
 const attrs = useAttrs()
 

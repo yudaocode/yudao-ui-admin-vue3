@@ -1,15 +1,11 @@
 <script lang="ts" setup>
-import { PropType } from 'vue'
 import { checkPermi } from '@/utils/permission'
 
 defineOptions({ name: 'Permission' })
 
-const props = defineProps({
-  permission: {
-    type: [String, Array] as PropType<string | string[]>,
-    required: true
-  } // 权限标识，如 'system:user:create'；为数组时拥有其中任一权限即可
-})
+const props = defineProps<{
+  permission: string | string[] // 权限标识，如 'system:user:create'；为数组时拥有其中任一权限即可
+}>()
 
 const allowed = computed(() => {
   const { permission } = props

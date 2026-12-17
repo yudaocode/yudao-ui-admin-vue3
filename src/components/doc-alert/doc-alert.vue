@@ -1,10 +1,10 @@
 <script setup lang="tsx">
 defineOptions({ name: 'DocAlert' })
 
-defineProps({
-  title: { type: String },
-  url: { type: String }
-})
+defineProps<{
+  title?: string
+  url?: string
+}>()
 
 /** 是否开启 */
 const getEnable = () => {

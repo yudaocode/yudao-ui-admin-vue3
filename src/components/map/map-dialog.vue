@@ -3,7 +3,9 @@
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { BAIDU_MAP_FRAME_READY, buildBaiduMapFrameHtml } from './utils'
 
-const emits = defineEmits(['confirm'])
+const emits = defineEmits<{
+  confirm: [value: { longitude: string; latitude: string; address: string }]
+}>()
 
 const dialogVisible = ref(false)
 const mapFrameRef = ref<HTMLIFrameElement>() // 地图 iframe
