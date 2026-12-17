@@ -51,7 +51,8 @@ const formData = ref<PurchaseInFormData>({
 })
 const formRules = reactive<FormRules<PurchaseInFormData>>({
   supplierId: [{ required: true, message: '供应商不能为空', trigger: 'blur' }],
-  inTime: [{ required: true, message: '入库时间不能为空', trigger: 'blur' }]
+  inTime: [{ required: true, message: '入库时间不能为空', trigger: 'blur' }],
+  accountId: [{ required: true, message: '结算账户不能为空', trigger: 'change' }]
 })
 const disabled = computed(() => formType.value === 'detail')
 const formRef = ref<FormInstance>()
@@ -114,7 +115,7 @@ function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
   formData.value.orderId = order.id
   formData.value.orderNo = order.no
   formData.value.supplierId = order.supplierId
-  formData.value.accountId = order.accountId
+  formData.value.accountId = order.accountId ?? formData.value.accountId
   formData.value.discountPercent = order.discountPercent ?? 0
   formData.value.remark = order.remark
   formData.value.fileUrl = order.fileUrl ?? ''
