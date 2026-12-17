@@ -53,8 +53,8 @@ function resetQuery() {
 }
 
 /** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function openForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 打开公告详情 */
@@ -150,7 +150,7 @@ onMounted(getList)
           type="primary"
           plain
           v-hasPermi="['oa:announcement:create']"
-          @click="openForm('create')"
+          @click="openForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -212,7 +212,7 @@ onMounted(getList)
             type="primary"
             link
             v-hasPermi="['oa:announcement:update']"
-            @click="openForm('update', scope.row.id)"
+            @click="openForm(scope.row.id)"
           >
             修改
           </el-button>
