@@ -26,7 +26,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const activeTab = ref('parts')
 const defaultData: Partial<MesMdAutoCodeRuleRespVO> = {
   id: undefined,
@@ -53,16 +52,19 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(id?: number) {
   dialogVisible.value = true
-  dialogTitle.value = t('action.' + type)
-  formType.value = type
+  dialogTitle.value = t(id ? 'action.update' : 'action.create')
   activeTab.value = 'parts'
   resetForm()
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getAutoCodeRule(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -76,7 +78,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesMdAutoCodeRuleSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createAutoCodeRule(data)
       message.success(t('common.createSuccess'))
     } else {
@@ -189,7 +191,7 @@ defineExpose({ open })
       </el-row>
     </el-form>
     <!-- 底部 Tab：仅修改时展示 -->
-    <template v-if="formType === 'update' && formData.id">
+    <template v-if="!!formData.id && formData.id">
       <el-divider>规则组成</el-divider>
       <AutoCodePartList :ruleId="formData.id!" />
     </template>

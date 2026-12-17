@@ -22,8 +22,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}编码规则分段`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}编码规则分段`)
 const formLoading = ref(false)
 const defaultData: Partial<MesMdAutoCodePartRespVO> = {
   id: undefined,
@@ -55,7 +54,6 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number, ruleId?: number, maxSort?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   formData.value.ruleId = ruleId
   // 如果是新增，且传入了 maxSort，则设置默认的排序为 maxSort + 1
@@ -64,9 +62,13 @@ async function open(id?: number, ruleId?: number, maxSort?: number) {
   }
   // 如果是修改，直接通过 id 查询
   if (!id) return
+  formData.value.id = id
   formLoading.value = true
   try {
     formData.value = await getAutoCodePart(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -80,7 +82,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesMdAutoCodePartSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateAutoCodePart(data)
       message.success(t('common.updateSuccess'))
     } else {

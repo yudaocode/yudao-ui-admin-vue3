@@ -63,8 +63,8 @@ function handleReset() {
 }
 
 /** 新增或编辑编码规则 */
-function handleForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 删除编码规则 */
@@ -143,7 +143,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="handleForm('create')"
+          @click="handleForm()"
           v-hasPermi="['mes:auto-code-rule:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -191,7 +191,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="handleForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:auto-code-rule:update']"
           >
             编辑

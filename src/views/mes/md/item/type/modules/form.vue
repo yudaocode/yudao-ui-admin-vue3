@@ -27,8 +27,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}物料产品分类`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}物料产品分类`)
 const formLoading = ref(false)
 const defaultData: Partial<MesMdItemTypeRespVO> = {
   id: undefined,
@@ -55,13 +54,16 @@ const itemTypeTree = ref()
 /** 打开表单 */
 async function open(id?: number, parentId?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   // 修改时，设置数据
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getItemType(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -81,7 +83,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesMdItemTypeSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateItemType(data)
       message.success(t('common.updateSuccess'))
     } else {
