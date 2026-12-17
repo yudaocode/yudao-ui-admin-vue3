@@ -24,12 +24,7 @@ const historyRef = ref<InstanceType<typeof DeviceDetailsThingModelPropertyHistor
 async function handleRefresh() {
   loading.value = true
   try {
-    const params = {
-      deviceId: props.deviceId,
-      identifier: undefined as string | undefined,
-      name: undefined as string | undefined
-    }
-    filterList.value = await getLatestDeviceProperties(params)
+    filterList.value = await getLatestDeviceProperties({ deviceId: props.deviceId })
     handleFilter()
   } finally {
     loading.value = false
