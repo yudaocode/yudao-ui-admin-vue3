@@ -44,8 +44,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}条码`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}条码`)
 const formLoading = ref(false)
 const defaultData: Partial<MesWmBarcodeRespVO> = {
   id: undefined,
@@ -195,15 +194,18 @@ watch(
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     isLoadingData.value = true
     try {
       formData.value = await getBarcode(id)
       // 编辑时，需要回填级联选择器的中间层级数据
       await loadCascadeData()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
       isLoadingData.value = false
@@ -219,7 +221,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesWmBarcodeSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateBarcode(data)
       message.success(t('common.updateSuccess'))
     } else {

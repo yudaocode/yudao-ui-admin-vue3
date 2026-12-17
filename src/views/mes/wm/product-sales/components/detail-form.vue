@@ -35,7 +35,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create / update
 const currentLineId = ref<number>()
 const defaultData: Partial<MesWmProductSalesDetailRespVO> = {
   id: undefined,
@@ -60,17 +59,20 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: string, lineId: number, itemId?: number, detailId?: number) {
+async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加拣货明细' : '编辑拣货明细'
-  formType.value = type
+  dialogTitle.value = detailId ? '编辑拣货明细' : '添加拣货明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据
   if (detailId) {
+    formData.value.id = detailId
     formLoading.value = true
     try {
       formData.value = await getProductSalesDetail(detailId)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -117,7 +119,7 @@ async function submitForm() {
       salesId: props.salesId,
       lineId: currentLineId.value
     } as MesWmProductSalesDetailSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createProductSalesDetail(data)
       message.success(t('common.createSuccess'))
     } else {

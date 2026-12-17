@@ -35,7 +35,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create / update
 const currentLineId = ref<number>()
 const quantityMax = ref<number | undefined>(undefined) // 数量上限（在库数量）
 const formRef = ref<FormInstance>()
@@ -81,17 +80,20 @@ function handleStockChange(stock: MesWmMaterialStockRespVO | undefined) {
 }
 
 /** 打开弹窗 */
-async function open(type: string, lineId: number, itemId?: number, detailId?: number) {
+async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加发料明细' : '编辑发料明细'
-  formType.value = type
+  dialogTitle.value = detailId ? '编辑发料明细' : '添加发料明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据
   if (detailId) {
+    formData.value.id = detailId
     formLoading.value = true
     try {
       formData.value = await getOutsourceIssueDetail(detailId)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -112,7 +114,7 @@ async function submitForm() {
       issueId: props.issueId,
       lineId: currentLineId.value
     } as MesWmOutsourceIssueDetailSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createOutsourceIssueDetail(data)
       message.success(t('common.createSuccess'))
     } else {

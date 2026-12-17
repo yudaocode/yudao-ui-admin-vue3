@@ -22,8 +22,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}条码配置`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}条码配置`)
 const formLoading = ref(false)
 const defaultData: Partial<MesWmBarcodeConfigRespVO> = {
   id: undefined,
@@ -48,12 +47,15 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     try {
       formData.value = await getBarcodeConfig(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -68,7 +70,7 @@ async function submitForm() {
   try {
     // 提交请求
     const data = formData.value as MesWmBarcodeConfigSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateBarcodeConfig(data)
       message.success(t('common.updateSuccess'))
     } else {
@@ -117,7 +119,7 @@ defineExpose({ open })
           v-model="formData.bizType"
           placeholder="请选择业务类型"
           class="!w-1/1"
-          :disabled="formType === 'update'"
+          :disabled="!!formData.id"
         >
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)"

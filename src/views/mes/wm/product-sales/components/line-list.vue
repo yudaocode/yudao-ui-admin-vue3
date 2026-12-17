@@ -181,12 +181,12 @@ const detailFormRef = ref<InstanceType<typeof ProductSalesDetailForm>>()
 /** 拣货：直接打开明细创建表单 */
 function handlePick(lineId: number) {
   const row = list.value.find((r) => r.id === lineId)
-  handleDetailForm('create', lineId, row?.itemId)
+  handleDetailForm(lineId, row?.itemId)
 }
 
 /** 新增或编辑拣货明细 */
-function handleDetailForm(type: string, lineId: number, itemId?: number, detailId?: number) {
-  detailFormRef.value?.open(type, lineId, itemId, detailId)
+function handleDetailForm(lineId: number, itemId?: number, detailId?: number) {
+  detailFormRef.value?.open(lineId, itemId, detailId)
 }
 
 /** 明细表单提交成功后，刷新已展开行的明细列表 */
@@ -221,7 +221,7 @@ onMounted(handleRefresh)
             :form-type="props.formType"
             @edit-detail="
               (detailId: number) =>
-                handleDetailForm('update', scope.row.id, scope.row.itemId, detailId)
+                handleDetailForm(scope.row.id, scope.row.itemId, detailId)
             "
           />
         </template>

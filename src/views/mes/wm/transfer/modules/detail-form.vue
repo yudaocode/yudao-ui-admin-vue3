@@ -32,7 +32,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create / update
 const currentLineId = ref<number>()
 const defaultData: Partial<MesWmTransferDetailRespVO> = {
   id: undefined,
@@ -57,17 +56,20 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */
-async function open(type: string, lineId: number, itemId?: number, detailId?: number) {
+async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加调拨明细' : '编辑调拨明细'
-  formType.value = type
+  dialogTitle.value = detailId ? '编辑调拨明细' : '添加调拨明细'
   currentLineId.value = lineId
   resetForm()
   // 修改时，设置数据
   if (detailId) {
+    formData.value.id = detailId
     formLoading.value = true
     try {
       formData.value = await getTransferDetail(detailId)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -88,7 +90,7 @@ async function submitForm() {
       transferId: props.transferId,
       lineId: currentLineId.value
     } as MesWmTransferDetailSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createTransferDetail(data)
       message.success(t('common.createSuccess'))
     } else {

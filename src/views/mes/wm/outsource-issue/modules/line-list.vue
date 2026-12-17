@@ -155,12 +155,12 @@ const detailFormRef = ref<InstanceType<typeof OutsourceIssueDetailForm>>()
 /** 拣货：直接打开明细创建表单 */
 function handlePicking(lineId: number) {
   const row = list.value.find((r) => r.id === lineId)
-  openDetailForm('create', lineId, row?.itemId)
+  openDetailForm(lineId, row?.itemId)
 }
 
 /** 打开发料明细表单 */
-function openDetailForm(type: string, lineId: number, itemId?: number, detailId?: number) {
-  detailFormRef.value?.open(type, lineId, itemId, detailId)
+function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
+  detailFormRef.value?.open(lineId, itemId, detailId)
 }
 
 /** 明细表单提交成功后，刷新已展开行的 DetailList */
@@ -195,7 +195,7 @@ onMounted(handleRefresh)
             :form-type="props.formType"
             @edit-detail="
               (detailId: number) =>
-                openDetailForm('update', scope.row.id, scope.row.itemId, detailId)
+                openDetailForm(scope.row.id, scope.row.itemId, detailId)
             "
           />
         </template>

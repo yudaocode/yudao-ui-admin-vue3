@@ -33,7 +33,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('') // 表单的类型：create / update
 const defaultData: Partial<MesWmItemReceiptDetailRespVO> = {
   id: undefined,
   lineId: undefined,
@@ -55,17 +54,20 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 /** 打开弹窗 */
-async function open(type: string, lineId: number, itemId?: number, detailId?: number) {
+async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加上架明细' : '编辑上架明细'
-  formType.value = type
+  dialogTitle.value = detailId ? '编辑上架明细' : '添加上架明细'
   resetForm()
   formData.value.lineId = lineId
   // 修改时，设置数据
   if (detailId) {
+    formData.value.id = detailId
     formLoading.value = true
     try {
       formData.value = await getItemReceiptDetail(detailId)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -85,7 +87,7 @@ async function submitForm() {
       ...formData.value,
       receiptId: props.receiptId
     } as MesWmItemReceiptDetailSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createItemReceiptDetail(data)
       message.success(t('common.createSuccess'))
     } else {

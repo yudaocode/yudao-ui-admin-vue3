@@ -33,7 +33,6 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
-const formType = ref('')
 const currentLineId = ref<number>()
 const formRef = ref<FormInstance>()
 // batchCode 为既有表单项，后端明细 VO 无此字段
@@ -62,16 +61,19 @@ const formRules = reactive<FormRules>({
 })
 
 /** 打开弹窗 */
-async function open(type: string, lineId: number, itemId?: number, detailId?: number) {
+async function open(lineId: number, itemId?: number, detailId?: number) {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '添加收货明细' : '编辑收货明细'
-  formType.value = type
+  dialogTitle.value = detailId ? '编辑收货明细' : '添加收货明细'
   currentLineId.value = lineId
   resetForm()
   if (detailId) {
+    formData.value.id = detailId
     formLoading.value = true
     try {
       formData.value = await getOutsourceReceiptDetail(detailId)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }
@@ -91,7 +93,7 @@ async function submitForm() {
       receiptId: props.receiptId,
       lineId: currentLineId.value
     } as MesWmOutsourceReceiptDetailSaveReqVO
-    if (formType.value === 'create') {
+    if (!formData.value.id) {
       await createOutsourceReceiptDetail(data)
       message.success(t('common.createSuccess'))
     } else {

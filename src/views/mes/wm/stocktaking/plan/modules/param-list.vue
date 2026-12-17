@@ -73,8 +73,7 @@ async function handleDelete(row: MesWmStockTakingPlanParamRespVO) {
 }
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}盘点条件`)
-const formType = ref('')
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}盘点条件`)
 const formLoading = ref(false)
 const formData = ref<Partial<MesWmStockTakingPlanParamRespVO>>({
   id: undefined,
@@ -118,15 +117,18 @@ const isLoadingData = ref(false) // 标记是否正在加载数据，避免 watc
 /** 新增或编辑盘点条件 */
 async function handleForm(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   if (id) {
+    formData.value.id = id
     formLoading.value = true
     isLoadingData.value = true
     try {
       formData.value = await getStockTakingPlanParam(id)
       // 编辑时，需要回填级联选择器的中间层级数据
       await loadCascadeData()
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
       isLoadingData.value = false
@@ -146,7 +148,7 @@ async function submitForm() {
       planId: props.planId,
       valueId: formData.value.valueId != null ? parseId(formData.value.valueId) : undefined
     } as MesWmStockTakingPlanParamSaveReqVO
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateStockTakingPlanParam(data)
       message.success(t('common.updateSuccess'))
     } else {
