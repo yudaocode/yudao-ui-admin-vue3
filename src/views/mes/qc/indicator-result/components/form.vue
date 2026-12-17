@@ -74,6 +74,9 @@ async function open(id?: number) {
         item.valueNumber = Number(item.value)
       }
     })
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
