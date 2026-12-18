@@ -61,9 +61,7 @@ function handleContractDetail(id: number) {
 }
 
 /** 激活 */
-onActivated(async () => {
-  await handleRefresh()
-})
+onActivated(handleRefresh)
 
 /** 初始化 */
 onMounted(handleRefresh)

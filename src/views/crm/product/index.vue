@@ -93,9 +93,7 @@ async function handleExport() {
 }
 
 /** 激活时刷新列表 */
-onActivated(() => {
-  handleRefresh()
-})
+onActivated(handleRefresh)
 
 /** 初始化 */
 onMounted(handleRefresh)
