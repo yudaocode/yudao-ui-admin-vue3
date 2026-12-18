@@ -22,11 +22,10 @@ const styleColor = computed(() => ({
   loop: transStyle.value.isLoop,
   autoplay: transStyle.value.autoplay
 }))
-/** HLS 容器的位置、尺寸（同 video 标签） */
 const boxStyle = computed(() => {
   const { position, width, height, left, top, right } = styleColor.value
   return { position, width, height, left, top, right }
-})
+}) // HLS 容器的位置、尺寸（同 video 标签）
 
 // ========== HLS 直播流 ==========
 

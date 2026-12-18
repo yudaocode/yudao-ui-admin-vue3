@@ -32,13 +32,12 @@ interface TreeNode {
   children?: TreeNode[]
 }
 
-/** 各方向下，有子节点的标签、叶子标签的位置 */
 const LABEL_POSITION = {
   LR: ['left', 'right'],
   RL: ['right', 'left'],
   TB: ['top', 'bottom'],
   BT: ['bottom', 'top']
-}
+} // 各方向下，有子节点的标签、叶子标签的位置
 
 let roots: TreeNode[] = []
 const options = ref<any>({ series: [] })

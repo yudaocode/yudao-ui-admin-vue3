@@ -28,8 +28,7 @@ export type XlsxIoMode = (typeof XLSX_IO_MODE)[keyof typeof XLSX_IO_MODE]
 export const xlsxIoModeLabel = (mode: XlsxIoMode) =>
   mode === XLSX_IO_MODE.BROWSER ? '浏览器处理' : '服务端处理'
 
-/** 报表内容（快照 JSON）的上限：超过时保存不了，导入时就拒绝 */
-const CONTENT_MAX_BYTES = 16_777_215
+const CONTENT_MAX_BYTES = 16_777_215 // 报表内容（快照 JSON）的上限：超过时保存不了，导入时就拒绝
 
 /** 组件模板数据：编解码把原生图表等放在快照顶层的 __templateMetadata，或同名插件资源里 */
 const TEMPLATE_METADATA_KEY = '__templateMetadata'

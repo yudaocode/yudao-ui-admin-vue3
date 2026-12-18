@@ -68,8 +68,7 @@ interface FieldGroup {
   empty: string
   fields: { label: string; value: string }[]
 }
-/** 样例数据：只在本页内存，用来列出可绑定字段；不保存、不发后端 */
-const sample = ref<PrintSampleData>({})
+const sample = ref<PrintSampleData>({}) // 样例数据：只在本页内存，用来列出可绑定字段；不保存、不发后端
 const sampleFields = computed(() => collectPrintSampleFields(sample.value))
 const sampleDialogVisible = ref(false)
 const sampleDraft = ref('{}')

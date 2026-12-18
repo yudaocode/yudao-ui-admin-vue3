@@ -127,7 +127,6 @@ export const getShortcutHelp = (mac: boolean): ShortcutHelpItem[] => [
   ...OTHER_HELP.map((item) => item(mac))
 ]
 
-/** 不当作文本输入的 input 类型（按键对它们没有编辑含义） */
 const NON_TEXT_INPUT_TYPES = new Set([
   'checkbox',
   'radio',
@@ -138,7 +137,7 @@ const NON_TEXT_INPUT_TYPES = new Set([
   'color',
   'file',
   'image'
-])
+]) // 不当作文本输入的 input 类型（按键对它们没有编辑含义）
 
 /**
  * 按键目标是否在编辑文本：输入框、文本域、下拉框、可编辑区域。

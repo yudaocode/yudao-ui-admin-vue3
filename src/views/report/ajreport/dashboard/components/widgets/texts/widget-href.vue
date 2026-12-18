@@ -16,14 +16,13 @@ const props = defineProps<{
   ispreview?: boolean
 }>()
 
-/** 水平、垂直对齐对应的 flex 取值 */
 const FLEX_ALIGN = {
   left: 'flex-start',
   top: 'flex-start',
   center: 'center',
   right: 'flex-end',
   bottom: 'flex-end'
-}
+} // 水平、垂直对齐对应的 flex 取值
 
 const transStyle = computed(() => objToOne(props.value))
 /** 图标地址：只用 http、https 或本站路径（见 imageUrl.ts），没配置或不可信时不显示图标 */

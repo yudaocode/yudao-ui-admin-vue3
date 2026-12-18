@@ -45,7 +45,6 @@ export interface HiprintLoadRecord {
   elapsedMs: number
 }
 
-/** 客户端直打与客户端信息相关的 API：一律屏蔽，暂不支持客户端直打 */
 const CLIENT_API_NAMES = [
   'print2',
   'getClients',
@@ -58,7 +57,7 @@ const CLIENT_API_NAMES = [
   'setHost',
   'start',
   'reconnect'
-]
+] // 客户端直打与客户端信息相关的 API：一律屏蔽，暂不支持客户端直打
 
 const CLIENT_DISABLED_MESSAGE =
   '打印客户端直打未开放：首步只支持浏览器打印（客户端直打在第二步经 Java 中转接入）'

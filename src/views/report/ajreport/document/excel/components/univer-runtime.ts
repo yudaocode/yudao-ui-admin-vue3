@@ -18,8 +18,7 @@
  * 4. 宿主页面如果自己设置了 CSP，要在 script-src、style-src、connect-src 里放行资源服务器的源；不需要 unsafe-eval。
  */
 
-/** 通用资源包的包名（清单的 name）：只接受这个制品，版本与部署地址不限 */
-export const UNIVER_RUNTIME_PACKAGE = '@yudaocode/univer-runtime-bundle'
+export const UNIVER_RUNTIME_PACKAGE = '@yudaocode/univer-runtime-bundle' // 通用资源包的包名（清单的 name）：只接受这个制品，版本与部署地址不限
 
 export const UNIVER_BASE_URL_MISSING =
   '未配置报表组件（Univer）的资源地址：请部署方把资源包放到静态服务器或 CDN，设置 VITE_AJREPORT_UNIVER_BASE_URL 后重新构建前端' // 未配置资源地址时的提示
@@ -37,7 +36,6 @@ export const UNIVER_RUNTIME_API: Record<UniverEntryName, number> = {
   'pdf-workbench': 1
 } // 前端按这些接口版本调用各入口；清单里入口的 api 不一致时拒绝加载，提示更换资源包
 
-/** 入口的显示名，用于提示 */
 const ENTRY_LABELS: Record<UniverEntryName, string> = {
   sheets: 'Excel 表格组件',
   docs: 'Word 文档组件',
@@ -45,7 +43,7 @@ const ENTRY_LABELS: Record<UniverEntryName, string> = {
   'docs-workbench': 'Word 设计器工作台',
   pdf: 'PDF 报表组件',
   'pdf-workbench': 'PDF 报表设计器工作台'
-}
+} // 入口的显示名，用于提示
 
 /** 浏览器处理能力：宿主开放、且清单声明支持的格式为 true，宿主据此决定菜单里是否出现「浏览器处理」（见 getUniverIoCapabilities） */
 export interface UniverIoCapabilities {

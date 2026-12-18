@@ -194,17 +194,15 @@ export interface UniverPdfRuntime {
 
 // ========== AJ 合同（宿主侧，挂载、编解码时传入） ==========
 
-/** AJ PDF 合同范围：浏览器能生成的元素类型与图形类型 */
 export const AJ_PDF_SCOPE = {
   elementTypes: ['text', 'image', 'shape', 'line', 'ellipse'],
   shapeTypes: ['rect', 'line', 'ellipse']
-}
+} // AJ PDF 合同范围：浏览器能生成的元素类型与图形类型
 
-/** 设计器的设计范围：浏览器范围另开放后端已支持的单页表格 */
 export const AJ_PDF_DESIGN_SCOPE = {
   elementTypes: [...AJ_PDF_SCOPE.elementTypes, 'table'],
   shapeTypes: AJ_PDF_SCOPE.shapeTypes
-}
+} // 设计器的设计范围：浏览器范围另开放后端已支持的单页表格
 
 type AjPdfScope = { elementTypes: string[]; shapeTypes: string[] }
 
@@ -230,7 +228,6 @@ const ELEMENT_LABELS: Record<string, string> = {
 }
 const describeElement = (type: string) => ELEMENT_LABELS[type] || String(type)
 
-/** 合同外的模板元数据：组件能设置，但 AJ 后端不处理 */
 const UNSUPPORTED_METADATA: Record<string, string> = {
   watermarkText: '防伪水印',
   excludeBasePdfOnExport: '导出时去掉底图',
@@ -238,7 +235,7 @@ const UNSUPPORTED_METADATA: Record<string, string> = {
   bookmarks: '书签',
   batesConfig: 'Bates 编号',
   nativeTextSpansByPage: '底图原生文字编辑'
-}
+} // 合同外的模板元数据：组件能设置，但 AJ 后端不处理
 
 const PDF_DATA_URI_PREFIX = 'data:application/pdf;base64,'
 const IMAGE_DATA_URI_RE = /^data:image\/(png|jpe?g);base64,/i
@@ -449,7 +446,6 @@ export const createAjPdfCommandGuard =
     }
   }
 
-/** 插入类菜单 → [元素类型, 形状]：不在范围内的隐藏 */
 const INSERT_MENUS: Record<string, [string, string?]> = {
   'pdfs-ui.menu.insert-text': ['text'],
   'pdfs-ui.menu.start-insert-text': ['text'],
@@ -468,9 +464,8 @@ const INSERT_MENUS: Record<string, [string, string?]> = {
   'pdfs-ui.menu.insert-shape': ['shape', 'rect'],
   'pdfs-ui.menu.insert-stamp': ['stamp'],
   'pdfs-ui.menu.insert-stamp-2': ['stamp']
-}
+} // 插入类菜单 → [元素类型, 形状]：不在范围内的隐藏
 
-/** 始终隐藏的组件菜单：导入、预览、JSON 交换、手写笔迹与批注 */
 const ALWAYS_HIDDEN_MENUS = [
   'pdfs-ui.operation.upload-base-pdf',
   'pdfs-ui.operation.open-preview',
@@ -480,7 +475,7 @@ const ALWAYS_HIDDEN_MENUS = [
   'pdfs-ui.menu.annotate-underline',
   'pdfs-ui.menu.annotate-strike',
   'pdfs-ui.menu.annotate-stamp'
-]
+] // 始终隐藏的组件菜单：导入、预览、JSON 交换、手写笔迹与批注
 
 /** mountPdf 的 AJ 宿主选项：界面裁剪、菜单与命令限制、校验、导入导出必须显式指定 target、保存剥离临时元数据 */
 export const buildAjPdfHostOptions = (
@@ -539,8 +534,7 @@ export const ajPdfBrowserRenderValidator = createAjPdfValidator(
   '浏览器生成范围'
 )
 
-/** 字体字节：同一页面只下载一次；失败后清掉，下次预览重试 */
-let fontLoading: Promise<Uint8Array> | null = null
+let fontLoading: Promise<Uint8Array> | null = null // 字体字节：同一页面只下载一次；失败后清掉，下次预览重试
 
 /** 下载配置地址上的中文 TrueType 字体（不带登录凭据）；地址无效、下载失败或内容为空时报错 */
 export const loadAjPdfFontBytes = (): Promise<Uint8Array> => {
@@ -762,8 +756,7 @@ export const buildImportedSnapshot = (
   }
 }
 
-/** 宿主注入到 metadata 的键：字段树、示例数据，不属于模板 */
-const HOST_METADATA_KEYS = ['datasets', 'sampleData'] as const
+const HOST_METADATA_KEYS = ['datasets', 'sampleData'] as const // 宿主注入到 metadata 的键：字段树、示例数据，不属于模板
 
 /** 记下快照自带（不是宿主注入）的 metadata.datasets、sampleData，保存时还原 */
 export const pickBaselineMetadata = (snapshot: AjPdfSnapshot | null): Record<string, unknown> => {

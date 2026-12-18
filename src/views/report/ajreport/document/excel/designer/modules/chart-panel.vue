@@ -43,7 +43,6 @@ const POSITIONS = [
 /** 深拷贝：图表设置是纯 JSON，改副本后整体交给设计器，不改 props */
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value))
 
-/** 表单读的设置：缺的部分补空对象，免得模板里逐层判空 */
 const form = computed(() => {
   const config = props.options.defaultOption ?? {}
   return {
@@ -53,7 +52,7 @@ const form = computed(() => {
     tooltip: config.tooltip ?? {},
     axis: config.axis ?? {}
   }
-})
+}) // 表单读的设置：缺的部分补空对象，免得模板里逐层判空
 
 // 标题、副标题的输入框：用本地的值承接键入（只传 model-value 不接收更新的话，输入框每次键入后都会被重置回原值），
 // 每次键入都写回图表，不等失焦，保存时图表里已是最新的文字；图表设置从外部变化（换了图表、高级设置）时同步过来
@@ -70,7 +69,6 @@ watch(
 
 const isPie = computed(() => String(props.options.chartAllType || '').split('|')[1] === 'pie')
 
-/** 按显示顺序排好的系列名 */
 const seriesNames = computed<string[]>(() => {
   const labels: any[] = props.options.chartDataCache?.label ?? []
   const order = props.options.chartDataSeriesOrder
@@ -80,7 +78,7 @@ const seriesNames = computed<string[]>(() => {
   const result: string[] = []
   labels.forEach((label, index) => (result[order[index]] = String(label)))
   return result
-})
+}) // 按显示顺序排好的系列名
 
 /** 改顶层设置后重新生成系列 */
 function update(changes: Record<string, any>) {

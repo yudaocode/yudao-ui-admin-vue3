@@ -86,18 +86,16 @@ let pageRefreshing = false
  * 取值按 isAjPageEnabled 判定，字符串 'false' 等不算开启
  */
 const pageEnabled = computed(() => isAjPageEnabled(optionsSetUp.value.pageEnabled))
-/** 每页行数：不是正整数时按 10 */
 const pageSize = computed(() => {
   const size = Number(optionsSetUp.value.pageSize)
   return Number.isInteger(size) && size > 0 ? size : DEFAULT_PAGE_SIZE
-})
+}) // 每页行数：不是正整数时按 10
 // 动态数据分页已显示的每页行数：和页码、行、总数一起在取数成功后更新。改了每页行数、新页还没返回时
 // 分页条仍按上次成功的每页行数，避免 Element Plus 按新行数 + 旧总数夹住旧页码再触发换页
 const shownPageSize = ref<number>()
-/** 动态数据分页：前端只有当前页 */
 const isDynamicPage = computed(
   () => pageEnabled.value && optionsData.value.dataType !== 'staticData'
-)
+) // 动态数据分页：前端只有当前页
 /** 分页条的每页行数：动态数据分页为已显示的（还没有成功取数时同配置），其余为配置的 */
 const pagerPageSize = computed(() =>
   isDynamicPage.value ? (shownPageSize.value ?? pageSize.value) : pageSize.value
@@ -140,11 +138,10 @@ const rollOptions = computed(() => ({
 const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value)) // 树形配置：两个字段都填了才开启
 /** 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint） */
 const treeActive = computed(() => !!treeConfig.value && !isDynamicPage.value)
-/** 每层缩进的像素 */
 const treeIndent = computed(() => {
   const indent = Number(optionsSetUp.value.treeIndent)
   return indent >= 0 ? indent : 16
-})
+}) // 每层缩进的像素
 /** 默认展开的层级：0 只显示根，不是非负整数（-1、旧大屏没有该项）时全部展开 */
 const treeExpandDepth = computed(() => {
   const depth = Number(optionsSetUp.value.treeExpandDepth)
@@ -194,14 +191,13 @@ function toggleTreeNode(key: string) {
   }
 }
 
-/** 设计器里的树形提示 */
 const treeHint = computed(() => {
   if (treeConfig.value && isDynamicPage.value) {
     return '树形：动态数据分页时按明细行分页，不按树形显示'
   }
   const issues = treeResult.value ? describeTreeIssues(treeResult.value.issues) : ''
   return issues ? '树形数据异常：' + issues + '（已升为根或挂成叶子显示）' : ''
-})
+}) // 设计器里的树形提示
 /** 预览、分享不弹提示，只在控制台告警 */
 watch(treeHint, (hint) => {
   if (hint && props.ispreview) {

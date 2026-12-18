@@ -51,10 +51,8 @@ export interface NativeSheetChart {
 const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'
 const DRAWING_TYPE_DOM = 8
 const AJ_CHART_COMPONENT_KEY = 'AjExcelChart'
-/** 预览公式的键，同后端 AjUniverSnapshotUtil#KEY_PREVIEW_FORMULA */
-const PREVIEW_FORMULA_KEY = 'ajFormula'
-/** 布尔值的单元格类型，同 Univer 的 CellValueType.BOOLEAN */
-const CELL_TYPE_BOOLEAN = 3
+const PREVIEW_FORMULA_KEY = 'ajFormula' // 预览公式的键，同后端 AjUniverSnapshotUtil#KEY_PREVIEW_FORMULA
+const CELL_TYPE_BOOLEAN = 3 // 布尔值的单元格类型，同 Univer 的 CellValueType.BOOLEAN
 /** 绘图项缓存位置里的行号栏宽、列标栏高（像素），同后端 AjUniverSnapshotWriter#headerSize 的缺省值；Univer 载入时按锚点重新摆放 */
 const ROW_HEADER_WIDTH = 46
 const COLUMN_HEADER_HEIGHT = 20
@@ -192,8 +190,7 @@ const columnLetters = (column: number) =>
 const columnIndex = (letters: string) =>
   letters.split('').reduce((sum, char) => sum * 26 + char.charCodeAt(0) - 64, 0) - 1
 
-/** xlsx 的最大行数、列数（1,048,576 行、16,384 列 XFD） */
-const MAX_ROWS = 1_048_576
+const MAX_ROWS = 1_048_576 // xlsx 的最大行数、列数（1,048,576 行、16,384 列 XFD）
 const MAX_COLUMNS = 16_384
 
 /** 解析 'Sheet 1'!$A$2:$A$9、Sheet1!B2、B2:C9（只认一块区域）；解析不了、超出 xlsx 的行列范围时返回 null */

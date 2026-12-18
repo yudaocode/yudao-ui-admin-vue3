@@ -32,8 +32,7 @@ export interface WaterfallBar {
   end: number
 }
 
-/** type 列里表示期初、合计的写法（不区分大小写） */
-const WATERFALL_START_TYPES = new Set(['start', 'begin', '期初', '初始'])
+const WATERFALL_START_TYPES = new Set(['start', 'begin', '期初', '初始']) // type 列里表示期初、合计的写法（不区分大小写）
 const WATERFALL_TOTAL_TYPES = new Set(['total', 'subtotal', 'end', '合计', '小计', '期末', '总计'])
 
 /**

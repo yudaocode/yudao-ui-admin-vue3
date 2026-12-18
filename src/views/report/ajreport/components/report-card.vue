@@ -17,8 +17,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:checked': [value: boolean] }>()
 
-/** 封面图加载失败：换回图标；地址变了重新尝试 */
-const coverFailed = ref(false)
+const coverFailed = ref(false) // 封面图加载失败：换回图标；地址变了重新尝试
 watch(
   () => props.coverUrl,
   () => (coverFailed.value = false)

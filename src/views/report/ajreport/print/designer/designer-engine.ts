@@ -248,14 +248,13 @@ export interface DesignerCallbacks {
 const PX_TO_PT = 0.75
 const MM_TO_PT = 72 / 25.4
 
-/** 页脚线与按页覆盖的页脚线（首页、偶数页、奇数页、尾页），单位 pt */
 const FOOTER_KEYS = [
   'paperFooter',
   'firstPaperFooter',
   'evenPaperFooter',
   'oddPaperFooter',
   'lastPaperFooter'
-]
+] // 页脚线与按页覆盖的页脚线（首页、偶数页、奇数页、尾页），单位 pt
 
 const isNumberValue = (value: unknown) =>
   value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))

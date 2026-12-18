@@ -68,8 +68,7 @@ function handleForm(id?: number, dataSetType?: string) {
   formRef.value?.open(id, dataSetType)
 }
 
-/** 数据预览、复制操作 */
-const previewRef = ref<InstanceType<typeof DataSetPreview>>()
+const previewRef = ref<InstanceType<typeof DataSetPreview>>() // 数据预览、复制操作
 const copyFormRef = ref<InstanceType<typeof DataSetCopyForm>>()
 
 /** 更多操作 */

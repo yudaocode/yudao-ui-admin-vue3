@@ -30,16 +30,14 @@ const displayValue = computed(() =>
   optionsData.value.dataType === 'dynamicData' ? dynamicValue.value : optionsData.value.staticData
 )
 
-/** 格式化后的数值文本（不含前后缀） */
 const text = computed(() =>
   formatFlipNumber(displayValue.value, {
     decimals: toFlipDecimals(optionsSetup.value.decimals),
     thousands: optionsSetup.value.thousands !== false
   })
-)
+) // 格式化后的数值文本（不含前后缀）
 
-/** 拆成单个字符，数字放进翻牌，负号、逗号、小数点不加牌 */
-const chars = computed(() => text.value.split(''))
+const chars = computed(() => text.value.split('')) // 拆成单个字符，数字放进翻牌，负号、逗号、小数点不加牌
 
 const prefix = computed(() => optionsSetup.value.prefix || '') // 前缀
 const suffix = computed(() => optionsSetup.value.suffix || '') // 后缀

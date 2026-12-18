@@ -21,8 +21,7 @@ const props = defineProps<{
 const { optionsSetup, optionsData, optionsStyle, styleObj, stopRefresh, loadDynamicData } =
   useWidget(props)
 
-/** 先按这个条高画一次，量出文字、留白占的高度后再按组件高度画 */
-const REF_BAR_HEIGHT = 100
+const REF_BAR_HEIGHT = 100 // 先按这个条高画一次，量出文字、留白占的高度后再按组件高度画
 
 const svgRef = ref<SVGSVGElement>()
 const dynamicValue = ref<unknown>(null) // 动态数据最近一次取到的值；只在数据类型为动态数据时显示

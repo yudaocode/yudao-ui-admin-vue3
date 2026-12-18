@@ -93,8 +93,7 @@ export function axisLabelInterval(v: string | number | null | undefined): number
 // 绘图区该侧按「边距 + 偏移 + 标签宽度 + 标签与轴的间距」定位，标签超宽截断；
 // 其余方向用 outerBounds（边距）+ outerBoundsContain: 'axisLabel' 收进轴标签，效果同原来的 containLabel。
 
-/** ECharts axisLabel.margin 的默认值：标签与轴线的间距 */
-const AXIS_LABEL_MARGIN = 8
+const AXIS_LABEL_MARGIN = 8 // ECharts axisLabel.margin 的默认值：标签与轴线的间距
 
 /**
  * 配置面板里的标签宽度（输入框保存的字符串；数字也接受）

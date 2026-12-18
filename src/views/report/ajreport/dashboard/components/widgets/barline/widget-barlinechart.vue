@@ -23,11 +23,10 @@ const {
   loadDynamicData
 } = useWidget(props, { setOptionsData })
 
-/** 动态数据按类型生成系列时的模板，同 options 里两个初始系列 */
 const SERIES_TEMPLATES: Record<string, any> = {
   bar: { name: '', type: 'bar', yAxisIndex: 0, data: [], itemStyle: { barBorderRadius: null } },
   line: { name: '', type: 'line', yAxisIndex: 1, data: [], itemStyle: {} }
-}
+} // 动态数据按类型生成系列时的模板，同 options 里两个初始系列
 
 const options = ref<any>({
   color: [],

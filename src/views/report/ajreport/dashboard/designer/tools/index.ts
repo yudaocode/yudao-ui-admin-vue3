@@ -36,8 +36,7 @@ const groupToolsByType = (tools: WidgetTool[]): WidgetToolGroup[] => {
   return groups
 }
 
-/** 工具栏分组 */
-const widgetTools = groupToolsByType(widgetDefinitions)
+const widgetTools = groupToolsByType(widgetDefinitions) // 工具栏分组
 
 /** 按 code 取配置：'screen' 是大屏根配置，其余是组件定义；找不到返回 undefined */
 const getToolByCode = (code: string): ScreenConfig | WidgetTool | undefined => {

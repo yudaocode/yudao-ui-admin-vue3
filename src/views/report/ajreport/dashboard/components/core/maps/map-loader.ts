@@ -123,8 +123,7 @@ export async function loadMap(name: string): Promise<string> {
 
 // ========== 南海诸岛小图（鹰眼） ==========
 
-/** 南海断续线在天地图全国图里的 adcode */
-const SOUTH_SEA_LINE_ADCODE = '990000'
+const SOUTH_SEA_LINE_ADCODE = '990000' // 南海断续线在天地图全国图里的 adcode
 /** 整体位于这条纬线以南的岛礁多边形归入小图：海南岛本岛最南约北纬 18.16°，留在主图 */
 const SOUTH_SEA_MAX_LAT = 18.1
 export const SOUTH_SEA_BOUNDING_COORDS: [number, number][] = [

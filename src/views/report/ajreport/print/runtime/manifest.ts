@@ -15,8 +15,7 @@
  *    PDF 专用宿主 iframe，按 jspdf → canvg → 插件的顺序加载；预览、设计、打印用的宿主 iframe 不加载它们。
  */
 
-/** 引擎版本：写进导出文件，导入时比对 */
-export const HIPRINT_ENGINE_VERSION = '0.0.62'
+export const HIPRINT_ENGINE_VERSION = '0.0.62' // 引擎版本：写进导出文件，导入时比对
 
 export interface HiprintRuntimeResource {
   name: string // 资源名，用于提示与去重

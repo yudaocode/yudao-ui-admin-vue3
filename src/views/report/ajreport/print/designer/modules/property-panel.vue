@@ -188,13 +188,12 @@ const PANEL_OPTION_KEYS = [
   'panelPageRule'
 ].filter((key) => catalog[key])
 
-/** 当前宽高对应的常用纸张；不匹配时为空，显示「自定义」 */
 const paperPresetKey = computed(
   () =>
     PRINT_PAPER_PRESETS.find(
       (item) => item.width === props.panelOptions.width && item.height === props.panelOptions.height
     )?.key
-)
+) // 当前宽高对应的常用纸张；不匹配时为空，显示「自定义」
 
 /** 选择常用纸张：写回宽高 */
 function handlePaperPreset(key: string) {

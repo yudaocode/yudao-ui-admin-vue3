@@ -73,18 +73,16 @@ const isDown = computed(
 let downPos = 0 // 下滚动、下循环滚动时窗口顶端的 li 序号
 // 下循环滚动：上次发出 end 以来（或开始以来）滚过的行数，满 count 行即每一行都经过了窗口，才算滚完一轮
 let downMoved = 0
-/** 平滑滚动且行数不足一屏时补足滚动（见 options.fillShort） */
 const fillShort = computed(
   () => isSmooth.value && !!props.options.fillShort && props.count > 0 && props.count <= vis.value
-)
+) // 平滑滚动且行数不足一屏时补足滚动（见 options.fillShort）
 const canRoll = computed(
   () => !!props.options.autoPlay && (props.count > vis.value || fillShort.value)
 )
-/** 是否暂停：悬停（可关）、标签页在后台、父组件暂停 */
 const paused = computed(
   () =>
     (props.options.pauseOnHover !== false && hover.value) || pageHidden.value || manualPaused.value
-)
+) // 是否暂停：悬停（可关）、标签页在后台、父组件暂停
 const rollState = computed(() =>
   canRoll.value || idleEnd.value ? (paused.value ? 'paused' : 'running') : 'idle'
 )

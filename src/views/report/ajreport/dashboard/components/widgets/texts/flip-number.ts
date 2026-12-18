@@ -5,11 +5,9 @@
  * 不依赖 Intl.NumberFormat 精确格式化字符串（Firefox 116+），构建目标的 Firefox 114/115 结果一致
  */
 
-/** 空值占位：null、undefined、空串、非数字（含 NaN、Infinity）时显示，不翻成 0 */
-export const FLIP_NUMBER_EMPTY = '--'
+export const FLIP_NUMBER_EMPTY = '--' // 空值占位：null、undefined、空串、非数字（含 NaN、Infinity）时显示，不翻成 0
 
-/** 小数位数上限：大屏数字用不到太多位 */
-const MAX_DECIMALS = 10
+const MAX_DECIMALS = 10 // 小数位数上限：大屏数字用不到太多位
 
 /** 指数绝对值上限：覆盖 double 的范围（约 ±324），更大的按非数字处理，避免无界补零 */
 const MAX_EXPONENT = 400

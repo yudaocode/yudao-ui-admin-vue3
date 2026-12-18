@@ -13,8 +13,7 @@
 export const isEmptyImageValue = (value: unknown) =>
   value === null || value === undefined || (typeof value === 'string' && !value.trim())
 
-/** http、https 完整地址 */
-const ABSOLUTE_URL_PATTERN = /^https?:\/\//i
+const ABSOLUTE_URL_PATTERN = /^https?:\/\//i // http、https 完整地址
 /** 本站路径：单个 / 开头；// 或 /\ 开头是协议相对地址，不算 */
 const SITE_PATH_PATTERN = /^\/(?![/\\])/
 

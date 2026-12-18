@@ -29,8 +29,7 @@ export interface TableTreeRow {
   issue?: TableTreeIssue
 }
 
-/** 父节点为这些值时视为根 */
-const ROOT_PARENT_VALUES = new Set(['', '0'])
+const ROOT_PARENT_VALUES = new Set(['', '0']) // 父节点为这些值时视为根
 
 const toKey = (value: unknown) =>
   value === null || value === undefined ? '' : jsonValueToString(value).trim()

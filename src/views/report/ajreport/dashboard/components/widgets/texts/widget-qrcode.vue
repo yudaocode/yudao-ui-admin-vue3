@@ -31,7 +31,6 @@ const text = computed(() =>
   )
 )
 
-/** 二维码边长：组件宽、高中较小的一边，至少 16 */
 const size = computed(() =>
   Math.max(
     Math.floor(
@@ -39,9 +38,8 @@ const size = computed(() =>
     ),
     16
   )
-)
+) // 二维码边长：组件宽、高中较小的一边，至少 16
 
-/** 传给 qrcode 库的配置：前景色、底色、留白（模块数）、容错级别 */
 const qrOptions = computed(() => {
   const setup = optionsSetup.value
   const margin = Number(setup.margin)
@@ -54,7 +52,7 @@ const qrOptions = computed(() => {
     },
     ...(level ? { errorCorrectionLevel: level } : {})
   }
-})
+}) // 传给 qrcode 库的配置：前景色、底色、留白（模块数）、容错级别
 
 /** 内容、配置变化后重新尝试生成 */
 watch([text, qrOptions], () => {

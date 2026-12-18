@@ -39,14 +39,13 @@ const currentIframeUrl = computed(() => {
   }
   return iframeUrls.value[currentIframeIndex.value].url
 })
-/** 按配置的动画效果取 transition 名称 */
 const transitionName = computed(() => {
   const effect = transStyle.value.transitionEffect
   if (!effect || effect === 'none') {
     return ''
   }
   return effect
-})
+}) // 按配置的动画效果取 transition 名称
 
 /** 地址里的 {key} 换成当前页面 URL 上的同名参数 */
 function toGetUrl(url) {

@@ -45,9 +45,8 @@ watch(layerTypeOptions, (options) => {
   }
 })
 
-/** 编组标记的样式：图层条目右侧的小标签 */
 const groupTagClass =
-  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px'
+  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px' // 编组标记的样式：图层条目右侧的小标签
 
 /** 编组序号：按图层里首次出现的顺序编为 1、2、3……，只用于图层栏区分同组 */
 const groupNumbers = computed(() => {
@@ -60,7 +59,6 @@ const groupNumbers = computed(() => {
   return numbers
 })
 
-/** 名称包含关键字、且类型匹配的图层，带在完整列表里的下标 */
 const filteredLayers = computed(() => {
   const keyword = layerKeyword.value.trim().toLowerCase()
   return props.layerWidget
@@ -72,7 +70,7 @@ const filteredLayers = computed(() => {
           .includes(keyword) &&
         (!layerType.value || item.code === layerType.value)
     )
-})
+}) // 名称包含关键字、且类型匹配的图层，带在完整列表里的下标
 </script>
 
 <template>

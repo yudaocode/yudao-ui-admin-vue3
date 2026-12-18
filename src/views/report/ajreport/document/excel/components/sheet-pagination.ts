@@ -156,8 +156,7 @@ export const canPageConditionalFormats = (snapshot: Record<string, any>, sheetId
   return !!conditional && conditional.rules.every(isCellLocalRule)
 }
 
-/** 筛选资源的名称，同 Univer 筛选插件 */
-const RESOURCE_FILTER = 'SHEET_FILTER_PLUGIN'
+const RESOURCE_FILTER = 'SHEET_FILTER_PLUGIN' // 筛选资源的名称，同 Univer 筛选插件
 
 /** 工作表有生效的筛选：有筛选条件或已筛掉的行；资源解析不了时也按有处理（宁可不分页） */
 const hasActiveFilter = (snapshot: Record<string, any>, sheetId: string) => {

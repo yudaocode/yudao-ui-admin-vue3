@@ -36,13 +36,12 @@ const linkageForm = ref<{ widgetValue: string; paramsConfig: any[] }>({
 })
 const dialogVisible = ref(false)
 
-/** 当前选择联动的目标组件的下标 */
 const targetIndex = computed(() => {
   if (!linkageForm.value.widgetValue) {
     return -1
   }
   return +linkageForm.value.widgetValue.split('-$-')[2]
-})
+}) // 当前选择联动的目标组件的下标
 
 /** 第 index 个组件的数据集参数；没有动态数据集或参数时为空 */
 function getWidgetParams(index: number) {

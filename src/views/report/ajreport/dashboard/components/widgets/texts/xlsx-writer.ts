@@ -10,6 +10,7 @@ import { jsonValueToString } from '@/views/report/ajreport/utils'
 const encoder = new TextEncoder()
 
 // ---------- CRC32 ----------
+
 let crcTable: Uint32Array | null = null
 
 function getCrcTable(): Uint32Array {
@@ -38,6 +39,7 @@ export function crc32(bytes: Uint8Array) {
 }
 
 // ---------- XML 工具 ----------
+
 // XML 1.0 不允许的控制字符，直接剔除
 const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
 
@@ -115,6 +117,7 @@ function buildSheetXml(headers: unknown[], rows: unknown[][], colWidths?: number
 }
 
 // ---------- ZIP（store，不压缩） ----------
+
 function u16(view: DataView, offset: number, value: number) {
   view.setUint16(offset, value, true)
 }
@@ -197,6 +200,7 @@ function zipStore(files: { name: string; data: Uint8Array }[]) {
 }
 
 // ---------- xlsx ----------
+
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 interface XlsxOptions {

@@ -12,8 +12,7 @@ const dialogTitle = ref('')
 const frameType = ref<'design' | 'preview'>('design') // 弹窗的类型：design - 新建、设计；preview - 预览
 const src = ref('') // iframe 地址
 
-/** 数据库存储的模板名称前缀，取值见 UReport2DatabaseReportProvider.PREFIX */
-const FILE_PREFIX = 'db:'
+const FILE_PREFIX = 'db:' // 数据库存储的模板名称前缀，取值见 UReport2DatabaseReportProvider.PREFIX
 
 /**
  * 构建 UReport2 页面地址

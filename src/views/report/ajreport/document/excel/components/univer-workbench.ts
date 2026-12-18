@@ -88,8 +88,7 @@ export interface UniverWorkbenchRuntime {
   ) => Promise<UniverWorkbenchHandle>
 }
 
-/** 快照格式版本标记，同后端 AjUniverSnapshotUtil */
-const AJ_FORMAT_KEY = 'ajFormat'
+const AJ_FORMAT_KEY = 'ajFormat' // 快照格式版本标记，同后端 AjUniverSnapshotUtil
 const AJ_FORMAT = { type: 'univer', version: 1 }
 /** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键，同后端 AjUniverSnapshotUtil */
 const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'

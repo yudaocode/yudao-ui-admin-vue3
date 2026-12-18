@@ -90,7 +90,6 @@ const historyItems = ref<HistoryItem[]>([]) // 操作历史面板的列表
 
 // ========== 布局与缩放 ==========
 
-/** 左侧折叠切换时，动态计算中间区的宽度 */
 const middleWidth = computed(() => {
   let widthLeftAndRight = 0
   if (toolIsShow.value) {
@@ -99,14 +98,13 @@ const middleWidth = computed(() => {
   widthLeftAndRight += widthLeftForToolsHideButton // 左侧工具栏折叠按钮宽度
   widthLeftAndRight += widthLeftForOptions // 右侧配置栏宽度
   return bodyWidth.value - widthLeftAndRight
-})
+}) // 左侧折叠切换时，动态计算中间区的宽度
 
-/** 设计台按大屏的缩放比例 */
 const bigscreenScaleInWorkbench = computed(() => {
   const widthScale = (middleWidth.value - widthPaddingTools) / +bigscreenWidth.value
   const heightScale = (middleHeight.value - widthPaddingTools) / +bigscreenHeight.value
   return Math.min(widthScale, heightScale)
-})
+}) // 设计台按大屏的缩放比例
 
 /**
  * 当前生效的缩放比例：默认档位按设计台自适应，其余按 sizeRange 档位。
@@ -120,7 +118,6 @@ const currentScale = computed(() =>
 
 const step = computed(() => 1 / currentScale.value) // 拖动组件的步长：缩放后鼠标移动 1px 对应的画布像素
 
-/** 初始的缩放百分比 和 下标 */
 const defaultSize = computed(() => {
   const obj: { index: number; size: number | string } = {
     index: -1,
@@ -137,7 +134,7 @@ const defaultSize = computed(() => {
     obj.size = sizeRange[0]
   }
   return obj
-})
+}) // 初始的缩放百分比 和 下标
 
 /**
  * 缩放

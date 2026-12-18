@@ -20,8 +20,7 @@ const { optionsSetup, optionsStyle, emitLinkage, registerLinkageTarget } = useWi
 const message = useMessage()
 
 const timeValue = ref<string[] | ''>('')
-/** 选择器上一次的值：新选的时间不合法时恢复成它 */
-let lastValue: string[] | '' = ''
+let lastValue: string[] | '' = '' // 选择器上一次的值：新选的时间不合法时恢复成它
 
 // 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
 const shortcuts = [
@@ -89,8 +88,7 @@ const pickerKey = computed(
   () => pickerType.value + '|' + shortcutOptions.value.map((item) => item.text).join(',')
 )
 
-/** 可选范围的单位：年、月、天；其他值按月（配置的默认单位） */
-const RANGE_UNITS = ['year', 'month', 'day'] as const
+const RANGE_UNITS = ['year', 'month', 'day'] as const // 可选范围的单位：年、月、天；其他值按月（配置的默认单位）
 type RangeUnit = (typeof RANGE_UNITS)[number]
 const toRangeUnit = (value: unknown): RangeUnit =>
   RANGE_UNITS.includes(value as RangeUnit) ? (value as RangeUnit) : 'month'

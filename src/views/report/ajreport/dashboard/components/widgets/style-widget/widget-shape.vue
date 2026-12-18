@@ -48,12 +48,11 @@ const shape = computed(() => {
 
 const inset = computed(() => shape.value.strokeWidth / 2) // 线条在图形内侧画满：边框不被裁掉一半
 const arrowSize = 4
-/** 直线、箭头两端留出箭头长度，箭头尖端不出组件 */
 const lineStart = computed(() =>
   shape.value.type === 'arrow' && shape.value.arrowBoth
     ? shape.value.strokeWidth * arrowSize * 0.8
     : 0
-)
+) // 直线、箭头两端留出箭头长度，箭头尖端不出组件
 const lineEnd = computed(
   () =>
     size.value.width -
