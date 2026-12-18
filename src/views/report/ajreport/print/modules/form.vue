@@ -1,9 +1,10 @@
 <!-- 打印模板新增和编辑表单：只含基本信息，版式与字段绑定在设计器里编辑，数据由调用方提供 -->
 <script lang="ts" setup>
 import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
+import type { FormInstance } from 'element-plus'
+
 import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
 import { createBlankContent } from '../runtime/starter-templates'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjPrintForm' })
 const emit = defineEmits<{ success: [] }>()

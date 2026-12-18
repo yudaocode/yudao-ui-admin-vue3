@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { FilePreview } from '@/components/file-preview'
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
+
+import { FilePreview } from '@/components/file-preview'
 import { getFileNode } from '@/api/oa/file/node'
 import { OA_FILE_PERMISSION_LEVEL } from '@/utils/constants'
 import { openSafeUrl } from '@/utils/url'

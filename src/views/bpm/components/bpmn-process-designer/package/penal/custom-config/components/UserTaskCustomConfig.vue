@@ -8,6 +8,8 @@
      7. 是否需要签名
 -->
 <script lang="ts" setup>
+import type { UserSimpleRespVO } from '@/api/system/user'
+
 import {
   ASSIGN_START_USER_HANDLER_TYPES,
   REJECT_HANDLER_TYPES,
@@ -17,7 +19,6 @@ import {
   APPROVE_TYPE,
   ButtonSetting
 } from '@/views/bpm/components/simple-process-design/consts'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'
 import FieldsPermissionSetting from '@/views/bpm/components/simple-process-design/nodes-config/components/fields-permission-setting.vue'

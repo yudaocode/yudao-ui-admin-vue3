@@ -1,10 +1,11 @@
 <!-- UReport2 报表列表页 -->
 <script lang="ts" setup>
-import { dateTimeColumnFormatter } from '@/utils/date'
 import type { UReport2FilePageReqVO, UReport2FileRespVO } from '@/api/report/ureport'
+import type { FormInstance } from 'element-plus'
+
+import { dateTimeColumnFormatter } from '@/utils/date'
 import { deleteUReportFile, getUReportFilePage } from '@/api/report/ureport'
 import UReportFrame from './modules/frame.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'UReport' })
 

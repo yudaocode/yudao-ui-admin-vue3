@@ -1,7 +1,8 @@
+import type { SelectRuleOption } from '../types'
+
 import { cloneDeep, generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 import { selectRule } from './data'
-import type { SelectRuleOption } from '../types'
 
 /**
  * 通用选择器规则 hook

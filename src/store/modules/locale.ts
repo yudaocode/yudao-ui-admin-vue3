@@ -1,7 +1,8 @@
+import type { LocaleDropdownType } from '@/layout/components/locale-dropdown'
+
 import { defineStore } from 'pinia'
 import { store } from '../index'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-import type { LocaleDropdownType } from '@/layout/components/locale-dropdown'
 import { DEFAULT_LOCALE, isLocale, localeOptions, localeRegistry } from '@/config/locale'
 
 const { wsCache } = useCache()

@@ -2,14 +2,15 @@
  * 大屏组件的取数与配置展平：导出组件取数 queryEchartsData、表格分页取数 queryEchartsDataPage（均含 URL 参数并入）和 objToOne。
  * 图表数据整形在 charts/chartData.ts，styleObj、allComponentLinkage 由 widgets/useWidget.ts 提供。
  */
-import { omit } from 'lodash-es'
-import { cloneDeep } from '@/utils'
 import type { LocationQuery } from 'vue-router'
 import type {
   AjDashboardGetDataReqVO,
   AjDashboardDataPageRespVO,
   AjDashboardDataRespVO
 } from '@/api/report/ajreport/dashboard'
+
+import { omit } from 'lodash-es'
+import { cloneDeep } from '@/utils'
 import { AJ_DASHBOARD_FIT_QUERY } from '@/views/report/ajreport/utils'
 import {
   getDashboardData,

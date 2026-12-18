@@ -1,4 +1,6 @@
-import { wrapPrintContent, type PrintContent } from './template-safety'
+import type { PrintContent } from './template-safety'
+
+import { wrapPrintContent } from './template-safety'
 
 /**
  * 打印模板的纸张预设与空白画布：新增模板按所选纸张生成空白画布，设计器按预设切换纸张。坐标单位为 pt，纸张为 mm

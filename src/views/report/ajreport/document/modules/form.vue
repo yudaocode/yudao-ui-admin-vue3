@@ -1,8 +1,10 @@
 <!-- 数据报表新增和编辑表单：Excel、Word、PDF 共用，基本信息和可见范围，设计内容在各类型设计器里 -->
 <script lang="ts" setup>
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
+
 import { ImageUpload } from '@/components/upload'
 import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
-import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import {
   AJ_CODE_PATTERN,
@@ -13,7 +15,6 @@ import {
   DICT_TYPE
 } from '@/utils/constants'
 import { ViewScopeFormItems } from '../../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDocumentForm' })
 const emit = defineEmits<{ success: [] }>()

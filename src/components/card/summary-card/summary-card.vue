@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { toNumber } from 'lodash-es'
 import type { SummaryCardProps } from './types'
+
+import { toNumber } from 'lodash-es'
 
 /** 统计卡片 */
 defineOptions({ name: 'SummaryCard' })

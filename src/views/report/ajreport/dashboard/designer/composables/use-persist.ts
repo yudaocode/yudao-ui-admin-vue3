@@ -1,16 +1,18 @@
-import { provide, ref, type InjectionKey, type Ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import type { InjectionKey, Ref } from 'vue'
 import type { UploadRequestOptions } from 'element-plus'
-import { cloneDeep, isPlainObject } from '@/utils'
-import download from '@/utils/download'
-import { checkPermi } from '@/utils/permission'
-import { openWindow } from '@/utils/window'
 import type {
   AjDashboardContentVO,
   AjDashboardDesignReqVO,
   AjDashboardDesignRespVO,
   AjDashboardWidgetVO
 } from '@/api/report/ajreport/dashboard'
+
+import { provide, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { cloneDeep, isPlainObject } from '@/utils'
+import download from '@/utils/download'
+import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
 import {
   designDashboard,
   exportDashboard as exportDashboardApi,

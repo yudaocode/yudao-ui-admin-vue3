@@ -1,6 +1,8 @@
 <!-- 数据源列表页 -->
 <script lang="ts" setup>
 import type { AjDataSourcePageReqVO, AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
+import type { FormInstance } from 'element-plus'
+
 import {
   deleteDataSource,
   deleteDataSourceList,
@@ -9,7 +11,6 @@ import {
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import DataSourceForm from './modules/form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDataSource' })
 

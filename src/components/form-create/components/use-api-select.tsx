@@ -1,5 +1,6 @@
-import request from '@/config/axios'
 import type { ApiSelectProps } from '../types'
+
+import request from '@/config/axios'
 import { isEmpty, safeJsonParse } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 

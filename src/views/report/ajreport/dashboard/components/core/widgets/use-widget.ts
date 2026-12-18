@@ -1,9 +1,13 @@
-import { computed, inject, onBeforeUnmount, ref, watch, type PropType, type Ref } from 'vue'
-import { useRoute } from 'vue-router'
-import { openWindow } from '@/utils/window'
+import type { PropType, Ref } from 'vue'
 import type { ECharts } from 'echarts'
 import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
-import { linkageState, type ComponentLinkage, type LinkageParam } from '../linkage/linkage-state'
+import type { ComponentLinkage, LinkageParam } from '../linkage/linkage-state'
+import type { LinkageMessage, LinkageTargetHandlers } from '../linkage/linkage-logic'
+
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { openWindow } from '@/utils/window'
+import { linkageState } from '../linkage/linkage-state'
 import {
   objToOne,
   queryEchartsData as queryData,
@@ -15,9 +19,7 @@ import {
   CLICK_ACTION,
   listenLinkageMessage,
   sendChartLinkageMessage,
-  sendLinkageMessage,
-  type LinkageMessage,
-  type LinkageTargetHandlers
+  sendLinkageMessage
 } from '../linkage/linkage-logic'
 
 /**

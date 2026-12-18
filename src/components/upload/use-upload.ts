@@ -1,10 +1,11 @@
 import type { AxiosProgressEvent, AxiosRequestConfig } from 'axios'
 import type { UploadProgressEvent, UploadRequestHandler } from 'element-plus'
 
+import type { FilePresignedUrlRespVO } from '@/api/infra/file'
+
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
-import type { FilePresignedUrlRespVO } from '@/api/infra/file'
 import { createFile as createFileApi, getFilePresignedUrl, updateFile } from '@/api/infra/file'
 
 /** 上传进度回调，与 Axios 的 onUploadProgress 一致 */

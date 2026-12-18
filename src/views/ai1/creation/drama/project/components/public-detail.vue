@@ -1,7 +1,8 @@
 <!-- AI 短剧：公开项目详情 -->
 <script setup lang="ts">
-import { formatSeconds } from '@/utils/date'
 import type { AiDramaPublicRespVO } from '@/api/ai1/creation/drama/project'
+
+import { formatSeconds } from '@/utils/date'
 
 import { getDramaProjectMarketDetail } from '@/api/ai1/creation/drama/project'
 import { DICT_TYPE } from '@/utils/constants'

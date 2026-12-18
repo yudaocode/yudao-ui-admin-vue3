@@ -6,7 +6,9 @@
  * 统计图族与旭日图、树图按需加载（defineAsyncComponent）：各自注册的 ECharts 图型（关系图、箱线、K 线、日历、主题河流等）
  * 随组件拆成独立的块，没有用到这些图的大屏不下载
  */
-import { defineAsyncComponent, type Component } from 'vue'
+import type { Component } from 'vue'
+
+import { defineAsyncComponent } from 'vue'
 import widgetHref from './texts/widget-href.vue'
 import widgetText from './texts/widget-text.vue'
 import widgetButton from './form/widget-button.vue'

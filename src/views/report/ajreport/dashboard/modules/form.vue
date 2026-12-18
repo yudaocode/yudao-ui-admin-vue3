@@ -1,8 +1,10 @@
 <!-- 大屏新增和编辑表单：基本信息和可见范围，设计内容在大屏设计器里 -->
 <script lang="ts" setup>
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
+
 import { ImageUpload } from '@/components/upload'
 import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
-import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   AJ_CODE_PATTERN,
@@ -12,7 +14,6 @@ import {
   DICT_TYPE
 } from '@/utils/constants'
 import { ViewScopeFormItems } from '../../components'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDashboardForm' })
 const emit = defineEmits<{ success: [] }>()

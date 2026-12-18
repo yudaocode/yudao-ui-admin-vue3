@@ -1,8 +1,9 @@
 <!-- 报表查看页 -->
 <script lang="ts" setup>
 import type { Component } from 'vue'
-import { useAppStore } from '@/store/modules/app'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
+
+import { useAppStore } from '@/store/modules/app'
 import { getReportByCode } from '@/api/report/ajreport/report'
 import { AJ_REPORT_TYPE } from '@/utils/constants'
 

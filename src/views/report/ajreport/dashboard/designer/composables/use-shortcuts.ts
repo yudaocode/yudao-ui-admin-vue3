@@ -1,11 +1,8 @@
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
-import {
-  hasOpenOverlay,
-  isMacPlatform,
-  isTextEditingTarget,
-  matchShortcut,
-  type ShortcutAction
-} from '../utils'
+import type { Ref } from 'vue'
+import type { ShortcutAction } from '../utils'
+
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { hasOpenOverlay, isMacPlatform, isTextEditingTarget, matchShortcut } from '../utils'
 
 /**
  * 设计器的键盘快捷键、空格拖动画布、⌘/Ctrl + 滚轮缩放画布。按键清单与作用域见 utils/shortcuts.ts。

@@ -1,7 +1,8 @@
+import type { ImageViewerProps } from './types'
+
 import ImageViewer from './image-viewer.vue'
 import { isClient } from '@/utils'
 import { createVNode, render } from 'vue'
-import type { ImageViewerProps } from './types'
 
 /**
  * 程序式打开图片预览：每次调用各自管理容器与 VNode，关闭时卸载并移除容器，多个实例互不影响

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import dayjs, { type Dayjs } from 'dayjs'
+import type { Dayjs } from 'dayjs'
+
+import dayjs from 'dayjs'
 import { formatDate } from '@/utils/date'
 import {
   useWidget,

@@ -1,10 +1,11 @@
 <!-- 某个记录的操作日志列表，目前主要用于 CRM 客户、商机等详情界面 -->
 <script lang="ts" setup>
+import type { OperateLogProps } from './types'
+
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
 import { ElTag } from 'element-plus'
-import type { OperateLogProps } from './types'
 
 defineOptions({ name: 'OperateLog' })
 

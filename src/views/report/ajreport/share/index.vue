@@ -1,15 +1,16 @@
 <!-- 报表分享列表页 -->
 <script lang="ts" setup>
+import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
+import type { FormInstance } from 'element-plus'
+
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
-import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
 import { delayShare, deleteShare, deleteShareList, getSharePage } from '@/api/report/ajreport/share'
 import { resolveShareUrl } from '@/views/report/ajreport/utils'
 import { useClipboard } from '@/hooks/web/useClipboard'
 import { Qrcode } from '@/components/qrcode'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjShare' })
 

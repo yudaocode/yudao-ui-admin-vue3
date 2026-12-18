@@ -1,7 +1,8 @@
 <script lang="ts" setup>
+import type { VbenLayoutType } from '@/types/layout'
+
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
-import type { VbenLayoutType } from '@/types/layout'
 
 defineOptions({ name: 'LayoutRadioPicker' })
 

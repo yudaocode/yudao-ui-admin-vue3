@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AjDataSetCopyReqVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import type { FormInstance } from 'element-plus'
+
 import { copyDataSet } from '@/api/report/ajreport/data-set'
 import { AJ_CODE_PATTERN } from '@/utils/constants'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDataSetCopyForm' })
 const emit = defineEmits<{ success: [] }>()

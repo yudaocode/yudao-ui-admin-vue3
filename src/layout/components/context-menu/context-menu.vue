@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { PropType } from 'vue'
-
-import { useDesign } from '@/hooks/web/useDesign'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { ContextMenuSchema } from './types'
 import type { ElDropdown } from 'element-plus'
+
+import { PropType } from 'vue'
+
+import { useDesign } from '@/hooks/web/useDesign'
 
 defineOptions({ name: 'ContextMenu' })
 

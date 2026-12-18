@@ -1,11 +1,12 @@
 <script lang="tsx">
+import type { ComponentSize } from 'element-plus'
+import type { ColumnPreference, TableColumn } from '../types'
+
 import { defineComponent, unref, computed, PropType, ref } from 'vue'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
-import type { ComponentSize } from 'element-plus'
 import { Icon } from '@/components/icon'
 import { useI18n } from '@/hooks/web/useI18n'
 import { useAppStore } from '@/store/modules/app'
-import type { ColumnPreference, TableColumn } from '../types'
 import ColumnSetting from './column-setting.vue'
 
 /** 让 div 形式的操作按钮支持键盘 Enter / 空格触发 */

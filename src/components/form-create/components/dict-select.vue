@@ -1,7 +1,8 @@
 <!-- 数据字典 Select 选择器 -->
 <script lang="ts" setup>
-import { getBoolDictOptions, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 import type { DictSelectProps } from '../types'
+
+import { getBoolDictOptions, getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'DictSelect' })
 

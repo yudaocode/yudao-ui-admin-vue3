@@ -1,16 +1,17 @@
 <!-- 大屏列表页 -->
 <script lang="ts" setup>
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
+
 import { formatDateTime } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
 import { deleteDashboard, getDashboardPage } from '@/api/report/ajreport/dashboard'
-import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DashboardForm from './modules/form.vue'
 import DashboardCopyForm from './modules/copy-form.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDashboard' })
 

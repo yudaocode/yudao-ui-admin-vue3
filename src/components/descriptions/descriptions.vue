@@ -1,10 +1,11 @@
 <script lang="ts" setup>
+import type { DescriptionsSchema } from './types'
+
 import { FunctionalComponent, VNodeChild } from 'vue'
 import dayjs from 'dayjs'
 import { get } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
-import type { DescriptionsSchema } from './types'
 
 defineOptions({ name: 'Descriptions' })
 

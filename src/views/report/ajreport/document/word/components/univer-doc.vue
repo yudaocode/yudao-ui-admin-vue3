@@ -6,13 +6,14 @@
  * 宿主的包里没有 Univer。组件卸载、重建文档时销毁 Univer 实例。
  * 查看（view）显示的是服务端按查询参数填好数据的文档快照，浏览器不取数、不填数；设计器（edit）读写带明细行配置的模板快照。
  */
-import {
-  loadUniverDocsRuntime,
-  type AjWordRowLoop,
-  type AjWordSelection,
-  type UniverDocHandle,
-  type UniverDocMountOptions
+import type {
+  AjWordRowLoop,
+  AjWordSelection,
+  UniverDocHandle,
+  UniverDocMountOptions
 } from './univer-docs'
+
+import { loadUniverDocsRuntime } from './univer-docs'
 
 defineOptions({ name: 'AjUniverDoc' })
 

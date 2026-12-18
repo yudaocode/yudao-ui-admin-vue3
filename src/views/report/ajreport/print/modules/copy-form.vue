@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import { copyPrint } from '@/api/report/ajreport/print'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import type { FormInstance } from 'element-plus'
+
+import { copyPrint } from '@/api/report/ajreport/print'
 
 /** 复制打印模板：版式内容同源，使用新编码、新名称 */
 defineOptions({ name: 'ReportAjPrintCopyForm' })

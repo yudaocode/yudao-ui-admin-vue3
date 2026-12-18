@@ -1,5 +1,6 @@
-import { dataArr } from '@/views/report/ajreport/dashboard/designer/tools/configure/map-charts/global-map-demo-data'
 import type { WidgetTool } from '@/views/report/ajreport/dashboard/designer/tools/types'
+
+import { dataArr } from '@/views/report/ajreport/dashboard/designer/tools/configure/map-charts/global-map-demo-data'
 export const widgetGlobalMap = {
   code: 'widgetGlobalMap',
   type: 'mapChart',

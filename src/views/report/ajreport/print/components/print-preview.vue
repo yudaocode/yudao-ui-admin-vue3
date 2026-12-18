@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import { HiprintHost, HiprintRuntimeError, type HiprintCspMode } from '../runtime/hiprint-runtime'
-import { getConfiguredHiprintRuntime, type HiprintRuntimeSource } from '../runtime/manifest'
+import type { HiprintCspMode } from '../runtime/hiprint-runtime'
+import type { HiprintRuntimeSource } from '../runtime/manifest'
+
+import { HiprintHost, HiprintRuntimeError } from '../runtime/hiprint-runtime'
+import { getConfiguredHiprintRuntime } from '../runtime/manifest'
 import { preparePrint } from '../runtime/template-safety'
 
 /**

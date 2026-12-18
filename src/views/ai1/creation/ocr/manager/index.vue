@@ -1,6 +1,7 @@
 <!-- 文字识别记录管理列表页 -->
 <script setup lang="ts">
 import type { AiOcrRespVO } from '@/api/ai1/creation/ocr'
+import type { FormInstance } from 'element-plus'
 
 import { deleteOcr, getOcrPage } from '@/api/ai1/creation/ocr'
 import { DICT_TYPE, AiOcrStatusEnum } from '@/utils/constants'
@@ -9,7 +10,6 @@ import { dateTimeColumnFormatter, formatMsDuration } from '@/utils/date'
 import { UserSelect } from '@/views/system/user/components'
 
 import OcrDetail from './modules/detail.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'AiOcrManager' })
 

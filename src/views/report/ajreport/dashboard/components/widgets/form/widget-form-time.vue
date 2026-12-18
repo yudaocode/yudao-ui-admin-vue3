@@ -5,11 +5,13 @@
  * @LastEditTime: 2023-04-20 13:54:57
 -->
 <script lang="ts" setup>
+import type { Dayjs } from 'dayjs'
+
 import {
   useWidget,
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
-import dayjs, { type Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 
 defineOptions({ name: 'WidgetFormTime' })
 

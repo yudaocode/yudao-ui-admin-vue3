@@ -1,5 +1,7 @@
+import type { PrintContent } from './template-safety'
+
 import { HIPRINT_ENGINE_VERSION } from './manifest'
-import { validatePrintContent, type PrintContent } from './template-safety'
+import { validatePrintContent } from './template-safety'
 
 /**
  * 打印模板 JSON 文件的导出与导入：都在浏览器完成，不上传文件，后端没有模板文件接口。

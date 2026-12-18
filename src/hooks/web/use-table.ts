@@ -1,8 +1,10 @@
+import type { TableExpose } from '@/components/table'
+import type { TableInstance } from 'element-plus'
+import type { TableColumn, TableProps, TableSetPropsType } from '@/components/table'
+
 import download from '@/utils/download'
 import { Table } from '@/components/table'
-import type { TableExpose } from '@/components/table'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import type { TableInstance } from 'element-plus'
 import {
   computed,
   getCurrentScope,
@@ -13,7 +15,6 @@ import {
   unref,
   watch
 } from 'vue'
-import type { TableColumn, TableProps, TableSetPropsType } from '@/components/table'
 import { useI18n } from '@/hooks/web/useI18n'
 
 interface ResponseType<T = any> {

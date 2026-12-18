@@ -1,8 +1,9 @@
 <!-- 表达式选择 -->
 <script setup lang="ts">
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+
 import { CommonStatusEnum } from '@/utils/constants'
 import { getProcessExpressionPage } from '@/api/bpm/process-expression'
-import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 
 /** BPM 流程 表单 */
 defineOptions({ name: 'ProcessExpressionDialog' })

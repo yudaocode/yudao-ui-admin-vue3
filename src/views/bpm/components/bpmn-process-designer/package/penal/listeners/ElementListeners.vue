@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { ElMessageBox } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+
+import { ElMessageBox } from 'element-plus'
 import { createListenerObject, updateElementExtensions } from '../../utils'
 import {
   initListenerType,

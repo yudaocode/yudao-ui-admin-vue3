@@ -1,6 +1,8 @@
 <!-- 单个属性的编辑控件：按属性目录的控件类型渲染，按取值类型转换；空值表示恢复引擎默认 -->
 <script lang="ts" setup>
-import { getSwitchContract, type PrintOptionMeta } from '../option-catalog'
+import type { PrintOptionMeta } from '../option-catalog'
+
+import { getSwitchContract } from '../option-catalog'
 import DraftInput from './draft-input.vue'
 
 defineOptions({ name: 'PrintOptionEditor' })

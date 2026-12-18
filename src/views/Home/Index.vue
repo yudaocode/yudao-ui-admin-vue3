@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+// import { useWatermark } from '@/hooks/web/useWatermark'
+import type { WorkplaceTotal, Project, Notice, Shortcut } from './types'
+
 import { EChartsOption } from 'echarts'
 import { set } from '@/utils'
 import { formatDate } from '@/utils/date'
@@ -6,8 +9,6 @@ import { openWindow } from '@/utils/window'
 
 import { useUserStore } from '@/store/modules/user'
 import { useLocaleStore } from '@/store/modules/locale'
-// import { useWatermark } from '@/hooks/web/useWatermark'
-import type { WorkplaceTotal, Project, Notice, Shortcut } from './types'
 import { pieOptions, barOptions } from './echarts-data'
 import { useRouter } from 'vue-router'
 

@@ -1,9 +1,11 @@
 <!-- 数据报表列表页 -->
 <script lang="ts" setup>
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
+
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
 import { deleteDocument, deleteDocumentList, getDocumentPage } from '@/api/report/ajreport/document'
-import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
 import { DICT_TYPE, AJ_DOCUMENT_TYPES, AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { getReportPagePath, getReportPermission } from '@/views/report/ajreport/utils'
@@ -11,7 +13,6 @@ import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DocumentForm from './modules/form.vue'
 import DocumentCopyForm from './modules/copy-form.vue'
-import type { FormInstance } from 'element-plus'
 
 /** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
 defineOptions({ name: 'ReportAjDocument' })

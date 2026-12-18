@@ -15,15 +15,16 @@
 
 // 图片槽位个数、本地默认图片、默认轮播时间是渲染组件也要用的常量，放在 components/widgets/texts/sliderDefaults.ts，
 // 这样预览和分享页不加载组件配置
+import type {
+  WidgetOptionItem,
+  WidgetTool
+} from '@/views/report/ajreport/dashboard/designer/tools/types'
+
 import {
   SLIDER_IMAGE_COUNT,
   SLIDER_DEFAULT_IMAGES,
   SLIDER_DEFAULT_INTERVAL
 } from '@/views/report/ajreport/dashboard/components/widgets/texts/slider-defaults'
-import type {
-  WidgetOptionItem,
-  WidgetTool
-} from '@/views/report/ajreport/dashboard/designer/tools/types'
 
 const imageSlots: WidgetOptionItem[] = []
 for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
