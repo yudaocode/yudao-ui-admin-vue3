@@ -44,7 +44,7 @@ function awardValidator(rule: { field?: string }): Promise<void> {
   }
   // 清除另一个字段的错误提示
   const otherAwardField = rule?.field === 'point' ? 'experience' : 'point'
-  void formRef.value?.validateField(otherAwardField).catch(() => null)
+  formRef.value?.validateField(otherAwardField, () => undefined)
   return Promise.resolve()
 }
 
@@ -70,10 +70,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

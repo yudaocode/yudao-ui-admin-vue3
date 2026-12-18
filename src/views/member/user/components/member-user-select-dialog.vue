@@ -26,12 +26,12 @@ const queryParams = reactive({
 })
 const selectedRows = ref(new Map<number, MemberUserRespVO>()) // 跨页选中的会员
 const selectedRadioId = computed(() => selectedRows.value.keys().next().value)
-const allSelected = computed(() => {
-  return list.value.length > 0 && list.value.every((row) => selectedRows.value.has(row.id!))
-})
-const partSelected = computed(() => {
-  return !allSelected.value && list.value.some((row) => selectedRows.value.has(row.id!))
-})
+const allSelected = computed(
+  () => list.value.length > 0 && list.value.every((row) => selectedRows.value.has(row.id!))
+)
+const partSelected = computed(
+  () => !allSelected.value && list.value.some((row) => selectedRows.value.has(row.id!))
+)
 let requestId = 0
 
 /** 刷新列表 */

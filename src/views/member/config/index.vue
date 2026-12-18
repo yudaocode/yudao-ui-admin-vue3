@@ -46,10 +46,7 @@ async function getConfigInfo() {
 /** 保存会员配置 */
 async function handleSubmit() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
