@@ -212,7 +212,11 @@ defineExpose({ open })
         <CheckPlanMachineryList :plan-id="formData.id!" :form-type="formType" />
       </el-tab-pane>
       <el-tab-pane label="保养项目" name="subject">
-        <CheckPlanSubjectList :plan-id="formData.id!" :form-type="formType" />
+        <CheckPlanSubjectList
+          :plan-id="formData.id!"
+          :form-type="formType"
+          :plan-type="formData.type"
+        />
       </el-tab-pane>
     </el-tabs>
     <template #footer>

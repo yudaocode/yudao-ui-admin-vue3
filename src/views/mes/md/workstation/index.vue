@@ -12,7 +12,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
-import { MdWorkshopSelect } from './components'
+import { MdWorkshopSelect } from './workshop/components'
 import WorkstationForm from './modules/form.vue'
 
 defineOptions({ name: 'MesMdWorkstation' })

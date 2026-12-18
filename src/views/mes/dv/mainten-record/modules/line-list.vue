@@ -13,7 +13,7 @@ import {
   getMaintenRecordLinePage,
   updateMaintenRecordLine
 } from '@/api/mes/dv/mainten-record/line'
-import { DICT_TYPE, MesDvMaintenStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, MesDvMaintenStatusEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
@@ -81,7 +81,9 @@ async function handleForm(row?: any) {
 async function submitForm() {
   // 校验表单
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -163,7 +165,10 @@ watch(
     <Dialog :title="formTitle" v-model="formVisible" width="500px">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
         <el-form-item label="项目" prop="subjectId">
-          <DvSubjectSelect v-model="formData.subjectId" />
+          <DvSubjectSelect
+            v-model="formData.subjectId"
+            :subject-type="MesDvSubjectTypeEnum.MAINTENANCE"
+          />
         </el-form-item>
         <el-form-item label="保养结果" prop="status">
           <el-radio-group v-model="formData.status">

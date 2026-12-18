@@ -44,7 +44,9 @@ const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 /** 加载仓库上下文（从 URL query 参数获取 warehouseId，并加载仓库名称） */
 async function loadWarehouseContext() {
   const warehouseId = parseId(route.query.warehouseId)
-  if (!isPositiveId(warehouseId)) return
+  if (!isPositiveId(warehouseId)) {
+    return
+  }
   currentWarehouse.value.id = warehouseId
   queryParams.warehouseId = warehouseId
   try {

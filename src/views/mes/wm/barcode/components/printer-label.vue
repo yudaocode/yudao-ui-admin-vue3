@@ -9,12 +9,17 @@ defineOptions({ name: 'PrinterLabel' })
 
 const message = useMessage()
 
-const props = defineProps({
-  bizId: { type: Number, default: undefined }, // 业务实体 ID
-  bizCode: { type: String, default: undefined }, // 业务实体编码
-  bizType: { type: Number, default: undefined }, // 业务类型（BarcodeBizTypeEnum，如 ITEM、BATCH、PROCARD）
-  labelText: { type: String, default: '标签打印' } // 按钮文字
-})
+const props = withDefaults(
+  defineProps<{
+    bizId?: number // 业务实体 ID
+    bizCode?: string // 业务实体编码
+    bizType?: number // 业务类型（BarcodeBizTypeEnum，如 ITEM、BATCH、PROCARD）
+    labelText?: string // 按钮文字
+  }>(),
+  {
+    labelText: '标签打印'
+  }
+)
 
 const detailMounted = ref(false)
 const detailRef = ref<InstanceType<typeof BarcodeDetail>>()

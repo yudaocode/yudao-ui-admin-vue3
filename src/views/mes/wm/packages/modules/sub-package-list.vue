@@ -61,7 +61,9 @@ function handleAddChild() {
 
 /** 选中回调：将选中的装箱单添加为子箱 */
 async function handleSelected(rows: MesWmPackageRespVO[]) {
-  if (!rows || rows.length === 0) return
+  if (!rows || rows.length === 0) {
+    return
+  }
   try {
     await addChildPackage(props.packageId, rows[0].id)
     message.success(t('common.createSuccess'))

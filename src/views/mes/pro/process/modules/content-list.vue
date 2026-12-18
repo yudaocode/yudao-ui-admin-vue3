@@ -68,9 +68,13 @@ function handleForm(row?: MesProProcessContentRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

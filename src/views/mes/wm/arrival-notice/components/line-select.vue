@@ -53,7 +53,9 @@ const hovering = ref(false)
 const selectedItem = ref<MesWmArrivalNoticeLineRespVO | undefined>()
 
 const displayLabel = computed(() => {
-  if (!selectedItem.value) return ''
+  if (!selectedItem.value) {
+    return ''
+  }
   return `${selectedItem.value.itemCode} - ${selectedItem.value.itemName}`
 }) // 输入框显示文本：展示物料编码 - 物料名称
 
@@ -69,7 +71,9 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) return
+  if (selectedItem.value?.id === id) {
+    return
+  }
   try {
     selectedItem.value = await getArrivalNoticeLine(id)
   } catch (e) {
@@ -98,9 +102,13 @@ watch(
 
 /** 点击组件：清除或打开弹窗 */
 function handleClick(e: MouseEvent) {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   // noticeId 为空时，不允许打开弹窗
-  if (!props.noticeId) return
+  if (!props.noticeId) {
+    return
+  }
   // 点击清除图标：清空选中
   const target = e.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {
@@ -117,7 +125,9 @@ function handleClick(e: MouseEvent) {
 
 /** 弹窗选中回调 */
 function handleSelected(rows: MesWmArrivalNoticeLineRespVO[]) {
-  if (!rows || rows.length === 0) return
+  if (!rows || rows.length === 0) {
+    return
+  }
   const item = rows[0]
   selectedItem.value = item
   emit('update:modelValue', item.id)

@@ -31,7 +31,9 @@ async function getTeamList() {
 
 /** 查询当前月份的排班日历，按选中班组过滤 */
 function doFetch() {
-  if (!selectedTeamId.value) return
+  if (!selectedTeamId.value) {
+    return
+  }
   fetchCalendar({ queryType: 'TEAM', teamId: selectedTeamId.value })
 }
 

@@ -66,7 +66,9 @@ async function open(id?: number) {
   if (dictTypeList.value.length === 0) {
     dictTypeList.value = await getSimpleDictTypeList()
   }
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {

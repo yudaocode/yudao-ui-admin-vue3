@@ -18,7 +18,7 @@ import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 
 import { getWorkstationPage } from '@/api/mes/md/workstation'
 import { CommonStatusEnum } from '@/utils/constants'
-import MdWorkshopSelect from '@/views/mes/md/workstation/components/workshop-select.vue'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/workshop/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 
 defineOptions({ name: 'MdWorkstationSelectDialog' })

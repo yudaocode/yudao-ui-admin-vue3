@@ -20,6 +20,7 @@ defineOptions({ name: 'CheckPlanSubjectList' })
 const props = defineProps<{
   planId: number // 方案编号
   formType: string // 表单类型
+  planType?: number // 方案类型，用于过滤可选项目
 }>()
 
 const { t } = useI18n()
@@ -64,9 +65,13 @@ async function handleForm(type: string) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -157,7 +162,7 @@ watch(
         v-loading="formLoading"
       >
         <el-form-item label="项目" prop="subjectId">
-          <DvSubjectSelect v-model="formData.subjectId" />
+          <DvSubjectSelect v-model="formData.subjectId" :subject-type="planType" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />

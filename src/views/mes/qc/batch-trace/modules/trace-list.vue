@@ -17,7 +17,9 @@ const batchList = ref<MesWmBatchRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.batchCode) return
+  if (!props.batchCode) {
+    return
+  }
   loading.value = true
   try {
     batchList.value =

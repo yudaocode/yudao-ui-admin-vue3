@@ -54,7 +54,9 @@ async function open(type: string, id?: number) {
   formType.value = type
   activeTab.value = 'indicator'
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formLoading.value = true
   try {
     const data = await getTemplate(id)
@@ -70,9 +72,13 @@ async function open(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

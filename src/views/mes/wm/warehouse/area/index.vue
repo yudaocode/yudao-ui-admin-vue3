@@ -53,7 +53,9 @@ const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 /** 加载库区上下文（从 URL query 参数获取 locationId，并加载库区和仓库名称） */
 async function loadLocationContext() {
   const locationId = parseId(route.query.locationId)
-  if (!isPositiveId(locationId)) return
+  if (!isPositiveId(locationId)) {
+    return
+  }
   currentLocation.value.id = locationId
   queryParams.locationId = locationId
   try {

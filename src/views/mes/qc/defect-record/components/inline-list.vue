@@ -21,7 +21,9 @@ const props = defineProps<{
   formType?: string // 表单类型：update - 编辑；detail - 详情（只读）
 }>()
 
-const emit = defineEmits(['refresh']) // 通知父组件刷新行统计
+const emit = defineEmits<{
+  refresh: []
+}>() // 通知父组件刷新行统计
 
 const message = useMessage()
 const { t } = useI18n()

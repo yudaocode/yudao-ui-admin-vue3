@@ -61,7 +61,9 @@ async function open(id?: number, ruleId?: number, maxSort?: number) {
     formData.value.sort = maxSort + 1
   }
   // 如果是修改，直接通过 id 查询
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {

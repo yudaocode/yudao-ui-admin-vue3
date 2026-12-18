@@ -14,7 +14,7 @@ import {
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DvMachineryTypeSelect } from '@/views/mes/dv/machinery/type/components'
-import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/workshop/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 
 import MachineryCheckRecordList from './check-record-list.vue'

@@ -44,7 +44,9 @@ async function loadProcessList() {
 /** 刷新列表 */
 async function getBomList() {
   const processId = parseId(activeProcessId.value)
-  if (processId === undefined) return
+  if (processId === undefined) {
+    return
+  }
   loading.value = true
   try {
     bomList.value = await getRouteProductBomList({
@@ -100,7 +102,9 @@ function handleBomItemChange(bom: MesMdProductBomRespVO | undefined) {
 async function submitForm() {
   // 校验表单
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     if (!formData.value.id) {

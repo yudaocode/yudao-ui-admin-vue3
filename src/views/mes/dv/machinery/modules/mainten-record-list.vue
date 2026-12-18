@@ -26,7 +26,9 @@ const queryParams = reactive<MesDvMaintenRecordPageReqVO>({
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!queryParams.machineryId) return
+  if (!queryParams.machineryId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getMaintenRecordPage(queryParams)

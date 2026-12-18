@@ -18,7 +18,7 @@ import {
   MesAutoCodeRuleCode
 } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import { MdWorkshopSelect } from '@/views/mes/md/workstation/components'
+import { MdWorkshopSelect } from '@/views/mes/md/workstation/workshop/components'
 import { ProProcessSelect } from '@/views/mes/pro/process/components'
 import { BarcodeDetail } from '@/views/mes/wm/barcode/components'
 import { WmWarehouseSelect } from '@/views/mes/wm/warehouse/components'
@@ -118,7 +118,9 @@ async function open(type: string, id?: number) {
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   // 修改时，设置数据
   formLoading.value = true
   try {

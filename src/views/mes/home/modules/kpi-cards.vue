@@ -25,7 +25,9 @@ const hasQualityData = computed(() => {
 
 const qualityRate = computed(() => {
   const total = props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity
-  if (total === 0) return 0
+  if (total === 0) {
+    return 0
+  }
   return (props.summary.todayQualifiedQuantity / total) * 100
 }) // 质量合格率 = 合格品 / (合格品 + 不良品) * 100，无数据时为 0
 

@@ -23,7 +23,9 @@ const queryParams = reactive<MesDvCheckRecordPageReqVO>({
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!queryParams.machineryId) return
+  if (!queryParams.machineryId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getCheckRecordPage(queryParams)

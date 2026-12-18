@@ -57,7 +57,9 @@ async function open(id?: number) {
   dialogTitle.value = t(id ? 'action.update' : 'action.create')
   activeTab.value = 'parts'
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {

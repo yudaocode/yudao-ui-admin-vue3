@@ -115,7 +115,9 @@ async function generateCode() {
 
 /** 方案变化处理 */
 function handlePlanChange(plan?: MesWmStockTakingPlanRespVO) {
-  if (!plan) return
+  if (!plan) {
+    return
+  }
   formData.value.name = plan.name
   formData.value.type = plan.type
   formData.value.startTime = plan.startTime

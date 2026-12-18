@@ -118,9 +118,13 @@ function resetForm() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -173,6 +177,7 @@ watch(
       size="small"
       @click="handleAdd"
       class="mb-10px"
+      v-hasPermi="['mes:md-item:create']"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加 BOM 物料
     </el-button>
@@ -190,8 +195,22 @@ watch(
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column v-if="!isReadOnly" label="操作" align="center" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+          <el-button
+            link
+            type="primary"
+            @click="handleForm(scope.row)"
+            v-hasPermi="['mes:md-item:update']"
+          >
+            编辑
+          </el-button>
+          <el-button
+            link
+            type="danger"
+            @click="handleDelete(scope.row.id)"
+            v-hasPermi="['mes:md-item:delete']"
+          >
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>

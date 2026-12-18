@@ -67,7 +67,9 @@ async function resolveBomById(bomItemId: number | undefined) {
     selectedBom.value = undefined
     return
   }
-  if (selectedBom.value?.bomItemId === bomItemId) return
+  if (selectedBom.value?.bomItemId === bomItemId) {
+    return
+  }
   try {
     const list = await getProductBomListByItemId(props.itemId)
     selectedBom.value = list.find((item: MesMdProductBomRespVO) => item.bomItemId === bomItemId)
@@ -97,8 +99,12 @@ watch(
 
 /** 点击组件：清除或打开弹窗 */
 function handleClick(e: MouseEvent) {
-  if (props.disabled) return
-  if (props.itemId == null) return
+  if (props.disabled) {
+    return
+  }
+  if (props.itemId == null) {
+    return
+  }
   // 点击清除图标：清空选中
   const target = e.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {

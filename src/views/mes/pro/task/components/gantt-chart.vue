@@ -49,7 +49,9 @@ function addTodayMarker() {
 
 /** 初始化甘特图配置 */
 function initGantt() {
-  if (!ganttContainer.value) return
+  if (!ganttContainer.value) {
+    return
+  }
 
   // 中文国际化
   gantt.i18n.setLocale('cn')
@@ -131,7 +133,9 @@ function initGantt() {
 
   // 任务颜色模板
   gantt.templates.task_class = (_start: any, _end: any, task: any) => {
-    if (task.type === gantt.config.types.project) return 'gantt-project-bar'
+    if (task.type === gantt.config.types.project) {
+      return 'gantt-project-bar'
+    }
     return ''
   }
   gantt.templates.timeline_cell_class = () => '' // 防止 gantt 添加默认样式类
@@ -142,7 +146,9 @@ function initGantt() {
     gantt.attachEvent('onAfterTaskUpdate', (id: string | number) => {
       const task = gantt.getTask(id)
       // 生产排产只允许回写 task 节点，避免把工单(project)节点当成任务保存
-      if (task.type !== gantt.config.types.task || !task.originalId) return
+      if (task.type !== gantt.config.types.task || !task.originalId) {
+        return
+      }
       // 触发 task-update 事件，通知父组件保存修改
       emit('task-update', {
         id: task.originalId,
@@ -166,7 +172,9 @@ function initGantt() {
 
 /** 加载数据到甘特图 */
 function loadData(tasks: any[]) {
-  if (!ganttInited.value) return
+  if (!ganttInited.value) {
+    return
+  }
   gantt.clearAll()
   // 后端 type 使用 MesBizTypeConstants 整数，需映射为 gantt 类型字符串
   const TYPE_MAP: Record<number, string> = {

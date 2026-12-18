@@ -44,7 +44,9 @@ async function handleGenerateCode() {
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {

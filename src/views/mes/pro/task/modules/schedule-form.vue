@@ -251,6 +251,7 @@ defineExpose({ open })
         @click="handleFinish"
         type="success"
         :disabled="formLoading"
+        v-hasPermi="['mes:pro-work-order:update']"
       >
         完 成
       </el-button>

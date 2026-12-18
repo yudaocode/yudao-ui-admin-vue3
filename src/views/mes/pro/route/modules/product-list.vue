@@ -72,7 +72,9 @@ function handleForm(type: string, row?: MesProRouteProductRespVO) {
 async function submitForm() {
   // 校验表单
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     if (formType2.value === 'create') {

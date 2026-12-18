@@ -19,7 +19,9 @@ const queryParams = reactive({
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!queryParams.vendorId) return
+  if (!queryParams.vendorId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getItemReceiptLinePage(queryParams)

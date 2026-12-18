@@ -19,7 +19,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 
 import AutoCodeRuleForm from './modules/form.vue'
 
-defineOptions({ name: 'MesAutoCodeRule' })
+defineOptions({ name: 'MesAutoCode' })
 
 const message = useMessage()
 const { t } = useI18n()

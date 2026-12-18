@@ -208,7 +208,9 @@ const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 /** 查看物料条码 */
 async function handleBarcode(row: MesWmReturnIssueLineRespVO) {
   // 退料使用物料 ID 作为业务 ID
-  if (!row.itemId) return
+  if (!row.itemId) {
+    return
+  }
   await barcodeDetailRef.value?.openByBusiness(
     row.itemId,
     BarcodeBizTypeEnum.ITEM,

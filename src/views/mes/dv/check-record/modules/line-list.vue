@@ -13,7 +13,7 @@ import {
   getCheckRecordLinePage,
   updateCheckRecordLine
 } from '@/api/mes/dv/check-record/line'
-import { DICT_TYPE, MesDvCheckResultEnum } from '@/utils/constants'
+import { DICT_TYPE, MesDvCheckResultEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
@@ -81,7 +81,9 @@ async function handleForm(row?: any) {
 async function submitForm() {
   // 校验表单
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -164,7 +166,10 @@ watch(
     <Dialog :title="formTitle" v-model="formVisible" width="500px">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
         <el-form-item label="点检项目" prop="subjectId">
-          <DvSubjectSelect v-model="formData.subjectId" />
+          <DvSubjectSelect
+            v-model="formData.subjectId"
+            :subject-type="MesDvSubjectTypeEnum.CHECK"
+          />
         </el-form-item>
         <el-form-item label="点检结果" prop="checkStatus">
           <el-radio-group v-model="formData.checkStatus">

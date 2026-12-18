@@ -74,7 +74,7 @@ onMounted(loadMyWorkstation)
         <el-tag type="info" effect="plain" round>当前未上工</el-tag>
       </template>
     </div>
-    <div class="flex-shrink-0">
+    <div class="flex-shrink-0" v-hasPermi="['mes:pro-workrecord:clock']">
       <el-popover
         v-if="!isClockIn"
         :visible="clockInPopoverVisible"

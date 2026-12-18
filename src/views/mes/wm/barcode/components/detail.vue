@@ -42,7 +42,9 @@ async function openByBusiness(bizId: number, bizType: number, bizCode?: string, 
   try {
     const data = await getBarcodeByBusiness(bizType, bizId)
     // 加载期间已改开其它条码，丢弃旧结果
-    if (loadingRequest !== request) return
+    if (loadingRequest !== request) {
+      return
+    }
     if (data) {
       barcodeData.value = { ...data }
     } else {

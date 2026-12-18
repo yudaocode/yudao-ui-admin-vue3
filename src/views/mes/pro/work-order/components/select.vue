@@ -66,7 +66,9 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) return
+  if (selectedItem.value?.id === id) {
+    return
+  }
   try {
     selectedItem.value = await getWorkOrder(id)
   } catch (e) {
@@ -85,7 +87,9 @@ watch(
 
 /** 点击组件：清除或打开弹窗 */
 function handleClick(e: MouseEvent) {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   // 点击清除图标：清空选中
   const target = e.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {
@@ -102,7 +106,9 @@ function handleClick(e: MouseEvent) {
 
 /** 弹窗选中回调 */
 function handleSelected(rows: MesProWorkOrderRespVO[]) {
-  if (!rows || rows.length === 0) return
+  if (!rows || rows.length === 0) {
+    return
+  }
   const item = rows[0]
   selectedItem.value = item
   emit('update:modelValue', item.id)

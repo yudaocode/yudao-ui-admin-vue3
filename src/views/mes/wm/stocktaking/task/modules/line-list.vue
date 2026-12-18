@@ -37,7 +37,9 @@ const queryParams = reactive<MesWmStockTakingTaskLinePageReqVO>({
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.taskId) return
+  if (!props.taskId) {
+    return
+  }
   loading.value = true
   try {
     queryParams.taskId = props.taskId
@@ -70,7 +72,9 @@ function handleAdd() {
 
 /** 库存选择确认回调：将选中的库存记录批量创建为盘点行 */
 async function onStockSelected(rows: MesWmMaterialStockRespVO[]) {
-  if (!rows || rows.length === 0) return
+  if (!rows || rows.length === 0) {
+    return
+  }
   loading.value = true
   try {
     // 逐条创建盘点行（映射库存记录 → 盘点行）

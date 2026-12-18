@@ -18,7 +18,7 @@ const alertItems = computed(() => [
     label: '安灯报警',
     desc: '未处置的安灯呼叫',
     icon: 'ep:warning-filled',
-    routeName: 'MesProAndon',
+    routeName: 'MesProAndonRecord',
     count: props.summary.andonActiveCount,
     iconClass: 'bg-[rgba(245,108,108,0.1)] color-[#f56c6c]'
   },

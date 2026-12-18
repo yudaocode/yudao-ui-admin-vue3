@@ -95,7 +95,9 @@ async function open(type: string, id?: number) {
   formType.value = type
   activeTab.value = 'bom'
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   // 修改时，设置数据
   formLoading.value = true
   try {

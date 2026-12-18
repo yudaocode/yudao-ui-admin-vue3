@@ -98,7 +98,9 @@ async function open(type: string, id?: number) {
   formType.value = type
   activeTab.value = 'productSalesLine'
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   // 修改/详情时，设置数据
   formLoading.value = true
   try {

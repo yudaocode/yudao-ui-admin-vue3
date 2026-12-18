@@ -37,7 +37,9 @@ let currentNodeId: number | undefined // 当前选中节点 ID（用于 toggle �
 
 /** 过滤树节点（按名称匹配） */
 function filterNode(value: string, data: MesDvMachineryTypeRespVO) {
-  if (!value) return true
+  if (!value) {
+    return true
+  }
   return data.name?.includes(value)
 }
 

@@ -25,7 +25,9 @@ const props = defineProps<{
   formType: string
 }>()
 
-const emit = defineEmits(['generate-work-order'])
+const emit = defineEmits<{
+  'generate-work-order': [row: any]
+}>()
 
 const message = useMessage()
 const { t } = useI18n()

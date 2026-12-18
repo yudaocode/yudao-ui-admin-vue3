@@ -21,7 +21,9 @@ const queryParams = reactive({
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!queryParams.clientId) return
+  if (!queryParams.clientId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getProductSalesPage(queryParams)

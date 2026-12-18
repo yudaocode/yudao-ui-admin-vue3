@@ -28,7 +28,9 @@ const list = ref<MesQcTemplateItemRespVO[]>([])
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.templateId) return
+  if (!props.templateId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getTemplateItemPage({
@@ -68,7 +70,9 @@ async function handleForm(id?: number) {
   dialogVisible.value = true
   resetForm()
   formData.value.templateId = props.templateId
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -84,9 +88,13 @@ async function handleForm(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

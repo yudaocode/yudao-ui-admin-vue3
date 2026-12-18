@@ -114,9 +114,13 @@ async function open(type: string, id?: number, data?: Partial<MesQcOqcRespVO>) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -138,9 +142,13 @@ async function submitForm() {
 
 /** 完成操作：表单修改过则先保存，再完成 */
 async function handleFinish() {
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   try {
     await message.confirm('是否完成出货检验单编制？【完成后将不能更改】')
     formLoading.value = true

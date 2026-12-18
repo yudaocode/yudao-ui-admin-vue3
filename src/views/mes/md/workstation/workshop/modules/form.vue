@@ -76,7 +76,9 @@ async function open(type: string, id?: number) {
   resetForm()
   // 加载用户列表
   userList.value = await getSimpleUserList()
-  if (!id) return
+  if (!id) {
+    return
+  }
   // 修改时，设置数据
   formLoading.value = true
   try {

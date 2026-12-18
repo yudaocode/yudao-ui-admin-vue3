@@ -22,7 +22,7 @@ import { UserSelectV2 } from '@/views/system/user/components'
 import { AndonConfigDialog } from '../config/components'
 import AndonRecordForm from './modules/form.vue'
 
-defineOptions({ name: 'MesProAndon' })
+defineOptions({ name: 'MesProAndonRecord' })
 
 const message = useMessage()
 const { t } = useI18n()

@@ -30,7 +30,9 @@ function openDefectDialog(row: MesQcIqcLineRespVO) {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.iqcId) return
+  if (!props.iqcId) {
+    return
+  }
   queryParams.iqcId = props.iqcId
   loading.value = true
   try {

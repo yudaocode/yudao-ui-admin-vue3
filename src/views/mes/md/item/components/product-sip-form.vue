@@ -101,9 +101,13 @@ function resetForm() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -156,6 +160,7 @@ watch(
       size="small"
       @click="handleForm()"
       class="mb-10px"
+      v-hasPermi="['mes:md-item:create']"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 添加 SIP
     </el-button>
@@ -181,10 +186,22 @@ watch(
             </div>
             <!-- 操作按钮 -->
             <div v-if="!isReadOnly" class="flex justify-end mt-8px">
-              <el-button link type="primary" size="small" @click="handleForm(item)">
+              <el-button
+                link
+                type="primary"
+                size="small"
+                @click="handleForm(item)"
+                v-hasPermi="['mes:md-item:update']"
+              >
                 编辑
               </el-button>
-              <el-button link type="danger" size="small" @click="handleDelete(item.id!)">
+              <el-button
+                link
+                type="danger"
+                size="small"
+                @click="handleDelete(item.id!)"
+                v-hasPermi="['mes:md-item:delete']"
+              >
                 删除
               </el-button>
             </div>

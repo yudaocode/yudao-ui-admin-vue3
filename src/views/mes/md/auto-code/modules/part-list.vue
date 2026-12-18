@@ -12,12 +12,9 @@ defineOptions({ name: 'AutoCodePartList' })
 const message = useMessage()
 const { t } = useI18n()
 
-const props = defineProps({
-  ruleId: {
-    type: Number,
-    required: true
-  }
-})
+const props = defineProps<{
+  ruleId: number
+}>()
 
 const loading = ref(true)
 const list = ref<MesMdAutoCodePartRespVO[]>([])

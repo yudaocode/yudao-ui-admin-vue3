@@ -280,6 +280,7 @@ defineExpose({ open })
       </el-button>
       <el-button
         v-if="isEditable && formData.status === MesWmReturnSalesStatusEnum.PREPARE"
+        v-hasPermi="['mes:wm-return-sales:submit']"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"

@@ -20,7 +20,9 @@ const userId = ref<number>() // 当前选中的用户编号
 
 /** 查询当前月份的排班日历，按选中人员过滤 */
 function doFetch() {
-  if (!userId.value) return
+  if (!userId.value) {
+    return
+  }
   fetchCalendar({ queryType: 'USER', userId: userId.value })
 }
 

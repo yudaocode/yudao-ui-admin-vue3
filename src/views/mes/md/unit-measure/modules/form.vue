@@ -51,7 +51,9 @@ async function open(id?: number) {
   try {
     // 加载主单位选项（用于辅单位选择主单位）
     await getPrimaryUnitList()
-    if (!id) return
+    if (!id) {
+      return
+    }
     formData.value = await getUnitMeasure(id)
   } catch (error) {
     dialogVisible.value = false

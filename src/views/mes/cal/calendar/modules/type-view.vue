@@ -21,7 +21,9 @@ const selectedType = ref<number>() // 当前选中的班组类型（枚举 MES_C
 
 /** 查询当前月份的排班日历，按选中分类过滤 */
 function doFetch() {
-  if (!selectedType.value) return
+  if (!selectedType.value) {
+    return
+  }
   fetchCalendar({ queryType: 'TYPE', calendarType: selectedType.value })
 }
 
