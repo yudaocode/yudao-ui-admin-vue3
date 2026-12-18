@@ -61,8 +61,7 @@ const statusMeta = computed(() => {
   }
 }) // 连接状态的展示：文案、标签颜色、圆点颜色、操作提示
 
-/** 连接时长、最近心跳 */
-const openedAt = ref<number>()
+const openedAt = ref<number>() // 连接时长、最近心跳
 const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
 const now = ref(Date.now()) // 当前时间，用于计算连接时长
 let timer: ReturnType<typeof setInterval> | undefined
@@ -102,8 +101,9 @@ const filteredMessages = computed(() =>
     ? messageList.value
     : messageList.value.filter((item) => item.direction === filter.value)
 )
-const countOf = (direction: Direction) =>
-  messageList.value.filter((item) => item.direction === direction).length
+function countOf(direction: Direction) {
+  return messageList.value.filter((item) => item.direction === direction).length
+}
 
 function append(direction: Direction, type: string, text: string) {
   messageList.value.unshift({
@@ -174,12 +174,13 @@ watchEffect(() => {
 
 const sendText = ref('')
 const sendUserId = ref<number>() // 接收人，为空时群发
-const buildFrame = () =>
-  JSON.stringify({
+function buildFrame() {
+  return JSON.stringify({
     type: SEND_TYPE,
     // 先 JSON 化 message 消息内容，再 JSON 化整个消息
     content: JSON.stringify({ text: sendText.value, toUserId: sendUserId.value ?? '' })
   })
+}
 const framePreview = computed(() => buildFrame())
 
 /** 发送消息 */

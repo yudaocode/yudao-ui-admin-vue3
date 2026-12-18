@@ -21,7 +21,6 @@ async function getDictOptions() {
   dictOptions.value = await getSimpleDictTypeList()
 }
 
-/** 同步父页面传入的字段定义 */
 watch(
   () => props.columns,
   (columns) => {

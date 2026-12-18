@@ -128,7 +128,6 @@ async function handleCopy(text: string) {
   }
 }
 
-/** 文件扩展名对应的编辑器模式，未列出的按纯文本显示 */
 const CODE_MODES: Record<string, string> = {
   html: MODE.HTML,
   java: MODE.JAVA,
@@ -138,7 +137,7 @@ const CODE_MODES: Record<string, string> = {
   ts: MODE.TS,
   vue: MODE.HTML,
   xml: MODE.XML
-}
+} // 文件扩展名对应的编辑器模式，未列出的按纯文本显示
 
 /** 按文件扩展名取编辑器模式 */
 function getCodeMode(filePath: string) {

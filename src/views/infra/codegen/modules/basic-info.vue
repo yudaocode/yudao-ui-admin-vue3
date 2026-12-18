@@ -30,7 +30,6 @@ async function validate() {
   return await formRef.value.validate(() => undefined)
 }
 
-/** 同步父页面传入的表定义 */
 watch(
   () => props.table,
   (table) => {
