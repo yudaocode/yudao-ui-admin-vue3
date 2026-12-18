@@ -44,16 +44,22 @@ async function open(workItemId: number, id?: number, remainingHours = 0) {
 
 /** 根据投入工时建议剩余工时 */
 function handleActualHoursChange(actualHours?: number) {
-  if (formData.value.id) return
+  if (formData.value.id) {
+    return
+  }
   formData.value.remainingHours = Math.max(currentRemainingHours.value - (actualHours ?? 0), 0)
 }
 
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

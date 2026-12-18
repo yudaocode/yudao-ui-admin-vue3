@@ -53,7 +53,9 @@ const currentNode = computed(
   () => nodes.value.find((node) => node.key === currentKey.value) || nodes.value[0]
 )
 const currentChildren = computed(() => {
-  if (!currentNode.value || currentNode.value.type !== PmsKnowledgeObjectType.FOLDER) return []
+  if (!currentNode.value || currentNode.value.type !== PmsKnowledgeObjectType.FOLDER) {
+    return []
+  }
   return nodes.value.filter(
     (node) =>
       node.key !== currentNode.value.key &&
@@ -62,7 +64,9 @@ const currentChildren = computed(() => {
   )
 })
 const breadcrumbs = computed(() => {
-  if (!currentNode.value) return []
+  if (!currentNode.value) {
+    return []
+  }
   const result: DetailNode[] = []
   let node: DetailNode | undefined = currentNode.value
   while (node) {

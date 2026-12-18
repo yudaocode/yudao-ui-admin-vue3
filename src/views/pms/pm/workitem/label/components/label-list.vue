@@ -44,7 +44,9 @@ async function handleFormSuccess() {
 
 /** 删除标签 */
 async function handleDelete(label: PmsWorkItemLabelRespVO) {
-  if (!label.id) return
+  if (!label.id) {
+    return
+  }
   await deleteWorkItemLabel(label.id)
   message.success('删除成功')
   await handleRefresh()

@@ -76,7 +76,9 @@ const permissionFormRef = ref<InstanceType<typeof KnowledgeContentPermissionForm
 const moveDialogRef = ref<InstanceType<typeof KnowledgeContentMoveDialog>>()
 
 const treeData = computed<KnowledgeTreeNode[]>(() => {
-  if (!tree.value) return []
+  if (!tree.value) {
+    return []
+  }
   return [
     ...tree.value.folders.map(buildFolderNode),
     ...tree.value.documents.map(buildDocumentNode)
@@ -96,7 +98,9 @@ const selectedDocumentLabels = computed(() => {
   return labelList.value.filter((label) => labelIds.has(label.id))
 })
 const selectedFolderChildren = computed(() => {
-  if (!selectedFolder.value) return []
+  if (!selectedFolder.value) {
+    return []
+  }
   return findTreeNode(treeData.value, `folder-${selectedFolder.value.id}`)?.children ?? []
 }) // 当前文件夹的直属内容
 const canCreateFolder = computed(
@@ -113,7 +117,9 @@ const canCreateDocument = computed(
 
 /** 加载知识库页面数据 */
 async function getPageData() {
-  if (!libraryId.value) return
+  if (!libraryId.value) {
+    return
+  }
   loading.value = true
   try {
     // 并行加载页面所需数据
@@ -137,7 +143,9 @@ async function getPageData() {
 /** 根据路由加载知识库内容 */
 async function getRouteContent() {
   // 切换知识库时，由页面数据查询统一加载内容
-  if (library.value?.id !== libraryId.value) return
+  if (library.value?.id !== libraryId.value) {
+    return
+  }
   // 打开指定文档
   const documentId = parseId(route.params.documentId)
   if (isPositiveId(documentId)) {
@@ -316,7 +324,9 @@ function openFileUploadForm() {
 
 /** 打开文档编辑表单 */
 function openDocumentUpdateForm() {
-  if (!selectedDocument.value) return
+  if (!selectedDocument.value) {
+    return
+  }
   documentUpdateFormRef.value?.open(selectedDocument.value.id)
 }
 
@@ -328,7 +338,9 @@ async function handleContentDeleted() {
 
 /** 关注或取消关注知识库 */
 async function handleLibraryCollect() {
-  if (!library.value) return
+  if (!library.value) {
+    return
+  }
   library.value.favoriteStatus = await toggleFavorite(
     PmsKnowledgeObjectType.LIBRARY,
     library.value.id,
@@ -338,7 +350,9 @@ async function handleLibraryCollect() {
 
 /** 关注或取消关注文件夹 */
 async function handleFolderCollect() {
-  if (!selectedFolder.value) return
+  if (!selectedFolder.value) {
+    return
+  }
   selectedFolder.value.favoriteStatus = await toggleFavorite(
     PmsKnowledgeObjectType.FOLDER,
     selectedFolder.value.id,
@@ -348,7 +362,9 @@ async function handleFolderCollect() {
 
 /** 关注或取消关注文档 */
 async function handleDocumentCollect() {
-  if (!selectedDocument.value) return
+  if (!selectedDocument.value) {
+    return
+  }
   selectedDocument.value.favoriteStatus = await toggleFavorite(
     selectedDocument.value.type,
     selectedDocument.value.id,
@@ -370,7 +386,9 @@ async function toggleFavorite(type: number, entityId: number, favoriteStatus?: b
 
 /** 点赞或取消点赞文档 */
 async function handleDocumentLike() {
-  if (!selectedDocument.value) return
+  if (!selectedDocument.value) {
+    return
+  }
   if (selectedDocument.value.likeStatus) {
     await deleteKnowledgeDocumentLike(selectedDocument.value.id)
   } else {

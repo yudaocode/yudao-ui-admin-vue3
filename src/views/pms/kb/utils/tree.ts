@@ -36,8 +36,12 @@ export function findTreeNode(
   key: string
 ): KnowledgeTreeNode | undefined {
   for (const node of nodes) {
-    if (node.key === key) return node
+    if (node.key === key) {
+      return node
+    }
     const child = findTreeNode(node.children, key)
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
 }

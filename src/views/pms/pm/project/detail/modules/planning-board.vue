@@ -219,8 +219,9 @@ function handlePlanningDragStart(event: { item?: HTMLElement }) {
 /** 将工作项投放到折叠的迭代标题 */
 async function handleCollapsedIterationDrop(iteration: PlanningIteration) {
   const workItemId = draggedWorkItemId.value
-  if (iteration.expanded || !workItemId || iteration.list.some((item) => item.id === workItemId))
+  if (iteration.expanded || !workItemId || iteration.list.some((item) => item.id === workItemId)) {
     return
+  }
   saving.value = true
   try {
     await updateWorkItemIteration(workItemId, iteration.id)
@@ -247,7 +248,9 @@ function handleDetail(workItem: PmsWorkItemRespVO) {
 async function handlePlanDrop(iteration: PlanningIteration, event: { newIndex: number }) {
   // 获得拖入目标迭代的工作项
   const workItem = iteration.list[event.newIndex]
-  if (!workItem) return
+  if (!workItem) {
+    return
+  }
   // 更新所属迭代和迭代内排序
   saving.value = true
   try {
@@ -269,7 +272,9 @@ async function handlePlanDrop(iteration: PlanningIteration, event: { newIndex: n
 async function handleUnplanDrop(event: { newIndex: number }) {
   // 获得拖回待规划区域的工作项
   const workItem = unplannedWorkItems.value[event.newIndex]
-  if (!workItem) return
+  if (!workItem) {
+    return
+  }
   // 清空所属迭代并保存待规划列表排序
   saving.value = true
   try {
@@ -294,7 +299,9 @@ async function handlePlanningSort(
   event: { oldIndex?: number; newIndex?: number; from?: HTMLElement; to?: HTMLElement }
 ) {
   // 跨列表拖拽由对应的规划方法处理，这里只保存当前列表内排序
-  if (event.from !== event.to || event.oldIndex === event.newIndex || saving.value) return
+  if (event.from !== event.to || event.oldIndex === event.newIndex || saving.value) {
+    return
+  }
   saving.value = true
   try {
     await updateWorkItemPlanningSort(

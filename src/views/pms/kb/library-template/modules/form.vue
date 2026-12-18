@@ -73,9 +73,13 @@ function handleDocumentForm(index = -1) {
 
 /** 保存模板文档 */
 async function submitDocumentForm() {
-  if (!documentFormRef.value) return
+  if (!documentFormRef.value) {
+    return
+  }
   const valid = await documentFormRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const document = { ...documentFormData.value }
   if (editingDocumentIndex.value < 0) {
     formData.value.documents.push(document)
@@ -96,9 +100,13 @@ async function handleDocumentRemove(index: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const documentTitles = formData.value.documents.map((document) => document.title)
   if (new Set(documentTitles).size !== documentTitles.length) {
     message.warning('模板文档标题不能重复')

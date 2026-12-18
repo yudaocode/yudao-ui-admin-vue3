@@ -132,7 +132,9 @@ function handleIterationList() {
 
 /** 查看迭代详情 */
 function handleIterationDetail(iteration: PmsIterationRespVO) {
-  if (!iteration.id) return
+  if (!iteration.id) {
+    return
+  }
   push({ name: 'PmsIterationDetail', params: { id: iteration.id } })
 }
 

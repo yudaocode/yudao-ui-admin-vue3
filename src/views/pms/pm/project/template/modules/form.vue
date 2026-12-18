@@ -66,7 +66,9 @@ async function open(id?: number) {
   dialogVisible.value = true
   activeTab.value = 'basic'
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -112,7 +114,9 @@ function handleItemTypesChange() {
     itemTypeSet.has(board.workItemType)
   )
   formData.value.itemTypes.forEach((workItemType) => {
-    if (formData.value.statuses.some((status) => status.workItemType === workItemType)) return
+    if (formData.value.statuses.some((status) => status.workItemType === workItemType)) {
+      return
+    }
     const config = getDefaultWorkItemTypeConfig(workItemType)
     formData.value.statuses.push(...config.statuses)
     formData.value.boards.push(...config.boards)
@@ -139,17 +143,23 @@ function initStatusSortable() {
     const tableBody = statusTableRefs.value[group.value]?.querySelector(
       '.el-table__body-wrapper tbody'
     )
-    if (!tableBody) return
+    if (!tableBody) {
+      return
+    }
     const sortable = Sortable.create(tableBody, {
       animation: 150,
       handle: '.status-drag-handle',
       onEnd: ({ newIndex, oldIndex }) => {
-        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return
+        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
+          return
+        }
         const movedStatus = group.statuses[oldIndex]
         const targetStatus = group.statuses[newIndex]
         const oldGlobalIndex = formData.value.statuses.indexOf(movedStatus)
         const targetGlobalIndex = formData.value.statuses.indexOf(targetStatus)
-        if (oldGlobalIndex < 0 || targetGlobalIndex < 0) return
+        if (oldGlobalIndex < 0 || targetGlobalIndex < 0) {
+          return
+        }
         formData.value.statuses.splice(oldGlobalIndex, 1)
         formData.value.statuses.splice(targetGlobalIndex, 0, movedStatus)
         updateStatusSort()
@@ -175,12 +185,16 @@ async function handleStatusTypeChange() {
 function initBoardSortable() {
   boardSortable?.destroy()
   const tableBody = boardTableRef.value?.$el.querySelector('.el-table__body-wrapper tbody')
-  if (!tableBody) return
+  if (!tableBody) {
+    return
+  }
   boardSortable = Sortable.create(tableBody, {
     animation: 150,
     handle: '.board-drag-handle',
     onEnd: ({ newIndex, oldIndex }) => {
-      if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return
+      if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
+        return
+      }
       formData.value.boards.splice(newIndex, 0, formData.value.boards.splice(oldIndex, 1)[0])
       updateBoardSort()
     }
@@ -270,7 +284,9 @@ function getStatusOptions(workItemType: number, currentBoardCode: string) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   try {
     await formRef.value.validate()
   } catch (fields) {
@@ -280,7 +296,9 @@ async function submitForm() {
     return
   }
   // 校验状态和看板配置
-  if (!validateCollaborationConfig()) return
+  if (!validateCollaborationConfig()) {
+    return
+  }
   const data = buildSubmitData()
   formLoading.value = true
   try {

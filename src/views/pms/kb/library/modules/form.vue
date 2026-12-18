@@ -28,7 +28,9 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const templateSelecting = ref(false)
 const title = computed(() => {
-  if (templateSelecting.value) return '选择知识库模板'
+  if (templateSelecting.value) {
+    return '选择知识库模板'
+  }
   return formData.value.id ? '编辑知识库' : '新建知识库'
 })
 const formLoading = ref(false)
@@ -121,7 +123,9 @@ function validateInitialMembers() {
 
 /** 打开知识库成员表单 */
 function handleMemberForm() {
-  if (!formData.value.id) return
+  if (!formData.value.id) {
+    return
+  }
   memberFormRef.value?.open(formData.value.id)
 }
 
@@ -133,9 +137,13 @@ function handleMemberSuccess() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.id && !validateInitialMembers()) {
     message.warning('同一用户不能同时设置为初始管理员和普通成员')
     return

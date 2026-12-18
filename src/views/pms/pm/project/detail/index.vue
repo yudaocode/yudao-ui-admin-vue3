@@ -57,7 +57,9 @@ const generalTabs: ProjectDetailTab[] = ['overview', 'task', 'gantt']
 /** 加载项目详情 */
 async function loadProject() {
   const id = parseId(route.params.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   loading.value = true
   try {
     project.value = await getProject(id)
@@ -134,14 +136,16 @@ async function handleExit() {
 /** 关闭项目详情 */
 function close() {
   delView(unref(currentRoute))
-  push({ name: 'PmsProject' })
+  push({ name: 'PmsProjectList' })
 }
 
 /** 同步浏览器前进、后退触发的页签变化 */
 watch(
   () => route.query.tabs,
   () => {
-    if (project.value.id) initActiveTab()
+    if (project.value.id) {
+      initActiveTab()
+    }
   }
 )
 

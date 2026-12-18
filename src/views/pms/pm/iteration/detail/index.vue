@@ -167,7 +167,9 @@ const teamNames = computed(() => {
 
 /** 加载迭代概览数据 */
 async function loadData() {
-  if (!iteration.value) return
+  if (!iteration.value) {
+    return
+  }
   loading.value = true
   try {
     const currentIteration = iteration.value
@@ -204,7 +206,9 @@ function handleStartForm() {
 
 /** 处理迭代更多操作 */
 function handleIterationCommand(command: 'edit' | 'delete') {
-  if (!iteration.value) return
+  if (!iteration.value) {
+    return
+  }
   if (command === 'edit') {
     formRef.value?.open(iteration.value.projectId, iteration.value.id)
     return
@@ -214,7 +218,9 @@ function handleIterationCommand(command: 'edit' | 'delete') {
 
 /** 完成迭代 */
 async function handleComplete() {
-  if (!iteration.value) return
+  if (!iteration.value) {
+    return
+  }
   try {
     await message.confirm(`确认完成迭代“${iteration.value.name}”吗？`)
     await completeIteration(iteration.value.id!)
@@ -225,7 +231,9 @@ async function handleComplete() {
 
 /** 删除迭代 */
 async function handleDelete() {
-  if (!iteration.value) return
+  if (!iteration.value) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除迭代“${iteration.value.name}”吗？`)
     await deleteIteration(iteration.value.id!)
@@ -236,14 +244,18 @@ async function handleDelete() {
 
 /** 刷新迭代详情和概览 */
 async function handleIterationChanged() {
-  if (!iteration.value?.id) return
+  if (!iteration.value?.id) {
+    return
+  }
   iteration.value = await getIteration(iteration.value.id)
   await loadData()
 }
 
 /** 返回所属项目的迭代列表 */
 function close() {
-  if (!iteration.value) return
+  if (!iteration.value) {
+    return
+  }
   push({
     name: 'PmsProjectDetail',
     params: { id: iteration.value.projectId },
@@ -254,7 +266,9 @@ function close() {
 /** 初始化 */
 onMounted(async () => {
   const id = parseId(route.params.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   loading.value = true
   try {
     // 加载迭代及所属项目

@@ -40,7 +40,9 @@ function open(libraryId: number, folderId = PmsKnowledgeRootId, parentId = PmsKn
 
 /** 文件上传完成后，用文件地址填充名称和扩展名 */
 function handleFileChange(value: string) {
-  if (!value) return
+  if (!value) {
+    return
+  }
   const fileName = decodeURIComponent(value.split('?')[0].split('/').pop() || '')
   formData.value.fileType = fileName.includes('.')
     ? fileName.split('.').pop()?.toLowerCase()
@@ -59,9 +61,13 @@ function handleFileSizeChange(value?: number) {
 /** 提交文件类型文档 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

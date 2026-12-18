@@ -21,7 +21,9 @@ const formRef = ref<FormInstance>()
 
 /** 打开表单 */
 function open(iteration: PmsIterationRespVO) {
-  if (!iteration.id) return
+  if (!iteration.id) {
+    return
+  }
   dialogVisible.value = true
   iterationId.value = iteration.id
   resetForm()
@@ -32,9 +34,13 @@ function open(iteration: PmsIterationRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

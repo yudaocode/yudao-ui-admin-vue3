@@ -54,12 +54,16 @@ function handleForm(id?: number) {
 function initSortable() {
   sortable?.destroy()
   const tableBody = tableRef.value?.$el.querySelector('.el-table__body-wrapper tbody')
-  if (!tableBody) return
+  if (!tableBody) {
+    return
+  }
   sortable = Sortable.create(tableBody, {
     animation: 150,
     handle: '.drag-handle',
     onEnd: ({ newIndex, oldIndex }) => {
-      if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return
+      if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
+        return
+      }
       groupList.value.splice(newIndex, 0, groupList.value.splice(oldIndex, 1)[0])
     }
   })

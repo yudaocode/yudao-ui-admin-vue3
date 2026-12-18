@@ -40,7 +40,9 @@ const canManage = computed(
 const loginUserId = computed(() => useUserStore().getUser.id)
 const likeSummary = computed(() => {
   // 点赞用户只在文档详情接口返回，列表投影没有该字段时不展示摘要
-  if (!props.document.likeUsers) return ''
+  if (!props.document.likeUsers) {
+    return ''
+  }
   // 优先表达“您”和其他点赞人数
   const likeUsers = props.document.likeUsers.filter((user) => user.nickname)
   if (props.document.likeStatus) {

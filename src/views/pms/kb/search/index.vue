@@ -64,7 +64,9 @@ function handleDetail(document: PmsKnowledgeDocumentRespVO) {
 /** 在摘要中高亮当前关键词，内容经过 DOMPurify 指令处理。 */
 function highlightSummary(summary: string) {
   const keyword = queryParams.keyword.trim()
-  if (!keyword) return summary
+  if (!keyword) {
+    return summary
+  }
   const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return summary.replace(new RegExp(`(${escapedKeyword})`, 'gi'), '<mark>$1</mark>')
 }

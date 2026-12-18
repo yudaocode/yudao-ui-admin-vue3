@@ -54,9 +54,13 @@ async function open(id: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -97,7 +101,9 @@ function handleFileSizeChange(value?: number) {
 
 /** 文件替换后同步扩展名元数据 */
 function handleFileChange(value: string) {
-  if (!value) return
+  if (!value) {
+    return
+  }
   const fileName = decodeURIComponent(value.split('?')[0].split('/').pop() || '')
   formData.value.fileType = fileName.includes('.')
     ? fileName.split('.').pop()?.toLowerCase()

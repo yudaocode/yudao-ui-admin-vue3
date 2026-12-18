@@ -74,7 +74,9 @@ async function open(id?: number, createContext?: WorkItemCreateContext) {
       return
     }
     // 新建场景没有工作项编号，需要由业务入口提供项目和事项类型
-    if (!createContext) return
+    if (!createContext) {
+      return
+    }
     projectId.value = createContext.projectId
     projectType.value = createContext.projectType
     type.value = createContext.type
@@ -106,9 +108,13 @@ function validateWorkItemTimeRange(
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

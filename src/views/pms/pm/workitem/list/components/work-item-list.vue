@@ -312,10 +312,14 @@ async function handleStatusChange(workItem: PmsWorkItemRespVO) {
 /** 看板跨列移动工作项 */
 async function handleBoardAdd(event: { newIndex?: number }, statusGroup: BoardStatusGroup) {
   // 定位跨列拖入的工作项
-  if (boardSaving.value || event.newIndex === undefined) return
+  if (boardSaving.value || event.newIndex === undefined) {
+    return
+  }
   const statusId = statusGroup.status.id
   const workItem = statusGroup.items[event.newIndex]
-  if (!workItem || workItem.statusId === statusId) return
+  if (!workItem || workItem.statusId === statusId) {
+    return
+  }
   // 更新工作项状态和目标列排序
   boardSaving.value = true
   try {
@@ -337,7 +341,9 @@ async function handleBoardAdd(event: { newIndex?: number }, statusGroup: BoardSt
 
 /** 保存看板列内工作项顺序 */
 async function handleBoardSort(statusGroup: BoardStatusGroup) {
-  if (boardSaving.value) return
+  if (boardSaving.value) {
+    return
+  }
   // 筛选状态下只允许跨列换状态，不能用部分结果持久化列内顺序。
   if (hasBoardFilter.value) {
     await handleRefresh()

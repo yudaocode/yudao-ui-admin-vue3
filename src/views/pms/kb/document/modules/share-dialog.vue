@@ -26,7 +26,9 @@ const qrCodeOptions = {
   color: { dark: '#1f2937', light: '#ffffff' }
 }
 const shareUrl = computed(() => {
-  if (!share.value) return ''
+  if (!share.value) {
+    return ''
+  }
   return `${window.location.origin}/pms/kb/document/share/${share.value.token}`
 })
 
@@ -46,7 +48,9 @@ async function open(id: number) {
 
 /** 开启文档分享或保存分享成员 */
 async function submitShare() {
-  if (!documentId.value) return
+  if (!documentId.value) {
+    return
+  }
   formLoading.value = true
   try {
     if (share.value) {
@@ -70,7 +74,9 @@ async function submitShare() {
 
 /** 关闭文档分享 */
 async function closeShare() {
-  if (!documentId.value) return
+  if (!documentId.value) {
+    return
+  }
   formLoading.value = true
   try {
     await closeKnowledgeDocumentShare(documentId.value)
@@ -91,7 +97,9 @@ function handleQrCodeDone(dataUrl: string) {
 
 /** 下载公开分享二维码 */
 function downloadQrCode() {
-  if (!qrCodeDataUrl.value) return
+  if (!qrCodeDataUrl.value) {
+    return
+  }
   const file = base64ToFile(qrCodeDataUrl.value, 'knowledge-document-share') // 扩展名取自真实 MIME
   downloadFileFromBlobPart({ fileName: file.name, source: file })
 }

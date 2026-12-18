@@ -289,7 +289,9 @@ async function handleProjectChanged() {
 watch(
   () => route.query.tabs,
   async () => {
-    if (!initialized.value) return
+    if (!initialized.value) {
+      return
+    }
     queryParams.status = PmsProjectStatus.ACTIVE
     queryParams.sceneType = getProjectSceneByRoute()
     queryParams.pageNo = 1

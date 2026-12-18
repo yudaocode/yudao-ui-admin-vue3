@@ -50,7 +50,9 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 
 const targetOptions = computed<TargetOption[]>(() => {
-  if (!targetTree.value) return []
+  if (!targetTree.value) {
+    return []
+  }
   const root: TargetOption = {
     value: 'root',
     label: '知识库根目录',
@@ -158,9 +160,13 @@ function findFolder(
   id: number
 ): PmsKnowledgeTreeFolderNodeRespVO | undefined {
   for (const folder of folders) {
-    if (folder.id === id) return folder
+    if (folder.id === id) {
+      return folder
+    }
     const child = findFolder(folder.children, id)
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
   return undefined
 }
@@ -182,9 +188,13 @@ function findDocument(
   id: number
 ): PmsKnowledgeTreeDocumentNodeRespVO | undefined {
   for (const document of documents) {
-    if (document.id === id) return document
+    if (document.id === id) {
+      return document
+    }
     const child = findDocument(document.children, id)
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
   return undefined
 }
@@ -209,9 +219,13 @@ function collectFolderDocuments(
 /** 查找目标选项 */
 function findTargetOption(options: TargetOption[], value: string): TargetOption | undefined {
   for (const option of options) {
-    if (option.value === value) return option
+    if (option.value === value) {
+      return option
+    }
     const child = findTargetOption(option.children, value)
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
   return undefined
 }
@@ -219,11 +233,17 @@ function findTargetOption(options: TargetOption[], value: string): TargetOption 
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const target = findTargetOption(targetOptions.value, formData.targetKey)
-  if (!target || !formData.targetLibraryId) return
+  if (!target || !formData.targetLibraryId) {
+    return
+  }
   // 校验目标位置可编辑
   if (target.disabled) {
     message.warning('当前账号不能移动到该位置')
