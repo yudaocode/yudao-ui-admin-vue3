@@ -98,8 +98,7 @@ function resetPosition() {
   currentY.value = initialY.value
 }
 
-/** 校验节点设置 */
-const errorDialogVisible = ref(false)
+const errorDialogVisible = ref(false) // 校验节点设置
 let errorNodes: SimpleFlowNode[] = []
 
 function validateNode(node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) {
@@ -161,15 +160,14 @@ function exportJson() {
   download.json(new Blob([JSON.stringify(processNodeTree.value)]), 'model.json')
 }
 
-/** 导入 JSON */
-const refFile = ref()
+const refFile = ref() // 导入 JSON
 /** 导入后自增，作为 ProcessNodeTree 的 key，强制重新挂载以保证画布刷新 */
 const importKey = ref(0)
 function importJson() {
   refFile.value.click()
 }
 
-const importLocalFile = () => {
+function importLocalFile() {
   const file = refFile.value.files[0]
   // 清空 input 的 value，否则再次选择同一个文件时 change 事件不会触发
   refFile.value.value = ''

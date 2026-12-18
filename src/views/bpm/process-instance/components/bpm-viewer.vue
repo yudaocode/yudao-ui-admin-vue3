@@ -21,7 +21,6 @@ const view = ref<Record<string, any>>({
   bpmnXml: ''
 })
 
-/** 监听流程模型视图 */
 watch(
   () => props.modelView,
   async (newModelView) => {
@@ -34,7 +33,6 @@ watch(
   }
 )
 
-/** 监听 bpmnXml */
 watch(
   () => props.bpmnXml,
   (value) => {

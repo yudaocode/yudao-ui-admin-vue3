@@ -195,9 +195,9 @@ function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
   configForm.value.expression = expression.expression
 }
 
-const nodeTypeName = computed(() => {
-  return currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理' : '审批'
-})
+const nodeTypeName = computed(() =>
+  currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理' : '审批'
+)
 
 /** 保存配置 */
 async function saveConfig() {

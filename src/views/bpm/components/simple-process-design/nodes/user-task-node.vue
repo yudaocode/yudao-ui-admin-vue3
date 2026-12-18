@@ -50,9 +50,9 @@ function deleteNode() {
 }
 
 /** 查找可以驳回用户节点 */
-const findReturnTaskNodes = (
+function findReturnTaskNodes(
   matchNodeList: SimpleFlowNode[] // 匹配的节点
-) => {
+) {
   // 从父节点查找
   emits('find:parentNode', matchNodeList, BpmNodeTypeEnum.USER_TASK_NODE)
 }
