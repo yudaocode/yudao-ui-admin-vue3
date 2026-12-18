@@ -29,8 +29,7 @@ const sampleFields = ref<string[]>([]) // 样例字段：结果样例第一行�
 const chartProperties = ref<Record<string, any>>({})
 // 组件级字段显示名（原字段名 → 显示名），点「刷新」时随取数配置保存为 dynamicData.fieldMapping；用数组存，字段名为 constructor 等也不受原型影响
 const fieldAliases = ref<AjFieldMappingItem[]>([])
-/** 图上会显示字段名的组件才提供字段显示名（见 FIELD_MAPPING_CHART_TYPES） */
-const showFieldMapping = computed(() => FIELD_MAPPING_CHART_TYPES.has(props.chartType || ''))
+const showFieldMapping = computed(() => FIELD_MAPPING_CHART_TYPES.has(props.chartType || '')) // 图上会显示字段名的组件才提供字段显示名（见 FIELD_MAPPING_CHART_TYPES）
 // 正在按当前组件的配置回显（等数据集列表、参数、字段返回）：期间面板还不属于当前组件，「刷新」和换数据集不可用
 const echoing = ref(false)
 // 面板上参数、字段、字段用途所属的数据集编码：同一组件换数据集后，新数据集的参数和字段回填前（或取失败时）与选中的不一致，

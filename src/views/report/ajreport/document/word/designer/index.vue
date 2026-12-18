@@ -110,7 +110,6 @@ const positionText = computed(() => {
   return '正文'
 })
 
-/** 行设置里可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后 */
 const rowDataSetOptions = computed(() => {
   const codes = [...(activeRow.value?.setCodes ?? [])]
   for (const item of dataSet.value) {
@@ -122,7 +121,7 @@ const rowDataSetOptions = computed(() => {
     codes.push(rowForm.listKey)
   }
   return codes
-})
+}) // 行设置里可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后
 
 /** 字段占位符：#{数据集编码.字段} */
 const fieldToken = (setCode: string, field: string) =>

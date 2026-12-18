@@ -41,8 +41,7 @@ const chars = computed(() => text.value.split('')) // 拆成单个字符，数�
 
 const prefix = computed(() => optionsSetup.value.prefix || '') // 前缀
 const suffix = computed(() => optionsSetup.value.suffix || '') // 后缀
-/** 给辅助技术读的完整数值：前缀 + 数值 + 后缀 */
-const accessibleText = computed(() => prefix.value + text.value + suffix.value)
+const accessibleText = computed(() => prefix.value + text.value + suffix.value) // 给辅助技术读的完整数值：前缀 + 数值 + 后缀
 
 const isDigit = (char: string) => char >= '0' && char <= '9'
 

@@ -142,7 +142,6 @@ const availableFields = computed(() =>
     )
 ) // 行内占位符 #{数据集编码.字段}：已加入且可选的数据集的字段
 
-/** 明细行可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后 */
 const rowDataSetOptions = computed(() => {
   const codes = [...(activeRow.value?.setCodes ?? [])]
   for (const item of dataSet.value) {
@@ -154,7 +153,7 @@ const rowDataSetOptions = computed(() => {
     codes.push(rowForm.listKey)
   }
   return codes
-})
+}) // 明细行可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后
 
 /** 左栏字段树：可选的数据集及其字段（字段键由工作台加上数据集前缀） */
 const treeDatasets = () =>
