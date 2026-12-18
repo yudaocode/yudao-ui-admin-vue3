@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { formatDateTime } from '@/utils/date'
-import UserAvatar from './user-avatar.vue'
 import { useUserStore } from '@/store/modules/user'
-
 import { getUserProfile, ProfileVO } from '@/api/system/user/profile'
+
+import UserAvatar from './user-avatar.vue'
 
 defineOptions({ name: 'ProfileUser' })
 
@@ -11,12 +11,12 @@ const { t } = useI18n()
 const userStore = useUserStore()
 const userInfo = ref<Partial<ProfileVO>>({})
 
+/** 加载个人资料 */
 async function getUserInfo() {
   const users = await getUserProfile()
   userInfo.value = users
 }
 
-/** 监听 userStore 中头像的变化，同步更新本地 userInfo */
 watch(
   () => userStore.getUser.avatar,
   (newAvatar) => {

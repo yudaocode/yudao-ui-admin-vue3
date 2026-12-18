@@ -39,18 +39,19 @@ const rules = reactive<FormRules>({
   ]
 })
 
-function submit(formEl: FormInstance | undefined) {
-  if (!formEl) {
+/** 提交修改密码 */
+async function submit() {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  formEl.validate(async (valid) => {
-    if (valid) {
-      await updateUserPassword(password.oldPassword, password.newPassword)
-      message.success(t('common.updateSuccess'))
-    }
-  })
+  // 提交请求
+  await updateUserPassword(password.oldPassword, password.newPassword)
+  message.success(t('common.updateSuccess'))
 }
 
+/** 重置表单 */
 function reset(formEl: FormInstance | undefined) {
   if (!formEl) {
     return
@@ -71,7 +72,7 @@ function reset(formEl: FormInstance | undefined) {
       <InputPassword v-model="password.confirmPassword" strength />
     </el-form-item>
     <el-form-item>
-      <el-button type="primary" @click="submit(formRef)">{{ t('common.save') }}</el-button>
+      <el-button type="primary" @click="submit">{{ t('common.save') }}</el-button>
       <el-button type="danger" @click="reset(formRef)">{{ t('common.reset') }}</el-button>
     </el-form-item>
   </el-form>

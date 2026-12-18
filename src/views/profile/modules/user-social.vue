@@ -16,6 +16,7 @@ const emit = defineEmits<{
 const message = useMessage()
 const socialUsers = ref<any[]>([])
 
+/** 加载社交平台的绑定状态 */
 async function initSocial() {
   socialUsers.value = [] // 重置避免无限增长
   // 获取已绑定的社交用户列表
@@ -37,6 +38,8 @@ async function initSocial() {
 const route = useRoute()
 const { options, replace, resolve } = useRouter()
 const tagsViewStore = useTagsViewStore()
+
+/** 处理社交平台授权回调，完成绑定 */
 async function bindSocial() {
   // 社交绑定：type 在回调地址里整体 encode 过一次，getQueryParam 会先 decode 再取值
   const type = getQueryParam('type')
@@ -59,6 +62,7 @@ async function bindSocial() {
   })
 }
 
+/** 跳转社交平台授权 */
 function bind(row) {
   // 双层 encode 解决钉钉回调 type 参数丢失的问题
   const redirectUri = buildSocialRedirectUri(resolve('/user/profile').href, { type: row.type })
@@ -68,6 +72,7 @@ function bind(row) {
   })
 }
 
+/** 解绑社交账号 */
 async function unbind(row) {
   await message.confirm(`确定解绑[${row.title}]平台的[${row.openid}]账号吗？`)
   const res = await unbindSocialUser({ type: row.type, openid: row.openid })

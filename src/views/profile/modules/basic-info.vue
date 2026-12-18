@@ -48,7 +48,6 @@ const formData = ref<Recordable>({
 })
 const formRef = ref<FormInstance>() // 表单 Ref
 
-/** 监听 userStore 中头像的变化，同步更新表单数据 */
 watch(
   () => userStore.getUser.avatar,
   (newAvatar) => {
@@ -58,24 +57,24 @@ watch(
   }
 )
 
-function submit() {
-  const elForm = unref(formRef)
-  if (!elForm) {
+/** 提交基本资料 */
+async function submit() {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  elForm.validate(async (valid) => {
-    if (valid) {
-      const data = formData.value as UserProfileUpdateReqVO
-      await updateUserProfile(data)
-      message.success(t('common.updateSuccess'))
-      const profile = await init()
-      await userStore.setUserNicknameAction(profile.nickname)
-      // 发送成功事件
-      emit('success')
-    }
-  })
+  // 提交请求
+  const data = formData.value as UserProfileUpdateReqVO
+  await updateUserProfile(data)
+  message.success(t('common.updateSuccess'))
+  const profile = await init()
+  await userStore.setUserNicknameAction(profile.nickname)
+  // 发送成功事件
+  emit('success')
 }
 
+/** 加载个人资料 */
 async function init() {
   const res = await getUserProfile()
   // 合并接口返回的全部字段（隔离接口对象，避免编辑时改动原数据）
