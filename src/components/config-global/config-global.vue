@@ -25,7 +25,7 @@ const props = defineProps({
 
 provide('configGlobal', props)
 
-/** 初始化所有主题色 */
+/** 初始化 */
 onMounted(() => {
   appStore.setCssVarTheme()
 })

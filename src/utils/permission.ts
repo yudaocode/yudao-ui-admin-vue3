@@ -1,9 +1,7 @@
 import { useUserStoreWithOut } from '@/store/modules/user'
 
-/** 全部操作权限，只认后端实际下发的 permissions */
-const ALL_PERMISSION = '*:*:*'
-/** 超级管理员角色，只认后端实际下发的 roles */
-const SUPER_ADMIN = 'super_admin'
+const ALL_PERMISSION = '*:*:*' // 全部操作权限，只认后端实际下发的 permissions
+const SUPER_ADMIN = 'super_admin' // 超级管理员角色，只认后端实际下发的 roles
 
 /**
  * 取出请求里的有效项：只保留非空白的字符串，比较时仍用原字符串

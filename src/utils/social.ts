@@ -1,7 +1,6 @@
 import type { RouterHistory } from 'vue-router'
 
-/** 第三方登录回调时，记录 hash 路由的目标路由的参数名 */
-const SOCIAL_ROUTE_KEY = 'socialRoute'
+const SOCIAL_ROUTE_KEY = 'socialRoute' // 第三方登录回调时，记录 hash 路由的目标路由的参数名
 
 /**
  * 获得第三方登录（社交登录、社交绑定）的回调地址

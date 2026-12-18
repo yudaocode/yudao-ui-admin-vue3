@@ -106,7 +106,7 @@ function syncSelectedValue(): void {
 /** 监听 modelValue 变化 */
 watch(() => props.modelValue, syncSelectedValue, { immediate: true })
 
-/** 组件挂载时加载数据 */
+/** 初始化 */
 onMounted(loadAreaTree)
 </script>
 

@@ -10,10 +10,7 @@ export interface TableColumn {
   field: string
   label?: string
   type?: string
-  /**
-   * 是否隐藏
-   */
-  hidden?: boolean
+  hidden?: boolean // 是否隐藏
   children?: TableColumn[]
   slots?: {
     default?: (...args: any[]) => VNodeChild
