@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { OaAttendanceWeekReportRespVO } from '@/api/oa/attendance'
 import type { FormInstance } from 'element-plus'
+
 import dayjs from 'dayjs'
+
 import { checkPermi } from '@/utils/permission'
-import OaAttendanceForm from '../../list/oa-attendance-form.vue'
 import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { formatDate } from '@/utils/date'
 import { getAttendanceWeekReport } from '@/api/oa/attendance'
 import { UserSelectV2 } from '@/views/system/user/components'
+
+import OaAttendanceForm from '../../list/oa-attendance-form.vue'
 
 defineOptions({ name: 'OaAttendanceWeekReport' })
 

@@ -1,3 +1,4 @@
+<!-- 离职申请详情页 -->
 <script setup lang="ts">
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { parseId } from '@/utils'
@@ -28,7 +29,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || route.params.id || route.query.id,
   () => {

@@ -1,13 +1,17 @@
+<!-- 我的日历页 -->
 <script setup lang="ts">
 import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import type { FormInstance } from 'element-plus'
+
+import dayjs from 'dayjs'
+
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import dayjs from 'dayjs'
 import { getSchedulePage } from '@/api/oa/schedule'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
 import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
+
 import { OaScheduleForm, OaScheduleDetail } from '../components'
 
 defineOptions({ name: 'OaScheduleCalendar' })
@@ -74,7 +78,6 @@ const calendarScheduleMap = computed(() => {
   return result
 }) // 按日期分组的日程
 
-/** 视图或显示区间变化时重新查询 */
 watch(
   () => calendarRange.value.join(','),
   () => {

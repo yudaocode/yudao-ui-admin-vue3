@@ -1,3 +1,4 @@
+<!-- 用车申请详情页 -->
 <script setup lang="ts">
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { getVehicleApply } from '@/api/oa/vehicle/apply'
@@ -28,7 +29,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || query.id,
   () => {

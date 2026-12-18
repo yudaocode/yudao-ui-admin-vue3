@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaContactRespVO } from '@/api/oa/contact'
-import OaContactCategorySelect from './oa-contact-category-select.vue'
+
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
+
+import OaContactCategorySelect from './oa-contact-category-select.vue'
 
 defineOptions({ name: 'OaContactForm' })
 
@@ -49,10 +51,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || formLoading.value) {
+  if (formLoading.value) {
     return
   }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

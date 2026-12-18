@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { OaNoteRespVO } from '@/api/oa/note'
-import OaHomePanel from './oa-home-panel.vue'
+
 import { createNote, getMyNotePage } from '@/api/oa/note'
 import { formatDate } from '@/utils/date'
 import { OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
+
+import OaHomePanel from './oa-home-panel.vue'
 
 defineOptions({ name: 'OaHomeNote' })
 

@@ -2,7 +2,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
 import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
-import { OaMeetingRoomSelectDialog } from '../../room/components'
+
 import {
   createMeetingRoomBooking,
   getMeetingRoomBooking,
@@ -11,6 +11,8 @@ import {
 import { DICT_TYPE, OaMeetingRoomReminderType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { UserSelectV2 } from '@/views/system/user/components'
+
+import { OaMeetingRoomSelectDialog } from '../../room/components'
 
 defineOptions({ name: 'OaMeetingRoomBookingForm' })
 
@@ -83,10 +85,7 @@ function handleRoomSelect(room: OaMeetingRoomRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

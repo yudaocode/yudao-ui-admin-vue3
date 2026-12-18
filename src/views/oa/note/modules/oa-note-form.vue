@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaNoteRespVO } from '@/api/oa/note'
-import OaNoteCategorySelect from './oa-note-category-select.vue'
+
 import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { createNote, getNote, updateNote } from '@/api/oa/note'
+
+import OaNoteCategorySelect from './oa-note-category-select.vue'
 
 defineOptions({ name: 'OaNoteForm' })
 
@@ -63,10 +65,10 @@ async function open(id?: number, categoryId?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || formLoading.value) {
+  if (formLoading.value) {
     return
   }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

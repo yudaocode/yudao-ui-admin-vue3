@@ -1,6 +1,8 @@
+<!-- 工作汇报列表页 -->
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+
 import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import {
@@ -16,8 +18,9 @@ import {
   submitWorkReport
 } from '@/api/oa/workreport'
 import { formatWorkReportWeek, getWorkReportWeekStart } from '@/views/oa/utils'
-import OaWorkReportForm from './oa-work-report-form.vue'
 import { DeptSelect } from '@/views/system/dept/components'
+
+import OaWorkReportForm from './oa-work-report-form.vue'
 
 defineOptions({ name: 'OaWorkReport' })
 

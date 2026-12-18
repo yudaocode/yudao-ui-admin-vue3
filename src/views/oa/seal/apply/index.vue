@@ -1,8 +1,9 @@
+<!-- 用印申请列表页 -->
 <script setup lang="ts">
 import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import type { FormInstance } from 'element-plus'
+
 import { DeptSelect } from '@/views/system/dept/components'
-import { OaSealSelect } from '../components'
 import {
   cancelSealApply,
   deleteSealApply,
@@ -12,6 +13,8 @@ import {
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import { OaSealSelect } from '../components'
 import OaSealApplyForm from './modules/oa-seal-apply-form.vue'
 import OaSealApplyDetail from './modules/oa-seal-apply-detail.vue'
 

@@ -70,7 +70,7 @@ watch(
       }
     }
     if (id !== oldId) {
-      formItem?.validate('change').catch(() => {})
+      formItem?.validate('change', () => undefined)
     }
   },
   { immediate: true }

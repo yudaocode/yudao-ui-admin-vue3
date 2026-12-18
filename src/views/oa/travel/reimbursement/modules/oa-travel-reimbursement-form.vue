@@ -109,10 +109,7 @@ async function open(type: string, id?: number) {
 /** 提交表单：保存草稿，审批由列表发起 */
 async function submitForm() {
   // 1. 校验表单及明细
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

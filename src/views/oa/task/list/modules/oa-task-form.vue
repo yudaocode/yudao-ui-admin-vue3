@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaTaskRespVO } from '@/api/oa/task'
+
+import dayjs from 'dayjs'
+
 import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import dayjs from 'dayjs'
 import { createTask, getTask, updateTask } from '@/api/oa/task'
 import { UserSelectV2 } from '@/views/system/user/components'
 
@@ -55,7 +57,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单和任务时间
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (Number(formData.value.endTime) <= Number(formData.value.startTime)) {
     message.error('结束时间必须晚于开始时间')
     return

@@ -1,3 +1,4 @@
+<!-- 差旅报销详情页 -->
 <script setup lang="ts">
 import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
 import { getTravelReimbursement } from '@/api/oa/travel/reimbursement'
@@ -24,7 +25,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换单据 */
 watch(
   () => props.id,
   () => {

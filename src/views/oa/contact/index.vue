@@ -1,11 +1,10 @@
+<!-- 联系人列表页 -->
 <script setup lang="ts">
 import type { OaContactRespVO } from '@/api/oa/contact'
 import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import type { FormInstance } from 'element-plus'
+
 import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@/utils/constants'
-import OaContactCategorySelect from './modules/oa-contact-category-select.vue'
-import OaContactCategoryList from './modules/oa-contact-category-list.vue'
-import OaContactDetail from './modules/oa-contact-detail.vue'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import {
   deleteContact,
@@ -20,6 +19,10 @@ import {
 import { getContactCategoryList } from '@/api/oa/contact/category'
 import { useUserStore } from '@/store/modules/user'
 import { UserSelectV2 } from '@/views/system/user/components'
+
+import OaContactCategorySelect from './modules/oa-contact-category-select.vue'
+import OaContactCategoryList from './modules/oa-contact-category-list.vue'
+import OaContactDetail from './modules/oa-contact-detail.vue'
 import OaContactForm from './modules/oa-contact-form.vue'
 
 defineOptions({ name: 'OaContact' })

@@ -72,10 +72,7 @@ async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

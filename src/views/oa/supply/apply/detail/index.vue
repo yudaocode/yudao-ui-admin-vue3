@@ -1,3 +1,4 @@
+<!-- 领用申请详情页 -->
 <script setup lang="ts">
 import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
 import { getSupplyApply } from '@/api/oa/supply/apply'
@@ -25,7 +26,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || route.query.id,
   () => {

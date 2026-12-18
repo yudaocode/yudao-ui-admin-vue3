@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaPlanRespVO } from '@/api/oa/plan'
+
+import dayjs from 'dayjs'
+
 import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import dayjs from 'dayjs'
 import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
 
 defineOptions({ name: 'OaPlanForm' })
@@ -69,7 +71,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 2. 校验计划时间
   if (Number(formData.value.endTime) <= Number(formData.value.startTime)) {
     message.error('结束时间必须晚于开始时间')

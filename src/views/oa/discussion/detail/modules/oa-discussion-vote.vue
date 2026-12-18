@@ -78,7 +78,6 @@ async function submitVote() {
   }
 }
 
-/** 回显已提交的选项 */
 watch(
   () => props.detail,
   (discussion) => {

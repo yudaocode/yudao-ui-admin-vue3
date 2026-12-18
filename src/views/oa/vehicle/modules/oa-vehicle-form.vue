@@ -53,10 +53,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 2. 保存基础信息
   formLoading.value = true
   try {

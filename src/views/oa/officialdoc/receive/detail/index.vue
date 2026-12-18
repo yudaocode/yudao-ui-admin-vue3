@@ -1,12 +1,15 @@
+<!-- 公文收文详情页 -->
 <script setup lang="ts">
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+
 import { parseId } from '@/utils'
 
 import { getReceive } from '@/api/oa/officialdoc/receive'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import OaOfficialDocSendDetail from '../../send/oa-official-doc-send-detail.vue'
 import { FilePreview } from '@/components/file-preview'
+
+import OaOfficialDocSendDetail from '../../send/oa-official-doc-send-detail.vue'
 
 defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
 
@@ -38,7 +41,6 @@ function openSendDetail() {
   sendDetailRef.value?.open(detail.value.sendId)
 }
 
-/** 初始化及切换公文 */
 watch(
   () => props.id || route.query.id,
   () => {

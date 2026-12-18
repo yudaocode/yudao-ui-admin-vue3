@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { OaMailAccountSaveReqVO } from '@/api/oa/mail/account'
 import type { FormInstance, FormRules } from 'element-plus'
+
 import { getIntDictOptions } from '@/utils/dict'
 import { createMailAccount, getMailAccount, updateMailAccount } from '@/api/oa/mail/account'
-import { MailProviderSelect } from '../../provider/components'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+
+import { MailProviderSelect } from '../../provider/components'
 
 defineOptions({ name: 'OaMailAccountForm' })
 
@@ -76,10 +78,7 @@ function handleMailBlur() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -115,7 +114,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 关闭时清理当前凭据 */
 watch(dialogVisible, (visible) => {
   if (!visible) {
     formData.value.password = ''

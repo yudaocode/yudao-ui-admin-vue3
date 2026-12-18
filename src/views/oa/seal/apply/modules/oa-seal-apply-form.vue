@@ -53,10 +53,7 @@ async function open(id?: number) {
 /** 保存草稿，提交审批由列表单独操作 */
 async function submitForm() {
   // 1.1 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

@@ -45,10 +45,10 @@ async function open(task: OaTaskRespVO, mode: string) {
 /** 提交反馈 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

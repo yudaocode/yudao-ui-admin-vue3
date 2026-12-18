@@ -1,3 +1,4 @@
+<!-- 用印申请详情页 -->
 <script setup lang="ts">
 import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { parseId } from '@/utils'
@@ -34,7 +35,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id,
   () => {

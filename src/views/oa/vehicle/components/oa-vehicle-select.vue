@@ -59,11 +59,10 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 选择或清空后触发表单校验 */
 watch(
   () => props.modelValue,
   () => {
-    formItem?.validate('change').catch(() => {})
+    formItem?.validate('change', () => undefined)
   }
 )
 </script>

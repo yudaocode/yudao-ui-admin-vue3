@@ -75,7 +75,10 @@ async function open(type: string, id?: number, reportType: number = OA_WORK_REPO
 /** 保存工作汇报草稿 */
 async function submitForm() {
   // 1. 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
 
   // 2. 忽略尚未填写的表格空白行
   const workItems = formData.value.workItems.filter((item) => item.content)

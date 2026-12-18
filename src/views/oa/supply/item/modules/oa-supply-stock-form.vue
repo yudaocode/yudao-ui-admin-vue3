@@ -29,12 +29,14 @@ function open(row: OaSupplyItemRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   formLoading.value = true
   try {
+    // 提交请求
     await stockInSupplyItem(item.value.id!, formData.value.quantity!)
     message.success('入库成功')
     dialogVisible.value = false

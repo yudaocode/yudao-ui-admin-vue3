@@ -2,11 +2,13 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+
 import { createVehicleReturn, getVehicleReturn, updateVehicleReturn } from '@/api/oa/vehicle/return'
 import { getVehicleApply } from '@/api/oa/vehicle/apply'
 import { formatDateTime } from '@/utils/date'
-import { OaVehicleApplySelect } from '../../apply/components'
 import { BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
+
+import { OaVehicleApplySelect } from '../../apply/components'
 
 defineOptions({ name: 'OaVehicleReturnForm' })
 
@@ -75,10 +77,7 @@ function handleApplyChange(apply?: OaVehicleApplyRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

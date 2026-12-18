@@ -1,14 +1,17 @@
+<!-- 印章列表页 -->
 <script setup lang="ts">
 import type { OaSealRespVO } from '@/api/oa/seal'
 import type { FormInstance } from 'element-plus'
+
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import OaSealDetail from './modules/oa-seal-detail.vue'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { deleteSeal, getSealPage } from '@/api/oa/seal'
-import OaSealForm from './modules/oa-seal-form.vue'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelectV2 } from '@/views/system/user/components'
+
+import OaSealDetail from './modules/oa-seal-detail.vue'
+import OaSealForm from './modules/oa-seal-form.vue'
 
 defineOptions({ name: 'OaSeal' })
 

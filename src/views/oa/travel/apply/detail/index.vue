@@ -1,3 +1,4 @@
+<!-- 出差申请详情页 -->
 <script setup lang="ts">
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
 import { getTravelApply } from '@/api/oa/travel/apply'
@@ -25,7 +26,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换单据 */
 watch(
   () => props.id,
   () => {

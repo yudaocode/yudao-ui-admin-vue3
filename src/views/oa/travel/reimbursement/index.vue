@@ -1,8 +1,8 @@
+<!-- 差旅报销列表页 -->
 <script setup lang="ts">
 import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
 import type { FormInstance } from 'element-plus'
-import OaTravelReimbursementForm from './modules/oa-travel-reimbursement-form.vue'
-import OaTravelReimbursementDetail from './modules/oa-travel-reimbursement-detail.vue'
+
 import {
   cancelTravelReimbursement,
   deleteTravelReimbursement,
@@ -13,6 +13,9 @@ import { DeptSelect } from '@/views/system/dept/components'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import OaTravelReimbursementForm from './modules/oa-travel-reimbursement-form.vue'
+import OaTravelReimbursementDetail from './modules/oa-travel-reimbursement-detail.vue'
 
 defineOptions({ name: 'OaTravelReimbursement' })
 

@@ -1,10 +1,13 @@
+<!-- 工作计划报表页 -->
 <script setup lang="ts">
 import type { Dayjs } from 'dayjs'
 import type { FormInstance, FormRules } from 'element-plus'
 import type { OaPlanReportRespVO } from '@/api/oa/plan'
+
+import dayjs from 'dayjs'
+
 import { DICT_TYPE, OA_PLAN_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
-import dayjs from 'dayjs'
 import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
 import { formatDate } from '@/utils/date'
 
@@ -124,7 +127,10 @@ function openCommentForm(planId: number) {
 /** 提交计划点评 */
 async function submitComment() {
   // 1. 校验点评内容
-  await commentFormRef.value?.validate()
+  const valid = await commentFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 2. 提交请求
   commentLoading.value = true
   try {

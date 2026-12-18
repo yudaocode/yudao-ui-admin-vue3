@@ -1,6 +1,8 @@
+<!-- 企业云盘页 -->
 <script setup lang="ts">
 import type { OaFileNodeRespVO } from '@/api/oa/file/node'
 import type { FormInstance } from 'element-plus'
+
 import {
   DICT_TYPE,
   OA_FILE_CATEGORY,
@@ -22,14 +24,15 @@ import { useUserStore } from '@/store/modules/user'
 import { formatFileSize, getFileIcon } from '@/utils/file'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
+import { OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
+
+import { downloadFileFromBlobPart } from '@/utils/download'
+
 import OaFileNodeForm from './modules/oa-file-node-form.vue'
 import OaFilePreview from './modules/oa-file-preview.vue'
 import OaFilePermissionList from './modules/oa-file-permission-list.vue'
 import OaFileStorage from './modules/oa-file-storage.vue'
 import OaFileUpload from './modules/oa-file-upload.vue'
-import { OA_FILE_SCOPE_OPTIONS } from '@/views/oa/utils'
-
-import { downloadFileFromBlobPart } from '@/utils/download'
 
 defineOptions({ name: 'OaFile' })
 

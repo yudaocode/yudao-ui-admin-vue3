@@ -1,14 +1,16 @@
+<!-- 任务列表页 -->
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { OaTaskRespVO } from '@/api/oa/task'
+
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
+import { getTaskStatusProgress } from '@/views/oa/utils'
+
 import { OaTaskDetail } from '../components'
 import OaTaskForm from './modules/oa-task-form.vue'
-
-import { getTaskStatusProgress } from '@/views/oa/utils'
 
 defineOptions({ name: 'OaTaskList' })
 

@@ -2,15 +2,17 @@
 import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import type { FormInstance, FormRules } from 'element-plus'
+
 import { createSend, getSend, updateSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { getTemplate } from '@/api/oa/officialdoc/template'
 import { formatDateTime } from '@/utils/date'
-import { OaOfficialDocTemplateSelect } from '../template/components'
 import { useUserStore } from '@/store/modules/user'
-import { OaOfficialDocPreview } from '../components'
 import { DeptSelect } from '@/views/system/dept/components'
+
+import { OaOfficialDocTemplateSelect } from '../template/components'
+import { OaOfficialDocPreview } from '../components'
 
 defineOptions({ name: 'OaOfficialDocSendForm' })
 
@@ -78,10 +80,7 @@ async function open(id?: number) {
 /** 保存草稿，提交审批由列表单独操作 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

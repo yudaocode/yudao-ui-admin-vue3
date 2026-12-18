@@ -63,10 +63,7 @@ function handleSelectItem(item: OaSupplyItemRespVO) {
 /** 保存申请，草稿仅表示尚未提交审批 */
 async function submitForm() {
   // 1. 校验表单和领用数量
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

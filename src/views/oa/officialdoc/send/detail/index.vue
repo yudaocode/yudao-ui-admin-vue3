@@ -1,14 +1,16 @@
+<!-- 公文发文详情页 -->
 <script setup lang="ts">
 import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
-import { parseId } from '@/utils'
 
-import OaOfficialDocSendForm from '../oa-official-doc-send-form.vue'
+import { parseId } from '@/utils'
 import { useUserStore } from '@/store/modules/user'
 import { getSend } from '@/api/oa/officialdoc/send'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getTemplate } from '@/api/oa/officialdoc/template'
+
+import OaOfficialDocSendForm from '../oa-official-doc-send-form.vue'
 import { OaOfficialDocPreview } from '../../components'
 
 defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
@@ -38,7 +40,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换公文 */
 watch(
   () => props.id || route.query.id,
   () => {
