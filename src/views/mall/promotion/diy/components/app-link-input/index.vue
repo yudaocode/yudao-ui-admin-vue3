@@ -19,10 +19,14 @@ const appLink = ref('') // 当前的链接
 const dialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>() // 选择对话框
 
 /** 处理打开对话框 */
-const handleOpenDialog = () => dialogRef.value?.open(appLink.value)
+function handleOpenDialog() {
+  return dialogRef.value?.open(appLink.value)
+}
 
 /** 处理 APP 链接选中 */
-const handleLinkSelected = (link: string) => (appLink.value = link)
+function handleLinkSelected(link: string) {
+  return (appLink.value = link)
+}
 
 watch(
   () => props.modelValue,

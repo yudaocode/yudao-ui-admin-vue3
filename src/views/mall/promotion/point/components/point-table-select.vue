@@ -159,8 +159,9 @@ function handleCheckOne(
 }
 
 /** 查找活动在已选中活动列表中的索引 */
-const findCheckedIndex = (activityVO: PointActivityRespVO) =>
-  checkedActivities.value.findIndex((item) => item.id === activityVO.id)
+function findCheckedIndex(activityVO: PointActivityRespVO) {
+  return checkedActivities.value.findIndex((item) => item.id === activityVO.id)
+}
 
 /** 计算全选框状态 */
 function calculateIsCheckAll() {

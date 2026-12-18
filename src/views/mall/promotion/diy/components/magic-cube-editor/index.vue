@@ -79,7 +79,9 @@ watch(
 // 热区起始方块
 const hotAreaBeginCube = ref<Cube>()
 /** 是否开启了热区选择模式 */
-const isHotAreaSelectMode = () => !!hotAreaBeginCube.value
+function isHotAreaSelectMode() {
+  return !!hotAreaBeginCube.value
+}
 
 /**
  * 处理鼠标点击方块
@@ -159,7 +161,9 @@ function handleDeleteHotArea(index: number) {
 }
 
 /** 发送热区变动通知：回传数组本身，不回传 ref */
-const emitUpdateModelValue = () => emit('update:modelValue', hotAreas.value)
+function emitUpdateModelValue() {
+  return emit('update:modelValue', hotAreas.value)
+}
 
 // 热区选中
 const selectedHotAreaIndex = ref(0)

@@ -52,17 +52,19 @@ const formRef = ref<FormInstance>()
 const colProps = { xs: 24, sm: 12, md: 12, lg: 12, xl: 12 } // 半宽表单项的栅格：小屏整行，其余半行
 
 /** 表单初始数据：新增与每次打开时重置使用 */
-const createFormData = (): Recordable => ({
-  name: '',
-  startTime: '',
-  endTime: '',
-  helpMaxCount: 2,
-  bargainCount: 2,
-  totalLimitCount: 0,
-  randomMinPrice: 0,
-  randomMaxPrice: 0,
-  spuId: ''
-})
+function createFormData(): Recordable {
+  return {
+    name: '',
+    startTime: '',
+    endTime: '',
+    helpMaxCount: 2,
+    bargainCount: 2,
+    totalLimitCount: 0,
+    randomMinPrice: 0,
+    randomMaxPrice: 0,
+    spuId: ''
+  }
+}
 const formData = ref<Recordable>(createFormData())
 const rules = reactive<FormRules>({
   name: [required()],

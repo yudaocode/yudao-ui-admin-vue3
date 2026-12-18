@@ -22,9 +22,9 @@ const cellList = computed(() =>
   props.property._local?.previewMp ? props.property.mpCells : props.property.otherCells
 )
 // 单元格宽度
-const cellWidth = computed(() => {
-  return props.property._local?.previewMp ? (375 - 80 - 86) / 6 : (375 - 90) / 8
-})
+const cellWidth = computed(() =>
+  props.property._local?.previewMp ? (375 - 80 - 86) / 6 : (375 - 90) / 8
+)
 /** 获得单元格样式 */
 function getCellStyle(cell: NavigationBarCellProperty) {
   return {

@@ -22,10 +22,14 @@ const emit = defineEmits<{ 'update:modelValue': [value: any[]] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
 /** 处理添加 */
-const handleAdd = () => formData.value.push(cloneDeep(props.emptyItem))
+function handleAdd() {
+  return formData.value.push(cloneDeep(props.emptyItem))
+}
 
 /** 处理删除 */
-const handleDelete = (index: number) => formData.value.splice(index, 1)
+function handleDelete(index: number) {
+  return formData.value.splice(index, 1)
+}
 </script>
 
 <template>
