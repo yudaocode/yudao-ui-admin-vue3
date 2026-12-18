@@ -165,7 +165,11 @@ async function open(id?: number) {
 
 /** 选择仓库后开始盘库 */
 async function handleStartCheck() {
-  await warehouseFormRef.value!.validate()
+  // 校验表单
+  const valid = await warehouseFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   warehouseDialogVisible.value = false
   dialogVisible.value = true
   resetForm()
@@ -397,12 +401,17 @@ function buildSubmitData() {
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value!.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!validateDetails(false)) {
     return
   }
   formLoading.value = true
   try {
+    // 提交请求
     const data = buildSubmitData()
     if (formData.value.id) {
       await updateCheckOrder(data)
@@ -420,7 +429,11 @@ async function submitForm() {
 
 /** 完成盘库：表单修改过则先保存，再完成 */
 async function handleComplete() {
-  await formRef.value!.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!validateDetails(true)) {
     return
   }

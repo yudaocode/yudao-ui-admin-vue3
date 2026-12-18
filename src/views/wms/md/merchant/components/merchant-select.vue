@@ -67,7 +67,6 @@ function handleChange(value: number | undefined) {
   )
 }
 
-/** 供应商、客户开关变化时，重新加载可选列表 */
 watch(
   () => [props.supplier, props.customer],
   () => loadSelectableList()

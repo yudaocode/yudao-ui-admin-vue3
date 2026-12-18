@@ -237,7 +237,10 @@ function buildSubmitData() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!validateDetails(false)) {
     return
   }
@@ -262,7 +265,11 @@ async function submitForm() {
 
 /** 完成入库：表单修改过则先保存，再完成 */
 async function handleComplete() {
-  await formRef.value!.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!validateDetails(true)) {
     return
   }
