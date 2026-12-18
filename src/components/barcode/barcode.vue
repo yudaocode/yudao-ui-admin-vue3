@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import { computed, nextTick, ref, unref, watch } from 'vue'
+
 import QRCode, { QRCodeRenderersOptions } from 'qrcode'
 import JsBarcode from 'jsbarcode'
+
 import { BarcodeFormatEnum, BARCODE_FORMAT_MAP } from './types'
 
 defineOptions({ name: 'Barcode' })

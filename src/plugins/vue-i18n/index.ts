@@ -1,5 +1,7 @@
 import type { App } from 'vue'
+
 import { createI18n } from 'vue-i18n'
+
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 // 语言包与默认语言取自语言注册表；语言包仍为静态引入，切换语言无需加载 chunk
 import { DEFAULT_LOCALE, localeMessages } from '@/config/locale'
