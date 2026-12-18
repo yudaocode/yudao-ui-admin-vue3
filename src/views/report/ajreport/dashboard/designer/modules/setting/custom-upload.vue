@@ -3,13 +3,18 @@ import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'CustomUpload' })
 
-const props = defineProps({
-  value: {
-    type: String,
-    default: ''
+const props = withDefaults(
+  defineProps<{
+    value?: string
+  }>(),
+  {
+    value: ''
   }
-})
-const emit = defineEmits(['update:value', 'change'])
+)
+const emit = defineEmits<{
+  'update:value': [uploadImgUrl: string]
+  change: [uploadImgUrl: string]
+}>()
 
 const message = useMessage()
 const uploadImgUrl = ref(props.value)
@@ -24,7 +29,9 @@ function emitValue() {
 /** 选择文件后：只接受图片 */
 function getImages(event) {
   const file = event.target.files[0]
-  if (!file) return
+  if (!file) {
+    return
+  }
   const type = file.type.split('/')[0]
   if (type === 'image') {
     upload(file)

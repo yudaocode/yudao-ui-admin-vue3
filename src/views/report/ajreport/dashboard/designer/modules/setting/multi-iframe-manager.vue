@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 defineOptions({ name: 'MultiIframeManager' })
 
-const props = defineProps({
-  formData: {
-    type: Array as PropType<any[]>,
-    default: () => []
+const props = withDefaults(
+  defineProps<{
+    formData?: any[]
+  }>(),
+  {
+    formData: () => []
   }
-})
+)
 const emit = defineEmits<{
   'update:formData': [value?: any[]]
   change: [value?: any[]]

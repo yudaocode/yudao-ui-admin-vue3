@@ -8,18 +8,19 @@
  *    同一页面入口脚本只加载一次，失败后清掉，下次进入可以重试；
  * 3. 工作台的样式（Univer 与 yudao-univer docs-ui 的全局样式）只在设计器页面上：最后一个设计器离开时移除，再次进入时重新挂上。
  */
-import {
-  attachUniverEntryStyle,
-  getUniverIoCapabilities,
-  loadUniverEntry,
-  type UniverIoCapabilities
-} from '../../excel/components/univer-runtime'
+import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
 import type {
   AjWordActiveRow,
   AjWordBrowserImportWarning,
   AjWordRowLoop,
   AjWordSelection
 } from './univer-docs'
+
+import {
+  attachUniverEntryStyle,
+  getUniverIoCapabilities,
+  loadUniverEntry
+} from '../../excel/components/univer-runtime'
 
 export const UNIVER_DOCS_WORKBENCH_ENTRY = 'docs-workbench' as const // 工作台入口名
 export const UNIVER_DOCS_WORKBENCH_API = 1 // 前端按这个接口版本调用工作台入口
@@ -228,11 +229,15 @@ export const summarizeContract = (snapshot: Record<string, any> | null): AjWordC
     metadataKeys: [],
     hasTemplateResource: false
   }
-  if (!snapshot || !snapshot.body) return result
+  if (!snapshot || !snapshot.body) {
+    return result
+  }
   const bodies: [string, any][] = [['body', snapshot.body]]
   for (const key of ['headers', 'footers']) {
     for (const [id, story] of Object.entries<any>(snapshot[key] || {})) {
-      if (story && story.body) bodies.push([key + ':' + id, story.body])
+      if (story && story.body) {
+        bodies.push([key + ':' + id, story.body])
+      }
     }
   }
   for (const [where, body] of bodies) {
@@ -240,7 +245,9 @@ export const summarizeContract = (snapshot: Record<string, any> | null): AjWordC
       result.textTokens.push({ where, token: match[0] })
     }
     for (const range of body.customRanges || []) {
-      if (range.rangeType !== RANGE_TYPE_SDT) continue
+      if (range.rangeType !== RANGE_TYPE_SDT) {
+        continue
+      }
       const props = range.properties || {}
       const xpath = props.dataBinding && props.dataBinding.xpath
       result.sdts.push({
@@ -262,7 +269,9 @@ export const summarizeContract = (snapshot: Record<string, any> | null): AjWordC
   let metadata: Record<string, any> = {}
   try {
     const parsed = resource && resource.data ? JSON.parse(resource.data) : null
-    if (parsed && typeof parsed === 'object') metadata = parsed
+    if (parsed && typeof parsed === 'object') {
+      metadata = parsed
+    }
   } catch {
     metadata = {}
   }

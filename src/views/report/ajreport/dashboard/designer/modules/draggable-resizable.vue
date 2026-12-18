@@ -8,7 +8,7 @@
  *   禁用态移除遮罩；激活后可用方向键微调（需隐藏输入框拿到焦点）。
 -->
 <script lang="ts" setup>
-// 保留两位小数
+/** 保留两位小数 */
 const getFixed = (val: number | string = 0, len = 2) => Number(Number(val || 0).toFixed(len))
 
 /** 发给父组件的位置载荷 */
@@ -189,12 +189,16 @@ watch(baseHeight, (val) => {
 })
 
 watch(baseLeft, (n, o) => {
-  if (first) return
+  if (first) {
+    return
+  }
   setMove(n - o, 0)
 })
 
 watch(baseTop, (n, o) => {
-  if (first) return
+  if (first) {
+    return
+  }
   setMove(0, n - o)
 })
 
@@ -239,13 +243,17 @@ function setActive(val: boolean) {
  * 锁定、整组拖动的不处理，与鼠标按下时一致
  */
 function focusKeyboard() {
-  if (props.disabled || props.lock || props.externalMove) return
+  if (props.disabled || props.lock || props.externalMove) {
+    return
+  }
   inputRef.value?.focus()
 }
 
 /** 八向缩放：按 step 吸附（step 为设计台缩放比例的倒数） */
 function rangeMove(e: MouseEvent, position: string) {
-  if (props.disabled || props.lock) return
+  if (props.disabled || props.lock) {
+    return
+  }
   // 移动的方向
   let x, y
   // 移动的位置（是否要同步移动 left、top）
@@ -301,14 +309,22 @@ function rangeMove(e: MouseEvent, position: string) {
     disY = ev.clientY
     if (x) {
       let calc = left * props.step
-      if (xc) calc = -calc
-      if (xp) baseLeft.value = getFixed(baseLeft.value - calc)
+      if (xc) {
+        calc = -calc
+      }
+      if (xp) {
+        baseLeft.value = getFixed(baseLeft.value - calc)
+      }
       baseWidth.value = getFixed(baseWidth.value + calc)
     }
     if (y) {
       let calc = top * props.step
-      if (yc) calc = -calc
-      if (yp) baseTop.value = getFixed(baseTop.value - calc)
+      if (yc) {
+        calc = -calc
+      }
+      if (yp) {
+        baseTop.value = getFixed(baseTop.value - calc)
+      }
       baseHeight.value = getFixed(baseHeight.value + calc)
     }
   })
@@ -321,16 +337,22 @@ function handleOut() {
 }
 
 function handleOver() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   overActive.value = true
   emit('over', getPayload())
 }
 
 /** 拖动：按 step 换算位移；传了 snap 时再按它吸附 */
 function handleMove(e: MouseEvent) {
-  if (props.disabled || props.lock || props.externalMove) return
+  if (props.disabled || props.lock || props.externalMove) {
+    return
+  }
   setTimeout(() => {
-    if (inputRef.value) inputRef.value.focus()
+    if (inputRef.value) {
+      inputRef.value.focus()
+    }
   })
   active.value = true
   handleMouseDown()
@@ -413,7 +435,9 @@ function removeDocumentListeners() {
 function bindKeydown() {
   unbindKeydown()
   docKeydown = (event) => {
-    if (!focused.value || props.disabled || props.lock) return
+    if (!focused.value || props.disabled || props.lock) {
+      return
+    }
     const step = 1
     const code = event.keyCode
     if (code === 38) {

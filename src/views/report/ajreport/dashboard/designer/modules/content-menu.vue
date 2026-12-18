@@ -10,10 +10,10 @@ import type { LayerAlign } from '../composables/use-layer'
 
 defineOptions({ name: 'ContentMenu' })
 
-const props = defineProps({
-  styleObj: Object,
-  visible: Boolean
-})
+const props = defineProps<{
+  styleObj?: Record<string, any>
+  visible?: boolean
+}>()
 const emit = defineEmits<{
   'update:visible': [visible: boolean]
   deleteLayer: []

@@ -4,10 +4,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetFunnel' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -93,7 +93,9 @@ function setEnding() {
 
 /** 配置面板里的量程值：数字、数字字符串有效；空或非数字为 undefined，回到 ECharts 自动量程（原行为） */
 function toFunnelLimit(v: unknown) {
-  if (v === null || v === undefined || String(v).trim() === '') return undefined
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return undefined
+  }
   const limit = Number(v)
   return Number.isFinite(limit) ? limit : undefined
 }
@@ -124,7 +126,7 @@ function setOptionsText() {
   }
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -152,7 +154,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 提示语设置 tooltip
+/** 提示语设置 tooltip */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -172,7 +174,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 图例操作 legend
+/** 图例操作 legend */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -194,11 +196,13 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例颜色修改
+/** 图例颜色修改 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const arrColor: any[] = []
   for (let i = 0; i < customColor.length; i++) {
     arrColor.push(customColor[i].color)

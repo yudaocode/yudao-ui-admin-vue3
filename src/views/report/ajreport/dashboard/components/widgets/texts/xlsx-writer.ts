@@ -13,7 +13,9 @@ const encoder = new TextEncoder()
 let crcTable: Uint32Array | null = null
 
 function getCrcTable(): Uint32Array {
-  if (crcTable) return crcTable
+  if (crcTable) {
+    return crcTable
+  }
   crcTable = new Uint32Array(256)
   for (let n = 0; n < 256; n++) {
     let c = n
@@ -72,7 +74,9 @@ function safeSheetName(name: string) {
 
 /** 生成一个单元格；null、undefined 不写 */
 function cellXml(ref: string, value: unknown) {
-  if (value === null || value === undefined) return ''
+  if (value === null || value === undefined) {
+    return ''
+  }
   if (typeof value === 'number' && Number.isFinite(value)) {
     return `<c r="${ref}"><v>${value}</v></c>`
   }

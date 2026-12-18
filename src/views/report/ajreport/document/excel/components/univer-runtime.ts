@@ -244,7 +244,9 @@ const fetchManifest = async (baseUrl: string): Promise<UniverManifest> => {
       cache: 'no-cache',
       credentials: 'omit'
     })
-    if (!response.ok) throw new Error('HTTP ' + response.status)
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status)
+    }
     manifest = await response.json()
   } catch (error) {
     throw new Error(
@@ -288,7 +290,9 @@ const loadLoader = (): Promise<UniverBrowserLoader> => {
     const integrity = manifest.files?.[loader]?.integrity
     // 加载器须是 browser/ 目录下的脚本文件（如 index.js），不带参数
     const url = new URL(loader, baseUrl)
-    if (!integrity || !url.href.startsWith(baseUrl) || url.search || url.hash) throw unsupported
+    if (!integrity || !url.href.startsWith(baseUrl) || url.search || url.hash) {
+      throw unsupported
+    }
     // 取回或导入失败后，浏览器在本页缓存这次失败：重试时带上递增的 __retry 参数，按同一摘要重新取
     if (loaderRetry) {
       url.searchParams.set('__retry', String(loaderRetry))
@@ -301,7 +305,9 @@ const loadLoader = (): Promise<UniverBrowserLoader> => {
       loaderRetry++
       throw error
     }
-    if (typeof bootstrap.resolveBrowserManifest !== 'function') throw unsupported
+    if (typeof bootstrap.resolveBrowserManifest !== 'function') {
+      throw unsupported
+    }
     return bootstrap.createBrowserLoader(baseUrl, {
       manifest,
       expectedVersion: manifest.version,
@@ -373,7 +379,9 @@ export const loadUniverEntry = <T>(
     loadLoader()
       .then((loader) => loader.loadEntry<T>(name, { loadStyle: options.withStyle !== false }))
       .then((runtime) => {
-        if (!check(runtime)) throw new Error('入口脚本缺少前端需要的接口，请检查资源包是否完整')
+        if (!check(runtime)) {
+          throw new Error('入口脚本缺少前端需要的接口，请检查资源包是否完整')
+        }
         return runtime
       })
   )
@@ -440,7 +448,9 @@ export const loadUniverSheetsIo = async <K extends keyof UniverSheetsIo>(
  * 只按实际方法判断、不看版本号；没有该方法的资源包不开放（不改用不报告丢失项的编码），入口加载失败时同样不开放
  */
 export const canExportXlsxInBrowser = async (): Promise<boolean> => {
-  if (!(await getUniverIoCapabilities('sheets')).xlsxExport) return false
+  if (!(await getUniverIoCapabilities('sheets')).xlsxExport) {
+    return false
+  }
   try {
     await loadUniverSheetsIo('sheets', 'encodeXlsxWithReport')
     return true

@@ -30,8 +30,12 @@ const isEmptyValue = (value: unknown) =>
 
 /** 按数字取值：数字、数字字符串（如 '12.5'）可比较，其余（含空串、NaN、Infinity）不是数字 */
 const toNumber = (value: unknown) => {
-  if (typeof value !== 'number' && typeof value !== 'string') return undefined
-  if (typeof value === 'string' && value.trim() === '') return undefined
+  if (typeof value !== 'number' && typeof value !== 'string') {
+    return undefined
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return undefined
+  }
   const number = Number(value)
   return Number.isFinite(number) ? number : undefined
 }
@@ -85,9 +89,13 @@ export const matchTableCondition = (rule: TableConditionRule, cellValue: unknown
  * 没有命中时返回 undefined，沿用表体、奇偶行样式
  */
 export const getTableConditionStyle = (rules: unknown, cellValue: unknown) => {
-  if (!Array.isArray(rules)) return undefined
+  if (!Array.isArray(rules)) {
+    return undefined
+  }
   for (const rule of rules as TableConditionRule[]) {
-    if (!rule || !matchTableCondition(rule, cellValue)) continue
+    if (!rule || !matchTableCondition(rule, cellValue)) {
+      continue
+    }
     const style: Record<string, string> = {}
     if (isSupportedColor(rule.color)) {
       style.color = rule.color.trim()
@@ -95,7 +103,9 @@ export const getTableConditionStyle = (rules: unknown, cellValue: unknown) => {
     if (isSupportedColor(rule.backgroundColor)) {
       style['background-color'] = rule.backgroundColor.trim()
     }
-    if (Object.keys(style).length) return style
+    if (Object.keys(style).length) {
+      return style
+    }
   }
   return undefined
 }

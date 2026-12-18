@@ -182,7 +182,9 @@ export const usePersist = (ctx: {
 
   /** 保存 */
   const saveData = async () => {
-    if (saving.value) return // 上一次保存还没返回
+    if (saving.value) {
+      return // 上一次保存还没返回
+    }
     if (!dataLoaded.value) {
       // 初始数据还没取回（取数慢或失败）：此时保存会把库里已有的组件整体覆盖掉
       message.warning('大屏数据尚未加载完成，请稍后再保存')
@@ -302,7 +304,9 @@ export const usePersist = (ctx: {
       // 失败时宿主请求封装已弹出具体原因（如「导入文件不合法：缺少 dashboard.json」），这里不再补弹。画布保持原样。
     }
     ctx.toolbarRef.value?.clearImportFiles()
-    if (!imported) return
+    if (!imported) {
+      return
+    }
     await getData()
     ctx.resetSelectionAfterWidgetsReplaced() // 导入前选中的组件已被换掉，清掉选中框
     message.success('导入成功！')

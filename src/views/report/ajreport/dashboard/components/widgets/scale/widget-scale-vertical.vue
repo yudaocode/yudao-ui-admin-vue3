@@ -6,10 +6,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetScaleVertical' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -196,7 +196,7 @@ function editorOptions() {
   setOptionsInBar()
 }
 
-// 标题设置
+/** 标题设置 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -224,7 +224,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 最大刻度设置
+/** 最大刻度设置 */
 function setOptionsMaxScale() {
   const optionsSetup = props.value!.setup
   max = optionsSetup.maxScale
@@ -254,7 +254,7 @@ function setOptionsYAxis() {
   options.value.yAxis[1].max = max
 }
 
-// 刻度设定
+/** 刻度设定 */
 function setOptionsScale() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[3]
@@ -295,7 +295,7 @@ function setOptionsScale() {
   }
 }
 
-// 外框设置
+/** 外框设置 */
 function setOptionsOutBar() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[2]
@@ -309,7 +309,7 @@ function setOptionsOutBar() {
   series.data = [max]
 }
 
-// 内框设置
+/** 内框设置 */
 function setOptionsInBar() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[1]
@@ -323,7 +323,7 @@ function setOptionsInBar() {
   series.data = [max - 1]
 }
 
-// 渐变色设置
+/** 渐变色设置 */
 function setOptionsColor(inputValue, inputMax) {
   const optionsSetup = props.value!.setup
   let gradient: any[] = []
@@ -390,7 +390,7 @@ function setShowValue(inputValue, inputMax) {
   return showValue
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
   const grid = {
@@ -412,7 +412,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
-// 静态数据
+/** 静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   const num = val[0]['num']

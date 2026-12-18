@@ -8,10 +8,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetBarCompareChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -245,7 +245,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -273,7 +273,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// X轴设置
+/** X轴设置 */
 function setOptionsX() {
   const optionsSetup = props.value!.setup
   const xAxis0 = {
@@ -349,7 +349,7 @@ function setOptionsX() {
   options.value.xAxis[1] = xAxis1
 }
 
-// 上y轴设置
+/** 上y轴设置 */
 function setOptionsYTop() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -413,7 +413,7 @@ function setOptionsYTop() {
   options.value.yAxis[0] = yAxis
 }
 
-// 下Y轴设置
+/** 下Y轴设置 */
 function setOptionsYBottom() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -476,7 +476,7 @@ function setOptionsYBottom() {
   options.value.yAxis[1] = yAxis
 }
 
-// 数值设定 折线设置
+/** 数值设定 折线设置 */
 function setOptionsTop() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -523,7 +523,7 @@ function setOptionsTop() {
   }
 }
 
-// tooltip 提示语设置
+/** tooltip 提示语设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   let tooltip: any = {}
@@ -558,7 +558,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsGrid() {
   const optionsSetup = props.value!.setup
   const grid = [
@@ -582,7 +582,7 @@ function setOptionsGrid() {
   options.value.grid = grid
 }
 
-// 图例操作
+/** 图例操作 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -604,7 +604,7 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例名称设置
+/** 图例名称设置 */
 function setOptionsLegendName(name) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -625,7 +625,7 @@ function setOptionsLegendName(name) {
   }
 }
 
-// 颜色修改、宽度修改
+/** 颜色修改、宽度修改 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
@@ -634,7 +634,9 @@ function setOptionsColor() {
   for (let i = 0; i < customColor.length; i++) {
     arrColor.push(customColor[i].color)
   }
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   for (const key in series) {
     const itemStyle = {
       color: arrColor[key]
@@ -648,7 +650,7 @@ function setOptionsColor() {
   }
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -664,13 +666,11 @@ function setOptionsData(e?, paramsConfig?) {
 /** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
-  arr.forEach((item) => {
-    return newArr.includes(item) ? '' : newArr.push(item)
-  })
+  arr.forEach((item) => (newArr.includes(item) ? '' : newArr.push(item)))
   return newArr
 }
 
-//静态数据
+/** 静态数据 */
 function staticDataFn(val) {
   //数据
   let xAxisList: any[] = []
@@ -710,7 +710,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
-// 动态数据
+/** 动态数据 */
 function renderingFn(_optionsSetup, val) {
   const legendName: any[] = []
   options.value.xAxis[0]['data'] = val.xAxis

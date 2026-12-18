@@ -9,10 +9,10 @@ import { toTrustedImageUrl } from './image-url'
 
 defineOptions({ name: 'WidgetSlider' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 
 const list = ref<HTMLElement>()
 const pos = ref(0) // 当前 ul 的位置（循环时 pos === slides.length 表示末尾的第 0 张副本）
@@ -32,11 +32,15 @@ const { registerLinkageTarget, setOptionsData } = useFlowChartData(props, (rows)
 })
 // 图片列表：动态数据有可用地址时用它；否则按槽位顺序取非空地址，全部为空时回退到本地默认图
 const slides = computed(() => {
-  if (dynamicSlides.value.length) return dynamicSlides.value
+  if (dynamicSlides.value.length) {
+    return dynamicSlides.value
+  }
   const result: string[] = []
   for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {
     const src = setup.value['image' + i]
-    if (typeof src === 'string' && src.trim()) result.push(src.trim())
+    if (typeof src === 'string' && src.trim()) {
+      result.push(src.trim())
+    }
   }
   return result.length ? result : SLIDER_DEFAULT_IMAGES
 })
@@ -94,25 +98,33 @@ const liStyle = computed(() => {
 })
 
 function stopAuto() {
-  if (timer) clearInterval(timer)
+  if (timer) {
+    clearInterval(timer)
+  }
   timer = null
 }
 
 function startAuto() {
   stopAuto()
-  if (slides.value.length < 2) return
+  if (slides.value.length < 2) {
+    return
+  }
   timer = setInterval(() => {
-    if (!hover.value) next()
+    if (!hover.value) {
+      next()
+    }
   }, interTime.value)
 }
 
-// 无动画地跳到某个位置
+/** 无动画地跳到某个位置 */
 async function jump(target: number) {
   animating.value = false
   pos.value = target
   await nextTick()
   // 读取布局以强制刷新样式，避免恢复 transition 时把“跳转”也做成动画
-  if (list.value) list.value.getBoundingClientRect()
+  if (list.value) {
+    list.value.getBoundingClientRect()
+  }
   animating.value = true
 }
 
@@ -135,9 +147,13 @@ async function reset() {
 
 function next() {
   const n = slides.value.length
-  if (n < 2) return
+  if (n < 2) {
+    return
+  }
   if (isLoop) {
-    if (pos.value >= n) return // 正在滚向副本，等待跳回
+    if (pos.value >= n) {
+      return // 正在滚向副本，等待跳回
+    }
     go(pos.value + 1)
   } else {
     go((pos.value + 1) % n)
@@ -146,7 +162,9 @@ function next() {
 
 async function prev() {
   const n = slides.value.length
-  if (n < 2) return
+  if (n < 2) {
+    return
+  }
   if (pos.value <= 0) {
     if (isLoop) {
       await jump(n) // 先无动画跳到末尾副本，再向前滚到最后一张

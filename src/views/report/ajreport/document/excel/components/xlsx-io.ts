@@ -10,12 +10,14 @@
  *    转不了的、以及其他组件模板数据（__templateMetadata）后端不展开、不导出，导入时去掉并逐项列入未导入项；
  *    解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。两种方式都不自动换另一种方式
  */
+import type { UniverSheetsIo } from './univer-runtime'
+import type { NativeSheetChart } from './xlsx-native'
+
 import { importDocument } from '@/api/report/ajreport/document'
 import { AJ_REPORT_TYPE } from '@/utils/constants'
-import type { UniverSheetsIo } from './univer-runtime'
 import { checkContract, summarizeContract } from './univer-workbench'
 import { parseSnapshot } from './view-config'
-import { fromNativeCharts, toEncodableSnapshot, type NativeSheetChart } from './xlsx-native'
+import { fromNativeCharts, toEncodableSnapshot } from './xlsx-native'
 
 /** 处理方式 */
 export const XLSX_IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const
@@ -126,7 +128,9 @@ const assertPrintConfigCopies = (snapshot: Record<string, any>, copies: unknown[
     // 带 bySheetId 时，工作簿级的是首张表的设置，首张表没有时是第一张有设置的表的
     if (bySheetId) {
       const first = perSheet[String(order[0])] ?? Object.values(perSheet)[0]
-      if (!sameJson(base, first)) problems.add('副本的工作簿级设置与首张表的不同')
+      if (!sameJson(base, first)) {
+        problems.add('副本的工作簿级设置与首张表的不同')
+      }
     }
     for (const [sheetId, config] of Object.entries(perSheet)) {
       const sheet = Object.prototype.hasOwnProperty.call(sheets, sheetId) ? sheets[sheetId] : null
@@ -176,7 +180,9 @@ const dropTemplateMetadata = (snapshot: Record<string, any>): string[] => {
       }
       try {
         const data = JSON.parse(item.data || '{}')
-        if (data && typeof data === 'object') parts.push(data)
+        if (data && typeof data === 'object') {
+          parts.push(data)
+        }
       } catch {
         parts.push({ unreadable: true })
       }

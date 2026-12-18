@@ -3,25 +3,26 @@
   （重复边合并；自环、成环的边跳过并在控制台提示，ECharts 桑基图要求无环）
 -->
 <script lang="ts" setup>
+import type {
+  SankeyLink,
+  SankeyRow
+} from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+
 import { SankeyChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from './use-flow-chart-data'
-import {
-  buildSankeyData,
-  type SankeyLink,
-  type SankeyRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+import { buildSankeyData } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
 
 // 宿主的 ECharts 按需注册里没有桑基图，在本组件注册（同一个 echarts/core，重复注册无副作用）
 echarts.use([SankeyChart])
 
 defineOptions({ name: 'WidgetSankey' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 const options = ref<any>({

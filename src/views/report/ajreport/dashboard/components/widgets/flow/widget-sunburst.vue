@@ -3,14 +3,13 @@
   （同一路径相加，父级为自身数值与子级之和；空段忽略）。数值为 0 的分支保留在数据里，扇区角度为 0
 -->
 <script lang="ts" setup>
+import type { TreemapRow } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+
 import { SunburstChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from './use-flow-chart-data'
-import {
-  buildTreemapData,
-  type TreemapRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+import { buildTreemapData } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
 import { buildColors, buildTitle, buildTooltip, encodeHTML } from '../stat/stat-options'
 
 // 宿主的 ECharts 按需注册里没有旭日图，在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -18,10 +17,10 @@ echarts.use([SunburstChart])
 
 defineOptions({ name: 'WidgetSunburst' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 /** 「排序」配置 → ECharts sunburst 的 sort：数据顺序为 null */

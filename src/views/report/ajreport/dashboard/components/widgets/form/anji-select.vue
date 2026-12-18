@@ -6,24 +6,25 @@
 <script lang="ts" setup>
 defineOptions({ name: 'AnjiSelect' })
 
-const props = defineProps({
-  value: null,
-  placeholder: null,
-  label: {
-    type: String,
-    default: 'text'
-  },
-  option: {
-    type: String,
-    default: 'id'
-  },
-  localOptions: null,
-  clearable: {
-    type: Boolean,
-    default: true
+const props = withDefaults(
+  defineProps<{
+    value?: any
+    placeholder?: any
+    label?: string
+    option?: string
+    localOptions?: any
+    clearable?: boolean
+  }>(),
+  {
+    label: 'text',
+    option: 'id',
+    clearable: true
   }
-})
-const emit = defineEmits(['update:value', 'change'])
+)
+const emit = defineEmits<{
+  'update:value': [value: any]
+  change: [value: any, optionItem: unknown]
+}>()
 
 const options = computed(() => props.localOptions)
 const selectValue = ref<string | null>(null)

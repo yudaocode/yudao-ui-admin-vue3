@@ -7,25 +7,28 @@ import { isEmptyImageValue, toTrustedImageUrl } from './image-url'
 
 defineOptions({ name: 'TableImageCell' })
 
-const props = defineProps({
-  value: {
-    type: null,
-    default: undefined
-  },
-  // 列名，作为图片的替代文字
-  alt: {
-    type: String,
-    default: ''
+const props = withDefaults(
+  defineProps<{
+    value?: any
+    // 列名，作为图片的替代文字
+    alt?: string
+  }>(),
+  {
+    alt: ''
   }
-})
+)
 
 const STATE_TEXT = { empty: '-', invalid: '图片地址无效', failed: '图片加载失败' }
 
 const failed = ref(false) // 当前地址加载失败
 const src = computed(() => toTrustedImageUrl(props.value))
 const state = computed(() => {
-  if (isEmptyImageValue(props.value)) return 'empty'
-  if (!src.value) return 'invalid'
+  if (isEmptyImageValue(props.value)) {
+    return 'empty'
+  }
+  if (!src.value) {
+    return 'invalid'
+  }
   return failed.value ? 'failed' : 'image'
 })
 const title = computed(() => (isEmptyImageValue(props.value) ? undefined : String(props.value)))

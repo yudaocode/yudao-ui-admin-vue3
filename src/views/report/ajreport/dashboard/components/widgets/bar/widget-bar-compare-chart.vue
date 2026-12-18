@@ -15,10 +15,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetBarCompareChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -576,7 +576,9 @@ function setOptionsLegendName(name) {
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const itemStyleLeft = {
     normal: {
       color: customColor[0].color,
@@ -615,9 +617,7 @@ function setOptionsData(e?, paramsConfig?) {
 /** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
-  arr.forEach((item) => {
-    return newArr.includes(item) ? '' : newArr.push(item)
-  })
+  arr.forEach((item) => (newArr.includes(item) ? '' : newArr.push(item)))
   return newArr
 }
 

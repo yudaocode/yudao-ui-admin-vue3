@@ -4,6 +4,8 @@ import type {
   AjDataSourceSaveReqVO,
   AjDataSourceTypeRespVO
 } from '@/api/report/ajreport/data-source'
+import type { FormInstance } from 'element-plus'
+
 import {
   createDataSource,
   getDataSource,
@@ -18,7 +20,6 @@ import {
   CommonStatusEnum,
   DICT_TYPE
 } from '@/utils/constants'
-import type { FormInstance } from 'element-plus'
 
 type TypeField = AjDataSourceTypeRespVO['fields'][number] // 连接表单的字段
 
@@ -163,7 +164,9 @@ function getPasswordPlaceholder(field: TypeField) {
 
 /** 连接项的校验规则 */
 function getFieldRules(field: TypeField) {
-  if (!field.required) return []
+  if (!field.required) {
+    return []
+  }
   return [{ required: true, message: field.label + '必填', trigger: 'blur' }]
 }
 
@@ -223,13 +226,19 @@ async function open(id?: number) {
 
 /** 测试连接中不能关闭弹窗（右上角关闭、Esc）：避免关闭后重开其他数据源时，旧的测试结果解锁保存 */
 function beforeClose(done: () => void) {
-  if (!testLoading.value) done()
+  if (!testLoading.value) {
+    done()
+  }
 }
 
 async function testConnection() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   testLoading.value = true
   try {
     await testDataSourceConnection({
@@ -248,9 +257,13 @@ async function testConnection() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!testPassed.value) {
     message.error('测试结果为成功后方可保存！')
     return

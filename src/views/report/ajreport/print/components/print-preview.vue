@@ -113,7 +113,9 @@ async function render() {
 
 /** 浏览器打印：用预览时的同一份数据；串行，防连点 */
 function print() {
-  if (!printTarget || printing) return false
+  if (!printTarget || printing) {
+    return false
+  }
   printing = true
   const reset = () => (printing = false)
   try {
@@ -132,8 +134,12 @@ let pdfHost: HiprintHost | null = null
 /** 下载 PDF：用预览时的同一份模板与数据，生成栅格 PDF（文字不可选） */
 async function downloadPdf(fileName: string) {
   // 校验：必须先完成预览；同一时间只允许一个下载任务
-  if (!printTarget) throw new HiprintRuntimeError('请先完成预览，再下载 PDF')
-  if (pdfHost) throw new HiprintRuntimeError('正在生成 PDF，请稍候')
+  if (!printTarget) {
+    throw new HiprintRuntimeError('请先完成预览，再下载 PDF')
+  }
+  if (pdfHost) {
+    throw new HiprintRuntimeError('正在生成 PDF，请稍候')
+  }
   // 准备 PDF 专用宿主 iframe：点击时才建，完成或失败后移除
   const runtime = resolveRuntime()
   const prepared = preparePrint(props.content)

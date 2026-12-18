@@ -3,10 +3,10 @@ import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data
 
 defineOptions({ name: 'WidgetTime' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 
 const timestr = ref<string | undefined>('')
 let timer: ReturnType<typeof setInterval> | null = null
@@ -95,7 +95,9 @@ onMounted(() => {
 /** 卸载 */
 onBeforeUnmount(() => {
   // 卸载时清除定时器
-  if (timer) clearInterval(timer)
+  if (timer) {
+    clearInterval(timer)
+  }
   timer = null
 })
 </script>

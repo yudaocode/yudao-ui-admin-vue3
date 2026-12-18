@@ -1,10 +1,12 @@
 <script lang="ts" setup>
-import { toDisplayString } from 'vue'
-import { isEqual } from '@/utils'
 import type {
   AjDashboardGetDataReqVO,
   AjDashboardDataRespVO
 } from '@/api/report/ajreport/dashboard'
+import type { TableTreeIssue, TableTreeRow } from './table-tree'
+
+import { toDisplayString } from 'vue'
+import { isEqual } from '@/utils'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 import { isAjPageEnabled } from '@/views/report/ajreport/utils'
 import RollList from './roll-list.vue'
@@ -23,17 +25,15 @@ import {
   describeTreeIssues,
   getTableTreeConfig,
   pageTreeByRoots,
-  visibleTreeRows,
-  type TableTreeIssue,
-  type TableTreeRow
+  visibleTreeRows
 } from './table-tree'
 
 defineOptions({ name: 'WidgetTable' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup: optionsSetUp,
   optionsData,
@@ -100,8 +100,7 @@ const isDynamicPage = computed(
 const pagerPageSize = computed(() =>
   isDynamicPage.value ? (shownPageSize.value ?? pageSize.value) : pageSize.value
 )
-/** 分页条的高度：上下内边距 4px + 小号分页 24px */
-const PAGER_HEIGHT = 32
+const PAGER_HEIGHT = 32 // 分页条的高度：上下内边距 4px + 小号分页 24px
 /**
  * 滚动列表的可视行数：分页且不自动滚动时为已显示页的每页行数，显示当前页全部行（超出组件高度时在表格区内上下滚动），
  * 改每页行数后随新页取数成功一起变化，「行数随高度」对这种手动翻页不生效；其余按配置的可视行数，
@@ -117,8 +116,12 @@ const rollVis = computed(() => {
   }
   const rowHeight = Number(optionsSetUp.value.rowHeight) || 50
   let height = Number(optionsPosition.value.height) || 0
-  if (optionsSetUp.value.isHeader) height -= rowHeight
-  if (pageEnabled.value) height -= PAGER_HEIGHT
+  if (optionsSetUp.value.isHeader) {
+    height -= rowHeight
+  }
+  if (pageEnabled.value) {
+    height -= PAGER_HEIGHT
+  }
   return Math.max(1, Math.floor(height / rowHeight))
 })
 /** 滚到底时的动作（setup.rollEndAction）：refresh 定时刷新的新数据等滚完一轮再换上；nextPage 滚完当前页翻到下一页 */
@@ -154,8 +157,12 @@ const isTreeCollapsed = (node: TableTreeRow) =>
 const staticTreePage = shallowRef<{ rows: TableTreeRow[]; issues: TableTreeIssue[] }>()
 /** 当前的树形行（未按折叠过滤）及异常；不按树形显示时为 undefined */
 const treeResult = computed(() => {
-  if (!treeActive.value) return undefined
-  if (pageEnabled.value) return staticTreePage.value
+  if (!treeActive.value) {
+    return undefined
+  }
+  if (pageEnabled.value) {
+    return staticTreePage.value
+  }
   return buildTreeRows(list.value || [], treeConfig.value!)
 })
 /** 表体显示的行：树形时按折叠过滤并带层级信息；index 用于奇偶行背景 */
@@ -174,11 +181,17 @@ const displayRows = computed<{ item: any; index: number; tree?: TableTreeRow }[]
 /** 展开、折叠一个节点；自动滚动时滚动列表按新的行数重新开始 */
 function toggleTreeNode(key: string) {
   const keys = new Set(treeToggledKeys.value)
-  if (keys.has(key)) keys.delete(key)
-  else keys.add(key)
+  if (keys.has(key)) {
+    keys.delete(key)
+  } else {
+    keys.add(key)
+  }
   treeToggledKeys.value = keys
-  if (optionsSetUp.value.isRoll) hackResetFun()
+  if (optionsSetUp.value.isRoll) {
+    hackResetFun()
+  }
 }
+
 /** 设计器里的树形提示 */
 const treeHint = computed(() => {
   if (treeConfig.value && isDynamicPage.value) {
@@ -189,7 +202,9 @@ const treeHint = computed(() => {
 })
 /** 预览、分享不弹提示，只在控制台告警 */
 watch(treeHint, (hint) => {
-  if (hint && props.ispreview) console.warn('[大屏表格]', hint)
+  if (hint && props.ispreview) {
+    console.warn('[大屏表格]', hint)
+  }
 })
 /** 导出的行：动态数据分页时为当前页（导出框写明范围，不为导出逐页拉取全部），其余为全部行 */
 const exportRows = computed<any[]>(() => {
@@ -245,7 +260,9 @@ function loadDynamicPage(request: PageRequest, refreshing = false) {
   pageLoading.value = true
   queryEchartsDataPage(request.params, request.pageNo, request.pageSize).then(
     (res) => {
-      if (pageRequest !== request) return
+      if (pageRequest !== request) {
+        return
+      }
       const lastPage = Math.max(1, Math.ceil(res.total / request.pageSize))
       if (!res.list.length && request.pageNo > lastPage) {
         loadDynamicPage({ ...request, pageNo: lastPage })
@@ -271,7 +288,9 @@ function loadDynamicPage(request: PageRequest, refreshing = false) {
       hackResetFun()
     },
     (error) => {
-      if (pageRequest !== request) return
+      if (pageRequest !== request) {
+        return
+      }
       pageLoading.value = false
       pageError.value = `第 ${request.pageNo} 页加载失败：${error?.message || '请稍后重试'}`
     }
@@ -347,7 +366,9 @@ let pendingTotal: number | undefined
 /** 换上等待中的刷新数据，按新的行数重新开始滚动 */
 function applyPendingRows() {
   list.value = pendingRows
-  if (pendingTotal !== undefined) total.value = pendingTotal
+  if (pendingTotal !== undefined) {
+    total.value = pendingTotal
+  }
   pendingRows = undefined
   pendingTotal = undefined
   hackResetFun()
@@ -493,7 +514,7 @@ const dialogWidth = computed(() => {
   }
 })
 
-// 强制刷新滚动列表，按新的行数、参数重新开始
+/** 强制刷新滚动列表，按新的行数、参数重新开始 */
 function hackResetFun() {
   hackReset.value = false
   nextTick(() => {
@@ -523,7 +544,9 @@ function setOptionsData(e?, paramsConfig?) {
   // 没有选数据集（dynamicData 为空串、空对象）时不取数，也不改写它
   const hasDataSet = !!optionsData.value.dynamicData?.setCode
   if (e) {
-    if (!hasDataSet) return
+    if (!hasDataSet) {
+      return
+    }
     const contextData = optionsData.value.dynamicData.contextData || {}
     const keys = (paramsConfig || [])
       .map((conf) => conf.targetKey)
@@ -572,7 +595,9 @@ function setOptionsData(e?, paramsConfig?) {
     let firstLoad = true // 这次换数据后的第一次取数立即显示，之后的定时刷新才按「滚到底时刷新」等待
     loadDynamicData(dynamicData, tableData.refreshTime, (res) => {
       // 返回前已改成静态数据或分页：丢弃
-      if (optionsData.value.dataType == 'staticData' || pageEnabled.value) return
+      if (optionsData.value.dataType == 'staticData' || pageEnabled.value) {
+        return
+      }
       const refreshing = !firstLoad
       firstLoad = false
       // 定时刷新取回的行与正在显示的相同时不重建滚动列表：重建会让自动滚动回到第一行，
@@ -624,7 +649,7 @@ function bodyAlign(column) {
   return { 'text-align': align, 'justify-content': JUSTIFY_CONTENT[align] || 'center' }
 }
 
-// 计算 奇偶背景色
+/** 计算 奇偶背景色 */
 const bodyTable = (index) => ({
   'background-color': index % 2 ? optionsSetUp.value.eventColor : optionsSetUp.value.oldColor
 })
@@ -645,7 +670,7 @@ function tableFiledWidth(index) {
   return styleJson
 }
 
-// 设备类型检测
+/** 设备类型检测 */
 function checkDeviceType() {
   screenWidth.value = window.innerWidth
   isMobile.value = screenWidth.value <= 576

@@ -131,7 +131,9 @@ function isTransientError(error: any) {
 
 /** 使用新的访问令牌：暂存、交给大屏查看器，并安排下次续期 */
 function applyToken(token: AjShareVerifyRespVO) {
-  if (disposed) return
+  if (disposed) {
+    return
+  }
   retryCount = 0
   accessToken.value = token.accessToken
   tokenExpiresAt = Date.now() + token.expiresIn * 1000
@@ -160,7 +162,9 @@ async function renewAccessToken(silent: boolean) {
     applyToken(token)
     return token.accessToken
   } catch (error: any) {
-    if (disposed) throw error
+    if (disposed) {
+      throw error
+    }
     if (isTransientError(error) && scheduleRetry()) {
       // 网络抖动：令牌还没到期，过一会儿再试（有次数上限），不切失效页
       throw error
@@ -180,7 +184,9 @@ let rejectedHandling: Promise<void> | undefined // 正在处理的「取数被�
  * 分享仍可用则换新令牌继续；已撤销、已过期则切到失效页。同一时刻多个组件被拒只处理一次。
  */
 function handleViewerRejected() {
-  if (state.value !== 'ready' || rejectedHandling) return
+  if (state.value !== 'ready' || rejectedHandling) {
+    return
+  }
   rejectedHandling = (async () => {
     if (canRenew.value) {
       await renewAccessToken(false)
@@ -210,7 +216,9 @@ function handleViewerRejected() {
  */
 function scheduleRetry() {
   const delay = getShareTokenRetryDelay(tokenExpiresAt - Date.now())
-  if (disposed || delay < 0 || retryCount >= AJ_SHARE_TOKEN_MAX_RETRY) return false
+  if (disposed || delay < 0 || retryCount >= AJ_SHARE_TOKEN_MAX_RETRY) {
+    return false
+  }
   retryCount++
   clearRefreshTimer()
   refreshTimer = setTimeout(() => {
@@ -222,7 +230,9 @@ function scheduleRetry() {
 /** 令牌到期前续期：访问令牌有效期短，长时间停留的大屏需要换新令牌；按实际剩余时间安排，剩余再短也在到期前续期 */
 function scheduleRefresh() {
   clearRefreshTimer()
-  if (disposed) return
+  if (disposed) {
+    return
+  }
   const remainMs = tokenExpiresAt - Date.now()
   // 没有分享码可用于续期：到期时回到输码页
   const delay = canRenew.value ? getShareTokenRefreshDelay(remainMs) : Math.max(0, remainMs)
@@ -242,7 +252,9 @@ async function verify() {
 /** 刷新页面后：sessionStorage 里的令牌仍有效时直接进入查看器；服务端不认（已撤销、已失效）则丢弃 */
 async function tryRestore(): Promise<boolean> {
   const stored = loadStoredToken()
-  if (!stored) return false
+  if (!stored) {
+    return false
+  }
   const remainMs = stored.expiresAt - Date.now()
   if (remainMs < 5000) {
     clearStoredToken()
@@ -262,7 +274,9 @@ async function tryRestore(): Promise<boolean> {
     clearStoredToken()
     return false
   }
-  if (disposed) return true
+  if (disposed) {
+    return true
+  }
   accessToken.value = stored.accessToken
   tokenExpiresAt = stored.expiresAt
   if (isDashboard.value) {
@@ -277,7 +291,9 @@ async function tryRestore(): Promise<boolean> {
 /** 输分享码页点「查看报表」 */
 async function handleVerify() {
   // 按回车时表单提交会触发一次，防止重复提交（每次输错都会计入锁定次数）
-  if (verifying.value) return
+  if (verifying.value) {
+    return
+  }
   if (!password.value) {
     message.warning('请输入分享码')
     return
@@ -306,7 +322,9 @@ async function init() {
       document.title = info.value.reportName
     }
     if (info.value.passwordRequired) {
-      if (await tryRestore()) return
+      if (await tryRestore()) {
+        return
+      }
       if (password.value) {
         // 失效页点「重新访问」：页面内存里还有本次输入的分享码，不必重输
         await verify()

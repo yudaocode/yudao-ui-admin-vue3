@@ -26,7 +26,9 @@ export function axisLimit(
   side: 'min' | 'max',
   categories?: readonly unknown[]
 ): string | number | null {
-  if (v === null || v === undefined || String(v).trim() === '') return null
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return null
+  }
   if (v === 'dataMin' || v === 'dataMax') {
     return v === (side === 'min' ? 'dataMin' : 'dataMax') ? v : null
   }
@@ -35,7 +37,9 @@ export function axisLimit(
   }
   // 类目轴：优先按真实类目名，取它的序号；找不到再把数字（含数字字符串）当序号，须是范围内的整数（0 合法）
   const index = categories.findIndex((item) => String(item) === String(v))
-  if (index !== -1) return index
+  if (index !== -1) {
+    return index
+  }
   const ordinal = Number(v)
   return Number.isInteger(ordinal) && ordinal >= 0 && ordinal < categories.length ? ordinal : null
 }
@@ -69,7 +73,9 @@ export function applyAxisLimit(
  * @returns 传给 ECharts 的 axisLabel.interval：非负整数，或 'auto'
  */
 export function axisLabelInterval(v: string | number | null | undefined): number | 'auto' {
-  if (v === null || v === undefined || String(v).trim() === '') return 'auto'
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return 'auto'
+  }
   const interval = Number(v)
   return Number.isInteger(interval) && interval >= 0 ? interval : 'auto'
 }
@@ -95,7 +101,9 @@ const AXIS_LABEL_MARGIN = 8
  * @returns 正数为像素宽度；空、非数字、0 或负数为 null（自适应）
  */
 export function axisLabelWidth(v: string | number | null | undefined): number | null {
-  if (v === null || v === undefined || String(v).trim() === '') return null
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return null
+  }
   const width = Number(v)
   return Number.isFinite(width) && width > 0 ? width : null
 }

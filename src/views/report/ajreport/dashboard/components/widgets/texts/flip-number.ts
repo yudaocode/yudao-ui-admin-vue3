@@ -23,7 +23,9 @@ const NUMBER_TEXT = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i
  * null、undefined、空串、布尔、对象、非数字文本、NaN、Infinity、指数过大为 null（按空值显示）
  */
 const toDecimal = (value: unknown) => {
-  if (typeof value === 'number' && !Number.isFinite(value)) return null
+  if (typeof value === 'number' && !Number.isFinite(value)) {
+    return null
+  }
   const text =
     typeof value === 'number' || typeof value === 'bigint'
       ? String(value)
@@ -31,10 +33,14 @@ const toDecimal = (value: unknown) => {
         ? value.trim()
         : ''
   const match = NUMBER_TEXT.exec(text)
-  if (!match || !(match[2] || match[3])) return null
+  if (!match || !(match[2] || match[3])) {
+    return null
+  }
   const [, sign, integer, fraction = '', exponent = '0'] = match
   const shift = Number(exponent)
-  if (Math.abs(shift) > MAX_EXPONENT) return null
+  if (Math.abs(shift) > MAX_EXPONENT) {
+    return null
+  }
   // 按指数移动小数点：点前不够时补前导零，点后不够时补尾随零
   const point = integer.length + shift
   const digits = '0'.repeat(Math.max(-point, 0)) + integer + fraction
@@ -48,9 +54,13 @@ const toDecimal = (value: unknown) => {
 
 /** 配置的小数位数：清空（null、空串）或不是数字时为 null，表示按原值显示、不补零不四舍五入；其余取整后限制在 0~10 */
 export const toFlipDecimals = (value: unknown): number | null => {
-  if (value === null || value === undefined || value === '') return null
+  if (value === null || value === undefined || value === '') {
+    return null
+  }
   const num = Number(value)
-  if (!Number.isFinite(num)) return null
+  if (!Number.isFinite(num)) {
+    return null
+  }
   return Math.min(Math.max(Math.trunc(num), 0), MAX_DECIMALS)
 }
 
@@ -65,7 +75,9 @@ export const formatFlipNumber = (
   options: { decimals: number | null; thousands: boolean }
 ): string => {
   const num = toDecimal(value)
-  if (!num) return FLIP_NUMBER_EMPTY
+  if (!num) {
+    return FLIP_NUMBER_EMPTY
+  }
   let { integer, fraction } = num
   const decimals = options.decimals
   if (decimals !== null) {

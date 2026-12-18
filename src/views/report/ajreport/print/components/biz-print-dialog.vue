@@ -1,9 +1,11 @@
 <!-- 业务页「模板打印」弹窗：按业务绑定的模板编码读取模板 → 预览 → 浏览器打印 / 下载 PDF -->
 <script lang="ts" setup>
+import type { PrintContent } from '../runtime/template-safety'
+
 import { isCancel } from 'axios'
 import { getPrintByCode } from '@/api/report/ajreport/print'
 import PrintPreview from './print-preview.vue'
-import { validatePrintContent, type PrintContent } from '../runtime/template-safety'
+import { validatePrintContent } from '../runtime/template-safety'
 
 /**
  * 业务页「模板打印」弹窗：业务页传入已映射好的打印数据（只含允许打印的字段）与绑定的模板编码，本组件不取业务数据；
@@ -74,7 +76,9 @@ function open(data: Record<string, any> | Record<string, any>[], code: string) {
 /** 预览模板 */
 async function handlePreview() {
   const code = templateCode.value
-  if (!code || busy.value) return
+  if (!code || busy.value) {
+    return
+  }
   clearPreview()
   const controller = new AbortController()
   previewController = controller
@@ -83,7 +87,9 @@ async function handlePreview() {
   layoutLoading.value = true
   try {
     const result = await getPrintByCode(code, controller.signal)
-    if (stale()) return
+    if (stale()) {
+      return
+    }
     if (!result) {
       loadError.value = '打印模板不存在'
       return
@@ -97,14 +103,20 @@ async function handlePreview() {
     loadedCode.value = result.code
     renderKey.value++
     await nextTick()
-    if (stale()) return
+    if (stale()) {
+      return
+    }
     await previewRef.value?.render()
   } catch (error) {
     // 主动中止的请求静默结束，其余错误原样抛出
-    if (!isCancel(error)) throw error
+    if (!isCancel(error)) {
+      throw error
+    }
   } finally {
     // 只结束自己的加载状态，不影响之后发起的请求
-    if (previewController === controller) layoutLoading.value = false
+    if (previewController === controller) {
+      layoutLoading.value = false
+    }
   }
 }
 
@@ -121,13 +133,19 @@ function handleError() {
 
 /** 浏览器打印：未完成预览或上一次打印未结束时提示 */
 function handlePrint() {
-  if (busy.value) return
-  if (!previewRef.value?.print()) message.warning('请先完成预览，或等待上一次打印结束')
+  if (busy.value) {
+    return
+  }
+  if (!previewRef.value?.print()) {
+    message.warning('请先完成预览，或等待上一次打印结束')
+  }
 }
 
 /** 下载 PDF：文件名为模板编码加时间戳；有图片未写进 PDF 时只提示数量 */
 async function handleDownloadPdf() {
-  if (!previewRef.value || busy.value || !rendered.value) return
+  if (!previewRef.value || busy.value || !rendered.value) {
+    return
+  }
   pdfLoading.value = true
   try {
     const result = await previewRef.value.downloadPdf(

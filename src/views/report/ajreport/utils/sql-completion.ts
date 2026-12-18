@@ -160,7 +160,9 @@ const dedupeParamHints = (hints: SqlParamHint[]) => {
   const map = new Map<string, SqlParamHint>()
   for (const hint of hints) {
     const name = hint.name?.trim()
-    if (!name || !PARAM_NAME.test(name)) continue
+    if (!name || !PARAM_NAME.test(name)) {
+      continue
+    }
     const exists = map.get(name)
     if (!exists || (hint.kind === 'login' && exists.kind !== 'login')) {
       map.set(name, { ...hint, name })
@@ -228,7 +230,9 @@ export const createSqlCompleter = (
       .sort()
       .filter((ele) => {
         // 与源一致：唯一匹配项就是当前输入本身，或单字符词，不再提示
-        if ((match && match.length === 1 && ele === activeStr) || ele.length === 1) return false
+        if ((match && match.length === 1 && ele === activeStr) || ele.length === 1) {
+          return false
+        }
         return !!activeStr.match(new RegExp(escapeRegExp(ele.substring(0, len)), 'gim'))
       })
     return mergeHints.map((ele) => ({
@@ -293,7 +297,9 @@ export const registerSqlCompletion = (monaco: MonacoLike): { dispose(): void } =
   let disposed = false
   return {
     dispose() {
-      if (disposed) return
+      if (disposed) {
+        return
+      }
       disposed = true
       refCount--
       if (refCount <= 0 && registered) {

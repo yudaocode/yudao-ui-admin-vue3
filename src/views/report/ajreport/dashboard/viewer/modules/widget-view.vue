@@ -40,7 +40,9 @@ const entranceBinding = computed(() => {
 })
 const fluidStyle = computed(() => {
   const position = props.value?.position
-  if (props.fluidScale === 1 || !position) return undefined
+  if (props.fluidScale === 1 || !position) {
+    return undefined
+  }
   return {
     '--aj-fluid-left': (Number(position.left) || 0) * props.fluidScale + 'px',
     '--aj-fluid-width': (Number(position.width) || 0) * props.fluidScale + 'px'

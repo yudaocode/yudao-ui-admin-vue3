@@ -4,22 +4,21 @@
   径向刻度默认放在 0° 方向并隐藏与柱子重叠的分隔线，避免刻度文字压在柱子上
 -->
 <script lang="ts" setup>
+import type { PolarBarRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildPolarBarData,
-  type PolarBarRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildPolarBarData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import { buildColors, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 柱状图、极坐标系已全局注册，本组件不额外注册图型
 
 defineOptions({ name: 'WidgetPolarBar' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: PolarBarRow[] = []

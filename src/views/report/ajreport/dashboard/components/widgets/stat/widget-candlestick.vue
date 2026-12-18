@@ -4,14 +4,13 @@
   上涨（收盘 ≥ 开盘）、下跌颜色可配置，默认红涨绿跌
 -->
 <script lang="ts" setup>
+import type { CandlestickRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { CandlestickChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildCandlestickData,
-  type CandlestickRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildCandlestickData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import { buildAxisStyle, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 宿主的 ECharts 按需注册里没有 K 线图，在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -19,10 +18,10 @@ echarts.use([CandlestickChart])
 
 defineOptions({ name: 'WidgetCandlestick' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: CandlestickRow[] = []
@@ -33,9 +32,13 @@ const options = ref<any>({ series: [] })
 function tooltipFormatter(params) {
   const list = Array.isArray(params) ? params : [params]
   const item = list[0]
-  if (!item) return ''
+  if (!item) {
+    return ''
+  }
   const value = values[item.dataIndex]
-  if (!Array.isArray(value)) return `${encodeHTML(item.name)}<br/>数据不完整`
+  if (!Array.isArray(value)) {
+    return `${encodeHTML(item.name)}<br/>数据不完整`
+  }
   const [open, close, low, high] = value
   const trend = close >= open ? '涨' : '跌'
   return [

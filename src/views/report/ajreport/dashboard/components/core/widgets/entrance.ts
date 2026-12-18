@@ -67,8 +67,9 @@ export const entranceGroup = (): WidgetOptionGroup => ({
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const num = Number(value)
-  if (value === '' || value === null || value === undefined || !Number.isFinite(num))
+  if (value === '' || value === null || value === undefined || !Number.isFinite(num)) {
     return fallback
+  }
   return Math.min(Math.max(num, min), max)
 }
 
@@ -82,7 +83,9 @@ export interface AjEntranceConfig {
 
 export const getEntranceConfig = (setup?: Record<string, any> | null): AjEntranceConfig | null => {
   const type = setup?.entranceType
-  if (typeof type !== 'string' || !ENTRANCE_CODES.has(type)) return null
+  if (typeof type !== 'string' || !ENTRANCE_CODES.has(type)) {
+    return null
+  }
   return {
     type,
     duration: clamp(setup!.entranceDuration, MIN_DURATION, MAX_DURATION, AJ_ENTRANCE_DURATION),
@@ -100,7 +103,9 @@ export const getEntranceBinding = (
   play: boolean,
   once = false
 ): { class?: string[]; style?: Record<string, string> } => {
-  if (!config || !play) return {}
+  if (!config || !play) {
+    return {}
+  }
   const loop = config.loop && !once
   return {
     class: ['aj-entrance', `aj-entrance-${config.type}`],

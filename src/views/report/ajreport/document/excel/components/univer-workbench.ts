@@ -7,17 +7,16 @@
  * 2. AJ 合同（占位符语法、ajFormat、图表组件键、界面裁剪、被拦截的命令）由宿主挂载时传入：取值都在本文件，
  *    Excel 经典、工作台两个挂载处共用；合同摘要（summarizeContract）也由宿主计算。
  */
-import {
-  attachUniverEntryStyle,
-  loadUniverEntry,
-  loadUniverManifest,
-  type AjExcelChart,
-  type UniverCellInfo,
-  type UniverChartInstance,
-  type UniverHandle,
-  type UniverManifest,
-  type UniverMountOptions
+import type {
+  AjExcelChart,
+  UniverCellInfo,
+  UniverChartInstance,
+  UniverHandle,
+  UniverManifest,
+  UniverMountOptions
 } from './univer-runtime'
+
+import { attachUniverEntryStyle, loadUniverEntry, loadUniverManifest } from './univer-runtime'
 
 export const UNIVER_WORKBENCH_ENTRY = 'sheets-workbench' as const // 工作台入口名
 /** 字段树的数据集：fields 是字段名，键为「数据集编码.字段」；unavailable 的数据集只显示、不列字段 */
@@ -100,7 +99,9 @@ export const AJ_CHART_COMPONENT_KEY = 'AjExcelChart'
 /** 挂载前：快照没有格式标记时补上 ajFormat */
 const ajPrepareSnapshot: NonNullable<UniverMountOptions['prepareSnapshot']> = (snapshot) => {
   snapshot.custom = snapshot.custom || {}
-  if (!snapshot.custom[AJ_FORMAT_KEY]) snapshot.custom[AJ_FORMAT_KEY] = { ...AJ_FORMAT }
+  if (!snapshot.custom[AJ_FORMAT_KEY]) {
+    snapshot.custom[AJ_FORMAT_KEY] = { ...AJ_FORMAT }
+  }
   return snapshot
 }
 
@@ -218,13 +219,17 @@ export const summarizeContract = (
     foreignKeys: [],
     resources: []
   }
-  if (!snapshot) return result
+  if (!snapshot) {
+    return result
+  }
   result.ajFormat = snapshot.custom?.[AJ_FORMAT_KEY] || null
   result.resources = (snapshot.resources || [])
     .map((item: any) => item?.name)
     .filter(Boolean) as string[]
   for (const name of result.resources) {
-    if (/^YUDAO/i.test(name)) result.foreignKeys.push({ where: 'resources', key: name })
+    if (/^YUDAO/i.test(name)) {
+      result.foreignKeys.push({ where: 'resources', key: name })
+    }
   }
   // 绘图资源：{ 工作表编号: { data: { 绘图编号: 绘图项 } } }，data 是 JSON 字符串
   let drawings: Record<string, any> = {}
@@ -253,15 +258,21 @@ export const summarizeContract = (
     const sheet = snapshot.sheets[sheetId] || {}
     let cells = 0
     for (const key of Object.keys(sheet.custom || {})) {
-      if (/^_?yudao/i.test(key)) result.foreignKeys.push({ where: sheet.name || sheetId, key })
+      if (/^_?yudao/i.test(key)) {
+        result.foreignKeys.push({ where: sheet.name || sheetId, key })
+      }
     }
     const cellData = sheet.cellData || {}
     for (const r of Object.keys(cellData)) {
       for (const c of Object.keys(cellData[r] || {})) {
         const cell = cellData[r][c]
-        if (!cell) continue
+        if (!cell) {
+          continue
+        }
         cells++
-        if (typeof cell.v === 'string' && cell.v.includes('#{')) result.boundCells++
+        if (typeof cell.v === 'string' && cell.v.includes('#{')) {
+          result.boundCells++
+        }
         for (const key of Object.keys(cell.custom || {})) {
           if (/^_?yudao/i.test(key)) {
             result.foreignKeys.push({ where: `${sheet.name || sheetId}!${r},${c}`, key })
@@ -290,8 +301,9 @@ export const checkContract = (
   options: { requireFormat?: boolean } = {}
 ): string[] => {
   const problems: string[] = []
-  if (options.requireFormat !== false && !summary.ajFormat)
+  if (options.requireFormat !== false && !summary.ajFormat) {
     problems.push('快照缺少格式标记 ajFormat')
+  }
   const lost = summary.sheets.filter((sheet) => !sheet.inOrder)
   if (lost.length) {
     problems.push(

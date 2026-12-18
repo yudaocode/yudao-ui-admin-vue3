@@ -3,7 +3,9 @@
  * 单份：首行字段供单据、标签的普通字段，全部行放进 PRINT_DATA_SET_ROWS_FIELD 供表格（同一数据集的多行）；
  * 批量：每行一份独立标签，页码续排。只有一个数据集，不引入多数据集
  */
-import { collectPrintSampleFields, type PrintSampleData } from './print-sample'
+import type { PrintSampleData } from './print-sample'
+
+import { collectPrintSampleFields } from './print-sample'
 
 export const PRINT_DATA_SET_ROWS_FIELD = '_rows' // 单份时数据集全部行所在的字段：表格绑定它，表格列绑定行内字段
 
@@ -28,7 +30,9 @@ export const buildPrintDataSetData = (
   mode: PrintDataSetMode
 ): PrintSampleData | undefined => {
   const list = (rows || []).filter(isPlainObject)
-  if (!list.length) return undefined
+  if (!list.length) {
+    return undefined
+  }
   if (mode === 'batch') {
     return list.map((row) => ({ ...row }))
   }
@@ -48,7 +52,9 @@ export const collectPrintDataSetFields = (
   for (const name of sampleFields || []) record[name] = ''
   for (const row of (rows || []).filter(isPlainObject).slice(0, 20)) {
     for (const [key, value] of Object.entries(row)) {
-      if (record[key] === undefined || record[key] === '') record[key] = value
+      if (record[key] === undefined || record[key] === '') {
+        record[key] = value
+      }
     }
   }
   const flat = { ...record }

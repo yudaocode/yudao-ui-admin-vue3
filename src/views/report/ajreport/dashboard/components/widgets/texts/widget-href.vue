@@ -10,10 +10,10 @@ import { toTrustedImageUrl } from './image-url'
 
 defineOptions({ name: 'WidgetHref' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 
 /** 水平、垂直对齐对应的 flex 取值 */
 const FLEX_ALIGN = {
@@ -36,7 +36,9 @@ const iconAfterText = computed(() => ['right', 'bottom'].includes(transStyle.val
  */
 const layout = computed(() => {
   const verticalAlign = transStyle.value.verticalAlign || 'top'
-  if (!iconUrl.value && verticalAlign === 'top') return undefined
+  if (!iconUrl.value && verticalAlign === 'top') {
+    return undefined
+  }
   const isRow = !['top', 'bottom'].includes(transStyle.value.iconPosition)
   const horizontal = FLEX_ALIGN[transStyle.value.textAlign] || 'flex-start'
   const vertical = FLEX_ALIGN[verticalAlign] || 'flex-start'

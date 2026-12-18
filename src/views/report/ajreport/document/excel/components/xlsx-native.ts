@@ -120,16 +120,24 @@ const isEmpty = (value: any) => value === undefined || value === null || value =
 
 /** 单元格的文字：有值取值，富文本取文档的文字（去掉结尾的段落符） */
 const cellText = (cell: any): any => {
-  if (!cell) return undefined
-  if (!isEmpty(cell.v)) return cell.v
+  if (!cell) {
+    return undefined
+  }
+  if (!isEmpty(cell.v)) {
+    return cell.v
+  }
   const stream = cell.p?.body?.dataStream
   return typeof stream === 'string' ? stream.replace(/\r?\n$/, '').replace(/\r/g, '\n') : cell.v
 }
 
 /** 两个单元格值是否相同：数字按数值比，其余按文字比（换行统一成 \n），都为空也算相同 */
 const sameValue = (a: any, b: any) => {
-  if (isEmpty(a) || isEmpty(b)) return isEmpty(a) && isEmpty(b)
-  if (typeof a === 'number' || typeof b === 'number') return Number(a) === Number(b)
+  if (isEmpty(a) || isEmpty(b)) {
+    return isEmpty(a) && isEmpty(b)
+  }
+  if (typeof a === 'number' || typeof b === 'number') {
+    return Number(a) === Number(b)
+  }
   const text = (value: any) => String(value).replace(/\r\n?/g, '\n')
   return text(a) === text(b)
 }
@@ -137,9 +145,13 @@ const sameValue = (a: any, b: any) => {
 /** 行高（列宽）：隐藏的为 0，没有设置时用缺省值；通用编解码换算锚点用同一口径 */
 const axisSize = (geometry: SheetGeometry, index: number, isRow: boolean) => {
   const item = (isRow ? geometry.rowData : geometry.columnData)?.[index]
-  if (item?.hd === 1) return 0
+  if (item?.hd === 1) {
+    return 0
+  }
   const size = isRow ? item?.h : item?.w
-  if (typeof size === 'number') return size
+  if (typeof size === 'number') {
+    return size
+  }
   return isRow
     ? (geometry.defaultRowHeight ?? CODEC_ROW_HEIGHT)
     : (geometry.defaultColumnWidth ?? CODEC_COLUMN_WIDTH)
@@ -191,7 +203,9 @@ const parseRangeRef = (
   const matched = String(ref ?? '')
     .trim()
     .match(/^(?:(?:'((?:[^']|'')+)'|([^'!]+))!)?\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$/i)
-  if (!matched) return null
+  if (!matched) {
+    return null
+  }
   const sheetName = matched[1] !== undefined ? matched[1].replace(/''/g, "'") : matched[2]
   const rows = [Number(matched[4]) - 1, Number(matched[6] ?? matched[4]) - 1]
   const columns = [
@@ -236,7 +250,9 @@ const findSheet = (snapshot: Record<string, any>, name: string): Record<string, 
   const lower = name.toLowerCase()
   for (const sheetId of snapshot.sheetOrder ?? Object.keys(snapshot.sheets ?? {})) {
     const sheet = snapshot.sheets?.[sheetId]
-    if (sheet && String(sheet.name ?? '').toLowerCase() === lower) return sheet
+    if (sheet && String(sheet.name ?? '').toLowerCase() === lower) {
+      return sheet
+    }
   }
   return null
 }
@@ -253,12 +269,17 @@ const isLine = (range: CellRange) =>
  */
 const readLine = (snapshot: Record<string, any>, ref: string | undefined): any[] | string => {
   const parsed = parseRangeRef(ref)
-  if (!parsed || parsed.sheetName === undefined)
+  if (!parsed || parsed.sheetName === undefined) {
     return `引用 ${ref || '（空）'} 不是带工作表名的单元格区域`
+  }
   const sheet = findSheet(snapshot, parsed.sheetName)
-  if (!sheet) return `引用的工作表「${parsed.sheetName}」不存在`
+  if (!sheet) {
+    return `引用的工作表「${parsed.sheetName}」不存在`
+  }
   const { row, column } = parsed.range
-  if (!isLine(parsed.range)) return `引用 ${ref} 不是一行或一列`
+  if (!isLine(parsed.range)) {
+    return `引用 ${ref} 不是一行或一列`
+  }
   const limit = (count: any, last: number) =>
     Number(count) > 0 ? Math.min(last, Number(count) - 1) : last
   const cells = sheet.cellData ?? {}
@@ -292,20 +313,28 @@ export const readSeriesChartData = (
   snapshot: Record<string, any>,
   refs: AjChartSeriesRefs
 ): { v: any; m: string }[][] | string => {
-  if (!isSeriesRefs(refs)) return '显式系列不完整'
+  if (!isSeriesRefs(refs)) {
+    return '显式系列不完整'
+  }
   const point = (value: any) => ({ v: value, m: isEmpty(value) ? '' : String(value) })
   const category = readLine(snapshot, refs.categoryRef)
-  if (typeof category === 'string') return category
+  if (typeof category === 'string') {
+    return category
+  }
   const names: any[] = []
   const values: any[][] = []
   for (let i = 0; i < refs.series.length; i++) {
     const item = refs.series[i]
     const line = readLine(snapshot, item.valueRef)
-    if (typeof line === 'string') return line
+    if (typeof line === 'string') {
+      return line
+    }
     values.push(line)
     if (item.nameRef) {
       const name = readLine(snapshot, item.nameRef)
-      if (typeof name === 'string') return name
+      if (typeof name === 'string') {
+        return name
+      }
       names.push(name[0])
     } else {
       names.push(isEmpty(item.name) ? `系列${i + 1}` : item.name)
@@ -336,13 +365,17 @@ const pointValue = (point: any) =>
 /** AJ 图表的平滑、图例 → 通用描述的 smooth、showLegend、legendPosition（见 LEGEND_POSITIONS） */
 const toNativeLooks = (options: Record<string, any>, style: string, chartType: string) => {
   const looks: Partial<NativeSheetChart> = {}
-  if (chartType === 'line' && style === 'smooth') looks.smooth = true
+  if (chartType === 'line' && style === 'smooth') {
+    looks.smooth = true
+  }
   const legend = options.defaultOption?.legend
   if (legend?.show === false) {
     looks.showLegend = false
   } else {
     const found = LEGEND_POSITIONS.find((item) => item.aj === legend?.position?.value)
-    if (found) looks.legendPosition = found.native
+    if (found) {
+      looks.legendPosition = found.native
+    }
   }
   return looks
 }
@@ -371,7 +404,9 @@ const chartTypeLabel = (type: string, style: string) => {
 /** 读绘图资源 { 工作表编号: { data: { 绘图编号: 绘图项 }, order: [绘图编号] } }；没有或解析失败时为 null */
 const readDrawings = (snapshot: Record<string, any>): Record<string, any> | null => {
   const resource = (snapshot.resources ?? []).find((item: any) => item?.name === RESOURCE_DRAWING)
-  if (!resource?.data) return null
+  if (!resource?.data) {
+    return null
+  }
   try {
     const drawings = JSON.parse(resource.data)
     return drawings && typeof drawings === 'object' ? drawings : null
@@ -382,7 +417,9 @@ const readDrawings = (snapshot: Record<string, any>): Record<string, any> | null
 
 /** 写回绘图资源：没有时新增 */
 const writeDrawings = (snapshot: Record<string, any>, drawings: Record<string, any>) => {
-  if (!Array.isArray(snapshot.resources)) snapshot.resources = []
+  if (!Array.isArray(snapshot.resources)) {
+    snapshot.resources = []
+  }
   const data = JSON.stringify(drawings)
   const resource = snapshot.resources.find((item: any) => item?.name === RESOURCE_DRAWING)
   if (resource) {
@@ -410,7 +447,9 @@ const nativePlacement = (
   const transform = item.transform ?? {}
   const width = Number(transform.width)
   const height = Number(transform.height)
-  if (!(width > 0) || !(height > 0)) return '没有位置或大小'
+  if (!(width > 0) || !(height > 0)) {
+    return '没有位置或大小'
+  }
   const origin = anchor
     ? anchorToPx(sheet, anchor)
     : {
@@ -434,15 +473,23 @@ const toNativeSeries = (
   // 1. 引用的单元格须与 chartData 一致
   const refs = options.seriesRefs
   const expected = readSeriesChartData(snapshot, refs)
-  if (typeof expected === 'string') return expected
+  if (typeof expected === 'string') {
+    return expected
+  }
   const chartData = options.chartData
   const mismatch = '图表数据与系列引用的单元格不一致'
-  if (!Array.isArray(chartData) || chartData.length !== expected.length) return mismatch
+  if (!Array.isArray(chartData) || chartData.length !== expected.length) {
+    return mismatch
+  }
   for (let i = 0; i < expected.length; i++) {
     const line = chartData[i]
-    if (!Array.isArray(line) || line.length !== expected[i].length) return mismatch
+    if (!Array.isArray(line) || line.length !== expected[i].length) {
+      return mismatch
+    }
     for (let j = 0; j < line.length; j++) {
-      if (!sameValue(pointValue(line[j]), pointValue(expected[i][j]))) return mismatch
+      if (!sameValue(pointValue(line[j]), pointValue(expected[i][j]))) {
+        return mismatch
+      }
     }
   }
   // 2. 数值须是数字
@@ -477,7 +524,9 @@ const toNativeSeries = (
     }
   })
   const written = (pie ? series.slice(0, 1) : series).filter(Boolean)
-  if (written.length !== (pie ? 1 : count)) return '系列顺序不完整'
+  if (written.length !== (pie ? 1 : count)) {
+    return '系列顺序不完整'
+  }
   return { categoryRange, valueRange: written[0].valueRange, series: written }
 }
 
@@ -494,11 +543,17 @@ const toNativeChart = (
 ): NativeSheetChart | string => {
   // 1. 类型、样式、图例
   const options = item.data?.chartOptions
-  if (!options || typeof options !== 'object') return '没有图表设置'
+  if (!options || typeof options !== 'object') {
+    return '没有图表设置'
+  }
   const [, type = '', style = 'default'] = String(options.chartAllType || '').split('|')
   const chartType = CHART_TYPE_PAIRS.find(([aj]) => aj === `${type}|${style}`)?.[1]
-  if (!chartType) return `「${chartTypeLabel(type, style)}」没有对应的 Excel 原生图表`
-  if (options.rangeConfigCheck) return '按行取系列（转置）'
+  if (!chartType) {
+    return `「${chartTypeLabel(type, style)}」没有对应的 Excel 原生图表`
+  }
+  if (options.rangeConfigCheck) {
+    return '按行取系列（转置）'
+  }
   const title = options.defaultOption?.title
   const common = {
     id: String(item.drawingId ?? options.chart_id ?? item.data?.chart_id ?? newChartId()),
@@ -514,13 +569,17 @@ const toNativeChart = (
   // 2. 显式系列：逐个写成 series
   if (options.seriesRefs) {
     const placement = nativePlacement(item, sheet)
-    if (typeof placement === 'string') return placement
+    if (typeof placement === 'string') {
+      return placement
+    }
     const series = toNativeSeries(
       options,
       snapshot,
       chartType === 'pie' || chartType === 'doughnut'
     )
-    if (typeof series === 'string') return series
+    if (typeof series === 'string') {
+      return series
+    }
     return { ...common, ...series, ...placement }
   }
 
@@ -531,22 +590,32 @@ const toNativeChart = (
       : null
   const split = options.rangeSplitArray
   const chartData = options.chartData
-  if (!range || !split?.content || !Array.isArray(chartData)) return '没有数据区域'
+  if (!range || !split?.content || !Array.isArray(chartData)) {
+    return '没有数据区域'
+  }
   const [r0, r1] = range.row ?? []
   const [c0, c1] = range.column ?? []
-  if (![r0, r1, c0, c1].every(Number.isInteger)) return '没有数据区域'
+  if (![r0, r1, c0, c1].every(Number.isInteger)) {
+    return '没有数据区域'
+  }
   const cells = sheet.cellData ?? {}
   const cellAt = (r: number, c: number) => cells[r]?.[c]
   const mismatch = '数据区域各列展开的行数不同，图表数据不是工作表里的同一块单元格'
-  if (chartData.length !== r1 - r0 + 1) return mismatch
+  if (chartData.length !== r1 - r0 + 1) {
+    return mismatch
+  }
   for (let i = 0; i < chartData.length; i++) {
     const line = chartData[i]
-    if (!Array.isArray(line) || line.length !== c1 - c0 + 1) return mismatch
+    if (!Array.isArray(line) || line.length !== c1 - c0 + 1) {
+      return mismatch
+    }
     for (let j = 0; j < line.length; j++) {
       const point = line[j]
       const value =
         point && typeof point === 'object' ? (isEmpty(point.v) ? point.m : point.v) : point
-      if (!sameValue(value, cellText(cellAt(r0 + i, c0 + j)))) return mismatch
+      if (!sameValue(value, cellText(cellAt(r0 + i, c0 + j)))) {
+        return mismatch
+      }
     }
   }
 
@@ -554,12 +623,20 @@ const toNativeChart = (
   const content = split.content
   const coltitle = split.coltitle
   const rowtitle = split.rowtitle
-  if (!coltitle) return '没有分类列（标题列）'
-  if (coltitle.column[0] !== coltitle.column[1]) return '分类取了多列标题'
-  if (rowtitle && rowtitle.row[0] !== rowtitle.row[1]) return '系列名取了多行标题'
+  if (!coltitle) {
+    return '没有分类列（标题列）'
+  }
+  if (coltitle.column[0] !== coltitle.column[1]) {
+    return '分类取了多列标题'
+  }
+  if (rowtitle && rowtitle.row[0] !== rowtitle.row[1]) {
+    return '系列名取了多行标题'
+  }
   const rows: [number, number] = [r0 + content.row[0], r0 + content.row[1]]
   const columns: [number, number] = [c0 + content.column[0], c0 + content.column[1]]
-  if (rows[0] > rows[1] || columns[0] > columns[1]) return '没有数值区域'
+  if (rows[0] > rows[1] || columns[0] > columns[1]) {
+    return '没有数值区域'
+  }
   // 饼图只画排在第一位的系列，其他图表的系列须是原顺序（{原系列下标: 显示位置}）
   const count = columns[1] - columns[0] + 1
   const order = options.chartDataSeriesOrder
@@ -591,12 +668,16 @@ const toNativeChart = (
   const categoryColumn = c0 + coltitle.column[0]
   for (let r = rows[0]; r <= rows[1]; r++) {
     const cell = cellAt(r, categoryColumn)
-    if (cell?.p && isEmpty(cell.v)) return '分类是富文本'
+    if (cell?.p && isEmpty(cell.v)) {
+      return '分类是富文本'
+    }
   }
 
   // 5. 位置、大小
   const placement = nativePlacement(item, sheet)
-  if (typeof placement === 'string') return placement
+  if (typeof placement === 'string') {
+    return placement
+  }
   return {
     ...common,
     categoryRange: formatRange({ row: rows, column: [categoryColumn, categoryColumn] }),
@@ -616,11 +697,17 @@ export const toEncodableSnapshot = (preview: Record<string, any>): Record<string
     for (const row of Object.values<Record<string, any>>(sheet?.cellData ?? {})) {
       for (const cell of Object.values<Record<string, any>>(row ?? {})) {
         const formula = cell?.custom?.[PREVIEW_FORMULA_KEY]
-        if (typeof formula !== 'string' || !formula.trim()) continue
+        if (typeof formula !== 'string' || !formula.trim()) {
+          continue
+        }
         cell.f = formula.trim().startsWith('=') ? formula.trim() : '=' + formula.trim()
-        if (cell.t === CELL_TYPE_BOOLEAN && typeof cell.v === 'number') cell.v = cell.v !== 0
+        if (cell.t === CELL_TYPE_BOOLEAN && typeof cell.v === 'number') {
+          cell.v = cell.v !== 0
+        }
         delete cell.custom[PREVIEW_FORMULA_KEY]
-        if (Object.keys(cell.custom).length === 0) delete cell.custom
+        if (Object.keys(cell.custom).length === 0) {
+          delete cell.custom
+        }
       }
     }
   }
@@ -630,10 +717,14 @@ export const toEncodableSnapshot = (preview: Record<string, any>): Record<string
   const drawings = readDrawings(snapshot)
   for (const [sheetId, sheetDrawings] of Object.entries<Record<string, any>>(drawings ?? {})) {
     const data = sheetDrawings?.data
-    if (!data || typeof data !== 'object') continue
+    if (!data || typeof data !== 'object') {
+      continue
+    }
     const sheet = snapshot.sheets?.[sheetId]
     for (const [id, item] of Object.entries<Record<string, any>>(data)) {
-      if (!isAjChart(item)) continue
+      if (!isAjChart(item)) {
+        continue
+      }
       const result = sheet ? toNativeChart(item, sheet, sheetId, snapshot) : '所在的工作表不存在'
       if (typeof result === 'string') {
         // 图表的称呼：有显示的标题用标题，否则用左上角所在的单元格
@@ -658,7 +749,9 @@ export const toEncodableSnapshot = (preview: Record<string, any>): Record<string
   if (problems.length) {
     throw new Error(`以下图表不能在浏览器端原样导出为 Excel 原生图表：${problems.join('；')}`)
   }
-  if (drawings) writeDrawings(snapshot, drawings)
+  if (drawings) {
+    writeDrawings(snapshot, drawings)
+  }
   // 预览快照不带组件模板数据；导出的图表只取上面转换的，与屏幕上的一致
   snapshot.__templateMetadata = { charts }
   return snapshot
@@ -692,10 +785,14 @@ const nativeSeries = (
   const defaultName = chart.sourceSheetId
     ? snapshot.sheets?.[chart.sourceSheetId]?.name
     : sheet.name
-  if (typeof defaultName !== 'string') return '数据所在的工作表不存在'
+  if (typeof defaultName !== 'string') {
+    return '数据所在的工作表不存在'
+  }
   // 空引用为 null，解析不了为 undefined
   const parse = (ref: any): SheetRange | null | undefined => {
-    if (isEmpty(ref)) return null
+    if (isEmpty(ref)) {
+      return null
+    }
     const parsed = parseRangeRef(ref)
     return parsed ? { sheetName: parsed.sheetName ?? defaultName, range: parsed.range } : undefined
   }
@@ -716,7 +813,9 @@ const nativeSeries = (
   // 2. 数值区域按列（行）切成系列
   const value = parse(chart.valueRange)
   const category = parse(chart.categoryRange)
-  if (!value || category === undefined) return '数据区域不是一块单元格区域'
+  if (!value || category === undefined) {
+    return '数据区域不是一块单元格区域'
+  }
   const byRow = chart.seriesOrientation === 'rows'
   const { row, column } = value.range
   const cells = findSheet(snapshot, value.sheetName)?.cellData ?? {}
@@ -771,7 +870,9 @@ const asRectangle = (
     a.column[0] === b.column[0] &&
     a.column[1] === b.column[1]
   const columnRange = (column: number): CellRange => ({ row: rows, column: [column, column] })
-  if (!sameRange(category, columnRange(first - 1))) return null
+  if (!sameRange(category, columnRange(first - 1))) {
+    return null
+  }
   if (
     !list.every(
       (item, i) =>
@@ -788,10 +889,14 @@ const asRectangle = (
       sameRange(item.nameRef.range, { row: [headerRow, headerRow], column: [first + i, first + i] })
   )
   const unnamed = list.every((item) => !item.nameRef && isEmpty(item.name))
-  if (!named && !unnamed) return null
+  if (!named && !unnamed) {
+    return null
+  }
   if (unnamed && headerRow >= 0) {
     const cells = sheet.cellData ?? {}
-    if (list.some((_, i) => !isEmpty(cellText(cells[headerRow]?.[first + i])))) return null
+    if (list.some((_, i) => !isEmpty(cellText(cells[headerRow]?.[first + i])))) {
+      return null
+    }
   }
   return {
     range: {
@@ -810,8 +915,12 @@ const asRectangle = (
  */
 const toSeriesRefs = (list: NativeSeries[]): AjChartSeriesRefs | string => {
   const category = list[0].category
-  if (!category) return '没有分类区域'
-  if (!isLine(category.range)) return '分类不是一行或一列'
+  if (!category) {
+    return '没有分类区域'
+  }
+  if (!isLine(category.range)) {
+    return '分类不是一行或一列'
+  }
   // 分类、数值一格时也写成区域（见 formatSheetRef），系列名是一格
   const categoryRef = formatSheetRef(category, true)
   const series: AjChartSeriesRefs['series'] = []
@@ -822,11 +931,15 @@ const toSeriesRefs = (list: NativeSeries[]): AjChartSeriesRefs | string => {
     ) {
       return '各系列的分类不是同一块区域'
     }
-    if (!isLine(item.value.range)) return '系列的数值不是一行或一列'
+    if (!isLine(item.value.range)) {
+      return '系列的数值不是一行或一列'
+    }
     const valueRef = formatSheetRef(item.value, true)
     if (item.nameRef) {
       const { row, column } = item.nameRef.range
-      if (row[0] !== row[1] || column[0] !== column[1]) return '系列名不是一个单元格'
+      if (row[0] !== row[1] || column[0] !== column[1]) {
+        return '系列名不是一个单元格'
+      }
       series.push({ nameRef: formatSheetRef(item.nameRef), valueRef })
     } else if (!isEmpty(item.name)) {
       series.push({ name: String(item.name), valueRef })
@@ -848,25 +961,39 @@ const toAjChartDrawing = (
 ): { sheetId: string; drawing: Record<string, any> } | string => {
   // 1. 类型与工作表；平滑折线换成 line|smooth（各系列须一致）
   let ajType = CHART_TYPE_PAIRS.find(([, native]) => native === chart.chartType)?.[0]
-  if (!ajType) return `类型 ${chart.chartType || '未知'} 没有对应的 AJ 图表`
-  if (chart.isChartSheet) return '是独立的图表工作表'
-  if (chart.yAxisScale === 'log') return '用了对数坐标轴'
+  if (!ajType) {
+    return `类型 ${chart.chartType || '未知'} 没有对应的 AJ 图表`
+  }
+  if (chart.isChartSheet) {
+    return '是独立的图表工作表'
+  }
+  if (chart.yAxisScale === 'log') {
+    return '用了对数坐标轴'
+  }
   if ((chart.trendline && chart.trendline !== 'none') || chart.errorBars?.length || chart.threeD) {
     return '带趋势线、误差线或三维效果'
   }
   const sheetId = String(chart.sheetId ?? '')
   const sheet = snapshot.sheets?.[sheetId]
-  if (!sheet) return '所在的工作表不存在'
+  if (!sheet) {
+    return '所在的工作表不存在'
+  }
   if (ajType === 'line|default') {
     const flags: boolean[] = chart.series?.length
       ? chart.series.map((item: any) => item?.smooth ?? chart.smooth === true)
       : [chart.smooth === true]
-    if (flags.some((flag) => flag !== flags[0])) return '各系列的平滑设置不同'
-    if (flags[0]) ajType = 'line|smooth'
+    if (flags.some((flag) => flag !== flags[0])) {
+      return '各系列的平滑设置不同'
+    }
+    if (flags[0]) {
+      ajType = 'line|smooth'
+    }
   }
   // 2. 各系列的引用
   const list = nativeSeries(snapshot, chart, sheet)
-  if (typeof list === 'string') return list
+  if (typeof list === 'string') {
+    return list
+  }
   // 3. 数据：图表所在工作表里的矩形用数据区域（同旧图表），其他写成显式系列；标题行列固定，不按内容识别
   let chartData: { v: any; m: string }[][]
   let rangeArray: CellRange[] = []
@@ -891,9 +1018,13 @@ const toAjChartDrawing = (
     rangeTxt = rangeText(range)
   } else {
     const refs = toSeriesRefs(list)
-    if (typeof refs === 'string') return refs
+    if (typeof refs === 'string') {
+      return refs
+    }
     const data = readSeriesChartData(snapshot, refs)
-    if (typeof data === 'string') return data
+    if (typeof data === 'string') {
+      return data
+    }
     chartData = data
     seriesRefs = refs
     rangeTxt = [refs.categoryRef, ...refs.series.map((item) => item.valueRef)].join(',')
@@ -903,7 +1034,9 @@ const toAjChartDrawing = (
   let chartOptions = createChartOptions(id, `echarts|${ajType}`, chartData, rangeArray, rangeTxt)
   chartOptions.rangeRowCheck = { exits: hasHeader, range: [0, 0] }
   chartOptions.rangeColCheck = { exits: true, range: [0, 0] }
-  if (seriesRefs) chartOptions.seriesRefs = seriesRefs
+  if (seriesRefs) {
+    chartOptions.seriesRefs = seriesRefs
+  }
   chartOptions = refreshChartOptions(chartOptions)
   if (chart.title) {
     chartOptions.defaultOption.title = {
@@ -950,7 +1083,9 @@ export const fromNativeCharts = (
   charts: NativeSheetChart[]
 ): string[] => {
   const problems: string[] = []
-  if (!charts.length) return problems
+  if (!charts.length) {
+    return problems
+  }
   const drawings = readDrawings(snapshot) ?? {}
   let added = 0
   charts.forEach((chart, index) => {
@@ -968,6 +1103,8 @@ export const fromNativeCharts = (
     sheetDrawings.order.push(result.drawing.drawingId)
     added++
   })
-  if (added) writeDrawings(snapshot, drawings)
+  if (added) {
+    writeDrawings(snapshot, drawings)
+  }
   return problems
 }

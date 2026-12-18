@@ -30,13 +30,17 @@ export const FIELD_MAPPING_CHART_TYPES = new Set([
 
 /** 保存的映射 → 合法的条目：字段名、显示名都是去掉首尾空格后非空的文字，且显示名与原名不同；同一字段只取第一条 */
 export const normalizeFieldMapping = (value: unknown): AjFieldMappingItem[] => {
-  if (!Array.isArray(value)) return []
+  if (!Array.isArray(value)) {
+    return []
+  }
   const seen = new Set<string>()
   const result: AjFieldMappingItem[] = []
   for (const item of value) {
     const field = typeof item?.field === 'string' ? item.field : ''
     const alias = typeof item?.alias === 'string' ? item.alias.trim() : ''
-    if (!field || !alias || alias === field || seen.has(field)) continue
+    if (!field || !alias || alias === field || seen.has(field)) {
+      continue
+    }
     seen.add(field)
     result.push({ field, alias })
   }
@@ -58,7 +62,9 @@ export function resolveFieldRename(
 ): Map<string, string> {
   const items = normalizeFieldMapping(mapping)
   const rename = new Map<string, string>(items.map((item) => [item.field, item.alias]))
-  if (!rename.size) return rename
+  if (!rename.size) {
+    return rename
+  }
   const fields = new Set<string>(Object.keys(chartProperties || {}))
   rows.forEach((row) => Object.keys(row || {}).forEach((key) => fields.add(key)))
   // 改名后不能有两个字段同名：有冲突时撤掉其中一条映射（后出现的字段优先撤），直到没有冲突；
@@ -131,7 +137,9 @@ export function renameChartData<T>(
   data: T,
   rename: Map<string, string>
 ): T {
-  if (!rename.size || !data || typeof data !== 'object') return data
+  if (!rename.size || !data || typeof data !== 'object') {
+    return data
+  }
   const rn = (name: unknown) => (typeof name === 'string' ? (rename.get(name) ?? name) : name)
   const value = data as any
   if (chartType === 'widget-parallel' && Array.isArray(value.axisFields)) {
@@ -139,14 +147,18 @@ export function renameChartData<T>(
     rows.axisFields = value.axisFields.map((axis) => ({ ...axis, name: rn(axis.name) }))
     return rows
   }
-  if (Array.isArray(value)) return data
+  if (Array.isArray(value)) {
+    return data
+  }
   if (
     chartType === 'widget-barchart' ||
     chartType === 'widget-linechart' ||
     chartType === 'widget-barlinechart' ||
     chartType === 'widget-scatter'
   ) {
-    if (!Array.isArray(value.series)) return data
+    if (!Array.isArray(value.series)) {
+      return data
+    }
     return { ...value, series: value.series.map((item) => ({ ...item, name: rn(item?.name) })) }
   }
   if (chartType === 'widget-radar') {

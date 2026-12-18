@@ -66,7 +66,9 @@ function getErrorPosition(model: monaco.editor.ITextModel, text: string, errorMe
 /** json 模式：校验当前文本，在编辑器中标出错误位置，校验结果有变化时通知调用方；其他模式清除标记 */
 function validateJson() {
   const model = editor?.getModel()
-  if (!model) return
+  if (!model) {
+    return
+  }
   if (props.mode !== AJ_EDITOR_MODE.JSON) {
     monaco.editor.setModelMarkers(model, MARKER_OWNER, [])
     lastValidation = undefined
@@ -104,7 +106,9 @@ function validateJson() {
 watch(
   () => props.value,
   (value) => {
-    if (!editor || editor.getValue() === value) return
+    if (!editor || editor.getValue() === value) {
+      return
+    }
     applyingExternalValue = true
     try {
       editor.setValue(value)
@@ -138,7 +142,9 @@ watch(
 
 /** 初始化 */
 onMounted(() => {
-  if (!containerRef.value) return
+  if (!containerRef.value) {
+    return
+  }
   editor = monaco.editor.create(containerRef.value, {
     value: props.value,
     language: getMonacoLanguage(),
@@ -153,7 +159,9 @@ onMounted(() => {
   })
   editor.onDidChangeModelContent(() => {
     validateJson()
-    if (applyingExternalValue) return
+    if (applyingExternalValue) {
+      return
+    }
     const value = editor!.getValue()
     emit('update:value', value)
     emit('change', value)

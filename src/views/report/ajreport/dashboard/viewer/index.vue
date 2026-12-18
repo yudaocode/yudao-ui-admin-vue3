@@ -16,8 +16,10 @@
  *   ajDashboardFit=contain|width|height|fill|fluid：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
  !-->
 <script lang="ts" setup>
+import type { AjDashboardFitMode } from '@/utils/constants'
+
 import Widget from './modules/widget-view.vue'
-import { AJ_DASHBOARD_FIT_MODE, type AjDashboardFitMode } from '@/utils/constants'
+import { AJ_DASHBOARD_FIT_MODE } from '@/utils/constants'
 import {
   getDashboard,
   setShareAccessToken,
@@ -39,21 +41,19 @@ import '../components/styles/iconfont.scss'
 
 defineOptions({ name: 'AjDashboardViewer' })
 
-const props = defineProps({
-  shareToken: {
-    type: String,
-    default: ''
-  },
-  reportCode: {
-    type: String,
-    default: ''
-  },
-  // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
-  embedded: {
-    type: Boolean,
-    default: false
+const props = withDefaults(
+  defineProps<{
+    shareToken?: string
+    reportCode?: string
+    // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
+    embedded?: boolean
+  }>(),
+  {
+    shareToken: '',
+    reportCode: '',
+    embedded: false
   }
-})
+)
 
 const route = useRoute()
 
@@ -77,7 +77,9 @@ let entrancePending = true
  */
 const fitMode = computed<AjDashboardFitMode>(() => {
   const query = parseAjDashboardFitQuery(route.query[AJ_DASHBOARD_FIT_QUERY])
-  if (query) return query
+  if (query) {
+    return query
+  }
   const saved = dashboard.value.fitMode
   return isAjDashboardFitMode(saved) ? saved : AJ_DASHBOARD_FIT_MODE.CONTAIN
 })
@@ -124,7 +126,9 @@ let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情�
  * 取数成功、失败后都调用，失败时按原间隔继续重试，网络恢复后下一个周期自动恢复刷新
  */
 function scheduleRefresh() {
-  if (refreshTimer) clearTimeout(refreshTimer)
+  if (refreshTimer) {
+    clearTimeout(refreshTimer)
+  }
   refreshTimer = null
   const seconds = Number(dashboard.value.refreshSeconds)
   if (seconds > 0) {
@@ -143,11 +147,15 @@ async function getData() {
     data = await request
   } catch {
     // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态，已设置刷新间隔的按原间隔重试
-    if (request === dashboardRequest) scheduleRefresh()
+    if (request === dashboardRequest) {
+      scheduleRefresh()
+    }
     return
   }
   // 已卸载、或等待期间换了大屏（包括 A → B → A 时第一次 A 的迟到结果）：不是最近一次取数，丢弃
-  if (request !== dashboardRequest) return
+  if (request !== dashboardRequest) {
+    return
+  }
   // 设计内容按 content 解析（同设计器）；还没保存过设计、或内容读不出时没有内容，页面同未设计
   const content = parseDashboardContent(data && data.content)
   if (!content) {
@@ -207,7 +215,9 @@ async function getData() {
  * 不用防抖：被嵌入内联框架时，设计器里连续拖动框架大小会不停触发缩放，防抖要等停手后才跟上
  */
 function onWindowResize() {
-  if (resizeFrame !== null) return
+  if (resizeFrame !== null) {
+    return
+  }
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = null
     setScale()
@@ -223,7 +233,9 @@ function onWindowResize() {
 function setScale(settle = true) {
   const { width, height } = dashboard.value
   const viewer = viewerRef.value
-  if (!width || !height || !viewer) return
+  if (!width || !height || !viewer) {
+    return
+  }
   let scale: number
   let scaleY: number
   let canvasWidth = width
@@ -261,7 +273,9 @@ function setScale(settle = true) {
     }
     fluidScale.value = ratio / layoutRatio
   } else {
-    if (layoutRatio) layoutWidgets(1)
+    if (layoutRatio) {
+      layoutWidgets(1)
+    }
     layoutRatio = 0
     fluidScale.value = 1
   }
@@ -287,7 +301,9 @@ const fluidScale = ref(1)
 function layoutWidgets(ratio: number) {
   widgets.value.forEach((widget) => {
     const position = widget.value && widget.value.position
-    if (!position) return
+    if (!position) {
+      return
+    }
     let design = designPositions.get(position)
     if (!design) {
       design = { left: Number(position.left) || 0, width: Number(position.width) || 0 }
@@ -311,8 +327,12 @@ if (props.shareToken) {
  * 离开页面（路由先变、页面后卸载）或参数里去掉了 reportCode：同样停刷新、清画布，丢弃进行中的取数，不发无效的取大屏请求
  */
 watch(getReportCode, (reportCode) => {
-  if (!hasPermission) return
-  if (refreshTimer) clearTimeout(refreshTimer)
+  if (!hasPermission) {
+    return
+  }
+  if (refreshTimer) {
+    clearTimeout(refreshTimer)
+  }
   refreshTimer = null
   dashboard.value = {}
   widgets.value = []
@@ -327,7 +347,9 @@ watch(getReportCode, (reportCode) => {
 
 /** 初始化 */
 onMounted(() => {
-  if (!hasPermission) return
+  if (!hasPermission) {
+    return
+  }
   getData()
   window.addEventListener('resize', onWindowResize)
 })
@@ -336,8 +358,12 @@ onMounted(() => {
 onBeforeUnmount(() => {
   dashboardRequest = null // 卸载前发出的取数返回后，不再渲染、不再安排定时刷新
   window.removeEventListener('resize', onWindowResize)
-  if (resizeFrame !== null) cancelAnimationFrame(resizeFrame)
-  if (refreshTimer) clearTimeout(refreshTimer)
+  if (resizeFrame !== null) {
+    cancelAnimationFrame(resizeFrame)
+  }
+  if (refreshTimer) {
+    clearTimeout(refreshTimer)
+  }
   resizeFrame = null
   refreshTimer = null
   if (props.shareToken) {

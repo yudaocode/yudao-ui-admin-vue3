@@ -74,7 +74,9 @@ const isPie = computed(() => String(props.options.chartAllType || '').split('|')
 const seriesNames = computed<string[]>(() => {
   const labels: any[] = props.options.chartDataCache?.label ?? []
   const order = props.options.chartDataSeriesOrder
-  if (!order || order.length !== labels.length) return labels.map(String)
+  if (!order || order.length !== labels.length) {
+    return labels.map(String)
+  }
   const result: string[] = []
   labels.forEach((label, index) => (result[order[index]] = String(label)))
   return result
@@ -99,7 +101,9 @@ function changeTitle(key: 'rangeRowCheck' | 'rangeColCheck', exits: boolean) {
 function moveSeries(position: number, step: number) {
   const count = seriesNames.value.length
   const target = position + step
-  if (target < 0 || target >= count) return
+  if (target < 0 || target >= count) {
+    return
+  }
   const current = props.options.chartDataSeriesOrder
   const order: Record<string, number> = { length: count }
   for (let i = 0; i < count; i++) order[i] = current && current.length === count ? current[i] : i

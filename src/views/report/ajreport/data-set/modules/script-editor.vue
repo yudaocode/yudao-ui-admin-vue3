@@ -38,7 +38,9 @@ let unbindParamHints: (() => void) | undefined
 
 /** SQL 模式时接上关键字、参数补全，其他模式释放；参数按本编辑器的 model 登记，补全时读取最新的 paramHints */
 function syncSqlCompletion() {
-  if (!monacoApi) return
+  if (!monacoApi) {
+    return
+  }
   if (props.mode === AJ_EDITOR_MODE.SQL) {
     if (!sqlCompletion) {
       sqlCompletion = registerSqlCompletion(monacoApi)

@@ -1,8 +1,11 @@
 <!-- 打印模板设计器（隐藏路由 /report/aj/print/designer?id=）：Element Plus 外壳与属性面板，HiPrint 画布在宿主 iframe 里 -->
 <script lang="ts" setup>
 import type { AjPrintRespVO } from '@/api/report/ajreport/print'
-import { designPrint, getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/print'
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import type { DesignElementType, DesignSelection } from './designer-engine'
+import type { PrintSampleData } from '../runtime/print-sample'
+
+import { designPrint, getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/print'
 import {
   getDataSet,
   getDataSetByCode,
@@ -13,20 +16,11 @@ import { parseId, uniqueByField } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
 import PropertyPanel from './modules/property-panel.vue'
-import {
-  DESIGN_ELEMENT_TYPES,
-  type DesignElementType,
-  type DesignSelection,
-  PrintDesigner
-} from './designer-engine'
+import { DESIGN_ELEMENT_TYPES, PrintDesigner } from './designer-engine'
 import { getConfiguredHiprintRuntime } from '../runtime/manifest'
 import { validatePrintContent } from '../runtime/template-safety'
 import { downloadPrintFile, parsePrintFile } from '../runtime/template-file'
-import {
-  collectPrintSampleFields,
-  parsePrintSample,
-  type PrintSampleData
-} from '../runtime/print-sample'
+import { collectPrintSampleFields, parsePrintSample } from '../runtime/print-sample'
 import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/print-data-set'
 import { AJ_DATA_SET_PERMISSION, AJ_PERMISSION } from '@/utils/constants'
 
@@ -156,18 +150,24 @@ async function loadDataSetMeta() {
     const result = isSavedDataSet.value
       ? await getPrintDataSet(template.value!.id!)
       : await getDataSetByCode(setCode.value)
-    if (!signal.aborted) dataSetMeta.value = result || null
+    if (!signal.aborted) {
+      dataSetMeta.value = result || null
+    }
   } catch {
     // 接口错误宿主已提示
   } finally {
-    if (!signal.aborted) dataSetLoading.value = false
+    if (!signal.aborted) {
+      dataSetLoading.value = false
+    }
   }
 }
 
 /** 数据集的显示名：可选列表里的为「名称（编码）」，不在列表里的为已停用或不可选 */
 function dataSetLabel(code: string) {
   const option = dataSetOptions.value.find((item) => item.code === code)
-  if (option) return `${option.name}（${code}）`
+  if (option) {
+    return `${option.name}（${code}）`
+  }
   return code === unavailableSetCode.value ? `${code}（已停用或不可选，保存时保留关联）` : code
 }
 
@@ -183,10 +183,13 @@ function openDataSetDialog() {
 /** 应用弹窗里的选择：有变化才标记未保存、重新加载字段，并展开数据集字段；画布里已绑定的字段保持不变 */
 function applyDataSet() {
   dataSetVisible.value = false
-  if (dataSetDraft.value === setCode.value) return
+  if (dataSetDraft.value === setCode.value) {
+    return
+  }
   setCode.value = dataSetDraft.value || ''
-  if (setCode.value && !fieldGroupsOpen.value.includes('dataSet'))
+  if (setCode.value && !fieldGroupsOpen.value.includes('dataSet')) {
     fieldGroupsOpen.value.push('dataSet')
+  }
   markDirty()
   loadDataSetMeta()
 }
@@ -211,7 +214,9 @@ const tryColumns = computed(() => {
 
 /** 试查：已保存的关联按模板取数；未保存的新选择用数据集测试预览，沿用数据集的权限 */
 async function handleTry() {
-  if (!setCode.value || tryLoading.value) return
+  if (!setCode.value || tryLoading.value) {
+    return
+  }
   const values = Object.fromEntries(tryParams.value.map((param) => [param.name, param.value]))
   const signal = dataSetAbort.signal
   tryLoading.value = true
@@ -250,7 +255,9 @@ async function handleTry() {
       })
       rows = result?.list || []
     }
-    if (!signal.aborted) tryRows.value = rows || []
+    if (!signal.aborted) {
+      tryRows.value = rows || []
+    }
   } finally {
     tryLoading.value = false
   }
@@ -348,7 +355,9 @@ function handleFieldAdd(field: { label: string; value: string }) {
 
 /** 同步面板属性与撤销、重做状态 */
 function refreshState() {
-  if (!designer) return
+  if (!designer) {
+    return
+  }
   panelOptions.value = designer.getPanelOptions()
   history.value = designer.historyState()
 }
@@ -358,7 +367,9 @@ let editedWhileSaving = false
 
 /** 标记未保存 */
 function markDirty() {
-  if (saving.value) editedWhileSaving = true
+  if (saving.value) {
+    editedWhileSaving = true
+  }
   dirty.value = true
 }
 
@@ -428,7 +439,9 @@ const handleDelete = () => designer?.deleteSelected()
 
 /** 添加元素 */
 function handleAdd(type: DesignElementType, options?: Record<string, any>) {
-  if (!ready.value) return
+  if (!ready.value) {
+    return
+  }
   designer?.addElement(type, options)
 }
 
@@ -438,7 +451,9 @@ function handleDragStart(
   payload: { type: string; options?: Record<string, any> }
 ) {
   event.dataTransfer?.setData('application/x-aj-print-element', JSON.stringify(payload))
-  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy'
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'copy'
+  }
 }
 
 /** 撤销、重做与缩放 */
@@ -452,7 +467,9 @@ const handleZoom = (value: number) => designer?.zoom(value)
 
 /** 导出模板 */
 function handleExport() {
-  if (!designer || !template.value) return
+  if (!designer || !template.value) {
+    return
+  }
   try {
     downloadPrintFile(designer.getContent(), {
       code: template.value.code,
@@ -468,7 +485,9 @@ async function handleImport(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file || !designer) return
+  if (!file || !designer) {
+    return
+  }
   // 浏览器内解析与结构检查，只替换画布；点「保存」才入库
   try {
     const parsed = await parsePrintFile(file)
@@ -486,7 +505,9 @@ async function handleImport(event: Event) {
 /** 保存模板 */
 async function handleSave() {
   // 保存中不再进入：按钮 loading 与 Ctrl+S 共用
-  if (saving.value || !ready.value || !designer || !template.value) return
+  if (saving.value || !ready.value || !designer || !template.value) {
+    return
+  }
   // 取开始保存时的画布快照
   let content
   try {
@@ -525,8 +546,12 @@ async function handleSave() {
 
 /** 预览已保存版本 */
 function openPreview() {
-  if (!template.value) return
-  if (dirty.value) message.warning('预览的是已保存的版本，当前修改尚未保存')
+  if (!template.value) {
+    return
+  }
+  if (dirty.value) {
+    message.warning('预览的是已保存的版本，当前修改尚未保存')
+  }
   const target = router.resolve({
     path: '/report/aj/print/viewer',
     query: { id: template.value.id }
@@ -544,7 +569,9 @@ function handleKeydown(event: KeyboardEvent) {
 
 /** 有未保存修改时，关闭或刷新页面前提示 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!dirty.value) return
+  if (!dirty.value) {
+    return
+  }
   event.preventDefault()
   event.returnValue = ''
 }

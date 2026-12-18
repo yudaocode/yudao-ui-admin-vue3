@@ -20,12 +20,17 @@ export const parsePrintSample = (text: string): PrintSampleData => {
   } catch (error: any) {
     throw new Error(`样例不是合法的 JSON：${error?.message || String(error)}`)
   }
-  if (isPlainObject(value)) return value
+  if (isPlainObject(value)) {
+    return value
+  }
   if (Array.isArray(value)) {
-    if (!value.length) throw new Error('样例数组不能为空：批量打印时每个对象一份')
+    if (!value.length) {
+      throw new Error('样例数组不能为空：批量打印时每个对象一份')
+    }
     const index = value.findIndex((item) => !isPlainObject(item))
-    if (index >= 0)
+    if (index >= 0) {
       throw new Error(`样例数组第 ${index + 1} 项不是对象：批量打印时每项都必须是对象`)
+    }
     return value as Record<string, any>[]
   }
   throw new Error('样例必须是对象（单份）或对象数组（批量）')
@@ -38,7 +43,9 @@ const walkSample = (
 ) => {
   const visit = (record: Record<string, any>, prefix: string) => {
     for (const [key, value] of Object.entries(record)) {
-      if (!key || key.includes('.')) continue // 含点的键无法用点分路径绑定
+      if (!key || key.includes('.')) {
+        continue // 含点的键无法用点分路径绑定
+      }
       const path = prefix ? `${prefix}.${key}` : key
       if (isPlainObject(value)) {
         visit(value, path)
@@ -66,7 +73,9 @@ export const collectPrintSampleFields = (sample: PrintSampleData | undefined) =>
     }
     const columns = tableMap.get(path) || new Set<string>()
     for (const row of value) {
-      if (!isPlainObject(row)) continue
+      if (!isPlainObject(row)) {
+        continue
+      }
       for (const [column, cell] of Object.entries(row)) {
         if (column && !column.includes('.') && !isPlainObject(cell) && !Array.isArray(cell)) {
           columns.add(column)
@@ -83,7 +92,9 @@ export const collectPrintSampleFields = (sample: PrintSampleData | undefined) =>
 
 /** 样例摘要：份数与各明细表行数，供预览侧栏显示 */
 export const summarizePrintSample = (sample: PrintSampleData | undefined) => {
-  if (!sample) return ''
+  if (!sample) {
+    return ''
+  }
   const records = Array.isArray(sample) ? sample : [sample]
   // 无原型字典：按 Object.keys 顺序列出明细路径，原型同名键不会误命中
   const tables: Record<string, true> = Object.create(null)

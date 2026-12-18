@@ -9,10 +9,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetLineStackChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsStyle,
   styleObj,
@@ -74,7 +74,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -102,7 +102,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// X轴设置
+/** X轴设置 */
 function setOptionsX() {
   const optionsSetup = props.value!.setup
   const xAxis = {
@@ -165,7 +165,7 @@ function setOptionsX() {
   options.value.xAxis = xAxis
 }
 
-// Y轴设置
+/** Y轴设置 */
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -227,7 +227,7 @@ function setOptionsY() {
   options.value.yAxis = yAxis
 }
 
-// 获取面积
+/** 获取面积 */
 function getOptionArea() {
   const optionsSetup = props.value!.setup
   let areaStyle: any = []
@@ -243,7 +243,7 @@ function getOptionArea() {
   return areaStyle
 }
 
-// tooltip 提示语设置，鼠标放置显示
+/** tooltip 提示语设置，鼠标放置显示 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -266,7 +266,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
   const grid = {
@@ -279,7 +279,7 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
-// 图例操作 legend
+/** 图例操作 legend */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -301,7 +301,7 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例名称设置
+/** 图例名称设置 */
 function setOptionsLegendName(name) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -322,7 +322,7 @@ function setOptionsLegendName(name) {
   }
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -338,16 +338,13 @@ function setOptionsData(e?, paramsConfig?) {
 /** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
-  arr.forEach((item) => {
-    return newArr.includes(item) ? '' : newArr.push(item)
-  })
+  arr.forEach((item) => (newArr.includes(item) ? '' : newArr.push(item)))
   return newArr
 }
 
-/** 折线堆叠图的堆叠分组：所有折线同一组 */
-const LINE_STACK = 'total'
+const LINE_STACK = 'total' // 折线堆叠图的堆叠分组：所有折线同一组
 
-//静态数据
+/** 静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   //颜色
@@ -452,7 +449,9 @@ function staticDataFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }
@@ -464,7 +463,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
-// 动态数据
+/** 动态数据 */
 function renderingFn(optionsSetup, val) {
   //颜色
   const customColor = optionsSetup.customColor
@@ -552,7 +551,9 @@ function renderingFn(optionsSetup, val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }

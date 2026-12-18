@@ -55,7 +55,10 @@ const props = defineProps({
     validator: (val: number) => val % 10 === 0
   }
 })
-const emit = defineEmits(['update:modelValue', 'update:visible'])
+const emit = defineEmits<{
+  'update:modelValue': [cloneList: any]
+  'update:visible': [rulerToggle: boolean]
+}>()
 
 const SIZE = 17 // 标尺宽（高）度，辅助线位置要加上它
 const R_KEY_CODE = 82 // 快捷键 R：显示、隐藏标尺
@@ -181,7 +184,9 @@ function box() {
 function setSpacing() {
   const h = horizontalRulerRef.value
   const v = verticalRulerRef.value
-  if (!h || !v) return
+  if (!h || !v) {
+    return
+  }
   topSpacing = h.getBoundingClientRect().y
   leftSpacing = v.getBoundingClientRect().x
 }
@@ -218,7 +223,9 @@ function newLine(val) {
 
 /** 虚线移动 */
 function dottedLineMove(event: MouseEvent) {
-  if (!isDrag.value) return
+  if (!isDrag.value) {
+    return
+  }
   setSpacing()
   switch (dragFlag) {
     case 'x':
@@ -278,7 +285,9 @@ function dragCalc(list, page, spacing, ruler, type) {
       index = i
     }
   })
-  if (index === undefined) return
+  if (index === undefined) {
+    return
+  }
   if (page - spacing < ruler) {
     list.splice(index, 1, {
       type,
@@ -321,9 +330,15 @@ function dragVerticalLine(id) {
  * 选中组件后焦点在它的隐藏输入框上（方向键微调用），按画布处理，R 照常生效（判断见 utils/shortcuts.ts）
  */
 function keyboard(event: KeyboardEvent) {
-  if (!props.isHotKey) return
-  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
-  if (isTextEditingTarget(event.target)) return
+  if (!props.isHotKey) {
+    return
+  }
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
+    return
+  }
+  if (isTextEditingTarget(event.target)) {
+    return
+  }
   if (event.keyCode === R_KEY_CODE) {
     rulerToggle.value = !rulerToggle.value
     emit('update:visible', rulerToggle.value)

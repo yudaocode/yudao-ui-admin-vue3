@@ -9,10 +9,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetBarStackChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsStyle,
   styleObj,
@@ -323,9 +323,7 @@ function setOptionsData(e?, paramsConfig?) {
 /** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
-  arr.forEach((item) => {
-    return newArr.includes(item) ? '' : newArr.push(item)
-  })
+  arr.forEach((item) => (newArr.includes(item) ? '' : newArr.push(item)))
   return newArr
 }
 
@@ -436,7 +434,9 @@ function staticDataFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }
@@ -539,7 +539,9 @@ function renderingFn(optionsSetup, val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }

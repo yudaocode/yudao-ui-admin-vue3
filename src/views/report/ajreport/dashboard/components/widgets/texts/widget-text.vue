@@ -10,10 +10,10 @@ import { looseEqual } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'WidgetText' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup,
   optionsData,
@@ -162,7 +162,9 @@ const linkageContextData: Record<string, any> = {}
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键） */
 function getDynamicData() {
   const dynamicData = optionsData.value.dynamicData
-  if (!dynamicData) return dynamicData
+  if (!dynamicData) {
+    return dynamicData
+  }
   const contextData = { ...dynamicData.contextData }
   Object.keys(linkageContextData).forEach((key) => {
     if (key in contextData) {

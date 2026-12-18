@@ -10,10 +10,10 @@ import { FLIP_NUMBER_EMPTY, formatFlipNumber, toFlipDecimals } from './flip-numb
 
 defineOptions({ name: 'WidgetFlipNumber' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { optionsSetup, optionsData, styleObj, stopRefresh, loadDynamicData } = useWidget(props)
 
 const ALIGN_MAP: Record<string, string> = {
@@ -89,7 +89,9 @@ const cardStyle = computed(() => ({ background: optionsSetup.value.cardBackgroun
 function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
-  if (data.dataType !== 'dynamicData') return
+  if (data.dataType !== 'dynamicData') {
+    return
+  }
   // 切到动态、还没选数据集时没有值，显示空值占位
   if (!data.dynamicData?.setCode) {
     dynamicValue.value = null

@@ -228,7 +228,9 @@ const cellValue = (chartData: any[][], row: number, column: number) => {
 
 /** 值的类型：date、num、string，同原插件（含中文的不算数字） */
 const valueType = (value: any) => {
-  if (value instanceof Date) return 'date'
+  if (value instanceof Date) {
+    return 'date'
+  }
   return isNaN(parseFloat(value)) || /[一-龥]|[︰-ﾠ]/.test(String(value)) ? 'string' : 'num'
 }
 
@@ -330,12 +332,15 @@ export const buildCache = (
 export const seriesOrder = (order: any, count: number): Record<string, number> => {
   const identity: Record<string, number> = { length: count }
   for (let i = 0; i < count; i++) identity[i] = i
-  if (!order || order.length !== count) return identity
+  if (!order || order.length !== count) {
+    return identity
+  }
   const used = new Set<number>()
   for (let i = 0; i < count; i++) {
     const position = order[i]
-    if (!Number.isInteger(position) || position < 0 || position >= count || used.has(position))
+    if (!Number.isInteger(position) || position < 0 || position >= count || used.has(position)) {
       return identity
+    }
     used.add(position)
   }
   return order
@@ -343,7 +348,9 @@ export const seriesOrder = (order: any, count: number): Record<string, number> =
 
 /** 按系列顺序重排：第 i 项放到第 order[i] 位 */
 const reorder = (list: any[], order: Record<string, number>) => {
-  if (list.length === 0 || list.length !== order.length) return list
+  if (list.length === 0 || list.length !== order.length) {
+    return list
+  }
   const result: any[] = []
   for (let i = 0; i < list.length; i++) result[order[i]] = list[i]
   return result
@@ -394,7 +401,9 @@ export const applySeries = (
       delete axis.yAxisLeft.data
     }
   }
-  if (!cache.series) return
+  if (!cache.series) {
+    return
+  }
   // 2. 系列数据：按系列顺序重排后转成 [系列][分类]
   const seriesData = transposeMatrix(cache.series.map((line) => reorder(line, order)))
   const labels = reorder(cache.label ?? [], order)
@@ -675,7 +684,9 @@ const compact = (value: Record<string, any>) => {
 /** 文字样式：字号（自定义时取 cusFontSize）、颜色、粗体、斜体；没有设置的项用 ECharts 的缺省值 */
 const textStyle = (label: Record<string, any> | undefined) => {
   const style: Record<string, any> = {}
-  if (!label) return style
+  if (!label) {
+    return style
+  }
   const group: string[] = Array.isArray(label.fontGroup) ? label.fontGroup : []
   if (group.includes('bold')) {
     style.fontWeight = 'bold'

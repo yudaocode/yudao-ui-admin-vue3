@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { cloneDeep } from '@/utils'
 
-const props = defineProps({
-  formData: Array as PropType<any[]>
-})
+const props = defineProps<{
+  formData?: any[]
+}>()
 const emit = defineEmits<{
   'update:formData': [value?: any[]]
   change: [value?: any[]]

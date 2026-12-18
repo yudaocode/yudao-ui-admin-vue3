@@ -57,9 +57,13 @@ function open(report: { reportCode: string; reportName: string; reportType: stri
 /** 提交表单：创建分享链接 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

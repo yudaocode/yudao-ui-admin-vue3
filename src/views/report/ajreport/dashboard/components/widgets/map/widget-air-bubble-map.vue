@@ -1,4 +1,8 @@
 <script lang="ts" setup>
+//https://www.makeapie.com/editor.html?c=x2yaz6dfRw
+//https://www.makeapie.com/editor.html?c=xMpGBbTEKU
+import type { GeoCoordMap } from '@/views/report/ajreport/dashboard/components/core/maps/geo-coord'
+
 import { Echart } from '@/components/echart'
 import echarts from '@/plugins/echarts'
 import { useEmitt } from '@/hooks/web/useEmitt'
@@ -7,12 +11,9 @@ import {
   loadMap,
   mapName
 } from '@/views/report/ajreport/dashboard/components/core/maps/map-loader'
-//https://www.makeapie.com/editor.html?c=x2yaz6dfRw
-//https://www.makeapie.com/editor.html?c=xMpGBbTEKU
 import {
   conversionCity,
-  conversionProvince,
-  type GeoCoordMap
+  conversionProvince
 } from '@/views/report/ajreport/dashboard/components/core/maps/geo-coord'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 let geoCoordMap: GeoCoordMap = conversionProvince
@@ -184,7 +185,7 @@ let max = 6000,
 // 气泡大小上下限：setOptionAirSize 会改写，必须每个实例各自持有，避免同页气泡图互相影响
 let maxSize4Pin = 100,
   minSize4Pin = 20
-// 联动参数监听：需在 mounted 里同步调用，监听随组件卸载移除
+/** 联动参数监听：需在 mounted 里同步调用，监听随组件卸载移除 */
 function eventBusParams(optionsSetup, optionsData, callback) {
   useEmitt({
     name: 'eventParams',
@@ -205,10 +206,10 @@ function eventBusParams(optionsSetup, optionsData, callback) {
 
 defineOptions({ name: 'WidgetAirBubbleMap' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup,
   styleObj,
@@ -347,7 +348,9 @@ async function editorOptions() {
     console.error(e)
     return
   }
-  if (seq !== mapLoadSeq) return
+  if (seq !== mapLoadSeq) {
+    return
+  }
   geoCoordMap = getGeoCoordMap(optionsSetup.value.mapName || 'china')
   setOptionsTitle()
   setOptionsGeo()

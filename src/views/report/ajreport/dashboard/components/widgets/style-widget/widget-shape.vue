@@ -5,19 +5,19 @@
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetShape' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean,
-  widgetIndex: {
-    type: Number,
-    default: 0
+const props = withDefaults(
+  defineProps<{
+    value?: Record<string, any>
+    ispreview?: boolean
+    widgetIndex?: number
+  }>(),
+  {
+    widgetIndex: 0
   }
-})
+)
 
-/** 图形类型：rect 矩形、circle 圆形、line 直线、arrow 箭头；未知值按矩形 */
-const SHAPE_TYPES = ['rect', 'circle', 'line', 'arrow']
-/** 线型对应的 stroke-dasharray（按线宽的倍数） */
-const DASH = { solid: undefined, dashed: [4, 3], dotted: [1, 2] }
+const SHAPE_TYPES = ['rect', 'circle', 'line', 'arrow'] // 图形类型：rect 矩形、circle 圆形、line 直线、arrow 箭头；未知值按矩形
+const DASH = { solid: undefined, dashed: [4, 3], dotted: [1, 2] } // 线型对应的 stroke-dasharray（按线宽的倍数）
 
 function toNumber(value: unknown, fallback: number, min = 0) {
   const n = Number(value)

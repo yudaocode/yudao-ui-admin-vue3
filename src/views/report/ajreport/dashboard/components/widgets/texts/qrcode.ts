@@ -22,12 +22,20 @@ const toHexByte = (value: number) =>
  * transparent 转成全透明，rgba 的透明度换算成末两位
  */
 export const toQrcodeColor = (color: unknown, fallback: string): string => {
-  if (typeof color !== 'string') return fallback
+  if (typeof color !== 'string') {
+    return fallback
+  }
   const text = color.trim()
-  if (HEX_COLOR.test(text)) return text
-  if (text.toLowerCase() === 'transparent') return '#00000000'
+  if (HEX_COLOR.test(text)) {
+    return text
+  }
+  if (text.toLowerCase() === 'transparent') {
+    return '#00000000'
+  }
   const match = RGB_COLOR.exec(text)
-  if (!match) return fallback
+  if (!match) {
+    return fallback
+  }
   const [, r, g, b, alpha] = match
   let a = 1
   if (alpha !== undefined) {
@@ -44,7 +52,11 @@ export const toQrcodeColor = (color: unknown, fallback: string): string => {
  * （首尾空格扫码后会成为链接的一部分，导致打不开）
  */
 export const toQrcodeText = (value: unknown): string => {
-  if (value === null || value === undefined) return ''
-  if (typeof value === 'object') return JSON.stringify(value)
+  if (value === null || value === undefined) {
+    return ''
+  }
+  if (typeof value === 'object') {
+    return JSON.stringify(value)
+  }
   return jsonValueToString(value).trim()
 }

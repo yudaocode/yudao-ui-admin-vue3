@@ -39,7 +39,9 @@ export const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN' // 绘图资源的名称�
 
 /** 解析报表内容（Univer 工作簿快照的 JSON 字符串）；为空、不是对象时返回 null */
 export const parseSnapshot = (content?: string | null): Record<string, any> | null => {
-  if (!content) return null
+  if (!content) {
+    return null
+  }
   const value = JSON.parse(content)
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error('报表内容不是 Univer 工作簿快照')
@@ -86,7 +88,9 @@ export const listSheets = (
 /** 快照里各工作表的绘图项（图片、图表）：{ 工作表编号: 绘图项[] } */
 export const getDrawings = (snapshot: Record<string, any>): Record<string, any[]> => {
   const resource = (snapshot.resources ?? []).find((item: any) => item?.name === RESOURCE_DRAWING)
-  if (!resource?.data) return {}
+  if (!resource?.data) {
+    return {}
+  }
   try {
     const drawings = JSON.parse(resource.data) ?? {}
     return Object.fromEntries(
@@ -133,7 +137,9 @@ export const getUsedSize = (
   for (const drawing of drawings) {
     // 终点锚点：所在的格；格内偏移为 0 时刚好到上一格为止
     const to = (drawing?.sheetTransform ?? drawing?.axisAlignSheetTransform)?.to
-    if (!to) continue
+    if (!to) {
+      continue
+    }
     mark(
       Number(to.rowOffset) > 0 ? to.row : to.row - 1,
       Number(to.columnOffset) > 0 ? to.column : to.column - 1

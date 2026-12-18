@@ -4,14 +4,13 @@
   没有数据的日子按「无观测」显示底色，不补 0。范围可配置为年份（YYYY）或月份（YYYY-MM），留空时按数据自动
 -->
 <script lang="ts" setup>
+import type { CalendarHeatmapRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { CalendarComponent } from 'echarts/components'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildCalendarHeatmapData,
-  type CalendarHeatmapRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildCalendarHeatmapData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import { buildColors, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 热力图、视觉映射已全局注册，日历坐标系在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -19,10 +18,10 @@ echarts.use([CalendarComponent])
 
 defineOptions({ name: 'WidgetCalendarHeatmap' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: CalendarHeatmapRow[] = []

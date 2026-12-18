@@ -1,11 +1,12 @@
 <script lang="ts" setup>
+import type { AjFieldMappingItem } from '@/views/report/ajreport/dashboard/components/core/data/field-mapping'
+
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import { CHART_PROPERTY_DICT } from '@/views/report/ajreport/dashboard/designer/utils'
 import { PENDING_DATA_APPLIERS_KEY } from '@/views/report/ajreport/dashboard/designer/composables/use-persist'
 import {
   FIELD_MAPPING_CHART_TYPES,
-  normalizeFieldMapping,
-  type AjFieldMappingItem
+  normalizeFieldMapping
 } from '@/views/report/ajreport/dashboard/components/core/data/field-mapping'
 import { cloneDeep } from '@/utils'
 
@@ -16,7 +17,10 @@ const props = defineProps({
   dictKey: String,
   formData: [Object, String] as PropType<any>
 })
-const emit = defineEmits(['update:formData', 'change'])
+const emit = defineEmits<{
+  'update:formData': [value: Record<string, any>]
+  change: [value: Record<string, any>]
+}>()
 
 const dataSetValue = ref('')
 const dataSet = ref<any[]>([])
@@ -65,7 +69,9 @@ async function selectDataSet() {
     return // 失败时宿主请求封装已提示，参数和字段保持原样（仍属于原数据集，「刷新」不可用，重选数据集即可）
   }
   // 返回前已选中其他组件、或本组件又换了数据集：结果不属于当前面板，丢弃，由当前组件、当前数据集的请求回填
-  if (owner !== props.formData || code !== setCode.value) return
+  if (owner !== props.formData || code !== setCode.value) {
+    return
+  }
   userNameList.value = data.dataSetParams || []
   sampleFields.value = data.sampleFields || []
   // 字段用途：新数据集里仍有的同名字段保留，没有的清理；下拉显示直接读取数、保存用的 chartProperties（见 getProperty）。
@@ -181,19 +187,27 @@ async function echoDataSet(val) {
   echoing.value = true
   try {
     await loadDataSet()
-    if (val !== props.formData) return
+    if (val !== props.formData) {
+      return
+    }
 
     // 初始无配置、数据集已被删除或停用：保持上面清空的状态，重新选数据集后不串用其他组件的；
     // 同一组件换数据集仍按同名字段保留，见 selectDataSet
     const target = code ? dataSet.value.filter((el) => code == el.code)[0] : undefined
-    if (!target) return
+    if (!target) {
+      return
+    }
     dataSetValue.value = target.id
 
     await selectDataSet()
-    if (val !== props.formData) return
+    if (val !== props.formData) {
+      return
+    }
     echoDynamicData(val)
   } finally {
-    if (val === props.formData) echoing.value = false
+    if (val === props.formData) {
+      echoing.value = false
+    }
   }
 }
 
@@ -233,8 +247,12 @@ watch(
  * 没有修改、或已回传时返回 true。面板随组件重建（见设计器 dataPanelOwner），回传的修改只属于当前组件
  */
 function applyPending(): boolean {
-  if (!dirty.value) return true
-  if (echoing.value || !setCode.value || setCode.value !== loadedSetCode.value) return false
+  if (!dirty.value) {
+    return true
+  }
+  if (echoing.value || !setCode.value || setCode.value !== loadedSetCode.value) {
+    return false
+  }
   saveDataBtn()
   return true
 }

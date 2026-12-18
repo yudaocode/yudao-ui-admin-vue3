@@ -6,19 +6,19 @@
 -->
 <script lang="ts" setup>
 import type { AjPrintRespVO } from '@/api/report/ajreport/print'
+import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
+import type { PrintContent } from '../runtime/template-safety'
+import type { PrintSampleData } from '../runtime/print-sample'
+import type { PrintDataSetMode } from '../runtime/print-data-set'
+
 import { getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/print'
 import { getSharePrint, getSharePrintData } from '@/api/report/ajreport/share/access'
-import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import { AJ_SHARE_LINK_INVALID_CODE } from '@/utils/constants'
 import { parseId } from '@/utils'
 import { PrintPreview } from '../components'
-import { validatePrintContent, type PrintContent } from '../runtime/template-safety'
-import { parsePrintSample, summarizePrintSample, type PrintSampleData } from '../runtime/print-sample'
-import {
-  PRINT_DATA_SET_MODES,
-  buildPrintDataSetData,
-  type PrintDataSetMode
-} from '../runtime/print-data-set'
+import { validatePrintContent } from '../runtime/template-safety'
+import { parsePrintSample, summarizePrintSample } from '../runtime/print-sample'
+import { PRINT_DATA_SET_MODES, buildPrintDataSetData } from '../runtime/print-data-set'
 
 /**
  * 打印模板的预览页（隐藏路由 /report/aj/print/viewer?id=）：需要模板查询或设计权限。
@@ -71,7 +71,9 @@ const dataSetMode = ref<PrintDataSetMode>('single')
 const emptyResult = ref(false) // 上一次查询没有数据
 
 const title = computed(() => {
-  if (props.shareToken) return shareName.value || '打印模板'
+  if (props.shareToken) {
+    return shareName.value || '打印模板'
+  }
   return template.value ? `${template.value.name}（${template.value.code}）` : '打印模板预览'
 })
 const rowSummary = computed(() => summarizePrintSample(data.value))
@@ -148,8 +150,12 @@ async function loadTemplate() {
 
 /** 预览：按数据集取数，或按样例 */
 async function handlePreview() {
-  if (!template.value || !content.value || previewLoading.value || pdfLoading.value) return
-  if (!dataSetReady.value) return
+  if (!template.value || !content.value || previewLoading.value || pdfLoading.value) {
+    return
+  }
+  if (!dataSetReady.value) {
+    return
+  }
   // 先清掉旧预览，样例不合法时提示原因
   clearPreview()
   let sample: PrintSampleData | undefined
@@ -188,7 +194,9 @@ async function withShareToken<T,>(request: (token: string) => Promise<T>): Promi
   } catch (error: any) {
     const invalid =
       String(error?.code) === AJ_SHARE_LINK_INVALID_CODE || /失效/.test(error?.message || '')
-    if (!props.refreshToken || !invalid) throw error
+    if (!props.refreshToken || !invalid) {
+      throw error
+    }
     const token = await props.refreshToken()
     return await request(token)
   }
@@ -206,7 +214,9 @@ async function loadShare() {
       loadError.value = '打印模板不存在或还没有保存过内容'
       return
     }
-    if (print.reportName) shareName.value = print.reportName
+    if (print.reportName) {
+      shareName.value = print.reportName
+    }
     let validated: PrintContent
     try {
       validated = validatePrintContent(JSON.parse(print.content))
@@ -245,12 +255,16 @@ function handleError() {
 
 /** 浏览器打印：未完成预览或上一次打印未结束时提示 */
 function handlePrint() {
-  if (!previewRef.value?.print()) message.warning('请先完成预览，或等待上一次打印结束')
+  if (!previewRef.value?.print()) {
+    message.warning('请先完成预览，或等待上一次打印结束')
+  }
 }
 
 /** 下载 PDF：点击时才加载 jspdf、canvg（PDF 专用宿主 iframe） */
 async function handleDownloadPdf() {
-  if (!previewRef.value || !template.value) return
+  if (!previewRef.value || !template.value) {
+    return
+  }
   pdfLoading.value = true
   try {
     const result = await previewRef.value.downloadPdf(template.value.code)

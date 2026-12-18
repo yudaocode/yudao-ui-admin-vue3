@@ -4,10 +4,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetWordCloud' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -56,7 +56,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -84,7 +84,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 词云设置
+/** 词云设置 */
 function setOptionsWordCloud() {
   const optionsSetup = props.value!.setup
   const series = {
@@ -118,7 +118,7 @@ function setOptionsWordCloud() {
   return series
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -135,7 +135,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）

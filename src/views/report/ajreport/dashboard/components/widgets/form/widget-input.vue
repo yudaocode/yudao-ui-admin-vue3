@@ -43,7 +43,9 @@ const toInputText = (val) => (val === undefined || val === null ? '' : String(va
 function change(val) {
   // 联动-源组件逻辑；设计器里没有联动配置（只在查看器/分享页注入），此时只是普通输入
   const linkage = allComponentLinkage.value && allComponentLinkage.value[props.widgetIndex]
-  if (!linkage || !linkage.linkageArr || !linkage.linkageArr.length) return
+  if (!linkage || !linkage.linkageArr || !linkage.linkageArr.length) {
+    return
+  }
   emitLinkage({ value: val, label: val })
 }
 

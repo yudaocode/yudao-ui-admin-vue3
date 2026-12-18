@@ -27,14 +27,16 @@ const getDvComponent = (showtype) => {
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetDecoration' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean,
-  widgetIndex: {
-    type: Number,
-    default: 0
-  } // 当前组件，在工作区变量widgetInWorkbench中的索引
-})
+const props = withDefaults(
+  defineProps<{
+    value?: Record<string, any>
+    ispreview?: boolean
+    widgetIndex?: number // 当前组件，在工作区变量widgetInWorkbench中的索引
+  }>(),
+  {
+    widgetIndex: 0
+  }
+)
 
 const dvComponent = computed(() => getDvComponent(props.value!.setup.showtype))
 const styleObj = computed(() => {

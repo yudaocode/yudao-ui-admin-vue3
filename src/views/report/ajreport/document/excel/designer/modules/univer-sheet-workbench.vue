@@ -6,19 +6,22 @@
  * 图表同样由宿主的 ECharts 画在运行时提供的浮动容器里；每次 create 都销毁旧实例、整个工作簿重新挂载（导入 xlsx 也一样）。
  * 挂载是异步的：用序号丢弃晚到的实例（重复创建、离开页面时）。工作台样式按组件挂上、离开时释放（引用计数见 univerWorkbench.ts）。
  */
+import type { AjExcelChart, UniverCellInfo } from '../../components/univer-runtime'
+import type {
+  UniverWorkbenchBlocked,
+  UniverWorkbenchContractSummary,
+  UniverWorkbenchDataset,
+  UniverWorkbenchHandle,
+  UniverWorkbenchRuntime
+} from '../../components/univer-workbench'
+
 import echarts from '@/plugins/echarts'
 import { refreshChartOptions, toEChartsOption } from '../../components/excel-chart'
-import type { AjExcelChart, UniverCellInfo } from '../../components/univer-runtime'
 import {
   AJ_WORKBENCH_OPTIONS,
   attachUniverWorkbenchStyle,
   loadUniverWorkbench,
-  summarizeContract,
-  type UniverWorkbenchBlocked,
-  type UniverWorkbenchContractSummary,
-  type UniverWorkbenchDataset,
-  type UniverWorkbenchHandle,
-  type UniverWorkbenchRuntime
+  summarizeContract
 } from '../../components/univer-workbench'
 
 defineOptions({ name: 'AjUniverSheetWorkbench' })
@@ -106,11 +109,16 @@ async function create(snapshot: Record<string, any> | null, datasets: UniverWork
     // 样式按组件挂一次：并发创建时多挂的、离开后才挂上的立即释放
     if (!releaseStyle) {
       const release = await attachUniverWorkbenchStyle()
-      if (unmounted || releaseStyle) release()
-      else releaseStyle = release
+      if (unmounted || releaseStyle) {
+        release()
+      } else {
+        releaseStyle = release
+      }
     }
     const loaded = await loadUniverWorkbench()
-    if (signal.aborted || !containerRef.value) return
+    if (signal.aborted || !containerRef.value) {
+      return
+    }
     runtime = loaded.runtime
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -128,7 +136,9 @@ async function create(snapshot: Record<string, any> | null, datasets: UniverWork
       })
     } catch (error) {
       element.remove()
-      if (mountElement === element) mountElement = null
+      if (mountElement === element) {
+        mountElement = null
+      }
       throw error
     }
     if (signal.aborted) {
@@ -139,14 +149,20 @@ async function create(snapshot: Record<string, any> | null, datasets: UniverWork
     handle = created
     emit('ready', { version: loaded.manifest.version })
   } catch (error) {
-    if (!signal.aborted) throw fail(error)
+    if (!signal.aborted) {
+      throw fail(error)
+    }
   } finally {
-    if (!signal.aborted) loading.value = false
+    if (!signal.aborted) {
+      loading.value = false
+    }
   }
 }
 
 function requireHandle() {
-  if (!handle) throw new Error('Excel 工作台尚未就绪')
+  if (!handle) {
+    throw new Error('Excel 工作台尚未就绪')
+  }
   return handle
 }
 
@@ -194,7 +210,7 @@ const isInspectorOpen = () => handle?.isInspectorOpen() ?? false
 
 const setInspectorOpen = (open: boolean) => handle?.setInspectorOpen(open)
 
-// 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放
+/** 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放 */
 onBeforeUnmount(() => {
   unmounted = true
   destroy()

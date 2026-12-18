@@ -37,8 +37,12 @@ export const toName = (value: unknown) =>
 
 /** 数值：只认数字和数字字符串（含 0、"0"）；空串、布尔、数组、对象等为 NaN（statChartData.ts 同口径复用） */
 export const toNumber = (value: unknown) => {
-  if (typeof value === 'number') return value
-  if (typeof value === 'string' && value.trim()) return Number(value)
+  if (typeof value === 'number') {
+    return value
+  }
+  if (typeof value === 'string' && value.trim()) {
+    return Number(value)
+  }
   return NaN
 }
 
@@ -77,7 +81,9 @@ export function buildSankeyData(rows: SankeyRow[] | null | undefined) {
     const source = toName(row?.source)
     const target = toName(row?.target)
     const value = toNumber(row?.value)
-    if (!source || !target || !isValidValue(value)) continue
+    if (!source || !target || !isValidValue(value)) {
+      continue
+    }
     const key = JSON.stringify([source, target])
     const link = merged.get(key)
     if (link) {
@@ -94,8 +100,12 @@ export function buildSankeyData(rows: SankeyRow[] | null | undefined) {
     const visited = new Set<string>()
     while (stack.length) {
       const name = stack.pop()!
-      if (name === to) return true
-      if (visited.has(name)) continue
+      if (name === to) {
+        return true
+      }
+      if (visited.has(name)) {
+        continue
+      }
       visited.add(name)
       stack.push(...(next.get(name) || []))
     }
@@ -153,7 +163,9 @@ export function buildTreemapData(
       .map((name) => name.trim())
       .filter((name) => name)
     const value = toNumber(row?.value)
-    if (!names.length || !isValidValue(value)) continue
+    if (!names.length || !isValidValue(value)) {
+      continue
+    }
     let node = root
     for (const name of names) {
       let child = node.children.get(name)

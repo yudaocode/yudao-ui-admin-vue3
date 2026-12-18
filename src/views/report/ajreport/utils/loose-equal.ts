@@ -5,17 +5,27 @@
  * 改成 === 会改变匹配结果。这里把同样的规则显式写出来
  */
 export function looseEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true
+  if (a === b) {
+    return true
+  }
   const aNil = a === null || a === undefined
   const bNil = b === null || b === undefined
-  if (aNil || bNil) return aNil && bNil
+  if (aNil || bNil) {
+    return aNil && bNil
+  }
   // 同类型（含两个对象）且不全等：不相等，NaN 也在这里
   if (typeof a === typeof b || (isObjectLike(a) && isObjectLike(b))) {
     return false
   }
-  if (isObjectLike(a)) return looseEqual(toPrimitive(a), b)
-  if (isObjectLike(b)) return looseEqual(a, toPrimitive(b))
-  if (typeof a === 'symbol' || typeof b === 'symbol') return false
+  if (isObjectLike(a)) {
+    return looseEqual(toPrimitive(a), b)
+  }
+  if (isObjectLike(b)) {
+    return looseEqual(a, toPrimitive(b))
+  }
+  if (typeof a === 'symbol' || typeof b === 'symbol') {
+    return false
+  }
   if (typeof a === 'bigint' || typeof b === 'bigint') {
     try {
       return toBigInt(a) === toBigInt(b)
@@ -40,12 +50,16 @@ function isObjectLike(value: unknown): value is object {
 function toPrimitive(value: object): unknown {
   const target = value as Record<PropertyKey, unknown>
   const exotic = target[Symbol.toPrimitive]
-  if (typeof exotic === 'function') return exotic.call(value, 'default')
+  if (typeof exotic === 'function') {
+    return exotic.call(value, 'default')
+  }
   for (const method of ['valueOf', 'toString']) {
     const fn = target[method]
     if (typeof fn === 'function') {
       const result: unknown = fn.call(value)
-      if (!isObjectLike(result)) return result
+      if (!isObjectLike(result)) {
+        return result
+      }
     }
   }
   throw new TypeError('Cannot convert object to primitive value')

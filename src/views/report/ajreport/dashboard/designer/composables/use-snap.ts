@@ -1,5 +1,7 @@
-import { ref, type Ref } from 'vue'
+import type { Ref } from 'vue'
 import type { DraggablePayload } from '../modules/draggable-resizable.vue'
+
+import { ref } from 'vue'
 
 /** 参考线：axis 为 x 时是竖线（画布横坐标 pos），为 y 时是横线（画布纵坐标 pos） */
 export interface SnapLine {
@@ -71,7 +73,9 @@ export const useSnap = (ctx: {
     const xTargets = [0, width / 2, width]
     const yTargets = [0, height / 2, height]
     ctx.widgets.value.forEach((widget, i) => {
-      if (i === Number(rect.index)) return
+      if (i === Number(rect.index)) {
+        return
+      }
       const position = widget.value.position
       const left = Number(position.left) || 0
       const top = Number(position.top) || 0
@@ -92,8 +96,12 @@ export const useSnap = (ctx: {
       threshold
     )
     const lines: SnapLine[] = []
-    if (x) lines.push({ axis: 'x', pos: x.target })
-    if (y) lines.push({ axis: 'y', pos: y.target })
+    if (x) {
+      lines.push({ axis: 'x', pos: x.target })
+    }
+    if (y) {
+      lines.push({ axis: 'y', pos: y.target })
+    }
     snapLines.value = lines
     return {
       left: rect.left + (x ? x.offset : 0),

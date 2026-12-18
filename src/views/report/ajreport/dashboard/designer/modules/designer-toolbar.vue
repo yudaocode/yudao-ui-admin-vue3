@@ -8,46 +8,35 @@
 -->
 <script lang="ts" setup>
 import type { UploadInstance, UploadRequestOptions } from 'element-plus'
+import type { HistoryItem } from '../utils'
+
 import { checkPermi } from '@/utils/permission'
 import HistoryPanel from './history-panel.vue'
-import type { HistoryItem } from '../utils'
 import { AJ_DASHBOARD_EXPORT_TYPE } from '@/utils/constants'
 import { AJ_DASHBOARD_FIT_OPTIONS } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'AjDesignerToolbar' })
 
-defineProps({
-  // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
-  currentSizeRangeIndex: {
-    type: Number,
-    required: true
-  },
-  // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
-  defaultSizeIndex: {
-    type: Number,
-    required: true
-  },
-  // 当前缩放百分比，可能是小数或字符串
-  scaleNum: {
-    type: [Number, String],
-    required: true
-  },
-  // el-upload 的 http-request，导入 ZIP
-  importRequest: {
-    type: Function as PropType<(options: UploadRequestOptions) => Promise<unknown>>,
-    required: true
-  },
-  // 吸附对齐是否开启
-  snapEnabled: {
-    type: Boolean,
-    default: false
-  },
-  // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
-  historyItems: {
-    type: Array as PropType<HistoryItem[]>,
-    default: () => []
+withDefaults(
+  defineProps<{
+    // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
+    currentSizeRangeIndex: number
+    // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
+    defaultSizeIndex: number
+    // 当前缩放百分比，可能是小数或字符串
+    scaleNum: number | string
+    // el-upload 的 http-request，导入 ZIP
+    importRequest: (options: UploadRequestOptions) => Promise<unknown>
+    // 吸附对齐是否开启
+    snapEnabled?: boolean
+    // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
+    historyItems?: HistoryItem[]
+  }>(),
+  {
+    snapEnabled: false,
+    historyItems: () => []
   }
-})
+)
 defineEmits([
   'save',
   'preview',

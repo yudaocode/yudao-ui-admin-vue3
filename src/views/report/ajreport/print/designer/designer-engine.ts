@@ -1,13 +1,14 @@
-import { HiprintHost } from '../runtime/hiprint-runtime'
 import type { HiprintRuntimeSource } from '../runtime/manifest'
+import type { PrintContent } from '../runtime/template-safety'
+
+import { HiprintHost } from '../runtime/hiprint-runtime'
 import {
   COLUMN_KEYS,
   OPTION_KEYS,
   PANEL_KEYS,
   escapeHtml,
   validatePrintContent,
-  wrapPrintContent,
-  type PrintContent
+  wrapPrintContent
 } from '../runtime/template-safety'
 
 /**
@@ -109,7 +110,9 @@ const mapStrings = (value: any, fn: (text: string) => string): any => {
 
 /** 表格的测试数据是 JSON 字符串：转义里面的值，保持 JSON 可解析 */
 const mapTableTestData = (value: unknown, fn: (text: string) => string) => {
-  if (typeof value !== 'string') return value
+  if (typeof value !== 'string') {
+    return value
+  }
   try {
     return JSON.stringify(mapStrings(JSON.parse(value), fn))
   } catch {
@@ -120,8 +123,11 @@ const mapTableTestData = (value: unknown, fn: (text: string) => string) => {
 const pick = (source: Record<string, any>, allowed: Set<string>, path: string, dropped: string[]) => {
   const result: Record<string, any> = {}
   for (const [key, value] of Object.entries(source || {})) {
-    if (allowed.has(key)) result[key] = value
-    else dropped.push(`${path}.${key}`)
+    if (allowed.has(key)) {
+      result[key] = value
+    } else {
+      dropped.push(`${path}.${key}`)
+    }
   }
   return result
 }
@@ -145,7 +151,9 @@ export const toEngineTemplate = (content: PrintContent, dropped: string[] = []) 
       }
       const testData = raw.testData
       const options = mapStrings(raw, escapeHtml)
-      if (type === 'table' && testData !== undefined) options.testData = mapTableTestData(testData, escapeHtml)
+      if (type === 'table' && testData !== undefined) {
+        options.testData = mapTableTestData(testData, escapeHtml)
+      }
       return {
         options,
         printElementType: { type, title: escapeHtml(String(element.printElementType.title ?? '')) }
@@ -158,7 +166,9 @@ export const toEngineTemplate = (content: PrintContent, dropped: string[] = []) 
 
 /** 空字段即未绑定：去掉 field 键（后端不接受空字段，如序号列、刚新增未选字段的列） */
 const dropEmptyField = (options: Record<string, any>) => {
-  if (options.field === '' || options.field === null) delete options.field
+  if (options.field === '' || options.field === null) {
+    delete options.field
+  }
   if (Array.isArray(options.columns)) {
     options.columns.forEach((row: any) =>
       Array.isArray(row) && row.forEach((column) => column && dropEmptyField(column))
@@ -177,7 +187,9 @@ export const fromEngineTemplate = (json: { panels: any[] }) => ({
         const type = element.printElementType?.type
         const testData = element.options?.testData
         const options = dropEmptyField(mapStrings(element.options || {}, unescapeHtml))
-        if (type === 'table' && testData !== undefined) options.testData = mapTableTestData(testData, unescapeHtml)
+        if (type === 'table' && testData !== undefined) {
+          options.testData = mapTableTestData(testData, unescapeHtml)
+        }
         return {
           options,
           printElementType: {
@@ -228,12 +240,18 @@ const fitPanelToPaper = (panel: Record<string, any>, before: { width: number; he
   const bottom = Math.round(panel.height * MM_TO_PT)
   const right = Math.round(panel.width * MM_TO_PT)
   for (const key of FOOTER_KEYS) {
-    if (!isNumberValue(panel[key])) continue
+    if (!isNumberValue(panel[key])) {
+      continue
+    }
     const value = Number(panel[key])
-    if (Math.abs(value - oldBottom) <= 1 || value > bottom) panel[key] = bottom
+    if (Math.abs(value - oldBottom) <= 1 || value > bottom) {
+      panel[key] = bottom
+    }
   }
   const footer = isNumberValue(panel.paperFooter) ? Number(panel.paperFooter) : bottom
-  if (isNumberValue(panel.paperHeader) && Number(panel.paperHeader) >= footer) panel.paperHeader = 0
+  if (isNumberValue(panel.paperHeader) && Number(panel.paperHeader) >= footer) {
+    panel.paperHeader = 0
+  }
   const top = Number(panel.paperNumberTop)
   if (!isNumberValue(panel.paperNumberTop) || Math.abs(top - (oldBottom - 22)) <= 1 || top > bottom - 10) {
     panel.paperNumberTop = Math.max(0, bottom - 22)
@@ -244,9 +262,13 @@ const fitPanelToPaper = (panel: Record<string, any>, before: { width: number; he
   }
   for (const element of panel.printElements || []) {
     const options = element?.options
-    if (!options || !isNumberValue(options.top)) continue
+    if (!options || !isNumberValue(options.top)) {
+      continue
+    }
     const height = isNumberValue(options.height) ? Number(options.height) : 0
-    if (Number(options.top) + height <= footer) continue
+    if (Number(options.top) + height <= footer) {
+      continue
+    }
     if (height > footer) {
       options.top = 0
       options.height = footer
@@ -310,7 +332,9 @@ export class PrintDesigner {
   /** 设计态的宿主样式：画布居中、留白 */
   private applyDesignStyle() {
     const doc: Document = this.win.document
-    if (doc.getElementById('aj-hiprint-design-style')) return
+    if (doc.getElementById('aj-hiprint-design-style')) {
+      return
+    }
     const style = doc.createElement('style')
     style.id = 'aj-hiprint-design-style'
     style.textContent =
@@ -325,14 +349,20 @@ export class PrintDesigner {
   private bindDrop() {
     const doc: Document = this.win.document
     doc.addEventListener('dragover', (event) => {
-      if (event.dataTransfer?.types.includes('application/x-aj-print-element')) event.preventDefault()
+      if (event.dataTransfer?.types.includes('application/x-aj-print-element')) {
+        event.preventDefault()
+      }
     })
     doc.addEventListener('drop', (event) => {
       const raw = event.dataTransfer?.getData('application/x-aj-print-element')
-      if (!raw) return
+      if (!raw) {
+        return
+      }
       event.preventDefault()
       const paper = doc.querySelector('.hiprint-printPaper') as HTMLElement | null
-      if (!paper) return
+      if (!paper) {
+        return
+      }
       const rect = paper.getBoundingClientRect()
       const left = Math.max(0, Math.round((event.clientX - rect.left) * PX_TO_PT))
       const top = Math.max(0, Math.round((event.clientY - rect.top) * PX_TO_PT))
@@ -347,7 +377,9 @@ export class PrintDesigner {
 
   private handleChange() {
     // 拖拽、缩放、改属性后刷新选区快照
-    if (this.selected) this.callbacks.onSelect(this.snapshot(this.selected))
+    if (this.selected) {
+      this.callbacks.onSelect(this.snapshot(this.selected))
+    }
     this.callbacks.onChange()
   }
 
@@ -367,8 +399,11 @@ export class PrintDesigner {
     const config = element.getConfigOptions?.() || {}
     const names: string[] = []
     const collect = (option: any) => option && !option.hidden && names.push(option.name)
-    if (Array.isArray(config.tabs)) config.tabs.forEach((tab: any) => (tab.options || []).forEach(collect))
-    else (config.supportOptions || []).forEach(collect)
+    if (Array.isArray(config.tabs)) {
+      config.tabs.forEach((tab: any) => (tab.options || []).forEach(collect))
+    } else {
+      (config.supportOptions || []).forEach(collect)
+    }
     const entity = this.readJson().panels[0].printElements[index] || { options: {} }
     return {
       index,
@@ -395,7 +430,9 @@ export class PrintDesigner {
 
   /** 改普通属性：值为空时恢复默认 */
   setOption(key: string, value: any) {
-    if (!this.selected || !OPTION_KEYS.has(key)) return
+    if (!this.selected || !OPTION_KEYS.has(key)) {
+      return
+    }
     const engineValue =
       value === '' || value === null || value === undefined
         ? undefined
@@ -405,7 +442,9 @@ export class PrintDesigner {
             : escapeHtml(value)
           : value
     // 未打开引擎自带的属性面板时，updateOption 回写面板控件会读到 undefined，这里给空列表
-    if (!this.selected._printElementOptionTabs) this.selected._printElementOptionTabs = []
+    if (!this.selected._printElementOptionTabs) {
+      this.selected._printElementOptionTabs = []
+    }
     this.selected.updateOption(key, engineValue)
   }
 
@@ -418,7 +457,9 @@ export class PrintDesigner {
     const elements = this.panel().printElements
     const next = typeof keepIndex === 'number' ? elements[keepIndex] : null
     this.select(next)
-    if (next?.designTarget?.length) next.designTarget[0].click?.()
+    if (next?.designTarget?.length) {
+      next.designTarget[0].click?.()
+    }
   }
 
   private wrap(template: { panels: any[] }): PrintContent {
@@ -427,7 +468,9 @@ export class PrintDesigner {
 
   /** 位置与尺寸（pt） */
   setGeometry(patch: { left?: number; top?: number; width?: number; height?: number }) {
-    if (!this.selected) return
+    if (!this.selected) {
+      return
+    }
     const index = this.panel().printElements.indexOf(this.selected)
     this.updateJson('位置尺寸', (json) => {
       Object.assign(json.panels[0].printElements[index].options, patch)
@@ -437,7 +480,9 @@ export class PrintDesigner {
 
   /** 表格列（二维数组，多行表头） */
   setColumns(columns: any[][]) {
-    if (!this.selected) return
+    if (!this.selected) {
+      return
+    }
     const index = this.panel().printElements.indexOf(this.selected)
     this.updateJson('表格列', (json) => {
       json.panels[0].printElements[index].options.columns = columns
@@ -448,7 +493,9 @@ export class PrintDesigner {
   /** 新增元素（默认放在左上），新增后选中 */
   addElement(type: DesignElementType, options: Record<string, any> = {}) {
     const preset = DESIGN_ELEMENT_TYPES.find((item) => item.type === type)
-    if (!preset) return
+    if (!preset) {
+      return
+    }
     this.updateJson('新增', (json) => {
       const elements = json.panels[0].printElements
       elements.push({
@@ -461,7 +508,9 @@ export class PrintDesigner {
 
   /** 删除选中的元素 */
   deleteSelected() {
-    if (!this.selected) return
+    if (!this.selected) {
+      return
+    }
     const index = this.panel().printElements.indexOf(this.selected)
     this.updateJson('删除', (json) => {
       json.panels[0].printElements.splice(index, 1)
@@ -479,11 +528,18 @@ export class PrintDesigner {
       const panel = json.panels[0]
       const before = { width: panel.width, height: panel.height }
       for (const [key, value] of Object.entries(patch)) {
-        if (!PANEL_KEYS.has(key)) continue
-        if (value === '' || value === null || value === undefined) delete panel[key]
-        else panel[key] = value
+        if (!PANEL_KEYS.has(key)) {
+          continue
+        }
+        if (value === '' || value === null || value === undefined) {
+          delete panel[key]
+        } else {
+          panel[key] = value
+        }
       }
-      if (panel.width !== before.width || panel.height !== before.height) fitPanelToPaper(panel, before)
+      if (panel.width !== before.width || panel.height !== before.height) {
+        fitPanelToPaper(panel, before)
+      }
     })
   }
 

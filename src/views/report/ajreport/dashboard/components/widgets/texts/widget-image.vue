@@ -5,10 +5,10 @@ import { toTrustedImageUrl } from './image-url'
 
 defineOptions({ name: 'WidgetImage' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   objToOne,
   optionsData,
@@ -52,7 +52,9 @@ const zoomable = computed(
 const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片'))
 let closeViewer: (() => void) | undefined // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
 function handleZoom() {
-  if (!zoomable.value) return
+  if (!zoomable.value) {
+    return
+  }
   closeViewer?.()
   closeViewer = createImageViewer({
     urlList: [imageUrl.value],
@@ -104,7 +106,9 @@ const linkageContextData: Record<string, any> = {}
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键）；没有选数据集时为 undefined，不取数 */
 function getDynamicData() {
   const dynamicData = optionsData.value.dynamicData
-  if (!dynamicData?.setCode) return undefined
+  if (!dynamicData?.setCode) {
+    return undefined
+  }
   const contextData = { ...dynamicData.contextData }
   Object.keys(linkageContextData).forEach((key) => {
     if (key in contextData) {

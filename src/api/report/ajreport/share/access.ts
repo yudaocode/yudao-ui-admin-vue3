@@ -102,7 +102,9 @@ const send = async <T>(option: AxiosRequestConfig) => {
 const receiveFile = async (option: AxiosRequestConfig) => {
   const response = await request({ ...option, responseType: 'blob' })
   const blob = response.data as Blob
-  if (!blob.type.includes('application/json')) return blob
+  if (!blob.type.includes('application/json')) {
+    return blob
+  }
   let body: any
   try {
     body = JSON.parse(await blob.text())

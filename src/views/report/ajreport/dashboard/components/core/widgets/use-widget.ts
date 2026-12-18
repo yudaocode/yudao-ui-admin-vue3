@@ -80,7 +80,9 @@ export const useWidget = (
 
   /** 联动-源组件：向配置的目标组件发送 currentData */
   const emitLinkage = (currentData: LinkageMessage) => {
-    if (!hasLinkageConfig()) return
+    if (!hasLinkageConfig()) {
+      return
+    }
     sendingLinkage = true
     try {
       sendLinkageMessage(getLinkageTargets(), currentData)
@@ -124,7 +126,9 @@ export const useWidget = (
    * 须在 onMounted 里调用，监听随组件卸载停止
    */
   const registerChartLinkage = (chartRef: Ref<{ chart?: ECharts | null } | null | undefined>) => {
-    if (!hasLinkageConfig() && !hasClickAction()) return
+    if (!hasLinkageConfig() && !hasClickAction()) {
+      return
+    }
     watch(
       () => chartRef.value && chartRef.value.chart,
       (chart) =>
@@ -148,7 +152,9 @@ export const useWidget = (
   /** 记下这条联动消息写入的参数：只记取数参数 contextData 里已有的键（各组件都只覆盖已有的键） */
   const markLinkedKeys = (e: LinkageMessage, paramsConfig: LinkageParam[]) => {
     const contextData = optionsData.value.dynamicData?.contextData
-    if (!e || !contextData || !paramsConfig) return
+    if (!e || !contextData || !paramsConfig) {
+      return
+    }
     paramsConfig.forEach((conf) => {
       if (conf.targetKey && conf.targetKey in contextData) {
         linkedKeys.add(conf.targetKey)
@@ -165,7 +171,9 @@ export const useWidget = (
       setOptionsData:
         setOptionsData &&
         ((e, paramsConfig) => {
-          if (sendingLinkage) return
+          if (sendingLinkage) {
+            return
+          }
           markLinkedKeys(e, paramsConfig)
           setOptionsData(e, paramsConfig)
         })
@@ -193,7 +201,9 @@ export const useWidget = (
   }
   const startRefresh = (fn: () => void, refreshTime: number) => {
     stopRefresh()
-    if (!(refreshTime > 0)) return
+    if (!(refreshTime > 0)) {
+      return
+    }
     refreshTimer = setInterval(fn, refreshTime)
   }
   onBeforeUnmount(stopRefresh)
@@ -224,7 +234,9 @@ export const useWidget = (
     refreshTime: number,
     onData: (res: any) => void
   ) => {
-    if (!params) return
+    if (!params) {
+      return
+    }
     const fetchData = () => queryEchartsData(params).then(onData)
     fetchData()
     if (props.ispreview) {

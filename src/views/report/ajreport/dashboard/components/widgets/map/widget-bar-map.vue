@@ -16,10 +16,10 @@ let geoCoordMap = conversionProvince
 
 defineOptions({ name: 'WidgetBarMap' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup,
   styleObj,
@@ -227,7 +227,9 @@ async function editorOptions() {
     console.error(e)
     return
   }
-  if (seq !== mapLoadSeq) return
+  if (seq !== mapLoadSeq) {
+    return
+  }
   setOptionsTitle()
   setOptionsGeo()
   setOptionsData()
@@ -565,7 +567,9 @@ function staticDataFn(val) {
   const heightRate = optionsSetup.heightRate
   // 颜色设置
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const arrColor: any[] = []
   for (const i in val) {
     arrColor.push(customColor[(i as any) % customColor.length].color)
@@ -606,7 +610,9 @@ function renderingFn(val) {
   const heightRate = optionsSetup.heightRate
   // 颜色设置
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const arrColor: any[] = []
   for (const i in val) {
     arrColor.push(customColor[(i as any) % customColor.length].color)

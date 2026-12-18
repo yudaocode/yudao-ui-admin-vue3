@@ -4,15 +4,17 @@
  * 标题、内容一律按纯文本显示；定时刷新时只弹出新出现的通知，与上一轮相同的不再弹出
  !-->
 <script lang="ts" setup>
-import { ElNotification, type NotificationHandle, type NotificationType } from 'element-plus'
+import type { NotificationHandle, NotificationType } from 'element-plus'
+
+import { ElNotification } from 'element-plus'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 
 defineOptions({ name: 'WidgetNotification' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { optionsSetup, optionsData, stopRefresh, loadDynamicData } = useWidget(props)
 
 /** 一条通知 */
@@ -24,8 +26,7 @@ interface NotificationItem {
 
 const NOTIFICATION_TYPES: NotificationType[] = ['success', 'warning', 'info', 'error']
 const NOTIFICATION_POSITIONS = ['top-right', 'top-left', 'bottom-right', 'bottom-left'] as const
-/** 动态数据的最短刷新间隔（毫秒），避免误配成 0 时频繁取数 */
-const MIN_REFRESH_TIME = 1000
+const MIN_REFRESH_TIME = 1000 // 动态数据的最短刷新间隔（毫秒），避免误配成 0 时频繁取数
 
 const items = ref<NotificationItem[]>([]) // 当前数据的通知
 let shownKeys = new Set<string>() // 已弹出、且仍在当前数据里的通知
@@ -60,7 +61,9 @@ function parseStaticData(value: unknown): Record<string, any>[] {
       return []
     }
   }
-  if (Array.isArray(data)) return data
+  if (Array.isArray(data)) {
+    return data
+  }
   return data && typeof data === 'object' ? [data as Record<string, any>] : []
 }
 
@@ -82,7 +85,9 @@ function mapDynamicRows(rows: unknown): Record<string, any>[] {
  */
 function getAppendTo(): HTMLElement | undefined {
   const el = document.fullscreenElement
-  if (!(el instanceof HTMLElement) || el === document.documentElement) return undefined
+  if (!(el instanceof HTMLElement) || el === document.documentElement) {
+    return undefined
+  }
   return el instanceof HTMLMediaElement || el instanceof HTMLIFrameElement ? undefined : el
 }
 
@@ -133,7 +138,9 @@ function notifyNewItems() {
 
 /** 设置通知数据：预览、分享时弹出新出现的通知；设计器只更新配置预览 */
 function setItems(rows: Record<string, any>[]) {
-  if (unmounted) return
+  if (unmounted) {
+    return
+  }
   items.value = rows.map(toItem).filter((item) => item.title || item.message)
   if (props.ispreview) {
     notifyNewItems()

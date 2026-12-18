@@ -3,14 +3,13 @@
   整形规则见 core/charts/statChartData.ts 的 buildParallelData：有非数字值的轴按分类轴，缺值在该轴断开、不补 0
 -->
 <script lang="ts" setup>
+import type { ParallelRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { ParallelChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildParallelData,
-  type ParallelRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildParallelData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import { buildColors, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 平行坐标系已全局注册，平行坐标系列在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -18,10 +17,10 @@ echarts.use([ParallelChart])
 
 defineOptions({ name: 'WidgetParallel' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: ParallelRow[] = []

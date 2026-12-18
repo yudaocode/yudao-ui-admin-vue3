@@ -9,10 +9,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetBarDoubleYaxisChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsStyle,
   styleObj,
@@ -444,7 +444,9 @@ function setOptionsLegendName(name) {
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const arrColor: any[] = []
   for (let i = 0; i < customColor.length; i++) {
     arrColor.push(customColor[i].color)
@@ -508,7 +510,9 @@ function staticDataFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }
@@ -560,7 +564,9 @@ function renderingFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }

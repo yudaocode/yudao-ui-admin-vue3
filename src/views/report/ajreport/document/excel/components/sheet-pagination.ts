@@ -48,7 +48,9 @@ export const resolvePagedSheetId = (
   const visible = ((snapshot?.sheetOrder ?? []) as string[]).filter(
     (id) => sheets[id] && !sheets[id].hidden
   )
-  if (config?.sheetId && visible.includes(config.sheetId)) return config.sheetId
+  if (config?.sheetId && visible.includes(config.sheetId)) {
+    return config.sheetId
+  }
   return visible[0] ?? null
 }
 
@@ -57,7 +59,9 @@ const shiftDrawing = (drawing: any, delta: number) => {
   const copy = { ...drawing }
   for (const key of ['sheetTransform', 'axisAlignSheetTransform']) {
     const transform = drawing?.[key]
-    if (!transform) continue
+    if (!transform) {
+      continue
+    }
     copy[key] = {
       ...transform,
       from: transform.from ? { ...transform.from, row: transform.from.row + delta } : transform.from,
@@ -115,10 +119,14 @@ const readConditionalRules = (
   const index = (snapshot.resources ?? []).findIndex(
     (item: any) => item?.name === RESOURCE_CONDITIONAL_FORMATTING
   )
-  if (index < 0 || !snapshot.resources[index]?.data) return undefined
+  if (index < 0 || !snapshot.resources[index]?.data) {
+    return undefined
+  }
   try {
     const all = JSON.parse(snapshot.resources[index].data)
-    if (!all || typeof all !== 'object') return null
+    if (!all || typeof all !== 'object') {
+      return null
+    }
     const rules = all[sheetId]
     if (rules == null) {
       return {
@@ -139,7 +147,9 @@ const readConditionalRules = (
  */
 export const canPageConditionalFormats = (snapshot: Record<string, any>, sheetId: string) => {
   const conditional = readConditionalRules(snapshot, sheetId)
-  if (conditional === undefined) return true
+  if (conditional === undefined) {
+    return true
+  }
   return !!conditional && conditional.rules.every(isCellLocalRule)
 }
 
@@ -149,7 +159,9 @@ const RESOURCE_FILTER = 'SHEET_FILTER_PLUGIN'
 /** 工作表有生效的筛选：有筛选条件或已筛掉的行；资源解析不了时也按有处理（宁可不分页） */
 const hasActiveFilter = (snapshot: Record<string, any>, sheetId: string) => {
   const resource = (snapshot.resources ?? []).find((item: any) => item?.name === RESOURCE_FILTER)
-  if (!resource?.data) return false
+  if (!resource?.data) {
+    return false
+  }
   try {
     const filter = JSON.parse(resource.data)?.[sheetId]
     return !!filter && (filter.filterColumns?.length > 0 || filter.cachedFilteredOut?.length > 0)
@@ -180,7 +192,9 @@ export const getPagingFallbackReason = (
 
 /** 区间是否包含某一列第 rowFrom ~ rowTo 行中的任一格：整列、全表、整行按各自的维度判断 */
 const rangeHits = (range: any, rowFrom: number, rowTo: number, column: number) => {
-  if (range?.rangeType === RANGE_TYPE_ALL) return true
+  if (range?.rangeType === RANGE_TYPE_ALL) {
+    return true
+  }
   const inRows =
     range?.rangeType === RANGE_TYPE_COLUMN || (rowTo >= range.startRow && rowFrom <= range.endRow)
   const inColumns =
@@ -189,8 +203,7 @@ const rangeHits = (range: any, rowFrom: number, rowTo: number, column: number) =
 }
 
 /** 区间是否包含某一格 */
-const rangeCovers = (range: any, row: number, column: number) =>
-  rangeHits(range, row, row, column)
+const rangeCovers = (range: any, row: number, column: number) => rangeHits(range, row, row, column)
 
 /**
  * 跨页合并的左上格带到续页时会不会被标错：合并里左上格以下的任一行都可能成为某页的首行（随每页行数变化），
@@ -199,11 +212,15 @@ const rangeCovers = (range: any, row: number, column: number) =>
  */
 const hasCarriedAnchorConflict = (snapshot: Record<string, any>, sheetId: string) => {
   const rules = readConditionalRules(snapshot, sheetId)?.rules ?? []
-  if (rules.length === 0) return false
+  if (rules.length === 0) {
+    return false
+  }
   const sheet = snapshot.sheets?.[sheetId]
   return ((sheet?.mergeData ?? []) as any[]).some(({ startRow, endRow, startColumn }) => {
     // 只有左上格有内容才会被带到续页
-    if (!(endRow > startRow) || !sheet.cellData?.[startRow]?.[startColumn]) return false
+    if (!(endRow > startRow) || !sheet.cellData?.[startRow]?.[startColumn]) {
+      return false
+    }
     return rules.some(
       (item) =>
         !item.ranges.some((range: any) => rangeCovers(range, startRow, startColumn)) &&
@@ -214,13 +231,17 @@ const hasCarriedAnchorConflict = (snapshot: Record<string, any>, sheetId: string
 
 /** 区间映射到本页：整列、全表的原样保留；其他的取落在本页的行，本页行号连续的合成一个区间 */
 const mapRange = (range: any, mapping: Map<number, number>): any[] => {
-  if (isWholeColumn(range)) return [range]
+  if (isWholeColumn(range)) {
+    return [range]
+  }
   const { startRow, endRow } = range
   const result: any[] = []
   let run: any = null
   // mapping 按本页行号从小到大
   for (const [source, target] of mapping) {
-    if (source < startRow || source > endRow) continue
+    if (source < startRow || source > endRow) {
+      continue
+    }
     if (run && target === run.endRow + 1) {
       run.endRow = target
     } else {
@@ -247,7 +268,9 @@ export const paginateSnapshot = (
   pageSize?: number
 ): SheetPageResult | null => {
   const sheetId = resolvePagedSheetId(snapshot, config)
-  if (!sheetId || getPagingFallbackReason(snapshot, sheetId)) return null
+  if (!sheetId || getPagingFallbackReason(snapshot, sheetId)) {
+    return null
+  }
   const sheet = snapshot.sheets[sheetId]
   const drawingResource = getDrawings(snapshot)
   const size = pageSize || config.pageSize || AJ_EXCEL_PAGE_SIZES[0]
@@ -300,7 +323,9 @@ export const paginateSnapshot = (
       continue
     }
     const rows = pageRows.filter((row) => row >= startRow && row <= endRow)
-    if (rows.length === 0) continue
+    if (rows.length === 0) {
+      continue
+    }
     const top = mapping.get(rows[0])!
     const bottom = mapping.get(rows[rows.length - 1])!
     if (rows[0] !== startRow) {

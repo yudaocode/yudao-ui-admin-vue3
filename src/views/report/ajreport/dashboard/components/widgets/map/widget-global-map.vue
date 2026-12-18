@@ -6,10 +6,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetGlobalMap' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 const mapReady = ref(false) // 地图注册完成后才创建图表
@@ -122,7 +122,9 @@ async function editorOptions() {
     console.error(e)
     return
   }
-  if (seq !== mapLoadSeq) return
+  if (seq !== mapLoadSeq) {
+    return
+  }
   setOptionsTitle()
   setOptionsTooltip()
   setOptionsMap()

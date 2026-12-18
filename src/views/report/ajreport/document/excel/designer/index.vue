@@ -16,12 +16,16 @@
 <script lang="ts" setup>
 // 不能叫 draggable：unplugin-vue-components 会把它解析成宿主 src/components/Draggable，覆盖这里的导入
 // 用 vue-draggable-plus 的 ESM 组件：vuedraggable 的 UMD 包加载时会调用 Function()，触发 CSP 的 eval 拦截
-import { VueDraggable as AjFieldDraggable, type SortableEvent } from 'vue-draggable-plus'
+import type { SortableEvent } from 'vue-draggable-plus'
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import type { AjExcelChart, UniverCellInfo } from '../components/univer-runtime'
+import type { AjExcelViewConfig } from '../components/view-config'
+
+import { VueDraggable as AjFieldDraggable } from 'vue-draggable-plus'
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
-import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getReportPagePath } from '@/views/report/ajreport/utils'
@@ -34,14 +38,7 @@ import {
 import { UniverSheet } from '../components'
 import XlsxImportForm from './modules/xlsx-import-form.vue'
 import { blankChartData, readSeriesChartData } from '../components/xlsx-native'
-import type { AjExcelChart, UniverCellInfo } from '../components/univer-runtime'
-import {
-  getViewConfig,
-  listSheets,
-  parseSnapshot,
-  setViewConfig,
-  type AjExcelViewConfig
-} from '../components/view-config'
+import { getViewConfig, listSheets, parseSnapshot, setViewConfig } from '../components/view-config'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./modules/view-config-dialog.vue'))
 const ChartPanel = defineAsyncComponent(() => import('./modules/chart-panel.vue'))
@@ -121,7 +118,9 @@ async function applyImport(snapshot: Record<string, any>): Promise<boolean> {
     // 当前没有可用的表格（如上次加载失败）：挂载失败时没有可恢复的内容
     previous = null
   }
-  if (await createSheet(snapshot)) return true
+  if (await createSheet(snapshot)) {
+    return true
+  }
   if (previous && (await createSheet(previous))) {
     message.error('导入的工作簿没能显示出来，已恢复导入前的内容')
   }
@@ -193,7 +192,9 @@ function parseSetParam(setParam?: string) {
 
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) return
+  if (dataSet.value.some((item) => item.code === code)) {
+    return
+  }
   dataSet.value.push({ code, name: code, type: '', sampleFields: [], unavailable: true })
   activeNames.value = [...activeNames.value, code]
 }
@@ -230,12 +231,16 @@ function handleSelection(cell: UniverCellInfo) {
   cellForm.expand = cell.custom.expand === 'h' ? 'h' : 'v'
   cellForm.group = cell.custom.group == '1'
   cellForm.hideIf = cell.custom.hideIf ?? ''
-  if (activeTab.value !== 'chart') activeTab.value = 'first'
+  if (activeTab.value !== 'chart') {
+    activeTab.value = 'first'
+  }
 }
 
 /** 字段拖放到单元格上：写入占位符 */
 function handleDrop(cell: { row: number; column: number }) {
-  if (!draggableFieldLabel) return
+  if (!draggableFieldLabel) {
+    return
+  }
   frameRef.value?.setCellValue(cell.row, cell.column, draggableFieldLabel)
 }
 
@@ -264,7 +269,9 @@ async function loadDataSetOptions() {
 
 /** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号；表格未就绪、导入进行中（解析、挂载）不保存，同按钮 */
 async function save() {
-  if (saving.value || importing.value || !ready.value) return
+  if (saving.value || importing.value || !ready.value) {
+    return
+  }
   if (!reportCode || !reportId || excelVersion == null) {
     message.error('表格没有加载成功，不能保存')
     return
@@ -291,8 +298,9 @@ async function save() {
       for (const item of dataSet.value) {
         if (item.unavailable) {
           // 不可选的数据集：保存的查询参数原样带回
-          if (savedSetParam[item.code] !== undefined)
+          if (savedSetParam[item.code] !== undefined) {
             setParams[item.code] = savedSetParam[item.code]
+          }
         } else if (item.dataSetParams?.length) {
           // 查看设置里填了默认值的参数用默认值，其余同旧报表用数据集的示例值
           setParams[item.code] = Object.fromEntries(
@@ -313,7 +321,9 @@ async function save() {
       }
     } catch (error) {
       // 表格未就绪等本地错误
-      if (error instanceof Error) message.error(error.message)
+      if (error instanceof Error) {
+        message.error(error.message)
+      }
       return
     }
     // 版本号或报表编号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖；需刷新后再改
@@ -334,11 +344,17 @@ function findMergedLayoutCell(snapshot: Record<string, any>): string | undefined
     for (const merge of sheet?.mergeData ?? []) {
       // 只看有内容的行、列，整行整列的合并也不会逐格空转
       for (const r of Object.keys(sheet.cellData ?? {})) {
-        if (Number(r) < merge.startRow || Number(r) > merge.endRow) continue
+        if (Number(r) < merge.startRow || Number(r) > merge.endRow) {
+          continue
+        }
         for (const c of Object.keys(sheet.cellData[r] ?? {})) {
-          if (Number(c) < merge.startColumn || Number(c) > merge.endColumn) continue
+          if (Number(c) < merge.startColumn || Number(c) > merge.endColumn) {
+            continue
+          }
           const cell = sheet.cellData[r][c]
-          if (!cell || !String(cell.v ?? '').includes('#{')) continue
+          if (!cell || !String(cell.v ?? '').includes('#{')) {
+            continue
+          }
           if (cell.custom?.expand === 'h' || cell.custom?.group == '1') {
             return `工作表「${sheet.name}」的 ${rangeText({ row: [Number(r), Number(r)], column: [Number(c), Number(c)] })}`
           }
@@ -397,14 +413,18 @@ function insertChart() {
 /** 点击表格里的图表：右侧显示它的设置 */
 function selectChart(chartId: string) {
   const found = frameRef.value?.listCharts().find((item) => item.id === chartId)
-  if (!found) return
+  if (!found) {
+    return
+  }
   currentChart.value = found.chart
   activeTab.value = 'chart'
 }
 
 /** 图表设置有修改：写回表格里的图表 */
 function updateCurrentChart(chartOptions: Record<string, any>) {
-  if (!currentChart.value) return
+  if (!currentChart.value) {
+    return
+  }
   const chart = { ...currentChart.value, chartOptions }
   if (frameRef.value?.updateChart(chart.chart_id, chart)) {
     currentChart.value = chart
@@ -446,7 +466,9 @@ function useSelectionAsChartRange() {
 
 /** 删除当前选中的图表 */
 function removeCurrentChart() {
-  if (!currentChart.value) return
+  if (!currentChart.value) {
+    return
+  }
   frameRef.value?.removeChart(currentChart.value.chart_id)
   currentChart.value = null
   activeTab.value = 'first'
@@ -476,13 +498,17 @@ function syncChartData() {
     } else {
       continue
     }
-    if (JSON.stringify(chartData) === JSON.stringify(item.chart.chartOptions.chartData)) continue
+    if (JSON.stringify(chartData) === JSON.stringify(item.chart.chartOptions.chartData)) {
+      continue
+    }
     const chart = {
       ...item.chart,
       chartOptions: refreshChartOptions({ ...item.chart.chartOptions, chartData })
     }
     frameRef.value!.updateChart(item.id, chart)
-    if (currentChart.value?.chart_id === item.id) currentChart.value = chart
+    if (currentChart.value?.chart_id === item.id) {
+      currentChart.value = chart
+    }
   }
 }
 
@@ -515,8 +541,12 @@ async function addDataSet(setCode: string) {
   } catch {
     return false
   }
-  if (!data) return false
-  if (dataSet.value.some((item) => item.code === data.code)) return true
+  if (!data) {
+    return false
+  }
+  if (dataSet.value.some((item) => item.code === data.code)) {
+    return true
+  }
   dataSet.value.push({ ...data, sampleFields: data.sampleFields ?? [] })
   activeNames.value = [...activeNames.value, data.code]
   return true
@@ -561,9 +591,13 @@ function handleHideIfChange(hideIf: string) {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) return
+  if (!hasDesignPermission) {
+    return
+  }
   // 工作台由 WorkbenchDesigner 自己加载
-  if (designerMode === 'workbench') return
+  if (designerMode === 'workbench') {
+    return
+  }
   await loadDataSetOptions()
   await design()
 })

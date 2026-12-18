@@ -11,15 +11,14 @@ import { toQrcodeColor, toQrcodeText } from './qrcode'
 
 defineOptions({ name: 'WidgetQrcode' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { optionsSetup, optionsData, optionsStyle, styleObj, stopRefresh, loadDynamicData } =
   useWidget(props)
 
-/** 容错级别：auto 时由宿主 Qrcode 按内容长度自动选择 */
-const ERROR_LEVELS: QRCodeErrorCorrectionLevel[] = ['L', 'M', 'Q', 'H']
+const ERROR_LEVELS: QRCodeErrorCorrectionLevel[] = ['L', 'M', 'Q', 'H'] // 容错级别：auto 时由宿主 Qrcode 按内容长度自动选择
 
 const dynamicValue = ref<unknown>(null) // 动态数据最近一次取到的值；只在数据类型为动态数据时显示
 const failed = ref(false) // 生成失败（内容超出二维码容量、颜色无效等）
@@ -65,7 +64,9 @@ watch([text, qrOptions], () => {
 function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
-  if (data.dataType !== 'dynamicData') return
+  if (data.dataType !== 'dynamicData') {
+    return
+  }
   // 切到动态、还没选数据集时没有值，显示空内容提示
   if (!data.dynamicData?.setCode) {
     dynamicValue.value = null

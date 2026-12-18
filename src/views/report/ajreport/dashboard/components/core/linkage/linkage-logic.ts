@@ -5,8 +5,9 @@
  * @LastEditTime: 2023-03-24 14:01:08
  * @Description: 各联动组件的参数配置 参数paramsKey的值具体封装时再改
  */
-import { useEventBus } from '@/hooks/event/useEventBus'
 import type { ComponentLinkage, LinkageParam, LinkageTarget } from './linkage-state'
+
+import { useEventBus } from '@/hooks/event/useEventBus'
 
 // 联动事件走宿主的事件总线；事件名 bus_源编号_目标编号，只带一个负载
 const bus = useEventBus()
@@ -137,12 +138,18 @@ export const listenLinkageMessage = (
   allComponentLinkage: ComponentLinkage[],
   handlers: LinkageTargetHandlers
 ) => {
-  if (!allComponentLinkage || !allComponentLinkage.length) return
+  if (!allComponentLinkage || !allComponentLinkage.length) {
+    return
+  }
   // 逐个源组件，找指向本组件的联动
   allComponentLinkage.forEach((item) => {
-    if (item.index === -1 || !item.linkageArr.length) return
+    if (item.index === -1 || !item.linkageArr.length) {
+      return
+    }
     const target = item.linkageArr.find((obj) => obj.targetId === setup.widgetId)
-    if (!target) return
+    if (!target) {
+      return
+    }
     // 按钮要拿到联动参数，点击时校验对应的表单是否已填
     if (setup.widgetCode === 'widget-button') {
       handlers.setFormData!(target.paramsConfig)

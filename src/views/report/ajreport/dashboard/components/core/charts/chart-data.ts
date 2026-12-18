@@ -4,11 +4,12 @@
  * 以及堆叠图按「缺值显示为空」取系列数据的 getStackSeriesData。
  * 按 chartType 分派的字符串是已存数据，不能改。
  */
-import { uniq } from 'lodash-es'
 import type {
   AjDashboardGetDataReqVO,
   AjDashboardDataRespVO
 } from '@/api/report/ajreport/dashboard'
+
+import { uniq } from 'lodash-es'
 import { looseEqual } from '@/views/report/ajreport/utils'
 
 /** 字段名 -> 用途（xAxis、yAxis、name、value 等，见 designer/utils/chart-properties.ts） */
@@ -282,7 +283,9 @@ function parallelRowsFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const axisFields = axisNames.map((name) => ({ key: name === 'name' ? nameAxisKey : name, name }))
   const rows: ChartRow[] & { axisFields?: typeof axisFields } = data.map((row) => {
     const obj: ChartRow = {}
-    if (nameField !== undefined) obj['name'] = row[nameField]
+    if (nameField !== undefined) {
+      obj['name'] = row[nameField]
+    }
     axisFields.forEach((axis) => {
       obj[axis.key] = row[axis.name]
     })

@@ -5,19 +5,23 @@ import { useUpload } from '@/components/upload/use-upload'
 
 defineOptions({ name: 'ImageSelect' })
 
-const props = defineProps({
-  value: {
-    type: String,
-    default: ''
-  },
-  // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
-  // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
-  multiple: {
-    type: Boolean,
-    default: false
+const props = withDefaults(
+  defineProps<{
+    value?: string
+    // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
+    // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
+    multiple?: boolean
+  }>(),
+  {
+    value: '',
+    multiple: false
   }
-})
-const emit = defineEmits(['update:value', 'change', 'select-multiple'])
+)
+const emit = defineEmits<{
+  'update:value': [url: any]
+  change: [url: any]
+  'select-multiple': [value: any[]]
+}>()
 
 /** 表格列：图片缩略图（id 列不显示） */
 const columns = [

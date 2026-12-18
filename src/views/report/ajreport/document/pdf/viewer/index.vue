@@ -8,11 +8,17 @@
  * 打印、浏览器处理导出都用屏幕上这一份；服务端处理导出按当前查询条件重新取数，由服务端生成。
  !-->
 <script lang="ts" setup>
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
+import type {
+  AjPdfRenderWarning,
+  AjPdfViewHandle,
+  UniverPdfRuntime
+} from '../components/univer-pdfs'
+
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
-import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { exportDocument, getDocumentDesign, previewDocument } from '@/api/report/ajreport/document'
-import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
 import { exportShareDocument, previewShareDocument } from '@/api/report/ajreport/share/access'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import {
@@ -24,10 +30,7 @@ import {
   loadUniverPdfView,
   parsePdfSnapshot,
   resolveAjPdfFonts,
-  toPdfBlob,
-  type AjPdfRenderWarning,
-  type AjPdfViewHandle,
-  type UniverPdfRuntime
+  toPdfBlob
 } from '../components/univer-pdfs'
 
 defineOptions({ name: 'AjPdfViewer' })
@@ -108,7 +111,8 @@ const currentReportCode = computed(
 )
 const canExport = computed(() => !!props.shareToken || !!currentReportCode.value)
 const hasViewPermission = computed(
-  () => !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
+  () =>
+    !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
 )
 const outputReady = computed(() => !loading.value && !!rendered.value) // 打印：查询中、或屏幕上没有成功的预览时不可用
 
@@ -117,7 +121,9 @@ async function withShareToken<T,>(request: (token: string) => Promise<T>): Promi
   try {
     return await request(props.shareToken)
   } catch (error: any) {
-    if (!props.refreshToken || !/失效/.test(error?.message || '')) throw error
+    if (!props.refreshToken || !/失效/.test(error?.message || '')) {
+      throw error
+    }
     const token = await props.refreshToken()
     return await request(token)
   }
@@ -149,13 +155,17 @@ function renderForm() {
  * null（模板已有的 NULL）原样提交，仍绑定 SQL NULL；其他原样
  */
 function toParamValue(value: any) {
-  if (Array.isArray(value)) return value.join(',')
+  if (Array.isArray(value)) {
+    return value.join(',')
+  }
   return value === undefined ? '' : value
 }
 
 /** 查询：按表单里的参数重新预览；预览、导出进行中时不改查询参数（防重入，见 preview） */
 function searchPreview() {
-  if (loading.value || exporting.value) return
+  if (loading.value || exporting.value) {
+    return
+  }
   const setParam = Object.fromEntries(
     paramGroups.value.map((group) => [
       group.name,
@@ -172,19 +182,27 @@ function searchPreview() {
  */
 function buildUrlSetParam(declared: Record<string, Record<string, any> | null>) {
   const urlValue = (key: string) => {
-    if (key === 'reportCode') return undefined
+    if (key === 'reportCode') {
+      return undefined
+    }
     const value = route.query[key]
-    if (value == null) return undefined
+    if (value == null) {
+      return undefined
+    }
     return Array.isArray(value) ? value.filter((item) => item != null).join(',') : value
   }
   let hit = false
   const setParam = Object.fromEntries(
     Object.entries(declared).map(([setCode, params]) => {
-      if (!params) return [setCode, params]
+      if (!params) {
+        return [setCode, params]
+      }
       const merged = { ...params }
       for (const paramName of Object.keys(params)) {
         const value = urlValue(setCode + '.' + paramName) ?? urlValue(paramName)
-        if (value === undefined) continue
+        if (value === undefined) {
+          continue
+        }
         merged[paramName] = value
         hit = true
       }
@@ -216,7 +234,9 @@ async function showInView(blob: Blob): Promise<string> {
   destroyView()
   try {
     const runtime = await loadUniverPdfView()
-    if (unmounted || !containerRef.value) return ''
+    if (unmounted || !containerRef.value) {
+      return ''
+    }
     // 挂到新的子节点上；挂载失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -254,7 +274,9 @@ function setRendered(
   const previous = rendered.value
   rendered.value = { blob, url: URL.createObjectURL(blob), setParam, fallback }
   previewError.value = ''
-  if (previous) nextTick(() => URL.revokeObjectURL(previous.url))
+  if (previous) {
+    nextTick(() => URL.revokeObjectURL(previous.url))
+  }
 }
 
 /**
@@ -268,8 +290,12 @@ function failPreview(text: string, notify: boolean) {
   removePrintFrame()
   const previous = rendered.value
   rendered.value = null
-  if (previous) nextTick(() => URL.revokeObjectURL(previous.url))
-  if (notify) message.error(text)
+  if (previous) {
+    nextTick(() => URL.revokeObjectURL(previous.url))
+  }
+  if (notify) {
+    message.error(text)
+  }
   previewError.value = text
   return false
 }
@@ -290,9 +316,7 @@ async function render() {
   let data: AjShareDocumentRespVO | null
   try {
     data = props.shareToken
-      ? await withShareToken((token) =>
-          previewShareDocument(token, { setParam: setParamText })
-        )
+      ? await withShareToken((token) => previewShareDocument(token, { setParam: setParamText }))
       : await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText
@@ -304,7 +328,9 @@ async function render() {
       !!props.shareToken && error instanceof Error
     )
   }
-  if (unmounted) return false
+  if (unmounted) {
+    return false
+  }
   if (!data) {
     message.warning('报表还没有保存过内容')
     return failPreview('报表还没有保存过内容', false)
@@ -322,13 +348,19 @@ async function render() {
   const warnings: AjPdfRenderWarning[] = []
   let blob: Blob
   try {
-    if (!data.content) throw new Error('预览没有返回已填快照')
+    if (!data.content) {
+      throw new Error('预览没有返回已填快照')
+    }
     const snapshot = parsePdfSnapshot(data.content)!
-    if (!browserRuntime) browserRuntime = await loadAjPdfBrowserRuntime()
+    if (!browserRuntime) {
+      browserRuntime = await loadAjPdfBrowserRuntime()
+    }
     const runtime = browserRuntime
     fontLabel.value = ''
     const { fonts, label } = await resolveAjPdfFonts(runtime)
-    if (unmounted) return false
+    if (unmounted) {
+      return false
+    }
     fontLabel.value = '中文字体：' + label
     let bytes: Uint8Array
     try {
@@ -342,13 +374,19 @@ async function render() {
     }
     blob = toPdfBlob(bytes, '浏览器生成的结果')
   } catch (error: any) {
-    if (unmounted) return false
+    if (unmounted) {
+      return false
+    }
     return failPreview('浏览器生成失败：' + (error?.message || error), true)
   }
-  if (unmounted) return false
+  if (unmounted) {
+    return false
+  }
   // 3. 只读查看显示这份 PDF；不可用时改由浏览器自带的 PDF 查看显示同一份
   const fallback = await showInView(blob)
-  if (unmounted) return false
+  if (unmounted) {
+    return false
+  }
   setRendered(blob, setParam, fallback)
   if (warnings.length) {
     const texts = [...new Set(warnings.map((warning) => warning.message))]
@@ -365,7 +403,9 @@ async function render() {
  * @return 是否预览成功
  */
 async function preview() {
-  if (loading.value || exporting.value) return false
+  if (loading.value || exporting.value) {
+    return false
+  }
   loading.value = true
   try {
     return await render()
@@ -381,7 +421,9 @@ async function preview() {
  * @return 是否读到了模板
  */
 async function loadTemplate(mergeUrl: boolean) {
-  if (props.shareToken) return false
+  if (props.shareToken) {
+    return false
+  }
   let detail: AjDocumentDesignRespVO | null
   try {
     detail = await getDocumentDesign(currentReportCode.value)
@@ -389,7 +431,9 @@ async function loadTemplate(mergeUrl: boolean) {
     // 接口错误宿主已提示；读不到模板时照常按保存的默认值预览
     return false
   }
-  if (!detail || detail.reportType !== AJ_REPORT_TYPE.PDF) return false
+  if (!detail || detail.reportType !== AJ_REPORT_TYPE.PDF) {
+    return false
+  }
   setParamObject = parseJson(detail.setParam, {})
   const urlSetParam = mergeUrl ? buildUrlSetParam(setParamObject) : null
   if (urlSetParam) {
@@ -409,7 +453,9 @@ async function loadInitial() {
     !props.shareToken &&
     Object.keys(route.query).some((key) => key !== 'reportCode') &&
     (await loadTemplate(true))
-  if (await preview()) return
+  if (await preview()) {
+    return
+  }
   if ((templateLoaded || (await loadTemplate(false))) && paramGroups.value.length) {
     collapsed.value = false
   }
@@ -425,13 +471,17 @@ const exportFileName = () => (currentReportCode.value || props.fileName || 'repo
  */
 async function handleExport(mode: string) {
   // 防重入：导出进行中、预览（查询、换令牌重试）进行中时不导出，不拿正在被换掉的旧字节或旧参数
-  if (exporting.value || loading.value) return
+  if (exporting.value || loading.value) {
+    return
+  }
   exporting.value = true
   try {
     let blob: Blob
     const current = rendered.value
     if (mode === IO_MODE.BROWSER) {
-      if (!current) throw new Error('屏幕上没有预览，没有可下载的文件')
+      if (!current) {
+        throw new Error('屏幕上没有预览，没有可下载的文件')
+      }
       blob = current.blob
     } else {
       const data = { setParam: current ? JSON.stringify(current.setParam) : setParamText }
@@ -440,7 +490,9 @@ async function handleExport(mode: string) {
         : await exportDocument({ reportCode: currentReportCode.value, ...data })
     }
     // 导出期间已离开页面：不再下载
-    if (unmounted) return
+    if (unmounted) {
+      return
+    }
     download.file(blob, exportFileName(), PDF_MIME_TYPE)
   } catch (error: any) {
     // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
@@ -466,7 +518,9 @@ function removePrintFrame() {
 function handlePrint() {
   const current = rendered.value
   // 预览进行中不打印：屏幕上这一版正被换掉
-  if (!current || loading.value) return
+  if (!current || loading.value) {
+    return
+  }
   removePrintFrame()
   const frame = document.createElement('iframe')
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
@@ -475,7 +529,10 @@ function handlePrint() {
       frame.contentWindow!.focus()
       frame.contentWindow!.print()
     } catch {
-      window.open(current.url, '_blank')
+      // 未传 noopener，返回 null 即新窗口被浏览器拦截
+      if (!window.open(current.url, '_blank')) {
+        message.warning('浏览器阻止了新窗口，请允许弹出窗口后重试')
+      }
     }
   }
   frame.src = current.url
@@ -485,16 +542,20 @@ function handlePrint() {
 
 /** 初始化 */
 onMounted(() => {
-  if (!hasViewPermission.value) return
+  if (!hasViewPermission.value) {
+    return
+  }
   loadInitial()
 })
 
-// 离开页面：销毁只读查看、移除打印 iframe，释放这一版 PDF 的对象地址
+/** 离开页面：销毁只读查看、移除打印 iframe，释放这一版 PDF 的对象地址 */
 onBeforeUnmount(() => {
   unmounted = true
   destroyView()
   removePrintFrame()
-  if (rendered.value) URL.revokeObjectURL(rendered.value.url)
+  if (rendered.value) {
+    URL.revokeObjectURL(rendered.value.url)
+  }
 })
 </script>
 

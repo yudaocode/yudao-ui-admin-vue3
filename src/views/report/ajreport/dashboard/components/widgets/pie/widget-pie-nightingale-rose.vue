@@ -54,7 +54,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -82,7 +82,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -102,7 +102,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 图例操作 legend
+/** 图例操作 legend */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -124,11 +124,13 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例颜色修改
+/** 图例颜色修改 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const arrColor: any[] = []
   for (let i = 0; i < customColor.length; i++) {
     arrColor.push(customColor[i].color)
@@ -137,7 +139,7 @@ function setOptionsColor() {
   options.value = Object.assign({}, options.value)
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）

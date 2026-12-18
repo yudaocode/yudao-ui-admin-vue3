@@ -1,8 +1,6 @@
-import {
-  HIPRINT_ENGINE_VERSION,
-  type HiprintRuntimeResource,
-  type HiprintRuntimeSource
-} from './manifest'
+import type { HiprintRuntimeResource, HiprintRuntimeSource } from './manifest'
+
+import { HIPRINT_ENGINE_VERSION } from './manifest'
 
 /**
  * 打印模板（HiPrint 引擎）的宿主 iframe 与运行时加载器。
@@ -108,7 +106,9 @@ export const toLinearBarcodeOptions = (options: any) => {
 
 /** 一维码画布倍数：按像素上限收缩；尺寸无效或收缩到 1 倍以下时返回 0，交给上游原样处理 */
 export const linearRasterScale = (width: number, height: number) => {
-  if (!(width > 0 && height > 0)) return 0
+  if (!(width > 0 && height > 0)) {
+    return 0
+  }
   const scale = Math.min(
     PDF_LINEAR_RASTER_SCALE,
     Math.sqrt(PDF_LINEAR_RASTER_MAX_PIXELS / (width * height))
@@ -126,7 +126,9 @@ const normalizeImageOrigins = (imageOrigins: string[]) => {
     try {
       const url = new URL(item)
       const validHost = /^[A-Za-z0-9.-]+(:\d+)?$/.test(url.host)
-      if ((url.protocol === 'https:' || url.protocol === 'http:') && validHost) result.add(url.origin)
+      if ((url.protocol === 'https:' || url.protocol === 'http:') && validHost) {
+        result.add(url.origin)
+      }
     } catch {
       // 不是完整地址，丢弃
     }
@@ -136,7 +138,9 @@ const normalizeImageOrigins = (imageOrigins: string[]) => {
 
 const buildCsp = (mode: HiprintCspMode, origin: string, imageOrigins: string[]) => {
   const script = [origin]
-  if (mode === 'compat') script.push(`'unsafe-eval'`)
+  if (mode === 'compat') {
+    script.push(`'unsafe-eval'`)
+  }
   return [
     `default-src 'none'`,
     `script-src ${script.join(' ')}`,
@@ -258,7 +262,9 @@ export class HiprintHost {
 
   /** 加载运行时并初始化引擎，返回 iframe 内的 hiprint 对象；失败抛 HiprintRuntimeError，可再次调用重试 */
   load(resources: HiprintRuntimeResource[] = this.runtime.resources): Promise<any> {
-    if (this.destroyed) return Promise.reject(new HiprintRuntimeError('打印预览已关闭'))
+    if (this.destroyed) {
+      return Promise.reject(new HiprintRuntimeError('打印预览已关闭'))
+    }
     if (!this.readyPromise) {
       this.readyPromise = this.doLoad(resources).catch((error) => {
         this.readyPromise = null
@@ -273,7 +279,9 @@ export class HiprintHost {
     for (const resource of resources) {
       if (resource.name === 'vue-plugin-hiprint') {
         // 插件初始化时读取 io 外部依赖的 io 属性：放空桩，插件随后把 window.io 置为 undefined，hasIo() 为假
-        if (!win.hiprint) win.io = {}
+        if (!win.hiprint) {
+          win.io = {}
+        }
       }
       await this.loadResource(win, resource)
       if (resource.name === 'bwip-js' && win.bwipjs && !win['bwip-js']) {
@@ -287,7 +295,9 @@ export class HiprintHost {
   private loadResource(win: any, resource: HiprintRuntimeResource): Promise<void> {
     const key = `${resource.name}|${resource.url}|${resource.integrity}`
     const cached = this.loaded.get(key)
-    if (cached) return cached
+    if (cached) {
+      return cached
+    }
     const doc: Document = win.document
     // 上一次失败留下的同名标签先移除，避免重复插入
     doc
@@ -314,7 +324,9 @@ export class HiprintHost {
       element.dataset.ajHiprint = resource.name
       let settled = false
       const timer = window.setTimeout(() => {
-        if (settled) return
+        if (settled) {
+          return
+        }
         settled = true
         element.remove()
         reject(
@@ -326,7 +338,9 @@ export class HiprintHost {
         )
       }, this.timeoutMs)
       element.onload = () => {
-        if (settled) return
+        if (settled) {
+          return
+        }
         settled = true
         window.clearTimeout(timer)
         this.records.push({
@@ -338,7 +352,9 @@ export class HiprintHost {
         resolve()
       }
       element.onerror = async () => {
-        if (settled) return
+        if (settled) {
+          return
+        }
         settled = true
         window.clearTimeout(timer)
         element.remove()
@@ -385,13 +401,17 @@ export class HiprintHost {
       }
       socket.hasIo = () => false
       for (const name of CLIENT_API_NAMES) {
-        if (typeof socket[name] === 'function') socket[name] = blocked
+        if (typeof socket[name] === 'function') {
+          socket[name] = blocked
+        }
       }
     }
     // hiprint 是只读的模块命名空间对象，不能改；它的客户端函数都经由上面已屏蔽的 hiwebSocket。模板实例上的客户端方法在原型上屏蔽
     const templateProto = hiprint.PrintTemplate.prototype
     for (const name of CLIENT_API_NAMES) {
-      if (typeof templateProto[name] === 'function') templateProto[name] = blocked
+      if (typeof templateProto[name] === 'function') {
+        templateProto[name] = blocked
+      }
     }
     hiprint.init({ providers: [new plugin.defaultElementTypeProvider()] })
     this.patchPaperNumber(hiprint)
@@ -478,7 +498,9 @@ export class HiprintHost {
   private patchSvgRaster(win: any, hiprint: any) {
     const Canvg = win.canvg?.Canvg || win.canvg?.default
     const proto = hiprint.PrintTemplate.prototype
-    if (!Canvg || typeof Canvg.fromString !== 'function') return
+    if (!Canvg || typeof Canvg.fromString !== 'function') {
+      return
+    }
     if (
       typeof proto.svg2canvas !== 'function' ||
       typeof proto.parentWidthHeight !== 'function' ||
@@ -492,7 +514,9 @@ export class HiprintHost {
     const rasterize = (svg: SVGElement, markup: string, width: number, height: number) => {
       const scale = linearRasterScale(width, height)
       // 尺寸无效，或按像素上限收缩到 1 倍以下：留给上游处理
-      if (!scale) return null
+      if (!scale) {
+        return null
+      }
       const canvas: HTMLCanvasElement = svg.ownerDocument.createElement('canvas')
       canvas.width = Math.round(width * scale)
       canvas.height = Math.round(height * scale)
@@ -510,9 +534,13 @@ export class HiprintHost {
     /** SVG 声明的显示尺寸（行内样式优先，其次 CSS 兼容的 presentation attribute），保留百分比、calc 语义 */
     const declaredSize = (svg: SVGElement, prop: 'width' | 'height') => {
       const inline = svg.style.getPropertyValue(prop)
-      if (inline) return inline
+      if (inline) {
+        return inline
+      }
       const attr = svg.getAttribute(prop)?.trim()
-      if (!attr) return ''
+      if (!attr) {
+        return ''
+      }
       const value = /^\d*\.?\d+$/.test(attr) ? `${attr}px` : attr
       return win.CSS?.supports?.(prop, value) ? value : ''
     }
@@ -521,7 +549,9 @@ export class HiprintHost {
       target.find(`svg[${LINEAR_BARCODE_ATTR}]`).each((_index: number, svg: SVGElement) => {
         const size = this.parentWidthHeight(svg.parentNode)
         const canvas = rasterize(svg, serialize(svg), size.width, size.height)
-        if (canvas) replace(svg, canvas)
+        if (canvas) {
+          replace(svg, canvas)
+        }
       })
       // 表格单元格里的条码列（JsBarcode）与二维码列（QRCode）SVG
       const tableSvgs: SVGElement[] = target
@@ -548,14 +578,18 @@ export class HiprintHost {
           })
           measured.forEach(({ svg, width, height, display, margin, verticalAlign }) => {
             const scale = linearRasterScale(width, height)
-            if (!scale) return
+            if (!scale) {
+              return
+            }
             // SVG 的 width、height 是 calc() 或百分比，canvg 解析不了：副本改成画布像素
             const copy = svg.cloneNode(true) as SVGElement
             copy.removeAttribute('style')
             copy.setAttribute('width', String(Math.round(width * scale)))
             copy.setAttribute('height', String(Math.round(height * scale)))
             const canvas = rasterize(svg, serialize(copy), width, height)
-            if (!canvas) return
+            if (!canvas) {
+              return
+            }
             // 显示尺寸沿用 SVG 的声明值，避免固定像素改变表格自动布局；缺失时才用已测像素
             canvas.style.width = declaredSize(svg, 'width') || canvas.style.width
             canvas.style.height = declaredSize(svg, 'height') || canvas.style.height
@@ -566,7 +600,9 @@ export class HiprintHost {
           })
         } finally {
           // 用原生 remove 移出，不经 jQuery 清理数据；上游随后把它放进临时容器
-          if (container) root.remove()
+          if (container) {
+            root.remove()
+          }
         }
       }
       return svg2canvas.call(this, target)
@@ -664,9 +700,15 @@ export class HiprintHost {
       img.attr('src', src)
       const node: HTMLElement = img[0]
       node.style.cssText = 'width:100%;height:100%;'
-      if (src.length) node.style.setProperty('content', `url("${escapeCssString(src)}")`, 'important')
-      if (this.options.fit) img.css('object-fit', this.options.fit)
-      if (this.options.borderRadius) img.css('border-radius', this.options.borderRadius)
+      if (src.length) {
+        node.style.setProperty('content', `url("${escapeCssString(src)}")`, 'important')
+      }
+      if (this.options.fit) {
+        img.css('object-fit', this.options.fit)
+      }
+      if (this.options.borderRadius) {
+        img.css('border-radius', this.options.borderRadius)
+      }
     }
   }
 
@@ -684,7 +726,9 @@ export class HiprintHost {
         // srcdoc 文档的基准地址是主文档地址
         const url = new URL(src, window.location.href)
         const img: HTMLImageElement = new win.Image()
-        if (url.origin !== window.location.origin) img.crossOrigin = 'anonymous'
+        if (url.origin !== window.location.origin) {
+          img.crossOrigin = 'anonymous'
+        }
         await new Promise<void>((resolve, reject) => {
           const timer = window.setTimeout(() => reject(new Error('timeout')), timeoutMs)
           img.onload = () => {
@@ -731,17 +775,24 @@ export class HiprintHost {
       for (const item of Object.values(record)) {
         if (Array.isArray(item)) {
           const first = item[0]
-          if (!isRecord(first)) continue
+          if (!isRecord(first)) {
+            continue
+          }
           for (const [key, firstValue] of Object.entries(first)) {
-            if (!(key in item)) item[key] = firstValue
+            if (!(key in item)) {
+              item[key] = firstValue
+            }
           }
         } else if (isRecord(item)) {
           expose(item)
         }
       }
     }
-    if (Array.isArray(data)) data.forEach((item) => isRecord(item) && expose(item))
-    else if (isRecord(data)) expose(data)
+    if (Array.isArray(data)) {
+      data.forEach((item) => isRecord(item) && expose(item))
+    } else if (isRecord(data)) {
+      expose(data)
+    }
     return data
   }
 

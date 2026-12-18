@@ -3,10 +3,10 @@ import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data
 
 defineOptions({ name: 'WidgetIframe' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const route = useRoute()
 
 const currentIframeIndex = ref(0)
@@ -42,7 +42,9 @@ const currentIframeUrl = computed(() => {
 /** 按配置的动画效果取 transition 名称 */
 const transitionName = computed(() => {
   const effect = transStyle.value.transitionEffect
-  if (!effect || effect === 'none') return ''
+  if (!effect || effect === 'none') {
+    return ''
+  }
   return effect
 })
 
@@ -53,7 +55,9 @@ function toGetUrl(url) {
   }
   const reg = /{[a-zA-Z0-9]*\}/g
   const list = url.match(reg)
-  if (!list) return url
+  if (!list) {
+    return url
+  }
   let result = url
   const query = route.query
   for (let i = 0; i < list.length; i++) {
@@ -71,7 +75,9 @@ function updateUrl() {
 
 /** 切换到指定的iframe */
 function switchToIframe(index) {
-  if (index === currentIframeIndex.value || index >= iframeUrls.value.length) return
+  if (index === currentIframeIndex.value || index >= iframeUrls.value.length) {
+    return
+  }
   currentIframeIndex.value = index
 }
 

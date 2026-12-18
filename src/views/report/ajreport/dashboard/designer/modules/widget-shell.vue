@@ -1,8 +1,10 @@
 <script lang="ts" setup>
-import DraggableResizable, {
-  type DraggablePayload,
-  type DraggableSnap
+import type {
+  DraggablePayload,
+  DraggableSnap
 } from '@/views/report/ajreport/dashboard/designer/modules/draggable-resizable.vue'
+
+import DraggableResizable from '@/views/report/ajreport/dashboard/designer/modules/draggable-resizable.vue'
 import widgetComponents from '../../components/widgets/registry'
 import {
   getEntranceBinding,
@@ -52,12 +54,18 @@ let entranceTimer: ReturnType<typeof setTimeout> | null = null
 watch(
   () => JSON.stringify(entranceConfig.value),
   async (next, prev) => {
-    if (next === prev) return
-    if (entranceTimer) clearTimeout(entranceTimer)
+    if (next === prev) {
+      return
+    }
+    if (entranceTimer) {
+      clearTimeout(entranceTimer)
+    }
     entranceTimer = null
     entrancePlaying.value = false
     const config = entranceConfig.value
-    if (!config) return
+    if (!config) {
+      return
+    }
     await nextTick()
     // 先去掉 class 并读一次布局，再加回：同类型改时长等也能重新播放
     void draggable.value?.$el?.offsetWidth
@@ -90,7 +98,9 @@ function focusKeyboard() {
 
 /** 卸载 */
 onBeforeUnmount(() => {
-  if (entranceTimer) clearTimeout(entranceTimer)
+  if (entranceTimer) {
+    clearTimeout(entranceTimer)
+  }
 })
 
 /** 设计器经模板引用读取：value（位置、widgetId）、setActive、focusKeyboard；$el 仍是根节点（DraggableResizable 的根 div） */

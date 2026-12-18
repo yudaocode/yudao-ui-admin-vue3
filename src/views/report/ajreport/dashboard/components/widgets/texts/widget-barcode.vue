@@ -12,10 +12,10 @@ import { fitBarHeight, isCode128Text } from './barcode'
 
 defineOptions({ name: 'WidgetBarcode' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { optionsSetup, optionsData, optionsStyle, styleObj, stopRefresh, loadDynamicData } =
   useWidget(props)
 
@@ -54,7 +54,9 @@ const barcodeOptions = computed(() => {
 /** 画条码：每次先清空，内容为空、不支持或 JsBarcode 判定无效时不留上一次的条码 */
 function renderBarcode() {
   const svg = svgRef.value
-  if (!svg) return
+  if (!svg) {
+    return
+  }
   svg.replaceChildren()
   if (!text.value) {
     tip.value = '暂无条码内容'
@@ -91,7 +93,9 @@ watch([text, barcodeOptions, () => optionsStyle.value.width, () => optionsStyle.
 function setOptionsData() {
   stopRefresh()
   const data = optionsData.value
-  if (data.dataType !== 'dynamicData') return
+  if (data.dataType !== 'dynamicData') {
+    return
+  }
   // 切到动态、还没选数据集时没有值，显示空内容提示
   if (!data.dynamicData?.setCode) {
     dynamicValue.value = null

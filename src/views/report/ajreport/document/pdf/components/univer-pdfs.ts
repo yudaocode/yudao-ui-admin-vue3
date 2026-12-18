@@ -11,12 +11,13 @@
  * 4. 字段树：宿主按 { code, name, fields: [字段名] } 传给 mountPdf 的 datasets、handle.setDatasets（入口写到 metadata.datasets，不进撤销栈），
  *    组件把「数据集编码.字段」（单值）或数据集编码（明细表）写到元素的 bindingField，同后端 AjPdfSnapshotFiller；保存前去掉（不写进模板），见 stripHostMetadata。
  */
+import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
+
 import {
   attachUniverEntryStyle,
   checkUniverEntry,
   getUniverIoCapabilities,
-  loadUniverEntry,
-  type UniverIoCapabilities
+  loadUniverEntry
 } from '../../excel/components/univer-runtime'
 
 export const PDF_MIME_TYPE = 'application/pdf' // PDF 的文件类型
@@ -245,7 +246,9 @@ const IMAGE_DATA_URI_RE = /^data:image\/(png|jpe?g);base64,/i
 /** 元素与页面没有交集：导出时不会出现在纸面上 */
 const isOutsidePage = (element: any, size: any) => {
   const t = element?.transform
-  if (!t || !size) return false
+  if (!t || !size) {
+    return false
+  }
   return (
     t.left >= size.width || t.top >= size.height || t.left + t.width <= 0 || t.top + t.height <= 0
   )
@@ -265,9 +268,11 @@ export const createAjPdfValidator =
     const ref = snapshot.sourceDocumentRef
     let basePdfPageCount = 0
     if (ref) {
-      if (!ref.dataUri) add('BASE_PDF_MISSING', '底图没有内容（sourceDocumentRef.dataUri 为空）')
-      else if (!ref.dataUri.startsWith(PDF_DATA_URI_PREFIX))
+      if (!ref.dataUri) {
+        add('BASE_PDF_MISSING', '底图没有内容（sourceDocumentRef.dataUri 为空）')
+      } else if (!ref.dataUri.startsWith(PDF_DATA_URI_PREFIX)) {
         add('BASE_PDF_EXTERNAL', '底图必须内嵌为 data:application/pdf;base64，不支持外部地址')
+      }
       basePdfPageCount = Number(ref.pageCount) || 0
     }
     doc.pageOrder.forEach((pageId: string, index: number) => {
@@ -286,9 +291,12 @@ export const createAjPdfValidator =
           )
         }
       }
-      if (page.rotation)
+      if (page.rotation) {
         add('PAGE_ROTATION', `${label}设置了旋转 ${page.rotation}°，不在 AJ PDF 合同里`, { pageId })
-      if (page.cropBox) add('PAGE_CROP_BOX', `${label}设置了裁剪框，不在 AJ PDF 合同里`, { pageId })
+      }
+      if (page.cropBox) {
+        add('PAGE_CROP_BOX', `${label}设置了裁剪框，不在 AJ PDF 合同里`, { pageId })
+      }
       const elements: Record<string, any> = snapshot.editState?.elementsByPage?.[pageId] || {}
       const size = page.pageSize || doc.pageSize
       for (const [elementId, element] of Object.entries(elements)) {
@@ -312,9 +320,11 @@ export const createAjPdfValidator =
           let src = element.src || ''
           if (element.resourceId) {
             const binding = snapshot.resourceBindings?.[element.resourceId]
-            if (!binding)
+            if (!binding) {
               add('IMAGE_RESOURCE', `${name}：引用的资源 ${element.resourceId} 不存在`, where)
-            else src = binding.dataUri || ''
+            } else {
+              src = binding.dataUri || ''
+            }
           }
           if (src && !IMAGE_DATA_URI_RE.test(src)) {
             add(
@@ -350,9 +360,15 @@ export const createAjPdfValidator =
     })
     for (const [key, label] of Object.entries(UNSUPPORTED_METADATA)) {
       const value = snapshot.metadata?.[key]
-      if (value === undefined || value === null || value === false || value === '') continue
-      if (typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length) continue
-      if (Array.isArray(value) && !value.length) continue
+      if (value === undefined || value === null || value === false || value === '') {
+        continue
+      }
+      if (typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length) {
+        continue
+      }
+      if (Array.isArray(value) && !value.length) {
+        continue
+      }
       add('METADATA', `模板设置了${label}（metadata.${key}），不在 AJ PDF 合同里`)
     }
     if (Object.keys(snapshot.editState?.nativeTextSpansByPage || {}).length) {
@@ -401,7 +417,9 @@ export const createAjPdfCommandGuard =
       case 'pdfs.command.add-element': {
         const type = params.elementType || params.element?.type || 'text'
         const shapeType = params.element?.shapeType
-        if (isAllowedElement(scope, type, shapeType)) return ''
+        if (isAllowedElement(scope, type, shapeType)) {
+          return ''
+        }
         return `${describeElement(type)}${type === 'shape' && shapeType ? '（' + shapeType + '）' : ''}不在 AJ PDF 合同里，服务端导出不处理`
       }
       case 'pdfs.command.update-elements': {
@@ -418,7 +436,9 @@ export const createAjPdfCommandGuard =
           ? '手写笔迹、表单填写模式不在 AJ PDF 合同里'
           : ''
       case 'pdfs.command.find-and-replace-text': {
-        if (params.includeNativeText === false) return ''
+        if (params.includeNativeText === false) {
+          return ''
+        }
         const spans = context.getSnapshot()?.editState?.nativeTextSpansByPage
         return spans && Object.keys(spans).length
           ? '替换底图原生文字不在 AJ PDF 合同里；请取消「包含底图文字」后再替换'
@@ -539,9 +559,13 @@ export const loadAjPdfFontBytes = (): Promise<Uint8Array> => {
       } catch (error) {
         throw new Error(`中文字体下载失败（${url}）：${(error as Error).message}`)
       }
-      if (!response.ok) throw new Error(`中文字体下载失败（${url}）：HTTP ${response.status}`)
+      if (!response.ok) {
+        throw new Error(`中文字体下载失败（${url}）：HTTP ${response.status}`)
+      }
       const bytes = new Uint8Array(await response.arrayBuffer())
-      if (!bytes.length) throw new Error(`中文字体是空文件（${url}）`)
+      if (!bytes.length) {
+        throw new Error(`中文字体是空文件（${url}）`)
+      }
       return bytes
     })()
     fontLoading.catch(() => {
@@ -655,7 +679,9 @@ export const getPdfIoCapabilities = (
 
 /** 解析 PDF 快照（JSON 字符串）；空内容返回 null，不是 PDF 快照时抛错 */
 export const parsePdfSnapshot = (content?: string | null): AjPdfSnapshot | null => {
-  if (!content) return null
+  if (!content) {
+    return null
+  }
   const snapshot = JSON.parse(content)
   if (
     !snapshot ||
@@ -743,7 +769,9 @@ const HOST_METADATA_KEYS = ['datasets', 'sampleData'] as const
 export const pickBaselineMetadata = (snapshot: AjPdfSnapshot | null): Record<string, unknown> => {
   const baseline: Record<string, unknown> = {}
   for (const key of HOST_METADATA_KEYS) {
-    if (snapshot?.metadata && key in snapshot.metadata) baseline[key] = snapshot.metadata[key]
+    if (snapshot?.metadata && key in snapshot.metadata) {
+      baseline[key] = snapshot.metadata[key]
+    }
   }
   return baseline
 }
@@ -755,11 +783,16 @@ export const stripHostMetadata = (
   snapshot: AjPdfSnapshot,
   baseline: Record<string, unknown>
 ): AjPdfSnapshot => {
-  if (!snapshot.metadata) return snapshot
+  if (!snapshot.metadata) {
+    return snapshot
+  }
   const metadata: Record<string, unknown> = { ...snapshot.metadata }
   for (const key of HOST_METADATA_KEYS) {
-    if (key in baseline) metadata[key] = baseline[key]
-    else delete metadata[key]
+    if (key in baseline) {
+      metadata[key] = baseline[key]
+    } else {
+      delete metadata[key]
+    }
   }
   const { metadata: _ignored, ...rest } = snapshot
   return Object.keys(metadata).length ? { ...rest, metadata } : rest
@@ -768,6 +801,8 @@ export const stripHostMetadata = (
 /** PDF 字节转 Blob：开头不是 %PDF- 时报错（如接口报错的 JSON），不当作 PDF 显示或下载 */
 export const toPdfBlob = (bytes: Uint8Array, what: string): Blob => {
   const header = String.fromCharCode(...bytes.subarray(0, 5))
-  if (header !== '%PDF-') throw new Error(`${what}不是 PDF 文件`)
+  if (header !== '%PDF-') {
+    throw new Error(`${what}不是 PDF 文件`)
+  }
   return new Blob([bytes as BlobPart], { type: PDF_MIME_TYPE })
 }

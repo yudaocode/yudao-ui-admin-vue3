@@ -75,8 +75,12 @@ const shortcuts = [
  * 配置了可选范围时只保留起止都可选的快捷项：Element Plus 点快捷项不经过 disabled-date
  */
 const shortcutOptions = computed(() => {
-  if (optionsSetup.value.shortcuts === false) return []
-  if (!hasRange.value) return shortcuts
+  if (optionsSetup.value.shortcuts === false) {
+    return []
+  }
+  if (!hasRange.value) {
+    return shortcuts
+  }
   return shortcuts.filter((item) => item.value().every((date) => !isOutOfRange(dayjs(date))))
 })
 
@@ -93,7 +97,9 @@ const toRangeUnit = (value: unknown): RangeUnit =>
 
 /** 可选范围的数量：为空、不是数字或小于 0 时不限制 */
 function toRangeCount(value: unknown): number | undefined {
-  if (value === '' || value === null || value === undefined) return undefined
+  if (value === '' || value === null || value === undefined) {
+    return undefined
+  }
   const count = Number(value)
   return Number.isFinite(count) && count >= 0 ? Math.floor(count) : undefined
 }
@@ -169,7 +175,9 @@ watch(
 
 /** 选择器输出的文本转成日期：YYYYMMDD、YYYYMM 先补上分隔符，其余格式 dayjs 可直接解析；无法解析时为 undefined */
 function parseOutput(text: unknown): Dayjs | undefined {
-  if (typeof text !== 'string' || !text) return undefined
+  if (typeof text !== 'string' || !text) {
+    return undefined
+  }
   const normalized = /^\d{8}$/.test(text)
     ? `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6)}`
     : /^\d{6}$/.test(text)
@@ -181,7 +189,9 @@ function parseOutput(text: unknown): Dayjs | undefined {
 
 /** 起止时间是否可以发送：两端都能解析、开始不晚于结束、都在可选范围内（月份手输等不经过 disabled-date 的入口） */
 function isValidRange(value: unknown) {
-  if (!Array.isArray(value) || value.length !== 2) return false
+  if (!Array.isArray(value) || value.length !== 2) {
+    return false
+  }
   const start = parseOutput(value[0])
   const end = parseOutput(value[1])
   return !!start && !!end && !start.isAfter(end) && !isOutOfRange(start) && !isOutOfRange(end)

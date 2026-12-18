@@ -16,15 +16,21 @@ interface ValueColorRule {
  * @param text 配置的按值配色
  */
 export function parseValueColors(text: unknown): ValueColorRule[] {
-  if (typeof text !== 'string' || !text.trim()) return []
+  if (typeof text !== 'string' || !text.trim()) {
+    return []
+  }
   const rules: ValueColorRule[] = []
   for (const part of text.split('|')) {
     const index = part.indexOf(':')
-    if (index <= 0) continue
+    if (index <= 0) {
+      continue
+    }
     const thresholdText = part.slice(0, index).trim()
     const color = part.slice(index + 1).trim()
     const threshold = Number(thresholdText)
-    if (!thresholdText || !Number.isFinite(threshold) || !color) continue
+    if (!thresholdText || !Number.isFinite(threshold) || !color) {
+      continue
+    }
     rules.push({ threshold, color })
   }
   return rules.sort((a, b) => b.threshold - a.threshold)
@@ -35,8 +41,12 @@ export const hasValueColors = (text: unknown) => parseValueColors(text).length >
 
 /** 柱子的值转数字：只认数字和非空白的数字字符串；空白、布尔、null 等不是数值，不按阈值配色 */
 const toBarNumber = (value: unknown) => {
-  if (typeof value === 'number') return value
-  if (typeof value === 'string' && value.trim()) return Number(value)
+  if (typeof value === 'number') {
+    return value
+  }
+  if (typeof value === 'string' && value.trim()) {
+    return Number(value)
+  }
   return NaN
 }
 
@@ -48,11 +58,15 @@ const toBarNumber = (value: unknown) => {
  */
 export function withValueColor(color: any, text: unknown) {
   const rules = parseValueColors(text)
-  if (!rules.length) return color
+  if (!rules.length) {
+    return color
+  }
   return (params) => {
     const value = toBarNumber(params.value)
     const rule = Number.isFinite(value) ? rules.find((item) => value >= item.threshold) : undefined
-    if (rule) return rule.color
+    if (rule) {
+      return rule.color
+    }
     return typeof color === 'function' ? color(params) : color
   }
 }

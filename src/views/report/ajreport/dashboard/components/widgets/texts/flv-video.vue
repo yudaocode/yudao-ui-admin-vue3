@@ -1,20 +1,18 @@
 <script lang="ts" setup>
 defineOptions({ name: 'FlvVideo' })
 
-const props = defineProps({
-  maxPlayers: {
-    type: Number,
-    default: 9 // 3x3最大数量
-  },
-  indexs: {
-    type: Array as PropType<any[]>,
-    default: () => []
-  },
-  styleObj: {
-    type: Object,
-    default: () => ({})
+const props = withDefaults(
+  defineProps<{
+    maxPlayers?: number // 3x3最大数量
+    indexs?: any[]
+    styleObj?: Record<string, any>
+  }>(),
+  {
+    maxPlayers: 9,
+    indexs: () => [],
+    styleObj: () => ({})
   }
-})
+)
 const message = useMessage()
 
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -138,7 +136,9 @@ function syncPlayers(newIds, oldIds) {
     // 更新布局
     updateLayout()
 
-    if (timer) clearTimeout(timer)
+    if (timer) {
+      clearTimeout(timer)
+    }
   }, 0)
 }
 
@@ -181,7 +181,9 @@ async function createPlayer(src, videoId) {
     return
   }
   await nextTick()
-  if (isUnmounted) return
+  if (isUnmounted) {
+    return
+  }
 
   const videoElement = videoElements.get(String(videoId)) || null
   if (!videoElement) {
@@ -293,7 +295,9 @@ onMounted(async () => {
   try {
     // 动态导入 mpegts.js（flv.js 的维护版，接口兼容），避免首屏加载
     const mod: any = await import('mpegts.js')
-    if (isUnmounted) return
+    if (isUnmounted) {
+      return
+    }
     mpegts = markRaw(mod.default || mod)
     if (!mpegts.isSupported()) {
       console.error('FLV is not supported in this browser')

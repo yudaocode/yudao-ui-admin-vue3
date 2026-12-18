@@ -150,9 +150,15 @@ function setOptionsData(e?, paramsConfig?) {
  * 优先级同原样式规则的层叠结果：今天 > 非当月 > 选中 > 当月
  */
 function dayCellClass(day: ReturnType<typeof createDayObject>) {
-  if (day.isToday) return 'bg-[#e6f7ff] text-black'
-  if (!day.isCurrentMonth) return 'bg-[rgb(0_59_81/50%)] text-white'
-  if (day.date === selectDayStr.value) return 'bg-[rgb(11_180_241)] text-white'
+  if (day.isToday) {
+    return 'bg-[#e6f7ff] text-black'
+  }
+  if (!day.isCurrentMonth) {
+    return 'bg-[rgb(0_59_81/50%)] text-white'
+  }
+  if (day.date === selectDayStr.value) {
+    return 'bg-[rgb(11_180_241)] text-white'
+  }
   return 'bg-[rgb(0_59_81)] text-white'
 }
 

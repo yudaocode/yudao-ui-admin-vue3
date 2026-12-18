@@ -3,14 +3,13 @@
   （目标为空的行是孤立节点；重复边合并；自环只登记节点）。节点大小按连线数在最小、最大尺寸间缩放
 -->
 <script lang="ts" setup>
+import type { GraphRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { GraphChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildGraphData,
-  type GraphRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildGraphData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import { buildColors, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 宿主的 ECharts 按需注册里没有关系图，在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -18,10 +17,10 @@ echarts.use([GraphChart])
 
 defineOptions({ name: 'WidgetGraph' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: GraphRow[] = []

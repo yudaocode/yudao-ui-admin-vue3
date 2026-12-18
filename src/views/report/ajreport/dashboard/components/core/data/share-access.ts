@@ -4,10 +4,11 @@
  * 返回值、失败时抛出的错误与宿主接口相同；管理端组件取数例外：以请求选项 silent 调用，交给调用方提示的错误
  * （SilentRequestError）由这里合并提示后原样抛出。
  */
+import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
+
 import { ElNotification } from 'element-plus'
 import { SilentRequestError } from '@/config/axios/service'
 import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
-import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
 import {
   getDashboardData as getDashboardDataApi,
   getDashboardDataPage as getDashboardDataPageApi,

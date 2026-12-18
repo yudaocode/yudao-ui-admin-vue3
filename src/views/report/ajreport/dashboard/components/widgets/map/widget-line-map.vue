@@ -14,10 +14,10 @@ let planePath =
 
 defineOptions({ name: 'WidgetLineMap' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup,
   styleObj,
@@ -241,7 +241,9 @@ async function editorOptions() {
     console.error(e)
     return
   }
-  if (seq !== mapLoadSeq) return
+  if (seq !== mapLoadSeq) {
+    return
+  }
   setOptionsTitle()
   setOptionsGeo()
   setOptionsSource()

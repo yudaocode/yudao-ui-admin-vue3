@@ -3,10 +3,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetMarquee' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup,
   optionsData,
@@ -52,7 +52,9 @@ function setOptionsData(e?, paramsConfig?) {
   if (optionsData.value.dataType === 'dynamicData') {
     loadDynamicData(dynamicData, optionsData.value.refreshTime, (res) => {
       // 数据集无行（或字段映射尚未完成）时不处理，避免 res[0] 为 undefined 抛 TypeError
-      if (!res || res.length === 0) return
+      if (!res || res.length === 0) {
+        return
+      }
       dynamicText.value =
         optionsSetup.value.joinText === ''
           ? res[0].value

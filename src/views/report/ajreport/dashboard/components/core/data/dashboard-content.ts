@@ -14,7 +14,9 @@ import { isPlainObject } from '@/utils'
 export function parseDashboardContent(
   content?: string | null
 ): AjDashboardContentVO | null | undefined {
-  if (!content) return null
+  if (!content) {
+    return null
+  }
   let parsed: any
   try {
     parsed = JSON.parse(content)

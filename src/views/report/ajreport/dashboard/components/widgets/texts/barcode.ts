@@ -29,6 +29,8 @@ export const fitBarHeight = (
   svgHeight: number,
   refBarHeight: number
 ): number => {
-  if (!(boxWidth > 0) || !(boxHeight > 0) || !(svgWidth > 0)) return refBarHeight
+  if (!(boxWidth > 0) || !(boxHeight > 0) || !(svgWidth > 0)) {
+    return refBarHeight
+  }
   return Math.max(Math.floor((boxHeight * svgWidth) / boxWidth - (svgHeight - refBarHeight)), 10)
 }

@@ -73,7 +73,9 @@ async function create(
   try {
     // 1. 加载外置运行时的 docs 入口（首次下载，之后复用）
     const runtime = await loadUniverDocsRuntime()
-    if (destroyed || !containerRef.value) return
+    if (destroyed || !containerRef.value) {
+      return
+    }
     // 2. 挂到新的子节点上创建文档；创建失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -106,7 +108,9 @@ async function create(
 
 /** 文档尚未创建（或已销毁）时抛错 */
 function requireHandle() {
-  if (!handle) throw new Error('Word 文档尚未就绪')
+  if (!handle) {
+    throw new Error('Word 文档尚未就绪')
+  }
   return handle
 }
 

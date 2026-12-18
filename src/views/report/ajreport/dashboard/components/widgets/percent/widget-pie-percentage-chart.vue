@@ -249,7 +249,7 @@ function setOptionRadius() {
   options.value.series[1].radius = optionsSetup.outerNumber + '%'
 }
 
-// 数据解析
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -267,10 +267,12 @@ function staticDataFn(val) {
   options.value.series[0]['data'][1]['value'] = 100 - num
 }
 
-// 动态数据返回后的渲染回调
+/** 动态数据返回后的渲染回调 */
 function renderingFn(res) {
   // 数据集无行（或字段映射尚未完成）时不处理，避免 res[0] 为 undefined 抛 TypeError
-  if (!res || res.length === 0) return
+  if (!res || res.length === 0) {
+    return
+  }
   options.value.title.text = '{nums|' + res[0].value + '}{percent|%}'
   options.value.series[0]['data'][0]['value'] = res[0].value
   options.value.series[0]['data'][1]['value'] = 100 - res[0].value

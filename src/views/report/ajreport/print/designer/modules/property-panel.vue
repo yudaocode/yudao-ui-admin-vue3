@@ -1,7 +1,8 @@
 <!-- 设计器属性面板：Element Plus 实现，按选中元素实际支持、且在允许清单里的属性逐项生成；未选中元素时编辑纸张与面板 -->
 <script lang="ts" setup>
-import { PRINT_OPTION_CATALOG } from '../option-catalog'
 import type { DesignSelection } from '../designer-engine'
+
+import { PRINT_OPTION_CATALOG } from '../option-catalog'
 import OptionEditor from './option-editor.vue'
 import DraftInput from './draft-input.vue'
 import TableColumnsEditor from './table-columns-editor.vue'
@@ -76,7 +77,9 @@ const has = (key: string) => !!props.selection?.optionNames.includes(key)
 
 /** 选中元素的属性分组：只列元素支持、且在允许清单里的属性；位置、字段等单独编辑的属性不重复列出 */
 const groups = computed(() => {
-  if (!props.selection) return []
+  if (!props.selection) {
+    return []
+  }
   const available = props.selection.optionNames.filter((key) => !SPECIAL_KEYS.has(key) && catalog[key])
   const used = new Set<string>()
   const result = GROUP_DEFINITIONS.map((group) => {
@@ -85,7 +88,9 @@ const groups = computed(() => {
     return { title: group.title, keys }
   })
   const others = available.filter((key) => !used.has(key))
-  if (others.length) result.push({ title: '其他', keys: others })
+  if (others.length) {
+    result.push({ title: '其他', keys: others })
+  }
   return result.filter((group) => group.keys.length)
 })
 
@@ -119,7 +124,9 @@ const paperPresetKey = computed(
 /** 选择常用纸张：写回宽高 */
 function handlePaperPreset(key: string) {
   const preset = PRINT_PAPER_PRESETS.find((item) => item.key === key)
-  if (preset) emit('panel', { width: preset.width, height: preset.height })
+  if (preset) {
+    emit('panel', { width: preset.width, height: preset.height })
+  }
 }
 
 /** 修改页码格式：只允许文字与页码占位符，清空时回到默认格式 */

@@ -6,16 +6,17 @@
  * 打印用服务端按同样条件生成的 PDF。预览失败（取数失败或文档没显示出来）时不算这一版，导出、打印仍用上一版成功的预览，没有时不可用。
  !-->
 <script lang="ts" setup>
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
+
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
-import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import {
   exportDocument,
   getDocumentDesign,
   previewDocument,
   printDocument
 } from '@/api/report/ajreport/document'
-import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
 import {
   exportShareDocument,
   previewShareDocument,
@@ -97,7 +98,8 @@ const currentReportCode = computed(
 )
 const canExport = computed(() => !!props.shareToken || !!currentReportCode.value)
 const hasViewPermission = computed(
-  () => !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
+  () =>
+    !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
 )
 const browserExportEnabled = computed(() => docxExportCapable.value) // 浏览器处理：后台与匿名分享相同，以资源包声明的能力为准
 const outputReady = computed(() => !loading.value && !!rendered.value) // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
@@ -107,7 +109,9 @@ async function withShareToken<T,>(request: (token: string) => Promise<T>): Promi
   try {
     return await request(props.shareToken)
   } catch (error: any) {
-    if (!props.refreshToken || !/失效/.test(error?.message || '')) throw error
+    if (!props.refreshToken || !/失效/.test(error?.message || '')) {
+      throw error
+    }
     const token = await props.refreshToken()
     return await request(token)
   }
@@ -139,7 +143,9 @@ function renderForm() {
  * null（模板已有的 NULL）原样提交，仍绑定 SQL NULL；其他原样
  */
 function toParamValue(value: any) {
-  if (Array.isArray(value)) return value.join(',')
+  if (Array.isArray(value)) {
+    return value.join(',')
+  }
   return value === undefined ? '' : value
 }
 
@@ -161,19 +167,27 @@ function searchPreview() {
  */
 function buildUrlSetParam(declared: Record<string, Record<string, any> | null>) {
   const urlValue = (key: string) => {
-    if (key === 'reportCode') return undefined
+    if (key === 'reportCode') {
+      return undefined
+    }
     const value = route.query[key]
-    if (value == null) return undefined
+    if (value == null) {
+      return undefined
+    }
     return Array.isArray(value) ? value.filter((item) => item != null).join(',') : value
   }
   let hit = false
   const setParam = Object.fromEntries(
     Object.entries(declared).map(([setCode, params]) => {
-      if (!params) return [setCode, params]
+      if (!params) {
+        return [setCode, params]
+      }
       const merged = { ...params }
       for (const paramName of Object.keys(params)) {
         const value = urlValue(setCode + '.' + paramName) ?? urlValue(paramName)
-        if (value === undefined) continue
+        if (value === undefined) {
+          continue
+        }
         merged[paramName] = value
         hit = true
       }
@@ -194,16 +208,16 @@ async function preview() {
     let data: AjShareDocumentRespVO | null
     try {
       data = props.shareToken
-        ? await withShareToken((token) =>
-            previewShareDocument(token, { setParam: setParamText })
-          )
+        ? await withShareToken((token) => previewShareDocument(token, { setParam: setParamText }))
         : await previewDocument({
             reportCode: currentReportCode.value,
             setParam: setParamText
           })
     } catch (error) {
       // 管理端接口错误宿主已提示；匿名接口的错误在这里提示。屏幕上仍是上一版预览，导出、打印照旧用它
-      if (props.shareToken && error instanceof Error) message.error(error.message)
+      if (props.shareToken && error instanceof Error) {
+        message.error(error.message)
+      }
       return false
     }
     // 接口按库里报表的类型返回内容：不是 Word 报表的快照不能交给文档渲染
@@ -250,7 +264,9 @@ async function preview() {
  * @return 是否读到了模板
  */
 async function loadTemplate(mergeUrl: boolean) {
-  if (props.shareToken) return false
+  if (props.shareToken) {
+    return false
+  }
   let detail: AjDocumentDesignRespVO | null
   try {
     detail = await getDocumentDesign(currentReportCode.value)
@@ -258,7 +274,9 @@ async function loadTemplate(mergeUrl: boolean) {
     // 接口错误宿主已提示；读不到模板时照常按保存的默认值预览
     return false
   }
-  if (!detail || detail.reportType !== AJ_REPORT_TYPE.WORD) return false
+  if (!detail || detail.reportType !== AJ_REPORT_TYPE.WORD) {
+    return false
+  }
   setParamObject = parseJson(detail.setParam, {})
   const urlSetParam = mergeUrl ? buildUrlSetParam(setParamObject) : null
   if (urlSetParam) {
@@ -278,7 +296,9 @@ async function loadInitial() {
     !props.shareToken &&
     Object.keys(route.query).some((key) => key !== 'reportCode') &&
     (await loadTemplate(true))
-  if (await preview()) return
+  if (await preview()) {
+    return
+  }
   if ((templateLoaded || (await loadTemplate(false))) && paramGroups.value.length) {
     collapsed.value = false
   }
@@ -294,7 +314,9 @@ async function handleExport(mode: string) {
   try {
     let blob: Blob
     const current = rendered.value
-    if (!current) throw new Error('还没有预览结果，请先查询')
+    if (!current) {
+      throw new Error('还没有预览结果，请先查询')
+    }
     if (mode === IO_MODE.BROWSER) {
       const snapshot = current.snapshot
       const runtime = await loadUniverDocsRuntime()
@@ -305,7 +327,9 @@ async function handleExport(mode: string) {
         '浏览器处理导出'
       )
       // 确认期间离开页面（换页、分享失效）时不下载；预览已换版时不编码旧快照
-      if (unmounted) return
+      if (unmounted) {
+        return
+      }
       if (!outputReady.value || rendered.value !== current) {
         throw new Error('预览已经更新，请重新导出')
       }
@@ -319,7 +343,9 @@ async function handleExport(mode: string) {
     download.file(blob, exportFileName('.docx'), DOCX_MIME_TYPE)
   } catch (error: any) {
     // 取消确认时不提示；管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
-    if (error === 'cancel' || error === 'close') return
+    if (error === 'cancel' || error === 'close') {
+      return
+    }
     if (error instanceof Error && (props.shareToken || !(error as any).isAxiosError)) {
       const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : ''
       message.error(`导出失败：${error.message}${tip}`)
@@ -333,7 +359,9 @@ async function handleExport(mode: string) {
 function removePrintFrame() {
   printFrame?.remove()
   printFrame = null
-  if (printUrl) URL.revokeObjectURL(printUrl)
+  if (printUrl) {
+    URL.revokeObjectURL(printUrl)
+  }
   printUrl = ''
 }
 
@@ -345,12 +373,16 @@ async function handlePrint() {
   printing.value = true
   try {
     const current = rendered.value
-    if (!current) throw new Error('还没有预览结果，请先查询')
+    if (!current) {
+      throw new Error('还没有预览结果，请先查询')
+    }
     const data = { setParam: JSON.stringify(current.setParam) }
     const blob = props.shareToken
       ? await withShareToken((token) => printShareDocument(token, data))
       : await printDocument({ reportCode: currentReportCode.value, ...data })
-    if (unmounted) return
+    if (unmounted) {
+      return
+    }
     removePrintFrame()
     printUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
     const frame = document.createElement('iframe')
@@ -360,7 +392,10 @@ async function handlePrint() {
         frame.contentWindow!.focus()
         frame.contentWindow!.print()
       } catch {
-        window.open(printUrl, '_blank')
+        // 未传 noopener，返回 null 即新窗口被浏览器拦截
+        if (!window.open(printUrl, '_blank')) {
+          message.warning('浏览器阻止了新窗口，请允许弹出窗口后重试')
+        }
       }
     }
     frame.src = printUrl
@@ -377,7 +412,9 @@ async function handlePrint() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasViewPermission.value) return
+  if (!hasViewPermission.value) {
+    return
+  }
   docxExportCapable.value = !!(await getUniverIoCapabilities('docs')).docxExport
   loadInitial()
 })

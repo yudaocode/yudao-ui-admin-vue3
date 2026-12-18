@@ -4,15 +4,14 @@
   时间轴按日期显示（YYYY-MM-DD），右侧边距留给主题标签，标签默认显示在河道内
 -->
 <script lang="ts" setup>
+import type { ThemeRiverRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { ThemeRiverChart } from 'echarts/charts'
 import { SingleAxisComponent } from 'echarts/components'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildThemeRiverData,
-  type ThemeRiverRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildThemeRiverData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import {
   buildAxisStyle,
   buildColors,
@@ -27,10 +26,10 @@ echarts.use([ThemeRiverChart, SingleAxisComponent])
 
 defineOptions({ name: 'WidgetThemeRiver' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: ThemeRiverRow[] = []
@@ -51,7 +50,9 @@ function editorOptions() {
       axisPointer: { type: 'line', lineStyle: { color: 'rgba(255,255,255,0.4)' } },
       formatter: (params) => {
         const list = Array.isArray(params) ? params : [params]
-        if (!list.length) return ''
+        if (!list.length) {
+          return ''
+        }
         const date = list[0].value?.[0]
         return [encodeHTML(date)]
           .concat(

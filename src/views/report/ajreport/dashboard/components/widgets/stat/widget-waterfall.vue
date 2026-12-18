@@ -3,14 +3,17 @@
   （首行期初、增减累计、合计柱、自动追加期末）。透明垫底系列 + 正、负两段堆叠，累计跨过 0 时也画在正确位置
 -->
 <script lang="ts" setup>
+import type {
+  WaterfallBar,
+  WaterfallRow
+} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildWaterfallData,
   EMPTY_VALUE,
-  toWaterfallSeries,
-  type WaterfallBar,
-  type WaterfallRow
+  toWaterfallSeries
 } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import {
   buildAxisStyle,
@@ -23,10 +26,10 @@ import {
 
 defineOptions({ name: 'WidgetWaterfall' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: WaterfallRow[] = [] // 最近一次的数据行：改「首行为期初」等配置时按新配置重算，不重新取数
@@ -61,7 +64,9 @@ const barLabel = (bar: WaterfallBar) =>
 function tooltipFormatter(params) {
   const list = Array.isArray(params) ? params : [params]
   const bar = bars[list[0]?.dataIndex]
-  if (!bar) return ''
+  if (!bar) {
+    return ''
+  }
   const kindText = { start: '期初', increase: '增加', decrease: '减少', total: '合计' }[bar.kind]
   const lines = [encodeHTML(bar.name), `${kindText}：${encodeHTML(barLabel(bar))}`]
   if (bar.kind === 'increase' || bar.kind === 'decrease') {

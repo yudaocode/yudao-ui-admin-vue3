@@ -126,6 +126,8 @@ export class HiprintRuntimeNotConfiguredError extends Error {
  */
 export const getConfiguredHiprintRuntime = (): HiprintRuntimeSource => {
   const baseUrl = (import.meta.env.VITE_AJREPORT_HIPRINT_BASE_URL || '').trim()
-  if (!baseUrl) throw new HiprintRuntimeNotConfiguredError()
+  if (!baseUrl) {
+    throw new HiprintRuntimeNotConfiguredError()
+  }
   return buildHiprintRuntimeSource(baseUrl, '部署配置的打印组件目录')
 }

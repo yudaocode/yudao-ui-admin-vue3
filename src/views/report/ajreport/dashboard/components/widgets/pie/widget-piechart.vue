@@ -61,7 +61,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题设置
+/** 标题设置 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -89,7 +89,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 提示语设置 tooltip
+/** 提示语设置 tooltip */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -109,7 +109,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 图例操作 legend
+/** 图例操作 legend */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -131,11 +131,13 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例颜色修改
+/** 图例颜色修改 */
 function setOptionsColor() {
   const optionsSetup = props.value!.setup
   const customColor = optionsSetup.customColor
-  if (!customColor) return
+  if (!customColor) {
+    return
+  }
   const arrColor: any[] = []
   for (let i = 0; i < customColor.length; i++) {
     arrColor.push(customColor[i].color)

@@ -54,14 +54,18 @@ export function buildWaterfallData(
   let running = 0
   for (const row of rows || []) {
     const name = toName(row?.name)
-    if (!name) continue
+    if (!name) {
+      continue
+    }
     const type = toName(row?.type).toLowerCase()
     if (WATERFALL_TOTAL_TYPES.has(type)) {
       bars.push({ name, kind: 'total', change: running, start: 0, end: running })
       continue
     }
     const value = toFinite(row?.value)
-    if (value === null) continue
+    if (value === null) {
+      continue
+    }
     if (WATERFALL_START_TYPES.has(type) || (firstAsStart && !type && bars.length === 0)) {
       running = value
       bars.push({ name, kind: 'start', change: value, start: 0, end: value })
@@ -159,7 +163,9 @@ export function buildGraphData(rows: GraphRow[] | null | undefined) {
   const links = new Map<string, GraphLink>()
   for (const row of rows || []) {
     const source = toName(row?.source)
-    if (!source) continue
+    if (!source) {
+      continue
+    }
     const sourceNode = addNode(source)
     const category = toName(row?.category)
     if (category && sourceNode.category === undefined) {
@@ -170,7 +176,9 @@ export function buildGraphData(rows: GraphRow[] | null | undefined) {
       sourceNode.category = index
     }
     const target = toName(row?.target)
-    if (!target || target === source) continue
+    if (!target || target === source) {
+      continue
+    }
     addNode(target)
     const value = toFinite(row?.value)
     const key = JSON.stringify([source, target])
@@ -234,7 +242,9 @@ export function buildBoxplotData(rows: BoxplotRow[] | null | undefined) {
   let invalid = 0
   for (const row of rows || []) {
     const name = toName(row?.name)
-    if (!name) continue
+    if (!name) {
+      continue
+    }
     if (!categories.includes(name)) {
       categories.push(name)
     }
@@ -265,9 +275,13 @@ export function buildBoxplotData(rows: BoxplotRow[] | null | undefined) {
   const outliers: [number, number][] = []
   const boxes = categories.map((name, index) => {
     const box = given.get(name)
-    if (box) return box
+    if (box) {
+      return box
+    }
     const list = (samples.get(name) || []).slice().sort((a, b) => a - b)
-    if (!list.length) return EMPTY_VALUE
+    if (!list.length) {
+      return EMPTY_VALUE
+    }
     const q1 = quantile(list, 0.25)
     const median = quantile(list, 0.5)
     const q3 = quantile(list, 0.75)
@@ -304,7 +318,9 @@ export function buildCandlestickData(rows: CandlestickRow[] | null | undefined) 
   let invalid = 0
   for (const row of rows || []) {
     const name = toName(row?.name)
-    if (!name) continue
+    if (!name) {
+      continue
+    }
     categories.push(name)
     const open = toFinite(row?.open)
     const close = toFinite(row?.close)
@@ -333,7 +349,9 @@ const pad2 = (value: number) => String(value).padStart(2, '0')
 
 /** 是否真实存在的日期（含闰年 2 月 29 日） */
 const isRealDate = (year: number, month: number, day: number) => {
-  if (month < 1 || month > 12 || day < 1) return false
+  if (month < 1 || month > 12 || day < 1) {
+    return false
+  }
   const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
   return day <= (month === 2 && leap ? 29 : days[month - 1])
@@ -351,15 +369,21 @@ export function toDateKey(value: unknown): string | null {
       : `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`
   }
   if (typeof value === 'number') {
-    if (!Number.isFinite(value)) return null
-    if (/^\d{8}$/.test(String(value))) return toDateKey(String(value))
+    if (!Number.isFinite(value)) {
+      return null
+    }
+    if (/^\d{8}$/.test(String(value))) {
+      return toDateKey(String(value))
+    }
     return toDateKey(new Date(value))
   }
   const text = toName(value)
   const match =
     /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T].*)?$/.exec(text) ||
     /^(\d{4})(\d{2})(\d{2})$/.exec(text)
-  if (!match) return null
+  if (!match) {
+    return null
+  }
   const year = Number(match[1])
   const month = Number(match[2])
   const day = Number(match[3])
@@ -470,7 +494,9 @@ export function buildParallelData(
     name: toName(row.name) || `第 ${index + 1} 行`,
     values: axes.map((axis, i) => {
       const value = row[fields[i].key]
-      if (isEmpty(value)) return null
+      if (isEmpty(value)) {
+        return null
+      }
       return axis.type === 'value' ? toFinite(value) : toName(value)
     })
   }))
@@ -538,7 +564,9 @@ export function buildPolarBarData(rows: PolarBarRow[] | null | undefined) {
   const values: (number | string)[] = []
   for (const row of rows || []) {
     const name = toName(row?.name)
-    if (!name) continue
+    if (!name) {
+      continue
+    }
     categories.push(name)
     const value = toFinite(row?.value)
     values.push(value === null ? EMPTY_VALUE : value)

@@ -20,10 +20,10 @@ echarts.use([TreeChart])
 
 defineOptions({ name: 'WidgetTree' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 interface TreeNode {
@@ -106,7 +106,9 @@ function renderingFn(rows: unknown[]) {
   roots = nestTreeRows<TreeNode>(treeRows, (item) => {
     const value = toNumber(item.row && item.row.value)
     const node: TreeNode = { name: toName(item.row && item.row.name) || item.key }
-    if (Number.isFinite(value)) node.value = value
+    if (Number.isFinite(value)) {
+      node.value = value
+    }
     return node
   })
   editorOptions()

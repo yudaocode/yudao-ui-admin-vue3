@@ -1,4 +1,6 @@
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, type Ref } from 'vue'
+import type { Ref } from 'vue'
+
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 /**
  * 设计器画布上的选中：点选、Ctrl 多选、框选多选、多选后整体拖动，以及 widgets 整体替换后清掉选中。
@@ -42,7 +44,9 @@ export const useSelection = (ctx: {
   /** 同组的组件实例（含自己）；没有编组、或同组只剩自己时为空数组，按单个组件处理 */
   const getGroupMembers = (widget): any[] => {
     const groupId = widget && widget.value && widget.value.groupId
-    if (!groupId) return []
+    if (!groupId) {
+      return []
+    }
     const members = widgetRefs.value.filter((w) => w.value.groupId === groupId)
     return members.length >= 2 ? members : []
   }
@@ -63,7 +67,9 @@ export const useSelection = (ctx: {
     const sizes = new Map<string, number>()
     widgets.value.forEach((w) => {
       const groupId = w.value.groupId
-      if (groupId) sizes.set(groupId, (sizes.get(groupId) || 0) + 1)
+      if (groupId) {
+        sizes.set(groupId, (sizes.get(groupId) || 0) + 1)
+      }
     })
     return sizes
   })
@@ -95,7 +101,9 @@ export const useSelection = (ctx: {
   const startGroupDrag = (event: MouseEvent) => {
     finishGroupDrag?.()
     openMulDrag = false
-    if (event.button !== 0) return
+    if (event.button !== 0) {
+      return
+    }
     const members = [...selectedWidgets.value] // 按下的组件也在其中
     if (members.some((w) => !!w.value.position.disabled)) {
       return
@@ -116,7 +124,9 @@ export const useSelection = (ctx: {
       const dx = point.x - origin.x
       const dy = point.y - origin.y
       if (!moved) {
-        if (dx === 0 && dy === 0) return
+        if (dx === 0 && dy === 0) {
+          return
+        }
         moved = true
         groupDragging.value = true
       }
@@ -129,7 +139,9 @@ export const useSelection = (ctx: {
       document.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseup', finish)
       finishGroupDrag = null
-      if (!moved) return
+      if (!moved) {
+        return
+      }
       ctx.onGroupDragEnd(starts.map((item) => item.value))
       // 松手时同步坐标配置引起的 widgets 监听在这次刷新里执行，仍按拖动中跳过记录（快照由 onGroupDragEnd 单独记）；刷新后再结束拖动状态
       nextTick(() => {

@@ -9,27 +9,25 @@
  * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
 <script lang="ts" setup>
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
+import type {
+  AjWordActiveRow,
+  AjWordEmptyStrategy,
+  AjWordSelection
+} from '../components/univer-docs'
+
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
-import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
-import {
-  getUniverIoCapabilities,
-  type UniverIoCapabilities
-} from '../../excel/components/univer-runtime'
+import { getUniverIoCapabilities } from '../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getReportPagePath } from '@/views/report/ajreport/utils'
 import { UniverDoc } from '../components'
-import {
-  loadUniverDocsRuntime,
-  parseDocSnapshot,
-  type AjWordActiveRow,
-  type AjWordEmptyStrategy,
-  type AjWordSelection
-} from '../components/univer-docs'
+import { loadUniverDocsRuntime, parseDocSnapshot } from '../components/univer-docs'
 
 const WorkbenchDesigner = defineAsyncComponent(() => import('./modules/workbench-designer.vue'))
 
@@ -68,8 +66,9 @@ const canSave = computed(
   () => loaded.value && !restoring.value && pendingDataSets.value === 0 && !saving.value
 )
 const saveTip = computed(() => {
-  if (loaded.value && (restoring.value || pendingDataSets.value > 0))
+  if (loaded.value && (restoring.value || pendingDataSets.value > 0)) {
     return '数据集加载中，稍后保存'
+  }
   return '保存'
 })
 
@@ -99,9 +98,15 @@ const rowForm = reactive({
 })
 
 const positionText = computed(() => {
-  if (!selection.value) return '未选中'
-  if (selection.value.segmentId) return '页眉或页脚'
-  if (activeRow.value) return `表格第 ${activeRow.value.rowIndex + 1} 行`
+  if (!selection.value) {
+    return '未选中'
+  }
+  if (selection.value.segmentId) {
+    return '页眉或页脚'
+  }
+  if (activeRow.value) {
+    return `表格第 ${activeRow.value.rowIndex + 1} 行`
+  }
   return '正文'
 })
 
@@ -109,9 +114,13 @@ const positionText = computed(() => {
 const rowDataSetOptions = computed(() => {
   const codes = [...(activeRow.value?.setCodes ?? [])]
   for (const item of dataSet.value) {
-    if (!codes.includes(item.code)) codes.push(item.code)
+    if (!codes.includes(item.code)) {
+      codes.push(item.code)
+    }
   }
-  if (rowForm.listKey && !codes.includes(rowForm.listKey)) codes.push(rowForm.listKey)
+  if (rowForm.listKey && !codes.includes(rowForm.listKey)) {
+    codes.push(rowForm.listKey)
+  }
   return codes
 })
 
@@ -166,7 +175,9 @@ async function design() {
     message.error('报表内容格式不正确，无法加载')
     return
   }
-  if (!(await createDoc(snapshot))) return
+  if (!(await createDoc(snapshot))) {
+    return
+  }
   loaded.value = true
   savedSetParam = parseSetParam(data.setParam)
   try {
@@ -220,7 +231,9 @@ function parseSetParam(setParam?: string) {
 
 /** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) return
+  if (dataSet.value.some((item) => item.code === code)) {
+    return
+  }
   dataSet.value.push({ code, name: code, type: '', unavailable: true })
   activeNames.value = [...activeNames.value, code]
 }
@@ -229,7 +242,9 @@ function addUnavailableDataSet(code: string) {
 
 /** 双击字段：插到光标处 */
 function insertField(setCode: string, field: string) {
-  if (!docRef.value?.isReady()) return
+  if (!docRef.value?.isReady()) {
+    return
+  }
   if (!docRef.value.insertText(fieldToken(setCode, field))) {
     message.warning('请先在正文里点一下，放好光标再插入字段')
   }
@@ -240,7 +255,9 @@ function onFieldDragStart(setCode: string, field: string, evt: DragEvent) {
   draggingToken = fieldToken(setCode, field)
   // 只放自定义类型：文档画布不认它，不会自己再插一次文字
   evt.dataTransfer?.setData('application/x-aj-word-field', draggingToken)
-  if (evt.dataTransfer) evt.dataTransfer.effectAllowed = 'copy'
+  if (evt.dataTransfer) {
+    evt.dataTransfer.effectAllowed = 'copy'
+  }
 }
 
 /** 结束拖拽：drop 先于 dragend，此时落点已处理完 */
@@ -250,14 +267,20 @@ function onFieldDragEnd() {
 
 /** 拖拽经过文档：只接受本页拖出的字段 */
 function onDocDragOver(evt: DragEvent) {
-  if (!draggingToken) return
+  if (!draggingToken) {
+    return
+  }
   evt.preventDefault()
-  if (evt.dataTransfer) evt.dataTransfer.dropEffect = 'copy'
+  if (evt.dataTransfer) {
+    evt.dataTransfer.dropEffect = 'copy'
+  }
 }
 
 /** 字段拖到文档上：插到光标处 */
 function onDocDrop(evt: DragEvent) {
-  if (!draggingToken) return
+  if (!draggingToken) {
+    return
+  }
   evt.preventDefault()
   evt.stopPropagation()
   const token = draggingToken
@@ -274,7 +297,9 @@ function handleSelection(value: AjWordSelection) {
   selection.value = value
   activeRow.value = value.row
   if (!value.row) {
-    if (activeTab.value === 'row') activeTab.value = 'first'
+    if (activeTab.value === 'row') {
+      activeTab.value = 'first'
+    }
     return
   }
   const loop = value.row.loop
@@ -288,7 +313,9 @@ function handleSelection(value: AjWordSelection) {
 /** 写回当前行的明细行配置；关闭时清除 */
 function applyRowLoop() {
   const row = activeRow.value
-  if (!row || !docRef.value?.isReady()) return
+  if (!row || !docRef.value?.isReady()) {
+    return
+  }
   if (rowForm.enabled && !rowForm.listKey) {
     message.warning('请先加入数据集，再设置明细行')
     rowForm.enabled = false
@@ -336,7 +363,9 @@ async function uploadWord(evt: Event) {
   const file = input.files?.[0]
   // 清空 input，同一个文件可以再次选择
   input.value = ''
-  if (!file) return
+  if (!file) {
+    return
+  }
   if (file.name.split('.').pop()?.toLowerCase() !== 'docx') {
     message.error('只支持上传 docx 文件')
     return
@@ -363,7 +392,9 @@ async function uploadWord(evt: Event) {
       message.error('读取 docx 文件内容失败')
       return
     }
-    if (!(await createDoc(snapshot))) return
+    if (!(await createDoc(snapshot))) {
+      return
+    }
     const via = mode === IO_MODE.BROWSER ? '浏览器处理' : '服务端处理'
     if (warnings.length) {
       // 丢失清单逐条显示（文字节点，不按 HTML 解析）
@@ -414,7 +445,9 @@ async function addSelectedDataSets() {
  */
 async function addDataSet(setCode: string) {
   const data = await fetchDataSet(setCode)
-  if (!data) return false
+  if (!data) {
+    return false
+  }
   pushDataSet(data)
   return true
 }
@@ -433,7 +466,9 @@ async function fetchDataSet(setCode: string) {
 
 /** 加入取到的数据集；已加入的不重复加 */
 function pushDataSet(data: AjDataSetCodeRespVO) {
-  if (dataSet.value.some((item) => item.code === data.code)) return
+  if (dataSet.value.some((item) => item.code === data.code)) {
+    return
+  }
   dataSet.value.push(data)
   activeNames.value = [...activeNames.value, data.code]
 }
@@ -456,7 +491,9 @@ async function save() {
     message.warning('数据集还在加载，加载完成后再保存')
     return
   }
-  if (saving.value) return
+  if (saving.value) {
+    return
+  }
   saving.value = true
   try {
     const snapshot = docRef.value!.getSnapshot()
@@ -464,7 +501,9 @@ async function save() {
     for (const item of dataSet.value) {
       if (item.unavailable) {
         // 不可选的数据集：保存的查询参数原样带回
-        if (savedSetParam[item.code] !== undefined) setParams[item.code] = savedSetParam[item.code]
+        if (savedSetParam[item.code] !== undefined) {
+          setParams[item.code] = savedSetParam[item.code]
+        }
       } else if (item.dataSetParams?.length) {
         // 同 Excel 报表：参数默认值用数据集的示例值
         setParams[item.code] = Object.fromEntries(
@@ -485,7 +524,9 @@ async function save() {
     message.success('保存成功')
   } catch (error: any) {
     // 接口错误宿主已提示；文档未就绪等本地错误在此提示
-    if (error instanceof Error && !(error as any).isAxiosError) message.error(error.message)
+    if (error instanceof Error && !(error as any).isAxiosError) {
+      message.error(error.message)
+    }
   } finally {
     saving.value = false
   }
@@ -493,9 +534,13 @@ async function save() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) return
+  if (!hasDesignPermission) {
+    return
+  }
   // 工作台由 WorkbenchDesigner 自己加载
-  if (designerMode === 'workbench') return
+  if (designerMode === 'workbench') {
+    return
+  }
   await loadDataSetOptions()
   await design()
 })

@@ -147,7 +147,9 @@ export const AJ_EXCEL_PAGE_ORIENTATION = {
  * @param remainMs 令牌剩余毫秒数；不大于 0 时立即续期（服务端会判断是否已失效）
  */
 export const getShareTokenRefreshDelay = (remainMs: number) => {
-  if (!(remainMs > 0)) return 0
+  if (!(remainMs > 0)) {
+    return 0
+  }
   const lead = Math.min(60 * 1000, Math.max(1000, Math.floor(remainMs * 0.2)))
   return Math.max(remainMs - lead, Math.floor(remainMs / 2))
 }
@@ -161,7 +163,9 @@ export const AJ_SHARE_TOKEN_MAX_RETRY = 3 // 续期遇到临时错误时最多�
  * @return 令牌已到期时返回 -1，表示不再重试
  */
 export const getShareTokenRetryDelay = (remainMs: number) => {
-  if (!(remainMs > 0)) return -1
+  if (!(remainMs > 0)) {
+    return -1
+  }
   return Math.min(15 * 1000, Math.floor(remainMs / 2))
 }
 

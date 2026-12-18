@@ -6,10 +6,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetHeatmap' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -111,7 +111,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -139,7 +139,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// X轴设置
+/** X轴设置 */
 function setOptionsX() {
   const optionsSetup = props.value!.setup
   const xAxis = {
@@ -204,7 +204,7 @@ function setOptionsX() {
   options.value.xAxis = xAxis
 }
 
-// Y轴设置
+/** Y轴设置 */
 function setOptionsY() {
   const optionsSetup = props.value!.setup
   const yAxis = {
@@ -284,7 +284,7 @@ function setOptionsSeries() {
   options.value.series[0].label = label
 }
 
-// 边距设置
+/** 边距设置 */
 function setOptionsMargin() {
   const optionsSetup = props.value!.setup
   const grid = {
@@ -297,7 +297,7 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
-// tooltip 设置
+/** tooltip 设置 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -330,7 +330,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 图设置
+/** 图设置 */
 function setOptionsVisualMap() {
   const optionsSetup = props.value!.setup
   const visualMap = {
@@ -371,9 +371,7 @@ function setOptionsData(e?, paramsConfig?) {
 /** 去重 */
 function setUnique(arr) {
   let newArr: any[] = []
-  arr.forEach((item) => {
-    return newArr.includes(item) ? '' : newArr.push(item)
-  })
+  arr.forEach((item) => (newArr.includes(item) ? '' : newArr.push(item)))
   return newArr
 }
 

@@ -3,9 +3,11 @@
  * 导出与打印的 A4 纸张方向，查看器隐藏行号列标、空白区域。确定后只改设计器里的设置，随“保存”写入报表。
  !-->
 <script lang="ts" setup>
-import { getSimpleDictTypeList, type DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
+import type { DictTypeSimpleRespVO } from '@/api/system/dict/dict.type'
 import type { AjDataSetCodeRespVO } from '@/api/report/ajreport/data-set'
 import type { AjExcelParamConfig, AjExcelViewConfig } from '../../components/view-config'
+
+import { getSimpleDictTypeList } from '@/api/system/dict/dict.type'
 import { AJ_EXCEL_PARAM_TYPE } from '@/utils/constants'
 import { AJ_EXCEL_PAGE_ORIENTATION, AJ_EXCEL_PAGE_SIZES } from '@/views/report/ajreport/utils'
 
@@ -119,32 +121,57 @@ function confirm() {
   const params: Record<string, Record<string, AjExcelParamConfig>> = {}
   const editableCodes = new Set(props.dataSets.map((dataSet) => dataSet.code))
   for (const [setCode, group] of Object.entries(props.config.params ?? {})) {
-    if (!editableCodes.has(setCode)) params[setCode] = group
+    if (!editableCodes.has(setCode)) {
+      params[setCode] = group
+    }
   }
   for (const row of rows.value) {
     const item: AjExcelParamConfig = {}
-    if (row.label.trim()) item.label = row.label.trim()
-    if (row.type !== AJ_EXCEL_PARAM_TYPE.TEXT) item.type = row.type
-    if (row.type === AJ_EXCEL_PARAM_TYPE.SELECT) {
-      if (row.multiple) item.multiple = true
-      if (row.dictType) item.dictType = row.dictType
-      else item.options = parseOptions(row.optionsText)
+    if (row.label.trim()) {
+      item.label = row.label.trim()
     }
-    if (row.defaultValue.trim()) item.defaultValue = row.defaultValue.trim()
-    if (Object.keys(item).length) (params[row.setCode] ??= {})[row.name] = item
+    if (row.type !== AJ_EXCEL_PARAM_TYPE.TEXT) {
+      item.type = row.type
+    }
+    if (row.type === AJ_EXCEL_PARAM_TYPE.SELECT) {
+      if (row.multiple) {
+        item.multiple = true
+      }
+      if (row.dictType) {
+        item.dictType = row.dictType
+      } else {
+        item.options = parseOptions(row.optionsText)
+      }
+    }
+    if (row.defaultValue.trim()) {
+      item.defaultValue = row.defaultValue.trim()
+    }
+    if (Object.keys(item).length) {
+      (params[row.setCode] ??= {})[row.name] = item
+    }
   }
   const config: AjExcelViewConfig = {}
-  if (Object.keys(params).length) config.params = params
-  if (pageOrientation.value) config.pageOrientation = pageOrientation.value
-  if (hideHeaders.value) config.hideHeaders = true
-  if (hideBlank.value) config.hideBlank = true
+  if (Object.keys(params).length) {
+    config.params = params
+  }
+  if (pageOrientation.value) {
+    config.pageOrientation = pageOrientation.value
+  }
+  if (hideHeaders.value) {
+    config.hideHeaders = true
+  }
+  if (hideBlank.value) {
+    config.hideBlank = true
+  }
   if (paginationEnabled.value) {
     config.pagination = {
       enabled: true,
       headerRows: paginationHeaderRows.value ?? 0,
       pageSize: paginationPageSize.value
     }
-    if (paginationSheetId.value) config.pagination.sheetId = paginationSheetId.value
+    if (paginationSheetId.value) {
+      config.pagination.sheetId = paginationSheetId.value
+    }
   }
   emit('confirm', config)
   emit('update:modelValue', false)

@@ -47,26 +47,40 @@ export const useShortcuts = (ctx: {
     !!ctx.container.value?.contains(target)
 
   const onKeydown = (event: KeyboardEvent) => {
-    if (event.isComposing || event.keyCode === 229) return // 输入法组字中
+    if (event.isComposing || event.keyCode === 229) {
+      return // 输入法组字中
+    }
     const inText = isTextEditingTarget(event.target)
     if (event.code === 'Space' || event.key === ' ') {
-      if (inText || !isCanvasFocus(event.target) || hasOpenOverlay()) return
-      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (inText || !isCanvasFocus(event.target) || hasOpenOverlay()) {
+        return
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return
+      }
       event.preventDefault() // 不滚动页面、不触发按钮
       spaceHeld.value = true
       return
     }
     const shortcut = matchShortcut(event, mac)
-    if (!shortcut) return
-    if (inText && !shortcut.allowInText) return
-    if (hasOpenOverlay()) return
+    if (!shortcut) {
+      return
+    }
+    if (inText && !shortcut.allowInText) {
+      return
+    }
+    if (hasOpenOverlay()) {
+      return
+    }
     if (pointerDown && EDIT_ACTIONS.has(shortcut.action)) {
       event.preventDefault()
       return
     }
     event.preventDefault()
     event.stopPropagation()
-    if (event.repeat && shortcut.action !== 'undo' && shortcut.action !== 'redo') return
+    if (event.repeat && shortcut.action !== 'undo' && shortcut.action !== 'redo') {
+      return
+    }
     ctx.run(shortcut.action)
   }
 
@@ -91,7 +105,9 @@ export const useShortcuts = (ctx: {
   /** 画布区按下（捕获阶段）：按住空格时改为平移画布，组件、框选都收不到这次按下 */
   const onContainerMousedown = (event: MouseEvent) => {
     const container = ctx.container.value
-    if (!spaceHeld.value || event.button !== 0 || !container) return
+    if (!spaceHeld.value || event.button !== 0 || !container) {
+      return
+    }
     event.preventDefault()
     event.stopImmediatePropagation()
     panning.value = true
@@ -118,17 +134,23 @@ export const useShortcuts = (ctx: {
 
   /** ⌘/Ctrl + 滚轮（含触控板双指缩放）：按档位缩放画布，不缩放整个网页 */
   const onWheel = (event: WheelEvent) => {
-    if (!(event.ctrlKey || event.metaKey) || event.deltaY === 0) return
+    if (!(event.ctrlKey || event.metaKey) || event.deltaY === 0) {
+      return
+    }
     event.preventDefault()
     const now = Date.now()
-    if (now - lastZoom < 150) return
+    if (now - lastZoom < 150) {
+      return
+    }
     lastZoom = now
     ctx.zoom(event.deltaY < 0 ? 1 : -1)
   }
 
   let boundContainer: HTMLElement | undefined
   onMounted(() => {
-    if (!ctx.enabled) return
+    if (!ctx.enabled) {
+      return
+    }
     window.addEventListener('keydown', onKeydown)
     window.addEventListener('keyup', onKeyup)
     window.addEventListener('mousedown', onPointerDown, true)

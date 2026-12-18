@@ -13,28 +13,16 @@ import { VueDraggable as AjLayerDraggable } from 'vue-draggable-plus'
 
 defineOptions({ name: 'AjDesignerSidebar' })
 
-const props = defineProps({
+const props = defineProps<{
   // 左侧栏宽度（px）
-  width: {
-    type: Number,
-    required: true
-  },
+  width: number
   // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.ts
-  widgetTools: {
-    type: Array as PropType<any[]>,
-    required: true
-  },
+  widgetTools: any[]
   // 图层列表：[{ key, icon, code, widgetId, groupId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
-  layerWidget: {
-    type: Array as PropType<any[]>,
-    required: true
-  },
+  layerWidget: any[]
   // 当前选中组件的下标，用来高亮图层
-  widgetIndex: {
-    type: Number,
-    required: true
-  }
-})
+  widgetIndex: number
+}>()
 defineEmits(['drag-start', 'drag-end', 'update:layerWidget', 'layer-sort', 'layer-click'])
 
 const layerKeyword = ref('') // 图层筛选：按图层名称（不区分大小写）

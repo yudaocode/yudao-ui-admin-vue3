@@ -145,12 +145,22 @@ const NON_TEXT_INPUT_TYPES = new Set([
  * 画布组件的隐藏输入框（.avue-draggable-focus）不算：它只为接收方向键，选中组件后焦点就在它上面
  */
 export const isTextEditingTarget = (target: EventTarget | null) => {
-  if (!(target instanceof HTMLElement)) return false
-  if (target.classList.contains('avue-draggable-focus')) return false
-  if (target.isContentEditable) return true
+  if (!(target instanceof HTMLElement)) {
+    return false
+  }
+  if (target.classList.contains('avue-draggable-focus')) {
+    return false
+  }
+  if (target.isContentEditable) {
+    return true
+  }
   const tag = target.tagName
-  if (tag === 'TEXTAREA' || tag === 'SELECT') return true
-  if (tag === 'INPUT') return !NON_TEXT_INPUT_TYPES.has((target as HTMLInputElement).type)
+  if (tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true
+  }
+  if (tag === 'INPUT') {
+    return !NON_TEXT_INPUT_TYPES.has((target as HTMLInputElement).type)
+  }
   return false
 }
 

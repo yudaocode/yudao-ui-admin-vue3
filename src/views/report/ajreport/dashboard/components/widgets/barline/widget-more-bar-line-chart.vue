@@ -10,10 +10,10 @@ import { useWidget } from '@/views/report/ajreport/dashboard/components/core/wid
 
 defineOptions({ name: 'WidgetMoreBarLineChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsStyle,
   styleObj,
@@ -609,7 +609,9 @@ function staticDataFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }
@@ -739,7 +741,9 @@ function renderingFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }

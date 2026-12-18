@@ -4,10 +4,10 @@ import { isHlsUrl, mountHlsPlayer } from './hls-player'
 
 defineOptions({ name: 'WidgetVideo' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 
 const transStyle = computed(() => objToOne(props.value))
 const styleColor = computed(() => ({
@@ -44,7 +44,9 @@ function unmountHls() {
 
 async function mountHls() {
   unmountHls()
-  if (!hls.value || !hlsHost.value) return
+  if (!hls.value || !hlsHost.value) {
+    return
+  }
   const seq = mountSeq
   const host = hlsHost.value
   hlsMode.value = 'videojs'

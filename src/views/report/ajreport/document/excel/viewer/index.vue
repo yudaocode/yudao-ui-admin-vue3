@@ -163,7 +163,8 @@ const outputReady = computed(
   () => !querying.value && sheetReady.value && output.value?.identity === viewIdentity.value
 )
 const hasViewPermission = computed(
-  () => !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
+  () =>
+    !!props.shareToken || checkPermi([AJ_PERMISSION.DOCUMENT.query, AJ_PERMISSION.DOCUMENT.design])
 )
 const hasParams = computed(() => paramGroups.value.some((group) => group.children.length > 0)) // 有查询参数时才显示查询条件区及其开关
 const showGroupName = computed(
@@ -175,7 +176,9 @@ async function withShareToken<T,>(request: (token: string) => Promise<T>): Promi
   try {
     return await request(props.shareToken)
   } catch (error: any) {
-    if (!props.refreshToken || !/失效/.test(error?.message || '')) throw error
+    if (!props.refreshToken || !/失效/.test(error?.message || '')) {
+      throw error
+    }
     const token = await props.refreshToken()
     return await request(token)
   }
@@ -188,14 +191,20 @@ function toggleQueryBar() {
 
 /** 控件宽度：日期时间、多选下拉放宽，其余统一宽度，保持一行能放下多个条件 */
 function fieldWidthClass(config?: AjExcelParamConfig) {
-  if (config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME) return '!w-200px'
-  if (config?.type === AJ_EXCEL_PARAM_TYPE.SELECT && config.multiple) return '!w-220px'
+  if (config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME) {
+    return '!w-200px'
+  }
+  if (config?.type === AJ_EXCEL_PARAM_TYPE.SELECT && config.multiple) {
+    return '!w-220px'
+  }
   return '!w-160px'
 }
 
 /** 查询：按表单里的参数重新预览，分页回到第 1 页（见 preview） */
 async function searchPreview() {
-  if (querying.value) return
+  if (querying.value) {
+    return
+  }
   setParamText = JSON.stringify(buildFormSetParam())
   // 每次都重新加载需要改成刷新
   // 说明：本轮有意保持与 AJ 一致，查询时销毁并重建表格（见 createSheet），不改成局部刷新
@@ -212,7 +221,9 @@ async function searchPreview() {
  * 重查取数失败时不改导出依据 output：导出、打印仍按画面上这份快照的参数，与表格一致
  */
 async function handleReset() {
-  if (querying.value || initialSetParamText == null) return
+  if (querying.value || initialSetParamText == null) {
+    return
+  }
   renderForm(formViewConfig, parseJson(initialSetParamText, {}))
   setParamText = initialSetParamText
   querying.value = true
@@ -248,14 +259,20 @@ const buildFormSetParam = () =>
  * （JSON 会丢掉 undefined 的键，回显后查询项消失）；null（模板已有的 NULL、清空的日期）原样提交，JSON 保留键，仍绑定 SQL NULL；其他原样
  */
 function toParamValue(value: any) {
-  if (Array.isArray(value)) return value.join(',')
+  if (Array.isArray(value)) {
+    return value.join(',')
+  }
   return value === undefined ? '' : value
 }
 
 /** 参数值转成表单值：显示为多选下拉时拆成数组；显示为下拉时转成字符串，与选项的值一致 */
 function toFormValue(value: any, config?: AjExcelParamConfig) {
-  if (config?.type !== AJ_EXCEL_PARAM_TYPE.SELECT || !config.options || value == null) return value
-  if (!config.multiple) return String(value)
+  if (config?.type !== AJ_EXCEL_PARAM_TYPE.SELECT || !config.options || value == null) {
+    return value
+  }
+  if (!config.multiple) {
+    return String(value)
+  }
   return String(value) === '' ? [] : String(value).split(',')
 }
 
@@ -271,19 +288,27 @@ const isUrlParamKey = (key: string) => !!props.shareToken || key !== 'reportCode
  */
 function buildUrlSetParam() {
   const urlValue = (key: string) => {
-    if (!isUrlParamKey(key)) return undefined
+    if (!isUrlParamKey(key)) {
+      return undefined
+    }
     const value = route.query[key]
-    if (value == null) return undefined
+    if (value == null) {
+      return undefined
+    }
     return Array.isArray(value) ? value.filter((item) => item != null).join(',') : value
   }
   let hit = false
   const setParam = Object.fromEntries(
     Object.entries(setParamObject).map(([setCode, params]) => {
-      if (!params) return [setCode, params]
+      if (!params) {
+        return [setCode, params]
+      }
       const merged = { ...params }
       for (const paramName of Object.keys(params)) {
         const value = urlValue(setCode + '.' + paramName) ?? urlValue(paramName)
-        if (value === undefined) continue
+        if (value === undefined) {
+          continue
+        }
         merged[paramName] = value
         hit = true
       }
@@ -350,7 +375,9 @@ async function loadTemplate(mergeUrl: boolean) {
     return false
   }
   // 读取期间同路由换了报表：旧模板丢弃；不是 Excel 报表的内容不能当工作簿读
-  if (!detail || detail.reportType !== AJ_REPORT_TYPE.EXCEL || signal.aborted) return false
+  if (!detail || detail.reportType !== AJ_REPORT_TYPE.EXCEL || signal.aborted) {
+    return false
+  }
   setParamObject = parseJson(detail.setParam, {})
   const urlSetParam = mergeUrl ? buildUrlSetParam() : null
   if (urlSetParam) {
@@ -373,7 +400,9 @@ async function loadInitial() {
     const templateLoaded =
       Object.keys(route.query).some(isUrlParamKey) && (await loadTemplate(true))
     // 期间同路由换了报表：不再继续，结束后按新报表重新加载（见 endQuery）
-    if (signal.aborted) return
+    if (signal.aborted) {
+      return
+    }
     // 「重置」的基线：URL 命中声明的参数时为合并后的参数（首次预览就按它取数）；否则为首次预览返回的参数
     if (templateLoaded && setParamText) {
       initialSetParamText = setParamText
@@ -382,7 +411,9 @@ async function loadInitial() {
     if (!(await preview()) && !templateLoaded && !signal.aborted) {
       await loadTemplate(false)
     }
-    if (signal.aborted) return
+    if (signal.aborted) {
+      return
+    }
     if (initialSetParamText == null) {
       initialSetParamText = JSON.stringify(setParamObject)
     }
@@ -404,9 +435,7 @@ async function preview(): Promise<boolean> {
   let data: AjShareDocumentRespVO | null
   try {
     data = props.shareToken
-      ? await withShareToken((token) =>
-          previewShareDocument(token, { setParam: setParamText })
-        )
+      ? await withShareToken((token) => previewShareDocument(token, { setParam: setParamText }))
       : await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText
@@ -418,7 +447,9 @@ async function preview(): Promise<boolean> {
     }
     return false
   }
-  if (!data || signal.aborted) return false
+  if (!data || signal.aborted) {
+    return false
+  }
   // 接口按库里报表的类型返回内容：不是 Excel 报表的快照不能交给表格渲染
   if (data.reportType !== AJ_REPORT_TYPE.EXCEL) {
     message.error('报表不存在或不是 Excel 报表')
@@ -550,17 +581,23 @@ async function fetchExportFile(exportType: string): Promise<Blob | undefined> {
 async function encodeBrowserXlsx(): Promise<{ blob: Blob; warnings: string[] } | null> {
   const snapshot = currentSnapshot
   const identity = output.value?.identity
-  if (!outputReady.value || !snapshot) throw new Error('还没有预览结果，请先查询')
+  if (!outputReady.value || !snapshot) {
+    throw new Error('还没有预览结果，请先查询')
+  }
   const assertCurrent = () => {
     if (!outputReady.value || currentSnapshot !== snapshot || output.value?.identity !== identity) {
       throw new Error('预览已经更新，请重新导出')
     }
   }
   const io = await loadUniverSheetsIo('sheets', 'encodeXlsxWithReport')
-  if (unmounted) return null
+  if (unmounted) {
+    return null
+  }
   assertCurrent()
   const { bytes, warnings } = await exportXlsxInBrowser(snapshot, io)
-  if (unmounted) return null
+  if (unmounted) {
+    return null
+  }
   assertCurrent()
   return { blob: new Blob([bytes], { type: XLSX_MIME_TYPE }), warnings }
 }
@@ -577,14 +614,18 @@ async function handleExport(exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.
     (currentReportCode.value || props.fileName || 'report') +
     (isPdf ? '.pdf' : isWord ? '.docx' : '.xlsx')
   // 上一次导出、打印还没结束时不重复发起
-  if (exporting.value) return
+  if (exporting.value) {
+    return
+  }
   exporting.value = true
   try {
     if (browser) {
       try {
         // download.excel 的类型是 .xls 的 application/vnd.ms-excel，浏览器编码的 xlsx 用自己的类型
         const encoded = await encodeBrowserXlsx()
-        if (!encoded) return
+        if (!encoded) {
+          return
+        }
         download.file(encoded.blob, fileName, XLSX_MIME_TYPE)
         if (encoded.warnings.length) {
           message.notifyWarning(
@@ -600,7 +641,9 @@ async function handleExport(exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.
       return
     }
     const blob = await fetchExportFile(exportType)
-    if (!blob) return
+    if (!blob) {
+      return
+    }
     if (isPdf) {
       download.pdf(blob, fileName)
     } else if (isWord) {
@@ -633,7 +676,9 @@ async function handlePrint() {
   try {
     const blob = await fetchExportFile(AJ_EXCEL_EXPORT_TYPE.PDF)
     // 生成 PDF 期间已离开页面：不再创建 iframe 与 PDF 地址
-    if (!blob || unmounted) return
+    if (!blob || unmounted) {
+      return
+    }
     removePrintFrame()
     printUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
     const frame = document.createElement('iframe')
@@ -643,7 +688,10 @@ async function handlePrint() {
         frame.contentWindow!.focus()
         frame.contentWindow!.print()
       } catch {
-        window.open(printUrl, '_blank')
+        // 未传 noopener，返回 null 即新窗口被浏览器拦截
+        if (!window.open(printUrl, '_blank')) {
+          message.warning('浏览器阻止了新窗口，请允许弹出窗口后重试')
+        }
       }
     }
     frame.src = printUrl
@@ -671,7 +719,9 @@ async function createSheet(
   try {
     // 重新查询时先销毁旧表格再创建（create 内部处理）
     await frameRef.value!.create(data, { mode: 'view', hideHeaders: !!viewConfig?.hideHeaders })
-    if (unmounted) return false
+    if (unmounted) {
+      return false
+    }
     // 表格挂载成功后再查浏览器 xlsx 导出能力：复用表格已加载的 sheets 入口，资源包首次加载失败、之后恢复时随之刷新
     xlsxExportCapable.value = await canExportXlsxInBrowser()
     return !unmounted
@@ -701,7 +751,9 @@ watch(viewIdentity, () => {
   setParamObject = {}
   formViewConfig = undefined
   paramGroups.value = []
-  if (!hasViewPermission.value) return
+  if (!hasViewPermission.value) {
+    return
+  }
   if (querying.value) {
     reloadPending = true
   } else {

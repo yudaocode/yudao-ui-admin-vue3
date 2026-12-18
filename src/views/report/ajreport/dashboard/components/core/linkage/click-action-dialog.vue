@@ -4,9 +4,14 @@ import { Dialog } from '@/components/dialog'
 
 defineOptions({ name: 'ClickActionDialog' })
 
-defineProps({
-  url: { type: String, default: '' }
-})
+withDefaults(
+  defineProps<{
+    url?: string
+  }>(),
+  {
+    url: ''
+  }
+)
 const emit = defineEmits(['update:url'])
 </script>
 

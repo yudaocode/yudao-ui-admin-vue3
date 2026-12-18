@@ -35,8 +35,7 @@ const styleObj = computed(() => ({
 
 const placeholder = computed(() => optionsSetup.value.select_text)
 
-/** 清空时发给联动目标的空值（下拉框发送的键为 label、value） */
-const EMPTY_LINKAGE_MESSAGE = { label: '', value: '' }
+const EMPTY_LINKAGE_MESSAGE = { label: '', value: '' } // 清空时发给联动目标的空值（下拉框发送的键为 label、value）
 
 /** 选中后向联动目标发送所选的选项；清空时发送空值，下游（含收条件的按钮）同步清掉 */
 function change(val, item) {
@@ -51,7 +50,9 @@ const linkageContextData: Record<string, any> = {}
 /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键） */
 function getDynamicData() {
   const dynamicData = optionsData.value.dynamicData
-  if (!dynamicData) return dynamicData
+  if (!dynamicData) {
+    return dynamicData
+  }
   const contextData = { ...dynamicData.contextData }
   Object.keys(linkageContextData).forEach((key) => {
     if (key in contextData) {
@@ -64,7 +65,9 @@ function getDynamicData() {
 /** 联动目标：按源组件传来的参数重新取选项，并清空已选的值 */
 function setOptionsData(e, paramsConfig) {
   const data = optionsData.value
-  if (data.dataType === 'staticData') return
+  if (data.dataType === 'staticData') {
+    return
+  }
   if (e && paramsConfig) {
     paramsConfig.forEach((conf) => {
       if (conf.targetKey) {
@@ -95,7 +98,9 @@ function setOptions() {
 
 /** 动态数据：预览时立即取一次并按刷新时间定时刷新，设计器里只取一次 */
 function dynamicDataFn(val, refreshTime) {
-  if (!val) return
+  if (!val) {
+    return
+  }
   getEchartData(val)
   if (props.ispreview) {
     startRefresh(() => getEchartData(val), refreshTime)

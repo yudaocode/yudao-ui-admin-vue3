@@ -6,6 +6,8 @@
  * @LastEditTime: 2023-03-17 17:38:44
 -->
 <script lang="ts" setup>
+import type { HistoryItem, ShortcutAction } from './utils'
+
 import { widgetTools, getToolByCode } from './tools/index'
 import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/linkage-state'
 import Widget from './modules/widget-shell.vue'
@@ -20,7 +22,6 @@ import { useLayer } from './composables/use-layer'
 import { usePersist } from './composables/use-persist'
 import { useSnap } from './composables/use-snap'
 import { useShortcuts } from './composables/use-shortcuts'
-import type { HistoryItem, ShortcutAction } from './utils'
 import { checkPermi } from '@/utils/permission'
 import { cloneDeep, isEmpty, isPlainObject } from '@/utils'
 import '../components/styles/iconfont.scss'
@@ -146,10 +147,14 @@ const defaultSize = computed(() => {
 function setSize(num: number) {
   switch (num) {
     case 0:
-      if (currentSizeRangeIndex.value !== 0) currentSizeRangeIndex.value -= 1
+      if (currentSizeRangeIndex.value !== 0) {
+        currentSizeRangeIndex.value -= 1
+      }
       break
     case 1:
-      if (currentSizeRangeIndex.value !== 8) currentSizeRangeIndex.value += 1
+      if (currentSizeRangeIndex.value !== 8) {
+        currentSizeRangeIndex.value += 1
+      }
       break
     case 2:
       currentSizeRangeIndex.value = defaultSize.value.index
@@ -162,7 +167,9 @@ function setSize(num: number) {
 
 /** 初始化 修正插件样式：按大屏尺寸重写标尺刻度 */
 function initVueRulerTool() {
-  if (!rulerToolRef.value) return
+  if (!rulerToolRef.value) {
+    return
+  }
   const vueRulerToolDom = rulerToolRef.value.$el // 操作面板 标尺组件（modules/ruler-tool.vue）
   const contentDom = vueRulerToolDom.querySelector('.vue-ruler-content')
   const vueRulerX = vueRulerToolDom.querySelector('.vue-ruler-h') // 横向标尺
@@ -310,7 +317,9 @@ async function runShortcut(action: ShortcutAction) {
     case 'save': {
       // 右侧面板里正在编辑的输入框先失焦，按原有的失焦提交写回组件，再保存
       const active = document.activeElement
-      if (active instanceof HTMLElement && active !== document.body) active.blur()
+      if (active instanceof HTMLElement && active !== document.body) {
+        active.blur()
+      }
       await nextTick()
       saveData()
       break
@@ -325,19 +334,25 @@ async function runShortcut(action: ShortcutAction) {
       copySelection()
       break
     case 'delete': {
-      if (!hasSelection()) return
+      if (!hasSelection()) {
+        return
+      }
       try {
         await message.confirm('是否删除所选图层?', '提示')
       } catch {
         return
       }
-      if (deleteSelection()) message.success('删除成功!')
+      if (deleteSelection()) {
+        message.success('删除成功!')
+      }
       break
     }
     case 'lock':
     case 'unlock': {
       const count = setSelectionLocked(action === 'lock')
-      if (count) message.success(`已${action === 'lock' ? '锁定' : '解锁'} ${count} 个组件`)
+      if (count) {
+        message.success(`已${action === 'lock' ? '锁定' : '解锁'} ${count} 个组件`)
+      }
       break
     }
     case 'selectNone':
@@ -446,7 +461,9 @@ function widgetOnDragged(evt: DragEvent) {
   const widgetType = dragWidgetCode
   // 只接受从工具栏拖入的组件；浏览器外拖进来的内容（没有工具栏的拖动编码）不处理
   const tool = widgetType ? getToolByCode(widgetType) : undefined
-  if (!tool) return
+  if (!tool) {
+    return
+  }
 
   // 获取结束坐标（屏幕坐标换算成画布坐标）
   const { x, y } = getWorkbenchPoint(evt.clientX, evt.clientY)
@@ -675,7 +692,9 @@ watch(
     getLayerData(val)
     handlerdynamicDataParamsConfig(val)
     // 整组拖动中（含松手同步坐标配置的那次刷新）不记录：整次拖动由 handleGroupDragEnd 单独记一条
-    if (groupDragging.value) return
+    if (groupDragging.value) {
+      return
+    }
     // 记录撤销重做的历史（含可读说明，见 utils/revoke.ts），并刷新操作历史面板
     nextTick(() => {
       revoke.push(widgets.value)
@@ -704,7 +723,9 @@ if (hasDesignPermission) {
 
 /** 初始化 */
 onMounted(() => {
-  if (!hasDesignPermission) return
+  if (!hasDesignPermission) {
+    return
+  }
   widgets.value = []
   window.addEventListener('mouseup', handleWindowMouseup)
   window.addEventListener('resize', handleWindowResize)

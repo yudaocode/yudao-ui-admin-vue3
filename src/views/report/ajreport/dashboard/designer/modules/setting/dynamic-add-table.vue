@@ -6,9 +6,9 @@ import {
 } from '@/views/report/ajreport/dashboard/components/widgets/texts/table-html'
 import { AJ_TABLE_CONDITION_OPERATOR_OPTIONS } from '@/views/report/ajreport/dashboard/components/widgets/texts/table-condition'
 
-const props = defineProps({
-  formData: Array as PropType<any[]>
-})
+const props = defineProps<{
+  formData?: any[]
+}>()
 const emit = defineEmits<{
   'update:formData': [value?: any[]]
   change: [value?: any[]]

@@ -154,7 +154,9 @@ const hasEntranceGroup = (groups: unknown[]) =>
 widgetDefinitions.forEach((tool) => {
   const setup = tool.options.setup
   // 多个组件定义共用同一份配置数组时只加一次
-  if (setup.some((item) => Array.isArray(item) && hasEntranceGroup(item))) return
+  if (setup.some((item) => Array.isArray(item) && hasEntranceGroup(item))) {
+    return
+  }
   const last = setup[setup.length - 1]
   if (Array.isArray(last)) {
     last.push(entranceGroup())

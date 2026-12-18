@@ -30,7 +30,9 @@ export const useFlowChartData = (
   /** 取数参数：配置的 dynamicData，contextData 叠加联动收到的值（只覆盖已有的键）；没有数据集时为 undefined */
   const getDynamicData = () => {
     const dynamicData = optionsData.value.dynamicData
-    if (!dynamicData?.setCode) return undefined
+    if (!dynamicData?.setCode) {
+      return undefined
+    }
     const contextData = { ...dynamicData.contextData }
     Object.keys(linkageContextData).forEach((key) => {
       if (key in contextData) {

@@ -49,7 +49,9 @@ const isBeforeStage = (item?: AjDataSetTransform) => item?.stage === AJ_TRANSFOR
  */
 const getTransformTypeOptions = (item: TransformRow) =>
   getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE).filter((option) => {
-    if (isBeforeStage(item) && !AJ_SCRIPT_TRANSFORM_TYPES.includes(option.value)) return false
+    if (isBeforeStage(item) && !AJ_SCRIPT_TRANSFORM_TYPES.includes(option.value)) {
+      return false
+    }
     return (
       hasScript.value ||
       !AJ_SCRIPT_TRANSFORM_TYPES.includes(option.value) ||
@@ -90,8 +92,12 @@ function handleTransformTypeChange(item: TransformRow) {
 /** 排序：没有脚本权限时不和脚本转换互换位置（会改变脚本链）；两个 dict 互换不影响脚本，允许 */
 function canMoveTransform(index: number, offset: number) {
   const target = index + offset
-  if (target < 0 || target >= transforms.value.length) return false
-  if (hasScript.value) return true
+  if (target < 0 || target >= transforms.value.length) {
+    return false
+  }
+  if (hasScript.value) {
+    return true
+  }
   return !isScriptTransform(transforms.value[index]) && !isScriptTransform(transforms.value[target])
 }
 
@@ -161,7 +167,9 @@ const isPlainObject = (value: unknown): value is Record<string, any> =>
 
 /** 解析字典配置：根和字段的映射都必须是 JSON 对象，否则按空配置；空映射保留一行可编辑项 */
 function parseDict(dictConfig: string | undefined): DictField[] {
-  if (!dictConfig) return [newDictField()]
+  if (!dictConfig) {
+    return [newDictField()]
+  }
   try {
     const obj = JSON.parse(dictConfig)
     if (!isPlainObject(obj)) {
@@ -193,7 +201,9 @@ function confirmDict() {
   const names = new Set<string>()
   for (const field of dictRows.value) {
     const name = field.name.trim()
-    if (!name) continue
+    if (!name) {
+      continue
+    }
     if (names.has(name)) {
       message.error(`字段名重复：${name}`)
       return
@@ -201,7 +211,9 @@ function confirmDict() {
     names.add(name)
     const mapping: Record<string, string> = Object.create(null)
     for (const item of field.children) {
-      if (item.name === '' && item.value === '') continue
+      if (item.name === '' && item.value === '') {
+        continue
+      }
       mapping[item.name] = item.value
     }
     result[name] = mapping

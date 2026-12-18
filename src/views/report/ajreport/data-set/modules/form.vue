@@ -6,13 +6,17 @@ import type {
   AjDataSetSaveReqVO,
   AjDataSetTransform
 } from '@/api/report/ajreport/data-set'
+import type { AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
+import type { AjDataSourceFamily } from '@/utils/constants'
+import type { SqlParamHint } from '@/views/report/ajreport/utils'
+import type { FormInstance } from 'element-plus'
+
 import {
   createDataSet,
   getDataSet,
   testDataSet,
   updateDataSet
 } from '@/api/report/ajreport/data-set'
-import type { AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
 import { getIntDictOptions } from '@/utils/dict'
 import {
   AJ_CODE_PATTERN,
@@ -27,7 +31,6 @@ import {
   AJ_SAMPLE_RESULT_MAX_LENGTH,
   AJ_TRANSFORM_SCRIPT_MAX_LENGTH,
   AJ_VALIDATION_SCRIPT_MAX_LENGTH,
-  type AjDataSourceFamily,
   CommonStatusEnum,
   DICT_TYPE
 } from '@/utils/constants'
@@ -38,12 +41,10 @@ import {
   AJ_MONGODB_QUERY_EXAMPLE,
   AJ_REDIS_QUERY_EXAMPLE
 } from '@/views/report/ajreport/utils'
-import type { SqlParamHint } from '@/views/report/ajreport/utils'
 import { DataSourceSelect } from '../../data-source/components'
 import DataSetParamTable from './param-table.vue'
 import DataSetTransformList from './transform-list.vue'
 import ScriptEditor from './script-editor.vue'
-import type { FormInstance } from 'element-plus'
 
 defineOptions({ name: 'ReportAjDataSetForm' })
 const emit = defineEmits<{ success: [] }>()
@@ -74,7 +75,9 @@ const createHttpConfig = (): HttpConfig => ({
 
 /** HTTP 请求字段转成可编辑的文本：AJ 的 header、body 可能存成 JSON 对象；null、缺失时用默认值 */
 function toHttpText(value: unknown, defaultValue = ''): string {
-  if (value === null || value === undefined) return defaultValue
+  if (value === null || value === undefined) {
+    return defaultValue
+  }
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
 
@@ -161,9 +164,15 @@ const dataSources = ref<AjDataSourceRespVO[]>([]) // 数据源精简列表，由
 /** 所选数据源的执行方式：jdbc、http、mongodb、redis；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
 const sourceFamily = computed<AjDataSourceFamily | undefined>(() => {
   const type = dataSources.value.find((item) => item.code === formData.value.sourceCode)?.type
-  if (!type) return undefined
-  if (AJ_MONGODB_DATA_SOURCE_TYPES.includes(type)) return AJ_DATA_SOURCE_FAMILY.MONGODB
-  if (AJ_REDIS_DATA_SOURCE_TYPES.includes(type)) return AJ_DATA_SOURCE_FAMILY.REDIS
+  if (!type) {
+    return undefined
+  }
+  if (AJ_MONGODB_DATA_SOURCE_TYPES.includes(type)) {
+    return AJ_DATA_SOURCE_FAMILY.MONGODB
+  }
+  if (AJ_REDIS_DATA_SOURCE_TYPES.includes(type)) {
+    return AJ_DATA_SOURCE_FAMILY.REDIS
+  }
   return AJ_HTTP_DATA_SOURCE_TYPES.includes(type)
     ? AJ_DATA_SOURCE_FAMILY.HTTP
     : AJ_DATA_SOURCE_FAMILY.JDBC
@@ -171,8 +180,12 @@ const sourceFamily = computed<AjDataSourceFamily | undefined>(() => {
 
 /** MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑 */
 const queryExample = computed(() => {
-  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) return AJ_MONGODB_QUERY_EXAMPLE
-  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.REDIS) return AJ_REDIS_QUERY_EXAMPLE
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
+    return AJ_MONGODB_QUERY_EXAMPLE
+  }
+  if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.REDIS) {
+    return AJ_REDIS_QUERY_EXAMPLE
+  }
   return undefined
 })
 const queryLabel = computed(() => (queryExample.value ? '查询配置' : '查询SQL'))
@@ -301,7 +314,9 @@ const sqlParamHints = computed<SqlParamHint[]>(() => {
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
 function validateHttpHeader(_rule: any, value: unknown, callback: (error?: Error) => void) {
-  if (typeof value !== 'string' || !value.trim()) return callback()
+  if (typeof value !== 'string' || !value.trim()) {
+    return callback()
+  }
   const text = value.trim()
   try {
     const header = JSON.parse(text)
@@ -310,7 +325,9 @@ function validateHttpHeader(_rule: any, value: unknown, callback: (error?: Error
     }
     callback()
   } catch {
-    if (text.startsWith('{') && text.endsWith('}')) return callback()
+    if (text.startsWith('{') && text.endsWith('}')) {
+      return callback()
+    }
     callback(new Error('请求头不是合法的 JSON'))
   }
 }
@@ -418,9 +435,13 @@ const testColumns = ref<string[]>([]) // 测试预览的结果列名（JDBC 元�
 
 /** HTTP 类型把请求字段合成 query 的 JSON 字符串；按原文编辑时原样提交，由后端按 AJ 宽松解析 */
 function buildQuery() {
-  if (isSql.value) return formData.value.query
+  if (isSql.value) {
+    return formData.value.query
+  }
   const { apiUrl, method, header, body, raw } = formData.value.http
-  if (raw !== undefined) return raw
+  if (raw !== undefined) {
+    return raw
+  }
   return JSON.stringify({
     apiUrl: toHttpText(apiUrl).trim(),
     method: normalizeHttpMethod(method),
@@ -467,7 +488,7 @@ function buildSampleResult(testResult: unknown): string {
   )
 }
 
-// 提交时去掉前端字段（nameLocked、key）和回填带来的 sort：顺序以列表为准，保存时按提交顺序重新编号
+/** 提交时去掉前端字段（nameLocked、key）和回填带来的 sort：顺序以列表为准，保存时按提交顺序重新编号 */
 const buildParams = (): AjDataSetParam[] =>
   params.value.map(({ nameLocked: _nameLocked, sort: _sort, ...row }) => ({
     ...row,
@@ -496,9 +517,13 @@ watch(
 
 /** 提交前和测试前的校验：基本信息、参数、转换 */
 async function validateAll() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const names = new Set<string>()
   for (const [index, row] of params.value.entries()) {
     const name = row.name.trim()
@@ -539,7 +564,9 @@ async function runTest() {
   testPassed.value = false
   if (!(await validateAll())) {
     // 参数、转换校验失败时 validateAll 已切到对应页签；基本信息校验失败时离开测试页签
-    if (activeTab.value === 'test') activeTab.value = 'params'
+    if (activeTab.value === 'test') {
+      activeTab.value = 'params'
+    }
     return
   }
   testing.value = true
@@ -563,13 +590,17 @@ async function runTest() {
 }
 
 function handleTabChange(name: string | number) {
-  if (name === 'test') runTest()
+  if (name === 'test') {
+    runTest()
+  }
 }
 
 // ==================== 提交 ====================
 
 async function submitForm() {
-  if (!(await validateAll())) return
+  if (!(await validateAll())) {
+    return
+  }
   if (!testPassed.value) {
     message.error('请先测试预览，测试通过后才能保存')
     return

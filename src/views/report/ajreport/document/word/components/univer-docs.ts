@@ -93,7 +93,9 @@ export const loadUniverDocsRuntime = (): Promise<UniverDocsRuntime> =>
 
 /** 解析文档快照（JSON 字符串）；空内容返回 null，不是文档快照时抛错 */
 export const parseDocSnapshot = (content?: string | null): Record<string, any> | null => {
-  if (!content) return null
+  if (!content) {
+    return null
+  }
   const snapshot = JSON.parse(content)
   if (!snapshot || typeof snapshot !== 'object' || !snapshot.body) {
     throw new Error('报表内容不是 Word 文档快照')

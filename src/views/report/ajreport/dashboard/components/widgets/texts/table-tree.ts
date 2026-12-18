@@ -102,7 +102,9 @@ export const buildTreeRows = (
     const stack: { node: TreeNode; depth: number }[] = [{ node: root, depth: 0 }]
     while (stack.length) {
       const { node, depth } = stack.pop()!
-      if (visited.has(node)) continue
+      if (visited.has(node)) {
+        continue
+      }
       visited.add(node)
       out.push({
         row: node.row,
@@ -125,7 +127,9 @@ export const buildTreeRows = (
   const order = new Map<TreeNode, number>()
   nodes.forEach((node, i) => order.set(node, i))
   for (const node of nodes) {
-    if (visited.has(node)) continue
+    if (visited.has(node)) {
+      continue
+    }
     const breakAt = firstOnCycle(node, owner, order)
     mark(breakAt, 'cycle')
     walk(breakAt, rootIndex++)
@@ -147,7 +151,9 @@ const firstOnCycle = (
   while (!seen.has(node)) {
     seen.add(node)
     const parent = owner.get(node.parent)
-    if (!parent) return start // 防御：数据不符合上面的前提时同原来，从 start 断开
+    if (!parent) {
+      return start // 防御：数据不符合上面的前提时同原来，从 start 断开
+    }
     node = parent
   }
   // node 在环上：绕环一圈取输入顺序最靠前的
@@ -165,7 +171,9 @@ export const visibleTreeRows = (treeRows: TableTreeRow[], collapsedKeys: Readonl
   const result: TableTreeRow[] = []
   let hideBelow = Infinity
   for (const item of treeRows) {
-    if (item.depth > hideBelow) continue
+    if (item.depth > hideBelow) {
+      continue
+    }
     hideBelow = Infinity
     result.push(item)
     if (item.hasChildren && collapsedKeys.has(item.key)) {

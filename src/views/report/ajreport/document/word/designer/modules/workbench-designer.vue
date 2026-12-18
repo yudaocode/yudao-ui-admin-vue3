@@ -8,30 +8,33 @@
  * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
  !-->
 <script lang="ts" setup>
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import type { UniverIoCapabilities } from '../../../excel/components/univer-runtime'
+import type {
+  AjWordActiveRow,
+  AjWordEmptyStrategy,
+  AjWordSelection
+} from '../../components/univer-docs'
+import type {
+  AjWordWorkbenchHandle,
+  UniverDocsWorkbenchRuntime
+} from '../../components/univer-docs-workbench'
+
 import { ElMessageBox } from 'element-plus'
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
-import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
-import type { UniverIoCapabilities } from '../../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getReportPagePath } from '@/views/report/ajreport/utils'
-import {
-  parseDocSnapshot,
-  type AjWordActiveRow,
-  type AjWordEmptyStrategy,
-  type AjWordSelection
-} from '../../components/univer-docs'
+import { parseDocSnapshot } from '../../components/univer-docs'
 import {
   AJ_WORD_WORKBENCH_HOST_OPTIONS,
   attachWordWorkbenchStyle,
   getWordWorkbenchIoCapabilities,
   loadUniverDocsWorkbench,
-  summarizeContract,
-  type AjWordWorkbenchHandle,
-  type UniverDocsWorkbenchRuntime
+  summarizeContract
 } from '../../components/univer-docs-workbench'
 
 defineOptions({ name: 'AjWordWorkbenchDesigner' })
@@ -84,8 +87,9 @@ const canSave = computed(
     !mounting.value
 )
 const saveTip = computed(() => {
-  if (loaded.value && (restoring.value || pendingDataSets.value > 0))
+  if (loaded.value && (restoring.value || pendingDataSets.value > 0)) {
     return '数据集加载中，稍后保存'
+  }
   return '保存'
 })
 
@@ -114,9 +118,15 @@ const rowForm = reactive({
 })
 
 const positionText = computed(() => {
-  if (!selection.value) return ''
-  if (selection.value.segmentId) return '· 页眉或页脚'
-  if (activeRow.value) return `· 表格第 ${activeRow.value.rowIndex + 1} 行`
+  if (!selection.value) {
+    return ''
+  }
+  if (selection.value.segmentId) {
+    return '· 页眉或页脚'
+  }
+  if (activeRow.value) {
+    return `· 表格第 ${activeRow.value.rowIndex + 1} 行`
+  }
   return '· 正文'
 })
 
@@ -134,9 +144,13 @@ const availableFields = computed(() =>
 const rowDataSetOptions = computed(() => {
   const codes = [...(activeRow.value?.setCodes ?? [])]
   for (const item of dataSet.value) {
-    if (!codes.includes(item.code)) codes.push(item.code)
+    if (!codes.includes(item.code)) {
+      codes.push(item.code)
+    }
   }
-  if (rowForm.listKey && !codes.includes(rowForm.listKey)) codes.push(rowForm.listKey)
+  if (rowForm.listKey && !codes.includes(rowForm.listKey)) {
+    codes.push(rowForm.listKey)
+  }
   return codes
 })
 
@@ -210,13 +224,20 @@ async function createDoc(snapshot: Record<string, any> | null) {
     // 1. 样式与入口脚本（首次下载，之后复用）；样式本组件只持有一份：并发挂载多挂的、离开后才挂上的立即释放
     if (!releaseStyle) {
       const release = await attachWordWorkbenchStyle()
-      if (unmounted || releaseStyle) release()
-      else releaseStyle = release
-      if (unmounted) return false
+      if (unmounted || releaseStyle) {
+        release()
+      } else {
+        releaseStyle = release
+      }
+      if (unmounted) {
+        return false
+      }
     }
     runtime = await loadUniverDocsWorkbench()
     runtimeVersion.value = runtime.RUNTIME.version
-    if (signal.aborted || unmounted || !containerRef.value) return false
+    if (signal.aborted || unmounted || !containerRef.value) {
+      return false
+    }
     // 2. 挂到新的子节点上；创建失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -250,7 +271,9 @@ async function createDoc(snapshot: Record<string, any> | null) {
     console.error(error)
     return false
   } finally {
-    if (!signal.aborted) mounting.value = false
+    if (!signal.aborted) {
+      mounting.value = false
+    }
   }
 }
 
@@ -285,7 +308,9 @@ async function design() {
     message.error('报表内容格式不正确，无法加载')
     return
   }
-  if (!(await createDoc(snapshot))) return
+  if (!(await createDoc(snapshot))) {
+    return
+  }
   loaded.value = true
   savedSetParam = parseSetParam(data.setParam)
   try {
@@ -324,7 +349,9 @@ function parseSetParam(setParam?: string) {
 
 /** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) return
+  if (dataSet.value.some((item) => item.code === code)) {
+    return
+  }
   dataSet.value.push({ code, name: code, type: '', unavailable: true })
 }
 
@@ -356,7 +383,9 @@ function handleSelection(value: AjWordSelection) {
 /** 写回当前行的明细行配置；关闭时清除 */
 function applyRowLoop() {
   const row = activeRow.value
-  if (!row || !handle) return
+  if (!row || !handle) {
+    return
+  }
   if (rowForm.enabled && !rowForm.listKey) {
     message.warning('请先加入数据集，再设置明细行')
     rowForm.enabled = false
@@ -404,7 +433,9 @@ async function uploadWord(evt: Event) {
   const file = input.files?.[0]
   // 清空 input，同一个文件可以再次选择
   input.value = ''
-  if (!file) return
+  if (!file) {
+    return
+  }
   if (file.name.split('.').pop()?.toLowerCase() !== 'docx') {
     message.error('只支持上传 docx 文件')
     return
@@ -430,7 +461,9 @@ async function uploadWord(evt: Event) {
       message.error('读取 docx 文件内容失败')
       return
     }
-    if (!(await createDoc(snapshot))) return
+    if (!(await createDoc(snapshot))) {
+      return
+    }
     const via = mode === IO_MODE.BROWSER ? '浏览器处理' : '服务端处理'
     if (warnings.length) {
       // 丢失清单逐条显示（文字节点，不按 HTML 解析）
@@ -471,7 +504,9 @@ async function addSelectedDataSets() {
   dataSetVisible.value = false
   for (const item of dataSetSelection.value) {
     const data = await fetchDataSet(item.code)
-    if (data) pushDataSet(data)
+    if (data) {
+      pushDataSet(data)
+    }
   }
 }
 
@@ -489,7 +524,9 @@ async function fetchDataSet(setCode: string) {
 
 /** 加入取到的数据集；已加入的不重复加 */
 function pushDataSet(data: AjDataSetCodeRespVO) {
-  if (dataSet.value.some((item) => item.code === data.code)) return
+  if (dataSet.value.some((item) => item.code === data.code)) {
+    return
+  }
   dataSet.value.push(data)
 }
 
@@ -516,7 +553,9 @@ async function save() {
     message.warning('数据集还在加载，加载完成后再保存')
     return
   }
-  if (saving.value) return
+  if (saving.value) {
+    return
+  }
   saving.value = true
   try {
     const snapshot = handle.save()
@@ -534,7 +573,9 @@ async function save() {
     for (const item of dataSet.value) {
       if (item.unavailable) {
         // 不可选的数据集：保存的查询参数原样带回
-        if (savedSetParam[item.code] !== undefined) setParams[item.code] = savedSetParam[item.code]
+        if (savedSetParam[item.code] !== undefined) {
+          setParams[item.code] = savedSetParam[item.code]
+        }
       } else if (item.dataSetParams?.length) {
         // 同 Excel 报表：参数默认值用数据集的示例值
         setParams[item.code] = Object.fromEntries(
@@ -555,7 +596,9 @@ async function save() {
     message.success('保存成功')
   } catch (error: any) {
     // 接口错误宿主已提示；文档未就绪等本地错误在此提示
-    if (error instanceof Error && !(error as any).isAxiosError) message.error(error.message)
+    if (error instanceof Error && !(error as any).isAxiosError) {
+      message.error(error.message)
+    }
   } finally {
     saving.value = false
   }
@@ -563,12 +606,14 @@ async function save() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) return
+  if (!hasDesignPermission) {
+    return
+  }
   await loadDataSetOptions()
   await design()
 })
 
-// 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁
+/** 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁 */
 onBeforeUnmount(() => {
   unmounted = true
   mountAbort?.abort()

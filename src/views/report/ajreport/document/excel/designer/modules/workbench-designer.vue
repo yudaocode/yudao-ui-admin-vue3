@@ -8,11 +8,19 @@
  * Excel 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，同 Word、PDF 报表）。
  !-->
 <script lang="ts" setup>
+import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
+import type { AjExcelChart } from '../../components/univer-runtime'
+import type {
+  UniverWorkbenchBlocked,
+  UniverWorkbenchContractSummary,
+  UniverWorkbenchDataset
+} from '../../components/univer-workbench'
+import type { AjExcelViewConfig } from '../../components/view-config'
+
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
-import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
-import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
 import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getReportPagePath } from '@/views/report/ajreport/utils'
@@ -25,19 +33,12 @@ import {
 import UniverSheetWorkbench from './univer-sheet-workbench.vue'
 import XlsxImportForm from './xlsx-import-form.vue'
 import { blankChartData, readSeriesChartData } from '../../components/xlsx-native'
-import type { AjExcelChart } from '../../components/univer-runtime'
-import {
-  checkContract,
-  type UniverWorkbenchBlocked,
-  type UniverWorkbenchContractSummary,
-  type UniverWorkbenchDataset
-} from '../../components/univer-workbench'
+import { checkContract } from '../../components/univer-workbench'
 import {
   getViewConfig,
   listSheets,
   parseSnapshot,
-  setViewConfig,
-  type AjExcelViewConfig
+  setViewConfig
 } from '../../components/view-config'
 
 const ViewConfigDialog = defineAsyncComponent(() => import('./view-config-dialog.vue'))
@@ -126,7 +127,9 @@ watch(
       inspectorBeforeChart = frameRef.value?.isInspectorOpen() ?? false
       frameRef.value?.setInspectorOpen(false)
     } else if (inspectorBeforeChart !== null) {
-      if (inspectorBeforeChart && ready.value) frameRef.value?.setInspectorOpen(true)
+      if (inspectorBeforeChart && ready.value) {
+        frameRef.value?.setInspectorOpen(true)
+      }
       inspectorBeforeChart = null
     }
   }
@@ -140,7 +143,9 @@ function onBlocked(info: UniverWorkbenchBlocked) {
 
 /** 改用经典设计器（同一路由，带 designer=classic，整页打开以免两个表格组件同时在页面里）；保存、导入进行中不切换，同按钮 */
 function openClassic() {
-  if (busy.value) return
+  if (busy.value) {
+    return
+  }
   const href = router.resolve({
     path: route.path,
     query: { ...route.query, designer: 'classic' }
@@ -226,7 +231,9 @@ function parseSetParam(setParam?: string) {
 
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) return
+  if (dataSet.value.some((item) => item.code === code)) {
+    return
+  }
   dataSet.value.push({ code, name: code, type: '', unavailable: true })
 }
 
@@ -247,7 +254,9 @@ async function applyImport(snapshot: Record<string, any>): Promise<boolean> {
   } catch {
     previous = null
   }
-  if (await createSheet(snapshot)) return true
+  if (await createSheet(snapshot)) {
+    return true
+  }
   if (previous && (await createSheet(previous))) {
     message.error('导入的工作簿没能显示出来，已恢复导入前的内容')
   }
@@ -268,7 +277,9 @@ async function loadDataSetOptions() {
  * 工作台未就绪、导入进行中（解析、挂载）不保存，同按钮；保存前检查 AJ 合同（checkContract），有问题时不保存
  */
 async function save() {
-  if (saving.value || importing.value || !ready.value) return
+  if (saving.value || importing.value || !ready.value) {
+    return
+  }
   if (!reportCode || !reportId || excelVersion == null) {
     message.error('表格没有加载成功，不能保存')
     return
@@ -301,8 +312,9 @@ async function save() {
       for (const item of dataSet.value) {
         if (item.unavailable) {
           // 不可选的数据集：保存的查询参数原样带回
-          if (savedSetParam[item.code] !== undefined)
+          if (savedSetParam[item.code] !== undefined) {
             setParams[item.code] = savedSetParam[item.code]
+          }
         } else if (item.dataSetParams?.length) {
           // 查看设置里填了默认值的参数用默认值，其余同旧报表用数据集的示例值
           setParams[item.code] = Object.fromEntries(
@@ -323,7 +335,9 @@ async function save() {
       }
     } catch (error) {
       // 工作台未就绪等本地错误
-      if (error instanceof Error) message.error(error.message)
+      if (error instanceof Error) {
+        message.error(error.message)
+      }
       return
     }
     debug.lastPayload = payload
@@ -341,11 +355,17 @@ function findMergedLayoutCell(snapshot: Record<string, any>): string | undefined
     const sheet = snapshot.sheets?.[sheetId]
     for (const merge of sheet?.mergeData ?? []) {
       for (const r of Object.keys(sheet.cellData ?? {})) {
-        if (Number(r) < merge.startRow || Number(r) > merge.endRow) continue
+        if (Number(r) < merge.startRow || Number(r) > merge.endRow) {
+          continue
+        }
         for (const c of Object.keys(sheet.cellData[r] ?? {})) {
-          if (Number(c) < merge.startColumn || Number(c) > merge.endColumn) continue
+          if (Number(c) < merge.startColumn || Number(c) > merge.endColumn) {
+            continue
+          }
           const cell = sheet.cellData[r][c]
-          if (!cell || !String(cell.v ?? '').includes('#{')) continue
+          if (!cell || !String(cell.v ?? '').includes('#{')) {
+            continue
+          }
           if (cell.custom?.expand === 'h' || cell.custom?.group == '1') {
             return `工作表「${sheet.name}」的 ${rangeText({ row: [Number(r), Number(r)], column: [Number(c), Number(c)] })}`
           }
@@ -403,13 +423,17 @@ function insertChart() {
 /** 点击表格里的图表：右侧显示它的设置 */
 function selectChart(chartId: string) {
   const found = frameRef.value?.listCharts().find((item) => item.id === chartId)
-  if (!found) return
+  if (!found) {
+    return
+  }
   currentChart.value = found.chart
 }
 
 /** 图表设置有修改：写回表格里的图表 */
 function updateCurrentChart(chartOptions: Record<string, any>) {
-  if (!currentChart.value) return
+  if (!currentChart.value) {
+    return
+  }
   const chart = { ...currentChart.value, chartOptions }
   if (frameRef.value?.updateChart(chart.chart_id, chart)) {
     currentChart.value = chart
@@ -450,7 +474,9 @@ function useSelectionAsChartRange() {
 
 /** 删除当前选中的图表 */
 function removeCurrentChart() {
-  if (!currentChart.value) return
+  if (!currentChart.value) {
+    return
+  }
   frameRef.value?.removeChart(currentChart.value.chart_id)
   currentChart.value = null
 }
@@ -479,13 +505,17 @@ function syncChartData() {
     } else {
       continue
     }
-    if (JSON.stringify(chartData) === JSON.stringify(item.chart.chartOptions.chartData)) continue
+    if (JSON.stringify(chartData) === JSON.stringify(item.chart.chartOptions.chartData)) {
+      continue
+    }
     const chart = {
       ...item.chart,
       chartOptions: refreshChartOptions({ ...item.chart.chartOptions, chartData })
     }
     frameRef.value!.updateChart(item.id, chart)
-    if (currentChart.value?.chart_id === item.id) currentChart.value = chart
+    if (currentChart.value?.chart_id === item.id) {
+      currentChart.value = chart
+    }
   }
 }
 
@@ -514,8 +544,12 @@ async function addDataSet(setCode: string) {
   } catch {
     return false
   }
-  if (!data) return false
-  if (dataSet.value.some((item) => item.code === data.code)) return true
+  if (!data) {
+    return false
+  }
+  if (dataSet.value.some((item) => item.code === data.code)) {
+    return true
+  }
   dataSet.value.push(data)
   return true
 }
@@ -539,7 +573,9 @@ function openViewConfig() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) return
+  if (!hasDesignPermission) {
+    return
+  }
   await loadDataSetOptions()
   await design()
 })

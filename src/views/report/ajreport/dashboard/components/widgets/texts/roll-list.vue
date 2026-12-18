@@ -22,22 +22,20 @@
 <script lang="ts" setup>
 defineOptions({ name: 'RollList' })
 
-const props = defineProps({
-  options: {
-    type: Object,
-    default: () => ({})
-  },
-  // 原始列表行数（不含 loop 追加的副本）
-  count: {
-    type: Number,
-    default: 0
-  },
-  // 单行高度（CSS 值，如 50px）
-  rowHeight: {
-    type: String,
-    default: '50px'
+const props = withDefaults(
+  defineProps<{
+    options?: Record<string, any>
+    // 原始列表行数（不含 loop 追加的副本）
+    count?: number
+    // 单行高度（CSS 值，如 50px）
+    rowHeight?: string
+  }>(),
+  {
+    options: () => ({}),
+    count: 0,
+    rowHeight: '50px'
   }
-})
+)
 
 const emit = defineEmits<{ end: [] }>()
 
@@ -107,9 +105,15 @@ const ulStyle = computed(() =>
 )
 
 function stop() {
-  if (timer) clearInterval(timer)
-  if (snapTimer) clearTimeout(snapTimer)
-  if (frame !== null) cancelAnimationFrame(frame)
+  if (timer) {
+    clearInterval(timer)
+  }
+  if (snapTimer) {
+    clearTimeout(snapTimer)
+  }
+  if (frame !== null) {
+    cancelAnimationFrame(frame)
+  }
   timer = null
   snapTimer = null
   frame = null
@@ -121,9 +125,13 @@ function stop() {
  * 暂停时（见 paused）取消帧回调，继续时重新调用，从当前偏移、以新的时间起点接着滚
  */
 function startSmooth() {
-  if (frame !== null) cancelAnimationFrame(frame)
+  if (frame !== null) {
+    cancelAnimationFrame(frame)
+  }
   frame = null
-  if (paused.value) return
+  if (paused.value) {
+    return
+  }
   let last = performance.now()
   const step = (now: number) => {
     const elapsed = Math.min(Math.max(now - last, 0), 100)
@@ -143,9 +151,13 @@ function startSmooth() {
 
 /** 暂停、继续：平滑滚动停止、恢复帧回调；其余方式由 tick 按 paused 跳过 */
 watch(paused, (value) => {
-  if (!isSmooth.value || !running) return
+  if (!isSmooth.value || !running) {
+    return
+  }
   if (value) {
-    if (frame !== null) cancelAnimationFrame(frame)
+    if (frame !== null) {
+      cancelAnimationFrame(frame)
+    }
     frame = null
   } else {
     startSmooth()
@@ -166,7 +178,7 @@ function resume() {
   manualPaused.value = false
 }
 
-// 滚动到第 pos 个 li 的位置
+/** 滚动到第 pos 个 li 的位置 */
 function moveTo(pos: number) {
   const li = list.value && (list.value.children[pos] as HTMLElement | undefined)
   animating.value = true
@@ -179,7 +191,9 @@ async function snapToStart() {
   index.value = 0
   await nextTick()
   // 读取布局以强制刷新样式，避免恢复 transition 时把“跳回”也做成动画
-  if (list.value) list.value.getBoundingClientRect()
+  if (list.value) {
+    list.value.getBoundingClientRect()
+  }
   animating.value = true
 }
 
@@ -190,10 +204,16 @@ async function snapToStart() {
  */
 function afterAnimation(jump: (() => Promise<void>) | null, done: boolean) {
   const id = setTimeout(async () => {
-    if (jump) await jump()
-    if (snapTimer !== id) return
+    if (jump) {
+      await jump()
+    }
+    if (snapTimer !== id) {
+      return
+    }
     snapTimer = null
-    if (done) emit('end')
+    if (done) {
+      emit('end')
+    }
   }, delayTime.value)
   snapTimer = id
 }
@@ -205,7 +225,9 @@ async function jumpTo(pos: number) {
   const li = list.value && (list.value.children[pos] as HTMLElement | undefined)
   offset.value = li ? li.offsetTop : 0
   await nextTick()
-  if (list.value) list.value.getBoundingClientRect()
+  if (list.value) {
+    list.value.getBoundingClientRect()
+  }
   animating.value = true
 }
 
@@ -215,8 +237,12 @@ async function jumpTo(pos: number) {
  */
 function startPos() {
   const n = props.count
-  if (isDown.value && isLoop.value && n > vis.value) return vis.value
-  if (isDown.value && !isLoop.value && canRoll.value) return n - vis.value
+  if (isDown.value && isLoop.value && n > vis.value) {
+    return vis.value
+  }
+  if (isDown.value && !isLoop.value && canRoll.value) {
+    return n - vis.value
+  }
   return 0
 }
 
@@ -232,9 +258,13 @@ function tickDown() {
     downMoved += prev - downPos
     const seam = downPos === 0
     const done = downMoved >= n
-    if (done) downMoved -= n
+    if (done) {
+      downMoved -= n
+    }
     // 开头的副本与最后 vis 行相同：动画结束后无动画地跳到对应的原行，实现无缝循环
-    if (seam || done) afterAnimation(seam ? () => jumpTo(n) : null, done)
+    if (seam || done) {
+      afterAnimation(seam ? () => jumpTo(n) : null, done)
+    }
   } else if (downPos === 0) {
     emit('end') // 最前几行已显示过一个间隔，这一轮结束，回到最后几行
     downPos = n - vis.value
@@ -246,17 +276,23 @@ function tickDown() {
 }
 
 function tick() {
-  if (paused.value || snapTimer) return // 暂停时（悬停、后台、父组件暂停）跳过这一步；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
+  if (paused.value || snapTimer) {
+    return // 暂停时（悬停、后台、父组件暂停）跳过这一步；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
+  }
   const n = props.count
   if (isDown.value) {
     tickDown()
   } else if (isLoop.value) {
     index.value += 1
     let pos = index.value * step.value
-    if (pos >= n) pos = n // 第 n 个 li 是第 0 行的副本，滚到这里视觉上与开头一致
+    if (pos >= n) {
+      pos = n // 第 n 个 li 是第 0 行的副本，滚到这里视觉上与开头一致
+    }
     moveTo(pos)
     // 动画结束后无动画地跳回开头，实现无缝循环；回到开头即滚完一轮
-    if (pos === n) afterAnimation(snapToStart, true)
+    if (pos === n) {
+      afterAnimation(snapToStart, true)
+    }
   } else {
     const maxPos = n - vis.value
     const pages = Math.ceil(maxPos / step.value) + 1
@@ -276,7 +312,9 @@ function start() {
     timer = setInterval(() => !paused.value && emit('end'), interTime.value)
     return
   }
-  if (!canRoll.value) return
+  if (!canRoll.value) {
+    return
+  }
   running = true
   if (isSmooth.value) {
     startSmooth()

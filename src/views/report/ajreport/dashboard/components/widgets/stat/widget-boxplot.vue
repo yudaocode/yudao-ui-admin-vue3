@@ -3,14 +3,13 @@
   （五值严格按用途读取、不完整或无序的行跳过；样本按四分位计算，1.5 倍四分位距外为离群点）
 -->
 <script lang="ts" setup>
+import type { BoxplotRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
 import { BoxplotChart } from 'echarts/charts'
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
 import { useFlowChartData } from '../flow/use-flow-chart-data'
-import {
-  buildBoxplotData,
-  type BoxplotRow
-} from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+import { buildBoxplotData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 import {
   buildAxisStyle,
   buildColors,
@@ -25,10 +24,10 @@ echarts.use([BoxplotChart])
 
 defineOptions({ name: 'WidgetBoxplot' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
 let rows: BoxplotRow[] = []

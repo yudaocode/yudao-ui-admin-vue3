@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 defineOptions({ name: 'WidgetFlowLine' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 
 const optionsStyle = computed(() => props.value!.position) // 样式
 const optionsSetup = computed(() => props.value!.setup)

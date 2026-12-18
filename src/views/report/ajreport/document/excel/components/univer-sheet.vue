@@ -7,15 +7,16 @@
  * 组件卸载、重建表格时销毁 Univer 实例与各图表实例。
  * 查看（view）显示的是服务端展开数据集后的工作簿快照（公式格只带重算值，浏览器不重算）；设计器（edit）读写模板快照。
  */
+import type {
+  AjExcelChart,
+  UniverCellInfo,
+  UniverHandle,
+  UniverMountOptions
+} from './univer-runtime'
+
 import echarts from '@/plugins/echarts'
 import { refreshChartOptions, toEChartsOption } from './excel-chart'
-import {
-  loadUniverRuntime,
-  type AjExcelChart,
-  type UniverCellInfo,
-  type UniverHandle,
-  type UniverMountOptions
-} from './univer-runtime'
+import { loadUniverRuntime } from './univer-runtime'
 import { AJ_SHEETS_CONTRACT_OPTIONS } from './univer-workbench'
 
 defineOptions({ name: 'AjUniverSheet' })
@@ -68,7 +69,9 @@ function renderChart(
   const observer = new ResizeObserver(() => instance.resize())
   observer.observe(element)
   const onClick = () => emit('chart-click', context.chartId)
-  if (context.mode === 'edit') element.addEventListener('click', onClick)
+  if (context.mode === 'edit') {
+    element.addEventListener('click', onClick)
+  }
   return {
     update: draw,
     dispose: () => {
@@ -110,7 +113,9 @@ async function create(
   try {
     // 1. 加载外置运行时（首次下载，之后复用）
     const runtime = await loadUniverRuntime()
-    if (destroyed || !containerRef.value) return
+    if (destroyed || !containerRef.value) {
+      return
+    }
     // 2. 挂到新的子节点上创建工作簿；创建失败时移除节点
     const element = document.createElement('div')
     element.style.cssText = 'width:100%;height:100%'
@@ -147,7 +152,9 @@ async function create(
 
 /** 表格尚未创建（或已销毁）时抛错 */
 function requireHandle() {
-  if (!handle) throw new Error('Excel 表格尚未就绪')
+  if (!handle) {
+    throw new Error('Excel 表格尚未就绪')
+  }
   return handle
 }
 

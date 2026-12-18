@@ -1,7 +1,9 @@
-import { markRaw, nextTick, ref, type Ref } from 'vue'
+import type { Ref } from 'vue'
+import type { useSelection } from './use-selection'
+
+import { markRaw, nextTick, ref } from 'vue'
 import { cloneDeep } from '@/utils'
 import { Revoke } from '@/views/report/ajreport/dashboard/designer/utils'
-import type { useSelection } from './use-selection'
 
 /** 右键菜单的对齐方式 */
 export type LayerAlign =
@@ -36,7 +38,9 @@ export const useLayer = (ctx: {
   /** 撤销 */
   const handleUndo = () => {
     const record = revoke.undo()
-    if (!record) return false
+    if (!record) {
+      return false
+    }
     widgets.value = record
     selection.resetSelectionAfterWidgetsReplaced()
   }
@@ -44,7 +48,9 @@ export const useLayer = (ctx: {
   /** 恢复 */
   const handleRedo = () => {
     const record = revoke.redo()
-    if (!record) return false
+    if (!record) {
+      return false
+    }
     widgets.value = record
     selection.resetSelectionAfterWidgetsReplaced()
   }
@@ -52,7 +58,9 @@ export const useLayer = (ctx: {
   /** 操作历史：跳到第 index 步（见 Revoke.goTo），同撤销重做一样换上快照、清掉选中 */
   const jumpHistory = (index: number) => {
     const record = revoke.goTo(index)
-    if (!record) return false
+    if (!record) {
+      return false
+    }
     widgets.value = record
     selection.resetSelectionAfterWidgetsReplaced()
   }
@@ -72,7 +80,9 @@ export const useLayer = (ctx: {
   /** 复制选中的组件：单选同右键「复制图层」，多选同多选复制 */
   const copySelection = () => {
     const indexes = getSelectedIndexes()
-    if (!indexes.length) return false
+    if (!indexes.length) {
+      return false
+    }
     rightClickIndex = indexes[0]
     rightClickWidget = widgets.value[indexes[0]]
     copyLayer()
@@ -82,7 +92,9 @@ export const useLayer = (ctx: {
   /** 删除选中的组件（调用方已确认）：同右键删除，删除后清掉选中、右侧面板回到大屏设置 */
   const deleteSelection = () => {
     const values = new Set(getSelectedIndexes().map((index) => widgets.value[index].value))
-    if (!values.size) return false
+    if (!values.size) {
+      return false
+    }
     widgets.value = widgets.value.filter((w) => !values.has(w.value))
     pruneGroups()
     selection.resetSelectionAfterWidgetsReplaced()
@@ -156,7 +168,9 @@ export const useLayer = (ctx: {
     const counts = new Map<string, number>()
     widgets.value.forEach((w) => {
       const groupId = w.value.groupId
-      if (groupId) counts.set(groupId, (counts.get(groupId) || 0) + 1)
+      if (groupId) {
+        counts.set(groupId, (counts.get(groupId) || 0) + 1)
+      }
     })
     widgets.value.forEach((w) => {
       if (w.value.groupId && counts.get(w.value.groupId)! < 2) {
@@ -169,9 +183,13 @@ export const useLayer = (ctx: {
   const getSelectedGroupIds = () => {
     const groupIds = new Set<string>()
     const rightClickGroupId = rightClickWidget && rightClickWidget.value.groupId
-    if (rightClickGroupId) groupIds.add(rightClickGroupId)
+    if (rightClickGroupId) {
+      groupIds.add(rightClickGroupId)
+    }
     selectedWidgets.value.forEach((sw) => {
-      if (sw.value.groupId) groupIds.add(sw.value.groupId)
+      if (sw.value.groupId) {
+        groupIds.add(sw.value.groupId)
+      }
     })
     return groupIds
   }
@@ -253,7 +271,9 @@ export const useLayer = (ctx: {
     const groupCounts = new Map<string, number>()
     copied.forEach((c) => {
       const groupId = c.value.groupId
-      if (groupId) groupCounts.set(groupId, (groupCounts.get(groupId) || 0) + 1)
+      if (groupId) {
+        groupCounts.set(groupId, (groupCounts.get(groupId) || 0) + 1)
+      }
     })
     const newGroupIds = new Map<string, string>()
     copied.forEach((sw) => {
@@ -262,7 +282,9 @@ export const useLayer = (ctx: {
       newSw.value.widgetId = newWidgetId()
       const groupId = sw.value.groupId
       if (groupId && groupCounts.get(groupId)! >= 2) {
-        if (!newGroupIds.has(groupId)) newGroupIds.set(groupId, newWidgetId())
+        if (!newGroupIds.has(groupId)) {
+          newGroupIds.set(groupId, newWidgetId())
+        }
         newSw.value.groupId = newGroupIds.get(groupId)
       } else {
         delete newSw.value.groupId
@@ -366,7 +388,9 @@ export const useLayer = (ctx: {
         }
       })
       widgets.value.forEach((w) => {
-        if (w.value.widgetId !== widget.value.widgetId) return
+        if (w.value.widgetId !== widget.value.widgetId) {
+          return
+        }
         const position = w.value.position
         switch (align) {
           case 'left': //左对齐

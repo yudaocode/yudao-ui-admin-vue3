@@ -5,10 +5,10 @@ import { looseEqual } from '@/views/report/ajreport/utils'
 
 defineOptions({ name: 'WidgetRadar' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const { styleObj, registerLinkageTarget, stopRefresh, mapLinkageParams, loadDynamicData } =
   useWidget(props, { setOptionsData })
 
@@ -30,7 +30,7 @@ function editorOptions() {
   setOptionsData()
 }
 
-// 标题修改
+/** 标题修改 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = {
@@ -58,7 +58,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
-// 雷达设置
+/** 雷达设置 */
 function setOptionsRadar() {
   const optionsSetup = props.value!.setup
   const axisLine = {
@@ -90,7 +90,7 @@ function setOptionsRadar() {
   options.value.radar.splitNumber = optionsSetup.splitNumber
 }
 
-// 图例配置
+/** 图例配置 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -112,7 +112,7 @@ function setOptionsLegend() {
   options.value.legend = legend
 }
 
-// 图例名称设置
+/** 图例名称设置 */
 function setOptionsLegendName(name) {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -133,7 +133,7 @@ function setOptionsLegendName(name) {
   }
 }
 
-// tooltip 提示语设置，鼠标放置显示
+/** tooltip 提示语设置，鼠标放置显示 */
 function setOptionsTooltip() {
   const optionsSetup = props.value!.setup
   const tooltip = {
@@ -153,7 +153,7 @@ function setOptionsTooltip() {
   options.value.tooltip = tooltip
 }
 
-// 雷达大小设置
+/** 雷达大小设置 */
 function setOptionsMargin() {
   options.value.radar.radius = '70%'
 }
@@ -241,7 +241,9 @@ function staticDataFn(val) {
  * 顶点名换成显示名，其余顶点与配置相同；没有字段映射时原样返回配置。返回新的数组，不改配置
  */
 function withFieldNames(indicator, fieldNames?: Record<string, string>) {
-  if (!fieldNames || !Array.isArray(indicator)) return indicator
+  if (!fieldNames || !Array.isArray(indicator)) {
+    return indicator
+  }
   return indicator.map((item) =>
     item && Object.prototype.hasOwnProperty.call(fieldNames, item.key)
       ? { ...item, name: fieldNames[item.key] }

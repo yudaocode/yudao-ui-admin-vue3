@@ -228,15 +228,23 @@ export const isSafePaperNumberFormat = (value: unknown) =>
  * 路径与 http(s) 地址不得含空白、引号、尖括号、反斜杠、反引号（引擎把地址拼进 img 标签与 CSS url()，宿主另在写入处安全赋值）
  */
 export const isSafeImageSrc = (value: unknown) => {
-  if (value === null || value === undefined || value === '') return true
-  if (typeof value !== 'string') return false
+  if (value === null || value === undefined || value === '') {
+    return true
+  }
+  if (typeof value !== 'string') {
+    return false
+  }
   const src = value.trim()
   if (src.startsWith('data:')) {
     return /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(src)
   }
-  if (/[\s"'<>\\`]/.test(src)) return false
+  if (/[\s"'<>\\`]/.test(src)) {
+    return false
+  }
   // 以 // 开头会被浏览器当成协议相对地址
-  if (src.startsWith('/')) return !src.startsWith('//')
+  if (src.startsWith('/')) {
+    return !src.startsWith('//')
+  }
   return /^https?:\/\//i.test(src)
 }
 
@@ -253,23 +261,30 @@ const checkScriptKeys = (value: Record<string, any>, path: string) => {
 
 /** 字段可不写；写了就不能为空 */
 const checkField = (value: unknown, path: string) => {
-  if (value === undefined || value === null) return
+  if (value === undefined || value === null) {
+    return
+  }
   if (typeof value !== 'string' || !FIELD_PATTERN.test(value)) {
     throw new PrintContentError('字段名只能包含字母、数字、中文、下划线、点与短横线', path)
   }
 }
 
 const checkColumns = (columns: unknown, path: string) => {
-  if (columns === undefined || columns === null) return
-  if (!Array.isArray(columns)) throw new PrintContentError('表格列必须是数组', path)
+  if (columns === undefined || columns === null) {
+    return
+  }
+  if (!Array.isArray(columns)) {
+    throw new PrintContentError('表格列必须是数组', path)
+  }
   columns.forEach((row, rowIndex) => {
     if (!Array.isArray(row)) {
       throw new PrintContentError('表格列必须是二维数组', `${path}[${rowIndex}]`)
     }
     row.forEach((column, columnIndex) => {
       const columnPath = `${path}[${rowIndex}][${columnIndex}]`
-      if (!isPlainObject(column))
+      if (!isPlainObject(column)) {
         throw new PrintContentError('表格列必须是对象', columnPath)
+      }
       checkScriptKeys(column, columnPath)
       checkField(column.field, `${columnPath}.field`)
       if (hasValue(column.tableTextType) && !TABLE_TEXT_TYPES.includes(column.tableTextType)) {
@@ -284,7 +299,9 @@ const checkColumns = (columns: unknown, path: string) => {
  * 返回值是原对象（不改动、允许无害的额外属性）。
  */
 export const validatePrintContent = (content: unknown): PrintContent => {
-  if (!isPlainObject(content)) throw new PrintContentError('模板内容必须是 JSON 对象', '$')
+  if (!isPlainObject(content)) {
+    throw new PrintContentError('模板内容必须是 JSON 对象', '$')
+  }
   if (content.paper !== undefined) {
     const paper = content.paper
     if (!isPlainObject(paper) || !(paper.width > 0) || !(paper.height > 0)) {
@@ -292,14 +309,18 @@ export const validatePrintContent = (content: unknown): PrintContent => {
     }
   }
   const template = content.template
-  if (!isPlainObject(template)) throw new PrintContentError('缺少模板定义', 'template')
+  if (!isPlainObject(template)) {
+    throw new PrintContentError('缺少模板定义', 'template')
+  }
   const panels = template.panels
   if (!Array.isArray(panels) || panels.length === 0) {
     throw new PrintContentError('至少需要一个面板', 'template.panels')
   }
   panels.forEach((panel, panelIndex) => {
     const panelPath = `template.panels[${panelIndex}]`
-    if (!isPlainObject(panel)) throw new PrintContentError('面板必须是对象', panelPath)
+    if (!isPlainObject(panel)) {
+      throw new PrintContentError('面板必须是对象', panelPath)
+    }
     checkScriptKeys(panel, panelPath)
     if (
       panel.paperNumberFormat !== undefined &&
@@ -316,8 +337,9 @@ export const validatePrintContent = (content: unknown): PrintContent => {
     }
     elements.forEach((element, elementIndex) => {
       const elementPath = `${panelPath}.printElements[${elementIndex}]`
-      if (!isPlainObject(element))
+      if (!isPlainObject(element)) {
         throw new PrintContentError('元素必须是对象', elementPath)
+      }
       const type = element.printElementType?.type
       if (!(PRINT_ELEMENT_TYPES as readonly string[]).includes(type)) {
         throw new PrintContentError(
@@ -330,8 +352,9 @@ export const validatePrintContent = (content: unknown): PrintContent => {
       }
       const options = element.options ?? {}
       const optionsPath = `${elementPath}.options`
-      if (!isPlainObject(options))
+      if (!isPlainObject(options)) {
         throw new PrintContentError('元素属性必须是对象', optionsPath)
+      }
       checkScriptKeys(options, optionsPath)
       checkField(options.field, `${optionsPath}.field`)
       if (hasValue(options.textType) && !TEXT_TYPES.includes(options.textType)) {
@@ -379,8 +402,12 @@ const ownValue = (value: any, key: string) =>
 /** 按点分路径取值；路径落在数组上且不是下标时取首行（单值绑 明细.字段 取首行，表格绑 明细 取全部行） */
 const getPath = (data: any, path: string) =>
   path.split('.').reduce((current, key) => {
-    if (current == null) return undefined
-    if (Array.isArray(current) && !/^\d+$/.test(key)) return ownValue(current[0], key)
+    if (current == null) {
+      return undefined
+    }
+    if (Array.isArray(current) && !/^\d+$/.test(key)) {
+      return ownValue(current[0], key)
+    }
     return ownValue(current, key)
   }, data)
 
@@ -426,7 +453,9 @@ const pickKeys = (
 
 /** 模板文字一律转义；field、src 已校验，保持原样 */
 const engineValue = (key: string, value: any) => {
-  if (key === 'field' || key === 'src') return value
+  if (key === 'field' || key === 'src') {
+    return value
+  }
   return escapeDeep(value)
 }
 
@@ -441,7 +470,9 @@ export const preparePrint = (content: unknown): PreparedPrint => {
   // 别名不能与引擎可能读到的用户键同名：先收集模板里所有 field 路径（元素与表格列）的各段，分配时跳过
   const reservedKeys = new Set<string>()
   const reserveField = (field: unknown) => {
-    if (typeof field !== 'string' || !field) return
+    if (typeof field !== 'string' || !field) {
+      return
+    }
     for (const key of field.split('.')) reservedKeys.add(key)
   }
   for (const panel of valid.template.panels) {
@@ -449,7 +480,9 @@ export const preparePrint = (content: unknown): PreparedPrint => {
       reserveField(element.options?.field)
       if (Array.isArray(element.options?.columns)) {
         for (const row of element.options.columns) {
-          if (!Array.isArray(row)) continue
+          if (!Array.isArray(row)) {
+            continue
+          }
           for (const column of row) reserveField(column?.field)
         }
       }
@@ -557,10 +590,14 @@ export const preparePrint = (content: unknown): PreparedPrint => {
     for (const table of tableAliases) {
       const rows = getPath(source, table.tablePath)
       const escapedRows = getPath(result, table.tablePath)
-      if (!Array.isArray(rows) || !Array.isArray(escapedRows)) continue
+      if (!Array.isArray(rows) || !Array.isArray(escapedRows)) {
+        continue
+      }
       rows.forEach((row, index) => {
         const target = escapedRows[index]
-        if (!isPlainObject(target)) return
+        if (!isPlainObject(target)) {
+          return
+        }
         for (const alias of table.columns) writes.push([target, alias.alias, rawValue(row, alias)])
       })
     }
@@ -580,7 +617,9 @@ export const preparePrint = (content: unknown): PreparedPrint => {
   ) => {
     const update = (holder: Record<string, any>, key: string) => {
       const src = holder?.[key]
-      if (typeof src !== 'string' || !src || src.startsWith('data:')) return
+      if (typeof src !== 'string' || !src || src.startsWith('data:')) {
+        return
+      }
       const next = visit(src)
       if (next !== undefined) {
         holder[key] = next
@@ -594,11 +633,18 @@ export const preparePrint = (content: unknown): PreparedPrint => {
       }
     }
     for (const record of Array.isArray(data) ? data : [data]) {
-      if (!isPlainObject(record)) continue
-      for (const alias of rawAliases) if (alias.image) update(record, alias.alias)
+      if (!isPlainObject(record)) {
+        continue
+      }
+      for (const alias of rawAliases)
+        if (alias.image) {
+          update(record, alias.alias)
+        }
       for (const table of tableAliases) {
         const rows = getPath(record, table.tablePath)
-        if (!Array.isArray(rows)) continue
+        if (!Array.isArray(rows)) {
+          continue
+        }
         for (const row of rows) {
           for (const alias of imageColumnAliases(table.columns)) update(row, alias.alias)
         }

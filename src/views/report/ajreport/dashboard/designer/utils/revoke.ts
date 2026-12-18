@@ -68,7 +68,9 @@ const describe = (verb: string, names: string[]) =>
  * 同一步里多种修改时按「锁定 / 编组 / 缩放 / 移动 / 配置 / 数据」取最先命中的一种
  */
 export const describeChange = (before: WidgetSummary[] | null, after: WidgetSummary[]) => {
-  if (!before) return '打开大屏'
+  if (!before) {
+    return '打开大屏'
+  }
   const beforeIds = new Set(before.map((item) => item.id))
   const afterIds = new Set(after.map((item) => item.id))
   const added = after.filter((item) => !beforeIds.has(item.id))
@@ -89,7 +91,9 @@ export const describeChange = (before: WidgetSummary[] | null, after: WidgetSumm
     return '替换组件'
   }
   const order = (list: WidgetSummary[]) => list.map((item) => item.id).join('|')
-  if (order(before) !== order(after)) return '调整图层顺序'
+  if (order(before) !== order(after)) {
+    return '调整图层顺序'
+  }
   const beforeMap = new Map(before.map((item) => [item.id, item]))
   const changed = (key: keyof WidgetSummary) =>
     after.filter((item) => beforeMap.get(item.id)![key] !== item[key]).map((item) => item.name)
@@ -107,13 +111,21 @@ export const describeChange = (before: WidgetSummary[] | null, after: WidgetSumm
       : describe('解除编组', grouped)
   }
   const resized = changed('size')
-  if (resized.length) return describe('缩放', resized)
+  if (resized.length) {
+    return describe('缩放', resized)
+  }
   const moved = changed('position')
-  if (moved.length) return describe('移动', moved)
+  if (moved.length) {
+    return describe('移动', moved)
+  }
   const setup = changed('setup')
-  if (setup.length) return describe('修改配置', setup)
+  if (setup.length) {
+    return describe('修改配置', setup)
+  }
   const data = changed('data')
-  if (data.length) return describe('修改数据', data)
+  if (data.length) {
+    return describe('修改数据', data)
+  }
   return '更新'
 }
 
@@ -235,9 +247,13 @@ export class Revoke {
    * 之前的记录可再撤销，之后的记录可再重做；设计器换上快照后的那次 push 恢复它为当前记录
    */
   goTo(index: number): unknown[] | false {
-    if (!this.currentRecord) return false
+    if (!this.currentRecord) {
+      return false
+    }
     const all = this.all()
-    if (index < 0 || index >= all.length || all[index] === this.currentRecord) return false
+    if (index < 0 || index >= all.length || all[index] === this.currentRecord) {
+      return false
+    }
     const target = all[index]
     this.recordList = all.slice(0, index)
     this.redoList = all.slice(index + 1).reverse()
@@ -251,14 +267,18 @@ export class Revoke {
   /** 撤销：返回上一条记录，没有可撤销的记录时返回 false */
   undo(): unknown[] | false {
     // 起点（载入的大屏）在 currentRecord 里，第一次修改后 recordList 才有记录；为空时没有可撤销的记录
-    if (this.recordList.length === 0 || !this.currentRecord) return false
+    if (this.recordList.length === 0 || !this.currentRecord) {
+      return false
+    }
     return this.goTo(this.recordList.length - 1)
   }
 
   /** 重做：返回最近撤销的记录，没有时返回 false */
   redo(): unknown[] | false {
     // 没有重做记录
-    if (this.redoList.length === 0 || !this.currentRecord) return false
+    if (this.redoList.length === 0 || !this.currentRecord) {
+      return false
+    }
     return this.goTo(this.recordList.length + 1)
   }
 

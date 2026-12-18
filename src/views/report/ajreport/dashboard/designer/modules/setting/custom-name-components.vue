@@ -3,9 +3,9 @@ import { nameMap } from '@/views/report/ajreport/dashboard/components/core/maps/
 
 defineOptions({ name: 'CustomNameComponents' })
 
-const props = defineProps({
-  formData: Array as PropType<any[]>
-})
+const props = defineProps<{
+  formData?: any[]
+}>()
 const emit = defineEmits<{
   'update:formData': [value?: any[]]
   change: [value?: any[]]

@@ -3,10 +3,10 @@ import { Echart } from '@/components/echart'
 
 defineOptions({ name: 'WidgetRotatePieChart' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 
 const options = reactive<any>({
   title: {},
@@ -222,7 +222,7 @@ function editorOptions() {
   setOptionsPie()
 }
 
-// 颜色设置
+/** 颜色设置 */
 function setColor(color) {
   const nullColor = 'rgba(0,0,0,0)'
   if (color == '') {
@@ -231,7 +231,7 @@ function setColor(color) {
   return color
 }
 
-// 最外外环1
+/** 最外外环1 */
 function setOptionsLastRing() {
   const optionsSetup = props.value!.setup
   const series = options.series[0]
@@ -288,7 +288,7 @@ function setRingPie2() {
   return dataArr
 }
 
-// 八分环
+/** 八分环 */
 function setOptionsEightRing() {
   const series = options.series
   series[1].data = setRingPie2()
@@ -326,13 +326,13 @@ function setRingPie3() {
   return dataArr
 }
 
-// 虚线环
+/** 虚线环 */
 function setOptionsDottedRing() {
   const series = options.series
   series[3].data = setRingPie3()
 }
 
-// 三分环
+/** 三分环 */
 function setOptionsThreeRing() {
   const optionsSetup = props.value!.setup
   const series = options.series[4]
@@ -343,7 +343,7 @@ function setOptionsThreeRing() {
   ]
 }
 
-// 外指标环
+/** 外指标环 */
 function setOptionsOutRing() {
   const optionsSetup = props.value!.setup
   const series = options.series
@@ -378,7 +378,7 @@ function setOptionsOutRing() {
   series[5].splitLine = splitLine
 }
 
-// 里指标环
+/** 里指标环 */
 function setOptionsInRing() {
   const optionsSetup = props.value!.setup
   const series = options.series
@@ -413,7 +413,7 @@ function setOptionsInRing() {
   series[6].splitLine = splitLine
 }
 
-// 环外环设置
+/** 环外环设置 */
 function setOptionsRingOnRing() {
   const optionsSetup = props.value!.setup
   const series = options.series[7]
@@ -430,7 +430,7 @@ function setOptionsRingOnRing() {
   series.itemStyle = itemStyle
 }
 
-// 中饼图设置
+/** 中饼图设置 */
 function setOptionsPie() {
   const optionsSetup = props.value!.setup
   const series = options.series[8]

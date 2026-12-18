@@ -5,27 +5,23 @@ import { getOneConfigByCode } from '../../../components/core/linkage/linkage-log
 
 defineOptions({ name: 'ComponentLinkage' })
 
-const props = defineProps({
-  formData: {
-    type: Array as PropType<any[]>,
-    default: () => []
-  },
-  // 当前设计器中所有组件的名称
-  layerWidget: {
-    type: Array as PropType<any[]>,
-    default: () => []
-  },
-  // 当前设计器中所有组件的的数据集配置
-  widgetParamsConfig: {
-    type: Array as PropType<any[]>,
-    default: () => []
-  },
-  // 当前操作的组件下标
-  widgetIndex: {
-    type: Number,
-    default: -1
+const props = withDefaults(
+  defineProps<{
+    formData?: any[]
+    // 当前设计器中所有组件的名称
+    layerWidget?: any[]
+    // 当前设计器中所有组件的的数据集配置
+    widgetParamsConfig?: any[]
+    // 当前操作的组件下标
+    widgetIndex?: number
+  }>(),
+  {
+    formData: () => [],
+    layerWidget: () => [],
+    widgetParamsConfig: () => [],
+    widgetIndex: -1
   }
-})
+)
 const emit = defineEmits<{
   'update:formData': [value?: any[]]
   change: [value?: any[]]
@@ -42,7 +38,9 @@ const dialogVisible = ref(false)
 
 /** 当前选择联动的目标组件的下标 */
 const targetIndex = computed(() => {
-  if (!linkageForm.value.widgetValue) return -1
+  if (!linkageForm.value.widgetValue) {
+    return -1
+  }
   return +linkageForm.value.widgetValue.split('-$-')[2]
 })
 
@@ -57,9 +55,7 @@ function getWidgetParams(index: number) {
 
 const currentTargetParams = computed(() => getWidgetParams(targetIndex.value)) // 当前选择联动的目标组件的数据集参数
 
-const widgetIdList = computed(() => {
-  return props.formData.map((item) => +item.widgetValue.split('-$-')[0])
-})
+const widgetIdList = computed(() => props.formData.map((item) => +item.widgetValue.split('-$-')[0]))
 
 /** 回传修改后的数组 */
 function emitFormData() {
@@ -73,7 +69,9 @@ function initFormDynamicData() {
   const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table']
   // 监听回调抛错会中断整个表单的更新；删除组件后下标可能暂时越界，先判空
   const currentWidget = props.layerWidget[props.widgetIndex]
-  if (!currentWidget) return
+  if (!currentWidget) {
+    return
+  }
   if (dynamicParamsWidget.includes(currentWidget.code)) {
     // 参数不确定的 通过消息接收
     paramsKey = currentWidget.paramsKeys || []
@@ -82,7 +80,9 @@ function initFormDynamicData() {
     paramsKey = getWidgetParams(props.widgetIndex)
   } else {
     const widgetConfigTemp = getOneConfigByCode(currentWidget.code)
-    if (!widgetConfigTemp) return
+    if (!widgetConfigTemp) {
+      return
+    }
     paramsKey = widgetConfigTemp.paramsKey
   }
   linkageForm.value = {

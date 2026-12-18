@@ -22,7 +22,9 @@ const sampleRows = () => {
   topics.forEach((topic, t) => {
     for (let i = 0; i < 10; i++) {
       // 半导体缺 03-05，按规则补 0
-      if (t === 2 && i === 4) continue
+      if (t === 2 && i === 4) {
+        continue
+      }
       rows.push({
         date: `2024-03-${String(i + 1).padStart(2, '0')}`,
         value: Math.max(3, topic.base + Math.round(Math.sin(i + t * 2) * 10)),

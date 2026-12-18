@@ -4,10 +4,10 @@ import FlvVideo from './flv-video.vue'
 
 defineOptions({ name: 'WidgetVideoMonitor' })
 
-const props = defineProps({
-  value: Object,
-  ispreview: Boolean
-})
+const props = defineProps<{
+  value?: Record<string, any>
+  ispreview?: boolean
+}>()
 const {
   optionsSetup: optionsSetUp,
   optionsData,
@@ -107,7 +107,9 @@ function initVideo() {
           video.value!.startPreview(find.videoUrl, devid)
         }
       })
-      if (timer) clearTimeout(timer)
+      if (timer) {
+        clearTimeout(timer)
+      }
     }, 0)
   }) // 分屏 播放模式
 }
@@ -144,7 +146,9 @@ function scheduleAutoPlayFirst() {
       handleCheck(monitorPointList.value[0])
       loading.value = false
     }
-    if (autoPlayTimer) clearTimeout(autoPlayTimer)
+    if (autoPlayTimer) {
+      clearTimeout(autoPlayTimer)
+    }
   }, 500)
 }
 
@@ -165,13 +169,17 @@ function setOptionsData(e?, paramsConfig?) {
   if (optionsData.value.dataType === 'dynamicData') {
     loadDynamicData(dynamicData, optionsData.value.refreshTime, (res) => {
       monitorPointList.value = toMonitorPoints(res)
-      if (!autoPlayFirst) return
+      if (!autoPlayFirst) {
+        return
+      }
       scheduleAutoPlayFirst()
     })
   } else {
     const data = objToOne(props.value).staticData
     monitorPointList.value = toMonitorPoints(data)
-    if (autoPlayFirst && data.length) scheduleAutoPlayFirst()
+    if (autoPlayFirst && data.length) {
+      scheduleAutoPlayFirst()
+    }
   }
 
   setProStyle()
@@ -192,8 +200,12 @@ onMounted(() => {
 /** 卸载 */
 onBeforeUnmount(() => {
   // 卸载时清理全部定时器（动态数据刷新由 useWidget 清理，播放器由 FlvVideo 自己在卸载时销毁）
-  if (timer) clearTimeout(timer)
-  if (autoPlayTimer) clearTimeout(autoPlayTimer)
+  if (timer) {
+    clearTimeout(timer)
+  }
+  if (autoPlayTimer) {
+    clearTimeout(autoPlayTimer)
+  }
 })
 </script>
 
