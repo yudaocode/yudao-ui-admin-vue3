@@ -23,8 +23,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-/** 查询讨论列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getDiscussionPage(queryParams)
@@ -38,11 +38,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -54,8 +54,8 @@ function handleSortChange(params: { prop: string | null; order: string | null })
 }
 
 const router = useRouter()
-/** 打开讨论详情 */
-function openDetail(id: number) {
+/** 查看讨论详情 */
+function handleDetail(id: number) {
   router.push({
     name: 'OaDiscussionDetail',
     params: {
@@ -65,7 +65,7 @@ function openDetail(id: number) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -111,7 +111,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -121,7 +121,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list" @sort-change="handleSortChange">
       <el-table-column label="标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openDetail(scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
@@ -151,7 +151,7 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

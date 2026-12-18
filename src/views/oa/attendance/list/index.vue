@@ -26,8 +26,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getAttendancePage(queryParams)
@@ -41,18 +41,18 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
 const formRef = ref<InstanceType<typeof OaAttendanceForm>>()
-/** 修改操作 */
-function openForm(id: number) {
+/** 编辑考勤记录 */
+function handleForm(id: number) {
   formRef.value?.open(id)
 }
 
@@ -64,12 +64,12 @@ async function handleDelete(id: number) {
     await deleteAttendance(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -131,7 +131,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -172,7 +172,7 @@ onMounted(getList)
             type="primary"
             link
             v-hasPermi="['oa:attendance:update']"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -191,10 +191,10 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 修改考勤记录弹窗 -->
-  <OaAttendanceForm ref="formRef" @success="getList" />
+  <OaAttendanceForm ref="formRef" @success="handleRefresh" />
 </template>

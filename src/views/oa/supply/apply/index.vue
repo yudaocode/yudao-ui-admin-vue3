@@ -33,8 +33,8 @@ const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaSupplyApplyForm>>()
 const detailRef = ref<InstanceType<typeof OaSupplyApplyDetail>>()
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSupplyApplyPage(queryParams)
@@ -48,22 +48,32 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 删除按钮操作 */
+/** 新增或编辑领用申请 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 查看领用申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除领用申请 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
     await deleteSupplyApply(id)
     message.success('删除成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -73,7 +83,7 @@ async function handleSubmit(id: number) {
     await message.confirm('确定提交该领用申请吗？')
     await submitSupplyApply(id)
     message.success('提交成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -83,7 +93,7 @@ async function handleCancel(id: number) {
     await message.confirm('确定取消该领用申请吗？')
     await cancelSupplyApply(id)
     message.success('取消成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -96,7 +106,7 @@ function handleProcessDetail(id: string) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -155,12 +165,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:supply-apply:create']"
           type="primary"
           plain
-          @click="formRef?.open('create')"
+          @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -172,7 +182,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="210">
         <template #default="{ row }">
-          <el-button link type="primary" @click="detailRef?.open(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" width="120">
@@ -199,7 +209,7 @@ onMounted(getList)
               v-hasPermi="['oa:supply-apply:update']"
               link
               type="primary"
-              @click="formRef?.open('update', row.id)"
+              @click="handleForm('update', row.id)"
             >
               修改
             </el-button>
@@ -244,10 +254,10 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 表单与详情 -->
-  <OaSupplyApplyForm ref="formRef" @success="getList" />
+  <OaSupplyApplyForm ref="formRef" @success="handleRefresh" />
   <OaSupplyApplyDetail ref="detailRef" />
 </template>

@@ -33,7 +33,7 @@ const commentFormRules = reactive<FormRules>({
 }) // 点评表单校验规则
 
 /** 查询工作计划报表 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPlanReportPage(queryParams)
@@ -47,11 +47,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.type = OA_PLAN_TYPE.DAY
   periodDate.value = dayjs().format('YYYY-MM-DD')
@@ -132,7 +132,7 @@ async function submitComment() {
     message.success('点评成功')
     commentDialogVisible.value = false
     // 3. 刷新报表
-    await getList()
+    await handleRefresh()
   } finally {
     commentLoading.value = false
   }
@@ -141,7 +141,7 @@ async function submitComment() {
 /** 初始化 */
 onMounted(() => {
   updatePeriod()
-  getList()
+  handleRefresh()
 })
 </script>
 
@@ -195,7 +195,7 @@ onMounted(() => {
         <el-button @click="handlePeriodChange(-1)">上一周期</el-button>
         <el-button @click="handlePeriodChange(1)">下一周期</el-button>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -264,7 +264,7 @@ onMounted(() => {
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 计划点评表单 -->

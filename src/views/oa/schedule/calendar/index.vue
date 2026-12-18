@@ -8,7 +8,7 @@ import { getSchedulePage } from '@/api/oa/schedule'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils'
 import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '@/views/oa/utils'
-import { OaScheduleForm, OaScheduleDetail } from '../list/components'
+import { OaScheduleForm, OaScheduleDetail } from '../components'
 
 defineOptions({ name: 'OaScheduleCalendar' })
 
@@ -122,14 +122,8 @@ function handleCalendarDateChange(date: string) {
   calendarDate.value = dayjs(date).toDate()
 }
 
-const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
-/** 查看日程详情 */
-function openDetail(id: number) {
-  detailRef.value?.open(id)
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.includeMine = true
   queryParams.includeReceived = true
@@ -137,9 +131,15 @@ function resetQuery() {
 }
 
 const formRef = ref<InstanceType<typeof OaScheduleForm>>()
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑日程 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
+}
+
+const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
+/** 查看日程详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
 }
 
 /** 初始化 */
@@ -205,12 +205,12 @@ onMounted(getCalendarList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           type="primary"
           plain
           v-hasPermi="['oa:schedule:create']"
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -249,7 +249,7 @@ onMounted(getCalendarList)
             type="button"
             class="mb-3px block w-full cursor-pointer truncate border-0 rounded-3px px-4px py-2px text-left text-12px"
             :style="getOaPriorityStyle(schedule.priority)"
-            @click.stop="openDetail(schedule.id!)"
+            @click.stop="handleDetail(schedule.id!)"
           >
             {{
               dayjs(schedule.startTime).isSame(data.day, 'day')
@@ -294,7 +294,7 @@ onMounted(getCalendarList)
             type="primary"
             class="!ml-0 mb-8px !block w-full !whitespace-normal rounded-3px !p-4px !text-left"
             :style="getOaPriorityStyle(schedule.priority)"
-            @click="openDetail(schedule.id!)"
+            @click="handleDetail(schedule.id!)"
           >
             {{
               dayjs(schedule.startTime).isSame(date, 'day')
@@ -311,7 +311,7 @@ onMounted(getCalendarList)
   <!-- 添加或修改日程对话框 -->
   <OaScheduleForm ref="formRef" @success="getCalendarList" />
   <!-- 日程详情对话框 -->
-  <OaScheduleDetail ref="detailRef" @edit="openForm($event)" />
+  <OaScheduleDetail ref="detailRef" @edit="handleForm($event)" />
 </template>
 
 <style scoped>

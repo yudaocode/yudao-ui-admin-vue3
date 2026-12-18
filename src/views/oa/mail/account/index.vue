@@ -29,8 +29,8 @@ const queryParams = reactive({
 }) // 查询参数
 const queryFormRef = ref<FormInstance>() // 搜索的表单
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const [accounts, mailProviders] = await Promise.all([
@@ -51,18 +51,18 @@ async function getList() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 添加 / 修改操作 */
 const formRef = ref<InstanceType<typeof MailAccountForm>>() // 表单 Ref
-function openForm(id?: number) {
+/** 新增或编辑邮箱账号 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
@@ -86,10 +86,10 @@ async function handleTest(id: number) {
 async function handleDefault(id: number) {
   await updateMailAccountDefault(id)
   message.success('设置成功')
-  await getList()
+  await handleRefresh()
 }
 
-/** 删除操作 */
+/** 删除邮箱账号 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
@@ -97,12 +97,12 @@ async function handleDelete(id: number) {
     await deleteMailAccount(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -137,12 +137,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:mail-account:create']"
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -174,7 +174,7 @@ onMounted(getList)
             v-hasPermi="['oa:mail-account:update']"
             type="primary"
             link
-            @click="openForm(row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -209,5 +209,5 @@ onMounted(getList)
     </el-table>
   </ContentWrap>
   <!-- 绑定 / 修改弹窗 -->
-  <MailAccountForm ref="formRef" @success="getList" />
+  <MailAccountForm ref="formRef" @success="handleRefresh" />
 </template>

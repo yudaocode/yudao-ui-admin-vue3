@@ -31,8 +31,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-/** 查询讨论列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getDiscussionManagePage(queryParams)
@@ -46,11 +46,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -62,14 +62,14 @@ function handleSortChange(params: { prop: string | null; order: string | null })
 }
 
 const formRef = ref<InstanceType<typeof OaDiscussionForm>>()
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
+/** 新增或编辑讨论 */
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
 const router = useRouter()
-/** 打开讨论详情 */
-function openDetail(id: number) {
+/** 查看讨论详情 */
+function handleDetail(id: number) {
   router.push({
     name: 'OaDiscussionDetail',
     params: {
@@ -86,12 +86,12 @@ async function handleDelete(id: number) {
     await deleteDiscussion(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -137,12 +137,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           type="primary"
           plain
           v-hasPermi="['oa:discussion:create']"
-          @click="openForm('create')"
+          @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 发布
         </el-button>
@@ -155,7 +155,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list" @sort-change="handleSortChange">
       <el-table-column label="标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openDetail(scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
@@ -186,7 +186,7 @@ onMounted(getList)
             type="primary"
             link
             v-hasPermi="['oa:discussion:update']"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
           >
             修改
           </el-button>
@@ -207,10 +207,10 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 添加或修改讨论对话框 -->
-  <OaDiscussionForm ref="formRef" @success="getList" />
+  <OaDiscussionForm ref="formRef" @success="handleRefresh" />
 </template>

@@ -80,23 +80,8 @@ const canCreate = computed(
       : scope.value === OA_FILE_SCOPE.MY)
 )
 
-/** 打开节点表单 */
-function openForm(type: string, row?: OaFileNodeRespVO) {
-  formRef.value?.open(type, row?.parentId ?? currentParentId.value, row)
-}
-
-/** 打开共享设置 */
-function openPermissionForm(id: number) {
-  permissionRef.value?.open(id)
-}
-
-/** 操作成功后刷新列表与概览 */
-async function handleSuccess() {
-  await Promise.all([getList(), storageRef.value?.getStorage()])
-}
-
-/** 查询文件列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     // 搜索或根目录收藏查询跨目录展示，否则只查询当前目录
@@ -115,6 +100,22 @@ async function getList() {
   }
 }
 
+/** 打开共享设置 */
+function openPermissionForm(id: number) {
+  permissionRef.value?.open(id)
+}
+
+/** 操作成功后刷新列表与概览 */
+async function handleSuccess() {
+  await Promise.all([handleRefresh(), storageRef.value?.getStorage()])
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
 /** 切换文件范围 */
 function handleScope(value: string) {
   scope.value = value
@@ -129,7 +130,7 @@ function handleScope(value: string) {
     }
   ]
   queryParams.category = undefined
-  resetQuery()
+  handleReset()
 }
 
 /** 切换分类 */
@@ -138,17 +139,16 @@ function handleCategory(value: number) {
   handleQuery()
 }
 
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.category = undefined
   handleQuery()
+}
+
+/** 新建、重命名、移动或复制文件 */
+function handleForm(type: string, row?: OaFileNodeRespVO) {
+  formRef.value?.open(type, row?.parentId ?? currentParentId.value, row)
 }
 
 /** 打开文件或目录 */
@@ -176,7 +176,7 @@ function handlePath(index: number) {
   paths.value = paths.value.slice(0, index + 1)
   currentParentId.value = paths.value[index].id
   currentLevel.value = paths.value[index].level
-  resetQuery()
+  handleReset()
 }
 
 /** 判断本人节点 */
@@ -193,7 +193,7 @@ function handleCommand(command: string, row: OaFileNodeRespVO) {
     case 'rename':
     case 'move':
     case 'copy':
-      openForm(command, row)
+      handleForm(command, row)
       break
     case 'recycle':
       handleRecycle(row)
@@ -266,7 +266,7 @@ async function handleDelete(row: OaFileNodeRespVO) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -355,13 +355,13 @@ onMounted(getList)
           </el-form-item>
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
             <el-button
               v-if="canCreate"
               v-hasPermi="['oa:file:create']"
               type="primary"
               plain
-              @click="openForm('create')"
+              @click="handleForm('create')"
             >
               <Icon icon="ep:folder-add" /> 新建文件夹
             </el-button>
@@ -513,7 +513,7 @@ onMounted(getList)
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"
           :total="total"
-          @pagination="getList"
+          @pagination="handleRefresh"
         />
       </ContentWrap>
     </div>

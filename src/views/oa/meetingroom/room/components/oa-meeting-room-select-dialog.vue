@@ -32,11 +32,11 @@ function open(roomId?: number) {
   selectedRoom.value = undefined
   list.value = []
   total.value = 0
-  resetQuery()
+  handleReset()
 }
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getBookableMeetingRoomPage(queryParams)
@@ -54,11 +54,11 @@ async function getList() {
 /** 搜索操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -130,7 +130,7 @@ defineExpose({ open })
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -169,7 +169,7 @@ defineExpose({ open })
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
     <template #footer>
       <el-button type="primary" :disabled="loading" @click="submitForm">确 定</el-button>

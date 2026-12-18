@@ -35,11 +35,11 @@ function open(item?: OaVehicleRespVO) {
   queryParams.type = undefined
   queryParams.category = undefined
   selectedItem.value = item
-  getList()
+  handleRefresh()
 }
 
 /** 查询用车申请可选车辆 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getAvailableVehiclePage(queryParams)
@@ -53,11 +53,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -133,7 +133,7 @@ defineExpose({ open })
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-          <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+          <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         </el-form-item>
       </el-form>
     </ContentWrap>
@@ -175,7 +175,7 @@ defineExpose({ open })
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
     <template #footer>

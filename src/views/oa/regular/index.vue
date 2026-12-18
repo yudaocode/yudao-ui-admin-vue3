@@ -26,8 +26,8 @@ const queryFormRef = ref<FormInstance>() // 搜索的表单
 const formRef = ref<InstanceType<typeof OaRegularApplyForm>>() // 添加、修改表单 Ref
 const detailRef = ref<InstanceType<typeof OaRegularApplyDetail>>() // 详情 Ref
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getRegularApplyPage(queryParams)
@@ -41,22 +41,22 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑转正申请 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 查看详情操作 */
-function openDetail(id: number) {
+/** 查看转正申请详情 */
+function handleDetail(id: number) {
   detailRef.value?.open(id)
 }
 
@@ -79,12 +79,12 @@ async function handleSubmit(id: number) {
     await submitRegularApply(id, {})
     message.success('提交成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -130,12 +130,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:regular-apply:create']"
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -147,7 +147,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="标题" min-width="240">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.title }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.title }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="紧急程度" width="110">
@@ -186,7 +186,7 @@ onMounted(getList)
             v-hasPermi="['oa:regular-apply:create']"
             link
             type="primary"
-            @click="openForm(row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -206,11 +206,11 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 添加或修改转正申请弹窗 -->
-  <OaRegularApplyForm ref="formRef" @success="getList" />
+  <OaRegularApplyForm ref="formRef" @success="handleRefresh" />
   <!-- 转正申请详情弹窗 -->
   <OaRegularApplyDetail ref="detailRef" />
 </template>

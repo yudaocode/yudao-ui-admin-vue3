@@ -13,7 +13,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
 import OaVehicleApplyForm from './modules/oa-vehicle-apply-form.vue'
 import OaVehicleApplyDetail from './modules/oa-vehicle-apply-detail.vue'
-import OaVehicleReturnForm from '../return/oa-vehicle-return-form.vue'
+import { OaVehicleReturnForm } from '../return/components'
 
 defineOptions({ name: 'OaVehicleApply' })
 
@@ -44,8 +44,8 @@ function handleReturnSuccess() {
   router.push('/oa/vehicle/return')
 }
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getVehicleApplyPage(queryParams)
@@ -59,17 +59,17 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 新增和修改按钮操作 */
-function openForm(id?: number) {
+/** 新增或编辑用车申请 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
@@ -81,8 +81,8 @@ function handleProcessDetail(row: OaVehicleApplyRespVO) {
   })
 }
 
-/** 查看详情 */
-function openDetail(id: number) {
+/** 查看用车申请详情 */
+function handleDetail(id: number) {
   detailRef.value?.open(id)
 }
 
@@ -91,7 +91,7 @@ function openReturnForm(applyId: number) {
   returnFormRef.value?.open(undefined, applyId)
 }
 
-/** 删除按钮操作 */
+/** 删除用车申请 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
@@ -99,7 +99,7 @@ async function handleDelete(id: number) {
     await deleteVehicleApply(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -112,7 +112,7 @@ async function handleSubmit(id: number) {
     await submitVehicleApply(id)
     message.success('提交成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -125,12 +125,12 @@ async function handleCancel(id: number) {
     await cancelVehicleApply(id)
     message.success('取消成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -213,12 +213,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:vehicle-apply:create']"
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -231,7 +231,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="220">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" width="110">
@@ -311,7 +311,7 @@ onMounted(getList)
               v-hasPermi="['oa:vehicle-apply:update']"
               link
               type="primary"
-              @click="formRef?.open(row.id)"
+              @click="handleForm(row.id)"
             >
               修改
             </el-button>
@@ -349,12 +349,12 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单及详情弹窗 -->
-  <OaVehicleApplyForm ref="formRef" @success="getList" />
+  <OaVehicleApplyForm ref="formRef" @success="handleRefresh" />
   <OaVehicleApplyDetail ref="detailRef" />
   <OaVehicleReturnForm ref="returnFormRef" @success="handleReturnSuccess" />
 </template>

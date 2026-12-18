@@ -44,8 +44,8 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaWorkReportForm>>()
 
-/** 查询工作汇报列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   // 1. 将周次或月份转换为完整周期的开始时间范围
   let periodTime: string[] | undefined
   if (queryParams.reportWeek) {
@@ -87,11 +87,11 @@ function handleTypeChange(type: string | number) {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.type = activeType.value
   handleQuery()
@@ -110,12 +110,12 @@ async function handleStatusChange(row: OaWorkReportRespVO) {
       await cancelWorkReport(row.id!)
     }
     message.success(isDraft ? '提交成功' : '取消提交成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
-/** 添加、修改或查看操作 */
-function openForm(type: string, id?: number) {
+/** 新增、编辑或查看工作汇报 */
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id, activeType.value)
 }
 
@@ -127,12 +127,12 @@ async function handleDelete(id: number) {
     await deleteWorkReport(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -239,12 +239,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:work-report:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -257,7 +257,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" prop="no" width="185" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openForm('detail', scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.no }}
           </el-link>
         </template>
@@ -280,7 +280,7 @@ onMounted(getList)
       />
       <el-table-column label="汇报标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openForm('detail', scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
@@ -320,7 +320,7 @@ onMounted(getList)
             v-hasPermi="['oa:work-report:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
           >
             修改
           </el-button>
@@ -341,10 +341,10 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 工作汇报表单 -->
-  <OaWorkReportForm ref="formRef" @success="getList" />
+  <OaWorkReportForm ref="formRef" @success="handleRefresh" />
 </template>

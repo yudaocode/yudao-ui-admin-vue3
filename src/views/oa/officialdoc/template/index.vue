@@ -23,8 +23,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索表单
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getTemplatePage(queryParams)
@@ -38,22 +38,22 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
 const formRef = ref<InstanceType<typeof OaOfficialDocTemplateForm>>() // 表单 Ref
-function openForm(id?: number) {
+/** 新增或编辑套红模板 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 删除按钮操作 */
+/** 删除套红模板 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
@@ -61,12 +61,12 @@ async function handleDelete(id: number) {
     await deleteTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -101,12 +101,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:officialdoc-template:create']"
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -144,7 +144,7 @@ onMounted(getList)
             v-hasPermi="['oa:officialdoc-template:update']"
             link
             type="primary"
-            @click="openForm(row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -164,10 +164,10 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <OaOfficialDocTemplateForm ref="formRef" @success="getList" />
+  <OaOfficialDocTemplateForm ref="formRef" @success="handleRefresh" />
 </template>

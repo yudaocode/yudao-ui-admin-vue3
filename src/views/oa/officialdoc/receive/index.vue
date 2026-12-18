@@ -34,8 +34,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索表单
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getReceivePage(queryParams)
@@ -49,19 +49,37 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 修改操作 */
 const formRef = ref<InstanceType<typeof OaOfficialDocReceiveForm>>() // 表单 Ref
-function openForm(id?: number) {
+/** 新增或编辑收文 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
+}
+
+const detailRef = ref<InstanceType<typeof OaOfficialDocReceiveDetail>>() // 详情 Ref
+/** 查看收文详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除收文 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteReceive(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
 }
 
 /** 提交审批 */
@@ -70,26 +88,8 @@ async function handleSubmit(id: number) {
     await message.confirm('确认提交当前公文？')
     await submitReceive(id)
     message.success('提交成功')
-    await getList()
+    await handleRefresh()
   } catch {}
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    // 发起删除
-    await deleteReceive(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 查看详情 */
-const detailRef = ref<InstanceType<typeof OaOfficialDocReceiveDetail>>() // 详情 Ref
-function openDetail(id: number) {
-  detailRef.value?.open(id)
 }
 
 /** 查看审批进度 */
@@ -109,7 +109,7 @@ async function handleCancel(id: number) {
     await cancelReceive(id)
     message.success('撤销成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -117,11 +117,11 @@ async function handleCancel(id: number) {
 async function handleClaim(id: number) {
   await claimReceive(id)
   message.success('签收成功')
-  await getList()
+  await handleRefresh()
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -171,12 +171,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:officialdoc-receive:create']"
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -189,7 +189,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="190">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="公文标题" prop="title" min-width="190" show-overflow-tooltip />
@@ -285,7 +285,7 @@ onMounted(getList)
             v-hasPermi="['oa:officialdoc-receive:update']"
             link
             type="primary"
-            @click="openForm(row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -324,12 +324,12 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <OaOfficialDocReceiveForm ref="formRef" @success="getList" />
+  <OaOfficialDocReceiveForm ref="formRef" @success="handleRefresh" />
   <!-- 详情弹窗 -->
   <OaOfficialDocReceiveDetail ref="detailRef" />
 </template>

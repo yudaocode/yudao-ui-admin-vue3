@@ -45,19 +45,15 @@ const queryParams = reactive({
   pageSize: 20
 })
 const emptyText = computed(() => {
-  if (!accounts.value.length) {
-    return '请先添加并启用邮箱账号'
-  }
-  if (!folders.value.length) {
-    return '请点击同步，获取邮箱邮件'
-  }
+  if (!accounts.value.length) return '请先添加并启用邮箱账号'
+  if (!folders.value.length) return '请点击同步，获取邮箱邮件'
   return folders.value.some((folder) => folder.key === queryParams.folderKey)
     ? '暂无邮件'
     : '未识别到此文件夹，请同步后重试'
 })
 
 /** 查询本地索引分页 */
-async function getList(keepDetail = false) {
+async function handleRefresh(keepDetail = false) {
   if (!keepDetail) {
     detail.value = undefined
     detailLoading.value = false
@@ -86,7 +82,7 @@ async function getList(keepDetail = false) {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 切换文件夹 */
@@ -121,7 +117,7 @@ async function handleSync() {
     folders.value = await getMailFolderList(queryParams.accountId)
     message.success(`同步成功，共 ${count} 封邮件`)
     // 同步后保留当前页；只有搜索、筛选和切换文件夹时回到第一页
-    await getList()
+    await handleRefresh()
   } finally {
     syncing.value = false
   }
@@ -149,7 +145,7 @@ async function handleDetail(row: MailMessageVO) {
         folders.value = await getMailFolderList(data.accountId)
         // 未读列表移除已读邮件，但保留正在阅读的正文
         if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.UNREAD || filter.value === 'unread') {
-          await getList(true)
+          await handleRefresh(true)
         }
       } catch {
         // 已读状态更新失败时保留已加载的正文
@@ -194,11 +190,13 @@ async function handleRead() {
     await updateMailMessageRead(current.id!, !current.readStatus)
     current.readStatus = !current.readStatus
     const row = list.value.find((mail) => mail.id === current.id)
-    if (row) row.readStatus = current.readStatus
+    if (row) {
+      row.readStatus = current.readStatus
+    }
     message.success('修改成功')
     folders.value = await getMailFolderList(current.accountId)
     if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.UNREAD || filter.value === 'unread') {
-      await getList()
+      await handleRefresh()
     }
   } finally {
     operating.value = false
@@ -240,7 +238,7 @@ async function handleRestore() {
 /** 写信成功后退出编辑 */
 function handleComposeSuccess() {
   composeData.value = undefined
-  getList()
+  handleRefresh()
 }
 
 /** 初始化 */
@@ -288,7 +286,7 @@ onMounted(async () => {
         :total="total"
         v-model:page-size="queryParams.pageSize"
         @query="handleQuery"
-        @page-change="getList"
+        @page-change="handleRefresh"
         @select="handleDetail"
       />
       <!-- 右栏：详情操作及安全正文，写信在当前区域展开 -->

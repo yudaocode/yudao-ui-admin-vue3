@@ -39,8 +39,8 @@ async function getTodayAttendanceList() {
   todayAttendanceList.value = await getMyTodayAttendanceList()
 }
 
-/** 查询我的考勤列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getMyAttendancePage(queryParams)
@@ -54,11 +54,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -71,7 +71,7 @@ async function handleClock() {
     await clockAttendance()
     message.success('打卡成功')
     // 刷新今日考勤和考勤记录
-    await Promise.all([getTodayAttendanceList(), getList()])
+    await Promise.all([getTodayAttendanceList(), handleRefresh()])
   } finally {
     clockLoading.value = false
   }
@@ -80,16 +80,14 @@ async function handleClock() {
 /** 获得指定类型的今日打卡文案 */
 function getClockText(type: number) {
   const attendance = todayAttendanceList.value.find((item) => item.type === type)
-  if (!attendance) {
-    return '未打卡'
-  }
+  if (!attendance) return '未打卡'
   return `${formatDate(attendance.attendanceTime, 'HH:mm:ss')}（${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.status)}）`
 }
 
 /** 初始化 */
 onMounted(() => {
   getTodayAttendanceList()
-  getList()
+  handleRefresh()
 })
 </script>
 
@@ -166,7 +164,7 @@ onMounted(() => {
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -204,7 +202,7 @@ onMounted(() => {
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

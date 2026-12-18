@@ -5,7 +5,7 @@ import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { createVehicleReturn, getVehicleReturn, updateVehicleReturn } from '@/api/oa/vehicle/return'
 import { getVehicleApply } from '@/api/oa/vehicle/apply'
 import { formatDateTime } from '@/utils/date'
-import { OaVehicleApplySelect } from '../apply/components'
+import { OaVehicleApplySelect } from '../../apply/components'
 import { BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
 
 defineOptions({ name: 'OaVehicleReturnForm' })

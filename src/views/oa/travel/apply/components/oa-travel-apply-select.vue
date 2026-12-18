@@ -32,11 +32,11 @@ async function open(id?: number) {
   queryParams.pageNo = 1
   selectedId.value = id
   selectedApply.value = undefined
-  await getList()
+  await handleRefresh()
 }
 
 /** 查询本人已通过的申请，按筛选结果分页 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     // 1. 查询可选申请，按单号、事由及报销状态筛选
@@ -62,11 +62,11 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -139,7 +139,7 @@ defineExpose({ open })
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
     <!-- 列表：仅从本人已审批通过的申请中选择 -->
@@ -184,7 +184,7 @@ defineExpose({ open })
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
     <template #footer>
       <el-button type="primary" :disabled="loading" @click="submitForm">确 定</el-button>

@@ -49,9 +49,7 @@ function getDefaultReportDate(type: number): [string, string] {
 
 /** 计算填写率，四舍五入保留一位小数 */
 function calculateFillRate(submittedCount: number, expectedCount: number) {
-  if (expectedCount === 0) {
-    return 0
-  }
+  if (expectedCount === 0) return 0
   return Math.round((submittedCount * 1000) / expectedCount) / 10
 }
 
@@ -99,8 +97,8 @@ function handleQuery() {
   getStatistics()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   deptTreeRef.value?.reset()
   reportDate.value = getDefaultReportDate(activeType.value)
@@ -163,7 +161,7 @@ onMounted(getStatistics)
           </el-form-item>
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>

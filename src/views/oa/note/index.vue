@@ -46,8 +46,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-/** 查询笔记列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   selectedIds.value = []
   loading.value = true
   try {
@@ -69,7 +69,7 @@ async function getCategoryList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 切换左侧分类 */
@@ -94,8 +94,8 @@ function handleSceneChange() {
   handleQuery()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   activeScene.value = OA_NOTE_SCENE_TYPE.MINE
   queryParams.categoryId = undefined
@@ -103,13 +103,13 @@ function resetQuery() {
   handleQuery()
 }
 
-/** 打开笔记表单 */
-function openForm(id?: number) {
+/** 新增或编辑笔记 */
+function handleForm(id?: number) {
   formRef.value?.open(id, queryParams.categoryId)
 }
 
 /** 查看笔记详情 */
-function openDetail(id: number) {
+function handleDetail(id: number) {
   detailRef.value?.open(id)
 }
 
@@ -117,7 +117,7 @@ function openDetail(id: number) {
 async function handleFavorite(note: OaNoteRespVO) {
   if (!note.id) return
   await updateNoteFavorite(note.id, !note.favorite)
-  await getList()
+  await handleRefresh()
 }
 
 /** 表格多选变更 */
@@ -146,7 +146,7 @@ async function handleDeleteList() {
     } else {
       message.success('删除成功 ' + successCount + ' 条')
     }
-    await getList()
+    await handleRefresh()
   } finally {
     deleteLoading.value = false
   }
@@ -162,7 +162,7 @@ async function handleDelete(id: number) {
     await deleteNote(id)
     message.success('删除成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -172,7 +172,7 @@ async function handleDeleteReceived(id: number) {
     await message.delConfirm('确认移除这条共享笔记？笔记正文和其他接收人不受影响。')
     await deleteReceivedNote(id)
     message.success('移除成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -186,7 +186,7 @@ async function handleCategoryChange() {
 /** 初始化 */
 onMounted(() => {
   getCategoryList()
-  getList()
+  handleRefresh()
 })
 </script>
 
@@ -275,12 +275,12 @@ onMounted(() => {
           </el-form-item>
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
             <el-button
               type="primary"
               plain
               v-hasPermi="['oa:note:create']"
-              @click="openForm()"
+              @click="handleForm()"
             >
               <Icon icon="ep:plus" /> 新增
             </el-button>
@@ -324,7 +324,7 @@ onMounted(() => {
           </el-table-column>
           <el-table-column label="标题" prop="title" min-width="200" show-overflow-tooltip>
             <template #default="scope">
-              <el-button type="primary" link @click="openDetail(scope.row.id)">
+              <el-button type="primary" link @click="handleDetail(scope.row.id)">
                 {{ scope.row.title }}
               </el-button>
             </template>
@@ -357,7 +357,7 @@ onMounted(() => {
                   type="primary"
                   link
                   v-hasPermi="['oa:note:update']"
-                  @click="openForm(scope.row.id)"
+                  @click="handleForm(scope.row.id)"
                 >
                   修改
                 </el-button>
@@ -388,7 +388,7 @@ onMounted(() => {
           :total="total"
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"
-          @pagination="getList"
+          @pagination="handleRefresh"
         />
       </ContentWrap>
     </el-col>
@@ -396,7 +396,7 @@ onMounted(() => {
 
   <!-- 笔记表单与目录管理 -->
   <OaNoteDetail ref="detailRef" />
-  <OaNoteShareForm ref="shareFormRef" @success="getList" />
-  <OaNoteForm ref="formRef" @success="getList" />
+  <OaNoteShareForm ref="shareFormRef" @success="handleRefresh" />
+  <OaNoteForm ref="formRef" @success="handleRefresh" />
   <OaNoteCategoryList ref="categoryDialogRef" @success="handleCategoryChange" />
 </template>

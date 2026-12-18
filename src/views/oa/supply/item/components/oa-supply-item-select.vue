@@ -20,7 +20,7 @@ function open() {
 }
 
 /** 查询可选物品 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSupplyItemSelectPage(queryParams)
@@ -34,7 +34,7 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 选择物品 */
@@ -85,7 +85,7 @@ defineExpose({ open })
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </Dialog>
 </template>

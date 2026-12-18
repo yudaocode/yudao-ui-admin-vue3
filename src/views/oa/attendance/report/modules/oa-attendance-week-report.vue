@@ -21,22 +21,8 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaAttendanceForm>>()
 
-/** 修改考勤记录 */
-function openForm(id: number) {
-  formRef.value?.open(id)
-}
-
-const weekDays = computed(() => {
-  const weekDayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-  const weekStartDate = dayjs(getWeekStartDate(dayjs(queryParams.startDate)))
-  return weekDayLabels.map((label, index) => ({
-    label,
-    date: weekStartDate.add(index, 'day').format('YYYY-MM-DD')
-  }))
-})
-
 /** 查询考勤周报 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getAttendanceWeekReport({
@@ -48,33 +34,47 @@ async function getList() {
   }
 }
 
+const weekDays = computed(() => {
+  const weekDayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+  const weekStartDate = dayjs(getWeekStartDate(dayjs(queryParams.startDate)))
+  return weekDayLabels.map((label, index) => ({
+    label,
+    date: weekStartDate.add(index, 'day').format('YYYY-MM-DD')
+  }))
+})
+
 /** 搜索按钮操作 */
 function handleQuery() {
-  getList()
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
 }
 
 /** 切换到上一周 */
 function handlePreviousWeek() {
   queryParams.startDate = dayjs(queryParams.startDate).subtract(7, 'day').format('YYYY-MM-DD')
-  getList()
+  handleRefresh()
 }
 
 /** 切换到本周 */
 function handleCurrentWeek() {
   queryParams.startDate = getWeekStartDate(dayjs())
-  getList()
+  handleRefresh()
 }
 
 /** 切换到下一周 */
 function handleNextWeek() {
   queryParams.startDate = dayjs(queryParams.startDate).add(7, 'day').format('YYYY-MM-DD')
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
+/** 编辑考勤记录 */
+function handleForm(id: number) {
+  formRef.value?.open(id)
 }
 
 /** 获得日期所在周的周一 */
@@ -89,15 +89,13 @@ function getClockText(
 ) {
   const isClockIn = attendanceType === OA_ATTENDANCE_TYPE.CLOCK_IN
   const attendanceTime = isClockIn ? attendance?.clockInTime : attendance?.clockOutTime
-  if (!attendanceTime) {
-    return '-'
-  }
+  if (!attendanceTime) return '-'
   const status = isClockIn ? attendance?.clockInStatus : attendance?.clockOutStatus
   return `${formatDate(attendanceTime, 'HH:mm:ss')} ${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, status)}`
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -128,7 +126,7 @@ onMounted(getList)
         <el-button @click="handleCurrentWeek">本周</el-button>
         <el-button @click="handleNextWeek">下一周</el-button>
         <el-button type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -156,7 +154,7 @@ onMounted(getList)
                 "
                 link
                 type="primary"
-                @click="openForm(scope.row.dailyAttendances[index].clockInId)"
+                @click="handleForm(scope.row.dailyAttendances[index].clockInId)"
               >
                 {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_IN) }}
               </el-button>
@@ -173,7 +171,7 @@ onMounted(getList)
                 "
                 link
                 type="primary"
-                @click="openForm(scope.row.dailyAttendances[index].clockOutId)"
+                @click="handleForm(scope.row.dailyAttendances[index].clockOutId)"
               >
                 {{ getClockText(scope.row.dailyAttendances[index], OA_ATTENDANCE_TYPE.CLOCK_OUT) }}
               </el-button>
@@ -187,5 +185,5 @@ onMounted(getList)
     </el-table>
   </ContentWrap>
   <!-- 修改考勤记录 -->
-  <OaAttendanceForm ref="formRef" @success="getList" />
+  <OaAttendanceForm ref="formRef" @success="handleRefresh" />
 </template>

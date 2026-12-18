@@ -5,7 +5,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { OaAnnouncementDetail } from './components'
+import { OaAnnouncementDetail } from '../components'
 import OaAnnouncementForm from './modules/oa-announcement-form.vue'
 
 defineOptions({ name: 'OaAnnouncementList' })
@@ -28,8 +28,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-/** 查询公告列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPublishedAnnouncementPage(queryParams)
@@ -43,27 +43,27 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑公告 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 打开公告详情 */
-function openDetail(announcement: OaAnnouncementRespVO) {
+/** 查看公告详情 */
+function handleDetail(announcement: OaAnnouncementRespVO) {
   if (!announcement.id) return
   detailRef.value?.open(announcement.id, false)
 }
 
-/** 删除按钮操作 */
+/** 删除公告 */
 async function handleDelete(id?: number) {
   if (!id) return
   try {
@@ -72,12 +72,12 @@ async function handleDelete(id?: number) {
     await deleteAnnouncement(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -145,12 +145,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           type="primary"
           plain
           v-hasPermi="['oa:announcement:create']"
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -168,7 +168,7 @@ onMounted(getList)
       </el-table-column>
       <el-table-column label="公告标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row)">
+          <el-button link type="primary" @click="handleDetail(scope.row)">
             {{ scope.row.title }}
           </el-button>
         </template>
@@ -212,7 +212,7 @@ onMounted(getList)
             type="primary"
             link
             v-hasPermi="['oa:announcement:update']"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -232,12 +232,12 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 添加或修改公告对话框 -->
-  <OaAnnouncementForm ref="formRef" @success="getList" />
+  <OaAnnouncementForm ref="formRef" @success="handleRefresh" />
   <!-- 公告详情 -->
   <OaAnnouncementDetail ref="detailRef" />
 </template>

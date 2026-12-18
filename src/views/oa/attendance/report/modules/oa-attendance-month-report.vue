@@ -17,7 +17,7 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>()
 
 /** 查询考勤月报 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     // 转换月份为后端需要的年份和月份
@@ -34,17 +34,17 @@ async function getList() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -72,7 +72,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>

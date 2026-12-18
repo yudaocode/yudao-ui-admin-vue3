@@ -6,7 +6,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { deleteReceivedTask, getReceivedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { UserSelectV2 } from '@/views/system/user/components'
-import { OaTaskDetail } from '../list/components'
+import { OaTaskDetail } from '../components'
 
 import { getTaskStatusProgress } from '@/views/oa/utils'
 
@@ -29,8 +29,8 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>()
 const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
 
-/** 查询任务列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getReceivedTaskPage(queryParams)
@@ -44,17 +44,17 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 打开任务详情 */
-function openDetail(id: number) {
+/** 查看任务详情 */
+function handleDetail(id: number) {
   detailRef.value?.open(id, 'received')
 }
 
@@ -64,12 +64,12 @@ async function handleDelete(id: number) {
     await message.confirm('确认从“我的任务”中删除该任务吗？该操作不会影响其他接收人。')
     await deleteReceivedTask(id)
     message.success('删除成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -135,7 +135,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -145,7 +145,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="任务标题" prop="title" min-width="200" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openDetail(scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
           <el-tag v-if="scope.row.top" class="ml-6px" size="small" type="danger">置顶</el-tag>
@@ -204,10 +204,10 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 任务详情 -->
-  <OaTaskDetail ref="detailRef" @success="getList" />
+  <OaTaskDetail ref="detailRef" @success="handleRefresh" />
 </template>

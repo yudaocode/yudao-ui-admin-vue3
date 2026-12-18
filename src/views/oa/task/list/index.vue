@@ -5,7 +5,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
-import { OaTaskDetail } from './components'
+import { OaTaskDetail } from '../components'
 import OaTaskForm from './modules/oa-task-form.vue'
 
 import { getTaskStatusProgress } from '@/views/oa/utils'
@@ -29,8 +29,8 @@ const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaTaskForm>>()
 const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
 
-/** 查询任务列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPublishedTaskPage(queryParams)
@@ -44,22 +44,22 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 打开任务表单 */
-function openForm(id?: number) {
+/** 新增或编辑任务 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 打开任务详情 */
-function openDetail(id: number) {
+/** 查看任务详情 */
+function handleDetail(id: number) {
   detailRef.value?.open(id, 'published')
 }
 
@@ -69,12 +69,12 @@ async function handleDelete(id: number) {
     await message.delConfirm()
     await deleteTask(id)
     message.success('删除成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -137,8 +137,8 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button v-hasPermi="['oa:task:create']" plain type="primary" @click="openForm()">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button v-hasPermi="['oa:task:create']" plain type="primary" @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -150,7 +150,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="任务标题" prop="title" min-width="200" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openDetail(scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
           <el-tag v-if="scope.row.top" class="ml-6px" size="small" type="danger">置顶</el-tag>
@@ -208,7 +208,7 @@ onMounted(getList)
             v-hasPermi="['oa:task:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -227,11 +227,11 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <OaTaskForm ref="formRef" @success="getList" />
+  <OaTaskForm ref="formRef" @success="handleRefresh" />
   <!-- 任务详情 -->
-  <OaTaskDetail ref="detailRef" @success="getList" />
+  <OaTaskDetail ref="detailRef" @success="handleRefresh" />
 </template>

@@ -9,7 +9,7 @@ import {
   getReceivedAnnouncementPage
 } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { OaAnnouncementDetail } from '../list/components'
+import { OaAnnouncementDetail } from '../components'
 
 defineOptions({ name: 'OaAnnouncementMy' })
 
@@ -31,8 +31,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-/** 查询公告列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getReceivedAnnouncementPage(queryParams)
@@ -46,17 +46,17 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 打开公告详情 */
-function openDetail(announcement: OaAnnouncementRespVO) {
+/** 查看公告详情 */
+function handleDetail(announcement: OaAnnouncementRespVO) {
   if (!announcement.id) return
   detailRef.value?.open(announcement.id, true)
 }
@@ -90,7 +90,7 @@ async function handleForward(announcement: OaAnnouncementRespVO) {
     }
   } catch {
     // 取消或请求失败后刷新，同步其他页面已完成的转发状态
-    await getList()
+    await handleRefresh()
   } finally {
     forwardingIds.value = forwardingIds.value.filter((id) => id !== announcement.id)
   }
@@ -105,12 +105,12 @@ async function handleDelete(id?: number) {
     await deleteReceivedAnnouncement(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -189,7 +189,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -208,7 +208,7 @@ onMounted(getList)
             link
             type="primary"
             :class="!scope.row.readStatus ? 'font-bold' : ''"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
           >
             {{ scope.row.title }}
           </el-button>
@@ -282,7 +282,7 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

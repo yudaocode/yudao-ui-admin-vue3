@@ -58,8 +58,8 @@ const handleDialogTitle = ref('处理共享联系人')
 const handleContactId = ref<number>()
 const handleCategoryId = ref<number>() // 接收人的分类编号
 
-/** 查询联系人列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   list.value = []
   total.value = 0
@@ -91,7 +91,9 @@ async function handleCategoryChange() {
     const category = categoryList.value.find(
       (item) => 'category-' + item.id === activeCategory.value
     )
-    if (!category) activeCategory.value = 'all'
+    if (!category) {
+      activeCategory.value = 'all'
+    }
     queryParams.categoryId = category?.id
   }
   handleQuery()
@@ -100,7 +102,7 @@ async function handleCategoryChange() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 切换联系人分类 */
@@ -117,8 +119,8 @@ function handleTypeSelect(index: string) {
   handleQuery()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.alphabet = undefined
   handleQuery()
@@ -129,8 +131,8 @@ function isContactOwner(contact: OaContactRespVO) {
   return contact.ownerUserId === currentUserId
 }
 
-/** 打开联系人表单 */
-function openForm(id?: number) {
+/** 新增或编辑外部联系人 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
@@ -148,7 +150,7 @@ async function handleDelete(id: number, received: boolean) {
     }
     message.success('删除成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -180,7 +182,7 @@ async function submitShare() {
     await shareContact(shareContactId.value, shareUserIds.value)
     message.success('共享成功')
     shareDialogVisible.value = false
-    await getList()
+    await handleRefresh()
   } finally {
     shareLoading.value = false
   }
@@ -204,7 +206,7 @@ async function submitHandle() {
     message.success('处理成功')
     handleDialogVisible.value = false
     await getCategoryList()
-    await getList()
+    await handleRefresh()
   } finally {
     handleLoading.value = false
   }
@@ -212,7 +214,7 @@ async function submitHandle() {
 
 /** 初始化 */
 onMounted(() => {
-  getList()
+  handleRefresh()
   getCategoryList()
 })
 </script>
@@ -329,13 +331,13 @@ onMounted(() => {
           </el-form-item>
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
             <el-button
               v-if="activeScene === OA_CONTACT_SCENE_TYPE.MINE"
               v-hasPermi="['oa:contact:create']"
               type="primary"
               plain
-              @click="openForm()"
+              @click="handleForm()"
             >
               <Icon icon="ep:plus" /> 新增
             </el-button>
@@ -425,7 +427,7 @@ onMounted(() => {
                     v-hasPermi="['oa:contact:update']"
                     type="primary"
                     link
-                    @click="openForm(scope.row.id)"
+                    @click="handleForm(scope.row.id)"
                   >
                     修改
                   </el-button>
@@ -467,7 +469,7 @@ onMounted(() => {
           v-model:page="queryParams.pageNo"
           v-model:limit="queryParams.pageSize"
           :total="total"
-          @pagination="getList"
+          @pagination="handleRefresh"
         />
       </ContentWrap>
     </el-col>

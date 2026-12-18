@@ -17,11 +17,11 @@ const emit = defineEmits<{ success: [] }>() // 目录变更通知
 /** 打开目录管理 */
 function open() {
   dialogVisible.value = true
-  getList()
+  handleRefresh()
 }
 
-/** 查询目录列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getNoteCategoryList()
@@ -30,18 +30,18 @@ async function getList() {
   }
 }
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑笔记目录 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
 /** 目录保存成功 */
 async function handleSuccess() {
-  await getList()
+  await handleRefresh()
   emit('success')
 }
 
-/** 删除按钮操作 */
+/** 删除笔记目录 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm(
@@ -51,7 +51,7 @@ async function handleDelete(id: number) {
     await deleteNoteCategory(id)
     message.success(t('common.delSuccess'))
     // 刷新目录列表并通知父组件
-    await getList()
+    await handleRefresh()
     emit('success')
   } catch {}
 }
@@ -64,7 +64,7 @@ defineExpose({ open })
   <!-- 笔记目录列表 -->
   <Dialog v-model="dialogVisible" title="管理笔记目录" width="640px">
     <div class="mb-12px flex justify-end">
-      <el-button type="primary" @click="openForm()">
+      <el-button type="primary" @click="handleForm()">
         <Icon icon="ep:plus" /> 新增目录
       </el-button>
     </div>
@@ -73,7 +73,7 @@ defineExpose({ open })
       <el-table-column label="排序" prop="sort" width="100" />
       <el-table-column label="操作" align="center" width="140">
         <template #default="scope">
-          <el-button type="primary" link @click="openForm(scope.row.id)">
+          <el-button type="primary" link @click="handleForm(scope.row.id)">
             修改
           </el-button>
           <el-button type="danger" link @click="handleDelete(scope.row.id)"> 删除 </el-button>

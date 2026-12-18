@@ -44,8 +44,8 @@ const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaMeetingRoomBookingForm>>()
 const detailRef = ref<InstanceType<typeof OaMeetingRoomBookingDetail>>()
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getMeetingRoomBookingPage(queryParams)
@@ -59,21 +59,26 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 新增、修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑会议室预定 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 删除按钮操作 */
+/** 查看会议室预定详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除会议室预定 */
 async function handleDelete(id: number) {
   try {
     // 1. 删除确认
@@ -81,13 +86,8 @@ async function handleDelete(id: number) {
     // 2. 发起删除
     await deleteMeetingRoomBooking(id)
     message.success(t('common.delSuccess'))
-    await getList()
+    await handleRefresh()
   } catch {}
-}
-
-/** 打开详情 */
-function openDetail(id: number) {
-  detailRef.value?.open(id)
 }
 
 /** 提交预定 */
@@ -98,7 +98,7 @@ async function handleSubmit(id: number) {
     // 2. 更新状态并刷新列表
     await submitMeetingRoomBooking(id)
     message.success('提交成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -110,7 +110,7 @@ async function handleCancel(id: number) {
     // 2. 更新状态并刷新列表
     await cancelMeetingRoomBooking(id)
     message.success('取消成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -122,7 +122,7 @@ async function handleStart(id: number) {
     // 2. 更新状态并刷新列表
     await startMeetingRoomBooking(id)
     message.success('开始使用成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -134,12 +134,12 @@ async function handleFinish(id: number) {
     // 2. 更新状态并刷新列表
     await finishMeetingRoomBooking(id)
     message.success('完成使用成功')
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -263,12 +263,12 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:meeting-room-booking:create']"
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -281,7 +281,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" prop="no" min-width="220">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" prop="status" min-width="110">
@@ -351,7 +351,7 @@ onMounted(getList)
               v-hasPermi="['oa:meeting-room-booking:update']"
               link
               type="primary"
-              @click="openForm(row.id)"
+              @click="handleForm(row.id)"
             >
               修改
             </el-button>
@@ -416,12 +416,12 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <OaMeetingRoomBookingForm ref="formRef" @success="getList" />
+  <OaMeetingRoomBookingForm ref="formRef" @success="handleRefresh" />
   <!-- 详情弹窗 -->
   <OaMeetingRoomBookingDetail ref="detailRef" />
 </template>

@@ -36,8 +36,8 @@ const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof OaSealForm>>()
 const detailRef = ref<InstanceType<typeof OaSealDetail>>()
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSealPage(queryParams)
@@ -51,26 +51,26 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑印章 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 查看详情操作 */
-function openDetail(id: number) {
+/** 查看印章详情 */
+function handleDetail(id: number) {
   detailRef.value?.open(id)
 }
 
-/** 删除按钮操作 */
+/** 删除印章 */
 async function handleDelete(id: number) {
   try {
     await message.delConfirm()
@@ -78,12 +78,12 @@ async function handleDelete(id: number) {
     await deleteSeal(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -203,8 +203,8 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button v-hasPermi="['oa:seal:create']" type="primary" plain @click="openForm()">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button v-hasPermi="['oa:seal:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -217,7 +217,7 @@ onMounted(getList)
       <el-table-column label="印章编号" prop="no" min-width="180" />
       <el-table-column label="印章名称" min-width="160">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.name }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.name }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="100">
@@ -281,7 +281,7 @@ onMounted(getList)
             v-hasPermi="['oa:seal:update']"
             link
             type="primary"
-            @click="openForm(row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -301,11 +301,11 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 添加或修改印章弹窗 -->
-  <OaSealForm ref="formRef" @success="getList" />
+  <OaSealForm ref="formRef" @success="handleRefresh" />
   <!-- 印章详情弹窗 -->
   <OaSealDetail ref="detailRef" />
 </template>

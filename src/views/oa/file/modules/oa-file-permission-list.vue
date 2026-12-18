@@ -41,8 +41,8 @@ async function open(id: number) {
   }
 }
 
-/** 查询共享权限列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getFilePermissionList(nodeId.value)
@@ -58,15 +58,17 @@ function getSubjectName(row: OaFilePermissionRespVO) {
     : deptList.value.find((item) => item.id === row.subjectId)?.name
 }
 
-/** 打开新增、修改表单 */
-function openForm(row?: OaFilePermissionRespVO) {
+/** 新增或编辑共享权限 */
+function handleForm(row?: OaFilePermissionRespVO) {
   formRef.value?.open(nodeId.value, row)
 }
 
-const emit = defineEmits(['success'])
+const emit = defineEmits<{
+  success: []
+}>()
 /** 共享变更后刷新列表 */
 async function handleSuccess() {
-  await getList()
+  await handleRefresh()
   emit('success')
 }
 
@@ -93,7 +95,7 @@ defineExpose({ open })
 <template>
   <Dialog v-model="dialogVisible" title="共享设置" width="850px">
     <!-- 列表操作 -->
-    <el-button type="primary" plain class="mb-16px" :disabled="loading" @click="openForm()">
+    <el-button type="primary" plain class="mb-16px" :disabled="loading" @click="handleForm()">
       <Icon icon="ep:plus" /> 新增
     </el-button>
     <!-- 共享权限列表 -->
@@ -124,7 +126,7 @@ defineExpose({ open })
       />
       <el-table-column label="操作" align="center" width="150">
         <template #default="{ row }">
-          <el-button :disabled="loading" link type="primary" @click="openForm(row)">
+          <el-button :disabled="loading" link type="primary" @click="handleForm(row)">
             修改
           </el-button>
           <el-button :disabled="loading" link type="danger" @click="handleDelete(row.id)">
