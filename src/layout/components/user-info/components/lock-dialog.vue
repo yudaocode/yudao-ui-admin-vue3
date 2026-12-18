@@ -45,7 +45,7 @@ const formRules = reactive({
 const formRef = ref() // 表单 Ref
 const passwordRef = ref() // 密码输入框 Ref
 const locking = ref(false) // 锁定处理中，避免连续回车重复执行
-const handleLock = async () => {
+async function handleLock() {
   if (!formRef.value || locking.value) {
     return
   }
@@ -65,7 +65,7 @@ const handleLock = async () => {
 }
 
 /** 回车锁定；输入法组合输入（确认候选词）与按住重复触发时忽略 */
-const handleEnter = (e: KeyboardEvent) => {
+function handleEnter(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229 || e.repeat) {
     return
   }
@@ -73,7 +73,7 @@ const handleEnter = (e: KeyboardEvent) => {
 }
 
 /** 弹窗打开动画结束后聚焦密码框（首次挂载与重新打开都会触发） */
-const handleOpened = () => {
+function handleOpened() {
   locking.value = false
   passwordRef.value?.focus()
 }

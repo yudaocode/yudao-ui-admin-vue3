@@ -26,7 +26,7 @@ const systemTheme = ref(appStore.getTheme.elColorPrimary)
  * 显式选择主色：主色记为已自定义；已自定义菜单色时按新主色重新推导菜单选中色（原行为），
  * 未自定义菜单色时默认菜单选中色由 var.css 随主色变化，不把菜单记为自定义
  */
-const setSystemTheme = (color: string) => {
+function setSystemTheme(color: string) {
   setCssVar('--el-color-primary', color)
   appStore.setTheme({ elColorPrimary: color })
   const leftMenuBgColor = appStore.getTheme.leftMenuBgColor
@@ -40,7 +40,7 @@ const headerTheme = ref(
 ) // 只回显用户显式选过的颜色；未自定义时不选中任何色块（默认颜色随明暗变化）
 
 /** 头部、菜单主题计算统一由 app store 提供，这里转调，便于其它页面复用 */
-const setHeaderTheme = (color: string) => {
+function setHeaderTheme(color: string) {
   appStore.setHeaderTheme(color)
 }
 
@@ -56,7 +56,7 @@ const setMenuTheme = (color: string) => {
 // 顶部导航布局下菜单跟随头部色由 app store 的 setLayout / setCssVarTheme 渲染
 
 /** 拷贝当前配置 */
-const copyConfig = async () => {
+async function copyConfig() {
   const { copy, copied, isSupported } = useClipboard({
     legacy: true,
     source: `
@@ -142,7 +142,7 @@ const copyConfig = async () => {
 }
 
 /** 清空缓存并刷新页面 */
-const clear = () => {
+function clear() {
   const { wsCache } = useCache()
   wsCache.delete(CACHE_KEY.LAYOUT)
   wsCache.delete(CACHE_KEY.THEME)

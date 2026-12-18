@@ -25,7 +25,7 @@ const keyword = ref('') // 用户输入的值
 // 路由表快照：router.getRoutes() 不是响应式，动态路由在本组件创建后注册，登出、重新登录时也会撤销、重新注册；
 // 每次打开搜索和每次输入回调时重新读取，相同关键词也能拿到最新路由
 const routes = shallowRef<RouteRecordNormalized[]>([])
-const refreshRoutes = () => {
+function refreshRoutes() {
   routes.value = router.getRoutes()
 }
 
@@ -33,7 +33,7 @@ const refreshRoutes = () => {
  * 可搜索的路由：有标题；不是只做重定向的目录；动态参数可由菜单参数（meta.params）补齐；
  * 隐藏路由只有 canTo 时可搜索（与菜单一致），登录、错误页等隐藏路由不出现
  */
-const isSearchable = (route: RouteRecordNormalized): boolean => {
+function isSearchable(route: RouteRecordNormalized): boolean {
   const { meta } = route
   if (!meta?.title || route.redirect) {
     return false

@@ -66,7 +66,7 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
   showRefresh = ref(true),
   bindingClick = ref(true)
 
-const init = () => {
+function init() {
   //加载页面
   fontPos.splice(0, fontPos.length)
   checkPosArr.splice(0, checkPosArr.length)
@@ -83,7 +83,7 @@ const init = () => {
 }
 
 const canvas = ref(null)
-const canvasClick = (e) => {
+function canvasClick(e) {
   checkPosArr.push(getMousePos(canvas, e))
   if (num.value == checkNum.value) {
     num.value = createPoint(getMousePos(canvas, e))

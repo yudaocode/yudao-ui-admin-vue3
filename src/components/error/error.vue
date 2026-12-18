@@ -45,7 +45,7 @@ const emit = defineEmits<{
   errorClick: [type: string]
 }>()
 
-const btnClick = () => {
+function btnClick() {
   emit('errorClick', props.type)
 }
 </script>

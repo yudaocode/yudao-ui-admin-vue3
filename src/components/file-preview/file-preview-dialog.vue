@@ -14,7 +14,7 @@ const previewOptions = ref<FilePreviewOptions>() // 当前预览的文件
 const title = computed(() => previewOptions.value?.fileName || messages.value.dialogTitle)
 
 /** 打开文件预览；弹窗已打开时切换为新文件 */
-const open = (options: FilePreviewOptions) => {
+function open(options: FilePreviewOptions) {
   previewOptions.value = { ...options }
   dialogVisible.value = true
 }

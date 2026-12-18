@@ -5,7 +5,7 @@ const props = withDefaults(defineProps<{ src?: string }>(), { src: '' })
 const loading = ref(true)
 const frameRef = ref<HTMLIFrameElement | null>(null)
 /** 加载完成：通过模板的 @load 绑定，在 iframe 创建时就注册，不会错过加载事件 */
-const handleLoad = () => {
+function handleLoad() {
   loading.value = false
 }
 

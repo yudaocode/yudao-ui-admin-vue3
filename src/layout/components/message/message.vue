@@ -19,21 +19,21 @@ const list = ref<any[]>([])
 let unreadCountTimer: ReturnType<typeof setInterval> | undefined
 
 /** 获得消息列表 */
-const getList = async () => {
+async function getList() {
   list.value = await getUnreadNotifyMessageList()
   // 强制设置 unreadCount 为 0，避免小红点因为轮询太慢，不消除
   unreadCount.value = 0
 }
 
 /** 获得未读消息数 */
-const getUnreadCount = async () => {
+async function getUnreadCount() {
   getUnreadNotifyMessageCount().then((data) => {
     unreadCount.value = data
   })
 }
 
 /** 跳转我的站内信 */
-const goMyList = () => {
+function goMyList() {
   push({
     name: 'MyNotifyMessage'
   })

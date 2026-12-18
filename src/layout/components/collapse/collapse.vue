@@ -16,7 +16,7 @@ const { t } = useI18n()
 
 const collapse = computed(() => appStore.getCollapse)
 
-const toggleCollapse = () => {
+function toggleCollapse() {
   const collapsed = unref(collapse)
   appStore.setCollapse(!collapsed)
 }

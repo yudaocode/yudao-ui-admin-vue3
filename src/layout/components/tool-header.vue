@@ -1,5 +1,6 @@
 <script lang="tsx">
 import { defineComponent, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import router from '@/router'
 import { openWindow } from '@/utils/window'
 import { Message } from '@/layout/components/message'
@@ -55,7 +56,7 @@ const hasTenantVisitPermission = computed(
 )
 
 /** 在新标签页打开 IM 主页：IM 是全屏沉浸式壳，在当前页跳转会挤掉正在使用的后台管理界面 */
-const goToChat = () => {
+function goToChat() {
   // 用路由 name resolve 出完整 URL，在新标签页打开 IM 主页
   const { href } = router.resolve({ name: 'ImHome' })
   openWindow(href)

@@ -35,7 +35,7 @@ const emit = defineEmits<{
   callback: []
 }>()
 
-const formatNumber = (num: number | string) => {
+function formatNumber(num: number | string) {
   const { decimals, decimal, separator, suffix, prefix } = props
   num = Number(num).toFixed(decimals)
   num += ''
@@ -93,7 +93,7 @@ const start = () => {
   state.rAF = requestAnimationFrame(count)
 }
 
-const pauseResume = () => {
+function pauseResume() {
   if (state.paused) {
     resume()
     state.paused = false
@@ -118,7 +118,7 @@ const resume = () => {
   state.rAF = requestAnimationFrame(count)
 }
 
-const reset = () => {
+function reset() {
   state.startTime = null
   pause()
   state.displayValue = formatNumber(props.startVal)

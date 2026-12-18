@@ -43,7 +43,7 @@ const wrapStyle = computed(() => {
 })
 
 /** 生成条码 */
-const generateBarcode = async () => {
+async function generateBarcode() {
   if (!props.content) {
     loading.value = false
     return
@@ -92,7 +92,7 @@ watch(
 )
 
 /** 获取条码 Base64 数据 */
-const getImageBase64 = (): string => {
+function getImageBase64(): string {
   if (isQRCode.value) {
     return (unref(canvasRef) as HTMLCanvasElement)?.toDataURL() || ''
   } else {

@@ -49,7 +49,7 @@ const uploading = computed(() =>
 ) // 是否有文件尚未上传完成，含已选择待发送的文件
 
 /** 读取文件为 base64，去掉 data URL 前缀 */
-const readFileAsBase64 = (file: File): Promise<string> => {
+function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
@@ -62,7 +62,7 @@ const readFileAsBase64 = (file: File): Promise<string> => {
 }
 
 /** 移除校验未通过的待上传文件 */
-const removeRejectedFile = (file: UploadRawFile) => {
+function removeRejectedFile(file: UploadRawFile) {
   const index = fileList.value.findIndex((item) => item.uid === file.uid)
   if (index > -1) {
     fileList.value.splice(index, 1)
@@ -122,7 +122,7 @@ const handleExceed: UploadProps['onExceed'] = (): void => {
 }
 
 /** 删除文件 */
-const handleRemove = (file: UploadFile) => {
+function handleRemove(file: UploadFile) {
   const index = fileList.value.findIndex((item) => item.uid === file.uid)
   if (index > -1) {
     fileList.value.splice(index, 1)

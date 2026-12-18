@@ -33,7 +33,7 @@ const previewHtml = computed(() =>
 const loadFailed = computed(() => !previewHtml.value || frameFailed.value)
 
 /** 接收预览页面的加载失败消息，只处理当前 iframe 发出的消息 */
-const handleMessage = (event: MessageEvent) => {
+function handleMessage(event: MessageEvent) {
   const frameWindow = frameRef.value?.contentWindow
   if (frameWindow && event.source === frameWindow && event.data?.type === BAIDU_MAP_PREVIEW_ERROR) {
     frameFailed.value = true

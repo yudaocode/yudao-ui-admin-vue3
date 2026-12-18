@@ -22,11 +22,11 @@ const layout = computed(() => appStore.getLayout)
 // 是否隐藏全局设置，仅 VITE_HIDE_GLOBAL_SETTING 为 'true' 时隐藏
 const hideSetting = import.meta.env.VITE_HIDE_GLOBAL_SETTING === 'true'
 
-const handleClickOutside = () => {
+function handleClickOutside() {
   appStore.setCollapse(true)
 }
 
-const renderLayout = () => {
+function renderLayout() {
   const { renderClassic, renderTopLeft, renderTop, renderCutMenu } = useRenderLayout()
   switch (getLayoutRenderMode(unref(layout))) {
     case 'classic':

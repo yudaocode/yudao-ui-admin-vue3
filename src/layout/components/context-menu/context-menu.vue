@@ -32,11 +32,11 @@ const props = defineProps({
   }
 })
 
-const command = (item: ContextMenuSchema) => {
+function command(item: ContextMenuSchema) {
   item.command && item.command(item)
 }
 
-const visibleChange = (visible: boolean) => {
+function visibleChange(visible: boolean) {
   emit('visibleChange', visible, props.tagItem)
 }
 

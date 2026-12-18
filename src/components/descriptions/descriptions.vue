@@ -82,7 +82,7 @@ const SchemaSlotRender: FunctionalComponent<{
 }> = (renderProps) => renderProps.render(renderProps.params)
 SchemaSlotRender.props = ['render', 'params']
 
-const getBindItemValue = (item: DescriptionsSchema) => {
+function getBindItemValue(item: DescriptionsSchema) {
   // slots 是渲染函数，不作为属性传给 ElDescriptionsItem
   const delArr: string[] = ['field', 'slots']
   const obj = { ...item }
@@ -98,20 +98,20 @@ const getBindItemValue = (item: DescriptionsSchema) => {
  * 按 field 读取数据，支持 a.b / a[0].b 嵌套路径
  * 存在同名字面量键或 field 为 '' 时直接按普通键读取
  */
-const getFieldValue = (field: string) => {
+function getFieldValue(field: string) {
   return get(props.data, field)
 }
 
 const show = ref(true) // 是否展开
 
-const toggleClick = () => {
+function toggleClick() {
   if (props.collapse) {
     show.value = !unref(show)
   }
 }
 
 /** 可折叠时标题支持键盘 Enter / 空格切换（空格阻止页面滚动） */
-const onHeaderKeydown = (event: KeyboardEvent) => {
+function onHeaderKeydown(event: KeyboardEvent) {
   if (!props.collapse || event.target !== event.currentTarget) {
     return
   }

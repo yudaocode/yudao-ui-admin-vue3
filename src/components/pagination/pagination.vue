@@ -50,7 +50,7 @@ const pageSize = computed({
 })
 
 /** 切换每页条数 */
-const handleSizeChange = (val) => {
+function handleSizeChange(val) {
   // 修改后超过最大页时，回到第 1 页
   if (currentPage.value * val > props.total) {
     currentPage.value = 1
@@ -59,7 +59,7 @@ const handleSizeChange = (val) => {
 }
 
 /** 切换页码 */
-const handleCurrentChange = (val) => {
+function handleCurrentChange(val) {
   emit('pagination', { page: val, limit: pageSize.value })
 }
 </script>

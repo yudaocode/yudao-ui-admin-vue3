@@ -16,7 +16,7 @@ const value = ref(getVisitTenantId()) // 当前选中的租户 ID
 const tenants = ref<TenantRespVO[]>([])
 
 /** 切换访问租户：只保留当前标签页并刷新 */
-const handleChange = (id: number) => {
+function handleChange(id: number) {
   setVisitTenantId(id)
   // 先通知按租户保存数据的模块清空旧租户状态，再刷新当前页
   emitter.emit('tenant:change')

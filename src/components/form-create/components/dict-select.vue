@@ -41,7 +41,7 @@ const getDictOptions = computed(() => {
 }) // 按 valueType 取字典选项
 
 /** 同步 v-model */
-const handleChange = (value: any) => {
+function handleChange(value: any) {
   emit('update:modelValue', value)
 }
 </script>

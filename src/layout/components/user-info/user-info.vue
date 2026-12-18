@@ -28,12 +28,12 @@ const lockStore = useLockStore()
 const getIsLock = computed(() => lockStore.getLockInfo?.isLock ?? false)
 const dialogVisible = ref<boolean>(false)
 /** 锁定屏幕 */
-const lockScreen = () => {
+function lockScreen() {
   dialogVisible.value = true
 }
 
 /** 退出登录 */
-const loginOut = async () => {
+async function loginOut() {
   try {
     await ElMessageBox.confirm(t('common.loginOutMessage'), t('common.reminder'), {
       confirmButtonText: t('common.ok'),
@@ -49,12 +49,12 @@ const loginOut = async () => {
 }
 
 /** 跳转个人中心 */
-const toProfile = async () => {
+async function toProfile() {
   push('/user/profile')
 }
 
 /** 打开项目文档 */
-const toDocument = () => {
+function toDocument() {
   openWindow('https://doc.iocoder.cn/')
 }
 </script>

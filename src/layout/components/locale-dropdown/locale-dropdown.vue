@@ -30,7 +30,7 @@ const { changeLocale } = useLocale()
  * 不刷新页面切换语言，保留当前路由、标签页缓存与未保存的输入；
  * changeLocale 同步切换 vue-i18n、Element Plus 语言、html lang 并持久化，是否已是当前语言由其判断
  */
-const setLang = (lang: LocaleType) => {
+function setLang(lang: LocaleType) {
   changeLocale(lang)
 }
 
@@ -62,7 +62,7 @@ const getDropdownAttrs = () => pickAttrs(true)
 const getTriggerAttrs = () => pickAttrs(false)
 
 /** 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true */
-const getBooleanAttr = (name: string) => {
+function getBooleanAttr(name: string) {
   // vue 未导出 hyphenate，按其同样规则本地转换：splitButton -> split-button
   const value = attrs[name] ?? attrs[name.replace(/\B([A-Z])/g, '-$1').toLowerCase()]
   return value === '' || !!value
@@ -77,7 +77,7 @@ const isDisabled = () => getBooleanAttr('disabled')
  */
 const onDropdownClick = (event: MouseEvent) => emit('click', event)
 
-const onTriggerClick = (event: MouseEvent) => {
+function onTriggerClick(event: MouseEvent) {
   if (!getBooleanAttr('splitButton')) {
     emit('click', event)
   }

@@ -91,22 +91,22 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
   startLeft = ref(0)
 
 const barArea = computed(() => proxy.$el.querySelector('.verify-bar-area'))
-const handleMove = (e) => {
+function handleMove(e) {
   move(e)
 }
 
-const handleEnd = () => {
+function handleEnd() {
   end()
 }
 
-const removeDragListeners = () => {
+function removeDragListeners() {
   window.removeEventListener('touchmove', handleMove)
   window.removeEventListener('mousemove', handleMove)
   window.removeEventListener('touchend', handleEnd)
   window.removeEventListener('mouseup', handleEnd)
 }
 
-const addDragListeners = () => {
+function addDragListeners() {
   removeDragListeners()
   window.addEventListener('touchmove', handleMove)
   window.addEventListener('mousemove', handleMove)
@@ -114,7 +114,7 @@ const addDragListeners = () => {
   window.addEventListener('mouseup', handleEnd)
 }
 
-const init = () => {
+function init() {
   if (explain.value === '') {
     text.value = t('captcha.slide')
   } else {
@@ -138,7 +138,7 @@ watch(type, () => {
 })
 
 /** 鼠标按下 */
-const start = (e) => {
+function start(e) {
   e = e || window.event
   if (!e.touches) {
     //兼容PC端

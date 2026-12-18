@@ -69,7 +69,7 @@ const { httpRequest: imageHttpRequest } = useUpload('editor-default-image')
 const { httpRequest: videoHttpRequest } = useUpload('editor-default-video')
 
 /** 上传文件：图片优先使用自定义上传；默认上传兼容前端直连和后端上传两种模式，均返回文件地址 */
-const uploadFile = async (file: File, type: 'image' | 'video') => {
+async function uploadFile(file: File, type: 'image' | 'video') {
   try {
     if (type === 'image' && props.uploadImage) {
       return await props.uploadImage(file)
@@ -86,7 +86,7 @@ const uploadFile = async (file: File, type: 'image' | 'video') => {
 const handleImageUpload = (file: File) => uploadFile(file, 'image')
 
 /** 媒体对话框的“上传”入口：TinyMCE 图片对话框已内置上传页，这里补齐视频上传 */
-const handleFilePicker = (callback: (url: string) => void) => {
+function handleFilePicker(callback: (url: string) => void) {
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = 'video/*'
@@ -146,7 +146,7 @@ const initOptions = computed((): Partial<RawEditorOptions> => ({
 })) // TinyMCE 初始化配置
 
 /** 在光标处插入上传按钮上传的图片 */
-const handleImageDone = (url: string) => {
+function handleImageDone(url: string) {
   editorRef.value?.insertContent(`<img src="${url}" />`)
 }
 

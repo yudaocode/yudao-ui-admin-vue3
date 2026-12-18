@@ -48,11 +48,11 @@ const triggerRef = ref<HTMLButtonElement>()
 const panelRef = ref<HTMLElement>()
 
 /** 弹层打开后焦点移到当前布局选项，键盘可直接 Tab 选择 */
-const focusActiveOption = () => {
+function focusActiveOption() {
   panelRef.value?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus()
 }
 
-const close = () => {
+function close() {
   visible.value = false
   triggerRef.value?.focus()
 }
@@ -68,7 +68,7 @@ const isVisible = (el: HTMLElement | null): el is HTMLElement =>
 //   已恢复后触发器仍可见而焦点回到 body，视为用户主动移开，停止；
 // - 到期时触发器不可见且焦点丢失（或仍停在已隐藏的触发器上），回到工具栏中可见的项目配置按钮
 const RESTORE_FOCUS_MAX_FRAMES = 30
-const restoreFocusAfterLayoutChange = () => {
+function restoreFocusAfterLayoutChange() {
   const toolHeader = `#${variables.namespace}-tool-header`
   const triggerSelector = `${toolHeader} .${prefixCls}__trigger`
   let frames = 0
@@ -114,7 +114,7 @@ const restoreFocusAfterLayoutChange = () => {
 }
 
 /** 点击任一布局选项（含当前布局）后关闭弹层 */
-const onPanelClick = (event: MouseEvent) => {
+function onPanelClick(event: MouseEvent) {
   if ((event.target as HTMLElement | null)?.closest('button')) {
     close()
     restoreFocusAfterLayoutChange()

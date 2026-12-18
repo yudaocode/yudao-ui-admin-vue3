@@ -70,7 +70,7 @@ let isUnmounted = false
 let cancelLogo: (() => void) | undefined
 
 /** 将离屏 canvas 的画面与尺寸提交到页面 canvas */
-const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
+function commitCanvas(source: HTMLCanvasElement, target: HTMLCanvasElement) {
   target.width = source.width
   target.height = source.height
   target.style.width = source.style.width
@@ -79,7 +79,7 @@ const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
 }
 
 /** 清空已显示的二维码（canvas 画面、img 地址） */
-const clearQrcode = () => {
+function clearQrcode() {
   const target = unref(wrapRef)
   if (!target) {
     return
@@ -91,7 +91,7 @@ const clearQrcode = () => {
   }
 }
 
-const initQrcode = async () => {
+async function initQrcode() {
   const id = ++renderId
   cancelLogo?.()
   const isStale = () => isUnmounted || id !== renderId
@@ -336,11 +336,11 @@ const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
   }
 }
 
-const clickCode = (event: MouseEvent) => {
+function clickCode(event: MouseEvent) {
   emit('click', event)
 }
 
-const disabledClick = () => {
+function disabledClick() {
   emit('disabled-click')
 }
 

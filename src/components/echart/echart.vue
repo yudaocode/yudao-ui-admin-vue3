@@ -69,7 +69,7 @@ const chartInstance = shallowRef<Nullable<echarts.ECharts>>(null)
 // notMerge='auto' 时据此判断本次是否换了 options 对象
 let lastSourceOptions: EChartsOption | undefined
 /** 本次更新是否整体替换配置 */
-const resolveNotMerge = () => {
+function resolveNotMerge() {
   const source = toRaw(props.options)
   const replaced = source !== lastSourceOptions
   lastSourceOptions = source
@@ -92,7 +92,7 @@ const styles = computed(() => {
 })
 
 /** 是否使用词云：词云扩展按需加载，需在 setOption 之前完成注册 */
-const hasWordCloud = (options: EChartsOption) => {
+function hasWordCloud(options: EChartsOption) {
   // 兼容标准配置层级：顶层、baseOption、timeline 的 options、media[].option
   const layers: any[] = [
     options,
@@ -125,7 +125,7 @@ let mergedOption: MergedOption | undefined
 
 const { clone, merge } = echarts.util
 
-const toOptionList = (value: any): any[] => {
+function toOptionList(value: any): any[] {
   if (value == null) {
     return []
   }
@@ -140,7 +140,7 @@ const toOptionKey = (value: any) =>
  * 同一类组件的合并，映射规则与 ECharts 普通合并相同：先按 id；再按 name（新配置未指定 id）；
  * 其余按顺序放入第一个未匹配的已有组件，指定了 id 却未匹配的新配置追加在末尾
  */
-const mergeComponentOptions = (existing: any[], incoming: any[]) => {
+function mergeComponentOptions(existing: any[], incoming: any[]) {
   const result = existing.slice()
   const matched: boolean[] = []
   const pending = incoming.filter((item) => item !== null && typeof item === 'object')
@@ -189,7 +189,7 @@ const mergeComponentOptions = (existing: any[], incoming: any[]) => {
  * 记录一次 setOption：替换（notMerge 或新实例）时直接覆盖；合并时组件按上面的规则合并，
  * 其余配置（color、textStyle 等）与 ECharts 一样深合并
  */
-const recordOption = (option: EChartsOption, replace: boolean) => {
+function recordOption(option: EChartsOption, replace: boolean) {
   const { baseOption, options: timeline, media, ...rootOption } = option as Recordable
   const base: Recordable = baseOption ? { ...baseOption } : rootOption
   // 与 ECharts 一致：声明了 baseOption 时，根上的 timeline 作为其 timeline
@@ -220,14 +220,14 @@ const recordOption = (option: EChartsOption, replace: boolean) => {
   }
 }
 
-const getMergedOption = ({ base, timeline, media }: MergedOption) => {
+function getMergedOption({ base, timeline, media }: MergedOption) {
   if (timeline?.length || media?.length) {
     return { baseOption: base, options: timeline, media } as EChartsOption
   }
   return base as EChartsOption
 }
 
-const initChart = async () => {
+async function initChart() {
   // 延后初始化期间组件可能已卸载
   if (isUnmounted || !unref(elRef) || !props.options) {
     return
@@ -252,7 +252,7 @@ const initChart = async () => {
  * ECharts 实例创建时就固定了已注册的数据处理、视觉阶段，词云扩展加载前创建的实例画不出词云：
  * 在首次设置词云配置之前重建实例；合并模式下先还原旧实例已合并的配置
  */
-const reinitForWordCloud = (notMerge: boolean) => {
+function reinitForWordCloud(notMerge: boolean) {
   const oldOption = notMerge ? undefined : echartRef?.getOption()
   echartRef?.dispose()
   chartThemeName = unref(echartThemeName)
@@ -263,7 +263,7 @@ const reinitForWordCloud = (notMerge: boolean) => {
 }
 
 /** 图例选中、区域缩放与视觉映射筛选的运行时状态（只读取这些项，不回灌其它配置，避免带入旧主题的默认样式） */
-const getInteractionState = (chart: echarts.ECharts) => {
+function getInteractionState(chart: echarts.ECharts) {
   const option = chart.getOption() as Recordable
   const toArray = (value: any): any[] => (Array.isArray(value) ? value : [])
   return {
@@ -281,10 +281,10 @@ const getInteractionState = (chart: echarts.ECharts) => {
 }
 
 /** 主题重建会把图例选中、区域缩放、视觉映射筛选重置为配置初值：按切换前的状态恢复，只派发有差异的项 */
-const restoreInteractionState = (
+function restoreInteractionState(
   chart: echarts.ECharts,
   state: ReturnType<typeof getInteractionState>
-) => {
+) {
   const current = getInteractionState(chart)
   state.legendSelected.forEach((selected, legendIndex) => {
     Object.keys(selected).forEach((name) => {
@@ -331,7 +331,7 @@ const restoreInteractionState = (
  * setTheme 只按首次 setOption 的配置重建，先以累计配置不合并地重设（延迟渲染），使重建依据完整，
  * 再切换主题，只渲染一次；最后恢复交互状态
  */
-const switchTheme = (chart: echarts.ECharts, themeName: string) => {
+function switchTheme(chart: echarts.ECharts, themeName: string) {
   const state = getInteractionState(chart)
   if (mergedOption) {
     chart.setOption(getMergedOption(mergedOption), { notMerge: true, lazyUpdate: true })
@@ -381,7 +381,7 @@ const resizeHandler = debounce(() => {
   }
 }, 100)
 
-const contentResizeHandler = async (e: TransitionEvent) => {
+async function contentResizeHandler(e: TransitionEvent) {
   if (e.propertyName === 'width') {
     resizeHandler()
   }

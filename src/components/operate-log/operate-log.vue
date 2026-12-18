@@ -15,7 +15,7 @@ withDefaults(defineProps<OperateLogProps>(), {
 })
 
 /** 获得 userType 颜色 */
-const getUserTypeColor = (type: number) => {
+function getUserTypeColor(type: number) {
   const dict = getDictObj(DICT_TYPE.USER_TYPE, type)
   switch (dict?.colorType) {
     case 'success':

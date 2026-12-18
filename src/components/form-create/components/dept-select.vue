@@ -43,7 +43,7 @@ const deptList = ref<DeptSimpleRespVO[]>([]) // 原始部门列表（用于 retu
 const selectedValue = ref<number | string | number[] | string[] | undefined>()
 
 /** 加载部门树形数据 */
-const loadDeptTree = async () => {
+async function loadDeptTree() {
   try {
     const data = await getSimpleDeptList()
     deptList.value = data
@@ -55,19 +55,19 @@ const loadDeptTree = async () => {
 }
 
 /** 根据编号获取部门名称 */
-const getDeptNameById = (id?: number): string | undefined => {
+function getDeptNameById(id?: number): string | undefined {
   const dept = deptList.value.find((item) => item.id === id)
   return dept?.name
 }
 
 /** 根据名称获取部门编号 */
-const getDeptIdByName = (name: string): number | undefined => {
+function getDeptIdByName(name: string): number | undefined {
   const dept = deptList.value.find((item) => item.name === name)
   return dept?.id
 }
 
 /** 处理选中值变化 */
-const handleChange = (value: number | number[] | undefined) => {
+function handleChange(value: number | number[] | undefined) {
   if (value === undefined || value === null) {
     emit('update:modelValue', props.multiple ? [] : undefined)
     return
@@ -88,7 +88,7 @@ const handleChange = (value: number | number[] | undefined) => {
 }
 
 /** 树节点搜索过滤 */
-const filterNode = (value: string, data: any) => {
+function filterNode(value: string, data: any) {
   if (!value) {
     return true
   }
@@ -123,7 +123,7 @@ watch(
 )
 
 /** 检查是否有有效的预设值 */
-const hasValidPresetValue = (): boolean => {
+function hasValidPresetValue(): boolean {
   const value = props.modelValue
   if (value === undefined || value === null || value === '') {
     return false
@@ -137,7 +137,7 @@ const hasValidPresetValue = (): boolean => {
 const designerCtx = inject('designer', null) // 表单设计器上下文：FcDesigner 向内部组件 provide('designer')，运行时表单无此注入
 
 /** 设置默认值（当前用户部门） */
-const setDefaultValue = () => {
+function setDefaultValue() {
   // 仅当 defaultCurrentDept 为 true 时处理
   if (!props.defaultCurrentDept) {
     return

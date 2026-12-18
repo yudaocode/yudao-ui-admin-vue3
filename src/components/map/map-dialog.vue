@@ -30,7 +30,7 @@ const initLongitude = ref<number | undefined>()
 const initLatitude = ref<number | undefined>()
 
 /** 打开弹窗 */
-const open = (longitude?: number, latitude?: number) => {
+function open(longitude?: number, latitude?: number) {
   initLongitude.value = longitude
   initLatitude.value = latitude
   state.longitude = Number.isFinite(longitude) ? String(longitude) : ''
@@ -46,12 +46,12 @@ const open = (longitude?: number, latitude?: number) => {
  * 百度 GL SDK 的 destroy 会延迟清空实例并清理页面级共享样式，仍在排队的回调随后读取已清空的数据而抛错，公开 API 没有可等待的完成时机；
  * 因此地图与 SDK 运行在独立 iframe 中，关闭弹窗时移除 iframe，由浏览器回收其中的实例、定时器与 Worker，不调用 destroy
  */
-const handleDialogOpened = () => {
+function handleDialogOpened() {
   state.mapContainerReady = true
 }
 
 /** 弹窗关闭后移除地图 iframe */
-const handleDialogClosed = () => {
+function handleDialogClosed() {
   state.map = null
   state.mapMarker = null
   state.geocoder = null
@@ -61,7 +61,7 @@ const handleDialogClosed = () => {
 }
 
 /** 地图 iframe 的 SDK 加载完成后初始化地图，只处理当前 iframe 发出的消息 */
-const handleFrameMessage = (event: MessageEvent) => {
+function handleFrameMessage(event: MessageEvent) {
   const frameWindow = mapFrameRef.value?.contentWindow as any
   if (
     !frameWindow ||
@@ -117,7 +117,7 @@ const initGeocoder = () => {
 }
 
 /** 搜索地址 */
-const autoSearch = (queryValue: string) => {
+function autoSearch(queryValue: string) {
   if (!queryValue || !mapApi) {
     state.mapAddressOptions = []
     return
@@ -151,14 +151,14 @@ const autoSearch = (queryValue: string) => {
 }
 
 /** 处理地址选择 */
-const handleAddressSelect = (value: string) => {
+function handleAddressSelect(value: string) {
   if (value) {
     regeoCode(value)
   }
 }
 
 /** 添加标记点 */
-const setMarker = (lnglat: string[]) => {
+function setMarker(lnglat: string[]) {
   if (!lnglat) {
     return
   }
@@ -204,7 +204,7 @@ const getAddress = (lnglat: string[]) => {
 }
 
 /** 确认选择 */
-const handleConfirm = () => {
+function handleConfirm() {
   if (state.longitude && state.latitude) {
     emits('confirm', {
       longitude: state.longitude,

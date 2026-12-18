@@ -62,7 +62,7 @@ let secretKey = ref(''), // 后端返回的ase加密秘钥
   // bindingClick = ref(true)
   checking = ref(false)
 
-const init = () => {
+function init() {
   // 加载页面
   getPicture()
   nextTick(() => {
@@ -77,7 +77,7 @@ const init = () => {
 
 const canvas = ref(null)
 
-const submit = () => {
+function submit() {
   checking.value = true
   // 发送后端请求
   const captchaVerification = secretKey.value

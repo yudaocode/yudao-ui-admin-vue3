@@ -51,7 +51,7 @@ const getInputType = () => (attrs.type as string | undefined) ?? 'password'
  * 密码显隐：采用 ElInput 内置 showPassword（禁用、空值时不显示，原生状态与指针，不占用 suffix 插槽）；
  * 显式传入的 showPassword / show-password 决定是否开启（空字符串视为 true），未传入时仅 type 为 password 才开启
  */
-const getShowPassword = () => {
+function getShowPassword() {
   const value = attrs.showPassword ?? attrs['show-password']
   if (value === undefined) {
     return getInputType() === 'password'

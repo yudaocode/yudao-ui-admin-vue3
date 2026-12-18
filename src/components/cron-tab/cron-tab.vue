@@ -424,7 +424,7 @@ function set() {
   }
 }
 
-const submit = () => {
+function submit() {
   let year = value_year.value ? ' ' + value_year.value : ''
   defaultValue.value =
     value_second.value +

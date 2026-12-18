@@ -41,7 +41,7 @@ const attrs = useAttrs()
  *
  * 渲染时调用而不用 computed：attrs 起初为空时整体展开不会建立依赖
  */
-const getBindValue = () => {
+function getBindValue() {
   const delArr: string[] = [
     'fullscreen',
     'defaultFullscreen',
@@ -83,7 +83,7 @@ watch(
 )
 
 /** 切换全屏 */
-const toggleFull = () => {
+function toggleFull() {
   isFullscreen.value = !unref(isFullscreen)
 }
 

@@ -31,7 +31,7 @@ const isSameTitle = (a: AppRouteRecordRaw, b: AppRouteRecordRaw) =>
 const hasRedirect = (v: AppRouteRecordRaw) => !!v.redirect && v.redirect !== 'noredirect'
 
 /** redirect 是否就指向下一级（字符串路径，或只含 path / name 的对象） */
-const redirectsTo = (v: AppRouteRecordRaw, target: AppRouteRecordRaw) => {
+function redirectsTo(v: AppRouteRecordRaw, target: AppRouteRecordRaw) {
   const redirect = v.redirect
   if (typeof redirect === 'string') {
     return redirect === target.path

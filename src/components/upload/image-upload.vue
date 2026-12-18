@@ -53,7 +53,7 @@ const uuid = ref('id-' + generateUUID()) // 组件唯一 id，用于定位单图
 const { uploadUrl, customRequest } = useUpload(props.directory)
 
 /** 查看图片 */
-const imagePreview = (imgUrl: string) => {
+function imagePreview(imgUrl: string) {
   createImageViewer({
     zIndex: 9999999,
     urlList: [imgUrl]
@@ -78,13 +78,13 @@ const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
 const singleUrl = computed(() => (isString(props.modelValue) ? props.modelValue : ''))
 
 /** 单图：重新选择图片 */
-const editImg = () => {
+function editImg() {
   const dom = document.querySelector(`#${uuid.value} .el-upload__input`)
   dom && dom.dispatchEvent(new MouseEvent('click'))
 }
 
 /** 单图：删除图片 */
-const deleteImg = () => {
+function deleteImg() {
   emit('update:modelValue', '')
 }
 
@@ -100,7 +100,7 @@ const fileList = ref<UploadUserFile[]>([])
 let emittedModelValue: string | string[] | undefined // 区分自身回写与切换表单后的外部重置
 
 /** 多图：把地址数组或逗号分隔的字符串转为地址列表 */
-const toUrls = (val?: string | string[]) => {
+function toUrls(val?: string | string[]) {
   if (!val) {
     return []
   }
@@ -129,7 +129,7 @@ watch(
 )
 
 /** 多图：回写图片地址，绑定值为字符串时按逗号拼接 */
-const emitUpdateModelValue = () => {
+function emitUpdateModelValue() {
   const urls = fileList.value
     .filter((file) => !file.status || file.status === 'success')
     .map((file) => file.url!)
@@ -155,7 +155,7 @@ const multipleUploadSuccess: UploadProps['onSuccess'] = (url: string, uploadFile
 }
 
 /** 多图：删除图片 */
-const handleRemove = (uploadFile: UploadFile) => {
+function handleRemove(uploadFile: UploadFile) {
   fileList.value = fileList.value.filter(
     (item) => item.url !== uploadFile.url || item.name !== uploadFile.name
   )
@@ -163,7 +163,7 @@ const handleRemove = (uploadFile: UploadFile) => {
 }
 
 /** 多图：数量超限提示 */
-const handleExceed = () => {
+function handleExceed() {
   message.notifyWarning(`当前最多只能上传 ${limit.value} 张图片，请移除后上传！`)
 }
 </script>

@@ -18,7 +18,7 @@ const appStore = useAppStore()
 
 const sizeMap = computed(() => appStore.sizeMap)
 
-const setCurrentSize = (size: ElementPlusSize) => {
+function setCurrentSize(size: ElementPlusSize) {
   appStore.setCurrentSize(size)
 }
 </script>

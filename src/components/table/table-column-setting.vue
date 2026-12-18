@@ -29,7 +29,7 @@ const checkedColumns = ref<string[]>([])
 const drawerVisible = ref(false)
 
 /** 获得已保存的列展示，按列 prop 记录是否展示；存储不可用或内容无效时返回 undefined */
-const getSavedColumns = (): Record<string, boolean> | undefined => {
+function getSavedColumns(): Record<string, boolean> | undefined {
   if (!props.storageKey) {
     return undefined
   }
@@ -42,7 +42,7 @@ const getSavedColumns = (): Record<string, boolean> | undefined => {
 }
 
 /** 加载列展示：已保存的列按保存的设置，新增的列按自身默认 */
-const load = () => {
+function load() {
   const savedColumns = getSavedColumns()
   checkedColumns.value = props.columns
     .filter((column) => {
@@ -53,7 +53,7 @@ const load = () => {
 }
 
 /** 保存列展示：只保存当前列，已不存在的列不再保留 */
-const save = () => {
+function save() {
   if (!props.storageKey) {
     return
   }
@@ -68,7 +68,7 @@ const save = () => {
 }
 
 /** 重置列展示，并清除已保存的设置 */
-const reset = () => {
+function reset() {
   checkedColumns.value = props.columns
     .filter((column) => column.visible !== false)
     .map((column) => column.prop)

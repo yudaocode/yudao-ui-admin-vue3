@@ -15,7 +15,7 @@ const { t } = useI18n()
 
 const { toggle, isFullscreen } = useFullscreen()
 
-const toggleFullscreen = () => {
+function toggleFullscreen() {
   toggle()
 }
 </script>

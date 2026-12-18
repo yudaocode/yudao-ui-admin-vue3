@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const uploadProps = computed(() => ({ maxSize: 2, ...props.fileUploadProps })) // 读取本地文件默认不超过 2MB，传入的 maxSize 可覆盖
 
 /** 文件内容读取完成：回写输入框 */
-const handleReturnText = (text: string) => {
+function handleReturnText(text: string) {
   emit('update:modelValue', text)
   emit('change', text)
 }

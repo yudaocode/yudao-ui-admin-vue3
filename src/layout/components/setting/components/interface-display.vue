@@ -18,55 +18,55 @@ const water = ref()
 
 const breadcrumb = ref(appStore.getBreadcrumb)
 
-const breadcrumbChange = (show: boolean) => {
+function breadcrumbChange(show: boolean) {
   appStore.setBreadcrumb(show)
 }
 
 const breadcrumbIcon = ref(appStore.getBreadcrumbIcon)
 
-const breadcrumbIconChange = (show: boolean) => {
+function breadcrumbIconChange(show: boolean) {
   appStore.setBreadcrumbIcon(show)
 }
 
 const hamburger = ref(appStore.getHamburger)
 
-const hamburgerChange = (show: boolean) => {
+function hamburgerChange(show: boolean) {
   appStore.setHamburger(show)
 }
 
 const screenfull = ref(appStore.getScreenfull)
 
-const screenfullChange = (show: boolean) => {
+function screenfullChange(show: boolean) {
   appStore.setScreenfull(show)
 }
 
 const size = ref(appStore.getSize)
 
-const sizeChange = (show: boolean) => {
+function sizeChange(show: boolean) {
   appStore.setSize(show)
 }
 
 const locale = ref(appStore.getLocale)
 
-const localeChange = (show: boolean) => {
+function localeChange(show: boolean) {
   appStore.setLocale(show)
 }
 
 const message = ref(appStore.getMessage)
 
-const messageChange = (show: boolean) => {
+function messageChange(show: boolean) {
   appStore.setMessage(show)
 }
 
 const im = ref(appStore.getIm)
 
-const imChange = (show: boolean) => {
+function imChange(show: boolean) {
   appStore.setIm(show)
 }
 
 const tagsView = ref(appStore.getTagsView)
 
-const tagsViewChange = (show: boolean) => {
+function tagsViewChange(show: boolean) {
   // 切换标签栏显示时，同步切换标签栏的高度
   // 显示时去掉内联值，回落 var.css 的标签栏高度（38px）
   if (show) {
@@ -79,53 +79,53 @@ const tagsViewChange = (show: boolean) => {
 
 const tagsViewImmerse = ref(appStore.getTagsViewImmerse) // 标签页沉浸
 
-const tagsViewImmerseChange = (immerse: boolean) => {
+function tagsViewImmerseChange(immerse: boolean) {
   appStore.setTagsViewImmerse(immerse)
 }
 
 const tagsViewIcon = ref(appStore.getTagsViewIcon)
 
-const tagsViewIconChange = (show: boolean) => {
+function tagsViewIconChange(show: boolean) {
   appStore.setTagsViewIcon(show)
 }
 
 const logo = ref(appStore.getLogo)
 
-const logoChange = (show: boolean) => {
+function logoChange(show: boolean) {
   appStore.setLogo(show)
 }
 
 const uniqueOpened = ref(appStore.getUniqueOpened)
 
-const uniqueOpenedChange = (uniqueOpened: boolean) => {
+function uniqueOpenedChange(uniqueOpened: boolean) {
   appStore.setUniqueOpened(uniqueOpened)
 }
 
 const fixedHeader = ref(appStore.getFixedHeader)
 
-const fixedHeaderChange = (show: boolean) => {
+function fixedHeaderChange(show: boolean) {
   appStore.setFixedHeader(show)
 }
 
 const footer = ref(appStore.getFooter)
 
-const footerChange = (show: boolean) => {
+function footerChange(show: boolean) {
   appStore.setFooter(show)
 }
 
 const greyMode = ref(appStore.getGreyMode)
 
-const greyModeChange = (show: boolean) => {
+function greyModeChange(show: boolean) {
   appStore.setGreyMode(show)
 }
 
 const fixedMenu = ref(appStore.getFixedMenu)
 
-const fixedMenuChange = (show: boolean) => {
+function fixedMenuChange(show: boolean) {
   appStore.setFixedMenu(show)
 }
 
-const setWater = () => {
+function setWater() {
   setWatermark(water.value)
 }
 

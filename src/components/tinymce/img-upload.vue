@@ -14,7 +14,7 @@ const emit = defineEmits<{ done: [url: string] }>()
 const uploading = ref(false) // 是否上传中
 
 /** 逐个上传图片，成功后交给编辑器插入 */
-const customRequest = async (options: UploadRequestOptions) => {
+async function customRequest(options: UploadRequestOptions) {
   uploading.value = true
   try {
     const url = await props.uploadImage(options.file)

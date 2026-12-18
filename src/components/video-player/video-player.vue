@@ -18,7 +18,7 @@ const playerRef = ref<Player>()
 
 const videoEl = ref<HTMLDivElement>()
 
-const intiPlayer = () => {
+function intiPlayer() {
   if (!unref(videoEl)) {
     return
   }

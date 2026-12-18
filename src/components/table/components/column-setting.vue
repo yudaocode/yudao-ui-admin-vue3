@@ -44,7 +44,7 @@ const emit = defineEmits<{
 }>()
 
 /** 列转换为设置项：跳过 selection / expand 等特殊列；key 为空或重复时只取第一项 */
-const toSettingItems = (columns: TableColumn[] = []): SettingItem[] => {
+function toSettingItems(columns: TableColumn[] = []): SettingItem[] {
   const used = new Set<string>()
   const items: SettingItem[] = []
   for (const column of columns) {
@@ -70,7 +70,7 @@ const toSettingItems = (columns: TableColumn[] = []): SettingItem[] => {
 const draftItems = ref<SettingItem[]>([])
 const checkedKeys = ref<(string | number)[]>([])
 
-const loadDraft = (items: SettingItem[]) => {
+function loadDraft(items: SettingItem[]) {
   draftItems.value = items.map((item) => ({ ...item }))
   checkedKeys.value = items.filter((item) => !item.hidden).map((item) => item.key)
 }
@@ -125,16 +125,16 @@ const isIndeterminate = computed(
   () => checkedKeys.value.length > 0 && checkedKeys.value.length < draftItems.value.length
 )
 
-const handleCheckAllChange = (value: CheckboxValueType) => {
+function handleCheckAllChange(value: CheckboxValueType) {
   checkedKeys.value = value ? draftItems.value.map((item) => item.key) : []
 }
 
-const handleFixedChange = (item: SettingItem, value: unknown) => {
+function handleFixedChange(item: SettingItem, value: unknown) {
   item.fixed = normalizeColumnFixed(value)
 }
 
 /** 还原只改草稿：按默认列的顺序、显隐和固定重建，点击“确定”后才生效 */
-const restore = () => {
+function restore() {
   const currentItems = toSettingItems(props.columns)
   const currentMap = new Map(currentItems.map((item) => [item.key, item]))
   const defaultItems = props.defaultColumns?.length
@@ -175,7 +175,7 @@ const confirm = () => {
   modelValue.value = false
 }
 
-const cancel = () => {
+function cancel() {
   modelValue.value = false
 }
 </script>
