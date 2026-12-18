@@ -39,7 +39,20 @@ const formRules = reactive<FormRules>({
     }
   ],
   name: [{ required: true, message: '币别名称不能为空', trigger: 'blur' }],
-  exchangeRate: [{ required: true, message: '汇率不能为空', trigger: 'change' }]
+  exchangeRate: [
+    { required: true, message: '汇率不能为空', trigger: 'change' },
+    {
+      // 整数部分最多 12 位；输入框上限 999999999999.999999 在 JS 中等于 1e12，需另行排除
+      validator: (_rule, value, callback) => {
+        if (value == null || value < 1e12) {
+          callback()
+          return
+        }
+        callback(new Error('汇率整数部分最多 12 位'))
+      },
+      trigger: 'change'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
 
@@ -58,9 +71,13 @@ function open(_type: string, accountSetId: number, row?: FmsCurrencyRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

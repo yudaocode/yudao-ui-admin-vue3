@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
 
-import { getAccountSetList } from '@/api/fms/config/account-set'
 import { FmsAccountUserLevelEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 import { useFmsStore } from '@/views/fms/store/fms'
@@ -25,14 +24,8 @@ const memberFormRef = ref<InstanceType<typeof FmsAccountSetMemberForm>>()
 async function handleRefresh() {
   loading.value = true
   try {
-    list.value = await getAccountSetList()
-    // 清除已删除或无权访问的当前账套
-    if (
-      fmsStore.getAccountSetId &&
-      !list.value.some((item) => item.id === fmsStore.getAccountSetId)
-    ) {
-      fmsStore.clearAccountSet()
-    }
+    // 同步刷新 Store 的账套列表，并重算当前账套与成员级别
+    list.value = await fmsStore.loadAccountSetList(true)
   } finally {
     loading.value = false
   }

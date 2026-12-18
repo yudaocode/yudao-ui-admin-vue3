@@ -55,9 +55,13 @@ function formatIntegerAmount(value: number) {
 
 /** 格式化金额的中文大写 */
 export function formatUppercaseMoney(value: number) {
-  if (!Number.isFinite(value)) return ''
+  if (!Number.isFinite(value)) {
+    return ''
+  }
   const amountInCents = Math.round(Math.abs(value) * 100)
-  if (amountInCents === 0) return '零元整'
+  if (amountInCents === 0) {
+    return '零元整'
+  }
 
   const integerAmount = Math.floor(amountInCents / 100)
   const jiao = Math.floor((amountInCents % 100) / 10)
@@ -81,7 +85,9 @@ export function formatUppercaseMoney(value: number) {
 /** 去掉小数末尾多余的 0，至少保留 minDigits 位 */
 function trimFractionZeros(text: string, minDigits = 0) {
   const pointIndex = text.indexOf('.')
-  if (pointIndex < 0) return text
+  if (pointIndex < 0) {
+    return text
+  }
   let end = text.length
   while (end > pointIndex + 1 + minDigits && text[end - 1] === '0') end--
   return text.slice(0, end === pointIndex + 1 ? pointIndex : end)
@@ -104,7 +110,9 @@ export function formatFmsEntryAmount(value?: number | string | null) {
 
 /** 格式化财务数量，千分位、最多四位小数并去掉末尾 0；未启用数量核算时留白 */
 export function formatFmsQuantity(value?: number | string | null, enabled = true) {
-  if (!enabled) return ''
+  if (!enabled) {
+    return ''
+  }
   return trimFractionZeros(formatYuan(value, 4, true))
 }
 

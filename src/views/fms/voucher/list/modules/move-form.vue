@@ -55,9 +55,13 @@ function open(accountSetId: number, defaultMonth: string, words: FmsVoucherWordR
 /** 提交凭证移动 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 表单校验已通过，凭证字、原凭证号和目标凭证号均已填写
   const data = formData.value as FmsVoucherMoveReqVO
   // 移动凭证

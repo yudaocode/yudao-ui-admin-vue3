@@ -69,9 +69,13 @@ function resetCategoryForm() {
 
 /** 保存模板分类 */
 async function saveCategory() {
-  if (!props.accountSetId || !categoryFormRef.value) return
+  if (!props.accountSetId || !categoryFormRef.value) {
+    return
+  }
   const valid = await categoryFormRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   submitting.value = true
   try {
@@ -102,7 +106,9 @@ async function saveCategory() {
 
 /** 删除模板分类 */
 async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
-  if (!props.accountSetId) return
+  if (!props.accountSetId) {
+    return
+  }
   try {
     await message.delConfirm('确认删除该模板分类吗？')
     await deleteVoucherTemplateCategory(props.accountSetId, row.id)
@@ -113,7 +119,9 @@ async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
 
 /** 选择模板分类 */
 function selectCategory(row: FmsVoucherTemplateCategoryRespVO) {
-  if (!row.id) return
+  if (!row.id) {
+    return
+  }
   emit('select', row.id)
   dialogVisible.value = false
 }

@@ -46,7 +46,9 @@ async function open(row: FmsAccountSetRespVO) {
 
 /** 保存账套成员及其权限级别 */
 async function submitForm() {
-  if (!accountSet.value) return
+  if (!accountSet.value) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -85,9 +87,13 @@ function handleAddUserChange(users: UserRespVO | UserRespVO[] | undefined) {
 /** 提交添加成员表单 */
 async function submitAddForm() {
   // 校验表单
-  if (!addFormRef.value) return
+  if (!addFormRef.value) {
+    return
+  }
   const valid = await addFormRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 添加成员
   addUserList.value.forEach((user) => {
     memberList.value.push({

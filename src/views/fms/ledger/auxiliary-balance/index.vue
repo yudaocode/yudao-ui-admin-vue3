@@ -64,7 +64,9 @@ function handleTypeLoaded(typeList: FmsAuxiliaryTypeRespVO[]) {
 
 /** 查询核算项目余额表 */
 async function handleRefresh() {
-  if (!accountSetId.value || !queryParams.auxiliaryTypeId || monthRange.value.length !== 2) return
+  if (!accountSetId.value || !queryParams.auxiliaryTypeId || monthRange.value.length !== 2) {
+    return
+  }
   Object.assign(queryParams, {
     accountSetId: accountSetId.value,
     startMonth: monthRange.value[0],
@@ -101,7 +103,9 @@ async function handleReset() {
 
 /** 导出核算项目余额表 */
 async function handleExport() {
-  if (!queryParams.auxiliaryTypeId) return
+  if (!queryParams.auxiliaryTypeId) {
+    return
+  }
   exportLoading.value = true
   try {
     const data = await exportLedgerAuxiliaryBalance(queryParams)

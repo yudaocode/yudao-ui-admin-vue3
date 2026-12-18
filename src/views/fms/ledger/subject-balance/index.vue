@@ -51,7 +51,9 @@ async function init() {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getLedgerSubjectBalanceList(queryParams)
@@ -73,7 +75,9 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 /** 按 isExpandAll 逐个切换有下级的科目，不重建表格 */
 function toggleRowsExpansion() {
   eachTree(list.value, (row: FmsLedgerSubjectBalanceRespVO) => {
-    if (!row.children?.length) return
+    if (!row.children?.length) {
+      return
+    }
     tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
   })
 }
@@ -86,7 +90,9 @@ function handleToggleExpandAll() {
 
 /** 打印前展开所有级次 */
 function expandBalanceForPrint() {
-  if (isExpandAll.value) return
+  if (isExpandAll.value) {
+    return
+  }
   handleToggleExpandAll()
 }
 

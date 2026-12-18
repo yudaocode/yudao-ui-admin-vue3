@@ -161,7 +161,9 @@ async function submitForm() {
 
 /** 删除结账方案 */
 async function handleDelete() {
-  if (!formData.id) return
+  if (!formData.id) {
+    return
+  }
   try {
     await message.delConfirm('确认删除该结账方案吗？')
   } catch {

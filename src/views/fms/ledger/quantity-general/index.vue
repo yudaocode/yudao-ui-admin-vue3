@@ -53,7 +53,9 @@ async function init() {
 
 /** 查询数量金额总账 */
 async function handleRefresh() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   loading.value = true
   try {
     list.value = treeToList<FmsLedgerQuantityGeneralRespVO[]>(

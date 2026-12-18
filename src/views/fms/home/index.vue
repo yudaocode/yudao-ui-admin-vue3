@@ -58,7 +58,9 @@ async function loadHome(currentAccountSetId: number) {
 /** 选择财务指标 */
 async function selectMetric(metric: FmsHomeMetricRespVO) {
   const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) return
+  if (!currentAccountSetId) {
+    return
+  }
   selectedMetricKey.value = metric.key
   metricDetail.value = undefined
   metricLoading.value = true

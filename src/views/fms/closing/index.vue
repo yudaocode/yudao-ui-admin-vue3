@@ -48,7 +48,9 @@ const isBeforeCurrentPeriod = computed(() =>
 )
 const canClose = computed(() => overview.canClose) // 是否满足后端全部结账条件
 const balanceSheetCheckLabel = computed(() => {
-  if (!overview.balanceSheetProfitLossTransferred) return '损益未结转'
+  if (!overview.balanceSheetProfitLossTransferred) {
+    return '损益未结转'
+  }
   if (overview.balanceSheetUnmappedSubjectCount > 0) {
     return `${overview.balanceSheetUnmappedSubjectCount} 个科目未纳入公式`
   }
@@ -57,7 +59,9 @@ const balanceSheetCheckLabel = computed(() => {
 
 /** 初始化页面 */
 async function init() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   const [currentMonthValue, accountSet] = await Promise.all([
     fmsStore.loadCurrentMonth(),
     getAccountSet(accountSetId.value)
@@ -70,7 +74,9 @@ async function init() {
 
 /** 加载结账概况 */
 async function getOverview() {
-  if (!accountSetId.value || !month.value) return
+  if (!accountSetId.value || !month.value) {
+    return
+  }
   loading.value = true
   try {
     Object.assign(
@@ -87,7 +93,9 @@ async function getOverview() {
 
 /** 结账 */
 async function closeToPeriod() {
-  if (!accountSetId.value || isBeforeCurrentPeriod.value) return
+  if (!accountSetId.value || isBeforeCurrentPeriod.value) {
+    return
+  }
   try {
     await message.confirm(
       isCurrentPeriod.value
@@ -114,7 +122,9 @@ async function closeToPeriod() {
 
 /** 反结账 */
 async function cancelToPeriod() {
-  if (!accountSetId.value || !overview.closed) return
+  if (!accountSetId.value || !overview.closed) {
+    return
+  }
   try {
     await message.confirm(
       `反结账会影响历史报表数据，将撤销 ${monthLabel.value} 及之后的结账，确认继续吗？`

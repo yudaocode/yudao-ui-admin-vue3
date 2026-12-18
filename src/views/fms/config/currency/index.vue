@@ -38,13 +38,17 @@ async function handleRefresh() {
 
 /** 新增或编辑币别 */
 function handleForm(type: string, row?: FmsCurrencyRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   formRef.value?.open(type, accountSetId.value, row)
 }
 
 /** 删除币别 */
 async function handleDelete(row: FmsCurrencyRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.confirm(`是否确认删除币别“${row.name}”？`)
     // 发起删除

@@ -20,12 +20,16 @@ watch(accountSetId, initializePeriod, { immediate: true })
 /** 初始化可选期间并触发首次查询 */
 async function initializePeriod() {
   const initializingAccountSetId = accountSetId.value
-  if (!initializingAccountSetId) return
+  if (!initializingAccountSetId) {
+    return
+  }
   const [currentMonthValue, accountSet] = await Promise.all([
     fmsStore.loadCurrentMonth(),
     getAccountSet(initializingAccountSetId)
   ])
-  if (accountSetId.value !== initializingAccountSetId) return
+  if (accountSetId.value !== initializingAccountSetId) {
+    return
+  }
   startMonth.value = dayjs(accountSet.startTime).format('YYYY-MM')
   currentMonth.value = currentMonthValue || dayjs().format('YYYY-MM')
   reportMonth.value = currentMonth.value
@@ -51,8 +55,10 @@ function emitQuery() {
   }
   const quarter = Math.floor(month.month() / 3) + 1
   const quarterStartMonth = month.month((quarter - 1) * 3)
+  // 季度起始月不早于账套启用月，后端不允许查询启用前的期间
+  const quarterStart = quarterStartMonth.format('YYYY-MM')
   emit('query', {
-    startMonth: quarterStartMonth.format('YYYY-MM'),
+    startMonth: quarterStart < startMonth.value ? startMonth.value : quarterStart,
     endMonth: quarterStartMonth.add(2, 'month').format('YYYY-MM'),
     label: `${month.year()}年第${quarter}季度`
   })

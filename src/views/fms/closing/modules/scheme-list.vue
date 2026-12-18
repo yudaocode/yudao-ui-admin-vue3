@@ -134,7 +134,9 @@ async function generateProfitLoss() {
 
 /** 生成指定结账方案凭证 */
 async function generateScheme(scheme: FmsClosingSchemeRespVO) {
-  if (!props.currentPeriod) return
+  if (!props.currentPeriod) {
+    return
+  }
   try {
     await message.confirm(`确认生成 ${monthLabel.value} 的“${scheme.name}”凭证吗？`)
   } catch {
@@ -157,7 +159,9 @@ async function generateScheme(scheme: FmsClosingSchemeRespVO) {
 
 /** 批量生成选中的结账方案凭证 */
 async function generateSelectedSchemes() {
-  if (!props.currentPeriod) return
+  if (!props.currentPeriod) {
+    return
+  }
   const ids = selectedSchemeIds.value.length ? selectedSchemeIds.value : allSchemeIds.value
   const availableIds = ids.filter((id) => {
     if (id === PROFIT_LOSS_SCHEME_ID) {

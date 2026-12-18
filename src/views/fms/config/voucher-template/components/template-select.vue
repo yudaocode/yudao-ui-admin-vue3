@@ -35,7 +35,9 @@ async function open(id: number) {
 
 /** 刷新凭证模板和分类列表 */
 async function handleRefresh() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   loading.value = true
   try {
     ;[categories.value, list.value] = await Promise.all([
@@ -55,7 +57,9 @@ function selectTemplate(row: FmsVoucherTemplateRespVO) {
 
 /** 删除凭证模板 */
 async function handleDelete(row: FmsVoucherTemplateRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除凭证模板“${row.name}”吗？`)
     await deleteVoucherTemplate(accountSetId.value, row.id)

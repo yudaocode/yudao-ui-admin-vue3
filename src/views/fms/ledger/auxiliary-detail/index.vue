@@ -93,7 +93,9 @@ async function loadItems() {
   items.value = []
   dataItemIds.value = []
   queryParams.auxiliaryItemId = 0
-  if (!accountSetId.value || !queryParams.auxiliaryTypeId) return
+  if (!accountSetId.value || !queryParams.auxiliaryTypeId) {
+    return
+  }
   items.value = await getSimpleAuxiliaryItemList(accountSetId.value, queryParams.auxiliaryTypeId)
   const balances = await getLedgerAuxiliaryBalanceList({
     accountSetId: accountSetId.value,
@@ -171,7 +173,9 @@ function openVoucher(row: FmsLedgerAuxiliaryDetailRespVO) {
 
 /** 导出核算项目明细账 */
 async function handleExport() {
-  if (!queryParams.auxiliaryItemId) return
+  if (!queryParams.auxiliaryItemId) {
+    return
+  }
   exportLoading.value = true
   try {
     const data = await exportLedgerAuxiliaryDetail(queryParams)

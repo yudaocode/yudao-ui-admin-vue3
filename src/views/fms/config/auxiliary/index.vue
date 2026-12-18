@@ -61,7 +61,9 @@ function handleForm(row?: FmsAuxiliaryTypeRespVO) {
 
 /** 删除辅助核算类别 */
 async function handleDelete(item: FmsAuxiliaryTypeRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除辅助核算类别“${item.name}”吗？`)
     await deleteAuxiliaryType(accountSetId.value, item.id)

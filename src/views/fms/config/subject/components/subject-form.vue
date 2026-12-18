@@ -124,7 +124,9 @@ async function open(
   parent?: FmsSubjectRespVO
 ) {
   const accountSetId = fmsStore.getAccountSetId
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   dialogVisible.value = true
   resetForm(accountSetId, subjectType, parent)
   formLoading.value = true
@@ -177,9 +179,13 @@ async function open(
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 表单校验已通过，辅助核算迁移项目均已选择
   const data = formData.value as FmsSubjectSaveReqVO
   // 提交请求
@@ -323,7 +329,9 @@ function suggestChildCode(parent: FmsSubjectRespVO) {
 
 /** 根据完整科目编码识别上级科目 */
 async function handleCodeBlur() {
-  if (formData.value.id || explicitParent.value) return
+  if (formData.value.id || explicitParent.value) {
+    return
+  }
   const code = formData.value.code?.trim()
   const parent = findParentByCode(code)
   if (!parent) {
@@ -342,7 +350,9 @@ async function handleCodeBlur() {
   formData.value.quantityUnit = parent.quantityUnit
   formData.value.cash = parent.cash
   const accountSetId = fmsStore.getAccountSetId
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   formLoading.value = true
   try {
     const usage = await getSubjectUsage(accountSetId, parent.id)
@@ -357,13 +367,17 @@ async function handleCodeBlur() {
 
 /** 按会计科目级次和编码前缀查找已存在的上级科目 */
 function findParentByCode(code?: string) {
-  if (!code || !/^\d+$/.test(code)) return undefined
+  if (!code || !/^\d+$/.test(code)) {
+    return undefined
+  }
   const codeRules = subjectCodeRule.value.split('-').map(Number)
   const parentLength = codeRules.slice(0, codeRules.length).reduce((total, length) => {
     const currentLength = total + length
     return currentLength < code.length ? currentLength : total
   }, 0)
-  if (parentLength <= 0 || parentLength >= code.length) return undefined
+  if (parentLength <= 0 || parentLength >= code.length) {
+    return undefined
+  }
   const parentCode = code.slice(0, parentLength)
   return subjectCandidates.value.find((subject) => subject.code === parentCode)
 }

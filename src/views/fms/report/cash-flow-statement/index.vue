@@ -104,7 +104,9 @@ async function saveStatementAdjustment() {
     currentAmount: Number(currentAmount || 0),
     yearAmount: Number(yearAmount || 0)
   }))
-  if (!accountSetId.value || !items.length) return
+  if (!accountSetId.value || !items.length) {
+    return
+  }
   submitting.value = true
   try {
     await updateCashFlowStatement({ ...queryParams, items })
@@ -126,7 +128,9 @@ function clearStatementAdjustment() {
 
 /** 查询辅助数据列表 */
 async function getAdjustmentList() {
-  if (!accountSetId.value || !queryParams.endMonth) return
+  if (!accountSetId.value || !queryParams.endMonth) {
+    return
+  }
   loading.value = true
   try {
     queryParams.accountSetId = accountSetId.value
@@ -145,7 +149,9 @@ async function saveAdjustment(next = false) {
       currentAmount: Number(item.currentAmount || 0),
       yearAmount: Number(item.yearAmount || 0)
     }))
-  if (!accountSetId.value || !items.length) return
+  if (!accountSetId.value || !items.length) {
+    return
+  }
   submitting.value = true
   try {
     await updateCashFlowAdjustment({
@@ -176,7 +182,9 @@ function clearAdjustment() {
 function recalculateAdjustmentLineItems() {
   const lineMap = new Map(adjustmentList.value.map((item) => [item.rowNo, item]))
   adjustmentList.value.forEach((item) => {
-    if (!item.formula?.includes('L')) return
+    if (!item.formula?.includes('L')) {
+      return
+    }
     item.currentAmount = calculateAdjustmentLineAmount(item.formula, lineMap, 'currentAmount')
     item.yearAmount = calculateAdjustmentLineAmount(item.formula, lineMap, 'yearAmount')
     lineMap.set(item.rowNo, item)
@@ -195,7 +203,9 @@ function calculateAdjustmentLineAmount(
   } catch {
     return 0
   }
-  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string') return 0
+  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string') {
+    return 0
+  }
   let amount = 0
   for (const match of expressions[0].matchAll(/([+-]?)(L\d+)/g)) {
     const rowAmount = Number(lineMap.get(Number(match[2].slice(1)))?.[amountField] || 0)

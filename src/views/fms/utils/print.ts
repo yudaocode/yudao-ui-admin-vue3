@@ -21,7 +21,9 @@ export function buildFmsTablePrintHtml(options: FmsTablePrintOptions) {
   const header = cloneTableSection(options.tableElement, '.el-table__header-wrapper thead')
   const body = cloneTableSection(options.tableElement, '.el-table__body-wrapper tbody')
   const footer = cloneTableSection(options.tableElement, '.el-table__footer-wrapper tfoot')
-  if (!header || !body) throw new Error('未找到可打印的表格内容')
+  if (!header || !body) {
+    throw new Error('未找到可打印的表格内容')
+  }
   const printDate = formatDate(new Date(), 'YYYY-MM-DD')
   const footerLabels = [...(options.footerLabels || []), `打印日期：${printDate}`]
     .map((label) => `<span>${escapeHtml(label)}</span>`)
@@ -72,7 +74,9 @@ export function buildFmsTablePrintHtml(options: FmsTablePrintOptions) {
 /** 克隆表格区域，并移除打印时不需要的控件 */
 function cloneTableSection(tableElement: HTMLElement, selector: string) {
   const source = tableElement.querySelector<HTMLElement>(selector)
-  if (!source) return undefined
+  if (!source) {
+    return undefined
+  }
   const clone = source.cloneNode(true) as HTMLElement
   clone.querySelectorAll('button').forEach((button) => {
     button.replaceWith(document.createTextNode(button.textContent || ''))

@@ -56,9 +56,13 @@ function open(accountId: number, accountCompanyName: string, voucherList: FmsVou
 /** 提交凭证打印 */
 async function submitForm() {
   // 校验打印设置
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 保存当前账套的打印设置并调用系统打印
   wsCache.set(getStorageKey(accountSetId.value), formData.value)
   await printHtml(buildVoucherPrintHtml(companyName.value, vouchers.value, formData.value))
@@ -70,7 +74,9 @@ async function printHtml(html: string) {
   // 将完整打印文档写入隐藏 iframe
   const printDocument = printIframeRef.value?.contentDocument
   const printWindow = printIframeRef.value?.contentWindow
-  if (!printDocument || !printWindow) return
+  if (!printDocument || !printWindow) {
+    return
+  }
   printDocument.open()
   printDocument.write(html)
   printDocument.close()

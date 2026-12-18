@@ -78,7 +78,9 @@ async function loadSubjectTree() {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!accountSetId.value || !queryParams.subjectId) return
+  if (!accountSetId.value || !queryParams.subjectId) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getLedgerDetailList(queryParams)
@@ -109,7 +111,9 @@ function handleSubjectClick(subject: FmsSubjectRespVO) {
 
 /** 按编码或名称过滤科目 */
 function filterSubject(value: string, data: FmsSubjectRespVO) {
-  if (!value) return true
+  if (!value) {
+    return true
+  }
   return `${data.code} ${data.name}`.toLowerCase().includes(value.toLowerCase())
 }
 

@@ -6,7 +6,9 @@ export function formatSubjectDisplay(
   name?: string,
   auxiliaryNames: Array<string | undefined> = []
 ) {
-  if (!code && !name) return ''
+  if (!code && !name) {
+    return ''
+  }
   const names = auxiliaryNames.filter(Boolean)
   return `${code || ''} ${name || ''}${names.length ? ` / ${names.join('、')}` : ''}`
 }

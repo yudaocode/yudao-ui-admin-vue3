@@ -103,9 +103,13 @@ function handleRemove(index: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (
     formData.subjects.length < 2 ||
     formData.subjects.some((item) => !item.digest || !item.subjectId)

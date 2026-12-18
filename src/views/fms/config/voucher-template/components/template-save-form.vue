@@ -52,7 +52,9 @@ async function open(id: number, entries: FmsVoucherTemplateEntryVO[]) {
 
 /** 查询模板分类列表 */
 async function getCategoryList() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   categories.value = await getSimpleVoucherTemplateCategoryList(accountSetId.value)
 }
 
@@ -67,10 +69,16 @@ function handleCategoryChange(nextCategories: FmsVoucherTemplateCategoryRespVO[]
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验模板表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
-  if (!accountSetId.value || !formData.categoryId) return
+  if (!valid) {
+    return
+  }
+  if (!accountSetId.value || !formData.categoryId) {
+    return
+  }
 
   // 2. 保存凭证模板
   submitting.value = true

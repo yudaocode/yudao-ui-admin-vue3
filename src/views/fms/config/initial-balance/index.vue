@@ -159,19 +159,25 @@ async function changeSubjectType(type: number) {
 
 /** 打开导入弹窗 */
 function openImportForm() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   importFormRef.value?.open(accountSetId.value)
 }
 
 /** 打开试算平衡 */
 function openTrialBalance() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   trialBalanceRef.value?.open(accountSetId.value)
 }
 
 /** 导出初始余额 */
 async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return
+  if (!accountSetId.value || exportLoading.value) {
+    return
+  }
   exportLoading.value = true
   try {
     download.excel(await exportInitialBalance(accountSetId.value), '财务初始余额.xlsx')
@@ -237,13 +243,17 @@ function canAddAssist(row: ViewRow) {
 
 /** 获得行名称，辅助明细行拼接“科目名称_项目名称” */
 function getRowName(row: ViewRow) {
-  if (!row.isAssist) return row.subjectName
+  if (!row.isAssist) {
+    return row.subjectName
+  }
   return `${row.subjectName}_${row.auxiliaries?.map((item) => item.name).join('_')}`
 }
 
 /** 打开添加明细弹窗 */
 function openAssistForm(row: ViewRow) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   assistSubject.value = row
   assistFormRef.value?.open(row)
 }
@@ -251,7 +261,9 @@ function openAssistForm(row: ViewRow) {
 /** 添加辅助核算明细行 */
 function handleAdd(combinations: FmsAuxiliaryItemRespVO[][]) {
   const subject = assistSubject.value
-  if (!subject) return
+  if (!subject) {
+    return
+  }
   // 插入到所属科目的最后一条辅助明细之后
   let insertIndex = tableData.value.findIndex((row) => row.rowKey === subject.rowKey) + 1
   while (
@@ -333,7 +345,9 @@ function aggregateRows() {
   const subjectMap = new Map<number, ViewRow>()
   // 1. 非末级科目和启用辅助核算的科目由明细汇总，先清零
   rows.forEach((row) => {
-    if (row.isAssist) return
+    if (row.isAssist) {
+      return
+    }
     subjectMap.set(row.subjectId, row)
     if (!row.isLeaf || row.auxiliaryAccounting) {
       AMOUNT_FIELDS.forEach((field) => (row[field] = 0))
@@ -343,7 +357,9 @@ function aggregateRows() {
   for (let index = rows.length - 1; index >= 0; index--) {
     const row = rows[index]
     const parent = row.isAssist ? subjectMap.get(row.subjectId) : subjectMap.get(row.parentId!)
-    if (!parent) continue
+    if (!parent) {
+      continue
+    }
     AMOUNT_FIELDS.forEach((field) => {
       const amount = Number(row[field] || 0)
       parent[field] =
@@ -357,7 +373,9 @@ function aggregateRows() {
 
 /** 保存初始余额 */
 async function handleSave() {
-  if (!accountSetId.value || !editable.value) return
+  if (!accountSetId.value || !editable.value) {
+    return
+  }
   const assistRows = tableData.value.filter((row) => row.isAssist)
   const balances: (FmsInitialBalanceBalanceSaveReqVO & InitialAmounts)[] = tableData.value
     .filter((row) => !row.isAssist && row.isLeaf)
@@ -424,7 +442,9 @@ watch(accountSetId, () => loadPage())
 
 /** 浏览器刷新或关闭前提示未保存修改 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!edited.value) return
+  if (!edited.value) {
+    return
+  }
   event.preventDefault()
   event.returnValue = ''
 }
@@ -441,7 +461,9 @@ onBeforeUnmount(() => {
 })
 
 onBeforeRouteLeave(async () => {
-  if (!edited.value) return true
+  if (!edited.value) {
+    return true
+  }
   try {
     await message.confirm('当前修改尚未保存，确定放弃修改并离开页面吗？')
     edited.value = false

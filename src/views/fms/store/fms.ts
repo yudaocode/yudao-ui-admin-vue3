@@ -7,6 +7,7 @@ import { getAccountSetList } from '@/api/fms/config/account-set'
 import { FmsAccountUserLevelEnum } from '@/utils/constants'
 import { useCache } from '@/hooks/web/useCache'
 import { store } from '@/store'
+import { useUserStoreWithOut } from '@/store/modules/user'
 
 const FMS_ACCOUNT_SET_CACHE_KEY = 'fmsAccountSet' // 当前账套缓存 Key，仅在 FMS 模块内部使用
 const { wsCache } = useCache()
@@ -93,9 +94,13 @@ export const useFmsStore = defineStore('fms', {
     /** 加载当前账套的会计期间 */
     async loadCurrentMonth(): Promise<string | undefined> {
       const accountSetId = this.accountSet?.id
-      if (!accountSetId) return undefined
+      if (!accountSetId) {
+        return undefined
+      }
       const currentMonth = await getCurrentMonth(accountSetId)
-      if (this.accountSet?.id !== accountSetId) return undefined
+      if (this.accountSet?.id !== accountSetId) {
+        return undefined
+      }
       this.currentMonth = currentMonth
       return currentMonth
     },
@@ -104,9 +109,22 @@ export const useFmsStore = defineStore('fms', {
       this.accountSet = undefined
       this.currentMonth = undefined
       wsCache.delete(FMS_ACCOUNT_SET_CACHE_KEY)
+    },
+    /** 清空当前账套和账套列表，下次进入 FMS 时重新加载 */
+    resetAccountSetContext() {
+      this.clearAccountSet()
+      this.accountSetList = []
+      this.accountSetListLoaded = false
     }
   }
 })
 
 /** 在组件外使用 FMS Store */
 export const useFmsStoreWithOut = () => useFmsStore(store)
+
+// 账套和成员权限级别属于登录用户：登出后清空，避免重新登录后沿用上一账号的账套
+useUserStoreWithOut().$onAction(({ name, after }) => {
+  if (name === 'clearSession') {
+    after(() => useFmsStoreWithOut().resetAccountSetContext())
+  }
+})

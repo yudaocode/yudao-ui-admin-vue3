@@ -41,9 +41,13 @@ function open(accountSetId: number, defaultMonth: string, words: FmsVoucherWordR
 /** 提交凭证整理 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 整理凭证
   formLoading.value = true
   try {

@@ -55,7 +55,9 @@ function handleChange(value: unknown) {
 
 /** 加载会计科目列表 */
 async function loadSubjectList() {
-  if (props.options) return
+  if (props.options) {
+    return
+  }
   if (!accountSetId.value) {
     subjectList.value = []
     return

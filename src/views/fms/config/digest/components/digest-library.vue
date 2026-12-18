@@ -43,7 +43,9 @@ async function open(id: number) {
 
 /** 刷新常用摘要列表 */
 async function handleRefresh() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getSimpleDigestList(accountSetId.value)
@@ -61,9 +63,13 @@ function editDigest(row: FmsDigestRespVO) {
 /** 保存常用摘要 */
 async function submitForm() {
   // 校验表单
-  if (!accountSetId.value || !formRef.value) return
+  if (!accountSetId.value || !formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -83,7 +89,9 @@ async function submitForm() {
 
 /** 删除常用摘要 */
 async function handleDelete(row: FmsDigestRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.confirm(`是否确认删除常用摘要“${row.content}”？`)
     // 发起删除

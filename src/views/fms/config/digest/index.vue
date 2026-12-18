@@ -36,13 +36,17 @@ async function handleRefresh() {
 
 /** 新增或编辑常用摘要 */
 function handleForm(type: string, row?: FmsDigestRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   formRef.value?.open(type, accountSetId.value, row)
 }
 
 /** 删除常用摘要 */
 async function handleDelete(row: FmsDigestRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.confirm(`是否确认删除常用摘要“${row.content}”？`)
     // 发起删除

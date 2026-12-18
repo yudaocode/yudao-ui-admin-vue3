@@ -74,7 +74,9 @@ async function getParameterData() {
       getFinanceParameter(currentAccountSetId),
       getSimpleCurrencyList(currentAccountSetId)
     ])
-    if (accountSetId.value !== currentAccountSetId) return
+    if (accountSetId.value !== currentAccountSetId) {
+      return
+    }
 
     // 更新基础参数展示数据
     accountSet.value = accountSetData
@@ -117,9 +119,13 @@ function getRuleMinimum(index: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || !accountSetId.value) return
+  if (!formRef.value || !accountSetId.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   submitLoading.value = true
   try {

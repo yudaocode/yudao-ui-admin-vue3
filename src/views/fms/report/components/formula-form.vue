@@ -75,7 +75,9 @@ const ruleOptions = computed(() =>
 /** 打开弹窗 */
 async function open(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO, type: FormulaType) {
   const accountSetId = fmsStore.getAccountSetId
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   dialogVisible.value = true
   loading.value = true
   formulaType.value = type
@@ -124,7 +126,9 @@ function handleRemove(index: number) {
 /** 提交保存 */
 async function submitForm() {
   const accountSetId = fmsStore.getAccountSetId
-  if (!accountSetId || !currentItem.value) return
+  if (!accountSetId || !currentItem.value) {
+    return
+  }
   if (formulaList.value.some((item) => !item.subjectId)) {
     message.warning('公式中存在已失效科目，请删除后保存')
     return
@@ -157,10 +161,14 @@ async function submitForm() {
 
 /** 解析报表项目的公式 JSON，无法解析时返回空列表 */
 function parseFormula(formula?: string): FormulaFormData[] {
-  if (!formula) return []
+  if (!formula) {
+    return []
+  }
   try {
     const values: unknown = JSON.parse(formula)
-    if (!Array.isArray(values)) return []
+    if (!Array.isArray(values)) {
+      return []
+    }
     return values.filter(
       (item): item is FormulaFormData =>
         typeof item === 'object' && item !== null && 'subjectNumber' in item
@@ -183,9 +191,13 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
       ? ['closingAmount', 'openingAmount']
       : ['currentAmount', 'yearAmount']
   return columns.map((_, index) => {
-    if (index === 0) return '合计'
+    if (index === 0) {
+      return '合计'
+    }
     const field = amountFields[index - 3]
-    if (!field) return ''
+    if (!field) {
+      return ''
+    }
     const total = data.reduce((result, item) => {
       const amount = Number(item[field] || 0)
       return result + (item.operator === '-' ? -amount : amount)

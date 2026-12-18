@@ -36,13 +36,17 @@ async function handleRefresh() {
 
 /** 新增或编辑财务指标 */
 function handleForm(id?: number) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   formRef.value?.open(accountSetId.value, id)
 }
 
 /** 删除财务指标 */
 async function handleDelete(row: FmsFinanceIndicatorRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.confirm(`是否确认删除财务指标“${row.name}”？`)
     // 发起删除

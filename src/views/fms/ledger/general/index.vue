@@ -45,7 +45,9 @@ async function init() {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getLedgerGeneralList(queryParams)
@@ -74,9 +76,13 @@ function openDetail(row: FmsLedgerGeneralRespVO) {
 
 /** 合并相同科目的编码和名称列 */
 function spanSubjectColumns({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: number }) {
-  if (columnIndex > 1) return [1, 1]
+  if (columnIndex > 1) {
+    return [1, 1]
+  }
   const subjectId = list.value[rowIndex]?.subjectId
-  if (rowIndex > 0 && list.value[rowIndex - 1]?.subjectId === subjectId) return [0, 0]
+  if (rowIndex > 0 && list.value[rowIndex - 1]?.subjectId === subjectId) {
+    return [0, 0]
+  }
   let rowspan = 1
   while (list.value[rowIndex + rowspan]?.subjectId === subjectId) {
     rowspan++

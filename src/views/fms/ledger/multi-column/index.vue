@@ -65,7 +65,12 @@ async function init() {
 
 /** 查询多栏账 */
 async function handleRefresh() {
-  if (!accountSetId.value || !queryParams.subjectId) return
+  // 未选科目时清空上一次的查询结果
+  if (!accountSetId.value || !queryParams.subjectId) {
+    result.columns = []
+    result.rows = []
+    return
+  }
   loading.value = true
   try {
     Object.assign(result, await getLedgerMultiColumn(queryParams))

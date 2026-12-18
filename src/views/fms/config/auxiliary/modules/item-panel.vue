@@ -81,7 +81,9 @@ function handleReset() {
 
 /** 新增或编辑辅助核算项目 */
 function handleForm(row?: FmsAuxiliaryItemRespVO) {
-  if (!props.auxiliaryType) return
+  if (!props.auxiliaryType) {
+    return
+  }
   formRef.value?.open(props.auxiliaryType, row)
 }
 
@@ -130,13 +132,17 @@ async function handleDeleteBatch() {
 
 /** 打开导入弹窗 */
 function handleImport() {
-  if (!props.auxiliaryType) return
+  if (!props.auxiliaryType) {
+    return
+  }
   importFormRef.value?.open(queryParams.accountSetId, props.auxiliaryType)
 }
 
 /** 导出项目 */
 async function handleExport() {
-  if (!props.auxiliaryType) return
+  if (!props.auxiliaryType) {
+    return
+  }
   try {
     await message.exportConfirm()
     exportLoading.value = true

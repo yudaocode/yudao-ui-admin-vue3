@@ -69,7 +69,9 @@ async function submitImport() {
 
 /** 下载导入错误文件 */
 function downloadErrorFile() {
-  if (!result.value?.errorFileUrl) return
+  if (!result.value?.errorFileUrl) {
+    return
+  }
   downloadFileFromUrl({ source: result.value.errorFileUrl, fileName: '凭证导入错误数据.xlsx' })
 }
 

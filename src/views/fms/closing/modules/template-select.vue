@@ -70,7 +70,9 @@ function handleCreate(command: 'template' | 'scheme') {
 
 /** 删除结账模板 */
 async function handleDelete(template: FmsClosingTemplateRespVO) {
-  if (!template.id) return
+  if (!template.id) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除结账模板“${template.name}”吗？`)
     await deleteClosingTemplate(props.accountSetId, template.id)

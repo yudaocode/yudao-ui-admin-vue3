@@ -37,13 +37,17 @@ async function handleRefresh() {
 
 /** 新增或编辑凭证字 */
 function handleForm(type: string, row?: FmsVoucherWordRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   formRef.value?.open(type, accountSetId.value, row)
 }
 
 /** 删除凭证字 */
 async function handleDelete(row: FmsVoucherWordRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   if (row.defaultStatus) {
     message.error('默认凭证字不允许删除')
     return

@@ -44,7 +44,9 @@ const isInventory = computed(
 /** 打开表单 */
 function open(auxiliaryType: FmsAuxiliaryTypeRespVO, row?: FmsAuxiliaryItemRespVO) {
   const accountSetId = fmsStore.getAccountSetId
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   dialogVisible.value = true
   currentAuxiliaryType.value = auxiliaryType
   resetForm(accountSetId, auxiliaryType.id)
@@ -58,9 +60,13 @@ function open(auxiliaryType: FmsAuxiliaryTypeRespVO, row?: FmsAuxiliaryItemRespV
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

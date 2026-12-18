@@ -5,8 +5,7 @@ import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
 import { formatFmsAmount } from '@/views/fms/utils'
 
-/** 首页指标颜色 */
-const FMS_HOME_METRIC_COLORS = ['#4e80ee', '#f6bd16', '#5ad8a6', '#e8684a', '#9270ca']
+const FMS_HOME_METRIC_COLORS = ['#4e80ee', '#f6bd16', '#5ad8a6', '#e8684a', '#9270ca'] // 首页指标颜色
 
 defineOptions({ name: 'FmsHomeMetricCharts' })
 
@@ -121,7 +120,9 @@ function formatTooltipAmount(value: unknown) {
 /** 格式化坐标轴金额 */
 function formatCompactAmount(amount: number) {
   const value = Number(amount || 0)
-  if (Math.abs(value) >= 10000) return `${(value / 10000).toFixed(1)}万`
+  if (Math.abs(value) >= 10000) {
+    return `${(value / 10000).toFixed(1)}万`
+  }
   return value.toFixed(0)
 }
 

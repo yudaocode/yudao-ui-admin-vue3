@@ -1,6 +1,7 @@
 <!-- FMS 账套切换器：恢复账套缓存、切换当前账套，并加载当前会计期间 -->
 <script lang="ts" setup>
 import { updateAccountSetDefaultStatus } from '@/api/fms/config/account-user'
+import { useEmitt } from '@/hooks/web/useEmitt'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useFmsStore } from '@/views/fms/store/fms'
 
@@ -67,13 +68,18 @@ watch(
   { immediate: true }
 )
 
+/** 账套属于租户：切换访问租户后清空旧租户的账套 */
+useEmitt({ name: 'tenant:change', callback: handleTenantChange })
+
 /**
  * 加载账套列表
  *
  * 依次选择缓存账套、默认账套、第一条已初始化账套；没有可用账套时展示开通引导。
  */
 async function loadAccountSetList(force = false) {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   loading.value = true
   try {
     await fmsStore.loadAccountSetList(force)
@@ -109,9 +115,21 @@ async function showAccountSetGuide() {
     return
   }
   await nextTick()
-  if (!accountSetGuideRef.value) return
+  if (!accountSetGuideRef.value) {
+    return
+  }
   accountSetGuideShown.value = true
   accountSetGuideRef.value.open(accountSetList.value.length === 0 ? 'empty' : 'uninitialized')
+}
+
+/** 清空旧租户的账套和引导状态，仍在 FMS 页面时重新加载 */
+async function handleTenantChange() {
+  fmsStore.resetAccountSetContext()
+  accountSetListLoaded.value = false
+  accountSetGuideShown.value = false
+  if (isFmsRoute.value) {
+    await loadAccountSetList()
+  }
 }
 
 /** 展开账套选择器时刷新账套列表 */
@@ -124,7 +142,9 @@ async function handleVisibleChange(visible: boolean) {
 /** 切换账套，并关闭旧账套对应的 FMS 标签页 */
 async function handleChange(id: number) {
   const previousAccountSetId = accountSetId.value
-  if (id === previousAccountSetId) return
+  if (id === previousAccountSetId) {
+    return
+  }
   const accountSet = accountSetList.value.find((item) => item.id === id)
   if (!accountSet?.initialized) {
     selectedAccountSetId.value = previousAccountSetId

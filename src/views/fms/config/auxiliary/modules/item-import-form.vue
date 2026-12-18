@@ -54,7 +54,9 @@ function open(currentAccountSetId: number, currentAuxiliaryType: FmsAuxiliaryTyp
 
 /** 下载导入模板 */
 async function downloadTemplate() {
-  if (!auxiliaryType.value) return
+  if (!auxiliaryType.value) {
+    return
+  }
   templateLoading.value = true
   try {
     download.excel(

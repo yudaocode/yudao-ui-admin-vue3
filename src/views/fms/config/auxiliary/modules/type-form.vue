@@ -33,7 +33,9 @@ const formRef = ref<FormInstance>()
 /** 打开表单 */
 function open(row?: FmsAuxiliaryTypeRespVO) {
   const accountSetId = fmsStore.getAccountSetId
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   dialogVisible.value = true
   resetForm(accountSetId)
   // 修改时，设置数据
@@ -46,9 +48,13 @@ function open(row?: FmsAuxiliaryTypeRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

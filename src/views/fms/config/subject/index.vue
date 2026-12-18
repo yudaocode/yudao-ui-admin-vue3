@@ -61,7 +61,9 @@ function handleForm(row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
 
 /** 删除科目 */
 async function handleDelete(row: FmsSubjectRespVO) {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
     await deleteSubjectList(accountSetId.value, [row.id])
@@ -72,7 +74,9 @@ async function handleDelete(row: FmsSubjectRespVO) {
 
 /** 修改科目状态 */
 async function handleStatusChange(row: FmsSubjectRespVO) {
-  if (!accountSetId.value || row.status === undefined) return
+  if (!accountSetId.value || row.status === undefined) {
+    return
+  }
   try {
     const text = row.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
     await message.confirm(`确认要${text}“${row.code} ${row.name}”科目吗？`)
@@ -92,7 +96,9 @@ async function handleStatusChange(row: FmsSubjectRespVO) {
 
 /** 批量修改科目状态 */
 async function handleBatchStatus(status: number) {
-  if (!accountSetId.value || selectedRows.value.length === 0) return
+  if (!accountSetId.value || selectedRows.value.length === 0) {
+    return
+  }
   const text = status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
   try {
     await message.confirm(`确认要${text}选中的 ${selectedRows.value.length} 个科目吗？`)
@@ -117,7 +123,9 @@ function handleSelectionChange(rows: FmsSubjectRespVO[]) {
 
 /** 批量删除科目 */
 async function handleDeleteBatch() {
-  if (!accountSetId.value || selectedRows.value.length === 0) return
+  if (!accountSetId.value || selectedRows.value.length === 0) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除选中的 ${selectedRows.value.length} 个科目吗？`)
     batchLoading.value = true
@@ -135,7 +143,9 @@ async function handleDeleteBatch() {
 
 /** 导入科目 */
 function handleImport() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   importFormRef.value?.open(accountSetId.value)
 }
 
@@ -156,7 +166,9 @@ async function handleBatchCommand(command: string) {
 
 /** 导出科目 */
 async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return
+  if (!accountSetId.value || exportLoading.value) {
+    return
+  }
   try {
     await message.exportConfirm()
     exportLoading.value = true
@@ -170,11 +182,17 @@ async function handleExport() {
 
 /** 根据编号查找科目树节点 */
 function findSubjectById(subjects: FmsSubjectRespVO[], id?: number): FmsSubjectRespVO | undefined {
-  if (!id) return undefined
+  if (!id) {
+    return undefined
+  }
   for (const subject of subjects) {
-    if (subject.id === id) return subject
+    if (subject.id === id) {
+      return subject
+    }
     const child = findSubjectById(subject.children || [], id)
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
   return undefined
 }

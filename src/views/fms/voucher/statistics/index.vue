@@ -65,7 +65,9 @@ async function init() {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!accountSetId.value) return
+  if (!accountSetId.value) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getVoucherStatisticsList(queryParams)
@@ -76,7 +78,9 @@ async function handleRefresh() {
 
 /** 搜索凭证汇总 */
 function handleQuery() {
-  if (monthRange.value.length !== 2) return
+  if (monthRange.value.length !== 2) {
+    return
+  }
   queryParams.startMonth = monthRange.value[0]
   queryParams.endMonth = monthRange.value[1]
   handleRefresh()
@@ -93,7 +97,9 @@ function handleReset() {
 
 /** 打开科目明细账 */
 function openDetail(row: FmsVoucherStatisticsRespVO) {
-  if (!checkPermi(['fms:ledger:detail:query'])) return
+  if (!checkPermi(['fms:ledger:detail:query'])) {
+    return
+  }
   router.push({
     path: '/fms/ledger/detail',
     query: {
@@ -147,8 +153,12 @@ function getSummaries({
 }) {
   const totalRows = data.filter((item) => item.level === queryParams.minLevel)
   return columns.map((column, index) => {
-    if (index === 0) return '总计'
-    if (index === 1) return ''
+    if (index === 0) {
+      return '总计'
+    }
+    if (index === 1) {
+      return ''
+    }
     const amount = totalRows.reduce(
       (sum, item) => sum + Number(item[column.property as 'debitAmount' | 'creditAmount'] || 0),
       0
