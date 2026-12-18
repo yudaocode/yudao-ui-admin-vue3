@@ -1,16 +1,19 @@
+<!-- 首页 -->
 <script lang="ts" setup>
 // import { useWatermark } from '@/hooks/web/useWatermark'
 import type { WorkplaceTotal, Project, Notice, Shortcut } from './types'
 
+import { useRouter } from 'vue-router'
+
 import { EChartsOption } from 'echarts'
+
 import { set } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { openWindow } from '@/utils/window'
-
 import { useUserStore } from '@/store/modules/user'
 import { useLocaleStore } from '@/store/modules/locale'
+
 import { pieOptions, barOptions } from './echarts-data'
-import { useRouter } from 'vue-router'
 
 defineOptions({ name: 'Index' })
 
@@ -22,13 +25,13 @@ const loading = ref(true)
 const avatar = userStore.getUser.avatar
 const username = userStore.getUser.nickname
 const pieOptionsData = reactive<EChartsOption>(pieOptions) as EChartsOption
-// 获取统计数
 let totalSate = reactive<WorkplaceTotal>({
   project: 0,
   access: 0,
   todo: 0
 })
 
+/** 获取统计数 */
 async function getCount() {
   const data = {
     project: 40,
@@ -38,8 +41,9 @@ async function getCount() {
   totalSate = Object.assign(totalSate, data)
 }
 
-// 获取项目数
 let projects = reactive<Project[]>([])
+
+/** 获取项目列表 */
 async function getProject() {
   const data = [
     {
@@ -94,8 +98,9 @@ async function getProject() {
   projects = Object.assign(projects, data)
 }
 
-// 获取通知公告
 let notice = reactive<Notice[]>([])
+
+/** 获取通知公告 */
 async function getNotice() {
   const data = [
     {
@@ -122,9 +127,9 @@ async function getNotice() {
   notice = Object.assign(notice, data)
 }
 
-// 获取快捷入口
 let shortcut = reactive<Shortcut[]>([])
 
+/** 获取快捷入口 */
 async function getShortcut() {
   const data = [
     {
@@ -184,12 +189,7 @@ async function getUserAccessSource() {
     'legend.data',
     data.map((v) => t(v.name))
   )
-  pieOptionsData!.series![0].data = data.map((v) => {
-    return {
-      name: t(v.name),
-      value: v.value
-    }
-  })
+  pieOptionsData!.series![0].data = data.map((v) => ({ name: t(v.name), value: v.value }))
 }
 const barOptionsData = reactive<EChartsOption>(barOptions) as EChartsOption
 
@@ -219,6 +219,7 @@ async function getWeeklyUserActivity() {
   ])
 }
 
+/** 加载首页全部数据 */
 async function getAllApi() {
   await Promise.all([
     getCount(),
@@ -241,10 +242,12 @@ watch(
   }
 )
 
+/** 打开项目地址 */
 function handleProjectClick(message: string) {
   openWindow(`https://${message}`)
 }
 
+/** 跳转快捷入口 */
 function handleShortcutClick(url: string) {
   router.push(url)
 }

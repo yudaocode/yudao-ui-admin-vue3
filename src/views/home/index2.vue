@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { AnalysisTotalTypes } from './types'
-import { cloneDeep, set } from '@/utils'
+
 import { EChartsOption } from 'echarts'
 
+import { cloneDeep, set } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
+
 import { barOptions, lineOptions, pieOptions } from './echarts-data'
 
 defineOptions({ name: 'Home2' })
@@ -23,6 +25,7 @@ let totalState = reactive<AnalysisTotalTypes>({
   shoppings: 0
 })
 
+/** 获取统计数 */
 async function getCount() {
   const data = {
     users: 102400,
@@ -125,6 +128,7 @@ async function getMonthlySales() {
   ])
 }
 
+/** 加载首页全部数据 */
 async function getAllApi() {
   await Promise.all([getCount(), getUserAccessSource(), getWeeklyUserActivity(), getMonthlySales()])
   loading.value = false
