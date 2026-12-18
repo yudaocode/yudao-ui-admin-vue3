@@ -31,7 +31,7 @@ const alertConfigs = ref<IotAlertConfigRespVO[]>([]) // 已启用的告警配置
 function handleChange(value?: number) {
   emit('update:modelValue', value)
   nextTick(() => {
-    innerFormRef.value?.validateField('alertConfigId').catch(() => {})
+    innerFormRef.value?.validateField('alertConfigId', () => undefined)
   })
 }
 
@@ -50,12 +50,7 @@ async function validate(): Promise<boolean> {
   if (!innerFormRef.value) {
     return true
   }
-  try {
-    await innerFormRef.value.validate()
-    return true
-  } catch {
-    return false
-  }
+  return innerFormRef.value.validate(() => undefined)
 }
 
 /** 清除校验状态 */

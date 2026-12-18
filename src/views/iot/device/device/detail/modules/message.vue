@@ -29,12 +29,12 @@ const list = ref<any[]>([])
 const autoRefresh = ref(false)
 let autoRefreshTimer: any = null
 
-const methodOptions = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).map((item) => ({
+const methodOptions = computed(() =>
+  Object.values(IotDeviceMessageMethodEnum).map((item) => ({
     label: item.name,
     value: item.method
   }))
-})
+)
 
 /** 查询消息列表 */
 async function getMessageList() {
@@ -87,7 +87,6 @@ async function copyRaw(raw: string) {
   }
 }
 
-/** 开启定时刷新时每 5 秒查询一次，关闭时清除计时器 */
 watch(autoRefresh, (newValue) => {
   if (newValue) {
     autoRefreshTimer = setInterval(() => {
@@ -99,7 +98,6 @@ watch(autoRefresh, (newValue) => {
   }
 })
 
-/** 设备变化时重新搜索 */
 watch(
   () => props.deviceId,
   (newValue) => {

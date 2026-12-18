@@ -121,7 +121,7 @@ function handleTimeValue2Change(value: string) {
   emit('field-change', 'param')
 }
 
-/** 监听操作符变化，清理不相关的时间值 */
+/** 操作符变化时，清理不再适用的时间值 */
 watch(
   () => condition.value.operator,
   (newOperator) => {

@@ -49,13 +49,12 @@ const propertyConfig = ref<any>(null)
 
 const conditionRules = computed(() => buildMainConditionRules(props.triggerType)) // 按触发器类型生成的校验规则
 
-const isDevicePropertyTrigger = computed(() => {
-  return (
+const isDevicePropertyTrigger = computed(
+  () =>
     props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST ||
     props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST ||
     props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
-  )
-})
+)
 
 const isDeviceStatusTrigger = computed(
   () => props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE
@@ -82,11 +81,9 @@ const isWideValueColumn = computed(() => {
   return wideColumnTriggerTypes.includes(props.triggerType)
 })
 
-const valueInputLabel = computed(() => {
-  return props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
-    ? '服务参数'
-    : '比较值'
-})
+const valueInputLabel = computed(() =>
+  props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE ? '服务参数' : '比较值'
+)
 
 const serviceConfig = computed(() => {
   if (
@@ -117,7 +114,7 @@ function ensureDeviceStatusDefaults() {
 function updateConditionField(field: keyof IotSceneRuleTrigger, value: any) {
   Object.assign(condition.value, { [field]: value })
   nextTick(() => {
-    innerFormRef.value?.validateField(field as string).catch(() => {})
+    innerFormRef.value?.validateField(field as string, () => undefined)
   })
 }
 
@@ -163,12 +160,7 @@ async function validate(): Promise<boolean> {
   if (!innerFormRef.value || Object.keys(conditionRules.value).length === 0) {
     return true
   }
-  try {
-    await innerFormRef.value.validate()
-    return true
-  } catch {
-    return false
-  }
+  return innerFormRef.value.validate(() => undefined)
 }
 
 /** 清除校验状态 */
@@ -176,7 +168,6 @@ function clearValidate() {
   innerFormRef.value?.clearValidate()
 }
 
-/** 触发器类型变化时补齐默认操作符并清除校验状态 */
 watch(
   () => props.triggerType,
   () => {

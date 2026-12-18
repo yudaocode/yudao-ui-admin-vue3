@@ -17,9 +17,9 @@ const formRules = reactive({
 })
 const formRef = ref<FormInstance>()
 
-const upstreamMethods = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream)
-})
+const upstreamMethods = computed(() =>
+  Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream)
+)
 
 /** 根据产品编号过滤设备 */
 function getFilteredDevices(productId: number) {
@@ -128,8 +128,8 @@ function handleRemove(index: number) {
 }
 
 /** 校验表单 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 获取表单值 */

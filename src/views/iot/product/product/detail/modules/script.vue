@@ -33,7 +33,7 @@ const toggling = ref(false)
 const savedContent = computed(() => props.product.scriptContent ?? '')
 const dirty = computed(() => editorContent.value !== savedContent.value)
 
-/** 监听已保存内容：编辑区没有未保存的修改时，同步为最新的已保存内容；同时计算短码 */
+/** 已保存内容变化时：编辑区没有未保存的修改，才同步为最新的已保存内容；同时计算短码 */
 watch(
   savedContent,
   async (newContent, oldContent) => {

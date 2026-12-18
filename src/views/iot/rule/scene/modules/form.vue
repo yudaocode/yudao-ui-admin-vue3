@@ -135,12 +135,8 @@ async function checkListRule(
 /** 提交表单 */
 async function handleSubmit() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  try {
-    await formRef.value.validate()
-  } catch {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
 
@@ -215,7 +211,6 @@ function initFormData() {
   }
 }
 
-/** 抽屉打开时初始化表单数据并清理校验状态 */
 watch(drawerVisible, async (visible) => {
   if (visible) {
     initFormData()

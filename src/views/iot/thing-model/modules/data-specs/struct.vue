@@ -56,7 +56,10 @@ function handleRemove(index: number) {
 
 /** 添加或更新 struct 参数 */
 async function submitForm() {
-  await structFormRef.value!.validate()
+  const valid = await structFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
 
   try {
     const data = unref(formData)

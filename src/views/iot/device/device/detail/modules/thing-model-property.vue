@@ -64,7 +64,6 @@ function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   return unitName ? `${item.value} ${unitName}` : item.value
 }
 
-/** 开启定时刷新时每 5 秒查询一次，关闭时清除计时器 */
 watch(autoRefresh, (newValue) => {
   if (newValue) {
     autoRefreshTimer = setInterval(() => {

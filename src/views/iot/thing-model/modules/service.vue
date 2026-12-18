@@ -19,7 +19,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
 
 const service = useVModel(props, 'modelValue', emit) as Ref<ThingModelService>
 
-/** 默认选中 ASYNC 异步 */
 watch(
   () => service.value.callType,
   (val: string) =>

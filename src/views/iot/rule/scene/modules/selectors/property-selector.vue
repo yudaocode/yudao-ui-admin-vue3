@@ -100,9 +100,9 @@ const propertyGroups = computed(() => {
   return groups.filter((group) => group.options.length > 0)
 })
 
-const selectedProperty = computed(() => {
-  return propertyList.value.find((p) => p.identifier === localValue.value)
-})
+const selectedProperty = computed(() =>
+  propertyList.value.find((p) => p.identifier === localValue.value)
+)
 
 /**
  * 处理选择变化事件

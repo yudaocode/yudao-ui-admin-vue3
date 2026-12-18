@@ -66,13 +66,12 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验数据源配置
-  await sourceConfigRef.value?.validate()
-  formData.value.sourceConfigs = sourceConfigRef.value?.getData() || []
-  // 校验表单
-  if (!formRef.value) {
+  if (!(await sourceConfigRef.value?.validate())) {
     return
   }
-  const valid = await formRef.value.validate(() => undefined)
+  formData.value.sourceConfigs = sourceConfigRef.value?.getData() || []
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

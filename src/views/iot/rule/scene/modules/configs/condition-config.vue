@@ -56,12 +56,11 @@ const innerFormRef = ref<FormInstance>()
 const propertyType = ref<string>('string')
 const propertyConfig = ref<any>(null)
 
-const isDeviceCondition = computed(() => {
-  return (
+const isDeviceCondition = computed(
+  () =>
     condition.value.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS ||
     condition.value.type === IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY
-  )
-}) // 是否为设备条件（设备状态或设备属性）
+) // 是否为设备条件（设备状态或设备属性）
 
 const conditionRules = computed(() =>
   buildSubConditionRules(condition.value.type, () => condition.value.operator)
@@ -72,7 +71,7 @@ function updateConditionField(field: keyof IotSceneRuleTriggerCondition, value: 
   ;(condition.value as any)[field] = value
   emit('update:modelValue', condition.value)
   nextTick(() => {
-    innerFormRef.value?.validateField(field as string).catch(() => {})
+    innerFormRef.value?.validateField(field as string, () => undefined)
   })
 }
 
@@ -85,7 +84,7 @@ function updateCondition(newCondition: IotSceneRuleTriggerCondition) {
 /** 当前时间子组件字段变更后触发校验 */
 function handleCurrentTimeFieldChange(field: string) {
   nextTick(() => {
-    innerFormRef.value?.validateField(field).catch(() => {})
+    innerFormRef.value?.validateField(field, () => undefined)
   })
 }
 
@@ -145,7 +144,7 @@ function handleOperatorChange() {
   condition.value.param = ''
   emit('update:modelValue', condition.value)
   nextTick(() => {
-    innerFormRef.value?.validateField('param').catch(() => {})
+    innerFormRef.value?.validateField('param', () => undefined)
   })
 }
 
@@ -154,12 +153,7 @@ async function validate(): Promise<boolean> {
   if (!innerFormRef.value) {
     return true
   }
-  try {
-    await innerFormRef.value.validate()
-    return true
-  } catch {
-    return false
-  }
+  return innerFormRef.value.validate(() => undefined)
 }
 
 /** 清除校验状态 */

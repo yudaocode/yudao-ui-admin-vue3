@@ -27,7 +27,6 @@ const viewerConfig = computed(() =>
   config.value === undefined || config.value === '' ? {} : config.value
 ) // 只读展示的配置：未设置时同原来的编辑器展示空对象
 
-/** 设备变化时，重新解析设备配置 */
 watchEffect(() => {
   config.value = safeJsonParse(props.device.config!)
 })

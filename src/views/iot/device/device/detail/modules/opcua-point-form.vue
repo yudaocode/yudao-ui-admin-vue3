@@ -73,9 +73,9 @@ const formRules: FormRules = {
   collectInterval: [{ required: true, message: '请输入采集间隔', trigger: 'blur' }]
 }
 
-const propertyList = computed(() => {
-  return props.thingModelList.filter((item) => item.type === IoTThingModelTypeEnum.PROPERTY)
-}) // 属性类型的物模型
+const propertyList = computed(() =>
+  props.thingModelList.filter((item) => item.type === IoTThingModelTypeEnum.PROPERTY)
+) // 属性类型的物模型
 
 const selectedProperty = computed(() =>
   propertyList.value.find((item) => item.id === formData.value.thingModelId)
@@ -118,10 +118,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -167,7 +164,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 切换物模型属性、属性的读写模式变化时：只要不可写就关闭可写 */
 watch([() => formData.value.thingModelId, writableAllowed], clearWritableIfNotAllowed)
 
 /** 供父组件打开表单弹窗 */

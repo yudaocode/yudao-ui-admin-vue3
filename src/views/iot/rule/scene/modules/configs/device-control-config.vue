@@ -65,7 +65,7 @@ const paramsValue = computed({
   set: (value: string) => {
     action.value.params = value.trim() || ''
     nextTick(() => {
-      innerFormRef.value?.validateField('params').catch(() => {})
+      innerFormRef.value?.validateField('params', () => undefined)
     })
   }
 }) // 参数的 JSON 文本，写入时同步到执行器并触发参数校验
@@ -81,7 +81,7 @@ const isServiceInvokeAction = computed(
 /** 在下一次渲染后校验指定字段 */
 function validateField(field: string) {
   nextTick(() => {
-    innerFormRef.value?.validateField(field).catch(() => {})
+    innerFormRef.value?.validateField(field, () => undefined)
   })
 }
 
@@ -264,12 +264,7 @@ async function validate(): Promise<boolean> {
   if (!innerFormRef.value) {
     return true
   }
-  try {
-    await innerFormRef.value.validate()
-    return true
-  } catch {
-    return false
-  }
+  return innerFormRef.value.validate(() => undefined)
 }
 
 /** 清除校验状态 */

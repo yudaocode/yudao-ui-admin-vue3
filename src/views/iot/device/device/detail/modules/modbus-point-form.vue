@@ -81,9 +81,9 @@ const showBitIndex = computed(() => {
   )
 })
 
-const propertyList = computed(() => {
-  return props.thingModelList.filter((item) => item.type === IoTThingModelTypeEnum.PROPERTY)
-}) // 属性类型的物模型
+const propertyList = computed(() =>
+  props.thingModelList.filter((item) => item.type === IoTThingModelTypeEnum.PROPERTY)
+) // 属性类型的物模型
 
 const currentByteOrderOptions = computed(() => {
   if (!formData.value.rawDataType) {
@@ -137,10 +137,7 @@ function handleRawDataTypeChange(rawDataType: string) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

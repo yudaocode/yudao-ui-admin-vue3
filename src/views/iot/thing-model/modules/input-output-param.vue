@@ -61,7 +61,10 @@ async function submitForm() {
     thingModelParams.value = []
   }
   // 校验参数
-  await paramFormRef.value!.validate()
+  const valid = await paramFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   try {
     // 构建数据对象
     const data = unref(formData)

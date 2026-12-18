@@ -58,7 +58,6 @@ function handleChange(dataType: any) {
   }
 }
 
-/** 默认选中读写 */
 watch(
   () => property.value.accessMode,
   (val: string) => {

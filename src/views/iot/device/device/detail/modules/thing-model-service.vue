@@ -27,11 +27,11 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>()
 
-const serviceThingModels = computed(() => {
-  return props.thingModelList.filter(
+const serviceThingModels = computed(() =>
+  props.thingModelList.filter(
     (item: IotThingModelRespVO) => item.type === IoTThingModelTypeEnum.SERVICE
   )
-})
+)
 
 /** 刷新列表 */
 async function handleRefresh() {
