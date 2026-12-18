@@ -1,4 +1,5 @@
 import request from '@/config/axios'
+
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** 数据源 Response VO */

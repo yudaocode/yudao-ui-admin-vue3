@@ -2,6 +2,7 @@
 import type { CombinationActivityRespVO } from '@/api/mall/promotion/combination/combination-activity'
 
 import { getCombinationActivityListByIds } from '@/api/mall/promotion/combination/combination-activity'
+
 import CombinationTableSelect from './combination-table-select.vue'
 
 // 活动橱窗，一般用于装修时使用

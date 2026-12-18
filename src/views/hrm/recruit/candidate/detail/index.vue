@@ -11,6 +11,7 @@ import { getRecruitCandidate } from '@/api/hrm/recruit/candidate'
 import { getRecruitInterviewListByCandidate } from '@/api/hrm/recruit/interview'
 import RecruitCandidateForm from '@/views/hrm/recruit/candidate/recruit-candidate-form.vue'
 import { HrmBizType } from '@/utils/constants'
+
 import RecruitCandidateDetailsHeader from './modules/recruit-candidate-details-header.vue'
 import RecruitCandidateDetailsInfo from './modules/recruit-candidate-details-info.vue'
 import RecruitCandidateInterviewList from './modules/recruit-candidate-interview-list.vue'

@@ -15,6 +15,7 @@ import type {
 } from './univer-runtime'
 
 import echarts from '@/plugins/echarts'
+
 import { refreshChartOptions, toEChartsOption } from './excel-chart'
 import { loadUniverRuntime } from './univer-runtime'
 import { AJ_SHEETS_CONTRACT_OPTIONS } from './univer-workbench'

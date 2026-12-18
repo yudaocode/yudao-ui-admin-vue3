@@ -11,6 +11,7 @@ import { getThingModelList } from '@/api/iot/thing-model'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils'
 import { checkPermi } from '@/utils/permission'
+
 import DeviceDetailConfig from './modules/config.vue'
 import DeviceDetailsHeader from './modules/header.vue'
 import DeviceDetailsInfo from './modules/info.vue'

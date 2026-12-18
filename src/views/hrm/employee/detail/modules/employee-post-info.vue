@@ -2,6 +2,7 @@
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatHrmDateTime } from '@/views/hrm/utils'
+
 import EmployeeChangeRecordList from './employee-change-record-list.vue'
 import EmployeeQuitInfo from './employee-quit-info.vue'
 

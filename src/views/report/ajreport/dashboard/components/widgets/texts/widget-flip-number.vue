@@ -6,6 +6,7 @@
  !-->
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+
 import { FLIP_NUMBER_EMPTY, formatFlipNumber, toFlipDecimals } from './flip-number'
 
 defineOptions({ name: 'WidgetFlipNumber' })

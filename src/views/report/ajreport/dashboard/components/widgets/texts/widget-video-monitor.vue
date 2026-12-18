@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+
 import FlvVideo from './flv-video.vue'
 
 defineOptions({ name: 'WidgetVideoMonitor' })

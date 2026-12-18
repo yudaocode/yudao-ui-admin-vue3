@@ -2,7 +2,9 @@
 import type { QrcodeLogo } from './types'
 
 import { computed, nextTick, onBeforeUnmount, PropType, ref, unref, watch } from 'vue'
+
 import QRCode, { QRCodeRenderersOptions } from 'qrcode'
+
 import { cloneDeep, isString } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
 

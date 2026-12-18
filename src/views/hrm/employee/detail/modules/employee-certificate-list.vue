@@ -5,6 +5,7 @@ import {
   deleteEmployeeCertificate,
   getEmployeeCertificateList
 } from '@/api/hrm/employee/certificate'
+
 import EmployeeCertificateForm from './employee-certificate-form.vue'
 
 defineOptions({ name: 'HrmEmployeeCertificateList' })

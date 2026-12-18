@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmSalaryPayrollReadinessRespVO } from '@/api/hrm/salary/month-record'
 import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
+
 import SalaryPayrollReadinessEmployeeList from './salary-payroll-readiness-employee-list.vue'
 
 defineOptions({ name: 'HrmSalaryPayrollReadinessAlert' })

@@ -18,6 +18,7 @@ import type {
 } from './message'
 import type { Message } from '../home/types'
 import { ImConversationType, ImContentType } from '@/utils/constants'
+
 import { isFriendChatTip, isGroupNotification, isRtcCallTip } from './constants'
 import { getCardLabelInfo, parseMessage, segmentsToText, tipMention, tipText } from './message'
 import { getSenderDisplayName } from './user'

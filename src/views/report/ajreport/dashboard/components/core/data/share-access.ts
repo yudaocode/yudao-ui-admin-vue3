@@ -7,6 +7,7 @@
 import type { AjDashboardGetDataReqVO } from '@/api/report/ajreport/dashboard'
 
 import { ElNotification } from 'element-plus'
+
 import { SilentRequestError } from '@/config/axios/service'
 import { getAccessToken, getTenantId, getVisitTenantId } from '@/utils/auth'
 import {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { checkPermi } from '@/utils/permission'
+
 import OaHomeAttendance from './modules/oa-home-attendance.vue'
 import OaHomeContactCount from './modules/oa-home-contact-count.vue'
 import OaHomeDiscussionCount from './modules/oa-home-discussion-count.vue'

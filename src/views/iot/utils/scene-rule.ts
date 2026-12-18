@@ -12,6 +12,7 @@ import {
   IotRuleSceneTriggerTimeOperatorEnum,
   IotRuleSceneTriggerTypeEnum
 } from '@/utils/constants'
+
 import { isDeviceTrigger } from './constants'
 
 /** 创建 Element Plus 表单必填规则，统一触发方式和错误提示。 */

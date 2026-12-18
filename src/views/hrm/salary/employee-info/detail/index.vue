@@ -8,6 +8,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getEmployee } from '@/api/hrm/employee'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import EmployeeDetailsHeader from '@/views/hrm/employee/detail/employee-details-header.vue'
+
 import SalaryEmployeeInfoForm from '../salary-employee-info-form.vue'
 import SalaryChangeRecordList from './modules/salary-change-record-list.vue'
 import SalaryEmployeeInfoDetails from './modules/salary-employee-info-details.vue'

@@ -2,6 +2,7 @@ import type { SelectRuleOption } from '../types'
 
 import { cloneDeep, generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
+
 import { selectRule } from './data'
 
 /**

@@ -9,6 +9,7 @@ import {
   AJ_PARAM_TYPE_OPTIONS,
   AJ_VALIDATION_RULE_TEMPLATE
 } from '@/views/report/ajreport/utils'
+
 import ScriptEditor from './script-editor.vue'
 
 defineOptions({ name: 'ReportAjDataSetParamTable' })

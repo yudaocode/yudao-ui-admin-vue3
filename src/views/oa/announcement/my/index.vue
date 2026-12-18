@@ -9,6 +9,7 @@ import {
   getReceivedAnnouncementPage
 } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
+
 import { OaAnnouncementDetail } from '../components'
 
 defineOptions({ name: 'OaAnnouncementMy' })

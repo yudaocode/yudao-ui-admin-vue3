@@ -1,6 +1,7 @@
 <!-- 地图选择弹窗组件：基于百度地图 GL 实现 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+
 import { BAIDU_MAP_FRAME_READY, buildBaiduMapFrameHtml } from './utils'
 
 const emits = defineEmits<{

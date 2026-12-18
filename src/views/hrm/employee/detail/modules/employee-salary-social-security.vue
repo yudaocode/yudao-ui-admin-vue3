@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
+
 import EmployeeSalaryInfo from './employee-salary-info.vue'
 import EmployeeSalaryCardInfo from './employee-salary-card-info.vue'
 import EmployeeSalaryChangeRecordList from './employee-salary-change-record-list.vue'

@@ -15,6 +15,7 @@ import { getPrint, getPrintData, getPrintDataSet } from '@/api/report/ajreport/p
 import { getSharePrint, getSharePrintData } from '@/api/report/ajreport/share/access'
 import { AJ_SHARE_LINK_INVALID_CODE } from '@/utils/constants'
 import { parseId } from '@/utils'
+
 import { PrintPreview } from '../components'
 import { validatePrintContent } from '../runtime/template-safety'
 import { parsePrintSample, summarizePrintSample } from '../runtime/print-sample'

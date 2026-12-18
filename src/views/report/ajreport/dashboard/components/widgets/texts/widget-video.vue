@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widget-data'
+
 import { isHlsUrl, mountHlsPlayer } from './hls-player'
 
 defineOptions({ name: 'WidgetVideo' })

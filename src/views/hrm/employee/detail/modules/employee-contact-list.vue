@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
 import { deleteEmployeeContact, getEmployeeContactList } from '@/api/hrm/employee/contact'
+
 import EmployeeContactForm from './employee-contact-form.vue'
 
 defineOptions({ name: 'HrmEmployeeContactList' })

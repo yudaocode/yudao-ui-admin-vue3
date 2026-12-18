@@ -2,6 +2,7 @@
 import type { VbenLayoutType } from '@/types/layout'
 
 import { useEventListener } from '@vueuse/core'
+
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { normalizeLayout } from '@/utils/layout'

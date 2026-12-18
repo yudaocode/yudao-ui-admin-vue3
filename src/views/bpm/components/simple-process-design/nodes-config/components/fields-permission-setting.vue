@@ -1,6 +1,7 @@
 <!-- 表单字段权限设置：用于发起人、审批、抄送节点，以及 BPMN 设计器的用户任务 -->
 <script setup lang="ts">
 import { BpmFieldPermissionType } from '@/utils/constants'
+
 import { getSubFieldPermission } from '../../utils'
 
 defineOptions({ name: 'FieldsPermissionSetting' })

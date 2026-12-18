@@ -5,6 +5,7 @@ import type {
   AjReportSaveReqVO
 } from '../report'
 import request from '@/config/axios'
+
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** 数据报表设计 Response VO（Excel、Word、PDF 共用）：设计详情是模板，预览是填好数据的结果 */

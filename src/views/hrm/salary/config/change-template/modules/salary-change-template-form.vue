@@ -6,6 +6,7 @@ import {
   getSalaryChangeTemplate,
   updateSalaryChangeTemplate
 } from '@/api/hrm/salary/config/change-template'
+
 import { SalaryChangeOptionSelect } from '../../option/components'
 
 defineOptions({ name: 'HrmSalaryChangeTemplateForm' })

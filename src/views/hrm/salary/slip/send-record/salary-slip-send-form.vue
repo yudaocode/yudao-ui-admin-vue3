@@ -11,6 +11,7 @@ import {
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils'
 import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
+
 import SalarySlipTemplateForm from '../template/salary-slip-template-form.vue'
 import SalarySlipTemplateOptionEditor from '../template/salary-slip-template-option-editor.vue'
 

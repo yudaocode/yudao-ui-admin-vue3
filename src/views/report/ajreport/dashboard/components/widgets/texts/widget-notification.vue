@@ -7,6 +7,7 @@
 import type { NotificationHandle, NotificationType } from 'element-plus'
 
 import { ElNotification } from 'element-plus'
+
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 
 defineOptions({ name: 'WidgetNotification' })

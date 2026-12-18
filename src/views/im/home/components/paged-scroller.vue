@@ -1,5 +1,6 @@
 <script lang="ts" setup generic="T">
 import { computed, onMounted, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+
 import { ElScrollbar } from 'element-plus'
 
 defineOptions({ name: 'ImPagedScroller' })

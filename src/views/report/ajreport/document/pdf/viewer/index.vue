@@ -21,6 +21,7 @@ import { checkPermi } from '@/utils/permission'
 import { exportDocument, getDocumentDesign, previewDocument } from '@/api/report/ajreport/document'
 import { exportShareDocument, previewShareDocument } from '@/api/report/ajreport/share/access'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+
 import {
   PDF_MIME_TYPE,
   ajPdfBrowserRenderValidator,

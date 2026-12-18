@@ -27,6 +27,7 @@ import { convertRecruitCandidateToEmployee } from '@/api/hrm/recruit/candidate'
 import { DeptSelect } from '@/views/system/dept/components'
 import { UserSelect } from '@/views/system/user/components'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
+
 import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeeForm' })

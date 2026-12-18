@@ -7,6 +7,7 @@ import type {
   HrmSalaryChangeTemplateRespVO
 } from '@/api/hrm/salary/config/change-template'
 import dayjs from 'dayjs'
+
 import {
   DICT_TYPE,
   HrmSalaryChangeReason,
@@ -22,6 +23,7 @@ import {
 } from '@/api/hrm/salary/employee-info'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
+
 import { SalaryChangeTemplateSelect } from '../config/change-template/components'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' })

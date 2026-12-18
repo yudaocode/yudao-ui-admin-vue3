@@ -5,6 +5,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
 import { dateTimeColumnFormatter } from '@/utils/date'
+
 import { OaAnnouncementDetail } from '../components'
 import OaAnnouncementForm from './modules/oa-announcement-form.vue'
 

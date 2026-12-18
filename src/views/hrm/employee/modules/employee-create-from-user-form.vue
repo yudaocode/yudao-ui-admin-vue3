@@ -12,6 +12,7 @@ import { getIntDictOptions } from '@/utils/dict'
 import { createEmployeeList, getBoundUserIdList } from '@/api/hrm/employee'
 import { UserSelectV2 } from '@/views/system/user/components'
 import { DeptSelect } from '@/views/system/dept/components'
+
 import { HrmEmployeeSelect } from '../components'
 
 defineOptions({ name: 'HrmEmployeeCreateFromUserForm' })

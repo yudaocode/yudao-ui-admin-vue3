@@ -7,6 +7,7 @@ import {
   getEmployeeEducationExperienceList
 } from '@/api/hrm/employee/education-experience'
 import { formatEmployeeTeachingMethod } from '@/views/hrm/utils'
+
 import EmployeeEducationExperienceForm from './employee-education-experience-form.vue'
 
 defineOptions({ name: 'HrmEmployeeEducationExperienceList' })

@@ -2,6 +2,7 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import dayjs from 'dayjs'
+
 import { convertEmployeeToFullTime } from '@/api/hrm/employee'
 import {
   HRM_EMPLOYEE_NO_PROBATION_MONTHS,
@@ -9,6 +10,7 @@ import {
   HrmEmployeeChangeReasonOptions
 } from '@/utils/constants'
 import { DeptSelect } from '@/views/system/dept/components'
+
 import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeeFullTimeForm' })

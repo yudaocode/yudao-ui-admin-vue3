@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { Icon as IconifyIcon } from '@iconify/vue'
+
 import { useDesign } from '@/hooks/web/useDesign'
 import { isIconAvailable, isOfflineIcon, warnUnavailableIcon } from '@/plugins/svg-icon'
 import { isNumber, isString } from '@/utils'

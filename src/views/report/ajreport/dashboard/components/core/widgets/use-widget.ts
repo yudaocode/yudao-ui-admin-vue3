@@ -6,7 +6,9 @@ import type { LinkageMessage, LinkageTargetHandlers } from '../linkage/linkage-l
 
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+
 import { openWindow } from '@/utils/window'
+
 import { linkageState } from '../linkage/linkage-state'
 import {
   objToOne,

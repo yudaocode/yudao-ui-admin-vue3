@@ -8,6 +8,7 @@ import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
 import { deleteDashboard, getDashboardPage } from '@/api/report/ajreport/dashboard'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
 import DashboardForm from './modules/form.vue'

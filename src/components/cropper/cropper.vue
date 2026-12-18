@@ -3,6 +3,7 @@ import type { CSSProperties } from 'vue'
 import type { CropendResult, CropperImageProps } from './types'
 import Cropper from 'cropperjs'
 import { useDebounceFn } from '@vueuse/core'
+
 import { useDesign } from '@/hooks/web/useDesign'
 
 defineOptions({ name: 'CropperImage' })

@@ -10,6 +10,7 @@ import {
   deletePerformanceAssessmentTemplateList,
   getPerformanceAssessmentTemplatePage
 } from '@/api/hrm/performance/config/assessment-template'
+
 import PerformanceAssessmentTemplateForm from './modules/performance-assessment-template-form.vue'
 
 defineOptions({ name: 'HrmPerformanceAssessmentTemplate' })

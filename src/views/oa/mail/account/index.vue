@@ -11,6 +11,7 @@ import {
   updateMailAccountDefault
 } from '@/api/oa/mail/account'
 import { getSimpleMailProviderList } from '@/api/oa/mail/provider'
+
 import MailAccountForm from './modules/mail-account-form.vue'
 
 defineOptions({ name: 'OaMailAccount' })

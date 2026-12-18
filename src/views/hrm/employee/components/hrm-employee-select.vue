@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { CircleClose, Search } from '@element-plus/icons-vue'
+
 import { getEmployeeSimpleList } from '@/api/hrm/employee'
+
 import HrmEmployeeSelectDialog from './hrm-employee-select-dialog.vue'
 
 defineOptions({ name: 'HrmEmployeeSelect', inheritAttrs: false })

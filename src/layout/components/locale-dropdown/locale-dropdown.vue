@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { camelize, useAttrs } from 'vue'
+
 import { dropdownProps } from 'element-plus'
+
 import { useLocaleStore } from '@/store/modules/locale'
 import { useLocale } from '@/hooks/web/useLocale'
 import { useDesign } from '@/hooks/web/useDesign'

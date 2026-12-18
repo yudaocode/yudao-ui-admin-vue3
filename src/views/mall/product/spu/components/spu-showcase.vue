@@ -2,6 +2,7 @@
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 
 import { getSpuList } from '@/api/mall/product/spu'
+
 import SpuTableSelect from './spu-table-select.vue'
 
 // 商品橱窗，一般用于与商品建立关系时使用

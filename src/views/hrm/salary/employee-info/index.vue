@@ -10,6 +10,7 @@ import {
 } from '@/api/hrm/salary/employee-info'
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmMoney } from '@/views/hrm/utils'
+
 import SalaryEmployeeInfoBatchForm from './modules/salary-employee-info-batch-form.vue'
 import SalaryEmployeeInfoForm from './salary-employee-info-form.vue'
 import SalaryEmployeeInfoImportForm from './modules/salary-employee-info-import-form.vue'

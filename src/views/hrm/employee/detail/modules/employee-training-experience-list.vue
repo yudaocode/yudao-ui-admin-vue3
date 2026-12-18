@@ -5,6 +5,7 @@ import {
   deleteEmployeeTrainingExperience,
   getEmployeeTrainingExperienceList
 } from '@/api/hrm/employee/training-experience'
+
 import EmployeeTrainingExperienceForm from './employee-training-experience-form.vue'
 
 defineOptions({ name: 'HrmEmployeeTrainingExperienceList' })

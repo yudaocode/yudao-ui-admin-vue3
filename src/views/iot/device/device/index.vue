@@ -21,6 +21,7 @@ import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { parseId } from '@/utils'
+
 import { DeviceForm } from './components'
 import DeviceGroupForm from './modules/group-form.vue'
 import DeviceImportForm from './modules/import-form.vue'

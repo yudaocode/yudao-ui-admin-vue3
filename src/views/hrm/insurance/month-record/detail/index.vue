@@ -14,6 +14,7 @@ import { AreaCascader } from '@/views/system/area/components'
 import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 import { HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
 import { formatHrmDate, formatHrmMoney } from '@/views/hrm/utils'
+
 import InsuranceAddEmployeeForm from './modules/insurance-add-employee-form.vue'
 import InsuranceBatchEmployeeRecordForm from './modules/insurance-batch-employee-record-form.vue'
 import InsuranceEmployeeRecordForm from './modules/insurance-employee-record-form.vue'

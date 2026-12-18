@@ -7,6 +7,7 @@
 import type { QRCodeErrorCorrectionLevel } from 'qrcode'
 import { Qrcode } from '@/components/qrcode'
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+
 import { toQrcodeColor, toQrcodeText } from './qrcode'
 
 defineOptions({ name: 'WidgetQrcode' })

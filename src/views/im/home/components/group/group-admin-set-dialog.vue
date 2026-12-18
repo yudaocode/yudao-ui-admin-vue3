@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
 import { ref } from 'vue'
+
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { addGroupAdmin, removeGroupAdmin } from '@/api/im/group'
 import { GROUP_ADMIN_MAX_COUNT } from '@/views/im/utils'
+
 import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue'
 
 defineOptions({ name: 'ImGroupAdminSetDialog' })

@@ -4,6 +4,7 @@ import {
   SLIDER_DEFAULT_IMAGES,
   SLIDER_DEFAULT_INTERVAL
 } from '@/views/report/ajreport/dashboard/components/widgets/texts/slider-defaults'
+
 import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { toTrustedImageUrl } from './image-url'
 

@@ -4,6 +4,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
+
 import InsuranceRecordDetail from './modules/insurance-record-detail.vue'
 
 defineOptions({ name: 'HrmPortalInsurance' })

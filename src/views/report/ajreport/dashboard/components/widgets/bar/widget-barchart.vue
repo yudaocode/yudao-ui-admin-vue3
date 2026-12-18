@@ -17,6 +17,7 @@ import {
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 import ClickActionDialog from '@/views/report/ajreport/dashboard/components/core/linkage/click-action-dialog.vue'
+
 import { hasValueColors, withValueColor } from './bar-value-color'
 
 defineOptions({ name: 'WidgetBarchart' })

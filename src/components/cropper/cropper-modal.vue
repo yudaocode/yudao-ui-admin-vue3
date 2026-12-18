@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { CropendResult, Cropper, CropperChangeResult, CropperUploadParams } from './types'
 import { useI18n } from 'vue-i18n'
+
 import { useDesign } from '@/hooks/web/useDesign'
 import { dataUrlToBlob } from '@/utils/download'
+
 import CropperImage from './cropper.vue'
 
 defineOptions({ name: 'CropperModal' })

@@ -6,6 +6,7 @@ import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { getRecruitChannelPage, updateRecruitChannelStatus } from '@/api/hrm/recruit/channel'
+
 import RecruitChannelForm from './modules/recruit-channel-form.vue'
 import RecruitChannelDeleteForm from './modules/recruit-channel-delete-form.vue'
 

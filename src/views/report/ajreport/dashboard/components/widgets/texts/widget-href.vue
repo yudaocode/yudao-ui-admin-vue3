@@ -6,6 +6,7 @@
  !-->
 <script lang="ts" setup>
 import { objToOne } from '@/views/report/ajreport/dashboard/components/core/data/widget-data'
+
 import { toTrustedImageUrl } from './image-url'
 
 defineOptions({ name: 'WidgetHref' })

@@ -6,7 +6,9 @@
  !-->
 <script lang="ts" setup>
 import JsBarcode from 'jsbarcode'
+
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+
 import { toQrcodeText } from './qrcode'
 import { fitBarHeight, isCode128Text } from './barcode'
 

@@ -6,7 +6,9 @@ import type {
   AjDashboardDesignRespVO
 } from '../dashboard'
 import axios from 'axios'
+
 import { config } from '@/config/axios/config'
+
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants'
 
 /** 分享信息 Response VO：只有渲染入口需要的字段 */

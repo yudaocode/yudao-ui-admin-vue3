@@ -20,6 +20,7 @@ import {
   getPerformanceAssessmentProcessRecordList
 } from '@/api/hrm/performance/assessment'
 import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils'
+
 import { PerformanceProcessRecordTimeline } from '../components'
 
 defineOptions({ name: 'HrmPerformanceAssessmentDetail' })

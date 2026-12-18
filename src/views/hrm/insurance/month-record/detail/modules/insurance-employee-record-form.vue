@@ -13,6 +13,7 @@ import {
 } from '@/api/hrm/insurance/month-record/employee'
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { formatHrmRate } from '@/views/hrm/utils'
+
 import { InsuranceSchemeSelect } from '../../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' })

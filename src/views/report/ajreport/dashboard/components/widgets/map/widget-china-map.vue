@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { GraphicComponent } from 'echarts/components'
+
 import { Echart } from '@/components/echart'
 import echarts from '@/plugins/echarts'
 import {

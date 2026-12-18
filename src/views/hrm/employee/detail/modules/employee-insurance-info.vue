@@ -2,6 +2,7 @@
 import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
 import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import { formatHrmMonth, formatHrmYesNo } from '@/views/hrm/utils'
+
 import EmployeeInsuranceInfoForm from './employee-insurance-info-form.vue'
 
 defineOptions({ name: 'HrmEmployeeInsuranceInfo' })

@@ -16,6 +16,7 @@ import type {
 } from '../../components/univer-workbench'
 
 import echarts from '@/plugins/echarts'
+
 import { refreshChartOptions, toEChartsOption } from '../../components/excel-chart'
 import {
   AJ_WORKBENCH_OPTIONS,

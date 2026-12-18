@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { AreaNodeRespVO } from '@/api/system/area'
 import { onMounted, ref, watch } from 'vue'
+
 import { getAreaTree } from '@/api/system/area'
 import { AreaLevelEnum } from '@/utils/constants'
 

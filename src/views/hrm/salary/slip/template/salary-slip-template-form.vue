@@ -15,6 +15,7 @@ import {
   HrmSalaryOptionCode,
   HrmSalarySlipTemplateOptionType
 } from '@/utils/constants'
+
 import { SalaryOptionSelect } from '../../config/option/components'
 import SalarySlipTemplateOptionEditor from './salary-slip-template-option-editor.vue'
 

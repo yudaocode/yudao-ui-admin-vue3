@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { deleteNoteCategory, getNoteCategoryList } from '@/api/oa/note/category'
+
 import OaNoteCategoryForm from './oa-note-category-form.vue'
 
 defineOptions({ name: 'OaNoteCategoryList' })

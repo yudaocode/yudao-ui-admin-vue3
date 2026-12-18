@@ -15,6 +15,7 @@ import type { NativeSheetChart } from './xlsx-native'
 
 import { importDocument } from '@/api/report/ajreport/document'
 import { AJ_REPORT_TYPE } from '@/utils/constants'
+
 import { checkContract, summarizeContract } from './univer-workbench'
 import { parseSnapshot } from './view-config'
 import { fromNativeCharts, toEncodableSnapshot } from './xlsx-native'

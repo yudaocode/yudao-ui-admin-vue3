@@ -8,6 +8,7 @@ import {
 } from '@/api/hrm/insurance/month-record'
 import { HrmInsuranceMonthStatus } from '@/utils/constants'
 import { formatHrmMoney } from '@/views/hrm/utils'
+
 import InsuranceFirstMonthForm from './modules/insurance-first-month-form.vue'
 
 defineOptions({ name: 'HrmInsuranceMonthRecord' })

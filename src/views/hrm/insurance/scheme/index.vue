@@ -2,6 +2,7 @@
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { deleteInsuranceScheme, getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
 import { formatHrmMoney } from '@/views/hrm/utils'
+
 import InsuranceSchemeForm from './modules/insurance-scheme-form.vue'
 
 defineOptions({ name: 'HrmInsuranceScheme' })

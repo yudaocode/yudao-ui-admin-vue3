@@ -3,6 +3,7 @@ import {
   useWidget,
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
+
 import AnjiSelect from './anji-select.vue'
 
 defineOptions({ name: 'WidgetSelect' })

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { Icon } from '@/components/icon'
+
 import UserAvatar from '../user/user-avatar.vue'
 import { useMediaStreamElement } from '../../composables/use-media-stream-element'
 

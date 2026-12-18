@@ -1,4 +1,5 @@
 import { watch } from 'vue'
+
 import { useWidget } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
 import { toRowArray } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
 

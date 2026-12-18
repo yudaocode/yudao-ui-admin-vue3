@@ -5,6 +5,7 @@ import {
   deleteSalaryChangeTemplate,
   getSalaryChangeTemplateList
 } from '@/api/hrm/salary/config/change-template'
+
 import SalaryChangeTemplateForm from './modules/salary-change-template-form.vue'
 
 defineOptions({ name: 'HrmSalaryChangeTemplate' })

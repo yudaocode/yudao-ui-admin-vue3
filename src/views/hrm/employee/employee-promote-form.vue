@@ -2,6 +2,7 @@
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { promoteEmployee } from '@/api/hrm/employee'
 import { HrmEmployeeChangeType } from '@/utils/constants'
+
 import EmployeePositionChangeForm from './employee-position-change-form.vue'
 
 defineOptions({ name: 'HrmEmployeePromoteForm' })

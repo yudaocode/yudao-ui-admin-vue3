@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { deleteContactCategory, getContactCategoryList } from '@/api/oa/contact/category'
+
 import OaContactCategoryForm from './oa-contact-category-form.vue'
 
 defineOptions({ name: 'OaContactCategoryList' })

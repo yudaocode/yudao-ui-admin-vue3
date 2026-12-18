@@ -8,6 +8,7 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+
 import OaFilePermissionForm from './oa-file-permission-form.vue'
 
 defineOptions({ name: 'OaFilePermissionList' })

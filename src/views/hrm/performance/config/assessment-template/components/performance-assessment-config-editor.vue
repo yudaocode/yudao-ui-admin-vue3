@@ -16,6 +16,7 @@ import {
   isHundred,
   validateAssessmentConfig
 } from '@/views/hrm/utils'
+
 import PerformanceAssessmentDimensionForm from '../performance-assessment-dimension-form.vue'
 
 defineOptions({ name: 'HrmPerformanceAssessmentConfigEditor' })

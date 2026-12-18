@@ -9,6 +9,7 @@
 import type { Component } from 'vue'
 
 import { defineAsyncComponent } from 'vue'
+
 import widgetHref from './texts/widget-href.vue'
 import widgetText from './texts/widget-text.vue'
 import widgetButton from './form/widget-button.vue'

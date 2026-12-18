@@ -22,6 +22,7 @@ import {
   getSalaryLeafOptions,
   getSalaryOptionValue
 } from '@/views/hrm/utils'
+
 import SalaryBatchEmployeeRecordForm from './modules/salary-batch-employee-record-form.vue'
 import SalaryMonthComputeForm from './modules/salary-month-compute-form.vue'
 import SalaryPayrollReadinessAlert from './modules/salary-payroll-readiness-alert.vue'

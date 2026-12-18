@@ -29,6 +29,7 @@ import {
   formatHrmAttendanceSpecialDate,
   formatHrmAttendanceWeeks
 } from '@/views/hrm/utils'
+
 import AttendanceGroupPointForm from './attendance-group-point-form.vue'
 import AttendanceGroupShiftForm from './attendance-group-shift-form.vue'
 import AttendanceGroupSpecialDateForm from './attendance-group-special-date-form.vue'

@@ -24,6 +24,7 @@ import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/da
 import { designDocument, getDocumentDesign } from '@/api/report/ajreport/document'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getReportPagePath } from '@/views/report/ajreport/utils'
+
 import {
   createChartOptions,
   newChartId,

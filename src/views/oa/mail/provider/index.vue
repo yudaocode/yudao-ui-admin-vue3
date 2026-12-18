@@ -4,6 +4,7 @@ import type { FormInstance } from 'element-plus'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { deleteMailProvider, getMailProviderList } from '@/api/oa/mail/provider'
+
 import MailProviderForm from './modules/mail-provider-form.vue'
 
 defineOptions({ name: 'OaMailProvider' })

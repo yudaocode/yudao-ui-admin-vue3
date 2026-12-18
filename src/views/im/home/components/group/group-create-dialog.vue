@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types'
 import { computed, ref } from 'vue'
+
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
+
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { buildDefaultGroupName } from '../../../utils'

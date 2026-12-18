@@ -2,6 +2,7 @@
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { deleteSalaryGroup, getSalaryGroupPage } from '@/api/hrm/salary/config/group'
 import { formatSalaryGroupScope } from '@/views/hrm/utils'
+
 import SalaryGroupForm from './modules/salary-group-form.vue'
 
 defineOptions({ name: 'HrmSalaryGroup' })

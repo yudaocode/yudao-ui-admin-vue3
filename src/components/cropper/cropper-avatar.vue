@@ -2,8 +2,10 @@
 import type { CSSProperties } from 'vue'
 import type { CropperAvatarProps, CropperChangeResult } from './types'
 import { useI18n } from 'vue-i18n'
+
 import avatar from '@/assets/common/avatar.gif'
 import { useDesign } from '@/hooks/web/useDesign'
+
 import CropperModal from './cropper-modal.vue'
 
 defineOptions({ name: 'CropperAvatar' })

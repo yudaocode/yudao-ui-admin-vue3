@@ -6,6 +6,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
 import { getDept, getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
+
 import DeptDetailsHeader from './modules/dept-details-header.vue'
 import DeptDetailsInfo from './modules/dept-details-info.vue'
 import DeptEmployeeList from './modules/dept-employee-list.vue'

@@ -4,6 +4,7 @@ import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { createSalaryGroup, getSalaryGroup, updateSalaryGroup } from '@/api/hrm/salary/config/group'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import { DeptSelect } from '@/views/system/dept/components'
+
 import { SalaryTaxRuleSelect } from '../../tax-rule/components'
 
 defineOptions({ name: 'HrmSalaryGroupForm' })

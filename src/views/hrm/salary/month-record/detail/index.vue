@@ -5,6 +5,7 @@ import { parseId, isPositiveId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
+
 import SalaryMonthEmployeeRecordList from './modules/salary-month-employee-record-list.vue'
 import SalaryMonthRecordDetailsInfo from './modules/salary-month-record-details-info.vue'
 

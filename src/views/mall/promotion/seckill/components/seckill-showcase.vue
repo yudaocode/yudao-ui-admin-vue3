@@ -2,6 +2,7 @@
 import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
 
 import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckill-activity'
+
 import SeckillTableSelect from './seckill-table-select.vue'
 
 // 活动橱窗，一般用于装修时使用

@@ -1,6 +1,8 @@
 import type { App } from 'vue'
 import { getCurrentInstance } from 'vue'
+
 import FcDesigner from '@form-create/designer'
+
 import { setupFormCreate } from './index'
 
 const installedApps = new WeakSet<App>() // 已安装表单设计器的应用

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../../types'
 import { ref, toRef } from 'vue'
+
 import { Icon } from '@/components/icon'
+
 import { FriendItem } from '../../../components/friend'
 import { useFriendBuckets } from '../../../composables/use-friend-buckets'
 

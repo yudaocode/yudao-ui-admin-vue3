@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../group/group-member.vue'
 import { computed, ref } from 'vue'
+
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { CommonStatusEnum } from '@/utils/constants'
+
 import GroupMemberItem from '../group/group-member-item.vue'
 import GroupMemberGrid from '../group/group-member-grid.vue'
 import UserAvatar from '../user/user-avatar.vue'

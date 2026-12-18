@@ -9,6 +9,7 @@ import {
 import { generateUUID, parseId } from '@/utils'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
+
 import { formatCallDuration } from './time'
 import { useFriendStore } from '../home/store/friend-store'
 import { useGroupStore } from '../home/store/group-store'

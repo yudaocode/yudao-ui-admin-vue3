@@ -10,6 +10,7 @@ import type {
 } from '@/api/report/ajreport/dashboard'
 
 import { uniq } from 'lodash-es'
+
 import { looseEqual } from '@/views/report/ajreport/utils'
 
 /** 字段名 -> 用途（xAxis、yAxis、name、value 等，见 designer/utils/chart-properties.ts） */

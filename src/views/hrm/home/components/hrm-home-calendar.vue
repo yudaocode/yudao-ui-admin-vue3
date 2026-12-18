@@ -6,6 +6,7 @@ import { deleteEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
 import { formatDate } from '@/utils/date'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import { getHrmLunarDateInfo } from '@/views/hrm/utils/lunar'
+
 import PersonalNoteForm from './personal-note-form.vue'
 
 defineOptions({ name: 'HrmHomeCalendar' })

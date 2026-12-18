@@ -7,6 +7,7 @@ import { dateTimeColumnFormatter } from '@/utils/date'
 import { getSalarySlipPage, updateSalarySlipRemark } from '@/api/hrm/salary/slip'
 import { DeptSelect } from '@/views/system/dept/components'
 import { useBatchOperation, formatHrmMoney } from '@/views/hrm/utils'
+
 import SalarySlipDetail from './salary-slip-detail.vue'
 
 defineOptions({ name: 'HrmSalarySlipList' })

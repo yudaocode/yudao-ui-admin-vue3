@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../../../../components/group'
 import { computed, ref, useTemplateRef, watch } from 'vue'
+
 import { ElScrollbar } from 'element-plus'
 
 import { Icon } from '@/components/icon'
 import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum, IM_AT_ALL_USER_ID } from '@/utils/constants'
 import { IM_AT_ALL_NICKNAME } from '@/views/im/utils'
+
 import { GroupMember } from '../../../../components/group'
 
 defineOptions({ name: 'ImMentionPicker' })

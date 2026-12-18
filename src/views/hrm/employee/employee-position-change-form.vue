@@ -2,12 +2,14 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmEmployeeTransferReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import dayjs from 'dayjs'
+
 import { DeptSelect } from '@/views/system/dept/components'
 import {
   HrmEmployeeChangeReason,
   HrmEmployeeChangeReasonOptions,
   HrmEmployeeChangeType
 } from '@/utils/constants'
+
 import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeePositionChangeForm' })

@@ -5,6 +5,7 @@ import { parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getSalarySlipSendRecord } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth } from '@/views/hrm/utils'
+
 import SalarySlipList from './modules/salary-slip-list.vue'
 
 defineOptions({ name: 'HrmSalarySlipSendRecordDetail' })

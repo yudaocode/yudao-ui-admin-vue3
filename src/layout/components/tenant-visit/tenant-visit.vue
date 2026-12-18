@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { TenantRespVO } from '@/api/system/tenant'
 import { ref, onMounted } from 'vue'
+
 import { getSimpleTenantList } from '@/api/system/tenant'
 import { getVisitTenantId, setVisitTenantId } from '@/utils/auth'
 import { useEmitt } from '@/hooks/web/useEmitt'

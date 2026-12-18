@@ -36,6 +36,7 @@ import {
   AJ_REPORT_TYPE
 } from '@/utils/constants'
 import { AJ_EXCEL_PAGE_SIZES } from '@/views/report/ajreport/utils'
+
 import QueryParamField from './modules/query-param-field.vue'
 import { UniverSheet } from '../components'
 import {

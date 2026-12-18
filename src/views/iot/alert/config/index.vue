@@ -8,6 +8,7 @@ import { deleteAlertConfig, getAlertConfigPage } from '@/api/iot/alert/config'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
+
 import AlertConfigForm from './modules/form.vue'
 
 defineOptions({ name: 'IotAlertConfig' })

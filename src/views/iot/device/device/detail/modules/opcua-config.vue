@@ -17,6 +17,7 @@ import {
   OpcUaCollectModeOptions,
   OpcUaSecurityModeEnum
 } from '@/utils/constants'
+
 import DeviceOpcUaConfigForm from './opcua-config-form.vue'
 import DeviceOpcUaPointForm from './opcua-point-form.vue'
 

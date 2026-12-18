@@ -5,6 +5,7 @@ import { useClipboard } from '@vueuse/core'
 import MarkdownIt from 'markdown-it'
 import 'highlight.js/styles/vs2015.min.css'
 import hljs from 'highlight.js'
+
 import { escapeHtml } from '@/utils'
 
 // html、linkify、breaks 同 markdown-it，默认关闭；调用方按保存时的渲染选项开启，使预览与保存结果一致

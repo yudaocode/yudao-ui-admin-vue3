@@ -2,6 +2,7 @@
 import type { DescriptionsSchema } from './types'
 
 import { FunctionalComponent, VNodeChild } from 'vue'
+
 import { get } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { useDesign } from '@/hooks/web/useDesign'

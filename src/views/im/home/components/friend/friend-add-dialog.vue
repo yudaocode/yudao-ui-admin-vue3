@@ -10,6 +10,7 @@ import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
 
 import { ImFriendAddSource } from '@/utils/constants'
+
 import { getGenderColor, getGenderIcon } from '../../../utils'
 import { useFriendStore } from '../../store/friend-store'
 import UserAvatar from '../user/user-avatar.vue'

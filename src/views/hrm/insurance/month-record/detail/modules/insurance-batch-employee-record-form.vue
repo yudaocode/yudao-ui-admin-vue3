@@ -9,6 +9,7 @@ import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { updateInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { formatHrmRate, useBatchOperation } from '@/views/hrm/utils'
+
 import { InsuranceSchemeSelect } from '../../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' })

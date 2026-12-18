@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
 import { deleteEmployeeSalaryCard, getEmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
+
 import EmployeeSalaryCardForm from './employee-salary-card-form.vue'
 
 defineOptions({ name: 'HrmEmployeeSalaryCardInfo' })
