@@ -9,15 +9,21 @@ import type {
   PmsProjectTemplateSaveStatusTemplateReqVO
 } from '@/api/pms/pm/project/template'
 
-import { cloneDeep } from '@/utils'
 import Sortable from 'sortablejs'
 
+import { cloneDeep } from '@/utils'
 import {
   createProjectTemplate,
   getProjectTemplate,
   updateProjectTemplate
 } from '@/api/pms/pm/project/template'
-import { DICT_TYPE, CommonStatusEnum, PmsProjectType, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  CommonStatusEnum,
+  PmsProjectType,
+  PmsWorkItemStatusType,
+  PmsWorkItemType
+} from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { getWorkItemTypeCode } from '@/views/pms/pm/utils'
 
@@ -284,15 +290,14 @@ function getStatusOptions(workItemType: number, currentBoardCode: string) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  try {
-    await formRef.value.validate()
-  } catch (fields) {
-    activeTab.value = Object.prototype.hasOwnProperty.call(fields, 'itemTypes')
-      ? 'itemType'
-      : 'basic'
+  const valid = await formRef.value?.validate((isValid, fields) => {
+    if (!isValid) {
+      activeTab.value = Object.prototype.hasOwnProperty.call(fields, 'itemTypes')
+        ? 'itemType'
+        : 'basic'
+    }
+  })
+  if (!valid) {
     return
   }
   // 校验状态和看板配置
@@ -748,7 +753,9 @@ defineExpose({ open })
             </el-table-column>
             <el-table-column align="center" fixed="right" label="操作" width="70">
               <template #default="scope">
-                <el-button link type="danger" @click="handleRemoveBoard(scope.$index)">删除</el-button>
+                <el-button link type="danger" @click="handleRemoveBoard(scope.$index)"
+                  >删除</el-button
+                >
               </template>
             </el-table-column>
           </el-table>

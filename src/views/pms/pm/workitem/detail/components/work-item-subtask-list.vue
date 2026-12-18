@@ -146,7 +146,6 @@ async function handleRecycle(workItem: PmsWorkItemRespVO) {
   emit('changed')
 }
 
-/** 父工作项变化时刷新子工作项 */
 watch(() => props.parentWorkItem.id, loadSubtaskList, { immediate: true })
 </script>
 

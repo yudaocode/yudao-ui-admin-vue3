@@ -285,7 +285,6 @@ async function handleProjectChanged() {
   await Promise.all([handleRefresh(), getGroupList(), getFavoriteList()])
 }
 
-/** 监听路由页签变化并切换项目范围 */
 watch(
   () => route.query.tabs,
   async () => {

@@ -73,10 +73,7 @@ function handleDocumentForm(index = -1) {
 
 /** 保存模板文档 */
 async function submitDocumentForm() {
-  if (!documentFormRef.value) {
-    return
-  }
-  const valid = await documentFormRef.value.validate(() => undefined)
+  const valid = await documentFormRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -100,10 +97,7 @@ async function handleDocumentRemove(index: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -225,7 +219,9 @@ defineExpose({ open })
                 <el-button link type="primary" @click="handleDocumentForm(scope.$index)">
                   编辑
                 </el-button>
-                <el-button link type="danger" @click="handleDocumentRemove(scope.$index)">删除</el-button>
+                <el-button link type="danger" @click="handleDocumentRemove(scope.$index)"
+                  >删除</el-button
+                >
               </template>
             </el-table-column>
           </el-table>

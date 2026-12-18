@@ -157,7 +157,6 @@ function getDefaultCommentData(): PmsWorkItemCommentSaveReqVO {
   }
 }
 
-/** 工作项变化时刷新评论 */
 watch(() => props.workItemId, loadCommentList, { immediate: true })
 </script>
 

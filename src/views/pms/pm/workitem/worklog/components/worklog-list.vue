@@ -47,7 +47,6 @@ async function handleFormSuccess() {
   emit('changed')
 }
 
-/** 工作项变化时刷新工时汇总 */
 watch(() => props.workItemId, loadWorkLogSummary, { immediate: true })
 </script>
 
