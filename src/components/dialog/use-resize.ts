@@ -78,20 +78,26 @@ export const useResize = (options: UseResizeOptions) => {
 
     const handleMouseMove = (e: MouseEvent) => {
       // 拖拽中保持当前方向与光标
-      if (stopResizing) return
+      if (stopResizing) {
+        return
+      }
       direction = isFullscreen() ? '' : getDirection(e)
       dialogEl.style.cursor = CURSOR_MAP[direction] || ''
     }
 
     const handleMouseLeave = () => {
-      if (stopResizing) return
+      if (stopResizing) {
+        return
+      }
       direction = ''
       dialogEl.style.cursor = ''
     }
 
     // 捕获阶段处理：位于边缘时阻止事件继续传到标题栏，避免同时触发 ElDialog 的拖动
     const handleMouseDown = (e: MouseEvent) => {
-      if (!direction || e.button !== 0 || isFullscreen()) return
+      if (!direction || e.button !== 0 || isFullscreen()) {
+        return
+      }
       e.preventDefault()
       e.stopPropagation()
 

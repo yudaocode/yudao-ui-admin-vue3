@@ -80,15 +80,27 @@ export function useFileViewer(
   )
 
   const errorTitle = computed(() => {
-    if (status.value === 'engine-error') return messages.value.engineErrorTitle
-    if (status.value === 'load-error') return messages.value.loadErrorTitle
+    if (status.value === 'engine-error') {
+      return messages.value.engineErrorTitle
+    }
+    if (status.value === 'load-error') {
+      return messages.value.loadErrorTitle
+    }
     return ''
   })
   const errorMessage = computed(() => {
-    if (status.value === 'load-error') return messages.value.loadErrorMessage
-    if (engineErrorReason.value === 'timeout') return messages.value.engineErrorTimeout
-    if (engineErrorReason.value === 'invalid') return messages.value.engineErrorInvalid
-    if (engineErrorReason.value === 'init') return messages.value.engineErrorInit
+    if (status.value === 'load-error') {
+      return messages.value.loadErrorMessage
+    }
+    if (engineErrorReason.value === 'timeout') {
+      return messages.value.engineErrorTimeout
+    }
+    if (engineErrorReason.value === 'invalid') {
+      return messages.value.engineErrorInvalid
+    }
+    if (engineErrorReason.value === 'init') {
+      return messages.value.engineErrorInit
+    }
     return messages.value.engineErrorNetwork
   })
   const unsupportedMessage = computed(() =>
@@ -103,10 +115,16 @@ export function useFileViewer(
    * 有 downloadHandler 时由调用方完成下载（如重新查询权限后获取新地址），返回 false 阻止 viewer 下载内存中的副本
    */
   const guardOperation: FileViewerBeforeOperation = async ({ operation }) => {
-    if (!RESTRICTED_OPERATIONS.has(operation)) return true
-    if (!props.downloadable) return false
+    if (!RESTRICTED_OPERATIONS.has(operation)) {
+      return true
+    }
+    if (!props.downloadable) {
+      return false
+    }
     const downloadHandler = props.downloadHandler
-    if (operation !== 'download' || !downloadHandler) return true
+    if (operation !== 'download' || !downloadHandler) {
+      return true
+    }
     try {
       await downloadHandler()
     } catch (error) {
@@ -178,13 +196,17 @@ export function useFileViewer(
     try {
       engine = await loadFileViewerEngine()
     } catch (error) {
-      if (isStale()) return
+      if (isStale()) {
+        return
+      }
       logError('预览组件加载失败', error)
       engineErrorReason.value = error instanceof FileViewerLoadError ? error.reason : 'network'
       status.value = 'engine-error'
       return
     }
-    if (isStale() || !viewerRef.value) return
+    if (isStale() || !viewerRef.value) {
+      return
+    }
 
     if (!controller) {
       try {
@@ -205,10 +227,14 @@ export function useFileViewer(
         type: extension.value || undefined,
         options: viewerOptions.value
       })
-      if (isStale()) return
+      if (isStale()) {
+        return
+      }
       status.value = 'ready'
     } catch (error) {
-      if (isStale()) return
+      if (isStale()) {
+        return
+      }
       logError('文件加载失败', error)
       status.value = 'load-error'
     }
@@ -222,12 +248,16 @@ export function useFileViewer(
 
   /** 权限、主题、语言变化时更新 viewer 配置；同一文件只在渲染相关配置变化时由 viewer 重新渲染 */
   watch(viewerOptions, async (options) => {
-    if (!controller || (status.value !== 'loading' && status.value !== 'ready')) return
+    if (!controller || (status.value !== 'loading' && status.value !== 'ready')) {
+      return
+    }
     const currentId = requestId
     try {
       await controller.update({ options })
     } catch (error) {
-      if (unmounted || currentId !== requestId) return
+      if (unmounted || currentId !== requestId) {
+        return
+      }
       logError('文件加载失败', error)
       status.value = 'load-error'
     }

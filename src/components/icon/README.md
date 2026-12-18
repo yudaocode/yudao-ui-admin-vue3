@@ -2,7 +2,7 @@
 
 `<Icon icon="..." />` 支持以下名称：
 
-- `svg-icon:xxx`：`src/assets/svgs` 下的本地 svg（始终离线）。
+- `svg-icon:xxx`：`src/assets/svgs` 下的本地 svg（始终离线）。该目录专用于按图标名注册精灵图（子目录名拼入 ID，如 `svgs/bpm/delay.svg` 为 `svg-icon:bpm-delay`）；页面直接 `import` 或 `url()` 引用的图片放 `src/assets/<模块>/`。
 - `prefix:name`：Iconify 图标，如 `ep:edit`、`mdi:home`；兼容上游 `vi-` 前缀（`vi-ep:edit` 等同 `ep:edit`）。
 
 ## 默认：在线

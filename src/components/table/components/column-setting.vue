@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { CheckboxValueType } from 'element-plus'
+import type { ColumnFixed, ColumnPreference, TableColumn } from '../types'
+
 import {
   ElButton,
   ElCheckbox,
@@ -8,11 +11,9 @@ import {
   ElRadioGroup,
   ElText
 } from 'element-plus'
-import type { CheckboxValueType } from 'element-plus'
 import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { Icon } from '@/components/icon'
-import type { ColumnFixed, ColumnPreference, TableColumn } from '../types'
 import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed } from '../helper'
 
 // 列设置的一项草稿：只保存设置需要的字段，不引用、不修改调用方的列对象
@@ -44,9 +45,13 @@ const toSettingItems = (columns: TableColumn[] = []): SettingItem[] => {
   const used = new Set<string>()
   const items: SettingItem[] = []
   for (const column of columns) {
-    if (!column || (column.type && DEFAULT_FILTER_COLUMN.includes(column.type))) continue
+    if (!column || (column.type && DEFAULT_FILTER_COLUMN.includes(column.type))) {
+      continue
+    }
     const key = getColumnKey(column)
-    if (!key || used.has(key)) continue
+    if (!key || used.has(key)) {
+      continue
+    }
     used.add(key)
     items.push({
       key,
@@ -74,7 +79,9 @@ watch(
   () => props.columns,
   (columns) => {
     const items = toSettingItems(columns)
-    if (!items.length) return
+    if (!items.length) {
+      return
+    }
     // 抽屉打开时列还为空，列到达后才初始化草稿；已有草稿时不覆盖
     if (modelValue.value && !draftItems.value.length) {
       loadDraft(items)
@@ -101,7 +108,9 @@ watch(
 watch(
   modelValue,
   (visible) => {
-    if (visible) loadDraft(toSettingItems(props.columns))
+    if (visible) {
+      loadDraft(toSettingItems(props.columns))
+    }
   },
   { immediate: true }
 )
@@ -133,7 +142,9 @@ const restore = () => {
   for (const item of defaultItems) {
     const current = currentMap.get(item.key)
     // 默认列中已被删除的列不再出现
-    if (!current || used.has(item.key)) continue
+    if (!current || used.has(item.key)) {
+      continue
+    }
     used.add(item.key)
     items.push({ ...item, label: current.label })
   }

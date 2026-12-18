@@ -18,7 +18,9 @@ const playerRef = ref<Player>()
 const videoEl = ref<HTMLDivElement>()
 
 const intiPlayer = () => {
-  if (!unref(videoEl)) return
+  if (!unref(videoEl)) {
+    return
+  }
   playerRef.value = new Player({
     autoplay: false,
     ...props,
@@ -31,7 +33,9 @@ watch(
   () => props.url,
   (url) => {
     const player = unref(playerRef)
-    if (!player) return
+    if (!player) {
+      return
+    }
     player.setConfig({ url })
     player.src = url
   }
@@ -41,18 +45,18 @@ watch(
   () => props.poster,
   (poster) => {
     const player = unref(playerRef)
-    if (!player) return
+    if (!player) {
+      return
+    }
     player.setConfig({ poster })
     player.poster = poster
   }
 )
 
 /** 初始化 */
-onMounted(() => {
-  intiPlayer()
-})
+onMounted(intiPlayer)
 
-// 销毁后清空引用，之后的回调不会再访问已销毁的播放器
+/** 销毁后清空引用，之后的回调不会再访问已销毁的播放器 */
 onBeforeUnmount(() => {
   unref(playerRef)?.destroy()
   playerRef.value = undefined

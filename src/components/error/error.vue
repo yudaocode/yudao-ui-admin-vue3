@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import pageError from '@/assets/svgs/404.svg'
-import networkError from '@/assets/svgs/500.svg'
-import noPermission from '@/assets/svgs/403.svg'
+import pageError from '@/assets/error/404.svg'
+import networkError from '@/assets/error/500.svg'
+import noPermission from '@/assets/error/403.svg'
 
 defineOptions({ name: 'Error' })
 
@@ -41,7 +41,9 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['errorClick'])
+const emit = defineEmits<{
+  errorClick: [type: string]
+}>()
 
 const btnClick = () => {
   emit('errorClick', props.type)

@@ -63,8 +63,12 @@ const imagePreview = (imgUrl: string) => {
 const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
   const isValidType = checkFileType(rawFile, imageAccept.value)
   const isValidSize = checkFileSize(rawFile, props.maxSize)
-  if (!isValidType) message.notifyWarning('上传图片不符合所需的格式！')
-  if (!isValidSize) message.notifyWarning(`上传图片大小不能超过 ${props.maxSize}M！`)
+  if (!isValidType) {
+    message.notifyWarning('上传图片不符合所需的格式！')
+  }
+  if (!isValidSize) {
+    message.notifyWarning(`上传图片大小不能超过 ${props.maxSize}M！`)
+  }
   return isValidType && isValidSize
 }
 
@@ -96,7 +100,9 @@ let emittedModelValue: string | string[] | undefined // 区分自身回写与切
 
 /** 多图：把地址数组或逗号分隔的字符串转为地址列表 */
 const toUrls = (val?: string | string[]) => {
-  if (!val) return []
+  if (!val) {
+    return []
+  }
   return isString(val) ? val.split(',').filter((url) => !!url) : val
 }
 
@@ -104,7 +110,9 @@ const toUrls = (val?: string | string[]) => {
 watch(
   () => props.modelValue,
   (val) => {
-    if (!props.multiple) return
+    if (!props.multiple) {
+      return
+    }
     if (emittedModelValue !== undefined && toRaw(val) === emittedModelValue) {
       emittedModelValue = undefined
       return // 保留同一批次尚未完成的上传文件

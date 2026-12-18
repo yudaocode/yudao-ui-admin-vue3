@@ -13,7 +13,9 @@ export { VideoPlayer }
  * 返回的 destroy 可重复调用，只生效一次。
  */
 export function createVideoViewer(options: { url: string; poster?: string; show?: boolean }) {
-  if (!isClient) return
+  if (!isClient) {
+    return
+  }
   const { url, poster } = options
 
   const container = document.createElement('div')
@@ -22,7 +24,9 @@ export function createVideoViewer(options: { url: string; poster?: string; show?
 
   let destroyed = false
   const destroy = () => {
-    if (destroyed) return
+    if (destroyed) {
+      return
+    }
     destroyed = true
     render(null, container)
     container.remove()

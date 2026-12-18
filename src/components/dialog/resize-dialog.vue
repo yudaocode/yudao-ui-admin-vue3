@@ -74,9 +74,13 @@ const { attach, detach } = useResize({
 /** 定位本实例的 .el-dialog；标记类名通常落在 .el-dialog 上，兼容落在其外层或内层 */
 const getDialogEl = () => {
   const owner = document.querySelector<HTMLElement>(`.${ownerClass}`)
-  if (!owner) return null
+  if (!owner) {
+    return null
+  }
   const dialogCls = `${variables.elNamespace}-dialog`
-  if (owner.classList.contains(dialogCls)) return owner
+  if (owner.classList.contains(dialogCls)) {
+    return owner
+  }
   return (
     owner.querySelector<HTMLElement>(`.${dialogCls}`) ?? owner.closest<HTMLElement>(`.${dialogCls}`)
   )
@@ -86,7 +90,9 @@ let isUnmounted = false
 
 /** 绑定拖拽监听；重复打开时 attach 会先清理上一次的监听 */
 const handleOpened = () => {
-  if (isUnmounted || !props.modelValue) return
+  if (isUnmounted || !props.modelValue) {
+    return
+  }
   const dialogEl = getDialogEl()
   if (dialogEl) {
     attach(dialogEl)

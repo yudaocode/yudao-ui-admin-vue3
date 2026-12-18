@@ -40,7 +40,9 @@ function markError() {
   errorMark = undefined
   const index = props.errorIndex
   const length = editor?.getValue().length ?? 0
-  if (!editor || index === undefined || length === 0) return
+  if (!editor || index === undefined || length === 0) {
+    return
+  }
   const start = Math.min(index, length - 1)
   errorMark = editor.markText(editor.posFromIndex(start), editor.posFromIndex(start + 1), {
     className: 'code-editor-json-error'
@@ -50,7 +52,9 @@ function markError() {
 watch(
   () => props.value,
   (value) => {
-    if (!editor || editor.getValue() === value) return
+    if (!editor || editor.getValue() === value) {
+      return
+    }
     editor.setValue(value)
     markError()
   }
@@ -75,7 +79,9 @@ watch(
 
 /** 初始化 */
 onMounted(() => {
-  if (!containerRef.value) return
+  if (!containerRef.value) {
+    return
+  }
   editor = CodeMirror(containerRef.value, {
     value: props.value,
     mode: props.mode,
@@ -87,7 +93,9 @@ onMounted(() => {
   })
   editor.on('change', (instance, change) => {
     // 外部赋值（setValue）不回写
-    if (change.origin === 'setValue') return
+    if (change.origin === 'setValue') {
+      return
+    }
     emit('change', instance.getValue())
   })
   markError()
@@ -114,7 +122,7 @@ onBeforeUnmount(() => {
 }
 
 .code-mirror :deep(.code-editor-json-error) {
-  background-color: var(--el-color-danger-light-8);
   text-decoration: wavy underline var(--el-color-danger);
+  background-color: var(--el-color-danger-light-8);
 }
 </style>

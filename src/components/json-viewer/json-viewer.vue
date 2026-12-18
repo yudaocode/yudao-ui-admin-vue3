@@ -17,8 +17,12 @@ function parseJsonText(text: string) {
   const safeText = text.replace(
     /("(?:\\.|[^"\\])*")|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
     (match, quoted?: string, number?: string) => {
-      if (quoted !== undefined || !number) return match
-      if (!Number.isFinite(Number(number))) throw new SyntaxError(`Bad number ${number}`)
+      if (quoted !== undefined || !number) {
+        return match
+      }
+      if (!Number.isFinite(Number(number))) {
+        throw new SyntaxError(`Bad number ${number}`)
+      }
       return number.length > 15 ? `"${number}"` : number
     }
   )
@@ -26,8 +30,12 @@ function parseJsonText(text: string) {
 }
 
 const data = computed(() => {
-  if (props.value === undefined) return {}
-  if (typeof props.value !== 'string') return props.value
+  if (props.value === undefined) {
+    return {}
+  }
+  if (typeof props.value !== 'string') {
+    return props.value
+  }
   try {
     return parseJsonText(props.value)
   } catch {

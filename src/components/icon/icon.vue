@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { Icon as IconifyIcon } from '@iconify/vue'
 import { useDesign } from '@/hooks/web/useDesign'
-import { isIconAvailable, isOfflineIcon, warnUnavailableIcon } from '@/plugins/svgIcon'
+import { isIconAvailable, isOfflineIcon, warnUnavailableIcon } from '@/plugins/svg-icon'
 import { isNumber, isString } from '@/utils'
 
 defineOptions({ name: 'Icon' })
@@ -30,7 +30,9 @@ const isLocal = computed(() => props.icon?.startsWith('svg-icon:'))
 
 const iconName = computed(() => {
   const { icon } = props
-  if (typeof icon !== 'string' || !icon.startsWith(ICON_PREFIX)) return icon
+  if (typeof icon !== 'string' || !icon.startsWith(ICON_PREFIX)) {
+    return icon
+  }
   const name = icon.slice(ICON_PREFIX.length)
   return name.includes(':') ? name : icon
 }) // 仅 vi- 开头且去掉后仍为「集合:图标」时去前缀，其它名称原样使用

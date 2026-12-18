@@ -2,8 +2,8 @@
 import type { DescriptionsSchema } from './types'
 
 import { FunctionalComponent, VNodeChild } from 'vue'
-import dayjs from 'dayjs'
 import { get } from '@/utils'
+import { formatDate } from '@/utils/date'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
 
@@ -67,12 +67,14 @@ const getBindValue = computed(() => {
 
 const hasContentPadding = computed(() => props.contentPadding != null) // 仅显式传入 contentPadding 时设置内联内边距，否则沿用 p-20px 类
 const contentStyle = computed(() => {
-  if (!unref(hasContentPadding)) return undefined
+  if (!unref(hasContentPadding)) {
+    return undefined
+  }
   const padding = props.contentPadding as number | string
   return { padding: typeof padding === 'number' ? `${padding}px` : padding }
 })
 
-// 渲染 schema 中的 slots 渲染函数（返回 VNode / 文本 / null）
+/** 渲染 schema 中的 slots 渲染函数（返回 VNode / 文本 / null） */
 const SchemaSlotRender: FunctionalComponent<{
   render: (...args: any[]) => VNodeChild
   params?: any
@@ -99,18 +101,6 @@ const getFieldValue = (field: string) => {
   return get(props.data, field)
 }
 
-/**
- * 日期格式化：null 返回空串；嵌套路径缺失时也返回空串，避免 dayjs(undefined) 显示当前时间
- * 普通字段为 undefined 时仍交给 dayjs 格式化
- */
-const formatDate = (item: DescriptionsSchema) => {
-  const value = getFieldValue(item.field)
-  if (value === null) return ''
-  const isPathField = !Reflect.has(props.data || {}, item.field) && /[.[]/.test(item.field)
-  if (value === undefined && isPathField) return ''
-  return dayjs(value).format(item.dateFormat)
-}
-
 const show = ref(true) // 是否展开
 
 const toggleClick = () => {
@@ -121,7 +111,9 @@ const toggleClick = () => {
 
 /** 可折叠时标题支持键盘 Enter / 空格切换（空格阻止页面滚动） */
 const onHeaderKeydown = (event: KeyboardEvent) => {
-  if (!props.collapse || event.target !== event.currentTarget) return
+  if (!props.collapse || event.target !== event.currentTarget) {
+    return
+  }
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     toggleClick()
@@ -207,7 +199,7 @@ const onHeaderKeydown = (event: KeyboardEvent) => {
                 :render="item.slots.default"
               />
               <slot v-else-if="item.dateFormat">
-                {{ formatDate(item) }}
+                {{ formatDate(getFieldValue(item.field), item.dateFormat) }}
               </slot>
               <slot v-else-if="item.dictType">
                 <DictTag :type="item.dictType" :value="getFieldValue(item.field) + ''" />

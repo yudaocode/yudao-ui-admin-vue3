@@ -10,7 +10,9 @@ import { createVNode, render } from 'vue'
  * @returns 手动清理函数（幂等，可忽略）；SSR 环境返回 undefined
  */
 export function createImageViewer(options: ImageViewerProps): (() => void) | undefined {
-  if (!isClient) return
+  if (!isClient) {
+    return
+  }
   const {
     urlList,
     initialIndex = 0,
@@ -33,7 +35,9 @@ export function createImageViewer(options: ImageViewerProps): (() => void) | und
 
   let destroyed = false
   const destroy = () => {
-    if (destroyed) return
+    if (destroyed) {
+      return
+    }
     destroyed = true
     render(null, container)
     container.remove()

@@ -125,7 +125,7 @@ const refresh = async function () {
   showRefresh.value = true
 }
 
-// 请求背景图片和验证图片
+/** 请求背景图片和验证图片 */
 const getPicture = async () => {
   let data = {
     captchaType: captchaType.value

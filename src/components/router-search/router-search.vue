@@ -35,8 +35,12 @@ const refreshRoutes = () => {
  */
 const isSearchable = (route: RouteRecordNormalized): boolean => {
   const { meta } = route
-  if (!meta?.title || route.redirect) return false
-  if (meta.hidden && !meta.canTo) return false
+  if (!meta?.title || route.redirect) {
+    return false
+  }
+  if (meta.hidden && !meta.canTo) {
+    return false
+  }
   return !resolveDynamicPath(route.path, meta.params as Record<string, any> | undefined).includes(
     ':'
   )
@@ -44,7 +48,9 @@ const isSearchable = (route: RouteRecordNormalized): boolean => {
 
 const options = computed(() => {
   // 提示选项
-  if (!keyword.value) return []
+  if (!keyword.value) {
+    return []
+  }
   // 从路由表快照筛选；按原始标题（静态路由的语言 key，兼容原有搜索）、展示标题（静态路由翻译后、后端菜单原文）及路径搜索，
   // 按展示标题显示（切换语言时随之更新）
   const list = routes.value
@@ -75,7 +81,9 @@ function handleChange(path: string) {
   hiddenSearch()
   hiddenTopSearch()
   const route = router.getRoutes().find((item) => item.path === path)
-  if (!route) return
+  if (!route) {
+    return
+  }
   const link = route.meta?.link
   if (typeof link === 'string') {
     openWindow(link)
@@ -122,7 +130,9 @@ function openSearch() {
 
 /** 仅由弹框实例响应 Ctrl/Cmd + K，避免同时打开两个搜索框 */
 function listenKey(event: KeyboardEvent) {
-  if (!props.isModal) return
+  if (!props.isModal) {
+    return
+  }
   if ((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'k') {
     event.preventDefault()
     showSearch.value = !showSearch.value

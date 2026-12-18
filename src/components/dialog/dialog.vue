@@ -64,7 +64,9 @@ const getBindValue = () => {
 const alignCenter = computed(() => {
   // 调用方传了 align-center（含 false）时照用，值为 undefined 视为未传
   const explicit = attrs.alignCenter !== undefined ? attrs.alignCenter : attrs['align-center']
-  if (explicit !== undefined) return explicit as boolean
+  if (explicit !== undefined) {
+    return explicit as boolean
+  }
   // 传了 top 时交回 ElDialog 默认
   return attrs.top !== undefined ? undefined : true
 }) // 默认用 ElDialog 自带 align-center 垂直居中，不改全局遮罩样式
@@ -107,7 +109,9 @@ watch(
 watch(
   () => props.maxHeight,
   (val) => {
-    if (unref(isFullscreen)) return
+    if (unref(isFullscreen)) {
+      return
+    }
     dialogHeight.value = isNumber(val) ? `${val}px` : val
   }
 )

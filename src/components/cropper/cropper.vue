@@ -43,13 +43,17 @@ const getWrapperStyle = computed((): CSSProperties => ({
 async function init() {
   const imgEl = unref(imgElRef)
   const containerEl = unref(containerRef)
-  if (!imgEl || !containerEl) return
+  if (!imgEl || !containerEl) {
+    return
+  }
 
   const instance = new Cropper(imgEl, { container: containerEl, ...props.options })
   cropper.value = instance
   const cropperSelection = instance.getCropperSelection()
   const cropperImage = instance.getCropperImage()
-  if (!cropperSelection || !cropperImage) return
+  if (!cropperSelection || !cropperImage) {
+    return
+  }
 
   cropperSelection.initialCoverage = 0.5
   cropperSelection.aspectRatio = props.aspectRatio
@@ -71,20 +75,26 @@ async function init() {
     return
   }
   // 等待期间组件已卸载或重新初始化时，不再发出旧实例的事件
-  if (cropper.value !== instance) return
+  if (cropper.value !== instance) {
+    return
+  }
   emit('ready', instance)
   realTimeCropped()
 }
 
 /** 实时预览 */
 function realTimeCropped() {
-  if (props.realTimePreview) cropped()
+  if (props.realTimePreview) {
+    cropped()
+  }
 }
 
 /** 导出裁剪结果：PNG dataURL 和原图坐标 */
 async function cropped() {
   const selection = cropper.value?.getCropperSelection()
-  if (!selection) return
+  if (!selection) {
+    return
+  }
 
   const imgInfo = getSourceImageCoordinates(selection)
   if (props.coordinatesOnly) {
@@ -107,7 +117,9 @@ async function cropped() {
     canvas = getRoundedCanvas(canvas)
   }
   canvas.toBlob((blob) => {
-    if (!blob) return
+    if (!blob) {
+      return
+    }
     const fileReader = new FileReader()
     fileReader.onloadend = (e) => {
       emit('cropend', { imgBase64: (e.target?.result as string) ?? '', imgInfo })
@@ -124,7 +136,14 @@ async function cropped() {
  */
 function getSourceImageCoordinates(selection: HTMLElement) {
   const cropperImage = cropper.value?.getCropperImage()
-  if (!cropperImage) return { x: 0, y: 0, width: 0, height: 0 }
+  if (!cropperImage) {
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0
+    }
+  }
   const selectionRect = selection.getBoundingClientRect()
   const imageRect = cropperImage.getBoundingClientRect()
   const naturalWidth = cropperImage.$image.naturalWidth

@@ -92,7 +92,9 @@ const handleFilePicker = (callback: (url: string) => void) => {
   input.accept = 'video/*'
   input.onchange = async () => {
     const file = input.files?.[0]
-    if (!file) return
+    if (!file) {
+      return
+    }
     try {
       callback(await uploadFile(file, 'video'))
     } catch {
@@ -151,7 +153,9 @@ const handleImageDone = (url: string) => {
 /** 高度变化时更新编辑器总高度；全屏时由 TinyMCE 控制尺寸 */
 watch(totalHeight, (height) => {
   const editor = editorRef.value
-  if (!editor?.initialized || (editor.plugins.fullscreen as any)?.isFullscreen()) return
+  if (!editor?.initialized || (editor.plugins.fullscreen as any)?.isFullscreen()) {
+    return
+  }
   editor.getContainer().style.height = height
 })
 </script>

@@ -42,7 +42,9 @@ const closeTreeMenu = () => {
 const openTreeMenu = (event: MouseEvent, data: any) => {
   contextNode.value = data
   const container = treeContainer.value
-  if (!container) return
+  if (!container) {
+    return
+  }
 
   const containerRect = container.getBoundingClientRect()
   const nodeRect = (event.target as HTMLElement).getBoundingClientRect()
@@ -89,7 +91,7 @@ const containerStyle = computed<CSSProperties>(() => ({
   height: props.height ?? defaultHeight
 })) // 容器样式，宽高随 props 变化
 
-// 菜单打开期间卸载时，移除 document 上的监听
+/** 菜单打开期间卸载时，移除 document 上的监听 */
 onBeforeUnmount(() => {
   document.removeEventListener('click', closeTreeMenu)
   document.removeEventListener('contextmenu', closeTreeMenu)

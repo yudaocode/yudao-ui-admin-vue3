@@ -3,10 +3,11 @@
  */
 import type { Rule } from '@form-create/element-ui'
 import type { MaybeRef, Ref } from 'vue'
+import type { FormCreatePreview, Menu } from './types'
+
 import { isRef } from 'vue'
 import formCreate from '@form-create/element-ui'
 import { generateUUID } from '@/utils'
-import type { FormCreatePreview, Menu } from './types'
 import {
   useAreaSelectRule,
   useDictSelectRule,

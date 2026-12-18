@@ -11,8 +11,12 @@ export const getColumnKey = (column: TableColumn): string =>
 
 /** 统一列固定值：true 与 ElTableColumn 一致视为 left，其余非 left/right 视为不固定 */
 export const normalizeColumnFixed = (fixed: unknown): ColumnFixed => {
-  if (fixed === 'right') return 'right'
-  if (fixed === 'left' || fixed === true) return 'left'
+  if (fixed === 'right') {
+    return 'right'
+  }
+  if (fixed === 'left' || fixed === true) {
+    return 'left'
+  }
   return false
 }
 

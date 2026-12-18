@@ -18,7 +18,9 @@ watch(
 
 /** 卸载 */
 onBeforeUnmount(() => {
-  if (!frameRef.value) return
+  if (!frameRef.value) {
+    return
+  }
   frameRef.value.src = 'about:blank'
 })
 </script>

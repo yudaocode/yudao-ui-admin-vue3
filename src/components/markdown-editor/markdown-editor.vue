@@ -63,7 +63,9 @@ const toolbarActions: ToolbarAction[] = [
 /** 在光标处插入快捷语法，有选中文本时包裹选中内容，否则填入占位文字 */
 const insertSyntax = async (action: ToolbarAction) => {
   const textarea = inputRef.value?.textarea
-  if (!textarea) return
+  if (!textarea) {
+    return
+  }
   const start = textarea.selectionStart
   const end = textarea.selectionEnd
   const selectedText = content.value.slice(start, end) || action.placeholder

@@ -30,10 +30,14 @@ function stripJsonWhitespace(value: string) {
 
 /** autoFormat：JSON 模式下把外部传入的值格式化为 2 空格缩进；非法 JSON、或格式化会改变内容（大整数、1.0、转义写法）时保留原文 */
 function formatValue(value: string) {
-  if (!props.autoFormat || props.mode !== MODE.JSON || !value) return value
+  if (!props.autoFormat || props.mode !== MODE.JSON || !value) {
+    return value
+  }
   try {
     const parsed = JSON.parse(value)
-    if (JSON.stringify(parsed) !== stripJsonWhitespace(value)) return value
+    if (JSON.stringify(parsed) !== stripJsonWhitespace(value)) {
+      return value
+    }
     return JSON.stringify(parsed, null, 2)
   } catch {
     return value
@@ -90,7 +94,9 @@ function handleChange(value: string) {
 watch(
   () => props.value,
   (value) => {
-    if (value === text.value) return
+    if (value === text.value) {
+      return
+    }
     text.value = formatValue(value)
     validateJson()
   }

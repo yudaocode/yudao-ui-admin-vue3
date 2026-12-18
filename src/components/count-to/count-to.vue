@@ -29,7 +29,10 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['mounted', 'callback'])
+const emit = defineEmits<{
+  mounted: []
+  callback: []
+}>()
 
 const formatNumber = (num: number | string) => {
   const { decimals, decimal, separator, suffix, prefix } = props
@@ -100,7 +103,9 @@ const pauseResume = () => {
 }
 
 const pause = () => {
-  if (state.rAF) cancelAnimationFrame(state.rAF)
+  if (state.rAF) {
+    cancelAnimationFrame(state.rAF)
+  }
   state.rAF = null
 }
 
@@ -120,7 +125,9 @@ const reset = () => {
 
 const count = (timestamp: number) => {
   const { useEasing, easingFn, endVal } = props
-  if (!state.startTime) state.startTime = timestamp
+  if (!state.startTime) {
+    state.startTime = timestamp
+  }
   state.timestamp = timestamp
   const progress = timestamp - state.startTime
   state.remaining = (state.localDuration as number) - progress

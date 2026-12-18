@@ -25,7 +25,9 @@ const { copy, copied } = useClipboard({ legacy: true })
 const isArray = computed(() => Array.isArray(props.value))
 const isComplex = computed(() => props.value !== null && typeof props.value === 'object')
 const entries = computed<[number | string, any][]>(() => {
-  if (!isComplex.value) return []
+  if (!isComplex.value) {
+    return []
+  }
   return isArray.value
     ? (props.value as any[]).map((item, index) => [index, item])
     : Object.entries(props.value)

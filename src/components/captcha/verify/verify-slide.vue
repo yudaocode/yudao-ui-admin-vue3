@@ -137,7 +137,7 @@ watch(type, () => {
   init()
 })
 
-//鼠标按下
+/** 鼠标按下 */
 const start = (e) => {
   e = e || window.event
   if (!e.touches) {
@@ -159,7 +159,7 @@ const start = (e) => {
   }
 }
 
-//鼠标移动
+/** 鼠标移动 */
 const move = (e) => {
   e = e || window.event
   if (status.value && isEnd.value == false) {
@@ -188,7 +188,7 @@ const move = (e) => {
   }
 }
 
-//鼠标松开
+/** 鼠标松开 */
 const end = () => {
   endMovetime.value = +new Date()
   //判断是否重合
@@ -274,7 +274,7 @@ const refresh = async () => {
   }, 300)
 }
 
-// 请求背景图片和验证图片
+/** 请求背景图片和验证图片 */
 const getPictrue = async () => {
   let data = {
     captchaType: captchaType.value
@@ -300,9 +300,7 @@ onMounted(() => {
 })
 
 /** 卸载 */
-onBeforeUnmount(() => {
-  removeDragListeners()
-})
+onBeforeUnmount(removeDragListeners)
 </script>
 
 <template>

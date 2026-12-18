@@ -43,6 +43,9 @@ const { uploadUrl, customRequest } = useUpload(props.directory)
 
 const acceptString = computed(() => getAcceptString(props.accept)) // 选择框的可选格式
 const limit = computed(() => getUploadLimit(props.maxNumber)) // undefined 表示不限数量
+const uploading = computed(() =>
+  fileList.value.some((file) => file.status === 'ready' || file.status === 'uploading')
+) // 是否有文件尚未上传完成，含已选择待发送的文件
 
 /** 读取文件为 base64，去掉 data URL 前缀 */
 const readFileAsBase64 = (file: File): Promise<string> => {
@@ -166,6 +169,9 @@ const emitUpdateModelValue = () => {
   emittedModelValue = result
   emit('update:modelValue', result)
 }
+
+/** 供父组件提交前判断是否仍有文件在上传 */
+defineExpose({ uploading })
 </script>
 
 <template>

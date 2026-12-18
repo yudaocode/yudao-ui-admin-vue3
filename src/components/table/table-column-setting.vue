@@ -30,7 +30,9 @@ const drawerVisible = ref(false)
 
 /** 获得已保存的列展示，按列 prop 记录是否展示；存储不可用或内容无效时返回 undefined */
 const getSavedColumns = (): Record<string, boolean> | undefined => {
-  if (!props.storageKey) return undefined
+  if (!props.storageKey) {
+    return undefined
+  }
   try {
     const saved = useCache().wsCache.get(STORAGE_KEY_PREFIX + props.storageKey)
     return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : undefined
@@ -52,7 +54,9 @@ const load = () => {
 
 /** 保存列展示：只保存当前列，已不存在的列不再保留 */
 const save = () => {
-  if (!props.storageKey) return
+  if (!props.storageKey) {
+    return
+  }
   const columns = Object.fromEntries(
     props.columns.map((column) => [column.prop, checkedColumns.value.includes(column.prop)])
   )
@@ -68,7 +72,9 @@ const reset = () => {
   checkedColumns.value = props.columns
     .filter((column) => column.visible !== false)
     .map((column) => column.prop)
-  if (!props.storageKey) return
+  if (!props.storageKey) {
+    return
+  }
   try {
     useCache().wsCache.delete(STORAGE_KEY_PREFIX + props.storageKey)
   } catch {

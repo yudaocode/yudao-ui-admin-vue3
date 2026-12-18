@@ -67,7 +67,9 @@ function handleCropendError() {
 }
 
 function handlerToolbar(event: string, arg?: number) {
-  if (!cropper.value) return
+  if (!cropper.value) {
+    return
+  }
   const cropperImage = cropper.value.getCropperImage()
   const cropperSelection = cropper.value.getCropperSelection()
 

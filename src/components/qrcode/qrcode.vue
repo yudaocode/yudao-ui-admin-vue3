@@ -1,9 +1,10 @@
 <script lang="ts" setup>
+import type { QrcodeLogo } from './types'
+
 import { computed, nextTick, onBeforeUnmount, PropType, ref, unref, watch } from 'vue'
 import QRCode, { QRCodeRenderersOptions } from 'qrcode'
 import { cloneDeep, isString } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
-import type { QrcodeLogo } from './types'
 
 defineOptions({ name: 'Qrcode' })
 
@@ -78,7 +79,9 @@ const commitCanvas = (source: HTMLCanvasElement, target: HTMLCanvasElement) => {
 /** 清空已显示的二维码（canvas 画面、img 地址） */
 const clearQrcode = () => {
   const target = unref(wrapRef)
-  if (!target) return
+  if (!target) {
+    return
+  }
   if (target instanceof HTMLCanvasElement) {
     target.getContext('2d')?.clearRect(0, 0, target.width, target.height)
   } else {
@@ -94,37 +97,51 @@ const initQrcode = async () => {
   if (!renderText.value) {
     loading.value = false
     await nextTick()
-    if (!isStale()) clearQrcode()
+    if (!isStale()) {
+      clearQrcode()
+    }
     return
   }
   loading.value = true
   try {
     await nextTick()
-    if (isStale()) return
+    if (isStale()) {
+      return
+    }
     const options = cloneDeep(props.options || {})
     // 容错率：img、canvas 一致，默认对内容少的二维码采用高容错率，内容多的二维码采用低容错率
     options.errorCorrectionLevel =
       options.errorCorrectionLevel || getErrorCorrectionLevel(unref(renderText))
     if (props.tag === 'canvas') {
       const _width: number = await getOriginWidth(unref(renderText), options)
-      if (isStale()) return
+      if (isStale()) {
+        return
+      }
       options.scale = props.width === 0 ? undefined : (props.width / _width) * 4
       // 先绘制到离屏 canvas，确认仍是最新一次渲染后再提交到页面，避免旧渲染覆盖新画面
       let canvasRef = document.createElement('canvas')
       await toCanvas(canvasRef, unref(renderText), options)
-      if (isStale()) return
+      if (isStale()) {
+        return
+      }
       if (props.logo) {
         try {
           canvasRef = await createLogoCode(canvasRef, isStale)
         } catch (error) {
           // logo 加载失败：提示错误，仍展示不带 logo 的二维码
-          if (isStale()) return
+          if (isStale()) {
+            return
+          }
           emit('error', error)
         }
-        if (isStale()) return
+        if (isStale()) {
+          return
+        }
       }
       const target = unref(wrapRef) as HTMLCanvasElement | null
-      if (!target) return
+      if (!target) {
+        return
+      }
       commitCanvas(canvasRef, target)
       // 跨域 logo 污染 canvas 时 toDataURL 会抛出异常，由下方 catch 触发 error
       emit('done', canvasRef.toDataURL())
@@ -133,17 +150,25 @@ const initQrcode = async () => {
         width: props.width,
         ...options
       })
-      if (isStale()) return
+      if (isStale()) {
+        return
+      }
       const target = unref(wrapRef) as HTMLImageElement | null
-      if (!target) return
+      if (!target) {
+        return
+      }
       target.src = url
       emit('done', url)
     }
   } catch (error) {
     // 编码失败等：不触发 done
-    if (!isStale()) emit('error', error)
+    if (!isStale()) {
+      emit('error', error)
+    }
   } finally {
-    if (!isStale()) loading.value = false
+    if (!isStale()) {
+      loading.value = false
+    }
   }
 }
 
@@ -196,7 +221,9 @@ const createLogoCode = (
   const logoBgXY = (canvasWidth * (1 - logoSize - borderSize)) / 2
 
   const ctx = canvasRef.getContext('2d')
-  if (!ctx) return Promise.resolve(qrCanvas)
+  if (!ctx) {
+    return Promise.resolve(qrCanvas)
+  }
   ctx.drawImage(qrCanvas, 0, 0)
 
   // logo 底色
@@ -218,11 +245,15 @@ const createLogoCode = (
     canvasImage.width = logoXY + logoWidth
     canvasImage.height = logoXY + logoWidth
     const imageCanvas = canvasImage.getContext('2d')
-    if (!imageCanvas || !ctx) return
+    if (!imageCanvas || !ctx) {
+      return
+    }
     imageCanvas.drawImage(image, logoXY, logoXY, logoWidth, logoWidth)
 
     canvasRoundRect(ctx)(logoXY, logoXY, logoWidth, logoWidth, logoRadius)
-    if (!ctx) return
+    if (!ctx) {
+      return
+    }
     const fillStyle = ctx.createPattern(canvasImage, 'no-repeat')
     if (fillStyle) {
       ctx.fillStyle = fillStyle
@@ -235,7 +266,9 @@ const createLogoCode = (
     const detach = () => {
       image.onload = null
       image.onerror = null
-      if (cancelLogo === cancel) cancelLogo = undefined
+      if (cancelLogo === cancel) {
+        cancelLogo = undefined
+      }
     }
     const cancel = () => {
       detach()
@@ -244,7 +277,9 @@ const createLogoCode = (
     cancelLogo = cancel
     image.onload = () => {
       detach()
-      if (isStale()) return resolve(qrCanvas)
+      if (isStale()) {
+        return resolve(qrCanvas)
+      }
       try {
         logoRadius ? drawLogoWithCanvas(image) : drawLogoWithImage(image)
         resolve(canvasRef)

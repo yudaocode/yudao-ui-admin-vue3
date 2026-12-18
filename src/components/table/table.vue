@@ -1,4 +1,15 @@
 <script lang="tsx">
+import type { ComponentSize, ElTooltipProps, TableInstance } from 'element-plus'
+import type { CSSProperties, VNode } from 'vue'
+import type {
+  ColumnPreference,
+  TableProps,
+  TableColumn,
+  Pagination,
+  TableSetProps,
+  TableSlotDefault
+} from './types'
+
 import {
   ElButton,
   ElTable,
@@ -8,18 +19,8 @@ import {
   ElEmpty,
   ElCard
 } from 'element-plus'
-import type { ComponentSize, ElTooltipProps, TableInstance } from 'element-plus'
 import { defineComponent, PropType, ref, computed, unref, watch, onMounted } from 'vue'
-import type { CSSProperties, VNode } from 'vue'
 import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed, setIndex } from './helper'
-import type {
-  ColumnPreference,
-  TableProps,
-  TableColumn,
-  Pagination,
-  TableSetProps,
-  TableSlotDefault
-} from './types'
 import { set, get } from '@/utils'
 import TableActions from './components/table-actions.vue'
 import { Icon } from '@/components/icon'
@@ -271,7 +272,9 @@ export default defineComponent({
           if (v.field === item.field) {
             set(v, item.path, item.value)
             // 偏好只属于顶层列：递归子列时不同步，避免同 key 的子列误改顶层列偏好
-            if (!columnsChildren) syncColumnPreference(v, item)
+            if (!columnsChildren) {
+              syncColumnPreference(v, item)
+            }
           } else if (v.children?.length) {
             setColumn(columnProps, v.children)
           }
@@ -314,12 +317,18 @@ export default defineComponent({
     // setColumn 显式修改 hidden / fixed 时，同步该列已有的偏好，避免被偏好值压住；
     // 没有偏好时不创建，其他属性、其他列的偏好和排序都保持不变
     const syncColumnPreference = (column: TableColumn, item: TableSetProps) => {
-      if (item.path !== 'hidden' && item.path !== 'fixed') return
+      if (item.path !== 'hidden' && item.path !== 'fixed') {
+        return
+      }
       const key = getColumnKey(column)
       const preferences = unref(columnPreferences)
-      if (!preferences.some((preference) => preference.key === key)) return
+      if (!preferences.some((preference) => preference.key === key)) {
+        return
+      }
       columnPreferences.value = preferences.map((preference) => {
-        if (preference.key !== key) return preference
+        if (preference.key !== key) {
+          return preference
+        }
         return item.path === 'hidden'
           ? { ...preference, hidden: !!item.value }
           : { ...preference, fixed: normalizeColumnFixed(item.value) }
@@ -347,7 +356,9 @@ export default defineComponent({
     const renderedColumns = computed<TableColumn[]>(() => {
       const columns = unref(sourceColumns)
       const preferences = unref(columnPreferences)
-      if (!preferences.length) return columns
+      if (!preferences.length) {
+        return columns
+      }
       const preferenceMap = new Map<string, { order: number; preference: ColumnPreference }>()
       preferences.forEach((preference, order) => {
         if (!preferenceMap.has(preference.key)) {
@@ -386,7 +397,9 @@ export default defineComponent({
     const callHandlers = (handler: unknown, ...args: unknown[]) => {
       const list = Array.isArray(handler) ? handler : [handler]
       list.forEach((fn) => {
-        if (typeof fn === 'function') fn(...args)
+        if (typeof fn === 'function') {
+          fn(...args)
+        }
       })
     }
 
@@ -396,7 +409,9 @@ export default defineComponent({
       const camelHandler = mergedProps.onSelectionChange
       const kebabHandler = mergedProps['onSelection-change']
       callHandlers(camelHandler, selection)
-      if (kebabHandler !== camelHandler) callHandlers(kebabHandler, selection)
+      if (kebabHandler !== camelHandler) {
+        callHandlers(kebabHandler, selection)
+      }
       emit('selection-change', selection)
     }
 
@@ -508,19 +523,29 @@ export default defineComponent({
       const children = v.children
       const columnSlots: Recordable = {
         default: (...args: any[]) => {
-          if (children && children.length) return renderTreeTableColumn(children)
+          if (children && children.length) {
+            return renderTreeTableColumn(children)
+          }
           const data = args[0] as TableSlotDefault
-          if (v.slots?.default) return v.slots.default(...args)
-          if (v.field && slots[v.field]) return slots[v.field]?.(data) ?? null
+          if (v.slots?.default) {
+            return v.slots.default(...args)
+          }
+          if (v.field && slots[v.field]) {
+            return slots[v.field]?.(data) ?? null
+          }
           const value = get(data?.row, v.field)
           if (typeof v.formatter === 'function') {
             return v.formatter(data.row, data.column, value, data.$index)
           }
           if (v.dictType) {
-            if (value === undefined || value === null || value === '') return null
+            if (value === undefined || value === null || value === '') {
+              return null
+            }
             return <DictTag type={v.dictType} value={value} />
           }
-          if (isPreviewField(v.field)) return renderPreview(value, v.field)
+          if (isPreviewField(v.field)) {
+            return renderPreview(value, v.field)
+          }
           return value
         }
       }
@@ -559,7 +584,7 @@ export default defineComponent({
     const renderTreeTableColumn = (columnsChildren: TableColumn[]): (VNode | null)[] =>
       columnsChildren.map((v) => (!v || v.hidden ? null : renderNormalColumn(v)))
 
-    // 视频播放器在点击预览时才动态加载，不增加普通表格的初始负担
+    /** 视频播放器在点击预览时才动态加载，不增加普通表格的初始负担 */
     const openVideoViewer = async (url: string) => {
       const { createVideoViewer } = await import('@/components/video-player')
       createVideoViewer({ url })
@@ -590,7 +615,7 @@ export default defineComponent({
       )
     }
 
-    // 多选列：布尔 selection 属性和源列中的 type=selection 共用
+    /** 多选列：布尔 selection 属性和源列中的 type=selection 共用 */
     const renderSelectionColumn = (v: TableColumn = { field: '', type: 'selection' }) => {
       const { reserveSelection, align, headerAlign } = unref(getProps)
       return (
@@ -607,7 +632,7 @@ export default defineComponent({
       )
     }
 
-    // 展开列：内容优先 column.slots.default，其次芋道原有的 expand 插槽
+    /** 展开列：内容优先 column.slots.default，其次芋道原有的 expand 插槽 */
     const renderExpandColumn = (v: TableColumn = { field: '', type: 'expand' }) => {
       const { align, headerAlign } = unref(getProps)
       return (
@@ -627,7 +652,7 @@ export default defineComponent({
       )
     }
 
-    // 序号列：index 为 0 也视为显式配置
+    /** 序号列：index 为 0 也视为显式配置 */
     const renderIndexColumn = (v: TableColumn) => {
       const { reserveIndex, pageSize, currentPage, align, headerAlign } = unref(getProps)
       return (
@@ -664,10 +689,18 @@ export default defineComponent({
       }
 
       const list = columns.map((v) => {
-        if (!v || v.hidden) return null
-        if (v.type === 'index') return renderIndexColumn(v)
-        if (v.type === 'selection') return renderSelectionColumn(v)
-        if (v.type === 'expand') return renderExpandColumn(v)
+        if (!v || v.hidden) {
+          return null
+        }
+        if (v.type === 'index') {
+          return renderIndexColumn(v)
+        }
+        if (v.type === 'selection') {
+          return renderSelectionColumn(v)
+        }
+        if (v.type === 'expand') {
+          return renderExpandColumn(v)
+        }
         return renderNormalColumn(v)
       })
       return [...prefix, ...list]

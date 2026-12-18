@@ -53,7 +53,9 @@ async function submitForm() {
     return
   }
   // 导入中不重复提交
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求：失败时保留已选文件，便于重试
@@ -79,7 +81,9 @@ function showResult(text: string) {
 /** 选择文件：只接受 xls、xlsx，超出大小上限的文件直接移除 */
 function handleChange(uploadFile: UploadFile) {
   const raw = uploadFile.raw
-  if (!raw) return
+  if (!raw) {
+    return
+  }
   if (!/\.xlsx?$/i.test(raw.name)) {
     message.error('仅允许导入 xls、xlsx 格式文件')
     uploadRef.value?.handleRemove(uploadFile)
@@ -109,7 +113,9 @@ function handleExceed(files: File[]) {
 
 /** 下载导入模板 */
 async function handleDownloadTemplate() {
-  if (!props.templateApi) return
+  if (!props.templateApi) {
+    return
+  }
   const data = await props.templateApi()
   download.excel(data, props.templateFileName)
 }

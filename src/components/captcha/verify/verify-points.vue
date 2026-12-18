@@ -135,14 +135,14 @@ const canvasClick = (e) => {
   }
 }
 
-//获取坐标
+/** 获取坐标 */
 const getMousePos = function (obj, e) {
   var x = e.offsetX
   var y = e.offsetY
   return { x, y }
 }
 
-//创建坐标点
+/** 创建坐标点 */
 const createPoint = function (pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
@@ -160,7 +160,7 @@ const refresh = async function () {
   showRefresh.value = true
 }
 
-// 请求背景图片和验证图片
+/** 请求背景图片和验证图片 */
 const getPictrue = async () => {
   let data = {
     captchaType: captchaType.value
@@ -177,7 +177,7 @@ const getPictrue = async () => {
   }
 }
 
-//坐标转换函数
+/** 坐标转换函数 */
 const pointTransfrom = function (pointArr, imgSize) {
   var newPointArr = pointArr.map((p) => {
     let x = Math.round((310 * p.x) / parseInt(imgSize.imgWidth))

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { provide, computed, watch, onMounted } from 'vue'
 import type { PropType } from 'vue'
+
+import { provide, computed, watch, onMounted } from 'vue'
 import { ComponentSize, ElConfigProvider } from 'element-plus'
 import { useLocaleStore } from '@/store/modules/locale'
 import { useWindowSize } from '@vueuse/core'
@@ -24,7 +25,7 @@ const props = defineProps({
 
 provide('configGlobal', props)
 
-// 初始化所有主题色
+/** 初始化所有主题色 */
 onMounted(() => {
   appStore.setCssVarTheme()
 })

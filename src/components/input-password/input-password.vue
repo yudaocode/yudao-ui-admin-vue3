@@ -25,7 +25,9 @@ const props = withDefaults(
 watch(
   () => props.modelValue,
   (val: string) => {
-    if (val === unref(valueRef)) return
+    if (val === unref(valueRef)) {
+      return
+    }
     valueRef.value = val
   }
 )
@@ -51,7 +53,9 @@ const getInputType = () => (attrs.type as string | undefined) ?? 'password'
  */
 const getShowPassword = () => {
   const value = attrs.showPassword ?? attrs['show-password']
-  if (value === undefined) return getInputType() === 'password'
+  if (value === undefined) {
+    return getInputType() === 'password'
+  }
   return value !== false
 }
 

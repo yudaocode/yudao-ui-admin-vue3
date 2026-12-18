@@ -27,7 +27,9 @@ export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
   }
 
   // 正在加载中，返回同一个 Promise
-  if (loadPromise) return loadPromise
+  if (loadPromise) {
+    return loadPromise
+  }
 
   // Key 未配置时不发请求、直接失败；不缓存失败结果，配置后可重试
   const key = import.meta.env.VITE_BAIDU_MAP_KEY
@@ -92,7 +94,9 @@ export const buildBaiduMapPreviewHtml = (
   timeout = 10000
 ): string => {
   const key = import.meta.env.VITE_BAIDU_MAP_KEY
-  if (!key || ![longitude, latitude, zoom].every((value) => Number.isFinite(value))) return ''
+  if (!key || ![longitude, latitude, zoom].every((value) => Number.isFinite(value))) {
+    return ''
+  }
   const sdkUrl = `https://api.map.baidu.com/api?v=1.0&amp;type=webgl&amp;ak=${encodeURIComponent(key)}&amp;callback=initMap`
   return [
     '<!doctype html><html><head><meta charset="utf-8">',
@@ -126,7 +130,9 @@ export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready' // 地图 iframe �
  */
 export const buildBaiduMapFrameHtml = (): string => {
   const key = import.meta.env.VITE_BAIDU_MAP_KEY
-  if (!key) return ''
+  if (!key) {
+    return ''
+  }
   const sdkUrl = `https://api.map.baidu.com/api?v=1.0&amp;type=webgl&amp;ak=${encodeURIComponent(key)}&amp;callback=onSdkReady`
   return [
     '<!doctype html><html><head><meta charset="utf-8">',
