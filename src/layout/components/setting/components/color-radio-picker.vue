@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { PropType } from 'vue'
 import { useDesign } from '@/hooks/web/useDesign'
 
 defineOptions({ name: 'ColorRadioPicker' })
@@ -8,22 +7,30 @@ const { getPrefixCls } = useDesign()
 
 const prefixCls = getPrefixCls('color-radio-picker')
 
-const props = defineProps({
-  schema: {
-    type: Array as PropType<string[]>,
-    default: () => []
-  },
-  modelValue: { type: String, default: '' }
-})
+const props = withDefaults(
+  defineProps<{
+    schema?: string[]
+    modelValue?: string
+  }>(),
+  {
+    schema: () => [],
+    modelValue: ''
+  }
+)
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits<{
+  'update:modelValue': [val: string]
+  change: [val: string]
+}>()
 
 const colorVal = ref(props.modelValue)
 
 watch(
   () => props.modelValue,
   (val: string) => {
-    if (val === unref(colorVal)) return
+    if (val === unref(colorVal)) {
+      return
+    }
     colorVal.value = val
   }
 )

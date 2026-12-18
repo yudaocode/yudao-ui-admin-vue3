@@ -9,9 +9,7 @@ export const hasOneShowingChild = (
   children: AppRouteRecordRaw[] = [],
   parent: AppRouteRecordRaw
 ): HasOneShowingChild => {
-  const showingChildren = children.filter((v) => {
-    return !v.meta?.hidden
-  })
+  const showingChildren = children.filter((v) => !v.meta?.hidden)
 
   // When there is only one child router, the child router is displayed by default
   if (showingChildren.length === 1) {

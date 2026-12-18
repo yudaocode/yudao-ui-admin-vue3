@@ -38,7 +38,9 @@ const setLang = (lang: LocaleType) => {
 //   及其 visible-change、command 事件仍交给 ElDropdown；
 // - 其余属性（title、aria-*、data-*、style、focus / keydown 等原生事件）落到触发按钮上；
 // - click 声明为组件事件，不进入 attrs，由组件统一 emit，父级 @click.once 由 Vue 按组件实例只触发一次
-const emit = defineEmits(['click'])
+const emit = defineEmits<{
+  click: [event: MouseEvent]
+}>()
 const attrs = useAttrs()
 const dropdownAttrKeys = new Set([
   ...Object.keys(dropdownProps),
@@ -74,7 +76,9 @@ const isDisabled = () => getBooleanAttr('disabled')
 const onDropdownClick = (event: MouseEvent) => emit('click', event)
 
 const onTriggerClick = (event: MouseEvent) => {
-  if (!getBooleanAttr('splitButton')) emit('click', event)
+  if (!getBooleanAttr('splitButton')) {
+    emit('click', event)
+  }
 }
 </script>
 

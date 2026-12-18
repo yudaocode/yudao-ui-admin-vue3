@@ -47,7 +47,7 @@ const show = computed(
       to="/"
     >
       <!-- 图片 38px、左右内距 10px；标题空间不足时省略，顶栏让位给菜单“更多”入口 -->
-      <img class="h-38px w-38px flex-none" src="@/assets/imgs/logo.png" />
+      <img class="h-38px w-38px flex-none" src="@/assets/common/logo.png" />
       <div
         v-if="show"
         :class="[

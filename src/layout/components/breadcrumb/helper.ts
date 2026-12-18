@@ -1,5 +1,6 @@
-import { pathResolve } from '@/utils/router-helper'
 import type { RouteMeta } from 'vue-router'
+
+import { pathResolve } from '@/utils/router-helper'
 
 export const filterBreadcrumb = (
   routes: AppRouteRecordRaw[],

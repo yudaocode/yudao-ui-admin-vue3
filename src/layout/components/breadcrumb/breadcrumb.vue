@@ -1,11 +1,12 @@
 <script lang="tsx">
+import type { RouteLocationNormalizedLoaded, RouteMeta } from 'vue-router'
+
 import { ElBreadcrumb, ElBreadcrumbItem } from 'element-plus'
 import { ref, watch, computed, unref, defineComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePermissionStore } from '@/store/modules/permission'
 import { filterBreadcrumb } from './helper'
 import { filter, treeToList } from '@/utils/tree'
-import type { RouteLocationNormalizedLoaded, RouteMeta } from 'vue-router'
 
 import { Icon } from '@/components/icon'
 import { useAppStore } from '@/store/modules/app'
@@ -32,12 +33,18 @@ const hasRedirect = (v: AppRouteRecordRaw) => !!v.redirect && v.redirect !== 'no
 /** redirect 是否就指向下一级（字符串路径，或只含 path / name 的对象） */
 const redirectsTo = (v: AppRouteRecordRaw, target: AppRouteRecordRaw) => {
   const redirect = v.redirect
-  if (typeof redirect === 'string') return redirect === target.path
+  if (typeof redirect === 'string') {
+    return redirect === target.path
+  }
   if (redirect && typeof redirect === 'object') {
     // 带 query / hash / params 等其它字段（即使为空值）视为独立的导航目的，不算重合
-    if (Object.keys(redirect).some((key) => key !== 'path' && key !== 'name')) return false
+    if (Object.keys(redirect).some((key) => key !== 'path' && key !== 'name')) {
+      return false
+    }
     // 与 vue-router 解析顺序一致：name 非空时按 name 跳转（忽略 path），否则才按 path
-    if ('name' in redirect && redirect.name) return redirect.name === target.name
+    if ('name' in redirect && redirect.name) {
+      return redirect.name === target.name
+    }
     return 'path' in redirect && redirect.path === target.path
   }
   return false
@@ -50,7 +57,9 @@ const redirectsTo = (v: AppRouteRecordRaw, target: AppRouteRecordRaw) => {
 const removeDuplicateParents = (list: AppRouteRecordRaw[]) =>
   list.filter((v, index) => {
     const next = list[index + 1]
-    if (!next || !isSameTitle(v, next)) return true
+    if (!next || !isSameTitle(v, next)) {
+      return true
+    }
     return hasRedirect(v) && !redirectsTo(v, next)
   })
 

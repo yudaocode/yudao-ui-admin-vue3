@@ -1,9 +1,10 @@
 <script lang="ts" setup>
+import type { VbenLayoutType } from '@/types/layout'
+
 import { useEventListener } from '@vueuse/core'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { normalizeLayout } from '@/utils/layout'
-import type { VbenLayoutType } from '@/types/layout'
 import { LayoutRadioPicker } from '@/layout/components/setting'
 
 // 顶部工具栏快捷切换页面布局：
@@ -76,15 +77,23 @@ const restoreFocusAfterLayoutChange = () => {
     const active = document.activeElement
     const focusLost = !active || active === document.body
     const onTrigger = !!active?.matches(triggerSelector)
-    if (!focusLost && !onTrigger) return
+    if (!focusLost && !onTrigger) {
+      return
+    }
     const trigger = document.querySelector<HTMLElement>(triggerSelector)
     const triggerVisible = isVisible(trigger)
-    if (focusLost && restored && triggerVisible) return
+    if (focusLost && restored && triggerVisible) {
+      return
+    }
     // 触发器被隐藏后焦点丢失并非用户操作：清除已恢复标记，若稍后重新可见则再次恢复
-    if (!triggerVisible) restored = false
+    if (!triggerVisible) {
+      restored = false
+    }
     visibleFrames = triggerVisible ? visibleFrames + 1 : 0
     if (visibleFrames >= 2 && isVisible(trigger)) {
-      if (active !== trigger) trigger.focus()
+      if (active !== trigger) {
+        trigger.focus()
+      }
       restored = true
     }
     if (++frames >= RESTORE_FOCUS_MAX_FRAMES) {
@@ -92,7 +101,9 @@ const restoreFocusAfterLayoutChange = () => {
         const setting = document.querySelector<HTMLElement>(
           `${toolHeader} button.${variables.namespace}-setting`
         )
-        if (isVisible(setting)) setting.focus()
+        if (isVisible(setting)) {
+          setting.focus()
+        }
       }
       return
     }
@@ -121,15 +132,21 @@ useEventListener(window, 'resize', () => {
 watch(
   () => props.available,
   (available) => {
-    if (available || !visible.value) return
+    if (available || !visible.value) {
+      return
+    }
     const active = document.activeElement
     const hadFocus = !!active && (!!panelRef.value?.contains(active) || triggerRef.value === active)
     visible.value = false
-    if (!hadFocus) return
+    if (!hadFocus) {
+      return
+    }
     const setting = document.querySelector<HTMLElement>(
       `#${variables.namespace}-tool-header button.${variables.namespace}-setting`
     )
-    if (isVisible(setting)) setting.focus()
+    if (isVisible(setting)) {
+      setting.focus()
+    }
   }
 )
 </script>

@@ -2,7 +2,7 @@
 import { useValidator } from '@/hooks/web/useValidator'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useLockStore } from '@/store/modules/lock'
-import avatarImg from '@/assets/imgs/avatar.gif'
+import avatarImg from '@/assets/common/avatar.gif'
 import { useUserStore } from '@/store/modules/user'
 
 const { getPrefixCls } = useDesign()
@@ -14,17 +14,17 @@ const { t } = useI18n()
 
 const lockStore = useLockStore()
 
-const props = defineProps({
-  modelValue: {
-    type: Boolean
-  }
-})
+const props = defineProps<{
+  modelValue?: boolean
+}>()
 
 const userStore = useUserStore()
 const avatar = computed(() => userStore.user.avatar || avatarImg)
 const userName = computed(() => userStore.user.nickname ?? 'Admin')
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  'update:modelValue': [val: boolean]
+}>()
 
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -46,7 +46,9 @@ const formRef = ref() // 表单 Ref
 const passwordRef = ref() // 密码输入框 Ref
 const locking = ref(false) // 锁定处理中，避免连续回车重复执行
 const handleLock = async () => {
-  if (!formRef.value || locking.value) return
+  if (!formRef.value || locking.value) {
+    return
+  }
   locking.value = true
   // 校验表单
   const valid = await formRef.value.validate().catch(() => false)
@@ -64,7 +66,9 @@ const handleLock = async () => {
 
 /** 回车锁定；输入法组合输入（确认候选词）与按住重复触发时忽略 */
 const handleEnter = (e: KeyboardEvent) => {
-  if (e.isComposing || e.keyCode === 229 || e.repeat) return
+  if (e.isComposing || e.keyCode === 229 || e.repeat) {
+    return
+  }
   handleLock()
 }
 

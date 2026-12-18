@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { computed, nextTick, ref, unref, watch } from 'vue'
 import type { RouteLocationNormalizedLoaded, RouteLocationRaw } from 'vue-router'
+import type { ContextMenuSchema } from '@/layout/components/context-menu'
+
+import { computed, nextTick, ref, unref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePermissionStore } from '@/store/modules/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -8,7 +10,6 @@ import { useAppStore } from '@/store/modules/app'
 import { useI18n } from '@/hooks/web/useI18n'
 import { filterAffixTags } from './helper'
 import { ContextMenu, ContextMenuExpose } from '@/layout/components/context-menu'
-import type { ContextMenuSchema } from '@/layout/components/context-menu'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useTemplateRefsList } from '@vueuse/core'
 import { ElScrollbar } from 'element-plus'
@@ -70,7 +71,9 @@ const addTags = () => {
     setSelectTag(unref(currentRoute))
     // 刷新用的临时 Redirect 页不加 tag，也不重算缓存：避免把刷新时刚删除的目标页缓存在同一次渲染内加回，
     // 到达目标页后再由 addView 重建缓存
-    if (name === 'Redirect' && meta?.noTagsView) return
+    if (name === 'Redirect' && meta?.noTagsView) {
+      return
+    }
     tagsViewStore.addView(unref(currentRoute))
   }
 }
@@ -80,8 +83,12 @@ const addTags = () => {
  * 跳转被守卫拒绝、被其它导航取代或出错时保留 tag 与缓存。固定 tag 不关闭也不跳转
  */
 const closeSelectedTag = async (view: RouteLocationNormalizedLoaded) => {
-  if (view?.meta?.affix) return
-  if (isActive(view) && !(await leaveClosingView([view], view))) return
+  if (view?.meta?.affix) {
+    return
+  }
+  if (isActive(view) && !(await leaveClosingView([view], view))) {
+    return
+  }
   // 无需跳转而仍停留在该页时保留其 tag（原逻辑为删除后由 toLastView 重新添加）
   if (!isActive(view)) {
     closeCurrent(view)
@@ -114,7 +121,9 @@ const toLastView = () => {
   } else {
     const firstRoute = permissionStore.getAddRouters[0]
     // 动态路由尚未生成、没有首个路由时无处可去，不跳转
-    if (!firstRoute) return
+    if (!firstRoute) {
+      return
+    }
     if (
       unref(currentRoute).path === firstRoute.path ||
       unref(currentRoute).path === firstRoute.redirect
@@ -149,7 +158,9 @@ const leaveClosingView = async (
       : views.filter(isTarget).slice(-1)[0]
   const firstRoute = permissionStore.getAddRouters[0]
   // 没有可跳转的 tag，也没有首个路由（动态路由尚未生成）时无处可去，按跳转失败处理
-  if (!latestView && !firstRoute) return false
+  if (!latestView && !firstRoute) {
+    return false
+  }
   if (!latestView && (path === firstRoute.path || path === firstRoute.redirect)) {
     return true
   }
@@ -170,7 +181,9 @@ const closeAllTags = async () => {
     })
     return
   }
-  if (!(await leaveClosingView(closing))) return
+  if (!(await leaveClosingView(closing))) {
+    return
+  }
   closing.filter((v) => !isActive(v)).forEach((v) => closeCurrent(v))
 }
 
@@ -184,10 +197,18 @@ const getClosableViews = (view: RouteLocationNormalizedLoaded | undefined, range
   const views = unref(visitedViews)
   const index = view ? views.findIndex((v) => v.fullPath === view.fullPath) : -1
   return views.filter((v, i) => {
-    if (v?.meta?.affix) return false
-    if (range === 'all') return true
-    if (range === 'other') return v.fullPath !== view?.fullPath
-    if (index < 0) return false
+    if (v?.meta?.affix) {
+      return false
+    }
+    if (range === 'all') {
+      return true
+    }
+    if (range === 'other') {
+      return v.fullPath !== view?.fullPath
+    }
+    if (index < 0) {
+      return false
+    }
     return range === 'left' ? i < index : i > index
   })
 }
@@ -212,7 +233,9 @@ const closeTagsAround = async (
   }
   if (anchor && isClosing(unref(currentRoute).fullPath)) {
     const failure = await tryPush(anchor)
-    if (failure || isClosing(unref(currentRoute).fullPath)) return
+    if (failure || isClosing(unref(currentRoute).fullPath)) {
+      return
+    }
   }
   close(undefined, anchor)
 }
@@ -259,7 +282,9 @@ const createContextMenu = (
     label: 'common.closeTab',
     disabled: !view || !!view.meta?.affix,
     command: () => {
-      if (view) closeSelectedTag(view)
+      if (view) {
+        closeSelectedTag(view)
+      }
     }
   },
   {
@@ -324,7 +349,9 @@ const moveToCurrentTag = async () => {
   await nextTick()
   const wrap$ = getScrollWrap()
   const active$ = unref(tagsViewRef)?.querySelector<HTMLElement>(`.${prefixCls}__item.is-active`)
-  if (!wrap$ || !active$) return
+  if (!wrap$ || !active$) {
+    return
+  }
   const wrapRect = wrap$.getBoundingClientRect()
   const activeRect = active$.getBoundingClientRect()
   const offset =
@@ -333,7 +360,9 @@ const moveToCurrentTag = async () => {
       : activeRect.right > wrapRect.right
         ? activeRect.right - wrapRect.right
         : 0
-  if (!offset) return
+  if (!offset) {
+    return
+  }
   wrap$.scrollBy({ left: offset, behavior: getScrollBehavior() })
 }
 
@@ -359,7 +388,9 @@ const branchIconMap = computed(() => {
       if (typeof name === 'string' && name) {
         map.set(name, map.has(name) ? null : icon)
       }
-      if (route.children?.length) walk(route.children, icon)
+      if (route.children?.length) {
+        walk(route.children, icon)
+      }
     }
   }
   walk(unref(routers), '')
@@ -371,10 +402,14 @@ const branchIconMap = computed(() => {
  * 查不到唯一分支时按实际 matched 由近到远查找，最后回退 meta.icon。没有 matched 的固定 tag 沿用自身图标
  */
 const getTagIcon = (route: RouteLocationNormalizedLoaded): string | undefined => {
-  if (!route?.matched) return route?.meta?.icon
+  if (!route?.matched) {
+    return route?.meta?.icon
+  }
   const name = typeof route.name === 'string' && hasRoute(route.name) ? route.name : undefined
   const branchIcon = name ? unref(branchIconMap).get(name) : undefined
-  if (typeof branchIcon === 'string') return branchIcon || undefined
+  if (typeof branchIcon === 'string') {
+    return branchIcon || undefined
+  }
   return (
     [...route.matched].reverse().find((record) => record.meta?.icon)?.meta?.icon || route.meta?.icon
   )
@@ -388,7 +423,9 @@ const itemRefs = useTemplateRefsList<ComponentRef<typeof ContextMenu & ContextMe
  * 不改写选中的 tag：selectedTag 始终为当前路由，供 setTitle 等按当前页定位
  */
 const visibleChange = (visible: boolean, tagItem: RouteLocationNormalizedLoaded) => {
-  if (!visible) return
+  if (!visible) {
+    return
+  }
   for (const v of unref(itemRefs)) {
     if (tagItem.fullPath !== v.tagItem.fullPath) {
       v.elDropdownMenuRef?.handleClose()

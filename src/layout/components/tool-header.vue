@@ -101,7 +101,9 @@ export default defineComponent({
     // 弹性兄弟元素需保留的宽度：横向菜单保留左右内边距 + 完整的“更多”按钮，确保菜单增强的“更多”入口始终完整可点；其它取 min-width
     const getSiblingReserve = (sibling: Element, minWidth: number) => {
       const menu = sibling.querySelector('.el-menu--horizontal')
-      if (!menu) return minWidth
+      if (!menu) {
+        return minWidth
+      }
       const more = menu.querySelector(':scope > .el-sub-menu.el-sub-menu__hide-arrow')
       if (more) {
         moreReserve = Math.max(moreReserve, more.getBoundingClientRect().width)
@@ -116,13 +118,21 @@ export default defineComponent({
     // 工具栏自身弹性撑满（flex-1）或父元素非横向 flex（classic 等）时不借用，仍以自身宽度为上限
     const getBorrowableWidth = (root: HTMLElement) => {
       const parent = root.parentElement
-      if (!parent) return 0
+      if (!parent) {
+        return 0
+      }
       const { display, flexDirection } = getComputedStyle(parent)
-      if (!display.endsWith('flex') || flexDirection !== 'row') return 0
-      if (parseFloat(getComputedStyle(root).flexGrow) > 0) return 0
+      if (!display.endsWith('flex') || flexDirection !== 'row') {
+        return 0
+      }
+      if (parseFloat(getComputedStyle(root).flexGrow) > 0) {
+        return 0
+      }
       let borrowable = 0
       Array.from(parent.children).forEach((sibling) => {
-        if (sibling === root) return
+        if (sibling === root) {
+          return
+        }
         const { flexGrow, minWidth } = getComputedStyle(sibling)
         // min-width 为 auto 等非长度值时无法确定可让出的宽度，不借用
         const min = parseFloat(minWidth)
@@ -140,7 +150,9 @@ export default defineComponent({
       const root = rootRef.value
       const right = rightRef.value
       const quick = quickRef.value
-      if (!root || !right || !quick) return
+      if (!root || !right || !quick) {
+        return
+      }
       const { paddingLeft, paddingRight } = getComputedStyle(root)
       const available =
         root.clientWidth -
@@ -165,7 +177,9 @@ export default defineComponent({
 
     let observer: ResizeObserver | undefined
     const observeToolbar = () => {
-      if (!observer) return
+      if (!observer) {
+        return
+      }
       observer.disconnect()
       if (!quickRef.value) {
         quickActionsFit.value = false

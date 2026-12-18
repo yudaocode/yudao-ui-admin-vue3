@@ -4,7 +4,9 @@ import { resolveDynamicPath } from '@/utils/route-params'
 import { pathResolve } from '@/utils/router-helper'
 
 export const normalizeMenuTargetPath = (targetPath: string): string => {
-  if (!targetPath || isHttpUrl(targetPath)) return targetPath
+  if (!targetPath || isHttpUrl(targetPath)) {
+    return targetPath
+  }
   return targetPath.startsWith('/') ? targetPath : pathResolve('/', targetPath)
 }
 
@@ -21,13 +23,17 @@ export const findRouteByPath = (
       const child = preferChild
         ? findRouteByPath(route.children || [], targetPath, fullPath, preferChild)
         : undefined
-      if (child) return child
+      if (child) {
+        return child
+      }
       return { fullPath: resolvedFullPath, route }
     }
     const child = route.children?.length
       ? findRouteByPath(route.children, targetPath, fullPath, preferChild)
       : undefined
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
 }
 
@@ -37,7 +43,9 @@ export const getRootMenuRoute = (
 ): { fullPath: string; route: AppRouteRecordRaw } | undefined => {
   const normalizedPath = normalizeMenuTargetPath(targetPath)
   for (const route of routes) {
-    if (route.meta?.hidden) continue
+    if (route.meta?.hidden) {
+      continue
+    }
     const fullPath = isHttpUrl(route.path) ? route.path : pathResolve('/', route.path)
     const resolvedFullPath = resolveDynamicPath(fullPath, route.meta?.params as Record<string, any>)
     if (

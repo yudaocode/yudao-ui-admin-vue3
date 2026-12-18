@@ -136,9 +136,13 @@ export default defineComponent({
     // 非 header-mixed-nav（一级为顶层菜单）时，按菜单树定位其所属一级菜单作为兜底。
     // 仅在没有任何一级菜单前缀命中、树中命中且当前路径不在该一级菜单路径之下时生效，前缀能命中的原有场景不受影响
     const absoluteDescendantRootTab = computed((): AppRouteRecordRaw | undefined => {
-      if (unref(headerMixed)) return undefined
+      if (unref(headerMixed)) {
+        return undefined
+      }
       const currentPath = unref(currentMenuPath)
-      if (unref(tabRouters).some((route) => isPathInTab(currentPath, route))) return undefined
+      if (unref(tabRouters).some((route) => isPathInTab(currentPath, route))) {
+        return undefined
+      }
       const rootInfo = getRootMenuRoute(unref(routers), currentPath)
       if (
         !rootInfo ||
@@ -155,7 +159,9 @@ export default defineComponent({
 
     const shouldShowExtraMenu = (route: AppRouteRecordRaw): boolean => {
       const children = getVisibleChildren(route)
-      if (!children.length) return false
+      if (!children.length) {
+        return false
+      }
       return unref(headerMixed) || !!route.meta?.alwaysShow || children.length > 1
     }
 
@@ -169,7 +175,9 @@ export default defineComponent({
     }
 
     const setExtraMenuRouters = (routers: AppRouteRecordRaw[]) => {
-      if (isSameMenuRouters(permissionStore.getMenuTabRouters, routers)) return
+      if (isSameMenuRouters(permissionStore.getMenuTabRouters, routers)) {
+        return
+      }
       permissionStore.setMenuTabRouters(routers)
     }
 
@@ -200,7 +208,9 @@ export default defineComponent({
     }
 
     const syncTabMenusByRoute = () => {
-      if (!unref(fixedMenu) && !unref(headerMixed) && !unref(twoColumn)) return
+      if (!unref(fixedMenu) && !unref(headerMixed) && !unref(twoColumn)) {
+        return
+      }
 
       const currentPath = unref(currentMenuPath)
       const activeTab =
@@ -279,13 +289,17 @@ export default defineComponent({
     /** 判断一级菜单是否高亮 */
     const isActive = (currentPath: string) => {
       const { path } = unref(currentRoute)
-      if (isCurrentRouteInTab(currentPath) || tabPathMap[currentPath]?.includes(path)) return true
+      if (isCurrentRouteInTab(currentPath) || tabPathMap[currentPath]?.includes(path)) {
+        return true
+      }
       const rootTab = unref(absoluteDescendantRootTab)
       return !!rootTab && getFullTabPath(rootTab) === currentPath
     }
 
     const mouseleave = () => {
-      if (!unref(showMenu) || unref(fixedMenu) || unref(headerMixed) || unref(twoColumn)) return
+      if (!unref(showMenu) || unref(fixedMenu) || unref(headerMixed) || unref(twoColumn)) {
+        return
+      }
       showMenu.value = false
     }
 

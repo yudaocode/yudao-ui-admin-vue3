@@ -3,7 +3,7 @@ import { useLockStore } from '@/store/modules/lock'
 import { useNow } from '@/hooks/web/useNow'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useUserStore } from '@/store/modules/user'
-import avatarImg from '@/assets/imgs/avatar.gif'
+import avatarImg from '@/assets/common/avatar.gif'
 
 const { replace } = useRouter()
 
@@ -30,7 +30,9 @@ const passwordInputRef = ref()
 
 /** 解锁 */
 async function unLock() {
-  if (!password.value || loading.value) return
+  if (!password.value || loading.value) {
+    return
+  }
   const pwd = password.value
   try {
     loading.value = true
@@ -51,7 +53,9 @@ async function goLogin() {
 
 /** 回车解锁；输入法组合输入（确认候选词）与按住重复触发时忽略 */
 function handleEnter(e: KeyboardEvent) {
-  if (e.isComposing || e.keyCode === 229 || e.repeat) return
+  if (e.isComposing || e.keyCode === 229 || e.repeat) {
+    return
+  }
   unLock()
 }
 
