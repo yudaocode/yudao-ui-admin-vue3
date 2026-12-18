@@ -1,5 +1,6 @@
-import request from '@/config/axios'
 import qs from 'qs'
+
+import request from '@/config/axios'
 
 /** 站内信分页 Request VO */
 export interface NotifyMessagePageReqVO extends PageParam {

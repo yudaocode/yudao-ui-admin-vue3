@@ -1,9 +1,9 @@
+<!-- 短信模板下拉选择器，绑定值是模板编码 -->
 <script lang="ts" setup>
 import type { SmsTemplateSimpleRespVO } from '@/api/system/sms/template'
 
 import { getSimpleSmsTemplateList } from '@/api/system/sms/template'
 
-/** 短信模板下拉选择器，绑定值是模板编码 */
 defineOptions({ name: 'SmsTemplateSelect' })
 
 withDefaults(

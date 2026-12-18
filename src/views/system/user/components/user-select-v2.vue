@@ -60,9 +60,9 @@ const dialogRef = ref<InstanceType<typeof UserSelectDialogV2>>()
 const hovering = ref(false)
 const selectedItems = ref<UserRespVO[]>([]) // 当前选中的用户，用于名称回显
 
-const displayLabel = computed(() => {
-  return selectedItems.value.map((item) => item.nickname || item.username).join('、')
-}) // 输入框显示文本：展示用户昵称，保持简洁
+const displayLabel = computed(() =>
+  selectedItems.value.map((item) => item.nickname || item.username).join('、')
+) // 输入框显示文本：展示用户昵称，保持简洁
 
 const showClear = computed(
   () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
@@ -159,7 +159,6 @@ function selectCurrentUser() {
   emit('update:modelValue', props.multiple ? [currentUserId] : currentUserId)
 }
 
-/** 监听 modelValue 变化，触发回显 */
 watch(
   () => props.modelValue,
   (val) => {
