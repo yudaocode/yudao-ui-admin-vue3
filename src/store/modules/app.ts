@@ -57,7 +57,9 @@ const removeCssVar = (prop: string) => {
  * 有 THEME 缓存时只认合法标记，标记缺失或异常一律视为全部自定义，不按颜色推断用户意图
  */
 const resolveCustomThemeParts = (): ThemePart[] => {
-  if (!wsCache.get(CACHE_KEY.THEME)) return []
+  if (!wsCache.get(CACHE_KEY.THEME)) {
+    return []
+  }
   const parts = wsCache.get(CACHE_KEY.THEME_CUSTOM_PARTS)
   if (Array.isArray(parts) && parts.every((part) => THEME_PARTS.includes(part))) {
     return THEME_PARTS.filter((part) => parts.includes(part))

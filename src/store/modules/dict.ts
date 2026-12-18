@@ -82,7 +82,9 @@ export const useDictStore = defineStore('dict', {
     /** 请求字典数据并写入；请求失败时不写入，保留原有数据 */
     async loadDictMap(allowEmpty: boolean) {
       const res: DictDataSimpleRespVO[] | undefined = await getSimpleDictDataList()
-      if (!allowEmpty && (!res || res.length === 0)) return
+      if (!allowEmpty && (!res || res.length === 0)) {
+        return
+      }
       // 设置数据
       const dictDataMap = buildDictMap(res || [])
       this.dictMap = dictDataMap

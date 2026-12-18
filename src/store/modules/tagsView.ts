@@ -1,5 +1,6 @@
-import router from '@/router'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
+
+import router from '@/router'
 import { getRawRoute } from '@/utils/router-helper'
 import { defineStore } from 'pinia'
 import { store } from '../index'
@@ -36,8 +37,12 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
     // 新增tag
     addVisitedView(view: RouteLocationNormalizedLoaded) {
-      if (this.visitedViews.some((v) => v.fullPath === view.fullPath)) return
-      if (view.meta?.noTagsView) return
+      if (this.visitedViews.some((v) => v.fullPath === view.fullPath)) {
+        return
+      }
+      if (view.meta?.noTagsView) {
+        return
+      }
       const visitedView = Object.assign({}, view, { title: view.meta?.title || 'no-name' })
 
       if (visitedView.meta) {
@@ -78,8 +83,11 @@ export const useTagsViewStore = defineStore('tagsView', {
         }
         cacheMap.add(name)
       }
-      if (Array.from(this.cachedViews).sort().toString() === Array.from(cacheMap).sort().toString())
+      if (
+        Array.from(this.cachedViews).sort().toString() === Array.from(cacheMap).sort().toString()
+      ) {
         return
+      }
       this.cachedViews = cacheMap
     },
     // 删除某个
@@ -177,9 +185,13 @@ export const useTagsViewStore = defineStore('tagsView', {
     // 未传入（undefined / null）时修改当前选中的 tag，没有选中的 tag 则不修改
     setTitle(title: string, path?: string) {
       const selectedTag = this.selectedTag
-      if (path == null && !selectedTag) return
+      if (path == null && !selectedTag) {
+        return
+      }
       const isTarget = (v: RouteLocationNormalizedLoaded) => {
-        if (path != null) return v.path === path
+        if (path != null) {
+          return v.path === path
+        }
         // 芋道同一路径、不同 query 的页面各自成 tag，当前 tag 按 fullPath 定位；没有 fullPath 的自建 tag 回退按 path
         return selectedTag?.fullPath
           ? v.fullPath === selectedTag.fullPath

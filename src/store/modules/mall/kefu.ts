@@ -1,8 +1,9 @@
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+
 import { store } from '@/store'
 import { defineStore } from 'pinia'
-import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import { getConversation, getConversationList } from '@/api/mall/promotion/kefu/conversation'
-import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 import { isEmpty } from '@/utils'
 
 interface MallKefuInfoVO {
