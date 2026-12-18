@@ -29,7 +29,6 @@ const productList = ref<ErpProductRespVO[]>([])
 const warehouseList = ref<ErpWarehouseRespVO[]>([])
 const defaultWarehouse = ref<ErpWarehouseRespVO>()
 
-/** 初始化设置库存调拨项 */
 watch(
   () => props.items,
   async (val) => {
@@ -38,7 +37,6 @@ watch(
   { immediate: true }
 )
 
-/** 监听库存调拨项变化，计算合计金额 */
 watch(
   () => formData.value,
   (val) => {
@@ -122,8 +120,8 @@ async function setStockCount(row) {
 }
 
 /** 校验库存调拨项 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 初始化 */

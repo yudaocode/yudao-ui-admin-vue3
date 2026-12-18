@@ -27,7 +27,6 @@ const formRef = ref<FormInstance>()
 const saleOutReceiptEnableListRef = ref<InstanceType<typeof SaleOutReceiptEnableList>>()
 const saleReturnRefundEnableListRef = ref<InstanceType<typeof SaleReturnRefundEnableList>>()
 
-/** 初始化设置收款项 */
 watch(
   () => props.items,
   async (val) => {
@@ -109,8 +108,8 @@ function handleRemove(index: number) {
 }
 
 /** 校验收款项 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 defineExpose({ validate })

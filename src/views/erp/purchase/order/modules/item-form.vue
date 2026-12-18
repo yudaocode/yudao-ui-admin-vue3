@@ -24,7 +24,6 @@ const formRules = reactive<FormRules>({
 const formRef = ref<FormInstance>()
 const productList = ref<ErpProductRespVO[]>([])
 
-/** 初始化设置订单项 */
 watch(
   () => props.items,
   async (val) => {
@@ -33,7 +32,6 @@ watch(
   { immediate: true }
 )
 
-/** 监听订单项变化，计算订单项总价 */
 watch(
   () => formData.value,
   (val) => {
@@ -120,8 +118,8 @@ async function setStockCount(row: any) {
 }
 
 /** 校验采购订单项 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 初始化 */

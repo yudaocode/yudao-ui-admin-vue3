@@ -64,10 +64,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

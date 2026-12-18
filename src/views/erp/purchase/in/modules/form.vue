@@ -63,7 +63,6 @@ const subTabsName = ref('item')
 const itemFormRef = ref<InstanceType<typeof PurchaseInItemForm>>()
 const purchaseOrderInEnableListRef = ref<InstanceType<typeof PurchaseOrderInEnableList>>()
 
-/** 计算 discountPrice、totalPrice 价格 */
 watch(
   () => formData.value,
   (val) => {
@@ -133,14 +132,13 @@ function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  const valid = await formRef.value.validate(() => undefined)
-  if (!valid || !itemFormRef.value) {
+  if (!(await itemFormRef.value?.validate())) {
     return
   }
-  await itemFormRef.value.validate()
   formLoading.value = true
   try {
     // 提交请求

@@ -68,7 +68,6 @@ function buildDefaultData(): FinanceReceiptFormData {
   }
 }
 
-/** 计算 discountPrice、totalPrice 价格 */
 watch(
   () => formData.value,
   (val) => {
@@ -110,17 +109,16 @@ async function open(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || !itemFormRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
   if (!formData.value.items.length) {
     return message.warning('收款项列表不能为空')
   }
-  await itemFormRef.value.validate()
+  if (!(await itemFormRef.value?.validate())) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

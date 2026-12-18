@@ -25,7 +25,6 @@ const formRef = ref<FormInstance>()
 const warehouseList = ref<ErpWarehouseRespVO[]>([])
 const defaultWarehouse = ref<ErpWarehouseRespVO>()
 
-/** 初始化设置出库项 */
 watch(
   () => props.items,
   async (val) => {
@@ -42,7 +41,6 @@ watch(
   { immediate: true }
 )
 
-/** 监听产品明细变化，计算金额、税额和税额合计 */
 watch(
   () => formData.value,
   (val) => {
@@ -105,8 +103,8 @@ async function setStockCount(row: any) {
 }
 
 /** 校验销售出库项 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 初始化 */
