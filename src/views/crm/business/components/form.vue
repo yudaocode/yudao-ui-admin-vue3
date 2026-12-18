@@ -69,9 +69,7 @@ const productFormRef = ref<InstanceType<typeof BusinessProductForm>>()
 watch(
   () => formData.value,
   (val) => {
-    if (!val) {
-      return
-    }
+    if (!val) return
     const totalProductPrice = val.products.reduce((prev, curr) => prev + curr.totalPrice, 0)
     const discountPrice =
       val.discountPercent != null

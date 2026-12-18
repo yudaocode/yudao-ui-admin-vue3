@@ -32,9 +32,7 @@ const formRef = ref<InstanceType<typeof QcIndicatorResultForm>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.qcId) {
-    return
-  }
+  if (!props.qcId) return
   queryParams.qcId = props.qcId
   queryParams.qcType = props.qcType
   loading.value = true

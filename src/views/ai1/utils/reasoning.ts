@@ -11,12 +11,8 @@ export function getReasoningLevels(config?: AiModelReasoningConfigSaveReqVO) {
 /** 计算思考档位：选中的档位在模型配置中时使用，否则用默认档位；未配置档位时返回 undefined，请求不带 reasoningLevel */
 export function resolveReasoningLevel(config?: AiModelReasoningConfigSaveReqVO, selected?: string) {
   const levels = getReasoningLevels(config)
-  if (levels.length === 0) {
-    return undefined
-  }
-  if (selected && levels.includes(selected)) {
-    return selected
-  }
+  if (levels.length === 0) return undefined
+  if (selected && levels.includes(selected)) return selected
   const defaultLevel = config?.defaultLevel
   return defaultLevel && levels.includes(defaultLevel) ? defaultLevel : levels[0]
 }
@@ -40,9 +36,7 @@ export interface AiReasoningFormValue {
 export function parseReasoningOptions(text?: string): Record<string, unknown> | undefined {
   try {
     const value = JSON.parse(text ?? '')
-    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-      return value
-    }
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) return value
   } catch {}
   return undefined
 }
@@ -58,13 +52,9 @@ export function getReasoningFormLevels(value?: AiReasoningFormValue) {
  * @return 错误提示；校验通过时返回 undefined
  */
 export function validateReasoningFormValue(value?: AiReasoningFormValue): string | undefined {
-  if (!value?.enabled) {
-    return undefined
-  }
+  if (!value?.enabled) return undefined
   const levels = getReasoningFormLevels(value)
-  if (levels.length === 0) {
-    return '请至少配置一个思考档位'
-  }
+  if (levels.length === 0) return '请至少配置一个思考档位'
   const seenLevels = new Set<string>()
   for (const [index, level] of levels.entries()) {
     if (!level) {

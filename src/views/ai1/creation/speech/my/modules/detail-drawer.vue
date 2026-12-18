@@ -78,9 +78,7 @@ function handleAgain() {
 }
 
 async function copyText() {
-  if (!detailData.value) {
-    return
-  }
+  if (!detailData.value) return
   const { copy, copied, isSupported } = useClipboard({
     legacy: true,
     source: detailData.value.inputText

@@ -56,9 +56,7 @@ export function useMuteOverlay(): ComputedRef<MuteOverlayInfo | null> {
 
   return computed(() => {
     const conversation = conversationStore.activeConversation
-    if (!conversation || conversation.type !== ImConversationType.GROUP) {
-      return null
-    }
+    if (!conversation || conversation.type !== ImConversationType.GROUP) return null
     const group = groupStore.getGroup(conversation.targetId)
     if (!group) {
       return null

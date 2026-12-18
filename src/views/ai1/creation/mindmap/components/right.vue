@@ -85,9 +85,7 @@ function updateHeight() {
 async function update() {
   renderError.value = false
   rootTitle.value = ''
-  if (!markMap || !hasMap.value) {
-    return
-  }
+  if (!markMap || !hasMap.value) return
   try {
     updateHeight()
     const { root } = transformer.transform(processMindMapContent(props.content!))
@@ -103,9 +101,7 @@ async function update() {
 
 /** 根节点的 HTML 转为纯文本：DOMParser 不执行脚本、不加载图片 */
 function getRootText() {
-  if (!rootTitle.value) {
-    return ''
-  }
+  if (!rootTitle.value) return ''
   return new DOMParser().parseFromString(rootTitle.value, 'text/html').body.textContent || ''
 }
 
@@ -120,9 +116,7 @@ const loadImage = (url: string) =>
 
 /** 下载 PNG：先等适应画布完成，再按像素预算导出白底 PNG；失败明确提示，不下载空图 */
 async function downloadImage() {
-  if (!canDownload.value || !markMap || !svgRef.value) {
-    return
-  }
+  if (!canDownload.value || !markMap || !svgRef.value) return
   exporting.value = true
   try {
     // 1. 等适应画布的过渡完成

@@ -15,9 +15,7 @@ export const HRM_PORTAL_OPENING_GUIDE_PATH = '/hrm/portal/opening-guide'
  */
 export async function checkHrmPortalAccess(router: Router) {
   try {
-    if (await getEmployeeBindStatus()) {
-      return true
-    }
+    if (await getEmployeeBindStatus()) return true
     await router.replace(HRM_PORTAL_OPENING_GUIDE_PATH)
     return false
   } catch {
@@ -33,9 +31,7 @@ export async function checkHrmPortalAccess(router: Router) {
  */
 export async function redirectBoundEmployeeFromOpeningGuide(router: Router) {
   try {
-    if (!(await getEmployeeBindStatus())) {
-      return false
-    }
+    if (!(await getEmployeeBindStatus())) return false
     await router.replace(HRM_PORTAL_HOME_PATH)
     return true
   } catch {

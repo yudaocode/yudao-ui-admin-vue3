@@ -112,20 +112,14 @@ function canDeleteShipmentOrder(status?: number) {
 
 /** 获得出库单修改禁用提示 */
 function getShipmentOrderUpdateTip(status?: number) {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已出库，无法修改'
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改'
-  }
+  if (status === OrderStatusEnum.FINISHED) return '已出库，无法修改'
+  if (status === OrderStatusEnum.CANCELED) return '已作废，无法修改'
   return '当前状态无法修改'
 }
 
 /** 获得出库单删除禁用提示 */
 function getShipmentOrderDeleteTip(status?: number) {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已出库，无法删除'
-  }
+  if (status === OrderStatusEnum.FINISHED) return '已出库，无法删除'
   return '当前状态无法删除'
 }
 
@@ -174,9 +168,7 @@ async function handleExpandChange(
   const expanded = Array.isArray(expandedRows)
     ? expandedRows.some((item) => item.id === row.id)
     : expandedRows
-  if (!row.id || !expanded) {
-    return
-  }
+  if (!row.id || !expanded) return
   delete detailMap[row.id]
   detailMap[row.id] = await getShipmentOrderDetailListByOrderId(row.id)
 }

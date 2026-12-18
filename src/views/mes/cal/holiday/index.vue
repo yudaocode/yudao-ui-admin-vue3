@@ -46,9 +46,7 @@ async function handleRefresh() {
 /** 点击日期，打开假期设置 */
 function handleForm(data: { type: string; day: string }) {
   // 非当前月日期，不处理（避免切换月份）
-  if (data.type !== 'current-month') {
-    return
-  }
+  if (data.type !== 'current-month') return
   if (!checkPermi(['mes:cal-holiday:create'])) {
     message.warning('没有假期设置权限')
     return

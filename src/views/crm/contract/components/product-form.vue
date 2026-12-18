@@ -47,9 +47,7 @@ watch(
 watch(
   () => formData.value,
   (val) => {
-    if (!val || val.length === 0) {
-      return
-    }
+    if (!val || val.length === 0) return
     val.forEach((item) => {
       if (item.contractPrice != null && item.count != null) {
         item.totalPrice = multiplyAmount(item.contractPrice, item.count)

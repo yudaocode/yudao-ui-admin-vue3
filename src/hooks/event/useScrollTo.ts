@@ -55,9 +55,7 @@ export function useScrollTo({
 
   function animateScroll() {
     frameId = undefined
-    if (!unref(isActiveRef)) {
-      return
-    }
+    if (!unref(isActiveRef)) return
     currentTime += increment
     if (currentTime >= duration) {
       finish()

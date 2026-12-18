@@ -52,9 +52,7 @@ async function validate() {
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) {
-      return
-    }
+    if (!data) return
     assignExistingKeys(formData.value, data)
   },
   {

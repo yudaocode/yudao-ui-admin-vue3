@@ -36,9 +36,7 @@ export function processMindMapContent(text: string): string {
  * 计算 PNG 导出倍数：目标 4 倍，单边不超过 16384、总像素不超过 16777216（保守设计值）；降到 1 倍仍超出、或尺寸无效时返回 0
  */
 export function getMindMapExportScale(width: number, height: number): number {
-  if (!(width > 0) || !(height > 0)) {
-    return 0
-  }
+  if (!(width > 0) || !(height > 0)) return 0
   const scale = Math.min(
     4,
     16_384 / width,

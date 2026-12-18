@@ -79,9 +79,7 @@ function getLeafOptions(options: HrmSalarySlipOptionRespVO[]) {
 /** 页面激活时刷新工资条 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
+  if (!accessible.value) return
   await loadSlips()
 })
 </script>

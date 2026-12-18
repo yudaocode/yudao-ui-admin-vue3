@@ -41,9 +41,7 @@ const queryFormRef = ref<FormInstance>()
 const models = ref<AiModelRespVO[]>([]) // 模型列表，由 ModelSelect 加载，用于展示模型名
 
 function getModelName(modelId?: number) {
-  if (!modelId) {
-    return '-'
-  }
+  if (!modelId) return '-'
   return models.value.find((item) => item.id === modelId)?.name || modelId
 }
 

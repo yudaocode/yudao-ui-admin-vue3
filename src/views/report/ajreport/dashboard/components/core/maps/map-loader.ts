@@ -97,9 +97,7 @@ export function boundaryRegion() {
  */
 export async function loadMap(name: string): Promise<string> {
   const registered = mapName(name)
-  if (echarts.getMap(registered)) {
-    return registered
-  }
+  if (echarts.getMap(registered)) return registered
   const file = Object.prototype.hasOwnProperty.call(MAP_FILES, name) ? MAP_FILES[name] : undefined
   const loader = file && mapModules['./' + file + '.json']
   if (!loader) {

@@ -164,9 +164,7 @@ async function syncToolSelection() {
 /** 测试连接：按当前表单（含未保存的修改）的连接配置试连，不保存配置 */
 async function handleTest() {
   const data = await buildSubmitData(true)
-  if (!data) {
-    return
-  }
+  if (!data) return
   const config = previewConfig.value // 测试期间修改了连接配置，结果按测试时的配置判定过期
   // 先清空上次结果：本次失败或请求异常时，不沿用旧的成功结果启用新增保存
   testResult.value = undefined
@@ -217,9 +215,7 @@ function buildConfig(): Record<string, any> | undefined {
   const config: Record<string, any> = { transport: formData.value.transport }
   if (formData.value.transport === AiMcpTransportEnum.STDIO) {
     const command = configForm.value.command.trim()
-    if (!command) {
-      return undefined
-    }
+    if (!command) return undefined
     config.command = command
     const args = configForm.value.argsText
       .split('\n')
@@ -238,9 +234,7 @@ function buildConfig(): Record<string, any> | undefined {
     }
   } else {
     const url = formData.value.url?.trim()
-    if (!url) {
-      return undefined
-    }
+    if (!url) return undefined
     config.url = url
     const headers = jsonParseObject(configForm.value.headers)
     if (!isEmpty(headers)) {
@@ -291,9 +285,7 @@ async function buildSubmitData(connectOnly = false): Promise<AiMcpRespVO | undef
 async function submitForm() {
   // 1. 校验并组装请求
   const data = await buildSubmitData()
-  if (!data) {
-    return
-  }
+  if (!data) return
   if (saveDisabled.value) {
     message.warning('请先测试连接，并至少勾选一个允许 Agent 使用的工具')
     return

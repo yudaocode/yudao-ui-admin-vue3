@@ -293,9 +293,7 @@ export function isValidQuartzCron(expression: string): boolean {
       .split(/[\t ]+/)
       .filter(Boolean)
       .map((field) => trimQuartzField(field))
-    if (fields.length < 6 || fields.length > 7) {
-      return false
-    }
+    if (fields.length < 6 || fields.length > 7) return false
     for (const [type, field] of fields.entries()) {
       if (
         type === QUARTZ_DAY_OF_WEEK &&
@@ -321,9 +319,7 @@ export function isValidQuartzCron(expression: string): boolean {
 export const CronUtils = {
   /** 验证 CRON 表达式格式（宽松字符检查，供 parse / 描述使用；提交 Quartz 前请用 isValidQuartzCron） */
   validate(cronExpression: string): boolean {
-    if (!cronExpression || typeof cronExpression !== 'string') {
-      return false
-    }
+    if (!cronExpression || typeof cronExpression !== 'string') return false
 
     const parts = cronExpression.trim().split(/\s+/)
 
@@ -524,9 +520,7 @@ export const CronUtils = {
   /** 计算 CRON 表达式的下次执行时间（简化版，仅覆盖常见模式） */
   getNextExecutionTime(cronExpression: string, fromDate?: Date): Date | null {
     const parsed = this.parse(cronExpression)
-    if (!parsed.isValid) {
-      return null
-    }
+    if (!parsed.isValid) return null
 
     const now = fromDate || new Date()
     const nextTime = new Date(now.getTime() + 1000) // 从下一秒开始
@@ -602,25 +596,15 @@ export const CronUtils = {
     }
 
     // 计算大概的执行频率
-    if (parsed.second.type === 'any' && parsed.minute.type === 'any') {
-      return '每秒执行'
-    }
+    if (parsed.second.type === 'any' && parsed.minute.type === 'any') return '每秒执行'
 
-    if (parsed.minute.type === 'any' && parsed.hour.type === 'any') {
-      return '每分钟执行'
-    }
+    if (parsed.minute.type === 'any' && parsed.hour.type === 'any') return '每分钟执行'
 
-    if (parsed.hour.type === 'any' && parsed.day.type === 'any') {
-      return '每小时执行'
-    }
+    if (parsed.hour.type === 'any' && parsed.day.type === 'any') return '每小时执行'
 
-    if (parsed.day.type === 'any' && parsed.month.type === 'any') {
-      return '每天执行'
-    }
+    if (parsed.day.type === 'any' && parsed.month.type === 'any') return '每天执行'
 
-    if (parsed.month.type === 'any') {
-      return '每月执行'
-    }
+    if (parsed.month.type === 'any') return '每月执行'
 
     return '按计划执行'
   }

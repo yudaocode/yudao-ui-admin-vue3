@@ -72,9 +72,7 @@ function buildDefaultData(): FinancePaymentFormData {
 watch(
   () => formData.value,
   (val) => {
-    if (!val) {
-      return
-    }
+    if (!val) return
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.paymentPrice || 0), 0)
     formData.value.totalPrice = totalPrice
     formData.value.paymentPrice = totalPrice - val.discountPrice

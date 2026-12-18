@@ -110,9 +110,7 @@ async function loadCanvas() {
     // 先等在途的保存结束，再加载：加载结果的修订号不被旧的回包覆盖
     await waitSaved()
     const data = await getDramaCanvas(projectId)
-    if (current !== generation) {
-      return
-    }
+    if (current !== generation) return
     revision.value = data.revision
     doc.value = (data.document as DramaCanvasDocument) || emptyDramaCanvas()
     savedJson.value = JSON.stringify(doc.value)
@@ -141,9 +139,7 @@ async function persist() {
     await until(saving).toBe(false)
   }
   // 只保存当前代次已加载成功的文档：加载中、加载失败（以重新加载重试）时不保存
-  if (current !== generation || loading.value || !loaded.value) {
-    return false
-  }
+  if (current !== generation || loading.value || !loaded.value) return false
   saving.value = true
   try {
     doc.value.viewport = { x: viewport.value.x, y: viewport.value.y, zoom: viewport.value.zoom }
@@ -184,15 +180,9 @@ const autoSave = useDramaAutoSave({
 })
 
 const saveStatus = computed(() => {
-  if (saving.value) {
-    return '保存中…'
-  }
-  if (autoSave.paused.value && dirty.value) {
-    return '自动保存失败，已暂停，请检查后手动保存'
-  }
-  if (dirty.value) {
-    return '有未保存的修改'
-  }
+  if (saving.value) return '保存中…'
+  if (autoSave.paused.value && dirty.value) return '自动保存失败，已暂停，请检查后手动保存'
+  if (dirty.value) return '有未保存的修改'
   return revision.value ? `已保存 · 修订 ${revision.value}` : '尚未保存'
 })
 
@@ -366,9 +356,7 @@ function handleNodeClick({ node }: NodeMouseEvent) {
 let skipPaneClickUntil = 0
 
 function handlePaneClick() {
-  if (Date.now() < skipPaneClickUntil) {
-    return
-  }
+  if (Date.now() < skipPaneClickUntil) return
   inspectorId.value = ''
   menu.value = undefined
 }
@@ -385,14 +373,10 @@ function handleConnectStart({ nodeId, handleType }: OnConnectStartParams) {
 function handleConnectEnd(event?: MouseEvent | TouchEvent) {
   const state = connecting
   connecting = undefined
-  if (!state || state.connected || !event || !flowRef.value) {
-    return
-  }
+  if (!state || state.connected || !event || !flowRef.value) return
   const pointer = getPointer(event)
   const element = document.elementFromPoint(pointer.clientX, pointer.clientY)
-  if (!element?.closest('.vue-flow__pane') || element.closest('.vue-flow__node')) {
-    return
-  }
+  if (!element?.closest('.vue-flow__pane') || element.closest('.vue-flow__node')) return
   const source = doc.value.nodes.find((item) => item.id === state.sourceId)
   const kinds = source ? getDramaCanvasDownstreamKinds(source.kind) : []
   if (!kinds.length) {
@@ -433,9 +417,7 @@ function handleAddDownstream(kind: DramaCanvasKind) {
 function handleDragStop({ nodes }: NodeDragEvent) {
   nodes.forEach((dragged) => {
     const node = doc.value.nodes.find((item) => item.id === dragged.id)
-    if (!node) {
-      return
-    }
+    if (!node) return
     const dx = dragged.position.x - node.position.x
     const dy = dragged.position.y - node.position.y
     node.position = { x: dragged.position.x, y: dragged.position.y }
@@ -535,9 +517,7 @@ function getImageUrl(node: DramaCanvasNode) {
 
 function getVideoUrl(node: DramaCanvasNode) {
   const business = node.data.business
-  if (business?.type !== 'storyboard') {
-    return undefined
-  }
+  if (business?.type !== 'storyboard') return undefined
   return detail.value.storyboards.find((item) => item.id === business.id)?.videoUrl
 }
 
@@ -562,9 +542,7 @@ const execution = useCanvasExecution({
 /** 执行节点：成功后保存画布（节点可能写入了业务编号、正文），并通知项目页刷新 */
 async function handleRun(action: () => Promise<boolean>, successText: string) {
   try {
-    if (!(await action())) {
-      return
-    }
+    if (!(await action())) return
     await persist()
     message.success(successText)
   } finally {
@@ -583,9 +561,7 @@ async function handlePlan() {
 
 /** 打开 3D 导演：预演节点需已保存在画布中 */
 async function handleOpenDirector(id: string) {
-  if (dirty.value && !(await persist())) {
-    return
-  }
+  if (dirty.value && !(await persist())) return
   const node = doc.value.nodes.find((item) => item.id === id)!
   // 首次打开时渲染并加载 3D 导演；加载完成后 ref 才指向组件
   directorVisible.value = true
@@ -620,15 +596,11 @@ function handleCompose() {
  * @return 是否可以离开
  */
 async function confirmLeave() {
-  if (directorRef.value && !(await directorRef.value.confirmLeave())) {
-    return false
-  }
+  if (directorRef.value && !(await directorRef.value.confirmLeave())) return false
   if (loaded.value && dirty.value && autoSave.enabled.value) {
     await autoSave.flush()
   }
-  if (!dirty.value) {
-    return true
-  }
+  if (!dirty.value) return true
   try {
     await message.confirm('画布有未保存的修改，确认离开？')
     return true
@@ -640,9 +612,7 @@ async function confirmLeave() {
 /** 关闭、刷新页面前：浏览器只能弹出原生确认；开启自动保存时尽量先发起保存 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
   const directorDirty = !!directorRef.value?.dirty
-  if (!dirty.value && !directorDirty) {
-    return
-  }
+  if (!dirty.value && !directorDirty) return
   if (dirty.value && autoSave.enabled.value && !autoSave.paused.value) {
     autoSave.flush()
   }

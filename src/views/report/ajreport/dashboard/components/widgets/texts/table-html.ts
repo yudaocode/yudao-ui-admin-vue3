@@ -56,9 +56,7 @@ const collectText = (node: Node): string => {
  * null、undefined、数字、布尔等不是字符串的值原样返回，导出表现与纯文本列相同
  */
 export const toTableHtmlText = (value: unknown) => {
-  if (typeof value !== 'string') {
-    return value
-  }
+  if (typeof value !== 'string') return value
   const el = document.createElement('div')
   // 与渲染同一个指令、同一份净化配置；写入游离节点，不进页面
   vTableHtml.mounted!(

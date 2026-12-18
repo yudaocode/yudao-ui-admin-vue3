@@ -171,12 +171,8 @@ function isEmptyValue(value: unknown) {
 
 /** 把值转成数组，空值返回空数组 */
 function toValueArray(value: unknown) {
-  if (Array.isArray(value)) {
-    return value
-  }
-  if (isEmptyValue(value)) {
-    return []
-  }
+  if (Array.isArray(value)) return value
+  if (isEmptyValue(value)) return []
   return [value]
 }
 
@@ -192,9 +188,7 @@ function escapeHtml(value: unknown) {
 
 /** 格式化日期，无法解析时打印原值 */
 function tryFormatDate(value: unknown) {
-  if (isEmptyValue(value)) {
-    return ''
-  }
+  if (isEmptyValue(value)) return ''
   const formatted = formatDateTime(value as Date | number | string)
   return formatted === 'Invalid Date' ? escapeHtml(value) : formatted
 }
@@ -263,9 +257,7 @@ function createFileLinkHtml(file: unknown) {
   const record = isPrintableRecord(file) ? file : undefined
   const recordUrl = record ? getRecordValue(record, 'url') : undefined
   const url = typeof file === 'string' ? file : String(recordUrl ?? '')
-  if (!url) {
-    return ''
-  }
+  if (!url) return ''
   const linkEl = document.createElement('a')
   linkEl.setAttribute('href', url)
   linkEl.setAttribute('target', '_blank')
@@ -356,9 +348,7 @@ async function loadPrintLookupMaps(formFieldsObj: FormFieldRule[]) {
       .filter((item) => item.type === 'ApiSelect' && getRuleProp(item, 'returnType') !== 'name')
       .map(async (item) => {
         const key = getApiSelectKey(item)
-        if (apiSelectOptionsMap.has(key)) {
-          return
-        }
+        if (apiSelectOptionsMap.has(key)) return
         apiSelectOptionsMap.set(key, [])
         try {
           apiSelectOptionsMap.set(key, (await getApiSelectOptions(getApiSelectProps(item))) ?? [])
@@ -430,16 +420,12 @@ function formatPrintField(rule: FormFieldRule, value: unknown, lookupMaps: Print
     case 'timeRangePicker':
       return formatDateValue(value)
     case 'DeptSelect': {
-      if (String(getRuleProp(rule, 'returnType')) === 'name') {
-        return formatPrimitiveValue(value)
-      }
+      if (String(getRuleProp(rule, 'returnType')) === 'name') return formatPrimitiveValue(value)
       return mapValueWithLabelMap(value, lookupMaps.deptMap)
     }
     case 'DictSelect': {
       const dictType = getRuleProp(rule, 'dictType')
-      if (typeof dictType !== 'string' || !dictType) {
-        return formatPrimitiveValue(value)
-      }
+      if (typeof dictType !== 'string' || !dictType) return formatPrimitiveValue(value)
       const valueType = String(getRuleProp(rule, 'valueType') ?? '')
       return mapValuesWithOptions(value, getTypedDictOptions(dictType, valueType))
     }
@@ -466,9 +452,7 @@ function formatPrintField(rule: FormFieldRule, value: unknown, lookupMaps: Print
     case 'Tinymce':
       return isEmptyValue(value) ? '' : String(value)
     case 'UserSelect': {
-      if (String(getRuleProp(rule, 'returnType')) === 'name') {
-        return formatPrimitiveValue(value)
-      }
+      if (String(getRuleProp(rule, 'returnType')) === 'name') return formatPrimitiveValue(value)
       return mapValueWithLabelMap(value, lookupMaps.userMap)
     }
     default:
@@ -501,9 +485,7 @@ function isSubFormFieldsHidden(rule: FormFieldRule) {
 function formatSubFormField(rule: FormFieldRule, value: unknown, lookupMaps: PrintLookupMaps) {
   const columns = getPrintSubFormFields(rule)
   const rows = toValueArray(value).filter(isPrintableRecord)
-  if (columns.length === 0 || rows.length === 0) {
-    return ''
-  }
+  if (columns.length === 0 || rows.length === 0) return ''
   const tableEl = document.createElement('table')
   tableEl.setAttribute('border', '1')
   tableEl.setAttribute('style', 'width:100%;border-collapse:collapse;')

@@ -28,9 +28,7 @@ const canPlay = computed(
 )
 const sourceText = computed(() => {
   const item = detailData.value
-  if (!item) {
-    return ''
-  }
+  if (!item) return ''
   const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode)
   const prefix = mode ? `${mode} · ` : ''
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
@@ -59,9 +57,7 @@ async function open(id: number) {
 
 /** 复制链接：当前页面地址 + ?id= */
 async function copyLink() {
-  if (!detailData.value) {
-    return
-  }
+  if (!detailData.value) return
   const url = new URL(window.location.href)
   url.search = `?id=${detailData.value.id}`
   url.hash = ''

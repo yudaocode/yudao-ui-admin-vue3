@@ -189,9 +189,7 @@ async function handleCancelQuit() {
       '取消离职',
       {
         inputValidator: (reason: string) => {
-          if (!reason.trim()) {
-            return '取消原因不能为空'
-          }
+          if (!reason.trim()) return '取消原因不能为空'
           return reason.length <= 500 || '取消原因不能超过 500 个字符'
         }
       }

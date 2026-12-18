@@ -104,9 +104,7 @@ function handleReasoningEnabledChange(enabled: boolean) {
 /** 从预设填入档位、思考参数和默认档位 */
 function handleReasoningPresetChange(key?: string) {
   const preset = AiReasoningPresets.find((item) => item.key === key)
-  if (!preset) {
-    return
-  }
+  if (!preset) return
   reasoningRows.value = preset.levels.map(([level, options]) => createReasoningRow(level, options))
   reasoningDefault.value = preset.defaultLevel
 }
@@ -120,9 +118,7 @@ function handleReasoningRowAdd() {
 function handleReasoningRowMove(index: number, offset: number) {
   const rows = reasoningRows.value
   const target = index + offset
-  if (target < 0 || target >= rows.length) {
-    return
-  }
+  if (target < 0 || target >= rows.length) return
   const [row] = rows.splice(index, 1)
   rows.splice(target, 0, row)
 }

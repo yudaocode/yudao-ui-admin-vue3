@@ -57,9 +57,7 @@ const balanceSheetCheckLabel = computed(() => {
 
 /** 初始化页面 */
 async function init() {
-  if (!accountSetId.value) {
-    return
-  }
+  if (!accountSetId.value) return
   const [currentMonthValue, accountSet] = await Promise.all([
     fmsStore.loadCurrentMonth(),
     getAccountSet(accountSetId.value)

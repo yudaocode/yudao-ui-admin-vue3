@@ -114,9 +114,7 @@ async function handleQuit() {
     return
   }
   const userPermission = list.value.find((item) => item.userId === currentUserId)
-  if (!userPermission) {
-    return
-  }
+  if (!userPermission) return
   await message.confirm('确定要退出团队吗？')
   await deleteSelfPermission(userPermission.id!)
   message.success('退出团队成员成功！')
@@ -156,9 +154,7 @@ watch(
 watch(
   () => props.bizId,
   (bizId) => {
-    if (!bizId) {
-      return
-    }
+    if (!bizId) return
     handleRefresh()
   },
   { immediate: true, deep: true }

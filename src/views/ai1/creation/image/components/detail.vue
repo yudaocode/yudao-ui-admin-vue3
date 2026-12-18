@@ -77,18 +77,14 @@ const PARAM_LABELS: Record<string, string> = {
 const HIDDEN_PARAMS = ['finalPrompt', 'buttons', 'customId', 'usage']
 const params = computed(() => {
   const image = detailData.value
-  if (!image) {
-    return []
-  }
+  if (!image) return []
   const result: { label: string; value: string }[] = []
   const append = (options?: Record<string, any>) => {
     Object.entries(options || {}).forEach(([key, value]) => {
       if (value === null || value === undefined || value === '' || HIDDEN_PARAMS.includes(key)) {
         return
       }
-      if (scope.value === 'public' && (key === 'providerStatus' || key === 'errorCode')) {
-        return
-      }
+      if (scope.value === 'public' && (key === 'providerStatus' || key === 'errorCode')) return
       result.push({
         label: PARAM_LABELS[key] || key,
         value: typeof value === 'object' ? JSON.stringify(value) : String(value)

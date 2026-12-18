@@ -34,9 +34,7 @@ function play(speech: AiSpeechRespVO) {
     return
   }
   const audio = audioRef.value
-  if (!audio || !speech.audioUrl) {
-    return
-  }
+  if (!audio || !speech.audioUrl) return
   current.value = speech
   currentTime.value = 0
   sliderValue.value = 0
@@ -47,9 +45,7 @@ function play(speech: AiSpeechRespVO) {
 
 function togglePlay() {
   const audio = audioRef.value
-  if (!audio || !current.value) {
-    return
-  }
+  if (!audio || !current.value) return
   if (audio.paused) {
     audio.play().catch(() => message.error('音频加载失败，请稍后重试或下载后播放'))
   } else {

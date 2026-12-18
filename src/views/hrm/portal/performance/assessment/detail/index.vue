@@ -33,9 +33,7 @@ async function open(
   row: HrmPortalPerformanceAssessmentRespVO | HrmPerformanceAssessmentRespVO,
   taskType?: number
 ) {
-  if (!row.id) {
-    return
-  }
+  if (!row.id) return
   let stageId: number | undefined
   if (taskType !== undefined) {
     const task = row as HrmPerformanceAssessmentRespVO

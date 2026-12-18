@@ -91,9 +91,7 @@ function isSelected(conversation: Conversation): boolean {
 
 /** 「最近转发」头像点击：移除模式下不切勾选（移除由 × 角标处理） */
 function handleRecentTileClick(conversation: Conversation) {
-  if (recentRemoveMode.value) {
-    return
-  }
+  if (recentRemoveMode.value) return
   handleToggle(conversation)
 }
 
@@ -106,9 +104,7 @@ function handleToggle(conversation: Conversation) {
     next.splice(index, 1)
   } else {
     // 父组件标记隐藏的会话即便有路径触达也不应入选
-    if (hideSet.value.has(key)) {
-      return
-    }
+    if (hideSet.value.has(key)) return
     if (props.maxSize > 0 && next.length >= props.maxSize) {
       message.error(`最多选择 ${props.maxSize} 个会话`)
       return

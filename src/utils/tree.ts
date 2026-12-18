@@ -69,9 +69,7 @@ export const findPath = <T = any>(
       visitedSet.add(node)
       node[children!] && list.unshift(...node[children!])
       path.push(node)
-      if (func(node)) {
-        return path
-      }
+      if (func(node)) return path
     }
   }
   return null
@@ -192,9 +190,7 @@ export function treeToString(tree: any[], nodeId: number | string) {
   let str = ''
 
   function performAThoroughValidation(arr: any[]) {
-    if (arr === undefined || !Array.isArray(arr) || arr.length === 0) {
-      return false
-    }
+    if (arr === undefined || !Array.isArray(arr) || arr.length === 0) return false
     for (const item of arr) {
       if (item.id === nodeId) {
         str += ` / ${item.name}`
@@ -203,9 +199,7 @@ export function treeToString(tree: any[], nodeId: number | string) {
         // 记录进入分支前的路径，分支未命中时回溯
         const prevStr = str
         str += ` / ${item.name}`
-        if (performAThoroughValidation(item.children)) {
-          return true
-        }
+        if (performAThoroughValidation(item.children)) return true
         str = prevStr
       }
     }
@@ -214,9 +208,7 @@ export function treeToString(tree: any[], nodeId: number | string) {
 
   for (const item of tree) {
     str = `${item.name}`
-    if (performAThoroughValidation(item.children)) {
-      return str
-    }
+    if (performAThoroughValidation(item.children)) return str
   }
   // 未找到节点
   return ''

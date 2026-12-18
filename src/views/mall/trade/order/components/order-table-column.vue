@@ -84,9 +84,7 @@ async function setOrderTableRef(el: TableInstance) {
 function tableHeadWidthAuto(el: TableInstance) {
   if (!el) return
   const columns = el.store.states.columns.value
-  if (columns.length === 0) {
-    return
-  }
+  if (columns.length === 0) return
   columns.forEach((col: TableColumnCtx<TableInstance>, index: number) => {
     if (col.realWidth) {
       orderTableHeadWidthList.value[index] = col.realWidth

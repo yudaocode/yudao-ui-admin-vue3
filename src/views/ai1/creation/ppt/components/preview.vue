@@ -62,9 +62,7 @@ async function open(id: number) {
 
 /** 加载详情；silent 为 true 时不显示加载状态（轮询使用） */
 async function loadPpt(silent = false) {
-  if (!pptId) {
-    return
-  }
+  if (!pptId) return
   if (!silent) {
     loading.value = true
   }
@@ -98,18 +96,14 @@ const redrawing = ref(false)
 
 /** 打开修改本页：带入本页当前版本的提示词 */
 function openEdit() {
-  if (!currentSlide.value) {
-    return
-  }
+  if (!currentSlide.value) return
   editPrompt.value = getCurrentPrompt(currentSlide.value)
   editVisible.value = true
 }
 
 /** 重新生成：异步重绘，任务回到生成中 */
 async function handleRedraw() {
-  if (!ppt.value || !currentSlide.value) {
-    return
-  }
+  if (!ppt.value || !currentSlide.value) return
   const prompt = editPrompt.value?.trim()
   if (!prompt) {
     message.warning('请输入生图提示词')
@@ -128,9 +122,7 @@ async function handleRedraw() {
 
 /** 切换历史版本：立即设为当前，不重新生成 */
 async function handleSwitchImage(image: SlideImageVersion) {
-  if (!ppt.value || !currentSlide.value || image.url === currentSlide.value.imageUrl) {
-    return
-  }
+  if (!ppt.value || !currentSlide.value || image.url === currentSlide.value.imageUrl) return
   if (isRunning.value) {
     message.warning('任务生成中，请稍后再切换')
     return
@@ -149,9 +141,7 @@ async function handleSwitchImage(image: SlideImageVersion) {
 
 const exporting = ref(false)
 async function handleExport(format: AiPptExportFormatEnum) {
-  if (!ppt.value) {
-    return
-  }
+  if (!ppt.value) return
   exporting.value = true
   try {
     const data = await exportPptMy(ppt.value.id, format)
@@ -169,9 +159,7 @@ let polling = false // 静默轮询是否进行中：上一次未返回时不再
 function startPolling() {
   stopPolling()
   pollTimer = setInterval(async () => {
-    if (!dialogVisible.value || !isRunning.value || loading.value || polling) {
-      return
-    }
+    if (!dialogVisible.value || !isRunning.value || loading.value || polling) return
     polling = true
     try {
       await loadPpt(true)

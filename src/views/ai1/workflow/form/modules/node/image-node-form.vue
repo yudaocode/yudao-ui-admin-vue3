@@ -83,9 +83,7 @@ function handleModelChange() {
     return
   }
   const current = capability.value
-  if (!current) {
-    return
-  }
+  if (!current) return
   if (current.sizeMode === 'tier') {
     config.value.sizeLevel = current.tiers?.[0]
   } else if (current.sizes?.length) {

@@ -255,9 +255,7 @@ async function initializeComponent() {
 
 /** 校验表单 */
 async function validate(): Promise<boolean> {
-  if (!innerFormRef.value) {
-    return true
-  }
+  if (!innerFormRef.value) return true
   try {
     await innerFormRef.value.validate()
     return true

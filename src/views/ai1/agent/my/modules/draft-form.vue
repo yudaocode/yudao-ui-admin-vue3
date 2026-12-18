@@ -66,9 +66,7 @@ async function submitForm() {
 
 /** 取消等待中的草稿请求 */
 function abort() {
-  if (!controller) {
-    return
-  }
+  if (!controller) return
   controller.abort()
   controller = undefined
   formLoading.value = false

@@ -68,9 +68,7 @@ async function getMessageList() {
 
 /** 添加消息 */
 function pushMessage(message: any) {
-  if (messageList.value.some((val) => val.id === message.id)) {
-    return
-  }
+  if (messageList.value.some((val) => val.id === message.id)) return
   messageList.value.push(message)
 }
 
@@ -81,15 +79,11 @@ const getMessageList0 = computed(() => {
 
 /** 刷新消息列表 */
 async function refreshMessageList(message?: any) {
-  if (!conversation.value) {
-    return
-  }
+  if (!conversation.value) return
 
   if (typeof message !== 'undefined') {
     // 当前查询会话与消息所属会话不一致则不做处理
-    if (message.conversationId !== conversation.value.id) {
-      return
-    }
+    if (message.conversationId !== conversation.value.id) return
     pushMessage(message)
   } else {
     queryParams.createTime = undefined
@@ -217,9 +211,7 @@ const handleScroll = debounce(({ scrollTop }) => {
 async function handleOldMessage() {
   // 记录已有页面高度
   const oldPageHeight = innerRef.value?.clientHeight
-  if (!oldPageHeight) {
-    return
-  }
+  if (!oldPageHeight) return
   loadHistory.value = true
   await getMessageList()
   // 等页面加载完后，获得上一页最后一条消息的位置，控制滚动到它所在位置

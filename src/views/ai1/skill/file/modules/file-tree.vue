@@ -45,13 +45,9 @@ const isDirectory = (node: AiSkillFileRespVO) => node.type === AiSkillFileTypeEn
 /** 查找节点 */
 function findNode(nodes: AiSkillFileRespVO[], id: number): AiSkillFileRespVO | undefined {
   for (const node of nodes) {
-    if (node.id === id) {
-      return node
-    }
+    if (node.id === id) return node
     const child = node.children ? findNode(node.children, id) : undefined
-    if (child) {
-      return child
-    }
+    if (child) return child
   }
   return undefined
 }
@@ -147,9 +143,7 @@ async function handleCreate(directory: boolean) {
 /** 重命名 */
 async function handleRename() {
   const node = selectedNode.value
-  if (!node || node.locked) {
-    return
-  }
+  if (!node || node.locked) return
   try {
     // 输入新名称
     const { value } = await ElMessageBox.prompt('请输入新的名称', '重命名', {
@@ -168,9 +162,7 @@ async function handleRename() {
 /** 删除 */
 async function handleDelete() {
   const node = selectedNode.value
-  if (!node || node.locked) {
-    return
-  }
+  if (!node || node.locked) return
   const label = isDirectory(node) ? '目录' : '文件'
   try {
     await message.delConfirm(`是否确认删除${label}"${node.name}"？（目录将递归删除其全部内容）`)

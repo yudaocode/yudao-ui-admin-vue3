@@ -109,9 +109,7 @@ async function handleAuthorize(approved) {
   formLoading.value = true
   try {
     const data = await doAuthorize(false, checkedScopes, uncheckedScopes)
-    if (!data) {
-      return
-    }
+    if (!data) return
     location.href = data
   } finally {
     formLoading.value = false

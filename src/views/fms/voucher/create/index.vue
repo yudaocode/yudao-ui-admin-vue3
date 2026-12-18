@@ -711,9 +711,7 @@ function buildPayload(): FmsVoucherSaveReqVO | undefined {
     return
   }
   fillEntryDigests(filledEntries)
-  if (filledEntries.some((entry) => !validateEntry(entry, true))) {
-    return
-  }
+  if (filledEntries.some((entry) => !validateEntry(entry, true))) return
   if (!balanced.value) {
     message.warning('凭证借贷金额不平衡')
     return
@@ -735,9 +733,7 @@ function buildTemplateEntries(): FmsVoucherTemplateEntryVO[] | undefined {
     return
   }
   fillEntryDigests(filledEntries)
-  if (filledEntries.some((entry) => !validateEntry(entry, true))) {
-    return
-  }
+  if (filledEntries.some((entry) => !validateEntry(entry, true))) return
   if (!balanced.value) {
     message.warning('凭证模板借贷金额不平衡')
     return

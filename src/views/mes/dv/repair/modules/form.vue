@@ -39,23 +39,17 @@ const isDetail = computed(() => formType.value === 'detail') // 是否为详情�
 const isHeaderReadonly = computed(() => ['confirm', 'finish', 'detail'].includes(formType.value))
 const showFinishFields = computed(() => {
   const status = formData.value.status
-  if (status == null) {
-    return false
-  }
+  if (status == null) return false
   return status >= MesDvRepairStatusEnum.CONFIRMED
 }) // 维修中(1)及之后显示
 const showConfirmFields = computed(() => {
   const status = formData.value.status
-  if (status == null) {
-    return false
-  }
+  if (status == null) return false
   return status >= MesDvRepairStatusEnum.APPROVING
 }) // 待验收(2)及之后显示
 const showDetailFields = computed(() => {
   const status = formData.value.status
-  if (status == null) {
-    return false
-  }
+  if (status == null) return false
   return status >= MesDvRepairStatusEnum.FINISHED
 }) // 已确认(4)及之后显示
 const title = computed(() => {

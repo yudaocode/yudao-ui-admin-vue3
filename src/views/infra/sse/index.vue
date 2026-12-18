@@ -85,9 +85,7 @@ const statusMeta = computed(() => {
 }) // 连接状态的展示：文案、标签颜色、圆点颜色、操作提示
 
 const duration = computed(() => {
-  if (!connected.value || !openedAt.value) {
-    return '-'
-  }
+  if (!connected.value || !openedAt.value) return '-'
   const seconds = Math.max(0, Math.floor((now.value - openedAt.value) / 1000))
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
@@ -139,12 +137,8 @@ function append(kind: string, text: string, eventId = '') {
 
 /** 事件标签的颜色 */
 function getEventTagType(kind: string) {
-  if (kind === 'error' || kind === 'close') {
-    return 'danger'
-  }
-  if (kind === 'connected') {
-    return 'success'
-  }
+  if (kind === 'error' || kind === 'close') return 'danger'
+  if (kind === 'connected') return 'success'
   return 'primary'
 }
 
@@ -184,9 +178,7 @@ function handleBusinessEvent(event: MessageEvent) {
   // 前端兜底去重：重连后服务端的连接级去重缓存会清空
   const eventId = data.eventId || event.lastEventId
   if (eventId) {
-    if (receivedEventIds.includes(eventId)) {
-      return
-    }
+    if (receivedEventIds.includes(eventId)) return
     receivedEventIds.push(eventId)
     if (receivedEventIds.length > 256) {
       receivedEventIds.shift()

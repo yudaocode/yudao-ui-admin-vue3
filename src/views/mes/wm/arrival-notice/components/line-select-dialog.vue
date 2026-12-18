@@ -82,9 +82,7 @@ async function handleRefresh() {
 
 /** 恢复预选状态（当前页可见范围内） */
 function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
+  if (preSelectedIds.value.length === 0) return
   const match = list.value.find((row) => preSelectedIds.value.includes(row.id))
   if (match) {
     selectedRadioId.value = match.id

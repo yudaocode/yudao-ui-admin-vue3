@@ -29,9 +29,7 @@ function handleModelLoaded(list: AiModelRespVO[]) {
 
 /** AI 生成：判空，不截断 */
 function handleSubmit() {
-  if (!formData.modelId) {
-    return
-  }
+  if (!formData.modelId) return
   if (!formData.prompt.trim()) {
     promptError.value = '请输入你的需求'
     return

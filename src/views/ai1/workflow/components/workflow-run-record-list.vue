@@ -35,9 +35,7 @@ async function handleRefresh() {
   loading.value = true
   try {
     const data = await getWorkflowRunPage(queryParams)
-    if (current !== currentQuery) {
-      return
-    }
+    if (current !== currentQuery) return
     list.value = data.list
     total.value = data.total
   } catch {

@@ -52,9 +52,7 @@ async function handleCopySQL() {
 
 /** 初始化 */
 onMounted(() => {
-  if (!isEmpty(config.value)) {
-    return
-  }
+  if (!isEmpty(config.value)) return
   config.value = {
     type: IotDataSinkTypeEnum.DATABASE + '', // 序列化成对应类型时使用
     jdbcUrl: '',

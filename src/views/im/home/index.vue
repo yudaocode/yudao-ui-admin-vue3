@@ -67,9 +67,7 @@ function isInitializationActive() {
  * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
  */
 function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | undefined {
-  if (sorted.length === 0) {
-    return undefined
-  }
+  if (sorted.length === 0) return undefined
   const pinnedExpanded =
     localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
   if (pinnedExpanded) {
@@ -96,9 +94,7 @@ watch(
     conversationStore.activeConversation?.targetId
   ],
   async ([type, targetId]) => {
-    if (!targetId || !type) {
-      return
-    }
+    if (!targetId || !type) return
     try {
       // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
       await readActive()
@@ -135,9 +131,7 @@ onMounted(async () => {
   conversationStore.loading = true
   try {
     await initDb()
-    if (!isInitializationActive()) {
-      return
-    }
+    if (!isInitializationActive()) return
     wsStore.connect()
     // 1.2 系统表情包后台预拉：独立链路与本地恢复并发，失败仅记日志
     void faceStore.ensureFacePackList().catch((e) => console.warn('[IM] 后台预拉表情包失败', e))
@@ -150,9 +144,7 @@ onMounted(async () => {
       channelStore.loadChannelList(),
       groupRequestStore.loadGroupRequestList()
     ])
-    if (!isInitializationActive()) {
-      return
-    }
+    if (!isInitializationActive()) return
     childRouteReady.value = true
     groupStore.markAllGroupActiveCallsExpired()
     groupStore.markAllGroupMembersExpired()
@@ -186,9 +178,7 @@ onMounted(async () => {
     // 2.4 执行加载
     if (requiredFetches.length > 0) {
       await Promise.all(requiredFetches)
-      if (!isInitializationActive()) {
-        return
-      }
+      if (!isInitializationActive()) return
     }
 
     // 2.5 好友申请增量补偿：首登也要跑，离线期间好友申请变更不会影响好友主表
@@ -245,17 +235,11 @@ onUnmounted(async () => {
   activeImShellOwner = null
   wsStore.disconnect()
   await clearResourceRequests()
-  if (activeImShellOwner) {
-    return
-  }
+  if (activeImShellOwner) return
   await clearMessageSyncState(() => !activeImShellOwner)
-  if (activeImShellOwner) {
-    return
-  }
+  if (activeImShellOwner) return
   await closeDb()
-  if (activeImShellOwner) {
-    return
-  }
+  if (activeImShellOwner) return
   messageStore.clear()
   conversationStore.clear()
   friendStore.clear()

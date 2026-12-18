@@ -64,9 +64,7 @@ function emitChange() {
 
 /** 点击切换供应商 */
 function handleSelect(id: number) {
-  if (id === selectedId.value) {
-    return
-  }
+  if (id === selectedId.value) return
   selectedId.value = id
   emitChange()
 }

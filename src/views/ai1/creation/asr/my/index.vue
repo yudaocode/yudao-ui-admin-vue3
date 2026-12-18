@@ -72,9 +72,7 @@ const phase = computed(() => {
 const text = computed(() => record.value?.originalText ?? '') // 识别结果：识别出的原文
 const resultMeta = computed(() => {
   const current = record.value
-  if (!current) {
-    return ''
-  }
+  if (!current) return ''
   const duration = formatMsDuration(current.duration)
   return `${current.modelName || ''}${duration ? ` · ${duration}` : ''}`
 }) // 结果说明：识别模型、耗时
@@ -113,9 +111,7 @@ watch(modelId, () => {
 /** 选择音频文件：校验格式和大小后作为当前音频 */
 function handleUploadChange(uploadFile: UploadFile) {
   const file = uploadFile.raw
-  if (!file) {
-    return
-  }
+  if (!file) return
   if (
     !file.type.startsWith('audio/') &&
     !/\.(mp3|wav|m4a|aac|ogg|opus|webm|flac)$/i.test(file.name)
@@ -164,9 +160,7 @@ async function handleRecord() {
 async function stopRecord() {
   clearInterval(recordTimer)
   const current = recorder
-  if (!current) {
-    return
-  }
+  if (!current) return
   recorder = undefined
   recording.value = false
   try {
@@ -189,9 +183,7 @@ async function uploadAudio(wav: Blob): Promise<string> {
 
 /** 识别当前音频 */
 async function recognize() {
-  if (!audio.value || !model.value) {
-    return
-  }
+  if (!audio.value || !model.value) return
   const currentAudio = audio.value
   const currentModel = model.value
   resetResult()
@@ -207,17 +199,13 @@ async function recognize() {
         return
       }
       const url = await uploadAudio(wav)
-      if (audio.value !== currentAudio) {
-        return
-      }
+      if (audio.value !== currentAudio) return
       fileUrl.value = url
     }
     // 2. 识别：成功、失败都会生成一条记录
     const data = await recognizeAsr({ modelId: currentModel.id, fileUrl: fileUrl.value })
     // 识别期间切换了音频或打开了记录，不覆盖当前内容
-    if (audio.value !== currentAudio) {
-      return
-    }
+    if (audio.value !== currentAudio) return
     record.value = data
   } catch {
     if (audio.value === currentAudio) {
@@ -274,9 +262,7 @@ function openRecord(item: AiAsrRespVO) {
 
 /** 删除的是当前记录时，结果区回到待识别 */
 function handleDeleted(id: number) {
-  if (record.value?.id !== id) {
-    return
-  }
+  if (record.value?.id !== id) return
   resetResult()
   if (!audio.value) {
     audioName.value = ''

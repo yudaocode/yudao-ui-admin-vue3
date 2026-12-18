@@ -16,9 +16,7 @@ const config = useVModel(props, 'modelValue', emit) as Ref<IotDataSinkRocketMQCo
 
 /** 初始化 */
 onMounted(() => {
-  if (!isEmpty(config.value)) {
-    return
-  }
+  if (!isEmpty(config.value)) return
   config.value = {
     type: IotDataSinkTypeEnum.ROCKETMQ + '', // 序列化成对应类型时使用
     nameServer: '',

@@ -21,9 +21,7 @@ const content = ref('')
 
 /** 打开抽屉 */
 async function open() {
-  if (!props.agentId) {
-    return
-  }
+  if (!props.agentId) return
   visible.value = true
   await getMemory()
 }

@@ -12,12 +12,8 @@ type I18nGlobalTranslation = {
 type I18nTranslationRestParameters = [string, any]
 
 const getKey = (namespace: string | undefined, key: string) => {
-  if (!namespace) {
-    return key
-  }
-  if (key.startsWith(namespace)) {
-    return key
-  }
+  if (!namespace) return key
+  if (key.startsWith(namespace)) return key
   return `${namespace}.${key}`
 }
 
@@ -30,9 +26,7 @@ export const useI18n = (
     t: (key: string) => getKey(namespace, key)
   }
 
-  if (!i18n) {
-    return normalFn
-  }
+  if (!i18n) return normalFn
 
   const { t, ...methods } = i18n.global
 

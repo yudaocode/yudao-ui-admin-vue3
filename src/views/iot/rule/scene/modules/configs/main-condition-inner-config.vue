@@ -105,9 +105,7 @@ const serviceConfig = computed(() => {
 
 /** 设备状态触发器默认操作符为「等于」 */
 function ensureDeviceStatusDefaults() {
-  if (props.triggerType !== IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE) {
-    return
-  }
+  if (props.triggerType !== IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE) return
   if (!condition.value.operator) {
     condition.value.operator = IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.value
   }
@@ -160,9 +158,7 @@ function handlePropertyChange(propertyInfo: any) {
 
 /** 校验主条件表单 */
 async function validate(): Promise<boolean> {
-  if (!innerFormRef.value || Object.keys(conditionRules.value).length === 0) {
-    return true
-  }
+  if (!innerFormRef.value || Object.keys(conditionRules.value).length === 0) return true
   try {
     await innerFormRef.value.validate()
     return true

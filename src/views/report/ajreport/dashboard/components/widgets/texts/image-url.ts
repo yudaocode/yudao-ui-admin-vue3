@@ -23,14 +23,10 @@ const SITE_PATH_PATTERN = /^\/(?![/\\])/
  * @param value 数据里的图片地址（只认字符串）
  */
 export const toTrustedImageUrl = (value: unknown): string => {
-  if (typeof value !== 'string') {
-    return ''
-  }
+  if (typeof value !== 'string') return ''
   const text = value.trim()
   const absolute = ABSOLUTE_URL_PATTERN.test(text)
-  if (!absolute && !SITE_PATH_PATTERN.test(text)) {
-    return ''
-  }
+  if (!absolute && !SITE_PATH_PATTERN.test(text)) return ''
   let url: URL
   try {
     url = new URL(text, window.location.href)

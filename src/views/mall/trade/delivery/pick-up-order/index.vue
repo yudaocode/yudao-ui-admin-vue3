@@ -176,9 +176,7 @@ async function connectToSerialPort() {
 
 /** 监听扫码枪输入 */
 async function readData() {
-  if (!port.value) {
-    return
-  }
+  if (!port.value) return
   reader.value = port.value.readable.getReader()
   let data = '' //扫码数据
   // 监听来自串口的数据

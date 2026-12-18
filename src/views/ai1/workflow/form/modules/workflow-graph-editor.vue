@@ -260,9 +260,7 @@ function collectUpstreamIds(id: string, visited: Set<string>) {
 const upstreamNodes = computed(() => {
   const id = selectedId.value
   const selected = id ? findNode(id) : undefined
-  if (!id || !selected) {
-    return []
-  }
+  if (!id || !selected) return []
   const visited = new Set<string>()
   collectUpstreamIds(id, visited)
   if (selected.parentNode) {
@@ -319,9 +317,7 @@ const references = computed(() => {
 
 const selectedOutputs = computed(() => {
   const node = selectedNode.value
-  if (!node || node.type === AiWorkflowNodeTypeEnum.END) {
-    return []
-  }
+  if (!node || node.type === AiWorkflowNodeTypeEnum.END) return []
   return outputFieldsOf(node).map((field) => `{{${node.id}.${field}}}`)
 }) // 选中节点的输出变量：下游节点可以引用的字段；结束节点没有
 
@@ -378,9 +374,7 @@ function handleConnect({ source, target, sourceHandle }: Connection) {
 /** 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套） */
 const targetLoopId = computed(() => {
   const node = selectedNode.value
-  if (!node) {
-    return undefined
-  }
+  if (!node) return undefined
   return node.type === AiWorkflowNodeTypeEnum.LOOP ? node.id : node.parentNode || undefined
 })
 
@@ -455,9 +449,7 @@ function createNode(
 /** 屏幕坐标所在的循环：拖拽到循环容器里的节点放进该循环 */
 function findLoopAt(point: { x: number; y: number }) {
   return nodes.value.find((node) => {
-    if (node.type !== AiWorkflowNodeTypeEnum.LOOP) {
-      return false
-    }
+    if (node.type !== AiWorkflowNodeTypeEnum.LOOP) return false
     const size = sizeOf(node)
     return (
       point.x >= node.position.x &&
@@ -470,9 +462,7 @@ function findLoopAt(point: { x: number; y: number }) {
 
 /** 从节点库点击添加：目标为循环时放进循环体，排在已有体内节点右侧；否则放在画布可见区域的中间，由用户连线 */
 function handleAddNode(type: string) {
-  if (locked.value) {
-    return
-  }
+  if (locked.value) return
   const loopId = type === AiWorkflowNodeTypeEnum.LOOP ? undefined : targetLoopId.value
   if (loopId) {
     const children = nodes.value.filter((node) => node.parentNode === loopId)
@@ -497,9 +487,7 @@ function handleAddNode(type: string) {
 /** 从节点库拖拽到画布：放在松手的位置；落在循环容器里时放进该循环 */
 function handleDrop(event: DragEvent) {
   const type = event.dataTransfer?.getData(WORKFLOW_NODE_DRAG_DATA_TYPE)
-  if (!type || locked.value || !WORKFLOW_ADDABLE_NODE_TYPES.includes(type)) {
-    return
-  }
+  if (!type || locked.value || !WORKFLOW_ADDABLE_NODE_TYPES.includes(type)) return
   event.preventDefault()
   const point = screenToFlowCoordinate({ x: event.clientX, y: event.clientY })
   const loop = type === AiWorkflowNodeTypeEnum.LOOP ? undefined : findLoopAt(point)
@@ -527,9 +515,7 @@ const insertLibraryRef = ref<InstanceType<typeof WorkflowNodeLibrary>>()
 /** 打开「插入节点」的节点库：显示在「+」的右侧，超出编辑器时往回收 */
 function openInsert(nodeId: string, handleId: string | undefined, anchor: HTMLElement) {
   const source = findNode(nodeId)
-  if (!source || locked.value) {
-    return
-  }
+  if (!source || locked.value) return
   const container = containerRef.value!.getBoundingClientRect()
   const rect = anchor.getBoundingClientRect()
   const LIBRARY_SIZE = { width: 292, height: 560 }
@@ -559,9 +545,7 @@ function handleInsertNode(type: string) {
   const state = insertState.value
   const source = state ? findNode(state.nodeId) : undefined
   insertState.value = undefined
-  if (!state || !source) {
-    return
-  }
+  if (!state || !source) return
   const outgoing = edges.value.filter(
     (edge) => edge.source === source.id && (edge.sourceHandle || undefined) === state.handleId
   )
@@ -611,9 +595,7 @@ const isDuplicable = (type?: string) =>
 /** 创建副本：复制节点的名称与配置，放在原节点的右下方 */
 function handleDuplicateNode(nodeId: string) {
   const node = findNode(nodeId)
-  if (!node || !isDuplicable(node.type) || locked.value) {
-    return
-  }
+  if (!node || !isDuplicable(node.type) || locked.value) return
   createNode(
     node.type,
     findFreePosition(
@@ -661,9 +643,7 @@ function handleRemoveHandle(handleId: string) {
 /** 导出节点配置：开始节点的参数名去掉首尾空格，与运行时填写、后端校验的参数名一致 */
 function exportConfig(node: { type?: string; data: { config: Record<string, any> } }) {
   const config = node.data.config
-  if (node.type !== AiWorkflowNodeTypeEnum.START || !Array.isArray(config.parameters)) {
-    return config
-  }
+  if (node.type !== AiWorkflowNodeTypeEnum.START || !Array.isArray(config.parameters)) return config
   return {
     ...config,
     parameters: config.parameters.map((item: WorkflowStartParameter) => ({
@@ -751,9 +731,7 @@ const history = useWorkflowHistory({
 const initialized = ref(false) // 画布首次加载完成：之后才记录撤销、通知变化
 /** 画布加载完成：首次适应画布，并以此时的图作为撤销的起点（之后新增节点也会触发，不再处理） */
 function handleNodesInitialized() {
-  if (initialized.value) {
-    return
-  }
+  if (initialized.value) return
   fitView({ padding: 0.2, maxZoom: 1 })
   history.reset()
   initialized.value = true
@@ -874,9 +852,7 @@ function openContextMenu(
   items: WorkflowContextMenuItem[],
   target: { nodeId?: string; edgeId?: string } = {}
 ) {
-  if (!(event instanceof MouseEvent)) {
-    return
-  }
+  if (!(event instanceof MouseEvent)) return
   event.preventDefault()
   const container = containerRef.value!.getBoundingClientRect()
   const MENU_SIZE = { width: 160, height: 32 * items.length + 16 }
@@ -966,9 +942,7 @@ function handlePaneContextMenu(event: MouseEvent) {
 function handleContextMenuSelect(key: string) {
   const menu = contextMenu.value
   contextMenu.value = undefined
-  if (!menu) {
-    return
-  }
+  if (!menu) return
   switch (key) {
     case 'debug-node':
       emit('debug-node', menu.nodeId!)
@@ -1037,9 +1011,7 @@ watch(libraryOpen, (open) => {
 watchDebounced(
   () => (initialized.value ? JSON.stringify(getData()) : ''),
   (_value, oldValue) => {
-    if (!oldValue) {
-      return
-    }
+    if (!oldValue) return
     history.record()
     emit('change')
   },

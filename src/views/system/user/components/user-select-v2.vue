@@ -118,9 +118,7 @@ function handleClick(e: MouseEvent) {
 
 /** 弹窗选中回调 */
 function handleSelected(rows: UserRespVO[]) {
-  if (!rows || rows.length === 0) {
-    return
-  }
+  if (!rows || rows.length === 0) return
   selectedItems.value = rows
   if (props.multiple) {
     emit(
@@ -149,13 +147,9 @@ function hasValidPresetValue(): boolean {
 
 /** 未传入有效值时默认选中当前用户 */
 function selectCurrentUser() {
-  if (!props.defaultCurrentUser || hasValidPresetValue()) {
-    return
-  }
+  if (!props.defaultCurrentUser || hasValidPresetValue()) return
   const currentUserId = useUserStoreWithOut().getUser?.id
-  if (!currentUserId) {
-    return
-  }
+  if (!currentUserId) return
   emit('update:modelValue', props.multiple ? [currentUserId] : currentUserId)
 }
 

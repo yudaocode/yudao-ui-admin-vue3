@@ -42,9 +42,7 @@ async function submitForm() {
     const hasSuccess = await executeBatch(
       candidateIds.value.map((id) => updateRecruitCandidatePost({ id, postId: formData.postId! }))
     )
-    if (!hasSuccess) {
-      return
-    }
+    if (!hasSuccess) return
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

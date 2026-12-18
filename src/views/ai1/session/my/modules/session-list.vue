@@ -98,14 +98,10 @@ async function startEditTitle(session: AiSessionRespVO) {
 
 /** 保存标题 */
 function saveTitle(session: AiSessionRespVO) {
-  if (editingId.value !== session.id) {
-    return
-  }
+  if (editingId.value !== session.id) return
   const title = editingTitle.value.trim()
   cancelEditTitle()
-  if (!title || title === session.title) {
-    return
-  }
+  if (!title || title === session.title) return
   emit('rename', session, title)
 }
 

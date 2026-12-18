@@ -30,9 +30,7 @@ async function getHistoryList(val: KeFuConversationRespVO) {
 
 /** 加载下一页数据 */
 async function loadMore() {
-  if (skipGetMessageList.value) {
-    return
-  }
+  if (skipGetMessageList.value) return
   queryParams.pageNo += 1
   const res = await getOrderPage(queryParams)
   total.value = res.total

@@ -67,9 +67,7 @@ const getLoginFormExpireSeconds = (): number => {
 
 export const getLoginForm = (): LoginFormType | undefined => {
   const cache = wsCache.get(CACHE_KEY.LoginForm)
-  if (!cache || typeof cache !== 'object') {
-    return undefined
-  }
+  if (!cache || typeof cache !== 'object') return undefined
   const loginForm = pickLoginForm(cache)
   // 兼容旧缓存：旧版本会缓存可还原的加密密码，这里丢弃后按原有效期重写
   if (Object.keys(cache).some((key) => !(key in loginForm))) {

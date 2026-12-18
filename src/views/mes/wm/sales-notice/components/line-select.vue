@@ -52,9 +52,7 @@ const hovering = ref(false)
 const selectedItem = ref<MesWmSalesNoticeLineRespVO | undefined>()
 
 const displayLabel = computed(() => {
-  if (!selectedItem.value) {
-    return ''
-  }
+  if (!selectedItem.value) return ''
   return `${selectedItem.value.itemCode} - ${selectedItem.value.itemName}`
 }) // 输入框显示文本：展示 "物料编码 - 物料名称"，保持简洁易读
 
@@ -70,9 +68,7 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) {
-    return
-  }
+  if (selectedItem.value?.id === id) return
   try {
     selectedItem.value = await getSalesNoticeLine(id)
   } catch (e) {
@@ -120,9 +116,7 @@ function handleClick(e: MouseEvent) {
 
 /** 弹窗选中回调 */
 function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
-  if (!rows || rows.length === 0) {
-    return
-  }
+  if (!rows || rows.length === 0) return
   const item = rows[0]
   selectedItem.value = item
   emit('update:modelValue', item.id)

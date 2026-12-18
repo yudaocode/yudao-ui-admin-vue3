@@ -128,9 +128,7 @@ onMounted(async () => {
 
 /** 再次激活：从会话页等返回时，刷新首页数据 */
 onActivated(() => {
-  if (!initialized) {
-    return
-  }
+  if (!initialized) return
   getSessionList() // 刷新最近会话，同时影响常用 Agent 的排序
   getAgentList() // 刷新当前可用的 Agent
   quickEntryListRef.value?.getResourceCounts() // 刷新快捷入口上「我的 x 个」资源数量

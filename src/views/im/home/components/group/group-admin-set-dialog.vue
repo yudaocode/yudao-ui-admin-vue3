@@ -26,9 +26,7 @@ const selectedIds = ref<number[]>([])
 
 /** 跟当前管理员列表做差集，分别拿到要新增 / 撤销的 userId */
 async function handleOk() {
-  if (!groupId.value) {
-    return
-  }
+  if (!groupId.value) return
   const previousIds = currentAdminIds.value
   const previousIdSet = new Set(previousIds)
   const nextIds = selectedIds.value

@@ -64,9 +64,7 @@ async function open(id: number) {
 async function handleSubmit() {
   // 校验不通过时只在表单项下提示，不抛出未处理的异常
   const valid = await formRef.value?.validate(() => undefined)
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   submitting.value = true
   try {
     const version = await publishWorkflow({

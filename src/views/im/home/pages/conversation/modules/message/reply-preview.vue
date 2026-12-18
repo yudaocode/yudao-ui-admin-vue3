@@ -56,9 +56,7 @@ const messageStore = useMessageStore()
 /** 在当前会话消息列表里查找原消息,仅用于实时判断是否已撤回;摘要 / 缩略图都从 quote.content 直接派生 */
 const liveMessage = computed(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation || !props.quote.messageId) {
-    return undefined
-  }
+  if (!conversation || !props.quote.messageId) return undefined
   return messageStore
     .getMessages(getClientConversationId(conversation.type, conversation.targetId))
     .find((message) => message.id === props.quote.messageId)
@@ -70,9 +68,7 @@ const isRecalled = computed(() => liveMessage.value?.type === ImContentType.RECA
 /** 渲染时实时算,与气泡上方显示名走同一套规则,避免备注变更后引用块陈旧 */
 const senderName = computed(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation) {
-    return ''
-  }
+  if (!conversation) return ''
   return getSenderDisplayName(props.quote.senderId, conversation.type, conversation.targetId)
 })
 
@@ -105,9 +101,7 @@ const fileIcon = computed(() => getFileIconInfo(parsedPayload.value?.name)) // �
 
 /** 缩略图 URL：图片 / 视频 / 表情贴图 / 频道素材封面从 quote.content 直接取，不依赖本地缓存 */
 const thumbnailUrl = computed<string | undefined>(() => {
-  if (isRecalled.value) {
-    return undefined
-  }
+  if (isRecalled.value) return undefined
   const { type } = props.quote
   if (type === ImContentType.IMAGE) {
     return getImageUrl(parsedPayload.value)
@@ -123,9 +117,7 @@ const thumbnailUrl = computed<string | undefined>(() => {
 
 /** 仅 clickable 且未撤回时触发跳转 */
 function onClick() {
-  if (!props.clickable || isRecalled.value) {
-    return
-  }
+  if (!props.clickable || isRecalled.value) return
   emit('locate', props.quote.messageId)
 }
 </script>

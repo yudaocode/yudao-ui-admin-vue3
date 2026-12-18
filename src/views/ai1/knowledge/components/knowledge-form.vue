@@ -85,9 +85,7 @@ function getFieldTab(field: string) {
   ) {
     return 'search'
   }
-  if (field === 'ocrModelId' || field.startsWith('parseConfig')) {
-    return 'parse'
-  }
+  if (field === 'ocrModelId' || field.startsWith('parseConfig')) return 'parse'
   return 'basic'
 }
 

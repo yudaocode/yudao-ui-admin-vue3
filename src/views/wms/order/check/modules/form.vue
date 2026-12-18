@@ -99,9 +99,7 @@ function getActualPrice(detail: CheckOrderFormDetail) {
 
 /** 计算明细盈亏金额 */
 function getDifferencePrice(detail: CheckOrderFormDetail) {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined
-  }
+  if (detail.price === undefined || detail.price === null) return undefined
   return roundPrice(getDifferenceQuantity(detail) * Number(detail.price))
 }
 
@@ -241,18 +239,14 @@ function handleAddSkuInventory() {
 
 /** 选择商品 SKU */
 async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
-  if (!skus.length) {
-    return
-  }
+  if (!skus.length) return
   formLoading.value = true
   try {
     const warehouseInventoryMap = await getWarehouseInventoryMap()
     formData.value.details = formData.value.details || []
     const selectedSkuIds = new Set(getSelectedSkuIds())
     skus.forEach((sku) => {
-      if (!sku.id || selectedSkuIds.has(sku.id)) {
-        return
-      }
+      if (!sku.id || selectedSkuIds.has(sku.id)) return
       const inventory = warehouseInventoryMap.get(sku.id)
       formData.value.details!.push(
         inventory
@@ -398,9 +392,7 @@ function buildSubmitData() {
 /** 提交表单 */
 async function submitForm() {
   await formRef.value!.validate()
-  if (!validateDetails(false)) {
-    return
-  }
+  if (!validateDetails(false)) return
   formLoading.value = true
   try {
     const data = buildSubmitData()
@@ -421,9 +413,7 @@ async function submitForm() {
 /** 完成盘库：表单修改过则先保存，再完成 */
 async function handleComplete() {
   await formRef.value!.validate()
-  if (!validateDetails(true)) {
-    return
-  }
+  if (!validateDetails(true)) return
   try {
     await message.confirm('确认完成盘库？完成后将更新库存。')
     formLoading.value = true

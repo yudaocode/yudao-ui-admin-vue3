@@ -58,9 +58,7 @@ function emitValue() {
 watch(
   modelValue,
   (value) => {
-    if (JSON.stringify(value ?? {}) === JSON.stringify(toValue())) {
-      return
-    }
+    if (JSON.stringify(value ?? {}) === JSON.stringify(toValue())) return
     rows.value = Object.entries(value ?? {}).map(([key, item]) => ({ key, value: item }))
   },
   { immediate: true, deep: true }

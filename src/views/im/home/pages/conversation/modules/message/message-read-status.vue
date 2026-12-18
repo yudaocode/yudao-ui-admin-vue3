@@ -30,9 +30,7 @@ const readUserIds = ref<number[]>([]) // 服务端返回的"已读这条消息�
  * - 其他（readCount = 0 或 undefined，且未到 DONE）：显示"未读"
  */
 const label = computed(() => {
-  if (props.message.receiptStatus === ImMessageReceiptStatus.DONE) {
-    return '全部已读'
-  }
+  if (props.message.receiptStatus === ImMessageReceiptStatus.DONE) return '全部已读'
   const readCount = props.message.readCount || 0
   return readCount > 0 ? `${readCount} 人已读` : '未读'
 })
@@ -77,9 +75,7 @@ const unreadMembers = computed(() =>
  * 但外面仍是"未读"或旧人数；这里以服务端返回为准矫正回去
  */
 async function loadReadUsers() {
-  if (!props.message.id) {
-    return
-  }
+  if (!props.message.id) return
   try {
     const userIds = await apiGetGroupReadUsers({
       groupId: props.groupId,

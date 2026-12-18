@@ -45,9 +45,7 @@ const isActive = computed(
  * 当前打开的会话不展示草稿；输入内容已经在编辑器里可见，列表再显示 [草稿] 反而冗余
  */
 const draft = computed(() => {
-  if (isActive.value) {
-    return undefined
-  }
+  if (isActive.value) return undefined
   return conversationStore.getConversationDraft(props.conversation)
 })
 
@@ -56,9 +54,7 @@ const isGroup = computed(() => props.conversation.type === ImConversationType.GR
 /** 最后一条消息发送者的展示名：实时算 + 快照 fallback（getSenderDisplayName 算不出时兜底） */
 const lastSenderDisplayName = computed(() => {
   const senderId = props.conversation.lastSenderId
-  if (!senderId) {
-    return ''
-  }
+  if (!senderId) return ''
   return getSenderDisplayName(
     senderId,
     props.conversation.type,
@@ -69,15 +65,9 @@ const lastSenderDisplayName = computed(() => {
 
 /** 群聊 + 有最后发送者 + 最后一条是普通消息时，显示发送者前缀（FRIEND_* / GROUP_* / RECALL / 草稿态不带前缀） */
 const showSendName = computed(() => {
-  if (draft.value) {
-    return false
-  }
-  if (!isGroup.value) {
-    return false
-  }
-  if (!props.conversation.lastSenderId) {
-    return false
-  }
+  if (draft.value) return false
+  if (!isGroup.value) return false
+  if (!props.conversation.lastSenderId) return false
   const lastType = props.conversation.lastMessageType
   return lastType != null && isNormalMessage(lastType)
 })
@@ -104,31 +94,21 @@ const lastContentDisplay = computed(() => {
 
 /** 会话列表 "[草稿]" / "@ 我" / "@ 全体成员" 红字提示；草稿优先（对齐微信 PC） */
 const atText = computed(() => {
-  if (draft.value) {
-    return '[草稿]'
-  }
-  if (props.conversation.atMe) {
-    return '[有人@我]'
-  }
-  if (props.conversation.atAll) {
-    return '[@全体成员]'
-  }
+  if (draft.value) return '[草稿]'
+  if (props.conversation.atMe) return '[有人@我]'
+  if (props.conversation.atAll) return '[@全体成员]'
   return ''
 })
 
 const mutedUnreadText = computed(() => {
-  if (!props.conversation.silent || props.conversation.unreadCount <= 0) {
-    return ''
-  }
+  if (!props.conversation.silent || props.conversation.unreadCount <= 0) return ''
   const count = props.conversation.unreadCount > 99 ? '99+' : props.conversation.unreadCount
   return `[${count}条]`
 }) // 免打扰会话未读条数文案
 
 /** 群聊未处理加群申请红字前缀；store 已经按「我管理的群」过滤过，count > 0 即可显示 */
 const requestText = computed(() => {
-  if (!isGroup.value) {
-    return ''
-  }
+  if (!isGroup.value) return ''
   const count =
     groupRequestStore.getUnhandledGroupRequestCountMap.get(props.conversation.targetId) ?? 0
   return count > 0 ? `[${count}条进群申请]` : ''

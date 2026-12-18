@@ -50,9 +50,7 @@ function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
 
 /** 计算明细盈亏金额 */
 function getDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined
-  }
+  if (detail.price === undefined || detail.price === null) return undefined
   return roundPrice(getDifferenceQuantity(detail) * Number(detail.price))
 }
 

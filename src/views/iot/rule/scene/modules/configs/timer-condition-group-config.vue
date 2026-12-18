@@ -38,16 +38,12 @@ function setSubGroupRef(el: unknown, index: number) {
 
 /** 校验所有附加条件组 */
 async function validate(): Promise<boolean> {
-  if (!conditionGroups.value?.length) {
-    return true
-  }
+  if (!conditionGroups.value?.length) return true
   for (let i = 0; i < conditionGroups.value.length; i++) {
     const subGroupRef = subGroupRefs.value[i]
     if (subGroupRef?.validate) {
       const valid = await subGroupRef.validate()
-      if (!valid) {
-        return false
-      }
+      if (!valid) return false
     }
   }
   return true

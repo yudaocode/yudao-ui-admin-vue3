@@ -68,18 +68,14 @@ export function useCanvasExecution(options: {
 
   const getNode = (id: string) => {
     const node = doc.value.nodes.find((item) => item.id === id)
-    if (!node) {
-      return fail('节点已删除')
-    }
+    if (!node) return fail('节点已删除')
     return node
   }
 
   /** 写入业务编号并保存画布 */
   const bindBusiness = async (id: string, business: DramaCanvasData['business']) => {
     patch(id, { business })
-    if (!(await options.persist())) {
-      return fail('业务编号未能保存到画布，请先处理画布保存问题')
-    }
+    if (!(await options.persist())) return fail('业务编号未能保存到画布，请先处理画布保存问题')
   }
 
   /** 输入节点中的文本：文本、剧本节点的正文 */
@@ -250,9 +246,7 @@ export function useCanvasExecution(options: {
     // 2. 引用：图片节点需已保存到项目
     const images = inputs.filter((item) => item.kind === 'image')
     const locations = images.filter((item) => item.data.purpose === 'location')
-    if (locations.length > 1) {
-      return fail('一个镜头只能引用一个场景')
-    }
+    if (locations.length > 1) return fail('一个镜头只能引用一个场景')
     const characters = images
       .filter((item) => item.data.purpose === 'character')
       .map((item) => ({
@@ -303,12 +297,8 @@ export function useCanvasExecution(options: {
   /** 保存节点到项目：先保存输入的剧本、图片节点 */
   const syncNode = async (id: string): Promise<void> => {
     const node = getNode(id)
-    if (['text', 'group', 'previs'].includes(node.kind)) {
-      return
-    }
-    if (!node.data.title.trim()) {
-      return fail('请填写节点名称')
-    }
+    if (['text', 'group', 'previs'].includes(node.kind)) return
+    if (!node.data.title.trim()) return fail('请填写节点名称')
     const inputs = getDramaCanvasInputs(doc.value, id)
     for (const input of inputs.filter((item) => ['script', 'image'].includes(item.kind))) {
       await syncNode(input.id)
@@ -317,9 +307,7 @@ export function useCanvasExecution(options: {
     if (node.kind === 'script') {
       await syncScript(node, text)
     } else if (node.kind === 'image') {
-      if (node.data.purpose === 'frame') {
-        return
-      }
+      if (node.data.purpose === 'frame') return
       const prompt = node.data.prompt || text
       if (!prompt.trim()) {
         return fail('请填写图片描述，或连接文本节点')
@@ -349,9 +337,7 @@ export function useCanvasExecution(options: {
    * 在保存前校验，不修改该历史版本
    */
   const validateCurrentScriptNode = async (node: DramaCanvasNode) => {
-    if (node.kind !== 'script' || node.data.business?.type !== 'script') {
-      return
-    }
+    if (node.kind !== 'script' || node.data.business?.type !== 'script') return
     await options.refresh()
     if (node.data.business.id !== detail.value.script?.id) {
       return fail(
@@ -377,12 +363,8 @@ export function useCanvasExecution(options: {
       return
     }
     if (node.kind === 'image') {
-      if (node.data.purpose === 'frame') {
-        return fail('起始帧请上传图片后连接到视频节点')
-      }
-      if (!node.data.modelId) {
-        return fail('请选择绘画模型')
-      }
+      if (node.data.purpose === 'frame') return fail('起始帧请上传图片后连接到视频节点')
+      if (!node.data.modelId) return fail('请选择绘画模型')
       if (node.data.purpose === 'character') {
         await generateDramaAppearanceImage({
           id: business!.appearanceId!,
@@ -411,9 +393,7 @@ export function useCanvasExecution(options: {
       return
     }
     if (node.kind === 'video') {
-      if (!node.data.modelId) {
-        return fail('请选择视频模型')
-      }
+      if (!node.data.modelId) return fail('请选择视频模型')
       await generateDramaStoryboardVideo({
         id: business!.id,
         modelId: node.data.modelId,
@@ -449,9 +429,7 @@ export function useCanvasExecution(options: {
 
   /** 执行：同一时间只执行一个；结束后刷新项目详情 */
   const run = async (action: () => Promise<void>) => {
-    if (busy.value) {
-      return false
-    }
+    if (busy.value) return false
     busy.value = true
     try {
       await action()

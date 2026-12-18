@@ -63,9 +63,7 @@ async function open(options: {
 
 /** 预览版本：使用列表中发布时的画布快照 */
 function handleSelect(version: AiWorkflowVersionRespVO) {
-  if (version.id === currentId.value) {
-    return
-  }
+  if (version.id === currentId.value) return
   currentId.value = version.id
   current.value = version
   graph.value = parseWorkflowRunGraph(version.graph)
@@ -74,9 +72,7 @@ function handleSelect(version: AiWorkflowVersionRespVO) {
 /** 恢复为草稿：用版本的图覆盖草稿，线上版本不变 */
 async function handleRestore() {
   const version = current.value
-  if (!version) {
-    return
-  }
+  if (!version) return
   try {
     await message.confirm(
       `确认把 v${version.version} 恢复为草稿吗？当前草稿会被覆盖，线上版本不变，重新发布后才生效。`

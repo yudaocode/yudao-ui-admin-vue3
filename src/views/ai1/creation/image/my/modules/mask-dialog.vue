@@ -47,9 +47,7 @@ function open(source: AiImageRespVO) {
 function handleImageLoad(event: Event) {
   const img = event.target as HTMLImageElement
   const canvas = canvasRef.value
-  if (!canvas) {
-    return
-  }
+  if (!canvas) return
   canvas.width = img.naturalWidth
   canvas.height = img.naturalHeight
   redraw()
@@ -102,9 +100,7 @@ function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke, mask: boolean
 function redraw() {
   const canvas = canvasRef.value
   const ctx = canvas?.getContext('2d')
-  if (!canvas || !ctx) {
-    return
-  }
+  if (!canvas || !ctx) return
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   strokes.value.forEach((stroke) => drawStroke(ctx, stroke, false))
   if (drawing) {
@@ -122,17 +118,13 @@ function handlePointerDown(event: PointerEvent) {
 }
 
 function handlePointerMove(event: PointerEvent) {
-  if (!drawing) {
-    return
-  }
+  if (!drawing) return
   drawing.points.push(getPoint(event))
   redraw()
 }
 
 function handlePointerUp() {
-  if (!drawing) {
-    return
-  }
+  if (!drawing) return
   strokes.value.push(drawing)
   drawing = undefined
   redraw()

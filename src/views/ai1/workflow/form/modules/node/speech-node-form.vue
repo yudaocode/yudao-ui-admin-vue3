@@ -28,9 +28,7 @@ const speedFixed = computed(
 /** 切换模型：音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
 function handleModelChange() {
   const model = currentModel.value
-  if (!model) {
-    return
-  }
+  if (!model) return
   if (!model.voices.some((item) => item.value === config.value.voice)) {
     config.value.voice = model.voices[0]?.value || ''
   }

@@ -118,9 +118,7 @@ function handleOpenCreateGroup() {
 function handleGroupCreated(groupId: number) {
   // GroupCreateDialog 已经 upsertGroup 把新群写进 store，这里只 get + 打开会话
   const group = groupStore.getGroup(groupId)
-  if (!group) {
-    return
-  }
+  if (!group) return
   conversationStore.openConversation(
     groupId,
     ImConversationType.GROUP,

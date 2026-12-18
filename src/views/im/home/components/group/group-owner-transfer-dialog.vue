@@ -22,9 +22,7 @@ const hideIds = ref<number[]>([])
 const selectedIds = ref<number[]>([])
 
 const newOwner = computed<GroupMemberLite | undefined>(() => {
-  if (selectedIds.value.length === 0) {
-    return undefined
-  }
+  if (selectedIds.value.length === 0) return undefined
   return members.value.find((member) => member.userId === selectedIds.value[0])
 }) // 选中的新群主对象（取数组首项）
 
@@ -33,9 +31,7 @@ async function handleOk() {
   const targetGroupId = groupId.value
   const newOwnerUserId = newOwner.value?.userId
   const newOwnerName = newOwner.value?.showName
-  if (!targetGroupId || !newOwnerUserId) {
-    return
-  }
+  if (!targetGroupId || !newOwnerUserId) return
   try {
     await message.confirm(
       `确定将群主转让给 ${newOwnerName}？转让后你将变为普通成员，无法撤销。`,

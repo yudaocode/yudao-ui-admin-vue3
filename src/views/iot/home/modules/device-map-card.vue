@@ -138,9 +138,7 @@ async function loadDeviceData() {
 /** 加载设备位置并初始化地图 */
 async function init() {
   await loadDeviceData()
-  if (!hasData.value) {
-    return
-  }
+  if (!hasData.value) return
   await loadBaiduMapSdk()
   await nextTick()
   initMap()

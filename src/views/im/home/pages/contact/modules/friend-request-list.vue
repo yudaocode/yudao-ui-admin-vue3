@@ -43,9 +43,7 @@ const enrichedRequests = computed(() =>
 
 const loadingMore = ref(false) // 点击「加载更多」拉下一页；store 内部按 maxId 游标分页 + pending 去重
 async function handleLoadMore() {
-  if (loadingMore.value) {
-    return
-  }
+  if (loadingMore.value) return
   loadingMore.value = true
   try {
     await friendStore.loadMoreFriendRequestList()

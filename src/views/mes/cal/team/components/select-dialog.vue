@@ -56,9 +56,7 @@ function handleRadioChange(row: MesCalTeamRespVO) {
 
 /** 单击行：单选模式下点击整行即选中 */
 function handleRowClick(row: MesCalTeamRespVO) {
-  if (props.multiple) {
-    return
-  }
+  if (props.multiple) return
   selectedRadioId.value = row.id
   currentRadioRow.value = row
 }
@@ -97,14 +95,10 @@ async function handleRefresh() {
 
 /** 恢复预选状态 */
 function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
+  if (preSelectedIds.value.length === 0) return
   if (props.multiple) {
     const table = tableRef.value
-    if (!table) {
-      return
-    }
+    if (!table) return
     list.value.forEach((row) => {
       if (preSelectedIds.value.includes(row.id)) {
         table.toggleRowSelection(row, true)

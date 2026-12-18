@@ -32,12 +32,8 @@ const runStatusDict = computed(() =>
 ) // 节点运行状态的字典项；没有运行状态时为空
 
 const borderClass = computed(() => {
-  if (props.invalid) {
-    return 'border-[var(--el-color-danger)]'
-  }
-  if (props.selected) {
-    return 'border-[var(--el-color-primary)]'
-  }
+  if (props.invalid) return 'border-[var(--el-color-danger)]'
+  if (props.selected) return 'border-[var(--el-color-primary)]'
   return getRunBorderClass(props.runStatus) || 'border-[var(--el-color-primary-light-5)]'
 })
 </script>

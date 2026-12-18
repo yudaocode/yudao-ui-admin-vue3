@@ -110,14 +110,10 @@ async function handleDeptNodeClick(deptId: number | undefined) {
 
 /** 恢复预选状态（当前页可见范围内） */
 function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
+  if (preSelectedIds.value.length === 0) return
   if (props.multiple) {
     const table = tableRef.value
-    if (!table) {
-      return
-    }
+    if (!table) return
     list.value.forEach((row) => {
       if (preSelectedIds.value.includes(row.id)) {
         table.toggleRowSelection(row, true)
@@ -151,21 +147,15 @@ function handleRadioChange(row: UserSelectRow) {
 
 /** 单击行：单选模式下点击整行即选中，多选不处理（避免和双击冲突） */
 function handleRowClick(row: UserSelectRow) {
-  if (row.disabled) {
-    return
-  }
-  if (props.multiple) {
-    return
-  }
+  if (row.disabled) return
+  if (props.multiple) return
   selectedRadioId.value = row.id
   currentRadioRow.value = row
 }
 
 /** 双击行：多选模式切换勾选，单选模式直接确认 */
 function handleRowDblClick(row: UserSelectRow) {
-  if (row.disabled) {
-    return
-  }
+  if (row.disabled) return
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

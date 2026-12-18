@@ -68,9 +68,7 @@ export async function runIncrementalPull<T extends PullRecord>(
       }
       // 推进游标到本页最后一条并持久化：下次从这里接着拉
       const last = list[list.length - 1]
-      if (last.updateTime == null) {
-        return
-      }
+      if (last.updateTime == null) return
       cursor = { lastUpdateTime: last.updateTime, lastId: last.id }
       if (
         highWater.lastUpdateTime == null ||
@@ -84,9 +82,7 @@ export async function runIncrementalPull<T extends PullRecord>(
       }
     }
     // 不满一页 = 没有更多变更
-    if (list.length < PULL_PAGE_SIZE) {
-      return
-    }
+    if (list.length < PULL_PAGE_SIZE) return
   }
   console.warn(`[IM pull] ${cursorKey} 达到单轮翻页上限，提前结束本轮补偿`)
 }
@@ -119,14 +115,10 @@ export async function runMinIdPull<T extends { id?: number }>(options: {
     throw new Error('无效的消息游标')
   }
   for (let page = 0; page < maxPages; page++) {
-    if (isActive && !isActive()) {
-      return
-    }
+    if (isActive && !isActive()) return
     const list = await fetchPage({ minId, size: pageSize })
     // 拉取期间取消 / 切账号：丢弃本批不入库，也不再翻页
-    if (isActive && !isActive()) {
-      return
-    }
+    if (isActive && !isActive()) return
     if (!list || list.length === 0) {
       return
     }
@@ -138,9 +130,7 @@ export async function runMinIdPull<T extends { id?: number }>(options: {
       return
     }
     // 无有效 id，或游标没前进（后端契约是 id > minId，理论不会出现）：停，防御死翻
-    if (nextMinId == null || compareId(nextMinId, minId) <= 0) {
-      return
-    }
+    if (nextMinId == null || compareId(nextMinId, minId) <= 0) return
     minId = nextMinId
   }
   console.warn('[IM pull] runMinIdPull 达到单轮翻页上限，提前结束本轮')

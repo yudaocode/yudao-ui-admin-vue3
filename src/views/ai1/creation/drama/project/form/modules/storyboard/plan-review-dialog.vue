@@ -76,9 +76,7 @@ function open(options?: { autoPlan?: boolean }) {
 /** 规划：多场剧本按场逐场规划（后端），只返回不保存；导入确认前原分镜保留 */
 async function handlePlan() {
   const key = getContextKey()
-  if (!context.value || planning.value) {
-    return
-  }
+  if (!context.value || planning.value) return
   const id = ++planRequestId
   planRequest.value = { id, key }
   const { projectId, scriptId } = context.value

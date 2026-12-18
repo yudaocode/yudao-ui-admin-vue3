@@ -26,28 +26,18 @@ const isSelf = computed(() => {
   return !!user.value?.id && user.value.id === myId
 })
 const isActiveFriend = computed(() => {
-  if (!user.value?.id || isSelf.value) {
-    return false
-  }
+  if (!user.value?.id || isSelf.value) return false
   return friendStore.isActiveFriend(user.value.id)
 })
 const relation = computed<UserInfoRelation>(() => {
-  if (!user.value) {
-    return 'readonly'
-  }
-  if (isSelf.value) {
-    return 'self'
-  }
-  if (isActiveFriend.value) {
-    return 'friend'
-  }
+  if (!user.value) return 'readonly'
+  if (isSelf.value) return 'self'
+  if (isActiveFriend.value) return 'friend'
   return 'stranger'
 })
 
 const remark = computed(() => {
-  if (!isActiveFriend.value || !user.value?.id) {
-    return undefined
-  }
+  if (!isActiveFriend.value || !user.value?.id) return undefined
   return friendStore.getFriend(user.value.id)?.displayName || ''
 })
 

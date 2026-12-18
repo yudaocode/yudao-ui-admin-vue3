@@ -370,12 +370,8 @@ function getVeoCapability(
 export function isVideoModelOfType(type: number, platform: string, model: string) {
   const avatar = platform === AiPlatformEnum.BYTEDANCE && /realman|omni/i.test(model)
   const motion = platform === AiPlatformEnum.BYTEDANCE && /dream_?actor/i.test(model)
-  if (type === AiVideoTypeEnum.AVATAR) {
-    return avatar
-  }
-  if (type === AiVideoTypeEnum.MOTION) {
-    return motion
-  }
+  if (type === AiVideoTypeEnum.AVATAR) return avatar
+  if (type === AiVideoTypeEnum.MOTION) return motion
   return !avatar && !motion
 }
 

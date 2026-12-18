@@ -86,9 +86,7 @@ async function refreshBrandList() {
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) {
-      return
-    }
+    if (!data) return
     assignExistingKeys(formData, data)
   },
   {

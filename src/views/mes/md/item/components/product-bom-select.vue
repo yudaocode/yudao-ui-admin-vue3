@@ -67,9 +67,7 @@ async function resolveBomById(bomItemId: number | undefined) {
     selectedBom.value = undefined
     return
   }
-  if (selectedBom.value?.bomItemId === bomItemId) {
-    return
-  }
+  if (selectedBom.value?.bomItemId === bomItemId) return
   try {
     const list = await getProductBomListByItemId(props.itemId)
     selectedBom.value = list.find((item: MesMdProductBomRespVO) => item.bomItemId === bomItemId)
@@ -99,9 +97,7 @@ watch(
 
 /** 点击组件：清除或打开弹窗 */
 function handleClick(e: MouseEvent) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   if (props.itemId == null) {
     return
   }

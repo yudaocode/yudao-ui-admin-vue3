@@ -166,9 +166,7 @@ function shouldShowTaskEvidence(
   nodeIndex: number
 ) {
   // 第一个发起人节点系统自动通过的，不展示审批意见
-  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) {
-    return false
-  }
+  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) return false
   return (
     Boolean(
       task.status === BpmTaskStatusEnum.WAIT_REVISION ||
@@ -201,9 +199,7 @@ function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
 
 /** 跳转子流程 */
 function handleChildProcess(activity: any) {
-  if (!activity.processInstanceId) {
-    return
-  }
+  if (!activity.processInstanceId) return
   push({
     name: 'BpmProcessInstanceDetail',
     query: {

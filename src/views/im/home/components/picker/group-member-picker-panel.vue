@@ -101,9 +101,7 @@ function getCheckClass(member: GroupMemberLite): string {
 
 /** 切换选中态：locked / disabled 不响应；右栏 × / 行 click 都走这里 */
 function handleToggle(member: GroupMemberLite) {
-  if (isLocked(member) || isDisabled(member)) {
-    return
-  }
+  if (isLocked(member) || isDisabled(member)) return
   const next = [...props.selectedIds]
   const index = next.indexOf(member.userId)
   if (index >= 0) {

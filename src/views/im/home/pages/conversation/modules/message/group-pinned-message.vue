@@ -42,9 +42,7 @@ const latest = computed(() => pinnedMessages.value[pinnedMessages.value.length -
 
 const canManage = computed(() => {
   // 历史退群群：本地缓存残留时也不给「移除」入口
-  if (isGroupQuit(group.value)) {
-    return false
-  }
+  if (isGroupQuit(group.value)) return false
   const myId = getCurrentUserId()
   const role = group.value?.members?.find((m) => m.userId === myId)?.role
   return role === ImGroupMemberRole.OWNER || role === ImGroupMemberRole.ADMIN
@@ -61,9 +59,7 @@ function handleTopClick() {
 
 /** 点击置顶消息行 → 触发跳转 + 收起弹出层 */
 function handleLocate(message: Message) {
-  if (!message.id) {
-    return
-  }
+  if (!message.id) return
   emit('locate', message.id)
   expanded.value = false
 }
@@ -84,9 +80,7 @@ function getPreview(message: Message): string {
 
 /** 移除置顶：调后端 API，loading 期间禁止重复点；后端广播 GROUP_MESSAGE_UNPIN 由 dispatcher 自动同步本地 */
 async function handleRemove(pinnedMessage: Message) {
-  if (!group.value || !pinnedMessage.id || removingId.value !== null) {
-    return
-  }
+  if (!group.value || !pinnedMessage.id || removingId.value !== null) return
   removingId.value = pinnedMessage.id
   try {
     await apiUnpinGroupMessage({ id: group.value.id, messageId: pinnedMessage.id })

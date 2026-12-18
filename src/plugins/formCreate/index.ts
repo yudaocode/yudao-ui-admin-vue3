@@ -147,9 +147,7 @@ const installedApps = new WeakSet<App>() // 已安装 form-create 的应用
 
 /** 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档 */
 export const setupFormCreate = (app: App) => {
-  if (installedApps.has(app)) {
-    return
-  }
+  if (installedApps.has(app)) return
   installedApps.add(app)
   components.forEach((component) => {
     app.component(component.name!, component)

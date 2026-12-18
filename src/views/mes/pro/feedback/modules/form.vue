@@ -131,9 +131,7 @@ function handleWorkOrderChange() {
 
 /** 任务变更：自动填充关联字段 + 产品信息 */
 async function handleTaskChange(task: any) {
-  if (!task) {
-    return
-  }
+  if (!task) return
   formData.value.routeId = task.routeId
   formData.value.processId = task.processId
   formData.value.workstationId = task.workstationId

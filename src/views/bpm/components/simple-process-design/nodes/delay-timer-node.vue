@@ -24,9 +24,7 @@ const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTy
 const nodeSetting = ref<InstanceType<typeof DelayTimerNodeConfig>>()
 /** 打开节点配置 */
 function openNodeConfig() {
-  if (readonly) {
-    return
-  }
+  if (readonly) return
   nodeSetting.value?.showDelayTimerNodeConfig(currentNode.value)
   nodeSetting.value?.openDrawer()
 }

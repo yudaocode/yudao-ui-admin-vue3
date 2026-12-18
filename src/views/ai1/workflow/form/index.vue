@@ -68,9 +68,7 @@ const graphUnreadable = ref(false) // 已保存的图非空但无法读取：禁
  */
 function loadWorkflowGraph(graph?: string) {
   workflowData.value = {}
-  if (!graph?.trim()) {
-    return
-  }
+  if (!graph?.trim()) return
   let data: any
   try {
     data = JSON.parse(graph)
@@ -78,9 +76,7 @@ function loadWorkflowGraph(graph?: string) {
     graphUnreadable.value = true
     return
   }
-  if (data === null) {
-    return
-  }
+  if (data === null) return
   const isObject = typeof data === 'object' && !Array.isArray(data)
   const noNodes =
     isObject && (data.nodes == null || (Array.isArray(data.nodes) && !data.nodes.length))
@@ -140,9 +136,7 @@ async function initData() {
       handleBack()
       return
     }
-    if (!(await loadCopyData(copyId))) {
-      return
-    }
+    if (!(await loadCopyData(copyId))) return
   }
   savedBasicSnapshot.value = getBasicSnapshot()
   loaded.value = true
@@ -347,9 +341,7 @@ let skipLeaveConfirm = false // 新建保存后跳到修改地址：不提示未
 /** 保存：停留在设计页；新建的工作流保存后换成修改的地址，刷新页面后还能继续编辑 */
 async function handleSave() {
   const created = !isUpdate.value
-  if (!(await saveWorkflow())) {
-    return
-  }
+  if (!(await saveWorkflow())) return
   message.success('保存成功')
   if (created) {
     skipLeaveConfirm = true
@@ -377,9 +369,7 @@ const versionListRef = ref<InstanceType<typeof WorkflowVersionList>>()
 
 /** 发布操作：先保存草稿，再打开发布弹窗（发布的是已保存的草稿） */
 async function handlePublish() {
-  if (!(await saveWorkflow())) {
-    return
-  }
+  if (!(await saveWorkflow())) return
   publishFormRef.value?.open(formData.value.id)
 }
 
@@ -415,9 +405,7 @@ function handleRestored(version: AiWorkflowVersionRespVO) {
 
 /** 有未保存的修改时，离开前确认 */
 async function confirmLeave() {
-  if (!dirty.value || skipLeaveConfirm) {
-    return true
-  }
+  if (!dirty.value || skipLeaveConfirm) return true
   try {
     await message.confirm('有未保存的修改，确定离开吗？')
     return true
@@ -428,9 +416,7 @@ async function confirmLeave() {
 
 /** 返回列表页 */
 async function handleBack() {
-  if (!(await confirmLeave())) {
-    return
-  }
+  if (!(await confirmLeave())) return
   skipLeaveConfirm = true
   delView(unref(router.currentRoute))
   await router.push({ name: 'AiWorkflow' })

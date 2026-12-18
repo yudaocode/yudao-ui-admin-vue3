@@ -41,9 +41,7 @@ type MenuItem = (typeof contextMenu.value.items)[number]
 
 /** 选中菜单项：disabled 项忽略；正常项调 onSelect 回调后关闭菜单 */
 function handleSelect(item: MenuItem) {
-  if (item.disabled) {
-    return
-  }
+  if (item.disabled) return
   uiStore.contextMenu.onSelect?.(item)
   uiStore.closeContextMenu()
 }

@@ -105,9 +105,7 @@ function moveOption(option: SalarySlipTemplateOptionVO, offset: number) {
   const siblings = getSiblingOptions(option)
   const index = siblings.indexOf(option)
   const target = siblings[index + offset]
-  if (!target) {
-    return
-  }
+  if (!target) return
   const sort = option.sort
   option.sort = target.sort
   target.sort = sort
@@ -139,9 +137,7 @@ function getSiblingOptions(option: SalarySlipTemplateOptionVO) {
 
 /** 校验模板明细 */
 function validate() {
-  if (displayOptions.value.some((item) => !item.name?.trim())) {
-    return '模板明细名称不能为空'
-  }
+  if (displayOptions.value.some((item) => !item.name?.trim())) return '模板明细名称不能为空'
   if (displayOptions.value.some((item) => (item.name?.length || 0) > 64)) {
     return '模板明细名称不能超过 64 个字符'
   }

@@ -63,9 +63,7 @@ function handleReset() {
 
 /** 状态的标签类型 */
 function getStatusTagType(status: number) {
-  if (status === AiSpeechStatusEnum.SUCCESS) {
-    return 'success'
-  }
+  if (status === AiSpeechStatusEnum.SUCCESS) return 'success'
   return status === AiSpeechStatusEnum.FAIL ? 'danger' : 'primary'
 }
 

@@ -52,9 +52,7 @@ const keyword = ref('')
 
 const onlinePrefix = computed(() => {
   const { prefix, autoFetchApi } = props
-  if (isOfflineIcon || !autoFetchApi || !prefix) {
-    return
-  }
+  if (isOfflineIcon || !autoFetchApi || !prefix) return
   return ICON_SETS.some((set) => set.prefix === prefix) ? undefined : prefix
 }) // 启用的在线图标集前缀
 const onlineIconSet = ref<OnlineIconSet>()
@@ -62,9 +60,7 @@ const onlineLoading = ref(false)
 const onlineError = ref(false) // 在线图标集加载失败，再次切到该分类或重新打开时重试
 const iconSets = computed<IconSet[]>(() => {
   const prefix = onlinePrefix.value
-  if (!prefix) {
-    return ICON_SETS
-  }
+  if (!prefix) return ICON_SETS
   const online = onlineIconSet.value
   return [
     ...ICON_SETS,
@@ -79,12 +75,8 @@ const filterIconList = computed<string[]>(() => {
 }) // 当前图标集按关键字过滤后的完整图标名，关键字可带前缀
 const emptyText = computed(() => {
   if (currentPrefix.value === onlinePrefix.value) {
-    if (onlineLoading.value) {
-      return '正在加载在线图标…'
-    }
-    if (onlineError.value) {
-      return '在线图标加载失败，可切换其它分类或手动输入'
-    }
+    if (onlineLoading.value) return '正在加载在线图标…'
+    if (onlineError.value) return '在线图标加载失败，可切换其它分类或手动输入'
   }
   return '暂无图标'
 })
@@ -115,9 +107,7 @@ const iconCellStyle = computed<CSSProperties>(() => ({
 
 /** 获得图标单元格的选中样式 */
 function getIconItemStyle(icon: string): CSSProperties | undefined {
-  if (icon !== props.modelValue) {
-    return
-  }
+  if (icon !== props.modelValue) return
   return {
     borderColor: 'var(--el-color-primary)',
     color: 'var(--el-color-primary)'
@@ -160,17 +150,13 @@ function getSelectedPrefix() {
 /** 加载在线图标集；成功后若选中图标属于该图标集，定位到其所在页 */
 async function loadOnlineIconSet() {
   const prefix = onlinePrefix.value
-  if (!prefix || onlineIconSet.value || onlineLoading.value) {
-    return
-  }
+  if (!prefix || onlineIconSet.value || onlineLoading.value) return
   onlineLoading.value = true
   onlineError.value = false
   try {
     const iconSet = await fetchOnlineIconSet(prefix)
     // 请求期间 prefix 已变化时丢弃结果
-    if (prefix !== onlinePrefix.value) {
-      return
-    }
+    if (prefix !== onlinePrefix.value) return
     onlineIconSet.value = iconSet
     if (currentPrefix.value === prefix && !keyword.value.trim()) {
       currentPage.value = getIconPage(props.modelValue)
@@ -196,9 +182,7 @@ function getIconPage(icon?: string) {
  */
 function locateSelected() {
   const prefix = getSelectedPrefix()
-  if (!prefix) {
-    return
-  }
+  if (!prefix) return
   currentPrefix.value = prefix
   currentPage.value = getIconPage(props.modelValue)
 }

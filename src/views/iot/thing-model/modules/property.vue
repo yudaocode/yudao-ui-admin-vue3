@@ -21,9 +21,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
 
 const property = useVModel(props, 'modelValue', emit) as Ref<ThingModelProperty>
 const getDataTypeOptions2 = computed(() => {
-  if (!props.isStructDataSpecs) {
-    return getDataTypeOptions()
-  }
+  if (!props.isStructDataSpecs) return getDataTypeOptions()
   const excludedTypes = [IoTDataSpecsDataTypeEnum.STRUCT, IoTDataSpecsDataTypeEnum.ARRAY]
   return getDataTypeOptions().filter((item: any) => !excludedTypes.includes(item.value))
 }) // 可选的数据类型列表，结构体内不再嵌套 STRUCT、ARRAY
@@ -62,9 +60,7 @@ function handleChange(dataType: any) {
 watch(
   () => property.value.accessMode,
   (val: string) => {
-    if (props.isStructDataSpecs || props.isParams) {
-      return
-    }
+    if (props.isStructDataSpecs || props.isParams) return
     isEmpty(val) && (property.value.accessMode = IoTThingModelAccessModeEnum.READ_WRITE.value)
   },
   { immediate: true }

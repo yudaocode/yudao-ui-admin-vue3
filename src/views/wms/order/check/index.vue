@@ -102,20 +102,14 @@ function canDeleteCheckOrder(status?: number) {
 
 /** 获得盘库单修改禁用提示 */
 function getCheckOrderUpdateTip(status?: number) {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已盘库，无法修改'
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改'
-  }
+  if (status === OrderStatusEnum.FINISHED) return '已盘库，无法修改'
+  if (status === OrderStatusEnum.CANCELED) return '已作废，无法修改'
   return '当前状态无法修改'
 }
 
 /** 获得盘库单删除禁用提示 */
 function getCheckOrderDeleteTip(status?: number) {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已盘库，无法删除'
-  }
+  if (status === OrderStatusEnum.FINISHED) return '已盘库，无法删除'
   return '当前状态无法删除'
 }
 
@@ -144,9 +138,7 @@ function getDetailActualPrice(detail: WmsCheckOrderDetailRespVO) {
 
 /** 计算明细盈亏金额 */
 function getDetailDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined
-  }
+  if (detail.price === undefined || detail.price === null) return undefined
   return roundPrice(getDetailDifferenceQuantity(detail) * Number(detail.price))
 }
 
@@ -182,9 +174,7 @@ async function handleExpandChange(
   const expanded = Array.isArray(expandedRows)
     ? expandedRows.some((item) => item.id === row.id)
     : expandedRows
-  if (!row.id || !expanded) {
-    return
-  }
+  if (!row.id || !expanded) return
   delete detailMap[row.id]
   detailMap[row.id] = await getCheckOrderDetailListByOrderId(row.id)
 }

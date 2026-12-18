@@ -95,9 +95,7 @@ export const splitDynamicRouteParams = (
   const params: Record<string, any> = {}
   paramNames.forEach((name) => {
     const value = nextQuery[name]
-    if (value === undefined || value === null || value === '') {
-      return
-    }
+    if (value === undefined || value === null || value === '') return
     params[name] = value
     delete nextQuery[name]
   })
@@ -121,9 +119,7 @@ const encodeRouteParam = (matched: string, value: any): string => {
 }
 
 export const resolveDynamicPath = (path: string, params?: Record<string, any>): string => {
-  if (!params) {
-    return path
-  }
+  if (!params) return path
   return path.replace(/:([A-Za-z0-9_]+)(?:\([^/]*\))?[?+*]?/g, (matched, key) => {
     const value = params[key]
     return value === undefined || value === null ? matched : encodeRouteParam(matched, value)

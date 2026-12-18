@@ -110,9 +110,7 @@ async function handleRun() {
   }
   if (formRef.value) {
     const valid = await formRef.value.validate().catch(() => false)
-    if (!valid) {
-      return
-    }
+    if (!valid) return
   }
   // 运行记录必须关联已保存的工作流（后端 workflowId 必填），新建的工作流需先保存
   if (!workflowId.value) {
@@ -125,9 +123,7 @@ async function handleRun() {
       return
     }
     // 校验期间已关闭并重新打开：图、参数可能已是另一个目标，不再提交
-    if (cycle !== openCycle) {
-      return
-    }
+    if (cycle !== openCycle) return
     const inputs = buildInputs()
     const newRunId =
       mode.value === 'debug'
@@ -138,9 +134,7 @@ async function handleRun() {
           })
         : await createWorkflowRun({ workflowId: workflowId.value, inputs })
     // 提交期间已关闭并重新打开：运行在后台继续（可在运行记录中查看），不展示到新的打开周期
-    if (cycle !== openCycle) {
-      return
-    }
+    if (cycle !== openCycle) return
     runId.value = newRunId
     running.value = true
   } finally {

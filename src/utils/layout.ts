@@ -59,9 +59,7 @@ export const isTwoColumnLayout = (layout?: LayoutType | string | null): boolean 
 }
 
 export const getRootPath = (path = '/'): string => {
-  if (!path || path === '/') {
-    return '/'
-  }
+  if (!path || path === '/') return '/'
   const segments = path.split('/').filter(Boolean)
   return segments.length ? `/${segments[0]}` : '/'
 }

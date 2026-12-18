@@ -114,9 +114,7 @@ function onChangeProduct(productId: number | undefined, row) {
 
 /** 加载库存 */
 async function setStockCount(row) {
-  if (!row.productId || !row.fromWarehouseId) {
-    return
-  }
+  if (!row.productId || !row.fromWarehouseId) return
   const stock = await getStockByProductAndWarehouse(row.productId, row.fromWarehouseId)
   row.stockCount = stock ? stock.count : 0
 }

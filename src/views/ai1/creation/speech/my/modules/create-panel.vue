@@ -63,9 +63,7 @@ const textOverflow = computed(
  */
 function applyModel(keep?: { voice?: string; format?: string; speed?: number }) {
   const model = currentModel.value
-  if (!model) {
-    return
-  }
+  if (!model) return
   const voice = keep?.voice ?? formData.value.voice
   const keepVoice = !!keep?.voice || model.voices.some((item) => item.value === voice)
   formData.value.voice = keepVoice ? voice : model.voices[0]?.value || ''
@@ -94,9 +92,7 @@ watch(
 
 /** 提交 */
 async function submit() {
-  if (!(await formRef.value?.validate().catch(() => false))) {
-    return
-  }
+  if (!(await formRef.value?.validate().catch(() => false))) return
   if (textOverflow.value) {
     message.warning('朗读文本超过模型的上限，请缩短后再试')
     return

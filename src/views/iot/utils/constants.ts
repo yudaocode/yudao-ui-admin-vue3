@@ -45,9 +45,7 @@ export const getDataTypeOptions = () => {
 
 /** 获得物体模型数据类型配置项名称 */
 export const getDataTypeOptionsLabel = (value: string) => {
-  if (isEmpty(value)) {
-    return value
-  }
+  if (isEmpty(value)) return value
   const dataType = getDataTypeOptions().find((option) => option.value === value)
   return dataType && `${dataType.value}(${dataType.label})`
 }
@@ -248,9 +246,7 @@ export const JSON_PARAMS_EXAMPLE_VALUES = {
 
 /** 根据数据类型获取字节序选项 */
 export const getByteOrderOptions = (rawDataType: string) => {
-  if (['INT32', 'UINT32', 'FLOAT'].includes(rawDataType)) {
-    return ModbusByteOrder32Options
-  }
+  if (['INT32', 'UINT32', 'FLOAT'].includes(rawDataType)) return ModbusByteOrder32Options
   if (rawDataType === 'DOUBLE') {
     // 64 位暂时复用 32 位字节序
     return ModbusByteOrder32Options

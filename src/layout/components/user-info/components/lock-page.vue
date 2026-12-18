@@ -30,9 +30,7 @@ const passwordInputRef = ref()
 
 /** 解锁 */
 async function unLock() {
-  if (!password.value || loading.value) {
-    return
-  }
+  if (!password.value || loading.value) return
   const pwd = password.value
   try {
     loading.value = true

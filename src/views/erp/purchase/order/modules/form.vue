@@ -77,9 +77,7 @@ const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 watch(
   () => formData.value,
   (val) => {
-    if (!val) {
-      return
-    }
+    if (!val) return
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =
       val.discountPercent != null

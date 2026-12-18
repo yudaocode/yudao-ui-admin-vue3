@@ -54,9 +54,7 @@ const groupRelationVersions = new Map<number, number>()
 /** 获取当前群关系代际，首次访问时创建 */
 function ensureGroupRelationVersion(groupId: number): number {
   const current = groupRelationVersions.get(groupId)
-  if (current !== undefined) {
-    return current
-  }
+  if (current !== undefined) return current
   const next = ++groupRelationVersionSequence
   groupRelationVersions.set(groupId, next)
   return next
@@ -137,9 +135,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     async loadGroupList(): Promise<boolean> {
       try {
         const cached = await getDb().getAll<GroupDO>('groups')
-        if (!cached || cached.length === 0) {
-          return false
-        }
+        if (!cached || cached.length === 0) return false
         const conversationIds = cached.map((group) =>
           getClientConversationId(ImConversationType.GROUP, group.id)
         )
@@ -169,21 +165,15 @@ export const useGroupStore = defineStore('imGroupStore', {
 
     /** 保存单个群 */
     async saveGroupRecord(group: Group | undefined, db: DbClient = getDb()): Promise<void> {
-      if (!group) {
-        return
-      }
+      if (!group) return
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, group.id)
-      if (isRelationTerminated(clientConversationId)) {
-        return
-      }
+      if (isRelationTerminated(clientConversationId)) return
       await db.put('groups', buildGroupDO(group))
     },
 
     /** 保存单个群 */
     saveGroup(group: Group | undefined, db: DbClient = getDb()): void {
-      if (!group) {
-        return
-      }
+      if (!group) return
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, group.id)
       const snapshot = { ...group }
       void enqueueConversationWrite(clientConversationId, () =>
@@ -207,9 +197,7 @@ export const useGroupStore = defineStore('imGroupStore', {
           'groupId',
           groupId
         )
-        if (!cached || cached.length === 0) {
-          return null
-        }
+        if (!cached || cached.length === 0) return null
         return await enqueueConversationWrite(clientConversationId, async () => {
           if (
             groupRelationVersions.get(groupId) !== relationVersion ||
@@ -251,9 +239,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       db: DbClient = getDb()
     ): Promise<void> {
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, groupId)
-      if (isRelationTerminated(clientConversationId)) {
-        return
-      }
+      if (isRelationTerminated(clientConversationId)) return
       await db.transaction(['groupMembers'], 'readwrite', async (tx) => {
         await db.deleteByIndex('groupMembers', 'groupId', groupId, tx)
         for (const member of members) {
@@ -267,9 +253,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     /** 串行保存指定群成员 */
     saveGroupMemberList(groupId: number, db: DbClient = getDb()): void {
       const members = this.getGroup(groupId)?.members
-      if (!members) {
-        return
-      }
+      if (!members) return
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, groupId)
       const records = JSON.parse(JSON.stringify(members)) as GroupMemberDO[]
       void enqueueConversationWrite(clientConversationId, () =>
@@ -390,9 +374,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     /** 标记群通话探测已加载 */
     markGroupActiveCallLoaded(groupId: number) {
       const group = this.getGroup(groupId)
-      if (!group) {
-        return
-      }
+      if (!group) return
       group.activeCallLoaded = true
       group.activeCallExpired = false
     },
@@ -440,13 +422,9 @@ export const useGroupStore = defineStore('imGroupStore', {
       const promise = (async () => {
         try {
           const data = await apiGetGroup(groupId)
-          if (!data) {
-            return undefined
-          }
+          if (!data) return undefined
           return await enqueueConversationWrite(clientConversationId, async () => {
-            if (!isRelationCurrent()) {
-              return undefined
-            }
+            if (!isRelationCurrent()) return undefined
             await this.upsertGroupAndSave(
               { ...convertGroup(data, db.userId), infoLoaded: true },
               db
@@ -458,9 +436,7 @@ export const useGroupStore = defineStore('imGroupStore', {
           return undefined
         }
       })().finally(() => {
-        if (pendingGroupInfoFetches.get(key) !== promise) {
-          return
-        }
+        if (pendingGroupInfoFetches.get(key) !== promise) return
         const shouldRefresh = queuedGroupInfoRefreshes.has(key) && isRelationCurrent()
         pendingGroupInfoFetches.delete(key)
         queuedGroupInfoRefreshes.delete(key)
@@ -598,14 +574,10 @@ export const useGroupStore = defineStore('imGroupStore', {
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, groupId)
       const key = pendingSingleMemberKey(groupId, relationVersion, memberUserId)
       const inflight = pendingSingleMemberFetches.get(key)
-      if (inflight) {
-        return inflight
-      }
+      if (inflight) return inflight
       const promise = (async () => {
         const data = await apiGetGroupMember(groupId, memberUserId)
-        if (!data) {
-          return null
-        }
+        if (!data) return null
         const member = convertGroupMember(data, groupId)
 
         return await enqueueConversationWrite(clientConversationId, async () => {
@@ -658,9 +630,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     /** 按 id 插入或合并群 */
     async upsertGroupAndSave(group: Group, db: DbClient = getDb()): Promise<void> {
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, group.id)
-      if (isRelationTerminated(clientConversationId)) {
-        return
-      }
+      if (isRelationTerminated(clientConversationId)) return
       const index = this.groups.findIndex((g) => g.id === group.id)
       if (index >= 0) {
         this.groups[index] = { ...this.groups[index], ...group }
@@ -692,9 +662,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     ) {
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, id)
       return enqueueConversationWrite(clientConversationId, async () => {
-        if (groupRelationVersions.get(id) !== expectedRelationVersion) {
-          return
-        }
+        if (groupRelationVersions.get(id) !== expectedRelationVersion) return
         await this.removeGroupNow(id, undefined, db)
       })
     },
@@ -719,9 +687,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     async removeGroupNow(id: number, messageId: number | undefined, db: DbClient): Promise<void> {
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, id)
       const conversationStore = useConversationStore()
-      if (!markRelationTerminated(clientConversationId, messageId)) {
-        return
-      }
+      if (!markRelationTerminated(clientConversationId, messageId)) return
       groupRelationVersions.set(id, ++groupRelationVersionSequence)
       const currentGroups = this.groups
       const currentConversation = conversationStore.getConversation(ImConversationType.GROUP, id)
@@ -757,9 +723,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       const db = await initDb()
       await apiUpdateGroupMember({ groupId: id, silent })
       const group = this.getGroup(id)
-      if (!group) {
-        return
-      }
+      if (!group) return
       group.silent = silent
       const conversationStore = useConversationStore()
       conversationStore.updateConversation(ImConversationType.GROUP, id, { silent }, db)
@@ -781,9 +745,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       const idSet = new Set(userIds)
       let changed = false
       const newMembers = group.members.map((member) => {
-        if (!idSet.has(member.userId) || member.role === role) {
-          return member
-        }
+        if (!idSet.has(member.userId) || member.role === role) return member
         changed = true
         return { ...member, role }
       })
@@ -802,9 +764,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       db: DbClient = getDb()
     ) {
       const group = this.getGroup(groupId)
-      if (!group) {
-        return
-      }
+      if (!group) return
       if (group.ownerUserId !== newOwnerId) {
         group.ownerUserId = newOwnerId
       }
@@ -816,14 +776,10 @@ export const useGroupStore = defineStore('imGroupStore', {
     /** 本地剔除群成员（GROUP_MEMBER_QUIT / KICK 事件）；不命中则等 fetchGroupMemberList 兜底 */
     removeLocalGroupMemberList(groupId: number, userIds: number[], db: DbClient = getDb()) {
       const group = this.getGroup(groupId)
-      if (!group?.members?.length || !userIds.length) {
-        return
-      }
+      if (!group?.members?.length || !userIds.length) return
       const idSet = new Set(userIds)
       const next = group.members.filter((member) => !idSet.has(member.userId))
-      if (next.length === group.members.length) {
-        return
-      }
+      if (next.length === group.members.length) return
       group.members = next
       group.memberCount = next.length
       this.saveGroupMemberList(groupId, db)
@@ -838,9 +794,7 @@ export const useGroupStore = defineStore('imGroupStore', {
     ) {
       const group = this.getGroup(groupId)
       const member = group?.members?.find((m) => m.userId === userId)
-      if (!member || member.displayUserName === displayUserName) {
-        return
-      }
+      if (!member || member.displayUserName === displayUserName) return
       member.displayUserName = displayUserName
       this.saveGroupMemberList(groupId, db)
     },
@@ -848,13 +802,9 @@ export const useGroupStore = defineStore('imGroupStore', {
     /** 局部更新群字段（name / notice / avatar 等）；未命中本地缓存时静默忽略，等 fetchGroupList 兜底；新值跟旧值都相同时跳过响应式 + IDB 写 */
     updateGroupFields(groupId: number, fields: Partial<Group>, db: DbClient = getDb()) {
       const group = this.getGroup(groupId)
-      if (!group) {
-        return
-      }
+      if (!group) return
       const changed = (Object.keys(fields) as (keyof Group)[]).some((k) => group[k] !== fields[k])
-      if (!changed) {
-        return
-      }
+      if (!changed) return
       Object.assign(group, fields)
       const conversationStore = useConversationStore()
       conversationStore.updateConversation(
@@ -883,9 +833,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       messageId?: number,
       db: DbClient = getDb()
     ) {
-      if (!groupId) {
-        return
-      }
+      if (!groupId) return
       await enqueueConversationWrite(
         getClientConversationId(ImConversationType.GROUP, groupId),
         () => this.applyGroupNotificationNow(groupId, type, content, messageId, db)
@@ -1002,14 +950,10 @@ export const useGroupStore = defineStore('imGroupStore', {
       db: DbClient
     ): Promise<boolean> {
       const clientConversationId = getClientConversationId(ImConversationType.GROUP, groupId)
-      if (!reopenRelation(clientConversationId, messageId)) {
-        return false
-      }
+      if (!reopenRelation(clientConversationId, messageId)) return false
       groupRelationVersions.set(groupId, ++groupRelationVersionSequence)
       const conversation = useConversationStore().getConversation(ImConversationType.GROUP, groupId)
-      if (!conversation?.deleted) {
-        return true
-      }
+      if (!conversation?.deleted) return true
       const nextConversation = { ...conversation, deleted: false }
       await useConversationStore().saveConversationRecord(nextConversation, undefined, db)
       useConversationStore().publishConversationProjection(nextConversation, true)
@@ -1023,16 +967,10 @@ export const useGroupStore = defineStore('imGroupStore', {
       messageId: number | undefined,
       db: DbClient = getDb()
     ) {
-      if (!isSelfInPayloadMembers(payload, db.userId)) {
-        return
-      }
-      if (!(await this.reopenGroupRelationNow(groupId, messageId, db))) {
-        return
-      }
+      if (!isSelfInPayloadMembers(payload, db.userId)) return
+      if (!(await this.reopenGroupRelationNow(groupId, messageId, db))) return
       const selfIsOperator = payload.operatorUserId === db.userId
-      if (selfIsOperator && this.getGroup(groupId)) {
-        return
-      }
+      if (selfIsOperator && this.getGroup(groupId)) return
       void this.fetchGroupInfo(groupId, true, db)
     },
 
@@ -1083,16 +1021,12 @@ export const useGroupStore = defineStore('imGroupStore', {
     ) {
       const selfJoined = isSelfInPayloadMembers(payload, db.userId)
       if (selfJoined) {
-        if (!(await this.reopenGroupRelationNow(groupId, messageId, db))) {
-          return
-        }
+        if (!(await this.reopenGroupRelationNow(groupId, messageId, db))) return
       }
       // 当前 lane 结束后再补群详情，避免 fetchGroupInfo 重入同一会话 lane
       if (selfJoined && !this.getGroup(groupId)) {
         void this.fetchGroupInfo(groupId, true, db).then((group) => {
-          if (!group) {
-            return
-          }
+          if (!group) return
           this.markGroupMembersExpired(groupId)
           void this.fetchGroupMemberList(groupId, true, db).catch(() => undefined)
         })
@@ -1111,16 +1045,12 @@ export const useGroupStore = defineStore('imGroupStore', {
     ) {
       const selfJoined = payload.entrantUserId === db.userId
       if (selfJoined) {
-        if (!(await this.reopenGroupRelationNow(groupId, messageId, db))) {
-          return
-        }
+        if (!(await this.reopenGroupRelationNow(groupId, messageId, db))) return
       }
       // 当前 lane 结束后再补群详情，避免 fetchGroupInfo 重入同一会话 lane
       if (selfJoined && !this.getGroup(groupId)) {
         void this.fetchGroupInfo(groupId, true, db).then((group) => {
-          if (!group) {
-            return
-          }
+          if (!group) return
           this.markGroupMembersExpired(groupId)
           void this.fetchGroupMemberList(groupId, true, db).catch(() => undefined)
         })
@@ -1204,18 +1134,14 @@ export const useGroupStore = defineStore('imGroupStore', {
       db: DbClient = getDb()
     ) {
       const message = payload.message
-      if (!message) {
-        return
-      }
+      if (!message) return
       const group = this.getGroup(groupId)
       if (!group) {
         return
       }
       // 幂等：已存在同 messageId 不重复 push
       const existing = group.pinnedMessages || []
-      if (existing.some((msg) => msg.id === message.id)) {
-        return
-      }
+      if (existing.some((msg) => msg.id === message.id)) return
       group.pinnedMessages = [
         ...existing,
         {
@@ -1241,17 +1167,11 @@ export const useGroupStore = defineStore('imGroupStore', {
       payload: GroupNotificationPayload,
       db: DbClient = getDb()
     ) {
-      if (!payload.messageId) {
-        return
-      }
+      if (!payload.messageId) return
       const group = this.getGroup(groupId)
-      if (!group?.pinnedMessages?.length) {
-        return
-      }
+      if (!group?.pinnedMessages?.length) return
       const newPinnedMessages = group.pinnedMessages.filter((m) => m.id !== payload.messageId)
-      if (newPinnedMessages.length === group.pinnedMessages.length) {
-        return
-      }
+      if (newPinnedMessages.length === group.pinnedMessages.length) return
       group.pinnedMessages = newPinnedMessages
       this.saveGroup(group, db)
     },

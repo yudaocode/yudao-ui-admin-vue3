@@ -44,9 +44,7 @@ async function handleRefresh() {
 
 /** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空。后端未设置的键返回 null */
 function formatSceneParams(params?: AiWriteSceneParams | null) {
-  if (!params) {
-    return ''
-  }
+  if (!params) return ''
   const language = (value?: number) => getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value)
   return [
     params.targetLanguage

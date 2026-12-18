@@ -81,9 +81,7 @@ const loading = ref() // ElLoading.service 返回的实例
 let registerPending = false
 /** 提交注册 */
 async function handleRegister(params: any) {
-  if (registerPending) {
-    return
-  }
+  if (registerPending) return
   registerPending = true
   loginLoading.value = true
   try {
@@ -97,14 +95,10 @@ async function handleRegister(params: any) {
     }
 
     const data = await validForm()
-    if (!data) {
-      return
-    }
+    if (!data) return
 
     const res = await register(registerData.registerForm)
-    if (!res) {
-      return
-    }
+    if (!res) return
     loading.value = ElLoading.service({
       lock: true,
       text: '正在加载系统中...',

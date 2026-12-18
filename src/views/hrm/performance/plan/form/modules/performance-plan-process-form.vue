@@ -73,9 +73,7 @@ function createDefaultHandlerStage(): PerformanceHandlerStageVO {
 
 /** 切换指标制定方式 */
 function handleQuotaSettingChange() {
-  if (model.value.quotaSettingType === HrmPerformanceQuotaSettingType.EMPLOYEE) {
-    return
-  }
+  if (model.value.quotaSettingType === HrmPerformanceQuotaSettingType.EMPLOYEE) return
   clearTargetConfirmation()
 }
 
@@ -90,9 +88,7 @@ function handleTargetConfirmationChange(value: string | number | boolean) {
 /** 切换目标确认人类型 */
 function handleTargetConfirmerTypeChange() {
   const stage = model.value.targetConfirmationStage
-  if (!stage) {
-    return
-  }
+  if (!stage) return
   stage.level =
     stage.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.type === HrmPerformanceRaterType.DEPT_LEADER
@@ -135,9 +131,7 @@ function removeReviewStage(index: number) {
 
 /** 切换评分人类型 */
 function handleRaterTypeChange(stage: PerformanceReviewStageVO) {
-  if (!stage.rater) {
-    return
-  }
+  if (!stage.rater) return
   stage.rater.level =
     stage.rater.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.rater.type === HrmPerformanceRaterType.DEPT_LEADER

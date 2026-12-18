@@ -61,9 +61,7 @@ async function loadAreaTree(): Promise<void> {
 
 /** 根据层级过滤树形数据 */
 function filterTreeByLevel(tree: AreaNodeRespVO[], maxLevel: number): AreaNodeRespVO[] {
-  if (maxLevel <= 0) {
-    return []
-  }
+  if (maxLevel <= 0) return []
   return tree.map((node) => {
     const newNode = { ...node }
     // 如果当前是最后一层，移除 children

@@ -52,9 +52,7 @@ const queryParams = reactive<MesWmStockTakingTaskResultPageReqVO>({
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.taskId) {
-    return
-  }
+  if (!props.taskId) return
   loading.value = true
   try {
     queryParams.taskId = props.taskId
@@ -170,9 +168,7 @@ function handleLocationChange() {
 /** 盘点清单行变化 */
 function handleLineChange(lineId: number) {
   const line = taskLineList.value.find((item) => item.id === lineId)
-  if (!line) {
-    return
-  }
+  if (!line) return
   formData.value.materialStockId = line.materialStockId ?? undefined
   formData.value.itemId = line.itemId ?? undefined
   formData.value.batchId = line.batchId ?? undefined

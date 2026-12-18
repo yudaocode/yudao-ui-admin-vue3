@@ -77,9 +77,7 @@ const inputText = computed(() => JSON.stringify(props.toolCall.input ?? {}, null
 
 const costText = computed(() => {
   const { startTime, endTime } = props.toolCall
-  if (!startTime || !endTime) {
-    return ''
-  }
+  if (!startTime || !endTime) return ''
   return formatMsDuration(endTime - startTime)
 })
 </script>

@@ -37,9 +37,7 @@ export function buildSocialRedirectUri(
  */
 export function restoreSocialRoute(): void {
   // 已经有路由，无需还原
-  if (location.hash.length > 2) {
-    return
-  }
+  if (location.hash.length > 2) return
   let route: string
   try {
     route = new URL(decodeURIComponent(location.href)).searchParams.get(SOCIAL_ROUTE_KEY) ?? ''
@@ -47,9 +45,7 @@ export function restoreSocialRoute(): void {
     // 地址无法解析（例如说，非法的 % 编码），保持原样
     return
   }
-  if (!route.startsWith('/')) {
-    return
-  }
+  if (!route.startsWith('/')) return
   window.history.replaceState(
     window.history.state,
     '',
@@ -118,9 +114,7 @@ function cleanSocialSearch(search: string): string {
  */
 export function clearSocialCallback(routerHistory: RouterHistory): void {
   const search = cleanSocialSearch(location.search)
-  if (search === location.search) {
-    return
-  }
+  if (search === location.search) return
   if (routerHistory.base.includes('#')) {
     window.history.replaceState(
       window.history.state,

@@ -15,9 +15,7 @@ const leave = ref<HrmAttendanceLeaveRespVO>() // 请假详情
 /** 获取请假详情 */
 async function getLeave() {
   const id = parseId(props.id)
-  if (!id) {
-    return
-  }
+  if (!id) return
   loading.value = true
   try {
     leave.value = await getAttendanceLeave(id)

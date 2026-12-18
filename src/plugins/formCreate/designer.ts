@@ -8,9 +8,7 @@ const installedApps = new WeakSet<App>() // 已安装表单设计器的应用
 /** 安装表单设计器（依赖 form-create 渲染器及自定义组件） */
 export const setupFcDesigner = (app: App) => {
   setupFormCreate(app)
-  if (installedApps.has(app)) {
-    return
-  }
+  if (installedApps.has(app)) return
   installedApps.add(app)
   app.use(FcDesigner)
 }

@@ -91,9 +91,7 @@ async function getImageModels() {
 /** 选择材料：校验后立即上传到文件服务，成功后记录 fileUrl */
 async function handleFileChange(file: UploadFile) {
   const raw = file.raw
-  if (!raw) {
-    return
-  }
+  if (!raw) return
   const extension = raw.name.split('.').pop()?.toLowerCase() || ''
   if (!AiPptFileTypes.includes(extension)) {
     message.error(`仅支持 ${AiPptFileTypes.join(' / ')} 格式的文件`)

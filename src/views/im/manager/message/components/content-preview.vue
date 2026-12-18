@@ -77,9 +77,7 @@ const mergePayload = computed(() =>
 )
 
 const mergePreviewLines = computed(() => {
-  if (!mergePayload.value) {
-    return []
-  }
+  if (!mergePayload.value) return []
   return mergePayload.value.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
@@ -97,9 +95,7 @@ const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)) //
 
 const fallbackText = computed(() => {
   const raw = props.content || ''
-  if (!raw) {
-    return ''
-  }
+  if (!raw) return ''
   try {
     const parsed = JSON.parse(raw)
     if (parsed && typeof parsed === 'object' && parsed.content) {
@@ -129,9 +125,7 @@ const isRtcCallTipType = computed(() => isRtcCallTip(props.type ?? -1)) // 是�
 /** 通话事件文案：START 显示「{发起人} 发起了{媒体}通话」；END 显示「{媒体}通话已结束 [原因] [时长]」 */
 const rtcCallTipText = computed(() => {
   const payload = parseRtcCallPayload(props.content)
-  if (!payload) {
-    return ''
-  }
+  if (!payload) return ''
   const mediaLabel = payload.mediaType === ImRtcCallMediaType.VIDEO ? '视频' : '语音'
   if (props.type === ImContentType.RTC_CALL_START) {
     const inviter = payload.inviterNickname?.trim() || `用户(${payload.inviterUserId ?? ''})`

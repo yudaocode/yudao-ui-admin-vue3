@@ -28,9 +28,7 @@ const zipOverwrite = ref(true) // 已有同名技能时是否覆盖
 /** 选择了压缩包：先解析，确认后再导入 */
 async function handleFileChange(uploadFile: UploadFile) {
   const file = uploadFile.raw
-  if (!file) {
-    return
-  }
+  if (!file) return
   if (!file.name.toLowerCase().endsWith('.zip')) {
     message.warning('请选择 .zip 文件')
     return
@@ -96,9 +94,7 @@ async function submit() {
 
 /** 导入已解析的压缩包 */
 async function submitZip() {
-  if (!zipFile.value || !preview.value) {
-    return
-  }
+  if (!zipFile.value || !preview.value) return
   importing.value = true
   try {
     await importSkillZipMy(zipFile.value, preview.value.exists && zipOverwrite.value)

@@ -49,12 +49,8 @@ const summaryLines = computed(() => {
 }) // 关键配置分行：摘要为「名称：内容」时拆成两行，否则整段作为内容
 
 const borderClass = computed(() => {
-  if (props.invalid) {
-    return 'border-[var(--el-color-danger)]'
-  }
-  if (props.selected) {
-    return 'border-[var(--el-color-primary)]'
-  }
+  if (props.invalid) return 'border-[var(--el-color-danger)]'
+  if (props.selected) return 'border-[var(--el-color-primary)]'
   return getRunBorderClass(props.runStatus) || 'border-[var(--el-border-color)]'
 })
 

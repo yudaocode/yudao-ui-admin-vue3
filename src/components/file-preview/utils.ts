@@ -110,9 +110,7 @@ const getExtension = (value?: string) => {
  */
 export const resolveFileExtension = (fileName?: string, fileType?: string, url?: string) => {
   const declaredType = (fileType || '').trim().toLowerCase().replace(/^\./, '')
-  if (declaredType && !declaredType.includes('/')) {
-    return declaredType
-  }
+  if (declaredType && !declaredType.includes('/')) return declaredType
   const mimeType = declaredType.split(';')[0].trim()
   return getExtension(fileName) || MIME_EXTENSIONS[mimeType] || getExtension(url)
 }

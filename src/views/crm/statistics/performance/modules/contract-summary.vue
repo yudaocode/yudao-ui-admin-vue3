@@ -102,9 +102,7 @@ async function loadData() {
 /** 统计合计行 */
 function getSummaries({ columns, data }: { columns: any[]; data: any[] }) {
   return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
+    if (index === 0) return '合计'
     const values = data.map((item) => Number(item[column.property]) || 0)
     const total = values.reduce((sum, value) => sum + value, 0)
     return column.property === 'contractCount' ? String(total) : formatYuan(total)

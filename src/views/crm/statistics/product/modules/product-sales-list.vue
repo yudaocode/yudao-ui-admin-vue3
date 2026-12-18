@@ -143,25 +143,19 @@ async function loadData() {
 
 /** 查看合同详情 */
 function handleContractDetail(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   push({ name: 'CrmContractDetail', params: { id } })
 }
 
 /** 查看客户详情 */
 function handleCustomerDetail(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   push({ name: 'CrmCustomerDetail', params: { id } })
 }
 
 /** 查看产品详情 */
 function handleProductDetail(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   push({ name: 'CrmProductDetail', params: { id } })
 }
 
@@ -187,9 +181,7 @@ function spanMethod({ row, columnIndex }: { row: ProductSalesRow; columnIndex: n
       : { rowspan: 0, colspan: 0 }
   }
   if (columnIndex === PRODUCT_COLUMN_INDEX) {
-    if (row.rowType !== ProductSalesRowTypeEnum.DETAIL) {
-      return
-    }
+    if (row.rowType !== ProductSalesRowTypeEnum.DETAIL) return
     return row.productRowspan
       ? { rowspan: row.productRowspan, colspan: 1 }
       : { rowspan: 0, colspan: 0 }
@@ -198,12 +190,8 @@ function spanMethod({ row, columnIndex }: { row: ProductSalesRow; columnIndex: n
 
 /** 设置小计行样式 */
 function getRowClassName({ row }: { row: ProductSalesRow }) {
-  if (row.rowType === ProductSalesRowTypeEnum.PRODUCT_SUMMARY) {
-    return 'product-summary-row'
-  }
-  if (row.rowType === ProductSalesRowTypeEnum.CATEGORY_SUMMARY) {
-    return 'category-summary-row'
-  }
+  if (row.rowType === ProductSalesRowTypeEnum.PRODUCT_SUMMARY) return 'product-summary-row'
+  if (row.rowType === ProductSalesRowTypeEnum.CATEGORY_SUMMARY) return 'category-summary-row'
   return ''
 }
 

@@ -38,9 +38,7 @@ async function open(id: number) {
 /** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value
-  if (!audio || !detailData.value.audioUrl) {
-    return
-  }
+  if (!audio || !detailData.value.audioUrl) return
   if (playing.value) {
     audio.pause()
     return

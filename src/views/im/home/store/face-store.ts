@@ -60,9 +60,7 @@ export const useFaceStore = defineStore('imFace', () => {
       console.warn('[IM] 个人表情列表初始化失败，继续添加', error)
     })
     const id = await apiCreateFaceUserItem(reqVO)
-    if (!id) {
-      return false
-    }
+    if (!id) return false
     if (!faceUserItems.value.some((item) => item.id === id)) {
       faceUserItems.value.unshift({
         id,

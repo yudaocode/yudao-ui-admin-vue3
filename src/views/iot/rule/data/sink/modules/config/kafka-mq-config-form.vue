@@ -16,9 +16,7 @@ const config = useVModel(props, 'modelValue', emit) as Ref<IotDataSinkKafkaConfi
 
 /** 初始化 */
 onMounted(() => {
-  if (!isEmpty(config.value)) {
-    return
-  }
+  if (!isEmpty(config.value)) return
   config.value = {
     type: IotDataSinkTypeEnum.KAFKA + '', // 序列化成对应类型时使用
     bootstrapServers: '',

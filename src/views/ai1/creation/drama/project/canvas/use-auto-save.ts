@@ -43,9 +43,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
   /** 编辑停顿后保存；已有排队的，按最后一次编辑重新计时 */
   const schedule = () => {
     cancel()
-    if (!enabled.value || paused.value) {
-      return
-    }
+    if (!enabled.value || paused.value) return
     timer = setTimeout(run, delay)
   }
 
@@ -87,9 +85,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
   // 文档变化后排队保存：刚加载（与加载的文档相同）时不保存；之后的变化都按编辑处理
   let baseline: string | undefined
   watch(options.snapshot, (value) => {
-    if (value === baseline) {
-      return
-    }
+    if (value === baseline) return
     baseline = undefined
     schedule()
   })

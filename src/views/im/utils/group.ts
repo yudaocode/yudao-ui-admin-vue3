@@ -4,9 +4,7 @@ import { getAvatarBgColor, getAvatarText } from './user'
 
 /** 默认群名生成：所选好友前 4 个名字拼接，超过补「等 N 人」；为空兜底「群聊」 */
 export function buildDefaultGroupName(members: FriendLite[]): string {
-  if (members.length === 0) {
-    return '群聊'
-  }
+  if (members.length === 0) return '群聊'
   const names = members.slice(0, 4).map((m) => m.displayName || m.nickname || '')
   const head = names.filter(Boolean).join('、')
   if (members.length > 4) {
@@ -56,9 +54,7 @@ export async function buildGroupAvatar(
   const background = options.background
 
   const top = members.slice(0, 9)
-  if (top.length === 0) {
-    return ''
-  }
+  if (top.length === 0) return ''
 
   const cells = await Promise.all(top.map((m) => resolveCell(m)))
   const rects = computeCellRects(cells.length, targetSize, divider)
@@ -67,18 +63,14 @@ export async function buildGroupAvatar(
   canvas.width = targetSize
   canvas.height = targetSize
   const ctx = canvas.getContext('2d')
-  if (!ctx) {
-    return ''
-  }
+  if (!ctx) return ''
   if (background) {
     ctx.fillStyle = background
     ctx.fillRect(0, 0, targetSize, targetSize)
   }
   cells.forEach((cell, idx) => {
     const rect = rects[idx]
-    if (!rect) {
-      return
-    }
+    if (!rect) return
     drawCell(ctx, rect, cell)
   })
   return canvas.toDataURL('image/png')
@@ -91,9 +83,7 @@ const mergedAvatarCache = new Map<string, string>()
 /** 取群头像 dataURL 缓存；命中时按 LRU 提到末尾 */
 export function getCachedGroupAvatar(key: string): string | undefined {
   const cached = mergedAvatarCache.get(key)
-  if (cached === undefined) {
-    return undefined
-  }
+  if (cached === undefined) return undefined
   mergedAvatarCache.delete(key)
   mergedAvatarCache.set(key, cached)
   return cached

@@ -39,18 +39,14 @@ function startResize(e: MouseEvent) {
 
 /** 拖拽中：按鼠标位移计算新宽度并 clamp 到允许区间 */
 function handleResize(e: MouseEvent) {
-  if (!isResizing.value) {
-    return
-  }
+  if (!isResizing.value) return
   const deltaX = e.clientX - startX
   asideWidth.value = clamp(startWidth + deltaX)
 }
 
 /** 松开鼠标：解锁 body 全局态并把当前宽度写入 localStorage 持久化 */
 function stopResize() {
-  if (!isResizing.value) {
-    return
-  }
+  if (!isResizing.value) return
   isResizing.value = false
   document.body.style.cursor = ''
   document.body.style.userSelect = ''

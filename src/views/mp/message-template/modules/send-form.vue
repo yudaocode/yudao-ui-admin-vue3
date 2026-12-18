@@ -42,9 +42,7 @@ const userList = ref<MpUserRespVO[]>([])
 
 /** 搜索公众号粉丝 */
 async function searchUser(query: string) {
-  if (!accountId.value) {
-    return
-  }
+  if (!accountId.value) return
   userLoading.value = true
   try {
     const data = await getUserPage({

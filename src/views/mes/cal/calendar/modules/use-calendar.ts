@@ -26,9 +26,7 @@ export function useCalendar() {
       startDay: formatDate(startDay, 'YYYY-MM-DD HH:mm:ss'),
       endDay: formatDate(endDay, 'YYYY-MM-DD HH:mm:ss')
     })
-    if (!list) {
-      return
-    }
+    if (!list) return
     list.forEach((item: MesCalHolidayRespVO) => {
       const day = item.day ? formatDate(item.day as any, 'YYYY-MM-DD') : ''
       if (day && item.type === HolidayType.HOLIDAY) {
@@ -48,9 +46,7 @@ export function useCalendar() {
         endDay: formatDate(endDay, 'YYYY-MM-DD HH:mm:ss')
       })
       calendarDayMap.value.clear()
-      if (!list) {
-        return
-      }
+      if (!list) return
       list.forEach((item: MesCalCalendarRespVO) => {
         const day = item.day ? formatDate(item.day as any, 'YYYY-MM-DD') : ''
         if (day) {

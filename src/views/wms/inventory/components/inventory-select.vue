@@ -117,9 +117,7 @@ function isRowSelectable(row: InventorySelectRow) {
 /** 恢复当前页选择状态 */
 function applySelection() {
   const table = tableRef.value
-  if (!table || selectedMap.value.size === 0) {
-    return
-  }
+  if (!table || selectedMap.value.size === 0) return
   list.value.forEach((row) => {
     if (selectedMap.value.has(getRowKey(row))) {
       table.toggleRowSelection(row, true)

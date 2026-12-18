@@ -16,9 +16,7 @@ export function getNestedValue<T>(obj: T, path: string): any {
   let current: any = obj
 
   for (const key of keys) {
-    if (current === null || current === undefined) {
-      return undefined
-    }
+    if (current === null || current === undefined) return undefined
     current = current[key as keyof typeof current]
   }
 
@@ -83,9 +81,7 @@ export function safeJsonParse(str: string) {
  * @return JSON 对象；为空、格式错误或不是对象时，返回 undefined
  */
 export function jsonParseObject(str?: string): Record<string, any> | undefined {
-  if (!str?.trim()) {
-    return undefined
-  }
+  if (!str?.trim()) return undefined
   try {
     const value = JSON.parse(str)
     return isPlainObject(value) ? value : undefined
@@ -142,9 +138,7 @@ export function escapeHtml(text: string): string {
  * @param areaName 地区名称
  */
 export function stripAreaSuffix(areaName: string) {
-  if (!areaName) {
-    return areaName
-  }
+  if (!areaName) return areaName
   return areaName
     .replace('维吾尔自治区', '')
     .replace('壮族自治区', '')

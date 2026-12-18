@@ -149,13 +149,9 @@ async function handleContractChange(contractId?: number) {
 
 /** 切换回款计划：按计划预填金额和回款方式 */
 function handleReceivablePlanChange(planId: number) {
-  if (!planId) {
-    return
-  }
+  if (!planId) return
   const receivablePlan = receivablePlanList.value.find((item) => item.id === planId)
-  if (!receivablePlan) {
-    return
-  }
+  if (!receivablePlan) return
   formData.value.price = receivablePlan.price
   formData.value.returnType = receivablePlan.returnType
 }

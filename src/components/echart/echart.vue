@@ -126,9 +126,7 @@ let mergedOption: MergedOption | undefined
 const { clone, merge } = echarts.util
 
 const toOptionList = (value: any): any[] => {
-  if (value == null) {
-    return []
-  }
+  if (value == null) return []
   return Array.isArray(value) ? value : [value]
 }
 
@@ -168,9 +166,7 @@ const mergeComponentOptions = (existing: any[], incoming: any[]) => {
   })
   mapBy((item) => {
     const name = toOptionKey(item.name)
-    if (name === undefined || toOptionKey(item.id) !== undefined) {
-      return -1
-    }
+    if (name === undefined || toOptionKey(item.id) !== undefined) return -1
     return findUnmatched((cur) => toOptionKey(cur?.name) === name)
   })
   pending.forEach((item) => {
@@ -203,9 +199,7 @@ const recordOption = (option: EChartsOption, replace: boolean) => {
   const target = mergedOption.base
   Object.keys(base).forEach((key) => {
     const value = base[key]
-    if (value == null) {
-      return
-    }
+    if (value == null) return
     if (echarts.ComponentModel.hasClass(key)) {
       target[key] = mergeComponentOptions(toOptionList(target[key]), toOptionList(value))
     } else {
@@ -229,15 +223,11 @@ const getMergedOption = ({ base, timeline, media }: MergedOption) => {
 
 const initChart = async () => {
   // 延后初始化期间组件可能已卸载
-  if (isUnmounted || !unref(elRef) || !props.options) {
-    return
-  }
+  if (isUnmounted || !unref(elRef) || !props.options) return
   if (hasWordCloud(unref(options))) {
     await import('echarts-wordcloud')
     // 加载期间组件可能已卸载
-    if (isUnmounted || !unref(elRef) || echartRef) {
-      return
-    }
+    if (isUnmounted || !unref(elRef) || echartRef) return
     wordCloudReady = true
   }
   chartThemeName = unref(echartThemeName)
@@ -289,9 +279,7 @@ const restoreInteractionState = (
   state.legendSelected.forEach((selected, legendIndex) => {
     Object.keys(selected).forEach((name) => {
       // 未记录的图例项默认为选中
-      if ((current.legendSelected[legendIndex]?.[name] ?? true) === selected[name]) {
-        return
-      }
+      if ((current.legendSelected[legendIndex]?.[name] ?? true) === selected[name]) return
       chart.dispatchAction({
         type: selected[name] ? 'legendSelect' : 'legendUnSelect',
         name,
@@ -301,18 +289,14 @@ const restoreInteractionState = (
   })
   state.dataZoom.forEach(({ start, end }, dataZoomIndex) => {
     const range = current.dataZoom[dataZoomIndex]
-    if (start === undefined || end === undefined || !range) {
-      return
-    }
+    if (start === undefined || end === undefined || !range) return
     if (range.start !== start || range.end !== end) {
       chart.dispatchAction({ type: 'dataZoom', dataZoomIndex, start, end })
     }
   })
   state.visualMap.forEach(({ type, range, selected }, visualMapIndex) => {
     const visualMap = current.visualMap[visualMapIndex]
-    if (!visualMap || visualMap.type !== type) {
-      return
-    }
+    if (!visualMap || visualMap.type !== type) return
     if (type === 'piecewise') {
       const isChanged = (key: string) => (visualMap.selected?.[key] ?? true) !== selected?.[key]
       if (selected && Object.keys(selected).some(isChanged)) {
@@ -351,9 +335,7 @@ watch(
       if (hasWordCloud(options)) {
         await import('echarts-wordcloud')
         // 加载期间组件可能已卸载，或已有更新的配置
-        if (isUnmounted || id !== updateId) {
-          return
-        }
+        if (isUnmounted || id !== updateId) return
         if (!wordCloudReady) {
           reinitForWordCloud(notMerge)
         }

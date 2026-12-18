@@ -44,16 +44,12 @@ function setConditionRef(el: unknown, index: number) {
 
 /** 校验组内所有子条件 */
 async function validate(): Promise<boolean> {
-  if (!subGroup.value?.length) {
-    return false
-  }
+  if (!subGroup.value?.length) return false
   for (let i = 0; i < subGroup.value.length; i++) {
     const conditionRef = conditionRefs.value[i]
     if (conditionRef?.validate) {
       const valid = await conditionRef.validate()
-      if (!valid) {
-        return false
-      }
+      if (!valid) return false
     }
   }
   return true
@@ -72,9 +68,7 @@ async function handleAdd() {
   }
 
   // 检查是否达到最大条件数量限制
-  if (subGroup.value?.length >= maxConditions.value) {
-    return
-  }
+  if (subGroup.value?.length >= maxConditions.value) return
 
   const newCondition: IotSceneRuleTriggerCondition = {
     type: IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY, // 默认为设备属性

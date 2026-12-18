@@ -17,9 +17,7 @@ const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 
 /** 查看 SN 码明细 */
 async function open(row: MesWmSnGroupRespVO) {
-  if (!row.uuid) {
-    return
-  }
+  if (!row.uuid) return
   dialogVisible.value = true
   detailGroup.value = row
   detailLoading.value = true
@@ -32,9 +30,7 @@ async function open(row: MesWmSnGroupRespVO) {
 
 /** 查看 SN 码条码 */
 async function handleBarcode(row: MesWmSnRespVO) {
-  if (!row.id) {
-    return
-  }
+  if (!row.id) return
   await barcodeDetailRef.value?.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.SN,

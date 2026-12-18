@@ -45,9 +45,7 @@ async function open(id: number) {
 
 /** 点击文件节点时切换到对应代码，目录节点不处理 */
 function handleNodeClick(data, node) {
-  if (node && !node.isLeaf) {
-    return false
-  }
+  if (node && !node.isLeaf) return false
   preview.activeName = data.id
 }
 

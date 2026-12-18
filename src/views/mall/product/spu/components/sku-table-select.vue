@@ -46,9 +46,7 @@ async function loadSpuDetail(spuId: number) {
 watch(
   () => props.spuId,
   () => {
-    if (!props.spuId) {
-      return
-    }
+    if (!props.spuId) return
     loadSpuDetail(props.spuId)
   }
 )

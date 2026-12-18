@@ -58,12 +58,8 @@ watch(
           .join(',')
       : null,
   (current, previous) => {
-    if (current === null || previous === undefined || current === previous) {
-      return
-    }
-    if (actingId.value !== null) {
-      return
-    }
+    if (current === null || previous === undefined || current === previous) return
+    if (actingId.value !== null) return
     if (groupId.value) {
       void fetchList(groupId.value)
     }
@@ -77,9 +73,7 @@ async function fetchList(targetGroupId: number) {
   try {
     const data = (await getGroupRequestListByGroupId(targetGroupId)) || []
     // 期间切群 / 关弹窗 / 又触发更新 fetch：丢响应
-    if (seq !== fetchSeq || !visible.value || groupId.value !== targetGroupId) {
-      return
-    }
+    if (seq !== fetchSeq || !visible.value || groupId.value !== targetGroupId) return
     groupList.value = data
   } finally {
     // 旧请求 finally 命中时新请求仍在跑，跳过避免提前关 loading

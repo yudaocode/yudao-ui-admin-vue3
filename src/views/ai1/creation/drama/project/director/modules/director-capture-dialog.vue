@@ -53,9 +53,7 @@ function open() {
 }
 
 function handleFileChange(file: UploadFile) {
-  if (!file.raw) {
-    return
-  }
+  if (!file.raw) return
   if (file.raw.size > MAX_FILE_SIZE) {
     message.warning('视频不能超过 200MB')
     return

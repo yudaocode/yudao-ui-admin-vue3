@@ -251,18 +251,14 @@ export class Revoke {
   /** 撤销：返回上一条记录，没有可撤销的记录时返回 false */
   undo(): unknown[] | false {
     // 起点（载入的大屏）在 currentRecord 里，第一次修改后 recordList 才有记录；为空时没有可撤销的记录
-    if (this.recordList.length === 0 || !this.currentRecord) {
-      return false
-    }
+    if (this.recordList.length === 0 || !this.currentRecord) return false
     return this.goTo(this.recordList.length - 1)
   }
 
   /** 重做：返回最近撤销的记录，没有时返回 false */
   redo(): unknown[] | false {
     // 没有重做记录
-    if (this.redoList.length === 0 || !this.currentRecord) {
-      return false
-    }
+    if (this.redoList.length === 0 || !this.currentRecord) return false
     return this.goTo(this.recordList.length + 1)
   }
 

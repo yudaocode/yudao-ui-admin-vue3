@@ -148,9 +148,7 @@ watch(
 watch(
   () => props.operator,
   (_operator, oldOperator) => {
-    if (oldOperator === undefined) {
-      return
-    }
+    if (oldOperator === undefined) return
     localValue.value = ''
     rangeStart.value = ''
     rangeEnd.value = ''

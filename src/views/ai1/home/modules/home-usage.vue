@@ -143,9 +143,7 @@ const trendOptions = computed<EChartsOption>(() => {
 const agentShares = computed(() => {
   const agents = usage.value?.agents || []
   const total = agents.reduce((sum, item) => sum + item.messageCount, 0)
-  if (total <= 0) {
-    return []
-  }
+  if (total <= 0) return []
   const top = agents.slice(0, SHARE_TOP_SIZE).map((item) => ({
     key: String(item.agentId),
     name: formatHomeAgentName(item.agentName, item.agentId),

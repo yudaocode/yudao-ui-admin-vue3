@@ -105,9 +105,7 @@ async function handleDelete(item: AiSpeechRespVO) {
 let polling = false // 上一轮未结束时不再发起，避免慢响应时请求堆积
 
 async function poll() {
-  if (polling || loading.value || !hasRunning.value) {
-    return
-  }
+  if (polling || loading.value || !hasRunning.value) return
   polling = true
   try {
     for (const running of list.value.filter((item) => isSpeechRunning(item))) {

@@ -71,9 +71,7 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) {
-    return
-  }
+  if (selectedItem.value?.id === id) return
   try {
     selectedItem.value = await getBatch(id)
   } catch (e) {
@@ -117,9 +115,7 @@ function handleClick(e: MouseEvent) {
 
 /** 弹窗选中回调 */
 function handleSelected(rows: MesWmBatchRespVO[]) {
-  if (!rows || rows.length === 0) {
-    return
-  }
+  if (!rows || rows.length === 0) return
   const item = rows[0]
   selectedItem.value = item
   emit('update:modelValue', item.id)

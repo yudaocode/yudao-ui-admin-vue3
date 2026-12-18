@@ -86,9 +86,7 @@ const propertyList = computed(() => {
 }) // 属性类型的物模型
 
 const currentByteOrderOptions = computed(() => {
-  if (!formData.value.rawDataType) {
-    return []
-  }
+  if (!formData.value.rawDataType) return []
   return getByteOrderOptions(formData.value.rawDataType)
 }) // 当前字节序选项（根据数据类型动态变化）
 

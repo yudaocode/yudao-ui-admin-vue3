@@ -125,9 +125,7 @@ function openMapDialog() {
 /** 处理地图选择确认：百度地图 BD09 转回门店 GCJ02 */
 function handleMapConfirm(data: { longitude: string; latitude: string }) {
   const coordinate = toMapCoordinate(data.longitude, data.latitude)
-  if (!coordinate) {
-    return
-  }
+  if (!coordinate) return
   const point = bd09ToGcj02(coordinate.longitude, coordinate.latitude)
   formData.value.longitude = Number(point.longitude.toFixed(6))
   formData.value.latitude = Number(point.latitude.toFixed(6))

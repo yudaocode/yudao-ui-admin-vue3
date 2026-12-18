@@ -135,17 +135,13 @@ async function tryLogin() {
 
 /** 登录 */
 async function handleLogin(params) {
-  if (loginPending) {
-    return
-  }
+  if (loginPending) return
   loginPending = true
   loginLoading.value = true
   try {
     await getTenantId()
     const data = await validForm()
-    if (!data) {
-      return
-    }
+    if (!data) return
 
     let redirect = socialRedirect
 
@@ -160,9 +156,7 @@ async function handleLogin(params) {
       socialState,
       socialType
     })
-    if (!res) {
-      return
-    }
+    if (!res) return
     loading.value = ElLoading.service({
       lock: true,
       text: '正在加载系统中...',

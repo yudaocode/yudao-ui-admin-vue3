@@ -44,9 +44,7 @@ async function submitForm() {
         updateRecruitCandidateChannel({ id, channelId: formData.channelId! })
       )
     )
-    if (!hasSuccess) {
-      return
-    }
+    if (!hasSuccess) return
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

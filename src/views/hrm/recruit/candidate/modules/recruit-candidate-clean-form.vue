@@ -70,9 +70,7 @@ async function submitForm() {
         })
       )
     )
-    if (!hasSuccess) {
-      return
-    }
+    if (!hasSuccess) return
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

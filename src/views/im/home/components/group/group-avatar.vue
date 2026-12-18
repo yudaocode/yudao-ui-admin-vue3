@@ -48,18 +48,14 @@ function getTargetSize(size: number): number {
 /** store 里整群成员是否「完整加载」过；只在为 true 时才拼图，避免列表场景批量发接口 */
 const loadedMembers = computed<GroupMember[] | null>(() => {
   const g = groupStore.getGroup(props.groupId)
-  if (!g?.membersLoaded || !g.members) {
-    return null
-  }
+  if (!g?.membersLoaded || !g.members) return null
   return g.members
 })
 
 /** 前 9 个成员的拼图入参；name 走 getMemberDisplayName 口径（好友备注 > 群昵称 > 真实昵称） */
 const memberItems = computed(() => {
   const members = loadedMembers.value
-  if (!members) {
-    return []
-  }
+  if (!members) return []
   return members.slice(0, 9).map((m) => ({
     avatar: m.avatar || '',
     name: getMemberDisplayName(m, friendStore.getFriend(m.userId))
@@ -80,9 +76,7 @@ async function applyMerge(key: string, targetSize: number): Promise<void> {
     return
   }
   const dataUrl = await buildGroupAvatar(memberItems.value, { targetSize })
-  if (myToken !== mergeToken) {
-    return
-  }
+  if (myToken !== mergeToken) return
   if (dataUrl) {
     setCachedGroupAvatar(key, dataUrl)
   }

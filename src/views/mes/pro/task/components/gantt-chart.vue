@@ -133,9 +133,7 @@ function initGantt() {
 
   // 任务颜色模板
   gantt.templates.task_class = (_start: any, _end: any, task: any) => {
-    if (task.type === gantt.config.types.project) {
-      return 'gantt-project-bar'
-    }
+    if (task.type === gantt.config.types.project) return 'gantt-project-bar'
     return ''
   }
   gantt.templates.timeline_cell_class = () => '' // 防止 gantt 添加默认样式类
@@ -172,9 +170,7 @@ function initGantt() {
 
 /** 加载数据到甘特图 */
 function loadData(tasks: any[]) {
-  if (!ganttInited.value) {
-    return
-  }
+  if (!ganttInited.value) return
   gantt.clearAll()
   // 后端 type 使用 MesBizTypeConstants 整数，需映射为 gantt 类型字符串
   const TYPE_MAP: Record<number, string> = {

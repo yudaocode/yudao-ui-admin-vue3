@@ -65,9 +65,7 @@ watch(
   () => props.storyboard,
   async (storyboard, old) => {
     await nextTick()
-    if (!fieldsRef.value) {
-      return
-    }
+    if (!fieldsRef.value) return
     if (old && old.id !== storyboard.id) {
       if (fieldsRef.value.dirty) {
         drafts.set(old.id, fieldsRef.value.getState())

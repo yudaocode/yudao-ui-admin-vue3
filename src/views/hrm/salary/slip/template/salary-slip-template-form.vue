@@ -132,9 +132,7 @@ function handleSelectedCodesChange(codes: number[]) {
       return
     }
     const salaryOption = salaryOptionList.value.find((item) => item.code === code)
-    if (!salaryOption) {
-      return
-    }
+    if (!salaryOption) return
     const categoryCode = salaryOption.parentCode || HrmSalaryOptionCategoryCode.ROOT
     ensureSalaryOptionCategory(categoryCode)
     formData.value.options?.push({

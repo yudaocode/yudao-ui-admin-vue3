@@ -124,9 +124,7 @@ export const canPlaySpeech = (speech?: AiSpeechRespVO) =>
  * 朗读文本的长度：按字符（码点）计数；GBK 时按 GBK 字节估算（ASCII 1 字节，其它 2 字节），以后端校验为准
  */
 export function getSpeechTextLength(text: string, textUnit?: string): number {
-  if (!text) {
-    return 0
-  }
+  if (!text) return 0
   const chars = Array.from(text)
   if (textUnit !== SPEECH_TEXT_UNIT_GBK) {
     return chars.length
@@ -142,9 +140,7 @@ export const getSpeechFileExtension = (format?: string) =>
  * 下载音频：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开
  */
 export async function downloadSpeech(speech: AiSpeechRespVO) {
-  if (!speech.audioUrl) {
-    return
-  }
+  if (!speech.audioUrl) return
   const fileName = `speech-${speech.id}.${getSpeechFileExtension(speech.format)}`
   try {
     const response = await fetch(speech.audioUrl)

@@ -99,13 +99,9 @@ export const useMessageSender = () => {
   ): Promise<boolean> => {
     // 1. 参数校验：优先用显式传入的 conversation（转发场景），否则取激活会话
     const conversation = options?.conversation ?? conversationStore.activeConversation
-    if (!conversation) {
-      return false
-    }
+    if (!conversation) return false
     const realTarget = options?.targetId || conversation.targetId
-    if (!realTarget) {
-      return false
-    }
+    if (!realTarget) return false
     const db = options?.db ?? getDb()
 
     // 2. 准备 clientMessageId：媒体上传链路在 step 1 已经 insertMessage 占位，这里直接复用 id；其余场景走默认乐观插入
@@ -122,9 +118,7 @@ export const useMessageSender = () => {
         'clientMessageId',
         clientMessageId
       )
-      if (cachedMessage?._ackMerging || !storedMessage) {
-        return false
-      }
+      if (cachedMessage?._ackMerging || !storedMessage) return false
     } else {
       clientMessageId = generateClientMessageId()
       const message = buildLocalMessage({
@@ -228,9 +222,7 @@ export const useMessageSender = () => {
    * 返回值：成功 true / 失败 false / 空文本 false（与 sendRaw 对齐，转发场景按返回值判断）
    */
   const send = async (text: string, options?: SendExtOptions): Promise<boolean> => {
-    if (!text.trim()) {
-      return false
-    }
+    if (!text.trim()) return false
     const payload = withQuotePayload<TextMessage>({ content: text }, options?.quote)
     return sendRaw(ImContentType.TEXT, serializeMessage(payload), options)
   }
@@ -242,9 +234,7 @@ export const useMessageSender = () => {
    */
   const recall = async (message: Message) => {
     // 参数校验：本地占位消息不能撤回
-    if (!message.id) {
-      return
-    }
+    if (!message.id) return
     const conversation = conversationStore.activeConversation
     if (!conversation) {
       return
@@ -265,9 +255,7 @@ export const useMessageSender = () => {
    */
   const readActive = async () => {
     const conversation = conversationStore.activeConversation
-    if (!conversation) {
-      return
-    }
+    if (!conversation) return
     const db = getDb()
     const loadedMaxMessageId = messageStore
       .getMessages(getClientConversationId(conversation.type, conversation.targetId))
@@ -305,15 +293,9 @@ export const useMessageSender = () => {
       return
     }
     // 接口调用：按会话类型分发，并按对应已读开关控制
-    if (!isPrivate && !isGroup && !isChannel) {
-      return
-    }
-    if (isPrivate && !MESSAGE_PRIVATE_READ_ENABLED) {
-      return
-    }
-    if (isGroup && !MESSAGE_GROUP_READ_ENABLED) {
-      return
-    }
+    if (!isPrivate && !isGroup && !isChannel) return
+    if (isPrivate && !MESSAGE_PRIVATE_READ_ENABLED) return
+    if (isGroup && !MESSAGE_GROUP_READ_ENABLED) return
     try {
       if (isPrivate) {
         await apiReadPrivateMessages(conversation.targetId, maxMessageId)
@@ -349,9 +331,7 @@ export const useMessageSender = () => {
       return
     }
     // 私聊已读关闭：跳过对方已读位置同步，避免无谓接口调用
-    if (!MESSAGE_PRIVATE_READ_ENABLED) {
-      return
-    }
+    if (!MESSAGE_PRIVATE_READ_ENABLED) return
     const db = getDb()
     try {
       const cachedMaxReadId = messageStore.getPrivateReadMaxId(peerId)

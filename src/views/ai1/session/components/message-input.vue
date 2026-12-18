@@ -44,9 +44,7 @@ function handleSubmit() {
 
 /** 输入框回车：Enter 提交，Shift+Enter 换行；输入法组词时的回车只用于上屏（Safari 上屏后的回车 keyCode 为 229） */
 function handleEnter(event: KeyboardEvent) {
-  if (event.shiftKey || event.isComposing || event.keyCode === 229) {
-    return
-  }
+  if (event.shiftKey || event.isComposing || event.keyCode === 229) return
   event.preventDefault()
   handleSubmit()
 }

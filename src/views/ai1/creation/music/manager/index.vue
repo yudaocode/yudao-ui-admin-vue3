@@ -73,9 +73,7 @@ const canPlay = (row: AiMusicRespVO) => row.status === AiMusicStatusEnum.SUCCESS
 /** 试听 */
 function handlePlay(row: AiMusicRespVO) {
   const audio = audioRef.value
-  if (!audio || !canPlay(row)) {
-    return
-  }
+  if (!audio || !canPlay(row)) return
   if (playingId.value === row.id) {
     audio.pause()
     return

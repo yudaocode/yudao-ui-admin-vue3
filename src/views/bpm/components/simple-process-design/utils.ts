@@ -12,9 +12,7 @@ export const getDefaultConditionNodeName = (
   index: number,
   defaultFlow: boolean | undefined
 ): string => {
-  if (defaultFlow) {
-    return '其它情况'
-  }
+  if (defaultFlow) return '其它情况'
   return '条件' + (index + 1)
 }
 
@@ -23,9 +21,7 @@ export const getDefaultInclusiveConditionNodeName = (
   index: number,
   defaultFlow: boolean | undefined
 ): string => {
-  if (defaultFlow) {
-    return '其它情况'
-  }
+  if (defaultFlow) return '其它情况'
   return '包容条件' + (index + 1)
 }
 
@@ -100,9 +96,7 @@ export const applySubFormsPermission = (
   rules: Array<Record<string, any>>,
   fieldsPermission?: Record<string, string>
 ) => {
-  if (!fieldsPermission) {
-    return
-  }
+  if (!fieldsPermission) return
   rules.forEach((rule) => {
     if (isSubForm(rule) && rule.field) {
       applySubFormPermission(rule, fieldsPermission)
@@ -120,9 +114,7 @@ const applySubFormPermission = (
   const subFormPermission = fieldsPermission[rule.field]
   const subFields = parseSubFormFields(rule)
   // 子表单隐藏时，由表单字段权限隐藏整个子表单；没有子字段时（如表格表单未配置列），无需处理
-  if (subFormPermission === BpmFieldPermissionType.NONE || subFields.length === 0) {
-    return
-  }
+  if (subFormPermission === BpmFieldPermissionType.NONE || subFields.length === 0) return
   let hiddenCount = 0
   subFields.forEach(({ field, rule: item }) => {
     const permission = getSubFieldPermission(
@@ -156,9 +148,7 @@ const updateTableFormColumns = (rule: Record<string, any>) => {
   const hiddenRules: Array<Record<string, any>> = []
   const columns = rule.props.columns.filter((column: Record<string, any>) => {
     const items = collectFieldRules(column.rule)
-    if (items.length === 0) {
-      return true
-    }
+    if (items.length === 0) return true
     if (items.every((item) => item.hidden)) {
       hiddenRules.push(...items)
       return false

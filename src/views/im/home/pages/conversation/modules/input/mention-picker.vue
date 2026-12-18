@@ -43,9 +43,7 @@ const selfUserId = computed(() => getCurrentUserId()) // 当前登录用户 id�
  * 这里的 userId / 文案都从 im/utils/constants 取，避免散落
  */
 const allItem = computed<GroupMemberLite | null>(() => {
-  if (!props.canAtAll) {
-    return null
-  }
+  if (!props.canAtAll) return null
   if (!IM_AT_ALL_NICKNAME.startsWith(props.searchText)) {
     return null
   }
@@ -105,9 +103,7 @@ function scrollToActive() {
   const scrollWrap = scrollRef.value?.$el?.querySelector(
     '.el-scrollbar__wrap'
   ) as HTMLElement | null
-  if (!scrollWrap) {
-    return
-  }
+  if (!scrollWrap) return
   const itemHeight = 40
   const activeOffsetTop = activeIdx.value * itemHeight
   if (activeOffsetTop + itemHeight > scrollWrap.scrollTop + scrollWrap.clientHeight) {

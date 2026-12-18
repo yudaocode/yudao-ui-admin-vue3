@@ -52,9 +52,7 @@ function play(music: AiMusicRespVO, list?: AiMusicRespVO[]) {
 
 function start(music: AiMusicRespVO) {
   const audio = audioRef.value
-  if (!audio || !music.audioUrl) {
-    return
-  }
+  if (!audio || !music.audioUrl) return
   current.value = music
   currentTime.value = 0
   sliderValue.value = 0
@@ -72,9 +70,7 @@ function start(music: AiMusicRespVO) {
 
 function togglePlay() {
   const audio = audioRef.value
-  if (!audio || !current.value) {
-    return
-  }
+  if (!audio || !current.value) return
   if (audio.paused) {
     audio.play().catch(() => message.error('音频加载失败'))
   } else {

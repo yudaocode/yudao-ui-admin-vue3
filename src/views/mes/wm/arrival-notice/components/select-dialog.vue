@@ -65,9 +65,7 @@ function handleRadioChange(row: MesWmArrivalNoticeRespVO) {
 
 /** 单击行：单选模式下点击整行即选中（降低操作成本），多选不处理（避免和 dblclick 冲突） */
 function handleRowClick(row: MesWmArrivalNoticeRespVO) {
-  if (props.multiple) {
-    return
-  }
+  if (props.multiple) return
   selectedRadioId.value = row.id
   currentRadioRow.value = row
 }
@@ -110,14 +108,10 @@ async function handleRefresh() {
 
 /** 恢复预选状态（当前页可见范围内） */
 function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return
-  }
+  if (preSelectedIds.value.length === 0) return
   if (props.multiple) {
     const table = tableRef.value
-    if (!table) {
-      return
-    }
+    if (!table) return
     list.value.forEach((row) => {
       if (preSelectedIds.value.includes(row.id)) {
         table.toggleRowSelection(row, true)

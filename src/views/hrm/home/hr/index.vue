@@ -34,9 +34,7 @@ function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
 
 /** 打开日历事项详情 */
 function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
-  if (!item.typeId) {
-    return
-  }
+  if (!item.typeId) return
   if (item.type === HrmHomeCalendarItemType.RECRUIT) {
     router.push({ name: 'HrmRecruitCandidateDetail', params: { id: item.typeId } })
     return

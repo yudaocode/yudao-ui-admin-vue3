@@ -122,9 +122,7 @@ function generateSkus(propertyList: any[]) {
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) {
-      return
-    }
+    if (!data) return
     assignExistingKeys(formData, data)
     // 将 SKU 的属性，整理成 PropertyAndValues 数组
     propertyList.value = getPropertyList(data)

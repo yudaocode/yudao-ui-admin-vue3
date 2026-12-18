@@ -81,9 +81,7 @@ async function submitForm() {
           createRecruitInterview({ ...formData.value, candidateId })
         )
       )
-      if (!hasSuccess) {
-        return
-      }
+      if (!hasSuccess) return
     } else {
       await createRecruitInterview({
         ...formData.value,

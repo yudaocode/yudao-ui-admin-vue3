@@ -68,9 +68,7 @@ function getAnswerText(index: number) {
 
 /** 提交回答：仍有未处理的题目时，翻到第一道 */
 function handleSubmit() {
-  if (!editable.value) {
-    return
-  }
+  if (!editable.value) return
   const unhandled = drafts.value.findIndex((_, index) => !isHandled(index))
   if (unhandled >= 0) {
     current.value = unhandled
@@ -91,9 +89,7 @@ function handleSubmit() {
 
 /** 跳过当前题：只标记、清空本题草稿，不提交；不是最后一题时翻到下一题 */
 function handleSkip() {
-  if (!editable.value) {
-    return
-  }
+  if (!editable.value) return
   drafts.value[current.value] = { options: [], text: '', skipped: true }
   if (!isLast.value) {
     current.value++

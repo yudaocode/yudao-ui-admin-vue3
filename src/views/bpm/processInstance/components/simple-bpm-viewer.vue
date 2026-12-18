@@ -146,9 +146,7 @@ function getCancelledTaskActivityIds(tasks: any[], finishedActivityIds: string[]
   const getTime = (time: any) => new Date(time).getTime()
   return finishedActivityIds.filter((activityId) => {
     const activityTasks = (tasks || []).filter((task) => task.taskDefinitionKey === activityId)
-    if (activityTasks.length === 0) {
-      return false
-    }
+    if (activityTasks.length === 0) return false
     const lastCreateTime = Math.max(...activityTasks.map((task) => getTime(task.createTime)))
     const handledEndTimes = activityTasks
       .filter((task) => task.status !== BpmTaskStatusEnum.CANCEL && task.endTime)

@@ -92,9 +92,7 @@ function getCheckClass(friend: FriendLite): string {
 
 /** 切换选中态：locked / disabled 不响应；右栏 × 移除 / 行 click 都走这里 */
 function handleToggle(friend: FriendLite) {
-  if (isLocked(friend) || isDisabled(friend)) {
-    return
-  }
+  if (isLocked(friend) || isDisabled(friend)) return
   const next = [...props.selectedIds]
   const index = next.indexOf(friend.id)
   if (index >= 0) {

@@ -12,9 +12,7 @@ const RUN_BORDER_CLASSES: Record<string, string> = {
 
 /** 节点运行状态对应的边框类名；没有运行状态或字典无颜色时为空 */
 export function getRunBorderClass(runStatus?: number) {
-  if (runStatus === undefined) {
-    return ''
-  }
+  if (runStatus === undefined) return ''
   const colorType = getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, runStatus)?.colorType
   return RUN_BORDER_CLASSES[colorType || ''] || ''
 }

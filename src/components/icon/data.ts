@@ -46,9 +46,7 @@ const onlineIconSets = new Map<string, Promise<OnlineIconSet>>() // 图标集前
  */
 export function fetchOnlineIconSet(prefix: string) {
   let task = onlineIconSets.get(prefix)
-  if (task) {
-    return task
-  }
+  if (task) return task
   task = new Promise<OnlineIconSet>((resolve, reject) => {
     const uri = `/collection?prefix=${encodeURIComponent(prefix)}`
     _api.sendAPIQuery('', { type: 'custom', uri }, (data, error) => {

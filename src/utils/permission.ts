@@ -10,9 +10,7 @@ const SUPER_ADMIN = 'super_admin'
  * 非数组、空数组、空串、空白串、非字符串和稀疏数组的空位都不算有效项
  */
 function getValidItems(values: unknown): string[] {
-  if (!Array.isArray(values)) {
-    return []
-  }
+  if (!Array.isArray(values)) return []
   return values.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
 }
 

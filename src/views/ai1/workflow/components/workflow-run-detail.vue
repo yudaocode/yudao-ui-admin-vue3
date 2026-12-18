@@ -149,9 +149,7 @@ async function refresh() {
     run.value = undefined
     return
   }
-  if (unmounted) {
-    return
-  }
+  if (unmounted) return
   loading.value = true
   try {
     const previousStatus = new Map(
@@ -161,9 +159,7 @@ async function refresh() {
     const wasActive = active.value
     const data = await getWorkflowRun(runId)
     // 期间已卸载、或已发起更新的加载（轮询、停止、确认、切换运行），丢弃旧结果
-    if (unmounted || current !== currentRefresh) {
-      return
-    }
+    if (unmounted || current !== currentRefresh) return
     failCount = 0
     run.value = data
     emit('change', data, statusMap.value)
@@ -183,9 +179,7 @@ async function refresh() {
     }
   } catch {
     // 错误已由请求统一提示；还没加载到、或仍未结束时重试，连续失败超过上限后停止，避免一直提示
-    if (unmounted || current !== currentRefresh || (run.value && !active.value)) {
-      return
-    }
+    if (unmounted || current !== currentRefresh || (run.value && !active.value)) return
     failCount++
     if (failCount <= MAX_RETRY_COUNT) {
       pollTimer = setTimeout(refresh, RETRY_POLL_INTERVAL)
@@ -202,9 +196,7 @@ async function refresh() {
 /** 加载节点输入输出快照；循环体内的节点按轮次 */
 async function loadNodeDetail(nodeKey: string, iterationIndex?: number) {
   const runId = props.runId
-  if (!runId) {
-    return
-  }
+  if (!runId) return
   const rowKey = toRowKey(nodeKey, iterationIndex)
   nodeLoadingKeys.value.add(rowKey)
   try {
@@ -245,9 +237,7 @@ function handleGraphNodeClick(nodeKey: string) {
 
 /** 停止运行：停止后刷新一次状态 */
 async function handleStop() {
-  if (!run.value) {
-    return
-  }
+  if (!run.value) return
   try {
     await message.confirm('确认停止本次运行？已发出的模型请求不会撤回。')
   } catch {

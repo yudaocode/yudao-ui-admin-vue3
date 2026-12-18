@@ -45,9 +45,7 @@ watch(
 /** 当前实际显示比例：从适应切到缩放时，以它为起点 */
 function getDisplayScale() {
   const image = imageRef.value
-  if (!image || !naturalWidth.value) {
-    return 1
-  }
+  if (!image || !naturalWidth.value) return 1
   return image.clientWidth / naturalWidth.value
 }
 
@@ -70,9 +68,7 @@ function toggleFit() {
 
 /** 选择文件 */
 function chooseFile() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   inputRef.value?.click()
 }
 
@@ -94,9 +90,7 @@ function handleDragOver() {
 
 function handleDrop(event: DragEvent) {
   dragging.value = false
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const file = event.dataTransfer?.files?.[0]
   if (file) {
     emit('select', file)

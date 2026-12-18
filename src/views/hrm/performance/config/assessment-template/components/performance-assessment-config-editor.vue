@@ -88,9 +88,7 @@ function removeDimension(index: number) {
 /** 添加考核指标 */
 function addQuota(dimensionIndex: number) {
   const dimension = model.value.dimensions?.[dimensionIndex]
-  if (!dimension) {
-    return
-  }
+  if (!dimension) return
   dimension.quotas ||= []
   dimension.quotas.push({
     name: '',

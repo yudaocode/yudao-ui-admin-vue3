@@ -83,9 +83,7 @@ watch(() => props.modelValue, resolveItems, { deep: true, immediate: true })
 
 /** 打开员工选择弹窗，或清空已选员工 */
 function handleClick(event: MouseEvent) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const target = event.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {
     event.stopPropagation()

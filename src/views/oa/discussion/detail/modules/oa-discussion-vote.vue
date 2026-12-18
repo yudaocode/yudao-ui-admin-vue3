@@ -23,9 +23,7 @@ const voteStatus = computed<string>(() => {
   const now = Date.now()
   const startTime = new Date(detail.value?.voteStartTime || 0).getTime()
   const endTime = new Date(detail.value?.voteEndTime || 0).getTime()
-  if (now < startTime) {
-    return 'notStarted'
-  }
+  if (now < startTime) return 'notStarted'
   return now > endTime ? 'ended' : 'ongoing'
 }) // 投票状态
 const voteStatusText = computed(() =>
@@ -35,9 +33,7 @@ const voteStatusTagType = computed(() =>
   voteStatus.value === 'ongoing' ? 'success' : voteStatus.value === 'ended' ? 'info' : 'warning'
 ) // 投票状态标签类型
 const voteDisabled = computed(() => {
-  if (voteStatus.value !== 'ongoing') {
-    return true
-  }
+  if (voteStatus.value !== 'ongoing') return true
   return detail.value.voteMultiple
     ? votedOptionIds.value.length >= (detail.value.voteOptions?.length || 0)
     : hasVoted.value

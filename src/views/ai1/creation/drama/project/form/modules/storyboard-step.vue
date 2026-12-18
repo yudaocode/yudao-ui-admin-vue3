@@ -76,9 +76,7 @@ let lastIndex = 0
 watch(
   () => props.detail.storyboards,
   (list) => {
-    if (list.some((item) => item.id === selectedId.value)) {
-      return
-    }
+    if (list.some((item) => item.id === selectedId.value)) return
     selectedId.value = list[Math.min(lastIndex, list.length - 1)]?.id
   },
   { immediate: true }

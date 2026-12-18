@@ -180,9 +180,7 @@ function resetForm() {
 /** 条件类型变化 */
 function handleTypeChange() {
   // 加载数据时不清空字段
-  if (isLoadingData.value) {
-    return
-  }
+  if (isLoadingData.value) return
 
   formData.value.valueId = undefined
   formData.value.valueCode = ''
@@ -240,9 +238,7 @@ function handleAreaLocationChange() {
 
 /** 加载级联选择器的数据（编辑时回填上级数据） */
 async function loadCascadeData() {
-  if (!formData.value.type || !formData.value.valueId) {
-    return
-  }
+  if (!formData.value.type || !formData.value.valueId) return
   try {
     const vid = formData.value.valueId
     // 库区类型：需要查询库区信息，获取所属仓库ID

@@ -89,9 +89,7 @@ export function isEmptyGraph(graph: any): boolean {
 
 /** 解析存量 graph 字符串；为空或格式错误时返回 undefined */
 export function parseWorkflowGraph(graph?: string): any {
-  if (!graph) {
-    return undefined
-  }
+  if (!graph) return undefined
   try {
     return JSON.parse(graph)
   } catch (e) {
@@ -193,12 +191,8 @@ export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/ // 开�
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */
 export function validateWorkflowGraph(graph: WorkflowGraph): string | undefined {
   const countOf = (type: string) => graph.nodes.filter((node) => node.type === type).length
-  if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) {
-    return '必须有且只有一个开始节点'
-  }
-  if (countOf(AiWorkflowNodeTypeEnum.END) !== 1) {
-    return '必须有且只有一个结束节点'
-  }
+  if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) return '必须有且只有一个开始节点'
+  if (countOf(AiWorkflowNodeTypeEnum.END) !== 1) return '必须有且只有一个结束节点'
   for (const node of graph.nodes) {
     const config = node.data.config
     if (node.type === AiWorkflowNodeTypeEnum.START) {
@@ -226,17 +220,11 @@ export function validateWorkflowGraph(graph: WorkflowGraph): string | undefined 
       }
     } else if (node.type === AiWorkflowNodeTypeEnum.END) {
       const outputs: WorkflowEndOutput[] = config.outputs || []
-      if (outputs.length === 0) {
-        return '结束节点至少需要一个输出'
-      }
-      if (outputs.some((item) => !item.name?.trim())) {
-        return '结束节点的输出名称不能为空'
-      }
+      if (outputs.length === 0) return '结束节点至少需要一个输出'
+      if (outputs.some((item) => !item.name?.trim())) return '结束节点的输出名称不能为空'
     } else {
       const errorMessage = validateWorkflowExtraNode(node)
-      if (errorMessage) {
-        return errorMessage
-      }
+      if (errorMessage) return errorMessage
     }
   }
   return undefined

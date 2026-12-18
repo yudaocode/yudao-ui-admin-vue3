@@ -67,9 +67,7 @@ const lastPongAt = ref<number>() // 最近一次收到 pong 的时间
 const now = ref(Date.now()) // 当前时间，用于计算连接时长
 let timer: ReturnType<typeof setInterval> | undefined
 const duration = computed(() => {
-  if (!isOpen.value || !openedAt.value) {
-    return '-'
-  }
+  if (!isOpen.value || !openedAt.value) return '-'
   const seconds = Math.max(0, Math.floor((now.value - openedAt.value) / 1000))
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
@@ -132,9 +130,7 @@ watch(
 
 /** 监听接收到的数据 */
 watchEffect(() => {
-  if (!data.value) {
-    return
-  }
+  if (!data.value) return
   try {
     // 1. 收到心跳
     if (data.value === 'pong') {

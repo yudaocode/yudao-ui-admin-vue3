@@ -4,9 +4,7 @@ const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'blob:'])
 
 /** URL 是否可安全打开 */
 export function isOpenableUrl(url?: string | null): boolean {
-  if (!url) {
-    return false
-  }
+  if (!url) return false
   try {
     const parsed = new URL(url, window.location.origin)
     return SAFE_PROTOCOLS.has(parsed.protocol)
@@ -17,9 +15,7 @@ export function isOpenableUrl(url?: string | null): boolean {
 
 /** 打开安全 URL */
 export function openSafeUrl(url?: string | null): void {
-  if (!url || !isOpenableUrl(url)) {
-    return
-  }
+  if (!url || !isOpenableUrl(url)) return
   openWindow(url)
 }
 

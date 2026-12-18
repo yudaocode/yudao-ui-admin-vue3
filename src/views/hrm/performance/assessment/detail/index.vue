@@ -94,9 +94,7 @@ function close() {
 
 /** 查询员工考核详情 */
 async function getDetail() {
-  if (!assessmentId) {
-    return
-  }
+  if (!assessmentId) return
   loading.value = true
   recordLoading.value = true
   try {
