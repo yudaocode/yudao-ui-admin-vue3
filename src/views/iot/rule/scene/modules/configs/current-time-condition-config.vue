@@ -74,9 +74,9 @@ const needsDateInput = computed(() => {
   return false // 暂时不支持日期输入，只支持时间
 })
 
-const needsSecondTimeInput = computed(() => {
-  return condition.value.operator === IotRuleSceneTriggerTimeOperatorEnum.BETWEEN_TIME.value
-})
+const needsSecondTimeInput = computed(
+  () => condition.value.operator === IotRuleSceneTriggerTimeOperatorEnum.BETWEEN_TIME.value
+)
 
 const timeValue = computed(() => {
   if (!condition.value.param) {

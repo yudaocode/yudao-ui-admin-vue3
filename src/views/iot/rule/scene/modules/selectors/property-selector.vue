@@ -22,7 +22,6 @@ import {
   THING_MODEL_GROUP_LABELS
 } from '@/views/iot/utils'
 
-/** 属性选择器组件 */
 defineOptions({ name: 'PropertySelector' })
 
 /** 属性选择器内部使用的统一数据结构 */
@@ -256,7 +255,6 @@ function getPropertyRange(property: any) {
   return undefined
 }
 
-/** 监听产品变化 */
 watch(
   () => props.productId,
   () => {
@@ -265,7 +263,6 @@ watch(
   { immediate: true }
 )
 
-/** 监听触发类型变化 */
 watch(
   () => props.triggerType,
   () => {

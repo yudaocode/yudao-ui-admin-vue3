@@ -29,8 +29,7 @@ const list = ref<IotSceneRuleRespVO[]>([])
 const total = ref(0)
 const selectedRows = ref<IotSceneRuleRespVO[]>([])
 
-/** 表单弹窗的显示状态和当前编辑的规则 */
-const formVisible = ref(false)
+const formVisible = ref(false) // 表单弹窗的显示状态和当前编辑的规则
 const currentRule = ref<IotSceneRuleRespVO>()
 
 const statistics = ref({

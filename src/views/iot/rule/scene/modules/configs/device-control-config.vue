@@ -70,13 +70,13 @@ const paramsValue = computed({
   }
 }) // 参数的 JSON 文本，写入时同步到执行器并触发参数校验
 
-const isPropertySetAction = computed(() => {
-  return action.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET
-})
+const isPropertySetAction = computed(
+  () => action.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET
+)
 
-const isServiceInvokeAction = computed(() => {
-  return action.value.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE
-})
+const isServiceInvokeAction = computed(
+  () => action.value.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE
+)
 
 /** 在下一次渲染后校验指定字段 */
 function validateField(field: string) {

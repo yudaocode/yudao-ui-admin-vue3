@@ -220,7 +220,6 @@ export const deleteThingModel = async (id: number) => {
   return await request.delete<boolean>({ url: `/iot/thing-model/delete?id=` + id })
 }
 
-/** IoT 物模型表单校验规则 */
 export const ThingModelFormRules = {
   name: [
     { required: true, message: '功能名称不能为空', trigger: 'blur' },
@@ -289,7 +288,7 @@ export const ThingModelFormRules = {
     }
   ],
   'property.accessMode': [{ required: true, message: '请选择读写类型', trigger: 'change' }]
-}
+} // IoT 物模型表单校验规则
 
 /** 校验布尔值名称 */
 export const validateBoolName: any = (_: any, value: string) => {

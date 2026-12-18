@@ -57,9 +57,9 @@ const isDevicePropertyTrigger = computed(() => {
   )
 })
 
-const isDeviceStatusTrigger = computed(() => {
-  return props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE
-})
+const isDeviceStatusTrigger = computed(
+  () => props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE
+)
 
 const needsOperatorSelector = computed(() => {
   const noOperatorTriggerTypes = [
@@ -69,9 +69,9 @@ const needsOperatorSelector = computed(() => {
   return !noOperatorTriggerTypes.includes(props.triggerType)
 }) // 是否需要操作符选择（服务调用和事件上报不需要操作符）
 
-const needsValueRequired = computed(() => {
-  return props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST
-}) // 比较值是否必填（属性上报必填，事件/服务可选）
+const needsValueRequired = computed(
+  () => props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST
+) // 比较值是否必填（属性上报必填，事件/服务可选）
 
 /** 是否需要宽列布局（服务调用和事件上报不需要操作符列，所以值输入列更宽） */
 const isWideValueColumn = computed(() => {

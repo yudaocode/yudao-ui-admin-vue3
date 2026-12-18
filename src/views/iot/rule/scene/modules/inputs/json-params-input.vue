@@ -13,7 +13,6 @@ import {
   JSON_PARAMS_EXAMPLE_VALUES
 } from '@/views/iot/utils'
 
-/** JSON参数输入组件 - 通用版本 */
 defineOptions({ name: 'JsonParamsInput' })
 
 interface JsonParamsConfig {

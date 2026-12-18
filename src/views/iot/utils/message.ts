@@ -1,7 +1,6 @@
 /** IoT 透传原始消息、数据解析脚本的工具方法 */
 
-/** 数据解析脚本的最大字节数（UTF-8） */
-export const SCRIPT_CONTENT_MAX_BYTES = 32 * 1024
+export const SCRIPT_CONTENT_MAX_BYTES = 32 * 1024 // 数据解析脚本的最大字节数（UTF-8）
 export const RAW_PAYLOAD_MAX_BYTES = 4096 // 透传载荷的最大字节数
 export const MODBUS_PDU_MIN_BYTES = 5 // Modbus 透传 PDU 的最小、最大字节数
 export const MODBUS_PDU_MAX_BYTES = 253

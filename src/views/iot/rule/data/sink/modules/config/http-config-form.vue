@@ -22,7 +22,6 @@ const urlPrefix = ref('http://')
 const urlPath = ref('')
 const fullUrl = computed(() => (urlPath.value ? urlPrefix.value + urlPath.value : ''))
 
-/** 监听 URL 变化 */
 watch([urlPrefix, urlPath], () => {
   config.value.url = fullUrl.value
 })

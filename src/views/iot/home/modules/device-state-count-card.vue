@@ -108,7 +108,6 @@ function initCharts() {
   })
 }
 
-/** 监听数据变化 */
 watch(
   () => props.statsData,
   () => {
