@@ -1,9 +1,9 @@
+<!-- 支付应用选择框 -->
 <script lang="ts" setup>
 import type { PayAppRespVO } from '@/api/pay/app'
 
 import { getAppList } from '@/api/pay/app'
 
-/** 支付应用选择框 */
 defineOptions({ name: 'PayAppSelect' })
 
 const props = defineProps<{

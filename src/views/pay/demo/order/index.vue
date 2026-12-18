@@ -106,10 +106,7 @@ function handleForm() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -146,7 +143,9 @@ onMounted(handleRefresh)
   <!-- 操作工具栏 -->
   <el-row :gutter="10" class="mb8">
     <el-col :span="1.5">
-      <el-button type="primary" plain @click="handleForm()"><Icon icon="ep:plus" />发起订单</el-button>
+      <el-button type="primary" plain @click="handleForm()"
+        ><Icon icon="ep:plus" />发起订单</el-button
+      >
     </el-col>
   </el-row>
 
