@@ -44,7 +44,9 @@ watch(
   (newTab, oldTab) => {
     // 第一次进入：oldTab 为 undefined
     // 判断 newTab 是因为 Reply 为 Partial
-    if (oldTab === undefined || newTab === undefined) return
+    if (oldTab === undefined || newTab === undefined) {
+      return
+    }
 
     tabCache.set(oldTab, unref(reply))
 

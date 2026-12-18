@@ -4,23 +4,11 @@ import { gcj02ToBd09, MapView, toMapCoordinate } from '@/components/map'
 
 defineOptions({ name: 'WxLocation' })
 
-const props = defineProps({
-  locationX: {
-    // 纬度（微信 GCJ02）
-    required: true,
-    type: Number
-  },
-  locationY: {
-    // 经度（微信 GCJ02）
-    required: true,
-    type: Number
-  },
-  label: {
-    // 地名
-    required: true,
-    type: String
-  }
-})
+const props = defineProps<{
+  locationX: number // 纬度（微信 GCJ02）
+  locationY: number // 经度（微信 GCJ02）
+  label: string // 地名
+}>()
 
 /** 微信定位为 GCJ02，百度地图展示和外链使用 BD09 */
 const point = computed(() => {

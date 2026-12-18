@@ -13,7 +13,7 @@ import type { User } from './types'
 
 import { getMessagePage, sendMessage } from '@/api/mp/message'
 import { getUser } from '@/api/mp/user'
-import profile from '@/assets/imgs/profile.jpg'
+import profile from '@/assets/mp/profile.jpg'
 import { ReplyType } from '@/utils/constants'
 import { WxReplySelect } from '@/views/mp/components/wx-reply'
 
@@ -21,12 +21,9 @@ import MsgList from './components/msg-list.vue'
 
 defineOptions({ name: 'WxMsg' })
 
-const props = defineProps({
-  userId: {
-    type: Number,
-    required: true
-  }
-})
+const props = defineProps<{
+  userId: number
+}>()
 
 const message = useMessage()
 

@@ -15,16 +15,10 @@ import BenzAMRRecorder from 'benz-amr-recorder'
 
 defineOptions({ name: 'WxVoicePlayer' })
 
-const props = defineProps({
-  url: {
-    type: String, // 语音地址，例如说：https://www.iocoder.cn/xxx.amr
-    required: true
-  },
-  content: {
-    type: String, // 语音文本
-    required: false
-  }
-})
+const props = defineProps<{
+  url: string // 语音地址，例如说：https://www.iocoder.cn/xxx.amr
+  content?: string // 语音文本
+}>()
 
 const amr = ref()
 const playing = ref(false)

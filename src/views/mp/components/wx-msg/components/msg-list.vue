@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { User } from '../types'
 
-import avatarWechat from '@/assets/imgs/wechat.png'
+import avatarWechat from '@/assets/mp/wechat.png'
 import { formatDateTime } from '@/utils/date'
 
 import Msg from './msg.vue'

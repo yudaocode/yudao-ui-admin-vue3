@@ -4,28 +4,13 @@
 <script lang="ts" setup>
 defineOptions({ name: 'WxMusic' })
 
-const props = defineProps({
-  title: {
-    required: false,
-    type: String
-  },
-  description: {
-    required: false,
-    type: String
-  },
-  musicUrl: {
-    required: false,
-    type: String
-  },
-  hqMusicUrl: {
-    required: false,
-    type: String
-  },
-  thumbMediaUrl: {
-    required: true,
-    type: String
-  }
-})
+const props = defineProps<{
+  title?: string
+  description?: string
+  musicUrl?: string
+  hqMusicUrl?: string
+  thumbMediaUrl: string
+}>()
 
 defineExpose({
   musicUrl: props.musicUrl

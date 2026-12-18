@@ -53,7 +53,9 @@ const uploadVideoRef = ref<UploadInstance>()
 /** 校验后提交视频 */
 function submitVideo() {
   uploadFormRef.value?.validate((valid) => {
-    if (!valid) return
+    if (!valid) {
+      return
+    }
     uploadVideoRef.value?.submit()
   })
 }

@@ -42,7 +42,9 @@ const userList = ref<MpUserRespVO[]>([])
 
 /** 搜索公众号粉丝 */
 async function searchUser(query: string) {
-  if (!accountId.value) return
+  if (!accountId.value) {
+    return
+  }
   userLoading.value = true
   try {
     const data = await getUserPage({
@@ -72,12 +74,16 @@ async function open(row: MpMessageTemplateRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   loading.value = true
   try {
-    // 提交请求：miniProgramAppId、miniProgramPagePath 后端不接收
+    // miniProgramAppId、miniProgramPagePath 后端不接收
     const sendData: Omit<SendFormData, 'data'> & { data?: string | Record<string, string> } = {
       ...formData.value
     }

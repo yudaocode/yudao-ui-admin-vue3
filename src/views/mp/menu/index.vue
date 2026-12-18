@@ -70,7 +70,9 @@ function handleQuery() {
 
 /** 将后端返回的 menuList，转换成前端的 menuList */
 function menuListToFrontend(list: any[]) {
-  if (!list) return []
+  if (!list) {
+    return []
+  }
 
   const result: RawMenu[] = []
   list.forEach((item: RawMenu) => {
@@ -219,7 +221,9 @@ function menuToBackend(menu: any) {
   result.replyDescription = menu.reply.description
   result.replyThumbMediaId = menu.reply.thumbMediaId
   result.replyThumbMediaUrl = menu.reply.thumbMediaUrl
-  result.replyArticles = menu.reply.articles
+  // 跳转图文的图文存于顶层 replyArticles，click 等回复图文存于 reply.articles
+  result.replyArticles =
+    menu.type === 'article_view_limited' ? menu.replyArticles : menu.reply.articles
   result.replyMusicUrl = menu.reply.musicUrl
   result.replyHqMusicUrl = menu.reply.hqMusicUrl
 

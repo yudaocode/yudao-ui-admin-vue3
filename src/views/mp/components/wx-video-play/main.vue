@@ -15,12 +15,9 @@ import { VideoPlayer } from '@videojs-player/vue'
 
 defineOptions({ name: 'WxVideoPlayer' })
 
-const props = defineProps({
-  url: {
-    type: String,
-    required: true
-  }
-})
+const props = defineProps<{
+  url: string
+}>()
 
 const dialogVideo = ref(false)
 
