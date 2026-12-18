@@ -67,7 +67,9 @@ const purchaseOrderInEnableListRef = ref<InstanceType<typeof PurchaseOrderInEnab
 watch(
   () => formData.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     // 计算
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =
@@ -131,9 +133,13 @@ function handlePurchaseOrderChange(order: ErpPurchaseOrderRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid || !itemFormRef.value) return
+  if (!valid || !itemFormRef.value) {
+    return
+  }
   await itemFormRef.value.validate()
   formLoading.value = true
   try {

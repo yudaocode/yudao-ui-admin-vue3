@@ -31,10 +31,11 @@ watch(
   () => props.items,
   async (val) => {
     val.forEach((item) => {
-      if (item.warehouseId == null) {
-        item.warehouseId = defaultWarehouse.value?.id
-      }
-      if (item.stockCount === null && item.warehouseId != null) {
+      // 订单项带出的 stockCount 是产品总库存，回填默认仓库后改按该仓库加载
+      if (item.warehouseId == null && defaultWarehouse.value) {
+        item.warehouseId = defaultWarehouse.value.id
+        setStockCount(item)
+      } else if (item.stockCount == null && item.warehouseId != null) {
         setStockCount(item)
       }
     })
@@ -141,7 +142,13 @@ defineExpose({ validate })
             :rules="formRules.warehouseId"
             class="mb-0px!"
           >
-            <el-select v-model="row.warehouseId" clearable filterable placeholder="请选择仓库">
+            <el-select
+              v-model="row.warehouseId"
+              clearable
+              filterable
+              placeholder="请选择仓库"
+              @change="setStockCount(row)"
+            >
               <el-option
                 v-for="item in warehouseList"
                 :key="item.id"

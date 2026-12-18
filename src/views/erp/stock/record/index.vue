@@ -177,7 +177,7 @@ onMounted(async () => {
       <el-table-column label="产品名称" align="center" prop="productName" />
       <el-table-column label="产品分类" align="center" prop="categoryName" />
       <el-table-column label="产品单位" align="center" prop="unitName" />
-      <el-table-column label="仓库编号" align="center" prop="warehouseName" />
+      <el-table-column label="仓库" align="center" prop="warehouseName" />
       <el-table-column label="类型" align="center" prop="bizType" min-width="100">
         <template #default="scope">
           <DictTag :type="DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE" :value="scope.row.bizType" />

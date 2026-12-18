@@ -24,7 +24,7 @@ import { dateColumnFormatter } from '@/utils/date'
 
 import FinancePaymentForm from './modules/form.vue'
 
-defineOptions({ name: 'ErpPurchaseOrder' })
+defineOptions({ name: 'ErpFinancePayment' })
 
 const message = useMessage()
 const { t } = useI18n()

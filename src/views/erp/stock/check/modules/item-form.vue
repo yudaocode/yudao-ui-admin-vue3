@@ -41,7 +41,9 @@ watch(
 watch(
   () => formData.value,
   (val) => {
-    if (!val || val.length === 0) return
+    if (!val || val.length === 0) {
+      return
+    }
     // 循环处理
     val.forEach((item) => {
       if (item.stockCount != null && item.actualCount != null) {
@@ -116,7 +118,9 @@ function onChangeProduct(productId: number | undefined, row) {
 
 /** 加载库存 */
 async function setStockCount(row) {
-  if (!row.productId || !row.warehouseId) return
+  if (!row.productId || !row.warehouseId) {
+    return
+  }
   const stock = await getStockByProductAndWarehouse(row.productId, row.warehouseId)
   row.stockCount = stock ? stock.count : 0
   row.actualCount = row.stockCount

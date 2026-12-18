@@ -75,7 +75,9 @@ const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
 watch(
   () => formData.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =
       val.discountPercent != null
@@ -124,7 +126,9 @@ function formatImportItemsResult(result: ErpImportRespVO) {
 /** 导入明细：把后端解析的明细行追加到当前表单，并移除默认空行 */
 function handleImportItems(result: ErpImportRespVO) {
   const rows = result.rows
-  if (rows.length === 0) return
+  if (rows.length === 0) {
+    return
+  }
   // 新增表单默认初始化一行未选择产品的空行，导入时将其移除
   const validItems = (formData.value.items || []).filter((item) => item.productId)
   formData.value.items = [...validItems, ...rows]
@@ -133,9 +137,13 @@ function handleImportItems(result: ErpImportRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid || !itemFormRef.value) return
+  if (!valid || !itemFormRef.value) {
+    return
+  }
   await itemFormRef.value.validate()
   formLoading.value = true
   try {

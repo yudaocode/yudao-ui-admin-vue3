@@ -17,7 +17,8 @@ const formData = ref<any[]>([])
 const formRules = reactive<FormRules>({
   warehouseId: [{ required: true, message: '仓库不能为空', trigger: 'blur' }],
   productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
-  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
+  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }],
+  productPrice: [{ required: true, message: '产品单价不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 const warehouseList = ref<ErpWarehouseRespVO[]>([])
@@ -31,7 +32,7 @@ watch(
       if (item.warehouseId == null) {
         item.warehouseId = defaultWarehouse.value?.id
       }
-      if (item.stockCount === null && item.warehouseId != null) {
+      if (item.stockCount == null && item.warehouseId != null) {
         setStockCount(item)
       }
     })
@@ -220,11 +221,15 @@ defineExpose({ validate })
       </el-table-column>
       <el-table-column label="产品单价" fixed="right" min-width="120">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productPrice`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.productPrice`"
+            :rules="formRules.productPrice"
+            class="mb-0px!"
+          >
             <el-input-number
               v-model="row.productPrice"
               controls-position="right"
-              :min="0.01"
+              :min="0"
               :precision="2"
               class="!w-100%"
             />

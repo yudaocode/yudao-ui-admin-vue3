@@ -38,7 +38,9 @@ const formData = ref<Partial<ErpSupplierSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<ErpSupplierSaveReqVO>>({
   name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '开启状态不能为空', trigger: 'blur' }],
-  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
+  sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
+  mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
+  email: [{ type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] }]
 })
 const formRef = ref<FormInstance>()
 
@@ -46,7 +48,9 @@ const formRef = ref<FormInstance>()
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -62,9 +66,13 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

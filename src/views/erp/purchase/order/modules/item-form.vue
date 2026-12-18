@@ -102,6 +102,7 @@ function handleRemove(index: number) {
 function onChangeProduct(productId: number | undefined, row: PurchaseOrderItemVO) {
   const product = productList.value.find((item) => item.id === productId)
   if (product) {
+    row.productUnitId = product.unitId
     row.productUnitName = product.unitName
     row.productBarCode = product.barCode
     row.productPrice = product.purchasePrice
@@ -211,7 +212,7 @@ defineExpose({ validate })
             <el-input-number
               v-model="row.productPrice"
               controls-position="right"
-              :min="0.01"
+              :min="0"
               :precision="2"
               class="!w-100%"
             />

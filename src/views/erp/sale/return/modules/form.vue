@@ -114,7 +114,7 @@ function handleSaleOrderChange(order: ErpSaleOrderRespVO) {
   formData.value.orderId = order.id
   formData.value.orderNo = order.no
   formData.value.customerId = order.customerId
-  formData.value.accountId = order.accountId
+  formData.value.accountId = order.accountId ?? formData.value.accountId
   formData.value.saleUserId = order.saleUserId
   formData.value.discountPercent = order.discountPercent ?? 0
   formData.value.remark = order.remark
@@ -132,9 +132,13 @@ function handleSaleOrderChange(order: ErpSaleOrderRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid || !itemFormRef.value) return
+  if (!valid || !itemFormRef.value) {
+    return
+  }
   await itemFormRef.value.validate()
   formLoading.value = true
   try {

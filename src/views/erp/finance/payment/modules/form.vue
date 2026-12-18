@@ -72,7 +72,9 @@ function buildDefaultData(): FinancePaymentFormData {
 watch(
   () => formData.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.paymentPrice || 0), 0)
     formData.value.totalPrice = totalPrice
     formData.value.paymentPrice = totalPrice - val.discountPrice
@@ -108,9 +110,13 @@ async function open(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || !itemFormRef.value) return
+  if (!formRef.value || !itemFormRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.items.length) {
     return message.warning('付款项列表不能为空')
   }

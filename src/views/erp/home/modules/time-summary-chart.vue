@@ -67,7 +67,9 @@ const lineChartOptions = reactive<EChartsOption>({
 watch(
   () => props.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     // 更新 Echarts 数据
     if (lineChartOptions.dataset && lineChartOptions.dataset['source']) {
       lineChartOptions.dataset['source'] = val
