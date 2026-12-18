@@ -2,10 +2,12 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
+
 import { getWorkflowPage, updateWorkflowPublicStatus } from '@/api/ai/workflow'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
+
 import { WorkflowRunRecordList, WorkflowVersionList } from '../components'
 
 defineOptions({ name: 'AiWorkflowManager' })

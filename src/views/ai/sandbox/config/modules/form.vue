@@ -31,34 +31,37 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}沙箱配置`)
-const createFormData = (): AiSandboxConfigSaveReqVO => ({
-  id: undefined,
-  name: '',
-  backendType: AiSandboxBackendTypeEnum.DOCKER,
-  workspaceRoot: '',
-  idleTimeoutSeconds: 1200,
-  reuseEnabled: false,
-  backendConfig: {
-    image: undefined,
-    cpus: undefined,
-    memoryMb: undefined,
-    pidsLimit: undefined,
-    networkEnabled: false,
-    host: undefined,
-    port: 22,
-    username: undefined,
-    authType: AiSandboxSshAuthTypeEnum.PASSWORD,
-    password: undefined,
-    privateKey: undefined,
-    hostKeyFingerprint: undefined
-  },
-  userIds: [],
-  status: CommonStatusEnum.DISABLE, // 新增默认关闭：选择可用用户、测试通过后再开启
-  shellEnabled: true,
-  readEnabled: true,
-  writeEnabled: true,
-  allowedShellCommands: []
-})
+/** 默认表单数据 */
+function createFormData(): AiSandboxConfigSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    backendType: AiSandboxBackendTypeEnum.DOCKER,
+    workspaceRoot: '',
+    idleTimeoutSeconds: 1200,
+    reuseEnabled: false,
+    backendConfig: {
+      image: undefined,
+      cpus: undefined,
+      memoryMb: undefined,
+      pidsLimit: undefined,
+      networkEnabled: false,
+      host: undefined,
+      port: 22,
+      username: undefined,
+      authType: AiSandboxSshAuthTypeEnum.PASSWORD,
+      password: undefined,
+      privateKey: undefined,
+      hostKeyFingerprint: undefined
+    },
+    userIds: [],
+    status: CommonStatusEnum.DISABLE, // 新增默认关闭：选择可用用户、测试通过后再开启
+    shellEnabled: true,
+    readEnabled: true,
+    writeEnabled: true,
+    allowedShellCommands: []
+  }
+}
 const formData = ref<AiSandboxConfigSaveReqVO>(createFormData())
 const isDocker = computed(() => formData.value.backendType === AiSandboxBackendTypeEnum.DOCKER)
 const isRemote = computed(
@@ -229,9 +232,6 @@ function buildRequestData(): AiSandboxConfigSaveReqVO {
 
 /** 测试：按表单校验工作目录根可写；Docker 用临时容器验证镜像可启动、/workspace 可读写，本机 Runner 验证宿主 Shell 可执行，远程 Runner 验证 SSH 连接与 SFTP 读写；不保存 */
 async function handleTest() {
-  if (!formRef.value) {
-    return
-  }
   const fields = ['name', 'backendType', 'workspaceRoot']
   if (isDocker.value) {
     fields.push('backendConfig.image', 'idleTimeoutSeconds')
@@ -245,7 +245,10 @@ async function handleTest() {
       'backendConfig.hostKeyFingerprint'
     )
   }
-  await formRef.value.validateField(fields)
+  const valid = await formRef.value?.validateField(fields, () => undefined)
+  if (!valid) {
+    return
+  }
   testLoading.value = true
   testResult.value = undefined
   try {
@@ -258,10 +261,10 @@ async function handleTest() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

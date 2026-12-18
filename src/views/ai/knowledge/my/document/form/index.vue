@@ -9,11 +9,11 @@ import { pick } from 'lodash-es'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { getKnowledgeDocument } from '@/api/ai/knowledge/document'
 import { getKnowledge } from '@/api/ai/knowledge'
+import { KnowledgeChunkStrategyEnum } from '@/utils/constants'
 
 import UploadStep from './modules/upload-step.vue'
 import SplitStep from './modules/split-step.vue'
 import ProcessStep from './modules/process-step.vue'
-import { KnowledgeChunkStrategyEnum } from '@/utils/constants'
 
 const { delView } = useTagsViewStore()
 const route = useRoute()
@@ -117,7 +117,7 @@ function handleBack() {
 /** 初始化 */
 onMounted(initData)
 
-/** 添加组件卸载前的清理代码 */
+/** 卸载 */
 onBeforeUnmount(() => {
   // 清理所有的引用
   uploadDocumentRef.value = undefined

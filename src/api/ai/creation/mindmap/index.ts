@@ -1,5 +1,6 @@
-import { getAccessToken } from '@/utils/auth'
 import { fetchEventSource } from '@microsoft/fetch-event-source'
+
+import { getAccessToken } from '@/utils/auth'
 import { config } from '@/config/axios/config'
 import request from '@/config/axios'
 

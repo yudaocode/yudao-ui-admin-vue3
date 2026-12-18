@@ -36,26 +36,29 @@ export function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number
 }
 
 /** 获得当前的道具：不含历史版本 */
-export const getDramaProps = (visualAssets?: AiDramaVisualAssetRespVO[]) =>
-  (visualAssets || []).filter(
+export function getDramaProps(visualAssets?: AiDramaVisualAssetRespVO[]) {
+  return (visualAssets || []).filter(
     (item) => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId
   )
+}
 
 /** 获得镜头的当前关键帧 */
-export const getDramaStoryboardFrame = (
+export function getDramaStoryboardFrame(
   visualAssets: AiDramaVisualAssetRespVO[],
   storyboardId: number
-) =>
-  visualAssets.find(
+) {
+  return visualAssets.find(
     (item) =>
       item.kind === AiDramaVisualAssetKindEnum.SHOT_FRAME &&
       !item.parentId &&
       item.storyboardId === storyboardId
   )
+}
 
 /** 是否有历史版本：可撤销 */
-export const hasDramaArchive = (visualAssets: AiDramaVisualAssetRespVO[], id: number) =>
-  visualAssets.some((item) => item.parentId === id)
+export function hasDramaArchive(visualAssets: AiDramaVisualAssetRespVO[], id: number) {
+  return visualAssets.some((item) => item.parentId === id)
+}
 
 /**
  * 进入项目时的工作台步骤：步骤只在前端，按项目的进度推断

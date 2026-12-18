@@ -18,19 +18,23 @@ const formRules = reactive({
   fileUrl: [{ required: true, message: '请上传视频', trigger: 'change' }]
 })
 
+/** 打开弹窗 */
 function open() {
   formData.name = ''
   formData.fileUrl = ''
   dialogVisible.value = true
 }
 
+/** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   saving.value = true
   try {
+    // 提交请求
     await createDramaMotionReference({ projectId: props.projectId, ...formData })
     message.success('已添加')
     dialogVisible.value = false

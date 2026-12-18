@@ -46,8 +46,8 @@ async function handleRefresh(silent = false) {
   }
 }
 
+let indexPollingTimer: ReturnType<typeof setTimeout> | undefined // 全文索引状态的轮询定时器
 /** 有全文索引重建中的库时，每 3 秒静默刷新一次状态，直到全部结束 */
-let indexPollingTimer: ReturnType<typeof setTimeout> | undefined
 function scheduleIndexPolling() {
   clearTimeout(indexPollingTimer)
   indexPollingTimer = undefined

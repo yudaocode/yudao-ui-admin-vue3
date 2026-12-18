@@ -23,16 +23,19 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}敏感词配置`)
 const formLoading = ref(false)
-const createFormData = (): Partial<AiSensitiveWordConfigSaveReqVO> => ({
-  id: undefined,
-  category: undefined,
-  name: '',
-  description: undefined,
-  words: [],
-  action: AiSensitiveWordActionEnum.BLOCK,
-  replacement: '***',
-  status: CommonStatusEnum.ENABLE
-})
+/** 默认表单数据 */
+function createFormData(): Partial<AiSensitiveWordConfigSaveReqVO> {
+  return {
+    id: undefined,
+    category: undefined,
+    name: '',
+    description: undefined,
+    words: [],
+    action: AiSensitiveWordActionEnum.BLOCK,
+    replacement: '***',
+    status: CommonStatusEnum.ENABLE
+  }
+}
 const formData = ref<Partial<AiSensitiveWordConfigSaveReqVO>>(createFormData())
 const formRules = reactive({
   name: [{ required: true, whitespace: true, message: '配置名称不能为空', trigger: 'blur' }],
@@ -73,7 +76,7 @@ function handleWordsChange(words: string[]) {
 }
 
 /** 粘贴多行文本：每行一个敏感词，合并进已有的敏感词并去重；单行文本按输入框的默认行为处理 */
-function handleWordsPaste(event: ClipboardEvent) {
+async function handleWordsPaste(event: ClipboardEvent) {
   const text = event.clipboardData?.getData('text') ?? ''
   if (!/[\r\n]/.test(text)) {
     return
@@ -86,7 +89,7 @@ function handleWordsPaste(event: ClipboardEvent) {
     message.warning(`敏感词不能超过 ${WORD_MAX_COUNT} 个，超出的部分没有加入`)
   }
   formData.value.words = merged.slice(0, WORD_MAX_COUNT)
-  formRef.value?.validateField('words')
+  await formRef.value?.validateField('words', () => undefined)
 }
 
 /** 打开弹窗 */
@@ -117,10 +120,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

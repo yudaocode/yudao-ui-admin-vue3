@@ -2,7 +2,6 @@
 <script setup lang="ts">
 import { AiDramaStatusEnum, isAiDramaRunning } from '@/utils/constants'
 
-/** AI 短剧：资产图片 */
 defineOptions({ name: 'AiDramaAssetImage' })
 
 withDefaults(

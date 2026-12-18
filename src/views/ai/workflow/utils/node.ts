@@ -44,7 +44,9 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
 export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default' // 条件节点默认出口的 sourceHandle
 
 /** 条件分支出口的 sourceHandle */
-export const toConditionCaseHandle = (caseId: string) => `case:${caseId}`
+export function toConditionCaseHandle(caseId: string) {
+  return `case:${caseId}`
+}
 
 export const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.LLM]: ['text', 'usage.totalTokens'],
@@ -251,12 +253,14 @@ export interface WorkflowLoopConfig {
 export const WORKFLOW_LOOP_ITEM_FIELDS = ['item', 'index'] // 循环体内可引用的循环字段：当前元素、当前轮次（从 0 开始）
 
 /** 循环之后可引用的字段：各输出（数组）与实际轮数 count */
-export const getWorkflowLoopOutputFields = (config?: Record<string, any>): string[] => [
-  ...((config?.outputs || []) as WorkflowNameValue[])
-    .map((item) => item.name?.trim())
-    .filter((name): name is string => !!name),
-  'count'
-]
+export function getWorkflowLoopOutputFields(config?: Record<string, any>): string[] {
+  return [
+    ...((config?.outputs || []) as WorkflowNameValue[])
+      .map((item) => item.name?.trim())
+      .filter((name): name is string => !!name),
+    'count'
+  ]
+}
 
 export const WORKFLOW_CONFIRM_FIELD_TYPES = [
   { value: 'text', label: '单行文本' },
@@ -281,13 +285,15 @@ export interface WorkflowConfirmConfig {
 }
 
 /** 人工确认的输出字段：各表单字段与确认人、确认时间 */
-export const getWorkflowConfirmOutputFields = (config?: Record<string, any>): string[] => [
-  ...((config?.fields || []) as WorkflowConfirmField[])
-    .map((item) => item.name?.trim())
-    .filter((name): name is string => !!name),
-  'confirmUserId',
-  'confirmTime'
-]
+export function getWorkflowConfirmOutputFields(config?: Record<string, any>): string[] {
+  return [
+    ...((config?.fields || []) as WorkflowConfirmField[])
+      .map((item) => item.name?.trim())
+      .filter((name): name is string => !!name),
+    'confirmUserId',
+    'confirmTime'
+  ]
+}
 
 export const WORKFLOW_IMAGE_MIDJOURNEY_MODES = [
   { value: 20, label: '文生图' },
@@ -378,8 +384,9 @@ export interface WorkflowMindMapConfig {
 }
 
 /** 是否为 http(s) 地址或包含引用：文件地址的保存前校验，引用的实际值在运行时校验 */
-const isUrlOrReference = (value?: string) =>
-  /^https?:\/\//i.test(value?.trim() || '') || (value || '').includes('{{')
+function isUrlOrReference(value?: string) {
+  return /^https?:\/\//i.test(value?.trim() || '') || (value || '').includes('{{')
+}
 
 /** 生成视频：当前创作类型、生成方式必须提供的输入文件角色 */
 function getRequiredVideoInputRoles(type: number, mode?: string): string[] {
@@ -510,19 +517,23 @@ export const WORKFLOW_CONDITION_OPERATORS = [
 ]
 
 /** 是否为一元运算符（为空、不为空）：不需要右值，表单隐藏右值输入框 */
-export const isUnaryConditionOperator = (operator?: string) =>
-  WORKFLOW_CONDITION_OPERATORS.some((item) => item.value === operator && item.unary)
+export function isUnaryConditionOperator(operator?: string) {
+  return WORKFLOW_CONDITION_OPERATORS.some((item) => item.value === operator && item.unary)
+}
 
 /** 是否为数值比较运算符（大于、小于等）：保存前要求填写右值 */
-const isNumericConditionOperator = (operator?: string) =>
-  WORKFLOW_CONDITION_OPERATORS.some((item) => item.value === operator && item.numeric)
+function isNumericConditionOperator(operator?: string) {
+  return WORKFLOW_CONDITION_OPERATORS.some((item) => item.value === operator && item.numeric)
+}
 
 /** 生成条件：默认等于 */
-export const createWorkflowCondition = (): WorkflowCondition => ({
-  left: '',
-  operator: 'EQ',
-  right: ''
-})
+export function createWorkflowCondition(): WorkflowCondition {
+  return {
+    left: '',
+    operator: 'EQ',
+    right: ''
+  }
+}
 
 /** 生成分支编号：case_N，N 取当前最大值 + 1 */
 export function nextConditionCaseId(cases: WorkflowConditionCase[]): string {
@@ -632,8 +643,9 @@ export function nextWorkflowNodeId(type: string, ids: string[]): string {
 }
 
 /** 是否按出口路由的节点（条件分支、意图识别）：每个出口只能连一条线，同后端 AiWorkflowRunGraph#isRouteNode */
-export const isWorkflowRouteNode = (type?: string) =>
-  type === AiWorkflowNodeTypeEnum.CONDITION || type === AiWorkflowNodeTypeEnum.INTENT
+export function isWorkflowRouteNode(type?: string) {
+  return type === AiWorkflowNodeTypeEnum.CONDITION || type === AiWorkflowNodeTypeEnum.INTENT
+}
 
 /** 条件分支、意图识别的出边端口：各分支（意图）+ 默认（其它意图）；其它类型为空数组 */
 export function getWorkflowRouteHandles(type: string, config?: Record<string, any>) {
@@ -786,8 +798,9 @@ function summarizeWorkflowMediaNode(type: string, config: Record<string, any>): 
 }
 
 /** 节点名称：优先 data.name，否则用类型名称 */
-export const getWorkflowNodeLabel = (node: { type: string; data?: { name?: string } }) =>
-  node.data?.name?.trim() || AiWorkflowNodeTypeLabels[node.type] || node.type
+export function getWorkflowNodeLabel(node: { type: string; data?: { name?: string } }) {
+  return node.data?.name?.trim() || AiWorkflowNodeTypeLabels[node.type] || node.type
+}
 
 /** 全部节点类型的配置摘要，用于运行回放等只读画布 */
 export function summarizeWorkflowNode(type: string, config: Record<string, any> = {}): string {

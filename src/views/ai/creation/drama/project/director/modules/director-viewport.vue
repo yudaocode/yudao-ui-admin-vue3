@@ -50,8 +50,7 @@ let observer: ResizeObserver | undefined
 let start: [number, number] = [0, 0]
 let wasDragging = false
 let jointStart: Vec3 = [0, 0, 0]
-/** 拖动前的渲染位置：接地的角色渲染时带有贴地补偿，只回写拖动的位移 */
-let positionStart = new T.Vector3()
+let positionStart = new T.Vector3() // 拖动前的渲染位置：接地角色带贴地补偿，只回写拖动的位移
 
 /** 把变换手柄挂到选中的对象（姿态编辑时为关节、机位时为相机标记） */
 function attach() {
@@ -82,6 +81,7 @@ function attach() {
   transform.showY = true
 }
 
+/** 重建场景 */
 function rebuild() {
   if (!renderer) {
     return
@@ -101,6 +101,7 @@ function rebuild() {
   attach()
 }
 
+/** 按容器尺寸调整画布 */
 function resize() {
   if (renderer && hostRef.value) {
     const { width, height } = hostRef.value.getBoundingClientRect()
@@ -118,6 +119,7 @@ function resize() {
   }
 }
 
+/** 记录按下位置：区分点击和拖动 */
 function handlePointerDown(event: PointerEvent) {
   start = [event.clientX, event.clientY]
   wasDragging = false
@@ -163,6 +165,7 @@ function handlePointerUp(event: PointerEvent) {
   }
 }
 
+/** 视角定位：透视、俯视、选中对象 */
 function focus(mode: 'perspective' | 'top' | 'selected') {
   if (!orbit || !world) {
     return

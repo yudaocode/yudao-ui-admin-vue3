@@ -91,7 +91,10 @@ const hasOverrides = computed(
   () => Object.keys(getEffectiveOverrides()).length > 0 || !!rerankModelId.value
 )
 
-const fmt = (score?: number) => (score === undefined || score === null ? '-' : score.toFixed(4))
+/** 格式化分数 */
+function fmt(score?: number) {
+  return score === undefined || score === null ? '-' : score.toFixed(4)
+}
 
 /** 调用召回测试接口 */
 async function getRetrievalResult() {
@@ -132,11 +135,19 @@ const compare = reactive<Record<CompareMode, CompareColumn>>({
   VECTOR: { status: 'idle' },
   HYBRID: { status: 'idle' }
 })
-const compareList = (mode: CompareMode) => compare[mode].resp?.list || []
 
-const inBothCompareLists = (chunkId: number) =>
-  compareList('VECTOR').some((item) => item.chunkId === chunkId) &&
-  compareList('HYBRID').some((item) => item.chunkId === chunkId)
+/** 对比模式的召回结果 */
+function compareList(mode: CompareMode) {
+  return compare[mode].resp?.list || []
+}
+
+/** 是否同时被向量、混合检索召回 */
+function inBothCompareLists(chunkId: number) {
+  return (
+    compareList('VECTOR').some((item) => item.chunkId === chunkId) &&
+    compareList('HYBRID').some((item) => item.chunkId === chunkId)
+  )
+}
 
 /** 每列的状态标签 */
 function getCompareState(column: CompareColumn): { text: string; type: any } {
@@ -260,6 +271,7 @@ function goChunk(item: SearchItem) {
   })
 }
 
+/** 加载知识库 */
 async function loadKnowledge() {
   knowledge.value = await getKnowledge(knowledgeId.value!)
 }

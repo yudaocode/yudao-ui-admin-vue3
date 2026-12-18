@@ -42,10 +42,14 @@ function isCompleted(index: number) {
 }
 
 /** 单题是否已处理：已作答或明确跳过 */
-const isHandled = (index: number) => isCompleted(index) || !!drafts.value[index]?.skipped
+function isHandled(index: number) {
+  return isCompleted(index) || !!drafts.value[index]?.skipped
+}
 
 /** 是否选中 */
-const isSelected = (index: number, label: string) => drafts.value[index].options.includes(label)
+function isSelected(index: number, label: string) {
+  return drafts.value[index].options.includes(label)
+}
 
 /** 选择选项：单选时替换，再次点击取消；多选时切换 */
 function toggleOption(index: number, label: string, multiSelect: boolean) {

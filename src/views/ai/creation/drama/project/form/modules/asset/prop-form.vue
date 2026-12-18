@@ -37,11 +37,14 @@ function open(asset?: AiDramaVisualAssetRespVO) {
   formData.shotNumbers = asset?.referenceImages?.shotNumbers || []
 }
 
+/** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
+  // 提交请求
   const data = { ...formData }
   if (formData.id) {
     await updateDramaVisualAsset(data)

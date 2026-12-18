@@ -1,7 +1,7 @@
+<!-- AI 本次生成的 Token 用量 -->
 <script setup lang="ts">
 import { formatTokenCount } from '@/views/ai/utils'
 
-/** AI 本次生成的 Token 用量 */
 defineOptions({ name: 'AiTokenUsage' })
 
 defineProps<{

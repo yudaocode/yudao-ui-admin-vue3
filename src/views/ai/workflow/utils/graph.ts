@@ -6,6 +6,7 @@
  * 节点类型见 AiWorkflowNodeTypeEnum；大模型、知识检索、条件分支节点的定义见 ./node.ts
  */
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
+
 import { validateWorkflowExtraNode } from './node'
 
 export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output' // 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE
@@ -38,16 +39,17 @@ export const WORKFLOW_LOOP_DEFAULT_SIZE = { width: 560, height: 260 } // 循环�
 export const WORKFLOW_LOOP_BODY_OFFSET = { x: 30, y: 90 } // 循环容器的内边距：头部高度、体内新节点的起始位置
 
 /** 节点排序：Vue Flow 要求父节点在子节点之前，循环体内的节点排到最后，其余保持原顺序 */
-export const sortParentNodesFirst = <T extends { parentNode?: string }>(nodes: T[]): T[] => [
-  ...nodes.filter((node) => !node.parentNode),
-  ...nodes.filter((node) => !!node.parentNode)
-]
+export function sortParentNodesFirst<T extends { parentNode?: string }>(nodes: T[]): T[] {
+  return [...nodes.filter((node) => !node.parentNode), ...nodes.filter((node) => !!node.parentNode)]
+}
 
 /** 循环容器的样式：宽高来自保存的图，缺省为默认尺寸 */
-export const getWorkflowLoopStyle = (node: { width?: number; height?: number }) => ({
-  width: `${node.width || WORKFLOW_LOOP_DEFAULT_SIZE.width}px`,
-  height: `${node.height || WORKFLOW_LOOP_DEFAULT_SIZE.height}px`
-})
+export function getWorkflowLoopStyle(node: { width?: number; height?: number }) {
+  return {
+    width: `${node.width || WORKFLOW_LOOP_DEFAULT_SIZE.width}px`,
+    height: `${node.height || WORKFLOW_LOOP_DEFAULT_SIZE.height}px`
+  }
+}
 
 /** 图中的连线 */
 export interface WorkflowGraphEdge {
@@ -110,32 +112,34 @@ export function parseWorkflowRunGraph(graph?: string | null): WorkflowGraph {
 }
 
 /** 新建工作流的默认图：开始 → 内容模板 → 结束 */
-export const createDefaultWorkflowGraph = (): WorkflowGraph => ({
-  nodes: [
-    {
-      id: 'start',
-      type: AiWorkflowNodeTypeEnum.START,
-      position: { x: 80, y: 200 },
-      data: { config: { parameters: [{ name: 'name', required: true }] } }
-    },
-    {
-      id: 'template_1',
-      type: AiWorkflowNodeTypeEnum.TEMPLATE,
-      position: { x: 400, y: 200 },
-      data: { config: { template: '你好，{{start.name}}' } }
-    },
-    {
-      id: 'end',
-      type: AiWorkflowNodeTypeEnum.END,
-      position: { x: 720, y: 200 },
-      data: { config: { outputs: [{ name: 'text', value: '{{template_1.output}}' }] } }
-    }
-  ],
-  edges: [
-    { id: 'edge_1', source: 'start', target: 'template_1' },
-    { id: 'edge_2', source: 'template_1', target: 'end' }
-  ]
-})
+export function createDefaultWorkflowGraph(): WorkflowGraph {
+  return {
+    nodes: [
+      {
+        id: 'start',
+        type: AiWorkflowNodeTypeEnum.START,
+        position: { x: 80, y: 200 },
+        data: { config: { parameters: [{ name: 'name', required: true }] } }
+      },
+      {
+        id: 'template_1',
+        type: AiWorkflowNodeTypeEnum.TEMPLATE,
+        position: { x: 400, y: 200 },
+        data: { config: { template: '你好，{{start.name}}' } }
+      },
+      {
+        id: 'end',
+        type: AiWorkflowNodeTypeEnum.END,
+        position: { x: 720, y: 200 },
+        data: { config: { outputs: [{ name: 'text', value: '{{template_1.output}}' }] } }
+      }
+    ],
+    edges: [
+      { id: 'edge_1', source: 'start', target: 'template_1' },
+      { id: 'edge_2', source: 'template_1', target: 'end' }
+    ]
+  }
+}
 
 /**
  * 边编号：edge_N，只含字母、数字、下划线，保存经过 XSS 过滤后保持不变。

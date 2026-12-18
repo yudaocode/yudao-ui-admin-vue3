@@ -1,3 +1,4 @@
+<!-- AI 会话明细弹窗 -->
 <script setup lang="ts">
 import type { AiSessionRespVO } from '@/api/ai/session'
 import type { AiSessionMessageRespVO, SessionMessageSubAgent } from '@/api/ai/session/message'
@@ -14,7 +15,6 @@ import {
   getSessionSubAgents
 } from '@/views/ai/utils'
 
-/** AI 会话明细弹窗 */
 defineOptions({ name: 'AiSessionDetail' })
 
 const dialogVisible = ref(false)

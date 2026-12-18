@@ -31,12 +31,14 @@ function open(music: AiMusicRespVO) {
 
 /** 提交 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   formLoading.value = true
   try {
+    // 提交请求
     await updateMyMusic({
       id: formData.id,
       title: formData.title.trim(),

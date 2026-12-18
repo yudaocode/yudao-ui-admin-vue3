@@ -1,3 +1,4 @@
+<!-- AI 首页：从常用 Agent 新建会话 -->
 <script setup lang="ts">
 import type { AiSessionRespVO } from '@/api/ai/session'
 import type { AiAgentRespVO } from '@/api/ai/agent'
@@ -6,7 +7,6 @@ import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai/utils'
 
 import { getAvatarStyle } from '../utils'
 
-/** AI 首页：从常用 Agent 新建会话 */
 defineOptions({ name: 'AiHomeAgentList' })
 
 const props = defineProps<{
@@ -20,8 +20,9 @@ const emit = defineEmits<{
 }>()
 
 /** 是否为上次会话使用的 Agent：常用排序以最近会话优先，只可能是第一个 */
-const isLastAgent = (agent: AiAgentRespVO, index: number) =>
-  index === 0 && !!props.lastSession && agent.id === props.lastSession.agentId
+function isLastAgent(agent: AiAgentRespVO, index: number) {
+  return index === 0 && !!props.lastSession && agent.id === props.lastSession.agentId
+}
 </script>
 
 <template>

@@ -1,3 +1,4 @@
+<!-- AI 用量分析：明细 -->
 <script setup lang="ts">
 import type { AiUsageDetailRespVO, AiUsageReqVO } from '@/api/ai/usage'
 
@@ -11,7 +12,6 @@ import {
   formatUsageTokens
 } from '@/views/ai/utils'
 
-/** AI 用量分析：明细 */
 defineOptions({ name: 'AiUsageDetailTable' })
 
 const props = defineProps<{

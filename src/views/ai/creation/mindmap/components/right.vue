@@ -77,6 +77,7 @@ watch(
   }
 )
 
+/** 更新内容区高度 */
 function updateHeight() {
   contentAreaHeight.value = contentRef.value?.clientHeight || 0
 }
@@ -110,13 +111,14 @@ function getRootText() {
 }
 
 /** 加载 SVG 图片 */
-const loadImage = (url: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
+function loadImage(url: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image()
     image.onload = () => resolve(image)
     image.onerror = () => reject(new Error('SVG 加载失败'))
     image.src = url
   })
+}
 
 /** 下载 PNG：先等适应画布完成，再按像素预算导出白底 PNG；失败明确提示，不下载空图 */
 async function downloadImage() {

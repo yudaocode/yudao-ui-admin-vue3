@@ -38,11 +38,14 @@ const tracks = computed(() => [
     clips: item.clips || []
   }))
 ])
+
+/** 帧号在时间轴上的百分比位置 */
 function percent(frame: number) {
   return `${(frame / end.value) * 100}%`
 }
 
 const drag = ref<{ id: string; from: number; to: number; left: number; width: number; x: number }>() // 拖动关键帧：移动，按住 Alt 复制
+/** 按下关键帧：开始拖动 */
 function handleKeyDown(event: PointerEvent, id: string, from: number) {
   if (props.playing) {
     return
@@ -53,6 +56,7 @@ function handleKeyDown(event: PointerEvent, id: string, from: number) {
   drag.value = { id, from, to: from, left: rect.left, width: rect.width, x: event.clientX }
 }
 
+/** 拖动关键帧 */
 function handleKeyMove(event: PointerEvent) {
   if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
     return
@@ -61,6 +65,7 @@ function handleKeyMove(event: PointerEvent) {
   drag.value = { ...drag.value, to: Math.max(0, Math.min(end.value, to)) }
 }
 
+/** 松开关键帧：未移动时选中，否则移动或复制 */
 function handleKeyUp(event: PointerEvent) {
   const value = drag.value
   if (!value) {
@@ -75,6 +80,7 @@ function handleKeyUp(event: PointerEvent) {
   }
 }
 
+/** 点击轨道：跳转到对应帧 */
 function handleTrackClick(event: MouseEvent) {
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   emit('seek', Math.round(((event.clientX - rect.left) / rect.width) * end.value))

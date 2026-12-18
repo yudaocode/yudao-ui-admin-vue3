@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
+
 import { FormRules } from 'element-plus'
+
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -15,7 +17,7 @@ const formRules = reactive<FormRules>({
 
 /** 表单校验 */
 async function validate() {
-  await formRef.value?.validate()
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 defineExpose({

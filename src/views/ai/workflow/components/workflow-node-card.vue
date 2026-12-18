@@ -1,6 +1,7 @@
 <!-- AI 工作流：画布节点卡片。按节点分组着色；条件分支、意图识别按分支（意图）渲染多个出边端口，端口编号即 edge.sourceHandle -->
 <script setup lang="ts">
 import { Handle, Position, useVueFlow } from '@vue-flow/core'
+
 import { DICT_TYPE, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { getDictObj } from '@/utils/dict'
 import {

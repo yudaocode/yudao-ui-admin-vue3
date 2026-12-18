@@ -133,12 +133,9 @@ async function handleSubmit() {
     message.warning('材料上传中，请稍候')
     return
   }
-  if (!formRef.value) {
-    return
-  }
-  try {
-    await formRef.value.validate()
-  } catch {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   submitting.value = true

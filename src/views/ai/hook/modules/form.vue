@@ -50,14 +50,17 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'} Hook`)
 const formLoading = ref(false)
-const createFormData = (): AiHookSaveReqVO => ({
-  id: undefined,
-  name: '',
-  type: AiScriptTypeEnum.GROOVY,
-  description: undefined,
-  scriptCode: '',
-  status: CommonStatusEnum.ENABLE
-})
+/** 默认表单数据 */
+function createFormData(): AiHookSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    type: AiScriptTypeEnum.GROOVY,
+    description: undefined,
+    scriptCode: '',
+    status: CommonStatusEnum.ENABLE
+  }
+}
 const formData = ref<AiHookSaveReqVO>(createFormData())
 const formRules = reactive({
   name: [{ required: true, message: 'Hook 名称不能为空', trigger: 'blur' }],
@@ -119,10 +122,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

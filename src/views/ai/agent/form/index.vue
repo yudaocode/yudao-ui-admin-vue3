@@ -54,58 +54,64 @@ const createAgentMode =
     ? AiAgentModeEnum.A2A
     : AiAgentModeEnum.LOCAL
 /** 空的 A2A 连接配置 */
-const createA2aConfig = (): AiAgentA2aConfig => ({
-  type: AiA2aTypeEnum.WELLKNOWN,
-  agentName: undefined,
-  baseUrl: undefined,
-  relativeCardPath: undefined,
-  authHeaders: {},
-  nacosProperties: {}
-})
-const createFormData = (): Partial<AiAgentSaveReqVO> => ({
-  id: undefined,
-  name: undefined,
-  avatar: undefined,
-  description: undefined,
-  category: 0,
-  sort: 0,
-  providerId: undefined,
-  modelId: undefined,
-  temperature: undefined,
-  maxTokens: undefined,
-  systemPrompt: undefined,
-  welcomeMessage: undefined,
-  presetQuestions: [],
-  skillEnabled: false,
-  skillIds: [],
-  mcpEnabled: false,
-  mcpIds: [],
-  toolEnabled: false,
-  toolIds: [],
-  workflowEnabled: false,
-  workflowIds: [],
-  knowledgeEnabled: false,
-  knowledgeBaseIds: [],
-  webSearchEnabled: false,
-  memoryEnabled: false,
-  subAgentEnabled: false,
-  subAgentIds: [],
-  sandboxConfigId: undefined, // 默认「无」
-  sensitiveFilterEnabled: false,
-  sensitiveWordConfigId: undefined,
-  hookIds: [],
-  version: '1.0.0',
-  maxIterations: 10,
-  showToolProcess: true,
-  toolChoiceStrategy: AiToolChoiceStrategyEnum.AUTO,
-  toolChoiceName: undefined,
-  taskEnabled: true,
-  askQuestionEnabled: true,
-  compactionEnabled: true,
-  compactionConfig: undefined,
-  agentMode: createAgentMode,
-  a2aConfig: createAgentMode === AiAgentModeEnum.A2A ? createA2aConfig() : undefined
-})
+function createA2aConfig(): AiAgentA2aConfig {
+  return {
+    type: AiA2aTypeEnum.WELLKNOWN,
+    agentName: undefined,
+    baseUrl: undefined,
+    relativeCardPath: undefined,
+    authHeaders: {},
+    nacosProperties: {}
+  }
+}
+
+/** 新增时的默认值 */
+function createFormData(): Partial<AiAgentSaveReqVO> {
+  return {
+    id: undefined,
+    name: undefined,
+    avatar: undefined,
+    description: undefined,
+    category: 0,
+    sort: 0,
+    providerId: undefined,
+    modelId: undefined,
+    temperature: undefined,
+    maxTokens: undefined,
+    systemPrompt: undefined,
+    welcomeMessage: undefined,
+    presetQuestions: [],
+    skillEnabled: false,
+    skillIds: [],
+    mcpEnabled: false,
+    mcpIds: [],
+    toolEnabled: false,
+    toolIds: [],
+    workflowEnabled: false,
+    workflowIds: [],
+    knowledgeEnabled: false,
+    knowledgeBaseIds: [],
+    webSearchEnabled: false,
+    memoryEnabled: false,
+    subAgentEnabled: false,
+    subAgentIds: [],
+    sandboxConfigId: undefined, // 默认「无」
+    sensitiveFilterEnabled: false,
+    sensitiveWordConfigId: undefined,
+    hookIds: [],
+    version: '1.0.0',
+    maxIterations: 10,
+    showToolProcess: true,
+    toolChoiceStrategy: AiToolChoiceStrategyEnum.AUTO,
+    toolChoiceName: undefined,
+    taskEnabled: true,
+    askQuestionEnabled: true,
+    compactionEnabled: true,
+    compactionConfig: undefined,
+    agentMode: createAgentMode,
+    a2aConfig: createAgentMode === AiAgentModeEnum.A2A ? createA2aConfig() : undefined
+  }
+}
 const formData = ref<Partial<AiAgentRespVO>>(createFormData())
 const formRules = reactive({
   name: [{ required: true, whitespace: true, message: 'Agent 名称不能为空', trigger: 'blur' }],
@@ -176,10 +182,10 @@ async function getDetail() {
 /** 提交表单；chat 为 true 时保存后去对话 */
 async function submitForm(chat: boolean) {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {
@@ -240,8 +246,7 @@ function handleAdvancedConfirm(data: Partial<AiAgentSaveReqVO>) {
   Object.assign(formData.value, data)
 }
 
-/** 右栏的页签；切到能力预览时重新适应画布 */
-const activeTab = ref('capability')
+const activeTab = ref('capability') // 右栏的页签；切到能力预览时重新适应画布
 const architectureRef = ref<InstanceType<typeof AgentArchitecture>>()
 watch(activeTab, async (tab) => {
   if (tab === 'architecture') {
@@ -254,6 +259,7 @@ watch(activeTab, async (tab) => {
 const promptLoading = ref(false) // 生成中
 const promptBackup = ref<string>() // 替换前的系统指令；undefined 表示没有可撤销的内容
 let promptController: AbortController | undefined // 进行中请求的取消控制器
+/** 生成系统指令：optimize 为 true 时优化已有指令 */
 async function generatePrompt(optimize: boolean) {
   // 按原样提交：描述为空白时改用名称
   const description = [formData.value.description, formData.value.name].find((item) => item?.trim())

@@ -1,5 +1,7 @@
 <!-- AI 思维导图：左侧创作面板 -->
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+
 import type { AiMindMapGenerateReqVO } from '@/api/ai/creation/mindmap'
 import type { AiModelRespVO } from '@/api/ai/model'
 
@@ -19,7 +21,10 @@ const formData = reactive({
   modelId: undefined as number | undefined,
   prompt: ''
 })
-const promptError = ref('') // 需求输入框下方的错误
+const formRules = reactive<FormRules>({
+  prompt: [{ required: true, whitespace: true, message: '请输入你的需求' }]
+})
+const formRef = ref<FormInstance>()
 const markdown = ref(MindMapContentExample) // 已有 Markdown：首次进入为内置示例，只在当前页面内存
 
 /** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
@@ -28,15 +33,15 @@ function handleModelLoaded(list: AiModelRespVO[]) {
 }
 
 /** AI 生成：判空，不截断 */
-function handleSubmit() {
+async function handleSubmit() {
   if (!formData.modelId) {
     return
   }
-  if (!formData.prompt.trim()) {
-    promptError.value = '请输入你的需求'
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  promptError.value = ''
   emits('submit', { prompt: formData.prompt, modelId: formData.modelId })
 }
 
@@ -64,7 +69,13 @@ defineExpose({
     <el-tabs v-model="activeTab">
       <!-- AI 生成 -->
       <el-tab-pane label="AI 生成" name="ai">
-        <el-form label-position="top" @submit.prevent>
+        <el-form
+          ref="formRef"
+          :model="formData"
+          :rules="formRules"
+          label-position="top"
+          @submit.prevent
+        >
           <el-form-item label="模型" required>
             <ModelSelect
               v-model="formData.modelId"
@@ -74,13 +85,15 @@ defineExpose({
               @loaded="handleModelLoaded"
             />
           </el-form-item>
-          <el-form-item label="您的需求" required :error="promptError">
+          <el-form-item label="您的需求" prop="prompt">
+            <!-- 只在提交时校验，输入时清除错误 -->
             <el-input
               v-model="formData.prompt"
               :rows="8"
               type="textarea"
               placeholder="输入主题，或粘贴文章、会议纪要等长文，让 AI 帮你整理成思维导图"
-              @input="promptError = ''"
+              :validate-event="false"
+              @input="formRef?.clearValidate('prompt')"
             />
             <div class="w-full text-right text-12px text-[var(--el-text-color-secondary)]">
               {{ formData.prompt.length }} 字

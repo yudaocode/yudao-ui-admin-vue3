@@ -48,23 +48,25 @@ type KeyValueEditorInstance = InstanceType<typeof AgentKeyValueEditor>
 const headersRef = ref<KeyValueEditorInstance>() // 鉴权请求头的编辑器
 const nacosRef = ref<KeyValueEditorInstance>() // Nacos 连接参数的编辑器
 /** 键值的校验：名称由编辑器按行校验（不能为空、不能重复），值不能为空 */
-const createEntryRules = (
+function createEntryRules(
   editorRef: Ref<KeyValueEditorInstance | undefined>,
   valueMessage: string
-): FormItemRule[] => [
-  {
-    validator: (_rule, _value, callback) => {
-      const error = editorRef.value?.validate()
-      callback(error ? new Error(error) : undefined)
+): FormItemRule[] {
+  return [
+    {
+      validator: (_rule, _value, callback) => {
+        const error = editorRef.value?.validate()
+        callback(error ? new Error(error) : undefined)
+      },
+      trigger: 'change'
     },
-    trigger: 'change'
-  },
-  {
-    type: 'object',
-    defaultField: { required: true, whitespace: true, message: valueMessage },
-    trigger: 'change'
-  }
-]
+    {
+      type: 'object',
+      defaultField: { required: true, whitespace: true, message: valueMessage },
+      trigger: 'change'
+    }
+  ]
+}
 const entryRules = createEntryRules(headersRef, '请求头的值不能为空，请填写或删除这一行')
 const NACOS_SERVER_ADDR_MESSAGE = '请添加 serverAddr 并填写 Nacos 的地址'
 const nacosRules: FormItemRule[] = [

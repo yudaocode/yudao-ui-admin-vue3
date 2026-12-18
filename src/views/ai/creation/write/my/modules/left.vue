@@ -43,7 +43,11 @@ const targetLanguageOptions = computed(() =>
     (item) => item.value !== AiWriteOptionEnum.AUTO
   )
 )
-const toOptions = (values: string[]) => values.map((value) => ({ label: value, value }))
+
+/** 字符串数组转选项 */
+function toOptions(values: string[]) {
+  return values.map((value) => ({ label: value, value }))
+}
 
 /** 写作表单：模型各场景共用、单独选择，提交时合并 */
 type WriteFormData = Omit<

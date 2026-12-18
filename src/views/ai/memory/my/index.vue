@@ -3,7 +3,8 @@
 import type { AiAgentRespVO } from '@/api/ai/agent'
 
 import { getSimpleAgentList } from '@/api/ai/agent'
-import { SessionMemoryDrawer } from '@/views/ai/session/components'
+
+import { SessionMemoryDrawer } from '../components'
 
 defineOptions({ name: 'AiMemoryMy' })
 
@@ -25,7 +26,7 @@ async function openMemory(agent: AiAgentRespVO) {
   await memoryRef.value?.open()
 }
 
-/** 加载可用 Agent */
+/** 初始化 */
 onMounted(async () => {
   loading.value = true
   try {

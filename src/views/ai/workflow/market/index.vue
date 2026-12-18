@@ -2,12 +2,14 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
+
 import { getWorkflowMarketPage, getWorkflowVersionGraph } from '@/api/ai/workflow'
 import { CommonStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { MarketCard } from '@/views/ai/components'
-import { WorkflowRunDrawer, WorkflowRunRecordList } from '../components'
 import { parseWorkflowGraph } from '@/views/ai/workflow/utils'
+
+import { WorkflowRunDrawer, WorkflowRunRecordList } from '../components'
 
 defineOptions({ name: 'AiWorkflowMarket' })
 
@@ -51,8 +53,9 @@ function handleReset() {
 }
 
 /** 是否可以正式运行：启用并且已发布 */
-const isRunnable = (row: AiWorkflowRespVO) =>
-  row.status === CommonStatusEnum.ENABLE && !!row.version
+function isRunnable(row: AiWorkflowRespVO) {
+  return row.status === CommonStatusEnum.ENABLE && !!row.version
+}
 
 /** 正式运行：读取线上版本的图，按开始节点参数填写后运行 */
 async function openRun(row: AiWorkflowRespVO) {

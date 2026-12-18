@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { TableInstance } from 'element-plus'
 import type { AiWorkflowNodeRunRespVO, AiWorkflowRunRespVO } from '@/api/ai/workflow/run'
+
 import { formatDateTime, formatMsDuration } from '@/utils/date'
 import {
   getWorkflowRun,
@@ -18,9 +19,10 @@ import {
 } from '@/utils/constants'
 import { getDictObj } from '@/utils/dict'
 import { formatWorkflowJson } from '@/views/ai/utils'
+import { getWorkflowNodeLabel, parseWorkflowRunGraph } from '@/views/ai/workflow/utils'
+
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue'
-import { getWorkflowNodeLabel, parseWorkflowRunGraph } from '@/views/ai/workflow/utils'
 
 type NodeSummary = NonNullable<AiWorkflowRunRespVO['nodes']>[number] // 节点运行摘要
 
@@ -77,21 +79,28 @@ const waiting = computed(() => isAiWorkflowWaiting(run.value?.status)) // 等待
 const active = computed(() => running.value || waiting.value) // 未结束：未执行节点显示未开始
 
 /** 行编号：节点编号#轮次，循环外的轮次为 -1 */
-const toRowKey = (nodeKey: string, iterationIndex?: number) => `${nodeKey}#${iterationIndex ?? -1}`
+function toRowKey(nodeKey: string, iterationIndex?: number) {
+  return `${nodeKey}#${iterationIndex ?? -1}`
+}
 
 const AUDIO_NODE_TYPES: string[] = [AiWorkflowNodeTypeEnum.SPEECH, AiWorkflowNodeTypeEnum.MUSIC] // 输出音频的节点类型：语音合成、生成音乐
 
 /** 生图节点输出中的图片地址 */
-const getImageUrl = (outputs?: Record<string, unknown> | null) =>
-  typeof outputs?.url === 'string' && outputs.url ? outputs.url : undefined
+function getImageUrl(outputs?: Record<string, unknown> | null) {
+  return typeof outputs?.url === 'string' && outputs.url ? outputs.url : undefined
+}
 
 /** 语音合成、生成音乐、生成视频节点输出中的文件地址：只播放 http(s) 地址 */
-const getMediaUrl = (outputs?: Record<string, unknown> | null) =>
-  typeof outputs?.url === 'string' && /^https?:\/\//i.test(outputs.url) ? outputs.url : undefined
+function getMediaUrl(outputs?: Record<string, unknown> | null) {
+  return typeof outputs?.url === 'string' && /^https?:\/\//i.test(outputs.url)
+    ? outputs.url
+    : undefined
+}
 
 /** 节点运行状态的字典项 */
-const getNodeStatusDict = (status: number) =>
-  getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, status)
+function getNodeStatusDict(status: number) {
+  return getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, status)
+}
 
 const statusMap = computed(() => {
   const result: Record<string, number> = {}

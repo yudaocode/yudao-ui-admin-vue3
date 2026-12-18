@@ -9,17 +9,21 @@ import type {
 } from '@vue-flow/core'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/creation/drama/project'
 import type { AiModelRespVO } from '@/api/ai/model'
+
 import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { MiniMap } from '@vue-flow/minimap'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import '@vue-flow/minimap/dist/style.css'
+import { until } from '@vueuse/core'
+
 import { getDramaProjectDetailMy } from '@/api/ai/creation/drama/project'
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai/creation/drama/canvas'
 import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum } from '@/utils/constants'
 import { isVideoModelOfType, getSelectedImageUrl } from '@/views/ai/utils'
+
 import {
   DRAMA_CANVAS_ADD_KINDS,
   DRAMA_CANVAS_ICONS,
@@ -42,7 +46,6 @@ import CanvasNodeCard from './modules/canvas-node-card.vue'
 import CanvasInspector from './modules/canvas-inspector.vue'
 import ResourceGraph from './modules/resource-graph.vue'
 import ComposeForm from './modules/compose-form.vue'
-import { until } from '@vueuse/core'
 
 const DirectorStudio = defineAsyncComponent(() => import('../director/index.vue')) // 3D 导演：首次打开时再加载
 
@@ -85,6 +88,7 @@ watch(
   (value) => (detail.value = value)
 )
 
+/** 刷新项目详情 */
 async function handleRefresh() {
   detail.value = await getDramaProjectDetailMy(projectId)
   emit('refresh')
@@ -99,9 +103,9 @@ async function waitSaved() {
   }
 }
 
-/** 加载代次：每次加载（包括重新加载）递增；保存的回包只在代次不变时写入修订号与保存基线 */
-let generation = 0
+let generation = 0 // 加载代次：重新加载后，旧的保存回包不写入修订号与保存基线
 
+/** 加载画布 */
 async function loadCanvas() {
   const current = ++generation
   autoSave.cancel()
@@ -166,6 +170,7 @@ async function persist() {
   }
 }
 
+/** 手动保存画布 */
 async function handleSave() {
   if (await persist()) {
     message.success('画布已保存')
@@ -196,6 +201,7 @@ const saveStatus = computed(() => {
   return revision.value ? `已保存 · 修订 ${revision.value}` : '尚未保存'
 })
 
+/** 更多菜单：合成、重新加载 */
 function handleMore(command: string) {
   if (command === 'compose') {
     handleCompose()
@@ -204,6 +210,7 @@ function handleMore(command: string) {
   }
 }
 
+/** 重新加载画布：有未保存的修改时先确认 */
 async function handleReload() {
   if (dirty.value) {
     try {
@@ -279,6 +286,7 @@ function isValidConnection(connection: Connection) {
   )
 }
 
+/** 连线：不能连接时提示原因 */
 function handleConnect(connection: Connection) {
   if (connecting) {
     connecting.connected = true
@@ -331,6 +339,7 @@ function runMenu(action: () => unknown) {
   menu.value = undefined
 }
 
+/** 当前选中的节点编号 */
 function selectedNodeIds() {
   return getSelectedNodes.value.map((item) => item.id)
 }
@@ -348,12 +357,14 @@ function handleNodeMenu({ event, node }: NodeMouseEvent) {
   }
 }
 
+/** 打开连线的右键菜单 */
 function handleEdgeMenu({ event, edge }: EdgeMouseEvent) {
   event.preventDefault()
   const pointer = getPointer(event)
   menu.value = { type: 'edge', x: pointer.x, y: pointer.y, nodeIds: [], edgeId: edge.id }
 }
 
+/** 点击节点：打开属性面板 */
 function handleNodeClick({ node }: NodeMouseEvent) {
   inspectorId.value = node.id
   menu.value = undefined
@@ -365,6 +376,7 @@ function handleNodeClick({ node }: NodeMouseEvent) {
  */
 let skipPaneClickUntil = 0
 
+/** 点击空白处：关闭属性面板和菜单 */
 function handlePaneClick() {
   if (Date.now() < skipPaneClickUntil) {
     return
@@ -373,8 +385,8 @@ function handlePaneClick() {
   menu.value = undefined
 }
 
-/** 进行中的拖线：只记录从输出（右侧）连接点拖出的 */
-let connecting: { sourceId: string; connected: boolean } | undefined
+let connecting: { sourceId: string; connected: boolean } | undefined // 进行中的拖线：只记录从输出（右侧）连接点拖出的
+/** 开始拖线：记录从输出连接点拖出的线 */
 function handleConnectStart({ nodeId, handleType }: OnConnectStartParams) {
   menu.value = undefined
   connecting =
@@ -452,12 +464,14 @@ function canGroup(ids: string[]) {
   return doc.value.nodes.some((item) => ids.includes(item.id) && item.kind !== 'group')
 }
 
+/** 节点成组 */
 function handleGroup(ids: string[]) {
   if (!groupDramaCanvasNodes(doc.value, ids)) {
     message.warning('请选择要成组的节点')
   }
 }
 
+/** 复制节点 */
 function handleClone(ids: string[]) {
   const nodes = cloneDramaCanvasNodes(doc.value, ids)
   message.success(`已复制 ${nodes.length} 个节点；副本不关联原业务数据，保存到项目时新建`)
@@ -479,6 +493,7 @@ async function handleDelete(nodeIds: string[], edgeIds: string[] = []) {
   }
 }
 
+/** 双击节点：预演节点打开导演台，其它打开属性面板 */
 function handleDoubleClick(id: string) {
   const node = doc.value.nodes.find((item) => item.id === id)
   if (node?.kind === 'previs') {
@@ -490,6 +505,7 @@ function handleDoubleClick(id: string) {
 
 // ========== 节点关联的业务数据：状态、图片、视频 ==========
 
+/** 节点关联业务数据的生成状态 */
 function getBusinessStatus(node: DramaCanvasNode) {
   const business = node.data.business
   if (!business) {
@@ -533,6 +549,7 @@ function getImageUrl(node: DramaCanvasNode) {
   )
 }
 
+/** 镜头节点关联的视频地址 */
 function getVideoUrl(node: DramaCanvasNode) {
   const business = node.data.business
   if (business?.type !== 'storyboard') {
@@ -572,6 +589,7 @@ async function handleRun(action: () => Promise<boolean>, successText: string) {
   }
 }
 
+/** 拆分分镜 */
 async function handlePlan() {
   try {
     await message.confirm('拆分分镜会先分析角色场景，再替换当前剧本的分镜，确认继续？')

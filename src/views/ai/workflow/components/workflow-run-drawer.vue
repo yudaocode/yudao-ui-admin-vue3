@@ -2,8 +2,10 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { AiWorkflowRunRespVO } from '@/api/ai/workflow/run'
+
 import { createWorkflowRun, debugWorkflowRun } from '@/api/ai/workflow/run'
 import { AiWorkflowNodeTypeEnum, isAiWorkflowRunning, isAiWorkflowWaiting } from '@/utils/constants'
+
 import WorkflowRunDetail from './workflow-run-detail.vue'
 
 defineOptions({ name: 'AiWorkflowRunDrawer' })
@@ -108,8 +110,8 @@ async function handleRun() {
     setGraph(getGraph())
     await nextTick()
   }
-  if (formRef.value) {
-    const valid = await formRef.value.validate().catch(() => false)
+  if (parameters.value.length > 0) {
+    const valid = await formRef.value?.validate(() => undefined)
     if (!valid) {
       return
     }

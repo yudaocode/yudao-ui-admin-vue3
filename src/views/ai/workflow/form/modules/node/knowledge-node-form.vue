@@ -3,6 +3,7 @@
 import { DICT_TYPE } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { KnowledgeSelect } from '@/views/ai/knowledge/components'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowKnowledgeNodeForm' })

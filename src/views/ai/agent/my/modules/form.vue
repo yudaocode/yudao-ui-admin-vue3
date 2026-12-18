@@ -25,37 +25,40 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'} Agent`)
-const createFormData = (): Partial<AiAgentRespVO> => ({
-  id: undefined,
-  name: undefined,
-  avatar: undefined,
-  description: undefined,
-  category: 0,
-  sort: 0,
-  providerId: undefined,
-  modelId: undefined,
-  temperature: undefined,
-  maxTokens: undefined,
-  systemPrompt: undefined,
-  welcomeMessage: undefined,
-  presetQuestions: [],
-  skillEnabled: false,
-  skillIds: [],
-  mcpEnabled: false,
-  mcpIds: [],
-  toolEnabled: false,
-  toolIds: [],
-  knowledgeEnabled: false,
-  knowledgeBaseIds: [],
-  webSearchEnabled: false,
-  memoryEnabled: false,
-  subAgentEnabled: false,
-  subAgentIds: [],
-  sandboxConfigId: undefined, // 默认「无」
-  sensitiveFilterEnabled: false,
-  sensitiveWordConfigId: undefined,
-  hookIds: []
-})
+/** 默认表单数据 */
+function createFormData(): Partial<AiAgentRespVO> {
+  return {
+    id: undefined,
+    name: undefined,
+    avatar: undefined,
+    description: undefined,
+    category: 0,
+    sort: 0,
+    providerId: undefined,
+    modelId: undefined,
+    temperature: undefined,
+    maxTokens: undefined,
+    systemPrompt: undefined,
+    welcomeMessage: undefined,
+    presetQuestions: [],
+    skillEnabled: false,
+    skillIds: [],
+    mcpEnabled: false,
+    mcpIds: [],
+    toolEnabled: false,
+    toolIds: [],
+    knowledgeEnabled: false,
+    knowledgeBaseIds: [],
+    webSearchEnabled: false,
+    memoryEnabled: false,
+    subAgentEnabled: false,
+    subAgentIds: [],
+    sandboxConfigId: undefined, // 默认「无」
+    sensitiveFilterEnabled: false,
+    sensitiveWordConfigId: undefined,
+    hookIds: []
+  }
+}
 const formData = ref<Partial<AiAgentRespVO>>(createFormData())
 const formRules = reactive({
   name: [{ required: true, message: 'Agent 名称不能为空', trigger: 'blur' }],
@@ -105,10 +108,10 @@ async function open(id?: number, draft?: AiAgentDraftRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

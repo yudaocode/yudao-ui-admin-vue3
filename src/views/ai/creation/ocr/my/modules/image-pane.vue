@@ -32,7 +32,6 @@ function handleLoad() {
   naturalWidth.value = imageRef.value?.naturalWidth || 0
 }
 
-/** 切换图片时，回到适应模式 */
 watch(
   () => props.src,
   () => {
@@ -76,6 +75,7 @@ function chooseFile() {
   inputRef.value?.click()
 }
 
+/** 选择文件 */
 function handleInputChange(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -92,6 +92,7 @@ function handleDragOver() {
   }
 }
 
+/** 拖放文件 */
 function handleDrop(event: DragEvent) {
   dragging.value = false
   if (props.disabled) {

@@ -6,7 +6,6 @@ import { AiPptStatusEnum } from '@/utils/constants'
 
 type Slide = NonNullable<AiPptRespVO['slides']>[number] // 幻灯片
 
-/** AI PPT：一页的图 */
 defineOptions({ name: 'AiPptSlideImage' })
 
 const props = withDefaults(

@@ -33,8 +33,9 @@ const emit = defineEmits<{
 }>()
 
 /** 是否可播放：已完成且有音频 */
-const canPlay = (item: AiMusicRespVO) =>
-  item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
+function canPlay(item: AiMusicRespVO) {
+  return item.status === AiMusicStatusEnum.SUCCESS && !!item.audioUrl
+}
 
 /** 生成模式标签：续写、完整歌曲、用户上传 */
 function getModeTag(

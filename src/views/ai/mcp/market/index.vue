@@ -24,8 +24,9 @@ const detailVisible = ref(false)
 const detail = ref<AiMcpRespVO>()
 
 /** 传输方式名称 */
-const transportLabel = (transport: string) =>
-  AiMcpTransportOptions.find((item) => item.value === transport)?.label || transport
+function transportLabel(transport: string) {
+  return AiMcpTransportOptions.find((item) => item.value === transport)?.label || transport
+}
 
 /** 刷新列表 */
 async function handleRefresh() {

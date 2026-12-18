@@ -39,10 +39,10 @@ function handleModelsLoaded(list: AiModelRespVO[]) {
 /** 提交表单：生成草稿，整份返回后一次交出；失败由请求封装提示，描述保持不变，可直接重试 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   const current = new AbortController()
   controller = current

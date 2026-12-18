@@ -1,9 +1,11 @@
 <!-- AI 工作流：文字识别、语音识别节点配置。复用图片识别、语音识别的同一条识别链路，只有模型类型、文件类型不同 -->
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai/model'
+
 import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowFileRecognizeNodeForm' })

@@ -28,10 +28,12 @@ const skippedItems = computed(
 ) // 没有被导入的文件：跳过、不导入
 
 /** 判断文件处理是否结束（完成或失败） */
-const isFinished = (doc: AiKnowledgeDocumentRespVO) =>
-  [KnowledgeDocumentProcessStatusEnum.SUCCESS, KnowledgeDocumentProcessStatusEnum.FAIL].includes(
-    doc.processStatus as number
-  )
+function isFinished(doc: AiKnowledgeDocumentRespVO) {
+  return [
+    KnowledgeDocumentProcessStatusEnum.SUCCESS,
+    KnowledgeDocumentProcessStatusEnum.FAIL
+  ].includes(doc.processStatus as number)
+}
 
 const allProcessComplete = computed(() => documents.value.every((doc) => isFinished(doc)))
 

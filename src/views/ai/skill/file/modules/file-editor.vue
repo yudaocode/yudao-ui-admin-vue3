@@ -1,3 +1,4 @@
+<!-- AI 技能文件编辑器：按文件暂存未保存的修改，切换文件不丢失；支持保存快捷键 -->
 <script setup lang="ts">
 import type { AiSkillFileRespVO } from '@/api/ai/skill'
 
@@ -7,7 +8,6 @@ import { AiSkillFileTypeEnum } from '@/utils/constants'
 
 import SkillDraftForm from './draft-form.vue'
 
-/** AI 技能文件编辑器：按文件暂存未保存的修改，切换文件不丢失；支持保存快捷键 */
 defineOptions({ name: 'AiSkillFileEditor' })
 
 const props = defineProps<{
@@ -86,7 +86,6 @@ async function loadContent(id: number) {
   }
 }
 
-/** 监听选中节点，切换文件时加载内容 */
 watch(
   () => props.file?.id,
   (id) => {

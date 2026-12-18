@@ -3,11 +3,7 @@
 import type { AiModelProviderSaveReqVO } from '@/api/ai/model/provider'
 import type { FormInstance } from 'element-plus'
 
-import {
-  createModelProvider,
-  getModelProvider,
-  updateModelProvider
-} from '@/api/ai/model/provider'
+import { createModelProvider, getModelProvider, updateModelProvider } from '@/api/ai/model/provider'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
 
@@ -66,10 +62,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 校验 Header
   const headers = headerList.value
     .map((item) => ({ key: String(item.key ?? '').trim(), value: item.value }))

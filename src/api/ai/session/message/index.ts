@@ -1,6 +1,8 @@
 import type { AiSessionMessageRoleEnum } from '@/utils/constants'
-import request from '@/config/axios'
+
 import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
+
+import request from '@/config/axios'
 import { getAccessToken, getTenantId } from '@/utils/auth'
 import { config } from '@/config/axios/config'
 

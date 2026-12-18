@@ -40,20 +40,23 @@ const formType = ref('') // 表单的类型：create - 新增；update - 修改�
 const activeTab = ref('basic')
 const formRef = ref<FormInstance>()
 
-const createDefaultFormData = (): Partial<AiKnowledgeSaveReqVO> => ({
-  id: undefined,
-  avatar: undefined,
-  name: '',
-  description: undefined,
-  status: CommonStatusEnum.ENABLE,
-  embeddingModelId: undefined,
-  rerankModelId: undefined,
-  ocrModelId: undefined,
-  retrievalMode: KnowledgeRetrievalModeEnum.VECTOR,
-  searchConfig: getDefaultSearchConfig(),
-  parseConfig: getDefaultParseConfig(),
-  dedupConfig: getDefaultDedupConfig()
-})
+/** 默认表单数据 */
+function createDefaultFormData(): Partial<AiKnowledgeSaveReqVO> {
+  return {
+    id: undefined,
+    avatar: undefined,
+    name: '',
+    description: undefined,
+    status: CommonStatusEnum.ENABLE,
+    embeddingModelId: undefined,
+    rerankModelId: undefined,
+    ocrModelId: undefined,
+    retrievalMode: KnowledgeRetrievalModeEnum.VECTOR,
+    searchConfig: getDefaultSearchConfig(),
+    parseConfig: getDefaultParseConfig(),
+    dedupConfig: getDefaultDedupConfig()
+  }
+}
 const formData = ref<Partial<AiKnowledgeSaveReqVO>>(createDefaultFormData())
 
 const needOcrModel = computed(
@@ -115,17 +118,12 @@ async function open(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value
-    .validate((_valid, fields) => {
-      const first = Object.keys(fields || {})[0]
-      if (first) {
-        activeTab.value = getFieldTab(first)
-      }
-    })
-    .catch(() => false)
+  const valid = await formRef.value?.validate((_valid, fields) => {
+    const first = Object.keys(fields || {})[0]
+    if (first) {
+      activeTab.value = getFieldTab(first)
+    }
+  })
   if (!valid) {
     return
   }

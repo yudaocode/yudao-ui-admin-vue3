@@ -36,25 +36,29 @@ export interface AiSessionMessageItem extends AiSessionMessageRespVO {
 }
 
 /** 是否为用户消息 */
-export const isSessionUserMessage = (message: Pick<AiSessionMessageRespVO, 'role'>): boolean =>
-  message.role === AiSessionMessageRoleEnum.USER
+export function isSessionUserMessage(message: Pick<AiSessionMessageRespVO, 'role'>): boolean {
+  return message.role === AiSessionMessageRoleEnum.USER
+}
 
 /** 是否为上下文摘要消息 */
-export const isSessionSummaryMessage = (message: Pick<AiSessionMessageRespVO, 'role'>): boolean =>
-  message.role === AiSessionMessageRoleEnum.SUMMARY
+export function isSessionSummaryMessage(message: Pick<AiSessionMessageRespVO, 'role'>): boolean {
+  return message.role === AiSessionMessageRoleEnum.SUMMARY
+}
 
 /** 获得会话消息的正文：只拼接正文片段，不含思考、工具 */
-export const getSessionMessageText = (message: Pick<AiSessionMessageRespVO, 'parts'>): string =>
-  (message.parts || [])
+export function getSessionMessageText(message: Pick<AiSessionMessageRespVO, 'parts'>): string {
+  return (message.parts || [])
     .filter((part) => part.type === AiSessionMessagePartTypeEnum.TEXT)
     .map((part) => part.text)
     .join('')
+}
 
 /** 获得会话消息中 ask_question 的提问：取第一个带提问的工具片段 */
-export const getSessionMessageAsk = (
+export function getSessionMessageAsk(
   message: Pick<AiSessionMessageRespVO, 'parts'>
-): SessionMessageAsk | undefined =>
-  (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
+): SessionMessageAsk | undefined {
+  return (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall?.ask
+}
 
 /** 获得会话消息状态的展示：名称与颜色按字典 ai_session_message_status；字典里没有时为空 */
 export function getSessionMessageStatusInfo(status?: number) {
@@ -70,12 +74,13 @@ export function getSessionMessageStatusInfo(status?: number) {
 }
 
 /** 获得会话消息中 call_agent 的子会话 */
-export const getSessionSubAgents = (
+export function getSessionSubAgents(
   message: Pick<AiSessionMessageRespVO, 'parts'>
-): SessionMessageSubAgent[] =>
-  (message.parts || [])
+): SessionMessageSubAgent[] {
+  return (message.parts || [])
     .map((part) => part.toolCall?.subAgent)
     .filter((subAgent): subAgent is SessionMessageSubAgent => !!subAgent)
+}
 
 /** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */
 export function getSessionWebPages(pages?: SessionMessageWebPage[]) {

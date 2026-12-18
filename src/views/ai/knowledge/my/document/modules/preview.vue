@@ -1,3 +1,4 @@
+<!-- AI 知识库文档预览：原文、Markdown 和解析摘要 -->
 <script setup lang="ts">
 import type { AiKnowledgeDocumentPreviewRespVO } from '@/api/ai/knowledge/document'
 
@@ -9,7 +10,6 @@ import {
 import { previewKnowledgeDocument } from '@/api/ai/knowledge/document'
 import { downloadFileFromUrl } from '@/utils/download'
 
-/** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' })
 
 const dialogVisible = ref(false)

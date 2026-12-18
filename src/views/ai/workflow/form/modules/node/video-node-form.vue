@@ -1,6 +1,7 @@
 <!-- AI 工作流：生成视频节点配置。参数与视频创作页一致（视频生成、数字人口播、动作模仿），运行时按创作页的请求、模型校验 -->
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai/model'
+
 import { getSimpleModelList } from '@/api/ai/model'
 import {
   AiModelTypeEnum,
@@ -17,6 +18,7 @@ import {
 } from '@/views/ai/utils'
 import { VideoParamsForm } from '@/views/ai/creation/video/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowVideoNodeForm' })
@@ -68,8 +70,9 @@ const requiredRoles = computed(() =>
   config.value.mode === AiVideoModeEnum.REFERENCE && isGenerate.value ? [] : inputRoles.value
 ) // 必须提供的输入文件：参考生视频的素材任选其一，不逐个必填
 /** 每个角色的文件数上限：参考图按模型，其余各 1 个 */
-const getInputMax = (role: string) =>
-  role === 'reference_image' ? capability.value.maxReferenceImages : 1
+function getInputMax(role: string) {
+  return role === 'reference_image' ? capability.value.maxReferenceImages : 1
+}
 
 type FocusedField = 'prompt' | { role: string; index: number }
 const focused = ref<FocusedField>('prompt') // 最近编辑的输入框
@@ -167,6 +170,7 @@ function handleModeChange() {
 /** 海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p：时长、生成音频变化后，可选分辨率随之变化 */
 watch(() => [config.value.duration, config.value.options?.generateAudio], handleModeChange)
 
+/** 添加输入文件 */
 function handleAddInput(role: string) {
   if (!config.value.inputUrls) {
     config.value.inputUrls = {}

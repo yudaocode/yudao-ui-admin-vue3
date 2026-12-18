@@ -1,6 +1,7 @@
 <!-- AI 工作流：生图节点配置。参数与画图页一致（通用模型、Seedream、Midjourney），运行时按画图页的请求校验 -->
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai/model'
+
 import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum, AiImageModeEnum, AiImagePlatformEnum } from '@/utils/constants'
 import {
@@ -14,6 +15,7 @@ import {
   parseSize
 } from '@/views/ai/utils'
 import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowImageNodeForm' })
@@ -110,6 +112,7 @@ function handleVersionChange() {
   }
 }
 
+/** 添加参考图 */
 function handleAddReference() {
   if (!Array.isArray(config.value.referenceImageUrls)) {
     config.value.referenceImageUrls = []

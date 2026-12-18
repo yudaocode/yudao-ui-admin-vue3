@@ -33,7 +33,9 @@ const emit = defineEmits<{
 }>()
 
 /** 是否最后一个片段 */
-const isLastPart = (part: SessionMessagePart) => props.parts[props.parts.length - 1] === part
+function isLastPart(part: SessionMessagePart) {
+  return props.parts[props.parts.length - 1] === part
+}
 
 const latestTodoPart = computed(() =>
   [...props.parts].reverse().find((part) => part.toolCall?.todos)

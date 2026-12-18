@@ -134,6 +134,7 @@ function getVideoModelText(storyboard: AiDramaStoryboardRespVO) {
   return storyboard.videoResolution ? `${name} · ${storyboard.videoResolution}` : name
 }
 
+/** 拼接镜头的镜号 */
 function getSceneNos(storyboardIds: number[]) {
   return props.detail.storyboards
     .filter((item) => storyboardIds.includes(item.id))
@@ -157,6 +158,8 @@ const DETAIL_GENERATORS: Record<
   acting: { name: '表演指导', api: generateDramaActingNotes },
   frame: { name: '关键帧规划', api: planDramaFrameList }
 }
+
+/** 生成镜头设计：确认后为当前剧本全部镜头生成 */
 async function handleGenerateDetail(command: string) {
   const generator = DETAIL_GENERATORS[command]
   try {
@@ -201,6 +204,7 @@ async function handleBatchCommand(command: string) {
 
 // ========== 配乐、参考音频、动作参考 ==========
 
+/** 删除动作参考 */
 async function handleDeleteMotion(id: number) {
   try {
     await message.delConfirm('删除后，已选用它的镜头仍保留视频地址，是否继续？')
@@ -210,6 +214,7 @@ async function handleDeleteMotion(id: number) {
   } catch {}
 }
 
+/** 删除音频 */
 async function handleDeleteAudio(id: number) {
   try {
     await message.delConfirm()

@@ -25,7 +25,7 @@ const selectValue = computed({
   set: (value) => emit('update:modelValue', value)
 })
 
-/** 加载模型供应商列表 */
+/** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleModelProviderList()
 })

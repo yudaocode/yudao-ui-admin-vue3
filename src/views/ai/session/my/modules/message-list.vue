@@ -65,8 +65,9 @@ async function handleCopy(item: AiSessionMessageItem) {
 }
 
 /** 去重后的网页数量 */
-const getWebPageCount = (item: AiSessionMessageItem) =>
-  getSessionWebPages(item.webSearchPages).length
+function getWebPageCount(item: AiSessionMessageItem) {
+  return getSessionWebPages(item.webSearchPages).length
+}
 
 /**
  * 该条回复的来源是否可以展示：本轮已结束，且终态已确认
@@ -82,8 +83,9 @@ function isSourceReady(item: AiSessionMessageItem) {
 }
 
 /** 来源栏是否正在查看该消息的这类来源 */
-const isActiveSource = (item: AiSessionMessageItem, type: string) =>
-  props.sourceMessage?.id === item.id && props.sourceType === type
+function isActiveSource(item: AiSessionMessageItem, type: string) {
+  return props.sourceMessage?.id === item.id && props.sourceType === type
+}
 
 /** 最新一条已结束（非生成中）的助手消息可重新生成；正在提交回答时不可 */
 function canRegenerate(item: AiSessionMessageItem) {
@@ -102,16 +104,22 @@ function canRegenerate(item: AiSessionMessageItem) {
 }
 
 /** 提问可以回答：最新一条、已成功结束的助手回复，且不在接收中；已停止、失败的回复不能回答 */
-const canAnswer = (item: AiSessionMessageItem) =>
-  !props.streaming &&
-  item.id > 0 &&
-  item.status === AiSessionMessageStatusEnum.SUCCESS &&
-  lastMessage.value?.id === item.id
+function canAnswer(item: AiSessionMessageItem) {
+  return (
+    !props.streaming &&
+    item.id > 0 &&
+    item.status === AiSessionMessageStatusEnum.SUCCESS &&
+    lastMessage.value?.id === item.id
+  )
+}
 
 /** 提问已失效：所在回复已停止、失败，或之后已有新消息；生成中的不算 */
-const isAskExpired = (item: AiSessionMessageItem) =>
-  item.status !== AiSessionMessageStatusEnum.GENERATING &&
-  (item.status !== AiSessionMessageStatusEnum.SUCCESS || lastMessage.value?.id !== item.id)
+function isAskExpired(item: AiSessionMessageItem) {
+  return (
+    item.status !== AiSessionMessageStatusEnum.GENERATING &&
+    (item.status !== AiSessionMessageStatusEnum.SUCCESS || lastMessage.value?.id !== item.id)
+  )
+}
 
 /** 最新一条用户消息可编辑后重发；正在提交回答时不可 */
 function canEdit(item: AiSessionMessageItem) {
@@ -126,8 +134,9 @@ const scrollRef = ref<HTMLElement>()
 const nearBottom = ref(true)
 
 /** 助手消息是否已有可见内容 */
-const hasVisiblePart = (item: AiSessionMessageItem) =>
-  item.parts?.some((part) => part.type === AiSessionMessagePartTypeEnum.TOOL || !!part.text)
+function hasVisiblePart(item: AiSessionMessageItem) {
+  return item.parts?.some((part) => part.type === AiSessionMessagePartTypeEnum.TOOL || !!part.text)
+}
 
 /** 滚动时，计算是否贴近底部 */
 function handleScroll() {

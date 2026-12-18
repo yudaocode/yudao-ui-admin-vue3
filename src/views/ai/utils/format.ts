@@ -3,7 +3,9 @@ import type { AiMcpRespVO } from '@/api/ai/mcp'
 import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai/session/message'
 import type { AiSpeechRespVO } from '@/api/ai/creation/speech'
 import type { AiVideoRespVO } from '@/api/ai/creation/video'
+
 import dayjs from 'dayjs'
+
 import {
   DICT_TYPE,
   AI_REASONING_LEVEL_LABELS,
@@ -13,6 +15,7 @@ import {
   AiSessionMessagePartTypeEnum
 } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+
 import { SPEECH_PLATFORM_CONFIGS } from './speech'
 import { VIDEO_OPTION_LABELS } from './video'
 
@@ -89,17 +92,21 @@ export function formatHomeDelta(current: number, previous: number, percent: bool
 }
 
 /** 格式化首页的 Agent 名称：当前不可用的 Agent 不返回原名称，显示编号 */
-export const formatHomeAgentName = (name: string | undefined, agentId: number) =>
-  name || `Agent#${agentId}`
+export function formatHomeAgentName(name: string | undefined, agentId: number) {
+  return name || `Agent#${agentId}`
+}
 
 /** 格式化 Agent 头像占位文字：没有头像时取名称首字 */
-export const formatAgentAvatarText = (name?: string) => (name || 'A').trim().charAt(0).toUpperCase()
+export function formatAgentAvatarText(name?: string) {
+  return (name || 'A').trim().charAt(0).toUpperCase()
+}
 
 // ========== 【用量分析】相关 ==========
 
 /** 格式化用量数量：缺失时为空，不把未知当 0 */
-export const formatUsageCount = (value?: number | null) =>
-  value === undefined || value === null ? '' : String(value)
+export function formatUsageCount(value?: number | null) {
+  return value === undefined || value === null ? '' : String(value)
+}
 
 /** 格式化用量 Token：未知时为空，较大时缩写，较小时不带千分位 */
 export function formatUsageTokens(value?: number | null) {
@@ -146,8 +153,9 @@ export function formatUsageCacheCoverage(row?: {
 // ========== 【会话明细】相关 ==========
 
 /** 格式化会话消息的 Token：未知时为空（区别于 formatTokenCount 的「未取得」），真实 0 显示 0 */
-export const formatSessionMessageTokens = (value?: number | null) =>
-  value === undefined || value === null ? '' : formatTokenCount(value)
+export function formatSessionMessageTokens(value?: number | null) {
+  return value === undefined || value === null ? '' : formatTokenCount(value)
+}
 
 /** 格式化会话消息的附加信息：思考、工具、引用只给数量，附件只给文件名 */
 export function formatSessionMessageExtraText(message: AiSessionMessageRespVO) {
@@ -187,13 +195,16 @@ export function getSessionKnowledgeLabel(chunks?: SessionMessageChunk[]) {
 // ========== 【音乐】相关 ==========
 
 /** 音乐名称为空时的展示文案 */
-export const getMusicTitle = (title?: string | null): string => title || '未命名歌曲'
+export function getMusicTitle(title?: string | null): string {
+  return title || '未命名歌曲'
+}
 
 // ========== 【MCP】相关 ==========
 
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
-export const formatMcpDisplayUrl = (mcp: Pick<AiMcpRespVO, 'transport' | 'url'>): string =>
-  mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url ?? ''
+export function formatMcpDisplayUrl(mcp: Pick<AiMcpRespVO, 'transport' | 'url'>): string {
+  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : (mcp.url ?? '')
+}
 
 // ========== 【思考配置】相关 ==========
 
@@ -231,11 +242,14 @@ export function formatVideoOptions(video: AiVideoRespVO) {
 // ========== 【语音】相关 ==========
 
 /** 音频格式的展示名字 */
-export const getSpeechFormatLabel = (format?: string) =>
-  format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase()
+export function getSpeechFormatLabel(format?: string) {
+  return format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase()
+}
 
 /** 语速：保留 2 位小数，去掉末尾的 0 */
-export const formatSpeechSpeed = (speed?: number) => `${Number((speed ?? 1).toFixed(2))}x`
+export function formatSpeechSpeed(speed?: number) {
+  return `${Number((speed ?? 1).toFixed(2))}x`
+}
 
 /** 音色名字：推荐音色显示名字，其它显示音色本身 */
 export function getSpeechVoiceLabel(speech: AiSpeechRespVO) {

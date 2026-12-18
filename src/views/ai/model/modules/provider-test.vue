@@ -1,3 +1,4 @@
+<!-- AI 模型供应商连通测试结果弹窗 -->
 <script setup lang="ts">
 import type { AiModelProviderConnectRespVO } from '@/api/ai/model/provider'
 
@@ -5,7 +6,6 @@ import { testModelProvider } from '@/api/ai/model/provider'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatMsDuration } from '@/utils/date'
 
-/** AI 模型供应商连通测试结果弹窗 */
 defineOptions({ name: 'AiModelProviderTestForm' })
 
 const dialogVisible = ref(false)

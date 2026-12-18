@@ -56,12 +56,14 @@ async function open(type: string, id?: number, documentId?: number, documentName
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   formLoading.value = true
   try {
+    // 提交请求
     const data = formData.value as AiKnowledgeChunkSaveReqVO
     if (formType.value === 'create') {
       await createKnowledgeChunk(data)

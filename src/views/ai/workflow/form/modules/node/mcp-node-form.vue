@@ -2,9 +2,11 @@
 <script setup lang="ts">
 import type { AiMcpRespVO } from '@/api/ai/mcp'
 import type { WorkflowNameValue } from '@/views/ai/workflow/utils'
+
 import { getSimpleMcpList } from '@/api/ai/mcp'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { WORKFLOW_TOOL_TIMEOUTS, getWorkflowSchemaArguments } from '@/views/ai/workflow/utils'
+
 import NameValueList from './name-value-list.vue'
 import NodeReferenceTags from './node-reference-tags.vue'
 import SchemaArgumentHint from './schema-argument-hint.vue'
@@ -68,6 +70,7 @@ async function getMcpList() {
   }
 }
 
+/** 初始化 */
 onMounted(getMcpList)
 </script>
 

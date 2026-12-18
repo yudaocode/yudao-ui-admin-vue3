@@ -1,5 +1,7 @@
 <!-- AI 绘图：通用模型、Seedream 的创作表单（字段按模型能力常量显示） -->
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+
 import type { AiImageDrawReqVO, AiImageRespVO } from '@/api/ai/creation/image'
 import type { AiModelRespVO } from '@/api/ai/model'
 
@@ -40,6 +42,10 @@ function buildInitialFormData() {
   return data
 }
 const formData = ref<Record<string, any>>(buildInitialFormData())
+const formRules = reactive<FormRules>({
+  prompt: [{ required: true, whitespace: true, message: '请输入画面描述', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
 const customSize = ref(false)
 const optimizing = ref(false)
 const submitting = ref(false)
@@ -48,13 +54,17 @@ const acceptText = computed(() =>
   (props.capability.reference.accept || []).map((type) => type.replace('image/', '')).join(' / ')
 )
 
-const getChipClass = (active: boolean) => [
-  'flex cursor-pointer flex-col items-center gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-4px py-8px leading-18px',
-  active
-    ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
-    : 'hover:border-[var(--el-border-color-darker)]'
-]
+/** 选项块的样式：选中时高亮 */
+function getChipClass(active: boolean) {
+  return [
+    'flex cursor-pointer flex-col items-center gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-4px py-8px leading-18px',
+    active
+      ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
+      : 'hover:border-[var(--el-border-color-darker)]'
+  ]
+}
 
+/** 尺寸对应的比例文案 */
 function getRatioText(size: string) {
   const { width, height } = parseSize(size)
   return getSizeRatio(width, height)
@@ -89,11 +99,12 @@ async function handleOptimizePrompt() {
 
 /** 提交 */
 async function handleSubmit() {
-  const data = formData.value
-  if (!data.prompt?.trim()) {
-    message.warning('请输入画面描述')
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
+  const data = formData.value
   if (customSize.value && (!data.width || !data.height)) {
     message.warning('请输入宽高')
     return
@@ -176,6 +187,7 @@ defineExpose({ setValues })
     <el-form
       ref="formRef"
       :model="formData"
+      :rules="formRules"
       label-position="top"
       class="min-h-0 flex-1 overflow-y-auto"
     >

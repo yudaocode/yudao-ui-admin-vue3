@@ -39,25 +39,27 @@ const IMAGE_ACCEPT = ['image/png', 'image/jpeg', 'image/webp']
 const mode = ref<number>(AiImageModeEnum.MIDJOURNEY_IMAGINE) // 子模式
 
 /** 文生图、图生图、一致性的参数 */
-const buildInitialFormData = () => ({
-  prompt: '',
-  negativePrompt: '',
-  aspectRatio: '1:1',
-  quality: 0, // 0 表示默认：不发送 --q
-  stylize: undefined as number | undefined,
-  chaos: undefined as number | undefined,
-  seed: -1,
-  tile: false,
-  raw: false,
-  hd: false,
-  referenceImageUrls: [] as string[],
-  imageWeight: 1,
-  crefUrl: '',
-  characterWeight: 100,
-  srefUrl: '',
-  styleWeight: 100,
-  styleVersion: undefined as number | undefined
-})
+function buildInitialFormData() {
+  return {
+    prompt: '',
+    negativePrompt: '',
+    aspectRatio: '1:1',
+    quality: 0, // 0 表示默认：不发送 --q
+    stylize: undefined as number | undefined,
+    chaos: undefined as number | undefined,
+    seed: -1,
+    tile: false,
+    raw: false,
+    hd: false,
+    referenceImageUrls: [] as string[],
+    imageWeight: 1,
+    crefUrl: '',
+    characterWeight: 100,
+    srefUrl: '',
+    styleWeight: 100,
+    styleVersion: undefined as number | undefined
+  }
+}
 const formData = ref(buildInitialFormData())
 const versionKey = ref(MJ_DEFAULT_VERSION)
 const version = computed(() => getMjVersion(versionKey.value))
@@ -71,12 +73,15 @@ const swapTargetUrl = ref('')
 const optimizing = ref(false)
 const submitting = ref(false)
 
-const getChipClass = (active: boolean) => [
-  'flex cursor-pointer flex-col gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-10px py-6px leading-18px',
-  active
-    ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
-    : 'hover:border-[var(--el-border-color-darker)]'
-]
+/** 选项块的样式：选中时高亮 */
+function getChipClass(active: boolean) {
+  return [
+    'flex cursor-pointer flex-col gap-2px border border-[var(--el-border-color)] rounded-6px border-solid px-10px py-6px leading-18px',
+    active
+      ? '!border-[var(--el-color-primary)] bg-[var(--el-color-primary-light-9)]'
+      : 'hover:border-[var(--el-border-color-darker)]'
+  ]
+}
 
 /** 切换版本：清除新版本不支持的参数（不显示、不发送） */
 function handleVersionChange(key: string) {

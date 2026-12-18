@@ -75,6 +75,7 @@ function applyModel(keep?: { voice?: string; format?: string; speed?: number }) 
   formData.value.speed = Math.min(Math.max(speed, minSpeed.value), maxSpeed.value)
 }
 
+/** 切换模型：应用模型参数并清除校验 */
 function handleModelChange() {
   applyModel()
   formRef.value?.clearValidate()
@@ -94,7 +95,9 @@ watch(
 
 /** 提交 */
 async function submit() {
-  if (!(await formRef.value?.validate().catch(() => false))) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   if (textOverflow.value) {
@@ -103,6 +106,7 @@ async function submit() {
   }
   submitting.value = true
   try {
+    // 提交请求
     const id = await generateSpeech({
       modelId: formData.value.modelId!,
       inputText: formData.value.inputText,

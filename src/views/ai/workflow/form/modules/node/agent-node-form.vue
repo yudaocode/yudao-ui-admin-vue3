@@ -1,6 +1,7 @@
 <!-- AI 工作流：Agent 节点配置 -->
 <script setup lang="ts">
 import { AgentSelect } from '@/views/ai/agent/components'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 import StructuredOutputField from './structured-output-field.vue'
 

@@ -1,6 +1,7 @@
 <!-- AI 工作流：条件分支节点配置。按顺序求值，第一个命中的分支生效，都不命中走「默认」 -->
 <script setup lang="ts">
 import type { WorkflowCondition, WorkflowConditionCase } from '@/views/ai/workflow/utils'
+
 import {
   WORKFLOW_CONDITION_OPERATORS,
   createWorkflowCondition,
@@ -8,6 +9,7 @@ import {
   nextConditionCaseId,
   toConditionCaseHandle
 } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowConditionNodeForm' })

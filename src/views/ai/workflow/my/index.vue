@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
+
 import {
   deleteWorkflow,
   getWorkflowMyPage,
@@ -12,8 +13,9 @@ import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
-import { WorkflowRunDrawer, WorkflowRunRecordList, WorkflowVersionList } from '../components'
 import { parseWorkflowGraph } from '@/views/ai/workflow/utils'
+
+import { WorkflowRunDrawer, WorkflowRunRecordList, WorkflowVersionList } from '../components'
 
 defineOptions({ name: 'AiWorkflow' })
 
@@ -75,8 +77,9 @@ async function handleForm(type: string, id?: number) {
 }
 
 /** 是否可以正式运行：启用并且已发布 */
-const isRunnable = (row: AiWorkflowRespVO) =>
-  row.status === CommonStatusEnum.ENABLE && !!row.version
+function isRunnable(row: AiWorkflowRespVO) {
+  return row.status === CommonStatusEnum.ENABLE && !!row.version
+}
 
 /** 正式运行：读取线上版本的图，按开始节点参数填写后运行 */
 async function openRun(row: AiWorkflowRespVO) {

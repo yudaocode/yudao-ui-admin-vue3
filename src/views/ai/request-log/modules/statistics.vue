@@ -1,10 +1,10 @@
+<!-- AI 请求日志的统计 -->
 <script setup lang="ts">
 import type { AiRequestLogStatisticsRespVO } from '@/api/ai/request-log'
 
 import { getRequestLogStatistics } from '@/api/ai/request-log'
 import { formatTokenCount } from '@/views/ai/utils'
 
-/** AI 请求日志的统计 */
 defineOptions({ name: 'AiRequestLogStatistics' })
 
 const loading = ref(false)

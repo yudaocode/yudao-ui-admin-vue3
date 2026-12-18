@@ -1,6 +1,7 @@
 <!-- AI 工作流：生成音乐节点配置。参数与音乐创作页的灵感模式、自定义模式一致，运行时按创作页的请求校验 -->
 <script setup lang="ts">
 import type { AiModelRespVO } from '@/api/ai/model'
+
 import { getSimpleModelList } from '@/api/ai/model'
 import {
   AiModelTypeEnum,
@@ -9,6 +10,7 @@ import {
   AiWorkflowNodeTypeEnum
 } from '@/utils/constants'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowMusicNodeForm' })

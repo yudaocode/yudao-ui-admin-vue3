@@ -79,18 +79,17 @@ const advancedSummary = computed(() => {
     .join(' · ')
 })
 
-/** 新建页已创建的项目编号：进入该项目前再次保存时，修改它，不再重复创建 */
-let createdId: number | undefined
+let createdId: number | undefined // 新建页已创建的项目编号：再次保存时修改它，不重复创建
 
 /** 保存：没有项目时新建，返回项目编号 */
-async function save(): Promise<number> {
-  if (!formRef.value) {
-    throw new Error('表单未加载')
+async function save(): Promise<number | undefined> {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return undefined
   }
-  await formRef.value.validate()
   if (!formData.value.name?.trim()) {
     message.warning('项目名称不能为空')
-    throw new Error('项目名称不能为空')
+    return undefined
   }
   const id = project?.id ?? createdId
   if (id) {
@@ -106,6 +105,9 @@ async function handleSave() {
   saving.value = true
   try {
     const id = await save()
+    if (!id) {
+      return
+    }
     if (project) {
       message.success('保存成功')
       emit('refresh')
@@ -159,10 +161,10 @@ if (!project) {
 
 /** 新建：流式生成初版剧本，成功后才创建项目；项目名称选填 */
 async function handleCreate() {
-  if (!formRef.value) {
+  const valid = await formRef.value?.validateField('idea', () => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validateField('idea')
   startCreate({ ...formData.value, idea: formData.value.idea!, modelId: chatModelId.value })
 }
 
@@ -182,6 +184,9 @@ async function handleGenerate() {
   generating.value = true
   try {
     const id = await save()
+    if (!id) {
+      return
+    }
     await generateDramaScript(id, chatModelId.value)
     message.success('剧本已生成')
     emit('next', AiDramaStepEnum.SCRIPT)

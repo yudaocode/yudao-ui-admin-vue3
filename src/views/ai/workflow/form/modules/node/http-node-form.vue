@@ -1,7 +1,9 @@
 <!-- AI 工作流：HTTP 请求节点配置 -->
 <script setup lang="ts">
 import type { WorkflowNameValue } from '@/views/ai/workflow/utils'
+
 import { WORKFLOW_HTTP_BODY_TYPES, WORKFLOW_HTTP_METHODS } from '@/views/ai/workflow/utils'
+
 import NameValueList from './name-value-list.vue'
 import NodeReferenceTags from './node-reference-tags.vue'
 
@@ -14,7 +16,10 @@ defineProps<{
 const config = defineModel<Record<string, any>>('config', { required: true })
 
 const focusTarget = ref<{ field: string; index?: number }>({ field: 'url' }) // 最近聚焦的输入框：地址、请求体，或某个列表项的值
-const handleFocus = (field: string, index: number) => (focusTarget.value = { field, index })
+/** 记录聚焦的列表项 */
+function handleFocus(field: string, index: number) {
+  return (focusTarget.value = { field, index })
+}
 
 /** 点击变量：追加到最近聚焦的输入框 */
 function handleInsert(reference: string) {

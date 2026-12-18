@@ -1,3 +1,4 @@
+<!-- AI 用量分析：汇总 -->
 <script setup lang="ts">
 import type { AiUsageReqVO, AiUsageSummaryRespVO } from '@/api/ai/usage'
 
@@ -10,7 +11,6 @@ import {
   formatUsageTokens
 } from '@/views/ai/utils'
 
-/** AI 用量分析：汇总 */
 defineOptions({ name: 'AiUsageSummaryCard' })
 
 const props = defineProps<{

@@ -126,26 +126,29 @@ const hasReject = computed(() =>
 )
 
 /** 当前分段规则 */
-const getRule = () => ({
-  chunkStrategy: modelData.value.chunkStrategy,
-  chunkMaxTokens: Number(modelData.value.chunkMaxTokens),
-  chunkOverlapTokens: modelData.value.chunkOverlapTokens,
-  delimiter:
-    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER
-      ? modelData.value.delimiter
-      : undefined,
-  chunkRegex:
-    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX
-      ? modelData.value.chunkRegex
-      : undefined,
-  chunkModelId:
-    modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
-      ? modelData.value.chunkModelId
-      : undefined
-})
+function getRule() {
+  return {
+    chunkStrategy: modelData.value.chunkStrategy,
+    chunkMaxTokens: Number(modelData.value.chunkMaxTokens),
+    chunkOverlapTokens: modelData.value.chunkOverlapTokens,
+    delimiter:
+      modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.DELIMITER
+        ? modelData.value.delimiter
+        : undefined,
+    chunkRegex:
+      modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.REGEX
+        ? modelData.value.chunkRegex
+        : undefined,
+    chunkModelId:
+      modelData.value.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
+        ? modelData.value.chunkModelId
+        : undefined
+  }
+}
 
 /** 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示 */
 const smartEstimatedCalls = ref<number | undefined>(undefined)
+/** 加载智能分段的预计调用次数 */
 async function loadSmartEstimate() {
   const file = currentFile.value
   if (
@@ -190,12 +193,8 @@ async function loadSplitPreview(file: any) {
     message.warning('文件 URL 不存在')
     return
   }
-  if (!ruleFormRef.value) {
-    return
-  }
-  try {
-    await ruleFormRef.value.validate()
-  } catch {
+  const valid = await ruleFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   splitLoading.value = true
@@ -232,6 +231,7 @@ function handlePrevStep() {
   }
 }
 
+/** 下一步 */
 function goNext() {
   const parentEl = parent || getCurrentInstance()?.parent
   if (parentEl && typeof parentEl.exposed?.goToNextStep === 'function') {
@@ -244,13 +244,14 @@ function goNext() {
  *
  * 不直接传 modelData.list：列表项还挂着前端预览用的 chunks（分段全文），只取后端字段
  */
-const getImportList = () =>
-  modelData.value.list.map(({ name, url, source, fileSize }: any) => ({
+function getImportList() {
+  return modelData.value.list.map(({ name, url, source, fileSize }: any) => ({
     name,
     url,
     source,
     fileSize
   }))
+}
 
 /** 导入预览：结果与 modelData.list 顺序一一对应，提交时作为预期带回 */
 async function loadPreview() {
@@ -351,12 +352,8 @@ function removeRejected() {
 
 /** 保存操作 */
 async function handleSave() {
-  if (!ruleFormRef.value) {
-    return
-  }
-  try {
-    await ruleFormRef.value.validate()
-  } catch {
+  const valid = await ruleFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   submitLoading.value = true

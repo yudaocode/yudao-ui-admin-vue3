@@ -1,6 +1,7 @@
 <!-- AI 工作流：意图识别节点配置。模型从意图里选出最匹配的一个，按命中的意图走对应的出口，都不匹配走「其它意图」 -->
 <script setup lang="ts">
 import type { WorkflowIntent } from '@/views/ai/workflow/utils'
+
 import { AiModelTypeEnum } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai/model/components'
 import {
@@ -8,6 +9,7 @@ import {
   nextWorkflowIntentId,
   toConditionCaseHandle
 } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowIntentNodeForm' })

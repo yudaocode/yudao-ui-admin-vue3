@@ -2,12 +2,14 @@
 <script setup lang="ts">
 import type { AiWorkflowRunRespVO } from '@/api/ai/workflow/run'
 import type { WorkflowGraph, WorkflowGraphError } from '@/views/ai/workflow/utils'
+
 import { validateWorkflow } from '@/api/ai/workflow'
 import { checkPermi } from '@/utils/permission'
+import { validateWorkflowGraph } from '@/views/ai/workflow/utils'
+
 import WorkflowGraphEditor from './workflow-graph-editor.vue'
 import WorkflowNodeDebugDialog from './workflow-node-debug-dialog.vue'
 import { WorkflowRunDrawer, WorkflowRunRecordList } from '../../components'
-import { validateWorkflowGraph } from '@/views/ai/workflow/utils'
 
 defineOptions({ name: 'AiWorkflowDesign' })
 
@@ -21,8 +23,7 @@ const emit = defineEmits<{
   'toggle-fullscreen': [] // 切换全屏
 }>()
 
-/** 工作流表单（由 form/index.vue 通过 v-model 传入），用于取编号与名称 */
-const formData = defineModel<Record<string, any>>()
+const formData = defineModel<Record<string, any>>() // 工作流表单，用于取编号与名称
 
 const message = useMessage()
 const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>()
@@ -35,7 +36,9 @@ const graphErrors = ref<WorkflowGraphError[]>([]) // 最近一次运行前校验
 const workflowId = computed<number | undefined>(() => formData.value?.id) // 运行记录关联已保存的工作流；新建未保存时为空
 
 /** 获取当前编辑器中的流程数据 */
-const getEditorData = () => graphEditorRef.value!.getData() as WorkflowGraph
+function getEditorData() {
+  return graphEditorRef.value!.getData() as WorkflowGraph
+}
 
 /**
  * 运行前完整校验：有设计权限时以后端 validate 的完整错误列表为准，前端基础校验的错误后端没有报出时追加在后面。

@@ -1,10 +1,10 @@
+<!-- AI 首页：快捷入口与市场 -->
 <script setup lang="ts">
 import { getAgentMyPage } from '@/api/ai/agent'
 import { getSkillMyPage } from '@/api/ai/skill'
 import { getMcpMyPage } from '@/api/ai/mcp'
 import { getKnowledgeMyPage } from '@/api/ai/knowledge'
 
-/** AI 首页：快捷入口与市场 */
 defineOptions({ name: 'AiHomeQuickEntryList' })
 
 const router = useRouter()

@@ -15,11 +15,13 @@ import type {
 } from '@/views/ai/workflow/utils'
 import type { WorkflowContextMenuItem } from './workflow-context-menu.vue'
 import type { WorkflowToolbarAction } from './workflow-toolbar.vue'
+
 import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
 import { onClickOutside, useClipboard, useEventListener, watchDebounced } from '@vueuse/core'
+
 import { getSimpleAgentList } from '@/api/ai/agent'
 import { getSimpleChannelList } from '@/api/ai/channel'
 import { getSimpleKnowledgeList } from '@/api/ai/knowledge'
@@ -58,6 +60,7 @@ import {
   summarizeWorkflowNode,
   useWorkflowHistory
 } from '@/views/ai/workflow/utils'
+
 import { WorkflowNodeCard, LoopNodeCard } from '../../components'
 import LlmNodeForm from './node/llm-node-form.vue'
 import KnowledgeNodeForm from './node/knowledge-node-form.vue'
@@ -155,10 +158,14 @@ const {
 const containerRef = ref<HTMLElement>() // 编辑器容器：浮层的定位基准
 
 /** 节点类型名称；未知类型显示类型本身 */
-const nodeTypeLabelOf = (type: string) => AiWorkflowNodeTypeLabels[type] || type
+function nodeTypeLabelOf(type: string) {
+  return AiWorkflowNodeTypeLabels[type] || type
+}
 
 /** 节点是否可删除：开始、结束节点不可删除 */
-const isRemovable = (type: string) => WORKFLOW_ADDABLE_NODE_TYPES.includes(type)
+function isRemovable(type: string) {
+  return WORKFLOW_ADDABLE_NODE_TYPES.includes(type)
+}
 
 /** 把图转成 Vue Flow 的节点、连线；边编号统一为不含特殊字符的 edge_N */
 function buildFlowGraph(graph: WorkflowGraph) {
@@ -212,8 +219,8 @@ const toolNames = ref(new Map<number, string>())
 const channelNames = ref(new Map<number, string>())
 
 /** 节点卡片摘要：选择了模型、知识库、Agent、MCP、工具、消息渠道的节点显示其名称，其它节点按配置生成 */
-const summaryOf = (type: string, config: Record<string, any>) =>
-  [
+function summaryOf(type: string, config: Record<string, any>) {
+  return [
     AiWorkflowNodeTypeEnum.LLM,
     AiWorkflowNodeTypeEnum.KNOWLEDGE,
     AiWorkflowNodeTypeEnum.AGENT,
@@ -238,6 +245,7 @@ const summaryOf = (type: string, config: Record<string, any>) =>
         channels: channelNames.value
       })
     : summarizeWorkflowNode(type, config)
+}
 
 /** 沿连线逆向可达的节点编号，不含自身 */
 function collectUpstreamIds(id: string, visited: Set<string>) {
@@ -353,7 +361,9 @@ function outgoingConflict(source: string, target: string, sourceHandle?: string 
 }
 
 /** 拖拽时只拦截自连；出边冲突在 handleConnect 中提示原因 */
-const isValidConnection = (connection: Connection) => connection.source !== connection.target
+function isValidConnection(connection: Connection) {
+  return connection.source !== connection.target
+}
 
 /** 连线：编号使用 edge_N；条件节点记录 sourceHandle */
 function handleConnect({ source, target, sourceHandle }: Connection) {
@@ -389,10 +399,12 @@ const libraryOpen = ref(false) // 工具栏打开的节点库
 const addPoint = ref<{ x: number; y: number }>() // 从画布右键「添加节点」打开节点库时右键的画布坐标，新节点放在这里
 
 /** 节点的宽高：还没有量出尺寸时用卡片的默认尺寸 */
-const sizeOf = (node: GraphNode) => ({
-  width: node.dimensions?.width || NODE_WIDTH,
-  height: node.dimensions?.height || NODE_HEIGHT
-})
+function sizeOf(node: GraphNode) {
+  return {
+    width: node.dimensions?.width || NODE_WIDTH,
+    height: node.dimensions?.height || NODE_HEIGHT
+  }
+}
 
 /**
  * 找一个不压住同级节点的位置：从期望位置开始，被占用时往下挪
@@ -605,8 +617,9 @@ function handleInsertNode(type: string) {
 }
 
 /** 节点能否创建副本：开始、结束、循环不能复制 */
-const isDuplicable = (type?: string) =>
-  !!type && isRemovable(type) && type !== AiWorkflowNodeTypeEnum.LOOP
+function isDuplicable(type?: string) {
+  return !!type && isRemovable(type) && type !== AiWorkflowNodeTypeEnum.LOOP
+}
 
 /** 创建副本：复制节点的名称与配置，放在原节点的右下方 */
 function handleDuplicateNode(nodeId: string) {
@@ -704,7 +717,9 @@ function getData(): WorkflowGraph {
 }
 
 /** 节点的校验错误：用于节点卡片标红和右侧面板展示 */
-const errorsOf = (nodeId: string) => graphErrors.value.filter((item) => item.nodeId === nodeId)
+function errorsOf(nodeId: string) {
+  return graphErrors.value.filter((item) => item.nodeId === nodeId)
+}
 
 /** 标记校验错误：出错节点、连线标红，并选中第一个出错节点；传空数组清除标记 */
 function markErrors(errors: WorkflowGraphError[]) {

@@ -51,6 +51,7 @@ import {
   AiSessionStreamEventEnum,
   AiToolCallStatusEnum
 } from '@/utils/constants'
+import { SessionMemoryDrawer } from '@/views/ai/memory/components'
 import {
   getReasoningLevels,
   resolveReasoningLevel,
@@ -65,7 +66,6 @@ import {
 import SessionList from './modules/session-list.vue'
 import SessionMessageList from './modules/message-list.vue'
 import {
-  SessionMemoryDrawer,
   SessionMessageInput,
   SessionMessageSources,
   SessionWorkspace
@@ -405,13 +405,14 @@ async function getSessionMessageList() {
 }
 
 /** 是否有已中断接收、仍在生成的助手消息 */
-const hasInterruptedMessage = () =>
-  messageList.value.some(
+function hasInterruptedMessage() {
+  return messageList.value.some(
     (item) =>
       item.role === AiSessionMessageRoleEnum.ASSISTANT &&
       item.status === AiSessionMessageStatusEnum.GENERATING &&
       item.interrupted
   )
+}
 
 // ==================== 后台子 Agent ====================
 
@@ -777,8 +778,8 @@ async function refreshSessionMessages() {
 }
 
 /** 获得最新的生成中的助手消息：服务端自动续轮的回复排在最后 */
-const findLatestGeneratingMessage = () =>
-  messageList.value
+function findLatestGeneratingMessage() {
+  return messageList.value
     .slice()
     .reverse()
     .find(
@@ -787,6 +788,7 @@ const findLatestGeneratingMessage = () =>
         item.status === AiSessionMessageStatusEnum.GENERATING &&
         item.id > 0
     )
+}
 
 // ==================== 来源栏 ====================
 
@@ -857,7 +859,9 @@ let streamController: AbortController | undefined // 当前这一轮的 SSE 中�
 let streamingMessage: AiSessionMessageItem | undefined // 当前接收的助手消息
 
 /** 是否仍是当前这一轮：控制器被摘下或换成新的一轮后，旧一轮的回调全部丢弃，不写到新的会话上。比较的是本页的 streamController，所以留在页面里 */
-const isCurrentStream = (controller: AbortController) => streamController === controller
+function isCurrentStream(controller: AbortController) {
+  return streamController === controller
+}
 
 /** 发送预设问题 */
 function sendPresetQuestion(question: string) {
@@ -1084,15 +1088,17 @@ async function sendMessage(override?: { content: string; attachments?: string[] 
 }
 
 /** 回答提问的参数：逐题回答或跳过；续接的模型、联网、思考档位由服务端按本轮原提问的快照还原 */
-const buildAnswerData = (
+function buildAnswerData(
   askMessage: AiSessionMessageItem,
   ask: SessionMessageAsk,
   answers: AiSessionMessageAnswerReqVO['answers']
-) => ({
-  messageId: askMessage.id,
-  toolCallId: ask.toolCallId,
-  answers
-})
+) {
+  return {
+    messageId: askMessage.id,
+    toolCallId: ask.toolCallId,
+    answers
+  }
+}
 
 const answeringMessageIds = reactive(new Map<number, number>()) // 会话编号 → 正在提交回答的助手消息编号：各会话互不覆盖
 const answeringMessageId = computed(() =>
@@ -1458,128 +1464,130 @@ interface StreamState {
 }
 
 /** 创建 SSE 回调 */
-const createStreamHandlers = (
+function createStreamHandlers(
   assistantMessage: AiSessionMessageItem,
   state: StreamState,
   controller: AbortController
-): SessionStreamHandlers => ({
-  onEvent: (event) => {
-    // 已切换、已到终态（连接没有交给跟随时，之后的事件不属于这条消息）：丢弃
-    if (!isCurrentStream(controller) || state.finished) {
-      return
-    }
-    // 记录事件编号，用于续传
-    if (event.id) {
-      state.lastEventId = event.id
-    }
-    switch (event.event) {
-      // 助手消息编号
-      case AiSessionStreamEventEnum.STREAM:
-        state.messageId = parseId(event.data) as number
-        assistantMessage.id = state.messageId
-        // 消息落库前点击了停止，此时再提交
-        if (stopRequested.value) {
-          submitStop(controller)
-        }
-        break
-      // 片段文本增量：按 partId 追加，没有就新建
-      case AiSessionStreamEventEnum.DELTA: {
-        const { partId, partType, text } = event.data || {}
-        if (!partId) {
+): SessionStreamHandlers {
+  return {
+    onEvent: (event) => {
+      // 已切换、已到终态（连接没有交给跟随时，之后的事件不属于这条消息）：丢弃
+      if (!isCurrentStream(controller) || state.finished) {
+        return
+      }
+      // 记录事件编号，用于续传
+      if (event.id) {
+        state.lastEventId = event.id
+      }
+      switch (event.event) {
+        // 助手消息编号
+        case AiSessionStreamEventEnum.STREAM:
+          state.messageId = parseId(event.data) as number
+          assistantMessage.id = state.messageId
+          // 消息落库前点击了停止，此时再提交
+          if (stopRequested.value) {
+            submitStop(controller)
+          }
+          break
+        // 片段文本增量：按 partId 追加，没有就新建
+        case AiSessionStreamEventEnum.DELTA: {
+          const { partId, partType, text } = event.data || {}
+          if (!partId) {
+            break
+          }
+          const part = assistantMessage.parts.find((item) => item.id === partId)
+          if (part) {
+            part.text = (part.text || '') + (text || '')
+          } else {
+            assistantMessage.parts.push({ id: partId, type: partType, text: text || '' })
+          }
+          scrollToBottom()
           break
         }
-        const part = assistantMessage.parts.find((item) => item.id === partId)
-        if (part) {
-          part.text = (part.text || '') + (text || '')
-        } else {
-          assistantMessage.parts.push({ id: partId, type: partType, text: text || '' })
-        }
-        scrollToBottom()
-        break
-      }
-      // 完整片段（工具调用）：按编号替换，没有就追加
-      case AiSessionStreamEventEnum.PART: {
-        const part = event.data
-        if (!part?.id) {
+        // 完整片段（工具调用）：按编号替换，没有就追加
+        case AiSessionStreamEventEnum.PART: {
+          const part = event.data
+          if (!part?.id) {
+            break
+          }
+          const index = assistantMessage.parts.findIndex((item) => item.id === part.id)
+          if (index >= 0) {
+            assistantMessage.parts[index] = part
+          } else {
+            assistantMessage.parts.push(part)
+          }
+          // 工具执行结束：可能写了文件，刷新工作空间
+          if (part.toolCall && part.toolCall.status !== AiToolCallStatusEnum.RUNNING) {
+            refreshWorkspace()
+          }
+          scrollToBottom()
           break
         }
-        const index = assistantMessage.parts.findIndex((item) => item.id === part.id)
-        if (index >= 0) {
-          assistantMessage.parts[index] = part
-        } else {
-          assistantMessage.parts.push(part)
+        // 引用：整体替换
+        case AiSessionStreamEventEnum.REFS:
+          assistantMessage.chunks = event.data?.chunks
+          assistantMessage.webSearchPages = event.data?.webSearchPages
+          break
+        // Token 用量
+        case AiSessionStreamEventEnum.USAGE:
+          Object.assign(assistantMessage, event.data)
+          break
+        // 上下文压缩：开始时显示进度、停止不可用；结束时清除进度，摘要成功落库时把摘要卡接到本轮回复之后
+        case AiSessionStreamEventEnum.COMPACTION: {
+          const started = event.data?.status === AiSessionCompactionStatusEnum.STARTED
+          assistantMessage.compacting = started
+          compacting.value = started
+          if (!started && event.data?.summaryMessageId) {
+            appendSummaryMessage(assistantMessage, parseId(event.data.summaryMessageId) as number)
+          }
+          break
         }
-        // 工具执行结束：可能写了文件，刷新工作空间
-        if (part.toolCall && part.toolCall.status !== AiToolCallStatusEnum.RUNNING) {
-          refreshWorkspace()
-        }
-        scrollToBottom()
-        break
+        // 终态：生成结束
+        case AiSessionStreamEventEnum.DONE:
+          state.finished = true
+          assistantMessage.compacting = false
+          compacting.value = false
+          clearStopTimer()
+          // 终态随 done 同步写上（含已请求停止的「已停止」）：同一批到达的下一条回复会立即接手连接，不能等回读
+          if (assistantMessage.status === AiSessionMessageStatusEnum.GENERATING) {
+            assistantMessage.status =
+              event.data?.status ??
+              (stopRequested.value
+                ? AiSessionMessageStatusEnum.STOPPED
+                : AiSessionMessageStatusEnum.SUCCESS)
+          }
+          state.onFinished?.()
+          break
+        // 终态：生成失败（网关、服务暂不可用的 5xx 不下发 error，按断线走续传退避）
+        case AiSessionStreamEventEnum.ERROR:
+          state.finished = true
+          assistantMessage.compacting = false
+          compacting.value = false
+          clearStopTimer()
+          assistantMessage.status = AiSessionMessageStatusEnum.FAILED
+          assistantMessage.errorMessage = event.data ? String(event.data) : undefined
+          state.onFinished?.()
+          break
+        // 没有后续（这一条没有终态时才会收到）：服务端随即关闭；由 runStream 回读收尾，之后不再跟随
+        case AiSessionStreamEventEnum.IDLE:
+          state.idle = true
+          followSessionId = assistantMessage.sessionId
+          followIdle = true
+          break
+        // 子 Agent 结束（例如本轮同步执行的）：不带事件编号，不影响续传位置；更新卡片，子会话抽屉随即回读
+        case AiSessionStreamEventEnum.SUBAGENT_DONE:
+          applySubAgent(event.data)
+          break
+        // 其它事件：忽略
       }
-      // 引用：整体替换
-      case AiSessionStreamEventEnum.REFS:
-        assistantMessage.chunks = event.data?.chunks
-        assistantMessage.webSearchPages = event.data?.webSearchPages
-        break
-      // Token 用量
-      case AiSessionStreamEventEnum.USAGE:
-        Object.assign(assistantMessage, event.data)
-        break
-      // 上下文压缩：开始时显示进度、停止不可用；结束时清除进度，摘要成功落库时把摘要卡接到本轮回复之后
-      case AiSessionStreamEventEnum.COMPACTION: {
-        const started = event.data?.status === AiSessionCompactionStatusEnum.STARTED
-        assistantMessage.compacting = started
-        compacting.value = started
-        if (!started && event.data?.summaryMessageId) {
-          appendSummaryMessage(assistantMessage, parseId(event.data.summaryMessageId) as number)
-        }
-        break
-      }
-      // 终态：生成结束
-      case AiSessionStreamEventEnum.DONE:
-        state.finished = true
-        assistantMessage.compacting = false
-        compacting.value = false
-        clearStopTimer()
-        // 终态随 done 同步写上（含已请求停止的「已停止」）：同一批到达的下一条回复会立即接手连接，不能等回读
-        if (assistantMessage.status === AiSessionMessageStatusEnum.GENERATING) {
-          assistantMessage.status =
-            event.data?.status ??
-            (stopRequested.value
-              ? AiSessionMessageStatusEnum.STOPPED
-              : AiSessionMessageStatusEnum.SUCCESS)
-        }
-        state.onFinished?.()
-        break
-      // 终态：生成失败（网关、服务暂不可用的 5xx 不下发 error，按断线走续传退避）
-      case AiSessionStreamEventEnum.ERROR:
-        state.finished = true
-        assistantMessage.compacting = false
-        compacting.value = false
-        clearStopTimer()
-        assistantMessage.status = AiSessionMessageStatusEnum.FAILED
-        assistantMessage.errorMessage = event.data ? String(event.data) : undefined
-        state.onFinished?.()
-        break
-      // 没有后续（这一条没有终态时才会收到）：服务端随即关闭；由 runStream 回读收尾，之后不再跟随
-      case AiSessionStreamEventEnum.IDLE:
-        state.idle = true
-        followSessionId = assistantMessage.sessionId
-        followIdle = true
-        break
-      // 子 Agent 结束（例如本轮同步执行的）：不带事件编号，不影响续传位置；更新卡片，子会话抽屉随即回读
-      case AiSessionStreamEventEnum.SUBAGENT_DONE:
-        applySubAgent(event.data)
-        break
-      // 其它事件：忽略
-    }
-  },
-  onError: (error) => {
-    // 抛出异常，终止 fetch-event-source 的自动重试
-    throw error
-  },
-  onClose: () => {}
-})
+    },
+    onError: (error) => {
+      // 抛出异常，终止 fetch-event-source 的自动重试
+      throw error
+    },
+    onClose: () => {}
+  }
+}
 
 /** 读取摘要消息并接到本轮回复之后：摘要正文不走流，从消息列表读取；已在列表中时不重复读取 */
 async function appendSummaryMessage(
@@ -1923,7 +1931,7 @@ onDeactivated(() => {
   stopStream()
 })
 
-/** 离开页面 */
+/** 卸载 */
 onBeforeUnmount(() => {
   pageActive = false
   stopFollow()

@@ -1,10 +1,12 @@
 <!-- AI 工作流：运行记录。按工作流查看历史运行，可查看详情与停止运行中的记录 -->
 <script setup lang="ts">
 import type { AiWorkflowRunRespVO } from '@/api/ai/workflow/run'
+
 import { formatDateTime, formatMsDuration } from '@/utils/date'
 import { getWorkflowRunPage, stopWorkflowRun } from '@/api/ai/workflow/run'
 import { DICT_TYPE, isAiWorkflowRunning, isAiWorkflowWaiting } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+
 import WorkflowRunDetail from './workflow-run-detail.vue'
 
 defineOptions({ name: 'AiWorkflowRunRecordList' })

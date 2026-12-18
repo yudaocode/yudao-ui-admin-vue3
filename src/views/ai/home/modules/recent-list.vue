@@ -1,3 +1,4 @@
+<!-- AI 首页：继续会话 -->
 <script setup lang="ts">
 import type { AiSessionRespVO } from '@/api/ai/session'
 
@@ -5,7 +6,6 @@ import { formatAgentAvatarText, formatHomeRecentTime } from '@/views/ai/utils'
 
 import { getAvatarStyle } from '../utils'
 
-/** AI 首页：继续会话 */
 defineOptions({ name: 'AiHomeRecentList' })
 
 defineProps<{

@@ -1,10 +1,12 @@
 <!-- AI 工作流：语音合成节点配置。音色、格式、语速与语音创作页的平台能力一致，运行时按创作页的请求校验 -->
 <script setup lang="ts">
 import type { SpeechModel } from '@/views/ai/utils'
+
 import { getSimpleModelList } from '@/api/ai/model'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK } from '@/views/ai/utils'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowSpeechNodeForm' })

@@ -1,3 +1,4 @@
+<!-- AI 远程模型导入弹窗 -->
 <script setup lang="ts">
 import type { TableInstance } from 'element-plus'
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai/model/provider'
@@ -11,7 +12,6 @@ interface RemoteModel {
   maxOutputTokens?: number // 输出 Token 上限，导入时必填
 }
 
-/** AI 远程模型导入弹窗 */
 defineOptions({ name: 'AiModelImportForm' })
 const emit = defineEmits<{ success: [] }>()
 

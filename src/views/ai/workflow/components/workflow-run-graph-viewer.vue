@@ -4,8 +4,7 @@ import { MarkerType, VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/core/dist/theme-default.css'
-import WorkflowNodeCard from './workflow-node-card.vue'
-import LoopNodeCard from './loop-node-card.vue'
+
 import {
   getWorkflowLoopStyle,
   getWorkflowNodeLabel,
@@ -14,6 +13,9 @@ import {
   summarizeWorkflowNode
 } from '@/views/ai/workflow/utils'
 import { AiWorkflowNodeRunStatusEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+
+import WorkflowNodeCard from './workflow-node-card.vue'
+import LoopNodeCard from './loop-node-card.vue'
 
 defineOptions({ name: 'AiWorkflowRunGraphViewer' })
 

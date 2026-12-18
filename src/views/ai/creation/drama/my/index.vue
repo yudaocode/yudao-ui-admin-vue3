@@ -1,6 +1,6 @@
 <!-- AI 短剧：我的项目；新建、编辑项目跳转到独立路由的项目表单，公开成片在独立的「短剧市场」 -->
 <script setup lang="ts">
-import { DramaProjectMyList } from '../project/components'
+import DramaProjectMyList from './modules/project-list.vue'
 
 defineOptions({ name: 'AiDrama' })
 
@@ -17,7 +17,6 @@ function handleForm(id?: number) {
   }
 }
 
-/** 初始化：首次加载列表（页面未缓存时只有 onMounted）；从项目表单返回时，刷新列表 */
 let activated = false // 是否已激活过：缓存页面首次激活紧随 onMounted，不重复加载
 
 /** 初始化 */

@@ -58,7 +58,7 @@ function handleDetail(item: AiMusicRespVO) {
   detailRef.value?.open(item.id)
 }
 
-/** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） **/
+/** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） */
 onMounted(() => {
   handleRefresh()
   const id = parseId(route.query.id)

@@ -43,10 +43,11 @@ const message = useMessage()
 const { httpRequest } = useUpload()
 
 /** 已上传的地址 */
-const getUploadedUrls = () =>
-  fileList.value.map((item) => item.url).filter((url): url is string => !!url)
+function getUploadedUrls() {
+  return fileList.value.map((item) => item.url).filter((url): url is string => !!url)
+}
 
-/** 监听 v-model 变化：外部回填或清空附件时（如编辑后重发、发送后清空），按地址重建文件列表 */
+/** 外部回填或清空附件时（如编辑后重发、发送后清空），按地址重建文件列表 */
 watch(
   () => props.modelValue,
   (urls) => {

@@ -39,7 +39,6 @@ async function getList() {
   emit('loaded', list.value)
 }
 
-/** 监听模型类型、平台变化 */
 watch(() => [props.type, props.platform, props.providerId], getList, { immediate: true })
 </script>
 

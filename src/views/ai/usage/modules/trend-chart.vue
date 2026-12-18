@@ -1,3 +1,4 @@
+<!-- AI 用量分析：趋势 -->
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
 
@@ -10,7 +11,6 @@ import { formatDate } from '@/utils/date'
 import { AiUsageGranularityEnum } from '@/utils/constants'
 import { formatUsageRate, formatUsageTokens } from '@/views/ai/utils'
 
-/** AI 用量分析：趋势 */
 defineOptions({ name: 'AiUsageTrendChart' })
 
 const props = defineProps<{

@@ -1,6 +1,7 @@
 <!-- AI 工作流：人工确认节点配置。运行到本节点前挂起，在运行详情中填写表单后继续 -->
 <script setup lang="ts">
 import { WORKFLOW_CONFIRM_FIELD_TYPES } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowConfirmNodeForm' })
@@ -11,6 +12,7 @@ defineProps<{
 
 const config = defineModel<Record<string, any>>('config', { required: true })
 
+/** 添加表单字段 */
 function handleAddField() {
   if (!Array.isArray(config.value.fields)) {
     config.value.fields = []

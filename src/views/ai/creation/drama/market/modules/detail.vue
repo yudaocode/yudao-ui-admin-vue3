@@ -14,6 +14,7 @@ const dialogVisible = ref(false)
 const loading = ref(false)
 const detail = ref<AiDramaPublicRespVO>()
 
+/** 打开弹窗 */
 async function open(id: number) {
   dialogVisible.value = true
   detail.value = undefined
@@ -25,6 +26,7 @@ async function open(id: number) {
   }
 }
 
+/** 下载成片 */
 function handleDownload() {
   openSafeUrl(detail.value!.composeFileUrl)
 }

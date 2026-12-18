@@ -128,7 +128,11 @@ export const getWorkflowRunGraph = async (id: number) => {
 }
 
 /** 查询 AI 工作流节点运行：输入输出快照；循环体内的节点按轮次获取 */
-export const getWorkflowRunNode = async (runId: number, nodeKey: string, iterationIndex?: number) => {
+export const getWorkflowRunNode = async (
+  runId: number,
+  nodeKey: string,
+  iterationIndex?: number
+) => {
   return await request.get<AiWorkflowNodeRunRespVO>({
     url: '/ai1/workflow/run/get-node',
     params: { runId, nodeKey, iterationIndex }

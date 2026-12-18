@@ -19,8 +19,10 @@ export interface VideoModelCapability {
   promptRequired: boolean // 提示词是否必填
 }
 
-const range = (start: number, end: number) =>
-  Array.from({ length: end - start + 1 }, (_, index) => start + index)
+/** 生成连续的整数 */
+function range(start: number, end: number) {
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index)
+}
 
 const RATIOS_COMMON = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
 
@@ -35,7 +37,6 @@ const WAN_LEGACY_T2V_SIZES: Record<string, string[]> = {
   'wanx2.1-t2v-turbo': [...WAN_SIZES_480P, ...WAN_SIZES_720P],
   'wanx2.1-t2v-plus': WAN_SIZES_720P
 }
-/** 万相 2.6 及更早图生视频的分辨率 */
 const WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
   'wan2.6-i2v-flash': ['1080P', '720P'],
   'wan2.6-i2v': ['1080P', '720P'],
@@ -44,7 +45,7 @@ const WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
   'wan2.2-i2v-plus': ['1080P', '480P'],
   'wanx2.1-i2v-turbo': ['720P', '480P'],
   'wanx2.1-i2v-plus': ['720P']
-}
+} // 万相 2.6 及更早图生视频的分辨率
 
 /**
  * 获得视频模型的表单能力：按平台、模型标识、生成方式推断

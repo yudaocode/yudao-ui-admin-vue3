@@ -1,3 +1,4 @@
+<!-- AI 技能文件树 -->
 <script setup lang="ts">
 import type { AllowDropFunction, AllowDropType, NodeDropType, TreeInstance } from 'element-plus'
 
@@ -15,7 +16,6 @@ import {
 } from '@/api/ai/skill'
 import { AiSkillFileTypeEnum } from '@/utils/constants'
 
-/** AI 技能文件树 */
 defineOptions({ name: 'AiSkillFileTree' })
 
 const props = defineProps<{
@@ -40,7 +40,9 @@ const treeData = ref<AiSkillFileRespVO[]>([])
 const selectedNode = ref<AiSkillFileRespVO>()
 
 /** 是否为目录节点 */
-const isDirectory = (node: AiSkillFileRespVO) => node.type === AiSkillFileTypeEnum.DIRECTORY
+function isDirectory(node: AiSkillFileRespVO) {
+  return node.type === AiSkillFileTypeEnum.DIRECTORY
+}
 
 /** 查找节点 */
 function findNode(nodes: AiSkillFileRespVO[], id: number): AiSkillFileRespVO | undefined {
@@ -88,7 +90,9 @@ function handleNodeClick(data: AiSkillFileRespVO) {
 // ==================== 拖拽移动 ====================
 
 /** 固定节点不可拖拽 */
-const allowDrag = (node: TreeNode) => !node.data.locked
+function allowDrag(node: TreeNode) {
+  return !node.data.locked
+}
 
 /** 是否允许放置：拖入内部时，目标必须是目录 */
 function allowDrop(_draggingNode: TreeNode, dropNode: TreeNode, type: AllowDropType) {
@@ -197,11 +201,7 @@ onMounted(loadTree)
       <span class="font-600">文件</span>
       <el-button-group>
         <el-tooltip content="新建文件" placement="top">
-          <el-button
-            v-if="!readonly"
-            v-hasPermi="['ai:skill:update']"
-            @click="handleCreate(false)"
-          >
+          <el-button v-if="!readonly" v-hasPermi="['ai:skill:update']" @click="handleCreate(false)">
             <Icon icon="ep:document-add" />
           </el-button>
         </el-tooltip>

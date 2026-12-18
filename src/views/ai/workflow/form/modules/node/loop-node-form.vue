@@ -1,6 +1,7 @@
 <!-- AI 工作流：循环节点配置。体内节点在画布的循环容器内编辑 -->
 <script setup lang="ts">
 import { WORKFLOW_LOOP_MODES } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowLoopNodeForm' })
@@ -13,6 +14,7 @@ const config = defineModel<Record<string, any>>('config', { required: true })
 
 const focused = ref<'items' | number>('items') // 最近编辑的输入框：循环数组，或输出的下标
 
+/** 添加输出 */
 function handleAddOutput() {
   if (!Array.isArray(config.value.outputs)) {
     config.value.outputs = []

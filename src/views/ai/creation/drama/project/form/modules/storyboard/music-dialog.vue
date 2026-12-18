@@ -41,6 +41,7 @@ const formRules = reactive({
   prompt: [{ required: true, message: '请输入音乐描述', trigger: 'blur' }]
 })
 
+/** 加载我的 AI 音乐 */
 async function getList() {
   loading.value = list.value.length === 0
   try {
@@ -63,11 +64,12 @@ function draftPrompt() {
     .join('。')
 }
 
+/** 生成音乐 */
 async function handleGenerate() {
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   generating.value = true
   try {
     await generateMusic({
@@ -83,6 +85,7 @@ async function handleGenerate() {
   }
 }
 
+/** 选用为配乐 */
 async function handleUse(row: AiMusicRespVO) {
   await createDramaMusicAudio({
     projectId: props.detail.project.id,
@@ -95,6 +98,7 @@ async function handleUse(row: AiMusicRespVO) {
 
 // 有生成中的音乐时轮询
 let timer: ReturnType<typeof setInterval> | undefined
+/** 停止轮询 */
 function stopPolling() {
   if (timer) {
     clearInterval(timer)
@@ -112,6 +116,7 @@ watch(
   }
 )
 
+/** 打开弹窗 */
 async function open() {
   storyboardIds.value = []
   dialogVisible.value = true

@@ -3,6 +3,7 @@
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai/model/components'
 import { WORKFLOW_MEDIA_TIMEOUTS } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowMindMapNodeForm' })

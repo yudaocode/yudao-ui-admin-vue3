@@ -72,9 +72,9 @@ const modelData = computed({
   set: (val) => emit('update:modelValue', val)
 })
 
-const isAllUploaded = computed(() => {
-  return modelData.value.list && modelData.value.list.length > 0 && uploadingCount.value === 0
-}) // 是否可以进入下一步：至少一个文件且没有上传中的文件
+const isAllUploaded = computed(
+  () => modelData.value.list && modelData.value.list.length > 0 && uploadingCount.value === 0
+) // 是否可以进入下一步：至少一个文件且没有上传中的文件
 
 /** 上传前检查文件类型和大小 */
 function beforeUpload(file) {
@@ -125,10 +125,10 @@ function handleUploadError(error, file) {
 
 /** 添加远程链接 */
 async function addUrl() {
-  if (!urlFormRef.value) {
+  const valid = await urlFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await urlFormRef.value.validate()
   emit('update:modelValue', {
     ...props.modelValue,
     list: [

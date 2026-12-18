@@ -22,7 +22,9 @@ const duration = defineModel<number>('duration') // 时长（秒）
 const options = defineModel<AiVideoOptions>('options', { required: true }) // 其它生成参数
 
 /** 模型是否支持某个额外参数 */
-const hasField = (field: string) => props.capability.fields.includes(field)
+function hasField(field: string) {
+  return props.capability.fields.includes(field)
+}
 </script>
 
 <template>

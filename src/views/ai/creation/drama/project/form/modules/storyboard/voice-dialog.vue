@@ -24,6 +24,7 @@ const storyboard = ref<AiDramaStoryboardRespVO>()
 const voice = ref<AiDramaStoryboardVoiceRespVO>()
 const speakerIds = ref<number[]>([])
 
+/** 加载镜头声音 */
 async function loadVoice() {
   loading.value = true
   try {
@@ -36,6 +37,7 @@ async function loadVoice() {
   }
 }
 
+/** 打开弹窗 */
 async function open(row: AiDramaStoryboardRespVO) {
   storyboard.value = row
   voice.value = undefined
@@ -43,6 +45,7 @@ async function open(row: AiDramaStoryboardRespVO) {
   await loadVoice()
 }
 
+/** 保存发言角色 */
 async function save(characterIds?: number[]) {
   saving.value = true
   try {
@@ -55,10 +58,12 @@ async function save(characterIds?: number[]) {
   }
 }
 
+/** 保存：未选择角色时按自动识别 */
 function handleSave() {
   return save(speakerIds.value.length ? speakerIds.value : undefined)
 }
 
+/** 恢复自动识别 */
 function handleAuto() {
   speakerIds.value = []
   save(undefined)
@@ -76,6 +81,7 @@ defineExpose({ open })
           <el-select
             v-model="speakerIds"
             multiple
+            :multiple-limit="10"
             placeholder="为空时按台词自动识别"
             class="!w-full"
           >

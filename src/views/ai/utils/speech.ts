@@ -101,8 +101,8 @@ export type SpeechModel = Pick<AiModelRespVO, 'id' | 'name' | 'model' | 'platfor
   SpeechPlatformConfig
 
 /** 构建语音模型：只保留支持语音合成的平台 */
-export const buildSpeechModels = (models: AiModelRespVO[]): SpeechModel[] =>
-  models
+export function buildSpeechModels(models: AiModelRespVO[]): SpeechModel[] {
+  return models
     .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform!])
     .map((model) => ({
       id: model.id,
@@ -111,14 +111,17 @@ export const buildSpeechModels = (models: AiModelRespVO[]): SpeechModel[] =>
       platform: model.platform,
       ...SPEECH_PLATFORM_CONFIGS[model.platform!]
     }))
+}
 
 /** 是否生成中 */
-export const isSpeechRunning = (speech?: AiSpeechRespVO) =>
-  speech?.status === AiSpeechStatusEnum.IN_PROGRESS
+export function isSpeechRunning(speech?: AiSpeechRespVO) {
+  return speech?.status === AiSpeechStatusEnum.IN_PROGRESS
+}
 
 /** 是否可播放、下载 */
-export const canPlaySpeech = (speech?: AiSpeechRespVO) =>
-  speech?.status === AiSpeechStatusEnum.SUCCESS && !!speech.audioUrl
+export function canPlaySpeech(speech?: AiSpeechRespVO) {
+  return speech?.status === AiSpeechStatusEnum.SUCCESS && !!speech.audioUrl
+}
 
 /**
  * 朗读文本的长度：按字符（码点）计数；GBK 时按 GBK 字节估算（ASCII 1 字节，其它 2 字节），以后端校验为准
@@ -135,8 +138,9 @@ export function getSpeechTextLength(text: string, textUnit?: string): number {
 }
 
 /** 音频格式的文件扩展名：ogg_opus 为 opus */
-export const getSpeechFileExtension = (format?: string) =>
-  format === 'ogg_opus' ? 'opus' : format || 'mp3'
+export function getSpeechFileExtension(format?: string) {
+  return format === 'ogg_opus' ? 'opus' : format || 'mp3'
+}
 
 /**
  * 下载音频：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开

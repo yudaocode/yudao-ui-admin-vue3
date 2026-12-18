@@ -29,7 +29,6 @@ type AgentAdvanced = Pick<
   | 'sensitiveWordConfigId'
 >
 
-/** 上下文压缩参数的输入项 */
 const COMPACTION_FIELDS: {
   key: keyof AiAgentCompactionConfig
   label: string
@@ -40,7 +39,7 @@ const COMPACTION_FIELDS: {
   { key: 'triggerMessages', label: '触发消息数', max: 10000, step: 10 },
   { key: 'keepTokens', label: '保留 Token 数', max: 2000000, step: 1000 },
   { key: 'keepMessages', label: '保留消息数', max: 10000, step: 10 }
-]
+] // 上下文压缩参数的输入项
 
 const drawerVisible = ref(false)
 const formData = ref<AgentAdvanced>({})
@@ -96,10 +95,10 @@ async function open(agent: Partial<AiAgentSaveReqVO>) {
 /** 确定：校验后把高级设置交回编排台 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 整理：策略不是指定工具时不带工具名；压缩参数只保留填写的项，都没有填时为空
   const data: AgentAdvanced = { ...formData.value }
   if (data.toolChoiceStrategy !== AiToolChoiceStrategyEnum.SPECIFIC) {

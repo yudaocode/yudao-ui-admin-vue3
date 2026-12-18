@@ -104,14 +104,19 @@ function handleModelLoaded(list: AiModelRespVO[]) {
 }
 
 /** 音乐风格：点选预置标签追加或移除 */
-const splitTags = () =>
-  formData.tags
+function splitTags() {
+  return formData.tags
     .split(/[,，]/)
     .map((tag) => tag.trim())
     .filter((tag) => tag)
+}
 
-const hasTag = (value: string) => splitTags().includes(value)
+/** 是否已选中预置风格 */
+function hasTag(value: string) {
+  return splitTags().includes(value)
+}
 
+/** 点选预置风格：追加或移除 */
 function handleTagClick(value: string) {
   const tags = splitTags()
   const index = tags.indexOf(value)
@@ -150,23 +155,22 @@ async function handleGenerateLyric() {
 
 /** 提交创作或续写 */
 async function handleSubmit() {
-  if (!formRef.value) {
-    return
-  }
-  try {
-    await formRef.value.validate()
-  } catch (fields: any) {
+  // 校验表单
+  const valid = await formRef.value?.validate((isValid, fields) => {
     // 普通创作补一条全局提示；续写只在字段下提示
-    if (!extendSource.value) {
+    if (!isValid && !extendSource.value) {
       const first = Object.values(fields || {})[0] as any[] | undefined
       if (first?.[0]?.message) {
         message.error(first[0].message)
       }
     }
+  })
+  if (!valid) {
     return
   }
   submitting.value = true
   try {
+    // 提交请求
     if (extendSource.value) {
       await extendMusic({
         id: extendSource.value.id,
@@ -250,12 +254,14 @@ async function httpRequest(options: UploadRequestOptions) {
   })
 }
 
+/** 上传成功：提示并通知刷新 */
 function handleUploadSuccess() {
   uploading.value = false
   message.success('歌曲上传成功，正在处理')
   emit('submitted')
 }
 
+/** 上传失败：结束上传状态 */
 function handleUploadError() {
   uploading.value = false
 }

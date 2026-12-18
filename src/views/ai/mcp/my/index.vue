@@ -112,12 +112,7 @@ onMounted(handleRefresh)
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="handleForm()"
-          v-hasPermi="['ai:mcp:create']"
-        >
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['ai:mcp:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button @click="openMarket"> <Icon icon="ep:shop" class="mr-5px" /> MCP 市场 </el-button>

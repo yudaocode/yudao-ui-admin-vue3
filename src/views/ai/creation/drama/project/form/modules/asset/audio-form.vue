@@ -38,13 +38,16 @@ function open(audio?: AiDramaAudioRespVO) {
   }
 }
 
+/** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   saving.value = true
   try {
+    // 提交请求
     // DONE @AI：类似这种，不是直接 formData 提交？类似别的模块；（改为直接提交 formData）
     const data = { ...formData.value, projectId: props.detail.project.id } as AiDramaAudioRespVO
     if (data.id) {

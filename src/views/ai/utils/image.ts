@@ -9,7 +9,6 @@ import { AiImageModeEnum, AiImagePlatformEnum } from '@/utils/constants'
  * 4. 「已登记」不代表已与真实上游联调
  */
 
-/** AI 绘图输入图片角色的名称 */
 export const AiImageInputRoleLabels: Record<string, string> = {
   reference: '参考图',
   blend: '融图',
@@ -18,7 +17,7 @@ export const AiImageInputRoleLabels: Record<string, string> = {
   cref: '角色参考',
   sref: '风格参考',
   mask: '蒙版'
-}
+} // AI 绘图输入图片角色的名称
 
 // ========== 通用模型、Seedream ==========
 
@@ -211,8 +210,9 @@ export function getImageModelCapability(
 }
 
 /** 是否为 AI 绘图支持的平台（其它平台不出现在模型下拉） */
-export const isImagePlatform = (platform: string) =>
-  platform === AiImagePlatformEnum.MIDJOURNEY || platform in PLATFORM_FALLBACK
+export function isImagePlatform(platform: string) {
+  return platform === AiImagePlatformEnum.MIDJOURNEY || platform in PLATFORM_FALLBACK
+}
 
 /** 尺寸 宽x高 换算为最简比例，例如 1792x1024 → 7:4 */
 export function getSizeRatio(width: number, height: number) {
@@ -352,12 +352,17 @@ export const MJ_VERSIONS: MjVersion[] = [
 export const MJ_DEFAULT_VERSION = 'v7' // 应用默认版本（与 GeekAI 基线一致）；官方默认 V8.2，改默认需真实中转验收
 
 /** 按版本标识取版本，找不到时取默认版本 */
-export const getMjVersion = (key?: string) =>
-  MJ_VERSIONS.find((item) => item.key === key) ||
-  MJ_VERSIONS.find((item) => item.key === MJ_DEFAULT_VERSION)!
+export function getMjVersion(key?: string) {
+  return (
+    MJ_VERSIONS.find((item) => item.key === key) ||
+    MJ_VERSIONS.find((item) => item.key === MJ_DEFAULT_VERSION)!
+  )
+}
 
 /** 按版本参数反查版本；用于重新生成回填 */
-export const getMjVersionByFlag = (flag?: string) => MJ_VERSIONS.find((item) => item.flag === flag)
+export function getMjVersionByFlag(flag?: string) {
+  return MJ_VERSIONS.find((item) => item.flag === flag)
+}
 
 /** 中转适配能力：只有已实现的接口可用 */
 export const MJ_ADAPTER = {
@@ -460,11 +465,19 @@ export function buildMidjourneyPrompt(req: {
 }
 
 /** MJ 按钮：U/V 宫格与其它按钮分组；CustomZoom 本期隐藏，Inpaint 打开局部重绘 */
-export const isMjGridButton = (customId: string) => /::(upsample|variation)::[1-4]::/.test(customId)
+export function isMjGridButton(customId: string) {
+  return /::(upsample|variation)::[1-4]::/.test(customId)
+}
 
-export const isMjHiddenButton = (customId: string) => customId.includes('CustomZoom')
+/** 是否不展示的 Midjourney 按钮（自定义缩放） */
+export function isMjHiddenButton(customId: string) {
+  return customId.includes('CustomZoom')
+}
 
-export const isMjInpaintButton = (customId: string) => customId.includes('Inpaint')
+/** 是否 Midjourney 局部重绘按钮 */
+export function isMjInpaintButton(customId: string) {
+  return customId.includes('Inpaint')
+}
 
 /** 生成方式标签的颜色 */
 export function getImageModeTagType(mode: number) {

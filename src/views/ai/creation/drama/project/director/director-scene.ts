@@ -20,6 +20,8 @@ export interface DirectorWorld {
   cameraMarker: T.Group
   camera: T.PerspectiveCamera
 }
+
+/** 创建网格并加到父节点 */
 function mesh(
   geometry: T.BufferGeometry,
   material: T.Material,
@@ -36,6 +38,7 @@ function mesh(
   return m
 }
 
+/** 创建角色白模及其关节 */
 function puppet(color: string): Puppet {
   const root = new T.Group(),
     mat = new T.MeshStandardMaterial({ color, roughness: 0.75 }),
@@ -108,6 +111,7 @@ function puppet(color: string): Puppet {
   }
 }
 
+/** 绘制运动轨迹和关键帧标记 */
 function path(
   parent: T.Group,
   keys: { frame: number; position: [number, number, number] }[],
@@ -132,6 +136,7 @@ function path(
   })
 }
 
+/** 创建三维场景：灯光、地面、对象和机位 */
 export function createDirectorWorld(doc: DirectorDocument): DirectorWorld {
   const scene = new T.Scene()
   scene.background = new T.Color('#eef2f7')
@@ -186,6 +191,7 @@ export function createDirectorWorld(doc: DirectorDocument): DirectorWorld {
   return world
 }
 
+/** 将指定帧的状态应用到场景 */
 export function applyDirectorFrame(world: DirectorWorld, doc: DirectorDocument, frame: number) {
   doc.objects.forEach((o) => {
     const root = world.objects.get(o.id)
@@ -236,6 +242,7 @@ export function applyDirectorFrame(world: DirectorWorld, doc: DirectorDocument, 
   world.cameraMarker.quaternion.copy(world.camera.quaternion)
 }
 
+/** 释放场景的几何体和材质 */
 export function disposeDirectorWorld(world: DirectorWorld) {
   const geometries = new Set<T.BufferGeometry>(),
     materials = new Set<T.Material>()
@@ -250,6 +257,7 @@ export function disposeDirectorWorld(world: DirectorWorld) {
   world.scene.clear()
 }
 
+/** 创建渲染器：开启抗锯齿与软阴影 */
 export function directorRenderer() {
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   renderer.shadowMap.enabled = true

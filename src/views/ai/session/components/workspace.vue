@@ -358,6 +358,7 @@ async function handlePreview(file: WorkspaceFile) {
   })
 }
 
+/** 卸载 */
 onBeforeUnmount(revokePreviewUrl)
 
 /** 智能体写文件后，供会话页刷新工作空间 */

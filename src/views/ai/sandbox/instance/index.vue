@@ -32,9 +32,12 @@ const queryFormRef = ref<FormInstance>()
 const sandboxConfigSelectRef = ref<InstanceType<typeof SandboxConfigSelect>>() // 沙箱配置筛选：含已停用
 
 /** 沙箱配置名称：已删除时显示编号 */
-const getSandboxConfigName = (id: number) =>
-  sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)?.name ||
-  `配置#${id}`
+function getSandboxConfigName(id: number) {
+  return (
+    sandboxConfigSelectRef.value?.list.find((item: AiSandboxConfigRespVO) => item.id === id)
+      ?.name || `配置#${id}`
+  )
+}
 
 /** 刷新列表 */
 async function handleRefresh() {

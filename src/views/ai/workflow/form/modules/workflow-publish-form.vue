@@ -62,13 +62,14 @@ async function open(id: number) {
 
 /** 发布 */
 async function handleSubmit() {
-  // 校验不通过时只在表单项下提示，不抛出未处理的异常
+  // 校验表单
   const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
   submitting.value = true
   try {
+    // 提交请求
     const version = await publishWorkflow({
       id: workflowId.value!,
       remark: formData.remark.trim()

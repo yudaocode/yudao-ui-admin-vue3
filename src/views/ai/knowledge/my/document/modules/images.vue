@@ -1,3 +1,4 @@
+<!-- AI 知识库文档图片：按页定位、原图、来源、OCR 文本 -->
 <script setup lang="ts">
 import type {
   AiKnowledgeDocumentImageRespVO,
@@ -8,7 +9,6 @@ import { getKnowledgeDocumentImageList } from '@/api/ai/knowledge/document'
 import { downloadFileFromUrl } from '@/utils/download'
 import { openWindow } from '@/utils/window'
 
-/** AI 知识库文档图片：按页定位、原图、来源、OCR 文本 */
 defineOptions({ name: 'KnowledgeDocumentImages' })
 
 const dialogVisible = ref(false)
@@ -43,8 +43,9 @@ const stats = computed(() => [
 ])
 
 /** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
-const getTitle = (item: AiKnowledgeDocumentImageRespVO) =>
-  [item.figureNo, item.figureTitle].filter(Boolean).join(' ') || `图片 #${item.id}`
+function getTitle(item: AiKnowledgeDocumentImageRespVO) {
+  return [item.figureNo, item.figureTitle].filter(Boolean).join(' ') || `图片 #${item.id}`
+}
 
 /** 打开弹窗 */
 async function open(row: AiKnowledgeDocumentRespVO) {

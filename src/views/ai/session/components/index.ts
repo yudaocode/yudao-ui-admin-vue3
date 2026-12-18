@@ -1,4 +1,3 @@
-export { default as SessionMemoryDrawer } from './memory-drawer.vue'
 export { default as SessionMessageParts } from './message-parts.vue'
 export { default as SessionMessageFiles } from './message-files.vue'
 export { default as SessionMessageSummary } from './message-summary.vue'

@@ -47,7 +47,6 @@ function copyContent() {
   copy(props.content)
 }
 
-/** 复制成功的时候 copied.value 为 true */
 watch(copied, (val) => {
   if (val) {
     message.success('复制成功')

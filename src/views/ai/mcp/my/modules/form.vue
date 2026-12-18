@@ -258,13 +258,14 @@ const previewConfig = computed(() => {
 /** 校验并组装请求：保存、测试连接共用；connectOnly 为 true 时（测试连接）只校验连接字段；校验不通过时返回 undefined */
 async function buildSubmitData(connectOnly = false): Promise<AiMcpRespVO | undefined> {
   // 1.1 校验表单
-  if (!formRef.value) {
+  const valid = connectOnly
+    ? await formRef.value?.validateField(
+        ['transport', 'url', 'command', 'requestTimeoutMs'],
+        () => undefined
+      )
+    : await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return undefined
-  }
-  if (connectOnly) {
-    await formRef.value.validateField(['transport', 'url', 'command', 'requestTimeoutMs'])
-  } else {
-    await formRef.value.validate()
   }
   // 1.2 校验 JSON 字段
   const isStdio = formData.value.transport === AiMcpTransportEnum.STDIO

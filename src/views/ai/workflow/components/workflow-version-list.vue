@@ -2,9 +2,11 @@
 <script setup lang="ts">
 import type { AiWorkflowVersionRespVO } from '@/api/ai/workflow'
 import type { WorkflowGraph } from '@/views/ai/workflow/utils'
+
 import { getWorkflowVersionList, restoreWorkflowVersion } from '@/api/ai/workflow'
 import { formatDateTime } from '@/utils/date'
 import { parseWorkflowRunGraph } from '@/views/ai/workflow/utils'
+
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue'
 
 defineOptions({ name: 'AiWorkflowVersionList' })

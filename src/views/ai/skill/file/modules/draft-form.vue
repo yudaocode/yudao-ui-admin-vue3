@@ -1,7 +1,7 @@
+<!-- AI 技能 SKILL.md 草稿表单：生成，或优化 / 改写当前内容；确认后回填编辑器，失败时保留需求与已有草稿 -->
 <script setup lang="ts">
 import { generateSkillDraft, optimizeSkillDraft } from '@/api/ai/skill'
 
-/** AI 技能 SKILL.md 草稿表单：生成，或优化 / 改写当前内容；确认后回填编辑器，失败时保留需求与已有草稿 */
 defineOptions({ name: 'AiSkillDraftForm' })
 
 const props = defineProps<{

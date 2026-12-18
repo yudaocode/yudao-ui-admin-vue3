@@ -1,10 +1,12 @@
 <!-- AI 工作流：渠道消息节点配置。往消息渠道（飞书、钉钉、企业微信、邮件等）推送一条消息 -->
 <script setup lang="ts">
 import type { AiChannelRespVO } from '@/api/ai/channel'
+
 import { getSimpleChannelList } from '@/api/ai/channel'
 import { AiWorkflowNodeTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
 import { WORKFLOW_TOOL_TIMEOUTS } from '@/views/ai/workflow/utils'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 
 defineOptions({ name: 'AiWorkflowChannelNodeForm' })
@@ -36,6 +38,7 @@ async function getChannelList() {
   }
 }
 
+/** 初始化 */
 onMounted(getChannelList)
 </script>
 

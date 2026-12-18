@@ -17,12 +17,12 @@ const candidates = ref<AiDramaStoryboardRespVO[][]>([])
 const candidateIndex = ref(0)
 /** 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准 */
 const context = ref<{ projectId: number; scriptId?: number }>()
+/** 当前项目、剧本的标识：用于判断窗口是否已变化 */
 function getContextKey() {
   return context.value ? `${context.value.projectId}:${context.value.scriptId}` : ''
 }
 let planRequestId = 0
-/** 进行中的规划：所属的项目、剧本；其它剧本的窗口中不算规划中 */
-const planRequest = ref<{ id: number; key: string }>()
+const planRequest = ref<{ id: number; key: string }>() // 进行中的规划及所属的项目、剧本；其它剧本的窗口不算规划中
 const planning = computed(() => !!planRequest.value && planRequest.value.key === getContextKey())
 
 const current = computed(() => candidates.value[candidateIndex.value] || [])
@@ -53,6 +53,7 @@ const checkpoints = computed(() => {
   return [...map.values()].sort((a, b) => a.sceneNumber - b.sceneNumber)
 }) // 检查点：每个原文场次的镜头数、时长
 
+/** 角色名：未指定时为旁白 */
 function getCharacterName(characterId?: number) {
   return props.detail.characters.find((item) => item.id === characterId)?.name || '旁白'
 }
@@ -102,6 +103,7 @@ async function handlePlan() {
   }
 }
 
+/** 导入此方案：剧本已有新版本时，后端拒绝导入 */
 async function handleImport() {
   // 以发起导入时的项目、剧本、方案为准：确认期间窗口变化（关闭、打开其它剧本、切换方案）时不导入
   const key = getContextKey()

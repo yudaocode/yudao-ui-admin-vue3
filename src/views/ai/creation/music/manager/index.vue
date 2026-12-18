@@ -68,7 +68,10 @@ async function handlePublicStatus(row: AiMusicRespVO) {
 
 const audioRef = ref<HTMLAudioElement>()
 const playingId = ref<number>() // 正在播放的音乐编号
-const canPlay = (row: AiMusicRespVO) => row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl
+/** 是否可播放：已完成且有音频 */
+function canPlay(row: AiMusicRespVO) {
+  return row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl
+}
 
 /** 试听 */
 function handlePlay(row: AiMusicRespVO) {
@@ -87,6 +90,7 @@ function handlePlay(row: AiMusicRespVO) {
     .catch(() => message.error('音频加载失败'))
 }
 
+/** 停止播放 */
 function stopPlay() {
   audioRef.value?.pause()
 }

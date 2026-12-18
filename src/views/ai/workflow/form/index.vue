@@ -1,8 +1,11 @@
 <!-- AI 工作流：设计页。单页：顶栏（名称、发布状态、保存状态、基本信息 / 运行记录 / 校验 / 调试 / 版本 / 发布 / 保存）+ 画布 -->
 <script setup lang="ts">
 import type { AiWorkflowRespVO, AiWorkflowVersionRespVO } from '@/api/ai/workflow'
-import { useEventListener } from '@vueuse/core'
+
 import { onBeforeRouteLeave } from 'vue-router'
+
+import { useEventListener } from '@vueuse/core'
+
 import { useAppStore } from '@/store/modules/app'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils'
@@ -10,11 +13,12 @@ import { CommonStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai/workflow'
+import { isVueFlowGraph, validateWorkflowGraph } from '@/views/ai/workflow/utils'
+
 import BasicInfo from './modules/basic-info.vue'
 import WorkflowDesign from './modules/workflow-design.vue'
 import WorkflowPublishForm from './modules/workflow-publish-form.vue'
 import { WorkflowVersionList } from '../components'
-import { isVueFlowGraph, validateWorkflowGraph } from '@/views/ai/workflow/utils'
 
 const AUTO_SAVE_DELAY_MS = 3000 // 停止修改多久后自动保存草稿
 const GRAPH_UNREADABLE_MESSAGE = '工作流图无法读取，不能进入设计或保存' // 图无法读取时的提示
@@ -30,13 +34,12 @@ const message = useMessage()
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>()
 const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>()
 
-/** 工作流表单；graph 为已保存的图字符串，保存时以画布当前的图为准 */
 const formData: any = ref({
   id: undefined,
   name: '',
   code: '',
   remark: '',
-  graph: '',
+  graph: '', // 已保存的图字符串；保存时以画布当前的图为准
   status: CommonStatusEnum.ENABLE,
   version: undefined, // 线上版本号；为空表示还没有发布
   draftChanged: false // 草稿是否有未发布的修改
@@ -172,7 +175,9 @@ function openBasicInfo() {
 
 /** 确定基本信息：校验通过后关闭弹窗；修改随下一次保存提交 */
 async function confirmBasicInfo() {
-  await basicInfoRef.value?.validate()
+  if (!(await basicInfoRef.value?.validate())) {
+    return
+  }
   basicInfoVisible.value = false
 }
 
@@ -449,6 +454,7 @@ onBeforeRouteLeave(confirmLeave)
 /** 初始化 */
 onMounted(initData)
 
+/** 卸载 */
 onBeforeUnmount(cancelAutoSave)
 </script>
 

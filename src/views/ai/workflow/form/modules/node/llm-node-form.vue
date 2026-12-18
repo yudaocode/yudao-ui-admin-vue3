@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { AiModelTypeEnum } from '@/utils/constants'
 import { ModelSelect } from '@/views/ai/model/components'
+
 import NodeReferenceTags from './node-reference-tags.vue'
 import StructuredOutputField from './structured-output-field.vue'
 

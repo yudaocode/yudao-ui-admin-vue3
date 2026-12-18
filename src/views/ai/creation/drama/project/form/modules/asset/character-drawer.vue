@@ -86,12 +86,14 @@ function open(id?: number) {
 
 /** 保存角色：新增后抽屉不关闭，继续编辑形象、样音 */
 async function handleSave() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   saving.value = true
   try {
+    // 提交请求
     const data = { ...formData.value, id: characterId.value, projectId: props.projectId }
     if (data.id) {
       await updateDramaCharacter(data)
@@ -126,17 +128,20 @@ function resetForm() {
 
 // ========== 形象 ==========
 
+/** 新增形象 */
 async function handleCreateAppearance() {
   await createDramaAppearance({ characterId: characterId.value })
   emit('refresh')
 }
 
+/** 保存形象设定 */
 async function handleSaveAppearance(appearance: AiDramaAppearanceRespVO) {
   await updateDramaAppearance({ id: appearance.id, ...appearanceForms[appearance.id] })
   message.success('保存成功')
   emit('refresh')
 }
 
+/** 选用候选图 */
 async function handleSelectCandidate(appearance: AiDramaAppearanceRespVO, index: number) {
   await updateDramaAppearance({
     id: appearance.id,
@@ -168,12 +173,14 @@ async function handleUndoImage(id: number) {
   emit('refresh')
 }
 
+/** 出图 */
 async function handleGenerateImage(id: number) {
   await generateDramaAppearanceImage({ id, modelId: props.imageModelId! })
   message.success('已提交出图')
   emit('refresh')
 }
 
+/** 删除形象 */
 async function handleDeleteAppearance(id: number) {
   try {
     await message.delConfirm()
@@ -185,6 +192,7 @@ async function handleDeleteAppearance(id: number) {
 
 // ========== 样音 ==========
 
+/** 保存上传的样音 */
 async function handleUploadAudio() {
   await createDramaAudio({
     projectId: props.projectId,
@@ -197,11 +205,13 @@ async function handleUploadAudio() {
   emit('refresh')
 }
 
+/** 选用样音 */
 async function handleSelectAudio(id: number) {
   await selectDramaAudio(id)
   emit('refresh')
 }
 
+/** 删除样音 */
 async function handleDeleteAudio(id: number) {
   try {
     await message.delConfirm()

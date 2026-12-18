@@ -29,21 +29,24 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}工具`)
 const formLoading = ref(false)
-const createFormData = (): Partial<AiToolSaveReqVO> => ({
-  id: undefined,
-  code: undefined,
-  name: undefined,
-  description: undefined,
-  category: undefined,
-  type: AiScriptTypeEnum.JAVASCRIPT,
-  inputSchema: undefined,
-  outputSchema: undefined,
-  beanName: undefined,
-  scriptCode: undefined,
-  needConfirm: false,
-  status: CommonStatusEnum.ENABLE,
-  version: '1.0.0'
-})
+/** 默认表单数据 */
+function createFormData(): Partial<AiToolSaveReqVO> {
+  return {
+    id: undefined,
+    code: undefined,
+    name: undefined,
+    description: undefined,
+    category: undefined,
+    type: AiScriptTypeEnum.JAVASCRIPT,
+    inputSchema: undefined,
+    outputSchema: undefined,
+    beanName: undefined,
+    scriptCode: undefined,
+    needConfirm: false,
+    status: CommonStatusEnum.ENABLE,
+    version: '1.0.0'
+  }
+}
 const formData = ref<Partial<AiToolSaveReqVO>>(createFormData())
 
 /** JSON Schema 校验：可不填，填写时必须是 JSON 对象 */
@@ -135,10 +138,10 @@ async function handleTest() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

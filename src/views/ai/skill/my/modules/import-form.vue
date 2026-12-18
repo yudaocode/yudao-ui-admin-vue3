@@ -112,10 +112,10 @@ async function submitZip() {
 
 /** 从 Git 拉取并导入 */
 async function submitGit() {
-  if (!gitFormRef.value) {
+  const valid = await gitFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await gitFormRef.value.validate()
   importing.value = true
   try {
     const form = gitForm.value

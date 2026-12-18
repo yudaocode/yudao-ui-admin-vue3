@@ -1,10 +1,10 @@
+<!-- AI 长期记忆详情弹窗 -->
 <script setup lang="ts">
 import type { AiAgentMemoryRespVO } from '@/api/ai/memory'
 
 import { formatDateTime } from '@/utils/date'
 import { MarkdownView } from '@/components/markdown-view'
 
-/** AI 长期记忆详情弹窗 */
 defineOptions({ name: 'AiMemoryDetail' })
 
 const dialogVisible = ref(false)

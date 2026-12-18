@@ -1,7 +1,7 @@
+<!-- MCP 工具列表：只读展示接口返回的工具，市场与预览共用 -->
 <script setup lang="ts">
 import type { AiMcpTool } from '@/api/ai/mcp'
 
-/** MCP 工具列表：只读展示接口返回的工具，市场与预览共用 */
 defineOptions({ name: 'AiMcpToolTable' })
 
 withDefaults(

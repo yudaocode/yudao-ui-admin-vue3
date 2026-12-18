@@ -179,10 +179,7 @@ export const deleteAgentMy = async (id: number) => {
  * 带 systemPrompt 时在现有系统指令的基础上优化；
  * signal 用于关闭弹窗时丢弃进行中的请求，取消不弹出错误提示
  */
-export const generateAgentDraft = async (
-  data: AiAgentDraftGenerateReqVO,
-  signal?: AbortSignal
-) => {
+export const generateAgentDraft = async (data: AiAgentDraftGenerateReqVO, signal?: AbortSignal) => {
   return await request.post<AiAgentDraftRespVO>({
     url: '/ai1/agent/generate-draft',
     data,

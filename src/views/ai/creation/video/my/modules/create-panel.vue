@@ -171,6 +171,7 @@ function validate(inputUrls: Record<string, string[]>) {
   return undefined
 }
 
+/** 提交生成 */
 async function handleSubmit() {
   const inputUrls = buildInputUrls()
   const error = validate(inputUrls)
@@ -233,9 +234,8 @@ async function applySame(video: AiVideoRespVO) {
   inputs.video = ''
 }
 
-/** 初始化：加载视频模型 */
 let resolveModelsLoaded: () => void
-const modelsLoaded = new Promise<void>((resolve) => (resolveModelsLoaded = resolve))
+const modelsLoaded = new Promise<void>((resolve) => (resolveModelsLoaded = resolve)) // 视频模型加载结束（含失败）
 
 /** 初始化 */
 onMounted(async () => {

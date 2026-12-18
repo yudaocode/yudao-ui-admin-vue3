@@ -233,9 +233,7 @@ onMounted(handleRefresh)
           >
             开始对话
           </el-button>
-          <el-button link type="primary" @click="handleForm(scope.row.id)"
-            >编辑</el-button
-          >
+          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
           <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>

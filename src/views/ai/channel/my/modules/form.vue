@@ -25,14 +25,18 @@ const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}消息渠道`)
-const createFormData = (): AiChannelSaveReqVO => ({
-  id: undefined,
-  name: '',
-  type: undefined,
-  config: {},
-  status: CommonStatusEnum.ENABLE,
-  remark: undefined
-})
+/** 默认表单数据 */
+// TODO @AI：应该有个变量吧，按照别的模块的风格噢。。。
+function createFormData(): AiChannelSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    type: undefined,
+    config: {},
+    status: CommonStatusEnum.ENABLE,
+    remark: undefined
+  }
+}
 const formData = ref<AiChannelSaveReqVO>(createFormData())
 const isMail = computed(() => formData.value.type === AiChannelTypeEnum.MAIL) // 是否邮件渠道
 const isSecretSupported = computed(
@@ -110,10 +114,10 @@ function handleTypeChange() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

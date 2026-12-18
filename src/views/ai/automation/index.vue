@@ -188,12 +188,7 @@ onMounted(handleQuery)
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          v-hasPermi="['ai:automation:create']"
-          type="primary"
-          plain
-          @click="handleForm()"
-        >
+        <el-button v-hasPermi="['ai:automation:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
       </el-form-item>

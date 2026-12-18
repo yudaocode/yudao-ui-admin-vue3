@@ -40,6 +40,7 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>()
 const models = ref<AiModelRespVO[]>([]) // 模型列表，由 ModelSelect 加载，用于展示模型名
 
+/** 按编号查找模型名 */
 function getModelName(modelId?: number) {
   if (!modelId) {
     return '-'
@@ -80,7 +81,9 @@ const ACTIONS = {
   resubmit: { text: '重新提交', api: resubmitDramaTask },
   sync: { text: '同步状态', api: syncDramaTask },
   updateFail: { text: '标记失败', api: updateDramaTaskFail }
-} // 任务操作：重新提交、同步状态、标记失败
+}
+
+/** 任务操作：重新提交、同步状态、标记失败 */
 async function handleAction(action: keyof typeof ACTIONS, row: AiDramaTaskRespVO) {
   const { text, api } = ACTIONS[action]
   // 成片合成没有保存原来的镜头选择、画幅、旁白、水印：明确告知按什么重新合成
