@@ -80,9 +80,10 @@ export default defineComponent({
     const getBreadcrumb = () => {
       const currentPath = currentRoute.value.matched.slice(-1)[0].path
 
-      levelList.value = filter<AppRouteRecordRaw>(unref(menuRouters), (node: AppRouteRecordRaw) => {
-        return node.path === currentPath
-      })
+      levelList.value = filter<AppRouteRecordRaw>(
+        unref(menuRouters),
+        (node: AppRouteRecordRaw) => node.path === currentPath
+      )
     }
 
     const renderBreadcrumb = () => {

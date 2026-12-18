@@ -11,21 +11,18 @@
  *    @file-viewer/core dist/browser/controller.d.ts、dist/contracts/types.d.ts
  */
 
-/** 固定版本：升级时需要同步核对下方类型、默认地址与 SRI */
-export const FILE_VIEWER_VERSION = '3.3.3'
+export const FILE_VIEWER_VERSION = '3.3.3' // 固定版本：升级时需要同步核对下方类型、默认地址与 SRI
 
 /** 默认使用 jsDelivr 上固定版本的完整资源目录（入口脚本、renderers、vendor 均位于该目录） */
 const DEFAULT_ASSET_BASE_URL = `https://cdn.jsdelivr.net/npm/@file-viewer/web-full@${FILE_VIEWER_VERSION}/dist/`
 
-/** 完整版 IIFE 入口文件名 */
-const ENTRY_SCRIPT_NAME = 'flyfish-file-viewer-web-full.iife.js'
+const ENTRY_SCRIPT_NAME = 'flyfish-file-viewer-web-full.iife.js' // 完整版 IIFE 入口文件名
 
 /** 默认 CDN 入口脚本的 SRI，CDN 内容被篡改时浏览器拒绝执行；自托管目录由部署方负责，不做校验 */
 const DEFAULT_ENTRY_INTEGRITY =
   'sha384-m4RvnJg4r+v+TQ/neanrIEYG8l7k0UvHaKZEWAqlRECUc1FeyuejpmO7aQhDYKxm'
 
-/** 入口脚本加载超时时间（毫秒），入口约 2.29MB（gzip 约 683KB） */
-const ENGINE_LOAD_TIMEOUT = 60_000
+const ENGINE_LOAD_TIMEOUT = 60_000 // 入口脚本加载超时时间（毫秒），入口约 2.29MB（gzip 约 683KB）
 
 /** viewer 内置操作，对应 FileViewerOperationType */
 export type FileViewerOperationType =
@@ -99,8 +96,7 @@ export class FileViewerLoadError extends Error {
   }
 }
 
-/** 正在加载或已加载完成的引擎，失败时清空以便重试 */
-let enginePromise: Promise<FileViewerEngine> | null = null
+let enginePromise: Promise<FileViewerEngine> | null = null // 正在加载或已加载完成的引擎，失败时清空以便重试
 
 /** 解析资源目录：未配置时使用固定版本 CDN；配置相对路径时按当前页面地址解析 */
 const resolveAssetSource = (): { baseUrl: string; integrity?: string } => {

@@ -67,9 +67,9 @@ const getSvgClass = computed(() => {
 
 const getHoverClass = computed(() => (props.hoverColor ? `${prefixCls}--hover` : ''))
 
-const getHoverStyle = computed(() => {
-  return props.hoverColor ? { '--icon-hover-color': props.hoverColor } : undefined
-})
+const getHoverStyle = computed(() =>
+  props.hoverColor ? { '--icon-hover-color': props.hoverColor } : undefined
+)
 </script>
 
 <template>

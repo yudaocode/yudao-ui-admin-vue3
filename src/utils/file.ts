@@ -83,12 +83,11 @@ export const isImageFile = (
   })
 }
 
-/** 旧版 Office 扩展名同时放行对应的新版格式 */
 const FILE_TYPE_ALIASES: Record<string, string[]> = {
   doc: ['docx'],
   ppt: ['pptx'],
   xls: ['xlsx']
-}
+} // 旧版 Office 扩展名同时放行对应的新版格式
 
 /**
  * 判断文件是否为指定类型

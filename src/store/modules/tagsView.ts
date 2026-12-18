@@ -153,17 +153,17 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
     // 删除其他tag
     delOthersVisitedViews(view: RouteLocationNormalizedLoaded) {
-      this.visitedViews = this.visitedViews.filter((v) => {
-        return v?.meta?.affix || v.fullPath === view.fullPath
-      })
+      this.visitedViews = this.visitedViews.filter(
+        (v) => v?.meta?.affix || v.fullPath === view.fullPath
+      )
     },
     // 删除左侧
     delLeftViews(view: RouteLocationNormalizedLoaded) {
       const index = this.visitedViews.findIndex((v) => v.fullPath === view.fullPath)
       if (index > -1) {
-        this.visitedViews = this.visitedViews.filter((v, i) => {
-          return v?.meta?.affix || v.fullPath === view.fullPath || i > index
-        })
+        this.visitedViews = this.visitedViews.filter(
+          (v, i) => v?.meta?.affix || v.fullPath === view.fullPath || i > index
+        )
         this.addCachedView()
       }
     },
@@ -171,9 +171,9 @@ export const useTagsViewStore = defineStore('tagsView', {
     delRightViews(view: RouteLocationNormalizedLoaded) {
       const index = this.visitedViews.findIndex((v) => v.fullPath === view.fullPath)
       if (index > -1) {
-        this.visitedViews = this.visitedViews.filter((v, i) => {
-          return v?.meta?.affix || v.fullPath === view.fullPath || i < index
-        })
+        this.visitedViews = this.visitedViews.filter(
+          (v, i) => v?.meta?.affix || v.fullPath === view.fullPath || i < index
+        )
         this.addCachedView()
       }
     },
