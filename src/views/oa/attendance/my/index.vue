@@ -24,7 +24,6 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索的表单
 
-/** 获得打卡按钮文案 */
 const clockButtonText = computed(() => {
   if (!todayAttendanceList.value.some((item) => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) {
     return '上班打卡'
@@ -32,7 +31,7 @@ const clockButtonText = computed(() => {
   return todayAttendanceList.value.some((item) => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)
     ? '更新下班打卡'
     : '下班打卡'
-})
+}) // 获得打卡按钮文案
 
 /** 查询今日考勤 */
 async function getTodayAttendanceList() {

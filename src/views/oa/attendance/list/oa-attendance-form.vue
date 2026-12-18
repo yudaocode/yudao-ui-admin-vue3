@@ -29,7 +29,6 @@ const formRules = reactive<FormRules>({
 })
 const formRef = ref<FormInstance>() // 表单 Ref
 
-/** 根据考勤类型过滤可选状态 */
 const statusOptions = computed(() => {
   const allowedStatusValues: number[] =
     {
@@ -41,7 +40,7 @@ const statusOptions = computed(() => {
   return getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS).filter((item) =>
     allowedStatusValues.includes(item.value)
   )
-})
+}) // 根据考勤类型过滤可选状态
 
 /** 打开弹窗 */
 async function open(id: number) {

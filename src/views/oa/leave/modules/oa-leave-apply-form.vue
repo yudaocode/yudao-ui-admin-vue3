@@ -30,7 +30,6 @@ const formRules = reactive<FormRules>({
 })
 const formRef = ref<FormInstance>() // 表单 Ref
 
-/** 按申请起止时间计算天数 */
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) {
     return undefined
@@ -41,7 +40,7 @@ const days = computed(() => {
     true
   )
   return Math.ceil(value)
-})
+}) // 按申请起止时间计算天数
 
 /** 打开弹窗 */
 async function open(id?: number) {
