@@ -3,8 +3,9 @@
 import type { Options, Rule } from '@form-create/element-ui'
 import type FcDesigner from '@form-create/designer'
 
-import { useFormCreateDesigner } from '@/components/form-create'
 import { useClipboard } from '@vueuse/core'
+
+import { useFormCreateDesigner } from '@/components/form-create'
 import { isString } from '@/utils'
 
 import hljs from 'highlight.js' // 导入代码高亮文件

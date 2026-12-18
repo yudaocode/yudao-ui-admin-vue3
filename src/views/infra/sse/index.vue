@@ -7,8 +7,7 @@ import { UserSelect } from '@/views/system/user/components'
 defineOptions({ name: 'InfraSse' })
 
 const DEMO_EVENT = 'demo-sse-test'
-/** 需要订阅的业务事件：服务端使用 messageType 作为 SSE 的 event 名，必须按名称订阅，onmessage 收不到 */
-const BUSINESS_EVENTS = [DEMO_EVENT, 'notice-push']
+const BUSINESS_EVENTS = [DEMO_EVENT, 'notice-push'] // 业务事件：服务端以 messageType 作为 SSE 的 event 名，须按名称订阅
 const SYSTEM_EVENTS = ['connected', 'close', 'error'] // 系统事件：连接、关闭、异常
 
 type SseEventItem = { id: string; kind: string; time: string; eventId: string; text: string }
@@ -30,6 +29,8 @@ let timer: ReturnType<typeof setInterval> | undefined
 
 /** 客户端编号：每个标签页一个，保存在 sessionStorage，同一标签页重连时服务端替换旧连接 */
 const CLIENT_ID_KEY = 'yudao.sse.client-id'
+
+/** 获取当前标签页的客户端编号 */
 function getClientId() {
   let id = sessionStorage.getItem(CLIENT_ID_KEY)
   if (!id || !/^[\w-]{1,64}$/.test(id)) {
@@ -127,6 +128,8 @@ const filteredEvents = computed(() => {
   }
   return events.value
 })
+
+/** 追加一条事件记录 */
 function append(kind: string, text: string, eventId = '') {
   events.value.unshift({
     id: `${Date.now()}-${Math.random()}`,

@@ -34,8 +34,8 @@ function handleRemove(index: number) {
 }
 
 /** 校验学生课程 */
-function validate() {
-  return formRef.value!.validate(() => undefined)
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 获取学生课程 */

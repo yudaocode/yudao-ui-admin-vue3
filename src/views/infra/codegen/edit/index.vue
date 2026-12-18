@@ -51,13 +51,10 @@ async function getDetail() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!basicInfoRef.value || !generateInfoRef.value) {
+  if (!(await basicInfoRef.value?.validate())) {
     return
   }
-  if (!(await basicInfoRef.value.validate())) {
-    return
-  }
-  if (!(await generateInfoRef.value.validate())) {
+  if (!(await generateInfoRef.value?.validate())) {
     return
   }
   formLoading.value = true

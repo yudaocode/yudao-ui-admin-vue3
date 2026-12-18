@@ -27,8 +27,8 @@ async function load(studentId: number) {
 }
 
 /** 校验学生班级 */
-function validate() {
-  return formRef.value!.validate(() => undefined)
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 获取学生班级 */

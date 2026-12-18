@@ -38,10 +38,7 @@ const tables = ref<CodegenTableRespVO[]>([]) // 同数据源的表定义，用�
 
 /** 校验表单，失败时返回 false */
 async function validate() {
-  if (!formRef.value) {
-    return false
-  }
-  return await formRef.value.validate(() => undefined)
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 同步父页面传入的表定义，并加载同数据源的表定义 */

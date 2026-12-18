@@ -82,7 +82,6 @@ async function handleDeleteBatch() {
   } catch {}
 }
 
-/** 随选中学生更新子表 */
 watch(
   () => props.studentId,
   (studentId) => {

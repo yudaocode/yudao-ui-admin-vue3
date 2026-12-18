@@ -101,10 +101,13 @@ const filteredMessages = computed(() =>
     ? messageList.value
     : messageList.value.filter((item) => item.direction === filter.value)
 )
+
+/** 统计指定方向的消息数 */
 function countOf(direction: Direction) {
   return messageList.value.filter((item) => item.direction === direction).length
 }
 
+/** 追加一条消息记录 */
 function append(direction: Direction, type: string, text: string) {
   messageList.value.unshift({
     id: `${Date.now()}-${Math.random()}`,
@@ -115,7 +118,6 @@ function append(direction: Direction, type: string, text: string) {
   })
 }
 
-/** 监听连接状态，记录系统消息 */
 watch(
   status,
   (value, oldValue) => {
@@ -130,7 +132,6 @@ watch(
   { immediate: true }
 )
 
-/** 监听接收到的数据 */
 watchEffect(() => {
   if (!data.value) {
     return
@@ -174,6 +175,8 @@ watchEffect(() => {
 
 const sendText = ref('')
 const sendUserId = ref<number>() // 接收人，为空时群发
+
+/** 构造发送的消息帧 */
 function buildFrame() {
   return JSON.stringify({
     type: SEND_TYPE,

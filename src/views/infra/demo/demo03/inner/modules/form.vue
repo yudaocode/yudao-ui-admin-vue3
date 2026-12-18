@@ -1,3 +1,4 @@
+<!-- 学生新增和编辑表单 -->
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 
@@ -68,19 +69,16 @@ async function open(id?: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || !demo03CourseFormRef.value || !demo03GradeFormRef.value) {
-    return
-  }
   // 校验表单
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
-  if (!(await demo03CourseFormRef.value.validate())) {
+  if (!(await demo03CourseFormRef.value?.validate())) {
     subTabsName.value = 'demo03Course'
     return
   }
-  if (!(await demo03GradeFormRef.value.validate())) {
+  if (!(await demo03GradeFormRef.value?.validate())) {
     subTabsName.value = 'demo03Grade'
     return
   }
@@ -89,8 +87,8 @@ async function submitForm() {
     // 提交请求
     const data = {
       ...formData.value,
-      demo03Courses: demo03CourseFormRef.value.getData(),
-      demo03Grade: demo03GradeFormRef.value.getData()
+      demo03Courses: demo03CourseFormRef.value!.getData(),
+      demo03Grade: demo03GradeFormRef.value!.getData()
     } as Demo03StudentInnerSaveReqVO
     if (data.id) {
       await updateDemo03Student(data)

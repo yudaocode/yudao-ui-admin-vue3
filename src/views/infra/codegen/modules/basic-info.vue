@@ -24,10 +24,7 @@ const rules = reactive({
 
 /** 校验表单，失败时返回 false */
 async function validate() {
-  if (!formRef.value) {
-    return false
-  }
-  return await formRef.value.validate(() => undefined)
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 watch(
