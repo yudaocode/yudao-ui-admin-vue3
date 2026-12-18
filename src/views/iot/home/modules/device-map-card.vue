@@ -53,9 +53,7 @@ function createMarkerIcon(color: string, isOnline: boolean) {
 
 /** 初始化地图 */
 function initMap() {
-  if (!mapContainerRef.value || !window.BMapGL) {
-    return
-  }
+  if (!mapContainerRef.value || !window.BMapGL) return
 
   // 销毁旧实例
   if (mapInstance) {

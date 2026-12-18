@@ -129,9 +129,7 @@ async function handleRegister(params: any) {
 
 /** 获取验证码 */
 async function getCode() {
-  if (registerPending) {
-    return
-  }
+  if (registerPending) return
   // 情况一，未开启：则直接注册
   if (registerData.captchaEnable === 'false') {
     await handleRegister({})

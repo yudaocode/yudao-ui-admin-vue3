@@ -56,9 +56,7 @@ async function handleSubGroupAdd() {
   }
 
   // 检查是否达到最大子组数量限制
-  if (trigger.value.conditionGroups?.length >= maxSubGroups) {
-    return
-  }
+  if (trigger.value.conditionGroups?.length >= maxSubGroups) return
 
   // 使用 nextTick 确保响应式更新完成后再添加新的子组
   await nextTick()

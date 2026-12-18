@@ -70,9 +70,7 @@ function subMenuClicked(child: Menu, x: number, y: number) {
  */
 function onParentDragEnd({ oldIndex, newIndex }) {
   // 二级菜单没有展开，直接返回
-  if (props.activeIndex === '__MENU_NOT_SELECTED__') {
-    return
-  }
+  if (props.activeIndex === '__MENU_NOT_SELECTED__') return
 
   // 使用一个辅助数组来模拟菜单移动，然后找到展开的二级菜单的新下标`newParent`
   const positions = new Array<boolean>(menuList.value.length).fill(false)

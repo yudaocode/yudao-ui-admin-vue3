@@ -56,9 +56,7 @@ const disabledIds = ref<number[]>([])
 
 /** 转换员工选择行数据 */
 function convertEmployeeSelectRow(employee?: HrmEmployeeRespVO): EmployeeSelectRow | undefined {
-  if (!employee || employee.id == null) {
-    return undefined
-  }
+  if (!employee || employee.id == null) return undefined
   return {
     id: employee.id,
     name: employee.name,
@@ -113,9 +111,7 @@ function applyCurrentPageSelection() {
 
 /** 处理多选变化 */
 function handleSelectionChange(rows: EmployeeSelectRow[]) {
-  if (!props.multiple) {
-    return
-  }
+  if (!props.multiple) return
   list.value.forEach((row) => selectedRowMap.value.delete(row.id))
   rows.forEach((row) => selectedRowMap.value.set(row.id, row))
 }
@@ -127,18 +123,14 @@ function rowSelectable(row: EmployeeSelectRow) {
 
 /** 处理单击行 */
 function handleRowClick(row: EmployeeSelectRow) {
-  if (props.multiple || row.disabled) {
-    return
-  }
+  if (props.multiple || row.disabled) return
   selectedRadioId.value = row.id
   selectedRadioRow.value = row
 }
 
 /** 处理双击行 */
 function handleRowDblClick(row: EmployeeSelectRow) {
-  if (row.disabled) {
-    return
-  }
+  if (row.disabled) return
   if (props.multiple) {
     tableRef.value?.toggleRowSelection(row)
     return

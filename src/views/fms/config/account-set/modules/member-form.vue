@@ -46,9 +46,7 @@ async function open(row: FmsAccountSetRespVO) {
 
 /** 保存账套成员及其权限级别 */
 async function submitForm() {
-  if (!accountSet.value) {
-    return
-  }
+  if (!accountSet.value) return
   // 提交请求
   formLoading.value = true
   try {

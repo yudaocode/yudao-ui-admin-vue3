@@ -61,9 +61,7 @@ export const isClient = typeof window !== 'undefined'
 
 /** 是否为 http、https 绝对地址 */
 export const isHttpUrl = (url?: string): boolean => {
-  if (!url) {
-    return false
-  }
+  if (!url) return false
   // 使用 URL 解析，兼容 query、hash 中的中文、空格、嵌套链接等
   // 只认 http、https 外链，避免 javascript:、mailto: 等协议进入 window.open 或 iframe
   try {

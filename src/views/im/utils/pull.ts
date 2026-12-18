@@ -63,9 +63,7 @@ export async function runIncrementalPull<T extends PullRecord>(
     })
     if (list.length) {
       // apply 未完全落地（返回 false）时直接终止：游标只能跟着已落地的数据走，否则会跳过本页记录
-      if ((await apply(list)) === false) {
-        return
-      }
+      if ((await apply(list)) === false) return
       // 推进游标到本页最后一条并持久化：下次从这里接着拉
       const last = list[list.length - 1]
       if (last.updateTime == null) return
@@ -111,24 +109,18 @@ export async function runMinIdPull<T extends { id?: number }>(options: {
   const { initialMinId, pageSize, fetchPage, applyPage, isActive } = options
   const maxPages = options.maxPages ?? MIN_ID_PULL_MAX_PAGES
   let minId = parseId(initialMinId ?? 0)
-  if (minId === undefined) {
-    throw new Error('无效的消息游标')
-  }
+  if (minId === undefined) throw new Error('无效的消息游标')
   for (let page = 0; page < maxPages; page++) {
     if (isActive && !isActive()) return
     const list = await fetchPage({ minId, size: pageSize })
     // 拉取期间取消 / 切账号：丢弃本批不入库，也不再翻页
     if (isActive && !isActive()) return
-    if (!list || list.length === 0) {
-      return
-    }
+    if (!list || list.length === 0) return
     // 本批最大消息 id 作为下次游标；无有效 id 则本批 apply 后停（无法继续翻页）
     const validIds = list.map((record) => record.id).filter((id): id is number => id != null)
     const nextMinId = validIds.length > 0 ? maxImId(...validIds) : undefined
     // applyPage 返回 false：本页未落地（如入库失败），不推进游标并终止，避免漏消息
-    if ((await applyPage(list, nextMinId)) === false) {
-      return
-    }
+    if ((await applyPage(list, nextMinId)) === false) return
     // 无有效 id，或游标没前进（后端契约是 id > minId，理论不会出现）：停，防御死翻
     if (nextMinId == null || compareId(nextMinId, minId) <= 0) return
     minId = nextMinId

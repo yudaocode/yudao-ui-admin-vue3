@@ -270,9 +270,7 @@ const savedBasicSnapshot = ref(getBasicSnapshot()) // 最近一次保存（或�
  */
 async function saveWorkflow(auto = false) {
   cancelAutoSave()
-  if (saving.value || (auto ? graphUnreadable.value : checkGraphUnreadable())) {
-    return false
-  }
+  if (saving.value || (auto ? graphUnreadable.value : checkGraphUnreadable())) return false
   // 1.1 校验基本信息
   if (!formData.value.name?.trim() || !formData.value.code?.trim()) {
     if (!auto) {

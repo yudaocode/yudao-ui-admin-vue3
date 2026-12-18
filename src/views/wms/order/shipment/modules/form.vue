@@ -257,9 +257,7 @@ function buildSubmitData() {
 async function submitForm() {
   // 校验表单
   await formRef.value!.validate()
-  if (!validateDetails(false)) {
-    return
-  }
+  if (!validateDetails(false)) return
   // 提交请求
   formLoading.value = true
   try {

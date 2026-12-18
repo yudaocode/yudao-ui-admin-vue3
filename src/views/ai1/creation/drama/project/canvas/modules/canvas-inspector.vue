@@ -70,12 +70,8 @@ const generateLabel = computed(() =>
 ) // 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本
 
 const modelOptions = computed(() => {
-  if (props.node.kind === 'image' && props.node.data.purpose !== 'frame') {
-    return props.imageModels
-  }
-  if (props.node.kind === 'video') {
-    return props.videoModels
-  }
+  if (props.node.kind === 'image' && props.node.data.purpose !== 'frame') return props.imageModels
+  if (props.node.kind === 'video') return props.videoModels
   return props.node.kind === 'audio' ? props.voiceModels : []
 })
 

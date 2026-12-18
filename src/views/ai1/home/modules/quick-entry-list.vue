@@ -90,9 +90,7 @@ const resourceCounts = reactive<Record<string, number | undefined>>({}) // 我�
 
 /** 入口描述：固定描述，或我的资源数量 */
 function getEntryDescription(entry: QuickEntry) {
-  if (entry.description) {
-    return entry.description
-  }
+  if (entry.description) return entry.description
   const count = resourceCounts[entry.key]
   return count === undefined ? '我的资源' : `我的 ${count} 个`
 }

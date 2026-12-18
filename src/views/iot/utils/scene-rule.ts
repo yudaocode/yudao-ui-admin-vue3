@@ -160,9 +160,7 @@ export function buildSubConditionRules(
     type: [requiredRule('请选择条件类型')]
   }
 
-  if (!conditionType) {
-    return rules
-  }
+  if (!conditionType) return rules
 
   // 设备状态和设备属性都需要先确定具体产品、设备。
   if (
@@ -295,9 +293,7 @@ export function validateTriggerCondition(
       return `${path}: 时间条件不能为空`
     }
 
-    if (condition.operator === IotRuleSceneTriggerTimeOperatorEnum.TODAY.value) {
-      return null
-    }
+    if (condition.operator === IotRuleSceneTriggerTimeOperatorEnum.TODAY.value) return null
 
     if (isBlankValue(condition.param)) {
       return `${path}: 时间值不能为空`

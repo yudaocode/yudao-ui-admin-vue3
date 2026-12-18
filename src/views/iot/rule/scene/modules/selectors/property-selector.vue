@@ -221,9 +221,7 @@ function getPropertyUnit(property: any) {
   if (!property) return undefined
 
   // 数值型数据的单位
-  if (property.dataSpecs && property.dataSpecs.unit) {
-    return property.dataSpecs.unit
-  }
+  if (property.dataSpecs && property.dataSpecs.unit) return property.dataSpecs.unit
 
   return undefined
 }

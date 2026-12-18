@@ -98,9 +98,7 @@ function handleFiles(datas: CodegenPreviewRespVO[]) {
       let oldFullPath = fullPath
       // 下面的 replaceAll 的原因，是因为上面包处理了，导致和 tabs 不匹配，所以 replaceAll 下
       fullPath = fullPath.length === 0 ? paths[i] : fullPath.replaceAll('.', '/') + '/' + paths[i]
-      if (exists[fullPath]) {
-        continue
-      }
+      if (exists[fullPath]) continue
       // 添加到 files 中
       exists[fullPath] = true
       files.push({

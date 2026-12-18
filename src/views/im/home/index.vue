@@ -70,9 +70,7 @@ function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | un
   if (sorted.length === 0) return undefined
   const pinnedExpanded =
     localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
-  if (pinnedExpanded) {
-    return sorted[0]
-  }
+  if (pinnedExpanded) return sorted[0]
   return sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ?? sorted[0]
 }
 
@@ -190,15 +188,11 @@ onMounted(async () => {
     await conversationStore.pullConversationReads().catch((e) => {
       console.warn('[IM] 拉取会话读位置失败', e)
     })
-    if (!isInitializationActive()) {
-      return
-    }
+    if (!isInitializationActive()) return
 
     // 4. 拉离线消息（WebSocket 已在 1.1 后建立；pullOnce finally 把 loading 归位）
     await pullOnce()
-    if (!isInitializationActive()) {
-      return
-    }
+    if (!isInitializationActive()) return
 
     // 5. 默认选中第一个会话；若置顶分组处于折叠态，需跳过被折叠隐藏的置顶项，避免自动展开折叠
     const sorted = conversationStore.getSortedConversationList
@@ -207,9 +201,7 @@ onMounted(async () => {
       conversationStore.setActiveConversation(firstVisible)
     }
   } catch (e) {
-    if (!isInitializationActive()) {
-      return
-    }
+    if (!isInitializationActive()) return
     // 1. 首拉失败：手动复位 loading（pullOnce 没跑到，它的 finally 兜不到这里），否则后续会话列表写入全被早 return 阻断
     // 2. WebSocket 不在这里 disconnect——路由离开会走 onUnmounted 自然清理，用户也可以刷新重试
     conversationStore.loading = false
@@ -228,9 +220,7 @@ onUnmounted(async () => {
   window.removeEventListener('beforeunload', onBeforeUnload)
   await conversationStore.flushConversationDraftSave()
   // 旧壳等待草稿期间可能已有新壳挂载，不能停止新壳复用的物理资源
-  if (activeImShellOwner !== shellOwner) {
-    return
-  }
+  if (activeImShellOwner !== shellOwner) return
   // 先释放旧壳 owner；后续 await 后若新壳接管，则停止清理共享资源
   activeImShellOwner = null
   wsStore.disconnect()

@@ -154,9 +154,7 @@ function handleWarehouseChange() {
 
 /** 计算明细金额 */
 function getDetailTotalPrice(detail: WmsReceiptOrderDetailRespVO) {
-  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
-    return detail.totalPrice
-  }
+  if (detail.totalPrice !== undefined && detail.totalPrice !== null) return detail.totalPrice
   return multiplyPrice(detail.quantity, detail.price)
 }
 

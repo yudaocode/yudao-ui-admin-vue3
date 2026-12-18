@@ -98,13 +98,9 @@ watch(
 
 /** 点击组件：清除或打开弹窗 */
 function handleClick(e: MouseEvent) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   // noticeId 为空时，不允许打开弹窗
-  if (!props.noticeId) {
-    return
-  }
+  if (!props.noticeId) return
   // 点击清除图标：清空选中
   const target = e.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {

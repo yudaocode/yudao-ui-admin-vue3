@@ -140,16 +140,12 @@ async function downloadImage() {
     canvas.width = Math.floor(width * scale)
     canvas.height = Math.floor(height * scale)
     const context = canvas.getContext('2d')
-    if (!context) {
-      throw new Error('浏览器不支持 canvas')
-    }
+    if (!context) throw new Error('浏览器不支持 canvas')
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-    if (!blob) {
-      throw new Error('导出结果为空')
-    }
+    if (!blob) throw new Error('导出结果为空')
     // 5. 下载：文件名取根标题
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')

@@ -41,9 +41,7 @@ watch(
 watch(
   () => formData.value,
   (val) => {
-    if (!val || val.length === 0) {
-      return
-    }
+    if (!val || val.length === 0) return
     // 循环处理
     val.forEach((item) => {
       item.totalPrice = multiplyAmount(item.productPrice, item.count)

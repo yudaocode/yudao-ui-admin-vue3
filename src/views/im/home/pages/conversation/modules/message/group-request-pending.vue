@@ -29,9 +29,7 @@ const group = computed(() => groupStore.getGroup(props.groupId)) // 当前群（
 /** 当前用户在群里的角色；优先用 group.members，懒加载未到时回退到 ownerUserId 直判 */
 const myRole = computed(() => {
   const myId = getCurrentUserId()
-  if (group.value?.ownerUserId === myId) {
-    return ImGroupMemberRole.OWNER
-  }
+  if (group.value?.ownerUserId === myId) return ImGroupMemberRole.OWNER
   return group.value?.members?.find((m) => m.userId === myId)?.role
 })
 

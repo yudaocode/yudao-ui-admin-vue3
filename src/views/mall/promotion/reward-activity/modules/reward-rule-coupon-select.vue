@@ -38,9 +38,7 @@ function selectCoupon() {
 /** 选择优惠券后的回调 */
 function handleCouponChange(val: CouponTemplateRespVO[]) {
   for (const item of val) {
-    if (list.value.some((v) => v.id === item.id)) {
-      continue
-    }
+    if (list.value.some((v) => v.id === item.id)) continue
     list.value.push(item)
   }
 }
@@ -53,17 +51,13 @@ function deleteCoupon(index: number) {
 /** 初始化赠送的优惠券列表 */
 async function initGiveCouponList() {
   // 校验优惠券存在
-  if (isEmpty(rewardRule.value) || isEmpty(rewardRule.value.giveCouponTemplateCounts)) {
-    return
-  }
+  if (isEmpty(rewardRule.value) || isEmpty(rewardRule.value.giveCouponTemplateCounts)) return
   const templateIds = Object.keys(rewardRule.value.giveCouponTemplateCounts!)
     .map((id) => parseId(id))
     .filter((id) => id !== undefined)
   if (!templateIds.length) return
   const data = await getCouponTemplateList(templateIds)
-  if (!data) {
-    return
-  }
+  if (!data) return
   // 回显
   data.forEach((coupon) => {
     list.value.push({
@@ -75,9 +69,7 @@ async function initGiveCouponList() {
 
 /** 设置赠送的优惠券 */
 function setGiveCouponList() {
-  if (isEmpty(rewardRule.value)) {
-    return
-  }
+  if (isEmpty(rewardRule.value)) return
   // 核心：清空 rewardRule.value.giveCouponTemplateCounts，解决删除不生效的问题
   rewardRule.value.giveCouponTemplateCounts = {}
 

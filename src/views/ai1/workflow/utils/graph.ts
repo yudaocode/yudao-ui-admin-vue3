@@ -165,9 +165,7 @@ export function normalizeEdgeIds<T extends { id?: string }>(edges: T[]): (T & { 
     return ok
   })
   return edges.map((edge, index) => {
-    if (keep[index]) {
-      return edge as T & { id: string }
-    }
+    if (keep[index]) return edge as T & { id: string }
     const id = nextEdgeId([...used])
     used.add(id)
     return { ...edge, id }
@@ -200,9 +198,7 @@ export function validateWorkflowGraph(graph: WorkflowGraph): string | undefined 
       const names = (config.parameters || []).map((item: WorkflowStartParameter) =>
         item.name?.trim()
       )
-      if (names.some((name: string | undefined) => !name)) {
-        return '开始节点的参数名不能为空'
-      }
+      if (names.some((name: string | undefined) => !name)) return '开始节点的参数名不能为空'
       // 与引用 {{start.参数名}} 的字段规则一致，否则无法被引用
       const invalid = names.find(
         (name: string) => !WORKFLOW_START_PARAMETER_NAME_PATTERN.test(name)

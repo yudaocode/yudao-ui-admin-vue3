@@ -79,9 +79,7 @@ async function handleAgree() {
 async function handleRefuse() {
   const requestId = props.request.id
   if (processing.value) return
-  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
-    return
-  }
+  if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) return
   // 1. 弹 prompt 收集拒绝理由（最多 255 字）；用户点「取消」会 reject，中止后续流程
   let handleContent: string | undefined
   try {

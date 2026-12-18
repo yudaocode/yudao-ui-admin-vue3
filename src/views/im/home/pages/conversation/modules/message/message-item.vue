@@ -349,9 +349,7 @@ type MenuKey = (typeof MENU_KEYS)[keyof typeof MENU_KEYS]
  * 好友事件气泡态不弹菜单
  */
 async function handleContextMenu(e: MouseEvent) {
-  if (isFriendChatTipMessage.value) {
-    return
-  }
+  if (isFriendChatTipMessage.value) return
   // 多选模式下不弹菜单：右键点击就当切换勾选，与单击行为一致
   if (isInMultiSelect.value) {
     if (canForward.value) {
@@ -549,9 +547,7 @@ const canManageSender = computed(() => {
   if (!currentGroup.value || isGroupQuit(currentGroup.value) || !myGroupRole.value) return false
   const senderMember = currentGroup.value.members?.find((m) => m.userId === props.message.senderId)
   // 成员缓存不完整时不展示管理操作，等成员数据补齐后再判断
-  if (!senderMember?.role) {
-    return false
-  }
+  if (!senderMember?.role) return false
   // 角色数值：1=群主 2=管理员 3=普通成员；数值越小权限越高
   return myGroupRole.value < senderMember.role
 })
@@ -665,9 +661,7 @@ async function handleRecall() {
 async function handleResend() {
   if (props.message.status !== ImMessageStatus.FAILED) return
   const conversation = conversationStore.activeConversation
-  if (!conversation) {
-    return
-  }
+  if (!conversation) return
   // 禁言 / 封禁时拦截：避免重试绕过 MessageInput 的 muteOverlay 又走一次 sendRaw 让后端拒
   if (muteOverlay.value) return
   const message = props.message

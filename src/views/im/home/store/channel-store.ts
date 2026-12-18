@@ -56,9 +56,7 @@ export const useChannelStore = defineStore('imChannelStore', {
 
     /** 拉取启用的频道精简列表；成功后回填会话列表已有的频道 name / avatar，覆盖 IDB 旧占位 */
     async fetchChannelList(force = false) {
-      if (this.loaded && !force) {
-        return this.channels
-      }
+      if (this.loaded && !force) return this.channels
       return runResourceRequest(
         ResourceRequestKey.CHANNEL_LIST,
         async () => {

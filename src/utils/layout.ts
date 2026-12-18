@@ -21,12 +21,8 @@ const RENDER_MODE_MAP: Record<VbenLayoutType, LayoutRenderMode> = {
 const VBEN_LAYOUTS = Object.keys(RENDER_MODE_MAP)
 
 export const normalizeLayout = (layout?: LayoutType | string | null): VbenLayoutType => {
-  if (!layout) {
-    return DEFAULT_LAYOUT
-  }
-  if (VBEN_LAYOUTS.includes(layout)) {
-    return layout as VbenLayoutType
-  }
+  if (!layout) return DEFAULT_LAYOUT
+  if (VBEN_LAYOUTS.includes(layout)) return layout as VbenLayoutType
   return LEGACY_LAYOUT_MAP[layout] || DEFAULT_LAYOUT
 }
 

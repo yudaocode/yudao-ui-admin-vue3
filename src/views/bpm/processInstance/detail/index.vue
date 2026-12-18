@@ -210,9 +210,7 @@ function refresh() {
 
 /** 退回修改后，重新提交 */
 async function handleResubmit() {
-  if (!revisionTaskId.value) {
-    return
-  }
+  if (!revisionTaskId.value) return
   // 校验流程表单
   try {
     await fApi.value?.validate()

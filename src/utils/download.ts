@@ -56,9 +56,7 @@ export async function downloadFileFromUrl({
   source,
   target = '_blank'
 }: DownloadOptions): Promise<void> {
-  if (!source || typeof source !== 'string') {
-    throw new Error('Invalid URL.')
-  }
+  if (!source || typeof source !== 'string') throw new Error('Invalid URL.')
   let url: URL
   try {
     url = new URL(source, window.location.href)
@@ -138,14 +136,10 @@ export function dataUrlToBlob(base64Buf: string): Blob {
   const arr = base64Buf.split(',')
   const typeItem = arr[0]
   const dataItem = arr[1]
-  if (!typeItem || !dataItem) {
-    throw new Error('无效的 base64 数据')
-  }
+  if (!typeItem || !dataItem) throw new Error('无效的 base64 数据')
 
   const mime = typeItem.match(/:(.*?);/)?.[1]
-  if (!mime) {
-    throw new Error('无法解析 base64 类型信息')
-  }
+  if (!mime) throw new Error('无法解析 base64 类型信息')
 
   const bstr = window.atob(dataItem)
   let n = bstr.length
@@ -164,28 +158,20 @@ export function dataUrlToBlob(base64Buf: string): Blob {
  */
 export function base64ToFile(base64: string, fileName: string): File {
   // 输入验证
-  if (!base64 || typeof base64 !== 'string') {
-    throw new Error('base64 参数必须是非空字符串')
-  }
+  if (!base64 || typeof base64 !== 'string') throw new Error('base64 参数必须是非空字符串')
 
   // 将 base64 按照逗号进行分割，将前缀与后续内容分隔开
   const data = base64.split(',')
-  if (data.length !== 2 || !data[0] || !data[1]) {
-    throw new Error('无效的 base64 格式')
-  }
+  if (data.length !== 2 || !data[0] || !data[1]) throw new Error('无效的 base64 格式')
 
   // 利用正则表达式从前缀中获取类型信息（image/png、image/jpeg、image/webp等）
   const typeMatch = data[0].match(/:(.*?);/)
-  if (!typeMatch || !typeMatch[1]) {
-    throw new Error('无法解析 base64 类型信息')
-  }
+  if (!typeMatch || !typeMatch[1]) throw new Error('无法解析 base64 类型信息')
   const type = typeMatch[1]
 
   // 从类型信息中获取具体的文件格式后缀（png、jpeg、webp）
   const typeParts = type.split('/')
-  if (typeParts.length !== 2 || !typeParts[1]) {
-    throw new Error('无效的 MIME 类型格式')
-  }
+  if (typeParts.length !== 2 || !typeParts[1]) throw new Error('无效的 MIME 类型格式')
   const suffix = typeParts[1]
 
   try {
@@ -244,13 +230,9 @@ function triggerDownload(href: string, fileName: string | undefined, revokeDelay
  * @param fileName - 调用方显式指定的文件名
  */
 function resolveFileName(url: string, fileName?: string): string {
-  if (fileName) {
-    return fileName
-  }
+  if (fileName) return fileName
   // data: 的"路径"是文件内容本身，不能当文件名，否则编码串会溜进下载名
-  if (url.startsWith('data:')) {
-    return DEFAULT_FILENAME
-  }
+  if (url.startsWith('data:')) return DEFAULT_FILENAME
   // 查询串与锚点不属于文件名；签名链接普遍带 ?token=...
   const path = url.split('#')[0]?.split('?')[0] ?? ''
   const lastSegment = path.slice(path.lastIndexOf('/') + 1)

@@ -122,12 +122,8 @@ export function getSenderDisplayName(
   fallbackName?: string
 ): string {
   const real = tryGetSenderDisplayName(senderId, conversationType, conversationTargetId)
-  if (real) {
-    return real
-  }
-  if (fallbackName) {
-    return fallbackName
-  }
+  if (real) return real
+  if (fallbackName) return fallbackName
   // self 在 GROUP members 没加载时，至少用真实昵称兜底渲染（比 String(senderId) 友好）；兜底拉成员由 conversationStore 触发，回来后 try 版本能命中真名自然刷新
   const userStore = useUserStore()
   if (senderId === getCurrentUserId()) {
@@ -200,9 +196,7 @@ export function getSenderAvatar(
   if (conversationType === ImConversationType.GROUP) {
     const group = useGroupStore().getGroup(conversationTargetId)
     const member = group?.members?.find((m) => m.userId === senderId)
-    if (member?.avatar) {
-      return member.avatar
-    }
+    if (member?.avatar) return member.avatar
   }
   return useFriendStore().getFriend(senderId)?.avatar || ''
 }
@@ -217,12 +211,8 @@ export function getMentionCandidates(
   atUserIds: number[] | undefined,
   conversation: Pick<Conversation, 'type' | 'targetId'> | null | undefined
 ): MentionCandidate[] {
-  if (!atUserIds || atUserIds.length === 0) {
-    return EMPTY_MENTIONS
-  }
-  if (!conversation || conversation.type !== ImConversationType.GROUP) {
-    return EMPTY_MENTIONS
-  }
+  if (!atUserIds || atUserIds.length === 0) return EMPTY_MENTIONS
+  if (!conversation || conversation.type !== ImConversationType.GROUP) return EMPTY_MENTIONS
   // 群成员预建 Map，避免每个 atUserId 走一次 array find（@全体成员场景下成员数 × atUserIds 是 N²）
   const members = useGroupStore().getGroup(conversation.targetId)?.members || []
   const memberById = new Map(members.map((m) => [m.userId, m]))
@@ -246,18 +236,12 @@ export function getMentionCandidates(
     const member = memberById.get(userId)
     const friend = friendStore.getFriend(userId)
     const nickname = (member?.nickname || friend?.nickname || '').trim()
-    if (!nickname) {
-      continue
-    }
+    if (!nickname) continue
     for (const literal of [nickname, friend?.displayName, member?.displayUserName]) {
       const trimmed = (literal || '').trim()
-      if (!trimmed) {
-        continue
-      }
+      if (!trimmed) continue
       const key = `${userId}#${trimmed}`
-      if (seen.has(key)) {
-        continue
-      }
+      if (seen.has(key)) continue
       seen.add(key)
       candidates.push({ userId, name: trimmed, displayName: nickname })
     }
@@ -284,9 +268,7 @@ export function openMentionUserInfoCardAtEvent(
   event: MouseEvent,
   fallbackName?: string
 ): void {
-  if (userId === IM_AT_ALL_USER_ID) {
-    return
-  }
+  if (userId === IM_AT_ALL_USER_ID) return
   const conversation = useConversationStore().activeConversation
   const isGroup = conversation?.type === ImConversationType.GROUP
   const group = isGroup ? useGroupStore().getGroup(conversation!.targetId) : undefined
@@ -307,23 +289,15 @@ export function openMentionUserInfoCardAtEvent(
 
 /** 性别图标；UNKNOWN / null / undefined 一律不展示，对齐微信留白 */
 export function getGenderIcon(sex?: number): string {
-  if (sex === SystemUserSexEnum.MALE) {
-    return 'mdi:human-male'
-  }
-  if (sex === SystemUserSexEnum.FEMALE) {
-    return 'mdi:human-female'
-  }
+  if (sex === SystemUserSexEnum.MALE) return 'mdi:human-male'
+  if (sex === SystemUserSexEnum.FEMALE) return 'mdi:human-female'
   return ''
 }
 
 /** 性别图标主题色：男蓝、女粉 */
 export function getGenderColor(sex?: number): string {
-  if (sex === SystemUserSexEnum.MALE) {
-    return '#5b97f5'
-  }
-  if (sex === SystemUserSexEnum.FEMALE) {
-    return '#f56c92'
-  }
+  if (sex === SystemUserSexEnum.MALE) return '#5b97f5'
+  if (sex === SystemUserSexEnum.FEMALE) return '#f56c92'
   return ''
 }
 
@@ -332,14 +306,10 @@ const AVATAR_BG_COLORS = ['#07C160', '#1A95FF', '#FA9D3B', '#9163E0', '#F76760',
 /** 头像色卡文字：中文取首字、英文取前 2 字母大写、其他取首字大写、空名返回空串 */
 export function getAvatarText(name?: string): string {
   const trimmed = name?.trim()
-  if (!trimmed) {
-    return ''
-  }
+  if (!trimmed) return ''
   const first = trimmed.charAt(0)
   const code = first.charCodeAt(0)
-  if (code >= 0x4e00 && code <= 0x9fa5) {
-    return first
-  }
+  if (code >= 0x4e00 && code <= 0x9fa5) return first
   const letters = trimmed.match(/[A-Za-z]/g)
   if (!letters || letters.length === 0) {
     return first.toUpperCase()
@@ -349,9 +319,7 @@ export function getAvatarText(name?: string): string {
 
 /** 头像色卡底色：按 name charCode 之和取调色板色，空名走默认灰 */
 export function getAvatarBgColor(name?: string): string {
-  if (!name) {
-    return '#909399'
-  }
+  if (!name) return '#909399'
   let hash = 0
   for (let i = 0; i < name.length; i++) {
     hash += name.charCodeAt(i)

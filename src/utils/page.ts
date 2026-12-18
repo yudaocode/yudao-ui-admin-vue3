@@ -14,9 +14,7 @@ export async function getAllPageItems<T>(
     const page = await requestPage(pageNo, pageSize)
     result.push(...page.list)
     total = page.total
-    if (page.list.length === 0) {
-      break
-    }
+    if (page.list.length === 0) break
     pageNo++
   } while (result.length < total)
 

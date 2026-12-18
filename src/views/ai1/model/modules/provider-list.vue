@@ -31,9 +31,7 @@ const testFormRef = ref<InstanceType<typeof ProviderTestForm>>()
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
-  if (!value) {
-    return list.value
-  }
+  if (!value) return list.value
   return list.value.filter((item) =>
     [item.name, item.platform, getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform)].some((text) =>
       text?.toLowerCase().includes(value)

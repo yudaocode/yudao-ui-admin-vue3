@@ -292,9 +292,7 @@ const formRules = reactive<FormRules>({
 /** 校验指定步骤 */
 async function validateStep(stepIndex: number) {
   await formRef.value?.validateField(steps[stepIndex].fields)
-  if (stepIndex === 1 && !indicatorFormRef.value?.validate()) {
-    throw new Error('请完善考核指标')
-  }
+  if (stepIndex === 1 && !indicatorFormRef.value?.validate()) throw new Error('请完善考核指标')
   if (stepIndex === steps.length - 1 && !resultFormRef.value?.validate()) {
     throw new Error('请完善结果等级')
   }

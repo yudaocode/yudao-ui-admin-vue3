@@ -184,9 +184,7 @@ function onApproveRatioChange() {
 }
 
 function updateLoopCharacteristics() {
-  if (!bpmnElement.value) {
-    return
-  }
+  if (!bpmnElement.value) return
   // 根据ApproveMethod生成multiInstanceLoopCharacteristics节点
   if (approveMethod.value === BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE) {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {

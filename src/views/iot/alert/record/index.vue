@@ -40,9 +40,7 @@ const queryParams = reactive<IotAlertRecordPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 
 const filteredDeviceList = computed(() => {
-  if (!queryParams.productId) {
-    return deviceList.value
-  }
+  if (!queryParams.productId) return deviceList.value
   return deviceList.value.filter((device) => device.productId === queryParams.productId)
 }) // 根据选择的产品 ID，筛选设备列表
 

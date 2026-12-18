@@ -44,9 +44,7 @@ const selfUserId = computed(() => getCurrentUserId()) // 当前登录用户 id�
  */
 const allItem = computed<GroupMemberLite | null>(() => {
   if (!props.canAtAll) return null
-  if (!IM_AT_ALL_NICKNAME.startsWith(props.searchText)) {
-    return null
-  }
+  if (!IM_AT_ALL_NICKNAME.startsWith(props.searchText)) return null
   // @所有人 是个伪成员，nickname 给 IM_AT_ALL_NICKNAME 让头像 :name 行为对齐普通成员
   return {
     userId: IM_AT_ALL_USER_ID,

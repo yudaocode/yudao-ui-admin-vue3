@@ -21,9 +21,7 @@ export function buildFmsTablePrintHtml(options: FmsTablePrintOptions) {
   const header = cloneTableSection(options.tableElement, '.el-table__header-wrapper thead')
   const body = cloneTableSection(options.tableElement, '.el-table__body-wrapper tbody')
   const footer = cloneTableSection(options.tableElement, '.el-table__footer-wrapper tfoot')
-  if (!header || !body) {
-    throw new Error('未找到可打印的表格内容')
-  }
+  if (!header || !body) throw new Error('未找到可打印的表格内容')
   const printDate = formatDate(new Date(), 'YYYY-MM-DD')
   const footerLabels = [...(options.footerLabels || []), `打印日期：${printDate}`]
     .map((label) => `<span>${escapeHtml(label)}</span>`)

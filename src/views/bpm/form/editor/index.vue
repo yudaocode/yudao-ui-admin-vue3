@@ -135,9 +135,7 @@ onMounted(async () => {
   formData.value = data
   setConfAndFields(designer, data.conf, data.fields)
 
-  if (route.query.type !== 'copy') {
-    return
-  }
+  if (route.query.type !== 'copy') return
   // 场景三： 复制表单
   const { id: foo, ...copied } = data
   formData.value = copied

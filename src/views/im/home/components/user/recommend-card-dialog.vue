@@ -143,9 +143,7 @@ async function handleCreateGroupAndSend() {
     const memberUserIds = members.map((m) => m.id)
     const name = buildDefaultGroupName(members)
     const group = await createGroup({ name, memberUserIds, joinApproval: false })
-    if (!group?.id) {
-      throw new Error('创建群失败：未返回群编号')
-    }
+    if (!group?.id) throw new Error('创建群失败：未返回群编号')
     // upsert 进 groupStore，省一次 fetchGroupList
     groupStore.upsertGroup({
       id: group.id,

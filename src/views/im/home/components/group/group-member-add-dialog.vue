@@ -53,13 +53,9 @@ const willGoApproval = computed(() => {
   const group = groupStore.getGroup(groupId.value)
   if (!group?.joinApproval) return false
   const myId = getCurrentUserId()
-  if (!myId) {
-    return false
-  }
+  if (!myId) return false
   // 群主直判，避开 members 异步加载的窗口；admin 仍依赖 members
-  if (group.ownerUserId === myId) {
-    return false
-  }
+  if (group.ownerUserId === myId) return false
   // members 未到位时无法判定 admin，保守按非审批处理，宁可漏报「等待审批」也不误报给真实管理员
   const myRole = members.value.find((member) => member.userId === myId)?.role
   if (myRole == null) return false
@@ -82,9 +78,7 @@ const canSubmit = computed(() => selectedIds.value.length > 0 && !willExceedLimi
 async function handleOk() {
   if (!groupId.value) return
   const memberUserIds = [...selectedIds.value]
-  if (memberUserIds.length === 0) {
-    return
-  }
+  if (memberUserIds.length === 0) return
   // 群人数上限冗余防御：与 canSubmit 重复判一次，防止状态在 await 间隙变化或调用方绕过按钮直接调
   if (activeMemberCount.value + memberUserIds.length > GROUP_MAX_MEMBER) {
     message.warning(`群成员上限为 ${GROUP_MAX_MEMBER} 人`)

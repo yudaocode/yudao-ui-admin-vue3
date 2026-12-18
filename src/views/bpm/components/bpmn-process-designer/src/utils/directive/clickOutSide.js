@@ -6,9 +6,7 @@ export default {
   bind(el, binding, vnode) {
     const ele = el
     const documentHandler = (e) => {
-      if (!vnode.context || ele.contains(e.target)) {
-        return false
-      }
+      if (!vnode.context || ele.contains(e.target)) return false
       // 调用指令回调
       if (binding.expression) {
         vnode.context[el[ctx].methodName](e)

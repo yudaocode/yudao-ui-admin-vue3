@@ -126,9 +126,7 @@ function drawCell(ctx: CanvasRenderingContext2D, rect: CellRect, cell: Cell): vo
   }
   ctx.fillStyle = cell.bg
   ctx.fillRect(x, y, w, h)
-  if (!cell.text) {
-    return
-  }
+  if (!cell.text) return
   // 字号按短边算；单字 0.42、双字 0.34
   const baseSize = Math.min(w, h)
   const fontSize = Math.floor(baseSize * (cell.text.length > 1 ? 0.34 : 0.42))

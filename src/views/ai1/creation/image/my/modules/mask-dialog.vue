@@ -109,9 +109,7 @@ function redraw() {
 }
 
 function handlePointerDown(event: PointerEvent) {
-  if (!canvasRef.value?.width) {
-    return
-  }
+  if (!canvasRef.value?.width) return
   ;(event.target as HTMLCanvasElement).setPointerCapture(event.pointerId)
   drawing = { tool: tool.value, size: brushSize.value * getScale(), points: [getPoint(event)] }
   redraw()
@@ -151,9 +149,7 @@ async function buildMaskFile(source: AiImageRespVO): Promise<File> {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   strokes.value.forEach((stroke) => drawStroke(ctx, stroke, true))
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) {
-    throw new Error('蒙版生成失败')
-  }
+  if (!blob) throw new Error('蒙版生成失败')
   return new File([blob], `mask-${source.id}-${Date.now()}.png`, { type: 'image/png' })
 }
 

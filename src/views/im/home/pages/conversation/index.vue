@@ -139,9 +139,7 @@ let lastJumpedConversationKey: string | null = null // 上次命中的未读会�
 async function jumpToNextUnread() {
   // 含免打扰的全量未读会话；空则直接返回
   const unreadList = sortedConversations.value.filter((c) => (c.unreadCount || 0) > 0)
-  if (unreadList.length === 0) {
-    return
-  }
+  if (unreadList.length === 0) return
   // 从上次命中那条往后推一位；首次或上次目标已读完不在列表里时，refIndex=-1，从头开始
   const refIndex = lastJumpedConversationKey
     ? unreadList.findIndex((c) => getConversationKey(c) === lastJumpedConversationKey)
@@ -163,9 +161,7 @@ async function jumpToNextUnread() {
   // 等 keyword / pinnedExpanded 变化反应到 DOM 后再去取目标元素
   await nextTick()
   const el = document.querySelector(`[data-conversation-key="${key}"]`) as HTMLElement | null
-  if (!el) {
-    return
-  }
+  if (!el) return
   // block: 'start' 把目标会话顶到列表可视区第一行；对齐微信"切到下一个未读=列表的第一条"
   el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }

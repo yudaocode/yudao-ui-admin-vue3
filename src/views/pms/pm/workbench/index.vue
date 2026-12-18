@@ -95,9 +95,7 @@ function cancelQuickEdit() {
 
 /** 点击当前编辑器外部时退出行内编辑 */
 function handleDocumentPointerDown(event: PointerEvent) {
-  if (!quickEditingKey.value || !(event.target instanceof Element)) {
-    return
-  }
+  if (!quickEditingKey.value || !(event.target instanceof Element)) return
   const activeEditor = document.querySelector('.el-table .el-select, .el-table .el-date-editor')
   const isEditorClick = activeEditor?.contains(event.target)
   const isPopupClick = event.target.closest('.el-select-dropdown, .el-picker-panel')
@@ -195,17 +193,13 @@ function getMemberOptionList(item: PmsWorkbenchWorkItemRespVO) {
 /** 加载工作项状态选项 */
 async function getStatusOptions(item: PmsWorkbenchWorkItemRespVO, visible: boolean) {
   const key = getWorkItemOptionKey(item)
-  if (!visible || statusOptionMap.value[key]) {
-    return
-  }
+  if (!visible || statusOptionMap.value[key]) return
   statusOptionMap.value[key] = await getWorkItemStatusList(item.projectId, item.type)
 }
 
 /** 加载项目成员选项 */
 async function getMemberOptions(projectId: number, visible: boolean) {
-  if (!visible || memberOptionMap.value[projectId]) {
-    return
-  }
+  if (!visible || memberOptionMap.value[projectId]) return
   memberOptionMap.value[projectId] = await getProjectMemberList(projectId)
 }
 

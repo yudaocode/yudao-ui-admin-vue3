@@ -183,9 +183,7 @@ export const formatMcpDisplayUrl = (mcp: Pick<AiMcpRespVO, 'transport' | 'url'>)
 
 /** 获得思考档位的展示名 */
 export function getReasoningLevelLabel(level?: string) {
-  if (!level) {
-    return ''
-  }
+  if (!level) return ''
   // 只认自有属性，避免 constructor、__proto__ 等档位值读到 Object 原型上的属性
   return Object.prototype.hasOwnProperty.call(AI_REASONING_LEVEL_LABELS, level)
     ? AI_REASONING_LEVEL_LABELS[level]

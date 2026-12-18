@@ -119,9 +119,7 @@ async function handleRun() {
   }
   starting.value = true
   try {
-    if (mode.value === 'debug' && beforeRun && !(await beforeRun(graph.value))) {
-      return
-    }
+    if (mode.value === 'debug' && beforeRun && !(await beforeRun(graph.value))) return
     // 校验期间已关闭并重新打开：图、参数可能已是另一个目标，不再提交
     if (cycle !== openCycle) return
     const inputs = buildInputs()

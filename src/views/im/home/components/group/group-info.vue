@@ -36,9 +36,7 @@ const members = ref<GroupMemberLite[]>([])
 const isMember = computed(() => {
   if (!props.group?.id) return false
   const cached = groupStore.getGroup(props.group.id)
-  if (!cached) {
-    return false
-  }
+  if (!cached) return false
   // 历史退群群：直接判 false，避免成员未加载时误显示「进入群聊」
   if (isGroupQuit(cached)) return false
   if (cached.membersLoaded && cached.members) {

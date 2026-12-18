@@ -21,9 +21,7 @@ function getValidItems(values: unknown): string[] {
  */
 export function checkPermi(permission: string[]): boolean {
   const permissions = getValidItems(permission)
-  if (permissions.length === 0) {
-    return false
-  }
+  if (permissions.length === 0) return false
   // 调用时再获取 store：模块可能在 setupStore 之前加载，此时还没有激活的 Pinia
   const userPermissions = useUserStoreWithOut().permissions
   return (

@@ -184,9 +184,7 @@ export function treeToString(tree: any[], nodeId: number | string) {
   }
   // 校验是否是一级节点
   const node = tree.find((item) => item.id === nodeId)
-  if (node !== undefined) {
-    return node.name
-  }
+  if (node !== undefined) return node.name
   let str = ''
 
   function performAThoroughValidation(arr: any[]) {

@@ -67,9 +67,7 @@ const purchaseOrderInEnableListRef = ref<InstanceType<typeof PurchaseOrderInEnab
 watch(
   () => formData.value,
   (val) => {
-    if (!val) {
-      return
-    }
+    if (!val) return
     // 计算
     const totalPrice = val.items.reduce((prev, curr) => prev + (curr.totalPrice || 0), 0)
     const discountPrice =

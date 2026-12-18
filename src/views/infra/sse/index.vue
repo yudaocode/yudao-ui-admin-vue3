@@ -225,9 +225,7 @@ function handleConnect() {
   )
   eventSource.onmessage = handleBusinessEvent // 未指定 event 名的消息
   eventSource.onerror = () => {
-    if (source.value !== eventSource) {
-      return
-    }
+    if (source.value !== eventSource) return
     // 非 200 响应（例如说令牌失效、SSE 未开启）时，浏览器不会再重连
     if (eventSource.readyState === EventSource.CLOSED) {
       closeSource()

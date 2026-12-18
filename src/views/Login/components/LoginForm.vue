@@ -67,9 +67,7 @@ const socialList = [
 let loginPending = false
 /** 获取验证码 */
 async function getCode() {
-  if (loginPending) {
-    return
-  }
+  if (loginPending) return
   // 情况一，未开启：则直接登录
   if (loginData.captchaEnable === 'false') {
     await handleLogin({})

@@ -102,9 +102,7 @@ function handleCheckedTreeExpand() {
   const nodes = treeRef.value?.store.nodesMap
   if (!nodes) return
   for (let node in nodes) {
-    if (nodes[node].expanded === menuExpand.value) {
-      continue
-    }
+    if (nodes[node].expanded === menuExpand.value) continue
     nodes[node].expanded = menuExpand.value
   }
 }

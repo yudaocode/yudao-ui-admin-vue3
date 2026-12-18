@@ -92,9 +92,7 @@ async function resolveItemById(id: number | number[] | undefined) {
 
 /** 点击组件：点中清除图标时清空，否则打开弹窗 */
 function handleClick(e: MouseEvent) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   // 点击清除图标：清空选中
   const target = e.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {

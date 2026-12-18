@@ -116,9 +116,7 @@ async function getSpuDetails(
   }
   spuIds.value.push(spuId)
   const res = (await getSpuList([spuId])) as SpuExtension[]
-  if (res.length == 0) {
-    return
-  }
+  if (res.length == 0) return
   //spuList.value = []
   // 因为只能选择一个
   const spu = res[0]
@@ -226,9 +224,7 @@ async function submitForm() {
 /** 处理 SKU 优惠金额变动 */
 const handleSkuDiscountPriceChange = debounce((row: any) => {
   // 校验边界
-  if (row.productConfig.discountPrice <= 0) {
-    return
-  }
+  if (row.productConfig.discountPrice <= 0) return
 
   // 设置优惠类型：满减
   row.productConfig.discountType = PromotionDiscountTypeEnum.PRICE.type
@@ -241,9 +237,7 @@ const handleSkuDiscountPriceChange = debounce((row: any) => {
 /** 处理 SKU 优惠折扣变动 */
 const handleSkuDiscountPercentChange = debounce((row: any) => {
   // 校验边界
-  if (row.productConfig.discountPercent <= 0 || row.productConfig.discountPercent >= 100) {
-    return
-  }
+  if (row.productConfig.discountPercent <= 0 || row.productConfig.discountPercent >= 100) return
 
   // 设置优惠类型：折扣
   row.productConfig.discountType = PromotionDiscountTypeEnum.PERCENT.type

@@ -66,9 +66,7 @@ function openTeamSelect() {
 
 /** 多选班组确认后，批量创建关联 */
 async function handleTeamsSelected(rows: MesCalTeamRespVO[]) {
-  if (!rows || rows.length === 0) {
-    return
-  }
+  if (!rows || rows.length === 0) return
   // 过滤掉已经存在的班组
   const existingTeamIds = new Set(list.value.map((item) => item.teamId))
   const newTeams = rows.filter((team) => !existingTeamIds.has(team.id))

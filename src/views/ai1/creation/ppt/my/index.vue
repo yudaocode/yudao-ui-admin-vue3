@@ -113,9 +113,7 @@ let polling = false // 静默轮询是否进行中：上一次未返回时不再
 function startPolling() {
   stopPolling()
   pollTimer = setInterval(async () => {
-    if (!hasRunning.value || loading.value || polling) {
-      return
-    }
+    if (!hasRunning.value || loading.value || polling) return
     polling = true
     try {
       await handleRefresh(true)

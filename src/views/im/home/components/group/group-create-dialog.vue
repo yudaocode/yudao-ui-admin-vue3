@@ -34,9 +34,7 @@ function resolveMembersToInvite(): FriendLite[] {
   const result: FriendLite[] = []
   const byId = new Map(friends.value.map((f) => [f.id, f]))
   for (const id of lockedIds.value) {
-    if (seen.has(id)) {
-      continue
-    }
+    if (seen.has(id)) continue
     const friend = byId.get(id)
     if (friend) {
       seen.add(id)
@@ -44,9 +42,7 @@ function resolveMembersToInvite(): FriendLite[] {
     }
   }
   for (const id of selectedIds.value) {
-    if (seen.has(id)) {
-      continue
-    }
+    if (seen.has(id)) continue
     const friend = byId.get(id)
     if (friend) {
       seen.add(id)
@@ -59,17 +55,13 @@ function resolveMembersToInvite(): FriendLite[] {
 /** 创建群聊：建群（同时邀请初始成员）→ upsert groupStore → emit created 让父页跳转新会话 */
 async function handleOk() {
   const members = resolveMembersToInvite()
-  if (members.length === 0) {
-    return
-  }
+  if (members.length === 0) return
   submitting.value = true
   try {
     const memberUserIds = members.map((m) => m.id)
     const name = buildDefaultGroupName(members)
     const group = await createGroup({ name, memberUserIds, joinApproval: false })
-    if (!group?.id) {
-      throw new Error('创建群失败：未返回群编号')
-    }
+    if (!group?.id) throw new Error('创建群失败：未返回群编号')
     // 直接 upsert 进 groupStore，省一次 fetchGroupList —— 服务端返回 VO 已经够建会话了
     groupStore.upsertGroup({
       id: group.id,

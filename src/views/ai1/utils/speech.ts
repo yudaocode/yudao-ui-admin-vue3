@@ -126,9 +126,7 @@ export const canPlaySpeech = (speech?: AiSpeechRespVO) =>
 export function getSpeechTextLength(text: string, textUnit?: string): number {
   if (!text) return 0
   const chars = Array.from(text)
-  if (textUnit !== SPEECH_TEXT_UNIT_GBK) {
-    return chars.length
-  }
+  if (textUnit !== SPEECH_TEXT_UNIT_GBK) return chars.length
   return chars.reduce((total, char) => total + (char.charCodeAt(0) <= 0x7f ? 1 : 2), 0)
 }
 

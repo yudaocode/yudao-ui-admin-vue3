@@ -27,12 +27,8 @@ const formRef = ref<FormInstance>()
 async function validateContent() {
   const body = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
   const text = (body.textContent || '').trim()
-  if (!text && !body.querySelector('img, video')) {
-    throw new Error('笔记内容不能为空')
-  }
-  if (text.length < 10) {
-    throw new Error('笔记内容不能少于 10 个字')
-  }
+  if (!text && !body.querySelector('img, video')) throw new Error('笔记内容不能为空')
+  if (text.length < 10) throw new Error('笔记内容不能少于 10 个字')
 }
 
 /** 打开弹窗 */

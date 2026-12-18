@@ -114,18 +114,14 @@ const isQuitGroup = computed(() => {
 /** 私聊会话且对端不是有效好友（本端 friend 记录缺失或 DISABLE）；单边删除语义下「被对方删除」不触发本端横幅 */
 const showNotFriendBanner = computed(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation || conversation.type !== ImConversationType.PRIVATE) {
-    return false
-  }
+  if (!conversation || conversation.type !== ImConversationType.PRIVATE) return false
   return !friendStore.isActiveFriend(conversation.targetId)
 })
 
 /** 点击「对方还不是你的朋友」胶囊：打开 UserInfoCard，引导用户重新添加 */
 function handleNotFriendClick(event: MouseEvent) {
   const conversation = conversationStore.activeConversation
-  if (!conversation) {
-    return
-  }
+  if (!conversation) return
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   uiStore.openUserInfoCard(
     {
@@ -145,9 +141,7 @@ function handleNotFriendClick(event: MouseEvent) {
  */
 const headerMemberCount = computed(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation || conversation.type !== ImConversationType.GROUP) {
-    return 0
-  }
+  if (!conversation || conversation.type !== ImConversationType.GROUP) return 0
   const group = groupStore.getGroup(conversation.targetId)
   return group?.memberCount ?? group?.members?.length ?? 0
 })
@@ -179,9 +173,7 @@ const groupInfo = computed<
   | undefined
 >(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation || conversation.type !== ImConversationType.GROUP) {
-    return undefined
-  }
+  if (!conversation || conversation.type !== ImConversationType.GROUP) return undefined
   const group = groupStore.getGroup(conversation.targetId)
   const selfMember = group?.members?.find((member) => member.userId === getCurrentUserId())
   const showGroupName = group ? getGroupDisplayName(group) : conversation.name
@@ -202,9 +194,7 @@ const groupInfo = computed<
 // 群成员列表：直接取 groupStore 缓存，map 成 GroupMemberLite 给下游消费（@-mention / 邀请等）
 const groupMembers = computed<GroupMemberLite[]>(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation || conversation.type !== ImConversationType.GROUP) {
-    return []
-  }
+  if (!conversation || conversation.type !== ImConversationType.GROUP) return []
   const group = groupStore.getGroup(conversation.targetId)
   return (group?.members || []).map((member) => {
     // 显示名走「好友备注 > 群备注 > 真实昵称」三级；头像走 nickname 保稳定
@@ -226,9 +216,7 @@ async function ensureGroupData(groupId: number) {
   await groupStore.fetchGroupInfo(groupId).catch((error) => {
     console.warn('[IM MessagePanel] fetchGroupInfo 失败', { groupId }, error)
   })
-  if (isGroupQuit(groupStore.getGroup(groupId))) {
-    return
-  }
+  if (isGroupQuit(groupStore.getGroup(groupId))) return
 
   // 先从 IDB 同步加载群成员，让首帧立即出成员名 / 头像
   await groupStore.loadGroupMemberList(groupId).catch((error) => {
@@ -246,9 +234,7 @@ async function ensureGroupData(groupId: number) {
 /** 群信息抽屉里点"刷新"：强拉一次最新群元数据 + 群成员 */
 function reloadGroupData() {
   const conversation = conversationStore.activeConversation
-  if (!conversation || conversation.type !== ImConversationType.GROUP) {
-    return
-  }
+  if (!conversation || conversation.type !== ImConversationType.GROUP) return
   void groupStore.fetchGroupInfo(conversation.targetId, true)
   void groupStore.fetchGroupMemberList(conversation.targetId, true).catch((error) => {
     console.warn('[IM MessagePanel] 强制刷新群成员失败', error)
@@ -276,9 +262,7 @@ const callInviting = ref(false)
 async function startPrivateCall(mediaType: number) {
   callPopoverVisible.value = false
   const conversation = conversationStore.activeConversation
-  if (!conversation) {
-    return
-  }
+  if (!conversation) return
   await doInvite({
     conversationType: ImConversationType.PRIVATE,
     mediaType,
@@ -289,9 +273,7 @@ async function startPrivateCall(mediaType: number) {
 /** 群通话入口：默认语音直接弹选人；与微信群通话一致，进通话后用户按需开摄像头 */
 function handleGroupCall() {
   const conversation = conversationStore.activeConversation
-  if (!conversation) {
-    return
-  }
+  if (!conversation) return
   pendingMediaType.value = ImRtcCallMediaType.VOICE
   callMemberPickerRef.value?.open({ groupId: conversation.targetId, mode: 'invite' })
 }
@@ -301,9 +283,7 @@ async function onCallMemberPicked(selectedIds: number[]) {
   const conversation = conversationStore.activeConversation
   const mediaType = pendingMediaType.value
   pendingMediaType.value = null
-  if (!conversation || mediaType == null || selectedIds.length === 0) {
-    return
-  }
+  if (!conversation || mediaType == null || selectedIds.length === 0) return
   await doInvite({
     conversationType: ImConversationType.GROUP,
     mediaType,
@@ -319,9 +299,7 @@ async function doInvite(reqVO: {
   groupId?: number
   inviteeIds: number[]
 }) {
-  if (callInviting.value) {
-    return
-  }
+  if (callInviting.value) return
   if (rtcStore.isActive) {
     message.warning('当前已有通话')
     return
@@ -352,18 +330,14 @@ async function doInvite(reqVO: {
 
 const privateFriend = computed(() => {
   const conversation = conversationStore.activeConversation
-  if (!conversation || conversation.type !== ImConversationType.PRIVATE) {
-    return undefined
-  }
+  if (!conversation || conversation.type !== ImConversationType.PRIVATE) return undefined
   return friendStore.getFriend(conversation.targetId)
 }) // 当前私聊对应的好友（抽屉头部展示用）
 
 /** 计算距离底部的像素 */
 function distanceFromBottom(): number {
   const el = listRef.value
-  if (!el) {
-    return 0
-  }
+  if (!el) return 0
   return el.scrollHeight - el.scrollTop - el.clientHeight
 }
 
@@ -390,9 +364,7 @@ async function scrollToBottom(smooth = false) {
   // 1. 滚到当前 scrollHeight 的底部（图片 / 视频还在加载时只是大致到底）
   // 1.1 等 v-for 把新消息真正渲染进 DOM 后再算 scrollHeight，否则差最后一条的位置
   await nextTick()
-  if (!listRef.value) {
-    return
-  }
+  if (!listRef.value) return
   // 1.2 触发滚动；smooth 仅 user 主动点「回到底部」用，初始 / 自动滚走 auto 避免动画拖拽感
   listRef.value.scrollTo({
     top: listRef.value.scrollHeight,
@@ -407,13 +379,9 @@ async function scrollToBottom(smooth = false) {
   // 2. 等媒体加载完后补滚到真实底部
   // 2.1 等容器内未加载完的图片 / 视频元数据；加载完后 scrollHeight 会增长到真实底部
   await waitMediaSettled()
-  if (!listRef.value) {
-    return
-  }
+  if (!listRef.value) return
   // 2.2 仅在用户没手动滚走时（scrollTop 仍贴近 expectedScrollTop）才补滚，避免等待期间用户上翻被打断
-  if (Math.abs(listRef.value.scrollTop - expectedScrollTop) > BOTTOM_THRESHOLD) {
-    return
-  }
+  if (Math.abs(listRef.value.scrollTop - expectedScrollTop) > BOTTOM_THRESHOLD) return
   // 2.3 补滚到新底部
   listRef.value.scrollTo({ top: listRef.value.scrollHeight, behavior: 'auto' })
 }
@@ -458,22 +426,14 @@ function waitMediaSettled(): Promise<void> {
 async function handleLocateMention() {
   const messageId = conversationStore.consumeActiveMentionMessageId()
   const conversation = conversationStore.activeConversation
-  if (!messageId || !conversation) {
-    return
-  }
+  if (!messageId || !conversation) return
   const clientConversationId = getClientConversationId(conversation.type, conversation.targetId)
   for (let guard = 0; guard < 50; guard++) {
     const loadedMessages = messageStore.getMessages(clientConversationId)
-    if (loadedMessages.some((item) => item.id === messageId)) {
-      break
-    }
+    if (loadedMessages.some((item) => item.id === messageId)) break
     const { hasMore } = await messageStore.loadMoreMessageList(clientConversationId, 50)
-    if (messageStore.getMessages(clientConversationId).some((item) => item.id === messageId)) {
-      break
-    }
-    if (!hasMore) {
-      break
-    }
+    if (messageStore.getMessages(clientConversationId).some((item) => item.id === messageId)) break
+    if (!hasMore) break
   }
   await handleLocate(messageId)
 }
@@ -488,13 +448,9 @@ async function handleLocateMention() {
  * 5. 找不到 wrapper(原消息已分页出去)时弹 warning 提示,与微信"消息已不在窗口"观感一致
  */
 async function handleLocate(messageId: number) {
-  if (!messageId) {
-    return
-  }
+  if (!messageId) return
   await nextTick()
-  if (!listRef.value) {
-    return
-  }
+  if (!listRef.value) return
   const target = listRef.value.querySelector<HTMLElement>(`[data-message-id="${messageId}"]`)
   if (!target) {
     message.warning('原消息不在视野')
@@ -517,9 +473,7 @@ watch(
   (newLen, oldLen) => {
     // 仅处理新增（delta > 0）；删除 / 撤回让 length 减少时不动滚动状态
     const delta = (newLen || 0) - (oldLen || 0)
-    if (delta <= 0) {
-      return
-    }
+    if (delta <= 0) return
     // 用 BOTTOM_THRESHOLD（80px）做容差：用户稍微往上翻几行就视作"不在底部"，
     // 否则一直 auto-scroll 会把人正在读的内容顶走，体验糟糕
     const dist = distanceFromBottom()

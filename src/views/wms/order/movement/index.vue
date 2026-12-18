@@ -150,9 +150,7 @@ async function handleReset() {
 
 /** 计算明细金额 */
 function getDetailTotalPrice(detail: WmsMovementOrderDetailRespVO) {
-  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
-    return detail.totalPrice
-  }
+  if (detail.totalPrice !== undefined && detail.totalPrice !== null) return detail.totalPrice
   return multiplyPrice(detail.quantity, detail.price)
 }
 

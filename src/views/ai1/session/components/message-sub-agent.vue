@@ -34,12 +34,8 @@ const background = computed(() => !props.notice && !!subAgent.value?.background)
 
 /** 子会话的状态：通知、已补齐的状态优先；流式接收期间按工具状态推断 */
 const status = computed<number | undefined>(() => {
-  if (props.notice) {
-    return props.notice.status
-  }
-  if (subAgent.value?.status != null) {
-    return subAgent.value.status
-  }
+  if (props.notice) return props.notice.status
+  if (subAgent.value?.status != null) return subAgent.value.status
   switch (props.toolCall?.status) {
     case AiToolCallStatusEnum.RUNNING:
       return AiSessionMessageStatusEnum.GENERATING

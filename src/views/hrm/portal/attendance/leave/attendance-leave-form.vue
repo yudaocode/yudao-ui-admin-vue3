@@ -55,9 +55,7 @@ const emit = defineEmits<{
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
-    return
-  }
+  if (!formRef.value) return
   // 校验表单
   await formRef.value.validate()
   // 提交请求

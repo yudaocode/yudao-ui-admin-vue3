@@ -57,9 +57,7 @@ const textColor = computed(() => getAvatarBgColor(props.name)) // 色卡底色�
 /** 头像点击：previewable 走 el-image 预览不弹名片；否则按 user / id 任一入参打开名片 */
 function handleClick(e: MouseEvent) {
   if (props.previewable) return
-  if (!props.clickable) {
-    return
-  }
+  if (!props.clickable) return
   // 情况一：有预传 user 信息：就直接用，省一次接口
   if (props.user) {
     uiStore.openUserInfoCardAtEvent(props.user, e, props.addSource, props.addSourceExtra)

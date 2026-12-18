@@ -171,9 +171,7 @@ async function handleTest() {
   testing.value = true
   try {
     testResult.value = await testMcp(data)
-    if (!testResult.value.connectable) {
-      return
-    }
+    if (!testResult.value.connectable) return
     // 连通成功：本轮工具替换列表；连接配置未变时保留仍存在的勾选，变化时需重新勾选
     if (toolsConfig.value !== config) {
       selectedTools.value = []

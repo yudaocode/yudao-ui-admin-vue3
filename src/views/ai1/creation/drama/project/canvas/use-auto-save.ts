@@ -49,9 +49,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
 
   const run = async () => {
     timer = undefined
-    if (!enabled.value || paused.value || !options.dirty.value) {
-      return
-    }
+    if (!enabled.value || paused.value || !options.dirty.value) return
     // 正在加载、保存（包括手动保存）、导出时：等能保存时再排队，不重复计时
     if (running.value || !options.ready()) {
       waiting.value = true

@@ -55,9 +55,7 @@ let positionStart = new T.Vector3()
 
 /** 把变换手柄挂到选中的对象（姿态编辑时为关节、机位时为相机标记） */
 function attach() {
-  if (!world || !transform) {
-    return
-  }
+  if (!world || !transform) return
   transform.detach()
   const selected = props.document.objects.find((item) => item.id === props.selected)
   const editable = selected?.visible && !selected.locked
@@ -83,9 +81,7 @@ function attach() {
 }
 
 function rebuild() {
-  if (!renderer) {
-    return
-  }
+  if (!renderer) return
   transform?.detach()
   if (world) {
     if (transform) {
@@ -125,12 +121,8 @@ function handlePointerDown(event: PointerEvent) {
 
 /** 点击选择：对象、关节、路线上的关键帧 */
 function handlePointerUp(event: PointerEvent) {
-  if (!world || !renderer || wasDragging || props.playing) {
-    return
-  }
-  if (Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 4) {
-    return
-  }
+  if (!world || !renderer || wasDragging || props.playing) return
+  if (Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 4) return
   const rect = renderer.domElement.getBoundingClientRect()
   ray.setFromCamera(
     new T.Vector2(
@@ -144,13 +136,9 @@ function handlePointerUp(event: PointerEvent) {
     for (let ancestor: T.Object3D | null = hit.object; ancestor; ancestor = ancestor.parent) {
       hidden ||= !ancestor.visible
     }
-    if (hidden) {
-      continue
-    }
+    if (hidden) continue
     for (let object: T.Object3D | null = hit.object; object; object = object.parent) {
-      if (!object.userData.objectId) {
-        continue
-      }
+      if (!object.userData.objectId) continue
       emit('select', object.userData.objectId)
       if (props.tool === 'pose' && object.userData.joint) {
         emit('joint', object.userData.joint)
@@ -164,9 +152,7 @@ function handlePointerUp(event: PointerEvent) {
 }
 
 function focus(mode: 'perspective' | 'top' | 'selected') {
-  if (!orbit || !world) {
-    return
-  }
+  if (!orbit || !world) return
   const target =
     mode === 'selected'
       ? (world.objects.get(props.selected)?.position || world.cameraMarker.position).clone()
@@ -238,15 +224,11 @@ onMounted(() => {
     })
     transform.addEventListener('mouseUp', () => {
       const object = transform?.object
-      if (!object) {
-        return
-      }
+      if (!object) return
       if (props.tool === 'pose') {
         // 姿态：按拖动前后的角度差，叠加到当前帧的关节角度
         const selected = props.document.objects.find((item) => item.id === props.selected)
-        if (!selected) {
-          return
-        }
+        if (!selected) return
         const previous = objectAt(selected, props.frame).pose?.[props.joint] || [0, 0, 0]
         const current = [object.rotation.x, object.rotation.y, object.rotation.z].map(
           T.MathUtils.radToDeg
@@ -282,9 +264,7 @@ onMounted(() => {
     // 渲染循环：编辑视口显示辅助线，监看画面不显示（与导出一致）
     const render = () => {
       raf = requestAnimationFrame(render)
-      if (!world || !renderer || !preview) {
-        return
-      }
+      if (!world || !renderer || !preview) return
       if (!transform?.dragging) {
         applyDirectorFrame(world, props.document, props.frame)
       }

@@ -124,9 +124,7 @@ async function getSpuDetails(
 ) {
   const spuProperties: SpuProperty<SpuExtension>[] = []
   const res = (await getSpuList([spuId])) as SpuExtension[]
-  if (res.length == 0) {
-    return
-  }
+  if (res.length == 0) return
   // 商品编号与商品详情一起写入，保持一致
   formData.value.spuId = spuId
   spuList.value = []

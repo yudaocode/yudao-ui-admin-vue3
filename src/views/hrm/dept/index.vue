@@ -105,9 +105,7 @@ function buildDeptTree(
 /** 按部门名称过滤组织树，并保留命中节点的上级路径 */
 function filterDeptTree(deptList: DeptTreeNode[], name?: string): DeptTreeNode[] {
   const keyword = name?.trim()
-  if (!keyword) {
-    return deptList
-  }
+  if (!keyword) return deptList
   return deptList.reduce<DeptTreeNode[]>((result, dept) => {
     const children = filterDeptTree(dept.children || [], keyword)
     if (dept.name.includes(keyword) || children.length > 0) {

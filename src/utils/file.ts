@@ -98,9 +98,7 @@ export const checkFileType = (file: File, accepts: string[]): boolean => {
   const mime = (file.type || '').toLowerCase()
   return accepts.some((accept) => {
     const item = String(accept).trim().toLowerCase()
-    if (!item) {
-      return false
-    }
+    if (!item) return false
     // MIME：精确匹配，或 image/* 这类通配；拿不到 MIME 时按扩展名推断
     if (item.includes('/')) {
       if (mime) {

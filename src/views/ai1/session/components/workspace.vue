@@ -70,12 +70,8 @@ const uploadable = computed(
   () => !!props.sessionId && !!workspace.value?.writable && !uploading.value
 ) // 是否可以上传
 const unavailableText = computed(() => {
-  if (!props.sessionId) {
-    return '发送第一条消息后可以使用工作空间'
-  }
-  if (!workspace.value) {
-    return '正在加载'
-  }
+  if (!props.sessionId) return '发送第一条消息后可以使用工作空间'
+  if (!workspace.value) return '正在加载'
   return (
     workspace.value.reason || (workspace.value.writable ? '还没有文件，可以上传' : '工作空间不可用')
   )
@@ -113,9 +109,7 @@ async function refresh() {
   try {
     const data = await getSessionWorkspaceMy(sessionId)
     // 加载期间切换了会话：丢弃
-    if (sessionId !== props.sessionId) {
-      return
-    }
+    if (sessionId !== props.sessionId) return
     workspace.value = data
     refreshTime.value = new Date()
     // 已不存在的路径不再保留勾选、目标目录
@@ -182,9 +176,7 @@ function handleFilePick(event: Event) {
 /** 拖拽上传：文件夹按原有层级上传，.zip 解压到目标目录 */
 async function handleDrop(event: DragEvent) {
   dragOver.value = false
-  if (!uploadable.value || !event.dataTransfer) {
-    return
-  }
+  if (!uploadable.value || !event.dataTransfer) return
   // 条目要在事件回调里同步取出，之后再异步读取目录
   const entries = Array.from(event.dataTransfer.items || [])
     .map((item) => item.webkitGetAsEntry?.())
@@ -226,9 +218,7 @@ async function readEntry(entry: FileSystemEntry, directory: string, items: Uploa
     const children = await new Promise<FileSystemEntry[]>((resolve, reject) =>
       reader.readEntries(resolve, reject)
     )
-    if (children.length === 0) {
-      break
-    }
+    if (children.length === 0) break
     for (const child of children) {
       await readEntry(child, childDirectory, items)
     }
@@ -238,9 +228,7 @@ async function readEntry(entry: FileSystemEntry, directory: string, items: Uploa
 /** 逐个上传：失败的给出提示，不影响其余文件 */
 async function upload(items: UploadItem[]) {
   const sessionId = props.sessionId
-  if (!sessionId || items.length === 0 || uploading.value) {
-    return
-  }
+  if (!sessionId || items.length === 0 || uploading.value) return
   uploading.value = true
   uploadProgress.done = 0
   uploadProgress.total = items.length
@@ -269,9 +257,7 @@ async function upload(items: UploadItem[]) {
 
 /** 下载单个文件 */
 async function handleDownload(file: WorkspaceFile) {
-  if (!props.sessionId) {
-    return
-  }
+  if (!props.sessionId) return
   const blob = await downloadSessionWorkspaceFileMy(props.sessionId, file.path)
   downloadFileFromBlobPart({
     fileName: file.path.slice(file.path.lastIndexOf('/') + 1),
@@ -281,9 +267,7 @@ async function handleDownload(file: WorkspaceFile) {
 
 /** 打包下载：不传路径时下载全部 */
 async function handleDownloadZip(paths?: string[]) {
-  if (!props.sessionId) {
-    return
-  }
+  if (!props.sessionId) return
   const downloading = paths ? downloadingChecked : downloadingAll
   downloading.value = true
   try {
@@ -296,9 +280,7 @@ async function handleDownloadZip(paths?: string[]) {
 
 /** 删除文件、目录 */
 async function handleDelete(paths: string[]) {
-  if (!props.sessionId || paths.length === 0) {
-    return
-  }
+  if (!props.sessionId || paths.length === 0) return
   try {
     await message.confirm(
       paths.length === 1
@@ -315,9 +297,7 @@ async function handleDelete(paths: string[]) {
 
 /** 清空 */
 async function handleClear() {
-  if (!props.sessionId) {
-    return
-  }
+  if (!props.sessionId) return
   try {
     await message.confirm('确认清空工作空间吗？其中的全部文件都会删除，不能恢复')
   } catch {
@@ -340,9 +320,7 @@ function revokePreviewUrl() {
 
 /** 预览：文件需要登录后读取，先取回内容，再用临时地址交给预览组件 */
 async function handlePreview(file: WorkspaceFile) {
-  if (!props.sessionId) {
-    return
-  }
+  if (!props.sessionId) return
   if ((file.size || 0) > PREVIEW_MAX_SIZE) {
     message.warning(`文件超过 ${formatFileSize(PREVIEW_MAX_SIZE)}，请下载后查看`)
     return

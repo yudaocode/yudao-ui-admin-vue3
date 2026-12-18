@@ -14,9 +14,7 @@ const showDesigner = computed(() => Boolean(modelData.value?.key && modelData.va
 async function validate() {
   try {
     // 获取最新的流程数据
-    if (!processData.value) {
-      throw new Error('请设计流程')
-    }
+    if (!processData.value) throw new Error('请设计流程')
     return true
   } catch (error) {
     throw error

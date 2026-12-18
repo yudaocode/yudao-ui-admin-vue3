@@ -18,9 +18,7 @@ const expanded = ref(true)
 
 const filtered = computed(() => {
   const keywordLower = props.keyword.trim().toLowerCase()
-  if (!keywordLower) {
-    return props.groups
-  }
+  if (!keywordLower) return props.groups
   return props.groups.filter((group) =>
     (group.showGroupName || group.name || '').toLowerCase().includes(keywordLower)
   )

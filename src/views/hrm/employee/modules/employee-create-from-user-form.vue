@@ -106,9 +106,7 @@ async function submitForm() {
     return
   }
   // 校验表单
-  if (!formRef.value || !(await formRef.value.validate())) {
-    return
-  }
+  if (!formRef.value || !(await formRef.value.validate())) return
   // 提交请求
   loading.value = true
   try {

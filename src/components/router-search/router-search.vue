@@ -44,9 +44,7 @@ const isSearchable = (route: RouteRecordNormalized): boolean => {
 
 const options = computed(() => {
   // 提示选项
-  if (!keyword.value) {
-    return []
-  }
+  if (!keyword.value) return []
   // 从路由表快照筛选；按原始标题（静态路由的语言 key，兼容原有搜索）、展示标题（静态路由翻译后、后端菜单原文）及路径搜索，
   // 按展示标题显示（切换语言时随之更新）
   const list = routes.value

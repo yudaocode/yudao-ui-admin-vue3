@@ -49,9 +49,7 @@ export function useFriendBuckets(
 } {
   const filtered = computed(() => {
     const keywordLower = keyword.value.trim().toLowerCase()
-    if (!keywordLower) {
-      return friends.value
-    }
+    if (!keywordLower) return friends.value
     return friends.value.filter((friend) => {
       const nicknamePinyin = friend.nicknamePinyin || ''
       const displayNamePinyin = friend.displayNamePinyin || ''

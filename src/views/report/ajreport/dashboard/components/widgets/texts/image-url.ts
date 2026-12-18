@@ -33,9 +33,7 @@ export const toTrustedImageUrl = (value: unknown): string => {
   } catch {
     return ''
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return ''
-  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
   // 本站路径除了写法是单个 / 开头，解析后还必须仍在本站；完整地址不做站点限制
   return absolute || url.origin === window.location.origin ? url.href : ''
 }

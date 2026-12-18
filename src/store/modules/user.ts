@@ -76,9 +76,7 @@ export const useUserStore = defineStore('admin-user', {
         } catch (error) {}
       }
       // 加载期间已登出（可能已有其他用户登录）：丢弃旧结果，不写入状态与缓存
-      if (!isCurrentSession(epoch)) {
-        throw new Error('登录会话已结束，丢弃过期的用户信息')
-      }
+      if (!isCurrentSession(epoch)) throw new Error('登录会话已结束，丢弃过期的用户信息')
       this.permissions = new Set(userInfo.permissions || []) // 兜底为 [] https://t.zsxq.com/xCJew
       this.roles = userInfo.roles
       this.user = userInfo.user

@@ -497,9 +497,7 @@ function getBusinessStatus(node: DramaCanvasNode) {
 /** 图片：选用的候选图，其次参考图 */
 function getImageUrl(node: DramaCanvasNode) {
   const business = node.data.business
-  if (node.kind !== 'image' || !business) {
-    return node.data.url
-  }
+  if (node.kind !== 'image' || !business) return node.data.url
   if (business.type === 'character') {
     const appearance = detail.value.characters
       .find((item) => item.id === business.id)

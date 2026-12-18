@@ -186,9 +186,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       // in-memory 已"完整"加载（fetchGroupMemberList 跑过或上次冷启动从 IDB 整桶恢复过）：直接复用；
       // 单成员补齐（fetchGroupMember）写进的 partial members 不在此返回缓存——其 membersLoaded=false
       const cachedGroup = this.getGroup(groupId)
-      if (cachedGroup?.members && cachedGroup.membersLoaded) {
-        return cachedGroup.members
-      }
+      if (cachedGroup?.members && cachedGroup.membersLoaded) return cachedGroup.members
       try {
         const relationVersion = ensureGroupRelationVersion(groupId)
         const clientConversationId = getClientConversationId(ImConversationType.GROUP, groupId)
@@ -265,9 +263,7 @@ export const useGroupStore = defineStore('imGroupStore', {
 
     /** 拉取群列表；同步刷新对应群聊会话的展示名 / 头像 + 落 IDB */
     async fetchGroupList(force = false) {
-      if (this.loaded && !force) {
-        return this.groups
-      }
+      if (this.loaded && !force) return this.groups
       return runResourceRequest(
         ResourceRequestKey.GROUP_LIST,
         async () => {
@@ -738,9 +734,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       db: DbClient = getDb()
     ) {
       const group = this.getGroup(groupId)
-      if (!group?.members?.length) {
-        return
-      }
+      if (!group?.members?.length) return
       // 命中目标且角色已变化才标记 changed，避免无变化时整数组重建触发响应式
       const idSet = new Set(userIds)
       let changed = false
@@ -1136,9 +1130,7 @@ export const useGroupStore = defineStore('imGroupStore', {
       const message = payload.message
       if (!message) return
       const group = this.getGroup(groupId)
-      if (!group) {
-        return
-      }
+      if (!group) return
       // 幂等：已存在同 messageId 不重复 push
       const existing = group.pinnedMessages || []
       if (existing.some((msg) => msg.id === message.id)) return

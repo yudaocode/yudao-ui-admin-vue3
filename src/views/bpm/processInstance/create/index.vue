@@ -27,9 +27,7 @@ const selectProcessDefinition = ref()
 const processDefinitionDetailRef = ref<InstanceType<typeof ProcessDefinitionDetail>>()
 
 const processDefinitionGroup: any = computed(() => {
-  if (!processDefinitionList.value?.length) {
-    return {}
-  }
+  if (!processDefinitionList.value?.length) return {}
 
   const grouped = groupBy(filteredProcessDefinitionList.value, 'category')
   // 按照 categoryList 的顺序重新组织数据
@@ -43,9 +41,7 @@ const processDefinitionGroup: any = computed(() => {
 })
 
 const availableCategories = computed(() => {
-  if (!categoryList.value?.length || !processDefinitionGroup.value) {
-    return []
-  }
+  if (!categoryList.value?.length || !processDefinitionGroup.value) return []
 
   // 获取所有有流程的分类代码
   const availableCategoryCodes = Object.keys(processDefinitionGroup.value)

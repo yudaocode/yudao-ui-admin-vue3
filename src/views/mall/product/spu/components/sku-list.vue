@@ -162,9 +162,7 @@ function generateTableData(propertyList: any[]) {
     const index = formData.value!.skus!.findIndex(
       (sku) => JSON.stringify(sku.properties) === JSON.stringify(row.properties)
     )
-    if (index !== -1) {
-      continue
-    }
+    if (index !== -1) continue
     formData.value!.skus!.push(row)
   }
 }
@@ -230,9 +228,7 @@ watch(
   () => props.propertyList,
   (propertyList: PropertyAndValues[]) => {
     // 如果不是多规格则结束
-    if (!formData.value!.specType) {
-      return
-    }
+    if (!formData.value!.specType) return
     // 如果当前组件作为批量添加数据使用，则重置表数据
     if (props.isBatch) {
       skuList.value = [
@@ -253,9 +249,7 @@ watch(
     }
 
     // 判断代理对象是否为空
-    if (JSON.stringify(propertyList) === '[]') {
-      return
-    }
+    if (JSON.stringify(propertyList) === '[]') return
     // 重置表头
     tableHeaders.value = []
     // 生成表头
@@ -264,13 +258,9 @@ watch(
       tableHeaders.value.push({ prop: `name${index}`, label: item.name })
     })
     // 如果回显的 sku 属性和添加的属性一致则不处理
-    if (validateData(propertyList)) {
-      return
-    }
+    if (validateData(propertyList)) return
     // 添加新属性没有属性值也不做处理
-    if (propertyList.some((item) => !item.values || isEmpty(item.values))) {
-      return
-    }
+    if (propertyList.some((item) => !item.values || isEmpty(item.values))) return
     // 生成 table 数据，即 sku 列表
     generateTableData(propertyList)
   },

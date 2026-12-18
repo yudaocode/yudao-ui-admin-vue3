@@ -84,9 +84,7 @@ export const splitDynamicRouteParams = (
   params?: Record<string, any>
   query?: Record<string, any>
 } => {
-  if (!query || !Object.keys(query).length) {
-    return {}
-  }
+  if (!query || !Object.keys(query).length) return {}
   const paramNames = getDynamicPathParamNames(path)
   if (!paramNames.length) {
     return { query }

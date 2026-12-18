@@ -68,9 +68,7 @@ watch(
   () => [route.query.sandboxConfigId, route.query.sandboxInstanceId],
   ([sandboxConfigId, sandboxInstanceId]) => {
     // 1. 离开本页，或跳转不带沙箱参数（如从菜单进入）时，保留当前条件
-    if (route.name !== 'AiSessionManager' || (!sandboxConfigId && !sandboxInstanceId)) {
-      return
-    }
+    if (route.name !== 'AiSessionManager' || (!sandboxConfigId && !sandboxInstanceId)) return
     // 2. 清空之前的条件
     queryFormRef.value?.resetFields()
     // 3. 按新的跳转参数筛选

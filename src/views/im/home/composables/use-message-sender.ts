@@ -236,9 +236,7 @@ export const useMessageSender = () => {
     // 参数校验：本地占位消息不能撤回
     if (!message.id) return
     const conversation = conversationStore.activeConversation
-    if (!conversation) {
-      return
-    }
+    if (!conversation) return
     // 私聊 / 群聊接口签名一致，按会话类型分发
     const isPrivate = conversation.type === ImConversationType.PRIVATE
     try {
@@ -289,9 +287,7 @@ export const useMessageSender = () => {
       maxMessageId,
       db
     )
-    if (!maxMessageId) {
-      return
-    }
+    if (!maxMessageId) return
     // 接口调用：按会话类型分发，并按对应已读开关控制
     if (!isPrivate && !isGroup && !isChannel) return
     if (isPrivate && !MESSAGE_PRIVATE_READ_ENABLED) return
@@ -327,9 +323,7 @@ export const useMessageSender = () => {
    * 2. 仅私聊使用：群聊已读位置在每条消息的 readCount / receiptStatus 字段，离线拉取自带回
    */
   const syncPrivateReadStatus = async (peerId: number) => {
-    if (!peerId) {
-      return
-    }
+    if (!peerId) return
     // 私聊已读关闭：跳过对方已读位置同步，避免无谓接口调用
     if (!MESSAGE_PRIVATE_READ_ENABLED) return
     const db = getDb()

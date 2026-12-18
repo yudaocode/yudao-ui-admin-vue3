@@ -55,9 +55,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 /** 发消息：UserInfo 抛上来的"发消息"，由本组件接力做 openConversation + 跳消息 Tab + 关浮层 */
 function handleSendMessage() {
-  if (!user.value) {
-    return
-  }
+  if (!user.value) return
   // 取 friendStore 里的最新备注 / 免打扰，避免新建会话用过期数据
   const friend = friendStore.getFriend(user.value.id)
   const conversationName = friend ? getFriendDisplayName(friend) : user.value.nickname || ''

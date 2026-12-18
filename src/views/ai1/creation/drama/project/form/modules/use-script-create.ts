@@ -39,9 +39,7 @@ let viewers = 0 // 正在显示进度的新建页数量：为 0 时，结束只�
  */
 function getIdentity(): string | undefined {
   const userId = getCurrentUserId()
-  if (!userId || !getAccessToken()) {
-    return undefined
-  }
+  if (!userId || !getAccessToken()) return undefined
   let tenantId: number | string | undefined
   if (import.meta.env.VITE_APP_TENANT_ENABLE === 'true') {
     tenantId = getVisitTenantId() || getTenantId()
@@ -51,12 +49,8 @@ function getIdentity(): string | undefined {
 
 /** 身份变化（退出登录、切换用户或访问租户）时：中断并丢弃上一个身份的任务；返回任务是否仍属于当前身份 */
 function checkIdentity(): boolean {
-  if (!job.value) {
-    return false
-  }
-  if (job.value.identity === getIdentity()) {
-    return true
-  }
+  if (!job.value) return false
+  if (job.value.identity === getIdentity()) return true
   jobCtrl?.abort()
   jobCtrl = undefined
   job.value = undefined
@@ -65,13 +59,9 @@ function checkIdentity(): boolean {
 
 /** 更新任务：已被替换（重新发起）、身份已变化时忽略 */
 function update(id: number, patch: Partial<DramaScriptCreateJob>) {
-  if (job.value?.id !== id || !checkIdentity()) {
-    return
-  }
+  if (job.value?.id !== id || !checkIdentity()) return
   job.value = { ...job.value, ...patch }
-  if (viewers > 0) {
-    return
-  }
+  if (viewers > 0) return
   // 已离开新建页：只提示结果，不跳转
   if (patch.status === 'success') {
     ElMessage.success('初版剧本已生成，可在项目列表中查看')
@@ -88,29 +78,21 @@ function update(id: number, patch: Partial<DramaScriptCreateJob>) {
 /** 从生成中的 JSON 原文读取字符串字段：字符串未结束时，返回已接收的部分 */
 export function readJsonField(raw: string, key: string): string | undefined {
   const match = new RegExp(`"${key}"\\s*:\\s*"`).exec(raw)
-  if (!match) {
-    return undefined
-  }
+  if (!match) return undefined
   const escapes: Record<string, string> = { n: '\n', t: '\t', r: '', b: '', f: '' }
   let result = ''
   for (let i = match.index + match[0].length; i < raw.length; i++) {
     const c = raw[i]
-    if (c === '"') {
-      return result
-    }
+    if (c === '"') return result
     if (c !== '\\') {
       result += c
       continue
     }
     const next = raw[++i]
-    if (next === undefined) {
-      break
-    }
+    if (next === undefined) break
     if (next === 'u') {
       const hex = raw.slice(i + 1, i + 5)
-      if (hex.length < 4) {
-        break
-      }
+      if (hex.length < 4) break
       result += String.fromCharCode(parseInt(hex, 16))
       i += 4
     } else {
@@ -129,9 +111,7 @@ export function useScriptCreate() {
   /** 发起生成：进行中时不重复提交 */
   const start = (form: AiDramaScriptCreateReqVO) => {
     checkIdentity()
-    if (running.value) {
-      return
-    }
+    if (running.value) return
     const id = ++jobId
     const ctrl = new AbortController()
     jobCtrl = ctrl

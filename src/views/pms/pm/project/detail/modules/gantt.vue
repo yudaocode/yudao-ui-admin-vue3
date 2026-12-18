@@ -153,9 +153,7 @@ function buildRows() {
       (item) =>
         item.iterationId === iteration.id && (iterationMatched || item.name.includes(searchKeyword))
     )
-    if (iterationItems.length === 0) {
-      return
-    }
+    if (iterationItems.length === 0) return
     // 迭代缺少日期时，使用其下已有日期事项推导分组范围，避免整组事项被隐藏。
     const iterationStartTime = iteration.startTime
       ? Number(iteration.startTime)

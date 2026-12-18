@@ -49,9 +49,7 @@ function addTodayMarker() {
 
 /** 初始化甘特图配置 */
 function initGantt() {
-  if (!ganttContainer.value) {
-    return
-  }
+  if (!ganttContainer.value) return
 
   // 中文国际化
   gantt.i18n.setLocale('cn')
@@ -144,9 +142,7 @@ function initGantt() {
     gantt.attachEvent('onAfterTaskUpdate', (id: string | number) => {
       const task = gantt.getTask(id)
       // 生产排产只允许回写 task 节点，避免把工单(project)节点当成任务保存
-      if (task.type !== gantt.config.types.task || !task.originalId) {
-        return
-      }
+      if (task.type !== gantt.config.types.task || !task.originalId) return
       // 触发 task-update 事件，通知父组件保存修改
       emit('task-update', {
         id: task.originalId,

@@ -60,9 +60,7 @@ async function handleAdd() {
     conditionGroups.value = []
   }
   // 检查是否达到最大条件组数量限制
-  if (conditionGroups.value.length >= maxGroups) {
-    return
-  }
+  if (conditionGroups.value.length >= maxGroups) return
   // 使用 nextTick 确保响应式更新完成后再添加新的条件组
   await nextTick()
   if (conditionGroups.value) {

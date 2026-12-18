@@ -27,9 +27,7 @@ export const loadBaiduMapSdk = (timeout = 10000): Promise<void> => {
   }
 
   // 正在加载中，返回同一个 Promise
-  if (loadPromise) {
-    return loadPromise
-  }
+  if (loadPromise) return loadPromise
 
   // Key 未配置时不发请求、直接失败；不缓存失败结果，配置后可重试
   const key = import.meta.env.VITE_BAIDU_MAP_KEY
