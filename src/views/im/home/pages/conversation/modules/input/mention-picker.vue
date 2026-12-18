@@ -71,9 +71,9 @@ const memberItems = computed<GroupMemberLite[]>(() =>
 )
 
 /** 键盘导航与 pickActive 走的扁平列表，allItem 在前、memberItems 在后 */
-const showMembers = computed<GroupMemberLite[]>(() => {
-  return allItem.value ? [allItem.value, ...memberItems.value] : memberItems.value
-})
+const showMembers = computed<GroupMemberLite[]>(() =>
+  allItem.value ? [allItem.value, ...memberItems.value] : memberItems.value
+)
 
 /** 候选列表变化（用户输入关键词在过滤）→ 重置高亮到首项 + 滚回顶 */
 watch(showMembers, (list) => {

@@ -23,7 +23,6 @@ const selectedIds = ref<number[]>([]) // 当前选中的 userId 列表；GroupMe
 
 const title = computed(() => (mode.value === 'add' ? '添加成员' : '选择成员'))
 
-/** 群成员列表；从 groupStore 现取，map 成 GroupMemberLite */
 const members = computed<GroupMemberLite[]>(() => {
   const group = groupStore.getGroup(groupId.value)
   return (group?.members || []).map((member) => ({
@@ -34,7 +33,7 @@ const members = computed<GroupMemberLite[]>(() => {
     status: member.status,
     role: member.role
   }))
-})
+}) // 群成员列表；从 groupStore 现取，map 成 GroupMemberLite
 
 const hideIds = computed<number[]>(() => {
   const myId = getCurrentUserId()

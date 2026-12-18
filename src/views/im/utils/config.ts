@@ -10,8 +10,7 @@
 
 // ==================== 后端镜像（与 ImProperties 默认值对齐） ====================
 
-/** 群最大成员人数（对齐 yudao.im.group.max-member） */
-export const GROUP_MAX_MEMBER = 500
+export const GROUP_MAX_MEMBER = 500 // 群最大成员人数（对齐 yudao.im.group.max-member）
 
 export const GROUP_ADMIN_MAX_COUNT = 3 // 单群管理员人数上限（对齐 yudao.im.group.admin-max-count）
 

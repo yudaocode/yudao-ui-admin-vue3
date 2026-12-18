@@ -54,9 +54,9 @@ const selectedItem = ref<ImGroupManagerRespVO | undefined>()
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '') // 输入框显示文本：展示群名称
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 

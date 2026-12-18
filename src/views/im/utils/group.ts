@@ -84,8 +84,7 @@ export async function buildGroupAvatar(
   return canvas.toDataURL('image/png')
 }
 
-/** 群头像 dataURL 缓存上限：每条约 5 ~ 30KB，200 条软封顶约 5MB 常驻 */
-const MERGED_AVATAR_CACHE_MAX = 200
+const MERGED_AVATAR_CACHE_MAX = 200 // 群头像 dataURL 缓存上限：每条约 5 ~ 30KB，200 条软封顶约 5MB 常驻
 const mergedAvatarCache = new Map<string, string>()
 
 /** 取群头像 dataURL 缓存；命中时按 LRU 提到末尾 */

@@ -219,7 +219,6 @@ const localStream = computed<MediaStream | null>(() => {
   return lk.pickStream(lp, Track.Source.ScreenShare) || lk.pickStream(lp, Track.Source.Camera)
 })
 
-/** 远端视频流（仅 1v1 用）；优先 ScreenShare，无则取 Camera */
 const remoteVideoStream = computed<MediaStream | null>(() => {
   if (isGroup.value) {
     return null
@@ -235,7 +234,7 @@ const remoteVideoStream = computed<MediaStream | null>(() => {
     }
   }
   return null
-})
+}) // 远端视频流（仅 1v1 用）；优先 ScreenShare，无则取 Camera
 
 const remoteAudioStream = computed<MediaStream | null>(() => {
   if (isGroup.value) {

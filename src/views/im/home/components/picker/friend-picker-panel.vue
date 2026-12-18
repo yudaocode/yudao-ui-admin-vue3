@@ -37,14 +37,13 @@ const message = useMessage()
 
 const keyword = ref('')
 
-/** id → friend 映射，已选反查 / 三态判定共用，避免每次 O(N) 扫 */
 const byId = computed(() => {
   const map = new Map<number, FriendLite>()
   for (const friend of props.friends) {
     map.set(friend.id, friend)
   }
   return map
-})
+}) // id → friend 映射，已选反查 / 三态判定共用，避免每次 O(N) 扫
 
 const hideSet = computed(() => new Set(props.hideIds)) // 三态 id 集合：每次过滤复用
 const lockedSet = computed(() => new Set(props.lockedIds))

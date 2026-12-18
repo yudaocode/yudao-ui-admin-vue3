@@ -32,10 +32,9 @@ const refused = computed(() => props.request.handleResult === ImFriendRequestHan
 
 const agreed = computed(() => props.request.handleResult === ImFriendRequestHandleResult.AGREED) // 是否「已通过」态：转走 UserInfo 好友详情入口
 
-/** 对端的用户编号 / 昵称 / 头像 */
 const peerUserId = computed(() =>
   iSentIt.value ? props.request.toUserId : props.request.fromUserId
-)
+) // 对端的用户编号 / 昵称 / 头像
 const peerNickname = computed(() =>
   iSentIt.value
     ? props.request.toNickname || String(props.request.toUserId)

@@ -47,10 +47,8 @@ function queueFriendListRefreshAfterPending(fetch: () => Promise<unknown>): void
   }
 }
 
-/** 当前好友申请分页任务；首页和加载更多互斥执行 */
-let requestTask: Promise<void> | null = null
-/** 当前正在进行的好友详情请求 */
-const pendingFetchFriendInfos = new Map<number, Promise<void>>()
+let requestTask: Promise<void> | null = null // 当前好友申请分页任务；首页和加载更多互斥执行
+const pendingFetchFriendInfos = new Map<number, Promise<void>>() // 当前正在进行的好友详情请求
 
 /** 好友通知 payload：各类好友通知用到的字段 */
 export interface FriendNotificationPayload {
