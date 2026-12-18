@@ -355,7 +355,7 @@ onMounted(() => {
   getDetail()
 })
 
-/** 销毁 */
+/** 卸载 */
 onBeforeUnmount(clearQueryInterval)
 </script>
 

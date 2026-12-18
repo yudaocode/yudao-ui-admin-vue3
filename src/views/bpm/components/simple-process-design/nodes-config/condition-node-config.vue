@@ -98,9 +98,9 @@ async function handleClose(done: (cancel?: boolean) => void) {
   }
 }
 
-/** 保存配置 */
 const fieldOptions = useFormFieldsAndStartUser() // 流程表单字段和发起人字段
 const conditionRef = ref<InstanceType<typeof Condition>>()
+/** 保存配置 */
 async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单

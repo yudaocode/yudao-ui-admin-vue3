@@ -57,7 +57,7 @@ async function loadData() {
   ;(trendChartOptions as any).series[2].data = unqualified
 }
 
-/** 组件挂载时自动加载数据 */
+/** 初始化 */
 onMounted(loadData)
 </script>
 

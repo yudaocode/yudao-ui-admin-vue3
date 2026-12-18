@@ -394,7 +394,7 @@ onMounted(() => {
     </el-col>
   </el-row>
 
-  <!-- 笔记表单与目录管理 -->
+  <!-- 笔记详情、分享、表单与目录管理弹窗 -->
   <OaNoteDetail ref="detailRef" />
   <OaNoteShareForm ref="shareFormRef" @success="handleRefresh" />
   <OaNoteForm ref="formRef" @success="handleRefresh" />

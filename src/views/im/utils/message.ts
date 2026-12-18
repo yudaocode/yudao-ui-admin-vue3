@@ -92,8 +92,7 @@ function joinMentionSegments(
 /** mention 候选；name 用于匹配文本字面量，displayName 用于覆盖渲染（不传则按 name 渲染） */
 export interface MentionCandidate {
   userId: number
-  /** 用来在 content 中前缀匹配的字面量（不含 @） */
-  name: string
+  name: string // 用来在 content 中前缀匹配的字面量（不含 @）
   /**
    * 渲染时强制使用的显示名（不含 @）
    *

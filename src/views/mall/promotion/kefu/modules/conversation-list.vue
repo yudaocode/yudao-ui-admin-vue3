@@ -129,7 +129,7 @@ onMounted(() => {
   timer.value = setInterval(calculationLastMessageTime, 1000 * 10) // 十秒计算一次
 })
 
-/** 组件卸载前 */
+/** 卸载 */
 onBeforeUnmount(() => {
   clearInterval(timer.value)
   document.body.removeEventListener('click', closeRightMenu)

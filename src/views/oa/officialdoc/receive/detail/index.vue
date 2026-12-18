@@ -29,8 +29,8 @@ async function getInfo() {
   }
 }
 
-/** 查看关联发文 */
 const sendDetailRef = ref<InstanceType<typeof OaOfficialDocSendDetail>>() // 关联发文详情 Ref
+/** 查看关联发文 */
 function openSendDetail() {
   if (!detail.value.sendId) {
     return

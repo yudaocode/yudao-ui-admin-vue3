@@ -115,7 +115,6 @@ const shouldShowTimeTip = computed(() => {
   return props.message.sendTime - props.prevMessage.sendTime > MESSAGE_TIME_TIP_GAP_MS
 })
 
-/** 仅 MessageItem 自身仍要用到的 type 判定（其它分支已下沉到 MessageBubble） */
 const isVoice = computed(() => props.message.type === ImContentType.VOICE)
 const isMerge = computed(() => props.message.type === ImContentType.MERGE)
 /**

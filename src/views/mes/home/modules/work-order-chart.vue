@@ -41,7 +41,7 @@ async function loadData() {
   }))
 }
 
-/** 组件挂载时自动加载数据 */
+/** 初始化 */
 onMounted(loadData)
 </script>
 

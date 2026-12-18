@@ -98,7 +98,7 @@ onMounted(() => {
   open()
 })
 
-/** 销毁 */
+/** 卸载 */
 onBeforeUnmount(() => {
   // 关闭 websocket 连接
   close()

@@ -12,10 +12,9 @@ import {
   triggerTypeOptions
 } from '@/utils/constants'
 
-/** IoT 依赖注入 KEY */
 export const IOT_PROVIDE_KEY = {
   PRODUCT: 'IOT_PRODUCT'
-}
+} // IoT 依赖注入 KEY
 
 export const getThingModelServiceCallTypeLabel = (value: string): string | undefined =>
   Object.values(IoTThingModelServiceCallTypeEnum).find((type) => type.value === value)?.label

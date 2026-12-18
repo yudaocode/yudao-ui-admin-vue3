@@ -49,14 +49,14 @@ function handleReset() {
   handleQuery()
 }
 
-/** 发放操作 */
 const issueFormRef = ref<InstanceType<typeof OaSupplyIssueForm>>() // 发放表单
+/** 发放操作 */
 function openIssueForm(row: OaSupplyIssueRespVO) {
   issueFormRef.value?.open(row)
 }
 
-/** 归还操作 */
 const returnFormRef = ref<InstanceType<typeof OaSupplyReturnForm>>() // 归还表单
+/** 归还操作 */
 function openReturnForm(row: OaSupplyIssueRespVO) {
   returnFormRef.value?.open(row)
 }

@@ -698,7 +698,6 @@ function handleOpenTransferOwner() {
         <div class="flex-shrink-0 h-[10px]"></div>
 
         <!-- ==================== 查找聊天内容 ==================== -->
-        <!-- 点击 → 父组件打开 MessageHistory 弹窗 -->
 
         <div class="flex-shrink-0 h-[10px]"></div>
 
