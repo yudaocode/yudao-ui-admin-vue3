@@ -82,7 +82,6 @@ async function getChannelList() {
   }
 }
 
-/** 监听选中招聘渠道变化 */
 watch(
   () => props.modelValue,
   () => {

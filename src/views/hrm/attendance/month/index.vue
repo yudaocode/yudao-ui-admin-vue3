@@ -1,3 +1,4 @@
+<!-- 月度考勤管理 -->
 <script lang="ts" setup>
 import type { HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
 import type { FormInstance } from 'element-plus'
@@ -12,7 +13,6 @@ import {
 import { DeptSelect } from '@/views/system/dept/components'
 import { formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 
-/** 月度考勤管理 */
 defineOptions({ name: 'HrmAttendanceMonth' })
 
 const message = useMessage()

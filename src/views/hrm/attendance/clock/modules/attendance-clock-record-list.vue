@@ -39,7 +39,6 @@ const queryParams = reactive({
   attendanceTime: [] as string[]
 })
 
-/** 监听月份变化 */
 watch(
   month,
   (value) => {

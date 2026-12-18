@@ -71,7 +71,6 @@ async function getTemplateList() {
   }
 }
 
-/** 监听选中考核模板变化 */
 watch(
   () => props.modelValue,
   () => {

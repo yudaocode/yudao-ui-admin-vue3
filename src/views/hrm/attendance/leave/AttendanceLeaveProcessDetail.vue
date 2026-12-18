@@ -26,7 +26,6 @@ async function getLeave() {
   }
 }
 
-/** 监听请假记录编号变化 */
 watch(() => props.id, getLeave, { immediate: true })
 </script>
 

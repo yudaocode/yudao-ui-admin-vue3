@@ -26,14 +26,12 @@ const emit = defineEmits<{
   remove: [option: SalarySlipTemplateOptionVO]
 }>() // 定义 modelValue 更新和 remove 事件
 
-/** 模板分类 */
 const categoryOptions = computed(() =>
   (props.modelValue || [])
     .filter((item) => item.type === HrmSalarySlipTemplateOptionType.CATEGORY)
     .sort(compareOption)
-)
+) // 模板分类
 
-/** 按分类和排序整理后的模板明细 */
 const displayOptions = computed(() => {
   const options = props.modelValue || []
   const result: SalarySlipTemplateOptionVO[] = []
@@ -58,7 +56,7 @@ const displayOptions = computed(() => {
       .sort(compareOption)
   )
   return result
-})
+}) // 按分类和排序整理后的模板明细
 
 /** 新增自定义分类 */
 function addCategory() {

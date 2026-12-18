@@ -28,11 +28,10 @@ const emit = defineEmits<{
 const loading = ref(false) // 计税规则列表的加载中
 const taxRuleOptions = ref<(HrmSalaryTaxRuleRespVO & { id: number })[]>([]) // 计税规则列表
 
-/** 当前选中的计税规则 */
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
-})
+}) // 当前选中的计税规则
 
 /** 选中变化 */
 function handleChange(value: number | undefined) {

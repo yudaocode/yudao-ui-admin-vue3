@@ -25,7 +25,6 @@ const emit = defineEmits<{
 const loading = ref(false) // 调薪项列表的加载中
 const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 调薪项列表
 
-/** 已选调薪项编码 */
 const selectedCodes = computed({
   get: () => props.modelValue.map((option) => option.code),
   set: (codes: number[]) => {
@@ -41,7 +40,7 @@ const selectedCodes = computed({
       })
     )
   }
-})
+}) // 已选调薪项编码
 
 /** 初始化调薪项 */
 async function init(selectAll: boolean) {

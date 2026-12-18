@@ -227,7 +227,6 @@ function validateHandlerStages(
   callback()
 }
 
-/** 表单校验规则 */
 const formRules = reactive<FormRules>({
   name: [
     { required: true, message: '考核计划名称不能为空', trigger: 'blur' },

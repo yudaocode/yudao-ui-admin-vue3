@@ -24,7 +24,6 @@ const surveyItems = computed(() => [
   }
 ])
 
-/** 部门薪资占比图表 */
 const salaryDeptChartOptions = computed<EChartsOption>(() => ({
   title: {
     text: '部门薪资占比',
@@ -55,7 +54,7 @@ const salaryDeptChartOptions = computed<EChartsOption>(() => ({
       }))
     }
   ]
-}))
+})) // 部门薪资占比图表
 
 /** 打开上月工资表详情 */
 function goSalaryRecord() {

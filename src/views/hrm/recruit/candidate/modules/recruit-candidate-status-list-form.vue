@@ -25,7 +25,6 @@ const formRules = reactive<FormRules>({
   status: [{ required: true, message: '目标状态不能为空', trigger: 'change' }]
 }) // 表单校验规则
 
-/** 可直接批量流转的候选人状态 */
 const statusTransitionMap: Partial<
   Record<HrmRecruitCandidateStatusValue, HrmRecruitCandidateStatusValue[]>
 > = {
@@ -43,15 +42,14 @@ const statusTransitionMap: Partial<
     HrmRecruitCandidateStatus.PRIMARY_PASS
   ],
   [HrmRecruitCandidateStatus.ELIMINATED]: [HrmRecruitCandidateStatus.NEW]
-}
+} // 可直接批量流转的候选人状态
 
-/** 可流转的候选人状态选项 */
 const statusOptions = computed(() => {
   const statusValues = sourceStatus.value ? statusTransitionMap[sourceStatus.value] || [] : []
   return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS).filter((item) =>
     statusValues.includes(item.value as HrmRecruitCandidateStatusValue)
   )
-})
+}) // 可流转的候选人状态选项
 
 const formRef = ref<FormInstance>() // 表单 Ref
 

@@ -1,3 +1,4 @@
+<!-- 考勤节假日列表 -->
 <script lang="ts" setup>
 import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import type { FormInstance } from 'element-plus'
@@ -9,7 +10,6 @@ import { formatHrmDate } from '@/views/hrm/utils'
 
 import AttendanceHolidayForm from './modules/attendance-holiday-form.vue'
 
-/** 考勤节假日列表 */
 defineOptions({ name: 'HrmAttendanceHoliday' })
 
 const message = useMessage() // 消息弹窗

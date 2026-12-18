@@ -1,3 +1,4 @@
+<!-- 月度考勤详情 -->
 <script lang="ts" setup>
 import type {
   HrmAttendanceDailyDetailRespVO,
@@ -12,7 +13,6 @@ import { formatDate } from '@/utils/date'
 import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
 import { formatHrmDateTime, formatHrmDays, formatHrmMoney } from '@/views/hrm/utils'
 
-/** 月度考勤详情 */
 defineOptions({ name: 'HrmAttendanceMonthDetail' })
 
 const route = useRoute() // 当前路由

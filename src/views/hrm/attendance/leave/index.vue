@@ -1,3 +1,4 @@
+<!-- 请假记录 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
@@ -9,7 +10,6 @@ import { buildSortingField } from '@/utils'
 import { exportAttendanceLeave, getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
 import { DeptSelect } from '@/views/system/dept/components'
 
-/** 请假记录 */
 defineOptions({ name: 'HrmAttendanceLeave' })
 
 const message = useMessage()

@@ -1,3 +1,4 @@
+<!-- 考勤组列表 -->
 <script lang="ts" setup>
 import type { HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import type { FormInstance } from 'element-plus'
@@ -6,7 +7,6 @@ import { formatHrmAttendanceWeeks } from '@/views/hrm/utils'
 
 import AttendanceGroupForm from './modules/attendance-group-form.vue'
 
-/** 考勤组列表 */
 defineOptions({ name: 'HrmAttendanceGroup' })
 
 const message = useMessage() // 消息弹窗

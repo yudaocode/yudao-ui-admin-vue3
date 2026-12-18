@@ -43,12 +43,11 @@ const hovering = ref(false) // 鼠标是否悬停
 const selectedItems = ref<EmployeeSelectItem[]>([]) // 当前选中的员工
 const displayLabel = computed(() => selectedItems.value.map((item) => item.name).join('、')) // 选择器展示文本
 
-/** 是否显示清除按钮 */
 const showClear = computed(() =>
   Boolean(
     props.clearable && !props.disabled && hovering.value && normalizeIds(props.modelValue).length
   )
-)
+) // 是否显示清除按钮
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 选择器后缀图标
 
 /** 将选择值统一转换为员工编号数组 */
@@ -80,7 +79,6 @@ async function resolveItems(value: number | number[] | undefined) {
   }
 }
 
-/** 监听选中员工变化 */
 watch(() => props.modelValue, resolveItems, { deep: true, immediate: true })
 
 /** 打开员工选择弹窗，或清空已选员工 */

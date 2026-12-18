@@ -80,7 +80,6 @@ async function getPostList() {
   }
 }
 
-/** 监听选中招聘职位变化 */
 watch(
   () => props.modelValue,
   () => {

@@ -1,8 +1,8 @@
+<!-- 考勤打卡管理 -->
 <script lang="ts" setup>
 import AttendanceClockOverview from './modules/attendance-clock-overview.vue'
 import AttendanceClockRecordList from './modules/attendance-clock-record-list.vue'
 
-/** 考勤打卡管理 */
 defineOptions({ name: 'HrmAttendanceClock' })
 
 const activeTab = ref('overview') // 当前页签
