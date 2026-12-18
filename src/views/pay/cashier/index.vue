@@ -14,18 +14,18 @@ import { formatDateTime } from '@/utils/date'
 import { formatFenToYuan, parseId } from '@/utils'
 
 // 导入图标
-import svg_alipay_pc from '@/assets/svgs/pay/icon/alipay_pc.svg'
-import svg_alipay_wap from '@/assets/svgs/pay/icon/alipay_wap.svg'
-import svg_alipay_app from '@/assets/svgs/pay/icon/alipay_app.svg'
-import svg_alipay_qr from '@/assets/svgs/pay/icon/alipay_qr.svg'
-import svg_alipay_bar from '@/assets/svgs/pay/icon/alipay_bar.svg'
-import svg_wx_pub from '@/assets/svgs/pay/icon/wx_pub.svg'
-import svg_wx_lite from '@/assets/svgs/pay/icon/wx_lite.svg'
-import svg_wx_app from '@/assets/svgs/pay/icon/wx_app.svg'
-import svg_wx_native from '@/assets/svgs/pay/icon/wx_native.svg'
-import svg_wx_bar from '@/assets/svgs/pay/icon/wx_bar.svg'
-import svg_wallet from '@/assets/svgs/pay/icon/wallet.svg'
-import svg_mock from '@/assets/svgs/pay/icon/mock.svg'
+import svg_alipay_pc from '@/assets/pay/alipay-pc.svg'
+import svg_alipay_wap from '@/assets/pay/alipay-wap.svg'
+import svg_alipay_app from '@/assets/pay/alipay-app.svg'
+import svg_alipay_qr from '@/assets/pay/alipay-qr.svg'
+import svg_alipay_bar from '@/assets/pay/alipay-bar.svg'
+import svg_wx_pub from '@/assets/pay/wx-pub.svg'
+import svg_wx_lite from '@/assets/pay/wx-lite.svg'
+import svg_wx_app from '@/assets/pay/wx-app.svg'
+import svg_wx_native from '@/assets/pay/wx-native.svg'
+import svg_wx_bar from '@/assets/pay/wx-bar.svg'
+import svg_wallet from '@/assets/pay/wallet.svg'
+import svg_mock from '@/assets/pay/mock.svg'
 
 defineOptions({ name: 'PayCashier' })
 
@@ -360,9 +360,7 @@ onMounted(() => {
 })
 
 /** 销毁 */
-onBeforeUnmount(() => {
-  clearQueryInterval()
-})
+onBeforeUnmount(clearQueryInterval)
 </script>
 
 <template>

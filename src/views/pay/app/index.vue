@@ -109,7 +109,9 @@ async function handleStatusChange(row: PayAppRespVO) {
 
 /** 判断支付应用是否已配置该渠道 */
 function isChannelExists(channelCodes: string[] | undefined, channelCode: string) {
-  if (!channelCodes) return false
+  if (!channelCodes) {
+    return false
+  }
   return channelCodes.includes(channelCode)
 }
 

@@ -255,7 +255,14 @@ onMounted(handleRefresh)
       />
       <el-table-column label="操作" align="center" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleDetail(scope.row.id)"> 详情 </el-button>
+          <el-button
+            link
+            type="primary"
+            @click="handleDetail(scope.row.id)"
+            v-hasPermi="['pay:transfer:query']"
+          >
+            详情
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
