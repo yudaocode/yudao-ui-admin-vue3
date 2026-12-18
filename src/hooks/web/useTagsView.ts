@@ -33,7 +33,9 @@ export const useTagsView = () => {
   const closeCurrent = (view?: RouteLocationNormalizedLoaded, callback?: Fn) => {
     // 未传 view 时关闭当前路由，同样不能关闭固定标签
     const target = view || unref(currentRoute)
-    if (target?.meta?.affix) return
+    if (target?.meta?.affix) {
+      return
+    }
     tagsViewStore.delView(target)
 
     callback?.()
@@ -61,7 +63,9 @@ export const useTagsView = () => {
       const redirectFullPath = resolve(location).fullPath
       // 导航成功时 afterEach 在 Redirect 页渲染前同步触发，此时删除缓存，返回目标页时重新创建
       removeAfterEach = afterEach((to, _from, failure) => {
-        if (failure || to.fullPath !== redirectFullPath) return
+        if (failure || to.fullPath !== redirectFullPath) {
+          return
+        }
         removeAfterEach?.()
         tagsViewStore.delCachedView(target)
       })

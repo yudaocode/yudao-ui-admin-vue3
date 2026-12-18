@@ -1,4 +1,4 @@
-import { i18n } from '@/plugins/vueI18n'
+import { i18n } from '@/plugins/vue-i18n'
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 
 const setI18nLanguage = (locale: LocaleType) => {
@@ -17,7 +17,9 @@ export const useLocale = () => {
   // And submit to configuration modification
   // 语言包已在 setupI18n 中静态注册，切换时同步生效，无需网络加载
   const changeLocale = (locale: LocaleType) => {
-    if (locale === useLocaleStoreWithOut().getCurrentLocale.lang) return
+    if (locale === useLocaleStoreWithOut().getCurrentLocale.lang) {
+      return
+    }
     setI18nLanguage(locale)
   }
 

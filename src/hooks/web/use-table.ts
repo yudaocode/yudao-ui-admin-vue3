@@ -144,7 +144,9 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
       await (config?.delListApi && config?.delListApi(ids))
     }
     // 删除完成前组件已销毁：不再提示成功、调整页码或刷新
-    if (disposed) return
+    if (disposed) {
+      return
+    }
     ElMessage.success(t('common.delSuccess'))
 
     // 删除后当前页超出总页数时，收敛到删除后的最后一页
@@ -166,7 +168,9 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
   const methods = {
     getList: (): Promise<void> => {
       // 作用域销毁后不再发起请求
-      if (disposed) return Promise.resolve()
+      if (disposed) {
+        return Promise.resolve()
+      }
       const request = ++listRequest
       const run = async () => {
         tableObject.loading = true

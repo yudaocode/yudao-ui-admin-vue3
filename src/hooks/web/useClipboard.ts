@@ -18,7 +18,9 @@ const hasLegacyCopy = (): boolean => {
 
 /** 优先使用 Clipboard API，拒绝或异常时返回 false */
 const writeByClipboardApi = async (value: string): Promise<boolean> => {
-  if (!hasClipboardApi()) return false
+  if (!hasClipboardApi()) {
+    return false
+  }
   try {
     await navigator.clipboard.writeText(value)
     return true
@@ -29,7 +31,9 @@ const writeByClipboardApi = async (value: string): Promise<boolean> => {
 
 /** 非安全上下文（如内网 http）兜底：临时 textarea + execCommand，以其返回值判断是否成功 */
 const writeByExecCommand = (value: string): boolean => {
-  if (!hasLegacyCopy() || !document.body) return false
+  if (!hasLegacyCopy() || !document.body) {
+    return false
+  }
   // 记录原焦点与选区，复制后恢复
   const activeElement = document.activeElement as HTMLElement | null
   const selection = document.getSelection()
@@ -90,11 +94,15 @@ const useClipboard = (options: UseClipboardOptions = {}) => {
     const str = String(value ?? '')
     let success = await writeByClipboardApi(str)
     // 失效的异步请求不能再启动一次新的旧版复制；已发出的系统 Clipboard API 无法撤回。
-    if (id !== copyId) return success
+    if (id !== copyId) {
+      return success
+    }
     if (!success) {
       success = writeByExecCommand(str)
     }
-    if (id !== copyId) return success
+    if (id !== copyId) {
+      return success
+    }
 
     clearTimer()
     if (!success) {

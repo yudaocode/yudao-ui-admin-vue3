@@ -1,4 +1,6 @@
-import { computed, ref, toRaw, type Ref } from 'vue'
+import type { Ref } from 'vue'
+
+import { computed, ref, toRaw } from 'vue'
 
 /**
  * 可选的无 UI 表单状态 hook（名称与导出对齐上游 packages/hooks/src/useForm.ts，来源 c7f8db52d、14d2bec7b）
@@ -122,8 +124,11 @@ export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>)
     const merged = { ...errors.value }
     for (const field of Object.keys(nextErrors) as FormField<Model>[]) {
       const fieldMessages = nextErrors[field] as string | string[] | null | undefined
-      if (fieldMessages == null || fieldMessages.length === 0) delete merged[field]
-      else merged[field] = typeof fieldMessages === 'string' ? [fieldMessages] : fieldMessages
+      if (fieldMessages == null || fieldMessages.length === 0) {
+        delete merged[field]
+      } else {
+        merged[field] = typeof fieldMessages === 'string' ? [fieldMessages] : fieldMessages
+      }
     }
     errors.value = merged
   }
@@ -145,7 +150,9 @@ export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>)
       for (const validator of validators) {
         try {
           const result = await validator(values.value[field], values.value)
-          if (result) fieldErrors.push(...toArray(result))
+          if (result) {
+            fieldErrors.push(...toArray(result))
+          }
         } catch (error) {
           fieldErrors.push(error instanceof Error ? error.message : String(error))
         }
@@ -173,27 +180,39 @@ export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>)
 
   // 同一时间只允许一次提交；reset 后旧提交的结果、错误与结束状态不影响新的提交
   const submit = async <Result>(handler: (formValues: Model) => Promise<Result> | Result) => {
-    if (submitting.value) return undefined
+    if (submitting.value) {
+      return undefined
+    }
 
     const currentEpoch = epoch
     submitting.value = true
     submitError.value = null
     submitCount.value += 1
     try {
-      if (!(await validate())) return undefined
-      if (currentEpoch !== epoch) return undefined
+      if (!(await validate())) {
+        return undefined
+      }
+      if (currentEpoch !== epoch) {
+        return undefined
+      }
       return await handler(clone(values.value))
     } catch (error) {
-      if (currentEpoch === epoch) submitError.value = error
+      if (currentEpoch === epoch) {
+        submitError.value = error
+      }
       throw error
     } finally {
-      if (currentEpoch === epoch) submitting.value = false
+      if (currentEpoch === epoch) {
+        submitting.value = false
+      }
     }
   }
 
   const reset = (nextValues?: Model) => {
     epoch += 1
-    if (nextValues) initialValues = clone(nextValues)
+    if (nextValues) {
+      initialValues = clone(nextValues)
+    }
     values.value = clone(initialValues)
     errors.value = {}
     touchedFields.value = []

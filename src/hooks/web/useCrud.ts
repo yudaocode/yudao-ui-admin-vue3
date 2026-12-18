@@ -1,3 +1,5 @@
+import type { Ref } from 'vue'
+
 import {
   getCurrentInstance,
   getCurrentScope,
@@ -5,8 +7,7 @@ import {
   onMounted,
   onScopeDispose,
   ref,
-  watch,
-  type Ref
+  watch
 } from 'vue'
 
 /**
@@ -143,7 +144,9 @@ export const useCrud = <
   }
 
   const releasePaginationFetch = (token: { page: number; pageSize: number }) => {
-    if (suppressedPagination === token) suppressedPagination = undefined
+    if (suppressedPagination === token) {
+      suppressedPagination = undefined
+    }
   }
 
   // 等待期间列表流程是否已作废：cancel('list' | 'all')、reset、作用域销毁或已有更新的列表请求
@@ -158,7 +161,9 @@ export const useCrud = <
 
   const fetchList = async () => {
     // 作用域销毁后不再发起请求
-    if (disposed) throw abortError()
+    if (disposed) {
+      throw abortError()
+    }
     const request = ++listRequest
     listController?.abort()
     const controller = new AbortController()
@@ -176,7 +181,9 @@ export const useCrud = <
         { signal: controller.signal }
       )
 
-      if (controller.signal.aborted) throw abortError()
+      if (controller.signal.aborted) {
+        throw abortError()
+      }
       if (request === listRequest) {
         items.value = result.list
         total.value = result.total ?? result.list.length
@@ -203,7 +210,9 @@ export const useCrud = <
       await nextTick()
       releasePaginationFetch(token)
       // 等待页码更新期间被取消、reset 或销毁：不再发起已作废的请求
-      if (isListStale(request)) throw abortError()
+      if (isListStale(request)) {
+        throw abortError()
+      }
     }
     return fetchList()
   }
@@ -232,8 +241,12 @@ export const useCrud = <
 
     try {
       const result = await options.service.detail(key, { signal: controller.signal })
-      if (controller.signal.aborted) throw abortError()
-      if (request === detailRequest) current.value = result
+      if (controller.signal.aborted) {
+        throw abortError()
+      }
+      if (request === detailRequest) {
+        current.value = result
+      }
       return result
     } catch (error) {
       if (request === detailRequest && !isAbortError(error)) {
@@ -272,10 +285,14 @@ export const useCrud = <
     let result: Result
     try {
       result = await action({ signal: entry.controller.signal })
-      if (entry.controller.signal.aborted) throw abortError()
+      if (entry.controller.signal.aborted) {
+        throw abortError()
+      }
     } catch (error) {
       // 已被取消或 reset 的变更，迟到的错误不写入当前状态
-      if (isMutationCurrent(epoch) && !isAbortError(error)) mutationError.value = error
+      if (isMutationCurrent(epoch) && !isAbortError(error)) {
+        mutationError.value = error
+      }
       throw error
     } finally {
       // 已被 cancel 移出的变更不再改动当前的 loading / type
@@ -286,7 +303,9 @@ export const useCrud = <
       }
     }
 
-    if (mutationOptions.refresh !== false && isMutationCurrent(epoch)) await afterSuccess()
+    if (mutationOptions.refresh !== false && isMutationCurrent(epoch)) {
+      await afterSuccess()
+    }
     return result
   }
 
@@ -308,7 +327,9 @@ export const useCrud = <
 
   const remove = async (keys: Key[], mutationOptions: CrudMutationOptions = {}) => {
     const uniqueKeys = [...new Set(keys)]
-    if (uniqueKeys.length === 0) return undefined
+    if (uniqueKeys.length === 0) {
+      return undefined
+    }
 
     const epoch = mutationEpoch
     const result = await runMutation(
@@ -319,7 +340,9 @@ export const useCrud = <
       { ...mutationOptions, refresh: false }
     )
     // 已取消、reset 或作用域销毁后，不再修改选择与页码
-    if (!isMutationCurrent(epoch)) return result
+    if (!isMutationCurrent(epoch)) {
+      return result
+    }
 
     const removed = new Set(uniqueKeys)
     selectedKeys.value = selectedKeys.value.filter((key) => !removed.has(key))
@@ -339,7 +362,9 @@ export const useCrud = <
         await nextTick()
         releasePaginationFetch(token)
         // 等待页码更新期间被取消、reset 或销毁：删除已成功，只是不再刷新
-        if (!isMutationCurrent(epoch) || isListStale(request)) return result
+        if (!isMutationCurrent(epoch) || isListStale(request)) {
+          return result
+        }
       }
       await fetchList()
     }
@@ -372,8 +397,11 @@ export const useCrud = <
   }
 
   const toggle = (key: Key) => {
-    if (selectedKeys.value.includes(key)) unselect(key)
-    else select(key)
+    if (selectedKeys.value.includes(key)) {
+      unselect(key)
+    } else {
+      select(key)
+    }
   }
 
   const isSelected = (key: Key) => selectedKeys.value.includes(key)
@@ -435,7 +463,9 @@ export const useCrud = <
 
     if (fetch) {
       // 等待期间再次取消、reset 或销毁：不再发起已作废的请求
-      if (isListStale(request)) throw abortError()
+      if (isListStale(request)) {
+        throw abortError()
+      }
       return fetchList()
     }
     return undefined
@@ -459,8 +489,11 @@ export const useCrud = <
 
   const start = () => void fetchList().catch(() => undefined)
   if (options.immediate !== false) {
-    if (getCurrentInstance()) onMounted(start)
-    else start()
+    if (getCurrentInstance()) {
+      onMounted(start)
+    } else {
+      start()
+    }
   }
 
   // 作用域销毁：取消进行中的请求，迟到的变更不再刷新
