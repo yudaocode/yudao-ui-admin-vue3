@@ -1,0 +1,188 @@
+<script setup lang="ts">
+import type { TableInstance } from 'element-plus'
+import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai/model/provider'
+import { isEmpty } from '@/utils'
+
+/** 远程模型 */
+interface RemoteModel {
+  model: string // 模型标识
+  imported: boolean // 是否已导入
+  contextTokens?: number // 上下文窗口，导入时必填
+  maxOutputTokens?: number // 输出 Token 上限，导入时必填
+}
+
+/** AI 远程模型导入弹窗 */
+defineOptions({ name: 'AiModelImportForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const loading = ref(false)
+const submitLoading = ref(false)
+const providerId = ref<number>()
+const list = ref<RemoteModel[]>([])
+const keyword = ref('')
+const checkedModels = ref<RemoteModel[]>([])
+const tableRef = ref<TableInstance>()
+
+const filteredList = computed(() => {
+  const value = keyword.value.trim().toLowerCase()
+  if (!value) {
+    return list.value
+  }
+  return list.value.filter((item) => item.model.toLowerCase().includes(value))
+})
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  providerId.value = id
+  list.value = []
+  keyword.value = ''
+  checkedModels.value = []
+  tableRef.value?.clearSelection()
+  loading.value = true
+  try {
+    const [models, imported] = await Promise.all([
+      getRemoteModelList(id),
+      getImportedModelList(id) // 该供应商已有的模型，含已停用的，用于标记已导入
+    ])
+    // 判重时两边都去掉首尾空白再比较
+    const importedSet = new Set(imported.map((model) => model.trim()))
+    list.value = models.map((item) => ({ ...item, imported: importedSet.has(item.model.trim()) }))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 记录勾选的模型 */
+function handleSelectionChange(records: RemoteModel[]) {
+  checkedModels.value = records
+}
+
+/** 提交导入 */
+async function submitImport() {
+  if (isEmpty(checkedModels.value)) {
+    message.warning('请选择要导入的模型')
+    return
+  }
+  const missing = checkedModels.value.find((item) => !item.contextTokens || !item.maxOutputTokens)
+  if (missing) {
+    message.warning(`请填写模型 ${missing.model} 的上下文窗口、输出 Token 上限`)
+    return
+  }
+  submitLoading.value = true
+  try {
+    const count = await importModelList({
+      providerId: providerId.value!,
+      models: checkedModels.value.map((item) => ({
+        model: item.model,
+        contextTokens: item.contextTokens!,
+        maxOutputTokens: item.maxOutputTokens!
+      }))
+    })
+    message.success(`成功导入 ${count} 个模型`)
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog title="选择要导入的模型" v-model="dialogVisible" width="900px">
+    <!-- 按模型标识过滤 -->
+    <el-input v-model="keyword" placeholder="请输入模型标识" clearable class="!w-240px mb-10px">
+      <template #prefix><Icon icon="ep:search" /></template>
+    </el-input>
+    <el-table
+      ref="tableRef"
+      row-key="model"
+      v-loading="loading"
+      :data="filteredList"
+      height="400"
+      :show-overflow-tooltip="true"
+      @selection-change="handleSelectionChange"
+    >
+      <!-- 已导入的模型不可勾选 -->
+      <el-table-column
+        type="selection"
+        width="55"
+        :selectable="(row: RemoteModel) => !row.imported"
+        reserve-selection
+      />
+      <el-table-column label="序号" type="index" align="center" width="60" />
+      <el-table-column
+        label="模型标识"
+        align="left"
+        header-align="left"
+        class-name="import-model-id"
+        label-class-name="import-model-id"
+        prop="model"
+        min-width="200"
+      />
+      <!-- 上下文窗口、输出上限按供应商返回的元数据预填，可以更正；勾选的模型两项都必须填写 -->
+      <el-table-column label="上下文窗口" align="center" width="150" :show-overflow-tooltip="false">
+        <template #default="scope">
+          <el-input-number
+            v-if="!scope.row.imported"
+            v-model="scope.row.contextTokens"
+            :min="1"
+            :precision="0"
+            :controls="false"
+            placeholder="必填"
+            class="!w-full"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="输出 Token 上限"
+        align="center"
+        width="150"
+        :show-overflow-tooltip="false"
+      >
+        <template #default="scope">
+          <el-input-number
+            v-if="!scope.row.imported"
+            v-model="scope.row.maxOutputTokens"
+            :min="1"
+            :precision="0"
+            :controls="false"
+            placeholder="必填"
+            class="!w-full"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="center" width="110">
+        <template #default="scope">
+          <el-tag v-if="scope.row.imported" type="info">已导入</el-tag>
+        </template>
+      </el-table-column>
+      <template #empty>
+        <el-empty :description="loading ? '远程模型拉取中' : '远程暂未返回可用模型'" />
+      </template>
+    </el-table>
+    <template #footer>
+      <el-button
+        @click="submitImport"
+        type="primary"
+        :disabled="isEmpty(checkedModels) || submitLoading"
+      >
+        导 入（{{ checkedModels.length }}）
+      </el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>
+
+<style scoped>
+/* 模型标识列左对齐时增加左侧留白，避免贴边且右侧过空 */
+:deep(.import-model-id .cell) {
+  padding-left: 40px;
+}
+</style>
