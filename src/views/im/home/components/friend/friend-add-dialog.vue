@@ -70,7 +70,9 @@ function resetAll() {
 /** 预填模式下的申请理由话术：群聊「我是"XX 群"的 YY」；其它「我是 YY」 */
 function buildPresetApplyContent(): string {
   const myNickname = userStore.getUser?.nickname || ''
-  if (!myNickname) return ''
+  if (!myNickname) {
+    return ''
+  }
   // 群聊场景拼带群名的话术；其它场景默认「我是 YY」
   const groupExtra = addSource.value === ImFriendAddSource.GROUP ? addSourceExtra.value : ''
   return groupExtra ? `我是"${groupExtra}"的${myNickname}` : `我是${myNickname}`
@@ -113,7 +115,9 @@ function backToSearch() {
 /** 提交好友申请：返回 requestId 走「等待验证」；返回 null 表示后端命中「单向好友静默重启」分支，已直接成为好友 */
 async function handleSubmitApply() {
   const target = targetUser.value
-  if (!target) return
+  if (!target) {
+    return
+  }
   // 预校验：不能加自己（搜索列表已过滤，这里兜底 presetUser / 名片入口等场景）
   if (target.id === currentUserId.value) {
     message.warning('不能添加自己为好友')

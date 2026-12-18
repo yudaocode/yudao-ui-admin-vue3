@@ -43,7 +43,9 @@ const emojiVisible = ref(false) // 表情面板显隐：右侧 smile icon 切换
 
 /** 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
-  if (view.value === 'contact') return '选择好友'
+  if (view.value === 'contact') {
+    return '选择好友'
+  }
   return isGroupConversation(target.value?.targetType) ? '把这个群推荐给朋友' : '把他推荐给朋友'
 })
 
@@ -61,7 +63,9 @@ const candidateConversations = computed<Conversation[]>(() =>
 /** 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群） */
 const hideKeys = computed<string[]>(() => {
   const t = target.value
-  if (!t) return []
+  if (!t) {
+    return []
+  }
   return [getConversationKey({ type: t.targetType, targetId: t.targetId })]
 })
 
@@ -87,12 +91,16 @@ function handleSwitchToContact() {
  */
 async function handleSend() {
   const card = target.value
-  if (!card?.targetId || selectedKeys.value.length === 0) return
+  if (!card?.targetId || selectedKeys.value.length === 0) {
+    return
+  }
   const byKey = new Map(candidateConversations.value.map((c) => [getConversationKey(c), c]))
   const targets = selectedKeys.value
     .map((key) => byKey.get(key))
     .filter((c): c is Conversation => c != null)
-  if (targets.length === 0) return
+  if (targets.length === 0) {
+    return
+  }
   const cardContent = serializeMessage({ ...card })
   const leaveText = leaveMessage.value.trim()
   sending.value = true
@@ -132,18 +140,24 @@ async function handleSend() {
  */
 async function handleCreateGroupAndSend() {
   const card = target.value
-  if (!card?.targetId || selectedFriendIds.value.length === 0) return
+  if (!card?.targetId || selectedFriendIds.value.length === 0) {
+    return
+  }
   const byId = new Map(friends.value.map((f) => [f.id, f]))
   const members = selectedFriendIds.value
     .map((id) => byId.get(id))
     .filter((f): f is FriendLite => f != null)
-  if (members.length === 0) return
+  if (members.length === 0) {
+    return
+  }
   sending.value = true
   try {
     const memberUserIds = members.map((m) => m.id)
     const name = buildDefaultGroupName(members)
     const group = await createGroup({ name, memberUserIds, joinApproval: false })
-    if (!group?.id) throw new Error('创建群失败：未返回群编号')
+    if (!group?.id) {
+      throw new Error('创建群失败：未返回群编号')
+    }
     // upsert 进 groupStore，省一次 fetchGroupList
     groupStore.upsertGroup({
       id: group.id,

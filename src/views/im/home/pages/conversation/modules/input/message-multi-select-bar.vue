@@ -23,7 +23,9 @@ const selectedCount = computed(() => multiSelect.state.selectedClientMessageIds.
 /** 当前会话内已选消息 */
 function getSelectedMessages(): Message[] {
   const conversation = conversationStore.activeConversation
-  if (!conversation) return []
+  if (!conversation) {
+    return []
+  }
   const ids = multiSelect.selectedIdSet.value
   return messageStore
     .getMessages(getClientConversationId(conversation.type, conversation.targetId))
@@ -33,9 +35,13 @@ function getSelectedMessages(): Message[] {
 /** 逐条转发：开 ForwardDialog 单条模式 */
 function handleForwardOneByOne() {
   const conversation = conversationStore.activeConversation
-  if (!conversation) return
+  if (!conversation) {
+    return
+  }
   const messages = getSelectedMessages()
-  if (messages.length === 0) return
+  if (messages.length === 0) {
+    return
+  }
   openForwardDialog?.({
     mode: ImForwardMode.SINGLE,
     messages,
@@ -46,9 +52,13 @@ function handleForwardOneByOne() {
 /** 合并转发：开 ForwardDialog 合并模式 */
 function handleForwardMerged() {
   const conversation = conversationStore.activeConversation
-  if (!conversation) return
+  if (!conversation) {
+    return
+  }
   const messages = getSelectedMessages()
-  if (messages.length === 0) return
+  if (messages.length === 0) {
+    return
+  }
   openForwardDialog?.({
     mode: ImForwardMode.MERGE,
     messages,
@@ -59,10 +69,14 @@ function handleForwardMerged() {
 /** 删除：弹确认框 → 本地批量移除（不同步后端，对齐微信「删除」语义） */
 async function handleDelete() {
   const conversation = conversationStore.activeConversation
-  if (!conversation) return
+  if (!conversation) {
+    return
+  }
   const { type, targetId } = conversation
   const messages = getSelectedMessages()
-  if (messages.length === 0) return
+  if (messages.length === 0) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除选中的 ${messages.length} 条消息？`, '删除消息')
   } catch {

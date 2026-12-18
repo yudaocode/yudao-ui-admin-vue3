@@ -37,8 +37,12 @@ defineEmits<{
 /** 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别 */
 const gridColsClass = computed(() => {
   const n = props.participants.length
-  if (n <= 1) return 'grid-cols-1'
-  if (n <= 4) return 'grid-cols-2'
+  if (n <= 1) {
+    return 'grid-cols-1'
+  }
+  if (n <= 4) {
+    return 'grid-cols-2'
+  }
   return 'grid-cols-3'
 })
 

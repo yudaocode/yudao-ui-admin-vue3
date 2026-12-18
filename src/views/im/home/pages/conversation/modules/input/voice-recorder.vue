@@ -65,9 +65,15 @@ watch(visible, (v) => {
 
 /** 点击面板外部：仅 idle 状态自动关闭，避免录制 / 试听阶段被误关丢数据 */
 function handleDocumentClick(e: MouseEvent) {
-  if (!props.modelValue || !rootRef.value) return
-  if (rootRef.value.contains(e.target as Node)) return
-  if (status.value !== 'idle') return
+  if (!props.modelValue || !rootRef.value) {
+    return
+  }
+  if (rootRef.value.contains(e.target as Node)) {
+    return
+  }
+  if (status.value !== 'idle') {
+    return
+  }
   visible.value = false
 }
 
@@ -87,7 +93,9 @@ async function startRecord() {
     }
     mediaStream = stream
   } catch {
-    if (recordOwner !== owner) return
+    if (recordOwner !== owner) {
+      return
+    }
     recordOwner = null
     message.error('无法获取麦克风权限')
     return
@@ -108,7 +116,9 @@ async function startRecord() {
     }
   })
   recorder.addEventListener('stop', () => {
-    if (recordOwner !== owner || mediaRecorder !== recorder) return
+    if (recordOwner !== owner || mediaRecorder !== recorder) {
+      return
+    }
     recordOwner = null
     mediaRecorder = null
     recordedMimeType = voiceMimeType.mimeType
@@ -154,7 +164,9 @@ function restart() {
 
 /** 发送：把 blob + 时长上抛父级，由父级负责上传 */
 function handleSend() {
-  if (!recordedBlob) return
+  if (!recordedBlob) {
+    return
+  }
   emit('send', {
     blob: recordedBlob,
     duration: duration.value,
@@ -206,7 +218,9 @@ function cleanupStream() {
 
 /** 查询浏览器支持的录音格式 */
 function getSupportedVoiceMimeType() {
-  if (typeof MediaRecorder === 'undefined') return undefined
+  if (typeof MediaRecorder === 'undefined') {
+    return undefined
+  }
   return VOICE_MIME_TYPE_OPTIONS.find((item) => MediaRecorder.isTypeSupported(item.mimeType))
 }
 

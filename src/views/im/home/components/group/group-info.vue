@@ -34,11 +34,17 @@ const members = ref<GroupMemberLite[]>([])
  * - 命中但 members 未拉：fetchGroupList 接口语义即「我加入的群」，命中视为 member（拉成员后会自动收敛）
  */
 const isMember = computed(() => {
-  if (!props.group?.id) return false
+  if (!props.group?.id) {
+    return false
+  }
   const cached = groupStore.getGroup(props.group.id)
-  if (!cached) return false
+  if (!cached) {
+    return false
+  }
   // 历史退群群：直接判 false，避免成员未加载时误显示「进入群聊」
-  if (isGroupQuit(cached)) return false
+  if (isGroupQuit(cached)) {
+    return false
+  }
   if (cached.membersLoaded && cached.members) {
     const myId = getCurrentUserId()
     return cached.members.some((m) => m.userId === myId && m.status === CommonStatusEnum.ENABLE)
@@ -66,7 +72,9 @@ watch(
   () => [props.group?.id, isMember.value] as const,
   async ([id, member]) => {
     members.value = []
-    if (!id || !member) return
+    if (!id || !member) {
+      return
+    }
     try {
       const list = await groupStore.fetchGroupMemberList(id, true)
       members.value = list.map((m) => convertGroupMemberLite(m, friendStore.getFriend(m.userId)))

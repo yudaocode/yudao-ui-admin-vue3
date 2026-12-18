@@ -47,17 +47,23 @@ watch(
       groupStore.isGroupActiveCallExpired(props.groupId)
     ] as const,
   async ([groupId, room], oldValues, onCleanup) => {
-    if (!groupId) return
+    if (!groupId) {
+      return
+    }
     let obsolete = false
     onCleanup(() => {
       obsolete = true
     })
 
     if (!activeCall.value) {
-      if (!groupStore.isGroupActiveCallExpired(groupId)) return
+      if (!groupStore.isGroupActiveCallExpired(groupId)) {
+        return
+      }
       try {
         const data = await getActiveCall(groupId)
-        if (obsolete) return
+        if (obsolete) {
+          return
+        }
         if (data) {
           rtcStore.setGroupCall(data, true)
         } else {
@@ -85,7 +91,9 @@ watch(
     // 拉最新参与者写回 store；接口返回空 → 该群已无活跃通话，移除本地缓存
     try {
       const data = await getActiveCall(groupId)
-      if (obsolete) return
+      if (obsolete) {
+        return
+      }
       if (data) {
         rtcStore.setGroupCall(data, true)
       } else {
@@ -117,16 +125,24 @@ const joinDisabled = computed(() => isInThisCall.value || joining.value) // 加�
 
 /** 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入 */
 const joinLabel = computed(() => {
-  if (joining.value) return '加入中...'
-  if (isInThisCall.value) return '已在通话中'
-  if (serverSaysJoined.value) return '重新加入'
+  if (joining.value) {
+    return '加入中...'
+  }
+  if (isInThisCall.value) {
+    return '已在通话中'
+  }
+  if (serverSaysJoined.value) {
+    return '重新加入'
+  }
   return '加入'
 })
 
 /** 主动加入：调 invite 命中已有 call 拿 token；rtcStore 按 status 自动进 RUNNING */
 async function handleJoin() {
   const call = activeCall.value
-  if (!call || joinDisabled.value || joining.value) return
+  if (!call || joinDisabled.value || joining.value) {
+    return
+  }
   if (rtcStore.isActive) {
     message.warning('您正在通话中')
     return

@@ -23,7 +23,9 @@ const selectedIds = ref<number[]>([])
 
 /** 一次性批量踢人：选中成员 userId 数组传给后端，比循环调 N 次接口省往返 */
 async function handleOk() {
-  if (!groupId.value || selectedIds.value.length === 0) return
+  if (!groupId.value || selectedIds.value.length === 0) {
+    return
+  }
   submitting.value = true
   try {
     const memberUserIds = [...selectedIds.value]

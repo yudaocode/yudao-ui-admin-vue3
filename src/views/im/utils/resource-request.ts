@@ -71,9 +71,13 @@ function finishResourceRequest(
   succeeded: boolean
 ): void {
   // 1. 旧 finalizer 不能修改已经替换的新 entry
-  if (resourceRequests.get(key) !== entry) return
+  if (resourceRequests.get(key) !== entry) {
+    return
+  }
   // 2. once 成功保留；其余情况先释放当前 entry
-  if (entry.mode === ResourceRequestMode.CACHE_SUCCESS && succeeded) return
+  if (entry.mode === ResourceRequestMode.CACHE_SUCCESS && succeeded) {
+    return
+  }
   resourceRequests.delete(key)
   // 3. single-flight 的多次 force 合并为一次后台尾随刷新
   if (entry.trailingExecute) {

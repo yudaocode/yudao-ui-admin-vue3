@@ -82,7 +82,9 @@ export function useLiveKitRoom() {
     const isCurrentRoom = () => _room.value === r && connectionOwner === owner
 
     r.on(RoomEvent.ParticipantConnected, (rp) => {
-      if (!isCurrentRoom()) return
+      if (!isCurrentRoom()) {
+        return
+      }
       syncRemotes(r)
       const userId = parseUserId(rp.identity)
       if (userId != null) {
@@ -90,7 +92,9 @@ export function useLiveKitRoom() {
       }
     })
       .on(RoomEvent.ParticipantDisconnected, (rp) => {
-        if (!isCurrentRoom()) return
+        if (!isCurrentRoom()) {
+          return
+        }
         syncRemotes(r)
         // 离开的参与者缓存清掉，避免下次同 sid 重连命中失效引用
         for (const key of Array.from(streamCache.keys())) {
@@ -110,16 +114,22 @@ export function useLiveKitRoom() {
       .on(RoomEvent.TrackUnmuted, () => isCurrentRoom() && syncRemotes(r))
       // 瞬断 → 显示「重连中」；不关通话窗，由 SDK 内部重连机制恢复
       .on(RoomEvent.Reconnecting, () => {
-        if (!isCurrentRoom()) return
+        if (!isCurrentRoom()) {
+          return
+        }
         reconnecting.value = true
       })
       .on(RoomEvent.Reconnected, () => {
-        if (!isCurrentRoom()) return
+        if (!isCurrentRoom()) {
+          return
+        }
         reconnecting.value = false
       })
       // 重连失败 / 主动断 / 被踢时触发清理
       .on(RoomEvent.Disconnected, () => {
-        if (!isCurrentRoom()) return
+        if (!isCurrentRoom()) {
+          return
+        }
         isConnected.value = false
         reconnecting.value = false
         disconnectedHandlers.forEach((cb) => cb())
@@ -188,7 +198,9 @@ export function useLiveKitRoom() {
       return
     }
     await r.localParticipant.setMicrophoneEnabled(enabled)
-    if (_room.value === r) micEnabled.value = enabled
+    if (_room.value === r) {
+      micEnabled.value = enabled
+    }
   }
 
   /** 切摄像头 */
@@ -198,7 +210,9 @@ export function useLiveKitRoom() {
       return
     }
     await r.localParticipant.setCameraEnabled(enabled)
-    if (_room.value === r) cameraEnabled.value = enabled
+    if (_room.value === r) {
+      cameraEnabled.value = enabled
+    }
   }
 
   /** 切扬声器；仅切响应式状态，实际静音由模板上 audio 元素 :muted 绑定生效 */
@@ -213,10 +227,14 @@ export function useLiveKitRoom() {
    */
   async function setScreenShareEnabled(enabled: boolean) {
     const r = _room.value
-    if (!r) return
+    if (!r) {
+      return
+    }
     try {
       await r.localParticipant.setScreenShareEnabled(enabled)
-      if (_room.value === r) screenShareEnabled.value = enabled
+      if (_room.value === r) {
+        screenShareEnabled.value = enabled
+      }
     } catch (e) {
       // 用户在浏览器原生对话框里取消选择，不当作错误
       if (_room.value === r) {

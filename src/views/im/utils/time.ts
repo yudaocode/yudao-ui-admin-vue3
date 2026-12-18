@@ -19,7 +19,9 @@ const WEEKDAY_NAMES_SHORT = ['周日', '周一', '周二', '周三', '周四', '
  * - 超过一周：MM-DD HH:mm
  */
 export function formatTimeTip(timestamp: number): string {
-  if (!timestamp) return ''
+  if (!timestamp) {
+    return ''
+  }
   const target = dayjs(timestamp)
   const now = dayjs()
   const time = target.format('HH:mm')
@@ -46,7 +48,9 @@ export function formatTimeTip(timestamp: number): string {
  * - 跨年：YYYY/MM/DD
  */
 export function formatConversationTime(timestamp: number): string {
-  if (!timestamp) return ''
+  if (!timestamp) {
+    return ''
+  }
   const target = dayjs(timestamp)
   const now = dayjs()
   if (target.isSame(now, 'day')) {
@@ -70,7 +74,9 @@ export function formatConversationTime(timestamp: number): string {
  * - 跨年：YYYY年M月D日 HH:mm
  */
 export function formatHistoryTime(timestamp: number): string {
-  if (!timestamp) return ''
+  if (!timestamp) {
+    return ''
+  }
   const target = dayjs(timestamp)
   return target.year() === dayjs().year()
     ? target.format('M月D日 HH:mm')
@@ -79,13 +85,17 @@ export function formatHistoryTime(timestamp: number): string {
 
 /** 合并消息详情列表里每行的时间：MM-DD HH:mm */
 export function formatMergeItemTime(timestamp: number): string {
-  if (!timestamp) return ''
+  if (!timestamp) {
+    return ''
+  }
   return dayjs(timestamp).format('MM-DD HH:mm')
 }
 
 /** RTC 通话时长（秒）：不足 1 小时为 mm:ss（00:06），满 1 小时为 h:mm:ss（1:23:45）；为空返回空串 */
 export function formatCallDuration(seconds?: number | null): string {
-  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) return ''
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) {
+    return ''
+  }
   const total = Math.max(0, Math.floor(seconds))
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
@@ -99,7 +109,9 @@ export function resolveCallDuration(
   acceptTime: Date | string | undefined,
   endTime: Date | string | undefined
 ): string {
-  if (!acceptTime || !endTime) return ''
+  if (!acceptTime || !endTime) {
+    return ''
+  }
   const seconds = Math.floor((new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000)
   return seconds >= 0 ? formatCallDuration(seconds) : ''
 }

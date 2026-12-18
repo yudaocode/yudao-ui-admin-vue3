@@ -254,9 +254,13 @@ export const useMediaUploader = () => {
   const createUploadProgressHandler = (conversation: Conversation, clientMessageId: string) => {
     let lastPercent = -1
     return (event: ProgressEvent): void => {
-      if (!event.total) return
+      if (!event.total) {
+        return
+      }
       const percent = Math.round((event.loaded / event.total) * 100)
-      if (percent === lastPercent) return
+      if (percent === lastPercent) {
+        return
+      }
       lastPercent = percent
       messageStore.patchMessage(conversation.type, conversation.targetId, clientMessageId, {
         uploadProgress: percent
@@ -318,7 +322,9 @@ export const useMediaUploader = () => {
       return ''
     }
     // 体积上限拦截：大文件浏览器内截帧 / 解码可致 OOM；超限直接 warning，不进入占位 / 上传链路
-    if (!ensureMediaSizeWithinLimit(opts.file, opts.type, message.warning)) return ''
+    if (!ensureMediaSizeWithinLimit(opts.file, opts.type, message.warning)) {
+      return ''
+    }
     const context = opts.context ?? {}
     const buildContent = (url: string): string =>
       serializeMessage(withQuotePayload(handler.build(opts.file, url, context), opts.quote))
@@ -333,7 +339,9 @@ export const useMediaUploader = () => {
         buildContent,
         existingClientMessageId: opts.existingClientMessageId
       })
-      if (!placeholder) return ''
+      if (!placeholder) {
+        return ''
+      }
     } catch (error) {
       console.error('[IM] 媒体消息占位写入失败', error)
       message.warning('消息保存失败，请重试')

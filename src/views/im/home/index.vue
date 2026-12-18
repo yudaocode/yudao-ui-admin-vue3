@@ -67,10 +67,14 @@ function isInitializationActive() {
  * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
  */
 function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | undefined {
-  if (sorted.length === 0) return undefined
+  if (sorted.length === 0) {
+    return undefined
+  }
   const pinnedExpanded =
     localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
-  if (pinnedExpanded) return sorted[0]
+  if (pinnedExpanded) {
+    return sorted[0]
+  }
   return sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ?? sorted[0]
 }
 
@@ -92,7 +96,9 @@ watch(
     conversationStore.activeConversation?.targetId
   ],
   async ([type, targetId]) => {
-    if (!targetId || !type) return
+    if (!targetId || !type) {
+      return
+    }
     try {
       // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
       await readActive()
@@ -129,7 +135,9 @@ onMounted(async () => {
   conversationStore.loading = true
   try {
     await initDb()
-    if (!isInitializationActive()) return
+    if (!isInitializationActive()) {
+      return
+    }
     wsStore.connect()
     // 1.2 系统表情包后台预拉：独立链路与本地恢复并发，失败仅记日志
     void faceStore.ensureFacePackList().catch((e) => console.warn('[IM] 后台预拉表情包失败', e))
@@ -142,7 +150,9 @@ onMounted(async () => {
       channelStore.loadChannelList(),
       groupRequestStore.loadGroupRequestList()
     ])
-    if (!isInitializationActive()) return
+    if (!isInitializationActive()) {
+      return
+    }
     childRouteReady.value = true
     groupStore.markAllGroupActiveCallsExpired()
     groupStore.markAllGroupMembersExpired()
@@ -176,7 +186,9 @@ onMounted(async () => {
     // 2.4 执行加载
     if (requiredFetches.length > 0) {
       await Promise.all(requiredFetches)
-      if (!isInitializationActive()) return
+      if (!isInitializationActive()) {
+        return
+      }
     }
 
     // 2.5 好友申请增量补偿：首登也要跑，离线期间好友申请变更不会影响好友主表
@@ -188,11 +200,15 @@ onMounted(async () => {
     await conversationStore.pullConversationReads().catch((e) => {
       console.warn('[IM] 拉取会话读位置失败', e)
     })
-    if (!isInitializationActive()) return
+    if (!isInitializationActive()) {
+      return
+    }
 
     // 4. 拉离线消息（WebSocket 已在 1.1 后建立；pullOnce finally 把 loading 归位）
     await pullOnce()
-    if (!isInitializationActive()) return
+    if (!isInitializationActive()) {
+      return
+    }
 
     // 5. 默认选中第一个会话；若置顶分组处于折叠态，需跳过被折叠隐藏的置顶项，避免自动展开折叠
     const sorted = conversationStore.getSortedConversationList
@@ -201,7 +217,9 @@ onMounted(async () => {
       conversationStore.setActiveConversation(firstVisible)
     }
   } catch (e) {
-    if (!isInitializationActive()) return
+    if (!isInitializationActive()) {
+      return
+    }
     // 1. 首拉失败：手动复位 loading（pullOnce 没跑到，它的 finally 兜不到这里），否则后续会话列表写入全被早 return 阻断
     // 2. WebSocket 不在这里 disconnect——路由离开会走 onUnmounted 自然清理，用户也可以刷新重试
     conversationStore.loading = false
@@ -220,16 +238,24 @@ onUnmounted(async () => {
   window.removeEventListener('beforeunload', onBeforeUnload)
   await conversationStore.flushConversationDraftSave()
   // 旧壳等待草稿期间可能已有新壳挂载，不能停止新壳复用的物理资源
-  if (activeImShellOwner !== shellOwner) return
+  if (activeImShellOwner !== shellOwner) {
+    return
+  }
   // 先释放旧壳 owner；后续 await 后若新壳接管，则停止清理共享资源
   activeImShellOwner = null
   wsStore.disconnect()
   await clearResourceRequests()
-  if (activeImShellOwner) return
+  if (activeImShellOwner) {
+    return
+  }
   await clearMessageSyncState(() => !activeImShellOwner)
-  if (activeImShellOwner) return
+  if (activeImShellOwner) {
+    return
+  }
   await closeDb()
-  if (activeImShellOwner) return
+  if (activeImShellOwner) {
+    return
+  }
   messageStore.clear()
   conversationStore.clear()
   friendStore.clear()

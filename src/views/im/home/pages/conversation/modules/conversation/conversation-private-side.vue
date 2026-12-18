@@ -69,7 +69,9 @@ watch(visible, (open) => {
 
 /** 备注 popover 点击保存 */
 async function handleSaveDisplayName() {
-  if (!props.friend) return
+  if (!props.friend) {
+    return
+  }
   await friendStore.setFriendDisplayName(props.friend.friendUserId, editDisplayName.value)
   displayNamePopoverVisible.value = false
   message.success('保存成功')
@@ -79,11 +81,15 @@ async function handleSaveDisplayName() {
  * 切免打扰：乐观双写 conversationStore + friendStore；后端失败回滚 conversation 状态，保持与 ConversationItem.handleMuted 一致
  */
 function handleMutedChange(value: boolean | string | number) {
-  if (!props.conversation) return
+  if (!props.conversation) {
+    return
+  }
   const next = !!value
   const { type, targetId } = props.conversation
   conversationStore.setConversationSilent(type, targetId, next)
-  if (type !== ImConversationType.PRIVATE) return
+  if (type !== ImConversationType.PRIVATE) {
+    return
+  }
   friendStore.setFriendSilent(targetId, next).catch((error) => {
     console.error('[IM ConversationPrivateSide] 切换免打扰失败', { targetId }, error)
     const conversation = conversationStore.getConversation(type, targetId)
@@ -95,7 +101,9 @@ function handleMutedChange(value: boolean | string | number) {
 
 /** 切置顶：纯本地 conversationStore 排序态（无后端字段） */
 function handleTopChange(value: boolean | string | number) {
-  if (!props.conversation) return
+  if (!props.conversation) {
+    return
+  }
   conversationStore.setConversationTop(
     props.conversation.type,
     props.conversation.targetId,
@@ -106,7 +114,9 @@ function handleTopChange(value: boolean | string | number) {
 /** 群创建成功：跳到新群会话 + 关掉本侧抽屉，让用户专注新群 */
 function handleGroupCreated(groupId: number) {
   const group = groupStore.getGroup(groupId)
-  if (!group) return
+  if (!group) {
+    return
+  }
   conversationStore.openConversation(
     groupId,
     ImConversationType.GROUP,

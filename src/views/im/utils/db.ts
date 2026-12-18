@@ -231,7 +231,9 @@ function cloneDbValue(value: unknown): unknown {
     return raw
   }
   const prototype = Object.getPrototypeOf(raw)
-  if (prototype !== Object.prototype && prototype !== null) return raw
+  if (prototype !== Object.prototype && prototype !== null) {
+    return raw
+  }
   return Object.fromEntries(
     Object.entries(raw as Record<string, unknown>).map(([key, item]) => [key, cloneDbValue(item)])
   )
@@ -431,7 +433,9 @@ export class DbClient {
         hasMore: out.length > limit
       }
     }
-    if (tx) return read(tx)
+    if (tx) {
+      return read(tx)
+    }
     return this.transaction<MessageDOPageResult>(['messages'], 'readonly', read)
   }
 
@@ -467,7 +471,9 @@ export function parseClientConversationId(
   const [typeText, targetIdText] = clientConversationId.split(':')
   const type = Number(typeText)
   const targetId = parseId(targetIdText)
-  if (!Number.isFinite(type) || !isPositiveId(targetId)) return null
+  if (!Number.isFinite(type) || !isPositiveId(targetId)) {
+    return null
+  }
   return { type, targetId }
 }
 
@@ -488,7 +494,9 @@ export async function setMessageMaxId(
   tx?: DbTransaction,
   db: DbClient = getDb()
 ): Promise<void> {
-  if (!maxId) return
+  if (!maxId) {
+    return
+  }
   let key: string
   switch (conversationType) {
     case ImConversationType.PRIVATE:

@@ -37,8 +37,11 @@ function handleContextMenu(event: MouseEvent) {
       { key: 'delete', name: '删除好友' }
     ],
     (item) => {
-      if (item.key === 'chat') emit('chat', props.friend)
-      else if (item.key === 'delete') emit('delete', props.friend)
+      if (item.key === 'chat') {
+        emit('chat', props.friend)
+      } else if (item.key === 'delete') {
+        emit('delete', props.friend)
+      }
     }
   )
 }

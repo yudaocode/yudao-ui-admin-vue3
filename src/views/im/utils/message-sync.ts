@@ -110,7 +110,9 @@ export async function clearMessageSyncState(shouldClear: () => boolean): Promise
     barrier.catch(() => undefined),
     ...tails.map(([, task]) => task.catch(() => undefined))
   ])
-  if (!shouldClear()) return
+  if (!shouldClear()) {
+    return
+  }
   relationStates.clear()
   if (writeState.barrierTail === barrier) {
     writeState.barrierTail = Promise.resolve()
@@ -130,8 +132,12 @@ function applyRelationState(
 ): boolean {
   const current = relationStates.get(clientConversationId)
   if (messageId === undefined) {
-    if (!terminated && current?.localTerminationPending) return false
-    if (terminated && current?.terminated) return true
+    if (!terminated && current?.localTerminationPending) {
+      return false
+    }
+    if (terminated && current?.terminated) {
+      return true
+    }
     relationStates.set(clientConversationId, {
       terminated,
       messageId: current?.messageId ?? 0,
@@ -139,8 +145,12 @@ function applyRelationState(
     })
     return true
   }
-  if (!terminated && current?.localTerminationPending) return false
-  if (current && compareId(messageId, current.messageId) <= 0) return false
+  if (!terminated && current?.localTerminationPending) {
+    return false
+  }
+  if (current && compareId(messageId, current.messageId) <= 0) {
+    return false
+  }
   relationStates.set(clientConversationId, {
     terminated,
     messageId,

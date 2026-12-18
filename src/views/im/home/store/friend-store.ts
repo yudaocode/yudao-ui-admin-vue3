@@ -182,7 +182,9 @@ export const useFriendStore = defineStore('imFriendStore', {
 
     /** 保存单个好友 */
     async saveFriendRecord(friend: Friend | undefined, db: DbClient = getDb()): Promise<void> {
-      if (!friend?.id) return
+      if (!friend?.id) {
+        return
+      }
       await db.put('friends', friend)
     },
 
@@ -211,7 +213,9 @@ export const useFriendStore = defineStore('imFriendStore', {
       request: FriendRequest | undefined,
       db: DbClient = getDb()
     ): Promise<void> {
-      if (!request) return
+      if (!request) {
+        return
+      }
       await db.put('friendRequests', request)
     },
 
@@ -226,7 +230,9 @@ export const useFriendStore = defineStore('imFriendStore', {
 
     /** 从后端拉取并覆盖本地列表（含 DISABLE 历史好友给已删对话兜底）；只同步 ENABLE 的会话信息，DISABLE 的不动 —— cascade 清会话由 WS dispatcher 按 payload.clear 处理，避免 fetchFriendList 覆盖用户「不清空聊天记录」的选择 */
     async fetchFriendList(force = false) {
-      if (this.loaded && !force) return this.friends
+      if (this.loaded && !force) {
+        return this.friends
+      }
       return runResourceRequest(
         ResourceRequestKey.FRIEND_LIST,
         async () => {
@@ -236,7 +242,9 @@ export const useFriendStore = defineStore('imFriendStore', {
           this.loaded = true
           const conversationStore = useConversationStore()
           for (const friend of this.friends) {
-            if (friend.status === CommonStatusEnum.DISABLE) continue
+            if (friend.status === CommonStatusEnum.DISABLE) {
+              continue
+            }
             conversationStore.updateConversation(
               ImConversationType.PRIVATE,
               friend.friendUserId,
@@ -280,12 +288,16 @@ export const useFriendStore = defineStore('imFriendStore', {
     /** 按 friendUserId 获取详情并合并到本地（保证 nickname / avatar 最新） */
     async fetchFriendInfo(friendUserId: number) {
       const inflight = pendingFetchFriendInfos.get(friendUserId)
-      if (inflight) return inflight
+      if (inflight) {
+        return inflight
+      }
       const promise = (async () => {
         try {
           const db = await initDb()
           const data = await apiGetFriend(friendUserId)
-          if (!data) return
+          if (!data) {
+            return
+          }
           await this.upsertFriendForPull(convertFriend(data), db)
         } catch (e) {
           console.warn('[IM friendStore] fetchFriendInfo 失败', e)
@@ -347,7 +359,9 @@ export const useFriendStore = defineStore('imFriendStore', {
 
     /** 拉取「我相关」的好友申请列表首页；pending 期间复用同一 Promise */
     async fetchFriendRequestList() {
-      if (requestTask) return requestTask
+      if (requestTask) {
+        return requestTask
+      }
       const promise = (async () => {
         const db = await initDb()
         const list = await apiGetMyFriendRequestList(FRIEND_REQUEST_PAGE_SIZE)
@@ -367,8 +381,12 @@ export const useFriendStore = defineStore('imFriendStore', {
 
     /** 加载更多申请（按本地最旧 requestId 游标分页）；无更多 / pending 中直接返回 */
     async loadMoreFriendRequestList() {
-      if (!this.hasMoreFriendRequests) return
-      if (requestTask) return requestTask
+      if (!this.hasMoreFriendRequests) {
+        return
+      }
+      if (requestTask) {
+        return requestTask
+      }
       const oldest = this.friendRequests[this.friendRequests.length - 1]
       if (!oldest) {
         return this.fetchFriendRequestList()
@@ -399,7 +417,9 @@ export const useFriendStore = defineStore('imFriendStore', {
     /** 按 id 从后端单查并 upsert 到本地（dispatcher 兜底用，避免全量重拉）；后端带越权过滤 */
     async fetchFriendRequest(requestId: number, db: DbClient = getDb()) {
       const data = await apiGetMyFriendRequest(requestId)
-      if (!data) return
+      if (!data) {
+        return
+      }
       await this.upsertFriendRequestForPull(convertFriendRequest(data), db)
     },
 
@@ -413,7 +433,9 @@ export const useFriendStore = defineStore('imFriendStore', {
       }
       // 比本地最旧 id 还老：不入列表，让 loadMore 自然带回，避免破坏 id 倒序 / 后续 loadMore 重复 push
       const oldest = this.friendRequests[this.friendRequests.length - 1]
-      if (oldest && compareId(next.id, oldest.id) < 0) return
+      if (oldest && compareId(next.id, oldest.id) < 0) {
+        return
+      }
       // 按 id 倒序找首个比自己小的位置插入；找不到则追加末尾
       const insertIndex = this.friendRequests.findIndex(
         (request) => compareId(request.id, next.id) < 0
@@ -628,7 +650,9 @@ export const useFriendStore = defineStore('imFriendStore', {
      */
     applyFriendAddNotification(_payload: FriendNotificationPayload, peerUserId: number) {
       queueFriendListRefreshAfterPending(() => this.fetchFriendList(true))
-      if (this.isActiveFriend(peerUserId)) return
+      if (this.isActiveFriend(peerUserId)) {
+        return
+      }
       void this.fetchFriendInfo(peerUserId).catch((e) =>
         console.warn('[IM friendStore] 好友详情补拉失败', e)
       )
@@ -673,7 +697,9 @@ export const useFriendStore = defineStore('imFriendStore', {
     applyFriendUpdateNotification(payload: FriendNotificationPayload) {
       queueFriendListRefreshAfterPending(() => this.fetchFriendList(true))
       const friend = this.getFriend(payload.friendUserId)
-      if (!friend) return
+      if (!friend) {
+        return
+      }
       if (payload.displayName != null) {
         friend.displayName = payload.displayName
       }

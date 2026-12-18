@@ -134,16 +134,24 @@ const editGroupRemark = ref('')
 
 /** popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值 */
 watch(namePopoverVisible, (v) => {
-  if (v) editName.value = props.group?.name || ''
+  if (v) {
+    editName.value = props.group?.name || ''
+  }
 })
 watch(noticePopoverVisible, (v) => {
-  if (v) editNotice.value = props.group?.notice || ''
+  if (v) {
+    editNotice.value = props.group?.notice || ''
+  }
 })
 watch(remarkPopoverVisible, (v) => {
-  if (v) editRemark.value = props.group?.remarkNickName || ''
+  if (v) {
+    editRemark.value = props.group?.remarkNickName || ''
+  }
 })
 watch(groupRemarkPopoverVisible, (v) => {
-  if (v) editGroupRemark.value = props.group?.groupRemark || ''
+  if (v) {
+    editGroupRemark.value = props.group?.groupRemark || ''
+  }
 })
 
 /** 抽屉关闭时清掉所有 popover，避免下次打开仍弹着 */

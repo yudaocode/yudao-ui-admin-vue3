@@ -69,7 +69,9 @@ function handleSelectPackItem(item: ImFacePackUserItemRespVO) {
 
 /** 长按 / 右键删除个人表情 */
 async function handleDeleteUserItem(item: ImFaceUserItemRespVO) {
-  if (!confirm('确认删除该表情？')) return
+  if (!confirm('确认删除该表情？')) {
+    return
+  }
   await faceStore.removeFaceUserItem(item.id)
 }
 
@@ -83,7 +85,9 @@ async function onUploadPicked(e: Event) {
   const input = e.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file) return
+  if (!file) {
+    return
+  }
   uploading.value = true
   let size: { width: number; height: number }
   try {
@@ -134,7 +138,9 @@ watch(
 
 /** 点击面板外部关闭 */
 function handleDocumentClick(e: MouseEvent) {
-  if (!props.visible || !rootRef.value) return
+  if (!props.visible || !rootRef.value) {
+    return
+  }
   if (!rootRef.value.contains(e.target as Node)) {
     emit('update:visible', false)
   }

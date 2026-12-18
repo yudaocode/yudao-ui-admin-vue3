@@ -73,7 +73,9 @@ const textPayload = computed(() =>
 /** 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接 */
 const textSegments = computed(() => {
   const content = textPayload.value?.content
-  if (!content) return []
+  if (!content) {
+    return []
+  }
   return parseTextSegments(content, props.mentions || [])
 })
 const imagePayload = computed(() =>
@@ -96,7 +98,9 @@ const mergePayload = computed(() =>
 )
 
 const mergePreviewLines = computed(() => {
-  if (!mergePayload.value) return []
+  if (!mergePayload.value) {
+    return []
+  }
   return mergePayload.value.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`)
@@ -105,9 +109,13 @@ const mergePreviewLines = computed(() => {
 const FACE_DIMENSION_MAX = 2048
 /** 表情 payload：非法宽高派生成 undefined，让 <img> 走 CSS max-w / max-h 兜底 */
 const facePayload = computed(() => {
-  if (!isFace.value) return null
+  if (!isFace.value) {
+    return null
+  }
   const raw = parsedContent.value as FaceMessage | null
-  if (!raw) return null
+  if (!raw) {
+    return null
+  }
   const sanitize = (v: number | undefined) =>
     v && v > 0 && v <= FACE_DIMENSION_MAX ? v : undefined
   return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) }
@@ -141,7 +149,9 @@ function bubbleClass(variant: 'text' | 'file' | 'voice'): string[] {
 
 /** 文件点击 → 新窗口下载；上传中跳过 */
 function handleFileClick() {
-  if (isUploading.value || !filePayload.value?.url) return
+  if (isUploading.value || !filePayload.value?.url) {
+    return
+  }
   openSafeUrl(filePayload.value.url)
 }
 
@@ -157,7 +167,9 @@ const voiceKey = Symbol('im-message-bubble-voice')
 const voicePlaying = computed(() => voicePlayer.isPlaying(voiceKey))
 function handleVoiceClick() {
   const url = voicePayload.value?.url
-  if (!url) return
+  if (!url) {
+    return
+  }
   voicePlayer.play(voiceKey, url)
 }
 

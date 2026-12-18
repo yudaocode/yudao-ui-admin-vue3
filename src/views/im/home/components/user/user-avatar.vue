@@ -56,8 +56,12 @@ const textColor = computed(() => getAvatarBgColor(props.name)) // 色卡底色�
 
 /** 头像点击：previewable 走 el-image 预览不弹名片；否则按 user / id 任一入参打开名片 */
 function handleClick(e: MouseEvent) {
-  if (props.previewable) return
-  if (!props.clickable) return
+  if (props.previewable) {
+    return
+  }
+  if (!props.clickable) {
+    return
+  }
   // 情况一：有预传 user 信息：就直接用，省一次接口
   if (props.user) {
     uiStore.openUserInfoCardAtEvent(props.user, e, props.addSource, props.addSourceExtra)
@@ -65,7 +69,9 @@ function handleClick(e: MouseEvent) {
   }
   // 情况二：无预传 user 信息：打开名片，传最小必要信息（id + 昵称 + 头像），位置在鼠标右侧
   const numId = parseId(props.id)
-  if (!isPositiveId(numId)) return
+  if (!isPositiveId(numId)) {
+    return
+  }
   uiStore.openUserInfoCardAtEvent(
     {
       id: numId,

@@ -30,8 +30,12 @@ const currentTask = ref<VoiceTask | null>(null)
  */
 function stop(key?: VoiceKey) {
   const task = currentTask.value
-  if (!task) return
-  if (key !== undefined && task.key !== key) return
+  if (!task) {
+    return
+  }
+  if (key !== undefined && task.key !== key) {
+    return
+  }
   task.audio.pause()
   // removeAttribute('src') + load() 是 W3C 推荐的释放姿势：不会触发空 src 加载导致的 error 事件，
   // 也能让浏览器立即释放底层 decoder buffer，比 audio.src = '' 更干净
@@ -47,7 +51,9 @@ function stop(key?: VoiceKey) {
  * - 切到新 key：停旧起新
  */
 function play(key: VoiceKey, url: string) {
-  if (!url) return
+  if (!url) {
+    return
+  }
   if (currentTask.value?.key === key) {
     stop(key)
     return

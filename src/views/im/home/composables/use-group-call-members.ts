@@ -26,7 +26,9 @@ export function useGroupCallMembers(
   const rtcStore = useRtcStore()
   return computed(() => {
     const gid = groupId.value
-    if (!gid) return []
+    if (!gid) {
+      return []
+    }
     const groupCall = rtcStore.getGroupCall(gid)
     const joinedIds = groupCall?.joinedUserIds ?? []
     const inviteeIds = groupCall?.inviteeIds ?? []

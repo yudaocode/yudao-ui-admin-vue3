@@ -17,7 +17,9 @@ const props = defineProps<{
 defineEmits<{ accept: []; reject: [] }>()
 
 const tipText = computed(() => {
-  if (!props.payload) return ''
+  if (!props.payload) {
+    return ''
+  }
   return `邀请你${getDictLabel(DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE, props.payload.mediaType)}通话`
 }) // 来电提示文案；区分语音 / 视频
 

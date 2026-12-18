@@ -126,7 +126,9 @@ function recallTipSegmentsOf(message: Message) {
  * - 群聊："X 群"的聊天记录(N)
  */
 const title = computed(() => {
-  if (!conversation.value) return '聊天记录'
+  if (!conversation.value) {
+    return '聊天记录'
+  }
   const name = conversation.value.name
   if (isGroup.value) {
     return `"${name}"的聊天记录(${allMessages.value.length})`
@@ -148,7 +150,9 @@ const keyword = ref('')
 const activeFilter = ref<ActiveFilter | null>(null)
 
 const filterChipLabel = computed(() => {
-  if (!activeFilter.value) return ''
+  if (!activeFilter.value) {
+    return ''
+  }
   switch (activeFilter.value.kind) {
     case 'file':
       return '文件'
@@ -206,7 +210,9 @@ const memberSearchKeyword = ref('')
 
 /** 群成员 picker 列表：从 groupStore 拉 + 适配 GroupMemberLite + 关键字过滤 */
 const filteredMembersForPicker = computed<GroupMemberLite[]>(() => {
-  if (!isGroup.value || !conversation.value) return []
+  if (!isGroup.value || !conversation.value) {
+    return []
+  }
   const group = groupStore.getGroup(conversation.value.targetId)
   const all = (group?.members || []).map((member) => {
     const friend = friendStore.getFriend(member.userId)
@@ -219,7 +225,9 @@ const filteredMembersForPicker = computed<GroupMemberLite[]>(() => {
     }
   })
   const trimmedKeyword = memberSearchKeyword.value.trim()
-  if (!trimmedKeyword) return all
+  if (!trimmedKeyword) {
+    return all
+  }
   return all.filter((member) => member.showName.includes(trimmedKeyword))
 })
 
@@ -238,7 +246,9 @@ function onMemberSelect(member: GroupMemberLite) {
 
 /** activeFilter 命中：默认无筛选时全部命中 */
 function matchesActiveFilter(message: Message): boolean {
-  if (!activeFilter.value) return true
+  if (!activeFilter.value) {
+    return true
+  }
   switch (activeFilter.value.kind) {
     case 'file':
       return message.type === ImContentType.FILE
@@ -374,7 +384,9 @@ function getAvatar(message: Message): string {
 
 /** 关键字命中文本：文本类返回原文、文件返回文件名（利于按文件名搜）、其他返回占位词 */
 function textSnippetOf(message: Message): string {
-  if (isFriendChatTip(message.type)) return resolveFriendNotificationText(message)
+  if (isFriendChatTip(message.type)) {
+    return resolveFriendNotificationText(message)
+  }
   switch (message.type) {
     case ImContentType.TEXT:
       return parseMessage<TextMessage>(message.content)?.content ?? ''
@@ -408,7 +420,9 @@ function textSnippetOf(message: Message): string {
  * messageId === 0（本地占位消息）跳过——还没拿到真实 id，DOM 上没法 querySelector
  */
 function locateMessage(messageId: number) {
-  if (!messageId) return
+  if (!messageId) {
+    return
+  }
   emit('locate', messageId)
   visible.value = false
 }
