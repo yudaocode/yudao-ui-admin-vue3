@@ -3,9 +3,10 @@
  * VerifySlide
  * @description 滑块
  * */
+import { getCode, reqCheck } from '@/api/login'
+
 import { aesEncrypt } from '../utils/aes'
 import { resetSize } from '../utils/util'
-import { getCode, reqCheck } from '@/api/login'
 
 const props = defineProps({
   captchaType: {
@@ -114,6 +115,7 @@ function addDragListeners() {
   window.addEventListener('mouseup', handleEnd)
 }
 
+/** 初始化滑块验证码：设置提示文案、加载图片并计算尺寸 */
 function init() {
   if (explain.value === '') {
     text.value = t('captcha.slide')
@@ -160,7 +162,7 @@ function start(e) {
 }
 
 /** 鼠标移动 */
-const move = (e) => {
+function move(e) {
   e = e || window.event
   if (status.value && isEnd.value == false) {
     if (!e.touches) {
@@ -189,7 +191,7 @@ const move = (e) => {
 }
 
 /** 鼠标松开 */
-const end = () => {
+function end() {
   endMovetime.value = +new Date()
   //判断是否重合
   if (status.value && isEnd.value == false) {
@@ -250,7 +252,8 @@ const end = () => {
   }
 }
 
-const refresh = async () => {
+/** 刷新滑块验证码 */
+async function refresh() {
   showRefresh.value = true
   finishText.value = ''
 
@@ -275,7 +278,7 @@ const refresh = async () => {
 }
 
 /** 请求背景图片和验证图片 */
-const getPictrue = async () => {
+async function getPictrue() {
   let data = {
     captchaType: captchaType.value
   }

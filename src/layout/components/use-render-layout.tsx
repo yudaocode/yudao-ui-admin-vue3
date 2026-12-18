@@ -1,15 +1,18 @@
 import { computed } from 'vue'
+
+import { ElScrollbar } from 'element-plus'
+
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
 import { Menu } from '@/layout/components/menu'
 import { TabMenu } from '@/layout/components/tab-menu'
 import { TagsView } from '@/layout/components/tags-view'
 import { Logo } from '@/layout/components/logo'
-import AppView from './app-view.vue'
-import ToolHeader from './tool-header.vue'
-import { ElScrollbar } from 'element-plus'
 import { useDesign } from '@/hooks/web/useDesign'
 import { isHeaderMixedNavLayout, isMixedNavLayout, isTwoColumnLayout } from '@/utils/layout'
+
+import AppView from './app-view.vue'
+import ToolHeader from './tool-header.vue'
 
 const { getPrefixCls } = useDesign()
 

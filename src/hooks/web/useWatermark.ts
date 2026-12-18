@@ -78,7 +78,6 @@ export function useWatermark(appendEl: HTMLElement | null = document.body) {
     window.addEventListener('resize', func)
   }
 
-  // 监听主题变化
   watch(
     () => appStore.getIsDark,
     () => {

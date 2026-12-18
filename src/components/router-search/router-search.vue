@@ -25,6 +25,8 @@ const keyword = ref('') // 用户输入的值
 // 路由表快照：router.getRoutes() 不是响应式，动态路由在本组件创建后注册，登出、重新登录时也会撤销、重新注册；
 // 每次打开搜索和每次输入回调时重新读取，相同关键词也能拿到最新路由
 const routes = shallowRef<RouteRecordNormalized[]>([])
+
+/** 刷新可搜索的路由列表 */
 function refreshRoutes() {
   routes.value = router.getRoutes()
 }
@@ -56,21 +58,16 @@ const options = computed(() => {
   const list = routes.value
     .filter(isSearchable)
     .map((item) => ({ item, title: getRouteTitle(item.meta) }))
-    .filter(({ item, title }) => {
-      return (
+    .filter(
+      ({ item, title }) =>
         String(item.meta.title ?? '').indexOf(keyword.value) > -1 ||
         title.indexOf(keyword.value) > -1 ||
         item.path.indexOf(keyword.value) > -1
-      )
-    })
-  return list.map(({ item, title }) => {
-    return {
-      label: `${title}${item.path}`,
-      value: item.path
-    }
-  })
+    )
+  return list.map(({ item, title }) => ({ label: `${title}${item.path}`, value: item.path }))
 })
 
+/** 按关键字搜索菜单 */
 function remoteMethod(data: string) {
   refreshRoutes()
   keyword.value = data
@@ -97,10 +94,12 @@ function handleChange(path: string) {
   router.push(createRouteLocation(route.path, route.meta, name))
 }
 
+/** 隐藏搜索弹窗 */
 function hiddenSearch() {
   showSearch.value = false
 }
 
+/** 隐藏顶部搜索框 */
 function hiddenTopSearch() {
   showTopSearch.value = false
 }
@@ -120,6 +119,7 @@ watch([showSearch, showTopSearch], ([modalVisible, topVisible]) => {
   }
 })
 
+/** 打开菜单搜索 */
 function openSearch() {
   if (props.isModal) {
     showSearch.value = true

@@ -1,7 +1,9 @@
 import type { DictDataSimpleRespVO } from '@/api/system/dict/dict.data'
 
 import { defineStore } from 'pinia'
+
 import { store } from '../index'
+
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 const { wsCache } = useCache('sessionStorage')
 import { getSimpleDictDataList } from '@/api/system/dict/dict.data'
@@ -94,6 +96,7 @@ export const useDictStore = defineStore('dict', {
   }
 })
 
+/** 在 setup 外获取字典 Store */
 export const useDictStoreWithOut = () => {
   return useDictStore(store)
 }

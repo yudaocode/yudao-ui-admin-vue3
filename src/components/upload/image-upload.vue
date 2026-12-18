@@ -107,7 +107,6 @@ function toUrls(val?: string | string[]) {
   return isString(val) ? val.split(',').filter((url) => !!url) : val
 }
 
-/** 监听模型绑定值变动，同步多图列表 */
 watch(
   () => props.modelValue,
   (val) => {

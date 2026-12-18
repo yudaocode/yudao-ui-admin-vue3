@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { Icon } from '@/components/icon'
 import { useFullscreen } from '@vueuse/core'
+
+import { Icon } from '@/components/icon'
 import { useDesign } from '@/hooks/web/useDesign'
 
 defineOptions({ name: 'ScreenFull' })

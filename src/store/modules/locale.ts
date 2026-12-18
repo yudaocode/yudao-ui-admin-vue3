@@ -1,9 +1,11 @@
 import type { LocaleDropdownType } from '@/layout/components/locale-dropdown'
 
 import { defineStore } from 'pinia'
-import { store } from '../index'
+
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { DEFAULT_LOCALE, isLocale, localeOptions, localeRegistry } from '@/config/locale'
+
+import { store } from '../index'
 
 const { wsCache } = useCache()
 
@@ -55,6 +57,7 @@ export const useLocaleStore = defineStore('locales', {
   }
 })
 
+/** 在 setup 外获取语言 Store */
 export const useLocaleStoreWithOut = () => {
   return useLocaleStore(store)
 }

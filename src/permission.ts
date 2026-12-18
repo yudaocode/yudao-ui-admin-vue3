@@ -1,12 +1,7 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
-import router, { isStaticRouteName } from './router'
-import {
-  consumeBootstrapTarget,
-  setBootstrapTarget,
-  withBootstrapFailureGuard
-} from './router/bootstrapTarget'
 import { createRouterMatcher, isNavigationFailure, NavigationFailureType } from 'vue-router'
+
 import { isRelogin } from '@/config/axios/service'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { deleteUserCache } from '@/hooks/web/useCache'
@@ -17,6 +12,13 @@ import { useDictStoreWithOut } from '@/store/modules/dict'
 import { getSessionEpoch, isCurrentSession, useUserStoreWithOut } from '@/store/modules/user'
 import { usePermissionStoreWithOut } from '@/store/modules/permission'
 import { isBackendTitle } from '@/utils/route-title'
+
+import router, { isStaticRouteName } from './router'
+import {
+  consumeBootstrapTarget,
+  setBootstrapTarget,
+  withBootstrapFailureGuard
+} from './router/bootstrapTarget'
 
 const { start, done } = useNProgress()
 

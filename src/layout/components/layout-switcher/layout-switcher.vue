@@ -57,8 +57,9 @@ function close() {
   triggerRef.value?.focus()
 }
 
-const isVisible = (el: HTMLElement | null): el is HTMLElement =>
-  !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+function isVisible(el: HTMLElement | null): el is HTMLElement {
+  return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+}
 
 // 选择布局后的焦点恢复：切换到不同渲染模式会重建工具栏，本组件与原触发器随之卸载，焦点落到 body；
 // 同一渲染模式复用工具栏时，快捷入口可能在稍后的宽度检测（ResizeObserver → 下一帧）中才被隐藏，焦点同样落到 body。

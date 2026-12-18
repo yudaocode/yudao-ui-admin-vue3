@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { ref, nextTick } from 'vue'
+
+import { ElOverlay } from 'element-plus'
+
 // 直接引用组件文件，避免与 VideoPlayer/index.ts 形成循环导入
 import VideoPlayer from '@/components/video-player/video-player.vue'
-import { ElOverlay } from 'element-plus'
-import { ref, nextTick } from 'vue'
 import { Icon } from '@/components/icon'
 
 const props = withDefaults(
@@ -27,7 +29,7 @@ const emit = defineEmits<{
 const visible = ref(props.show)
 
 /** 幂等：背景、内层容器、关闭按钮可能先后触发，只处理第一次 */
-const close = async () => {
+async function close() {
   if (!visible.value) {
     return
   }

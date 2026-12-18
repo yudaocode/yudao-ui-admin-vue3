@@ -2,9 +2,6 @@ import type { TableExpose } from '@/components/table'
 import type { TableInstance } from 'element-plus'
 import type { TableColumn, TableProps, TableSetPropsType } from '@/components/table'
 
-import download from '@/utils/download'
-import { Table } from '@/components/table'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   computed,
   getCurrentScope,
@@ -15,6 +12,11 @@ import {
   unref,
   watch
 } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import download from '@/utils/download'
+import { Table } from '@/components/table'
 import { useI18n } from '@/hooks/web/useI18n'
 
 interface ResponseType<T = any> {
@@ -44,6 +46,7 @@ interface TableObject<T = any> {
   currentRow: Nullable<T>
 }
 
+/** 表格的数据加载、分页与删除 */
 export const useTable = <T = any>(config?: UseTableConfig<T>) => {
   // 在函数内获取 i18n，支持先 import 本模块、再安装 i18n / pinia
   const { t } = useI18n()
@@ -83,13 +86,11 @@ export const useTable = <T = any>(config?: UseTableConfig<T>) => {
     })
   }
 
-  const paramsObj = computed(() => {
-    return {
-      ...tableObject.params,
-      pageSize: tableObject.pageSize,
-      pageNo: tableObject.currentPage
-    }
-  })
+  const paramsObj = computed(() => ({
+    ...tableObject.params,
+    pageSize: tableObject.pageSize,
+    pageNo: tableObject.currentPage
+  }))
 
   watch(
     () => tableObject.currentPage,

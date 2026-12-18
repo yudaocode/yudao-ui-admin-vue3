@@ -1,3 +1,4 @@
+<!-- 快捷日期范围选择组件 -->
 <script lang="ts" setup>
 import {
   DEFAULT_TIME_RANGE,
@@ -9,12 +10,10 @@ import {
   getThisWeekRange
 } from '@/utils/date'
 
-/** 快捷日期范围选择组件 */
 defineOptions({ name: 'ShortcutDateRangePicker' })
 
-/** 触发事件：时间范围选中，参数为 YYYY-MM-DD HH:mm:ss 格式的起止时间 */
 const emits = defineEmits<{
-  change: [times: [string, string]]
+  change: [times: [string, string]] // 时间范围选中，参数为 YYYY-MM-DD HH:mm:ss 格式的起止时间
 }>()
 
 const shortcutDays = ref(7) // 日期快捷天数（单选按钮组），默认 7 天

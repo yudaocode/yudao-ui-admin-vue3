@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
-
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import qs from 'qs'
+
 import { config } from '@/config/axios/config'
 import {
   getAccessToken,
@@ -11,12 +11,12 @@ import {
   removeToken,
   setToken
 } from '@/utils/auth'
-import errorCode from './errorCode'
-import { isCanceledByRequestCancellation, throwIfRequestCanceled } from './requestCancellation'
-
 import router, { resetRouter } from '@/router'
 import { deleteUserCache } from '@/hooks/web/useCache'
 import { createApiEncrypt } from '@/utils/encrypt'
+
+import errorCode from './errorCode'
+import { isCanceledByRequestCancellation, throwIfRequestCanceled } from './requestCancellation'
 
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 const apiEncrypt = createApiEncrypt(import.meta.env)
@@ -328,6 +328,7 @@ const refreshToken = async () => {
 // 登录类页面（账号登录、第三方登录回调）：未认证时不弹出重新登录提示
 const loginPagePaths = ['/login', '/social-login']
 
+/** 未认证时提示重新登录 */
 const handleAuthorized = () => {
   const { t } = useI18n()
   // 按当前路由判断是否在登录页，不按地址包含 login 判断，避免 /system/login-log 等业务页被误判而不提示

@@ -1,9 +1,11 @@
-import { store } from '@/store'
 import { defineStore } from 'pinia'
+
+import { store } from '@/store'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { CACHE_KEY, useCache, deleteUserCache } from '@/hooks/web/useCache'
 import { getInfo, loginOut } from '@/api/login'
 import { resetRouter } from '@/router'
+
 import { usePermissionStoreWithOut } from './permission'
 // 与 tagsView 互相引用：双方只在 action 运行时取对方 store，模块加载阶段不访问，循环引用安全
 import { useTagsViewStoreWithOut } from './tagsView'
@@ -14,8 +16,10 @@ const { wsCache } = useCache()
 // （可能已有其他用户重新登录），结果作废，不再写入用户信息、注册路由或清理登录状态
 let sessionEpoch = 0
 
+/** 获取当前登录会话序号 */
 export const getSessionEpoch = (): number => sessionEpoch
 
+/** 序号是否仍属于当前登录会话 */
 export const isCurrentSession = (epoch: number): boolean => epoch === sessionEpoch
 
 interface UserVO {
@@ -134,6 +138,7 @@ export const useUserStore = defineStore('admin-user', {
   }
 })
 
+/** 在 setup 外获取用户 Store */
 export const useUserStoreWithOut = () => {
   return useUserStore(store)
 }

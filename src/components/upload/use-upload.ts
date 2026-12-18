@@ -17,9 +17,9 @@ export type UploadProgressHandler = AxiosRequestConfig['onUploadProgress']
  *
  * @param upload 上传方法，业务传入已有的 API 方法
  */
-export const createUploadRequest = (
+export function createUploadRequest(
   upload: (file: File, onUploadProgress: UploadProgressHandler) => Promise<unknown>
-): UploadRequestHandler => {
+): UploadRequestHandler {
   return (options) =>
     upload(options.file, (event: AxiosProgressEvent) => {
       // 部分环境的 Axios 进度事件不带原生 event，这里补一个，避免取不到时报错
@@ -40,7 +40,7 @@ export const createUploadRequest = (
 /**
  * 获得上传 URL
  */
-export const getUploadUrl = (): string => {
+export function getUploadUrl(): string {
   return import.meta.env.VITE_BASE_URL + import.meta.env.VITE_API_URL + '/infra/file/upload'
 }
 
@@ -49,10 +49,10 @@ export const getUploadUrl = (): string => {
  * @param waitForFileRecord 前端直连上传时，等文件信息登记到后端（/infra/file/create）成功后才返回，登记失败按上传失败处理；
  *                          上传后马上查文件列表的调用方需要开启。默认不等待，后端上传模式不受影响
  */
-export const useUpload = (
+export function useUpload(
   directory?: string,
   { waitForFileRecord = false }: { waitForFileRecord?: boolean } = {}
-) => {
+) {
   // 后端上传地址
   const uploadUrl = getUploadUrl()
   // 是否使用前端直连上传

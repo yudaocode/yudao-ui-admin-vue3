@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { ZxcvbnResult } from '@zxcvbn-ts/core'
 
-import { useConfigGlobal } from '@/hooks/web/useConfigGlobal'
 import { zxcvbn } from '@zxcvbn-ts/core'
+
+import { useConfigGlobal } from '@/hooks/web/useConfigGlobal'
 import { useDesign } from '@/hooks/web/useDesign'
 
 defineOptions({ name: 'InputPassword' })
@@ -45,7 +46,9 @@ const attrs = useAttrs()
  * 按 ElInput 的优先级，showPassword 开启时原生 input 的 type 由显隐状态决定（password / text），
  * 此值仅在 showPassword 关闭时决定原生 type（同时传 type="email" 与 showPassword 时为 password，切换显示后为 text）
  */
-const getInputType = () => (attrs.type as string | undefined) ?? 'password'
+function getInputType() {
+  return (attrs.type as string | undefined) ?? 'password'
+}
 
 /**
  * 密码显隐：采用 ElInput 内置 showPassword（禁用、空值时不显示，原生状态与指针，不占用 suffix 插槽）；

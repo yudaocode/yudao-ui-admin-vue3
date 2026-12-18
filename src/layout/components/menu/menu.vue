@@ -2,11 +2,11 @@
 import type { MenuInstance } from 'element-plus'
 
 import { PropType, nextTick, onBeforeUnmount, onMounted } from 'vue'
+
 import { ElMenu, ElScrollbar } from 'element-plus'
+
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
-import { useRenderMenuItem } from './components/use-render-menu-item'
-import { hasOneShowingChild } from './helper'
 import { useDesign } from '@/hooks/web/useDesign'
 import { createRouteLocation, resolveDynamicPath } from '@/utils/route-params'
 import { isHeaderNavLayout, isHorizontalMenuLayout, isTwoColumnLayout } from '@/utils/layout'
@@ -14,6 +14,9 @@ import { cloneDeep, isHttpUrl } from '@/utils'
 import { openWindow } from '@/utils/window'
 import { pathResolve } from '@/utils/router-helper'
 import { getRouteTitle } from '@/utils/route-title'
+
+import { useRenderMenuItem } from './components/use-render-menu-item'
+import { hasOneShowingChild } from './helper'
 import {
   findRouteByPath,
   getRootMenuActivePath,
@@ -453,7 +456,7 @@ export default defineComponent({
       }
     }
 
-    const renderMenu = () => {
+    function renderMenu() {
       return (
         <ElMenu
           ref={menuRef}
@@ -488,14 +491,16 @@ export default defineComponent({
       )
     }
 
-    const getOverflowMenuIndex = (route: AppRouteRecordRaw): string => {
+    /** 获取溢出菜单项的路由索引 */
+    function getOverflowMenuIndex(route: AppRouteRecordRaw): string {
       const fullPath = isHttpUrl(route.path) ? route.path : pathResolve('/', route.path)
       return isHttpUrl(fullPath)
         ? fullPath
         : resolveDynamicPath(fullPath, route.meta?.params as Record<string, any>)
     }
 
-    const isVisibleElement = (element: HTMLElement) => {
+    /** 元素是否可见（有尺寸且未隐藏） */
+    function isVisibleElement(element: HTMLElement) {
       const rect = element.getBoundingClientRect()
       const style = window.getComputedStyle(element)
       return (
@@ -506,7 +511,8 @@ export default defineComponent({
       )
     }
 
-    const getVisibleHorizontalRootCount = () => {
+    /** 统计横向菜单中可见的一级菜单数 */
+    function getVisibleHorizontalRootCount() {
       const menu = unref(menuWrapRef)?.querySelector<HTMLElement>('.el-menu--horizontal')
       if (!menu) {
         return 0
@@ -521,7 +527,8 @@ export default defineComponent({
       }).length
     }
 
-    const getHorizontalOverflowRoutes = () => {
+    /** 获取横向菜单收进「更多」的路由 */
+    function getHorizontalOverflowRoutes() {
       const visibleRoutes = unref(routers).filter((route) => !route.meta?.hidden)
       const menu = unref(menuWrapRef)?.querySelector<HTMLElement>('.el-menu--horizontal')
       const moreMenu = menu?.querySelector(':scope > .el-sub-menu.el-sub-menu__hide-arrow')
@@ -532,7 +539,8 @@ export default defineComponent({
       return visibleRoutes.slice(Math.min(visibleRootCount, visibleRoutes.length))
     }
 
-    const renderHorizontalOverflowFallback = () => {
+    /** 渲染横向一级菜单「更多」的兜底下拉 */
+    function renderHorizontalOverflowFallback() {
       if (!props.rootOnly || unref(menuMode) !== 'horizontal') {
         return undefined
       }

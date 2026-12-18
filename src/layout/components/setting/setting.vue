@@ -3,14 +3,14 @@ import { ElMessage } from 'element-plus'
 import { useClipboard } from '@vueuse/core'
 
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-
 import { setCssVar } from '@/utils'
 import { useAppStore } from '@/store/modules/app'
 import { ThemeSwitch } from '@/layout/components/theme-switch'
+import { isHeaderNavLayout } from '@/utils/layout'
+
 import ColorRadioPicker from './components/color-radio-picker.vue'
 import InterfaceDisplay from './components/interface-display.vue'
 import LayoutRadioPicker from './components/layout-radio-picker.vue'
-import { isHeaderNavLayout } from '@/utils/layout'
 import { useSetting } from './use-setting'
 
 defineOptions({ name: 'Setting' })
@@ -48,7 +48,7 @@ const menuTheme = ref(
   appStore.getCustomThemeParts.includes('menu') ? appStore.getTheme.leftMenuBgColor || '' : ''
 ) // 同 headerTheme，只回显显式选过的菜单色
 
-const setMenuTheme = (color: string) => {
+function setMenuTheme(color: string) {
   appStore.setMenuTheme(color)
 }
 

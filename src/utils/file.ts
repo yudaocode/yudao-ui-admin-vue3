@@ -30,7 +30,6 @@ export const getFileNameFromUrl = (url: null | string | undefined): string => {
 
 export const defaultImageAccepts = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'] // 默认图片类型（扩展名）
 
-/** 图片类 MIME 子类型到扩展名的别名；未列出的子类型按字面量与扩展名比较 */
 const IMAGE_MIME_SUBTYPE_ALIASES: Record<string, string[]> = {
   apng: ['apng', 'png'],
   jpeg: ['jpeg', 'jpg'],
@@ -38,7 +37,7 @@ const IMAGE_MIME_SUBTYPE_ALIASES: Record<string, string[]> = {
   'svg+xml': ['svg'],
   tiff: ['tif', 'tiff'],
   'x-icon': ['ico']
-}
+} // 图片 MIME 子类型对应的扩展名；未列出的按字面量比较
 
 /** 判断 MIME 子类型是否与文件扩展名匹配；image/* 限定为已知图片扩展名 */
 const matchMimeSubtype = (subtype: string, ext: string): boolean => {

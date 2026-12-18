@@ -131,7 +131,6 @@ function handleRemove(file: UploadFile) {
   }
 }
 
-/** 监听模型绑定值变动 */
 watch(
   () => props.modelValue,
   (val: string | string[] | undefined) => {
@@ -158,7 +157,7 @@ watch(
 )
 
 /** 回写文件地址 */
-const emitUpdateModelValue = () => {
+function emitUpdateModelValue() {
   // 情况1：数组结果
   let result: string | string[] = fileList.value
     .filter((file) => !file.status || file.status === 'success')

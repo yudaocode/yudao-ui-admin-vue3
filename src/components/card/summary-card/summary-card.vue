@@ -1,9 +1,9 @@
+<!-- 统计卡片 -->
 <script lang="ts" setup>
 import type { SummaryCardProps } from './types'
 
 import { toNumber } from 'lodash-es'
 
-/** 统计卡片 */
 defineOptions({ name: 'SummaryCard' })
 
 // percent 不设默认值，未传时不显示涨跌

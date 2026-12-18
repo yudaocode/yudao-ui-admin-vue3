@@ -70,6 +70,7 @@ function toSettingItems(columns: TableColumn[] = []): SettingItem[] {
 const draftItems = ref<SettingItem[]>([])
 const checkedKeys = ref<(string | number)[]>([])
 
+/** 载入列设置草稿 */
 function loadDraft(items: SettingItem[]) {
   draftItems.value = items.map((item) => ({ ...item }))
   checkedKeys.value = items.filter((item) => !item.hidden).map((item) => item.key)
@@ -125,10 +126,12 @@ const isIndeterminate = computed(
   () => checkedKeys.value.length > 0 && checkedKeys.value.length < draftItems.value.length
 )
 
+/** 全选或取消全选列 */
 function handleCheckAllChange(value: CheckboxValueType) {
   checkedKeys.value = value ? draftItems.value.map((item) => item.key) : []
 }
 
+/** 设置列的固定方式 */
 function handleFixedChange(item: SettingItem, value: unknown) {
   item.fixed = normalizeColumnFixed(value)
 }
@@ -162,7 +165,7 @@ function restore() {
 }
 
 /** 只发出偏好（按草稿顺序），不发出列对象 */
-const confirm = () => {
+function confirm() {
   const checked = new Set(checkedKeys.value)
   emit(
     'confirm',
@@ -175,6 +178,7 @@ const confirm = () => {
   modelValue.value = false
 }
 
+/** 关闭列设置弹窗 */
 function cancel() {
   modelValue.value = false
 }

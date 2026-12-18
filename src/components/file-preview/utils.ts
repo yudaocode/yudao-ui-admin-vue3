@@ -39,7 +39,6 @@ export const RESTRICTED_UNSUPPORTED_EXTENSIONS: ReadonlySet<string> = new Set([
   'mbox'
 ])
 
-/** 常见 MIME 与扩展名的对应关系；viewer 的 type 只接受扩展名 */
 const MIME_EXTENSIONS: Record<string, string> = {
   'application/pdf': 'pdf',
   'application/msword': 'doc',
@@ -87,7 +86,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'audio/aac': 'aac',
   'audio/flac': 'flac',
   'audio/mp4': 'm4a'
-}
+} // 常见 MIME 对应的扩展名；viewer 的 type 只接受扩展名
 
 /** 从文件名或地址中截取扩展名，忽略查询参数和锚点 */
 const getExtension = (value?: string) => {

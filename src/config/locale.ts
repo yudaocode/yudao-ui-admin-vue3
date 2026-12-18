@@ -1,10 +1,11 @@
 // 语言注册表：支持的语言、显示名称、i18n 语言包与 Element Plus 语言对象的唯一来源。
 // 新增语言时在这里登记；全局 LocaleType 由此推导，useTimeAgo 等按语言配置的词表会在类型检查时提示补齐
 // 支持的语言包体积很小，静态引入后切换语言无需再按需加载 chunk（避免加载失败触发整页刷新、丢失未保存的输入）
-import zhCNMessages from '@/locales/zh-CN'
-import enMessages from '@/locales/en'
 import zhCNElement from 'element-plus/es/locale/lang/zh-cn'
 import enElement from 'element-plus/es/locale/lang/en'
+
+import zhCNMessages from '@/locales/zh-CN'
+import enMessages from '@/locales/en'
 
 export const localeRegistry = {
   'zh-CN': {

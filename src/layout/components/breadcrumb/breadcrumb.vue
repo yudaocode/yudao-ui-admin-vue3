@@ -1,17 +1,20 @@
 <script lang="tsx">
 import type { RouteLocationNormalizedLoaded, RouteMeta } from 'vue-router'
 
-import { ElBreadcrumb, ElBreadcrumbItem } from 'element-plus'
 import { ref, watch, computed, unref, defineComponent } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { ElBreadcrumb, ElBreadcrumbItem } from 'element-plus'
+
 import { usePermissionStore } from '@/store/modules/permission'
-import { filterBreadcrumb } from './helper'
 import { filter, treeToList } from '@/utils/tree'
 
 import { Icon } from '@/components/icon'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { getRouteTitle, isBackendTitle } from '@/utils/route-title'
+
+import { filterBreadcrumb } from './helper'
 
 const { getPrefixCls } = useDesign()
 
@@ -22,13 +25,18 @@ const appStore = useAppStore()
 const breadcrumbIcon = computed(() => appStore.getBreadcrumbIcon)
 
 /** 原始标题相同（且同为后端原文或同为语言 key）才算同名；空标题不参与 */
-const isSameTitle = (a: AppRouteRecordRaw, b: AppRouteRecordRaw) =>
-  !!a.meta?.title &&
-  a.meta.title === b.meta?.title &&
-  isBackendTitle(a.meta) === isBackendTitle(b.meta)
+function isSameTitle(a: AppRouteRecordRaw, b: AppRouteRecordRaw) {
+  return (
+    !!a.meta?.title &&
+    a.meta.title === b.meta?.title &&
+    isBackendTitle(a.meta) === isBackendTitle(b.meta)
+  )
+}
 
 /** 是否有可点击的跳转目标（与面包屑可点击规则一致） */
-const hasRedirect = (v: AppRouteRecordRaw) => !!v.redirect && v.redirect !== 'noredirect'
+function hasRedirect(v: AppRouteRecordRaw) {
+  return !!v.redirect && v.redirect !== 'noredirect'
+}
 
 /** redirect 是否就指向下一级（字符串路径，或只含 path / name 的对象） */
 function redirectsTo(v: AppRouteRecordRaw, target: AppRouteRecordRaw) {
@@ -54,14 +62,15 @@ function redirectsTo(v: AppRouteRecordRaw, target: AppRouteRecordRaw) {
  * 相邻同名层级只显示一次：去掉前一项，最后一项始终保留。
  * 不做无条件去重：前一项有指向其它位置的跳转时保留，避免丢失祖先导航
  */
-const removeDuplicateParents = (list: AppRouteRecordRaw[]) =>
-  list.filter((v, index) => {
+function removeDuplicateParents(list: AppRouteRecordRaw[]) {
+  return list.filter((v, index) => {
     const next = list[index + 1]
     if (!next || !isSameTitle(v, next)) {
       return true
     }
     return hasRedirect(v) && !redirectsTo(v, next)
   })
+}
 
 export default defineComponent({
   name: 'Breadcrumb',

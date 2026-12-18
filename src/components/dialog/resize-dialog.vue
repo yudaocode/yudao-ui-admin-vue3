@@ -44,7 +44,9 @@ const prefixCls = getPrefixCls('resize-dialog')
 const ownerClass = `${prefixCls}--${useId()}` // 实例标记类名：Dialog 经 Teleport 渲染到 body，按它定位自己的 .el-dialog
 
 /** 数字按 px 补单位 */
-const toSize = (value: string | number) => (isNumber(value) ? `${value}px` : value)
+function toSize(value: string | number) {
+  return isNumber(value) ? `${value}px` : value
+}
 
 const currentWidth = ref<string | number>(props.initWidth ?? props.width)
 const currentHeight = ref<string>(toSize(props.initHeight ?? props.maxHeight))

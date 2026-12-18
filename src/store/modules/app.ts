@@ -1,3 +1,7 @@
+import { useCssVar } from '@vueuse/core'
+import { ElMessage } from 'element-plus'
+import { defineStore } from 'pinia'
+
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { ElementPlusSize } from '@/types/elementPlus'
 import { LayoutType } from '@/types/layout'
@@ -5,9 +9,7 @@ import { ThemeTypes } from '@/types/theme'
 import { camelToKebabCase, setCssVar } from '@/utils'
 import { getCssColorVariable, hexToRGB, isDarkColor, lighten, mix } from '@/utils/color'
 import { isHeaderNavLayout, normalizeLayout } from '@/utils/layout'
-import { useCssVar } from '@vueuse/core'
-import { ElMessage } from 'element-plus'
-import { defineStore } from 'pinia'
+
 import { store } from '../index'
 
 const { wsCache } = useCache()
@@ -497,6 +499,7 @@ export const useAppStore = defineStore('app', {
   persist: false
 })
 
+/** 在 setup 外获取应用 Store */
 export const useAppStoreWithOut = () => {
   return useAppStore(store)
 }

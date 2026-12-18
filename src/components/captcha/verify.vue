@@ -3,8 +3,9 @@
  * Verify 验证码组件
  * @description 分发验证码使用
  * */
-import { VerifyPictureWord, VerifyPoints, VerifySlide } from './verify'
 import { computed, ref, toRefs, watchEffect } from 'vue'
+
+import { VerifyPictureWord, VerifyPoints, VerifySlide } from './verify'
 
 export default {
   name: 'Vue3Verify',
@@ -75,10 +76,14 @@ export default {
         instance.value.refresh()
       }
     }
+
+    /** 关闭验证码弹窗并刷新 */
     const closeBox = () => {
       clickShow.value = false
       refresh()
     }
+
+    /** 弹出式验证码时显示弹窗 */
     const show = () => {
       if (mode.value == 'pop') {
         clickShow.value = true

@@ -1,7 +1,9 @@
 import { createVNode, render } from 'vue'
-import VideoPlayer from './video-player.vue'
+
 import { VideoPlayerViewer } from '@/components/video-player-viewer'
 import { isClient, buildShortId } from '@/utils'
+
+import VideoPlayer from './video-player.vue'
 
 export { VideoPlayer }
 

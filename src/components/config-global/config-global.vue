@@ -2,9 +2,11 @@
 import type { PropType } from 'vue'
 
 import { provide, computed, watch, onMounted } from 'vue'
+
 import { ComponentSize, ElConfigProvider } from 'element-plus'
-import { useLocaleStore } from '@/store/modules/locale'
 import { useWindowSize } from '@vueuse/core'
+
+import { useLocaleStore } from '@/store/modules/locale'
 import { useAppStore } from '@/store/modules/app'
 import { setCssVar } from '@/utils'
 import { useDesign } from '@/hooks/web/useDesign'
@@ -32,7 +34,6 @@ onMounted(() => {
 
 const { width } = useWindowSize()
 
-/** 监听窗口变化 */
 watch(
   () => width.value,
   (width: number) => {

@@ -7,7 +7,7 @@ defineProps<{
 }>()
 
 /** 是否开启 */
-const getEnable = () => {
+function getEnable() {
   return import.meta.env.VITE_APP_DOCALERT_ENABLE !== 'false'
 }
 </script>

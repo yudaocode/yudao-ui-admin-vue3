@@ -1,10 +1,12 @@
 import type { RouteLocationNormalized, RouteMeta, Router, RouteRecordNormalized } from 'vue-router'
 import type { Component } from 'vue'
+
 import { defineComponent, h } from 'vue'
 import { createRouter, createWebHashHistory, RouteRecordRaw, RouterView } from 'vue-router'
-import { isHttpUrl } from './inference'
-import { BACKEND_TITLE_SOURCE } from '@/utils/route-title'
+
 import { omit } from 'lodash-es'
+
+import { BACKEND_TITLE_SOURCE } from '@/utils/route-title'
 import { cloneDeep } from '@/utils'
 import {
   getDynamicPathParamNames,
@@ -13,6 +15,8 @@ import {
   splitDynamicRouteParams,
   splitRoutePath
 } from '@/utils/route-params'
+
+import { isHttpUrl } from './inference'
 
 // AJ 报表的设计器、查看器、匿名分享页走静态路由，它们内部的近百个组件不会作为菜单页面被解析；
 // 排除后不进入这张按路径查找页面的映射表，避免首屏入口随之变大
@@ -69,6 +73,7 @@ const getParentLayout = () => ParentLayout
 
 const IFrameView = () => import('@/views/iframe/index.vue')
 
+/** 获取去掉 matched 的原始路由 */
 export const getRawRoute = (route: RouteLocationNormalized): RouteLocationNormalized => {
   if (!route) {
     return route
@@ -377,6 +382,7 @@ const generateRoutePath = (parentPath: string, path: string) => {
   return parentPath + path
 }
 
+/** 拼接父子路由路径，外链原样返回 */
 export const pathResolve = (parentPath: string, path: string) => {
   if (isHttpUrl(path)) {
     return path

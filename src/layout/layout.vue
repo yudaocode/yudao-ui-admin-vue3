@@ -1,11 +1,13 @@
 <script lang="tsx">
 import { computed, defineComponent, unref } from 'vue'
+
 import { useAppStore } from '@/store/modules/app'
 import { Backtop } from '@/components/backtop'
 import { Setting } from '@/layout/components/setting'
-import { useRenderLayout } from './components/use-render-layout'
 import { useDesign } from '@/hooks/web/useDesign'
 import { getLayoutRenderMode } from '@/utils/layout'
+
+import { useRenderLayout } from './components/use-render-layout'
 
 const { getPrefixCls } = useDesign()
 

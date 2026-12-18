@@ -1,5 +1,4 @@
-/** 默认每页条数，等于后端 PageParam 的上限 200，调用方不要传更大的值 */
-const DEFAULT_PAGE_SIZE = 200
+const DEFAULT_PAGE_SIZE = 200 // 默认每页条数：后端 PageParam 的上限，调用方不要传更大的值
 
 /** 自动翻页加载完整列表 */
 export async function getAllPageItems<T>(

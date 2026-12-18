@@ -13,8 +13,7 @@
 
 export const FILE_VIEWER_VERSION = '3.3.3' // 固定版本：升级时需要同步核对下方类型、默认地址与 SRI
 
-/** 默认使用 jsDelivr 上固定版本的完整资源目录（入口脚本、renderers、vendor 均位于该目录） */
-const DEFAULT_ASSET_BASE_URL = `https://cdn.jsdelivr.net/npm/@file-viewer/web-full@${FILE_VIEWER_VERSION}/dist/`
+const DEFAULT_ASSET_BASE_URL = `https://cdn.jsdelivr.net/npm/@file-viewer/web-full@${FILE_VIEWER_VERSION}/dist/` // 默认资源目录：jsDelivr 固定版本，含入口脚本、renderers、vendor
 
 const ENTRY_SCRIPT_NAME = 'flyfish-file-viewer-web-full.iife.js' // 完整版 IIFE 入口文件名
 

@@ -35,6 +35,7 @@ const emit = defineEmits<{
   callback: []
 }>()
 
+/** 按小数位、分隔符和前后缀格式化数字 */
 function formatNumber(num: number | string) {
   const { decimals, decimal, separator, suffix, prefix } = props
   num = Number(num).toFixed(decimals)
@@ -83,7 +84,8 @@ watch([() => props.startVal, () => props.endVal], () => {
   }
 })
 
-const start = () => {
+/** 从起始值开始计数动画 */
+function start() {
   const { startVal, duration } = props
   state.localStartVal = startVal
   state.startTime = null
@@ -93,6 +95,7 @@ const start = () => {
   state.rAF = requestAnimationFrame(count)
 }
 
+/** 切换暂停和继续 */
 function pauseResume() {
   if (state.paused) {
     resume()
@@ -103,14 +106,14 @@ function pauseResume() {
   }
 }
 
-const pause = () => {
+function pause() {
   if (state.rAF) {
     cancelAnimationFrame(state.rAF)
   }
   state.rAF = null
 }
 
-const resume = () => {
+function resume() {
   state.startTime = null
   state.localDuration = +(state.remaining as number)
   state.localStartVal = +(state.printVal as number)
@@ -124,7 +127,8 @@ function reset() {
   state.displayValue = formatNumber(props.startVal)
 }
 
-const count = (timestamp: number) => {
+/** 逐帧计算并更新当前显示值 */
+function count(timestamp: number) {
   const { useEasing, easingFn, endVal } = props
   if (!state.startTime) {
     state.startTime = timestamp

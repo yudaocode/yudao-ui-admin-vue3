@@ -70,8 +70,7 @@ export function getSocialCallback(): { code: string; state: string } {
   }
 }
 
-/** 第三方登录回调清理后，仍需保留的参数：登录后的重定向地址，不含敏感信息 */
-const SOCIAL_REDIRECT_KEY = 'redirect'
+const SOCIAL_REDIRECT_KEY = 'redirect' // 回调清理后仍保留的参数：登录后的重定向地址，不含敏感信息
 
 /**
  * 清理第三方登录回调的 search，只保留 redirect，且不改变 redirect 的编码

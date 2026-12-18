@@ -1,19 +1,20 @@
 <script lang="tsx">
+import { ElScrollbar } from 'element-plus'
+
 import { usePermissionStore } from '@/store/modules/permission'
 import { useAppStore } from '@/store/modules/app'
-
-import { ElScrollbar } from 'element-plus'
 import { Icon } from '@/components/icon'
 import { Menu } from '@/layout/components/menu'
 import { pathResolve } from '@/utils/router-helper'
 import { cloneDeep, isHttpUrl } from '@/utils'
 import { openWindow } from '@/utils/window'
-import { filterMenusPath, initTabMap, tabPathMap } from './helper'
 import { useDesign } from '@/hooks/web/useDesign'
 import { createRouteLocation } from '@/utils/route-params'
 import { getRouteTitle } from '@/utils/route-title'
 import { getRootPath, isHeaderMixedNavLayout, isTwoColumnLayout } from '@/utils/layout'
 import { getRootMenuRoute, normalizeMenuTargetPath } from '@/layout/components/menu/menu-route'
+
+import { filterMenusPath, initTabMap, tabPathMap } from './helper'
 
 const { getPrefixCls, variables } = useDesign()
 

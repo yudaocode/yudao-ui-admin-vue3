@@ -80,7 +80,7 @@ function handleFrameMessage(event: MessageEvent) {
 }
 
 /** 初始化地图实例 */
-const initMapInstance = (container: HTMLElement) => {
+function initMapInstance(container: HTMLElement) {
   // 初始化地图和地理编码器
   initMap(container)
   initGeocoder()
@@ -100,7 +100,7 @@ const initMapInstance = (container: HTMLElement) => {
 }
 
 /** 初始化地图 */
-const initMap = (container: HTMLElement) => {
+function initMap(container: HTMLElement) {
   state.map = new mapApi.Map(container)
   state.map.centerAndZoom(new mapApi.Point(116.404, 39.915), 11)
   state.map.enableScrollWheelZoom()
@@ -112,7 +112,7 @@ const initMap = (container: HTMLElement) => {
 }
 
 /** 初始化地理编码器 */
-const initGeocoder = () => {
+function initGeocoder() {
   state.geocoder = new mapApi.Geocoder()
 }
 
@@ -175,7 +175,7 @@ function setMarker(lnglat: string[]) {
 }
 
 /** 经纬度转地址、添加标记点 */
-const regeoCode = (lonLat: string) => {
+function regeoCode(lonLat: string) {
   if (!lonLat) {
     return
   }
@@ -194,7 +194,7 @@ const regeoCode = (lonLat: string) => {
 }
 
 /** 根据经纬度获取地址信息 */
-const getAddress = (lnglat: string[]) => {
+function getAddress(lnglat: string[]) {
   const point = new mapApi.Point(lnglat[0], lnglat[1])
   state.geocoder.getLocation(point, (result: any) => {
     if (result && result.address) {

@@ -1,8 +1,9 @@
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
 
-import { store } from '@/store'
 import { defineStore } from 'pinia'
+
+import { store } from '@/store'
 import { getConversation, getConversationList } from '@/api/mall/promotion/kefu/conversation'
 import { isEmpty } from '@/utils'
 
@@ -78,6 +79,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
   }
 })
 
+/** 在 setup 外获取商城客服 Store */
 export const useMallKefuStoreWithOut = () => {
   return useMallKefuStore(store)
 }

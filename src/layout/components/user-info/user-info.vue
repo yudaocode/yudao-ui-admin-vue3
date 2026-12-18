@@ -4,10 +4,11 @@ import { ElMessageBox } from 'element-plus'
 import avatarImg from '@/assets/common/avatar.gif'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useUserStore } from '@/store/modules/user'
-import LockDialog from './components/lock-dialog.vue'
-import LockPage from './components/lock-page.vue'
 import { useLockStore } from '@/store/modules/lock'
 import { openWindow } from '@/utils/window'
+
+import LockDialog from './components/lock-dialog.vue'
+import LockPage from './components/lock-page.vue'
 
 defineOptions({ name: 'UserInfo' })
 

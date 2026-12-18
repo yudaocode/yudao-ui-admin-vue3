@@ -1,10 +1,13 @@
 import { ElSubMenu, ElMenuItem } from 'element-plus'
-import { hasOneShowingChild } from '../helper'
+
 import { isHttpUrl } from '@/utils'
-import { useRenderMenuTitle } from './use-render-menu-title'
 import { pathResolve } from '@/utils/router-helper'
 import { resolveDynamicPath } from '@/utils/route-params'
 
+import { hasOneShowingChild } from '../helper'
+import { useRenderMenuTitle } from './use-render-menu-title'
+
+/** 渲染菜单项 */
 export const useRenderMenuItem = () => {
   const { renderMenuTitle } = useRenderMenuTitle()
 

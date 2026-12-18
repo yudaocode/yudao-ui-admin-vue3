@@ -51,15 +51,24 @@ const dropdownAttrKeys = new Set([
   'onCommand',
   'onCommandOnce'
 ])
-const isDropdownAttr = (key: string) => key === 'class' || dropdownAttrKeys.has(camelize(key))
+function isDropdownAttr(key: string) {
+  return key === 'class' || dropdownAttrKeys.has(camelize(key))
+}
 
 /** 每次渲染时按当前 attrs 计算（attrs 非响应式，不用 computed） */
-const pickAttrs = (toDropdown: boolean) =>
-  Object.fromEntries(Object.entries(attrs).filter(([key]) => isDropdownAttr(key) === toDropdown))
+function pickAttrs(toDropdown: boolean) {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => isDropdownAttr(key) === toDropdown)
+  )
+}
 
-const getDropdownAttrs = () => pickAttrs(true)
+function getDropdownAttrs() {
+  return pickAttrs(true)
+}
 
-const getTriggerAttrs = () => pickAttrs(false)
+function getTriggerAttrs() {
+  return pickAttrs(false)
+}
 
 /** 与 ElDropdown 的布尔 prop 判定一致：驼峰或短横线写法，空串（仅写属性名）或真值即为 true */
 function getBooleanAttr(name: string) {
@@ -69,13 +78,17 @@ function getBooleanAttr(name: string) {
 }
 
 /** disabled 交给 ElDropdown 只禁用弹层；同时设到原生触发按钮上，按钮不可聚焦，鼠标、键盘都不再触发原生 click */
-const isDisabled = () => getBooleanAttr('disabled')
+function isDisabled() {
+  return getBooleanAttr('disabled')
+}
 
 /**
  * split-button 模式下触发按钮位于 ElDropdown 主按钮内，主按钮留白点击、键盘 Enter 及内层点击冒泡都经 ElDropdown 的 click 通知；
  * 内层按钮不再重复 emit。普通模式没有主按钮，由内层原生点击通知
  */
-const onDropdownClick = (event: MouseEvent) => emit('click', event)
+function onDropdownClick(event: MouseEvent) {
+  return emit('click', event)
+}
 
 function onTriggerClick(event: MouseEvent) {
   if (!getBooleanAttr('splitButton')) {

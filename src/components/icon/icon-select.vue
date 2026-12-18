@@ -205,7 +205,6 @@ function locateSelected() {
 
 onClickOutside(selectorRef, () => (visible.value = false), { ignore: [`.${POPPER_CLASS}`] })
 
-/** 绑定值变化（含编辑回显）时定位 */
 watch(() => props.modelValue, locateSelected, { immediate: true })
 /** 每次打开弹层时重新定位，浏览其它图标集或页后未选择而关闭，再次打开仍回到选中图标 */
 watch(visible, (value) => {

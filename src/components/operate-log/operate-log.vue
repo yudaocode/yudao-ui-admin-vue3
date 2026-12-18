@@ -2,10 +2,11 @@
 <script lang="ts" setup>
 import type { OperateLogProps } from './types'
 
+import { ElTag } from 'element-plus'
+
 import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
-import { ElTag } from 'element-plus'
 
 defineOptions({ name: 'OperateLog' })
 

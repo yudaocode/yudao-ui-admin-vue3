@@ -1,7 +1,9 @@
 <script lang="tsx">
 import { computed, defineComponent, PropType } from 'vue'
-import { isHexColor } from '@/utils/color'
+
 import { ElTag } from 'element-plus'
+
+import { isHexColor } from '@/utils/color'
 import { DictDataType, getStringDictOptions } from '@/utils/dict'
 import { isBoolean, isNumber, isString } from '@/utils'
 

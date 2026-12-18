@@ -13,10 +13,12 @@ import { useAppStore } from '@/store/modules/app'
 import ColumnSetting from './column-setting.vue'
 
 /** 让 div 形式的操作按钮支持键盘 Enter / 空格触发 */
-const onKeyActivate = (handler: () => void) => (event: KeyboardEvent) => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    handler()
+function onKeyActivate(handler: () => void) {
+  return (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handler()
+    }
   }
 }
 
@@ -45,18 +47,22 @@ export default defineComponent({
     const sizeMap = computed(() => appStore.sizeMap)
     const showSetting = ref(false)
 
+    /** 触发刷新 */
     const refresh = () => {
       emit('refresh')
     }
 
+    /** 切换表格尺寸 */
     const changSize = (size: ComponentSize) => {
       emit('changSize', size)
     }
 
+    /** 提交列设置偏好 */
     const confirm = (preferences: ColumnPreference[]) => {
       emit('confirm', preferences)
     }
 
+    /** 打开列设置 */
     const showColumnSetting = () => {
       showSetting.value = true
     }

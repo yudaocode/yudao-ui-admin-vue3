@@ -95,7 +95,6 @@ function filterNode(value: string, data: any) {
   return data.name.includes(value)
 }
 
-/** 监听 modelValue 变化，同步到内部选中值 */
 watch(
   () => props.modelValue,
   (newValue) => {

@@ -1,7 +1,10 @@
-import { getNowDateTime } from '@/utils/date'
 import { reactive, toRefs } from 'vue'
+
 import { tryOnMounted, tryOnUnmounted } from '@vueuse/core'
 
+import { getNowDateTime } from '@/utils/date'
+
+/** 实时更新的当前日期时间 */
 export const useNow = (immediate = true) => {
   let timer: IntervalHandle
 

@@ -133,8 +133,9 @@ function toOptionList(value: any): any[] {
 }
 
 /** 与 ECharts 一致：id、name 只按字符串或数字比较 */
-const toOptionKey = (value: any) =>
-  typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
+function toOptionKey(value: any) {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
+}
 
 /**
  * 同一类组件的合并，映射规则与 ECharts 普通合并相同：先按 id；再按 name（新配置未指定 id）；
@@ -227,6 +228,7 @@ function getMergedOption({ base, timeline, media }: MergedOption) {
   return base as EChartsOption
 }
 
+/** 初始化图表实例 */
 async function initChart() {
   // 延后初始化期间组件可能已卸载
   if (isUnmounted || !unref(elRef) || !props.options) {
@@ -381,6 +383,7 @@ const resizeHandler = debounce(() => {
   }
 }, 100)
 
+/** 容器宽度过渡结束后重新调整图表尺寸 */
 async function contentResizeHandler(e: TransitionEvent) {
   if (e.propertyName === 'width') {
     resizeHandler()

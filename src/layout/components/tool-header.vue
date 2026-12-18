@@ -83,8 +83,10 @@ export default defineComponent({
     const quickRef = ref<HTMLElement>()
     const quickActionsFit = ref(false)
 
-    // 元素内容不换行、不收缩时的宽度：空间不足时左右两组会被 flex 压缩（如面包屑文字换行），实际宽度会低估所需空间；
-    // 临时设置后同步读取并立即恢复，不产生可见变化
+    /**
+     * 元素内容不换行、不收缩时的宽度：空间不足时左右两组会被 flex 压缩（如面包屑文字换行），实际宽度会低估所需空间；
+     * 临时设置后同步读取并立即恢复，不产生可见变化
+     */
     const getContentWidth = (el: HTMLElement) => {
       const { flex, width } = el.style
       el.style.flex = 'none'
@@ -99,7 +101,7 @@ export default defineComponent({
     // 实测到更宽时取较大值且只增不减，避免快捷入口显示前后“更多”出现 / 消失导致判断往复
     let moreReserve = 64
 
-    // 弹性兄弟元素需保留的宽度：横向菜单保留左右内边距 + 完整的“更多”按钮，确保菜单增强的“更多”入口始终完整可点；其它取 min-width
+    /** 弹性兄弟元素需保留的宽度：横向菜单保留左右内边距 + 完整的“更多”按钮，确保菜单增强的“更多”入口始终完整可点；其它取 min-width */
     const getSiblingReserve = (sibling: Element, minWidth: number) => {
       const menu = sibling.querySelector('.el-menu--horizontal')
       if (!menu) {
@@ -113,10 +115,12 @@ export default defineComponent({
       return Math.max(minWidth, parseFloat(paddingLeft) + parseFloat(paddingRight) + moreReserve)
     }
 
-    // 工具栏按内容自适应宽度、与弹性横向菜单并排时（header-nav、mixed-nav、header-mixed-nav），自身宽度并非上限：
-    // 可再占用同一 flex 行中弹性兄弟元素超出保留宽度的部分（横向菜单 min-width 为 0，放不下的菜单项由 ellipsis 收入“更多”）。
-    // 快捷入口显示后工具栏变宽、弹性兄弟等量变窄，二者之和不变，判断不会来回切换；
-    // 工具栏自身弹性撑满（flex-1）或父元素非横向 flex（classic 等）时不借用，仍以自身宽度为上限
+    /**
+     * 工具栏按内容自适应宽度、与弹性横向菜单并排时（header-nav、mixed-nav、header-mixed-nav），自身宽度并非上限：
+     * 可再占用同一 flex 行中弹性兄弟元素超出保留宽度的部分（横向菜单 min-width 为 0，放不下的菜单项由 ellipsis 收入“更多”）。
+     * 快捷入口显示后工具栏变宽、弹性兄弟等量变窄，二者之和不变，判断不会来回切换；
+     * 工具栏自身弹性撑满（flex-1）或父元素非横向 flex（classic 等）时不借用，仍以自身宽度为上限
+     */
     const getBorrowableWidth = (root: HTMLElement) => {
       const parent = root.parentElement
       if (!parent) {

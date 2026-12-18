@@ -1,5 +1,6 @@
-import { store } from '../../index'
 import { defineStore } from 'pinia'
+
+import { store } from '../../index'
 
 export const useWorkFlowStore = defineStore('simpleWorkflow', {
   state: () => ({
@@ -50,6 +51,7 @@ export const useWorkFlowStore = defineStore('simpleWorkflow', {
   }
 })
 
+/** 在 setup 外获取 BPM 流程设计 Store */
 export const useWorkFlowStoreWithOut = () => {
   return useWorkFlowStore(store)
 }

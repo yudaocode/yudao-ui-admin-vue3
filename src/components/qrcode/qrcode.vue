@@ -56,12 +56,7 @@ const wrapRef = ref<Nullable<HTMLCanvasElement | HTMLImageElement>>(null)
 
 const renderText = computed(() => props.text || '')
 
-const wrapStyle = computed(() => {
-  return {
-    width: props.width + 'px',
-    height: props.width + 'px'
-  }
-})
+const wrapStyle = computed(() => ({ width: props.width + 'px', height: props.width + 'px' }))
 
 // 渲染代次：内容或配置快速变化时，只有最新一次渲染可提交画面、触发 done / error 并结束 loading
 let renderId = 0
@@ -91,6 +86,7 @@ function clearQrcode() {
   }
 }
 
+/** 生成二维码（含 Logo） */
 async function initQrcode() {
   const id = ++renderId
   cancelLogo?.()
@@ -174,7 +170,6 @@ async function initQrcode() {
   }
 }
 
-/** 内容、宽度、配置、logo、标签变化时重新绘制 */
 watch(
   () => [renderText.value, props.width, props.options, props.logo, props.tag],
   () => {
@@ -187,10 +182,10 @@ watch(
 )
 
 /** 在二维码副本上绘制 logo：logo 加载失败时，调用方仍可使用不带 logo 的二维码 */
-const createLogoCode = (
+function createLogoCode(
   qrCanvas: HTMLCanvasElement,
   isStale: () => boolean
-): Promise<HTMLCanvasElement> => {
+): Promise<HTMLCanvasElement> {
   const canvasRef = document.createElement('canvas')
   canvasRef.width = qrCanvas.width
   canvasRef.height = qrCanvas.height
@@ -301,14 +296,14 @@ const createLogoCode = (
 }
 
 /** 得到原QrCode的大小，以便缩放得到正确的QrCode大小 */
-const getOriginWidth = async (content: string, options: QRCodeRenderersOptions) => {
+async function getOriginWidth(content: string, options: QRCodeRenderersOptions) {
   const _canvas = document.createElement('canvas')
   await toCanvas(_canvas, content, options)
   return _canvas.width
 }
 
 /** 对于内容少的QrCode，增大容错率 */
-const getErrorCorrectionLevel = (content: string) => {
+function getErrorCorrectionLevel(content: string) {
   if (content.length > 36) {
     return 'M'
   } else if (content.length > 16) {
@@ -319,7 +314,7 @@ const getErrorCorrectionLevel = (content: string) => {
 }
 
 /** copy来的方法，用于绘制圆角 */
-const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
+function canvasRoundRect(ctx: CanvasRenderingContext2D) {
   return (x: number, y: number, w: number, h: number, r: number) => {
     const minSize = Math.min(w, h)
     if (r > minSize / 2) {
@@ -336,10 +331,12 @@ const canvasRoundRect = (ctx: CanvasRenderingContext2D) => {
   }
 }
 
+/** 触发二维码点击事件 */
 function clickCode(event: MouseEvent) {
   emit('click', event)
 }
 
+/** 触发失效二维码的点击事件 */
 function disabledClick() {
   emit('disabled-click')
 }

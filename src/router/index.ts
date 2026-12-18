@@ -1,9 +1,12 @@
 import type { App } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
+
 import { createRouter, createWebHistory } from 'vue-router'
+
+import { restoreSocialRoute } from '@/utils/social'
+
 import { routes } from './routes'
 import { withBootstrapFailureGuard } from './bootstrapTarget'
-import { restoreSocialRoute } from '@/utils/social'
 
 // 使用 createWebHashHistory 时，需要先还原第三方登录回调的目标路由，详见 buildSocialRedirectUri() 说明
 restoreSocialRoute()

@@ -3,10 +3,12 @@
  * VerifyPoints
  * @description 点选
  * */
+import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
+
+import { getCode, reqCheck } from '@/api/login'
+
 import { resetSize } from '../utils/util'
 import { aesEncrypt } from '../utils/aes'
-import { getCode, reqCheck } from '@/api/login'
-import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
 
 const props = defineProps({
   //弹出式pop，固定fixed
@@ -66,6 +68,7 @@ let secretKey = ref(''), //后端返回的ase加密秘钥
   showRefresh = ref(true),
   bindingClick = ref(true)
 
+/** 初始化点选验证码：重置坐标、加载图片并计算尺寸 */
 function init() {
   //加载页面
   fontPos.splice(0, fontPos.length)
@@ -83,6 +86,8 @@ function init() {
 }
 
 const canvas = ref(null)
+
+/** 记录点选坐标，点满后提交校验 */
 function canvasClick(e) {
   checkPosArr.push(getMousePos(canvas, e))
   if (num.value == checkNum.value) {
@@ -136,19 +141,20 @@ function canvasClick(e) {
 }
 
 /** 获取坐标 */
-const getMousePos = function (obj, e) {
+function getMousePos(obj, e) {
   var x = e.offsetX
   var y = e.offsetY
   return { x, y }
 }
 
 /** 创建坐标点 */
-const createPoint = function (pos) {
+function createPoint(pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
 }
 
-const refresh = async function () {
+/** 刷新验证码 */
+async function refresh() {
   tempPoints.splice(0, tempPoints.length)
   barAreaColor.value = '#000'
   barAreaBorderColor.value = '#ddd'
@@ -161,7 +167,7 @@ const refresh = async function () {
 }
 
 /** 请求背景图片和验证图片 */
-const getPictrue = async () => {
+async function getPictrue() {
   let data = {
     captchaType: captchaType.value
   }
@@ -178,7 +184,7 @@ const getPictrue = async () => {
 }
 
 /** 坐标转换函数 */
-const pointTransfrom = function (pointArr, imgSize) {
+function pointTransfrom(pointArr, imgSize) {
   var newPointArr = pointArr.map((p) => {
     let x = Math.round((310 * p.x) / parseInt(imgSize.imgWidth))
     let y = Math.round((155 * p.y) / parseInt(imgSize.imgHeight))

@@ -1,6 +1,8 @@
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 
 import { useI18n } from './useI18n'
+
+/** 消息提示、通知与确认框 */
 export const useMessage = () => {
   const { t } = useI18n()
   return {

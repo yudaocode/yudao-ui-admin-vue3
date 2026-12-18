@@ -3,10 +3,12 @@
  * VerifyPictureWord
  * @description 输入文字
  * */
+import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
+
+import { getCode, reqCheck } from '@/api/login'
+
 import { resetSize } from '../utils/util'
 import { aesEncrypt } from '../utils/aes'
-import { getCode, reqCheck } from '@/api/login'
-import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
 
 const props = defineProps({
   // 弹出式 pop，固定 fixed
@@ -62,6 +64,7 @@ let secretKey = ref(''), // 后端返回的ase加密秘钥
   // bindingClick = ref(true)
   checking = ref(false)
 
+/** 初始化文字验证码：加载图片并计算尺寸 */
 function init() {
   // 加载页面
   getPicture()
@@ -77,6 +80,7 @@ function init() {
 
 const canvas = ref(null)
 
+/** 提交文字验证码校验 */
 function submit() {
   checking.value = true
   // 发送后端请求
@@ -114,7 +118,8 @@ function submit() {
   })
 }
 
-const refresh = async function () {
+/** 刷新验证码 */
+async function refresh() {
   barAreaColor.value = '#000'
   barAreaBorderColor.value = '#ddd'
   checking.value = false
@@ -126,7 +131,7 @@ const refresh = async function () {
 }
 
 /** 请求背景图片和验证图片 */
-const getPicture = async () => {
+async function getPicture() {
   let data = {
     captchaType: captchaType.value
   }

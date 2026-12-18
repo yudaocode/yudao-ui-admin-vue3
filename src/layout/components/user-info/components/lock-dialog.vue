@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FormInstance, InputInstance } from 'element-plus'
 import { useValidator } from '@/hooks/web/useValidator'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useLockStore } from '@/store/modules/lock'
@@ -42,26 +43,29 @@ const formRules = reactive({
   password: [required()]
 })
 
-const formRef = ref() // 表单 Ref
-const passwordRef = ref() // 密码输入框 Ref
-const locking = ref(false) // 锁定处理中，避免连续回车重复执行
+const formRef = ref<FormInstance>()
+const passwordRef = ref<InputInstance>()
+const locking = ref(false) // 校验处理中，避免连续回车重复执行
+
+/** 校验密码后锁定屏幕 */
 async function handleLock() {
-  if (!formRef.value || locking.value) {
+  if (locking.value) {
     return
   }
   locking.value = true
-  // 校验表单
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) {
+  try {
+    const valid = await formRef.value?.validate(() => undefined)
+    if (!valid) {
+      return
+    }
+    lockStore.setLockInfo({
+      ...formData.value,
+      isLock: true
+    })
+    dialogVisible.value = false
+  } finally {
     locking.value = false
-    return
   }
-  // 提交请求
-  dialogVisible.value = false
-  lockStore.setLockInfo({
-    ...formData.value,
-    isLock: true
-  })
 }
 
 /** 回车锁定；输入法组合输入（确认候选词）与按住重复触发时忽略 */
@@ -69,12 +73,11 @@ function handleEnter(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229 || e.repeat) {
     return
   }
-  handleLock()
+  return handleLock()
 }
 
 /** 弹窗打开动画结束后聚焦密码框（首次挂载与重新打开都会触发） */
 function handleOpened() {
-  locking.value = false
   passwordRef.value?.focus()
 }
 </script>

@@ -1,8 +1,10 @@
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
+import { defineStore } from 'pinia'
+
 import router from '@/router'
 import { getRawRoute } from '@/utils/router-helper'
-import { defineStore } from 'pinia'
+
 import { store } from '../index'
 import { useUserStoreWithOut } from './user'
 
@@ -210,6 +212,7 @@ export const useTagsViewStore = defineStore('tagsView', {
   persist: false
 })
 
+/** 在 setup 外获取标签页 Store */
 export const useTagsViewStoreWithOut = () => {
   return useTagsViewStore(store)
 }

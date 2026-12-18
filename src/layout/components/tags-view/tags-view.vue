@@ -4,18 +4,21 @@ import type { ContextMenuSchema } from '@/layout/components/context-menu'
 
 import { computed, nextTick, ref, unref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { useTemplateRefsList } from '@vueuse/core'
+import { ElScrollbar } from 'element-plus'
+
 import { usePermissionStore } from '@/store/modules/permission'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useAppStore } from '@/store/modules/app'
 import { useI18n } from '@/hooks/web/useI18n'
-import { filterAffixTags } from './helper'
 import { ContextMenu, ContextMenuExpose } from '@/layout/components/context-menu'
 import { useDesign } from '@/hooks/web/useDesign'
-import { useTemplateRefsList } from '@vueuse/core'
-import { ElScrollbar } from 'element-plus'
 import { useTagsView } from '@/hooks/web/useTagsView'
 import { getRouteTitle } from '@/utils/route-title'
 import { cloneDeep } from '@/utils'
+
+import { filterAffixTags } from './helper'
 
 defineOptions({ name: 'TagsView' })
 
@@ -143,10 +146,10 @@ function toLastView() {
  * 都没有时为首个路由；没有剩余且已在首个路由时不跳转，返回 true 并由调用方保留当前页的 tag。
  * 跳转成功且已离开当前页返回 true；被守卫拒绝、被其它导航取代或出错返回 false，调用方不关闭任何 tag
  */
-const leaveClosingView = async (
+async function leaveClosingView(
   closing: RouteLocationNormalizedLoaded[],
   adjacentTo?: RouteLocationNormalizedLoaded
-) => {
+) {
   const { path, fullPath } = unref(currentRoute)
   const views = unref(visitedViews)
   const isTarget = (v: RouteLocationNormalizedLoaded) =>
@@ -193,7 +196,7 @@ type CloseRange = 'left' | 'right' | 'other' | 'all'
  * 对应范围内可关闭（非固定）的 tag，范围与 store 的批量删除一致：
  * left / right 为 view 左侧 / 右侧，other 为 view 以外，all 为全部
  */
-const getClosableViews = (view: RouteLocationNormalizedLoaded | undefined, range: CloseRange) => {
+function getClosableViews(view: RouteLocationNormalizedLoaded | undefined, range: CloseRange) {
   const views = unref(visitedViews)
   const index = view ? views.findIndex((v) => v.fullPath === view.fullPath) : -1
   return views.filter((v, i) => {
@@ -213,6 +216,7 @@ const getClosableViews = (view: RouteLocationNormalizedLoaded | undefined, range
   })
 }
 
+/** 指定范围内是否有可关闭的标签 */
 function hasClosableView(view: RouteLocationNormalizedLoaded | undefined, range: CloseRange) {
   return getClosableViews(view, range).length > 0
 }
@@ -265,63 +269,65 @@ function closeRightTags(view?: RouteLocationNormalizedLoaded) {
  * 工具栏传入 fromToolbar：当前页没有 tag（view 为 undefined）时刷新仍刷新当前路由，
  * 关闭 / 左侧 / 右侧 / 其它禁用，关闭全部按是否还有可关闭的 tag 判断
  */
-const createContextMenu = (
+function createContextMenu(
   view?: RouteLocationNormalizedLoaded,
   fromToolbar = false
-): ContextMenuSchema[] => [
-  {
-    icon: 'ep:refresh',
-    label: 'common.reload',
-    disabled: !fromToolbar && !view?.name,
-    command: () => {
-      refreshSelectedTag(view)
-    }
-  },
-  {
-    icon: 'ep:close',
-    label: 'common.closeTab',
-    disabled: !view || !!view.meta?.affix,
-    command: () => {
-      if (view) {
-        closeSelectedTag(view)
+): ContextMenuSchema[] {
+  return [
+    {
+      icon: 'ep:refresh',
+      label: 'common.reload',
+      disabled: !fromToolbar && !view?.name,
+      command: () => {
+        refreshSelectedTag(view)
+      }
+    },
+    {
+      icon: 'ep:close',
+      label: 'common.closeTab',
+      disabled: !view || !!view.meta?.affix,
+      command: () => {
+        if (view) {
+          closeSelectedTag(view)
+        }
+      }
+    },
+    {
+      divided: true,
+      icon: 'ep:d-arrow-left',
+      label: 'common.closeTheLeftTab',
+      disabled: !hasClosableView(view, 'left'),
+      command: () => {
+        closeLeftTags(view)
+      }
+    },
+    {
+      icon: 'ep:d-arrow-right',
+      label: 'common.closeTheRightTab',
+      disabled: !hasClosableView(view, 'right'),
+      command: () => {
+        closeRightTags(view)
+      }
+    },
+    {
+      divided: true,
+      icon: 'ep:discount',
+      label: 'common.closeOther',
+      disabled: !view || !hasClosableView(view, 'other'),
+      command: () => {
+        closeOthersTags(view)
+      }
+    },
+    {
+      icon: 'ep:minus',
+      label: 'common.closeAll',
+      disabled: !hasClosableView(view, 'all'),
+      command: () => {
+        closeAllTags()
       }
     }
-  },
-  {
-    divided: true,
-    icon: 'ep:d-arrow-left',
-    label: 'common.closeTheLeftTab',
-    disabled: !hasClosableView(view, 'left'),
-    command: () => {
-      closeLeftTags(view)
-    }
-  },
-  {
-    icon: 'ep:d-arrow-right',
-    label: 'common.closeTheRightTab',
-    disabled: !hasClosableView(view, 'right'),
-    command: () => {
-      closeRightTags(view)
-    }
-  },
-  {
-    divided: true,
-    icon: 'ep:discount',
-    label: 'common.closeOther',
-    disabled: !view || !hasClosableView(view, 'other'),
-    command: () => {
-      closeOthersTags(view)
-    }
-  },
-  {
-    icon: 'ep:minus',
-    label: 'common.closeAll',
-    disabled: !hasClosableView(view, 'all'),
-    command: () => {
-      closeAllTags()
-    }
-  }
-]
+  ]
+}
 
 // 根元素：只在本组件内查找当前 tag（不使用 document 全局 class 查询）
 const tagsViewRef = ref<HTMLElement>()
@@ -329,7 +335,10 @@ const tagsViewRef = ref<HTMLElement>()
 // elscroll 实例
 const scrollbarRef = ref<ComponentRef<typeof ElScrollbar>>()
 
-const getScrollWrap = () => unref(scrollbarRef)?.wrapRef as HTMLElement | undefined
+/** 获取标签栏的滚动容器 */
+function getScrollWrap() {
+  return unref(scrollbarRef)?.wrapRef as HTMLElement | undefined
+}
 
 /** 系统开启“减少动态效果”时立即滚动 */
 function getScrollBehavior(): ScrollBehavior {
@@ -367,7 +376,7 @@ async function moveToCurrentTag() {
 }
 
 /** 是否是当前tag */
-const isActive = (route: RouteLocationNormalizedLoaded): boolean => {
+function isActive(route: RouteLocationNormalizedLoaded): boolean {
   return route.fullPath === unref(currentRoute).fullPath
 }
 
@@ -449,6 +458,7 @@ function onLinkClick(
   }
 }
 
+/** 中键点击时关闭标签 */
 function closeTabOnMouseMidClick(e: MouseEvent, item: RouteLocationNormalizedLoaded) {
   // 中键：button === 1
   if (e.button === 1) {

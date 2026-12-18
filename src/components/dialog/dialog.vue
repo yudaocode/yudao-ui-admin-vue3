@@ -116,11 +116,7 @@ watch(
   }
 )
 
-const dialogStyle = computed(() => {
-  return {
-    height: unref(dialogHeight)
-  }
-})
+const dialogStyle = computed(() => ({ height: unref(dialogHeight) }))
 
 const closing = ref(false) // 关闭动画进行中，期间屏蔽底部按钮点击
 

@@ -10,6 +10,8 @@ import type {
   TableSlotDefault
 } from './types'
 
+import { defineComponent, PropType, ref, computed, unref, watch, onMounted } from 'vue'
+
 import {
   ElButton,
   ElTable,
@@ -19,12 +21,13 @@ import {
   ElEmpty,
   ElCard
 } from 'element-plus'
-import { defineComponent, PropType, ref, computed, unref, watch, onMounted } from 'vue'
-import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed, setIndex } from './helper'
+
 import { set, get } from '@/utils'
-import TableActions from './components/table-actions.vue'
 import { Icon } from '@/components/icon'
 import { DictTag } from '@/components/dict-tag'
+
+import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed, setIndex } from './helper'
+import TableActions from './components/table-actions.vue'
 
 export default defineComponent({
   name: 'Table',
@@ -260,11 +263,13 @@ export default defineComponent({
       return propsObj
     })
 
+    /** 合并设置表格属性 */
     const setProps = (props: TableProps = {}) => {
       mergeProps.value = Object.assign(unref(mergeProps), props)
       outsideProps.value = { ...props } as any
     }
 
+    /** 按字段设置列属性（含子列） */
     const setColumn = (columnProps: TableSetProps[], columnsChildren?: TableColumn[]) => {
       const { columns } = unref(getProps)
       for (const v of columnsChildren || columns) {
@@ -299,10 +304,12 @@ export default defineComponent({
       }
     }
 
+    /** 触发刷新 */
     const refresh = () => {
       emit('refresh')
     }
 
+    /** 切换表格尺寸 */
     const changSize = (size: ComponentSize) => {
       setProps({ size })
     }
@@ -310,12 +317,15 @@ export default defineComponent({
     // 列设置中用户确认的偏好（按顺序），只叠加在渲染列上，不写回源列
     const columnPreferences = ref<ColumnPreference[]>([])
 
+    /** 保存列设置偏好 */
     const confirmSetColumn = (preferences: ColumnPreference[]) => {
       columnPreferences.value = preferences
     }
 
-    // setColumn 显式修改 hidden / fixed 时，同步该列已有的偏好，避免被偏好值压住；
-    // 没有偏好时不创建，其他属性、其他列的偏好和排序都保持不变
+    /**
+     * setColumn 显式修改 hidden / fixed 时，同步该列已有的偏好，避免被偏好值压住；
+     * 没有偏好时不创建，其他属性、其他列的偏好和排序都保持不变
+     */
     const syncColumnPreference = (column: TableColumn, item: TableSetProps) => {
       if (item.path !== 'hidden' && item.path !== 'fixed') {
         return
@@ -344,7 +354,7 @@ export default defineComponent({
       return defaultColumns?.length ? defaultColumns : unref(sourceColumns)
     })
 
-    // selection / expand 等特殊列不参与列设置
+    /** selection / expand 等特殊列不参与列设置 */
     const isSettingColumn = (column: TableColumn) =>
       !(column.type && DEFAULT_FILTER_COLUMN.includes(column.type))
 
@@ -393,7 +403,7 @@ export default defineComponent({
     // 多选：内部先更新 selections，再执行 setProps 配置的回调，最后向模板监听 emit 一次
     const selections = ref<Recordable[]>([])
 
-    // 支持单个函数或函数数组
+    /** 支持单个函数或函数数组 */
     const callHandlers = (handler: unknown, ...args: unknown[]) => {
       const list = Array.isArray(handler) ? handler : [handler]
       list.forEach((fn) => {
@@ -403,6 +413,7 @@ export default defineComponent({
       })
     }
 
+    /** 处理多选变化：更新选中行并通知监听 */
     const selectionChange = (selection: Recordable[]) => {
       selections.value = selection
       const mergedProps = unref(getProps) as Recordable
@@ -502,23 +513,25 @@ export default defineComponent({
       'onSelection-change'
     ]
 
-    // attrs 不是响应式对象，因此在 render 中调用；setProps 合并的属性同样生效
+    /** attrs 不是响应式对象，因此在 render 中调用；setProps 合并的属性同样生效 */
     const getBindValue = () => {
       const bindValue: Recordable = { ...attrs, ...unref(getProps) }
       OMIT_BIND_KEYS.forEach((key) => delete bindValue[key])
       return bindValue
     }
 
-    // 字段是否配置了图片 / 视频预览
+    /** 字段是否配置了图片 / 视频预览 */
     const isPreviewField = (field: string) => {
       const { imagePreview = [], videoPreview = [] } = unref(getProps)
       return imagePreview.includes(field) || videoPreview.includes(field)
     }
 
-    // 普通列（含嵌套子列）的插槽。判断插槽 / 函数是否存在，不用结果做 || 回退，formatter 返回 0、false、'' 也原样显示：
-    // 内容：column.slots.default > 旧 slots[field] > formatter > dictType 字典标签 > 图片/视频预览 > get(row, field)
-    // dictType：交给现有 DictTag 渲染，0 / false / 数组 / 逗号分隔字符串均可；null / undefined / '' 不渲染标签
-    // 表头：column.slots.header > 旧 slots[`${field}-header`]，都没有时由 ElTableColumn 显示 label
+    /**
+     * 普通列（含嵌套子列）的插槽。判断插槽 / 函数是否存在，不用结果做 || 回退，formatter 返回 0、false、'' 也原样显示：
+     * 内容：column.slots.default > 旧 slots[field] > formatter > dictType 字典标签 > 图片/视频预览 > get(row, field)
+     * dictType：交给现有 DictTag 渲染，0 / false / 数组 / 逗号分隔字符串均可；null / undefined / '' 不渲染标签
+     * 表头：column.slots.header > 旧 slots[`${field}-header`]，都没有时由 ElTableColumn 显示 label
+     */
     const getColumnSlots = (v: TableColumn) => {
       const children = v.children
       const columnSlots: Recordable = {
@@ -559,7 +572,7 @@ export default defineComponent({
       return columnSlots
     }
 
-    // 普通列：children / slots / dictType / dictClass 不作为 ElTableColumn 属性透传
+    /** 普通列：children / slots / dictType / dictClass 不作为 ElTableColumn 属性透传 */
     const renderNormalColumn = (v: TableColumn) => {
       const { align, headerAlign, showOverflowTooltip } = unref(getProps)
       const columnProps: Recordable = { ...v }
@@ -581,16 +594,19 @@ export default defineComponent({
       )
     }
 
-    const renderTreeTableColumn = (columnsChildren: TableColumn[]): (VNode | null)[] =>
-      columnsChildren.map((v) => (!v || v.hidden ? null : renderNormalColumn(v)))
+    /** 渲染多级表头的子列 */
+    function renderTreeTableColumn(columnsChildren: TableColumn[]): (VNode | null)[] {
+      return columnsChildren.map((v) => (!v || v.hidden ? null : renderNormalColumn(v)))
+    }
 
     /** 视频播放器在点击预览时才动态加载，不增加普通表格的初始负担 */
-    const openVideoViewer = async (url: string) => {
+    async function openVideoViewer(url: string) {
       const { createVideoViewer } = await import('@/components/video-player')
       createVideoViewer({ url })
     }
 
-    const renderPreview = (url: string, field: string) => {
+    /** 渲染图片或视频预览 */
+    function renderPreview(url: string, field: string) {
       const { imagePreview = [], videoPreview = [] } = unref(getProps)
       return (
         <div class="flex items-center">
@@ -616,7 +632,7 @@ export default defineComponent({
     }
 
     /** 多选列：布尔 selection 属性和源列中的 type=selection 共用 */
-    const renderSelectionColumn = (v: TableColumn = { field: '', type: 'selection' }) => {
+    function renderSelectionColumn(v: TableColumn = { field: '', type: 'selection' }) {
       const { reserveSelection, align, headerAlign } = unref(getProps)
       return (
         <ElTableColumn
@@ -633,7 +649,7 @@ export default defineComponent({
     }
 
     /** 展开列：内容优先 column.slots.default，其次芋道原有的 expand 插槽 */
-    const renderExpandColumn = (v: TableColumn = { field: '', type: 'expand' }) => {
+    function renderExpandColumn(v: TableColumn = { field: '', type: 'expand' }) {
       const { align, headerAlign } = unref(getProps)
       return (
         <ElTableColumn
@@ -653,7 +669,7 @@ export default defineComponent({
     }
 
     /** 序号列：index 为 0 也视为显式配置 */
-    const renderIndexColumn = (v: TableColumn) => {
+    function renderIndexColumn(v: TableColumn) {
       const { reserveIndex, pageSize, currentPage, align, headerAlign } = unref(getProps)
       return (
         <ElTableColumn
@@ -673,7 +689,8 @@ export default defineComponent({
       )
     }
 
-    const renderTableColumn = (columnsChildren?: TableColumn[]) => {
+    /** 渲染全部列 */
+    function renderTableColumn(columnsChildren?: TableColumn[]) {
       const { selection, expand } = unref(getProps)
       const columns = columnsChildren || unref(renderedColumns)
 

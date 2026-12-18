@@ -54,8 +54,9 @@ const appStore = useAppStore()
 const localeStore = useLocaleStore()
 
 /** 转换为 CSS 长度：纯数字（含表单设计器填写的数字字符串）按 px 处理 */
-const toCssLength = (value: number | string) =>
-  isNumber(value) || /^\d+(\.\d+)?$/.test(value) ? `${value}px` : value
+function toCssLength(value: number | string) {
+  return isNumber(value) || /^\d+(\.\d+)?$/.test(value) ? `${value}px` : value
+}
 
 const editorRef = shallowRef<TinymceEditor>() // TinyMCE 实例，不能做深层响应式代理
 const fullscreen = ref(false) // 编辑器是否全屏
@@ -83,7 +84,9 @@ async function uploadFile(file: File, type: 'image' | 'video') {
 }
 
 /** 上传图片：供 TinyMCE 图片上传、粘贴图片和上传图片按钮共用 */
-const handleImageUpload = (file: File) => uploadFile(file, 'image')
+function handleImageUpload(file: File) {
+  return uploadFile(file, 'image')
+}
 
 /** 媒体对话框的“上传”入口：TinyMCE 图片对话框已内置上传页，这里补齐视频上传 */
 function handleFilePicker(callback: (url: string) => void) {

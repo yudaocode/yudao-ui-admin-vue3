@@ -35,8 +35,7 @@ export type FilePreviewStatus =
 /** 引擎失败原因：入口脚本加载失败，或 mountViewer 初始化失败 */
 type EngineErrorReason = FileViewerLoadErrorReason | 'init'
 
-/** 受 downloadable 控制的操作：下载、打印、导出 HTML 都会产生文件副本 */
-const RESTRICTED_OPERATIONS = new Set(['download', 'print', 'export-html'])
+const RESTRICTED_OPERATIONS = new Set(['download', 'print', 'export-html']) // 受 downloadable 控制的操作，都会产生文件副本
 
 /** 失败细节只写入开发控制台，并去掉其中的地址，页面上只展示友好提示 */
 function logError(title: string, error: unknown) {

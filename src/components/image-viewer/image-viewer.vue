@@ -33,7 +33,8 @@ const emit = defineEmits<{ close: [] }>()
 
 const show = ref(props.show)
 
-const close = () => {
+/** 关闭图片预览 */
+function close() {
   show.value = false
   emit('close')
 }

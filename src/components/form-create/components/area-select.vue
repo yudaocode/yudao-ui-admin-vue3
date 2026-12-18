@@ -103,7 +103,6 @@ function syncSelectedValue(): void {
   }
 }
 
-/** 监听 modelValue 变化 */
 watch(() => props.modelValue, syncSelectedValue, { immediate: true })
 
 /** 初始化 */
