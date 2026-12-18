@@ -37,11 +37,17 @@ async function open(row: BrokerageUserRespVO) {
 
 /** 修改上级推广人 */
 async function submitForm() {
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 未查找到合适的上级
   if (!bindUser.value) {
     message.error('请先查询并确认推广人')

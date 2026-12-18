@@ -58,7 +58,7 @@ const getSearchProp = computed(() => (cell: NavigationBarCellProperty) => {
     </div>
     <img
       v-if="property._local?.previewMp"
-      src="@/assets/imgs/diy/app-nav-bar-mp.png"
+      src="@/assets/mall/diy/app-nav-bar-mp.png"
       alt=""
       class="h-30px w-86px"
     />

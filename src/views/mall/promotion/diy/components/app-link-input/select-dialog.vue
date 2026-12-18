@@ -7,6 +7,12 @@ import { getQueryParam, parseId } from '@/utils'
 
 // APP 链接选择弹框
 defineOptions({ name: 'AppLinkSelectDialog' })
+
+const emit = defineEmits<{
+  change: [link: string]
+  appLinkChange: [appLink: AppLink]
+}>()
+
 const activeGroup = ref(APP_LINK_GROUP_LIST[0].name) // 选中的分组，默认选中第一个
 const activeAppLink = ref({} as AppLink)
 
@@ -54,10 +60,6 @@ function handleAppLinkSelected(appLink: AppLink) {
   }
 }
 
-const emit = defineEmits<{
-  change: [link: string]
-  appLinkChange: [appLink: AppLink]
-}>()
 /** 处理绑定值更新 */
 function handleSubmit() {
   dialogVisible.value = false

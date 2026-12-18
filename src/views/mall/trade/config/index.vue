@@ -58,11 +58,17 @@ const formRules = reactive({
 
 /** 保存交易中心配置 */
 async function submitForm() {
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -298,7 +304,7 @@ onMounted(loadConfig)
         </el-tab-pane>
       </el-tabs>
       <!-- 保存 -->
-      <el-form-item>
+      <el-form-item v-hasPermi="['trade:config:save']">
         <el-button :loading="formLoading" type="primary" @click="submitForm"> 保存</el-button>
       </el-form-item>
     </el-form>

@@ -96,7 +96,9 @@ function handleTemplateItemChange(val: number) {
 /** 保存装修模板 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

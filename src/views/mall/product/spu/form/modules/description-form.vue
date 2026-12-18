@@ -32,7 +32,9 @@ const rules = reactive({
 
 /** 表单校验 */
 async function validate() {
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   try {
     await unref(formRef)?.validate()
     // 校验通过更新数据
@@ -62,7 +64,9 @@ watch(
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     // fix：三个表单组件监听赋值必须使用 assignExistingKeys 使用 formData.value = data 会监听非常多次
     assignExistingKeys(formData.value, data)
   },

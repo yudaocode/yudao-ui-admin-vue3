@@ -25,7 +25,7 @@ async function queryArticleList(title?: string) {
   }
 }
 
-// 初始化
+/** 初始化 */
 onMounted(queryArticleList)
 </script>
 

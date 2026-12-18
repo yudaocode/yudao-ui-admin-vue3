@@ -12,6 +12,7 @@ import { formatFenToYuan, parseId } from '@/utils'
 import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import { getDictLabel, getDictObj } from '@/utils/dict'
 import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 import { OrderDeliveryForm, OrderUpdateRemarkForm } from '@/views/mall/trade/order/components'
 
 import OrderUpdateAddressForm from './modules/address-form.vue'
@@ -178,15 +179,24 @@ onMounted(async () => {
       <el-descriptions-item label="订单状态: ">
         <DictTag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="detailData.status!" />
       </el-descriptions-item>
-      <el-descriptions-item v-hasPermi="['trade:order:update']" label-class-name="no-colon">
+      <el-descriptions-item
+        v-if="checkPermi(['trade:order:update', 'trade:order:pick-up'])"
+        label-class-name="no-colon"
+      >
         <el-button
           v-if="detailData.status! === TradeOrderStatusEnum.UNPAID.status"
+          v-hasPermi="['trade:order:update']"
           type="primary"
           @click="updatePrice"
         >
           调整价格
         </el-button>
-        <el-button type="primary" :disabled="!isDetailLoaded(detailData)" @click="remark">
+        <el-button
+          v-hasPermi="['trade:order:update']"
+          type="primary"
+          :disabled="!isDetailLoaded(detailData)"
+          @click="remark"
+        >
           备注
         </el-button>
         <!-- 待发货 -->
@@ -194,6 +204,7 @@ onMounted(async () => {
           <!-- 快递发货 -->
           <el-button
             v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
+            v-hasPermi="['trade:order:update']"
             type="primary"
             @click="delivery"
           >
@@ -201,6 +212,7 @@ onMounted(async () => {
           </el-button>
           <el-button
             v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
+            v-hasPermi="['trade:order:update']"
             type="primary"
             @click="updateAddress"
           >
@@ -209,6 +221,7 @@ onMounted(async () => {
           <!-- 到店自提 -->
           <el-button
             v-if="detailData.deliveryType === DeliveryTypeEnum.PICK_UP.type && showPickUp"
+            v-hasPermi="['trade:order:pick-up']"
             type="primary"
             @click="handlePickUp"
           >

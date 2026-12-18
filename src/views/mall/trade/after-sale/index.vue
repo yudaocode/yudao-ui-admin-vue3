@@ -67,7 +67,9 @@ function handleReset() {
 
 /** 切换状态 Tab */
 async function tabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) return
+  if (tab.paneName === undefined) {
+    return
+  }
   queryParams.status = String(tab.paneName)
   await handleQuery()
 }

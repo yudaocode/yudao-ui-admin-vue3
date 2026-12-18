@@ -29,6 +29,10 @@ type CombinationActivityVO = Required<CombinationActivityPageItemRespVO>
  */
 defineOptions({ name: 'CombinationTableSelect' })
 
+const emits = defineEmits<{
+  change: [CombinationActivityApi: CombinationActivityVO | CombinationActivityVO[] | any]
+}>() // 确认选择时的触发事件
+
 withDefaults(
   defineProps<{
     multiple?: boolean // 多选模式
@@ -132,10 +136,6 @@ function handleEmitChange() {
   dialogVisible.value = false
   emits(CHANGE_EVENT, [...checkedActivities.value])
 }
-
-const emits = defineEmits<{
-  change: [CombinationActivityApi: CombinationActivityVO | CombinationActivityVO[] | any]
-}>() // 确认选择时的触发事件
 
 /** 全选/全不选 */
 function handleCheckAll(checked: boolean) {

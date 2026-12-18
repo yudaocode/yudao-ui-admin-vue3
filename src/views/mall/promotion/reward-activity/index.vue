@@ -49,6 +49,7 @@ async function handleRefresh() {
 
 /** 搜索列表 */
 function handleQuery() {
+  queryParams.pageNo = 1
   handleRefresh()
 }
 

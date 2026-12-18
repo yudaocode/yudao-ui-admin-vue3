@@ -41,11 +41,17 @@ async function open() {
 
 /** 创建分销员 */
 async function submitForm() {
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

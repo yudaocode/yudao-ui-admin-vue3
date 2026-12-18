@@ -19,7 +19,9 @@ export function discountFormat(row: CouponTemplateRespVO | CouponPageItemRespVO)
 /** 格式化【领取上限】 */
 export function takeLimitCountFormat(row: CouponTemplateRespVO) {
   if (row.takeLimitCount) {
-    if (row.takeLimitCount === -1) return '无领取限制'
+    if (row.takeLimitCount === -1) {
+      return '无领取限制'
+    }
     return `${row.takeLimitCount} 张/人`
   } else {
     return ' '
@@ -39,13 +41,17 @@ export function validityTypeFormat(row: CouponTemplateRespVO) {
 
 /** 格式化【发放数量】 */
 export function totalCountFormat(row: CouponTemplateRespVO) {
-  if (row.totalCount === -1) return '不限制'
+  if (row.totalCount === -1) {
+    return '不限制'
+  }
   return `${row.totalCount}`
 }
 
 /** 格式化【剩余数量】 */
 export function remainedCountFormat(row: CouponTemplateRespVO) {
-  if (row.totalCount === -1) return '不限制'
+  if (row.totalCount === -1) {
+    return '不限制'
+  }
   return `${row.totalCount - row.takeCount}`
 }
 

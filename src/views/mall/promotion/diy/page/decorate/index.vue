@@ -35,7 +35,9 @@ async function getPageDetail(id: any) {
 /** 保存装修页面 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   // 提交请求：用全屏遮罩代替卸载编辑器，保留当前选中的组件
   const loadingInstance = ElLoading.service({ text: '保存中...' })
   try {

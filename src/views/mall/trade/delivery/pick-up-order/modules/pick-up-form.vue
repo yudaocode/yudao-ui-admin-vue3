@@ -62,9 +62,13 @@ function resetForm() {
 /** 校验核销码后查询订单 */
 async function getOrderByPickUpVerifyCodeClick() {
   // 校验表单
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   const valid = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   await loadOrderByPickUpVerifyCode()
 }
 

@@ -1,7 +1,5 @@
 <!-- 商品发布 - 库存价格 - 添加属性 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue'
-
 import type { ProductPropertyRespVO, ProductPropertySaveReqVO } from '@/api/mall/product/property'
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 import type { FormInstance } from 'element-plus'
@@ -10,12 +8,14 @@ import { createProperty, getSimplePropertyList } from '@/api/mall/product/proper
 
 defineOptions({ name: 'ProductPropertyAddForm' })
 
-const props = defineProps({
-  propertyList: {
-    type: Array as PropType<PropertyAndValues[]>,
-    default: () => []
+const props = withDefaults(
+  defineProps<{
+    propertyList?: PropertyAndValues[]
+  }>(),
+  {
+    propertyList: () => []
   }
-})
+)
 
 const { t } = useI18n()
 const message = useMessage()
@@ -49,9 +49,13 @@ async function submitForm() {
     }
   }
   // 1.2 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   // 2.1 情况一：属性名已存在，则直接使用并结束
   const existProperty = attributeOptions.value.find((item) => item.name === formData.value.name)
@@ -107,7 +111,9 @@ async function getAttributeOptions() {
 watch(
   () => props.propertyList, // 解决 props 无法直接修改父组件的问题
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     attributeList.value = data
   },
   {

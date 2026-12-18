@@ -3,10 +3,18 @@ import AppLinkSelectDialog from './select-dialog.vue'
 // APP 链接输入框
 defineOptions({ name: 'AppLinkInput' })
 // 定义属性
-const props = defineProps({
-  // 当前选中的链接
-  modelValue: { type: String, default: '' }
-})
+const props = withDefaults(
+  defineProps<{
+    // 当前选中的链接
+    modelValue?: string
+  }>(),
+  {
+    modelValue: ''
+  }
+)
+const emit = defineEmits<{
+  'update:modelValue': [link: string]
+}>()
 // 当前的链接
 const appLink = ref('')
 // 选择对话框
@@ -25,9 +33,6 @@ watch(
 )
 
 // setter
-const emit = defineEmits<{
-  'update:modelValue': [link: string]
-}>()
 watch(
   () => appLink.value,
   () => emit('update:modelValue', appLink.value)

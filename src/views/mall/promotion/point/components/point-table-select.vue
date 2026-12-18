@@ -22,6 +22,10 @@ import { dateTimeColumnFormatter } from '@/utils/date'
  */
 defineOptions({ name: 'PointTableSelect' })
 
+const emits = defineEmits<{
+  (e: typeof CHANGE_EVENT, v: PointActivityRespVO | PointActivityRespVO[] | any): void
+}>() // 确认选择时的触发事件
+
 withDefaults(
   defineProps<{
     multiple?: boolean // 多选模式
@@ -116,10 +120,6 @@ function handleEmitChange() {
   dialogVisible.value = false
   emits(CHANGE_EVENT, [...checkedActivities.value])
 }
-
-const emits = defineEmits<{
-  (e: typeof CHANGE_EVENT, v: PointActivityRespVO | PointActivityRespVO[] | any): void
-}>() // 确认选择时的触发事件
 
 /** 全选/全不选 */
 function handleCheckAll(checked: boolean) {

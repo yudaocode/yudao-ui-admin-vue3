@@ -39,7 +39,9 @@ const deliveryTemplateList = ref<DeliveryExpressTemplateSimpleRespVO[]>([])
 
 /** 表单校验 */
 async function validate() {
-  if (!formRef) return
+  if (!formRef) {
+    return
+  }
   try {
     await unref(formRef)?.validate()
     // 校验通过更新数据
@@ -55,7 +57,9 @@ async function validate() {
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     assignExistingKeys(formData, data)
   },
   {

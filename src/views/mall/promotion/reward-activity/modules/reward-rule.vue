@@ -43,7 +43,9 @@ function addRule() {
 
 /** 设置规则优惠券：提交时调用 */
 function setRuleCoupon() {
-  if (isEmpty(rewardRuleCouponSelectRef.value)) return
+  if (isEmpty(rewardRuleCouponSelectRef.value)) {
+    return
+  }
 
   rewardRuleCouponSelectRef.value?.forEach((item) => item.setGiveCouponList())
 }

@@ -88,7 +88,9 @@ const ruleConfig: RuleConfig[] = [
 /** 选择商品 */
 async function selectSpu(spuId: number, skuIds: number[]) {
   // 加载或保存期间不处理新的选择；商品详情加载完成前保持加载，不可提交
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   formLoading.value = true
   try {
     await getSpuDetails(spuId, skuIds)
@@ -105,7 +107,9 @@ async function getSpuDetails(
 ) {
   const spuProperties: SpuProperty<SpuExtension>[] = []
   const res = (await getSpuList([spuId])) as SpuExtension[]
-  if (res.length == 0) return
+  if (res.length == 0) {
+    return
+  }
   // 商品编号与商品详情一起写入，保持一致
   formData.value.spuId = spuId
   spuList.value = []
@@ -143,7 +147,9 @@ async function getSpuDetails(
 /** 打开表单 */
 async function open(id?: number) {
   // 上一次的加载或保存未结束时不重新打开，避免旧请求的结果写入新表单
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   dialogVisible.value = true
   await resetForm()
   // 修改时，设置数据
@@ -180,19 +186,25 @@ async function resetForm() {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || formLoading.value) return
+  if (!formRef.value || formLoading.value) {
+    return
+  }
   // 校验与提交期间保持加载，不可重复提交、选择商品或重新打开
   formLoading.value = true
   try {
     // 校验表单
     const valid = await formRef.value.validate()
     // 校验期间已关闭弹窗：不再提交
-    if (!valid || !dialogVisible.value) return
+    if (!valid || !dialogVisible.value) {
+      return
+    }
     if (spuList.value.length === 0) {
       message.warning('请选择商品')
       return
     }
-    if (!spuAndSkuListRef.value) return
+    if (!spuAndSkuListRef.value) {
+      return
+    }
     // 获得拼团商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: CombinationProductSaveReqVO) => {

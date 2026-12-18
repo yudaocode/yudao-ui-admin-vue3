@@ -68,7 +68,9 @@ async function getMessageList() {
 
 /** 添加消息 */
 function pushMessage(message: any) {
-  if (messageList.value.some((val) => val.id === message.id)) return
+  if (messageList.value.some((val) => val.id === message.id)) {
+    return
+  }
   messageList.value.push(message)
 }
 
@@ -79,11 +81,15 @@ const getMessageList0 = computed(() => {
 
 /** 刷新消息列表 */
 async function refreshMessageList(message?: any) {
-  if (!conversation.value) return
+  if (!conversation.value) {
+    return
+  }
 
   if (typeof message !== 'undefined') {
     // 当前查询会话与消息所属会话不一致则不做处理
-    if (message.conversationId !== conversation.value.id) return
+    if (message.conversationId !== conversation.value.id) {
+      return
+    }
     pushMessage(message)
   } else {
     queryParams.createTime = undefined
@@ -139,7 +145,9 @@ async function handleSendPicture(picUrl: string) {
 /** 发送文本消息 */
 async function handleSendMessage(event: any) {
   // shift 不发送
-  if (event.shiftKey) return
+  if (event.shiftKey) {
+    return
+  }
   // 1. 校验消息是否为空
   if (isEmpty(unref(message.value)?.trim())) {
     messageTool.notifyWarning('请输入消息后再发送哦！')
@@ -171,7 +179,9 @@ const scrollbarRef = ref<InstanceType<typeof ElScrollbarType>>()
 /** 滚动到底部 */
 async function scrollToBottom() {
   // 1. 首次加载时滚动到最新消息，如果加载的是历史消息则不滚动
-  if (loadHistory.value) return
+  if (loadHistory.value) {
+    return
+  }
   // 2.1 滚动到最新消息，关闭新消息提示
   await nextTick()
   scrollbarRef.value!.setScrollTop(innerRef.value!.clientHeight)
@@ -189,7 +199,9 @@ async function handleToNewMessage() {
 const loadHistory = ref(false)
 /** 处理消息列表滚动事件(debounce 限流) */
 const handleScroll = debounce(({ scrollTop }) => {
-  if (skipGetMessageList.value) return
+  if (skipGetMessageList.value) {
+    return
+  }
   // 触顶自动加载下一页数据
   if (Math.floor(scrollTop) === 0) {
     handleOldMessage()
@@ -205,7 +217,9 @@ const handleScroll = debounce(({ scrollTop }) => {
 async function handleOldMessage() {
   // 记录已有页面高度
   const oldPageHeight = innerRef.value?.clientHeight
-  if (!oldPageHeight) return
+  if (!oldPageHeight) {
+    return
+  }
   loadHistory.value = true
   await getMessageList()
   // 等页面加载完后，获得上一页最后一条消息的位置，控制滚动到它所在位置

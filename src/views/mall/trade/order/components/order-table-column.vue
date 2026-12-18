@@ -69,7 +69,9 @@ function spanMethod({ row, rowIndex, columnIndex }: SpanMethodProps): spanMethod
 
 /** 解决 ref 在 v-for 中的获取问题 */
 async function setOrderTableRef(el: TableInstance) {
-  if (!el) return
+  if (!el) {
+    return
+  }
   // 只处理第一个表格实例
   if (!isFirstTable) {
     isFirstTable = true
@@ -82,9 +84,13 @@ async function setOrderTableRef(el: TableInstance) {
 
 /** 头部宽度自适应 */
 function tableHeadWidthAuto(el: TableInstance) {
-  if (!el) return
+  if (!el) {
+    return
+  }
   const columns = el.store.states.columns.value
-  if (columns.length === 0) return
+  if (columns.length === 0) {
+    return
+  }
   columns.forEach((col: TableColumnCtx<TableInstance>, index: number) => {
     if (col.realWidth) {
       orderTableHeadWidthList.value[index] = col.realWidth

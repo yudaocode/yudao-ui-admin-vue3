@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { PropType } from 'vue'
 import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
 import {
   CONTROL_DOT_LIST,
@@ -18,10 +17,15 @@ import AppLinkSelectDialog from '@/views/mall/promotion/diy/components/app-link-
 defineOptions({ name: 'HotZoneEditDialog' })
 
 // 定义属性
-const props = defineProps({
-  modelValue: { type: Array as PropType<HotZoneItemProperty[]> },
-  imgUrl: { type: String, default: '' }
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: HotZoneItemProperty[]
+    imgUrl?: string
+  }>(),
+  {
+    imgUrl: ''
+  }
+)
 const emit = defineEmits<{ 'update:modelValue': [value: HotZoneItemProperty[]] }>()
 const formData = ref<HotZoneItemProperty[]>([])
 
@@ -143,7 +147,9 @@ function handleShowAppLinkDialog(hotZone: HotZoneItemProperty) {
 }
 
 function handleAppLinkChange(appLink: AppLink) {
-  if (!appLink || !activeHotZone.value) return
+  if (!appLink || !activeHotZone.value) {
+    return
+  }
   activeHotZone.value.name = appLink.name
   activeHotZone.value.url = appLink.path
 }

@@ -18,6 +18,10 @@ const props = defineProps<{
   deletable?: boolean // SPU 是否可删除；
 }>()
 
+const emits = defineEmits<{
+  (e: 'delete', spuId: number): void
+}>() // 删除时的触发事件
+
 const spuData = ref<ProductSpuRespVO[]>([])
 const spuPropertyList = ref<SpuProperty<T>[]>([]) // spuId 对应的 sku 的属性列表
 const expandRowKeys = ref<string[]>([]) // 控制展开行需要设置 row-key 属性才能使用，该属性为展开行的 keys 数组。
@@ -76,10 +80,6 @@ function imagePreview(imgUrl: string) {
   })
 }
 
-const emits = defineEmits<{
-  (e: 'delete', spuId: number): void
-}>() // 删除时的触发事件
-
 /** 删除商品（多选时可以删除） */
 async function deleteSpu(spuId: number) {
   await message.confirm('是否删除商品编号为' + spuId + '的数据？')
@@ -94,7 +94,9 @@ async function deleteSpu(spuId: number) {
 watch(
   () => props.spuList,
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     spuData.value = data as ProductSpuRespVO[]
   },
   {
@@ -108,7 +110,9 @@ watch(
 watch(
   () => props.spuPropertyListP,
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     spuPropertyList.value = data as SpuProperty<T>[] as any
     // 解决如果之前选择的是单规格 spu 的话后面选择多规格 sku 多规格属性信息不展示的问题。解决方法：让 SkuList 组件重新渲染（行折叠会干掉包含的组件展开时会重新加载）
     setTimeout(() => {

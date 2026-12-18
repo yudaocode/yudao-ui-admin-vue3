@@ -38,10 +38,14 @@ const { data, close, open } = useWebSocket(server.value, {
 watch(
   () => data.value,
   (newData) => {
-    if (!newData) return
+    if (!newData) {
+      return
+    }
     try {
       // 1. 收到心跳
-      if (newData === 'pong') return
+      if (newData === 'pong') {
+        return
+      }
 
       // 2.1 解析 type 消息类型
       const jsonMessage = JSON.parse(newData)

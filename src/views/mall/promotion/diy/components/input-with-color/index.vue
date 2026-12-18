@@ -7,10 +7,16 @@ import { useVModels } from '@vueuse/core'
  */
 defineOptions({ name: 'InputWithColor' })
 
-const props = defineProps({
-  modelValue: { type: String, default: '' },
-  color: { type: String, default: '' }
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string
+    color?: string
+  }>(),
+  {
+    modelValue: '',
+    color: ''
+  }
+)
 const emit = defineEmits<{
   'update:color': [value: string]
   'update:modelValue': [value: string]

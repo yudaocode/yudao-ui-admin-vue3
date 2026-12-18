@@ -15,6 +15,10 @@ import { useEmoji } from './tools/emoji'
 
 defineOptions({ name: 'KeFuConversationList' })
 
+const emits = defineEmits<{
+  (e: 'change', v: KeFuConversationRespVO): void
+}>()
+
 const message = useMessage()
 const appStore = useAppStore()
 const kefuStore = useMallKefuStore()
@@ -30,13 +34,12 @@ function calculationLastMessageTime() {
   })
 }
 
-const emits = defineEmits<{
-  (e: 'change', v: KeFuConversationRespVO): void
-}>()
 /** 打开右侧的消息列表 */
 function openRightMessage(item: KeFuConversationRespVO) {
   // 同一个会话则不处理
-  if (activeConversationId.value === item.id) return
+  if (activeConversationId.value === item.id) {
+    return
+  }
   activeConversationId.value = item.id
   emits('change', item)
 }

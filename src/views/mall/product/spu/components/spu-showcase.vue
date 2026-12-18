@@ -26,9 +26,13 @@ const spuTableSelectRef = ref<InstanceType<typeof SpuTableSelect>>()
 
 const canAdd = computed(() => {
   // 情况一：禁用时不可以添加
-  if (props.disabled) return false
+  if (props.disabled) {
+    return false
+  }
   // 情况二：未指定限制数量时，可以添加
-  if (!props.limit) return true
+  if (!props.limit) {
+    return true
+  }
   // 情况三：检查已添加数量是否小于限制数量
   return productSpus.value.length < props.limit
 })

@@ -67,7 +67,9 @@ async function getDetail() {
     isDetail.value = true
   }
   // 新增
-  if (params.id === undefined) return
+  if (params.id === undefined) {
+    return
+  }
   // 编辑、详情
   const id = parseId(params.id)
   if (!id) {

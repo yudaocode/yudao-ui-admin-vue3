@@ -24,7 +24,9 @@ const productBrowsingHistoryRef = ref<InstanceType<typeof ProductBrowsingHistory
 const orderBrowsingHistoryRef = ref<InstanceType<typeof OrderBrowsingHistory>>()
 /** tab 切换 */
 async function handleClick(tab: string) {
-  if (isEmpty(conversation)) return
+  if (isEmpty(conversation)) {
+    return
+  }
   activeTab.value = tab
   await nextTick()
   await getHistoryList()

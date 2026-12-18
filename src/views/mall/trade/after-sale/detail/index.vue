@@ -189,19 +189,44 @@ onMounted(getDetail)
         <DictTag :type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" :value="detailData.status!" />
       </el-descriptions-item>
       <el-descriptions-item label-class-name="no-colon">
-        <el-button v-if="detailData.status === 10" type="primary" @click="agree">
+        <el-button
+          v-if="detailData.status === 10"
+          v-hasPermi="['trade:after-sale:agree']"
+          type="primary"
+          @click="agree"
+        >
           同意售后
         </el-button>
-        <el-button v-if="detailData.status === 10" type="primary" @click="disagree">
+        <el-button
+          v-if="detailData.status === 10"
+          v-hasPermi="['trade:after-sale:disagree']"
+          type="primary"
+          @click="disagree"
+        >
           拒绝售后
         </el-button>
-        <el-button v-if="detailData.status === 30" type="primary" @click="receive">
+        <el-button
+          v-if="detailData.status === 30"
+          v-hasPermi="['trade:after-sale:receive']"
+          type="primary"
+          @click="receive"
+        >
           确认收货
         </el-button>
-        <el-button v-if="detailData.status === 30" type="primary" @click="refuse">
+        <el-button
+          v-if="detailData.status === 30"
+          v-hasPermi="['trade:after-sale:receive']"
+          type="primary"
+          @click="refuse"
+        >
           拒绝收货
         </el-button>
-        <el-button v-if="detailData.status === 40" type="primary" @click="refund">
+        <el-button
+          v-if="detailData.status === 40"
+          v-hasPermi="['trade:after-sale:refund']"
+          type="primary"
+          @click="refund"
+        >
           确认退款
         </el-button>
       </el-descriptions-item>

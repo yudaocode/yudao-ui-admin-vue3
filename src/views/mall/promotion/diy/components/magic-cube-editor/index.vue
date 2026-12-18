@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { PropType } from 'vue'
 import { Point, Rect, isContains, isOverlap, createRect } from './util'
 
 // 魔方编辑器
@@ -20,16 +19,30 @@ defineOptions({ name: 'MagicCubeEditor' })
 type Cube = Point & { active: boolean }
 
 // 定义属性
-const props = defineProps({
-  // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
-  modelValue: { type: Array as PropType<Rect[]>, default: () => [] },
-  // 行数，默认 4 行
-  rows: { type: Number, default: 4 },
-  // 列数，默认 4 列
-  cols: { type: Number, default: 4 },
-  // 方块大小，单位px，默认75px
-  cubeSize: { type: Number, default: 75 }
-})
+const props = withDefaults(
+  defineProps<{
+    // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
+    modelValue?: Rect[]
+    // 行数，默认 4 行
+    rows?: number
+    // 列数，默认 4 列
+    cols?: number
+    // 方块大小，单位px，默认75px
+    cubeSize?: number
+  }>(),
+  {
+    modelValue: () => [],
+    rows: 4,
+    cols: 4,
+    cubeSize: 75
+  }
+)
+
+// 发送模型更新：载荷是调用方传入的扩展元素加上新建的 Rect，不能标成调用方的元素类型
+const emit = defineEmits<{
+  'update:modelValue': [value: any[]]
+  hotAreaSelected: [hotArea: any, index: number] // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）
+}>()
 
 // 魔方矩阵：所有的方块
 const cubes = ref<Cube[][]>([])
@@ -39,7 +52,9 @@ watch(
   () => {
     // 清空魔方
     cubes.value = []
-    if (!props.rows || !props.cols) return
+    if (!props.rows || !props.cols) {
+      return
+    }
 
     // 初始化魔方
     for (let row = 0; row < props.rows; row++) {
@@ -74,7 +89,9 @@ const isHotAreaSelectMode = () => !!hotAreaBeginCube.value
  */
 function handleCubeClick(currentRow: number, currentCol: number) {
   const currentCube = cubes.value[currentRow]?.[currentCol]
-  if (!currentCube) return
+  if (!currentCube) {
+    return
+  }
   // 情况1：进入热区选择模式
   if (!isHotAreaSelectMode()) {
     hotAreaBeginCube.value = currentCube
@@ -101,11 +118,15 @@ function handleCubeClick(currentRow: number, currentCol: number) {
  */
 function handleCellHover(currentRow: number, currentCol: number) {
   // 当前没有进入热区选择模式
-  if (!isHotAreaSelectMode()) return
+  if (!isHotAreaSelectMode()) {
+    return
+  }
 
   // 当前已选的区域
   const currentCube = cubes.value[currentRow]?.[currentCol]
-  if (!currentCube) return
+  if (!currentCube) {
+    return
+  }
   const currentSelectedArea = createRect(hotAreaBeginCube.value!, currentCube)
   // 热区不允许重叠
   for (const hotArea of hotAreas.value) {
@@ -137,11 +158,6 @@ function handleDeleteHotArea(index: number) {
   emitUpdateModelValue()
 }
 
-// 发送模型更新：载荷是调用方传入的扩展元素加上新建的 Rect，不能标成调用方的元素类型
-const emit = defineEmits<{
-  'update:modelValue': [value: any[]]
-  hotAreaSelected: [hotArea: any, index: number] // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）
-}>()
 /** 发送热区变动通知：回传数组本身，不回传 ref */
 const emitUpdateModelValue = () => emit('update:modelValue', hotAreas.value)
 

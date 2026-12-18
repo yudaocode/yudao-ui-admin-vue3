@@ -21,6 +21,10 @@ import { getPropertyList } from '@/views/mall/utils'
 
 defineOptions({ name: 'PromotionSpuSelect' })
 
+const emits = defineEmits<{
+  (e: 'confirm', spuId: number, skuIds?: number[]): void
+}>() // 确认选择时的触发事件
+
 const props = withDefaults(
   defineProps<{
     // 默认不需要（不需要的情况下只返回 spu，需要的情况下返回 选中的 spu 和 sku 列表）
@@ -148,9 +152,6 @@ async function expandChange(row: ProductSpuRespVO, expandedRows?: ProductSpuResp
   expandRowKeys.value = [String(row.id!)]
 }
 
-const emits = defineEmits<{
-  (e: 'confirm', spuId: number, skuIds?: number[]): void
-}>() // 确认选择时的触发事件
 /** 确认选择：返回选中的 spu 和 sku（需要选择 sku 时） */
 function confirm() {
   if (selectedSpuId.value === 0) {
@@ -191,6 +192,7 @@ async function handleRefresh() {
 
 /** 搜索列表 */
 function handleQuery() {
+  queryParams.value.pageNo = 1
   handleRefresh()
 }
 

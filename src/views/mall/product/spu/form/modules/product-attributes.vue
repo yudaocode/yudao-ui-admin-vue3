@@ -1,7 +1,5 @@
 <!-- 商品发布 - 库存价格 - 属性列表 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue'
-
 import type { ProductPropertyValueRespVO } from '@/api/mall/product/property'
 import type { PropertyAndValues } from '@/views/mall/product/spu/components'
 
@@ -9,14 +7,19 @@ import { createPropertyValue, getSimplePropertyValueList } from '@/api/mall/prod
 
 defineOptions({ name: 'ProductAttributes' })
 
-const props = defineProps({
-  propertyList: {
-    type: Array as PropType<PropertyAndValues[]>,
-    default: () => []
-  },
-  isDetail: { type: Boolean, default: false } // 是否作为详情组件
-})
-const emit = defineEmits(['success'])
+const props = withDefaults(
+  defineProps<{
+    propertyList?: PropertyAndValues[]
+    isDetail?: boolean // 是否作为详情组件
+  }>(),
+  {
+    propertyList: () => [],
+    isDetail: false
+  }
+)
+const emit = defineEmits<{
+  success: [attributeList: PropertyAndValues[]]
+}>()
 
 const { t } = useI18n()
 const message = useMessage()
@@ -24,8 +27,12 @@ const message = useMessage()
 const inputValue = ref('')
 const attributeIndex = ref<number | null>(null) // 获取焦点时记录当前属性项的index
 const inputVisible = computed(() => (index: number) => {
-  if (attributeIndex.value === null) return false
-  if (attributeIndex.value === index) return true
+  if (attributeIndex.value === null) {
+    return false
+  }
+  if (attributeIndex.value === index) {
+    return true
+  }
 })
 const inputRef = ref<any[]>([]) // 标签输入框
 const attributeList = ref<PropertyAndValues[]>([])
@@ -33,7 +40,9 @@ const attributeOptions = ref([] as ProductPropertyValueRespVO[]) // 商品属性
 
 /** 解决 ref 在 v-for 中的获取问题 */
 function setInputRef(el: any) {
-  if (el === null || typeof el === 'undefined') return
+  if (el === null || typeof el === 'undefined') {
+    return
+  }
   // 如果不存在 id 相同的元素才添加
   if (!inputRef.value.some((item) => item.inputRef?.attributes.id === el.inputRef?.attributes.id)) {
     inputRef.value.push(el)
@@ -107,7 +116,9 @@ async function getAttributeOptions(propertyId: number) {
 watch(
   () => props.propertyList,
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     attributeList.value = data
   },
   {

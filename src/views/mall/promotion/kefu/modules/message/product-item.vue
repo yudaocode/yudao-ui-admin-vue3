@@ -2,32 +2,24 @@
 import { formatFenToYuan } from '@/utils'
 
 defineOptions({ name: 'ProductItem' })
-defineProps({
-  spuId: {
-    type: Number,
-    default: 0
-  },
-  picUrl: {
-    type: String,
-    default: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto'
-  },
-  title: {
-    type: String,
-    default: ''
-  },
-  price: {
-    type: [String, Number],
-    default: ''
-  },
-  salesCount: {
-    type: [String, Number],
-    default: ''
-  },
-  stock: {
-    type: [String, Number],
-    default: ''
+withDefaults(
+  defineProps<{
+    spuId?: number
+    picUrl?: string
+    title?: string
+    price?: string | number
+    salesCount?: string | number
+    stock?: string | number
+  }>(),
+  {
+    spuId: 0,
+    picUrl: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto',
+    title: '',
+    price: '',
+    salesCount: '',
+    stock: ''
   }
-})
+)
 
 const { push } = useRouter()
 

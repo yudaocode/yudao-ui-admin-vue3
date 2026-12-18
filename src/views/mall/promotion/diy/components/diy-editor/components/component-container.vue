@@ -7,7 +7,6 @@ export default {
 </script>
 
 <script setup lang="ts">
-import type { PropType } from 'vue'
 import { ComponentStyle, DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import VerticalButtonGroup from '@/views/mall/promotion/diy/components/vertical-button-group/index.vue'
 
@@ -18,13 +17,21 @@ import VerticalButtonGroup from '@/views/mall/promotion/diy/components/vertical-
 defineOptions({ name: 'ComponentContainer' })
 
 type DiyComponentWithStyle = DiyComponent<any> & { property: { style?: ComponentStyle } }
-const props = defineProps({
-  component: { type: Object as PropType<DiyComponentWithStyle>, required: true },
-  active: { type: Boolean, default: false },
-  canMoveUp: { type: Boolean, default: false },
-  canMoveDown: { type: Boolean, default: false },
-  showToolbar: { type: Boolean, default: true }
-})
+const props = withDefaults(
+  defineProps<{
+    component: DiyComponentWithStyle
+    active?: boolean
+    canMoveUp?: boolean
+    canMoveDown?: boolean
+    showToolbar?: boolean
+  }>(),
+  {
+    active: false,
+    canMoveUp: false,
+    canMoveDown: false,
+    showToolbar: true
+  }
+)
 
 /**
  * 组件样式

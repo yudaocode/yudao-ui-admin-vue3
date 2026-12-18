@@ -91,7 +91,9 @@ const spuIds = ref<number[]>([])
 /** 选择商品 */
 async function selectSpu(spuId: number, skuIds: number[]) {
   // 加载或保存期间不处理新的选择；商品详情加载完成前保持加载，不可提交，多个商品逐个加入
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   formLoading.value = true
   try {
     await getSpuDetails(spuId, skuIds)
@@ -116,7 +118,9 @@ async function getSpuDetails(
   }
   spuIds.value.push(spuId)
   const res = (await getSpuList([spuId])) as SpuExtension[]
-  if (res.length == 0) return
+  if (res.length == 0) {
+    return
+  }
   //spuList.value = []
   // 因为只能选择一个
   const spu = res[0]
@@ -154,7 +158,9 @@ async function getSpuDetails(
 /** 打开表单 */
 async function open(id?: number) {
   // 上一次的加载或保存未结束时不重新打开，避免旧请求的结果写入新表单
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   dialogVisible.value = true
   await resetForm()
   // 修改时，设置数据
@@ -185,19 +191,25 @@ async function open(id?: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || formLoading.value) return
+  if (!formRef.value || formLoading.value) {
+    return
+  }
   // 校验与提交期间保持加载，不可重复提交、选择商品或重新打开
   formLoading.value = true
   try {
     // 校验表单
     const valid = await formRef.value.validate()
     // 校验期间已关闭弹窗：不再提交
-    if (!valid || !dialogVisible.value) return
+    if (!valid || !dialogVisible.value) {
+      return
+    }
     if (spuList.value.length === 0) {
       message.warning('请选择商品')
       return
     }
-    if (!spuAndSkuListRef.value) return
+    if (!spuAndSkuListRef.value) {
+      return
+    }
     // 获取折扣商品配置
     const products = cloneDeep(spuAndSkuListRef.value.getSkuConfigs('productConfig'))
     products.forEach((item: DiscountActivityProductVO) => {
@@ -224,7 +236,9 @@ async function submitForm() {
 /** 处理 SKU 优惠金额变动 */
 const handleSkuDiscountPriceChange = debounce((row: any) => {
   // 校验边界
-  if (row.productConfig.discountPrice <= 0) return
+  if (row.productConfig.discountPrice <= 0) {
+    return
+  }
 
   // 设置优惠类型：满减
   row.productConfig.discountType = PromotionDiscountTypeEnum.PRICE.type
@@ -237,7 +251,9 @@ const handleSkuDiscountPriceChange = debounce((row: any) => {
 /** 处理 SKU 优惠折扣变动 */
 const handleSkuDiscountPercentChange = debounce((row: any) => {
   // 校验边界
-  if (row.productConfig.discountPercent <= 0 || row.productConfig.discountPercent >= 100) return
+  if (row.productConfig.discountPercent <= 0 || row.productConfig.discountPercent >= 100) {
+    return
+  }
 
   // 设置优惠类型：折扣
   row.productConfig.discountType = PromotionDiscountTypeEnum.PERCENT.type

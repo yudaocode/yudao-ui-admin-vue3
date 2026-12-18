@@ -16,7 +16,7 @@ import {
   getMemberSummary,
   getMemberTerminalStatisticsList
 } from '@/api/mall/statistics/member'
-import china from '@/assets/map/json/china.json'
+import china from '@/assets/common/china.json'
 import { CardTitle, SummaryCard } from '@/components/card'
 import echarts from '@/plugins/echarts'
 import { stripAreaSuffix, formatFenToYuan, fenToYuan, fenToYuanFormatter } from '@/utils'

@@ -96,6 +96,7 @@ async function getTabsCount() {
 
 /** 搜索列表 */
 function handleQuery() {
+  queryParams.value.pageNo = 1
   handleRefresh()
   getTabsCount() // 搜索后同步刷新 tab 数量（跟随筛选）
 }
@@ -199,9 +200,7 @@ function formatCategoryName(categoryId: number) {
 }
 
 /** 激活时 */
-onActivated(() => {
-  handleRefresh()
-})
+onActivated(handleRefresh)
 
 /** 初始化 */
 onMounted(async () => {

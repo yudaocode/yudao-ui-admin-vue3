@@ -51,6 +51,12 @@ const props = defineProps({
   previewUrl: { type: String, default: '' }
 })
 
+const emits = defineEmits<{
+  reset: []
+  save: []
+  'update:modelValue': [value: string | PageConfig]
+}>()
+
 /** 兼容历史装修数据：旧版只有 alwaysShow，新增 showType 后统一转成枚举并继续输出 alwaysShow */
 function normalizeNavigationBarProperty(property: NavigationBarProperty) {
   const navigationBarProperty = cloneDeep(property)
@@ -99,7 +105,9 @@ watch(
 watch(
   selectedComponent,
   (val: any) => {
-    if (!val || selectedComponentIndex.value === -1) return
+    if (!val || selectedComponentIndex.value === -1) {
+      return
+    }
     // 如果是基础设置页，默认选中的索引改成 -1，为了防止删除组件后切换到此页导致报错
     // https://gitee.com/yudaocode/yudao-ui-admin-vue3/pulls/792
     if (props.showTabBar) {
@@ -150,7 +158,9 @@ watch(
 
 /** 处理页面选中：显示属性表单 */
 function handlePageSelected(event: any) {
-  if (!props.showPageConfig) return
+  if (!props.showPageConfig) {
+    return
+  }
 
   // 配置了样式 page-prop-area 的元素，才显示页面设置
   if (event?.target?.classList?.contains('page-prop-area')) {
@@ -206,7 +216,9 @@ function swapComponent(oldIndex: number, newIndex: number) {
 /** 移动组件（上移、下移） */
 function handleMoveComponent(index: number, direction: number) {
   const newIndex = index + direction
-  if (newIndex < 0 || newIndex >= pageComponents.value.length) return
+  if (newIndex < 0 || newIndex >= pageComponents.value.length) {
+    return
+  }
 
   swapComponent(index, newIndex)
 }
@@ -240,11 +252,6 @@ function handleDeleteComponent(index: number) {
 }
 
 // 工具栏操作
-const emits = defineEmits<{
-  reset: []
-  save: []
-  'update:modelValue': [value: string | PageConfig]
-}>()
 
 /** 重置：由装修页面负责重新加载 */
 function handleReset() {
@@ -316,7 +323,7 @@ onMounted(setDefaultSelectedComponent)
         <!-- 手机顶部 -->
         <div class="editor-design-top">
           <!-- 手机顶部状态栏 -->
-          <img alt="" class="status-bar" src="@/assets/imgs/diy/statusBar.png" />
+          <img alt="" class="status-bar" src="@/assets/mall/diy/status-bar.png" />
           <!-- 手机顶部导航栏 -->
           <ComponentContainer
             v-if="showNavigationBar"

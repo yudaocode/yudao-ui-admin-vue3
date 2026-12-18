@@ -50,7 +50,7 @@ function handleHotAreaSelected(cellValue: NavigationBarCellProperty, index: numb
       class="m-b-16px"
       @hot-area-selected="handleHotAreaSelected"
     />
-    <img v-if="isMp" alt="" class="h-30px w-76px" src="@/assets/imgs/diy/app-nav-bar-mp.png" />
+    <img v-if="isMp" alt="" class="h-30px w-76px" src="@/assets/mall/diy/app-nav-bar-mp.png" />
   </div>
   <template v-for="(cell, cellIndex) in cellList" :key="cellIndex">
     <template v-if="selectedHotAreaIndex === cellIndex">

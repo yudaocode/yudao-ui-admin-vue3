@@ -69,9 +69,13 @@ const rules = reactive({
 async function validate() {
   try {
     // 校验 sku
-    if (!skuListRef.value) throw new Error('SKU 列表未加载')
+    if (!skuListRef.value) {
+      throw new Error('SKU 列表未加载')
+    }
     skuListRef.value.validateSku()
-    if (!formRef.value) throw new Error('库存价格表单未加载')
+    if (!formRef.value) {
+      throw new Error('库存价格表单未加载')
+    }
     await formRef.value.validate()
     // 校验通过更新数据
     Object.assign(props.propFormData, formData)
@@ -122,7 +126,9 @@ function generateSkus(propertyList: any[]) {
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) return
+    if (!data) {
+      return
+    }
     assignExistingKeys(formData, data)
     // 将 SKU 的属性，整理成 PropertyAndValues 数组
     propertyList.value = getPropertyList(data)

@@ -72,7 +72,9 @@ function handleReply(id: number) {
 
 /** 显示或隐藏评论 */
 async function handleVisibleChange(row: ProductCommentRespVO) {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   let changedValue = row.visible
   try {
     await message.confirm(changedValue ? '是否显示评论？' : '是否隐藏评论？')
