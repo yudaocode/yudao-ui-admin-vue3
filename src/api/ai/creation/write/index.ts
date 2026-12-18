@@ -87,7 +87,7 @@ export const writeStream = ({
   ctrl: AbortController
 }) => {
   const token = getAccessToken()
-  return fetchEventSource(`${config.base_url}/ai/write/generate-stream`, {
+  return fetchEventSource(`${config.base_url}/ai1/write/generate-stream`, {
     method: 'post',
     headers: {
       'Content-Type': 'application/json',
@@ -104,10 +104,10 @@ export const writeStream = ({
 
 /** 查询写作分页 */
 export const getWritePage = async (params: AiWritePageReqVO) => {
-  return await request.get<PageResult<AiWriteRespVO>>({ url: `/ai/write/page`, params })
+  return await request.get<PageResult<AiWriteRespVO>>({ url: `/ai1/write/page`, params })
 }
 
 /** 删除写作 */
 export const deleteWrite = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai/write/delete`, params: { id } })
+  return await request.delete<boolean>({ url: `/ai1/write/delete`, params: { id } })
 }

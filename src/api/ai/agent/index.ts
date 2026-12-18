@@ -151,27 +151,27 @@ export interface AiAgentUpdateStatusReqVO {
 
 /** 查询【我的】Agent 分页 */
 export const getAgentMyPage = async (params: AiAgentPageReqVO) => {
-  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai/agent/my-page', params })
+  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai1/agent/my-page', params })
 }
 
 /** 查询【我的】Agent */
 export const getAgentMy = async (id: number) => {
-  return await request.get<AiAgentRespVO>({ url: '/ai/agent/get-my?id=' + id })
+  return await request.get<AiAgentRespVO>({ url: '/ai1/agent/get-my?id=' + id })
 }
 
 /** 新增【我的】Agent */
 export const createAgentMy = async (data: AiAgentSaveReqVO) => {
-  return await request.post<number>({ url: '/ai/agent/create-my', data })
+  return await request.post<number>({ url: '/ai1/agent/create-my', data })
 }
 
 /** 更新【我的】Agent */
 export const updateAgentMy = async (data: AiAgentSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai/agent/update-my', data })
+  return await request.put<boolean>({ url: '/ai1/agent/update-my', data })
 }
 
 /** 删除【我的】Agent */
 export const deleteAgentMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/agent/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/agent/delete-my?id=' + id })
 }
 
 /**
@@ -184,7 +184,7 @@ export const generateAgentDraft = async (
   signal?: AbortSignal
 ) => {
   return await request.post<AiAgentDraftRespVO>({
-    url: '/ai/agent/generate-draft',
+    url: '/ai1/agent/generate-draft',
     data,
     timeout: 120000,
     signal,
@@ -194,23 +194,23 @@ export const generateAgentDraft = async (
 
 /** 查询 Agent 市场分页 */
 export const getAgentMarketPage = async (params: AiAgentPageReqVO) => {
-  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai/agent/market-page', params })
+  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai1/agent/market-page', params })
 }
 
 /** 查询可用 Agent 精简列表 */
 export const getSimpleAgentList = async () => {
-  return await request.get<AiAgentRespVO[]>({ url: '/ai/agent/simple-list' })
+  return await request.get<AiAgentRespVO[]>({ url: '/ai1/agent/simple-list' })
 }
 
 /** 查询 Agent 分页 */
 export const getAgentPage = async (params: AiAgentPageReqVO) => {
-  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai/agent/page', params })
+  return await request.get<PageResult<AiAgentRespVO>>({ url: '/ai1/agent/page', params })
 }
 
 /** 查询 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
 export const getAgentAdminSimpleList = async (status?: number) => {
   return await request.get<AiAgentRespVO[]>({
-    url: '/ai/agent/admin-simple-list',
+    url: '/ai1/agent/admin-simple-list',
     params: { status }
   })
 }
@@ -218,13 +218,13 @@ export const getAgentAdminSimpleList = async (status?: number) => {
 /** 更新 Agent 状态 */
 export const updateAgentStatus = async (id: number, status: number) => {
   const data: AiAgentUpdateStatusReqVO = { id, status }
-  return await request.put<boolean>({ url: '/ai/agent/update-status', data })
+  return await request.put<boolean>({ url: '/ai1/agent/update-status', data })
 }
 
 /** 上架、下架 Agent 市场 */
 export const updateAgentPublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
-    url: '/ai/agent/update-public-status',
+    url: '/ai1/agent/update-public-status',
     params: { id, publicStatus }
   })
 }

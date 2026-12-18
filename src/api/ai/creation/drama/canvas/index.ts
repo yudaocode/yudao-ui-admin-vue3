@@ -44,23 +44,23 @@ export interface AiDramaDirectorSaveReqVO<T = any> {
 /** 查询【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
 export const getDramaCanvas = async <T = DramaCanvasDocument>(projectId: number) => {
   return await request.get<AiDramaCanvasRespVO<T>>({
-    url: `/ai/drama/canvas/get?projectId=${projectId}`
+    url: `/ai1/drama/canvas/get?projectId=${projectId}`
   })
 }
 
 /** 保存【我的】项目的画布：修订号与当前不一致时拒绝；返回新的修订号 */
 export const saveDramaCanvas = async <T = DramaCanvasDocument>(data: AiDramaCanvasSaveReqVO<T>) => {
-  return await request.put<number>({ url: `/ai/drama/canvas/save`, data })
+  return await request.put<number>({ url: `/ai1/drama/canvas/save`, data })
 }
 
 /** 查询【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
 export const getDramaDirector = async <T = any>(projectId: number, nodeId: string) => {
   return await request.get<AiDramaDirectorRespVO<T>>({
-    url: `/ai/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`
+    url: `/ai1/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`
   })
 }
 
 /** 保存【我的】项目的 3D 导演工程：修订号与当前不一致时拒绝；返回新的修订号 */
 export const saveDramaDirector = async <T = any>(data: AiDramaDirectorSaveReqVO<T>) => {
-  return await request.put<number>({ url: `/ai/drama/canvas/save-director`, data })
+  return await request.put<number>({ url: `/ai1/drama/canvas/save-director`, data })
 }

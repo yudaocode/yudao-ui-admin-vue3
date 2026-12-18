@@ -75,58 +75,58 @@ export interface AiMcpConnectRespVO {
 
 /** 查询 MCP 分页：不含请求头、环境变量 */
 export const getMcpPage = async (params: AiMcpPageReqVO) => {
-  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai/mcp/page', params })
+  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai1/mcp/page', params })
 }
 
 /** 查询【我的】MCP 分页 */
 export const getMcpMyPage = async (params: AiMcpPageReqVO) => {
-  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai/mcp/my-page', params })
+  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai1/mcp/my-page', params })
 }
 
 /** 查询 MCP 市场分页：不含连接配置 */
 export const getMcpMarketPage = async (params: AiMcpPageReqVO) => {
-  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai/mcp/market-page', params })
+  return await request.get<PageResult<AiMcpRespVO>>({ url: '/ai1/mcp/market-page', params })
 }
 
 /** 查询 MCP：不含请求头、环境变量 */
 export const getMcp = async (id: number) => {
-  return await request.get<AiMcpRespVO>({ url: '/ai/mcp/get?id=' + id })
+  return await request.get<AiMcpRespVO>({ url: '/ai1/mcp/get?id=' + id })
 }
 
 /** 查询【我的】MCP */
 export const getMcpMy = async (id: number) => {
-  return await request.get<AiMcpRespVO>({ url: '/ai/mcp/get-my?id=' + id })
+  return await request.get<AiMcpRespVO>({ url: '/ai1/mcp/get-my?id=' + id })
 }
 
 /** 查询可用 MCP 精简列表 */
 export const getSimpleMcpList = async () => {
-  return await request.get<AiMcpRespVO[]>({ url: '/ai/mcp/simple-list' })
+  return await request.get<AiMcpRespVO[]>({ url: '/ai1/mcp/simple-list' })
 }
 
 /** 新增【我的】MCP */
 export const createMcpMy = async (data: AiMcpSaveReqVO) => {
-  return await request.post<number>({ url: '/ai/mcp/create-my', data })
+  return await request.post<number>({ url: '/ai1/mcp/create-my', data })
 }
 
 /** 更新【我的】MCP：完整表单，或仅传 { id, allowedTools } 只更新允许的工具 */
 export const updateMcpMy = async (data: AiMcpSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai/mcp/update-my', data })
+  return await request.put<boolean>({ url: '/ai1/mcp/update-my', data })
 }
 
 /** 上架、下架 MCP 市场 */
 export const updateMcpPublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
-    url: '/ai/mcp/update-public-status',
+    url: '/ai1/mcp/update-public-status',
     params: { id, publicStatus }
   })
 }
 
 /** 删除【我的】MCP */
 export const deleteMcpMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/mcp/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/mcp/delete-my?id=' + id })
 }
 
 /** 按表单连接配置测试 MCP 连通：不保存配置、不刷新工具快照 */
 export const testMcp = async (data: AiMcpTestReqVO) => {
-  return await request.post<AiMcpConnectRespVO>({ url: '/ai/mcp/test-connect', data })
+  return await request.post<AiMcpConnectRespVO>({ url: '/ai1/mcp/test-connect', data })
 }

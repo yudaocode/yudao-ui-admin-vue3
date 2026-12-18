@@ -40,13 +40,13 @@ const RECOGNIZE_TIMEOUT = 2 * 60 * 1000 // 同步识别，超时时间放宽到 
 
 /** 查询可用的文字识别模型列表：不返回密钥 */
 export const getOcrModelList = async () => {
-  return await request.get<AiModelRespVO[]>({ url: '/ai/ocr/model-list' })
+  return await request.get<AiModelRespVO[]>({ url: '/ai1/ocr/model-list' })
 }
 
 /** 识别图片中的文字：图片先上传到文件服务，同步返回识别记录，成功、失败都会新增一条记录 */
 export const recognizeOcr = async (data: AiOcrRecognizeReqVO) => {
   return await request.post<AiOcrRespVO>({
-    url: '/ai/ocr/recognize',
+    url: '/ai1/ocr/recognize',
     data,
     timeout: RECOGNIZE_TIMEOUT
   })
@@ -54,30 +54,30 @@ export const recognizeOcr = async (data: AiOcrRecognizeReqVO) => {
 
 /** 查询【我的】识别记录分页 */
 export const getOcrMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiOcrRespVO>>({ url: '/ai/ocr/my-page', params })
+  return await request.get<PageResult<AiOcrRespVO>>({ url: '/ai1/ocr/my-page', params })
 }
 
 /** 查询【我的】识别记录 */
 export const getOcrMy = async (id: number) => {
-  return await request.get<AiOcrRespVO>({ url: '/ai/ocr/get-my?id=' + id })
+  return await request.get<AiOcrRespVO>({ url: '/ai1/ocr/get-my?id=' + id })
 }
 
 /** 删除【我的】识别记录 */
 export const deleteOcrMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/ocr/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/ocr/delete-my?id=' + id })
 }
 
 /** 查询识别记录分页 */
 export const getOcrPage = async (params: AiOcrPageReqVO) => {
-  return await request.get<PageResult<AiOcrRespVO>>({ url: '/ai/ocr/page', params })
+  return await request.get<PageResult<AiOcrRespVO>>({ url: '/ai1/ocr/page', params })
 }
 
 /** 查询识别记录：不存在时返回空 */
 export const getOcr = async (id: number) => {
-  return await request.get<AiOcrRespVO | null>({ url: '/ai/ocr/get?id=' + id })
+  return await request.get<AiOcrRespVO | null>({ url: '/ai1/ocr/get?id=' + id })
 }
 
 /** 删除识别记录 */
 export const deleteOcr = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/ocr/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/ocr/delete?id=' + id })
 }
