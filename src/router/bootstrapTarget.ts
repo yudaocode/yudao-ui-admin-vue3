@@ -26,7 +26,9 @@ export const consumeBootstrapTarget = (
   onlyFailed = false
 ): RouteLocationRaw | undefined => {
   const target = bootstrapTargets.get(to)
-  if (!target || (onlyFailed && !target.failed)) return
+  if (!target || (onlyFailed && !target.failed)) {
+    return
+  }
   bootstrapTargets.delete(to)
   return target.location
 }

@@ -29,7 +29,9 @@ const router = createRouter({
 router.onError((error, to) => {
   // 守卫可能抛出字符串等非 Error 值，先确认 message 为字符串，避免本处理器抛错而中断后续 onError 处理器
   const message = error?.message
-  if (typeof message !== 'string') return
+  if (typeof message !== 'string') {
+    return
+  }
   if (
     message.includes('Failed to fetch dynamically imported module') ||
     message.includes('Importing a module script failed')
