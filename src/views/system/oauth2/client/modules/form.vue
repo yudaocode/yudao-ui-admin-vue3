@@ -61,7 +61,9 @@ function buildDefaultData(): Partial<OAuth2ClientSaveReqVO> {
 async function open(id?: number) {
   resetForm()
   dialogVisible.value = true
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -77,9 +79,13 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

@@ -26,7 +26,9 @@ const selectValue = computed({
 })
 const menuList = ref<Tree[]>() // 菜单树（不含「主类目」根节点），请求成功前为空
 const menuTree = computed<Tree[]>(() => {
-  if (!menuList.value) return []
+  if (!menuList.value) {
+    return []
+  }
   return props.showRoot ? [{ id: 0, name: '主类目', children: menuList.value }] : menuList.value
 })
 

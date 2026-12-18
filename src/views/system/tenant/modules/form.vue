@@ -3,10 +3,10 @@
 import type { FormInstance, FormRules } from 'element-plus'
 
 import type { TenantSaveReqVO } from '@/api/system/tenant'
-import type { TenantPackageSimpleRespVO } from '@/api/system/tenantPackage'
+import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
-import { getSimpleTenantPackageList } from '@/api/system/tenantPackage'
+import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
@@ -73,9 +73,13 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

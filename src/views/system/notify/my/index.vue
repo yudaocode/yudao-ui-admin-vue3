@@ -84,7 +84,9 @@ async function handleReadOne(id: number) {
 
 /** 标记勾选的站内信已读 */
 async function handleUpdateList() {
-  if (checkedIds.value.length === 0) return
+  if (checkedIds.value.length === 0) {
+    return
+  }
   await updateNotifyMessageRead(checkedIds.value)
   message.success('批量已读成功！')
   tableRef.value?.clearSelection()

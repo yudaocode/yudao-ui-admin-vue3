@@ -3,10 +3,10 @@
 import type { FormInstance } from 'element-plus'
 
 import type { TenantPageReqVO, TenantRespVO } from '@/api/system/tenant'
-import type { TenantPackageSimpleRespVO } from '@/api/system/tenantPackage'
+import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 
 import { deleteTenant, deleteTenantList, exportTenant, getTenantPage } from '@/api/system/tenant'
-import { getSimpleTenantPackageList } from '@/api/system/tenantPackage'
+import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'

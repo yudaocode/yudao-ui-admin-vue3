@@ -2,11 +2,11 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
-import type { SmsTemplateSaveReqVO } from '@/api/system/sms/smsTemplate'
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
+import type { SmsTemplateSaveReqVO } from '@/api/system/sms/template'
 
-import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
-import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/smsTemplate'
+import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
+import { createSmsTemplate, getSmsTemplate, updateSmsTemplate } from '@/api/system/sms/template'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 
@@ -65,9 +65,13 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

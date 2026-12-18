@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
-import type { SmsLogRespVO } from '@/api/system/sms/smsLog'
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
+import type { SmsLogRespVO } from '@/api/system/sms/log'
 
-import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
+import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 

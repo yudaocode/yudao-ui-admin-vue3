@@ -2,13 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { SmsChannelPageReqVO, SmsChannelRespVO } from '@/api/system/sms/smsChannel'
+import type { SmsChannelPageReqVO, SmsChannelRespVO } from '@/api/system/sms/channel'
 
-import {
-  deleteSmsChannel,
-  deleteSmsChannelList,
-  getSmsChannelPage
-} from '@/api/system/sms/smsChannel'
+import { deleteSmsChannel, deleteSmsChannelList, getSmsChannelPage } from '@/api/system/sms/channel'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'

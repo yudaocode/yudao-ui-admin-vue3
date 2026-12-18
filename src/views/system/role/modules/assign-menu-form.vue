@@ -55,9 +55,13 @@ async function open(row: RoleRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || !treeRef.value) return
+  if (!formRef.value || !treeRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -100,9 +104,13 @@ function handleCheckedTreeNodeAll() {
 /** 展开或折叠全部菜单 */
 function handleCheckedTreeExpand() {
   const nodes = treeRef.value?.store.nodesMap
-  if (!nodes) return
+  if (!nodes) {
+    return
+  }
   for (let node in nodes) {
-    if (nodes[node].expanded === menuExpand.value) continue
+    if (nodes[node].expanded === menuExpand.value) {
+      continue
+    }
     nodes[node].expanded = menuExpand.value
   }
 }

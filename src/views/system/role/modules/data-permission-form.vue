@@ -55,13 +55,19 @@ async function open(row: RoleRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 非自定义范围时清空部门；自定义范围取部门树勾选，树未挂载时不提交
   let dataScopeDeptIds: number[] = []
   if (formData.dataScope === SystemDataScopeEnum.DEPT_CUSTOM) {
-    if (!treeRef.value) return
+    if (!treeRef.value) {
+      return
+    }
     dataScopeDeptIds = treeRef.value.getCheckedKeys(false) as number[]
   }
   formLoading.value = true
@@ -106,9 +112,13 @@ function handleCheckedTreeNodeAll() {
 /** 展开或折叠全部部门 */
 function handleCheckedTreeExpand() {
   const nodes = treeRef.value?.store.nodesMap
-  if (!nodes) return
+  if (!nodes) {
+    return
+  }
   for (let node in nodes) {
-    if (nodes[node].expanded === deptExpand.value) continue
+    if (nodes[node].expanded === deptExpand.value) {
+      continue
+    }
     nodes[node].expanded = deptExpand.value
   }
 }

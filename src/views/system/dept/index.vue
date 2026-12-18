@@ -94,7 +94,9 @@ function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value
   // 逐个切换父部门，不重建表格，保留已勾选的行
   eachTree(list.value, (row: DeptRespVO) => {
-    if (!row.children?.length) return
+    if (!row.children?.length) {
+      return
+    }
     tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
   })
 }

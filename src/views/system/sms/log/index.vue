@@ -2,11 +2,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { SmsChannelSimpleRespVO } from '@/api/system/sms/smsChannel'
-import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/smsLog'
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
+import type { SmsLogPageReqVO, SmsLogRespVO } from '@/api/system/sms/log'
 
-import { getSimpleSmsChannelList } from '@/api/system/sms/smsChannel'
-import { exportSmsLog, getSmsLogPage } from '@/api/system/sms/smsLog'
+import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
+import { exportSmsLog, getSmsLogPage } from '@/api/system/sms/log'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
