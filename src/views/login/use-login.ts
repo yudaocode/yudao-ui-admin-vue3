@@ -1,6 +1,3 @@
-import type { FormInstance } from 'element-plus'
-import { Ref } from 'vue'
-
 export enum LoginStateEnum {
   LOGIN,
   REGISTER,
@@ -12,6 +9,7 @@ export enum LoginStateEnum {
 
 const currentState = ref(LoginStateEnum.LOGIN)
 
+/** 登录表单的当前状态 */
 export function useLoginState() {
   function setLoginState(state: LoginStateEnum) {
     currentState.value = state
@@ -37,18 +35,4 @@ export function resolveLoginRedirect(redirect: unknown): string {
   return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
     ? redirect
     : '/'
-}
-
-export function useFormValid(formRef: Ref<FormInstance | undefined>) {
-  async function validForm() {
-    const form = unref(formRef)
-    if (!form) {
-      return
-    }
-    return await form.validate()
-  }
-
-  return {
-    validForm
-  }
 }

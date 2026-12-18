@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
+
 import { ElLoading } from 'element-plus'
+
 import { Verify } from '@/components/captcha'
-import { LoginFormTitle } from '../components'
 import { useIcon } from '@/hooks/web/useIcon'
 import * as authUtil from '@/utils/auth'
 import {
@@ -11,7 +12,9 @@ import {
   getTenantIdByName,
   register
 } from '@/api/login'
-import { LoginStateEnum, resolveLoginRedirect, useLoginState, useFormValid } from '../use-login'
+
+import { LoginFormTitle } from '../components'
+import { LoginStateEnum, resolveLoginRedirect, useLoginState } from '../use-login'
 
 defineOptions({ name: 'RegisterForm' })
 
@@ -20,7 +23,6 @@ const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
 const formLogin = ref<FormInstance>()
-const { validForm } = useFormValid(formLogin)
 const { handleBackLogin, getLoginState } = useLoginState()
 const { currentRoute, push } = useRouter()
 const redirect = ref<string>('')
@@ -30,6 +32,7 @@ const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.REGISTER)
 
+/** 校验两次输入的密码一致 */
 function equalToPassword(_rule, value) {
   if (registerData.registerForm.password !== value) {
     return Promise.reject(new Error('两次输入的密码不一致'))
@@ -96,8 +99,9 @@ async function handleRegister(params: any) {
       registerData.registerForm.captchaVerification = params.captchaVerification
     }
 
-    const data = await validForm()
-    if (!data) {
+    // 校验表单
+    const valid = await formLogin.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
 

@@ -2,15 +2,16 @@
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { FormInstance } from 'element-plus'
 
-import { useIcon } from '@/hooks/web/useIcon'
+import { ElLoading } from 'element-plus'
 
+import { useIcon } from '@/hooks/web/useIcon'
 import { getTenantIdByName, sendSmsCode, smsResetPassword } from '@/api/login'
 import { Verify } from '@/components/captcha'
-import { LoginFormTitle } from '../components'
-import { LoginStateEnum, useFormValid, useLoginState } from '../use-login'
-import { ElLoading } from 'element-plus'
 import * as authUtil from '@/utils/auth'
 import { useValidator } from '@/hooks/web/useValidator'
+
+import { LoginFormTitle } from '../components'
+import { LoginStateEnum, useLoginState } from '../use-login'
 defineOptions({ name: 'ForgetPasswordForm' })
 const verify = ref<InstanceType<typeof Verify>>()
 
@@ -23,11 +24,11 @@ const loginLoading = ref(false)
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconCellphone = useIcon({ icon: 'ep:cellphone' })
 const iconCircleCheck = useIcon({ icon: 'ep:circle-check' })
-const { validForm } = useFormValid(formSmsResetPassword)
 const { handleBackLogin, getLoginState, setLoginState } = useLoginState()
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.RESET_PASSWORD)
 const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
 
+/** 校验两次输入的密码一致 */
 function validatePass2(_rule, value) {
   if (value === '') {
     return Promise.reject(new Error('请再次输入密码'))
@@ -86,6 +87,7 @@ async function getCode() {
   }
 }
 
+/** 发送重置密码的短信验证码 */
 async function getSmsCode(params) {
   if (resetPasswordData.tenantEnable === 'true') {
     await getTenantId()
@@ -115,6 +117,7 @@ watch(
   }
 )
 
+/** 按租户名设置租户编号 */
 async function getTenantId() {
   if (resetPasswordData.tenantEnable === 'true') {
     const res = await getTenantIdByName(resetPasswordData.tenantName)
@@ -128,8 +131,9 @@ async function getTenantId() {
 
 /** 重置密码 */
 async function resetPassword() {
-  const data = await validForm()
-  if (!data) {
+  // 校验表单
+  const valid = await formSmsResetPassword.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   await getTenantId()

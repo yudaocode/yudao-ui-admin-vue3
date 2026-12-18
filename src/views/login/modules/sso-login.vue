@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
-import { LoginFormTitle } from '../components'
+
 import { authorize, getAuthorize } from '@/api/login/oauth2'
+
+import { LoginFormTitle } from '../components'
 import { LoginStateEnum, useLoginState } from '../use-login'
 
 defineOptions({ name: 'SSOLogin' })
@@ -147,7 +149,6 @@ function formatScope(scope) {
   }
 }
 
-/** 监听当前路由为 SSOLogin 时，进行数据的初始化 */
 watch(
   () => currentRoute.value,
   (route: RouteLocationNormalizedLoaded) => {

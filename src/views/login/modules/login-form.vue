@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
+
 import { ElLoading } from 'element-plus'
+
 import { Verify } from '@/components/captcha'
-import { LoginFormTitle } from '../components'
-
 import { useIcon } from '@/hooks/web/useIcon'
-
 import * as authUtil from '@/utils/auth'
 import { buildSocialRedirectUri } from '@/utils/social'
 import {
@@ -16,7 +15,9 @@ import {
   socialAuthRedirect
 } from '@/api/login'
 import { useValidator } from '@/hooks/web/useValidator'
-import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from '../use-login'
+
+import { LoginFormTitle } from '../components'
+import { LoginStateEnum, resolveLoginRedirect, useLoginState } from '../use-login'
 
 defineOptions({ name: 'LoginForm' })
 
@@ -27,7 +28,6 @@ const iconHouse = useIcon({ icon: 'ep:house' })
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
 const formLogin = ref<FormInstance>()
-const { validForm } = useFormValid(formLogin)
 const { setLoginState, getLoginState } = useLoginState()
 const { currentRoute, push, resolve } = useRouter()
 const redirect = ref<string>('')
@@ -128,8 +128,9 @@ async function handleLogin(params: any) {
   loginLoading.value = true
   try {
     await getTenantId()
-    const data = await validForm()
-    if (!data) {
+    // 校验表单
+    const valid = await formLogin.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
     const loginDataLoginForm = { ...loginData.loginForm }
@@ -208,7 +209,6 @@ async function doSocialLogin(type: number) {
   }
 }
 
-/** 取消记住我时，立即清除已缓存的登录信息 */
 watch(
   () => loginData.loginForm.rememberMe,
   (rememberMe) => {

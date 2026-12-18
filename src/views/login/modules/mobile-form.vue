@@ -2,14 +2,15 @@
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { FormInstance } from 'element-plus'
 
-import { useIcon } from '@/hooks/web/useIcon'
+import { ElLoading } from 'element-plus'
 
+import { useIcon } from '@/hooks/web/useIcon'
 import { setTenantId, setToken } from '@/utils/auth'
 import { getTenantIdByName, sendSmsCode, smsLogin } from '@/api/login'
 import { useValidator } from '@/hooks/web/useValidator'
+
 import { LoginFormTitle } from '../components'
-import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from '../use-login'
-import { ElLoading } from 'element-plus'
+import { LoginStateEnum, resolveLoginRedirect, useLoginState } from '../use-login'
 
 defineOptions({ name: 'MobileForm' })
 
@@ -22,7 +23,6 @@ const loginLoading = ref(false)
 const iconHouse = useIcon({ icon: 'ep:house' })
 const iconCellphone = useIcon({ icon: 'ep:cellphone' })
 const iconCircleCheck = useIcon({ icon: 'ep:circle-check' })
-const { validForm } = useFormValid(formSmsLogin)
 const { handleBackLogin, getLoginState } = useLoginState()
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.MOBILE)
 
@@ -57,6 +57,8 @@ const smsVO = reactive({
 })
 const mobileCodeTimer = ref(0)
 const redirect = ref<string>('')
+
+/** 发送登录短信验证码 */
 async function getSmsCode() {
   await getTenantId()
   smsVO.smsCode.mobile = loginData.loginForm.mobileNumber
@@ -94,8 +96,9 @@ async function getTenantId() {
 /** 登录 */
 async function signIn() {
   await getTenantId()
-  const data = await validForm()
-  if (!data) {
+  // 校验表单
+  const valid = await formSmsLogin.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
   ElLoading.service({
