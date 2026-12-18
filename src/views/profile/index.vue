@@ -1,3 +1,4 @@
+<!-- 个人中心页 -->
 <script lang="ts" setup>
 import BasicInfo from './modules/basic-info.vue'
 import ProfileUser from './modules/profile-user.vue'

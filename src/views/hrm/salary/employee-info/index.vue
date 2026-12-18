@@ -1,3 +1,4 @@
+<!-- 薪资档案列表页 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'

@@ -1,3 +1,4 @@
+<!-- HR 工作台 -->
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO, HrmHrHomeStatisticsRespVO } from '@/api/hrm/home'
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'

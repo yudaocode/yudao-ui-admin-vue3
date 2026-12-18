@@ -1,3 +1,4 @@
+<!-- 工资条发放详情页 -->
 <script lang="ts" setup>
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { parseId } from '@/utils'

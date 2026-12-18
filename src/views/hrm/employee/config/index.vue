@@ -1,3 +1,4 @@
+<!-- 员工字段设置页 -->
 <script lang="ts" setup>
 import EmployeeArchiveFieldConfig from './modules/employee-archive-field-config.vue'
 import EmployeeCreateFieldConfig from './modules/employee-create-field-config.vue'

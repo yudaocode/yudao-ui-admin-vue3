@@ -1,3 +1,4 @@
+<!-- 员工个人工作台 -->
 <script lang="ts" setup>
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'

@@ -1,3 +1,4 @@
+<!-- 计税规则列表页 -->
 <script lang="ts" setup>
 import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@/utils/constants'

@@ -1,3 +1,4 @@
+<!-- 工资项列表页 -->
 <script lang="ts" setup>
 import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import { DICT_TYPE, HrmSalaryOptionType } from '@/utils/constants'

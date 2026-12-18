@@ -1,3 +1,4 @@
+<!-- OA 工作台 -->
 <script setup lang="ts">
 import { checkPermi } from '@/utils/permission'
 

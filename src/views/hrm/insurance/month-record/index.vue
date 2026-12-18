@@ -1,3 +1,4 @@
+<!-- 社保表列表页 -->
 <script lang="ts" setup>
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
 import {

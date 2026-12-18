@@ -1,3 +1,4 @@
+<!-- 历史工资表列表页 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'

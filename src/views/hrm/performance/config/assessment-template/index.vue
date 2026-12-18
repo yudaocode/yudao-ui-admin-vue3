@@ -1,3 +1,4 @@
+<!-- 考核指标模板列表页 -->
 <script lang="ts" setup>
 import type {
   HrmPerformanceAssessmentTemplatePageReqVO,

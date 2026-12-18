@@ -1,3 +1,4 @@
+<!-- KPI 考核详情页 -->
 <script lang="ts" setup>
 import type { FormInstance, TableInstance } from 'element-plus'
 import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'

@@ -1,3 +1,4 @@
+<!-- 邮箱服务列表页 -->
 <script setup lang="ts">
 import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'
 import type { FormInstance } from 'element-plus'

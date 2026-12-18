@@ -1,3 +1,4 @@
+<!-- 领用申请列表页 -->
 <script setup lang="ts">
 import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
 import type { FormInstance } from 'element-plus'

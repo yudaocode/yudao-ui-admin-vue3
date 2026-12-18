@@ -1,3 +1,4 @@
+<!-- 离职申请列表页 -->
 <script setup lang="ts">
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import type { FormInstance } from 'element-plus'

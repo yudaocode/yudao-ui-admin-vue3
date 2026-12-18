@@ -1,3 +1,4 @@
+<!-- 办公用品列表页 -->
 <script setup lang="ts">
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import type { FormInstance } from 'element-plus'

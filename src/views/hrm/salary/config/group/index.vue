@@ -1,3 +1,4 @@
+<!-- 薪资组列表页 -->
 <script lang="ts" setup>
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { deleteSalaryGroup, getSalaryGroupPage } from '@/api/hrm/salary/config/group'

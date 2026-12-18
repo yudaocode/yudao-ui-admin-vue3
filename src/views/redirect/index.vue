@@ -1,3 +1,4 @@
+<!-- 路由重定向中转页 -->
 <script lang="ts" setup>
 defineOptions({ name: 'Redirect' })
 

@@ -1,3 +1,4 @@
+<!-- 我的邮箱账号列表页 -->
 <script setup lang="ts">
 import type { OaMailAccountRespVO } from '@/api/oa/mail/account'
 import type { OaMailProviderRespVO } from '@/api/oa/mail/provider'

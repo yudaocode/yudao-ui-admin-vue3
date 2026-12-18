@@ -1,3 +1,4 @@
+<!-- 讨论列表页 -->
 <script setup lang="ts">
 import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import type { FormInstance } from 'element-plus'

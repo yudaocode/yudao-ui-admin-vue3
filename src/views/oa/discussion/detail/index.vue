@@ -1,3 +1,4 @@
+<!-- 讨论详情页 -->
 <script setup lang="ts">
 import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 import { parseId } from '@/utils'

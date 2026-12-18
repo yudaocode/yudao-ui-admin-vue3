@@ -1,3 +1,4 @@
+<!-- 我的社保记录列表页 -->
 <script lang="ts" setup>
 import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { DICT_TYPE } from '@/utils/constants'

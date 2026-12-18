@@ -1,3 +1,4 @@
+<!-- 公文收文列表页 -->
 <script setup lang="ts">
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import type { FormInstance } from 'element-plus'

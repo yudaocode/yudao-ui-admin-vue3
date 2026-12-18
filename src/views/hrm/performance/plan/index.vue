@@ -1,3 +1,4 @@
+<!-- KPI 考核列表页 -->
 <script lang="ts" setup>
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import type { FormInstance } from 'element-plus'

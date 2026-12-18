@@ -1,3 +1,4 @@
+<!-- 公告列表页 -->
 <script setup lang="ts">
 import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import type { FormInstance } from 'element-plus'

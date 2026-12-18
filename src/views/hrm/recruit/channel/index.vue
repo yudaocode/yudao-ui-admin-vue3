@@ -1,3 +1,4 @@
+<!-- 招聘渠道列表页 -->
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import type { FormInstance } from 'element-plus'

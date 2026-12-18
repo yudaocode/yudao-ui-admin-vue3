@@ -1,3 +1,4 @@
+<!-- 历史工资表详情页 -->
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { parseId, isPositiveId } from '@/utils'

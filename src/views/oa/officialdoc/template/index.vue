@@ -1,3 +1,4 @@
+<!-- 套红模板列表页 -->
 <script setup lang="ts">
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import type { FormInstance } from 'element-plus'

@@ -1,3 +1,4 @@
+<!-- 社保表详情页 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'

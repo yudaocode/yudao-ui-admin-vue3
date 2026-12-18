@@ -1,3 +1,4 @@
+<!-- 工资条发放记录列表页 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'

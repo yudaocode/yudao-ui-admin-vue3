@@ -1,3 +1,4 @@
+<!-- 月度工资表页 -->
 <script lang="ts" setup>
 import type { SalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'

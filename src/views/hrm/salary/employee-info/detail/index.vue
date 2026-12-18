@@ -1,3 +1,4 @@
+<!-- 薪资档案详情页 -->
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'

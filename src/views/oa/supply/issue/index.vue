@@ -1,3 +1,4 @@
+<!-- 领用发放列表页 -->
 <script setup lang="ts">
 import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 import type { FormInstance } from 'element-plus'

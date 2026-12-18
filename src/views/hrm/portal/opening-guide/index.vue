@@ -1,3 +1,4 @@
+<!-- 员工端开通引导页 -->
 <script lang="ts" setup>
 import { checkPermi } from '@/utils/permission'
 import { redirectBoundEmployeeFromOpeningGuide } from '@/views/hrm/utils'

@@ -1,3 +1,4 @@
+<!-- 组织详情页 -->
 <script lang="ts" setup>
 import type { DeptRespVO } from '@/api/system/dept'
 import { parseId, isPositiveId } from '@/utils'

@@ -1,3 +1,4 @@
+<!-- 笔记列表页 -->
 <script setup lang="ts">
 import type { OaNoteRespVO } from '@/api/oa/note'
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'

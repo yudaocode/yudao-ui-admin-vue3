@@ -1,3 +1,4 @@
+<!-- 公文发文列表页 -->
 <script setup lang="ts">
 import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import type { FormInstance } from 'element-plus'

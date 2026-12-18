@@ -1,3 +1,4 @@
+<!-- 原因列表页 -->
 <script lang="ts" setup>
 import { getRecruitEliminateReasonList, saveRecruitEliminateReason } from '@/api/hrm/recruit/config'
 
