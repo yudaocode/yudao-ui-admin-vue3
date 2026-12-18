@@ -35,10 +35,9 @@ function beforeVideoUpload(rawFile: UploadRawFile) {
   return useBeforeUpload(UploadType.Video, 10)(rawFile)
 }
 
-/** 上传临时素材 */
 const uploadRequest = createUploadRequest((file, onUploadProgress) =>
   uploadTemporaryMaterial({ ...uploadData, file }, onUploadProgress)
-)
+) // 上传临时素材
 
 /** 上传成功后选中素材 */
 function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {

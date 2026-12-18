@@ -60,10 +60,9 @@ function submitVideo() {
   })
 }
 
-/** 上传视频素材 */
 const uploadRequest = createUploadRequest((file, onUploadProgress) =>
   uploadPermanentMaterial({ ...uploadData, file }, onUploadProgress)
-)
+) // 上传视频素材
 
 /** 上传成功处理 */
 const onUploadSuccess: UploadProps['onSuccess'] = () => {

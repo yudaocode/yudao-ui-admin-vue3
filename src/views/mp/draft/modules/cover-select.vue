@@ -50,10 +50,9 @@ function onMaterialSelected(item: any) {
 const onBeforeUpload: UploadProps['beforeUpload'] = (rawFile: UploadRawFile) =>
   useBeforeUpload(UploadType.Image, 2)(rawFile)
 
-/** 上传封面为永久素材 */
 const uploadRequest = createUploadRequest((file, onUploadProgress) =>
   uploadPermanentMaterial({ ...uploadData, file }, onUploadProgress)
-)
+) // 上传封面为永久素材
 
 /** 上传封面成功 */
 function onUploadSuccess(res: IResponse<MpMaterialUploadRespVO>) {

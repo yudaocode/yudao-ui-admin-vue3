@@ -26,10 +26,9 @@ const uploadData: UploadData = reactive({
 
 const onBeforeUpload = props.type === UploadType.Image ? beforeImageUpload : beforeVoiceUpload // 上传前检查
 
-/** 上传素材 */
 const uploadRequest = createUploadRequest((file, onUploadProgress) =>
   uploadPermanentMaterial({ ...uploadData, file }, onUploadProgress)
-)
+) // 上传素材
 
 /** 上传成功处理 */
 const onUploadSuccess: UploadProps['onSuccess'] = () => {
