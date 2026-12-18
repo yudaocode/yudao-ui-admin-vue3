@@ -44,7 +44,6 @@ async function handleRefresh() {
   }
 }
 
-/** 监听 ipqcId 变化，重新加载列表 */
 watch(
   () => props.ipqcId,
   () => {

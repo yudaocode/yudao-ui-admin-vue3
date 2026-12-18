@@ -36,7 +36,6 @@ async function handleRefresh() {
   }
 }
 
-/** 监听 machineryId 变化，自动加载 */
 watch(
   () => props.machineryId,
   (val) => {

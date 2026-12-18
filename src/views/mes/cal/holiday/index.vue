@@ -108,7 +108,6 @@ function hasFestival(day: string): boolean {
   return !!(info.solarFestival || info.lunarFestival || info.termName)
 }
 
-/** 监听月份切换，重新加载可见范围内的数据 */
 watch(currentDate, (newDate) => {
   const newMonth = dayjs(newDate).format('YYYY-MM')
   if (newMonth !== lastFetchedMonth.value) {

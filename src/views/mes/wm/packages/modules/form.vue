@@ -89,7 +89,10 @@ async function generateCode() {
 /** 提交表单（create/update 模式） */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -121,7 +124,10 @@ async function handleFinish() {
     formLoading.value = true
     // 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
-      await formRef.value!.validate()
+      const valid = await formRef.value?.validate(() => undefined)
+      if (!valid) {
+        return
+      }
       const data = formData.value as MesWmPackageSaveReqVO
       await updatePackage(data)
     }

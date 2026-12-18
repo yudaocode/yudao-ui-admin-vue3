@@ -38,7 +38,6 @@ function handleViewItem(itemId: number) {
   itemFormRef.value?.open('detail', itemId)
 }
 
-/** 监听 vendorId 变化，自动加载 */
 watch(
   () => props.vendorId,
   (val) => {

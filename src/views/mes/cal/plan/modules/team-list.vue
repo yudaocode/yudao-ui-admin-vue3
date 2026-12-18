@@ -111,7 +111,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 监听 planId 变化，加载列表 */
 watch(
   () => props.planId,
   (val) => {

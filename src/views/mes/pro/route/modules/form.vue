@@ -72,7 +72,10 @@ async function generateCode() {
 /** 提交表单（新增、编辑模式） */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

@@ -123,7 +123,10 @@ function openProcessForm(type: string, row?: any) {
 /** 提交工序记录表单 */
 async function submitProcessForm() {
   // 校验表单
-  await processFormRef.value!.validate()
+  const valid = await processFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   processFormLoading.value = true
   try {
     // 提交请求

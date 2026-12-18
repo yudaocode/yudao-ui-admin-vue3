@@ -205,13 +205,12 @@ const alertTitle = computed(() => {
   return `已按${parts.join('/')}预过滤`
 }) // 拼装 el-alert 提示文字
 
-const showAlert = computed(() => {
-  return (
+const showAlert = computed(
+  () =>
     externalClientId.value != null ||
     externalVendorId.value != null ||
     externalSalesOrderCode.value != null
-  )
-})
+)
 
 /**
  * 打开弹窗

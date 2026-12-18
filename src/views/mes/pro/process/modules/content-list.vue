@@ -68,10 +68,7 @@ function handleForm(row?: MesProProcessContentRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) {
-    return
-  }
-  const valid = await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -121,7 +118,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 监听工序编号变化，自动刷新列表 */
 watch(
   () => props.processId,
   (val) => {

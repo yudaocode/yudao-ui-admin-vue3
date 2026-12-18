@@ -33,6 +33,7 @@ const selectValue = computed({
   set: (val) => emit('update:modelValue', val)
 })
 
+/** 回传选中的物料分类 */
 function handleChange(val: number | undefined) {
   const item = allList.value.find((o) => o.id === val)
   selectedItem.value = item
@@ -49,7 +50,6 @@ function markParentsDisabled(nodes: any[]): any[] {
   })
 }
 
-/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
 watch(
   () => props.modelValue,
   (val) => {

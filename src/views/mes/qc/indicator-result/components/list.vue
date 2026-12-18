@@ -64,7 +64,6 @@ async function handleDelete(row: MesQcIndicatorResultRespVO) {
   } catch {}
 }
 
-/** 监听 qcId 变化，重新加载列表 */
 watch(
   () => props.qcId,
   () => {

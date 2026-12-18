@@ -90,9 +90,13 @@ async function handleForm(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
+    // 提交请求
     const data = formData.value
     if (formType.value === 'create') {
       await createTask(data)
@@ -150,13 +154,11 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 监听开始时间变化重新计算结束时间 */
 watch(
   () => formData.value.startTime,
   () => handleDurationChange()
 )
 
-/** 监听 processId 切换重新加载 */
 watch(
   () => props.processId,
   () => handleRefresh()

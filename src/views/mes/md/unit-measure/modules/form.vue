@@ -73,7 +73,10 @@ async function getPrimaryUnitList() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 如果是主单位，清空主单位和换算比例
   if (formData.value.primaryFlag) {
     formData.value.primaryId = undefined

@@ -30,7 +30,6 @@ async function handleRefresh() {
   }
 }
 
-/** feedbackId 变化时重新加载 */
 watch(
   () => props.feedbackId,
   (val) => {

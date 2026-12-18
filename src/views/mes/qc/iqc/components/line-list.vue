@@ -44,7 +44,6 @@ async function handleRefresh() {
   }
 }
 
-/** 监听 iqcId 变化，重新加载列表 */
 watch(
   () => props.iqcId,
   () => {

@@ -80,7 +80,10 @@ function handleConfigChange(config: MesProAndonConfigRespVO | undefined) {
 /** 提交新增 */
 async function handleCreate() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

@@ -134,7 +134,10 @@ async function handleForm(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

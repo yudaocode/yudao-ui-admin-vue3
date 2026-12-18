@@ -84,12 +84,13 @@ function handleForm(type: string, row?: MesProRouteProcessRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  const valid = await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
   formLoading.value = true
   try {
+    // 提交请求
     if (formType2.value === 'create') {
       await createRouteProcess(formData.value)
       message.success(t('common.createSuccess'))

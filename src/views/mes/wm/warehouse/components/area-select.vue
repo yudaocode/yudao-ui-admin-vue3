@@ -72,7 +72,6 @@ async function loadList() {
   }
 }
 
-/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
 watch(
   () => props.modelValue,
   (val) => {
@@ -86,7 +85,6 @@ watch(
   }
 )
 
-/** 监听库区变化，重新加载库位列表 */
 watch(
   () => props.locationId,
   async () => {

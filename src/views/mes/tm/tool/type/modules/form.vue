@@ -51,7 +51,6 @@ async function generateCode() {
   formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.TM_TOOL_TYPE_CODE)
 }
 
-/** 监听 codeFlag 变化，清空保养相关字段 */
 watch(
   () => formData.value.codeFlag,
   (val) => {
@@ -81,7 +80,10 @@ async function open(type: string, id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

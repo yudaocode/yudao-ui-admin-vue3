@@ -40,7 +40,6 @@ function handleDetail(id: number) {
   formRef.value?.open('detail', id)
 }
 
-/** 监听 clientId 变化，自动加载 */
 watch(
   () => props.clientId,
   (val) => {

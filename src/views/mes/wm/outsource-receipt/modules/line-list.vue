@@ -113,9 +113,13 @@ async function handleForm(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
+    // 提交请求
     const { batchCode, ...rest } = formData.value // batchCode 不提交，由后端自动生成
     const data = {
       ...rest,

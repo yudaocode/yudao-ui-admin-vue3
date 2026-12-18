@@ -78,7 +78,6 @@ async function resolveBomById(bomItemId: number | undefined) {
   }
 }
 
-/** 监听 modelValue 变化，触发回显 */
 watch(
   () => props.modelValue,
   (val) => {
@@ -87,7 +86,7 @@ watch(
   { immediate: true }
 )
 
-/** 监听 itemId 变化，清空选中（产品变了，BOM 候选也变了） */
+/** 产品变化后 BOM 候选随之变化，清空选中 */
 watch(
   () => props.itemId,
   () => {

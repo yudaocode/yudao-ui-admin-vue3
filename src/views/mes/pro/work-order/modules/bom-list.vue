@@ -135,9 +135,13 @@ function handleForm(type: string, row?: any) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
+    // 提交请求
     const data = formData.value as MesProWorkOrderBomSaveReqVO
     if (bomFormType.value === 'create') {
       await createWorkOrderBom(data)

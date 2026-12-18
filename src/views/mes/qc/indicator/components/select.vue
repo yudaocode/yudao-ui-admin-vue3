@@ -73,7 +73,6 @@ async function resolveItemById(id: number | undefined) {
   }
 }
 
-/** 监听 modelValue 变化，触发回显 */
 watch(
   () => props.modelValue,
   (val) => {

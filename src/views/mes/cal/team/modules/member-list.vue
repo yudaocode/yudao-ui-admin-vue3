@@ -72,10 +72,7 @@ async function handleForm() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef) {
-    return
-  }
-  const valid = await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -92,7 +89,6 @@ async function submitForm() {
   }
 }
 
-/** 监听 teamId 变化，加载列表 */
 watch(
   () => props.teamId,
   (val) => {

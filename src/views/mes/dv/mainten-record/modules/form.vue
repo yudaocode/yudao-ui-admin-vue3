@@ -83,7 +83,10 @@ async function open(type: string, id?: number) {
 /** 提交表单（create/update 模式） */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -111,7 +114,10 @@ async function submitForm() {
 /** 提交操作：表单修改过则先保存，再提交 */
 async function handleSubmit() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   try {
     await message.confirm('确认提交该保养记录？【提交后将不能修改】')
     formLoading.value = true

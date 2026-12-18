@@ -54,7 +54,6 @@ function handleChange(val: number | undefined) {
   emit('change', item)
 }
 
-/** 根据 modelValue 同步 selectedItem（用于编辑回显） */
 watch(
   () => props.modelValue,
   (val) => {

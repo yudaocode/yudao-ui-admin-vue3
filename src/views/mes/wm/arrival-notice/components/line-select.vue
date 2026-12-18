@@ -81,7 +81,6 @@ async function resolveItemById(id: number | undefined) {
   }
 }
 
-/** 监听 modelValue 变化，触发回显 */
 watch(
   () => props.modelValue,
   (val) => {
@@ -90,7 +89,7 @@ watch(
   { immediate: true }
 )
 
-/** 监听 noticeId 变化，清空选中 */
+/** noticeId 变化时清空选中（关联的行已失效） */
 watch(
   () => props.noticeId,
   () => {

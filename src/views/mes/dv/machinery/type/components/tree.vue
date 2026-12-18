@@ -43,7 +43,6 @@ function filterNode(value: string, data: MesDvMachineryTypeRespVO) {
   return data.name?.includes(value)
 }
 
-/** 监听搜索关键字变化，触发树过滤 */
 watch(filterText, (val) => {
   treeRef.value?.filter(val)
 })

@@ -172,7 +172,6 @@ async function loadCascadeData() {
   }
 }
 
-/** bizType 切换时，清空业务字段 */
 watch(
   () => formData.value.bizType,
   () => {
@@ -217,7 +216,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

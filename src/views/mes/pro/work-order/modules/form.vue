@@ -175,9 +175,13 @@ watch(
 /** 保存表单（create/update 模式） */
 async function submitForm() {
   // 校验表单
-  await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
+    // 提交请求
     const data = formData.value as MesProWorkOrderSaveReqVO
     if (formType.value === 'create') {
       const res = await createWorkOrder(data)
@@ -203,7 +207,10 @@ async function submitForm() {
 async function handleConfirm() {
   if (isEditable.value) {
     // 校验表单
-    await formRef.value!.validate()
+    const valid = await formRef.value?.validate(() => undefined)
+    if (!valid) {
+      return
+    }
   }
   try {
     await message.confirm('确认要完成工单编制吗？确认后将不能更改。')
