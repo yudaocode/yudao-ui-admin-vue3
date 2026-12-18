@@ -67,10 +67,12 @@ const ParentLayout = defineComponent({
 
 const getParentLayout = () => ParentLayout
 
-const IFrameView = () => import('@/views/IFrame/index.vue')
+const IFrameView = () => import('@/views/iframe/index.vue')
 
 export const getRawRoute = (route: RouteLocationNormalized): RouteLocationNormalized => {
-  if (!route) return route
+  if (!route) {
+    return route
+  }
   const { matched, ...opt } = route
   return {
     ...opt,
@@ -313,7 +315,9 @@ const getRedirect = (parentPath: string, children: AppCustomRouteRecordRaw[]) =>
   }
   const path = generateRoutePath(parentPath, children[0].path)
   // 递归子节点
-  if (children[0].children) return getRedirect(path, children[0].children)
+  if (children[0].children) {
+    return getRedirect(path, children[0].children)
+  }
 }
 
 /**
@@ -374,11 +378,17 @@ const generateRoutePath = (parentPath: string, path: string) => {
 }
 
 export const pathResolve = (parentPath: string, path: string) => {
-  if (isHttpUrl(path)) return path
-  if (!path) return parentPath // 修复 path 为空时返回 parentPath，避免拼接出错 https://t.zsxq.com/QVr6b
+  if (isHttpUrl(path)) {
+    return path
+  }
+  if (!path) {
+    return parentPath // 修复 path 为空时返回 parentPath，避免拼接出错 https://t.zsxq.com/QVr6b
+  }
   // 以 / 开头的子路由由 vue-router 按绝对路径注册，不拼接父路径，菜单索引、面包屑等与注册路径一致；
   // 不做 trim：注册路径保留原始空白，菜单侧单独 trim 会与注册路径不一致
-  if (path.startsWith('/')) return path.replace(/\/+/g, '/')
+  if (path.startsWith('/')) {
+    return path.replace(/\/+/g, '/')
+  }
   return `${parentPath}/${path}`.replace(/\/+/g, '/')
 }
 

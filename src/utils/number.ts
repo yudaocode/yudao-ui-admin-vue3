@@ -47,7 +47,9 @@ function incrementDigits(digits: string): string {
  */
 function formatDecimalText(value: unknown, digits: number, useGrouping = false, shift = 0): string {
   const match = matchDecimal(value)
-  if (!match) return ''
+  if (!match) {
+    return ''
+  }
   const [, sign, integerText, fractionText = '', exponentText = '0'] = match
   // 去掉前导零，significant 的前 roundIndex 位是舍入后保留的部分
   const allDigits = integerText + fractionText
@@ -169,10 +171,14 @@ export function formatPercent(value: DecimalInput, digits = 2): string {
 export function formatRatioAsPercent(part: DecimalInput, total: DecimalInput, digits = 2): string {
   const partMatch = matchDecimal(part)
   const totalMatch = matchDecimal(total)
-  if (!partMatch || !totalMatch) return ''
+  if (!partMatch || !totalMatch) {
+    return ''
+  }
   const fractionDigits = normalizeDigits(digits, 2)
   const totalNumber = Number(totalMatch[0])
-  if (totalNumber === 0) return formatDecimalText(0, fractionDigits)
+  if (totalNumber === 0) {
+    return formatDecimalText(0, fractionDigits)
+  }
   // 两数同乘 10 的幂化为整数，按整数商和余数舍入，避免浮点误差
   const scale = Math.max(getDecimalScale(partMatch), getDecimalScale(totalMatch))
   const partUnits = scaleToInteger(partMatch, scale)
@@ -246,7 +252,9 @@ export function fenToYuanFormatter(
  * @param fen 金额，单位：分；undefined 时返回 0
  */
 export function fenToYuan(fen: number | string | undefined): number {
-  if (typeof fen === 'undefined') return 0
+  if (typeof fen === 'undefined') {
+    return 0
+  }
   const parsedNumber = typeof fen === 'string' ? Number.parseFloat(fen) : fen
   return Number((parsedNumber / 100).toFixed(2))
 }
@@ -260,7 +268,9 @@ export function fenToYuan(fen: number | string | undefined): number {
  * @param amount 金额，单位：元
  */
 export function yuanToFen(amount: number | string | undefined): number {
-  if (typeof amount === 'undefined') return 0
+  if (typeof amount === 'undefined') {
+    return 0
+  }
   const parsedNumber = typeof amount === 'string' ? Number.parseFloat(amount) : amount
   return Math.round(parsedNumber * 100)
 }
@@ -273,7 +283,9 @@ export function yuanToFen(amount: number | string | undefined): number {
  * @param basisPoints 基点，1 基点 = 0.01%；undefined 时返回 0
  */
 export function basisPointsToPercent(basisPoints: number | string | undefined): number {
-  if (typeof basisPoints === 'undefined') return 0
+  if (typeof basisPoints === 'undefined') {
+    return 0
+  }
   const parsedNumber =
     typeof basisPoints === 'string' ? Number.parseFloat(basisPoints) : basisPoints
   return Number((parsedNumber / 100).toFixed(2))
@@ -287,7 +299,9 @@ export function basisPointsToPercent(basisPoints: number | string | undefined): 
  * @param percent 百分数，80 表示 80%；undefined 时返回 0
  */
 export function percentToBasisPoints(percent: number | string | undefined): number {
-  if (typeof percent === 'undefined') return 0
+  if (typeof percent === 'undefined') {
+    return 0
+  }
   const parsedNumber = typeof percent === 'string' ? Number.parseFloat(percent) : percent
   return Math.round(parsedNumber * 100)
 }
@@ -349,7 +363,9 @@ export function percentToRatio(percent: number): number {
  */
 export function calculateRelativeRate(value?: number, reference?: number): number {
   // 防止除0
-  if (!reference || reference === 0) return 0
+  if (!reference || reference === 0) {
+    return 0
+  }
 
   return Number.parseFloat(((100 * ((value || 0) - reference)) / reference).toFixed(0))
 }

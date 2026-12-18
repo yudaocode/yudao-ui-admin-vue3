@@ -21,8 +21,12 @@ const RENDER_MODE_MAP: Record<VbenLayoutType, LayoutRenderMode> = {
 const VBEN_LAYOUTS = Object.keys(RENDER_MODE_MAP)
 
 export const normalizeLayout = (layout?: LayoutType | string | null): VbenLayoutType => {
-  if (!layout) return DEFAULT_LAYOUT
-  if (VBEN_LAYOUTS.includes(layout)) return layout as VbenLayoutType
+  if (!layout) {
+    return DEFAULT_LAYOUT
+  }
+  if (VBEN_LAYOUTS.includes(layout)) {
+    return layout as VbenLayoutType
+  }
   return LEGACY_LAYOUT_MAP[layout] || DEFAULT_LAYOUT
 }
 
@@ -55,7 +59,9 @@ export const isTwoColumnLayout = (layout?: LayoutType | string | null): boolean 
 }
 
 export const getRootPath = (path = '/'): string => {
-  if (!path || path === '/') return '/'
+  if (!path || path === '/') {
+    return '/'
+  }
   const segments = path.split('/').filter(Boolean)
   return segments.length ? `/${segments[0]}` : '/'
 }

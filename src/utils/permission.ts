@@ -10,7 +10,9 @@ const SUPER_ADMIN = 'super_admin'
  * 非数组、空数组、空串、空白串、非字符串和稀疏数组的空位都不算有效项
  */
 function getValidItems(values: unknown): string[] {
-  if (!Array.isArray(values)) return []
+  if (!Array.isArray(values)) {
+    return []
+  }
   return values.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
 }
 
@@ -21,7 +23,9 @@ function getValidItems(values: unknown): string[] {
  */
 export function checkPermi(permission: string[]): boolean {
   const permissions = getValidItems(permission)
-  if (permissions.length === 0) return false
+  if (permissions.length === 0) {
+    return false
+  }
   // 调用时再获取 store：模块可能在 setupStore 之前加载，此时还没有激活的 Pinia
   const userPermissions = useUserStoreWithOut().permissions
   return (

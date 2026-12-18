@@ -29,7 +29,9 @@ export const treeToList = <T = any>(tree: any, config: Partial<TreeHelperConfig>
   const { children } = config
   const result: any = [...tree]
   for (let i = 0; i < result.length; i++) {
-    if (!result[i][children!]) continue
+    if (!result[i][children!]) {
+      continue
+    }
     result.splice(i + 1, 0, ...result[i][children!])
   }
   return result
@@ -44,7 +46,9 @@ export const findNode = <T = any>(
   const { children } = config
   const list = [...tree]
   for (const node of list) {
-    if (func(node)) return node
+    if (func(node)) {
+      return node
+    }
     node[children!] && list.push(...node[children!])
   }
   return null
@@ -69,7 +73,9 @@ export const findPath = <T = any>(
       visitedSet.add(node)
       node[children!] && list.unshift(...node[children!])
       path.push(node)
-      if (func(node)) return path
+      if (func(node)) {
+        return path
+      }
     }
   }
   return null
@@ -184,11 +190,15 @@ export function treeToString(tree: any[], nodeId: number | string) {
   }
   // 校验是否是一级节点
   const node = tree.find((item) => item.id === nodeId)
-  if (node !== undefined) return node.name
+  if (node !== undefined) {
+    return node.name
+  }
   let str = ''
 
   function performAThoroughValidation(arr: any[]) {
-    if (arr === undefined || !Array.isArray(arr) || arr.length === 0) return false
+    if (arr === undefined || !Array.isArray(arr) || arr.length === 0) {
+      return false
+    }
     for (const item of arr) {
       if (item.id === nodeId) {
         str += ` / ${item.name}`
@@ -197,7 +207,9 @@ export function treeToString(tree: any[], nodeId: number | string) {
         // 记录进入分支前的路径，分支未命中时回溯
         const prevStr = str
         str += ` / ${item.name}`
-        if (performAThoroughValidation(item.children)) return true
+        if (performAThoroughValidation(item.children)) {
+          return true
+        }
         str = prevStr
       }
     }
@@ -206,7 +218,9 @@ export function treeToString(tree: any[], nodeId: number | string) {
 
   for (const item of tree) {
     str = `${item.name}`
-    if (performAThoroughValidation(item.children)) return str
+    if (performAThoroughValidation(item.children)) {
+      return str
+    }
   }
   // 未找到节点
   return ''

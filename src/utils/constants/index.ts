@@ -1,4 +1,4 @@
-export * from './biz-ai1-enum'
+export * from './biz-ai-enum'
 export * from './biz-bpm-enum'
 export * from './biz-crm-enum'
 export * from './biz-erp-enum'

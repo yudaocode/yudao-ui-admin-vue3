@@ -6,7 +6,9 @@
  */
 export const getFileNameFromUrl = (url: null | string | undefined): string => {
   // 处理空值
-  if (!url) return 'unknown'
+  if (!url) {
+    return 'unknown'
+  }
 
   try {
     const urlObj = new URL(url)
@@ -58,9 +60,13 @@ export const isImageFile = (
   filename: null | string | undefined,
   accepts: string[] = defaultImageAccepts
 ): boolean => {
-  if (!filename || accepts.length === 0) return false
+  if (!filename || accepts.length === 0) {
+    return false
+  }
   const ext = filename.split('.').pop()?.toLowerCase() || ''
-  if (!ext) return false
+  if (!ext) {
+    return false
+  }
   return accepts.some((accept) => {
     const lower = accept.toLowerCase()
     // MIME 类型，例如 image/png ；image/* 仅放行已知图片扩展
@@ -92,20 +98,26 @@ const FILE_TYPE_ALIASES: Record<string, string[]> = {
  * MIME 按文件 MIME 匹配，浏览器给不出 MIME 时按扩展名推断；为空时不限制
  */
 export const checkFileType = (file: File, accepts: string[]): boolean => {
-  if (!accepts || accepts.length === 0) return true
+  if (!accepts || accepts.length === 0) {
+    return true
+  }
   const name = (file.name || '').toLowerCase()
   const fileExt = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : ''
   const mime = (file.type || '').toLowerCase()
   return accepts.some((accept) => {
     const item = String(accept).trim().toLowerCase()
-    if (!item) return false
+    if (!item) {
+      return false
+    }
     // MIME：精确匹配，或 image/* 这类通配；拿不到 MIME 时按扩展名推断
     if (item.includes('/')) {
       if (mime) {
         return item.endsWith('/*') ? mime.startsWith(item.slice(0, -1)) : mime === item
       }
       const [major, subtype = ''] = item.split('/')
-      if (subtype === '*' && major !== 'image') return false
+      if (subtype === '*' && major !== 'image') {
+        return false
+      }
       return !!fileExt && matchMimeSubtype(subtype, fileExt)
     }
     // 扩展名：.pdf 与 pdf 等价
@@ -116,7 +128,9 @@ export const checkFileType = (file: File, accepts: string[]): boolean => {
 
 /** 判断文件大小是否在上限内：maxSize 单位 MB，等于上限放行，不传或非正数不限制 */
 export const checkFileSize = (file: { size?: number }, maxSize?: number): boolean => {
-  if (!maxSize || maxSize <= 0 || file.size === undefined) return true
+  if (!maxSize || maxSize <= 0 || file.size === undefined) {
+    return true
+  }
   return file.size / 1024 / 1024 <= maxSize
 }
 
@@ -152,7 +166,9 @@ export const getAcceptString = (accepts: string[]): string => {
  * @returns 不足 1 KB 显示整数字节，KB 及以上保留 2 位小数，如 512 B、1.50 KB
  */
 export const formatFileSize = (bytes?: number | null): string => {
-  if (bytes === undefined || bytes === null || !Number.isFinite(bytes) || bytes < 0) return ''
+  if (bytes === undefined || bytes === null || !Number.isFinite(bytes) || bytes < 0) {
+    return ''
+  }
   const k = 1024
   if (bytes < k) {
     return `${Math.round(bytes)} B`
@@ -169,8 +185,12 @@ export const formatFileSize = (bytes?: number | null): string => {
  * @returns 图标名称
  */
 export const getFileIcon = (filename: null | string | undefined): string => {
-  if (!filename) return 'ep:document'
+  if (!filename) {
+    return 'ep:document'
+  }
   const ext = filename.split('.').pop()?.toLowerCase() || ''
-  if (isImageFile(ext)) return 'ep:picture'
+  if (isImageFile(ext)) {
+    return 'ep:picture'
+  }
   return 'ep:document'
 }

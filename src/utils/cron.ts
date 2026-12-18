@@ -139,7 +139,9 @@ function trimQuartzField(field: string) {
 /** 校验 # 后的第几周（1-5） */
 function checkQuartzNth(text: string) {
   const nth = parseQuartzInt(text)
-  if (nth < 1 || nth > 5) throw new Error('# 后须为 1-5')
+  if (nth < 1 || nth > 5) {
+    throw new Error('# 后须为 1-5')
+  }
 }
 
 /** 校验步长上限，年份不限 */
@@ -170,10 +172,14 @@ function checkQuartzNumber(text: string, type: number) {
   switch (rest[0]) {
     case '-': {
       const end = /^\p{Nd}\d*/u.exec(rest.slice(1))?.[0]
-      if (!end) throw new Error('- 后须为数字')
+      if (!end) {
+        throw new Error('- 后须为数字')
+      }
       const after = rest.slice(1 + end.length)
       const endStep = /^\p{Nd}\d*/u.exec(after.slice(1))?.[0]
-      if (after[0] === '/' && !endStep) throw new Error('/ 后须为数字')
+      if (after[0] === '/' && !endStep) {
+        throw new Error('/ 后须为数字')
+      }
       checkQuartzRange(
         value,
         parseQuartzInt(end),
@@ -183,25 +189,33 @@ function checkQuartzNumber(text: string, type: number) {
       return
     }
     case '#': {
-      if (type !== QUARTZ_DAY_OF_WEEK) throw new Error('# 仅用于周')
+      if (type !== QUARTZ_DAY_OF_WEEK) {
+        throw new Error('# 仅用于周')
+      }
       checkQuartzNth(rest.slice(1))
       return
     }
     case '/': {
       // Quartz 对一位步长后紧跟的其它字符报错，多位步长后的字符忽略
       const [step, first, more] = /^\/(\p{Nd})(\d*)/u.exec(rest) ?? []
-      if (!step || (!more && rest.length > step.length)) throw new Error('/ 后须为数字')
+      if (!step || (!more && rest.length > step.length)) {
+        throw new Error('/ 后须为数字')
+      }
       const increment = parseQuartzInt(first! + more)
       checkQuartzIncrement(increment, type)
       checkQuartzRange(value, -1, increment, type)
       return
     }
     case 'L': {
-      if (type !== QUARTZ_DAY_OF_WEEK || value < 1 || value > 7) throw new Error('L 不能用于此处')
+      if (type !== QUARTZ_DAY_OF_WEEK || value < 1 || value > 7) {
+        throw new Error('L 不能用于此处')
+      }
       return
     }
     case 'W': {
-      if (type !== QUARTZ_DAY_OF_MONTH || value > 31) throw new Error('W 不能用于此处')
+      if (type !== QUARTZ_DAY_OF_MONTH || value > 31) {
+        throw new Error('W 不能用于此处')
+      }
       return
     }
     case undefined: {
@@ -237,7 +251,9 @@ function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
     return
   }
   if (char === '*' || char === '/') {
-    if (text === '/') throw new Error('/ 后须为数字')
+    if (text === '/') {
+      throw new Error('/ 后须为数字')
+    }
     const index = char === '*' ? 1 : 0
     if (text.length > 1 && text[index] === '/') {
       checkQuartzIncrement(parseQuartzInt(text.slice(index + 1)), type)
@@ -245,7 +261,9 @@ function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
     return
   }
   if (char === 'L') {
-    if (type < QUARTZ_DAY_OF_MONTH) throw new Error('L 不能用于秒、分、时')
+    if (type < QUARTZ_DAY_OF_MONTH) {
+      throw new Error('L 不能用于秒、分、时')
+    }
     if (
       type === QUARTZ_DAY_OF_MONTH &&
       text.startsWith('L-') &&
@@ -275,7 +293,9 @@ export function isValidQuartzCron(expression: string): boolean {
       .split(/[\t ]+/)
       .filter(Boolean)
       .map((field) => trimQuartzField(field))
-    if (fields.length < 6 || fields.length > 7) return false
+    if (fields.length < 6 || fields.length > 7) {
+      return false
+    }
     for (const [type, field] of fields.entries()) {
       if (
         type === QUARTZ_DAY_OF_WEEK &&
@@ -301,12 +321,16 @@ export function isValidQuartzCron(expression: string): boolean {
 export const CronUtils = {
   /** 验证 CRON 表达式格式（宽松字符检查，供 parse / 描述使用；提交 Quartz 前请用 isValidQuartzCron） */
   validate(cronExpression: string): boolean {
-    if (!cronExpression || typeof cronExpression !== 'string') return false
+    if (!cronExpression || typeof cronExpression !== 'string') {
+      return false
+    }
 
     const parts = cronExpression.trim().split(/\s+/)
 
     // 支持 5-7 个字段的 CRON 表达式
-    if (parts.length < 5 || parts.length > 7) return false
+    if (parts.length < 5 || parts.length > 7) {
+      return false
+    }
 
     // 基本格式验证
     const cronRegex = /^[\d#*,/?LW-]+$/
@@ -491,7 +515,9 @@ export const CronUtils = {
 
   /** 格式化 CRON 表达式为可读文本 */
   format(cronExpression: string): string {
-    if (!cronExpression) return ''
+    if (!cronExpression) {
+      return ''
+    }
 
     const parsed = this.parse(cronExpression)
     return parsed.isValid ? parsed.description : cronExpression
@@ -500,7 +526,9 @@ export const CronUtils = {
   /** 计算 CRON 表达式的下次执行时间（简化版，仅覆盖常见模式） */
   getNextExecutionTime(cronExpression: string, fromDate?: Date): Date | null {
     const parsed = this.parse(cronExpression)
-    if (!parsed.isValid) return null
+    if (!parsed.isValid) {
+      return null
+    }
 
     const now = fromDate || new Date()
     const nextTime = new Date(now.getTime() + 1000) // 从下一秒开始
@@ -571,18 +599,30 @@ export const CronUtils = {
   /** 获取 CRON 表达式的执行频率描述 */
   getFrequencyDescription(cronExpression: string): string {
     const parsed = this.parse(cronExpression)
-    if (!parsed.isValid) return '无效表达式'
+    if (!parsed.isValid) {
+      return '无效表达式'
+    }
 
     // 计算大概的执行频率
-    if (parsed.second.type === 'any' && parsed.minute.type === 'any') return '每秒执行'
+    if (parsed.second.type === 'any' && parsed.minute.type === 'any') {
+      return '每秒执行'
+    }
 
-    if (parsed.minute.type === 'any' && parsed.hour.type === 'any') return '每分钟执行'
+    if (parsed.minute.type === 'any' && parsed.hour.type === 'any') {
+      return '每分钟执行'
+    }
 
-    if (parsed.hour.type === 'any' && parsed.day.type === 'any') return '每小时执行'
+    if (parsed.hour.type === 'any' && parsed.day.type === 'any') {
+      return '每小时执行'
+    }
 
-    if (parsed.day.type === 'any' && parsed.month.type === 'any') return '每天执行'
+    if (parsed.day.type === 'any' && parsed.month.type === 'any') {
+      return '每天执行'
+    }
 
-    if (parsed.month.type === 'any') return '每月执行'
+    if (parsed.month.type === 'any') {
+      return '每月执行'
+    }
 
     return '按计划执行'
   }

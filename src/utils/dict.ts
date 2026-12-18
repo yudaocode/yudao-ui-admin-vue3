@@ -115,7 +115,9 @@ export function getDictOptions(
  */
 export function getDictObj(dictType: string, value: any): DictDataType | null {
   // 值为空时直接返回，避免匹配到 'undefined'、'null'
-  if (value === undefined || value === null) return null
+  if (value === undefined || value === null) {
+    return null
+  }
   return getDictItems(dictType).find((dict) => String(dict.value) === String(value)) ?? null
 }
 

@@ -14,6 +14,8 @@ export const isBackendTitle = (meta?: RouteMeta) => meta?.titleSource === BACKEN
  */
 export const getRouteTitle = (meta?: RouteMeta): string => {
   const title = meta?.title
-  if (!title) return ''
+  if (!title) {
+    return ''
+  }
   return isBackendTitle(meta) ? title : useI18n().t(title)
 }

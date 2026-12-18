@@ -1,5 +1,6 @@
-import dayjs from 'dayjs'
 import type { TableColumnCtx } from 'element-plus'
+
+import dayjs from 'dayjs'
 
 export const defaultShortcuts = [
   {
@@ -307,7 +308,9 @@ export function isDate(value: any): value is Date {
  * @param b 日期 B
  */
 export function isSameDay(a: dayjs.ConfigType, b: dayjs.ConfigType): boolean {
-  if (!a || !b) return false
+  if (!a || !b) {
+    return false
+  }
 
   const aa = dayjs(a)
   const bb = dayjs(b)
