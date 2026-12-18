@@ -2,6 +2,8 @@
 import type { FormInstance } from 'element-plus'
 
 import { BpmModelFormType, BpmNodeTypeEnum, BpmTriggerTypeEnum } from '@/utils/constants'
+import { cloneDeep } from '@/utils'
+
 import {
   SimpleFlowNode,
   TriggerSetting,
@@ -19,7 +21,6 @@ import {
 } from '../node'
 import HttpRequestSetting from './components/http-request-setting.vue'
 import ConditionDialog from './components/condition-dialog.vue'
-import { cloneDeep } from '@/utils'
 const { proxy } = getCurrentInstance() as any
 
 defineOptions({
@@ -78,13 +79,13 @@ const formFields = useFormFields() // 可修改、删除的流程表单字段
 const includeStartUserFormFields = useFormFieldsAndStartUser() // 包含发起人的条件字段
 
 // 可选的修改的表单字段
-const optionalUpdateFormFields = computed(() => {
-  return formFields.map((field) => ({
+const optionalUpdateFormFields = computed(() =>
+  formFields.map((field) => ({
     title: field.title,
     field: field.field,
     disabled: false
   }))
-})
+)
 
 let originalSetting: TriggerSetting | undefined
 
@@ -230,10 +231,7 @@ function deleteFormFieldSetting(formSetting: FormTriggerSetting, key: string) {
 
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) {
-    return false
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return false
   }

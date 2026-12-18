@@ -5,8 +5,13 @@ const props = defineProps({
 })
 const documentation = ref('')
 const bpmnElement = ref()
-const bpmnInstances = () => (window as any).bpmnInstances
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances
+}
+
+/** 更新元素文档说明 */
 function updateDocumentation() {
   ;(bpmnElement.value && bpmnElement.value.id === props.id) ||
     (bpmnElement.value = bpmnInstances().elementRegistry.get(props.id))

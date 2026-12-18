@@ -17,8 +17,12 @@ const elExtensionElements = ref()
 const formData = ref()
 const otherExtensions = ref()
 
-const bpmnInstances = () => (window as any)?.bpmnInstances
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
 
+/** 加载元素的表单配置 */
 function resetFormList() {
   bpmnELement.value = bpmnInstances().bpmnElement
   formKey.value = bpmnELement.value.businessObject.formKey
@@ -43,12 +47,14 @@ function resetFormList() {
   updateElementExtensions()
 }
 
+/** 更新表单标识 */
 function updateElementFormKey() {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     formKey: formKey.value
   })
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions() {
   // 更新回扩展元素
   const newElExtensionElements = bpmnInstances().moddle.create(`bpmn:ExtensionElements`, {

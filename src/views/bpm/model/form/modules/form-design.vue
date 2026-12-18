@@ -37,10 +37,9 @@ const rules = {
 
 /** 表单校验 */
 async function validate() {
-  await formRef.value?.validate()
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
-/** 监听表单编号变化，加载只读的表单预览 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {

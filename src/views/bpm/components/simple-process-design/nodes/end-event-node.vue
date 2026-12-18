@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { SimpleFlowNode } from '../consts'
-import { useWatchNode, useTaskStatusClass } from '../node'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE } from '@/utils/constants'
+
+import { SimpleFlowNode } from '../consts'
+import { useWatchNode, useTaskStatusClass } from '../node'
 defineOptions({
   name: 'EndEventNode'
 })
@@ -21,6 +22,7 @@ const processInstance = inject<Ref<any>>('processInstance', ref({}))
 const dialogVisible = ref(false) // 弹窗可见性
 const processInstanceInfos = ref<any[]>([]) // 流程的审批信息
 
+/** 只读时查看流程信息 */
 function nodeClick() {
   if (readonly) {
     if (processInstance && processInstance.value) {

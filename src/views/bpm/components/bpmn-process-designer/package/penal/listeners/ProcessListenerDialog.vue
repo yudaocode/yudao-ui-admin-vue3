@@ -5,7 +5,6 @@ import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
 import { getProcessListenerPage } from '@/api/bpm/process-listener'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
 
-/** BPM 流程 表单 */
 defineOptions({ name: 'ProcessListenerDialog' })
 
 const dialogVisible = ref(false)

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ConditionGroup, DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
 import { BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
-import Condition from './condition.vue'
 import { cloneDeep } from '@/utils'
+
+import { ConditionGroup, DEFAULT_CONDITION_GROUP_VALUE } from '../../consts'
+import Condition from './condition.vue'
 defineOptions({
   name: 'ConditionDialog'
 })
@@ -36,15 +37,7 @@ function open(conditionObj: any | undefined) {
 /** 保存条件设置 */
 async function submitForm() {
   // 校验表单
-  if (!conditionRef.value) {
-    return
-  }
-  let valid = false // 表单校验结果
-  try {
-    valid = await conditionRef.value.validate()
-  } catch {
-    valid = false
-  }
+  const valid = await conditionRef.value?.validate()
   if (!valid) {
     message.warning('请完善条件规则')
     return

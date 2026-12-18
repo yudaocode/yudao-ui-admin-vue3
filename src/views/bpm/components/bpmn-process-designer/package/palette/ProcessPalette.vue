@@ -3,8 +3,12 @@ import { assign } from 'min-dash'
 
 defineOptions({ name: 'MyProcessPalette' })
 
-const bpmnInstances = () => (window as any).bpmnInstances
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances
+}
 
+/** 从面板拖拽创建任务节点 */
 function addTask(event, options: any = {}) {
   const ElementFactory = bpmnInstances().elementFactory
   const create = bpmnInstances().modeler.get('create')

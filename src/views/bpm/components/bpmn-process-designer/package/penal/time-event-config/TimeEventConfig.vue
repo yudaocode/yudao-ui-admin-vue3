@@ -1,9 +1,16 @@
 <script lang="ts" setup>
 import { ref, computed, watch, onMounted } from 'vue'
+
 import { CircleCheckFilled, WarningFilled, QuestionFilled } from '@element-plus/icons-vue'
+
 import DurationConfig from './DurationConfig.vue'
 import CycleConfig from './CycleConfig.vue'
-const bpmnInstances = () => (window as any).bpmnInstances
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances
+}
+
 const props = defineProps({ businessObject: Object })
 const type = ref('time')
 const condition = ref('')
@@ -76,12 +83,12 @@ function setType(t) {
   updateNode()
 }
 
-/** 输入校验 */
 watch([type, condition], () => {
   valid.value = validate()
   // updateNode() // 可以注释掉，避免频繁触发
 })
 
+/** 校验时间条件格式 */
 function validate() {
   if (type.value === 'time') {
     return !!condition.value && !isNaN(Date.parse(condition.value))
@@ -100,6 +107,7 @@ function onDateChange(val) {
   dateValue.value = val
 }
 
+/** 确认指定时间 */
 function onDateConfirm() {
   if (dateValue.value) {
     condition.value = new Date(dateValue.value).toISOString()
@@ -113,6 +121,7 @@ function onDurationChange(val) {
   condition.value = val
 }
 
+/** 确认持续时长 */
 function onDurationConfirm() {
   showDurationDialog.value = false
   updateNode()
@@ -123,6 +132,7 @@ function onCycleChange(val) {
   condition.value = val
 }
 
+/** 确认循环时间 */
 function onCycleConfirm() {
   showCycleDialog.value = false
   updateNode()

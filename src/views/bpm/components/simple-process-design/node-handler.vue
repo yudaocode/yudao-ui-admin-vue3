@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { NODE_DEFAULT_NAME, SimpleFlowNode, DEFAULT_CONDITION_GROUP_VALUE } from './consts'
 import {
   BpmNodeTypeEnum,
   BpmSimpleModeConditionTypeEnum,
@@ -9,6 +8,8 @@ import {
   BpmUserTaskRejectHandlerTypeEnum
 } from '@/utils/constants'
 import { cloneDeep, generateUUID } from '@/utils'
+
+import { NODE_DEFAULT_NAME, SimpleFlowNode, DEFAULT_CONDITION_GROUP_VALUE } from './consts'
 
 defineOptions({
   name: 'NodeHandler'
@@ -31,6 +32,7 @@ const emits = defineEmits<{
 
 const readonly = inject<Boolean>('readonly') // 是否只读
 
+/** 在当前节点后添加指定类型的节点 */
 function addNode(type: number) {
   popoverShow.value = false
   if (type === BpmNodeTypeEnum.USER_TASK_NODE || type === BpmNodeTypeEnum.TRANSACTOR_NODE) {

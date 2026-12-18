@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
-import { SimpleFlowNode, TIME_UNIT_TYPES, TimeUnitType, DELAY_TYPE } from '../consts'
 import { BpmDelayTimerTypeEnum, BpmNodeTypeEnum } from '@/utils/constants'
+
+import { SimpleFlowNode, TIME_UNIT_TYPES, TimeUnitType, DELAY_TYPE } from '../consts'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import { convertTimeUnit } from '../utils'
 defineOptions({
@@ -34,10 +35,7 @@ const configForm = ref({
 })
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) {
-    return false
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return false
   }
@@ -63,6 +61,7 @@ async function saveConfig() {
   return true
 }
 
+/** 生成延迟器的显示文本 */
 function getShowText(): string {
   let showText = ''
   if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
@@ -74,6 +73,7 @@ function getShowText(): string {
   return showText
 }
 
+/** 生成 ISO 8601 延迟时长 */
 function getIsoTimeDuration() {
   let strTimeDuration = 'P'
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {

@@ -13,8 +13,12 @@ const defaultTaskForm = ref({
 const scriptTaskForm = ref<any>({})
 const bpmnElement = ref()
 
-const bpmnInstances = () => (window as any)?.bpmnInstances
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
 
+/** 加载脚本任务配置 */
 function resetTaskForm() {
   for (let key in defaultTaskForm.value) {
     let value = bpmnElement.value?.businessObject[key] || defaultTaskForm.value[key]
@@ -23,6 +27,7 @@ function resetTaskForm() {
   scriptTaskForm.value.scriptType = scriptTaskForm.value.script ? 'inline' : 'external'
 }
 
+/** 更新脚本任务属性 */
 function updateElementTask() {
   let taskAttr = Object.create(null)
   taskAttr.scriptFormat = scriptTaskForm.value.scriptFormat || null

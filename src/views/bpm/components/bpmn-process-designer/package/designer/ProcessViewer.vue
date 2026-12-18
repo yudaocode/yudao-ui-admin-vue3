@@ -6,6 +6,7 @@ import '../theme/index.scss'
 import BpmnViewer from 'bpmn-js/lib/Viewer'
 import MoveCanvasModule from 'diagram-js/lib/navigation/movecanvas'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
+
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
@@ -39,9 +40,15 @@ type BpmnCanvas = Omit<Canvas, 'zoom'> & {
   zoom: (newScale?: number | 'fit-viewport', center?: 'auto' | { x: number; y: number }) => number
 }
 
-const getCanvas = () => bpmnViewer.value?.get<BpmnCanvas>('canvas')
+/** 获取画布 */
+function getCanvas() {
+  return bpmnViewer.value?.get<BpmnCanvas>('canvas')
+}
 
-const getElementRegistry = () => bpmnViewer.value?.get<ElementRegistry>('elementRegistry')
+/** 获取元素注册表 */
+function getElementRegistry() {
+  return bpmnViewer.value?.get<ElementRegistry>('elementRegistry')
+}
 
 /** Zoom：恢复 */
 function processReZoom() {

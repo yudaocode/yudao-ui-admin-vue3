@@ -2,8 +2,10 @@
 import type { ComponentPublicInstance } from 'vue'
 
 import { Plus } from '@element-plus/icons-vue'
-import { SimpleFlowNode, RouterSetting } from '../consts'
+
 import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
+
+import { SimpleFlowNode, RouterSetting } from '../consts'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import Condition from './components/condition.vue'
 
@@ -63,6 +65,7 @@ function showRouteNodeConfig(node: SimpleFlowNode) {
   }
 }
 
+/** 生成路由分支的显示文本 */
 function getShowText() {
   if (!routerGroups.value || !Array.isArray(routerGroups.value) || routerGroups.value.length <= 0) {
     message.warning('请配置路由！')
@@ -94,6 +97,7 @@ function getShowText() {
   return `${routerGroups.value.length}条路由分支`
 }
 
+/** 添加路由分支 */
 function addRouterGroup() {
   routerGroups.value.push({
     nodeId: '',
@@ -117,6 +121,7 @@ function addRouterGroup() {
   })
 }
 
+/** 删除路由分支 */
 function deleteRouterGroup(index: number) {
   routerGroups.value.splice(index, 1)
 }

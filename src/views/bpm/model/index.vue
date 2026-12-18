@@ -1,8 +1,8 @@
 <!-- 流程模型列表页 -->
 <script lang="ts" setup>
-import { cloneDeep } from '@/utils'
 import draggable from 'vuedraggable'
 
+import { cloneDeep } from '@/utils'
 import { getSimpleCategoryList, updateCategorySortBatch } from '@/api/bpm/category'
 import { getModelList } from '@/api/bpm/model'
 import { useFormCreate } from '@/plugins/form-create'

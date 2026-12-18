@@ -102,7 +102,7 @@ function handleRevision(row: any) {
   })
 }
 
-/** 激活 */
+/** 激活时刷新当前 Tab 的列表 */
 onActivated(handleTabChange)
 
 /** 初始化 */

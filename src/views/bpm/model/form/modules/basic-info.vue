@@ -136,10 +136,9 @@ function handleRemoveManagerUser(user: UserSimpleRespVO) {
 
 /** 表单校验 */
 async function validate() {
-  await formRef.value?.validate()
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
-/** 根据模型数据回显已选的发起人、部门和管理员 */
 watch(
   () => modelData.value,
   (newVal) => {

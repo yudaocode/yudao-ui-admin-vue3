@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { ref, watch } from 'vue'
+
 import ElementBaseInfo from './base/ElementBaseInfo.vue'
 import ElementOtherConfig from './other/ElementOtherConfig.vue'
 import ElementTask from './task/ElementTask.vue'
@@ -12,7 +14,6 @@ import ElementProperties from './properties/ElementProperties.vue'
 import UserTaskListeners from './listeners/UserTaskListeners.vue'
 import { getTaskCollapseItemName, isTaskCollapseItemShow } from './task/data'
 import TimeEventConfig from './time-event-config/TimeEventConfig.vue'
-import { ref, watch } from 'vue'
 import ElementCustomConfig from './custom-config/ElementCustomConfig.vue'
 
 defineOptions({ name: 'MyPropertiesPanel' })
@@ -89,9 +90,11 @@ function initBpmnInstances() {
   }
 }
 
-const bpmnInstances = () => (window as any)?.bpmnInstances
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
 
-/** 监听 props.bpmnModeler 然后 initModels */
 watch(
   () => props.bpmnModeler,
   async () => {
@@ -120,6 +123,7 @@ watch(
   }
 )
 
+/** 监听建模器事件，同步当前激活元素 */
 function getActiveElement() {
   if (!isReady.value || !props.bpmnModeler) {
     return

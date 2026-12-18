@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
+
 import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
 import NodeHandler from '../node-handler.vue'
 import UserTaskNodeConfig from '../nodes-config/user-task-node-config.vue'
-import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 defineOptions({
   name: 'UserTaskNode'
 })
@@ -28,6 +29,7 @@ const { showInput, blurEvent, clickTitle } = useNodeName2(
 )
 const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>()
 
+/** 只读时查看任务，编辑时打开节点配置 */
 function nodeClick() {
   if (readonly) {
     if (tasks && tasks.value) {
@@ -45,6 +47,7 @@ function nodeClick() {
   }
 }
 
+/** 删除当前节点 */
 function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode)
 }

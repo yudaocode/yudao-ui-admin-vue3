@@ -58,7 +58,6 @@ async function getList() {
   }
 }
 
-/** 流程实例编号变化时，重新加载评论列表 */
 watch(
   () => props.id,
   () => getList(),

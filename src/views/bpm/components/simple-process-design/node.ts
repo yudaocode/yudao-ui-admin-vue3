@@ -17,6 +17,8 @@ import {
   BpmUserTaskRejectHandlerTypeEnum,
   ProcessVariableEnum
 } from '@/utils/constants'
+import { parseFormFields } from '@/components/form-create'
+
 import {
   SimpleFlowNode,
   NODE_DEFAULT_NAME,
@@ -24,9 +26,9 @@ import {
   ConditionGroup,
   COMPARISON_OPERATORS
 } from './consts'
-import { parseFormFields } from '@/components/form-create'
 import { getSubFieldPermissionField } from './utils'
 
+/** 监听节点属性变化并同步到本地节点 */
 export function useWatchNode(props: { flowNode: SimpleFlowNode }): Ref<SimpleFlowNode> {
   const node = ref<SimpleFlowNode>(props.flowNode)
   watch(
@@ -60,8 +62,10 @@ export function useFormFieldsPermission(defaultPermission: BpmFieldPermissionTyp
 
   const formFields = inject<Ref<string[]>>('formFields', ref([]))
 
-  // 合并已经设置的表单字段权限，当前流程表单字段 (可能新增，或删除了字段)
-  // 未设置的字段使用默认权限；未设置的子字段，权限为空，表示继承子表单
+  /**
+   * 合并已经设置的表单字段权限，当前流程表单字段 (可能新增，或删除了字段)
+   * 未设置的字段使用默认权限；未设置的子字段，权限为空，表示继承子表单
+   */
   const getNodeConfigFormFields = (nodeFormFields?: Array<Record<string, string>>) => {
     const fieldsPermission = toRaw(nodeFormFields) ?? []
     const getPermission = (field: string) => {
@@ -79,7 +83,7 @@ export function useFormFieldsPermission(defaultPermission: BpmFieldPermissionTyp
     }))
   }
 
-  // 获得需要保存的表单字段权限：子表单的子字段，仅保存单独设置的权限，其余继承子表单
+  /** 获得需要保存的表单字段权限：子表单的子字段，仅保存单独设置的权限，其余继承子表单 */
   const getFieldsPermission = () => {
     return fieldsPermissionConfig.value.flatMap((item) => [
       { field: item.field, title: item.title, permission: item.permission },
@@ -470,11 +474,11 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
  */
 export function useDrawer() {
   const settingVisible = ref(false)
-  // 关闭配置抽屉
+  /** 关闭配置抽屉 */
   const closeDrawer = () => {
     settingVisible.value = false
   }
-  // 打开配置抽屉
+  /** 打开配置抽屉 */
   const openDrawer = () => {
     settingVisible.value = true
   }
@@ -491,11 +495,11 @@ export function useDrawer() {
 export function useNodeName(nodeType: BpmNodeTypeEnum) {
   const nodeName = ref<string>()
   const showInput = ref(false)
-  // 点击节点名称编辑图标
+  /** 点击节点名称编辑图标 */
   const clickIcon = () => {
     showInput.value = true
   }
-  // 节点名称输入框失去焦点
+  /** 节点名称输入框失去焦点 */
   const blurEvent = () => {
     showInput.value = false
     nodeName.value = nodeName.value || (NODE_DEFAULT_NAME.get(nodeType) as string)
@@ -508,14 +512,15 @@ export function useNodeName(nodeType: BpmNodeTypeEnum) {
   }
 }
 
+/** 节点名称配置，直接修改传入节点的名称 */
 export function useNodeName2(node: Ref<SimpleFlowNode>, nodeType: BpmNodeTypeEnum) {
   const showInput = ref(false)
-  // 节点名称输入框失去焦点
+  /** 节点名称输入框失去焦点 */
   const blurEvent = () => {
     showInput.value = false
     node.value.name = node.value.name || (NODE_DEFAULT_NAME.get(nodeType) as string)
   }
-  // 点击节点标题进行输入
+  /** 点击节点标题进行输入 */
   const clickTitle = () => {
     showInput.value = true
   }

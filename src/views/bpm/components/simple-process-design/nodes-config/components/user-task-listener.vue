@@ -34,11 +34,9 @@ const taskListener = ref([
   }
 ])
 
+/** 校验监听器表单 */
 async function validate() {
-  if (!listenerFormRef.value) {
-    return false
-  }
-  return await listenerFormRef.value.validate()
+  return (await listenerFormRef.value?.validate(() => undefined)) ?? false
 }
 
 defineExpose({ validate })

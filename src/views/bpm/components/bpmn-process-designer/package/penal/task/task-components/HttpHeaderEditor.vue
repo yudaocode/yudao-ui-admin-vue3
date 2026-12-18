@@ -84,7 +84,6 @@ function handleClose() {
   dialogVisible.value = false
 }
 
-/** 监听对话框打开，初始化数据 */
 watch(
   () => props.modelValue,
   (val) => {

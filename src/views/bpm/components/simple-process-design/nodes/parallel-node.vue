@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { BpmNodeTypeEnum } from '@/utils/constants'
+import { generateUUID } from '@/utils'
+
 import NodeHandler from '../node-handler.vue'
 import ProcessNodeTree from '../process-node-tree.vue'
 import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
-import { BpmNodeTypeEnum } from '@/utils/constants'
 import { useTaskStatusClass } from '../node'
-import { generateUUID } from '@/utils'
 const { proxy } = getCurrentInstance() as any
 defineOptions({
   name: 'ParallelNode'
@@ -47,6 +48,7 @@ function clickEvent(index: number) {
   showInputs.value[index] = true
 }
 
+/** 打开条件节点配置 */
 function conditionNodeConfig(nodeId: string) {
   const conditionNode = proxy.$refs[nodeId][0]
   conditionNode.open()

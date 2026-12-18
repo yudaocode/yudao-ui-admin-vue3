@@ -28,7 +28,11 @@ const modelConfig = computed(() => {
     }
   }
 })
-const bpmnInstances = () => (window as any)?.bpmnInstances
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
 
 /** 生成规范化的ID */
 function generateStandardId(type: string): string {
@@ -38,6 +42,7 @@ function generateStandardId(type: string): string {
   return `${prefix}${timestamp}_${random}`
 }
 
+/** 加载消息和信号列表 */
 function initDataList() {
   console.log(window, 'window')
   rootElements.value = bpmnInstances().modeler.getDefinitions().rootElements
@@ -57,6 +62,7 @@ function initDataList() {
   })
 }
 
+/** 打开新建消息或信号弹窗 */
 function openModel(type) {
   modelType.value = type
   editingIndex.value = -1
@@ -67,6 +73,7 @@ function openModel(type) {
   dialogVisible.value = true
 }
 
+/** 打开编辑消息或信号弹窗 */
 function openEditModel(type, row, index) {
   modelType.value = type
   editingIndex.value = index
@@ -74,6 +81,7 @@ function openEditModel(type, row, index) {
   dialogVisible.value = true
 }
 
+/** 保存消息或信号 */
 function addNewObject() {
   if (modelType.value === 'message') {
     // 编辑模式
@@ -124,6 +132,7 @@ function addNewObject() {
   initDataList()
 }
 
+/** 移除消息或信号 */
 function removeObject(type, row) {
   ElMessageBox.confirm(`确认移除该${type === 'message' ? '消息' : '信号'}吗？`, '提示', {
     confirmButtonText: '确 认',

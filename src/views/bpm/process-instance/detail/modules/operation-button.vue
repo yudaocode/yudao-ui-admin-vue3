@@ -130,11 +130,9 @@ const rejectReasonForm = reactive({
   reason: '',
   attachments: [] as string[]
 })
-const rejectReasonRule = computed(() => {
-  return {
-    reason: [{ required: reasonRequire.value, message: '审批意见不能为空', trigger: 'blur' }]
-  }
-})
+const rejectReasonRule = computed(() => ({
+  reason: [{ required: reasonRequire.value, message: '审批意见不能为空', trigger: 'blur' }]
+}))
 
 // 抄送表单
 const copyFormRef = ref<FormInstance>()
@@ -366,10 +364,9 @@ async function handleAudit(pass: boolean, formRef: FormInstance | undefined) {
   formLoading.value = true
   try {
     // 校验表单
-    if (!formRef) {
+    if (!(await formRef?.validate(() => undefined))) {
       return
     }
-    await formRef.validate()
     // 校验流程表单必填字段
     const valid = await validateNormalForm()
     if (!valid) {
@@ -408,7 +405,16 @@ async function handleAudit(pass: boolean, formRef: FormInstance | undefined) {
           message.warning('节点表单尚未加载完成，请稍后提交')
           return
         }
-        await formCreateApi.validate()
+        try {
+          await formCreateApi.validate()
+        } catch (error) {
+          // 字段校验失败时 reject 的是字段错误对象，程序异常原样抛出
+          if (error instanceof Error) {
+            throw error
+          }
+          message.warning('表单校验不通过，请先完善表单!!')
+          return
+        }
       }
       await approveTask(data)
       popOverVisible.value.approve = false
@@ -427,7 +433,7 @@ async function handleAudit(pass: boolean, formRef: FormInstance | undefined) {
       message.success('审批不通过成功')
     }
     // 重置表单
-    formRef.resetFields()
+    formRef!.resetFields()
     approveReasonForm.attachments = []
     rejectReasonForm.attachments = []
     // 加载最新数据
@@ -442,10 +448,10 @@ async function handleCopy() {
   formLoading.value = true
   try {
     // 1. 校验表单
-    if (!copyFormRef.value) {
+    const valid = await copyFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await copyFormRef.value.validate()
     // 2. 提交抄送
     const data = {
       id: runningTask.value.id,
@@ -453,7 +459,7 @@ async function handleCopy() {
       copyUserIds: copyForm.copyUserIds
     }
     await copyTask(data)
-    copyFormRef.value.resetFields()
+    copyFormRef.value?.resetFields()
     popOverVisible.value.copy = false
     message.success('操作成功')
   } finally {
@@ -466,10 +472,10 @@ async function handleComment() {
   formLoading.value = true
   try {
     // 1. 校验表单
-    if (!commentFormRef.value) {
+    const valid = await commentFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await commentFormRef.value.validate()
     const content = commentForm.message.trim()
     if (!content) {
       message.warning('评论内容不能为空')
@@ -477,7 +483,7 @@ async function handleComment() {
     }
     // 2. 提交评论
     await createComment(runningTask.value.id, content)
-    commentFormRef.value.resetFields()
+    commentFormRef.value?.resetFields()
     popOverVisible.value.comment = false
     message.success('评论成功')
     // 3. 加载最新数据
@@ -492,10 +498,10 @@ async function handleTransfer() {
   formLoading.value = true
   try {
     // 1.1 校验表单
-    if (!transferFormRef.value) {
+    const valid = await transferFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await transferFormRef.value.validate()
     // 1.2 提交转交
     const data = {
       id: runningTask.value.id,
@@ -503,7 +509,7 @@ async function handleTransfer() {
       assigneeUserId: transferForm.assigneeUserId!
     }
     await transferTask(data)
-    transferFormRef.value.resetFields()
+    transferFormRef.value?.resetFields()
     popOverVisible.value.transfer = false
     message.success('操作成功')
     // 2. 加载最新数据
@@ -518,10 +524,10 @@ async function handleDelegate() {
   formLoading.value = true
   try {
     // 1.1 校验表单
-    if (!delegateFormRef.value) {
+    const valid = await delegateFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await delegateFormRef.value.validate()
     // 1.2 处理委派
     const data = {
       id: runningTask.value.id,
@@ -531,7 +537,7 @@ async function handleDelegate() {
 
     await delegateTask(data)
     popOverVisible.value.delegate = false
-    delegateFormRef.value.resetFields()
+    delegateFormRef.value?.resetFields()
     message.success('操作成功')
     // 2. 加载最新数据
     reload()
@@ -545,10 +551,10 @@ async function handleAddSign(type: string) {
   formLoading.value = true
   try {
     // 1.1 校验表单
-    if (!addSignFormRef.value) {
+    const valid = await addSignFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await addSignFormRef.value.validate()
     // 1.2 提交加签
     const data = {
       id: runningTask.value.id,
@@ -558,7 +564,7 @@ async function handleAddSign(type: string) {
     }
     await createSignTask(data)
     message.success('操作成功')
-    addSignFormRef.value.resetFields()
+    addSignFormRef.value?.resetFields()
     popOverVisible.value.addSign = false
     // 2 加载最新数据
     reload()
@@ -572,10 +578,10 @@ async function handleReturn() {
   formLoading.value = true
   try {
     // 1.1 校验表单
-    if (!returnFormRef.value) {
+    const valid = await returnFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await returnFormRef.value.validate()
     // 1.2 提交退回
     const data = {
       id: runningTask.value.id,
@@ -585,7 +591,7 @@ async function handleReturn() {
 
     await returnTask(data)
     popOverVisible.value.return = false
-    returnFormRef.value.resetFields()
+    returnFormRef.value?.resetFields()
     message.success('操作成功')
     // 2 重新加载数据
     reload()
@@ -599,15 +605,15 @@ async function handleCancel() {
   formLoading.value = true
   try {
     // 1.1 校验表单
-    if (!cancelFormRef.value) {
+    const valid = await cancelFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await cancelFormRef.value.validate()
     // 1.2 提交取消
     await cancelProcessInstanceByStartUser(props.processInstance.id, cancelForm.cancelReason)
     popOverVisible.value.cancel = false
     message.success('操作成功')
-    cancelFormRef.value.resetFields()
+    cancelFormRef.value?.resetFields()
     // 2 重新加载数据
     reload()
   } finally {
@@ -636,10 +642,10 @@ async function handleDeleteSign() {
   formLoading.value = true
   try {
     // 1.1 校验表单
-    if (!deleteSignFormRef.value) {
+    const valid = await deleteSignFormRef.value?.validate(() => undefined)
+    if (!valid) {
       return
     }
-    await deleteSignFormRef.value.validate()
     // 1.2 提交减签
     const data = {
       id: deleteSignForm.deleteSignTaskId!,
@@ -647,7 +653,7 @@ async function handleDeleteSign() {
     }
     await deleteSignTask(data)
     message.success('减签成功')
-    deleteSignFormRef.value.resetFields()
+    deleteSignFormRef.value?.resetFields()
     popOverVisible.value.deleteSign = false
     // 2 加载最新数据
     reload()
@@ -767,12 +773,12 @@ function getUpdatedProcessInstanceVariables() {
 }
 
 /** 处理签名完成 */
-function handleSignFinish(url: string) {
+async function handleSignFinish(url: string) {
   approveReasonForm.signPicUrl = url
-  approveSignFormRef.value?.validate('change')
+  await approveSignFormRef.value?.validate('change', () => undefined)
 }
 
-/** 监听 approveFormFApis，实现它对应的 form-create 初始化后，隐藏掉对应的表单提交按钮 */
+/** 审批表单初始化后，隐藏 form-create 自带的提交、重置按钮 */
 watch(
   () => approveFormFApi.value,
   (val) => {

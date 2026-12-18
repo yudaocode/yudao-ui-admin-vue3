@@ -2,9 +2,9 @@
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 
 import { useDebounceFn } from '@vueuse/core'
-import { cloneDeep, isEqual, truncate } from '@/utils'
 import Sortable from 'sortablejs'
 
+import { cloneDeep, isEqual, truncate } from '@/utils'
 import { deleteCategory, getCategory, updateCategory } from '@/api/bpm/category'
 import { getForm } from '@/api/bpm/form'
 import {
@@ -101,8 +101,8 @@ const hasPermiUpdate = computed(() => checkPermi(['bpm:model:update']))
 const hasPermiDelete = computed(() => checkPermi(['bpm:model:delete']))
 const hasPermiDeploy = computed(() => checkPermi(['bpm:model:deploy']))
 const hasPermiExport = computed(() => checkPermi(['bpm:model:export']))
-const hasPermiMore = computed(() => {
-  return checkPermi([
+const hasPermiMore = computed(() =>
+  checkPermi([
     'bpm:process-definition:query',
     'bpm:model:update',
     'bpm:model:delete',
@@ -110,7 +110,7 @@ const hasPermiMore = computed(() => {
     'bpm:process-instance:manager-query',
     'bpm:model:clean'
   ])
-})
+)
 const hasPermiPdQuery = computed(() => checkPermi(['bpm:process-definition:query']))
 
 /** '更多'操作按钮 */

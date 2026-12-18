@@ -5,7 +5,6 @@ import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import { CommonStatusEnum } from '@/utils/constants'
 import { getProcessExpressionPage } from '@/api/bpm/process-expression'
 
-/** BPM 流程 表单 */
 defineOptions({ name: 'ProcessExpressionDialog' })
 
 const dialogVisible = ref(false)

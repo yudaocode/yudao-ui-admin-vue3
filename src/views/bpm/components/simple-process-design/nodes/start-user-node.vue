@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
+
 import NodeHandler from '../node-handler.vue'
 import { useWatchNode, useNodeName2, useTaskStatusClass } from '../node'
 import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
 import StartUserNodeConfig from '../nodes-config/start-user-node-config.vue'
-import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
-import { DICT_TYPE, BpmNodeTypeEnum } from '@/utils/constants'
 defineOptions({
   name: 'StartEventNode'
 })

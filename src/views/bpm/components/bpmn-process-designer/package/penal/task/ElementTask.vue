@@ -16,8 +16,12 @@ const witchTaskComponent = ref()
 
 const bpmnElement = ref()
 
-const bpmnInstances = () => (window as any).bpmnInstances
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances
+}
 
+/** 更新任务的异步配置 */
 function changeTaskAsync() {
   if (!taskConfigForm.value.asyncBefore && !taskConfigForm.value.asyncAfter) {
     taskConfigForm.value.exclusive = false

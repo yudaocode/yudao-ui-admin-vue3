@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { SimpleFlowNode } from '../consts'
 import { BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
+import { cloneDeep } from '@/utils'
+
+import { SimpleFlowNode } from '../consts'
 import { getDefaultConditionNodeName } from '../utils'
 import { useFormFieldsAndStartUser, getConditionShowText } from '../node'
 import Condition from './components/condition.vue'
-import { cloneDeep } from '@/utils'
 
 defineOptions({
   name: 'ConditionNodeConfig'
@@ -34,6 +35,8 @@ const condition = ref<any>({
     ]
   }
 })
+
+/** 打开条件配置 */
 function open() {
   // 如果有已存在的配置则使用，否则使用默认值
   if (currentNode.value.conditionSetting) {
@@ -72,6 +75,7 @@ watch(
 // 显示名称输入框
 const showInput = ref(false)
 
+/** 进入条件名称编辑 */
 function clickIcon() {
   showInput.value = true
 }
@@ -89,6 +93,7 @@ function closeDrawer() {
   settingVisible.value = false
 }
 
+/** 关闭前保存配置，保存失败时阻止关闭 */
 async function handleClose(done: (cancel?: boolean) => void) {
   const isSuccess = await saveConfig()
   if (!isSuccess) {
@@ -104,10 +109,7 @@ const conditionRef = ref<InstanceType<typeof Condition>>()
 async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单
-    if (!conditionRef.value) {
-      return false
-    }
-    const valid = await conditionRef.value.validate()
+    const valid = await conditionRef.value?.validate()
     if (!valid) {
       return false
     }

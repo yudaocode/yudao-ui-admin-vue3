@@ -14,9 +14,14 @@ const loopCharacteristics = ref('')
 const loopInstanceForm = ref<any>({})
 const bpmnElement = ref<any | null>(null)
 const multiLoopInstance = ref<any | null>(null)
-const bpmnInstances = () => (window as any)?.bpmnInstances
 
-const changeLoopCharacteristicsType = (type) => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
+
+/** 切换多实例类型 */
+function changeLoopCharacteristicsType(type) {
   // this.loopInstanceForm = { ...this.defaultLoopInstanceForm }; // 切换类型取消原表单配置
   // 取消多实例配置
   if (type === 'Null') {
@@ -118,7 +123,7 @@ function updateLoopBase() {
 }
 
 /** 各异步状态 */
-const updateLoopAsync = (key) => {
+function updateLoopAsync(key) {
   const { asyncBefore, asyncAfter } = loopInstanceForm.value
   let asyncAttr = Object.create(null)
   if (!asyncBefore && !asyncAfter) {
@@ -135,6 +140,7 @@ const updateLoopAsync = (key) => {
   )
 }
 
+/** 应用预设的多实例审批配置 */
 function changeConfig(config) {
   if (config === '依次审批') {
     changeLoopCharacteristicsType('SequentialMultiInstance')
@@ -155,6 +161,8 @@ function changeConfig(config) {
 const approveMethod = ref()
 const approveRatio = ref(100)
 const otherExtensions = ref()
+
+/** 加载用户任务的审批方式 */
 function getElementLoopNew() {
   if (props.type === 'UserTask' && bpmnElement.value) {
     const extensionElements =
@@ -174,15 +182,18 @@ function getElementLoopNew() {
   }
 }
 
+/** 切换审批方式 */
 function onApproveMethodChange() {
   approveRatio.value = 100
   updateLoopCharacteristics()
 }
 
+/** 修改通过比例 */
 function onApproveRatioChange() {
   updateLoopCharacteristics()
 }
 
+/** 按审批方式更新多实例配置 */
 function updateLoopCharacteristics() {
   if (!bpmnElement.value) {
     return

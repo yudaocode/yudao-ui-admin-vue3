@@ -18,8 +18,13 @@ const otherExtensionList = ref()
 const bpmnElementProperties = ref()
 const bpmnElementPropertyList = ref()
 const attributeFormRef = ref<FormInstance>()
-const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
+
+/** 加载扩展属性列表 */
 function resetAttributesList() {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) {
@@ -48,6 +53,7 @@ function resetAttributesList() {
   elementPropertyList.value = JSON.parse(JSON.stringify(bpmnElementPropertyList.value ?? []))
 }
 
+/** 打开扩展属性表单 */
 function openAttributesForm(attr, index) {
   editingPropertyIndex.value = index
   propertyForm.value = index === -1 ? {} : JSON.parse(JSON.stringify(attr))
@@ -59,6 +65,7 @@ function openAttributesForm(attr, index) {
   })
 }
 
+/** 移除扩展属性 */
 function removeAttributes(attr, index) {
   console.log(attr, 'attr')
   ElMessageBox.confirm('确认移除该属性吗？', '提示', {
@@ -78,6 +85,7 @@ function removeAttributes(attr, index) {
     .catch(() => console.info('操作取消'))
 }
 
+/** 保存扩展属性 */
 function saveAttribute() {
   console.log(propertyForm.value, 'propertyForm.value')
   const { name, value } = propertyForm.value
@@ -113,6 +121,7 @@ function saveAttribute() {
   resetAttributesList()
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions(properties) {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) {

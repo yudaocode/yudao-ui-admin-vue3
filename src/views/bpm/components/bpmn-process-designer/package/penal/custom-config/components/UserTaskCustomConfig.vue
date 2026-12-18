@@ -65,6 +65,8 @@ const assignEmptyUserIds = ref<Array<string | number>>([])
 
 const buttonsSettingEl = ref<any[]>([])
 const { btnDisplayNameEdit, changeBtnDisplayName } = useButtonsSetting()
+
+/** 结束编辑按钮名称，为空时恢复默认名称 */
 function btnDisplayNameBlurEvent(index: number) {
   btnDisplayNameEdit.value[index] = false
   const buttonItem = buttonsSettingEl.value[index]
@@ -85,8 +87,13 @@ const reasonRequire = ref({ value: false })
 const elExtensionElements = ref()
 const otherExtensions = ref()
 const bpmnElement = ref()
-const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
+
+/** 加载用户任务的自定义配置 */
 function resetCustomConfigList() {
   bpmnElement.value = bpmnInstances().bpmnElement
 
@@ -195,12 +202,14 @@ function resetCustomConfigList() {
   updateElementExtensions()
 }
 
+/** 更新审批人与发起人相同时的处理方式 */
 function updateAssignStartUserHandlerType() {
   assignStartUserHandlerTypeEl.value.value = assignStartUserHandlerType.value
 
   updateElementExtensions()
 }
 
+/** 更新审批拒绝时的处理方式 */
 function updateRejectHandlerType() {
   rejectHandlerTypeEl.value.value = rejectHandlerType.value
 
@@ -210,18 +219,21 @@ function updateRejectHandlerType() {
   updateElementExtensions()
 }
 
+/** 更新驳回的目标节点 */
 function updateReturnNodeId() {
   returnNodeIdEl.value.value = returnNodeId.value
 
   updateElementExtensions()
 }
 
+/** 更新审批人为空时的处理方式 */
 function updateAssignEmptyHandlerType() {
   assignEmptyHandlerTypeEl.value.value = assignEmptyHandlerType.value
 
   updateElementExtensions()
 }
 
+/** 更新审批人为空时的指定人员 */
 function updateAssignEmptyUserIds() {
   assignEmptyUserIdsEl.value.value = assignEmptyUserIds.value.toString()
 
@@ -235,11 +247,13 @@ function setFieldsPermissionEl() {
   )
 }
 
+/** 更新表单字段权限 */
 function updateFieldsPermission() {
   setFieldsPermissionEl()
   updateElementExtensions()
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
@@ -273,6 +287,7 @@ watch(
   { immediate: true }
 )
 
+/** 查找除开始事件外的所有前置节点 */
 function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   const elementRegistry = modeler.get('elementRegistry')
   const allConnections = elementRegistry.filter(
@@ -281,7 +296,7 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   const predecessors = new Set<Record<string, any>>() // 使用 Set 来避免重复节点
   const visited = new Set<BpmnElement>() // 用于记录已访问的节点
 
-  // 检查是否是开始事件节点
+  /** 判断是否为开始事件节点 */
   function isStartEvent(element: BpmnElement) {
     return element.type === 'bpmn:StartEvent'
   }
@@ -323,6 +338,7 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   return Array.from(predecessors) as ReturnTask[] // 返回前置节点数组
 }
 
+/** 操作按钮设置 */
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>()
   const btnDisplayNameEdit = ref<boolean[]>([])

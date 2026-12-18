@@ -2,17 +2,18 @@
 import type { FormInstance } from 'element-plus'
 
 import {
-  COMPARISON_OPERATORS,
-  CONDITION_CONFIG_TYPES,
-  DEFAULT_CONDITION_GROUP_VALUE
-} from '../../consts'
-import {
   BpmModelFormType,
   BpmSimpleModeConditionTypeEnum,
   ProcessVariableEnum
 } from '@/utils/constants'
-import { useFormFieldsAndStartUser } from '../../node'
 import { cloneDeep } from '@/utils'
+
+import {
+  COMPARISON_OPERATORS,
+  CONDITION_CONFIG_TYPES,
+  DEFAULT_CONDITION_GROUP_VALUE
+} from '../../consts'
+import { useFormFieldsAndStartUser } from '../../node'
 
 const props = defineProps<{
   modelValue: Record<string, any>
@@ -58,14 +59,17 @@ function changeConditionType() {
   }
 }
 
+/** 删除条件组 */
 function deleteConditionGroup(conditions, index) {
   conditions.splice(index, 1)
 }
 
+/** 删除条件规则 */
 function deleteConditionRule(condition, index) {
   condition.rules.splice(index, 1)
 }
 
+/** 添加条件规则 */
 function addConditionRule(condition, index) {
   const rule = {
     opCode: '==',
@@ -75,6 +79,7 @@ function addConditionRule(condition, index) {
   condition.rules.splice(index + 1, 0, rule)
 }
 
+/** 添加条件组 */
 function addConditionGroup(conditions) {
   const condition = {
     and: true,
@@ -89,11 +94,9 @@ function addConditionGroup(conditions) {
   conditions.push(condition)
 }
 
+/** 校验条件表单 */
 async function validate() {
-  if (!formRef.value) {
-    return false
-  }
-  return await formRef.value.validate()
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 defineExpose({ validate })

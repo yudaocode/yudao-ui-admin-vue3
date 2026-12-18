@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { BpmNodeTypeEnum } from '@/utils/constants'
+
 import StartUserNode from './nodes/start-user-node.vue'
 import EndEventNode from './nodes/end-event-node.vue'
 import UserTaskNode from './nodes/user-task-node.vue'
@@ -11,7 +13,6 @@ import RouterNode from './nodes/router-node.vue'
 import TriggerNode from './nodes/trigger-node.vue'
 import ChildProcessNode from './nodes/child-process-node.vue'
 import { SimpleFlowNode } from './consts'
-import { BpmNodeTypeEnum } from '@/utils/constants'
 import { useWatchNode } from './node'
 defineOptions({
   name: 'ProcessNodeTree'
@@ -42,6 +43,7 @@ function handleModelValueUpdate(updateValue) {
   emits('update:flowNode', updateValue)
 }
 
+/** 向上查找指定类型的父节点 */
 function findFromParentNode(nodeList: SimpleFlowNode[], nodeType: number) {
   emits('find:recursiveFindParentNode', nodeList, props.parentNode, nodeType)
 }

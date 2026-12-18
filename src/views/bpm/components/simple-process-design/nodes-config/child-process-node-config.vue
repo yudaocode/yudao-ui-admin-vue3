@@ -4,6 +4,15 @@ import type { FormInstance } from 'element-plus'
 import { getModelList } from '@/api/bpm/model'
 import { getForm } from '@/api/bpm/form'
 import {
+  BpmChildProcessMultiInstanceSourceTypeEnum,
+  BpmChildProcessStartUserEmptyTypeEnum,
+  BpmChildProcessStartUserTypeEnum,
+  BpmDelayTimerTypeEnum,
+  BpmNodeTypeEnum
+} from '@/utils/constants'
+import { parseFormFields } from '@/components/form-create'
+
+import {
   SimpleFlowNode,
   TIME_UNIT_TYPES,
   TimeUnitType,
@@ -13,15 +22,7 @@ import {
   CHILD_PROCESS_START_USER_EMPTY_TYPE,
   CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE
 } from '../consts'
-import {
-  BpmChildProcessMultiInstanceSourceTypeEnum,
-  BpmChildProcessStartUserEmptyTypeEnum,
-  BpmChildProcessStartUserTypeEnum,
-  BpmDelayTimerTypeEnum,
-  BpmNodeTypeEnum
-} from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsAndStartUser } from '../node'
-import { parseFormFields } from '@/components/form-create'
 import { convertTimeUnit } from '../utils'
 defineOptions({
   name: 'ChildProcessNodeConfig'
@@ -101,12 +102,12 @@ const configForm = ref<ChildProcessFormType>({
 })
 const childProcessOptions = ref()
 const formFieldOptions = useFormFieldsAndStartUser()
-const digitalFormFieldOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'inputNumber')
-})
-const multiFormFieldOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'select' || item.type === 'checkbox')
-})
+const digitalFormFieldOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'inputNumber')
+)
+const multiFormFieldOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'select' || item.type === 'checkbox')
+)
 const multiInstanceSourceNumber = computed({
   get: () => Number(configForm.value.multiInstanceSource || 1),
   set: (value?: number) => {
@@ -118,10 +119,7 @@ const childFormFieldOptions = ref()
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'child'
-  if (!formRef.value) {
-    return false
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return false
   }
@@ -239,6 +237,7 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
   loadFormInfo()
 }
 
+/** 添加参数映射 */
 function addVariable(arr?: IOParameter[]) {
   arr?.push({
     source: '',
@@ -246,16 +245,19 @@ function addVariable(arr?: IOParameter[]) {
   })
 }
 
+/** 删除参数映射 */
 function deleteVariable(index: number, arr?: IOParameter[]) {
   arr?.splice(index, 1)
 }
 
+/** 切换被调用流程 */
 function handleCalledElementChange() {
   configForm.value.inVariables = []
   configForm.value.outVariables = []
   loadFormInfo()
 }
 
+/** 加载被调用流程的表单字段 */
 async function loadFormInfo() {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey
@@ -269,6 +271,7 @@ async function loadFormInfo() {
   }
 }
 
+/** 生成 ISO 8601 超时时长 */
 function getIsoTimeDuration() {
   let strTimeDuration = 'P'
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
@@ -283,6 +286,7 @@ function getIsoTimeDuration() {
   return strTimeDuration
 }
 
+/** 切换多实例来源类型 */
 function handleMultiInstanceSourceTypeChange() {
   configForm.value.multiInstanceSource = ''
 }

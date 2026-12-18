@@ -27,10 +27,15 @@ const varialbeFormData = ref({
   target: ''
 })
 
-const bpmnInstances = () => (window as any)?.bpmnInstances
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
+
 const bpmnElement = ref()
 const otherExtensionList = ref()
 
+/** 加载调用活动配置 */
 function initCallActivity() {
   bpmnElement.value = bpmnInstances().bpmnElement
   console.log(bpmnElement.value.businessObject, 'callActivity')
@@ -60,12 +65,14 @@ function initCallActivity() {
   // })
 }
 
+/** 更新调用活动属性 */
 function updateCallActivityAttr(attr) {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     [attr]: formData.value[attr]
   })
 }
 
+/** 打开传入或传出参数表单 */
 function openVariableForm(type, data, index) {
   editingVariableIndex.value = index
   variableType.value = type
@@ -73,6 +80,7 @@ function openVariableForm(type, data, index) {
   variableDialogVisible.value = true
 }
 
+/** 删除传入或传出参数 */
 async function removeVariable(type, index) {
   try {
     await message.delConfirm()
@@ -86,6 +94,7 @@ async function removeVariable(type, index) {
   } catch {}
 }
 
+/** 保存传入或传出参数 */
 function saveVariable() {
   if (editingVariableIndex.value === -1) {
     if (variableType.value === 'in') {
@@ -112,6 +121,7 @@ function saveVariable() {
   variableDialogVisible.value = false
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [...inVariableList.value, ...outVariableList.value, ...otherExtensionList.value]

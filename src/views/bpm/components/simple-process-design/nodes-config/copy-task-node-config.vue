@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
-import { SimpleFlowNode, CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../consts'
 import {
   BpmCandidateStrategyEnum,
   BpmFieldPermissionType,
   BpmNodeTypeEnum
 } from '@/utils/constants'
+import { defaultProps } from '@/utils/tree'
+
+import { SimpleFlowNode, CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../consts'
 import {
   useWatchNode,
   useDrawer,
@@ -16,7 +18,6 @@ import {
   CopyTaskFormType
 } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
-import { defaultProps } from '@/utils/tree'
 defineOptions({
   name: 'CopyTaskNodeConfig'
 })
@@ -49,13 +50,13 @@ const {
   getFieldsPermission
 } = useFormFieldsPermission(BpmFieldPermissionType.READ)
 // 表单内用户字段选项, 必须是必填和用户选择器
-const userFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'UserSelect')
-})
+const userFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'UserSelect')
+)
 // 表单内部门字段选项, 必须是必填和部门选择器
-const deptFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'DeptSelect')
-})
+const deptFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'DeptSelect')
+)
 // 抄送人表单配置
 const formRef = ref<FormInstance>() // 表单 Ref
 // 表单校验规则
@@ -84,9 +85,9 @@ const {
 } = useNodeForm(BpmNodeTypeEnum.COPY_TASK_NODE)
 const configForm = tempConfigForm as Ref<CopyTaskFormType>
 // 抄送人策略， 去掉发起人自选 和 发起人自己
-const copyUserStrategies = computed(() => {
-  return CANDIDATE_STRATEGY.filter((item) => item.value !== BpmCandidateStrategyEnum.START_USER)
-})
+const copyUserStrategies = computed(() =>
+  CANDIDATE_STRATEGY.filter((item) => item.value !== BpmCandidateStrategyEnum.START_USER)
+)
 /** 改变抄送人设置策略 */
 function changeCandidateStrategy() {
   configForm.value.userIds = []
@@ -101,10 +102,7 @@ function changeCandidateStrategy() {
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user'
-  if (!formRef.value) {
-    return false
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return false
   }

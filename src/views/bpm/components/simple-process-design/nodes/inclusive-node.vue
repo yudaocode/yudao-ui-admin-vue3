@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
+import { cloneDeep, generateUUID } from '@/utils'
+
 import NodeHandler from '../node-handler.vue'
 import ProcessNodeTree from '../process-node-tree.vue'
 import { SimpleFlowNode, DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_TEXT } from '../consts'
-import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { useTaskStatusClass } from '../node'
 import { getDefaultInclusiveConditionNodeName } from '../utils'
-import { cloneDeep, generateUUID } from '@/utils'
 import ConditionNodeConfig from '../nodes-config/condition-node-config.vue'
 const { proxy } = getCurrentInstance() as any
 defineOptions({
@@ -51,6 +52,7 @@ function clickEvent(index: number) {
   showInputs.value[index] = true
 }
 
+/** 打开条件节点配置 */
 function conditionNodeConfig(nodeId: string) {
   if (readonly) {
     return

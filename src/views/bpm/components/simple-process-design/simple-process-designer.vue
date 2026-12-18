@@ -5,8 +5,6 @@ import type { PostSimpleRespVO } from '@/api/system/post'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 
-import SimpleProcessModel from './simple-process-model.vue'
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
 import { getForm } from '@/api/bpm/form'
 import { handleTree } from '@/utils/tree'
 import { getSimpleRoleList } from '@/api/system/role'
@@ -15,6 +13,9 @@ import { getSimplePostList } from '@/api/system/post'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
 import { BpmModelFormType, BpmNodeIdEnum, BpmNodeTypeEnum } from '@/utils/constants'
+
+import SimpleProcessModel from './simple-process-model.vue'
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
 
 defineOptions({
   name: 'SimpleProcessDesigner'
@@ -110,6 +111,7 @@ function updateModel() {
   }
 }
 
+/** 保存流程模型 */
 async function saveSimpleFlowModel(simpleModelNode: SimpleFlowNode) {
   if (!simpleModelNode) {
     return
@@ -122,45 +124,6 @@ async function saveSimpleFlowModel(simpleModelNode: SimpleFlowNode) {
     emits('success', simpleModelNode)
   } catch (error) {
     console.error('保存失败:', error)
-  }
-}
-
-/** 校验节点设置。 暂时以 showText 为空 未节点错误配置 */
-const validateNode = (node: SimpleFlowNode | undefined, errorNodes: SimpleFlowNode[]) => {
-  if (node) {
-    const { type, showText, conditionNodes } = node
-    if (type == BpmNodeTypeEnum.END_EVENT_NODE) {
-      return
-    }
-    if (type == BpmNodeTypeEnum.START_USER_NODE) {
-      // 发起人节点暂时不用校验，直接校验孩子节点
-      validateNode(node.childNode, errorNodes)
-    }
-
-    if (
-      type === BpmNodeTypeEnum.USER_TASK_NODE ||
-      type === BpmNodeTypeEnum.COPY_TASK_NODE ||
-      type === BpmNodeTypeEnum.CONDITION_NODE
-    ) {
-      if (!showText) {
-        errorNodes.push(node)
-      }
-      validateNode(node.childNode, errorNodes)
-    }
-
-    if (
-      type == BpmNodeTypeEnum.CONDITION_BRANCH_NODE ||
-      type == BpmNodeTypeEnum.PARALLEL_BRANCH_NODE ||
-      type == BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE
-    ) {
-      // 分支节点
-      // 1. 先校验各个分支
-      conditionNodes?.forEach((item) => {
-        validateNode(item, errorNodes)
-      })
-      // 2. 校验孩子节点
-      validateNode(node.childNode, errorNodes)
-    }
   }
 }
 

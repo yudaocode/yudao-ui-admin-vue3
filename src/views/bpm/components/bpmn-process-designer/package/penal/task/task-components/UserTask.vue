@@ -16,8 +16,9 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimplePostList } from '@/api/system/post'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
-import ProcessExpressionDialog from './ProcessExpressionDialog.vue'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'
+
+import ProcessExpressionDialog from './ProcessExpressionDialog.vue'
 
 defineOptions({ name: 'UserTask' })
 const props = defineProps({
@@ -37,7 +38,11 @@ const userTaskForm = ref<UserTaskForm>({
   skipExpression: '' // 跳过表达式
 })
 const bpmnElement = ref()
-const bpmnInstances = () => (window as any)?.bpmnInstances
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
 
 const roleOptions = ref<RoleRespVO[]>([])
 const deptTreeOptions = ref()
@@ -68,6 +73,7 @@ const deptLevelLabel = computed(() => {
 
 const otherExtensions = ref()
 
+/** 加载用户任务配置 */
 function resetTaskForm() {
   const businessObject = bpmnElement.value.businessObject
   if (!businessObject) {
@@ -203,6 +209,7 @@ function updateElementTask() {
   })
 }
 
+/** 更新跳过表达式 */
 function updateSkipExpression() {
   if (userTaskForm.value.skipExpression && userTaskForm.value.skipExpression !== '') {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
@@ -221,11 +228,13 @@ async function openProcessExpressionDialog() {
   processExpressionDialogRef.value?.open()
 }
 
+/** 选择流程表达式 */
 function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
   userTaskForm.value.candidateParam = [expression.expression]
   updateElementTask()
 }
 
+/** 切换表单内用户字段 */
 function handleFormUserChange(e) {
   if (e === 'PROCESS_START_USER_ID') {
     userTaskForm.value.candidateParam = []

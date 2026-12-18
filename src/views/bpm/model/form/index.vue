@@ -94,12 +94,16 @@ const saveLoading = ref(false)
 
 /** 基本信息校验 */
 async function validateBasic() {
-  await basicInfoRef.value?.validate()
+  if (!(await basicInfoRef.value?.validate())) {
+    throw new Error('请完善基本信息')
+  }
 }
 
 /** 表单设计校验 */
 async function validateForm() {
-  await formDesignRef.value?.validate()
+  if (!(await formDesignRef.value?.validate())) {
+    throw new Error('请完善自定义表单信息')
+  }
 }
 
 /** 流程设计校验，设计器只在第三步挂载，未挂载时检查已有的流程数据 */
@@ -300,6 +304,10 @@ async function handleDeploy() {
 
 /** 步骤切换处理 */
 async function handleStepClick(index: number) {
+  // 数据初始化完成前（含失败）不能切换步骤
+  if (currentStep.value < 0) {
+    return
+  }
   try {
     // 只校验当前步骤，其余步骤在保存时统一校验
     if (index !== currentStep.value) {
@@ -322,7 +330,6 @@ function handleBack() {
   router.push({ name: 'BpmModel' })
 }
 
-/** 根据类型切换流程数据 */
 watch(
   async () => formData.value.type,
   () => {
@@ -395,10 +402,20 @@ onBeforeUnmount(() => {
 
         <!-- 右侧按钮 -->
         <div class="w-200px flex items-center justify-end gap-2">
-          <el-button v-if="actionType === 'update'" type="success" @click="handleDeploy">
+          <el-button
+            v-if="actionType === 'update'"
+            type="success"
+            :disabled="currentStep < 0"
+            @click="handleDeploy"
+          >
             发 布
           </el-button>
-          <el-button type="primary" :loading="saveLoading" @click="handleSave">
+          <el-button
+            type="primary"
+            :loading="saveLoading"
+            :disabled="currentStep < 0"
+            @click="handleSave"
+          >
             <span v-if="actionType === 'definition'">恢 复</span>
             <span v-else>保 存</span>
           </el-button>

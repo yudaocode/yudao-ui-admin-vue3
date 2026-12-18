@@ -3,6 +3,22 @@ import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import type { FormInstance } from 'element-plus'
 
 import {
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmNodeTypeEnum,
+  BpmReturnApproveModeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+  BpmUserTaskTimeoutHandlerTypeEnum,
+  ProcessVariableEnum
+} from '@/utils/constants'
+import { defaultProps } from '@/utils/tree'
+import { cloneDeep } from '@/utils'
+import ProcessExpressionDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/task/task-components/ProcessExpressionDialog.vue'
+
+import {
   SimpleFlowNode,
   APPROVE_TYPE,
   APPROVE_METHODS,
@@ -22,19 +38,6 @@ import {
   TRANSACTOR_DEFAULT_BUTTON_SETTING
 } from '../consts'
 import {
-  BpmCandidateStrategyEnum,
-  BpmFieldPermissionType,
-  BpmNodeTypeEnum,
-  BpmReturnApproveModeEnum,
-  BpmUserTaskApproveMethodEnum,
-  BpmUserTaskApproveTypeEnum,
-  BpmUserTaskAssignEmptyHandlerTypeEnum,
-  BpmUserTaskRejectHandlerTypeEnum,
-  BpmUserTaskTimeoutHandlerTypeEnum,
-  ProcessVariableEnum
-} from '@/utils/constants'
-
-import {
   useWatchNode,
   useNodeName,
   useFormFieldsPermission,
@@ -42,12 +45,9 @@ import {
   UserTaskFormType,
   useDrawer
 } from '../node'
-import { defaultProps } from '@/utils/tree'
-import { cloneDeep } from '@/utils'
 import { convertTimeUnit, getApproveTypeText } from '../utils'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import UserTaskListener from './components/user-task-listener.vue'
-import ProcessExpressionDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/task/task-components/ProcessExpressionDialog.vue'
 defineOptions({
   name: 'UserTaskNodeConfig'
 })
@@ -91,9 +91,9 @@ const userFieldOnFormOptions = computed(() => {
   })
   return formFieldOptions.filter((item) => item.type === 'UserSelect')
 }) // 表单内用户字段选项, 必须是必填和用户选择器
-const deptFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'DeptSelect')
-}) // 表单内部门字段选项, 必须是必填和部门选择器
+const deptFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'DeptSelect')
+) // 表单内部门字段选项, 必须是必填和部门选择器
 const { buttonsSetting, btnDisplayNameEdit, changeBtnDisplayName, btnDisplayNameBlurEvent } =
   useButtonsSetting()
 const approveType = ref(BpmUserTaskApproveTypeEnum.USER)
@@ -217,13 +217,9 @@ async function saveConfig() {
     return true
   }
 
-  if (!formRef.value) {
-    return false
-  }
-  if (!userTaskListenerRef.value) {
-    return false
-  }
-  const valid = (await formRef.value.validate()) && (await userTaskListenerRef.value.validate())
+  const valid =
+    (await formRef.value?.validate(() => undefined)) &&
+    (await userTaskListenerRef.value?.validate())
   if (!valid) {
     return false
   }
@@ -408,7 +404,7 @@ function useButtonsSetting() {
 function useTimeoutHandler() {
   const timeUnit = ref(TimeUnitType.HOUR)
 
-  // 超时开关改变
+  /** 超时开关改变 */
   const timeoutHandlerChange = () => {
     if (configForm.value.timeoutHandlerEnable) {
       timeUnit.value = 2
@@ -424,14 +420,14 @@ function useTimeoutHandler() {
     return configForm.value.timeoutHandlerType
   }) // 超时执行的动作
 
-  // 超时处理动作改变
+  /** 超时处理动作改变 */
   const timeoutHandlerTypeChanged = () => {
     if (configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
       configForm.value.maxRemindCount = 1 // 超时提醒次数，默认为1
     }
   }
 
-  // 时间单位改变
+  /** 时间单位改变 */
   const timeUnitChange = () => {
     // 分钟，默认是 60 分钟
     if (timeUnit.value === TimeUnitType.MINUTE) {

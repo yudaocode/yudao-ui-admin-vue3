@@ -1,4 +1,3 @@
-import { TimeUnitType, APPROVE_TYPE } from './consts'
 import { BpmFieldPermissionType, BpmUserTaskApproveTypeEnum } from '@/utils/constants'
 import {
   collectFieldRules,
@@ -6,6 +5,8 @@ import {
   parseSubFormFields,
   TABLE_FORM_TYPE
 } from '@/components/form-create'
+
+import { TimeUnitType, APPROVE_TYPE } from './consts'
 
 /** 获取条件节点默认的名称 */
 export const getDefaultConditionNodeName = (
@@ -29,6 +30,7 @@ export const getDefaultInclusiveConditionNodeName = (
   return '包容条件' + (index + 1)
 }
 
+/** 将 ISO 8601 时长单位转换为时间单位类型 */
 export const convertTimeUnit = (strTimeUnit: string) => {
   if (strTimeUnit === 'M') {
     return TimeUnitType.MINUTE
@@ -42,6 +44,7 @@ export const convertTimeUnit = (strTimeUnit: string) => {
   return TimeUnitType.HOUR
 }
 
+/** 获取审批类型文本 */
 export const getApproveTypeText = (approveType: BpmUserTaskApproveTypeEnum): string => {
   let approveTypeText = ''
   APPROVE_TYPE.forEach((item) => {
@@ -116,6 +119,7 @@ export const applySubFormsPermission = (
   })
 }
 
+/** 按字段权限设置单个子表单的子字段 */
 const applySubFormPermission = (
   rule: Record<string, any>,
   fieldsPermission: Record<string, string>

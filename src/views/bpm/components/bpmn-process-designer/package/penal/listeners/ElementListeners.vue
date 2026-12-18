@@ -2,6 +2,7 @@
 import type { FormInstance } from 'element-plus'
 
 import { ElMessageBox } from 'element-plus'
+
 import { createListenerObject, updateElementExtensions } from '../../utils'
 import {
   initListenerType,
@@ -34,8 +35,13 @@ const otherExtensionList = ref()
 const bpmnElementListeners = ref()
 const listenerFormRef = ref<FormInstance>()
 const listenerFieldFormRef = ref<FormInstance>()
-const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
+
+/** 加载执行监听器列表 */
 function resetListenersList() {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) {
@@ -102,12 +108,9 @@ function openListenerFieldForm(field, index?) {
 /** 保存监听器注入字段 */
 async function saveListenerFiled() {
   // debugger
-  if (!listenerFieldFormRef.value) {
+  const valid = await listenerFieldFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
-  }
-  let validateStatus = await listenerFieldFormRef.value.validate()
-  if (!validateStatus) {
-    return // 验证不通过直接返回
   }
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(listenerFieldForm.value)
@@ -161,12 +164,9 @@ function removeListener(index) {
 /** 保存监听器配置 */
 async function saveListenerConfig() {
   // debugger
-  if (!listenerFormRef.value) {
+  const valid = await listenerFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
-  }
-  let validateStatus = await listenerFormRef.value.validate()
-  if (!validateStatus) {
-    return // 验证不通过直接返回
   }
 
   const instances = bpmnInstances()
@@ -197,10 +197,13 @@ async function saveListenerConfig() {
 
 // 打开监听器弹窗
 const processListenerDialogRef = ref<InstanceType<typeof ProcessListenerDialog>>()
+
+/** 打开监听器选择弹窗 */
 async function openProcessListenerDialog() {
   processListenerDialogRef.value?.open('execution')
 }
 
+/** 添加选中的监听器 */
 function selectProcessListener(listener) {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) {

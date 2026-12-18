@@ -2,6 +2,9 @@
 import type { FormInstance } from 'element-plus'
 
 import { ElMessageBox } from 'element-plus'
+
+import ProcessListenerDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/listeners/ProcessListenerDialog.vue'
+
 import { createListenerObject, updateElementExtensions } from '../../utils'
 import {
   initListenerForm,
@@ -11,7 +14,6 @@ import {
   fieldType,
   initListenerForm2
 } from './utilSelf'
-import ProcessListenerDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/listeners/ProcessListenerDialog.vue'
 
 defineOptions({ name: 'UserTaskListeners' })
 
@@ -36,8 +38,13 @@ const bpmnElementListeners = ref()
 const otherExtensionList = ref()
 const listenerFormRef = ref<FormInstance>()
 const listenerFieldFormRef = ref<FormInstance>()
-const bpmnInstances = () => (window as any)?.bpmnInstances
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances
+}
+
+/** 加载任务监听器列表 */
 function resetListenersList() {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) {
@@ -63,6 +70,7 @@ function resetListenersList() {
   )
 }
 
+/** 打开监听器表单 */
 function openListenerForm(listener, index?) {
   if (listener) {
     listenerForm.value = initListenerForm(listener)
@@ -114,12 +122,9 @@ function removeListener(listener, index?) {
 
 /** 保存监听器 */
 async function saveListenerConfig() {
-  if (!listenerFormRef.value) {
+  const valid = await listenerFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
-  }
-  let validateStatus = await listenerFormRef.value.validate()
-  if (!validateStatus) {
-    return // 验证不通过直接返回
   }
 
   const instances = bpmnInstances()
@@ -162,12 +167,9 @@ function openListenerFieldForm(field, index?) {
 
 /** 保存监听器注入字段 */
 async function saveListenerFiled() {
-  if (!listenerFieldFormRef.value) {
+  const valid = await listenerFieldFormRef.value?.validate(() => undefined)
+  if (!valid) {
     return
-  }
-  let validateStatus = await listenerFieldFormRef.value.validate()
-  if (!validateStatus) {
-    return // 验证不通过直接返回
   }
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(listenerFieldForm.value)
@@ -198,10 +200,13 @@ function removeListenerField(field, index) {
 
 // 打开监听器弹窗
 const processListenerDialogRef = ref<InstanceType<typeof ProcessListenerDialog>>()
+
+/** 打开监听器选择弹窗 */
 async function openProcessListenerDialog() {
   processListenerDialogRef.value?.open('task')
 }
 
+/** 添加选中的监听器 */
 function selectProcessListener(listener) {
   const instances = bpmnInstances()
   if (!instances || !instances.bpmnElement) {

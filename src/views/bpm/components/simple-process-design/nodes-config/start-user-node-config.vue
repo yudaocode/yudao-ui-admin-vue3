@@ -2,8 +2,9 @@
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 
-import { SimpleFlowNode, START_USER_BUTTON_SETTING } from '../consts'
 import { BpmFieldPermissionType, BpmNodeTypeEnum } from '@/utils/constants'
+
+import { SimpleFlowNode, START_USER_BUTTON_SETTING } from '../consts'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsPermission } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 defineOptions({
@@ -22,6 +23,8 @@ const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnu
 const activeTabName = ref('user')
 const { formType, fieldsPermissionConfig, getNodeConfigFormFields, getFieldsPermission } =
   useFormFieldsPermission(BpmFieldPermissionType.WRITE)
+
+/** 按编号拼接用户昵称 */
 function getUserNicknames(userIds: number[]): string {
   if (!userIds || userIds.length === 0) {
     return ''
@@ -36,6 +39,7 @@ function getUserNicknames(userIds: number[]): string {
   return nicknames.join(',')
 }
 
+/** 按编号拼接部门名称 */
 function getDeptNames(deptIds: number[]): string {
   if (!deptIds || deptIds.length === 0) {
     return ''

@@ -128,12 +128,7 @@ function handleTaskAfterTriggerEnableChange(val: boolean | string | number) {
 
 const formFields = ref<Array<{ field: string; title: string }>>([]) // 已解析表单字段
 const formFieldOptions4Title = computed(() => {
-  let cloneFormField = formFields.value.map((item) => {
-    return {
-      label: item.title,
-      value: item.field
-    }
-  })
+  let cloneFormField = formFields.value.map((item) => ({ label: item.title, value: item.field }))
   // 固定添加发起人 ID 字段
   cloneFormField.unshift({
     label: '流程名称',
@@ -149,14 +144,9 @@ const formFieldOptions4Title = computed(() => {
   })
   return cloneFormField
 }) // 标题设置可选的字段：流程变量 + 表单字段
-const formFieldOptions4Summary = computed(() => {
-  return formFields.value.map((item) => {
-    return {
-      label: item.title,
-      value: item.field
-    }
-  })
-})
+const formFieldOptions4Summary = computed(() =>
+  formFields.value.map((item) => ({ label: item.title, value: item.field }))
+)
 
 const unParsedFormFields = ref<string[]>([])
 /** 暴露给子组件 HttpRequestSetting 使用 */
@@ -211,7 +201,6 @@ function initData() {
   }
 }
 
-/** 监听表单 ID 变化，加载表单数据 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
 import { BpmNodeTypeEnum } from '@/utils/constants'
+
+import { SimpleFlowNode, NODE_DEFAULT_TEXT } from '../consts'
 import NodeHandler from '../node-handler.vue'
 import { useNodeName2, useWatchNode, useTaskStatusClass } from '../node'
 import DelayTimerNodeConfig from '../nodes-config/delay-timer-node-config.vue'

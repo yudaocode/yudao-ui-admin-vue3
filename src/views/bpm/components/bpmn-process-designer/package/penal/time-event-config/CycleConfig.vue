@@ -99,6 +99,8 @@ const isoStr = ref('')
 const repeat = ref(1)
 const isoDate = ref('')
 const isoDuration = ref('')
+
+/** 设置间隔时长的单位值 */
 function setDuration(type, val) {
   // 组装ISO 8601字符串
   let d = isoDuration.value
@@ -111,6 +113,7 @@ function setDuration(type, val) {
   updateIsoStr()
 }
 
+/** 生成循环的 ISO 8601 字符串 */
 function updateIsoStr() {
   let str = `R${repeat.value}`
   if (isoDate.value) {
