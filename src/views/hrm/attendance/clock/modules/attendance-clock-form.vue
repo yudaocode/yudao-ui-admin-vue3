@@ -1,3 +1,4 @@
+<!-- 打卡记录表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type {
@@ -17,7 +18,6 @@ import {
 } from '@/api/hrm/attendance/clock'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
-/** 打卡记录表单 */
 defineOptions({ name: 'HrmAttendanceClockForm' })
 
 const emit = defineEmits<{
@@ -72,10 +72,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   if (!shiftInfo.value) {
     message.warning('该员工当天未配置有效班次，不能补录打卡')
     return

@@ -1,3 +1,4 @@
+<!-- 绩效考核模板表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '@/api/hrm/performance/config/assessment-template'
@@ -10,7 +11,6 @@ import { HrmPerformanceScoreCalculation, HrmPerformanceUpperLimitType } from '@/
 
 import { PerformanceAssessmentConfigEditor } from '../components'
 
-/** 绩效考核模板表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateForm' })
 
 const emit = defineEmits<{
@@ -68,7 +68,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!configEditorRef.value?.validate()) {
     return
   }

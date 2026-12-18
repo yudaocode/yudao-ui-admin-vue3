@@ -1,3 +1,4 @@
+<!-- 月度打卡概况列表 -->
 <script lang="ts" setup>
 import type { HrmAttendanceMonthDailyOverviewRespVO } from '@/api/hrm/attendance/statistics'
 import type { FormInstance } from 'element-plus'
@@ -13,7 +14,6 @@ import { DeptSelect } from '@/views/system/dept/components'
 
 import AttendanceClockDailyDetail from './attendance-clock-daily-detail.vue'
 
-/** 月度打卡概况列表 */
 defineOptions({ name: 'HrmAttendanceClockOverview' })
 
 const message = useMessage()

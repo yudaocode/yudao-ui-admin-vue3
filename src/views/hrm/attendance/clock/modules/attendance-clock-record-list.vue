@@ -1,3 +1,4 @@
+<!-- 打卡记录列表 -->
 <script lang="ts" setup>
 import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type { FormInstance } from 'element-plus'
@@ -15,7 +16,6 @@ import { DeptSelect } from '@/views/system/dept/components'
 
 import AttendanceClockForm from './attendance-clock-form.vue'
 
-/** 打卡记录列表 */
 defineOptions({ name: 'HrmAttendanceClockRecordList' })
 
 const message = useMessage()

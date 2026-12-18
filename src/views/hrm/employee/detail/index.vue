@@ -1,14 +1,23 @@
+<!-- 员工档案详情页 -->
 <script lang="ts" setup>
 import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import { OperateLog } from '@/components/operate-log'
-import { parseId, isPositiveId } from '@/utils'
 
 import { ElMessageBox } from 'element-plus'
+
+import { OperateLog } from '@/components/operate-log'
+import { parseId, isPositiveId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { checkPermi } from '@/utils/permission'
 import { getOperateLogPage } from '@/api/hrm/operate-log'
 import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
+import {
+  HrmBizType,
+  HrmEmployeeChangeType,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus
+} from '@/utils/constants'
+
 import EmployeeDemoteForm from '../employee-demote-form.vue'
 import EmployeeForm from '../employee-form.vue'
 import EmployeeFullTimeForm from '../employee-full-time-form.vue'
@@ -22,12 +31,6 @@ import EmployeeDetailsHeader from './employee-details-header.vue'
 import EmployeeMaterialFiles from './modules/employee-material-files.vue'
 import EmployeePostInfo from './modules/employee-post-info.vue'
 import EmployeeSalarySocialSecurity from './modules/employee-salary-social-security.vue'
-import {
-  HrmBizType,
-  HrmEmployeeChangeType,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus
-} from '@/utils/constants'
 
 defineOptions({ name: 'HrmEmployeeDetail' })
 

@@ -1,9 +1,11 @@
+<!-- 员工档案列表页 -->
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { HrmEmployeeRespVO, HrmEmployeeStatusCountRespVO } from '@/api/hrm/employee'
-import { parseId, isPositiveId } from '@/utils'
 
 import { ElMessageBox } from 'element-plus'
+
+import { parseId, isPositiveId } from '@/utils'
 import {
   DICT_TYPE,
   HrmEmployeeEntryStatus,
@@ -27,6 +29,7 @@ import {
 } from '@/api/hrm/employee'
 import { DeptSelect } from '@/views/system/dept/components'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
+
 import EmployeeDemoteForm from './employee-demote-form.vue'
 import EmployeeCreateFromUserForm from './modules/employee-create-from-user-form.vue'
 import EmployeeForm from './employee-form.vue'

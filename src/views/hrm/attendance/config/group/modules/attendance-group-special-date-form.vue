@@ -1,9 +1,9 @@
+<!-- 考勤组特殊日期表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceSpecialDate } from '@/api/hrm/attendance/group'
 import { HrmAttendanceHolidayType } from '@/utils/constants'
 
-/** 考勤组特殊日期表单 */
 defineOptions({ name: 'HrmAttendanceGroupSpecialDateForm' })
 
 const emit = defineEmits<{ confirm: [specialDate: HrmAttendanceSpecialDate] }>() // 定义组件事件
@@ -30,7 +30,10 @@ function open(specialDate?: HrmAttendanceSpecialDate) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 发送操作成功的事件
   emit('confirm', { ...formData.value })
   dialogVisible.value = false

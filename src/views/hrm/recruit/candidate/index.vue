@@ -1,3 +1,4 @@
+<!-- 候选人列表页 -->
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
@@ -5,6 +6,7 @@ import type {
   HrmRecruitCandidateRespVO,
   HrmRecruitStatusCountRespVO
 } from '@/api/hrm/recruit/candidate'
+
 import {
   DICT_TYPE,
   HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
@@ -29,6 +31,8 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 import EmployeeForm from '@/views/hrm/employee/employee-form.vue'
 import { RecruitChannelSelect } from '@/views/hrm/recruit/channel/components'
 import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
+import { useBatchOperation } from '@/views/hrm/utils'
+
 import RecruitCandidateForm from './recruit-candidate-form.vue'
 import RecruitCandidateChannelListForm from './modules/recruit-candidate-channel-list-form.vue'
 import RecruitCandidateCleanForm from './modules/recruit-candidate-clean-form.vue'
@@ -37,7 +41,6 @@ import RecruitCandidatePostListForm from './modules/recruit-candidate-post-list-
 import RecruitCandidateStatusListForm from './modules/recruit-candidate-status-list-form.vue'
 import RecruitInterviewForm from './modules/recruit-interview-form.vue'
 import RecruitInterviewResultForm from './modules/recruit-interview-result-form.vue'
-import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidate' })
 

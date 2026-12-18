@@ -45,11 +45,11 @@ async function open(recordId: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  // 校验表单
-  await formRef.value.validate()
   if (!monthRecordId.value) {
     return
   }

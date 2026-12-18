@@ -1,3 +1,4 @@
+<!-- 绩效结果等级表单 -->
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateLevel } from '@/api/hrm/performance/config/result-template'
 import {
@@ -6,7 +7,6 @@ import {
   isSameNumber
 } from '@/views/hrm/utils'
 
-/** 绩效结果等级表单 */
 defineOptions({ name: 'HrmPerformanceResultLevelForm' })
 
 const props = withDefaults(

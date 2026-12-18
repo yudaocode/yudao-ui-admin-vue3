@@ -4,9 +4,10 @@ import type {
   HrmAttendanceDailyDetailRespVO,
   HrmAttendanceMonthDetailRespVO
 } from '@/api/hrm/attendance/statistics'
-import { parseId } from '@/utils'
 
 import dayjs from 'dayjs'
+
+import { parseId } from '@/utils'
 import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { getStringDictOptions } from '@/utils/dict'
 import { formatDate } from '@/utils/date'

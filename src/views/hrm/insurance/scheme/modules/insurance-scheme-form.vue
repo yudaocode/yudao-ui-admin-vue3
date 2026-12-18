@@ -110,11 +110,11 @@ async function open(id?: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  // 校验表单
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

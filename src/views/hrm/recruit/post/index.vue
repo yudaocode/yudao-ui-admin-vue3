@@ -1,8 +1,11 @@
+<!-- 招聘职位列表页 -->
 <script lang="ts" setup>
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { HrmRecruitPostStatusValue } from '@/utils/constants'
 import type { HrmRecruitPostRespVO, HrmRecruitStatusCountRespVO } from '@/api/hrm/recruit/post'
+
 import { ElMessageBox } from 'element-plus'
+
 import { formatDate } from '@/utils/date'
 import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitPostStatus } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
@@ -14,12 +17,13 @@ import {
 import { AreaCascader } from '@/views/system/area/components'
 import { DeptSelect } from '@/views/system/dept/components'
 import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
-import RecruitPostForm from './recruit-post-form.vue'
 import {
   formatRecruitPostAge,
   formatRecruitPostSalary,
   formatRecruitPostSchedule
 } from '@/views/hrm/utils'
+
+import RecruitPostForm from './recruit-post-form.vue'
 
 defineOptions({ name: 'HrmRecruitPost' })
 

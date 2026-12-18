@@ -1,10 +1,10 @@
+<!-- 考勤组打卡地点表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendancePoint } from '@/api/hrm/attendance/group'
 import { MapDialog } from '@/components/map'
 import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/utils/constants'
 
-/** 考勤组打卡地点表单 */
 defineOptions({ name: 'HrmAttendanceGroupPointForm' })
 
 const emit = defineEmits<{ confirm: [point: HrmAttendancePoint] }>() // 定义组件事件
@@ -35,7 +35,10 @@ function open(point?: HrmAttendancePoint) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 发送操作成功的事件
   emit('confirm', { ...formData.value })
   dialogVisible.value = false

@@ -93,7 +93,10 @@ async function open(employeeIds: number[]) {
 /** 提交批量调薪 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -140,7 +143,7 @@ defineExpose({ open })
               class="!w-1/1"
               multiple
               placeholder="请选择调薪部门"
-              @change="formRef?.validateField('employeeIds')"
+              @change="formRef?.validateField('employeeIds', () => undefined)"
             />
           </el-form-item>
         </el-col>

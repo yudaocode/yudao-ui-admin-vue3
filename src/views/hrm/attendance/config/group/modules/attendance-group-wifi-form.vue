@@ -1,8 +1,8 @@
+<!-- 考勤组打卡 WiFi 表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceWifi } from '@/api/hrm/attendance/group'
 
-/** 考勤组打卡 WiFi 表单 */
 defineOptions({ name: 'HrmAttendanceGroupWifiForm' })
 
 const emit = defineEmits<{ confirm: [wifi: HrmAttendanceWifi] }>() // 定义组件事件
@@ -33,7 +33,10 @@ function open(wifi?: HrmAttendanceWifi) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 发送操作成功的事件
   emit('confirm', { ...formData.value })
   dialogVisible.value = false

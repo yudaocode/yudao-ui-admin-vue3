@@ -1,3 +1,4 @@
+<!-- KPI 考核新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
@@ -7,9 +8,10 @@ import type {
   PerformanceReviewStageVO,
   PerformanceScopeVO
 } from '@/api/hrm/performance/plan'
-import { isPositiveId, parseId } from '@/utils'
 
 import dayjs from 'dayjs'
+
+import { isPositiveId, parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import {
   CommonStatusEnum,
@@ -32,6 +34,7 @@ import {
   createDefaultAssessmentConfig,
   formatHrmPerformanceReviewStageName
 } from '@/views/hrm/utils'
+
 import PerformancePlanBasicForm from './modules/performance-plan-basic-form.vue'
 import PerformancePlanIndicatorForm from './modules/performance-plan-indicator-form.vue'
 import PerformancePlanProcessForm from './modules/performance-plan-process-form.vue'
@@ -292,7 +295,10 @@ const formRules = reactive<FormRules>({
 
 /** 校验指定步骤 */
 async function validateStep(stepIndex: number) {
-  await formRef.value?.validateField(steps[stepIndex].fields)
+  const valid = await formRef.value?.validateField(steps[stepIndex].fields, () => undefined)
+  if (!valid) {
+    throw new Error(`请完善${steps[stepIndex].title}`)
+  }
   if (stepIndex === 1 && !indicatorFormRef.value?.validate()) {
     throw new Error('请完善考核指标')
   }

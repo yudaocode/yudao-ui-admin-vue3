@@ -1,3 +1,4 @@
+<!-- 考勤组表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type {
@@ -35,7 +36,6 @@ import AttendanceGroupShiftForm from './attendance-group-shift-form.vue'
 import AttendanceGroupSpecialDateForm from './attendance-group-special-date-form.vue'
 import AttendanceGroupWifiForm from './attendance-group-wifi-form.vue'
 
-/** 考勤组表单 */
 defineOptions({ name: 'HrmAttendanceGroupForm' })
 
 const emit = defineEmits<{
@@ -114,7 +114,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!formData.value.shifts?.length) {
     message.warning('请至少新增一个班次')
     return

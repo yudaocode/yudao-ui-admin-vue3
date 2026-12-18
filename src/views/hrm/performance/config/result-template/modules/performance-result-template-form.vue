@@ -1,3 +1,4 @@
+<!-- 绩效结果模板表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceResultTemplateSaveReqVO } from '@/api/hrm/performance/config/result-template'
@@ -9,7 +10,6 @@ import {
 
 import { PerformanceResultLevelForm } from '../components'
 
-/** 绩效结果模板表单 */
 defineOptions({ name: 'HrmPerformanceResultTemplateForm' })
 
 const emit = defineEmits<{
@@ -60,7 +60,10 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!resultLevelFormRef.value?.validate()) {
     return
   }

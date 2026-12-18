@@ -1,10 +1,10 @@
+<!-- 每日考勤详情 -->
 <script lang="ts" setup>
 import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
 import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
 
-/** 每日考勤详情 */
 defineOptions({ name: 'HrmAttendanceClockDailyDetail' })
 
 const dialogVisible = ref(false) // 弹窗的是否展示

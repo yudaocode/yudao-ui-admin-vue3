@@ -1,10 +1,10 @@
+<!-- 考勤组班次表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceShift } from '@/api/hrm/attendance/group'
 import { HRM_WEEK_OPTIONS } from '@/utils/constants'
 import { formatHrmAttendanceShiftDuration } from '@/views/hrm/utils'
 
-/** 考勤组班次表单 */
 defineOptions({ name: 'HrmAttendanceGroupShiftForm' })
 
 const emit = defineEmits<{ confirm: [shift: HrmAttendanceShift] }>() // 定义组件事件
@@ -86,7 +86,10 @@ function open(shift?: HrmAttendanceShift) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 发送操作成功的事件
   emit('confirm', {
     ...formData.value,

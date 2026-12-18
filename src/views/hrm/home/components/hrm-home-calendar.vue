@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
+
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
+
 import { deleteEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
 import { formatDate } from '@/utils/date'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
@@ -41,7 +43,6 @@ const visibleDayItems = computed(() =>
   showAllEvents.value ? dayItems.value : dayItems.value.slice(0, 4)
 )
 
-/** 监听日历日期变化 */
 watch(calendarDate, async (date, oldDate) => {
   selectedDate.value = formatDate(date, 'YYYY-MM-DD')
   showAllEvents.value = false

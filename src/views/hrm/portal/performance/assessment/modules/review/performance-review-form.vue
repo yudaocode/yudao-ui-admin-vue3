@@ -54,7 +54,6 @@ const canReject = computed(
     )
 )
 
-/** 监听抽屉展示状态 */
 watch(drawerVisible, (visible) => {
   document.body.classList.toggle('hrm-performance-review-open', visible)
   if (!visible) {

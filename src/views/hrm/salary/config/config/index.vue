@@ -1,3 +1,4 @@
+<!-- 计薪设置页 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import {
@@ -71,11 +72,12 @@ async function loadConfig() {
 
 /** 保存计薪配置 */
 async function submitForm() {
-  if (initialized.value) {
-    await formRef.value?.validateField('socialSecurityMonthType')
-  } else {
-    // 校验表单
-    await formRef.value?.validate()
+  // 校验表单：初始化后只校验对应社保自然月
+  const valid = initialized.value
+    ? await formRef.value?.validateField('socialSecurityMonthType', () => undefined)
+    : await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
   }
   // 提交请求
   loading.value = true

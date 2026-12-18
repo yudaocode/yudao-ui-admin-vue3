@@ -1,9 +1,9 @@
+<!-- 绩效考核维度表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmPerformanceAssessmentTemplateDimension } from '@/api/hrm/performance/config/assessment-template'
 import { HrmPerformanceQuotaType } from '@/utils/constants'
 
-/** 绩效考核维度表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentDimensionForm' })
 
 const emit = defineEmits<{ confirm: [dimension: HrmPerformanceAssessmentTemplateDimension] }>() // 定义组件事件
@@ -39,7 +39,10 @@ function open(dimension?: HrmPerformanceAssessmentTemplateDimension) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   // 发送操作成功的事件
   emit('confirm', {
     ...formData.value,

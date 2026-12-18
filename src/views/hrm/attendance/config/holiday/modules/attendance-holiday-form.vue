@@ -1,3 +1,4 @@
+<!-- 考勤节假日表单 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
@@ -9,7 +10,6 @@ import {
   updateAttendanceHoliday
 } from '@/api/hrm/attendance/holiday'
 
-/** 考勤节假日表单 */
 defineOptions({ name: 'HrmAttendanceHolidayForm' })
 
 const emit = defineEmits<{
@@ -55,11 +55,8 @@ async function open(id?: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
-    return
-  }
   // 校验表单
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
