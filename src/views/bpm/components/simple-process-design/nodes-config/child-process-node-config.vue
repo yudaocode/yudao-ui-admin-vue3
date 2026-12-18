@@ -34,7 +34,9 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.CHILD_PROCESS_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(
+  BpmNodeTypeEnum.CHILD_PROCESS_NODE
+)
 // 激活的 Tab 标签页
 const activeTabName = ref('child')
 // 子流程表单配置
@@ -514,7 +516,9 @@ defineExpose({ openDrawer, showChildProcessNodeConfig })
                   />
                 </el-radio-group>
               </el-form-item>
-              <el-form-item v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION">
+              <el-form-item
+                v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION"
+              >
                 <el-form-item prop="timeDuration">
                   <el-input-number
                     class="mr-2"

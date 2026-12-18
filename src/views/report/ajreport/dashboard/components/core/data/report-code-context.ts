@@ -6,6 +6,5 @@ import type { InjectionKey } from 'vue'
  * /report/aj/dashboard/get-data、get-data-page 的请求体必须带 reportCode，不带会被拒绝。匿名分享取数不带。
  * 提供的是取值函数，编码变化（查看器 props 变化）后取数用到的始终是最新值。
  */
-export const DASHBOARD_REPORT_CODE_KEY: InjectionKey<() => string | undefined> = Symbol(
-  'ajDashboardReportCode'
-)
+export const DASHBOARD_REPORT_CODE_KEY: InjectionKey<() => string | undefined> =
+  Symbol('ajDashboardReportCode')

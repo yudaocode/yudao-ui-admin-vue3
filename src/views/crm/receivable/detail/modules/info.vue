@@ -35,7 +35,10 @@ const activeNames = ref(['basicInfo', 'systemInfo'])
             {{ formatYuan(receivable.price) }}
           </el-descriptions-item>
           <el-descriptions-item label="回款方式">
-            <DictTag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="receivable.returnType ?? ''" />
+            <DictTag
+              :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE"
+              :value="receivable.returnType ?? ''"
+            />
           </el-descriptions-item>
           <el-descriptions-item label="备注">{{ receivable.remark }}</el-descriptions-item>
         </el-descriptions>

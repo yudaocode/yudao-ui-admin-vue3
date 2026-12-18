@@ -176,7 +176,11 @@ function shouldShowTaskEvidence(
       task.attachments?.length ||
       task.signPicUrl
     ) &&
-    [BpmNodeTypeEnum.START_USER_NODE, BpmNodeTypeEnum.USER_TASK_NODE, BpmNodeTypeEnum.TRANSACTOR_NODE].includes(nodeType)
+    [
+      BpmNodeTypeEnum.START_USER_NODE,
+      BpmNodeTypeEnum.USER_TASK_NODE,
+      BpmNodeTypeEnum.TRANSACTOR_NODE
+    ].includes(nodeType)
   )
 }
 

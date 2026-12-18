@@ -21,7 +21,10 @@ const readonly = inject<Boolean>('readonly')
 // 监控节点的变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
-const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTypeEnum.ROUTER_BRANCH_NODE)
+const { showInput, blurEvent, clickTitle } = useNodeName2(
+  currentNode,
+  BpmNodeTypeEnum.ROUTER_BRANCH_NODE
+)
 
 const nodeSetting = ref<InstanceType<typeof RouterNodeConfig>>()
 /** 打开节点配置 */

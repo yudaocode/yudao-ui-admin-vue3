@@ -36,9 +36,7 @@ const projectId = ref(0)
 const projectType = ref<number>(PmsProjectType.GENERAL)
 const type = ref<number>(PmsWorkItemType.TASK)
 const workItemTypeName = computed(() => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value))
-const title = computed(
-  () => `${formData.value.id ? '编辑' : '新建'}${workItemTypeName.value}`
-)
+const title = computed(() => `${formData.value.id ? '编辑' : '新建'}${workItemTypeName.value}`)
 const formLoading = ref(false)
 const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData())
 const formRules = computed(() => ({

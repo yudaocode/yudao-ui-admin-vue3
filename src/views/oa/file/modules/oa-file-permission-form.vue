@@ -65,9 +65,7 @@ async function submitForm() {
   formLoading.value = true
   try {
     await saveFilePermission(formData.value)
-    message.success(
-      t(formData.value.id ? 'common.updateSuccess' : 'common.createSuccess')
-    )
+    message.success(t(formData.value.id ? 'common.updateSuccess' : 'common.createSuccess'))
     dialogVisible.value = false
     emit('success')
   } finally {

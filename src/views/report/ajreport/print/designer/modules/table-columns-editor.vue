@@ -74,7 +74,10 @@ function move(rowIndex: number, columnIndex: number, delta: number) {
 
 /** 在最上方加一行表头：合并下方全部列，宽度取下方未合并列的宽度和 */
 function addRow() {
-  const width = rows.value[0]?.reduce((sum, column) => sum + (column.colspan > 1 ? 0 : column.width || 0), 0)
+  const width = rows.value[0]?.reduce(
+    (sum, column) => sum + (column.colspan > 1 ? 0 : column.width || 0),
+    0
+  )
   rows.value.unshift([{ title: '表头', width: width || 200, colspan: rows.value[0]?.length || 1 }])
   commit()
 }
@@ -149,7 +152,11 @@ function removeRow(rowIndex: number) {
                   @change="commit"
                 />
               </el-form-item>
-              <el-form-item v-for="key in COLUMN_OPTION_KEYS" :key="key" :label="catalog[key].label">
+              <el-form-item
+                v-for="key in COLUMN_OPTION_KEYS"
+                :key="key"
+                :label="catalog[key].label"
+              >
                 <OptionEditor
                   :name="key"
                   :meta="catalog[key]"
@@ -159,7 +166,11 @@ function removeRow(rowIndex: number) {
               </el-form-item>
             </div>
             <div class="flex justify-end gap-8px">
-              <el-button size="small" :disabled="columnIndex === 0" @click="move(rowIndex, columnIndex, -1)">
+              <el-button
+                size="small"
+                :disabled="columnIndex === 0"
+                @click="move(rowIndex, columnIndex, -1)"
+              >
                 左移
               </el-button>
               <el-button

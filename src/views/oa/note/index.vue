@@ -281,12 +281,7 @@ onMounted(() => {
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
             <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
-            <el-button
-              type="primary"
-              plain
-              v-hasPermi="['oa:note:create']"
-              @click="handleForm()"
-            >
+            <el-button type="primary" plain v-hasPermi="['oa:note:create']" @click="handleForm()">
               <Icon icon="ep:plus" /> 新增
             </el-button>
           </el-form-item>

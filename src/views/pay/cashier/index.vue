@@ -1,10 +1,6 @@
 <!-- 支付收银台页 -->
 <script lang="ts" setup>
-import type {
-  PayOrderRespVO,
-  PayOrderSubmitReqVO,
-  PayOrderSubmitRespVO
-} from '@/api/pay/order'
+import type { PayOrderRespVO, PayOrderSubmitReqVO, PayOrderSubmitRespVO } from '@/api/pay/order'
 
 import { getOrder, submitOrder } from '@/api/pay/order'
 import { Qrcode } from '@/components/qrcode'

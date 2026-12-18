@@ -92,7 +92,8 @@ let originalSetting: TriggerSetting | undefined
 function changeTriggerType() {
   if (configForm.value.type === BpmTriggerTypeEnum.HTTP_REQUEST) {
     configForm.value.httpRequestSetting =
-      originalSetting?.type === BpmTriggerTypeEnum.HTTP_REQUEST && originalSetting.httpRequestSetting
+      originalSetting?.type === BpmTriggerTypeEnum.HTTP_REQUEST &&
+      originalSetting.httpRequestSetting
         ? originalSetting.httpRequestSetting
         : {
             url: '',
@@ -106,7 +107,8 @@ function changeTriggerType() {
 
   if (configForm.value.type === BpmTriggerTypeEnum.HTTP_CALLBACK) {
     configForm.value.httpRequestSetting =
-      originalSetting?.type === BpmTriggerTypeEnum.HTTP_CALLBACK && originalSetting.httpRequestSetting
+      originalSetting?.type === BpmTriggerTypeEnum.HTTP_CALLBACK &&
+      originalSetting.httpRequestSetting
         ? originalSetting.httpRequestSetting
         : {
             url: '',

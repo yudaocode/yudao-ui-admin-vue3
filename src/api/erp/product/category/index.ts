@@ -36,7 +36,10 @@ export interface ErpImportRespVO {
 
 /** 查询产品分类列表 */
 export const getProductCategoryList = async (params?: ErpProductCategoryListReqVO) => {
-  return await request.get<ErpProductCategoryRespVO[]>({ url: `/erp/product-category/list`, params })
+  return await request.get<ErpProductCategoryRespVO[]>({
+    url: `/erp/product-category/list`,
+    params
+  })
 }
 
 /** 查询产品分类精简列表 */

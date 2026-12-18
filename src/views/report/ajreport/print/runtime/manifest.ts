@@ -95,10 +95,7 @@ const toResources = (baseUrl: string, files: RuntimeFile[]): HiprintRuntimeResou
   files.map(({ path, ...file }) => ({ ...file, url: new URL(path, baseUrl).href }))
 
 /** 按目录地址生成一套运行时；地址必须是 http(s)，以 / 结尾补齐 */
-export const buildHiprintRuntimeSource = (
-  baseUrl: string,
-  label: string
-): HiprintRuntimeSource => {
+export const buildHiprintRuntimeSource = (baseUrl: string, label: string): HiprintRuntimeSource => {
   const normalized = new URL(baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`, window.location.href)
   if (normalized.protocol !== 'https:' && normalized.protocol !== 'http:') {
     throw new Error(`打印组件资源地址只支持 http(s)：${baseUrl}`)

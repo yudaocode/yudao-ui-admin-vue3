@@ -34,5 +34,8 @@ export interface MesQcPendingInspectRespVO {
 
 /** 查询待检任务分页 */
 export const getPendingInspectPage = async (params: MesQcPendingInspectPageReqVO) => {
-  return await request.get<PageResult<MesQcPendingInspectRespVO>>({ url: '/mes/qc/pending-inspect/page', params })
+  return await request.get<PageResult<MesQcPendingInspectRespVO>>({
+    url: '/mes/qc/pending-inspect/page',
+    params
+  })
 }

@@ -797,11 +797,14 @@ defineExpose({ loadTodoTask })
       placement="top-end"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.APPROVE)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.APPROVE)
+      "
     >
       <template #reference>
         <el-button plain type="success" @click="openPopover('approve')">
-          <Icon icon="ep:select" />&nbsp; {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
+          <Icon icon="ep:select" />&nbsp;
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
         </el-button>
       </template>
       <!-- 审批表单 -->
@@ -893,11 +896,14 @@ defineExpose({ loadTodoTask })
       placement="top-end"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.REJECT)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.REJECT)
+      "
     >
       <template #reference>
         <el-button plain type="danger" @click="openPopover('reject')">
-          <Icon icon="ep:close" />&nbsp; {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
+          <Icon icon="ep:close" />&nbsp;
+          {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
         </el-button>
       </template>
       <!-- 审批表单 -->
@@ -991,7 +997,9 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.COPY)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.COPY)
+      "
     >
       <template #reference>
         <div @click="openPopover('copy')" class="hover-bg-gray-100 rounded-xl p-6px">
@@ -1049,7 +1057,9 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.TRANSFER)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.TRANSFER)
+      "
     >
       <template #reference>
         <div @click="openPopover('transfer')" class="hover-bg-gray-100 rounded-xl p-6px">
@@ -1101,7 +1111,9 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.DELEGATE)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.DELEGATE)
+      "
     >
       <template #reference>
         <div @click="openPopover('delegate')" class="hover-bg-gray-100 rounded-xl p-6px">
@@ -1153,7 +1165,9 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.ADD_SIGN)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.ADD_SIGN)
+      "
     >
       <template #reference>
         <div @click="openPopover('addSign')" class="hover-bg-gray-100 rounded-xl p-6px">
@@ -1259,7 +1273,9 @@ defineExpose({ loadTodoTask })
       placement="top-start"
       :width="420"
       trigger="click"
-      v-if="runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.RETURN)"
+      v-if="
+        runningTask && isHandleTaskStatus() && isShowButton(BpmTaskOperationButtonTypeEnum.RETURN)
+      "
     >
       <template #reference>
         <div @click="openPopover('return')" class="hover-bg-gray-100 rounded-xl p-6px">

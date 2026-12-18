@@ -15,12 +15,7 @@ import { getTenantIdByName, login, socialLogin } from '@/api/login'
 import * as authUtil from '@/utils/auth'
 import { ThemeSwitch } from '@/layout/components/theme-switch'
 import { LocaleDropdown } from '@/layout/components/locale-dropdown'
-import {
-  LoginStateEnum,
-  resolveLoginRedirect,
-  useFormValid,
-  useLoginState
-} from './use-login'
+import { LoginStateEnum, resolveLoginRedirect, useFormValid, useLoginState } from './use-login'
 import { Verify } from '@/components/captcha'
 import { LoginFormTitle } from './components'
 import router from '@/router'

@@ -88,9 +88,7 @@ defineExpose({ print })
       </div>
       <div class="mb-12px grid grid-cols-3 gap-x-24px gap-y-8px text-14px">
         <div>入库单号：{{ printData.no }}</div>
-        <div>
-          入库类型：{{ getDictLabel(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE, printData.type) }}
-        </div>
+        <div> 入库类型：{{ getDictLabel(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE, printData.type) }} </div>
         <div>仓库：{{ printData.warehouseName }}</div>
         <div>入库状态：{{ getDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) }}</div>
         <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD', '-') }}</div>

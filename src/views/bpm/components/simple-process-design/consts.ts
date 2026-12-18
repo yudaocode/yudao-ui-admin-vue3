@@ -261,7 +261,10 @@ export const CANDIDATE_STRATEGY: DictDataVO[] = [
   { label: '审批人自选', value: BpmCandidateStrategyEnum.APPROVE_USER_SELECT },
   { label: '发起人本人', value: BpmCandidateStrategyEnum.START_USER },
   { label: '发起人部门负责人', value: BpmCandidateStrategyEnum.START_USER_DEPT_LEADER },
-  { label: '发起人连续部门负责人', value: BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER },
+  {
+    label: '发起人连续部门负责人',
+    value: BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
+  },
   { label: '用户组', value: BpmCandidateStrategyEnum.USER_GROUP },
   { label: '表单内用户字段', value: BpmCandidateStrategyEnum.FORM_USER },
   { label: '表单内部门负责人', value: BpmCandidateStrategyEnum.FORM_DEPT_LEADER },
@@ -275,7 +278,10 @@ export const APPROVE_TYPE: DictDataVO[] = [
 
 export const APPROVE_METHODS: DictDataVO[] = [
   { label: '按顺序依次审批', value: BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE },
-  { label: '会签（可同时审批，至少 % 人必须审批通过）', value: BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO },
+  {
+    label: '会签（可同时审批，至少 % 人必须审批通过）',
+    value: BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
+  },
   { label: '或签(可同时审批，有一人通过即可)', value: BpmUserTaskApproveMethodEnum.ANY_APPROVE },
   { label: '随机挑选一人审批', value: BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE }
 ]

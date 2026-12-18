@@ -105,7 +105,7 @@ const browserExportEnabled = computed(() => docxExportCapable.value) // 浏览�
 const outputReady = computed(() => !loading.value && !!rendered.value) // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
-async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
+async function withShareToken<T>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {
@@ -118,7 +118,7 @@ async function withShareToken<T,>(request: (token: string) => Promise<T>): Promi
 }
 
 /** 解析 JSON 对象文本；不是对象或解析失败时返回 fallback */
-function parseJson<T,>(text: string | undefined, fallback: T): T {
+function parseJson<T>(text: string | undefined, fallback: T): T {
   try {
     const value = text ? JSON.parse(text) : null
     return value && typeof value === 'object' ? value : fallback

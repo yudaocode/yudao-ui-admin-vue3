@@ -167,7 +167,9 @@ const escapeText = (value: string) =>
 
 /** CSS 字符串里的引号、反斜杠与换行转义，放进 url("...") 不会提前闭合 */
 const escapeCssString = (value: string) =>
-  value.replace(/[\\"]/g, '\\$&').replace(/[\n\r\f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `)
+  value
+    .replace(/[\\"]/g, '\\$&')
+    .replace(/[\n\r\f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `)
 
 /**
  * 页码文字：${paperNo}、${paperCount} 全部替换成数字，其余按纯文本转义（引擎用 .html() 写入页码）。
@@ -618,7 +620,9 @@ export class HiprintHost {
   private patchBarcodeDisplayValue(win: any) {
     const fn = win.jQuery?.fn
     if (!fn || typeof fn.html !== 'function' || typeof fn.text !== 'function') {
-      throw new HiprintRuntimeError('打印组件版本不符：未找到宿主 iframe 的 jQuery，无法安全写入条码文字')
+      throw new HiprintRuntimeError(
+        '打印组件版本不符：未找到宿主 iframe 的 jQuery，无法安全写入条码文字'
+      )
     }
     const originalHtml = fn.html
     fn.html = function (this: any, ...args: unknown[]) {
@@ -677,7 +681,10 @@ export class HiprintHost {
             width: 10,
             height: 10,
             printElements: [
-              { options: { left: 0, top: 0, width: 10, height: 10 }, printElementType: { type: 'image', title: '' } }
+              {
+                options: { left: 0, top: 0, width: 10, height: 10 },
+                printElementType: { type: 'image', title: '' }
+              }
             ]
           }
         ]
@@ -686,7 +693,9 @@ export class HiprintHost {
     const element = probe.printPanels?.[0]?.printElements?.[0]
     const proto = element && Object.getPrototypeOf(element)
     if (!proto || typeof proto.updateTargetImage !== 'function') {
-      throw new HiprintRuntimeError('打印组件版本不符：未找到图片元素的写入入口，无法安全写入图片地址')
+      throw new HiprintRuntimeError(
+        '打印组件版本不符：未找到图片元素的写入入口，无法安全写入图片地址'
+      )
     }
     proto.updateTargetImage = function (target: any, _title: unknown, value: unknown) {
       const content = target.find('.hiprint-printElement-image-content')

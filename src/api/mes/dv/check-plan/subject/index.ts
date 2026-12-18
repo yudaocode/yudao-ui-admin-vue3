@@ -24,7 +24,9 @@ export interface MesDvCheckPlanSubjectRespVO {
 
 /** 查询指定方案的项目列表 */
 export const getCheckPlanSubjectListByPlan = async (planId: number) => {
-  return await request.get<MesDvCheckPlanSubjectRespVO[]>({ url: `/mes/dv/check-plan-subject/list-by-plan?planId=` + planId })
+  return await request.get<MesDvCheckPlanSubjectRespVO[]>({
+    url: `/mes/dv/check-plan-subject/list-by-plan?planId=` + planId
+  })
 }
 
 /** 新增方案项目关联 */

@@ -23,7 +23,9 @@ export interface MesDvCheckPlanMachineryRespVO {
 
 /** 查询指定方案的设备列表 */
 export const getCheckPlanMachineryListByPlan = async (planId: number) => {
-  return await request.get<MesDvCheckPlanMachineryRespVO[]>({ url: `/mes/dv/check-plan-machinery/list-by-plan?planId=` + planId })
+  return await request.get<MesDvCheckPlanMachineryRespVO[]>({
+    url: `/mes/dv/check-plan-machinery/list-by-plan?planId=` + planId
+  })
 }
 
 /** 新增方案设备关联 */

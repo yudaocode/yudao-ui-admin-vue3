@@ -60,12 +60,7 @@ onMounted(handleRefresh)
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button
-      v-hasPermi="['hrm:salary:group:create']"
-      plain
-      type="primary"
-      @click="handleForm()"
-    >
+    <el-button v-hasPermi="['hrm:salary:group:create']" plain type="primary" @click="handleForm()">
       <Icon class="mr-5px" icon="ep:plus" />新增
     </el-button>
   </ContentWrap>

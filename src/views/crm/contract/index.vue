@@ -5,12 +5,7 @@ import type { FormInstance, TabsPaneContext } from 'element-plus'
 import type { CrmContractPageReqVO, CrmContractRespVO } from '@/api/crm/contract'
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
 
-import {
-  deleteContract,
-  exportContract,
-  getContractPage,
-  submitContract
-} from '@/api/crm/contract'
+import { deleteContract, exportContract, getContractPage, submitContract } from '@/api/crm/contract'
 import { getSimpleCustomerList } from '@/api/crm/customer'
 import { formatYuan, yuanFormatter } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -204,11 +199,7 @@ onMounted(async () => {
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button
-          v-hasPermi="['crm:contract:create']"
-          type="primary"
-          @click="handleForm()"
-        >
+        <el-button v-hasPermi="['crm:contract:create']" type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>

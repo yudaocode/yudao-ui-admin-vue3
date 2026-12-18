@@ -182,11 +182,7 @@ onMounted(async () => {
     <ContentWrap class="mt-4">
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">点位配置</span>
-        <el-button
-          type="primary"
-          @click="handlePointForm()"
-          v-hasPermi="['iot:device:update']"
-        >
+        <el-button type="primary" @click="handlePointForm()" v-hasPermi="['iot:device:update']">
           <Icon icon="ep:plus" class="mr-1" />
           新增点位
         </el-button>

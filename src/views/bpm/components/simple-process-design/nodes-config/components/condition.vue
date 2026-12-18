@@ -114,7 +114,9 @@ defineExpose({ validate })
       </el-radio-group>
     </el-form-item>
     <el-form-item
-      v-if="condition.conditionType === BpmSimpleModeConditionTypeEnum.RULE && condition.conditionGroups"
+      v-if="
+        condition.conditionType === BpmSimpleModeConditionTypeEnum.RULE && condition.conditionGroups
+      "
       label="条件规则"
     >
       <div class="condition-group-tool">

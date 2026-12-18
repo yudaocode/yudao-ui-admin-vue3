@@ -67,7 +67,9 @@ const previewRef = ref<InstanceType<typeof PrintPreview>>()
 const source = ref<(typeof SOURCE)[keyof typeof SOURCE]>(SOURCE.SAMPLE)
 const dataSet = ref<AjDataSetCodeRespVO | null>(null) // 模板关联的数据集：字段、查询参数
 const dataSetLoading = ref(false)
-const dataSetParams = ref<{ name: string; value: string; description?: string; required?: boolean }[]>([])
+const dataSetParams = ref<
+  { name: string; value: string; description?: string; required?: boolean }[]
+>([])
 const dataSetMode = ref<PrintDataSetMode>('single')
 const emptyResult = ref(false) // 上一次查询没有数据
 
@@ -189,7 +191,7 @@ async function handlePreview() {
 }
 
 /** 匿名请求：令牌失效时先换一次新令牌再重试一次；换不到则由分享页切到失效状态 */
-async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
+async function withShareToken<T>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {

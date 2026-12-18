@@ -94,9 +94,7 @@ const categoryOptions = computed(() =>
       value: Number(dict.value.split('-')[1])
     }))
 ) // 当前科目类型的类别选项
-const codeDisabled = computed(
-  () => !!formData.value.id && subjectUsage.value.childCount > 0
-) // 存在下级科目时不允许修改编码
+const codeDisabled = computed(() => !!formData.value.id && subjectUsage.value.childCount > 0) // 存在下级科目时不允许修改编码
 const parentSubjectUsed = computed(
   () => !formData.value.id && Boolean(parentSubject.value) && subjectUsage.value.used
 ) // 新增下级时，上级科目是否已有业务数据
@@ -118,11 +116,7 @@ const auxiliaryMigrationRequired = computed(
 )
 
 /** 打开表单 */
-async function open(
-  subjectType: number,
-  row?: FmsSubjectRespVO,
-  parent?: FmsSubjectRespVO
-) {
+async function open(subjectType: number, row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
   const accountSetId = fmsStore.getAccountSetId
   if (!accountSetId) {
     return

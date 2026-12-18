@@ -2,10 +2,7 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules, TreeInstance } from 'element-plus'
 
-import type {
-  BusinessStatusFormItem,
-  CrmBusinessStatusSaveReqVO
-} from '@/api/crm/business/status'
+import type { BusinessStatusFormItem, CrmBusinessStatusSaveReqVO } from '@/api/crm/business/status'
 
 import {
   createBusinessStatus,
@@ -188,7 +185,12 @@ defineExpose({ open })
           </el-table-column>
           <el-table-column label="操作" width="110" align="center">
             <template #default="scope">
-              <el-button v-if="!scope.row.endStatus" link type="primary" @click="() => handleStatusAdd()">
+              <el-button
+                v-if="!scope.row.endStatus"
+                link
+                type="primary"
+                @click="() => handleStatusAdd()"
+              >
                 添加
               </el-button>
               <el-button

@@ -588,7 +588,10 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
         <div class="divide-line"></div>
       </div>
     </template>
-    <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE" class="flex flex-items-center mb-3">
+    <div
+      v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE"
+      class="flex flex-items-center mb-3"
+    >
       <span class="font-size-16px mr-3">审批类型 :</span>
       <el-radio-group v-model="approveType">
         <el-radio
@@ -601,7 +604,11 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
         </el-radio>
       </el-radio-group>
     </div>
-    <el-tabs type="border-card" v-model="activeTabName" v-if="approveType === BpmUserTaskApproveTypeEnum.USER">
+    <el-tabs
+      type="border-card"
+      v-model="activeTabName"
+      v-if="approveType === BpmUserTaskApproveTypeEnum.USER"
+    >
       <el-tab-pane :label="`${nodeTypeName}人`" name="user">
         <div>
           <el-form ref="formRef" :model="configForm" label-position="top" :rules="formRules">
@@ -841,7 +848,9 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
                 </el-radio-group>
               </el-form-item>
               <el-form-item
-                v-if="configForm.rejectHandlerType == BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK"
+                v-if="
+                  configForm.rejectHandlerType == BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK
+                "
                 label="驳回节点"
                 prop="returnNodeId"
               >
@@ -988,7 +997,10 @@ defineExpose({ openDrawer, showUserTaskNodeConfig })
               </el-radio-group>
             </el-form-item>
             <el-form-item
-              v-if="configForm.assignEmptyHandlerType == BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER"
+              v-if="
+                configForm.assignEmptyHandlerType ==
+                BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
+              "
               label="指定用户"
               prop="assignEmptyHandlerUserIds"
               span="24"

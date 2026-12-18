@@ -3,10 +3,7 @@
 import type { FormInstance, TabsPaneContext } from 'element-plus'
 
 import type { CrmCustomerRespVO } from '@/api/crm/customer'
-import type {
-  CrmReceivablePlanPageReqVO,
-  CrmReceivablePlanRespVO
-} from '@/api/crm/receivable/plan'
+import type { CrmReceivablePlanPageReqVO, CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { getSimpleCustomerList } from '@/api/crm/customer'
 import {

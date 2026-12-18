@@ -326,7 +326,8 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
     }
     // 发起人的部门负责人
     if (
-      configForm.value?.candidateStrategy === BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
+      configForm.value?.candidateStrategy ===
+      BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
     ) {
       showText = `发起人连续部门负责人`
     }

@@ -385,11 +385,7 @@ defineExpose({ open })
             下一步
           </el-button>
           <template v-else>
-            <el-button
-              v-if="!formData.id"
-              :disabled="formLoading"
-              @click="handleTemplateBack"
-            >
+            <el-button v-if="!formData.id" :disabled="formLoading" @click="handleTemplateBack">
               上一步
             </el-button>
             <el-button :disabled="formLoading" type="primary" @click="submitForm">

@@ -33,40 +33,103 @@ const GEOMETRY_KEYS = ['left', 'top', 'width', 'height'] as const
 const GEOMETRY_LABELS: Record<string, string> = { left: '左', top: '上', width: '宽', height: '高' }
 
 const GROUP_DEFINITIONS: { title: string; keys: string[] }[] = [
-  { title: '内容', keys: ['title', 'testData', 'textType', 'dataType', 'format', 'hideTitle', 'upperCase'] },
+  {
+    title: '内容',
+    keys: ['title', 'testData', 'textType', 'dataType', 'format', 'hideTitle', 'upperCase']
+  },
   {
     title: '文字',
     keys: [
-      'fontFamily', 'fontSize', 'fontWeight', 'color', 'letterSpacing', 'lineHeight', 'textAlign',
-      'textContentVerticalAlign', 'textContentWrap', 'textDecoration', 'longTextIndent', 'leftSpaceRemoved'
+      'fontFamily',
+      'fontSize',
+      'fontWeight',
+      'color',
+      'letterSpacing',
+      'lineHeight',
+      'textAlign',
+      'textContentVerticalAlign',
+      'textContentWrap',
+      'textDecoration',
+      'longTextIndent',
+      'leftSpaceRemoved'
     ]
   },
   {
     title: '边框与背景',
     keys: [
-      'backgroundColor', 'borderColor', 'borderWidth', 'borderStyle', 'borderRadius', 'borderLeft', 'borderTop',
-      'borderRight', 'borderBottom', 'contentPaddingLeft', 'contentPaddingTop', 'contentPaddingRight',
-      'contentPaddingBottom', 'paddingLeft', 'paddingRight'
+      'backgroundColor',
+      'borderColor',
+      'borderWidth',
+      'borderStyle',
+      'borderRadius',
+      'borderLeft',
+      'borderTop',
+      'borderRight',
+      'borderBottom',
+      'contentPaddingLeft',
+      'contentPaddingTop',
+      'contentPaddingRight',
+      'contentPaddingBottom',
+      'paddingLeft',
+      'paddingRight'
     ]
   },
   {
     title: '条码与二维码',
-    keys: ['barcodeMode', 'barcodeType', 'barColor', 'barWidth', 'barAutoWidth', 'barTextMode', 'qrcodeType', 'qrCodeLevel']
+    keys: [
+      'barcodeMode',
+      'barcodeType',
+      'barColor',
+      'barWidth',
+      'barAutoWidth',
+      'barTextMode',
+      'qrcodeType',
+      'qrCodeLevel'
+    ]
   },
   { title: '图片', keys: ['fit'] },
   {
     title: '表格',
     keys: [
-      'tableBorder', 'tableHeaderBorder', 'tableHeaderCellBorder', 'tableHeaderRowHeight', 'tableHeaderBackground',
-      'tableHeaderFontSize', 'tableHeaderFontWeight', 'tableHeaderRepeat', 'tableFooterRepeat', 'tableBodyRowHeight',
-      'tableBodyRowBorder', 'tableBodyCellBorder', 'tableFooterBorder', 'tableFooterCellBorder', 'maxRows',
-      'autoCompletion', 'gridColumns', 'gridColumnsGutter', 'gridColumnsDirection', 'groupFields',
-      'groupSequenceContinue', 'rowsColumnsMergeClean', 'align', 'vAlign', 'halign'
+      'tableBorder',
+      'tableHeaderBorder',
+      'tableHeaderCellBorder',
+      'tableHeaderRowHeight',
+      'tableHeaderBackground',
+      'tableHeaderFontSize',
+      'tableHeaderFontWeight',
+      'tableHeaderRepeat',
+      'tableFooterRepeat',
+      'tableBodyRowHeight',
+      'tableBodyRowBorder',
+      'tableBodyCellBorder',
+      'tableFooterBorder',
+      'tableFooterCellBorder',
+      'maxRows',
+      'autoCompletion',
+      'gridColumns',
+      'gridColumnsGutter',
+      'gridColumnsDirection',
+      'groupFields',
+      'groupSequenceContinue',
+      'rowsColumnsMergeClean',
+      'align',
+      'vAlign',
+      'halign'
     ]
   },
   {
     title: '分页与显示',
-    keys: ['pageBreak', 'showInPage', 'unShowInPage', 'fixed', 'axis', 'lHeight', 'transform', 'zIndex']
+    keys: [
+      'pageBreak',
+      'showInPage',
+      'unShowInPage',
+      'fixed',
+      'axis',
+      'lHeight',
+      'transform',
+      'zIndex'
+    ]
   }
 ] // 元素属性分组：未列出的允许属性归到“其他”
 
@@ -80,7 +143,9 @@ const groups = computed(() => {
   if (!props.selection) {
     return []
   }
-  const available = props.selection.optionNames.filter((key) => !SPECIAL_KEYS.has(key) && catalog[key])
+  const available = props.selection.optionNames.filter(
+    (key) => !SPECIAL_KEYS.has(key) && catalog[key]
+  )
   const used = new Set<string>()
   const result = GROUP_DEFINITIONS.map((group) => {
     const keys = group.keys.filter((key) => available.includes(key))
@@ -109,8 +174,18 @@ function handleImageSrc(value: string) {
 // ========== 纸张与面板 ==========
 
 const PANEL_OPTION_KEYS = [
-  'paperNumberDisabled', 'paperNumberContinue', 'orient', 'fontFamily', 'leftOffset', 'topOffset',
-  'firstPaperFooter', 'evenPaperFooter', 'oddPaperFooter', 'lastPaperFooter', 'panelPaperRule', 'panelPageRule'
+  'paperNumberDisabled',
+  'paperNumberContinue',
+  'orient',
+  'fontFamily',
+  'leftOffset',
+  'topOffset',
+  'firstPaperFooter',
+  'evenPaperFooter',
+  'oddPaperFooter',
+  'lastPaperFooter',
+  'panelPaperRule',
+  'panelPageRule'
 ].filter((key) => catalog[key])
 
 /** 当前宽高对应的常用纸张；不匹配时为空，显示「自定义」 */

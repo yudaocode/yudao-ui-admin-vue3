@@ -46,14 +46,14 @@ export interface WmsHomeStatisticsReq {
 
 /** 查询首页单据汇总统计 */
 export const getOrderSummary = async (params?: WmsHomeStatisticsReq) => {
-  return await request.get<WmsHomeOrderSummaryRespVO[]>({ url: `/wms/home-statistics/order-summary`, params })
+  return await request.get<WmsHomeOrderSummaryRespVO[]>({
+    url: `/wms/home-statistics/order-summary`,
+    params
+  })
 }
 
 /** 查询首页单据趋势 */
-export const getOrderTrend = async (
-  days?: number,
-  params?: WmsHomeStatisticsReq
-) => {
+export const getOrderTrend = async (days?: number, params?: WmsHomeStatisticsReq) => {
   return await request.get<WmsHomeOrderTrendRespVO[]>({
     url: `/wms/home-statistics/order-trend`,
     params: { ...params, days }
@@ -61,8 +61,9 @@ export const getOrderTrend = async (
 }
 
 /** 查询首页库存汇总统计 */
-export const getInventorySummary = async (
-  params?: WmsHomeStatisticsReq
-) => {
-  return await request.get<WmsHomeInventorySummaryRespVO>({ url: `/wms/home-statistics/inventory-summary`, params })
+export const getInventorySummary = async (params?: WmsHomeStatisticsReq) => {
+  return await request.get<WmsHomeInventorySummaryRespVO>({
+    url: `/wms/home-statistics/inventory-summary`,
+    params
+  })
 }

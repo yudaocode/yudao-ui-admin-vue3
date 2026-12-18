@@ -68,7 +68,10 @@ export interface WmsShipmentOrderRespVO {
 
 /** 查询出库单分页 */
 export const getShipmentOrderPage = async (params: WmsShipmentOrderPageReqVO) => {
-  return await request.get<PageResult<WmsShipmentOrderRespVO>>({ url: '/wms/shipment-order/page', params })
+  return await request.get<PageResult<WmsShipmentOrderRespVO>>({
+    url: '/wms/shipment-order/page',
+    params
+  })
 }
 
 /** 查询出库单 */

@@ -219,8 +219,7 @@ onMounted(handleRefresh)
             :item-id="scope.row.itemId"
             :form-type="props.formType"
             @edit-detail="
-              (detailId: number) =>
-                handleDetailForm(scope.row.id, scope.row.itemId, detailId)
+              (detailId: number) => handleDetailForm(scope.row.id, scope.row.itemId, detailId)
             "
           />
         </template>

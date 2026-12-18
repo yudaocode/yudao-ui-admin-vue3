@@ -168,7 +168,10 @@ defineExpose({ openDrawer, showDelayTimerNodeConfig })
           </el-select>
           <el-text>后进入下一节点</el-text>
         </el-form-item>
-        <el-form-item v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME" prop="dateTime">
+        <el-form-item
+          v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
+          prop="dateTime"
+        >
           <el-date-picker
             class="mr-2"
             v-model="configForm.dateTime"

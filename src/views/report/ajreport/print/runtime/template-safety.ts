@@ -251,10 +251,7 @@ export const isSafeImageSrc = (value: unknown) => {
 const checkScriptKeys = (value: Record<string, any>, path: string) => {
   for (const [key, item] of Object.entries(value)) {
     if (isScriptKey(key) && hasValue(item)) {
-      throw new PrintContentError(
-        '不允许模板携带脚本（函数格式化、样式函数）',
-        `${path}.${key}`
-      )
+      throw new PrintContentError('不允许模板携带脚本（函数格式化、样式函数）', `${path}.${key}`)
     }
   }
 }
@@ -430,7 +427,10 @@ export interface PreparedPrint {
   droppedKeys: string[] // 被丢弃（未交给引擎）的属性位置，供提示
   prepareData: (data: Record<string, any> | Record<string, any>[]) => any // 按同一份计划准备数据：单条传对象，批量传数组（每条一份，页码续排）
   imageSources: (prepared: any) => string[] // 模板与已准备数据引用的图片地址（不含 data URL），下载 PDF 前转 data URL 用
-  replaceImages: (prepared: any, images: Map<string, string>) => { template: { panels: any[] }; data: any } // 按映射替换模板与已准备数据里的图片地址（映射里没有的保持原样），返回新的模板与数据，原对象不改
+  replaceImages: (
+    prepared: any,
+    images: Map<string, string>
+  ) => { template: { panels: any[] }; data: any } // 按映射替换模板与已准备数据里的图片地址（映射里没有的保持原样），返回新的模板与数据，原对象不改
 }
 
 const pickKeys = (

@@ -65,7 +65,9 @@ const shiftDrawing = (drawing: any, delta: number) => {
     }
     copy[key] = {
       ...transform,
-      from: transform.from ? { ...transform.from, row: transform.from.row + delta } : transform.from,
+      from: transform.from
+        ? { ...transform.from, row: transform.from.row + delta }
+        : transform.from,
       to: transform.to ? { ...transform.to, row: transform.to.row + delta } : transform.to
     }
   }
@@ -199,7 +201,8 @@ const rangeHits = (range: any, rowFrom: number, rowTo: number, column: number) =
   const inRows =
     range?.rangeType === RANGE_TYPE_COLUMN || (rowTo >= range.startRow && rowFrom <= range.endRow)
   const inColumns =
-    range?.rangeType === RANGE_TYPE_ROW || (column >= range.startColumn && column <= range.endColumn)
+    range?.rangeType === RANGE_TYPE_ROW ||
+    (column >= range.startColumn && column <= range.endColumn)
   return inRows && inColumns
 }
 

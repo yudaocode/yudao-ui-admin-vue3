@@ -137,7 +137,10 @@ export interface ErpImportRespVO {
 
 /** 查询采购订单分页 */
 export const getPurchaseOrderPage = async (params: ErpPurchaseOrderPageReqVO) => {
-  return await request.get<PageResult<ErpPurchaseOrderRespVO>>({ url: `/erp/purchase-order/page`, params })
+  return await request.get<PageResult<ErpPurchaseOrderRespVO>>({
+    url: `/erp/purchase-order/page`,
+    params
+  })
 }
 
 /** 查询采购订单 */

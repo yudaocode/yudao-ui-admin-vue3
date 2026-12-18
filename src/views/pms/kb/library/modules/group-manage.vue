@@ -115,11 +115,7 @@ defineExpose({ open })
       <span class="text-13px text-[var(--el-text-color-secondary)]">
         知识库分组是个人视图，不会影响其他成员
       </span>
-      <el-button
-        v-hasPermi="['pms:kb:library:create']"
-        type="primary"
-        @click="handleForm()"
-      >
+      <el-button v-hasPermi="['pms:kb:library:create']" type="primary" @click="handleForm()">
         新增分组
       </el-button>
     </div>

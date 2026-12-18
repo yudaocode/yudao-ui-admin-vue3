@@ -21,7 +21,9 @@ export interface MesCalPlanTeamRespVO {
 
 /** 查询指定排班计划的班组列表 */
 export const getPlanTeamListByPlan = async (planId: number) => {
-  return await request.get<MesCalPlanTeamRespVO[]>({ url: `/mes/cal/plan-team/list-by-plan?planId=` + planId })
+  return await request.get<MesCalPlanTeamRespVO[]>({
+    url: `/mes/cal/plan-team/list-by-plan?planId=` + planId
+  })
 }
 
 /** 新增计划班组关联 */

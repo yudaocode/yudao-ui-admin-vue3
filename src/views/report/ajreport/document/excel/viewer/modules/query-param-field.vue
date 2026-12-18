@@ -39,7 +39,9 @@ const emit = defineEmits<{ 'update:modelValue': [value: any] }>()
 
 <template>
   <el-date-picker
-    v-if="config?.type === AJ_EXCEL_PARAM_TYPE.DATE || config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME"
+    v-if="
+      config?.type === AJ_EXCEL_PARAM_TYPE.DATE || config?.type === AJ_EXCEL_PARAM_TYPE.DATETIME
+    "
     :model-value="modelValue"
     :class="widthClass"
     :type="config.type"

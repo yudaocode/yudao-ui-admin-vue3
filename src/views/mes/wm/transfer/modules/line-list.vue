@@ -267,8 +267,7 @@ defineExpose({ handleRefresh })
             :line-quantity="scope.row.quantity"
             :form-type="props.formType"
             @edit-detail="
-              (detailId: number) =>
-                handleDetailForm(scope.row.id, scope.row.itemId, detailId)
+              (detailId: number) => handleDetailForm(scope.row.id, scope.row.itemId, detailId)
             "
           />
         </template>

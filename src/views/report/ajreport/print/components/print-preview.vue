@@ -167,7 +167,10 @@ async function downloadPdf(fileName: string) {
     const data = pdfHost.adoptData(inlined.data)
     // 生成 PDF：超时 2 分钟
     const blob: Blob = await new Promise((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new HiprintRuntimeError('生成 PDF 超时')), 120000)
+      const timer = window.setTimeout(
+        () => reject(new HiprintRuntimeError('生成 PDF 超时')),
+        120000
+      )
       try {
         template
           .toPdf(data, fileName, { isDownload: false, type: 'blob', bgcolor: '#fff' })

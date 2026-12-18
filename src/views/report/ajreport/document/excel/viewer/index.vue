@@ -173,7 +173,7 @@ const showGroupName = computed(
 ) // 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
 
 /** 匿名请求：提示「链接已失效」时先换一次新令牌再重试一次（延期会让旧令牌作废）；换不到则由分享页切到失效状态 */
-async function withShareToken<T,>(request: (token: string) => Promise<T>): Promise<T> {
+async function withShareToken<T>(request: (token: string) => Promise<T>): Promise<T> {
   try {
     return await request(props.shareToken)
   } catch (error: any) {
@@ -348,7 +348,7 @@ function parseViewConfig(content?: string) {
 }
 
 /** 解析 JSON 对象文本；不是对象或解析失败时返回 fallback */
-function parseJson<T,>(text: string | undefined, fallback: T): T {
+function parseJson<T>(text: string | undefined, fallback: T): T {
   try {
     const value = text ? JSON.parse(text) : null
     return value && typeof value === 'object' ? value : fallback

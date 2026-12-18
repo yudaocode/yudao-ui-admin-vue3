@@ -182,11 +182,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="8">
           <el-form-item label="负责人" prop="ownerUserId">
-            <el-select
-              v-model="formData.ownerUserId"
-              :disabled="!!formData.id"
-              class="w-1/1"
-            >
+            <el-select v-model="formData.ownerUserId" :disabled="!!formData.id" class="w-1/1">
               <el-option
                 v-for="item in userOptions"
                 :key="item.id"

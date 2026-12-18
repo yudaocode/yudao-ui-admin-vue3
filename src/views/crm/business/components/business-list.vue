@@ -104,9 +104,7 @@ async function handleRelateBusiness(businessIds: number[]) {
 async function handleUnrelateBusiness() {
   const data = {
     contactId: props.bizId,
-    businessIds: businessRef
-      .value!.getSelectionRows()
-      .map((row: CrmBusinessRespVO) => row.id)
+    businessIds: businessRef.value!.getSelectionRows().map((row: CrmBusinessRespVO) => row.id)
   } as CrmContactBusinessReqVO
   if (data.businessIds.length === 0) {
     return message.error('未选择商机')

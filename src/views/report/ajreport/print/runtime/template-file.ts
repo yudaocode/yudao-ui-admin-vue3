@@ -32,10 +32,7 @@ export interface ParsedPrintFile {
 }
 
 /** 生成导出文件的内容 */
-export const buildPrintFile = (
-  content: PrintContent,
-  meta: PrintFileMeta = {}
-): PrintFile => ({
+export const buildPrintFile = (content: PrintContent, meta: PrintFileMeta = {}): PrintFile => ({
   kind: PRINT_FILE_KIND,
   fileVersion: PRINT_FILE_VERSION,
   engineVersion: HIPRINT_ENGINE_VERSION,
@@ -46,10 +43,7 @@ export const buildPrintFile = (
 })
 
 /** 导出为 JSON 文件并触发浏览器下载 */
-export const downloadPrintFile = (
-  content: PrintContent,
-  meta: PrintFileMeta = {}
-) => {
+export const downloadPrintFile = (content: PrintContent, meta: PrintFileMeta = {}) => {
   const file = buildPrintFile(content, meta)
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)

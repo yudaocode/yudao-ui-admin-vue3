@@ -147,7 +147,7 @@ function confirm() {
       item.defaultValue = row.defaultValue.trim()
     }
     if (Object.keys(item).length) {
-      (params[row.setCode] ??= {})[row.name] = item
+      ;(params[row.setCode] ??= {})[row.name] = item
     }
   }
   const config: AjExcelViewConfig = {}
@@ -228,7 +228,12 @@ function confirm() {
           />
           <span class="ml-16px mr-8px">每页行数</span>
           <el-select v-model="paginationPageSize" class="!w-100px">
-            <el-option v-for="size in AJ_EXCEL_PAGE_SIZES" :key="size" :label="size" :value="size" />
+            <el-option
+              v-for="size in AJ_EXCEL_PAGE_SIZES"
+              :key="size"
+              :label="size"
+              :value="size"
+            />
           </el-select>
         </template>
         <div class="w-full text-12px text-[#909399]">

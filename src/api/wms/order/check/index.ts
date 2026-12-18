@@ -63,7 +63,10 @@ export interface WmsCheckOrderRespVO {
 
 /** 查询盘库单分页 */
 export const getCheckOrderPage = async (params: WmsCheckOrderPageReqVO) => {
-  return await request.get<PageResult<WmsCheckOrderRespVO>>({ url: '/wms/check-order/page', params })
+  return await request.get<PageResult<WmsCheckOrderRespVO>>({
+    url: '/wms/check-order/page',
+    params
+  })
 }
 
 /** 查询盘库单 */

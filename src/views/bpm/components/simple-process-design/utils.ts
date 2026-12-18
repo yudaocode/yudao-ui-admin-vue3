@@ -73,7 +73,10 @@ export const getSubFieldPermission = (subFormPermission?: string, permission?: s
   if (subFormPermission === BpmFieldPermissionType.NONE) {
     return BpmFieldPermissionType.NONE
   }
-  if (subFormPermission === BpmFieldPermissionType.READ && permission === BpmFieldPermissionType.WRITE) {
+  if (
+    subFormPermission === BpmFieldPermissionType.READ &&
+    permission === BpmFieldPermissionType.WRITE
+  ) {
     return BpmFieldPermissionType.READ
   }
   return permission ?? subFormPermission

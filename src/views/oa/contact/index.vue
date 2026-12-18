@@ -24,7 +24,9 @@ import OaContactForm from './modules/oa-contact-form.vue'
 
 defineOptions({ name: 'OaContact' })
 
-const alphabetOptions = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((value) => ({ label: value, value })) // 姓名拼音首字母选项
+const alphabetOptions = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  .split('')
+  .map((value) => ({ label: value, value })) // 姓名拼音首字母选项
 
 const message = useMessage()
 const currentUserId = useUserStore().getUser.id

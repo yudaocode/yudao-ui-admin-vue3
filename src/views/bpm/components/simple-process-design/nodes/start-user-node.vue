@@ -19,7 +19,10 @@ const tasks = inject<Ref<any[]>>('tasks', ref([]))
 // 监控节点变化
 const currentNode = useWatchNode(props)
 // 节点名称编辑
-const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTypeEnum.START_USER_NODE)
+const { showInput, blurEvent, clickTitle } = useNodeName2(
+  currentNode,
+  BpmNodeTypeEnum.START_USER_NODE
+)
 
 const nodeSetting = ref<InstanceType<typeof StartUserNodeConfig>>()
 /** 只读时查看节点任务，编辑时打开节点配置 */

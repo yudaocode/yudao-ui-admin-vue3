@@ -90,7 +90,10 @@ export interface ErpPurchaseInItemSaveReqVO {
 
 /** 查询采购入库分页 */
 export const getPurchaseInPage = async (params: ErpPurchaseInPageReqVO) => {
-  return await request.get<PageResult<ErpPurchaseInRespVO>>({ url: `/erp/purchase-in/page`, params })
+  return await request.get<PageResult<ErpPurchaseInRespVO>>({
+    url: `/erp/purchase-in/page`,
+    params
+  })
 }
 
 /** 查询采购入库 */

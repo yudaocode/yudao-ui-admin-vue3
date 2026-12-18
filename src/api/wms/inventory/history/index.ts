@@ -39,5 +39,8 @@ export interface WmsInventoryHistoryRespVO {
 
 /** 查询库存流水分页 */
 export const getInventoryHistoryPage = async (params: WmsInventoryHistoryPageReqVO) => {
-  return await request.get<PageResult<WmsInventoryHistoryRespVO>>({ url: '/wms/inventory-history/page', params })
+  return await request.get<PageResult<WmsInventoryHistoryRespVO>>({
+    url: '/wms/inventory-history/page',
+    params
+  })
 }

@@ -152,12 +152,7 @@ onMounted(() => {
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button
-          v-hasPermi="['iot:product:create']"
-          plain
-          type="primary"
-          @click="handleForm()"
-        >
+        <el-button v-hasPermi="['iot:product:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>

@@ -141,9 +141,7 @@ defineExpose({ open, close })
           :readonly="!!formData.id"
         >
           <template #append>
-            <el-button @click="generateProductKey" :disabled="!!formData.id">
-              重新生成
-            </el-button>
+            <el-button @click="generateProductKey" :disabled="!!formData.id"> 重新生成 </el-button>
           </template>
         </el-input>
       </el-form-item>

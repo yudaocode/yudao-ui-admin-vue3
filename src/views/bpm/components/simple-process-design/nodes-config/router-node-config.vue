@@ -20,7 +20,9 @@ const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
 const currentNode = useWatchNode(props)
 // 节点名称
-const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(BpmNodeTypeEnum.ROUTER_BRANCH_NODE)
+const { nodeName, showInput, clickIcon, blurEvent } = useNodeName(
+  BpmNodeTypeEnum.ROUTER_BRANCH_NODE
+)
 const routerGroups = ref<RouterSetting[]>([])
 const nodeOptions = ref<Array<{ label: string; value: string }>>([])
 type ConditionRef = ComponentPublicInstance & {
@@ -71,7 +73,10 @@ function getShowText() {
       message.warning('请完善路由配置项！')
       return ''
     }
-    if (route.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION && !route.conditionExpression) {
+    if (
+      route.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION &&
+      !route.conditionExpression
+    ) {
       message.warning('请完善路由配置项！')
       return ''
     }
@@ -125,7 +130,10 @@ function getRouterNode(node?: SimpleFlowNode) {
     if (!node) {
       break
     }
-    if (node.type !== BpmNodeTypeEnum.ROUTER_BRANCH_NODE && node.type !== BpmNodeTypeEnum.CONDITION_NODE) {
+    if (
+      node.type !== BpmNodeTypeEnum.ROUTER_BRANCH_NODE &&
+      node.type !== BpmNodeTypeEnum.CONDITION_NODE
+    ) {
       nodeOptions.value.push({
         label: node.name,
         value: node.id

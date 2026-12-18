@@ -1,14 +1,8 @@
 <!-- 客户、合同详情下的回款计划列表 -->
 <script lang="ts" setup>
-import type {
-  CrmReceivablePlanPageReqVO,
-  CrmReceivablePlanRespVO
-} from '@/api/crm/receivable/plan'
+import type { CrmReceivablePlanPageReqVO, CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
-import {
-  deleteReceivablePlan,
-  getReceivablePlanPageByCustomer
-} from '@/api/crm/receivable/plan'
+import { deleteReceivablePlan, getReceivablePlanPageByCustomer } from '@/api/crm/receivable/plan'
 import { yuanFormatter } from '@/utils'
 import { dateColumnFormatter } from '@/utils/date'
 

@@ -64,11 +64,7 @@ defineExpose({ open })
       <span class="text-13px text-[var(--el-text-color-secondary)]">
         文档标签可用于归类和快速筛选知识文档
       </span>
-      <el-button
-        v-hasPermi="['pms:kb:library:update']"
-        type="primary"
-        @click="handleForm()"
-      >
+      <el-button v-hasPermi="['pms:kb:library:update']" type="primary" @click="handleForm()">
         新增标签
       </el-button>
     </div>

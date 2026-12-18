@@ -25,8 +25,18 @@ import {
 
 /** 首批开放的元素（不含 html） */
 export const DESIGN_ELEMENT_TYPES = [
-  { type: 'text', title: '文本', icon: 'ep:document', options: { width: 120, height: 16, title: '文本' } },
-  { type: 'longText', title: '长文本', icon: 'ep:tickets', options: { width: 220, height: 42, title: '长文本' } },
+  {
+    type: 'text',
+    title: '文本',
+    icon: 'ep:document',
+    options: { width: 120, height: 16, title: '文本' }
+  },
+  {
+    type: 'longText',
+    title: '长文本',
+    icon: 'ep:tickets',
+    options: { width: 220, height: 42, title: '长文本' }
+  },
   {
     type: 'table',
     title: '表格',
@@ -47,7 +57,13 @@ export const DESIGN_ELEMENT_TYPES = [
     type: 'barcode',
     title: '条形码',
     icon: 'ep:menu',
-    options: { width: 160, height: 46, title: '条形码', testData: '123456789', barcodeType: 'code128' }
+    options: {
+      width: 160,
+      height: 46,
+      title: '条形码',
+      testData: '123456789',
+      barcodeType: 'code128'
+    }
   },
   {
     type: 'qrcode',
@@ -120,7 +136,12 @@ const mapTableTestData = (value: unknown, fn: (text: string) => string) => {
   }
 }
 
-const pick = (source: Record<string, any>, allowed: Set<string>, path: string, dropped: string[]) => {
+const pick = (
+  source: Record<string, any>,
+  allowed: Set<string>,
+  path: string,
+  dropped: string[]
+) => {
   const result: Record<string, any> = {}
   for (const [key, value] of Object.entries(source || {})) {
     if (allowed.has(key)) {
@@ -137,7 +158,10 @@ export const toEngineTemplate = (content: PrintContent, dropped: string[] = []) 
   const valid = validatePrintContent(content)
   const panels = valid.template.panels.map((panel: any, panelIndex: number) => {
     const panelPath = `template.panels[${panelIndex}]`
-    const result: Record<string, any> = mapStrings(pick(panel, PANEL_KEYS, panelPath, dropped), escapeHtml)
+    const result: Record<string, any> = mapStrings(
+      pick(panel, PANEL_KEYS, panelPath, dropped),
+      escapeHtml
+    )
     result.printElements = (panel.printElements || []).map((element: any, elementIndex: number) => {
       const elementPath = `${panelPath}.printElements[${elementIndex}]`
       const type = element.printElementType.type
@@ -145,7 +169,12 @@ export const toEngineTemplate = (content: PrintContent, dropped: string[] = []) 
       if (Array.isArray(raw.columns)) {
         raw.columns = raw.columns.map((row: any[], rowIndex: number) =>
           row.map((column, columnIndex) =>
-            pick(column, COLUMN_KEYS, `${elementPath}.options.columns[${rowIndex}][${columnIndex}]`, dropped)
+            pick(
+              column,
+              COLUMN_KEYS,
+              `${elementPath}.options.columns[${rowIndex}][${columnIndex}]`,
+              dropped
+            )
           )
         )
       }
@@ -170,8 +199,8 @@ const dropEmptyField = (options: Record<string, any>) => {
     delete options.field
   }
   if (Array.isArray(options.columns)) {
-    options.columns.forEach((row: any) =>
-      Array.isArray(row) && row.forEach((column) => column && dropEmptyField(column))
+    options.columns.forEach(
+      (row: any) => Array.isArray(row) && row.forEach((column) => column && dropEmptyField(column))
     )
   }
   return options
@@ -220,7 +249,13 @@ const PX_TO_PT = 0.75
 const MM_TO_PT = 72 / 25.4
 
 /** 页脚线与按页覆盖的页脚线（首页、偶数页、奇数页、尾页），单位 pt */
-const FOOTER_KEYS = ['paperFooter', 'firstPaperFooter', 'evenPaperFooter', 'oddPaperFooter', 'lastPaperFooter']
+const FOOTER_KEYS = [
+  'paperFooter',
+  'firstPaperFooter',
+  'evenPaperFooter',
+  'oddPaperFooter',
+  'lastPaperFooter'
+]
 
 const isNumberValue = (value: unknown) =>
   value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))
@@ -253,11 +288,19 @@ const fitPanelToPaper = (panel: Record<string, any>, before: { width: number; he
     panel.paperHeader = 0
   }
   const top = Number(panel.paperNumberTop)
-  if (!isNumberValue(panel.paperNumberTop) || Math.abs(top - (oldBottom - 22)) <= 1 || top > bottom - 10) {
+  if (
+    !isNumberValue(panel.paperNumberTop) ||
+    Math.abs(top - (oldBottom - 22)) <= 1 ||
+    top > bottom - 10
+  ) {
     panel.paperNumberTop = Math.max(0, bottom - 22)
   }
   const left = Number(panel.paperNumberLeft)
-  if (!isNumberValue(panel.paperNumberLeft) || Math.abs(left - (oldRight - 30)) <= 1 || left > right - 10) {
+  if (
+    !isNumberValue(panel.paperNumberLeft) ||
+    Math.abs(left - (oldRight - 30)) <= 1 ||
+    left > right - 10
+  ) {
     panel.paperNumberLeft = Math.max(0, right - 30)
   }
   for (const element of panel.printElements || []) {
@@ -320,7 +363,9 @@ export class PrintDesigner {
       event.on(key, handler)
       this.offs.push(() => event.off?.(key, handler))
     }
-    on(this.template.getPrintElementSelectEventKey(), (payload: any) => this.select(payload?.printElement))
+    on(this.template.getPrintElementSelectEventKey(), (payload: any) =>
+      this.select(payload?.printElement)
+    )
     on('clearSettingContainer', () => this.select(null))
     // 引擎自带的快捷键撤销、重做：画布整体刷新后旧的元素对象作废
     on(`hiprintTemplateDataShortcutKey_${this.template.id}`, () => {
@@ -402,7 +447,7 @@ export class PrintDesigner {
     if (Array.isArray(config.tabs)) {
       config.tabs.forEach((tab: any) => (tab.options || []).forEach(collect))
     } else {
-      (config.supportOptions || []).forEach(collect)
+      ;(config.supportOptions || []).forEach(collect)
     }
     const entity = this.readJson().panels[0].printElements[index] || { options: {} }
     return {
@@ -463,7 +508,10 @@ export class PrintDesigner {
   }
 
   private wrap(template: { panels: any[] }): PrintContent {
-    return wrapPrintContent(template, { width: template.panels[0].width, height: template.panels[0].height })
+    return wrapPrintContent(template, {
+      width: template.panels[0].width,
+      height: template.panels[0].height
+    })
   }
 
   /** 位置与尺寸（pt） */

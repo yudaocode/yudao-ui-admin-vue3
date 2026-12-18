@@ -62,7 +62,10 @@ export interface WmsMovementOrderRespVO {
 
 /** 查询移库单分页 */
 export const getMovementOrderPage = async (params: WmsMovementOrderPageReqVO) => {
-  return await request.get<PageResult<WmsMovementOrderRespVO>>({ url: '/wms/movement-order/page', params })
+  return await request.get<PageResult<WmsMovementOrderRespVO>>({
+    url: '/wms/movement-order/page',
+    params
+  })
 }
 
 /** 查询移库单 */
