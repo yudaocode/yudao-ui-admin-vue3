@@ -8,7 +8,7 @@ import type {
 } from '@/api/crm/statistics/customer'
 
 import { getCustomerSummaryByDate, getCustomerSummaryByUser } from '@/api/crm/statistics/customer'
-import { formatRatioAsPercent, yuanFormatter } from '@/utils'
+import { formatRatioAsPercent, formatYuan, yuanFormatter } from '@/utils'
 
 defineOptions({ name: 'CustomerSummary' })
 
@@ -166,7 +166,7 @@ defineExpose({ loadData })
       />
       <el-table-column label="未回款金额" align="right" min-width="200">
         <template #default="scope">
-          {{ formatRatioAsPercent(scope.row.receivablePrice, scope.row.contractPrice) }}
+          {{ formatYuan(scope.row.contractPrice - scope.row.receivablePrice) }}
         </template>
       </el-table-column>
       <el-table-column label="回款完成率(%)" align="right" min-width="200" fixed="right">

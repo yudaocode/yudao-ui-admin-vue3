@@ -93,9 +93,7 @@ function getCount() {
 }
 
 /** 激活 */
-onActivated(async () => {
-  getCount()
-})
+onActivated(getCount)
 
 /** 初始化 */
 onMounted(getCount)

@@ -77,7 +77,9 @@ const getBusinessOptions = computed(() =>
 watch(
   () => formData.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     const totalProductPrice = val.products.reduce((prev, curr) => prev + curr.totalPrice, 0)
     const discountPrice =
       val.discountPercent != null
@@ -120,9 +122,13 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验主表
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 校验产品子表
   await productFormRef.value!.validate()
   formLoading.value = true

@@ -84,7 +84,7 @@ watch(
 <template>
   <!-- 操作栏 -->
   <el-row justify="end">
-    <el-button @click="handleForm()">
+    <el-button v-hasPermi="['crm:contract:create']" @click="handleForm()">
       <Icon class="mr-5px" icon="clarity:contract-line" />
       创建合同
     </el-button>

@@ -103,7 +103,7 @@ defineExpose({ createReceivable })
 <template>
   <!-- 操作栏 -->
   <el-row justify="end">
-    <el-button @click="handleForm()">
+    <el-button v-hasPermi="['crm:receivable:create']" @click="handleForm()">
       <Icon class="mr-5px" icon="icon-park:income-one" />
       创建回款
     </el-button>

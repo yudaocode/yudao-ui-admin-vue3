@@ -85,8 +85,19 @@ onMounted(async () => {
 
 <template>
   <ContactDetailsHeader v-loading="loading" :contact="detailData">
-    <el-button v-if="permissionListRef?.validateWrite" @click="handleEdit"> 编辑 </el-button>
-    <el-button v-if="permissionListRef?.validateOwnerUser" type="primary" @click="handleTransfer">
+    <el-button
+      v-if="permissionListRef?.validateWrite"
+      v-hasPermi="['crm:contact:update']"
+      @click="handleEdit"
+    >
+      编辑
+    </el-button>
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:contact:update']"
+      type="primary"
+      @click="handleTransfer"
+    >
       转移
     </el-button>
   </ContactDetailsHeader>

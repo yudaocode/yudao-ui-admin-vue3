@@ -90,7 +90,9 @@ async function handleActive(val: boolean) {
 
 /** 填充漏斗图 */
 function fillChart(data: CrmStatisticsBusinessSummaryByStatusRespVO[]) {
-  if (!echartsOption.series || !echartsOption.series[0]) return
+  if (!echartsOption.series || !echartsOption.series[0]) {
+    return
+  }
   const chartData = data.map((item) => ({
     value: active.value ? Number(item.businessCount || 0) : Number(item.totalPrice || 0),
     name: `${item.statusName}-${item.businessCount || 0}个`,

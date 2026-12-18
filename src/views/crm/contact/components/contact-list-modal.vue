@@ -125,7 +125,7 @@ defineExpose({ open })
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
           </el-button>
-          <el-button v-hasPermi="['crm:business:create']" type="primary" @click="handleForm()">
+          <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
             <Icon class="mr-5px" icon="ep:plus" />
             新增
           </el-button>

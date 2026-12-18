@@ -78,7 +78,13 @@ onMounted(async () => {
 
 <template>
   <ReceivableDetailsHeader v-loading="loading" :receivable="detailData">
-    <el-button v-if="permissionListRef?.validateWrite" @click="handleEdit"> 编辑 </el-button>
+    <el-button
+      v-if="permissionListRef?.validateWrite"
+      v-hasPermi="['crm:receivable:update']"
+      @click="handleEdit"
+    >
+      编辑
+    </el-button>
   </ReceivableDetailsHeader>
   <el-col>
     <el-tabs>

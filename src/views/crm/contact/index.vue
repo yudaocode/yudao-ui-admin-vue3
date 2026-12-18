@@ -106,7 +106,9 @@ async function handleExport() {
 
 /** 切换场景页签 */
 function handleTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) return
+  if (tab.paneName === undefined) {
+    return
+  }
   queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }

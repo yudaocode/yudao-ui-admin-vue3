@@ -7,7 +7,7 @@ import type {
 } from '@/api/crm/statistics/portrait'
 
 import { getCustomerArea } from '@/api/crm/statistics/portrait'
-import china from '@/assets/map/json/china.json'
+import china from '@/assets/common/china.json'
 import echarts from '@/plugins/echarts'
 import { stripAreaSuffix } from '@/utils'
 

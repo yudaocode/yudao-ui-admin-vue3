@@ -57,7 +57,9 @@ function handleReset() {
 
 /** 切换场景 tab */
 function handleTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) return
+  if (tab.paneName === undefined) {
+    return
+  }
   queryParams.sceneType = Number(tab.paneName)
   handleQuery()
 }

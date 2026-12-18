@@ -163,7 +163,12 @@ onMounted(() => {
     >
       编辑
     </el-button>
-    <el-button v-if="permissionListRef?.validateOwnerUser" type="primary" @click="handleTransfer">
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:customer:update']"
+      type="primary"
+      @click="handleTransfer"
+    >
       转移
     </el-button>
     <el-button v-if="permissionListRef?.validateWrite" @click="handleUpdateDealStatus">
@@ -171,24 +176,37 @@ onMounted(() => {
     </el-button>
     <el-button
       v-if="detailData.lockStatus && permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:customer:update']"
       @click="handleUnlock"
     >
       解锁
     </el-button>
     <el-button
       v-if="!detailData.lockStatus && permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:customer:update']"
       @click="handleLock"
     >
       锁定
     </el-button>
-    <el-button v-if="!detailData.ownerUserId" type="primary" @click="handleReceive">
+    <el-button
+      v-if="!detailData.ownerUserId"
+      v-hasPermi="['crm:customer:receive']"
+      type="primary"
+      @click="handleReceive"
+    >
       领取
     </el-button>
-    <el-button v-if="!detailData.ownerUserId" type="primary" @click="handleDistribute">
+    <el-button
+      v-if="!detailData.ownerUserId"
+      v-hasPermi="['crm:customer:distribute']"
+      type="primary"
+      @click="handleDistribute"
+    >
       分配
     </el-button>
     <el-button
       v-if="detailData.ownerUserId && permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:customer:update']"
       @click="handlePutPool"
     >
       放入公海

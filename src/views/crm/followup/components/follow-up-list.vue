@@ -71,7 +71,9 @@ function handleBusinessDetail(id: number) {
 
 /** 从附件地址中截取文件名 */
 function getFileName(url: string) {
-  if (!url) return ''
+  if (!url) {
+    return ''
+  }
   return url.substring(url.lastIndexOf('/') + 1)
 }
 

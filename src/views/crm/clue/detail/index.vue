@@ -97,11 +97,17 @@ onMounted(() => {
     >
       编辑
     </el-button>
-    <el-button v-if="permissionListRef?.validateOwnerUser" type="primary" @click="handleTransfer">
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:clue:update']"
+      type="primary"
+      @click="handleTransfer"
+    >
       转移
     </el-button>
     <el-button
       v-if="permissionListRef?.validateOwnerUser && !detailData.transformStatus"
+      v-hasPermi="['crm:clue:update']"
       type="success"
       @click="handleTransform"
     >

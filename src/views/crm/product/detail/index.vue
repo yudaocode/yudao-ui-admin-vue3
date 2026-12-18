@@ -38,7 +38,9 @@ async function getDetail(id: number) {
 
 /** 加载产品操作日志 */
 async function getOperateLog(productId: number) {
-  if (!productId) return
+  if (!productId) {
+    return
+  }
   const data = await getOperateLogPage({
     bizType: BizTypeEnum.CRM_PRODUCT,
     bizId: productId

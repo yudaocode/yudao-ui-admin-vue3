@@ -69,7 +69,9 @@ const productFormRef = ref<InstanceType<typeof BusinessProductForm>>()
 watch(
   () => formData.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     const totalProductPrice = val.products.reduce((prev, curr) => prev + curr.totalPrice, 0)
     const discountPrice =
       val.discountPercent != null
@@ -126,9 +128,13 @@ async function open(id?: number, customerId?: number, contactId?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验主表和产品子表
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   await productFormRef.value!.validate()
   formLoading.value = true
   try {

@@ -42,13 +42,19 @@ async function getConfig() {
 /** 保存公海配置 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const days = formData.value.enabled
     ? [formData.value.contactExpireDays, formData.value.dealExpireDays]
     : []
-  if (formData.value.notifyEnabled) days.push(formData.value.notifyDays)
+  if (formData.value.notifyEnabled) {
+    days.push(formData.value.notifyDays)
+  }
   if (days.some((day) => !Number.isInteger(day) || Number(day) < 0)) {
     message.warning('请填写非负整数天数')
     return

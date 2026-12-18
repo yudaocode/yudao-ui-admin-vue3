@@ -37,11 +37,17 @@ async function getConfig() {
 /** 保存合同配置 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const days: (number | undefined)[] = []
-  if (formData.value.notifyEnabled) days.push(formData.value.notifyDays)
+  if (formData.value.notifyEnabled) {
+    days.push(formData.value.notifyDays)
+  }
   if (days.some((day) => !Number.isInteger(day) || Number(day) < 0)) {
     message.warning('请填写非负整数天数')
     return

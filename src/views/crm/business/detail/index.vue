@@ -94,16 +94,28 @@ onMounted(async () => {
 
 <template>
   <BusinessDetailsHeader v-loading="loading" :business="detailData">
-    <el-button v-if="permissionListRef?.validateWrite" @click="handleEdit"> 编辑 </el-button>
     <el-button
       v-if="permissionListRef?.validateWrite"
+      v-hasPermi="['crm:business:update']"
+      @click="handleEdit"
+    >
+      编辑
+    </el-button>
+    <el-button
+      v-if="permissionListRef?.validateWrite"
+      v-hasPermi="['crm:business:update']"
       :disabled="!!detailData.endStatus"
       type="success"
       @click="handleStatusForm()"
     >
       变更商机状态
     </el-button>
-    <el-button v-if="permissionListRef?.validateOwnerUser" type="primary" @click="handleTransfer">
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:business:update']"
+      type="primary"
+      @click="handleTransfer"
+    >
       转移
     </el-button>
   </BusinessDetailsHeader>
