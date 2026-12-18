@@ -298,7 +298,8 @@ export async function useFormCreateDesigner(designer: Ref) {
   }
 
   /**
-   * 修复重复的字段 ID 问题：复制组件时，设计器只替换由字母、数字、下划线组成的字段 ID，Vue3 自定义组件规则生成的带 `-` 的 UUID 字段会重复
+   * 修复重复的字段 ID 问题：复制组件时，设计器只替换由字母、数字、下划线组成的字段 ID，Vue3 自定义组件规则生成的带 `-` 的 UUID 字段会重复。
+   * 复制结果可能在栅格等布局组件内部，所以递归检查布局组件的字段
    *
    * 对应 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ICM22X
    */
@@ -306,10 +307,7 @@ export async function useFormCreateDesigner(designer: Ref) {
     const rules = designer.value?.getRule() || []
     const fieldIds = new Set<string>()
     let hasChanges = false
-    rules.forEach((rule: any) => {
-      if (!rule.field) {
-        return
-      }
+    collectFieldRules(rules).forEach((rule) => {
       if (fieldIds.has(rule.field)) {
         rule.field = generateUUID()
         hasChanges = true
