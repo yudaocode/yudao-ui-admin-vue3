@@ -60,8 +60,8 @@ const isErrorResult = (result: any) =>
 let requestList: any[] = []
 // 是否正在刷新中
 let isRefreshToken = false
-// 请求白名单，无须 token 的接口
-const whiteList: string[] = ['/login', '/refresh-token']
+// 请求白名单，无须 token 的接口；按去掉 query 后的完整路径匹配，避免 /system/login-log 等业务接口被误判
+const whiteList: string[] = ['/system/auth/login', '/system/auth/refresh-token']
 
 // 创建axios实例
 const service: AxiosInstance = axios.create({
@@ -83,9 +83,9 @@ service.interceptors.request.use(
       // 保留 false，刷新令牌后重新发起的请求复用同一个 config，仍不设置访问租户
       config.headers.delete('visit-tenant-id')
     }
-    // 是否需要设置 token；命中白名单的接口（如 /login）不带 token
+    // 是否需要设置 token；命中白名单的接口（如 /system/auth/login）不带 token
     let isToken = (config!.headers || {}).isToken !== false
-    if (isToken && whiteList.some((v) => config.url?.includes(v))) {
+    if (isToken && whiteList.includes(config.url?.split('?')[0] ?? '')) {
       isToken = false
     }
     if (getAccessToken() && isToken) {
@@ -94,7 +94,9 @@ service.interceptors.request.use(
     // 设置租户
     if (tenantEnable && tenantEnable === 'true') {
       const tenantId = getTenantId()
-      if (tenantId) config.headers['tenant-id'] = tenantId
+      if (tenantId) {
+        config.headers['tenant-id'] = tenantId
+      }
       // 只有登录时，才设置 visit-tenant-id 访问租户
       const visitTenantId = getVisitTenantId()
       if (config.headers.Authorization && visitTenantId && isVisitTenant) {

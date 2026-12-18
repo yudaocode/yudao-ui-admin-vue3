@@ -17,13 +17,9 @@
  * 等待期间按原始 config 的取消键登记、跟随原始 signal；发送前再按 beforeRequest 返回的 config 重新登记。
  * 配置 beforeRequest 时 getRequestKey 会对原始与返回的 config 各调用一次，应为纯函数。
  */
-import axios, {
-  CanceledError,
-  type AxiosInstance,
-  type AxiosRequestConfig,
-  type AxiosResponse,
-  type CreateAxiosDefaults
-} from 'axios'
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, CreateAxiosDefaults } from 'axios'
+
+import axios, { CanceledError } from 'axios'
 
 type MaybePromise<Value> = Value | Promise<Value>
 
@@ -31,8 +27,11 @@ type MaybePromise<Value> = Value | Promise<Value>
 const untilAborted = <Value>(value: MaybePromise<Value>, signal: AbortSignal) =>
   new Promise<Value>((resolve, reject) => {
     const onAbort = () => reject(new CanceledError())
-    if (signal.aborted) onAbort()
-    else signal.addEventListener('abort', onAbort, { once: true })
+    if (signal.aborted) {
+      onAbort()
+    } else {
+      signal.addEventListener('abort', onAbort, { once: true })
+    }
     Promise.resolve(value)
       .then(resolve, reject)
       .finally(() => signal.removeEventListener('abort', onAbort))
@@ -68,7 +67,9 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
 
   const track = (controller: AbortController, key: string) => {
     controllers.add(controller)
-    if (!key) return
+    if (!key) {
+      return
+    }
     const keyedControllers = controllersByKey.get(key) ?? new Set<AbortController>()
     keyedControllers.add(controller)
     controllersByKey.set(key, keyedControllers)
@@ -76,10 +77,14 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
 
   const untrack = (controller: AbortController, key: string) => {
     controllers.delete(controller)
-    if (!key) return
+    if (!key) {
+      return
+    }
     const keyedControllers = controllersByKey.get(key)
     keyedControllers?.delete(controller)
-    if (keyedControllers?.size === 0) controllersByKey.delete(key)
+    if (keyedControllers?.size === 0) {
+      controllersByKey.delete(key)
+    }
   }
 
   // 取消键优先级：requestKey > getRequestKey(config) > url > ''
@@ -100,11 +105,15 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
       untrack(controller, key)
       track(controller, nextKey)
       key = nextKey
-      if (nextSignal === externalSignal) return
+      if (nextSignal === externalSignal) {
+        return
+      }
       unfollow()
       externalSignal = nextSignal
       unfollow = () => {}
-      if (!nextSignal) return
+      if (!nextSignal) {
+        return
+      }
       const abort = () => controller.abort(nextSignal.reason)
       if (nextSignal.aborted) {
         abort()
