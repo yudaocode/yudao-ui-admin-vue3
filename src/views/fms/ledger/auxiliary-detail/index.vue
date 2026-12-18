@@ -110,7 +110,7 @@ async function loadItems() {
     )
     .map((item) => item.auxiliaryItemId)
   queryParams.auxiliaryItemId = dataItemIds.value[0] || 0
-  await getList()
+  await handleRefresh()
 }
 
 /** 处理辅助类别变化 */
@@ -119,23 +119,8 @@ async function handleTypeChange() {
   await loadItems()
 }
 
-/** 搜索列表 */
-function handleQuery() {
-  loadItems()
-}
-
-/** 重置搜索条件 */
-async function handleReset() {
-  const accountingMonth = await fmsStore.loadCurrentMonth()
-  monthRange.value = [accountingMonth || currentMonth, accountingMonth || currentMonth]
-  queryParams.auxiliaryTypeId = types.value[0]?.id || 0
-  queryParams.subjectId = undefined
-  itemKeyword.value = ''
-  await loadItems()
-}
-
 /** 查询核算项目明细账 */
-async function getList() {
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.auxiliaryItemId || monthRange.value.length !== 2) {
     list.value = []
     return
@@ -153,10 +138,25 @@ async function getList() {
   }
 }
 
+/** 搜索列表 */
+function handleQuery() {
+  loadItems()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  const accountingMonth = await fmsStore.loadCurrentMonth()
+  monthRange.value = [accountingMonth || currentMonth, accountingMonth || currentMonth]
+  queryParams.auxiliaryTypeId = types.value[0]?.id || 0
+  queryParams.subjectId = undefined
+  itemKeyword.value = ''
+  await loadItems()
+}
+
 /** 处理辅助项目点击 */
 function handleItemClick(auxiliaryItemId: number) {
   queryParams.auxiliaryItemId = auxiliaryItemId
-  getList()
+  handleRefresh()
 }
 
 /** 获得汇总行样式类名 */

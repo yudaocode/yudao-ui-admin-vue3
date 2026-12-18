@@ -20,8 +20,8 @@ const emit = defineEmits<{
   success: []
 }>() // 定义 success 事件，用于异动生效后刷新员工详情
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getEmployeeChangeRecordList(props.employeeId)
@@ -32,29 +32,29 @@ async function getList() {
 
 const formRef = ref<InstanceType<typeof EmployeeTransferForm>>() // 表单 Ref
 
-/** 新增操作 */
-function openForm() {
+/** 新增员工异动 */
+function handleForm() {
   formRef.value?.open(props.employee)
 }
 
 /** 异动保存成功 */
 async function handleSuccess() {
-  await getList()
+  await handleRefresh()
   // 发送操作成功的事件
   emit('success')
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 
 /** 外部异动成功后刷新列表 */
-defineExpose({ getList })
+defineExpose({ handleRefresh })
 </script>
 
 <template>
   <!-- 操作栏 -->
   <el-row class="mb-12px" justify="end">
-    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="openForm()">
+    <el-button v-hasPermi="['hrm:employee:update']" type="primary" plain @click="handleForm()">
       <Icon icon="ep:plus" class="mr-5px" />新增
     </el-button>
   </el-row>

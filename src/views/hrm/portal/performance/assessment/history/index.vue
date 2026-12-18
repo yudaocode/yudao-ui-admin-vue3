@@ -27,7 +27,7 @@ const queryParams = reactive({
 const detailRef = ref<InstanceType<typeof PerformanceAssessmentDetail>>() // 详情组件 Ref
 
 /** 查询我的绩效档案 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPerformanceAssessmentPage(queryParams)
@@ -41,27 +41,25 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 打开绩效档案详情 */
-function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
+/** 查看绩效档案详情 */
+function handleDetail(row: HrmPortalPerformanceAssessmentRespVO) {
   detailRef.value?.open(row)
 }
 
 /** 页面激活时刷新绩效历史 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
-  await getList()
+  if (!accessible.value) return
+  await handleRefresh()
 })
 </script>
 
@@ -93,7 +91,7 @@ onActivated(async () => {
           <el-button @click="handleQuery">
             <Icon icon="ep:search" class="mr-5px" /> 搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon icon="ep:refresh" class="mr-5px" /> 重置
           </el-button>
         </el-form-item>
@@ -126,7 +124,7 @@ onActivated(async () => {
         </el-table-column>
         <el-table-column label="操作" fixed="right" width="90" align="center">
           <template #default="scope">
-            <el-button link type="primary" @click="openDetail(scope.row)">查看</el-button>
+            <el-button link type="primary" @click="handleDetail(scope.row)">查看</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -134,7 +132,7 @@ onActivated(async () => {
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
 

@@ -151,16 +151,14 @@ const statusTabs = computed(() => {
   ]
 })
 
-/** 打开详情 */
-function openDetail(row: HrmPerformanceAssessmentRespVO) {
+/** 查看绩效考核详情 */
+function handleDetail(row: HrmPerformanceAssessmentRespVO) {
   detailRef.value?.open(row, activeTab.value)
 }
 
 /** 确认绩效结果 */
 async function confirmResult(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   try {
     await message.confirm('确认当前绩效结果？确认后将进入后续流程。')
     await confirmPerformanceAssessmentResult({
@@ -193,8 +191,8 @@ async function getTaskPage(params: PageParam & { search?: string; stageStatus?: 
   return await getPerformanceAssessmentAppealTaskPage(params)
 }
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const search = keyword.value.trim() || undefined
@@ -217,7 +215,7 @@ async function getTaskCount() {
 
 /** 加载页面数据 */
 async function loadData() {
-  await Promise.all([getList(), getTaskCount()])
+  await Promise.all([handleRefresh(), getTaskCount()])
 }
 
 /** 搜索按钮操作 */
@@ -236,15 +234,13 @@ function handleMainTabChange() {
 /** 状态页签切换操作 */
 function handleStatusTabChange() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 页面激活时刷新绩效任务 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
+  if (!accessible.value) return
   await loadData()
 })
 </script>
@@ -272,7 +268,7 @@ onActivated(async () => {
         :active-status="activeStatus"
         :loading="loading"
         :list="list"
-        @detail="openDetail"
+        @detail="handleDetail"
         @quota="quotaFormRef?.open"
         @result-confirm="confirmResult"
         @appeal="appealFormRef?.open"
@@ -285,7 +281,7 @@ onActivated(async () => {
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
 

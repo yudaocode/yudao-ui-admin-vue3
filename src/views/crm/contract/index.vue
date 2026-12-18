@@ -80,6 +80,11 @@ function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
+/** 查看合同详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmContractDetail', params: { id } })
+}
+
 /** 删除合同 */
 async function handleDelete(id: number) {
   try {
@@ -90,20 +95,6 @@ async function handleDelete(id: number) {
     // 刷新列表
     await handleRefresh()
   } catch {}
-}
-
-/** 导出合同 */
-async function handleExport() {
-  try {
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await exportContract(queryParams)
-    download.excel(data, '合同.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
 }
 
 /** 提交合同审批 */
@@ -119,9 +110,18 @@ function handleProcessDetail(row: CrmContractRespVO) {
   push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
 }
 
-/** 查看合同详情 */
-function handleDetail(id: number) {
-  push({ name: 'CrmContractDetail', params: { id } })
+/** 导出合同 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportContract(queryParams)
+    download.excel(data, '合同.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 /** 查看客户详情 */

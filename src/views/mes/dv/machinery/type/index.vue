@@ -1,6 +1,6 @@
 <!-- 设备类型列表页 -->
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TableInstance } from 'element-plus'
 
 import type {
   MesDvMachineryTypeListReqVO,
@@ -11,7 +11,7 @@ import { deleteMachineryType, getMachineryTypeList } from '@/api/mes/dv/machiner
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { handleTree } from '@/utils/tree'
+import { eachTree, handleTree } from '@/utils/tree'
 
 import MachineryTypeForm from './modules/form.vue'
 
@@ -27,9 +27,9 @@ const queryParams = reactive<MesDvMachineryTypeListReqVO>({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const tableRef = ref<TableInstance>()
 const formRef = ref<InstanceType<typeof MachineryTypeForm>>()
 const isExpandAll = ref(true) // 是否展开，默认全部展开
-const refreshTable = ref(true) // 重新渲染表格状态
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -70,12 +70,14 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 展开或折叠全部 */
-async function toggleExpandAll() {
-  refreshTable.value = false
+/** 展开或折叠全部设备类型 */
+function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value
-  await nextTick()
-  refreshTable.value = true
+  // 逐个切换父类型，不重建表格
+  eachTree(list.value, (row) => {
+    if (!row.children?.length) return
+    tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
+  })
 }
 
 /** 初始化 */
@@ -124,7 +126,7 @@ onMounted(handleRefresh)
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
-        <el-button type="danger" plain @click="toggleExpandAll">
+        <el-button type="danger" plain @click="handleToggleExpandAll">
           <Icon icon="ep:sort" class="mr-5px" /> 展开/折叠
         </el-button>
       </el-form-item>
@@ -134,13 +136,13 @@ onMounted(handleRefresh)
   <!-- 列表 -->
   <ContentWrap>
     <el-table
+      ref="tableRef"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
       row-key="id"
       :default-expand-all="isExpandAll"
-      v-if="refreshTable"
     >
       <el-table-column label="设备类型编码" align="center" prop="code" />
       <el-table-column label="设备类型名称" align="left" prop="name" />

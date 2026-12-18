@@ -39,7 +39,7 @@ const queryFormRef = ref<FormInstance>()
 const filteredDeptList = computed(() => filterDeptTree(deptTree.value, appliedName.value))
 
 /** 查询组织树和员工统计 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const [deptList, statisticsList] = await Promise.all([
@@ -58,7 +58,7 @@ function handleQuery() {
 }
 
 /** 重置部门搜索 */
-function resetQuery() {
+function handleReset() {
   queryFormRef.value?.resetFields()
   appliedName.value = undefined
 }
@@ -68,8 +68,8 @@ function openDeptManagement() {
   router.push('/system/dept')
 }
 
-/** 打开组织详情 */
-function openDetail(id: number) {
+/** 查看组织详情 */
+function handleDetail(id: number) {
   router.push({ name: 'HrmDeptDetail', params: { id } })
 }
 
@@ -127,7 +127,7 @@ function formatStatistics(
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -156,7 +156,7 @@ onMounted(getList)
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
@@ -192,7 +192,7 @@ onMounted(getList)
     >
       <el-table-column label="部门名称" min-width="280">
         <template #default="{ row }">
-          <el-link type="primary" underline="never" @click="openDetail(row.id)">
+          <el-link type="primary" underline="never" @click="handleDetail(row.id)">
             {{ row.name }}
           </el-link>
         </template>

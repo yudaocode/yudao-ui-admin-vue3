@@ -58,17 +58,15 @@ function recordTotal(record?: HrmPortalInsuranceRecordRespVO) {
   return personalTotal(record) + corporateTotal(record)
 }
 
-/** 打开详情 */
-function openDetail(record: HrmPortalInsuranceRecordRespVO) {
+/** 查看参保记录详情 */
+function handleDetail(record: HrmPortalInsuranceRecordRespVO) {
   detailRef.value?.open(record)
 }
 
 /** 页面激活时刷新参保记录 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
+  if (!accessible.value) return
   await init()
 })
 </script>
@@ -150,7 +148,7 @@ onActivated(async () => {
         </el-table-column>
         <el-table-column label="操作" width="100" align="center" fixed="right">
           <template #default="scope">
-            <el-button link type="primary" @click="openDetail(scope.row)">查看详情</el-button>
+            <el-button link type="primary" @click="handleDetail(scope.row)">查看详情</el-button>
           </template>
         </el-table-column>
       </el-table>

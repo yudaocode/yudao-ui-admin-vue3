@@ -98,9 +98,7 @@ async function handleNextStep() {
 
 /** 加载待发员工 */
 async function loadEmployees() {
-  if (!monthRecordId.value) {
-    return
-  }
+  if (!monthRecordId.value) return
   employeeLoading.value = true
   try {
     const params = {
@@ -130,7 +128,7 @@ function handleQuery() {
 }
 
 /** 重置员工筛选 */
-function resetQuery() {
+function handleReset() {
   resetQueryParams()
   loadEmployees()
 }
@@ -151,7 +149,9 @@ function handleSelectionChange(rows: HrmSalarySlipSendEmployeeRespVO[]) {
   selectedEmployeeIdSet.value = new Set(selectedEmployeeIdSet.value)
 }
 
-const emit = defineEmits(['success'])
+const emit = defineEmits<{
+  success: []
+}>()
 
 /** 发放工资条 */
 async function submitForm(all: boolean) {
@@ -203,9 +203,7 @@ function handleTemplateChange(id?: number) {
 
 /** 将当前快照另存为工资条模板 */
 async function handleSaveAsTemplate() {
-  if (!sendTemplate.value) {
-    return
-  }
+  if (!sendTemplate.value) return
   try {
     const result = await message.prompt('请输入新模板名称', '另存为模板')
     const name = result.value.trim()
@@ -229,9 +227,7 @@ async function handleSaveAsTemplate() {
 
 /** 删除工资条模板 */
 async function handleDeleteTemplate(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   try {
     await message.delConfirm()
     await deleteSalarySlipTemplate(id)
@@ -347,7 +343,7 @@ defineExpose({ open })
             <el-option label="已发送" :value="true" />
           </el-select>
           <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-          <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+          <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
         </div>
       </el-form-item>
       <el-form-item label="发放员工">

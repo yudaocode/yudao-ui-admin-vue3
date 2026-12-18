@@ -60,7 +60,7 @@ function getInactiveStandardOptions(category: HrmSalaryOptionRespVO) {
 }
 
 /** 查询工资表薪资项树 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSalaryOptionList()
@@ -84,12 +84,10 @@ async function handleAddOption(command: number | string, category: HrmSalaryOpti
   }
   // 2. 重新启用已移除的标准薪资项
   const option = getInactiveStandardOptions(category).find((item) => item.code === command)
-  if (!option) {
-    return
-  }
+  if (!option) return
   await updateSalaryOptionEnabled(option.id, true)
   message.success(t('common.createSuccess'))
-  await getList()
+  await handleRefresh()
 }
 
 /** 更新薪资项启用状态 */
@@ -98,10 +96,10 @@ async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
     // 更新启用状态
     await updateSalaryOptionEnabled(option.id, option.enabled)
     message.success(t('common.updateSuccess'))
-    await getList()
+    await handleRefresh()
   } catch {
     // 更新失败时，恢复列表状态
-    await getList()
+    await handleRefresh()
   }
 }
 
@@ -111,10 +109,10 @@ async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
     // 更新显示状态
     await updateSalaryOptionVisible(option.id, option.visible)
     message.success(t('common.updateSuccess'))
-    await getList()
+    await handleRefresh()
   } catch {
     // 更新失败时，恢复列表状态
-    await getList()
+    await handleRefresh()
   }
 }
 
@@ -124,7 +122,7 @@ async function handleSync() {
   await syncSalaryOption()
   message.success('同步完成，已保留启用和显示设置；已移除的标准项可通过「添加薪资项」恢复')
   // 刷新列表
-  await getList()
+  await handleRefresh()
 }
 
 /** 删除企业可选薪资项 */
@@ -140,12 +138,12 @@ async function handleDelete(option: HrmSalaryOptionRespVO) {
     }
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -275,5 +273,5 @@ onMounted(getList)
   </ContentWrap>
 
   <!-- 表单弹窗：新增 -->
-  <SalaryOptionForm ref="formRef" @success="getList" />
+  <SalaryOptionForm ref="formRef" @success="handleRefresh" />
 </template>

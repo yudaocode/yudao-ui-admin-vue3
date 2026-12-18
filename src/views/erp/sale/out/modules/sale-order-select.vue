@@ -64,18 +64,18 @@ async function handleRefresh() {
   }
 }
 
-/** 重置搜索条件 */
-function handleReset() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
 /** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1
   currentRowValue.value = undefined
   currentRow.value = undefined
   handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
 }
 
 /** 供父组件打开选择器 */

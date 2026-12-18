@@ -17,10 +17,13 @@
  * 每次查询回到第 1 页；查看者可临时关掉分页看完整工作表。导出、打印仍是完整工作簿
  !-->
 <script lang="ts" setup>
+import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
+import type { AjExcelParamConfig, AjExcelViewConfig } from '../components/view-config'
+import type { XlsxIoMode } from '../components/xlsx-io'
+
 import download from '@/utils/download'
 import { checkPermi } from '@/utils/permission'
 import { exportDocument, getDocumentDesign, previewDocument } from '@/api/report/ajreport/document'
-import type { AjShareDocumentRespVO } from '@/api/report/ajreport/share/access'
 import {
   exportShareDocument,
   getShareDocument,
@@ -41,14 +44,8 @@ import {
   resolvePagedSheetId
 } from '../components/sheet-pagination'
 import { canExportXlsxInBrowser, loadUniverSheetsIo } from '../components/univer-runtime'
-import {
-  getViewConfig,
-  parseSnapshot,
-  trimBlank,
-  type AjExcelParamConfig,
-  type AjExcelViewConfig
-} from '../components/view-config'
-import { exportXlsxInBrowser, XLSX_IO_MODE, type XlsxIoMode } from '../components/xlsx-io'
+import { getViewConfig, parseSnapshot, trimBlank } from '../components/view-config'
+import { exportXlsxInBrowser, XLSX_IO_MODE } from '../components/xlsx-io'
 
 defineOptions({ name: 'AjExcelViewer' })
 
@@ -214,7 +211,7 @@ async function searchPreview() {
  * 重置：表单回到打开页面时的查询参数（含 URL 初值）并重新查询。
  * 重查取数失败时不改导出依据 output：导出、打印仍按画面上这份快照的参数，与表格一致
  */
-async function resetQuery() {
+async function handleReset() {
   if (querying.value || initialSetParamText == null) return
   renderForm(formViewConfig, parseJson(initialSetParamText, {}))
   setParamText = initialSetParamText
@@ -378,13 +375,17 @@ async function loadInitial() {
     // 期间同路由换了报表：不再继续，结束后按新报表重新加载（见 endQuery）
     if (signal.aborted) return
     // 「重置」的基线：URL 命中声明的参数时为合并后的参数（首次预览就按它取数）；否则为首次预览返回的参数
-    if (templateLoaded && setParamText) initialSetParamText = setParamText
+    if (templateLoaded && setParamText) {
+      initialSetParamText = setParamText
+    }
     // 首次预览失败且还没有表单时，读模板渲染表单，基线为模板里的参数
     if (!(await preview()) && !templateLoaded && !signal.aborted) {
       await loadTemplate(false)
     }
     if (signal.aborted) return
-    if (initialSetParamText == null) initialSetParamText = JSON.stringify(setParamObject)
+    if (initialSetParamText == null) {
+      initialSetParamText = JSON.stringify(setParamObject)
+    }
   } finally {
     endQuery()
   }
@@ -412,7 +413,9 @@ async function preview(): Promise<boolean> {
         })
   } catch (error) {
     // 管理端接口错误宿主已提示；匿名接口的错误在这里提示
-    if (props.shareToken && error instanceof Error) message.error(error.message)
+    if (props.shareToken && error instanceof Error) {
+      message.error(error.message)
+    }
     return false
   }
   if (!data || signal.aborted) return false
@@ -533,7 +536,9 @@ async function fetchExportFile(exportType: string): Promise<Blob | undefined> {
     return await withShareToken((token) => exportShareDocument(token, data))
   } catch (error) {
     // 用户已离开页面时不再提示过期的错误
-    if (!unmounted && error instanceof Error) message.error(error.message)
+    if (!unmounted && error instanceof Error) {
+      message.error(error.message)
+    }
   }
 }
 
@@ -613,7 +618,9 @@ async function handleExport(exportType: string, mode: XlsxIoMode = XLSX_IO_MODE.
 function removePrintFrame() {
   printFrame?.remove()
   printFrame = null
-  if (printUrl) URL.revokeObjectURL(printUrl)
+  if (printUrl) {
+    URL.revokeObjectURL(printUrl)
+  }
   printUrl = ''
 }
 
@@ -845,7 +852,7 @@ onBeforeUnmount(() => {
           <el-button type="primary" size="small" :loading="querying" @click="searchPreview">
             查询
           </el-button>
-          <el-button size="small" :disabled="querying" @click="resetQuery">重置</el-button>
+          <el-button size="small" :disabled="querying" @click="handleReset">重置</el-button>
         </div>
       </div>
       <div class="relative min-h-0 flex-auto">

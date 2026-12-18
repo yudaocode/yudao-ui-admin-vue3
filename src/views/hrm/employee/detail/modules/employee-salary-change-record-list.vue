@@ -14,8 +14,8 @@ const props = defineProps<{
 const loading = ref(true) // 列表的加载中
 const list = ref<HrmSalaryChangeRecordRespVO[]>([]) // 列表的数据
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getSalaryChangeRecordList(props.employeeId)
@@ -25,7 +25,7 @@ async function getList() {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>

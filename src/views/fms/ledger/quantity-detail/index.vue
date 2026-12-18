@@ -55,11 +55,11 @@ async function init() {
     queryParams.endMonth = accountingMonth
   }
   queryParams.subjectId = treeToList<FmsSubjectRespVO[]>(quantitySubjects.value)[0]?.id
-  await getList()
+  await handleRefresh()
 }
 
 /** 查询数量金额明细账 */
-async function getList() {
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.subjectId) {
     list.value = []
     return
@@ -75,7 +75,7 @@ async function getList() {
 /** 处理查询条件变化 */
 function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  getList()
+  handleRefresh()
 }
 
 /** 计算借方单价 */

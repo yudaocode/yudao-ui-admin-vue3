@@ -24,8 +24,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 
-/** 查询员工列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getEmployeePage(queryParams)
@@ -39,11 +39,11 @@ async function getList() {
 /** 搜索员工 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 重置员工搜索 */
-function resetQuery() {
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -57,7 +57,7 @@ function openEmployeeDetail(id?: number) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -83,7 +83,7 @@ onMounted(getList)
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
@@ -126,7 +126,7 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

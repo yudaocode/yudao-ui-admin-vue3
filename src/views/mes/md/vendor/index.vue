@@ -63,11 +63,6 @@ function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
-/** 导入供应商 */
-function handleImport() {
-  importFormRef.value?.open()
-}
-
 /** 删除供应商 */
 async function handleDelete(id: number) {
   try {
@@ -78,6 +73,11 @@ async function handleDelete(id: number) {
     // 刷新列表
     await handleRefresh()
   } catch {}
+}
+
+/** 导入供应商 */
+function handleImport() {
+  importFormRef.value?.open()
 }
 
 /** 导出供应商 */

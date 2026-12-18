@@ -21,7 +21,7 @@ const quitInfoRef = ref<InstanceType<typeof EmployeeQuitInfo>>() // 员工离职
 
 /** 刷新员工异动记录 */
 function refreshChangeRecordList() {
-  return changeRecordListRef.value?.getList()
+  return changeRecordListRef.value?.handleRefresh()
 }
 
 /** 刷新员工离职信息 */

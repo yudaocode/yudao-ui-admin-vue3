@@ -82,6 +82,12 @@ async function handleDelete(id?: number) {
   } catch {}
 }
 
+/** 多选框选中数据 */
+function handleSelectionChange(selection: MesWmBarcodeRespVO[]) {
+  selectedIds.value = selection.map((item) => item.id)
+  selectedRows.value = selection
+}
+
 /** 导出条码清单 */
 async function handleExport() {
   try {
@@ -94,12 +100,6 @@ async function handleExport() {
   } finally {
     exportLoading.value = false
   }
-}
-
-/** 多选框选中数据 */
-function handleSelectionChange(selection: MesWmBarcodeRespVO[]) {
-  selectedIds.value = selection.map((item) => item.id)
-  selectedRows.value = selection
 }
 
 /**

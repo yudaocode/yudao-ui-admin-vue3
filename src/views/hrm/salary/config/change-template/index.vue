@@ -15,8 +15,8 @@ const loading = ref(false) // 列表的加载中
 const list = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 列表的数据
 const formRef = ref<InstanceType<typeof SalaryChangeTemplateForm>>() // 表单 Ref
 
-/** 查询调薪模板列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getSalaryChangeTemplateList()
@@ -25,8 +25,8 @@ async function getList() {
   }
 }
 
-/** 打开调薪模板表单 */
-function openForm(id?: number) {
+/** 新增或编辑调薪模板 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
@@ -38,12 +38,12 @@ async function handleDelete(id: number) {
     await deleteSalaryChangeTemplate(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -57,7 +57,7 @@ onMounted(getList)
     <el-button
       v-hasPermi="['hrm:salary:change-template:create']"
       type="primary"
-      @click="openForm()"
+      @click="handleForm()"
     >
       <Icon icon="ep:plus" class="mr-5px" /> 新增
     </el-button>
@@ -93,7 +93,7 @@ onMounted(getList)
             v-hasPermi="['hrm:salary:change-template:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -111,5 +111,5 @@ onMounted(getList)
   </ContentWrap>
 
   <!-- 调薪模板表单 -->
-  <SalaryChangeTemplateForm ref="formRef" @success="getList" />
+  <SalaryChangeTemplateForm ref="formRef" @success="handleRefresh" />
 </template>

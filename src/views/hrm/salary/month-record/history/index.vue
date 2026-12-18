@@ -18,8 +18,8 @@ const queryParams = reactive({
 }) // 查询参数
 const queryFormRef = ref<FormInstance>() // 查询表单
 
-/** 查询历史工资表列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const params = {
@@ -38,25 +38,23 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
-/** 打开历史工资表详情 */
-function openDetail(id?: number) {
-  if (!id) {
-    return
-  }
+/** 查看历史工资表详情 */
+function handleDetail(id?: number) {
+  if (!id) return
   router.push({ name: 'HrmSalaryHistoryDetail', params: { id } })
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -83,7 +81,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -93,7 +91,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column fixed="left" label="工资表" min-width="180" prop="title">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
@@ -115,7 +113,7 @@ onMounted(getList)
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="90">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">详情</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -123,7 +121,7 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

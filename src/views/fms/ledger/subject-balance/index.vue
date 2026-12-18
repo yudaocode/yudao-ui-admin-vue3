@@ -1,10 +1,13 @@
 <!-- 科目余额表页 -->
 <script lang="ts" setup>
+import type { TableInstance } from 'element-plus'
+
 import type { FmsLedgerListReqVO, FmsLedgerSubjectBalanceRespVO } from '@/api/fms/ledger'
 
 import { exportLedgerSubjectBalance, getLedgerSubjectBalanceList } from '@/api/fms/ledger'
 import download from '@/utils/download'
 import { formatDate } from '@/utils/date'
+import { eachTree } from '@/utils/tree'
 import { FmsLedgerSearchBar } from '@/views/fms/ledger/components'
 import { useFmsStore } from '@/views/fms/store/fms'
 import { FMS_SUBJECT_BALANCE_NODE_TYPE, FMS_SUBJECT_LEVEL_MAX } from '@/utils/constants'
@@ -17,8 +20,8 @@ const fmsStore = useFmsStore()
 const accountSetId = computed(() => fmsStore.getAccountSetId)
 const loading = ref(false)
 const exportLoading = ref(false)
+const tableRef = ref<TableInstance>()
 const isExpandAll = ref(false)
-const refreshTable = ref(true) // 是否渲染表格，用于强制刷新展开状态
 const list = ref<FmsLedgerSubjectBalanceRespVO[]>([])
 const currentMonth = formatDate(new Date(), 'YYYY-MM')
 const queryParams = reactive<FmsLedgerListReqVO>({
@@ -43,20 +46,19 @@ async function init() {
     queryParams.startMonth = accountingMonth
     queryParams.endMonth = accountingMonth
   }
-  await getList()
+  await handleRefresh()
 }
 
-/** 查询科目余额列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!accountSetId.value) return
   loading.value = true
   try {
     list.value = await getLedgerSubjectBalanceList(queryParams)
-    // 查询结果变更后，重新渲染树并重置展开状态，避免旧状态与新数据不一致
+    // 查询结果变更后折叠全部科目，表格会沿用同一 nodeKey 的旧展开状态
     isExpandAll.value = false
-    refreshTable.value = false
     await nextTick()
-    refreshTable.value = true
+    toggleRowsExpansion()
   } finally {
     loading.value = false
   }
@@ -65,22 +67,27 @@ async function getList() {
 /** 处理查询条件变化 */
 function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  getList()
+  handleRefresh()
+}
+
+/** 按 isExpandAll 逐个切换有下级的科目，不重建表格 */
+function toggleRowsExpansion() {
+  eachTree(list.value, (row: FmsLedgerSubjectBalanceRespVO) => {
+    if (!row.children?.length) return
+    tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
+  })
 }
 
 /** 展开或折叠全部科目 */
-async function handleToggleExpandAll() {
-  refreshTable.value = false
+function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value
-  await nextTick()
-  refreshTable.value = true
-  await nextTick()
+  toggleRowsExpansion()
 }
 
 /** 打印前展开所有级次 */
-async function expandBalanceForPrint() {
+function expandBalanceForPrint() {
   if (isExpandAll.value) return
-  await handleToggleExpandAll()
+  handleToggleExpandAll()
 }
 
 /** 打开科目明细账 */
@@ -141,7 +148,7 @@ onMounted(init)
   <ContentWrap>
     <el-table
       id="fms-subject-balance-table"
-      v-if="refreshTable"
+      ref="tableRef"
       v-loading="loading"
       :data="list"
       :default-expand-all="isExpandAll"

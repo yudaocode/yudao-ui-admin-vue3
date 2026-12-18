@@ -67,17 +67,6 @@ function openOutline(id: number) {
   outlineRef.value?.open(id)
 }
 
-/** 导出：文件名取标题 */
-async function handleExport(row: AiPptRespVO, format: AiPptExportFormatEnum) {
-  exportingId.value = row.id
-  try {
-    const data = await exportPpt(row.id, format)
-    download[format](data, `${row.title}.${format}`)
-  } finally {
-    exportingId.value = undefined
-  }
-}
-
 /** 删除按钮操作 */
 async function handleDelete(id: number) {
   try {
@@ -88,6 +77,17 @@ async function handleDelete(id: number) {
     // 刷新列表
     await handleRefresh()
   } catch {}
+}
+
+/** 导出：文件名取标题 */
+async function handleExport(row: AiPptRespVO, format: AiPptExportFormatEnum) {
+  exportingId.value = row.id
+  try {
+    const data = await exportPpt(row.id, format)
+    download[format](data, `${row.title}.${format}`)
+  } finally {
+    exportingId.value = undefined
+  }
 }
 
 /** 初始化 */

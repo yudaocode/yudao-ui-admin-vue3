@@ -207,14 +207,10 @@ async function handleReset() {
   await handleRefresh()
 }
 
-/** 查看工作项详情 */
-function handleDetail(workItem: PmsWorkItemRespVO) {
-  detailRef.value?.open(workItem.id!)
-}
-
-/** 新增工作项 */
-function handleCreate() {
-  formRef.value?.open(undefined, {
+/** 新增或编辑工作项 */
+function handleForm(id?: number) {
+  // 新增上下文只在新增时使用，编辑时表单按详情确定项目和事项类型
+  formRef.value?.open(id, {
     projectId: props.projectId,
     projectType: props.projectType,
     type: props.type,
@@ -222,15 +218,15 @@ function handleCreate() {
   })
 }
 
+/** 查看工作项详情 */
+function handleDetail(workItem: PmsWorkItemRespVO) {
+  detailRef.value?.open(workItem.id!)
+}
+
 /** 刷新工作项并通知上层统计同步 */
 async function handleDataChanged() {
   await handleRefresh()
   emit('changed')
-}
-
-/** 编辑工作项 */
-function handleEdit(workItem: PmsWorkItemRespVO) {
-  formRef.value?.open(workItem.id)
 }
 
 /** 归档工作项 */
@@ -553,7 +549,7 @@ defineExpose({ refresh: handleRefresh })
         v-if="editable && isActiveLifecycle"
         v-hasPermi="['pms:pm:work-item:create']"
         type="primary"
-        @click="handleCreate"
+        @click="handleForm()"
       >
         创建{{ workItemTypeName }}
       </el-button>
@@ -662,7 +658,7 @@ defineExpose({ refresh: handleRefresh })
             v-hasPermi="['pms:pm:work-item:update']"
             link
             type="primary"
-            @click="handleEdit(scope.row)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>

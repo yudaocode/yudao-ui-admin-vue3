@@ -24,8 +24,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索的表单
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getRecruitChannelPage(queryParams)
@@ -39,27 +39,25 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
 const formRef = ref<InstanceType<typeof RecruitChannelForm>>() // 表单 Ref
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑招聘渠道 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
 /** 修改招聘渠道状态 */
 async function handleStatusChange(row: HrmRecruitChannelRespVO) {
-  if (!row.id || row.status === undefined) {
-    return
-  }
+  if (!row.id || row.status === undefined) return
   try {
     // 修改状态的二次确认
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
@@ -67,7 +65,7 @@ async function handleStatusChange(row: HrmRecruitChannelRespVO) {
     // 发起修改状态
     await updateRecruitChannelStatus({ id: row.id, status: row.status })
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {
     // 取消后，恢复状态开关
     row.status =
@@ -83,7 +81,7 @@ function openDeleteForm(channel: HrmRecruitChannelRespVO) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -119,11 +117,11 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
           v-hasPermi="['hrm:recruit:channel:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -175,7 +173,7 @@ onMounted(getList)
           <el-button
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:recruit:channel:update']"
           >
             编辑
@@ -197,12 +195,12 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <RecruitChannelForm ref="formRef" @success="getList" />
+  <RecruitChannelForm ref="formRef" @success="handleRefresh" />
   <!-- 表单弹窗：删除 -->
-  <RecruitChannelDeleteForm ref="deleteFormRef" @success="getList" />
+  <RecruitChannelDeleteForm ref="deleteFormRef" @success="handleRefresh" />
 </template>

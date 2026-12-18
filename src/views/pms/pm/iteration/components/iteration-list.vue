@@ -70,14 +70,9 @@ async function handleReset() {
   await handleQuery()
 }
 
-/** 查看迭代详情 */
-function handleDetail(iteration: PmsIterationRespVO) {
-  push({
-    name: 'PmsIterationDetail',
-    params: {
-      id: iteration.id
-    }
-  })
+/** 新增或编辑迭代 */
+function handleForm(id?: number) {
+  formRef.value?.open(props.projectId, id)
 }
 
 /** 点击迭代行查看详情 */
@@ -98,9 +93,14 @@ function handleIterationCommand(command: string, iteration: PmsIterationRespVO) 
   }
 }
 
-/** 新增或编辑迭代 */
-function handleForm(id?: number) {
-  formRef.value?.open(props.projectId, id)
+/** 查看迭代详情 */
+function handleDetail(iteration: PmsIterationRespVO) {
+  push({
+    name: 'PmsIterationDetail',
+    params: {
+      id: iteration.id
+    }
+  })
 }
 
 /** 开始迭代 */

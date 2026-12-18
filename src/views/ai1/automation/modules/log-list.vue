@@ -46,11 +46,11 @@ function open(row: AiAutomationRespVO) {
   list.value = []
   total.value = 0
   dialogVisible.value = true
-  getList()
+  handleRefresh()
 }
 
-/** 查询执行日志列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getAutomationLogPage(queryParams)
@@ -64,7 +64,7 @@ async function getList() {
 /** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 重置搜索条件 */
@@ -188,7 +188,7 @@ defineExpose({ open })
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </Dialog>
 

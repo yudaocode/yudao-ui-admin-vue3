@@ -64,7 +64,7 @@ function handleReset() {
 }
 
 /** 新增、编辑或查看仓库 */
-function openForm(type: string, id?: number) {
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
@@ -149,7 +149,7 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:wm-warehouse:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -163,7 +163,7 @@ onMounted(async () => {
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="仓库编码" align="center" prop="code" min-width="120">
         <template #default="scope">
-          <el-link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-link>
         </template>
@@ -206,7 +206,7 @@ onMounted(async () => {
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:wm-warehouse:update']"
           >
             编辑

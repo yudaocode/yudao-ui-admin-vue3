@@ -60,7 +60,7 @@ function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
 /** 刷新薪资档案和调薪记录 */
 async function handleSalaryUpdated() {
   await getData()
-  await changeRecordListRef.value?.getList()
+  await changeRecordListRef.value?.handleRefresh()
 }
 
 /** 初始化 */

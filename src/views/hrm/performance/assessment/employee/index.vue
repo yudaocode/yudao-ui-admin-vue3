@@ -50,7 +50,7 @@ function close() {
 }
 
 /** 查询员工考核记录 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPerformanceAssessmentArchivePage(queryParams)
@@ -79,20 +79,18 @@ async function getPlanList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.planId = undefined
   handleQuery()
 }
 
 /** 打开单次考核详情 */
 function openAssessmentDetail(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   push({
     name: 'HrmPerformanceAssessmentDetail',
     params: { id },
@@ -107,16 +105,14 @@ function handleSelectionChange(rows: HrmPerformanceAssessmentRespVO[]) {
 
 /** 删除考核记录 */
 async function handleDelete(ids: number[]) {
-  if (!ids.length) {
-    return
-  }
+  if (!ids.length) return
   try {
     await message.delConfirm()
     // 发起删除
     await deletePerformanceArchiveRecords(ids)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
     if (!total.value) {
       close()
     }
@@ -126,7 +122,7 @@ async function handleDelete(ids: number[]) {
 /** 初始化 */
 onMounted(() => {
   if (!employeeId) return
-  Promise.all([getList(), getPlanList()])
+  Promise.all([handleRefresh(), getPlanList()])
 })
 </script>
 
@@ -185,7 +181,7 @@ onMounted(() => {
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -226,7 +222,7 @@ onMounted(() => {
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

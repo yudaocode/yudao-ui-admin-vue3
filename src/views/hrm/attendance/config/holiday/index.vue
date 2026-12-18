@@ -25,8 +25,8 @@ const queryParams = reactive({
 })
 const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const params = {
@@ -44,23 +44,23 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
 
 const formRef = ref<InstanceType<typeof AttendanceHolidayForm>>() // 表单 Ref
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑考勤节假日 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
-/** 删除按钮操作 */
+/** 删除考勤节假日 */
 async function handleDelete(id?: number) {
   if (!id) {
     return
@@ -71,12 +71,12 @@ async function handleDelete(id?: number) {
     await deleteAttendanceHoliday(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -118,11 +118,11 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
           v-hasPermi="['hrm:attendance:holiday:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -155,7 +155,7 @@ onMounted(getList)
           <el-button
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:attendance:holiday:update']"
           >
             编辑
@@ -175,10 +175,10 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <AttendanceHolidayForm ref="formRef" @success="getList" />
+  <AttendanceHolidayForm ref="formRef" @success="handleRefresh" />
 </template>

@@ -32,8 +32,8 @@ const queryParams = reactive({
   sortingFields: [] as ReturnType<typeof buildSortingField>[]
 })
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getAttendanceLeavePage(getQueryParams())
@@ -59,11 +59,11 @@ function handleMonthChange() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.startTime = getMonthRange(queryParams.month)
   handleQuery()
@@ -103,7 +103,7 @@ function openProcessDetail(processInstanceId?: string) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -174,7 +174,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           v-hasPermi="['hrm:attendance:leave:export']"
           plain
@@ -252,7 +252,7 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

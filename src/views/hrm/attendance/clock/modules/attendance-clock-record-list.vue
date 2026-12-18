@@ -47,8 +47,8 @@ watch(
   { immediate: true }
 )
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getAttendanceClockPage(queryParams)
@@ -63,11 +63,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   month.value = formatDate(new Date(), 'YYYY-MM')
   handleQuery()
@@ -75,9 +75,51 @@ function resetQuery() {
 
 const formRef = ref<InstanceType<typeof AttendanceClockForm>>()
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑考勤打卡 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
+}
+
+/** 删除考勤打卡 */
+async function handleDelete(id?: number) {
+  if (!id) return
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAttendanceClock(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 选中行操作 */
+function handleSelectionChange(rows: HrmAttendanceClockRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id!)
+}
+
+/** 是否为管理员补录 */
+function isManualClock(row: HrmAttendanceClockRespVO) {
+  return row.sourceType === HrmAttendanceClockSource.MANUAL
+}
+
+/** 批量删除考勤打卡 */
+async function handleDeleteBatch() {
+  if (checkedIds.value.length === 0) return
+  try {
+    await message.confirm(
+      `确定删除选中的 ${checkedIds.value.length} 条打卡记录吗？删除后会立即影响日/月考勤统计。`
+    )
+    // 发起批量删除
+    batchDeleteLoading.value = true
+    // 发起删除
+    await deleteAttendanceClockList(checkedIds.value)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    batchDeleteLoading.value = false
+  }
 }
 
 /** 导出按钮操作 */
@@ -94,54 +136,8 @@ async function handleExport() {
   }
 }
 
-/** 选中行操作 */
-function handleSelectionChange(rows: HrmAttendanceClockRespVO[]) {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-/** 是否为管理员补录 */
-function isManualClock(row: HrmAttendanceClockRespVO) {
-  return row.sourceType === HrmAttendanceClockSource.MANUAL
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    await message.delConfirm()
-    // 发起删除
-    await deleteAttendanceClock(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-async function handleBatchDelete() {
-  if (checkedIds.value.length === 0) {
-    return
-  }
-  try {
-    await message.confirm(
-      `确定删除选中的 ${checkedIds.value.length} 条打卡记录吗？删除后会立即影响日/月考勤统计。`
-    )
-    // 发起批量删除
-    batchDeleteLoading.value = true
-    // 发起删除
-    await deleteAttendanceClockList(checkedIds.value)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } finally {
-    batchDeleteLoading.value = false
-  }
-}
-
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -217,11 +213,11 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm()"
+          @click="handleForm()"
           v-hasPermi="['hrm:attendance:clock:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -231,7 +227,7 @@ onMounted(getList)
           plain
           :disabled="checkedIds.length === 0"
           :loading="batchDeleteLoading"
-          @click="handleBatchDelete"
+          @click="handleDeleteBatch"
           v-hasPermi="['hrm:attendance:clock:delete']"
         >
           <Icon icon="ep:delete" class="mr-5px" /> 批量删除
@@ -291,7 +287,7 @@ onMounted(getList)
             link
             type="primary"
             :disabled="!isManualClock(scope.row)"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:attendance:clock:update']"
           >
             编辑
@@ -313,10 +309,10 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 打卡记录表单弹窗：添加/修改 -->
-  <AttendanceClockForm ref="formRef" @success="getList" />
+  <AttendanceClockForm ref="formRef" @success="handleRefresh" />
 </template>

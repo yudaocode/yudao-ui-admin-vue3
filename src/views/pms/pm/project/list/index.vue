@@ -155,22 +155,6 @@ async function getGroupList() {
   }
 }
 
-/** 查看项目详情 */
-function handleDetail(project: PmsProjectRespVO) {
-  push({
-    name: 'PmsProjectDetail',
-    params: {
-      id: project.id
-    },
-    query:
-      project.type === PmsProjectType.AGILE
-        ? {
-            tabs: 'planning'
-          }
-        : undefined
-  })
-}
-
 /** 搜索列表 */
 async function handleQuery() {
   queryParams.pageNo = 1
@@ -187,6 +171,11 @@ async function handleReset() {
   await handleQuery()
 }
 
+/** 新增或编辑项目 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
 /** 切换项目范围 */
 function handleSceneChange() {
   replace({
@@ -198,9 +187,20 @@ function handleSceneChange() {
   })
 }
 
-/** 新增或编辑项目 */
-function handleForm(id?: number) {
-  return formRef.value?.open(id)
+/** 查看项目详情 */
+function handleDetail(project: PmsProjectRespVO) {
+  push({
+    name: 'PmsProjectDetail',
+    params: {
+      id: project.id
+    },
+    query:
+      project.type === PmsProjectType.AGILE
+        ? {
+            tabs: 'planning'
+          }
+        : undefined
+  })
 }
 
 /** 打开项目设置 */

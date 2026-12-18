@@ -72,14 +72,12 @@ const summaryMap = computed<Record<number, number>>(() =>
 
 /** 查询工资表 */
 async function getRecord() {
-  if (!record.value.id) {
-    return
-  }
+  if (!record.value.id) return
   record.value = await getSalaryMonthRecord(record.value.id)
 }
 
 /** 查询员工工资明细 */
-async function getList() {
+async function handleRefresh() {
   if (!queryParams.monthRecordId) {
     list.value = []
     total.value = 0
@@ -108,7 +106,7 @@ async function getEmployeeChangeCount() {
 async function refreshData() {
   await Promise.all([
     getRecord(),
-    getList(),
+    handleRefresh(),
     getEmployeeChangeCount(),
     getSummary(),
     getReadiness()
@@ -118,11 +116,11 @@ async function refreshData() {
 /** 搜索 */
 async function handleQuery() {
   queryParams.pageNo = 1
-  await Promise.all([getList(), getEmployeeChangeCount(), getSummary()])
+  await Promise.all([handleRefresh(), getEmployeeChangeCount(), getSummary()])
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.employeeName = undefined
   queryParams.jobNumber = undefined
   queryParams.deptId = undefined
@@ -132,7 +130,7 @@ function resetQuery() {
 /** 切换员工异动分类 */
 function handleTabChange() {
   queryParams.pageNo = 1
-  Promise.all([getList(), getSummary()])
+  Promise.all([handleRefresh(), getSummary()])
 }
 
 /** 打开批量编辑 */
@@ -173,9 +171,7 @@ function openSlipSendForm() {
 
 /** 删除工资表 */
 async function handleDelete() {
-  if (!record.value.id) {
-    return
-  }
+  if (!record.value.id) return
   try {
     await message.delConfirm(
       '删除当前工资表后，上月工资表将恢复为当前工资表且支持修改。请确认要删除当前工资表吗？'
@@ -199,9 +195,7 @@ async function getSummary() {
 /** 计算工资项合计行 */
 function getSummaries({ columns }: { columns: Array<{ property?: string }> }) {
   return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
+    if (index === 0) return '合计'
     const optionCode = Number(column.property?.replace('option-', ''))
     return Number.isSafeInteger(optionCode) ? formatHrmMoney(summaryMap.value[optionCode]) : ''
   })
@@ -227,7 +221,7 @@ async function init() {
       summaryList.value = []
       return
     }
-    await Promise.all([getList(), getEmployeeChangeCount(), getSummary(), getReadiness()])
+    await Promise.all([handleRefresh(), getEmployeeChangeCount(), getSummary(), getReadiness()])
   } finally {
     pageLoading.value = false
   }
@@ -274,7 +268,9 @@ onMounted(init)
         </el-form-item>
         <el-form-item>
           <el-button @click="handleQuery"> <Icon class="mr-5px" icon="ep:search" />搜索 </el-button>
-          <el-button @click="resetQuery"> <Icon class="mr-5px" icon="ep:refresh" />重置 </el-button>
+          <el-button @click="handleReset">
+            <Icon class="mr-5px" icon="ep:refresh" />重置
+          </el-button>
           <el-button
             v-if="isWritable"
             v-hasPermi="['hrm:salary:month-record:update']"
@@ -392,7 +388,7 @@ onMounted(init)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

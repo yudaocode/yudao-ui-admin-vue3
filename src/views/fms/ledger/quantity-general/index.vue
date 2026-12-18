@@ -48,11 +48,11 @@ async function init() {
     queryParams.startMonth = accountingMonth
     queryParams.endMonth = accountingMonth
   }
-  await getList()
+  await handleRefresh()
 }
 
 /** 查询数量金额总账 */
-async function getList() {
+async function handleRefresh() {
   if (!accountSetId.value) return
   loading.value = true
   try {
@@ -67,7 +67,7 @@ async function getList() {
 /** 处理查询条件变化 */
 function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  getList()
+  handleRefresh()
 }
 
 /** 获得期初余额金额 */

@@ -48,9 +48,7 @@ async function handleDelete(item: MpFreePublishItem) {
     message.success(t('common.delSuccess'))
     // 刷新列表
     await handleRefresh()
-  } catch {
-    //
-  }
+  } catch {}
 }
 </script>
 

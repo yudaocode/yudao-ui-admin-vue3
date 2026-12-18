@@ -19,8 +19,8 @@ const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
 const list = ref<EmployeeCreateFieldConfigVO[]>([]) // 列表的数据
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const [activeFields, pendingEntryFields] = await Promise.all([
@@ -55,7 +55,7 @@ async function submitForm() {
     fields: getVisibleFields('pendingEntryVisible')
   })
   message.success('保存成功')
-  await getList()
+  await handleRefresh()
 }
 
 /** 转换字段显示配置 */
@@ -64,7 +64,7 @@ function getVisibleFields(field: 'activeVisible' | 'pendingEntryVisible') {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 
 defineExpose({ submitForm })
 </script>

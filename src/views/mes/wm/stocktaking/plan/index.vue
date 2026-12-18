@@ -64,7 +64,7 @@ function handleReset() {
 }
 
 /** 新增、编辑或查看盘点方案 */
-function openForm(type: string, id?: number) {
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
@@ -164,7 +164,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:wm-stock-taking-plan:create']"
         >
           <Icon icon="ep:plus" /> 新增
@@ -187,7 +187,7 @@ onMounted(handleRefresh)
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="方案编码" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-button>
         </template>
@@ -244,7 +244,7 @@ onMounted(handleRefresh)
               <el-button
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="handleForm('update', scope.row.id)"
                 v-hasPermi="['mes:wm-stock-taking-plan:update']"
                 :disabled="scope.row.status !== CommonStatusEnum.DISABLE"
               >

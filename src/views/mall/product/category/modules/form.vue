@@ -41,7 +41,7 @@ const formRef = ref<FormInstance>()
 const categoryList = ref<ProductCategoryRespVO[]>([]) // 一级分类，作为上级分类选项
 
 /** 打开表单 */
-async function open(id?: number) {
+async function open(id?: number, parentId?: number) {
   dialogVisible.value = true
   resetForm()
   if (id) {
@@ -55,6 +55,9 @@ async function open(id?: number) {
     } finally {
       formLoading.value = false
     }
+  } else if (parentId !== undefined) {
+    // 新增下级时，预设上级分类
+    formData.value.parentId = parentId
   }
   // 加载一级分类
   categoryList.value = await getCategoryList({ parentId: 0 })

@@ -1,6 +1,6 @@
 <!-- 物料产品分类树表页 -->
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TableInstance } from 'element-plus'
 
 import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 
@@ -8,7 +8,7 @@ import { deleteItemType, getItemTypeList } from '@/api/mes/md/item/type'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { handleTree } from '@/utils/tree'
+import { eachTree, handleTree } from '@/utils/tree'
 
 import MdItemTypeForm from './modules/form.vue'
 
@@ -24,8 +24,8 @@ const queryParams = reactive({
   status: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const tableRef = ref<TableInstance>()
 const isExpandAll = ref(true) // 是否展开，默认全部展开
-const refreshTable = ref(true) // 重新渲染表格状态
 const formRef = ref<InstanceType<typeof MdItemTypeForm>>()
 
 /** 刷新列表 */
@@ -68,11 +68,13 @@ async function handleDelete(id: number) {
 }
 
 /** 展开或折叠全部物料产品分类 */
-async function handleToggleExpandAll() {
-  refreshTable.value = false
+function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value
-  await nextTick()
-  refreshTable.value = true
+  // 逐个切换父分类，不重建表格
+  eachTree(list.value, (row) => {
+    if (!row.children?.length) return
+    tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
+  })
 }
 
 /** 初始化 */
@@ -131,13 +133,13 @@ onMounted(handleRefresh)
   <!-- 列表 -->
   <ContentWrap>
     <el-table
+      ref="tableRef"
       v-loading="loading"
       :data="list"
       :stripe="true"
       :show-overflow-tooltip="true"
       row-key="id"
       :default-expand-all="isExpandAll"
-      v-if="refreshTable"
     >
       <el-table-column label="分类名称" align="left" prop="name" />
       <el-table-column label="分类编码" align="center" prop="code" />

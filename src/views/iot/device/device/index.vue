@@ -107,20 +107,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 导出设备 */
-async function handleExport() {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    // 发起导出
-    const data = await exportDevice(queryParams)
-    download.excel(data, '物联网设备.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
 /** 记录勾选的设备编号 */
 function handleRowCheckboxChange(rows: IotDeviceRespVO[]) {
   checkedIds.value = rows.map((item) => item.id)
@@ -138,6 +124,11 @@ async function handleDeleteBatch() {
   } catch {}
 }
 
+/** 导入设备 */
+function handleImport() {
+  importFormRef.value!.open()
+}
+
 /** 添加设备到分组 */
 function openGroupForm() {
   groupFormRef.value!.open(checkedIds.value)
@@ -153,9 +144,18 @@ function openLog(id: number) {
   push({ name: 'IoTDeviceDetail', params: { id }, query: { tab: 'log' } })
 }
 
-/** 导入设备 */
-function handleImport() {
-  importFormRef.value!.open()
+/** 导出设备 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportDevice(queryParams)
+    download.excel(data, '物联网设备.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 /** 初始化 */
@@ -502,7 +502,7 @@ onMounted(async () => {
             link
             type="primary"
             @click="handleDetail(scope.row.id)"
-            v-hasPermi="['iot:product:query']"
+            v-hasPermi="['iot:device:query']"
           >
             查看
           </el-button>

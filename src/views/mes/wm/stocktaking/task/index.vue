@@ -66,7 +66,7 @@ function handleReset() {
 }
 
 /** 新增、编辑、提交、执行或查看盘点任务 */
-function openForm(type: string, id?: number) {
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
@@ -187,7 +187,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:wm-stock-taking-task:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -210,7 +210,7 @@ onMounted(handleRefresh)
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="任务编码" align="center" prop="code" min-width="160">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-button>
         </template>
@@ -242,7 +242,7 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmStockTakingTaskStatusEnum.PREPARE"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:wm-stock-taking-task:update']"
           >
             编辑
@@ -251,7 +251,7 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmStockTakingTaskStatusEnum.PREPARE"
             link
             type="success"
-            @click="openForm('submit', scope.row.id)"
+            @click="handleForm('submit', scope.row.id)"
             v-hasPermi="['mes:wm-stock-taking-task:update']"
           >
             提交
@@ -270,7 +270,7 @@ onMounted(handleRefresh)
             v-if="scope.row.status === MesWmStockTakingTaskStatusEnum.APPROVING"
             link
             type="success"
-            @click="openForm('execute', scope.row.id)"
+            @click="handleForm('execute', scope.row.id)"
             v-hasPermi="['mes:wm-stock-taking-task:update']"
           >
             执行盘点

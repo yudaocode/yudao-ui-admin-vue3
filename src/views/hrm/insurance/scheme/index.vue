@@ -13,8 +13,8 @@ const loading = ref(true) // 列表的加载中
 const list = ref<HrmInsuranceSchemeRespVO[]>([]) // 参保方案列表
 const formRef = ref<InstanceType<typeof InsuranceSchemeForm>>() // 参保方案表单 Ref
 
-/** 获得参保方案列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getInsuranceSchemeList()
@@ -23,8 +23,8 @@ async function getList() {
   }
 }
 
-/** 打开参保方案表单 */
-function openForm(id?: number) {
+/** 新增或编辑参保方案 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
@@ -39,12 +39,12 @@ async function handleDelete(id?: number) {
     await deleteInsuranceScheme(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -56,7 +56,7 @@ onMounted(getList)
         v-hasPermi="['hrm:insurance:scheme:create']"
         plain
         type="primary"
-        @click="openForm()"
+        @click="handleForm()"
       >
         <Icon icon="ep:plus" class="mr-5px" />新建参保方案
       </el-button>
@@ -92,7 +92,7 @@ onMounted(getList)
             v-hasPermi="['hrm:insurance:scheme:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -109,5 +109,5 @@ onMounted(getList)
     </el-table>
   </ContentWrap>
 
-  <InsuranceSchemeForm ref="formRef" @success="getList" />
+  <InsuranceSchemeForm ref="formRef" @success="handleRefresh" />
 </template>

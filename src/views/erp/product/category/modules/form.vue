@@ -42,7 +42,7 @@ const formRef = ref<FormInstance>()
 const productCategoryTree = ref<Tree[]>([])
 
 /** 打开表单 */
-async function open(id?: number) {
+async function open(id?: number, parentId?: number) {
   dialogVisible.value = true
   resetForm()
   if (id) {
@@ -56,6 +56,9 @@ async function open(id?: number) {
     } finally {
       formLoading.value = false
     }
+  } else if (parentId !== undefined) {
+    // 新增下级时，预设上级分类
+    formData.value.parentId = parentId
   }
   await loadProductCategoryTree()
 }

@@ -48,9 +48,7 @@ async function onBeforeDialogClose(onDone: () => void) {
   try {
     await message.confirm('修改内容可能还未保存，确定关闭吗?')
     onDone()
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 刷新列表 */
@@ -117,9 +115,7 @@ async function handlePublish(item: MpDraftItem) {
     await submitFreePublish(accountId.value, mediaId)
     message.notifySuccess('发布成功')
     await handleRefresh()
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 删除草稿 */
@@ -130,9 +126,7 @@ async function handleDelete(item: MpDraftItem) {
     await deleteDraft(accountId.value, mediaId)
     message.notifySuccess('删除成功')
     await handleRefresh()
-  } catch {
-    //
-  }
+  } catch {}
 }
 </script>
 

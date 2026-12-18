@@ -1,13 +1,13 @@
 <!-- 商品分类树表页 -->
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, TableInstance } from 'element-plus'
 
 import type { ProductCategoryListReqVO, ProductCategoryRespVO } from '@/api/mall/product/category'
 
 import { deleteCategory, getCategoryList } from '@/api/mall/product/category'
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
-import { handleTree } from '@/utils/tree'
+import { eachTree, handleTree } from '@/utils/tree'
 
 import CategoryForm from './modules/form.vue'
 
@@ -23,6 +23,8 @@ const queryParams = reactive<ProductCategoryListReqVO>({
   name: undefined
 })
 const queryFormRef = ref<FormInstance>()
+const tableRef = ref<TableInstance>()
+const isExpandAll = ref(true) // 是否展开，默认全部展开
 const formRef = ref<InstanceType<typeof CategoryForm>>()
 
 /** 刷新列表 */
@@ -48,8 +50,8 @@ function handleReset() {
 }
 
 /** 新增或编辑商品分类 */
-function handleForm(id?: number) {
-  formRef.value!.open(id)
+function handleForm(id?: number, parentId?: number) {
+  formRef.value!.open(id, parentId)
 }
 
 /** 删除商品分类 */
@@ -69,6 +71,16 @@ function handleViewSpu(id: number) {
   router.push({
     name: 'ProductSpu',
     query: { categoryId: id }
+  })
+}
+
+/** 展开或折叠全部商品分类 */
+function handleToggleExpandAll() {
+  isExpandAll.value = !isExpandAll.value
+  // 逐个切换父分类，不重建表格
+  eachTree(list.value, (row) => {
+    if (!row.children?.length) return
+    tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
   })
 }
 
@@ -108,13 +120,22 @@ onMounted(handleRefresh)
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
+        <el-button type="danger" plain @click="handleToggleExpandAll">
+          <Icon icon="ep:sort" class="mr-5px" /> 展开/折叠
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" row-key="id" default-expand-all>
+    <el-table
+      ref="tableRef"
+      v-loading="loading"
+      :data="list"
+      row-key="id"
+      :default-expand-all="isExpandAll"
+    >
       <el-table-column label="名称" min-width="240" prop="name" sortable />
       <el-table-column label="分类图标" align="center" min-width="80" prop="picUrl">
         <template #default="scope">
@@ -136,6 +157,16 @@ onMounted(handleRefresh)
       />
       <el-table-column label="操作" align="center" min-width="180">
         <template #default="scope">
+          <!-- 后端只允许一级分类作为上级 -->
+          <el-button
+            v-if="scope.row.parentId === 0"
+            link
+            type="primary"
+            @click="handleForm(undefined, scope.row.id)"
+            v-hasPermi="['product:category:create']"
+          >
+            新增下级
+          </el-button>
           <el-button
             link
             type="primary"

@@ -165,7 +165,7 @@ watch(
 /** 初始化 */
 onMounted(handleRefresh)
 
-defineExpose({ getList: handleRefresh })
+defineExpose({ handleRefresh })
 </script>
 
 <template>

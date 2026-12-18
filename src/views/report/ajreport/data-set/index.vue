@@ -1,9 +1,10 @@
 <!-- 数据集列表页 -->
 <script lang="ts" setup>
 import type { FormInstance, UploadRequestOptions } from 'element-plus'
+import type { AjDataSetPageReqVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
+
 import { checkPermi } from '@/utils/permission'
 import download from '@/utils/download'
-import type { AjDataSetPageReqVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import {
   deleteDataSet,
   deleteDataSetList,
@@ -116,18 +117,6 @@ async function handleDeleteBatch() {
   } catch {}
 }
 
-const exportLoading = ref(false)
-/** 导出所选数据集的定义（含参数、转换） */
-async function handleExport() {
-  exportLoading.value = true
-  try {
-    const data = await exportDataSet(checkedIds.value)
-    download.json(data, 'dataset.json')
-  } finally {
-    exportLoading.value = false
-  }
-}
-
 const importLoading = ref(false)
 /** 导入数据集定义：编码已存在的跳过，其余在同一事务里新建，任一条不合法时全部不导入 */
 async function handleImport(options: UploadRequestOptions) {
@@ -142,6 +131,18 @@ async function handleImport(options: UploadRequestOptions) {
     await handleRefresh()
   } finally {
     importLoading.value = false
+  }
+}
+
+const exportLoading = ref(false)
+/** 导出所选数据集的定义（含参数、转换） */
+async function handleExport() {
+  exportLoading.value = true
+  try {
+    const data = await exportDataSet(checkedIds.value)
+    download.json(data, 'dataset.json')
+  } finally {
+    exportLoading.value = false
   }
 }
 

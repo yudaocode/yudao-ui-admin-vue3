@@ -60,11 +60,11 @@ async function init() {
     monthRange.value = [accountingMonth, accountingMonth]
     Object.assign(queryParams, createDefaultQuery(accountSetId.value, accountingMonth))
   }
-  await getList()
+  await handleRefresh()
 }
 
-/** 查询凭证汇总列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!accountSetId.value) return
   loading.value = true
   try {
@@ -79,7 +79,7 @@ function handleQuery() {
   if (monthRange.value.length !== 2) return
   queryParams.startMonth = monthRange.value[0]
   queryParams.endMonth = monthRange.value[1]
-  getList()
+  handleRefresh()
 }
 
 /** 重置搜索条件 */
@@ -88,7 +88,7 @@ function handleReset() {
   const accountingMonth = fmsStore.getCurrentMonth || currentMonth
   monthRange.value = [accountingMonth, accountingMonth]
   Object.assign(queryParams, createDefaultQuery(accountSetId.value || 0, accountingMonth))
-  getList()
+  handleRefresh()
 }
 
 /** 打开科目明细账 */

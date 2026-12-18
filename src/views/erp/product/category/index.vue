@@ -65,8 +65,8 @@ async function handleReset() {
 }
 
 /** 新增或编辑产品分类 */
-function handleForm(id?: number) {
-  return formRef.value?.open(id)
+function handleForm(id?: number, parentId?: number) {
+  return formRef.value?.open(id, parentId)
 }
 
 /** 删除产品分类 */
@@ -218,6 +218,14 @@ onMounted(handleQuery)
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
+          <el-button
+            link
+            type="primary"
+            @click="handleForm(undefined, scope.row.id)"
+            v-hasPermi="['erp:product-category:create']"
+          >
+            新增下级
+          </el-button>
           <el-button
             link
             type="primary"

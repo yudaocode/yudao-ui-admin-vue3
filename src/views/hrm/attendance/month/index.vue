@@ -31,8 +31,8 @@ const queryParams = reactive({
   fullAttendance: undefined as boolean | undefined
 })
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getAttendanceMonthRecordPage(getQueryParams())
@@ -46,13 +46,27 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
+}
+
+/** 查看月度考勤详情 */
+function handleDetail(row: HrmAttendanceMonthRecordRespVO) {
+  router.push({
+    name: 'HrmAttendanceMonthDetail',
+    params: {
+      employeeId: row.employeeId
+    },
+    query: {
+      year: row.year,
+      month: row.month
+    }
+  })
 }
 
 /** 导出按钮操作 */
@@ -69,20 +83,6 @@ async function handleExport() {
   }
 }
 
-/** 打开月度考勤详情 */
-function openDetail(row: HrmAttendanceMonthRecordRespVO) {
-  router.push({
-    name: 'HrmAttendanceMonthDetail',
-    params: {
-      employeeId: row.employeeId
-    },
-    query: {
-      year: row.year,
-      month: row.month
-    }
-  })
-}
-
 /** 构建查询参数 */
 function getQueryParams() {
   const [year, month] = queryParams.month.split('-').map(Number)
@@ -94,7 +94,7 @@ function getQueryParams() {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -147,7 +147,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           plain
           :loading="exportLoading"
@@ -168,7 +168,7 @@ onMounted(getList)
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['hrm:attendance:statistics:query']"
           >
             {{ scope.row.employeeName }}
@@ -204,7 +204,7 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

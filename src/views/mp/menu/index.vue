@@ -155,9 +155,7 @@ async function onDeleteMenu() {
     activeMenu.value = {}
     showRightPanel.value = false
     activeIndex.value = MENU_NOT_SELECTED
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 保存并发布公众号菜单 */

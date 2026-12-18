@@ -164,7 +164,7 @@ function onAccountChanged(id: number) {
 /** 加载统计数据 */
 function getSummary() {
   // 如果没有选中公众号账号，则进行提示。
-  if (!accountId) {
+  if (!accountId.value || accountId.value < 0) {
     message.error('未选中公众号，无法统计数据')
     return false
   }
@@ -208,9 +208,7 @@ async function initUserSummaryChart() {
       userSummaryOption.series[0].data[index] = item?.newUser ?? 0
       userSummaryOption.series[1].data[index] = item?.cancelUser ?? 0
     })
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 加载累计粉丝数据图表 */
@@ -229,9 +227,7 @@ async function initUserCumulateChart() {
       const item = data.find((item) => formatDate(new Date(item.refDate), 'YYYY-MM-DD') === date)
       userCumulateOption.series[0].data[index] = item?.cumulateUser ?? 0
     })
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 加载消息发送概况数据图表 */
@@ -252,9 +248,7 @@ async function initUpstreamMessageChart() {
       upstreamMessageOption.series[0].data[index] = item?.messageUser ?? 0
       upstreamMessageOption.series[1].data[index] = item?.messageCount ?? 0
     })
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 加载接口分析数据图表 */
@@ -279,9 +273,7 @@ async function interfaceSummaryChart() {
       interfaceSummaryOption.series[2].data[index] = item?.maxTimeCost ?? 0
       interfaceSummaryOption.series[3].data[index] = item?.totalTimeCost ?? 0
     })
-  } catch {
-    //
-  }
+  } catch {}
 }
 </script>
 

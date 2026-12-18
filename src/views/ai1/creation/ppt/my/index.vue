@@ -82,17 +82,6 @@ async function handleResume(item: AiPptRespVO) {
   }
 }
 
-/** 导出：文件名取标题 */
-async function handleExport(item: AiPptRespVO, format: AiPptExportFormatEnum) {
-  exportingId.value = item.id
-  try {
-    const data = await exportPptMy(item.id, format)
-    download[format](data, `${item.title}.${format}`)
-  } finally {
-    exportingId.value = undefined
-  }
-}
-
 /** 删除 */
 async function handleDelete(item: AiPptRespVO) {
   try {
@@ -103,6 +92,17 @@ async function handleDelete(item: AiPptRespVO) {
   await deletePptMy(item.id)
   message.success(t('common.delSuccess'))
   await handleRefresh()
+}
+
+/** 导出：文件名取标题 */
+async function handleExport(item: AiPptRespVO, format: AiPptExportFormatEnum) {
+  exportingId.value = item.id
+  try {
+    const data = await exportPptMy(item.id, format)
+    download[format](data, `${item.title}.${format}`)
+  } finally {
+    exportingId.value = undefined
+  }
 }
 
 // ========== 轮询 ==========

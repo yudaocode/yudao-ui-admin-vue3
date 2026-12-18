@@ -24,8 +24,8 @@ const queryParams = reactive({
   composeStatus: undefined as number | undefined
 })
 
-/** 查询项目列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getDramaProjectMyPage(queryParams)
@@ -39,7 +39,7 @@ async function getList() {
 /** 搜索项目列表 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 重置搜索条件 */
@@ -56,11 +56,11 @@ async function handleDelete(id: number) {
     await message.delConfirm('删除后剧本、资产、分镜一并删除，是否继续？')
     await deleteDramaProjectMy(id)
     message.success(t('common.delSuccess'))
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
-defineExpose({ getList })
+defineExpose({ handleRefresh })
 </script>
 
 <template>
@@ -162,7 +162,7 @@ defineExpose({ getList })
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </div>
 </template>

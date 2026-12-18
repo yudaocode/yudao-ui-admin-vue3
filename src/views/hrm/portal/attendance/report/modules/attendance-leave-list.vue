@@ -20,8 +20,8 @@ const emit = defineEmits<{
   changed: []
 }>() // 定义 changed 事件
 
-/** 获得我的请假申请列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getMyAttendanceLeaveList()
@@ -37,9 +37,7 @@ function openCreate() {
 
 /** 取消请假申请 */
 async function handleCancel(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   try {
     const { value } = await message.prompt('请输入取消原因', '取消请假申请')
     if (!value.trim()) {
@@ -48,23 +46,21 @@ async function handleCancel(id?: number) {
     }
     await cancelMyAttendanceLeave(id, value)
     message.success('请假申请已取消')
-    await getList()
+    await handleRefresh()
     emit('changed')
   } catch {}
 }
 
 /** 打开流程详情 */
 function openProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) {
-    return
-  }
+  if (!processInstanceId) return
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId }
   })
 }
 
-defineExpose({ refresh: getList, openCreate })
+defineExpose({ refresh: handleRefresh, openCreate })
 </script>
 
 <template>
@@ -115,5 +111,5 @@ defineExpose({ refresh: getList, openCreate })
     </el-table-column>
   </el-table>
 
-  <AttendanceLeaveForm ref="formRef" @success="getList" />
+  <AttendanceLeaveForm ref="formRef" @success="handleRefresh" />
 </template>

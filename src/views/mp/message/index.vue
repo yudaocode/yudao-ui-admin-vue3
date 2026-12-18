@@ -38,13 +38,6 @@ function onAccountChanged(id: number) {
   handleQuery()
 }
 
-/** 搜索列表 */
-function handleQuery() {
-  if (queryParams.accountId === -1) return // 未选中公众号时不查询
-  queryParams.pageNo = 1
-  handleRefresh()
-}
-
 /** 刷新列表 */
 async function handleRefresh() {
   try {
@@ -55,6 +48,13 @@ async function handleRefresh() {
   } finally {
     loading.value = false
   }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  if (queryParams.accountId === -1) return // 未选中公众号时不查询
+  queryParams.pageNo = 1
+  handleRefresh()
 }
 
 /** 重置搜索条件 */

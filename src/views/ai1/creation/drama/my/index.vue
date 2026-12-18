@@ -22,14 +22,14 @@ let activated = false // 是否已激活过：缓存页面首次激活紧随 onM
 
 /** 初始化 */
 onMounted(() => {
-  myListRef.value?.getList()
+  myListRef.value?.handleRefresh()
 })
 onActivated(() => {
   if (!activated) {
     activated = true
     return
   }
-  myListRef.value?.getList()
+  myListRef.value?.handleRefresh()
 })
 </script>
 

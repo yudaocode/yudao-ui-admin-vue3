@@ -12,8 +12,8 @@ const loading = ref(false) // 列表加载中
 const list = ref<HrmSalaryTaxRuleRespVO[]>([]) // 计税规则列表
 const formRef = ref<InstanceType<typeof SalaryTaxRuleForm>>() // 计税规则表单
 
-/** 查询计税规则列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     list.value = await getSalaryTaxRuleList()
@@ -22,28 +22,26 @@ async function getList() {
   }
 }
 
-/** 打开计税规则表单 */
-function openForm(id?: number) {
+/** 新增或编辑计税规则 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
 /** 删除计税规则 */
 async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
+  if (!id) return
   try {
     await message.delConfirm()
     // 发起删除
     await deleteSalaryTaxRule(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -58,7 +56,7 @@ onMounted(getList)
       v-hasPermi="['hrm:salary:tax-rule:create']"
       plain
       type="primary"
-      @click="openForm()"
+      @click="handleForm()"
     >
       <Icon class="mr-5px" icon="ep:plus" />新增计税规则
     </el-button>
@@ -115,7 +113,7 @@ onMounted(getList)
             v-hasPermi="['hrm:salary:tax-rule:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -133,5 +131,5 @@ onMounted(getList)
   </ContentWrap>
 
   <!-- 计税规则表单 -->
-  <SalaryTaxRuleForm ref="formRef" @success="getList" />
+  <SalaryTaxRuleForm ref="formRef" @success="handleRefresh" />
 </template>

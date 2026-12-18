@@ -18,8 +18,8 @@ const queryParams = reactive({
 }) // 查询参数
 const formRef = ref<InstanceType<typeof SalaryGroupForm>>() // 薪资组表单
 
-/** 查询薪资组列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSalaryGroupPage(queryParams)
@@ -30,8 +30,8 @@ async function getList() {
   }
 }
 
-/** 打开新增/修改表单 */
-function openForm(id?: number) {
+/** 新增或编辑薪资组 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
@@ -43,12 +43,12 @@ async function handleDelete(id: number) {
     await deleteSalaryGroup(id)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -63,7 +63,7 @@ onMounted(getList)
       v-hasPermi="['hrm:salary:group:create']"
       plain
       type="primary"
-      @click="openForm()"
+      @click="handleForm()"
     >
       <Icon class="mr-5px" icon="ep:plus" />新增
     </el-button>
@@ -107,7 +107,7 @@ onMounted(getList)
             v-hasPermi="['hrm:salary:group:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id!)"
+            @click="handleForm(scope.row.id!)"
           >
             <Icon icon="ep:edit" />编辑
           </el-button>
@@ -126,10 +126,10 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 薪资组表单 -->
-  <SalaryGroupForm ref="formRef" @success="getList" />
+  <SalaryGroupForm ref="formRef" @success="handleRefresh" />
 </template>

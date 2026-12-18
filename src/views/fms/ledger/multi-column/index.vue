@@ -60,11 +60,11 @@ async function init() {
     queryParams.endMonth = accountingMonth
   }
   queryParams.subjectId = treeToList<FmsSubjectRespVO[]>(multiColumnSubjects.value)[0]?.id
-  await getList()
+  await handleRefresh()
 }
 
 /** 查询多栏账 */
-async function getList() {
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.subjectId) return
   loading.value = true
   try {
@@ -77,7 +77,7 @@ async function getList() {
 /** 处理查询条件变化 */
 function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  getList()
+  handleRefresh()
 }
 
 /** 过滤出含下级科目的科目树 */

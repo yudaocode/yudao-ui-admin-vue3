@@ -37,7 +37,7 @@ const summaryMap = computed<Record<number, number>>(() =>
 )
 
 /** 查询员工工资明细 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSalaryMonthEmployeeRecordPage(queryParams)
@@ -56,11 +56,11 @@ async function getSummary() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  Promise.all([getList(), getSummary()])
+  Promise.all([handleRefresh(), getSummary()])
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
 }
@@ -68,9 +68,7 @@ function resetQuery() {
 /** 计算工资项合计行 */
 function getSummaries({ columns }: { columns: Array<{ property?: string }> }) {
   return columns.map((column, index) => {
-    if (index === 0) {
-      return '合计'
-    }
+    if (index === 0) return '合计'
     const optionCode = Number(column.property?.replace('option-', ''))
     return Number.isSafeInteger(optionCode) ? formatHrmMoney(summaryMap.value[optionCode]) : ''
   })
@@ -78,7 +76,7 @@ function getSummaries({ columns }: { columns: Array<{ property?: string }> }) {
 
 /** 初始化 */
 async function init() {
-  await Promise.all([getList(), getSummary()])
+  await Promise.all([handleRefresh(), getSummary()])
 }
 
 /** 初始化 */
@@ -118,7 +116,7 @@ onMounted(init)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -156,7 +154,7 @@ onMounted(init)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

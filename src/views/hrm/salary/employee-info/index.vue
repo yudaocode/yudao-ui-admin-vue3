@@ -73,8 +73,8 @@ const statusItems = [
   }
 ]
 
-/** 查询薪资档案列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const [data, statusCounts] = await Promise.all([
@@ -96,11 +96,11 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   activeStatus.value = String(HrmEmployeeStatusTab.ACTIVE)
   queryParams.statusCategory = HrmEmployeeStatusTab.ACTIVE
@@ -113,19 +113,17 @@ function handleStatusTabChange() {
   handleQuery()
 }
 
+/** 查看薪资档案详情 */
+function handleDetail(employeeId?: number) {
+  if (!employeeId) return
+  router.push({ name: 'HrmSalaryEmployeeInfoDetail', params: { id: employeeId } })
+}
+
 /** 处理表格选择 */
 function handleSelectionChange(rows: HrmSalaryEmployeeInfoRespVO[]) {
   selectedEmployeeIds.value = rows
     .map((row) => row.employeeId)
     .filter((employeeId): employeeId is number => employeeId !== undefined)
-}
-
-/** 打开薪资档案详情 */
-function openDetail(employeeId?: number) {
-  if (!employeeId) {
-    return
-  }
-  router.push({ name: 'HrmSalaryEmployeeInfoDetail', params: { id: employeeId } })
 }
 
 /** 获得员工当前工资合计 */
@@ -136,7 +134,7 @@ function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -192,7 +190,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
         <el-button
           v-hasPermi="['hrm:salary:employee-info:update']"
           plain
@@ -238,7 +236,7 @@ onMounted(getList)
       <el-table-column type="selection" width="46" />
       <el-table-column fixed="left" label="员工姓名" min-width="140">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.employeeId)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.employeeId)">
             {{ scope.row.employeeName }}
           </el-link>
         </template>
@@ -305,12 +303,12 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 定薪、批量调薪和导入弹窗 -->
-  <SalaryEmployeeInfoForm ref="employeeInfoFormRef" @success="getList" />
-  <SalaryEmployeeInfoBatchForm ref="employeeInfoBatchFormRef" @success="getList" />
-  <SalaryEmployeeInfoImportForm ref="importFormRef" @success="getList" />
+  <SalaryEmployeeInfoForm ref="employeeInfoFormRef" @success="handleRefresh" />
+  <SalaryEmployeeInfoBatchForm ref="employeeInfoBatchFormRef" @success="handleRefresh" />
+  <SalaryEmployeeInfoImportForm ref="importFormRef" @success="handleRefresh" />
 </template>

@@ -127,8 +127,8 @@ const statusTabOptions = computed(() => {
   return items
 })
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getEmployeePage(queryParams)
@@ -151,7 +151,7 @@ async function getStatusCounts() {
 
 /** 刷新列表和状态统计 */
 async function refreshList() {
-  await Promise.all([getList(), getStatusCounts()])
+  await Promise.all([handleRefresh(), getStatusCounts()])
 }
 
 /** 搜索按钮操作 */
@@ -161,8 +161,8 @@ function handleQuery() {
   refreshList()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   activeStatus.value = String(HrmEmployeeStatusTab.ACTIVE)
   queryParams.statusCategory = HrmEmployeeStatusTab.ACTIVE
@@ -173,9 +173,7 @@ function resetQuery() {
 
 /** tab 切换 */
 function handleStatusTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined || tab.paneName === 'entry') {
-    return
-  }
+  if (tab.paneName === undefined || tab.paneName === 'entry') return
   queryParams.statusCategory = Number(tab.paneName)
   queryParams.entryStatus = undefined
   queryParams.status = undefined
@@ -237,19 +235,17 @@ function applyHomeFilter() {
   queryParams.leaderEmployeeId = isPositiveId(leaderEmployeeId) ? leaderEmployeeId : undefined
 }
 
-/** 打开详情 */
-function openDetail(id?: number) {
-  if (id === undefined) {
-    return
-  }
-  router.push({ name: 'HrmEmployeeDetail', params: { id } })
-}
-
 const formRef = ref<InstanceType<typeof EmployeeForm>>()
 
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
+/** 新增或编辑员工 */
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
+}
+
+/** 查看员工详情 */
+function handleDetail(id?: number) {
+  if (id === undefined) return
+  router.push({ name: 'HrmEmployeeDetail', params: { id } })
 }
 
 const createFromUserFormRef = ref<InstanceType<typeof EmployeeCreateFromUserForm>>()
@@ -259,18 +255,9 @@ function openCreateFromUser() {
   createFromUserFormRef.value?.open()
 }
 
-const importFormRef = ref<InstanceType<typeof EmployeeImportForm>>()
-
-/** 导入按钮操作 */
-function handleImport() {
-  importFormRef.value?.open()
-}
-
 /** 打开再入职表单 */
 function openRehire(id?: number) {
-  if (id === undefined) {
-    return
-  }
+  if (id === undefined) return
   formRef.value?.open('rehire', id)
 }
 
@@ -335,9 +322,7 @@ function openQuit(employee: HrmEmployeeRespVO) {
 
 /** 员工更多操作 */
 async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
-  if (!employee.id) {
-    return
-  }
+  if (!employee.id) return
   // 设置参保方案
   if (command === 'insurance-scheme') {
     insuranceSchemeFormRef.value?.open([employee.id])
@@ -391,9 +376,7 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
         '取消离职',
         {
           inputValidator: (reason: string) => {
-            if (!reason.trim()) {
-              return '取消原因不能为空'
-            }
+            if (!reason.trim()) return '取消原因不能为空'
             return reason.length <= 500 || '取消原因不能超过 500 个字符'
           }
         }
@@ -420,33 +403,9 @@ async function handleEmployeeChanged() {
 const checkedIds = ref<number[]>([])
 const checkedEmployees = ref<HrmEmployeeRespVO[]>([])
 
-/** 表格选择变化操作 */
-function handleSelectionChange(rows: HrmEmployeeRespVO[]) {
-  checkedEmployees.value = rows
-  checkedIds.value = rows.map((row) => row.id).filter((id): id is number => id !== undefined)
-}
-
-const exportLoading = ref(false)
-
-/** 导出按钮操作 */
-async function handleExport() {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    // 发起导出
-    const data = await exportEmployee(queryParams)
-    download.excel(data, '员工档案.xlsx')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 删除按钮操作 */
+/** 删除员工 */
 async function handleDelete(id?: number) {
-  if (id === undefined) {
-    return
-  }
+  if (id === undefined) return
   try {
     await message.delConfirm()
     // 发起删除
@@ -457,13 +416,17 @@ async function handleDelete(id?: number) {
   } catch {}
 }
 
+/** 表格选择变化操作 */
+function handleSelectionChange(rows: HrmEmployeeRespVO[]) {
+  checkedEmployees.value = rows
+  checkedIds.value = rows.map((row) => row.id).filter((id): id is number => id !== undefined)
+}
+
 const batchDeleteLoading = ref(false)
 
 /** 批量删除员工 */
-async function handleBatchDelete() {
-  if (!checkedIds.value.length) {
-    return
-  }
+async function handleDeleteBatch() {
+  if (!checkedIds.value.length) return
   const ids = [...checkedIds.value]
   try {
     await ElMessageBox.confirm(
@@ -486,6 +449,29 @@ async function handleBatchDelete() {
   }
 }
 
+const importFormRef = ref<InstanceType<typeof EmployeeImportForm>>()
+
+/** 导入按钮操作 */
+function handleImport() {
+  importFormRef.value?.open()
+}
+
+const exportLoading = ref(false)
+
+/** 导出按钮操作 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportEmployee(queryParams)
+    download.excel(data, '员工档案.xlsx')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
 /** 批量操作 */
 async function handleBatchCommand(command: string) {
   if (command === 'insurance-scheme') {
@@ -502,7 +488,7 @@ async function handleBatchCommand(command: string) {
     return
   }
   if (command === 'delete') {
-    await handleBatchDelete()
+    await handleDeleteBatch()
     return
   }
   if (command === 'send-profile-fill-message') {
@@ -512,9 +498,7 @@ async function handleBatchCommand(command: string) {
 
 /** 发送填写员工档案通知 */
 async function handleSendArchiveFillMessage() {
-  if (!checkedIds.value.length) {
-    return
-  }
+  if (!checkedIds.value.length) return
   try {
     await ElMessageBox.confirm(
       `确定向选中的 ${checkedIds.value.length} 名员工发送填写档案通知吗？`,
@@ -547,9 +531,7 @@ watch(
     route.query.leaderEmployeeId
   ],
   () => {
-    if (route.path !== employeePath) {
-      return
-    }
+    if (route.path !== employeePath) return
     applyHomeFilter()
     handleQuery()
   },
@@ -567,7 +549,7 @@ watch(
       type="info"
       show-icon
       class="mb-12px"
-      @close="resetQuery"
+      @close="handleReset"
     />
     <!-- 搜索工作栏 -->
     <el-form
@@ -680,7 +662,7 @@ watch(
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
@@ -692,7 +674,7 @@ watch(
           v-hasPermi="['hrm:employee:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
         >
           <Icon icon="ep:plus" class="mr-5px" />
           新增
@@ -786,7 +768,7 @@ watch(
       <el-table-column type="selection" width="50" />
       <el-table-column label="员工姓名" align="center" prop="name" fixed="left" min-width="120">
         <template #default="{ row }">
-          <el-link type="primary" underline="never" @click="openDetail(row.id)">
+          <el-link type="primary" underline="never" @click="handleDetail(row.id)">
             {{ row.name }}
           </el-link>
         </template>
@@ -869,7 +851,7 @@ watch(
             v-hasPermi="['hrm:employee:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm('update', row.id)"
           >
             编辑
           </el-button>
@@ -900,7 +882,7 @@ watch(
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

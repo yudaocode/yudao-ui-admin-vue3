@@ -174,18 +174,17 @@ async function handlePrintList() {
   )
 }
 
-/** 导出凭证 */
-async function handleExport() {
+/** 删除凭证 */
+async function handleDelete(row: FmsVoucherRespVO) {
+  if (!accountSetId.value) return
   try {
-    await message.exportConfirm()
-    loading.value = true
-    const ids = selectedRows.value.length ? selectedRows.value.map((row) => row.id) : undefined
-    const data = await exportVoucher(buildQueryParams(ids))
-    download.excel(data, '凭证列表.xls')
-  } catch {
-  } finally {
-    loading.value = false
-  }
+    await message.delConfirm(
+      `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`
+    )
+    await deleteVoucherList(accountSetId.value, [row.id])
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
 }
 
 /** 查询全部凭证 */
@@ -280,17 +279,9 @@ async function handleBatchReview(status: number) {
   } catch {}
 }
 
-/** 删除凭证 */
-async function handleDelete(row: FmsVoucherRespVO) {
-  if (!accountSetId.value) return
-  try {
-    await message.delConfirm(
-      `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`
-    )
-    await deleteVoucherList(accountSetId.value, [row.id])
-    message.success('删除成功')
-    await handleRefresh()
-  } catch {}
+/** 处理凭证选择变化 */
+function handleSelectionChange(rows: FmsVoucherRespVO[]) {
+  selectedRows.value = rows
 }
 
 /** 批量删除凭证 */
@@ -312,9 +303,18 @@ async function handleDeleteBatch() {
   } catch {}
 }
 
-/** 处理凭证选择变化 */
-function handleSelectionChange(rows: FmsVoucherRespVO[]) {
-  selectedRows.value = rows
+/** 导出凭证 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    loading.value = true
+    const ids = selectedRows.value.length ? selectedRows.value.map((row) => row.id) : undefined
+    const data = await exportVoucher(buildQueryParams(ids))
+    download.excel(data, '凭证列表.xls')
+  } catch {
+  } finally {
+    loading.value = false
+  }
 }
 
 /** 初始化 */

@@ -40,13 +40,6 @@ const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>()
 
 watch(accountSetId, () => handleRefresh())
 
-/** 工具栏查询 */
-async function handleQuery(value: { startMonth: string; endMonth: string; label: string }) {
-  periodLabel.value = value.label
-  Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  await handleRefresh()
-}
-
 /** 刷新资产负债表和检查结果 */
 async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
@@ -62,6 +55,13 @@ async function handleRefresh() {
   } finally {
     loading.value = false
   }
+}
+
+/** 工具栏查询 */
+async function handleQuery(value: { startMonth: string; endMonth: string; label: string }) {
+  periodLabel.value = value.label
+  Object.assign(queryParams, value, { accountSetId: accountSetId.value })
+  await handleRefresh()
 }
 
 /** 导出资产负债表 */

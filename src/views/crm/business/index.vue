@@ -64,9 +64,9 @@ function handleTabClick(tab: TabsPaneContext) {
   handleQuery()
 }
 
-/** 查看商机详情 */
-function handleDetail(id: number) {
-  push({ name: 'CrmBusinessDetail', params: { id } })
+/** 新增或编辑商机 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
 }
 
 /** 查看客户详情 */
@@ -74,9 +74,9 @@ function handleCustomerDetail(id: number) {
   push({ name: 'CrmCustomerDetail', params: { id } })
 }
 
-/** 新增或编辑商机 */
-function handleForm(id?: number) {
-  formRef.value?.open(id)
+/** 查看商机详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmBusinessDetail', params: { id } })
 }
 
 /** 删除商机 */

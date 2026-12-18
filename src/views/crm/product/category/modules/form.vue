@@ -37,7 +37,7 @@ const formRef = ref<FormInstance>()
 const productCategoryList = ref<CrmProductCategoryRespVO[]>([]) // 一级产品分类，作为上级分类选项
 
 /** 打开表单 */
-async function open(id?: number) {
+async function open(id?: number, parentId?: number) {
   dialogVisible.value = true
   resetForm()
   if (id) {
@@ -51,6 +51,9 @@ async function open(id?: number) {
     } finally {
       formLoading.value = false
     }
+  } else if (parentId !== undefined) {
+    // 新增下级时，预设上级分类
+    formData.value.parentId = parentId
   }
   // 加载上级分类选项
   productCategoryList.value = await getProductCategoryList({ parentId: 0 })

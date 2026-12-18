@@ -112,6 +112,11 @@ async function handleDelete(row: FmsAuxiliaryItemRespVO) {
   } catch {}
 }
 
+/** 选中项目 */
+function handleRowCheckboxChange(rows: FmsAuxiliaryItemRespVO[]) {
+  checkedIds.value = rows.map((item) => item.id)
+}
+
 /** 批量删除项目 */
 async function handleDeleteBatch() {
   try {
@@ -141,11 +146,6 @@ async function handleExport() {
   } finally {
     exportLoading.value = false
   }
-}
-
-/** 选中项目 */
-function handleRowCheckboxChange(rows: FmsAuxiliaryItemRespVO[]) {
-  checkedIds.value = rows.map((item) => item.id)
 }
 
 /** 监听账套和辅助核算类别切换 */

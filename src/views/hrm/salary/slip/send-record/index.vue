@@ -24,7 +24,7 @@ const queryParams = reactive({
 const queryFormRef = ref<FormInstance>() // 查询表单
 
 /** 获得工资条发放记录 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     const [year, month] = queryParams.month ? queryParams.month.split('-').map(Number) : []
@@ -45,21 +45,19 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.month = formatDate(new Date(), 'YYYY-MM')
   handleQuery()
 }
 
-/** 打开工资条详情 */
-function openDetail(id?: number) {
-  if (!id) {
-    return
-  }
+/** 查看工资条详情 */
+function handleDetail(id?: number) {
+  if (!id) return
   push({ name: 'HrmSalarySlipSendRecordDetail', params: { id } })
 }
 
@@ -72,12 +70,12 @@ async function handleDeleteRecord(id?: number) {
     await message.delConfirm('删除后，本次发放的工资条将同时删除，是否继续？')
     await deleteSalarySlipSendRecord(id)
     message.success(t('common.delSuccess'))
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -104,7 +102,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -114,7 +112,7 @@ onMounted(getList)
     <el-table v-loading="loading" :data="list">
       <el-table-column align="center" label="工资月份" width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">
             {{ formatHrmYearMonth(scope.row.year, scope.row.month) }}
           </el-button>
         </template>
@@ -132,7 +130,7 @@ onMounted(getList)
       <el-table-column align="center" label="已查看人数" prop="readCount" width="110" />
       <el-table-column align="center" fixed="right" label="操作" width="140">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">详情</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
           <el-button
             v-hasPermi="['hrm:salary:slip:delete']"
             link
@@ -148,7 +146,7 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

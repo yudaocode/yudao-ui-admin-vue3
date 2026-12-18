@@ -51,16 +51,18 @@ function handleReset() {
   handleQuery()
 }
 
-const detailRef = ref<InstanceType<typeof MemoryDetail>>()
-/** 查看详情 */
-function handleDetail(row: AiAgentMemoryRespVO) {
-  detailRef.value?.open(row)
-}
-
+// TODO @AI：类似这种，是不是后续都放前面？记录到 agents md 里？
 const formRef = ref<InstanceType<typeof MemoryForm>>()
 /** 修改操作 */
 function handleForm(id: number) {
   formRef.value?.open(id)
+}
+
+// TODO @AI：类似这种，是不是后续都放前面？记录到 agents md 里？
+const detailRef = ref<InstanceType<typeof MemoryDetail>>()
+/** 查看详情 */
+function handleDetail(row: AiAgentMemoryRespVO) {
+  detailRef.value?.open(row)
 }
 
 /** 删除按钮操作 */

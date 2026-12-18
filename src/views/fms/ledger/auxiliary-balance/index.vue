@@ -48,7 +48,7 @@ async function init() {
     queryParams.endMonth = accountingMonth
   }
   if (queryParams.auxiliaryTypeId) {
-    await getList()
+    await handleRefresh()
   }
 }
 
@@ -59,32 +59,11 @@ function handleTypeLoaded(typeList: FmsAuxiliaryTypeRespVO[]) {
     queryParams.auxiliaryTypeId = types.value[0]?.id || 0
     queryParams.auxiliaryItemId = undefined
   }
-  getList()
-}
-
-/** 搜索列表 */
-function handleQuery() {
-  getList()
-}
-
-/** 重置搜索条件 */
-async function handleReset() {
-  const accountingMonth = await fmsStore.loadCurrentMonth()
-  monthRange.value = [accountingMonth || currentMonth, accountingMonth || currentMonth]
-  queryParams.auxiliaryTypeId = types.value[0]?.id || 0
-  queryParams.auxiliaryItemId = undefined
-  queryParams.subjectId = undefined
-  await getList()
-}
-
-/** 处理辅助类别变化 */
-async function handleTypeChange() {
-  queryParams.auxiliaryItemId = undefined
-  await getList()
+  handleRefresh()
 }
 
 /** 查询核算项目余额表 */
-async function getList() {
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.auxiliaryTypeId || monthRange.value.length !== 2) return
   Object.assign(queryParams, {
     accountSetId: accountSetId.value,
@@ -97,6 +76,27 @@ async function getList() {
   } finally {
     loading.value = false
   }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 处理辅助类别变化 */
+async function handleTypeChange() {
+  queryParams.auxiliaryItemId = undefined
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  const accountingMonth = await fmsStore.loadCurrentMonth()
+  monthRange.value = [accountingMonth || currentMonth, accountingMonth || currentMonth]
+  queryParams.auxiliaryTypeId = types.value[0]?.id || 0
+  queryParams.auxiliaryItemId = undefined
+  queryParams.subjectId = undefined
+  await handleRefresh()
 }
 
 /** 导出核算项目余额表 */

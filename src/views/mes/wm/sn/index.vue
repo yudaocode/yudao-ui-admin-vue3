@@ -68,7 +68,7 @@ function handleForm() {
 }
 
 /** 查看 SN 码明细 */
-function openDetail(row: MesWmSnGroupRespVO) {
+function handleDetail(row: MesWmSnGroupRespVO) {
   detailRef.value?.open(row)
 }
 
@@ -191,7 +191,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['mes:wm-sn:query']"
           >
             {{ scope.row.count }}
@@ -210,7 +210,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['mes:wm-sn:query']"
           >
             查看明细

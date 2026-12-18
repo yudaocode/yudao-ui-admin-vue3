@@ -56,9 +56,7 @@ async function handleDelete(id: number) {
     message.success(t('common.delSuccess'))
     // 刷新列表
     await handleRefresh()
-  } catch {
-    //
-  }
+  } catch {}
 }
 
 /** 同步公众号标签 */
@@ -68,9 +66,7 @@ async function handleSync() {
     await syncTag(queryParams.accountId)
     message.success('同步标签成功')
     await handleRefresh()
-  } catch {
-    //
-  }
+  } catch {}
 }
 </script>
 

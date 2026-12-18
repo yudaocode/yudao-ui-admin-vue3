@@ -79,8 +79,8 @@ function convertEmployeeSelectRow(employee?: HrmEmployeeRespVO): EmployeeSelectR
   }
 }
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getEmployeeSimplePage(queryParams)
@@ -151,11 +151,11 @@ function handleRowDblClick(row: EmployeeSelectRow) {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.name = undefined
   queryParams.jobNumber = undefined
   queryParams.deptId = undefined
@@ -199,7 +199,7 @@ async function open(selectedIds: number[] = [], selectedDisabledIds: number[] = 
     if (!props.multiple) {
       selectedRadioRow.value = convertEmployeeSelectRow(selectedRows[0])
     }
-    await getList()
+    await handleRefresh()
   } finally {
     loading.value = false
   }
@@ -250,7 +250,7 @@ defineExpose({ open })
             <Icon class="mr-5px" icon="ep:search" />
             搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon class="mr-5px" icon="ep:refresh" />
             重置
           </el-button>
@@ -308,7 +308,7 @@ defineExpose({ open })
         v-model:limit="queryParams.pageSize"
         v-model:page="queryParams.pageNo"
         :total="total"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </ContentWrap>
 

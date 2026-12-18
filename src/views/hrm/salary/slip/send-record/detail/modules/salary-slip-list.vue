@@ -34,8 +34,8 @@ const queryFormRef = ref<FormInstance>()
 const tableRef = ref<TableInstance>() // 工资条表格
 const detailRef = ref<InstanceType<typeof SalarySlipDetail>>()
 
-/** 查询工资条列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getSalarySlipPage(queryParams)
@@ -51,13 +51,18 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
+}
+
+/** 查看工资条明细 */
+function handleDetail(id?: number) {
+  detailRef.value?.open(id)
 }
 
 /** 选择工资条 */
@@ -85,18 +90,13 @@ async function handleBatchRemark(clear: boolean) {
         .map((item) => updateSalarySlipRemark({ id: item.id, remark }))
     )
     if (success) {
-      await getList()
+      await handleRefresh()
     }
   } catch {}
 }
 
-/** 打开工资条明细 */
-function openDetail(id?: number) {
-  detailRef.value?.open(id)
-}
-
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -147,7 +147,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -199,7 +199,7 @@ onMounted(getList)
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">查看明细</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">查看明细</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -208,7 +208,7 @@ onMounted(getList)
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

@@ -141,20 +141,15 @@ function getWorkItemType() {
   }[activeTab.value]
 }
 
+/** 刷新列表 */
+async function handleRefresh() {
+  await Promise.all([getCount(), getWorkbenchItemList()])
+}
+
 /** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1
   handleRefresh()
-}
-
-/** 重置搜索条件 */
-function handleReset() {
-  queryParams.name = undefined
-  queryParams.status = undefined
-  queryParams.priority = undefined
-  queryParams.iterationId = undefined
-  queryParams.endTime = undefined
-  handleQuery()
 }
 
 /** 获得工作项选项缓存键 */
@@ -239,9 +234,14 @@ async function handleQuickUpdate(item: PmsWorkbenchWorkItemRespVO, field: QuickU
   }
 }
 
-/** 查看工作项详情 */
-function handleDetail(item: PmsWorkbenchWorkItemRespVO) {
-  workItemDetailRef.value?.open(item.id)
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.name = undefined
+  queryParams.status = undefined
+  queryParams.priority = undefined
+  queryParams.iterationId = undefined
+  queryParams.endTime = undefined
+  handleQuery()
 }
 
 /** 查看迭代详情 */
@@ -267,9 +267,9 @@ function handleTabChange() {
   getWorkbenchItemList()
 }
 
-/** 刷新列表 */
-async function handleRefresh() {
-  await Promise.all([getCount(), getWorkbenchItemList()])
+/** 查看工作项详情 */
+function handleDetail(item: PmsWorkbenchWorkItemRespVO) {
+  workItemDetailRef.value?.open(item.id)
 }
 
 /** 初始化 */

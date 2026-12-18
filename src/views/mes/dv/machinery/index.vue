@@ -99,6 +99,11 @@ async function handleBarcode(row: MesDvMachineryRespVO) {
   )
 }
 
+/** 导入设备台账 */
+function handleImport() {
+  importFormRef.value?.open()
+}
+
 /** 导出设备台账 */
 async function handleExport() {
   try {
@@ -111,11 +116,6 @@ async function handleExport() {
   } finally {
     exportLoading.value = false
   }
-}
-
-/** 导入设备台账 */
-function handleImport() {
-  importFormRef.value?.open()
 }
 
 /** 初始化 */

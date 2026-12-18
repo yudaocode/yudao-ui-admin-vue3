@@ -57,7 +57,7 @@ function handleReset() {
 }
 
 /** 新增、编辑或查看装箱单 */
-function openForm(type: string, id?: number) {
+function handleForm(type: string, id?: number) {
   formRef.value?.open(type, id)
 }
 
@@ -119,7 +119,7 @@ onMounted(handleRefresh)
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:wm-package:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -141,7 +141,7 @@ onMounted(handleRefresh)
     >
       <el-table-column label="装箱单编号" align="center" prop="code" min-width="250" fixed="left">
         <template #default="scope">
-          <el-link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-link>
         </template>
@@ -176,7 +176,7 @@ onMounted(handleRefresh)
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:wm-package:update']"
             v-if="scope.row.status === MesWmPackageStatusEnum.PREPARE"
           >

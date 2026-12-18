@@ -52,8 +52,8 @@ const statusTabOptions = computed(() => {
   }))
 })
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getRecruitPostPage(queryParams)
@@ -71,7 +71,7 @@ async function getStatusCounts() {
 
 /** 刷新列表和状态统计 */
 async function refreshList() {
-  await Promise.all([getList(), getStatusCounts()])
+  await Promise.all([handleRefresh(), getStatusCounts()])
 }
 
 /** 搜索按钮操作 */
@@ -80,8 +80,8 @@ function handleQuery() {
   refreshList()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   activeStatus.value = String(HrmRecruitPostStatus.RECRUITING)
   queryParams.status = HrmRecruitPostStatus.RECRUITING
@@ -90,24 +90,22 @@ function resetQuery() {
 
 /** tab 切换 */
 function handleStatusTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) {
-    return
-  }
+  if (tab.paneName === undefined) return
   queryParams.status = Number(tab.paneName) as HrmRecruitPostStatusValue
   handleQuery()
 }
 
 const formRef = ref<InstanceType<typeof RecruitPostForm>>()
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑招聘职位 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
 const { push } = useRouter()
 
-/** 打开详情 */
-function openDetail(id: number) {
+/** 查看招聘职位详情 */
+function handleDetail(id: number) {
   push({ name: 'HrmRecruitPostDetail', params: { id } })
 }
 
@@ -118,9 +116,7 @@ function isRecruiting(post: HrmRecruitPostRespVO) {
 
 /** 修改招聘职位状态 */
 async function handleStatus(row: HrmRecruitPostRespVO) {
-  if (!row.id) {
-    return
-  }
+  if (!row.id) return
   if (isRecruiting(row)) {
     let stopReason: string
     try {
@@ -130,12 +126,8 @@ async function handleStatus(row: HrmRecruitPostRespVO) {
         cancelButtonText: '取 消',
         inputValidator: (inputValue) => {
           const reason = String(inputValue ?? '').trim()
-          if (!reason) {
-            return '停止原因不能为空'
-          }
-          if (reason.length > 255) {
-            return '停止原因不能超过 255 个字符'
-          }
+          if (!reason) return '停止原因不能为空'
+          if (reason.length > 255) return '停止原因不能超过 255 个字符'
           return true
         }
       })
@@ -218,7 +210,7 @@ onMounted(refreshList)
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -226,7 +218,7 @@ onMounted(refreshList)
           v-hasPermi="['hrm:recruit:post:create']"
           plain
           type="primary"
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -248,7 +240,7 @@ onMounted(refreshList)
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column align="center" fixed="left" label="职位名称" prop="postName" width="180">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.postName }}
           </el-link>
         </template>
@@ -317,7 +309,7 @@ onMounted(refreshList)
             v-hasPermi="['hrm:recruit:post:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -337,7 +329,7 @@ onMounted(refreshList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

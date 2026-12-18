@@ -53,7 +53,7 @@ async function init() {
   queryParams.endMonth = String(route.query.endMonth || accountingMonth || currentMonth)
   queryParams.subjectId = parseId(route.query.subjectId) || 0
   await loadSubjectTree()
-  await getList()
+  await handleRefresh()
 }
 
 /** 按查询期间加载有发生额的科目树，并保留当前科目选择 */
@@ -76,8 +76,8 @@ async function loadSubjectTree() {
   subjectTreeRef.value?.setCurrentKey(queryParams.subjectId)
 }
 
-/** 查询明细账列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.subjectId) return
   loading.value = true
   try {
@@ -98,13 +98,13 @@ async function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   if (queryParams.subjectId) {
     subjectTreeRef.value?.setCurrentKey(queryParams.subjectId)
   }
-  await getList()
+  await handleRefresh()
 }
 
 /** 处理科目树点击 */
 function handleSubjectClick(subject: FmsSubjectRespVO) {
   queryParams.subjectId = subject.id
-  getList()
+  handleRefresh()
 }
 
 /** 按编码或名称过滤科目 */

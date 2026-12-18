@@ -26,7 +26,7 @@ const loading = ref(false) // 列表加载中
 const recordList = ref<HrmSalaryChangeRecordRespVO[]>([]) // 定薪/调薪记录
 
 /** 查询定薪/调薪记录 */
-async function getList() {
+async function handleRefresh() {
   loading.value = true
   try {
     recordList.value = await getSalaryChangeRecordList(props.employeeId)
@@ -49,38 +49,34 @@ function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
 
 /** 取消待生效调整 */
 async function handleCancel(recordId?: number) {
-  if (!recordId) {
-    return
-  }
+  if (!recordId) return
   try {
     await message.confirm('确认取消该待生效的薪资调整吗？')
     await cancelSalaryChangeRecord(recordId)
     message.success(t('common.updateSuccess'))
-    await getList()
+    await handleRefresh()
     emit('change')
   } catch {}
 }
 
 /** 删除薪资调整记录 */
 async function handleDelete(recordId?: number) {
-  if (!recordId) {
-    return
-  }
+  if (!recordId) return
   try {
     await message.delConfirm()
     // 发起删除
     await deleteSalaryChangeRecord(recordId)
     message.success(t('common.delSuccess'))
     // 刷新列表
-    await getList()
+    await handleRefresh()
     emit('change')
   } catch {}
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 
-defineExpose({ getList })
+defineExpose({ handleRefresh })
 </script>
 
 <template>

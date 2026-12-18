@@ -24,8 +24,8 @@ const queryParams = reactive({
   search: undefined
 })
 
-/** 查询绩效档案列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPerformanceArchiveEmployeePage(queryParams)
@@ -40,13 +40,31 @@ async function getList() {
 /** 搜索 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   handleQuery()
+}
+
+/** 查看员工绩效档案详情 */
+function handleDetail(employeeId: number) {
+  push({ name: 'HrmPerformanceAssessmentEmployee', params: { employeeId } })
+}
+
+/** 删除员工的全部绩效档案 */
+async function handleDelete(employeeIds: number[]) {
+  if (!employeeIds.length) return
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePerformanceArchiveEmployeeRecords(employeeIds)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
 }
 
 /** 选择员工 */
@@ -54,28 +72,8 @@ function handleSelectionChange(rows: HrmPerformanceArchiveEmployeeRespVO[]) {
   selectedRows.value = rows
 }
 
-/** 打开员工绩效档案详情 */
-function openDetail(employeeId: number) {
-  push({ name: 'HrmPerformanceAssessmentEmployee', params: { employeeId } })
-}
-
-/** 删除员工的全部绩效档案 */
-async function handleDelete(employeeIds: number[]) {
-  if (!employeeIds.length) {
-    return
-  }
-  try {
-    await message.delConfirm()
-    // 发起删除
-    await deletePerformanceArchiveEmployeeRecords(employeeIds)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -103,7 +101,7 @@ onMounted(getList)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -127,7 +125,7 @@ onMounted(getList)
       <el-table-column type="selection" width="46" />
       <el-table-column label="员工姓名" prop="employeeName" min-width="130" fixed="left">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.employeeId)">
+          <el-button link type="primary" @click="handleDetail(scope.row.employeeId)">
             {{ scope.row.employeeName }}
           </el-button>
         </template>
@@ -159,7 +157,7 @@ onMounted(getList)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

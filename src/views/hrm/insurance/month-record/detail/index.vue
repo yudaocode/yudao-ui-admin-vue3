@@ -83,8 +83,8 @@ async function getMonthRecord() {
   }
 }
 
-/** 获得员工月度社保列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getInsuranceMonthEmployeeRecordPage(queryParams)
@@ -99,11 +99,11 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.status = activeStatus.value
   handleQuery()
@@ -123,9 +123,7 @@ function handleSelectionChange(rows: HrmInsuranceMonthEmployeeRecordRespVO[]) {
 
 /** 停止员工参保 */
 async function handleStop(ids: number[]) {
-  if (!editable.value || ids.length === 0) {
-    return
-  }
+  if (!editable.value || ids.length === 0) return
   await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
   await stopInsuranceMonthEmployeeRecordList({ ids })
   message.success('停止参保成功')
@@ -134,7 +132,7 @@ async function handleStop(ids: number[]) {
 
 /** 刷新月度社保数据 */
 async function refreshData() {
-  await Promise.all([getMonthRecord(), getList()])
+  await Promise.all([getMonthRecord(), handleRefresh()])
 }
 
 /** 初始化 */
@@ -144,7 +142,7 @@ async function init() {
     close()
     return
   }
-  await Promise.all([getMonthRecord(), getList()])
+  await Promise.all([getMonthRecord(), handleRefresh()])
 }
 
 /** 初始化 */
@@ -241,7 +239,7 @@ onMounted(init)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
         <el-button
           v-if="editable"
           v-hasPermi="['hrm:insurance:month-record:update']"
@@ -315,7 +313,7 @@ onMounted(init)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

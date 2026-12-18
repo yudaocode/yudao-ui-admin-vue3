@@ -84,8 +84,16 @@ function handleReset() {
   handleQuery()
 }
 
-function handleSelectionChange(rows: AiKnowledgeDocumentRespVO[]) {
-  selectedIds.value = rows.map((row) => row.id)
+/** 删除按钮操作 */
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
+  try {
+    await message.delConfirm(
+      `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
+    )
+    await deleteKnowledgeDocument(row.id)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
 }
 
 /** 跳转到导入文档页面 */
@@ -181,20 +189,12 @@ async function handleBatchReprocess() {
   } catch {}
 }
 
-/** 删除按钮操作 */
-async function handleDelete(row: AiKnowledgeDocumentRespVO) {
-  try {
-    await message.delConfirm(
-      `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`
-    )
-    await deleteKnowledgeDocument(row.id)
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+function handleSelectionChange(rows: AiKnowledgeDocumentRespVO[]) {
+  selectedIds.value = rows.map((row) => row.id)
 }
 
-/** 批量删除 */
-async function handleBatchDelete() {
+/** 批量删除知识库文档 */
+async function handleDeleteBatch() {
   try {
     await message.delConfirm(
       `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
     <div v-if="selectedIds.length" class="mb-12px flex items-center">
       <span class="mr-12px text-13px">已选 {{ selectedIds.length }} 项</span>
       <el-button size="small" @click="handleBatchReprocess">批量重新处理</el-button>
-      <el-button size="small" type="danger" plain @click="handleBatchDelete">批量删除</el-button>
+      <el-button size="small" type="danger" plain @click="handleDeleteBatch">批量删除</el-button>
       <el-button size="small" link @click="tableRef?.clearSelection()">取消选择</el-button>
     </div>
     <el-table

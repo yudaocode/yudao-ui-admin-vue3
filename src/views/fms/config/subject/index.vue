@@ -59,10 +59,15 @@ function handleForm(row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
   formRef.value?.open(subjectType.value, row, parentSubject)
 }
 
-/** 导入科目 */
-function handleImport() {
+/** 删除科目 */
+async function handleDelete(row: FmsSubjectRespVO) {
   if (!accountSetId.value) return
-  importFormRef.value?.open(accountSetId.value)
+  try {
+    await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
+    await deleteSubjectList(accountSetId.value, [row.id])
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
 }
 
 /** 修改科目状态 */
@@ -105,15 +110,9 @@ async function handleBatchStatus(status: number) {
   }
 }
 
-/** 删除科目 */
-async function handleDelete(row: FmsSubjectRespVO) {
-  if (!accountSetId.value) return
-  try {
-    await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
-    await deleteSubjectList(accountSetId.value, [row.id])
-    message.success(t('common.delSuccess'))
-    await handleRefresh()
-  } catch {}
+/** 记录表格选中项 */
+function handleSelectionChange(rows: FmsSubjectRespVO[]) {
+  selectedRows.value = rows
 }
 
 /** 批量删除科目 */
@@ -134,9 +133,10 @@ async function handleDeleteBatch() {
   }
 }
 
-/** 记录表格选中项 */
-function handleSelectionChange(rows: FmsSubjectRespVO[]) {
-  selectedRows.value = rows
+/** 导入科目 */
+function handleImport() {
+  if (!accountSetId.value) return
+  importFormRef.value?.open(accountSetId.value)
 }
 
 /** 批量操作 */

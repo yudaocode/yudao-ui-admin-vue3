@@ -54,8 +54,8 @@ const statusTabs = computed(() => [
   }
 ])
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getPerformancePlanPage(queryParams)
@@ -73,7 +73,7 @@ async function getStatusCount() {
 
 /** 刷新列表和状态统计 */
 async function refresh() {
-  await Promise.all([getList(), getStatusCount()])
+  await Promise.all([handleRefresh(), getStatusCount()])
 }
 
 /** 搜索按钮操作 */
@@ -82,8 +82,8 @@ function handleQuery() {
   refresh()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.status = HrmPerformancePlanStatus.NOT_STARTED
   handleQuery()
@@ -92,7 +92,7 @@ function resetQuery() {
 /** 切换状态 */
 function handleStatusChange() {
   queryParams.pageNo = 1
-  getList()
+  handleRefresh()
 }
 
 /** 打开 KPI 考核表单 */
@@ -103,11 +103,9 @@ function openForm(type: string, id?: number) {
   })
 }
 
-/** 打开绩效计划详情 */
-function openDetail(id?: number, tab?: 'employees') {
-  if (!id) {
-    return
-  }
+/** 查看绩效计划详情 */
+function handleDetail(id?: number, tab?: 'employees') {
+  if (!id) return
   push({ name: 'HrmPerformancePlanDetail', params: { id }, query: tab ? { tab } : undefined })
 }
 
@@ -187,7 +185,7 @@ onMounted(refresh)
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
@@ -214,7 +212,7 @@ onMounted(refresh)
     <el-table v-loading="loading" :data="list">
       <el-table-column label="计划名称" prop="name" min-width="180" show-overflow-tooltip>
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)">
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-button>
         </template>
@@ -294,7 +292,7 @@ onMounted(refresh)
             v-hasPermi="['hrm:performance:plan:update']"
             link
             type="success"
-            @click="openDetail(scope.row.id, 'employees')"
+            @click="handleDetail(scope.row.id, 'employees')"
           >
             检查并开启考核
           </el-button>
@@ -341,7 +339,7 @@ onMounted(refresh)
             "
             link
             type="primary"
-            @click="openDetail(scope.row.id, 'employees')"
+            @click="handleDetail(scope.row.id, 'employees')"
           >
             {{ scope.row.status === HrmPerformancePlanStatus.TERMINATED ? '考核记录' : '考核结果' }}
           </el-button>
@@ -361,7 +359,7 @@ onMounted(refresh)
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>

@@ -18,8 +18,8 @@ const queryParams = reactive({
   pageSize: 10
 }) // 查询参数
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const params = {
@@ -38,14 +38,14 @@ async function getList() {
 const detailVisible = ref(false) // 工资明细弹窗是否展示
 const detail = ref<HrmSalaryMonthEmployeeRecordRespVO>() // 工资明细
 
-/** 打开详情 */
-function openDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
+/** 查看工资明细详情 */
+function handleDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
   detail.value = row
   detailVisible.value = true
 }
 
 /** 初始化 */
-onMounted(getList)
+onMounted(handleRefresh)
 </script>
 
 <template>
@@ -80,7 +80,7 @@ onMounted(getList)
       </el-table-column>
       <el-table-column label="操作" align="center" width="80">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row)">详情</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -88,7 +88,7 @@ onMounted(getList)
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

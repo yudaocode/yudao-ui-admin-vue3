@@ -160,8 +160,8 @@ const hasBatchOperations = computed(
     (checkPermi(['hrm:recruit:candidate:delete']) && canBatchDelete.value)
 )
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true
   try {
     const data = await getRecruitCandidatePage(queryParams)
@@ -179,7 +179,7 @@ async function getStatusCounts() {
 
 /** 刷新列表和状态统计 */
 async function refreshList() {
-  await Promise.all([getList(), getStatusCounts()])
+  await Promise.all([handleRefresh(), getStatusCounts()])
 }
 
 /** 搜索按钮操作 */
@@ -189,8 +189,8 @@ function handleQuery() {
   refreshList()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value?.resetFields()
   queryParams.maxAge = undefined
   queryParams.maxWorkTime = undefined
@@ -201,9 +201,7 @@ function resetQuery() {
 
 /** tab 切换 */
 function handleStatusTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) {
-    return
-  }
+  if (tab.paneName === undefined) return
   queryParams.status =
     tab.paneName === 'all' ? undefined : (Number(tab.paneName) as HrmRecruitCandidateStatusValue)
   handleQuery()
@@ -214,23 +212,31 @@ function isCandidateSelectable() {
   return activeStatus.value !== 'all'
 }
 
-/** 表格选中项变化 */
-function handleSelectionChange(rows: HrmRecruitCandidateRespVO[]) {
-  selectedIds.value = rows.map((row) => row.id!)
-}
-
 const formRef = ref<InstanceType<typeof RecruitCandidateForm>>()
 
-/** 添加/修改操作 */
-function openForm(id?: number) {
+/** 新增或编辑候选人 */
+function handleForm(id?: number) {
   formRef.value?.open(id)
 }
 
 const { push } = useRouter()
 
-/** 打开详情 */
-function openDetail(id: number) {
+/** 查看候选人详情 */
+function handleDetail(id: number) {
   push({ name: 'HrmRecruitCandidateDetail', params: { id } })
+}
+
+/** 删除候选人 */
+async function handleDelete(id?: number) {
+  if (!id) return
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteRecruitCandidate(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await refreshList()
+  } catch {}
 }
 
 const interviewFormRef = ref<InstanceType<typeof RecruitInterviewForm>>()
@@ -247,9 +253,7 @@ function openReinterview(candidateId: number) {
 
 /** 批量安排面试 */
 function openBatchInterview() {
-  if (!selectedIds.value.length) {
-    return
-  }
+  if (!selectedIds.value.length) return
   interviewFormRef.value?.open('batch', selectedIds.value)
 }
 
@@ -267,18 +271,14 @@ async function openInterviewResult(candidate: HrmRecruitCandidateRespVO) {
 
 /** 更改面试安排 */
 async function openInterviewChange(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.id || !candidate.interviewId) {
-    return
-  }
+  if (!candidate.id || !candidate.interviewId) return
   const interview = await getRecruitInterview(candidate.interviewId)
   interviewFormRef.value?.open('update', candidate.id, interview)
 }
 
 /** 取消面试 */
 async function openInterviewCancel(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.interviewId) {
-    return
-  }
+  if (!candidate.interviewId) return
   const interview = await getRecruitInterview(candidate.interviewId)
   interviewResultFormRef.value?.open(interview, HrmRecruitInterviewResult.CANCELED)
 }
@@ -287,9 +287,7 @@ const statusListFormRef = ref<InstanceType<typeof RecruitCandidateStatusListForm
 
 /** 批量修改操作 */
 function openBatchStatusForm() {
-  if (!activeStatusValue.value) {
-    return
-  }
+  if (!activeStatusValue.value) return
   statusListFormRef.value?.open(selectedIds.value, activeStatusValue.value)
 }
 
@@ -311,9 +309,7 @@ const eliminateFormRef = ref<InstanceType<typeof RecruitCandidateEliminateForm>>
 
 /** 淘汰操作 */
 function openEliminateForm(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.id) {
-    return
-  }
+  if (!candidate.id) return
   eliminateFormRef.value?.open(candidate.id, candidate.name)
 }
 
@@ -324,9 +320,7 @@ function openBatchEliminateForm() {
 
 /** 候选人转员工 */
 function openEntryForm(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.id) {
-    return
-  }
+  if (!candidate.id) return
   const entryTime = candidate.entryTime || Date.now()
   employeeFormRef.value?.open('candidate', undefined, {
     candidateId: candidate.id,
@@ -540,9 +534,7 @@ async function handleStatus(
   candidate: HrmRecruitCandidateRespVO,
   status: HrmRecruitCandidateStatusValue
 ) {
-  if (!candidate.id) {
-    return
-  }
+  if (!candidate.id) return
   await updateRecruitCandidateStatus({ id: candidate.id, status })
   message.success(t('common.updateSuccess'))
   await refreshList()
@@ -550,38 +542,22 @@ async function handleStatus(
 
 /** 确认入职 */
 async function handleConfirmEntry(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.employeeId) {
-    return
-  }
+  if (!candidate.employeeId) return
   employeeFormRef.value?.open('confirm', candidate.employeeId)
 }
 
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    await message.delConfirm()
-    // 发起删除
-    await deleteRecruitCandidate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await refreshList()
-  } catch {}
+/** 表格选中项变化 */
+function handleSelectionChange(rows: HrmRecruitCandidateRespVO[]) {
+  selectedIds.value = rows.map((row) => row.id!)
 }
 
 /** 批量删除候选人 */
-async function handleBatchDelete() {
-  if (!selectedIds.value.length) {
-    return
-  }
+async function handleDeleteBatch() {
+  if (!selectedIds.value.length) return
   try {
     await message.confirm(`确认删除选中的 ${selectedIds.value.length} 位候选人吗？`)
     const hasSuccess = await executeBatch(selectedIds.value.map((id) => deleteRecruitCandidate(id)))
-    if (!hasSuccess) {
-      return
-    }
+    if (!hasSuccess) return
     await handleBatchSuccess()
   } catch {}
 }
@@ -609,7 +585,7 @@ async function handleBatchCommand(command: string) {
     return
   }
   if (command === 'delete') {
-    await handleBatchDelete()
+    await handleDeleteBatch()
   }
 }
 
@@ -795,7 +771,7 @@ onMounted(() => {
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon class="mr-5px" icon="ep:search" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
+        <el-button @click="handleReset"><Icon class="mr-5px" icon="ep:refresh" />重置</el-button>
         <el-button link type="primary" @click="showMoreQuery = !showMoreQuery">
           <Icon class="mr-5px" :icon="showMoreQuery ? 'ep:arrow-up' : 'ep:arrow-down'" />
           {{ showMoreQuery ? '收起' : '展开' }}
@@ -804,7 +780,7 @@ onMounted(() => {
           v-hasPermi="['hrm:recruit:candidate:create']"
           plain
           type="primary"
-          @click="openForm()"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />新增
         </el-button>
@@ -907,7 +883,7 @@ onMounted(() => {
       />
       <el-table-column align="center" fixed="left" label="姓名" min-width="110" prop="name">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-link>
         </template>
@@ -996,7 +972,7 @@ onMounted(() => {
             v-hasPermi="['hrm:recruit:candidate:update']"
             link
             type="primary"
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -1040,7 +1016,7 @@ onMounted(() => {
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 

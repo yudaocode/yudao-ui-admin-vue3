@@ -53,9 +53,7 @@ const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>()
 /** 加载库区上下文（从 URL query 参数获取 locationId，并加载库区和仓库名称） */
 async function loadLocationContext() {
   const locationId = parseId(route.query.locationId)
-  if (!isPositiveId(locationId)) {
-    return
-  }
+  if (!isPositiveId(locationId)) return
   currentLocation.value.id = locationId
   queryParams.locationId = locationId
   try {
@@ -94,7 +92,7 @@ function handleReset() {
 }
 
 /** 新增、编辑或查看库位 */
-function openForm(type: string, id?: number) {
+function handleForm(type: string, id?: number) {
   formRef.value?.open(
     type,
     id,
@@ -198,7 +196,7 @@ onMounted(async () => {
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:wm-warehouse:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -212,7 +210,7 @@ onMounted(async () => {
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="库位编码" align="center" prop="code" min-width="120">
         <template #default="scope">
-          <el-link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-link>
         </template>
@@ -246,7 +244,7 @@ onMounted(async () => {
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:wm-warehouse:update']"
           >
             编辑

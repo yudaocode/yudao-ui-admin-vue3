@@ -22,8 +22,8 @@ const list = ref<HrmInsuranceMonthRecordRespVO[]>([]) // 月度社保表列表
 const latestRecord = ref<HrmInsuranceMonthRecordRespVO>() // 最近月度社保表
 const firstMonthFormRef = ref<InstanceType<typeof InsuranceFirstMonthForm>>() // 首月社保表单 Ref
 
-/** 获得月度社保表列表 */
-async function getList(useLatestYear = false) {
+/** 刷新列表 */
+async function handleRefresh(useLatestYear = false) {
   loading.value = true
   try {
     latestRecord.value = await getLastInsuranceMonthRecord()
@@ -36,11 +36,9 @@ async function getList(useLatestYear = false) {
   }
 }
 
-/** 打开月度社保表详情 */
-function openDetail(id?: number) {
-  if (!id) {
-    return
-  }
+/** 查看月度社保表详情 */
+function handleDetail(id?: number) {
+  if (!id) return
   push({
     name: 'HrmInsuranceMonthRecordDetail',
     params: {
@@ -61,7 +59,7 @@ function handleCreate() {
 /** 首月社保表创建成功 */
 function handleCreateFirstSuccess(year: number) {
   queryYear.value = String(year)
-  getList()
+  handleRefresh()
 }
 
 /** 新建次月社保表 */
@@ -71,7 +69,7 @@ async function handleCreateNext() {
     createLoading.value = true
     const id = await createNextInsuranceMonthRecord()
     message.success('新建成功')
-    openDetail(id)
+    handleDetail(id)
   } finally {
     createLoading.value = false
   }
@@ -79,16 +77,14 @@ async function handleCreateNext() {
 
 /** 删除最新月度社保表 */
 async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
-  if (!row.id) {
-    return
-  }
+  if (!row.id) return
   try {
     await message.delConfirm(`确认删除“${row.title}”吗？`)
     // 发起删除
     await deleteInsuranceMonthRecord(row.id)
     message.success('删除成功')
     // 刷新列表
-    await getList()
+    await handleRefresh()
   } catch {}
 }
 
@@ -99,7 +95,7 @@ function isLatestEditableRecord(row: HrmInsuranceMonthRecordRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  getList(true)
+  handleRefresh(true)
 })
 </script>
 
@@ -115,7 +111,7 @@ onMounted(() => {
         format="YYYY 年"
         type="year"
         value-format="YYYY"
-        @change="getList()"
+        @change="handleRefresh()"
       />
       <el-button
         v-hasPermi="['hrm:insurance:month-record:create']"
@@ -132,7 +128,7 @@ onMounted(() => {
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column fixed="left" label="社保表" min-width="190" prop="title">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
