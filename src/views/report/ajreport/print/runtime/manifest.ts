@@ -87,8 +87,7 @@ const PLUGIN: RuntimeFile = {
 
 /** 预览、设计、打印的加载顺序；print-lock.css 先于脚本 */
 const RUNTIME_FILES = [PRINT_LOCK_CSS, JQUERY, JSBARCODE, BWIP_JS, PLUGIN]
-/** 下载 PDF 的加载顺序：jspdf、canvg 先于插件 */
-const PDF_RUNTIME_FILES = [PRINT_LOCK_CSS, JQUERY, JSBARCODE, BWIP_JS, JSPDF, CANVG, PLUGIN]
+const PDF_RUNTIME_FILES = [PRINT_LOCK_CSS, JQUERY, JSBARCODE, BWIP_JS, JSPDF, CANVG, PLUGIN] // 下载 PDF 的加载顺序：jspdf、canvg 先于插件
 
 const toResources = (baseUrl: string, files: RuntimeFile[]): HiprintRuntimeResource[] =>
   files.map(({ path, ...file }) => ({ ...file, url: new URL(path, baseUrl).href }))

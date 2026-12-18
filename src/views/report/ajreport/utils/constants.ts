@@ -134,7 +134,7 @@ export const toAjDashboardFitQuery = (mode: unknown): string | undefined =>
 
 export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500] // Excel 查看设置：展示分页的每页行数选项，第一个为默认（上游跟进 AF.23）
 
-/** Excel 查看设置：导出、打印的 A4 纸张方向（上游跟进 UP-F03） */
+/** Excel 查看设置：导出、打印的 A4 纸张方向 */
 export const AJ_EXCEL_PAGE_ORIENTATION = {
   PORTRAIT: 'portrait',
   LANDSCAPE: 'landscape'

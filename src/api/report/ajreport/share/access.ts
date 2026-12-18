@@ -73,6 +73,7 @@ const accessClient = axios.create({
   withCredentials: false
 })
 
+/** 取出统一返回的 data，业务码不是 0 或 200 时抛出 AjShareAccessApiError */
 const unwrap = <T>(body: any): T => {
   if (!body || typeof body !== 'object') {
     throw new AjShareAccessApiError('NO_RESPONSE', '分享链接已失效或访问出错')
@@ -96,6 +97,7 @@ const request = async (option: AxiosRequestConfig) => {
   }
 }
 
+/** 发出请求并取出统一返回的 data */
 const send = async <T>(option: AxiosRequestConfig) => {
   return unwrap<T>((await request(option)).data)
 }
