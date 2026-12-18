@@ -10,13 +10,13 @@ import type {
   VideoMessage,
   QuoteMessage
 } from '@/views/im/utils'
+
 import { computed } from 'vue'
+
 import { Icon } from '@/components/icon'
 import { formatSeconds } from '@/utils/date'
 import { formatFileSize } from '@/utils/file'
-
-import { useConversationStore } from '../../../../store/conversation-store'
-import { useMessageStore } from '../../../../store/message-store'
+import { CardLineLabel } from '@/views/im/components'
 import {
   getSenderDisplayName,
   getClientConversationId,
@@ -25,7 +25,9 @@ import {
   getImageUrl
 } from '@/views/im/utils'
 import { ImContentType } from '@/utils/constants'
-import { CardLineLabel } from '@/views/im/home/components/card'
+
+import { useConversationStore } from '../../../../store/conversation-store'
+import { useMessageStore } from '../../../../store/message-store'
 
 defineOptions({ name: 'ImReplyPreview' })
 

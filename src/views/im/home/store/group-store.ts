@@ -3,6 +3,7 @@ import type { ImGroupMemberRespVO } from '@/api/im/group/member'
 import type { DbClient } from '../../utils/db'
 import type { GroupNotificationPayload } from '../../utils/message'
 import type { Group, GroupDO, GroupMember, GroupMemberDO, Message } from '../types'
+
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
 import {
@@ -16,8 +17,6 @@ import {
   quitGroup as apiQuitGroup,
   updateGroupMember as apiUpdateGroupMember
 } from '@/api/im/group/member'
-import { useConversationStore } from './conversation-store'
-import { useGroupRequestStore } from './group-request-store'
 import {
   CommonStatusEnum,
   ImContentType,
@@ -25,6 +24,9 @@ import {
   ImGroupMemberRole,
   ImMessageStatus
 } from '@/utils/constants'
+
+import { useConversationStore } from './conversation-store'
+import { useGroupRequestStore } from './group-request-store'
 import { getClientConversationId, getDb, initDb } from '../../utils/db'
 import {
   enqueueConversationWrite,
@@ -65,9 +67,10 @@ function ensureGroupRelationVersion(groupId: number): number {
 const pendingGroupInfoFetches = new Map<string, Promise<Group | undefined>>()
 const queuedGroupInfoRefreshes = new Set<string>()
 
-/** fetchGroupMemberList 并发去重表：同一群关系代际共用一个 Promise */
-const pendingMemberFetches = new Map<string, Promise<GroupMember[]>>()
+const pendingMemberFetches = new Map<string, Promise<GroupMember[]>>() // fetchGroupMemberList 并发去重：同一群关系代际共用一个 Promise
 const queuedMemberRefreshes = new Set<string>()
+
+/** 群成员列表加载去重的键 */
 const pendingMemberKey = (groupId: number, relationVersion: number) =>
   `${groupId}:${relationVersion}`
 
@@ -78,6 +81,7 @@ const pendingMemberKey = (groupId: number, relationVersion: number) =>
  */
 const pendingSingleMemberFetches = new Map<string, Promise<GroupMember | null>>()
 
+/** 单个群成员加载去重的键 */
 const pendingSingleMemberKey = (groupId: number, relationVersion: number, memberUserId: number) =>
   `${groupId}:${relationVersion}:${memberUserId}`
 
@@ -125,9 +129,8 @@ export const useGroupStore = defineStore('imGroupStore', {
   getters: {
     getGroup:
       (state) =>
-      (id: number): Group | undefined => {
-        return state.groups.find((g) => g.id === id)
-      }
+      (id: number): Group | undefined =>
+        state.groups.find((g) => g.id === id)
   },
 
   actions: {
@@ -1302,6 +1305,7 @@ export const useGroupStore = defineStore('imGroupStore', {
   }
 })
 
+/** 转换群响应为本地群 */
 function convertGroup(group: ImGroupRespVO, currentUserId: number): Group {
   return {
     id: group.id,
@@ -1343,6 +1347,7 @@ function convertGroupMessageVO(
   }
 }
 
+/** 转换群成员响应为本地群成员 */
 function convertGroupMember(member: ImGroupMemberRespVO, groupId: number): GroupMember {
   return {
     id: member.id,

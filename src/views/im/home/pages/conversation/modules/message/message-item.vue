@@ -2,12 +2,14 @@
 import type { CardMessage, MentionCandidate, TextMessage } from '@/views/im/utils'
 import type { Message } from '../../../../types'
 import type { GroupMemberLite } from '../../../../components/group'
+
 import { computed, inject } from 'vue'
+
 import { useClipboard } from '@vueuse/core'
-import { Icon } from '@/components/icon'
-import { useMessage } from '@/hooks/web/useMessage'
 import { ElMessageBox } from 'element-plus'
 
+import { Icon } from '@/components/icon'
+import { useMessage } from '@/hooks/web/useMessage'
 import {
   ImContentType,
   ImMessageStatus,
@@ -48,6 +50,7 @@ import { pinGroupMessage as apiPinGroupMessage, cancelMuteMember } from '@/api/i
 import { removeGroupMember } from '@/api/im/group/member'
 import { useUserStore } from '@/store/modules/user'
 import { getCurrentUserId } from '@/utils/auth'
+
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useGroupStore } from '../../../../store/group-store'
 import { useFriendStore } from '../../../../store/friend-store'
@@ -841,6 +844,7 @@ async function handleKick() {
   } catch {}
 }
 
+/** 删除消息 */
 async function handleDelete() {
   const conversation = conversationStore.activeConversation
   if (!conversation) {

@@ -1,11 +1,14 @@
 <script lang="ts" setup>
 import type { ImRtcCallNotification } from '../../store/rtc-store'
+
 import { computed } from 'vue'
+
 import { Icon } from '@/components/icon'
-import UserAvatar from '../user/user-avatar.vue'
-import { useGroupCallMembers } from '../../composables/use-group-call-members'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+
+import UserAvatar from '../user/user-avatar.vue'
+import { useGroupCallMembers } from '../../composables/use-group-call-members'
 
 const props = defineProps<{
   payload: ImRtcCallNotification | null

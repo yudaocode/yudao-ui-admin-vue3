@@ -1,14 +1,17 @@
 <script lang="ts" setup>
 import type { FriendRequest, User } from '../../../types'
+
 import { computed, ref } from 'vue'
-import { useMessage } from '@/hooks/web/useMessage'
+
 import { ElMessageBox } from 'element-plus'
 
-import { UserAvatar, UserInfo } from '../../../components/user'
-import { useFriendStore } from '../../../store/friend-store'
+import { useMessage } from '@/hooks/web/useMessage'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, ImFriendRequestHandleResult } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+
+import { UserAvatar, UserInfo } from '../../../components/user'
+import { useFriendStore } from '../../../store/friend-store'
 
 defineOptions({ name: 'ImContactFriendRequestDetail' })
 

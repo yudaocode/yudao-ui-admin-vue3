@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
+
 import { computed } from 'vue'
 
-import UserAvatar from '../user/user-avatar.vue'
 import { DICT_TYPE, ImGroupMemberRole } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+
+import UserAvatar from '../user/user-avatar.vue'
 
 defineOptions({ name: 'ImGroupMemberItem' })
 

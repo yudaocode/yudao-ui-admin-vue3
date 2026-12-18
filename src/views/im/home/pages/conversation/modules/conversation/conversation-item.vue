@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { Conversation } from '../../../../types'
+
 import { computed } from 'vue'
+
 import {
   formatConversationTime,
   isNormalMessage,
@@ -10,12 +12,13 @@ import {
 
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
+import { ImConversationType, ImContentType } from '@/utils/constants'
+
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useFriendStore } from '../../../../store/friend-store'
 import { useGroupStore } from '../../../../store/group-store'
 import { useGroupRequestStore } from '../../../../store/group-request-store'
 import { useImUiStore } from '../../../../store/ui-store'
-import { ImConversationType, ImContentType } from '@/utils/constants'
 import { UserAvatar } from '../../../../components/user'
 import { GroupAvatar } from '../../../../components/group'
 

@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 import type { Friend, GroupLite, GroupMember } from '../../types'
 import type { GroupMemberLite } from './group-member.vue'
+
 import { computed, ref, watch } from 'vue'
+
+import { getCurrentUserId } from '@/utils/auth'
+import { CommonStatusEnum } from '@/utils/constants'
 
 import GroupAvatar from './group-avatar.vue'
 import GroupMemberGrid from './group-member-grid.vue'
-import { getCurrentUserId } from '@/utils/auth'
-import { CommonStatusEnum } from '@/utils/constants'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { getMemberDisplayName, isGroupQuit } from '../../../utils'

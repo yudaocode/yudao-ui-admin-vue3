@@ -1,14 +1,16 @@
 <script lang="ts" setup>
 import type { UserInfoRelation } from './user-info.vue'
+
 import { computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { getCurrentUserId } from '@/utils/auth'
+import { ImConversationType } from '@/utils/constants'
+
 import { useImUiStore } from '../../store/ui-store'
 import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
 import { getFriendDisplayName } from '../../../utils'
-import { ImConversationType } from '@/utils/constants'
 import UserInfo from './user-info.vue'
 
 defineOptions({ name: 'ImUserInfoCard' })

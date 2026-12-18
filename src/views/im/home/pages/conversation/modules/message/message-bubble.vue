@@ -10,11 +10,12 @@ import type {
   TextMessage,
   VideoMessage
 } from '@/views/im/utils'
+
 import { computed, onBeforeUnmount } from 'vue'
+
 import { Icon } from '@/components/icon'
 import { formatFileSize } from '@/utils/file'
 import { formatSeconds } from '@/utils/date'
-
 import { ImContentType } from '@/utils/constants'
 import {
   MESSAGE_MERGE_PREVIEW_LINES,
@@ -26,8 +27,9 @@ import {
 } from '@/views/im/utils'
 import { openSafeUrl } from '@/utils/url'
 import { CardBubble } from '@/views/im/home/components/card'
-import TipSegments from './tip-segments.vue'
 import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
+
+import TipSegments from './tip-segments.vue'
 import MaterialBubble from './material-bubble.vue'
 
 defineOptions({ name: 'ImMessageBubble' })
@@ -155,8 +157,7 @@ function handleFileClick() {
   openSafeUrl(filePayload.value.url)
 }
 
-/** 语音点击：托管给 useVoicePlayer 全局互斥播放，新点的语音会停掉旧的 */
-const voicePlayer = useVoicePlayer()
+const voicePlayer = useVoicePlayer() // 全局互斥播放：新点的语音会停掉旧的
 /**
  * 实例级唯一播放 key：每个 MessageBubble 实例独立一份
  *
@@ -165,6 +166,8 @@ const voicePlayer = useVoicePlayer()
  */
 const voiceKey = Symbol('im-message-bubble-voice')
 const voicePlaying = computed(() => voicePlayer.isPlaying(voiceKey))
+
+/** 播放语音消息 */
 function handleVoiceClick() {
   const url = voicePayload.value?.url
   if (!url) {

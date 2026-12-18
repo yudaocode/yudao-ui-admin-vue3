@@ -59,20 +59,24 @@ export type TipSegment =
   | { type: 'mention'; userId: number; text: string }
   | { type: 'link'; href: string; text: string }
 
+/** 创建文本提示片段 */
 export const tipText = (text: string): TipSegment => ({ type: 'text', text })
 
+/** 创建 @ 提及提示片段 */
 export const tipMention = (userId: number, text: string): TipSegment => ({
   type: 'mention',
   userId,
   text
 })
 
+/** 创建链接提示片段 */
 const tipLink = (href: string, text: string): TipSegment => ({
   type: 'link',
   href,
   text
 })
 
+/** 拼接提示片段的文本 */
 export const segmentsToText = (segments: TipSegment[]): string =>
   segments.map((s) => s.text).join('')
 
@@ -566,6 +570,8 @@ import tipAudioUrl from '@/assets/im/message-tip.mp3'
  */
 let __lastPlayAudioTipAt = 0
 let __tipAudio: HTMLAudioElement | null = null
+
+/** 播放新消息提示音（1 秒内只播放一次） */
 export const playAudioTip = () => {
   const now = Date.now()
   if (now - __lastPlayAudioTipAt < 1000) {

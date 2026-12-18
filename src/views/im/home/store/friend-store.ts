@@ -2,9 +2,10 @@ import type { ImFriendRespVO } from '@/api/im/friend'
 import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '@/api/im/friend/request'
 import type { DbClient } from '../../utils/db'
 import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } from '../types'
-import { compareId } from '@/utils'
+
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
+import { compareId } from '@/utils'
 import {
   CommonStatusEnum,
   ImConversationType,
@@ -27,6 +28,8 @@ import {
   pullMyFriendRequestList as apiPullMyFriendRequestList,
   getMyFriendRequest as apiGetMyFriendRequest
 } from '@/api/im/friend/request'
+import { getCurrentUserId } from '@/utils/auth'
+
 import { useConversationStore } from './conversation-store'
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
@@ -37,7 +40,6 @@ import {
   runResourceRequest,
   ResourceRequestKey
 } from '../../utils/resource-request'
-import { getCurrentUserId } from '@/utils/auth'
 import { getFriendDisplayName } from '../../utils/user'
 
 /** 在好友列表拉取期间合并一次关系事件尾随刷新 */
@@ -108,9 +110,8 @@ export const useFriendStore = defineStore('imFriendStore', {
       return (friendUserId: number) => this.getFriendMap.get(friendUserId)
     },
     /** 当前生效的好友列表（过滤掉 DISABLE 软删记录） */
-    getActiveFriendList: (state): Friend[] => {
-      return state.friends.filter((friend) => friend.status !== CommonStatusEnum.DISABLE)
-    },
+    getActiveFriendList: (state): Friend[] =>
+      state.friends.filter((friend) => friend.status !== CommonStatusEnum.DISABLE),
     /** 当前生效好友的 Lite 视图（PickerPanel / 选人弹窗共用，自带拼音字段供分桶 / 搜索） */
     getActiveFriendLiteList(): FriendLite[] {
       return this.getActiveFriendList.map((friend: Friend) => ({
@@ -727,6 +728,7 @@ export const useFriendStore = defineStore('imFriendStore', {
   }
 })
 
+/** 转换好友响应为本地好友 */
 function convertFriend(vo: ImFriendRespVO): Friend {
   return {
     id: vo.id,
@@ -746,6 +748,7 @@ function convertFriend(vo: ImFriendRespVO): Friend {
   }
 }
 
+/** 转换好友申请响应为本地好友申请 */
 function convertFriendRequest(vo: ImFriendRequestRespVO): FriendRequest {
   return {
     id: vo.id,

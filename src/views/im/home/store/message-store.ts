@@ -1,8 +1,9 @@
 import type { DbClient, DbTransaction, MessageDOPageCursor } from '../../utils/db'
 import type { Conversation, ConversationDO, Message, MessageDO } from '../types'
-import { compareId } from '@/utils'
+
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
+import { compareId } from '@/utils'
 import {
   IM_AT_ALL_USER_ID,
   ImConversationType,
@@ -10,6 +11,7 @@ import {
   ImMessageStatus,
   ImContentType
 } from '@/utils/constants'
+
 import { isGroupNotification, isNormalMessage } from '../../utils/constants'
 import {
   getClientConversationId,

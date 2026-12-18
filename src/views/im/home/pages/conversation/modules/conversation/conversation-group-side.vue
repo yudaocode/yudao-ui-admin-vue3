@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation, GroupLite } from '../../../../types'
-import { compareId } from '@/utils'
 
 import { computed, ref, watch } from 'vue'
+
+import { compareId } from '@/utils'
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
@@ -11,6 +12,8 @@ import { getCurrentUserId } from '@/utils/auth'
 import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
 import { updateGroup, muteAll } from '@/api/im/group'
 import { updateGroupMember } from '@/api/im/group/member'
+import { toGroupCardTarget, isGroupQuit } from '@/views/im/utils'
+
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useGroupStore } from '../../../../store/group-store'
 import {
@@ -22,7 +25,6 @@ import {
   GroupRequestListDialog
 } from '../../../../components/group'
 import { RecommendCardDialog } from '../../../../components/user'
-import { toGroupCardTarget, isGroupQuit } from '@/views/im/utils'
 
 defineOptions({ name: 'ImConversationGroupSide' })
 
@@ -113,7 +115,6 @@ const displayMembers = computed(() =>
     : visibleMembers.value
 )
 
-/** 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开） */
 watch(visible, (v) => {
   if (!v) {
     searchText.value = ''

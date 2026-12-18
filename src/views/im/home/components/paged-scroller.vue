@@ -39,8 +39,7 @@ const allLoaded = computed(() => displayItems.value.length >= props.items.length
 
 const showFooter = computed(() => allLoaded.value && props.items.length > props.pageSize) // 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示
 
-/** el-scrollbar 根节点是 overflow:hidden 的，真正的滚动容器是内部 .el-scrollbar__wrap */
-let wrapEl: HTMLElement | null = null
+let wrapEl: HTMLElement | null = null // 真正的滚动容器 .el-scrollbar__wrap，el-scrollbar 根节点是 overflow:hidden
 
 /** 切换数据源（如切会话）时重置分页：避免新列表沿用旧 page，首屏出现空段 */
 watch(

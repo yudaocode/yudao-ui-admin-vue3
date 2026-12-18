@@ -18,7 +18,7 @@ import { getDictLabel } from '@/utils/dict'
 import { formatFileSize } from '@/utils/file'
 import { formatSeconds } from '@/utils/date'
 import { openSafeUrl } from '@/utils/url'
-import { CardLineLabel } from '@/views/im/home/components/card'
+import { CardLineLabel } from '@/views/im/components'
 import {
   MESSAGE_MERGE_PREVIEW_LINES,
   isFriendChatTip,

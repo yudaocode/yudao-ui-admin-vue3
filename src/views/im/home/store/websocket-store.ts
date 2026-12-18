@@ -17,9 +17,10 @@ import type {
   Message,
   Group
 } from '../types'
-import { defineStore, acceptHMRUpdate } from 'pinia'
-import { getCurrentUserId, getRefreshToken } from '@/utils/auth'
 
+import { defineStore, acceptHMRUpdate } from 'pinia'
+
+import { getCurrentUserId, getRefreshToken } from '@/utils/auth'
 import {
   ImContentType,
   ImConversationType,
@@ -29,6 +30,10 @@ import {
   ImRtcParticipantStatus,
   ImWebSocketMessageType
 } from '@/utils/constants'
+import { readPrivateMessages as apiReadPrivateMessages } from '@/api/im/message/private'
+import { readGroupMessages as apiReadGroupMessages } from '@/api/im/message/group'
+import { readChannelMessages as apiReadChannelMessages } from '@/api/im/message/channel'
+
 import {
   MESSAGE_PRIVATE_READ_ENABLED,
   MESSAGE_GROUP_READ_ENABLED,
@@ -56,9 +61,6 @@ import { getFriendDisplayName, getGroupDisplayName } from '../../utils/user'
 import { useGroupStore } from './group-store'
 import { useGroupRequestStore } from './group-request-store'
 import { useRtcStore } from './rtc-store'
-import { readPrivateMessages as apiReadPrivateMessages } from '@/api/im/message/private'
-import { readGroupMessages as apiReadGroupMessages } from '@/api/im/message/group'
-import { readChannelMessages as apiReadChannelMessages } from '@/api/im/message/channel'
 import { buildChannelConversationStub } from '../../utils/channel'
 
 /** FRIEND_DELETE 帧 payload 是否带 clear=true：clear 语义是清会话本身，跳过气泡渲染 */

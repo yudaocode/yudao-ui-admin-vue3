@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from '../group/group-member.vue'
+
 import { computed, ref } from 'vue'
-import { useGroupStore } from '../../store/group-store'
+
 import { getCurrentUserId } from '@/utils/auth'
+
+import { useGroupStore } from '../../store/group-store'
 import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue'
 
 defineOptions({ name: 'ImRtcCallMemberPickerDialog' })

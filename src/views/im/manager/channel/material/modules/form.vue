@@ -61,9 +61,14 @@ async function open(id?: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value!.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
+    // 提交请求
     const data = formData.value as ImChannelMaterialSaveReqVO
     if (!formData.value.id) {
       await createManagerChannelMaterial(data)

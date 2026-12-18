@@ -13,6 +13,7 @@
 
 import type { MentionCandidate } from './message'
 import type { Conversation, Friend, Group, User } from '../home/types'
+
 import { countBy } from 'lodash-es'
 
 import { useUserStore } from '@/store/modules/user'
@@ -23,8 +24,9 @@ import {
   ImFriendAddSource,
   IM_AT_ALL_USER_ID
 } from '@/utils/constants'
-import { IM_AT_ALL_NICKNAME } from './constants'
 import { getCurrentUserId } from '@/utils/auth'
+
+import { IM_AT_ALL_NICKNAME } from './constants'
 import { useConversationStore } from '../home/store/conversation-store'
 import { useFriendStore } from '../home/store/friend-store'
 import { useGroupStore } from '../home/store/group-store'

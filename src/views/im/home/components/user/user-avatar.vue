@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { User } from '../../types'
-import { parseId, isPositiveId } from '@/utils'
 
 import { computed } from 'vue'
 
-import { useImUiStore } from '../../store/ui-store'
+import { parseId, isPositiveId } from '@/utils'
 import { ImFriendAddSource } from '@/utils/constants'
+
+import { useImUiStore } from '../../store/ui-store'
 import { getAvatarBgColor, getAvatarText } from '../../../utils'
 
 defineOptions({ name: 'ImUserAvatar', inheritAttrs: false })

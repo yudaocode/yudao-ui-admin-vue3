@@ -73,6 +73,8 @@ watch(
 )
 
 let fetchSeq = 0 // 单调递增请求序号；同群也会因为 WS 1503 推送触发额外 fetch，乱序返回时旧响应不能覆盖新数据
+
+/** 加载入群申请列表 */
 async function fetchList(targetGroupId: number) {
   const seq = ++fetchSeq
   loading.value = true

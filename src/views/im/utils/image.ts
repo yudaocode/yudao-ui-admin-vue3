@@ -10,8 +10,7 @@
 
 import type { ImageMessage } from './message'
 
-/** 默认占位尺寸：probe 失败 / 解码异常时兜底，避免 width/height 为 0 让消息渲染塌掉 */
-const DEFAULT_FALLBACK_SIZE = { width: 200, height: 200 } as const
+const DEFAULT_FALLBACK_SIZE = { width: 200, height: 200 } as const // 默认占位尺寸：探测或解码失败时兜底，避免宽高为 0 让消息塌掉
 
 /** 加载远程 URL 到 HTMLImageElement，失败返回 null；canvas 绘制要求 crossOrigin=anonymous（默认开） */
 export function loadImage(

@@ -8,9 +8,18 @@ import type {
   Message,
   MessageDO
 } from '../types'
-import { compareId, debounce } from '@/utils'
+
 import { acceptHMRUpdate, defineStore } from 'pinia'
+
+import { compareId, debounce } from '@/utils'
 import { store } from '@/store'
+import {
+  IM_AT_ALL_USER_ID,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus
+} from '@/utils/constants'
+import { pullMyConversationReadList as apiPullMyConversationReadList } from '@/api/im/conversation/read'
 
 import { CONVERSATION_RECENT_FORWARD_MAX } from '../../utils/config'
 import { isNormalMessage } from '../../utils/constants'
@@ -22,14 +31,7 @@ import {
   isRelationTerminated
 } from '../../utils/message-sync'
 import { runIncrementalPull, maxImId } from '../../utils/pull'
-import {
-  IM_AT_ALL_USER_ID,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus
-} from '@/utils/constants'
 import { useMessageStore } from './message-store'
-import { pullMyConversationReadList as apiPullMyConversationReadList } from '@/api/im/conversation/read'
 
 const PERSIST_DRAFT_DEBOUNCE_MS = 500
 const pendingDraftConversations = new Map<Conversation, DbClient>()

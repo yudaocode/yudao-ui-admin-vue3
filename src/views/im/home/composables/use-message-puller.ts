@@ -4,7 +4,21 @@ import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import type { DbClient } from '../../utils'
 import type { Message } from '../types'
+
 import { watch } from 'vue'
+
+import {
+  getPrivateMessageList as apiGetPrivateMessageList,
+  pullPrivateMessageList as apiPullPrivateMessageList,
+  getPrivateMaxReadMessageId as apiGetPrivateMaxReadMessageId
+} from '@/api/im/message/private'
+import {
+  getGroupMessageList as apiGetGroupMessageList,
+  pullGroupMessageList as apiPullGroupMessageList
+} from '@/api/im/message/group'
+import { pullChannelMessageList as apiPullChannelMessageList } from '@/api/im/message/channel'
+import { ImConversationType, ImMessageStatus, ImContentType } from '@/utils/constants'
+
 import { useConversationStore } from '../store/conversation-store'
 import { useMessageStore } from '../store/message-store'
 import { useImWebSocketStore } from '../store/websocket-store'
@@ -26,17 +40,6 @@ import {
 import { useGroupStore } from '../store/group-store'
 import { useGroupRequestStore } from '../store/group-request-store'
 import { useRtcStore } from '../store/rtc-store'
-import {
-  getPrivateMessageList as apiGetPrivateMessageList,
-  pullPrivateMessageList as apiPullPrivateMessageList,
-  getPrivateMaxReadMessageId as apiGetPrivateMaxReadMessageId
-} from '@/api/im/message/private'
-import {
-  getGroupMessageList as apiGetGroupMessageList,
-  pullGroupMessageList as apiPullGroupMessageList
-} from '@/api/im/message/group'
-import { pullChannelMessageList as apiPullChannelMessageList } from '@/api/im/message/channel'
-import { ImConversationType, ImMessageStatus, ImContentType } from '@/utils/constants'
 
 /** 三类消息 pull 接口返回的原始 VO 联合类型；runMinIdPull 只需 id 推进游标，具体分发在 applyPage 内按类型 cast */
 type PulledRawMessage = ImPrivateMessageRespVO | ImGroupMessageRespVO | ImChannelMessagePullRespVO

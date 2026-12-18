@@ -1,10 +1,13 @@
 <!-- IM 通讯录页 -->
 <script lang="ts" setup>
 import type { FriendLite, FriendRequest, Group, GroupLite, User } from '../../types'
+
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
-import { useRouter } from 'vue-router'
+import { ImConversationType } from '@/utils/constants'
 
 import { ResizableAside } from '../../components'
 import { UserInfo } from '../../components/user'
@@ -17,7 +20,6 @@ import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { getFriendDisplayName, getGroupDisplayName, isGroupQuit, StorageKeys } from '../../../utils'
-import { ImConversationType } from '@/utils/constants'
 
 defineOptions({ name: 'ImContactPage' })
 

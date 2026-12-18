@@ -1,16 +1,13 @@
 <script lang="ts" setup>
 import type { ImForwardModeValue } from '@/views/im/utils'
 import type { Conversation, FriendLite, Message } from '@/views/im/home/types'
+
 import { computed, reactive, ref } from 'vue'
+
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
-import {
-  FacePicker,
-  ConversationPickerPanel,
-  FriendPickerPanel
-} from '../../../../../components/picker'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'
 import { useFriendStore } from '@/views/im/home/store/friend-store'
 import { useGroupStore } from '@/views/im/home/store/group-store'
@@ -29,6 +26,12 @@ import {
 import { useMessageSender } from '@/views/im/home/composables/use-message-sender'
 import { useMessageMultiSelect } from '@/views/im/home/composables/use-message-multi-select'
 import { ImConversationType, ImContentType } from '@/utils/constants'
+
+import {
+  FacePicker,
+  ConversationPickerPanel,
+  FriendPickerPanel
+} from '../../../../../components/picker'
 
 defineOptions({ name: 'ImMessageForwardDialog' })
 

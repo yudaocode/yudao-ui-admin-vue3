@@ -1,12 +1,15 @@
 <script lang="ts" setup>
 import type { MergeMessage } from '@/views/im/utils'
+
 import { computed, ref } from 'vue'
+
 import { Icon } from '@/components/icon'
 
 import { UserAvatar } from '@/views/im/home/components/user'
-import MessageBubble from '../message-bubble.vue'
 import { parseMessage, formatMergeItemTime } from '@/views/im/utils'
 import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
+
+import MessageBubble from '../message-bubble.vue'
 
 defineOptions({ name: 'ImMessageMergeDetailDialog' })
 

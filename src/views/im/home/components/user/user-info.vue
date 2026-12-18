@@ -2,20 +2,23 @@
 import type { InputInstance } from 'element-plus'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { User } from '../../types'
+
 import { computed, h, nextTick, ref, watch } from 'vue'
+
 import { ElCheckbox, ElMessageBox } from 'element-plus'
+
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
+import { getSimpleUser } from '@/api/system/user'
+import { DICT_TYPE, ImFriendAddSource } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatDate } from '@/utils/date'
 
 import UserAvatar from './user-avatar.vue'
 import FriendAddDialog from '../friend/friend-add-dialog.vue'
 import RecommendCardDialog from './recommend-card-dialog.vue'
-import { getSimpleUser } from '@/api/system/user'
 import { useFriendStore } from '../../store/friend-store'
 import { toUserCardTarget, getGenderColor, getGenderIcon } from '../../../utils'
-import { DICT_TYPE, ImFriendAddSource } from '@/utils/constants'
-import { getDictLabel } from '@/utils/dict'
-import { formatDate } from '@/utils/date'
 
 defineOptions({ name: 'ImUserInfo' })
 

@@ -1,13 +1,17 @@
 import type { ImRtcCallRespVO, ImRtcGroupCallRespVO } from '@/api/im/rtc'
 import type { ImRtcCallEndReasonValue, ImRtcParticipantStatusValue } from '@/utils/constants'
 import type { ImRtcCallStageValue } from '../../utils/constants'
-import { ImRtcCallStatus, ImConversationType } from '@/utils/constants'
-import { defineStore } from 'pinia'
+
 import { ref, computed } from 'vue'
+
+import { defineStore } from 'pinia'
 import { union } from 'lodash-es'
+
+import { ImRtcCallStatus, ImConversationType } from '@/utils/constants'
 import { isEqual } from '@/utils'
-import { ImRtcCallStage } from '../../utils/constants'
 import { getCurrentUserId } from '@/utils/auth'
+
+import { ImRtcCallStage } from '../../utils/constants'
 import { useFriendStore } from './friend-store'
 import { useGroupStore } from './group-store'
 

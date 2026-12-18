@@ -8,10 +8,12 @@ import type {
 } from '@/views/im/utils'
 import type { Message } from '@/views/im/home/types'
 import type { GroupMemberLite } from '../../../../components/group'
-import { compareId, isPositiveId } from '@/utils'
 
 import { computed, inject, ref, watch } from 'vue'
+
 import dayjs from 'dayjs'
+
+import { compareId, isPositiveId } from '@/utils'
 import {
   formatHistoryTime,
   isFriendChatTip,
@@ -33,14 +35,15 @@ import {
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 import { useUserStore } from '@/store/modules/user'
+import { useMessagePuller } from '@/views/im/home/composables/use-message-puller'
+import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
+import { ImConversationType, ImContentType } from '@/utils/constants'
+
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useMessageStore } from '../../../../store/message-store'
 import { useGroupStore } from '../../../../store/group-store'
 import { useFriendStore } from '../../../../store/friend-store'
 import { IM_MERGE_DETAIL_DIALOG_KEY } from './forward/keys'
-import { useMessagePuller } from '@/views/im/home/composables/use-message-puller'
-import { useVoicePlayer } from '@/views/im/home/composables/use-voice-player'
-import { ImConversationType, ImContentType } from '@/utils/constants'
 import { UserAvatar } from '../../../../components/user'
 import { GroupMember } from '../../../../components/group'
 import MessageBubble from './message-bubble.vue'
@@ -346,7 +349,6 @@ function onDialogOpen() {
   }
 }
 
-/** 抽屉关闭时复位 + 停语音 */
 watch(visible, (value) => {
   if (!value) {
     loadingMore.value = false

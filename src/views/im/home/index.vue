@@ -5,10 +5,13 @@ let activeImShellOwner: object | null = null // 模块级单例协调前后两�
 
 <script lang="ts" setup>
 import type { Conversation } from './types'
+
 import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAppStore } from '@/store/modules/app'
+import { ImConversationType } from '@/utils/constants'
+
 import { useConversationStore } from './store/conversation-store'
 import { useMessageStore } from './store/message-store'
 import { useFriendStore } from './store/friend-store'
@@ -21,7 +24,6 @@ import { useRtcStore } from './store/rtc-store'
 import { useMessagePuller } from './composables/use-message-puller'
 import { useMessageSender } from './composables/use-message-sender'
 import { useVoicePlayer } from './composables/use-voice-player'
-import { ImConversationType } from '@/utils/constants'
 import {
   closeDb,
   initDb,

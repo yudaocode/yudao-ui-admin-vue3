@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
-import UserAvatar from '../user/user-avatar.vue'
+
 import { ImFriendAddSource } from '@/utils/constants'
+
+import UserAvatar from '../user/user-avatar.vue'
 
 defineOptions({ name: 'ImGroupMemberGrid' })
 

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-import UserAvatar from '../user/user-avatar.vue'
 import { ImFriendAddSource } from '@/utils/constants'
+
+import UserAvatar from '../user/user-avatar.vue'
 
 defineOptions({ name: 'ImGroupMember' })
 

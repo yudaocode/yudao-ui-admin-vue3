@@ -1,7 +1,10 @@
 import type { LocalParticipant, Participant, RemoteParticipant } from 'livekit-client'
-import { parseId } from '@/utils'
+
 import { computed, ref, shallowRef } from 'vue'
+
 import { Room, RoomEvent, Track, VideoPresets } from 'livekit-client'
+
+import { parseId } from '@/utils'
 
 type ParticipantEventHandler = (userId: number) => void
 

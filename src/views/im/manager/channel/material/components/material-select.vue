@@ -1,9 +1,9 @@
+<!-- 素材下拉选择；按 channelId 联动 -->
 <script lang="ts" setup>
 import type { ImChannelMaterialRespVO } from '@/api/im/manager/channel/material'
 
 import { getSimpleManagerChannelMaterialList } from '@/api/im/manager/channel/material'
 
-/** 素材下拉选择；按 channelId 联动 */
 defineOptions({ name: 'ImMaterialSelect' })
 
 const props = defineProps<{
@@ -19,7 +19,6 @@ const materialId = computed({
 
 const materialList = ref<ImChannelMaterialRespVO[]>([])
 
-/** 切换频道时清空已选素材，并加载该频道的素材精简列表 */
 watch(
   () => props.channelId,
   async (id) => {

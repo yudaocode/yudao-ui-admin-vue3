@@ -1,14 +1,17 @@
 <script lang="ts" setup>
 import type { GroupMemberLite } from './group-member.vue'
+
 import { computed, ref } from 'vue'
+
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
 import { inviteGroupMember } from '@/api/im/group/member'
-import { useFriendStore } from '../../store/friend-store'
-import { useGroupStore } from '../../store/group-store'
 import { getCurrentUserId } from '@/utils/auth'
 import { GROUP_MAX_MEMBER } from '@/views/im/utils'
+
+import { useFriendStore } from '../../store/friend-store'
+import { useGroupStore } from '../../store/group-store'
 import FriendPickerPanel from '../picker/friend-picker-panel.vue'
 
 defineOptions({ name: 'ImGroupMemberAddDialog' })

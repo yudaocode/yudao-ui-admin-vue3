@@ -1,12 +1,15 @@
 <!-- IM 消息页 -->
 <script lang="ts" setup>
 import type { Conversation } from '../../types'
+
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { Icon } from '@/components/icon'
+import { ImConversationType } from '@/utils/constants'
+
 import { useConversationStore } from '../../store/conversation-store'
 import { useGroupStore } from '../../store/group-store'
 import { useImUiStore } from '../../store/ui-store'
-import { ImConversationType } from '@/utils/constants'
 import {
   StorageKeys,
   filterConversationsByKeyword,
@@ -38,13 +41,11 @@ const filteredConversations = computed(() =>
 
 // ==================== 置顶相关 ====================
 
-/** 置顶超过该数量时显示折叠入口；以下数量直接铺开（避免单条置顶就出折叠头视觉太重） */
-const PINNED_FOLD_THRESHOLD = 3
+const PINNED_FOLD_THRESHOLD = 3 // 置顶超过该数量时显示折叠入口，避免单条置顶就出折叠头
 
-/** 置顶折叠展开态：localStorage 持久化，刷新后保留用户上次的选择，对齐微信 */
 const pinnedExpanded = ref(
   localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
-)
+) // 置顶折叠展开态：localStorage 持久化，刷新后保留上次的选择
 
 /** toggle + 写盘 */
 function togglePinnedExpanded() {

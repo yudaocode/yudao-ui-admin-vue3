@@ -1,12 +1,15 @@
 <script lang="ts" setup>
 import type { FriendRequest } from '../../../types'
+
 import { computed, ref } from 'vue'
+
 import { Icon } from '@/components/icon'
-import { UserAvatar } from '../../../components/user'
-import { useFriendStore } from '../../../store/friend-store'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getDictLabel } from '@/utils/dict'
+
+import { UserAvatar } from '../../../components/user'
+import { useFriendStore } from '../../../store/friend-store'
 
 defineOptions({ name: 'ImContactFriendRequestList' })
 
@@ -41,7 +44,9 @@ const enrichedRequests = computed(() =>
   props.requests.map((request) => ({ request, peer: getPeer(request) }))
 )
 
-const loadingMore = ref(false) // 点击「加载更多」拉下一页；store 内部按 maxId 游标分页 + pending 去重
+const loadingMore = ref(false)
+
+/** 点击「加载更多」拉取下一页；store 内部按 maxId 游标分页并去重 */
 async function handleLoadMore() {
   if (loadingMore.value) {
     return

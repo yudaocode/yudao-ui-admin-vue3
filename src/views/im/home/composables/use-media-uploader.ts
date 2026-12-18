@@ -7,9 +7,11 @@ import type {
   VideoMessage
 } from '../../utils'
 import type { Conversation, Message } from '../types'
+
 import { updateFile } from '@/api/infra/file'
 import { useMessage } from '@/hooks/web/useMessage'
 import { isOpenableUrl } from '@/utils/url'
+import { ImMessageStatus, ImContentType } from '@/utils/constants'
 
 import { useMessageStore } from '../store/message-store'
 import { useMessageSender } from './use-message-sender'
@@ -25,7 +27,6 @@ import {
   serializeMessage,
   withQuotePayload
 } from '../../utils'
-import { ImMessageStatus, ImContentType } from '@/utils/constants'
 
 /** 单条媒体 payload 联合（覆盖 IMAGE / FILE / VOICE / VIDEO 四种） */
 type MediaPayload = ImageMessage | FileMessage | AudioMessage | VideoMessage
@@ -144,6 +145,7 @@ export function ensureMediaSizeWithinLimit(
   return true
 }
 
+/** 上传并发送媒体消息 */
 export const useMediaUploader = () => {
   const messageStore = useMessageStore()
   const message = useMessage()

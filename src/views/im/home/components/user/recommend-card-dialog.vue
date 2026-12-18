@@ -1,12 +1,16 @@
 <script lang="ts" setup>
 import type { CardTarget } from '../../../utils'
 import type { Conversation, FriendLite } from '../../types'
+
 import { computed, ref } from 'vue'
+
 import { Icon } from '@/components/icon'
 import { useMessage } from '@/hooks/web/useMessage'
 
 import { createGroup } from '@/api/im/group'
 import CardBubble from '@/views/im/home/components/card/card-bubble.vue'
+import { ImConversationType, ImContentType } from '@/utils/constants'
+
 import FacePicker from '../picker/face-picker.vue'
 import ConversationPickerPanel from '../picker/conversation-picker-panel.vue'
 import FriendPickerPanel from '../picker/friend-picker-panel.vue'
@@ -14,7 +18,6 @@ import { useConversationStore } from '../../store/conversation-store'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupStore } from '../../store/group-store'
 import { useMessageSender } from '../../composables/use-message-sender'
-import { ImConversationType, ImContentType } from '@/utils/constants'
 import {
   isGroupConversation,
   getConversationKey,

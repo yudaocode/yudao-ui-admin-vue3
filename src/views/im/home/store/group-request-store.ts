@@ -1,9 +1,10 @@
 import type { ImGroupRequestRespVO } from '@/api/im/group/request'
 import type { DbClient } from '../../utils/db'
 import type { GroupRequestDO } from '../types'
-import { compareId } from '@/utils'
+
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
+import { compareId } from '@/utils'
 import {
   agreeGroupRequest as apiAgreeGroupRequest,
   getMyGroupRequest as apiGetMyGroupRequest,
@@ -12,6 +13,7 @@ import {
   refuseGroupRequest as apiRefuseGroupRequest
 } from '@/api/im/group/request'
 import { ImGroupRequestHandleResult } from '@/utils/constants'
+
 import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { runIncrementalPull } from '../../utils/pull'
 import {

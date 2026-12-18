@@ -1,10 +1,12 @@
 import type { ComputedRef } from 'vue'
+
 import { computed, onScopeDispose, ref } from 'vue'
 
 import { getCurrentUserId } from '@/utils/auth'
+import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'
+
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'
-import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { isGroupQuit } from '../../utils'
 
 export type MuteOverlayInfo = { text: string; icon: string }
@@ -18,6 +20,7 @@ const sharedNow = ref(Date.now())
 let sharedTickTimer: number | null = null
 let subscriberCount = 0
 
+/** 订阅共享的当前时间计时器 */
 function subscribeNowTick(): void {
   subscriberCount++
   if (!sharedTickTimer) {
@@ -27,6 +30,7 @@ function subscribeNowTick(): void {
   }
 }
 
+/** 取消订阅，无订阅者时停止计时器 */
 function unsubscribeNowTick(): void {
   subscriberCount--
   if (subscriberCount <= 0) {

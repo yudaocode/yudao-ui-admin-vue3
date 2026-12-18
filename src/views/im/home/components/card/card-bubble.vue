@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import type { CardMessage, CardTarget } from '@/views/im/utils'
+
 import { computed } from 'vue'
 
-import UserAvatar from '../user/user-avatar.vue'
 import { isPrivateConversation, getCardLabelInfo } from '@/views/im/utils'
+
+import UserAvatar from '../user/user-avatar.vue'
 
 defineOptions({ name: 'ImCardBubble' })
 

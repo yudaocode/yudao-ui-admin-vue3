@@ -34,15 +34,20 @@ function open() {
 }
 
 /** 接收用户变化时重新校验 */
-function handleReceiverUserChange() {
-  formRef.value?.validateField('receiverUserIds')
+async function handleReceiverUserChange() {
+  await formRef.value?.validateField('receiverUserIds', () => undefined)
 }
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value!.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
+    // 提交请求
     await sendManagerChannelMessage({
       materialId: formData.value.materialId!,
       receiverUserIds:
