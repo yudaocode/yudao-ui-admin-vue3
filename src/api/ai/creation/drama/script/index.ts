@@ -94,20 +94,20 @@ const buildStreamHeaders = (): Record<string, string> => {
 
 /** 保存【我的】剧本：指定编号时更新该剧本版本，不新增版本；未指定时新增版本，返回剧本编号 */
 export const updateDramaScript = async (data: AiDramaScriptUpdateReqVO) => {
-  return await request.put<number>({ url: `/ai1/drama/script/update`, data })
+  return await request.put<number>({ url: `/ai/drama/script/update`, data })
 }
 
 /** 查询【我的】项目的剧本版本列表：新的在前，第一条为当前剧本 */
 export const getDramaScriptList = async (projectId: number) => {
   return await request.get<AiDramaScriptRespVO[]>({
-    url: `/ai1/drama/script/list?projectId=${projectId}`
+    url: `/ai/drama/script/list?projectId=${projectId}`
   })
 }
 
 /** 根据故事想法生成剧本：同步调用对话模型，新增一个剧本版本 */
 export const generateDramaScript = async (projectId: number, modelId?: number) => {
   return await request.post<AiDramaScriptRespVO>({
-    url: `/ai1/drama/script/generate`,
+    url: `/ai/drama/script/generate`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -116,7 +116,7 @@ export const generateDramaScript = async (projectId: number, modelId?: number) =
 /** 按修改意见打磨剧本：同步调用对话模型，新增一个剧本版本，记录修改意见 */
 export const polishDramaScript = async (projectId: number, note: string, modelId?: number) => {
   return await request.post<AiDramaScriptRespVO>({
-    url: `/ai1/drama/script/polish`,
+    url: `/ai/drama/script/polish`,
     data: { projectId, note, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -125,7 +125,7 @@ export const polishDramaScript = async (projectId: number, note: string, modelId
 /** 从剧本分析角色、场景、道具：只新增名称不重复的 */
 export const analyzeDramaAssetList = async (projectId: number, modelId?: number) => {
   return await request.post<boolean>({
-    url: `/ai1/drama/script/analyze-asset-list`,
+    url: `/ai/drama/script/analyze-asset-list`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -134,7 +134,7 @@ export const analyzeDramaAssetList = async (projectId: number, modelId?: number)
 /** 由剧本拆分分镜：替换当前剧本的分镜，其它剧本版本的分镜保留 */
 export const generateDramaStoryboardList = async (projectId: number, modelId?: number) => {
   return await request.post<boolean>({
-    url: `/ai1/drama/script/generate-storyboard-list`,
+    url: `/ai/drama/script/generate-storyboard-list`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -143,7 +143,7 @@ export const generateDramaStoryboardList = async (projectId: number, modelId?: n
 /** 由剧本规划分镜：只返回不保存，审阅修改后通过导入接口保存 */
 export const planDramaStoryboardList = async (projectId: number, modelId?: number) => {
   return await request.post<AiDramaStoryboardRespVO[]>({
-    url: `/ai1/drama/script/plan-storyboard-list`,
+    url: `/ai/drama/script/plan-storyboard-list`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -151,13 +151,13 @@ export const planDramaStoryboardList = async (projectId: number, modelId?: numbe
 
 /** 导入审阅后的分镜：替换当前剧本的分镜 */
 export const importDramaStoryboardList = async (data: AiDramaStoryboardImportReqVO) => {
-  return await request.post<boolean>({ url: `/ai1/drama/script/import-storyboard-list`, data })
+  return await request.post<boolean>({ url: `/ai/drama/script/import-storyboard-list`, data })
 }
 
 /** 为分镜生成摄影规则：当前剧本的全部分镜 */
 export const generateDramaPhotographyRules = async (projectId: number, modelId?: number) => {
   return await request.post<boolean>({
-    url: `/ai1/drama/script/generate-photography-rules`,
+    url: `/ai/drama/script/generate-photography-rules`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -166,7 +166,7 @@ export const generateDramaPhotographyRules = async (projectId: number, modelId?:
 /** 为分镜生成表演指导：当前剧本的全部分镜 */
 export const generateDramaActingNotes = async (projectId: number, modelId?: number) => {
   return await request.post<boolean>({
-    url: `/ai1/drama/script/generate-acting-notes`,
+    url: `/ai/drama/script/generate-acting-notes`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })
@@ -186,7 +186,7 @@ export const createDramaProjectStream = ({
   onClose?: (...args: any[]) => void
   ctrl: AbortController
 }) => {
-  return fetchEventSource(`${config.base_url}/ai1/drama/script/create-stream`, {
+  return fetchEventSource(`${config.base_url}/ai/drama/script/create-stream`, {
     method: 'post',
     headers: buildStreamHeaders(),
     openWhenHidden: true,
@@ -201,7 +201,7 @@ export const createDramaProjectStream = ({
 /** 为分镜规划关键帧：生成关键帧画面描述与画面焦点；当前剧本的全部分镜 */
 export const planDramaFrameList = async (projectId: number, modelId?: number) => {
   return await request.post<boolean>({
-    url: `/ai1/drama/script/plan-frame-list`,
+    url: `/ai/drama/script/plan-frame-list`,
     data: { projectId, modelId },
     timeout: GENERATE_TIMEOUT
   })

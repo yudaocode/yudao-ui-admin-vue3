@@ -57,58 +57,58 @@ export interface AiToolTestRespVO {
 
 /** 查询工具分页 */
 export const getToolPage = async (params: AiToolPageReqVO) => {
-  return await request.get<PageResult<AiToolRespVO>>({ url: '/ai1/tool/page', params })
+  return await request.get<PageResult<AiToolRespVO>>({ url: '/ai/tool/page', params })
 }
 
 /** 查询【我的】工具分页 */
 export const getToolMyPage = async (params: AiToolPageReqVO) => {
-  return await request.get<PageResult<AiToolRespVO>>({ url: '/ai1/tool/my-page', params })
+  return await request.get<PageResult<AiToolRespVO>>({ url: '/ai/tool/my-page', params })
 }
 
 /** 查询工具市场分页 */
 export const getToolMarketPage = async (params: AiToolPageReqVO) => {
-  return await request.get<PageResult<AiToolRespVO>>({ url: '/ai1/tool/market-page', params })
+  return await request.get<PageResult<AiToolRespVO>>({ url: '/ai/tool/market-page', params })
 }
 
 /** 查询工具 */
 export const getTool = async (id: number) => {
-  return await request.get<AiToolRespVO>({ url: '/ai1/tool/get?id=' + id })
+  return await request.get<AiToolRespVO>({ url: '/ai/tool/get?id=' + id })
 }
 
 /** 查询【我的】工具 */
 export const getToolMy = async (id: number) => {
-  return await request.get<AiToolRespVO>({ url: '/ai1/tool/get-my?id=' + id })
+  return await request.get<AiToolRespVO>({ url: '/ai/tool/get-my?id=' + id })
 }
 
 /** 查询工具精简列表 */
 export const getSimpleToolList = async () => {
-  return await request.get<AiToolRespVO[]>({ url: '/ai1/tool/simple-list' })
+  return await request.get<AiToolRespVO[]>({ url: '/ai/tool/simple-list' })
 }
 
 /** 查询内置工具可绑定的 Bean 名称列表 */
 export const getToolBeanNameList = async () => {
-  return await request.get<string[]>({ url: '/ai1/tool/bean-name-list' })
+  return await request.get<string[]>({ url: '/ai/tool/bean-name-list' })
 }
 
 /** 新增【我的】工具 */
 export const createToolMy = async (data: AiToolSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/tool/create-my', data })
+  return await request.post<number>({ url: '/ai/tool/create-my', data })
 }
 
 /** 更新【我的】工具 */
 export const updateToolMy = async (data: AiToolSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/tool/update-my', data })
+  return await request.put<boolean>({ url: '/ai/tool/update-my', data })
 }
 
 /** 删除【我的】工具 */
 export const deleteToolMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/tool/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/tool/delete-my?id=' + id })
 }
 
 /** 试运行【我的】工具：按已保存的配置执行 */
 export const testToolMy = async (id: number, args?: string) => {
   return await request.post<AiToolTestRespVO>({
-    url: '/ai1/tool/test-my',
+    url: '/ai/tool/test-my',
     data: { id, arguments: args }
   })
 }
@@ -116,7 +116,7 @@ export const testToolMy = async (id: number, args?: string) => {
 /** 更新工具公开状态 */
 export const updateToolPublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
-    url: '/ai1/tool/update-public-status',
+    url: '/ai/tool/update-public-status',
     params: { id, publicStatus }
   })
 }

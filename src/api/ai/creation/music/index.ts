@@ -97,78 +97,78 @@ export interface AiMusicRespVO {
 
 /** 生成音乐：灵感模式、自定义模式，返回音乐编号 */
 export const generateMusic = async (data: AiMusicGenerateReqVO) => {
-  return await request.post<number>({ url: '/ai1/music/generate', data })
+  return await request.post<number>({ url: '/ai/music/generate', data })
 }
 
 /** 续写音乐 */
 export const extendMusic = async (data: AiMusicExtendReqVO) => {
-  return await request.post<number>({ url: '/ai1/music/extend', data })
+  return await request.post<number>({ url: '/ai/music/extend', data })
 }
 
 /** 拼接音乐：把续写作品与原曲拼接为完整歌曲 */
 export const concatMusic = async (id: number) => {
-  return await request.post<number>({ url: '/ai1/music/concat', data: { id } })
+  return await request.post<number>({ url: '/ai/music/concat', data: { id } })
 }
 
 /** 上传音乐：音频先上传到文件服务，再提交文件地址 */
 export const uploadMusic = async (data: AiMusicUploadReqVO) => {
-  return await request.post<number>({ url: '/ai1/music/upload', data })
+  return await request.post<number>({ url: '/ai/music/upload', data })
 }
 
 /** 生成歌词 */
 export const generateLyric = async (prompt: string) => {
   return await request.post<AiMusicLyricRespVO>({
-    url: '/ai1/music/generate-lyric',
+    url: '/ai/music/generate-lyric',
     data: { prompt }
   })
 }
 
 /** 查询【我的】音乐分页 */
 export const getMusicMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiMusicRespVO>>({ url: '/ai1/music/my-page', params })
+  return await request.get<PageResult<AiMusicRespVO>>({ url: '/ai/music/my-page', params })
 }
 
 /** 查询音乐市场分页：同租户已公开、已完成的音乐 */
 export const getMusicMarketPage = async (params: AiMusicPublicPageReqVO) => {
-  return await request.get<PageResult<AiMusicRespVO>>({ url: '/ai1/music/market-page', params })
+  return await request.get<PageResult<AiMusicRespVO>>({ url: '/ai/music/market-page', params })
 }
 
 /** 查询音乐详情：本人的音乐，或已公开、已完成的音乐 */
 export const getMusicDetail = async (id: number) => {
-  return await request.get<AiMusicRespVO>({ url: '/ai1/music/get-detail?id=' + id })
+  return await request.get<AiMusicRespVO>({ url: '/ai/music/get-detail?id=' + id })
 }
 
 /** 更新【我的】音乐：名称、封面 */
 export const updateMyMusic = async (data: AiMusicUpdateMyReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/music/update-my', data })
+  return await request.put<boolean>({ url: '/ai/music/update-my', data })
 }
 
 /** 删除【我的】音乐 */
 export const deleteMusicMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/music/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/music/delete-my?id=' + id })
 }
 
 /** 记录音乐播放：播放次数 +1 */
 export const playMusic = async (id: number) => {
-  return await request.post<boolean>({ url: '/ai1/music/play?id=' + id })
+  return await request.post<boolean>({ url: '/ai/music/play?id=' + id })
 }
 
 /** 查询音乐分页 */
 export const getMusicPage = async (params: AiMusicPageReqVO) => {
-  return await request.get<PageResult<AiMusicRespVO>>({ url: `/ai1/music/page`, params })
+  return await request.get<PageResult<AiMusicRespVO>>({ url: `/ai/music/page`, params })
 }
 
 /** 查询音乐：不存在（例如已删除）时返回空 */
 export const getMusic = async (id: number) => {
-  return await request.get<AiMusicRespVO | null>({ url: `/ai1/music/get?id=` + id })
+  return await request.get<AiMusicRespVO | null>({ url: `/ai/music/get?id=` + id })
 }
 
 /** 更新音乐：目前只支持修改是否公开 */
 export const updateMusic = async (data: AiMusicUpdateReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/music/update', data })
+  return await request.put<boolean>({ url: '/ai/music/update', data })
 }
 
 /** 删除音乐 */
 export const deleteMusic = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai1/music/delete?id=` + id })
+  return await request.delete<boolean>({ url: `/ai/music/delete?id=` + id })
 }

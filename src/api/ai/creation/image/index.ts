@@ -182,88 +182,88 @@ export interface AiImageRespVO {
 
 /** 查询【我的】绘图分页 */
 export const getImagePageMy = async (params: PageParam) => {
-  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai1/image/my-page`, params })
+  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai/image/my-page`, params })
 }
 
 /** 查询图片市场分页 */
 export const getImageMarketPage = async (params: AiImagePublicPageReqVO) => {
-  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai1/image/market-page`, params })
+  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai/image/market-page`, params })
 }
 
 /** 查询图片市场详情 */
 export const getImageMarketDetail = async (id: number) => {
-  return await request.get<AiImageRespVO>({ url: `/ai1/image/market-detail?id=${id}` })
+  return await request.get<AiImageRespVO>({ url: `/ai/image/market-detail?id=${id}` })
 }
 
 /** 查询【我的】绘图记录：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
 export const getImageMy = async (id: number) => {
-  return await request.get<AiImageRespVO | null>({ url: `/ai1/image/get-my?id=${id}` })
+  return await request.get<AiImageRespVO | null>({ url: `/ai/image/get-my?id=${id}` })
 }
 
 /** 按编号查询【我的】绘图记录列表 */
 export const getImageListMyByIds = async (ids: number[]) => {
   return await request.get<AiImageRespVO[]>({
-    url: `/ai1/image/my-list-by-ids`,
+    url: `/ai/image/my-list-by-ids`,
     params: { ids: ids.join(',') }
   })
 }
 
 /** 生成图片：返回绘画编号 */
 export const drawImage = async (data: AiImageDrawReqVO) => {
-  return await request.post<number>({ url: `/ai1/image/draw`, data })
+  return await request.post<number>({ url: `/ai/image/draw`, data })
 }
 
 /** 生成专业绘画指令：使用默认的对话模型，把描述改写为专业的绘画提示词 */
 export const optimizePrompt = async (prompt: string) => {
-  return await request.post<string>({ url: `/ai1/image/optimize-prompt`, data: { prompt } })
+  return await request.post<string>({ url: `/ai/image/optimize-prompt`, data: { prompt } })
 }
 
 /** 删除【我的】绘画记录 */
 export const deleteImageMy = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai1/image/delete-my?id=${id}` })
+  return await request.delete<boolean>({ url: `/ai/image/delete-my?id=${id}` })
 }
 
 /** 【Midjourney】生成图片：文生图、图生图、一致性 */
 export const midjourneyImagine = async (data: AiMidjourneyImagineReqVO) => {
-  return await request.post<number>({ url: `/ai1/image/midjourney/imagine`, data })
+  return await request.post<number>({ url: `/ai/image/midjourney/imagine`, data })
 }
 
 /** 【Midjourney】融图 */
 export const midjourneyBlend = async (data: AiMidjourneyBlendReqVO) => {
-  return await request.post<number>({ url: `/ai1/image/midjourney/blend`, data })
+  return await request.post<number>({ url: `/ai/image/midjourney/blend`, data })
 }
 
 /** 【Midjourney】换脸 */
 export const midjourneySwapFace = async (data: AiMidjourneySwapFaceReqVO) => {
-  return await request.post<number>({ url: `/ai1/image/midjourney/swap-face`, data })
+  return await request.post<number>({ url: `/ai/image/midjourney/swap-face`, data })
 }
 
 /** 【Midjourney】Action 操作（二次生成图片）：例如说放大、缩小、U1、U2 等 */
 export const midjourneyAction = async (data: AiMidjourneyActionReqVO) => {
-  return await request.post<number>({ url: `/ai1/image/midjourney/action`, data })
+  return await request.post<number>({ url: `/ai/image/midjourney/action`, data })
 }
 
 /** 【Midjourney】局部重绘：提交蒙版，黑色背景，白色为重绘区域 */
 export const midjourneyModal = async (data: AiMidjourneyModalReqVO) => {
-  return await request.post<number>({ url: `/ai1/image/midjourney/modal`, data })
+  return await request.post<number>({ url: `/ai/image/midjourney/modal`, data })
 }
 
 /** 查询绘画分页 */
 export const getImagePage = async (params: AiImagePageReqVO) => {
-  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai1/image/page`, params })
+  return await request.get<PageResult<AiImageRespVO>>({ url: `/ai/image/page`, params })
 }
 
 /** 查询绘画：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
 export const getImage = async (id: number) => {
-  return await request.get<AiImageRespVO | null>({ url: `/ai1/image/get?id=${id}` })
+  return await request.get<AiImageRespVO | null>({ url: `/ai/image/get?id=${id}` })
 }
 
 /** 更新绘画：目前只支持修改是否发布 */
 export const updateImage = async (data: AiImageUpdateReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/image/update', data })
+  return await request.put<boolean>({ url: '/ai/image/update', data })
 }
 
 /** 删除绘画 */
 export const deleteImage = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai1/image/delete?id=` + id })
+  return await request.delete<boolean>({ url: `/ai/image/delete?id=` + id })
 }
