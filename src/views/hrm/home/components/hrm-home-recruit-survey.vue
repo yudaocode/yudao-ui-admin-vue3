@@ -2,6 +2,7 @@
 import type { HrmHrHomeRecruitSurveyVO } from '@/api/hrm/home'
 import dayjs from 'dayjs'
 
+import { formatDateRangeText } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { HrmRecruitCandidateStatus } from '@/utils/constants'
 
@@ -16,9 +17,7 @@ const props = defineProps<{
 const router = useRouter() // 路由
 const canQueryRecruitPost = checkPermi(['hrm:recruit:post:query']) // 是否拥有招聘职位查询权限
 const canQueryRecruitCandidate = checkPermi(['hrm:recruit:candidate:query']) // 是否拥有候选人查询权限
-const recruitRange = `${dayjs().subtract(6, 'month').format('YYYY.MM.DD')}-${dayjs().format(
-  'YYYY.MM.DD'
-)}`
+const recruitRange = formatDateRangeText(dayjs().subtract(6, 'month'), dayjs(), 'YYYY.MM.DD')
 
 const surveyItems = computed(() => [
   {

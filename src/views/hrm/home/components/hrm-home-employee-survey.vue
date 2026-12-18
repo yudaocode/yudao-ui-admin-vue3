@@ -3,6 +3,7 @@ import type { HrmHrHomeEmployeeSurveyVO } from '@/api/hrm/home'
 import type { HrmEmployeeSurveyTypeValue } from '@/utils/constants'
 import dayjs from 'dayjs'
 
+import { formatDateRangeText } from '@/utils/date'
 import { checkPermi } from '@/utils/permission'
 import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/utils/constants'
 
@@ -14,9 +15,11 @@ const props = defineProps<{
 
 const router = useRouter() // 路由
 const canQueryEmployee = checkPermi(['hrm:employee:query']) // 是否拥有员工查询权限
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')}-${dayjs()
-  .endOf('month')
-  .format('YYYY.MM.DD')}`
+const currentMonthRange = formatDateRangeText(
+  dayjs().startOf('month'),
+  dayjs().endOf('month'),
+  'YYYY.MM.DD'
+)
 
 const surveyItems = computed(() => [
   {
