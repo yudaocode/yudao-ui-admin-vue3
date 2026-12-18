@@ -34,7 +34,9 @@ const pointResult = computed(
 async function open(id?: number) {
   resetForm()
   dialogVisible.value = true
-  if (!id) return
+  if (!id) {
+    return
+  }
   formLoading.value = true
   try {
     const user = await getUser(id)
@@ -53,9 +55,13 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (formData.value.changePoint < 1) {
     message.error('变动积分不能小于 1')
     return

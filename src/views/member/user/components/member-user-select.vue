@@ -34,7 +34,9 @@ const selectedItems = ref<MemberUserRespVO[]>([])
 let requestId = 0
 
 const selectedIds = computed(() => {
-  if (props.modelValue == null) return []
+  if (props.modelValue == null) {
+    return []
+  }
   return Array.isArray(props.modelValue) ? props.modelValue : [props.modelValue]
 })
 
@@ -84,7 +86,9 @@ function reset() {
 
 /** 点击组件：清除或打开弹窗 */
 async function handleClick(e: MouseEvent) {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   const target = e.target as HTMLElement
   if (showClear.value && target.closest('.el-input__suffix')) {
     e.stopPropagation()
@@ -97,7 +101,9 @@ async function handleClick(e: MouseEvent) {
 
 /** 接收选中的会员 */
 function handleSelected(rows: MemberUserRespVO[]) {
-  if (rows.length === 0) return
+  if (rows.length === 0) {
+    return
+  }
   selectedItems.value = rows
   emit('update:modelValue', props.multiple ? rows.map((item) => item.id!) : rows[0].id)
 }

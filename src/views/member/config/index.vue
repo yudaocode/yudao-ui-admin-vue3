@@ -37,16 +37,22 @@ const computedPointTradeDeductUnitPrice = computed({
 /** 加载会员配置 */
 async function getConfigInfo() {
   const data = await getConfig()
-  if (data === null) return
+  if (data === null) {
+    return
+  }
   formData.value = data
 }
 
 /** 保存会员配置 */
 async function handleSubmit() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -114,7 +120,9 @@ onMounted(getConfigInfo)
       </el-tabs>
 
       <el-form-item>
-        <el-button type="primary" @click="handleSubmit">保存</el-button>
+        <el-button v-hasPermi="['member:config:save']" type="primary" @click="handleSubmit">
+          保存
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>

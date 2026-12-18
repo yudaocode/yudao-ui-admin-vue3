@@ -40,7 +40,9 @@ async function handleRefresh() {
   loading.value = true
   try {
     const data = await getUserSelectPage(queryParams)
-    if (current !== requestId) return
+    if (current !== requestId) {
+      return
+    }
     list.value = data.list
     total.value = data.total
   } finally {
