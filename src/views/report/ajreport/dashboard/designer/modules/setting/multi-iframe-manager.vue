@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
 defineOptions({ name: 'MultiIframeManager' })
 
 const props = withDefaults(
@@ -21,6 +23,7 @@ const iframeForm = ref({
   name: '',
   url: ''
 })
+const formRef = ref<FormInstance>()
 const dialogVisible = ref(false)
 
 /** 回传修改后的数组 */
@@ -35,6 +38,7 @@ function resetForm() {
     name: '',
     url: ''
   }
+  formRef.value?.clearValidate()
 }
 
 /** 弹出框关闭 */
@@ -71,8 +75,10 @@ async function handleRemove(index) {
 }
 
 /** 确定 */
-function handleSaveClick() {
-  if (!iframeForm.value.url) {
+async function handleSaveClick() {
+  // 校验表单：地址必填只用提示框提示
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     message.error('请输入iframe地址')
     return
   }
@@ -139,12 +145,17 @@ function handleSaveClick() {
       width="30%"
       :before-close="handleClose"
     >
-      <el-form :model="iframeForm" label-width="80px" @submit.prevent>
+      <el-form ref="formRef" :model="iframeForm" label-width="80px" @submit.prevent>
         <el-form-item label="名称">
           <el-input v-model="iframeForm.name" size="small" placeholder="给iframe地址一个名称" />
         </el-form-item>
-        <el-form-item label="地址" required>
-          <el-input v-model="iframeForm.url" size="small" placeholder="请输入iframe地址" />
+        <el-form-item label="地址" prop="url" required :show-message="false">
+          <el-input
+            v-model="iframeForm.url"
+            size="small"
+            placeholder="请输入iframe地址"
+            :validate-event="false"
+          />
         </el-form-item>
       </el-form>
       <template #footer>

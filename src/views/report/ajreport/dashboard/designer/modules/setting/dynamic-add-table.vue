@@ -14,12 +14,11 @@ const emit = defineEmits<{
   change: [value?: any[]]
 }>()
 
-/** 列的对齐方式（保存为列的 align）；不选（清空）时跟随全局的文字位置 */
 const COLUMN_ALIGN_OPTIONS = [
   { label: '左对齐', value: 'left' },
   { label: '居中', value: 'center' },
   { label: '右对齐', value: 'right' }
-]
+] // 列的对齐方式：保存为列的 align，清空时跟随全局的文字位置
 
 const dialogVisible = ref(false)
 const rowFormData = ref<Record<string, any>>({

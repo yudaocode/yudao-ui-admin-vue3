@@ -2,7 +2,7 @@
  * PDF 报表运行时（通用资源包 @yudaocode/univer-runtime-bundle 的 pdf、pdf-workbench 入口）的类型、AJ 合同选项、加载与快照处理。
  *
  * 两个入口与 sheets、docs 在同一个资源包、同一份清单里，地址同样是 VITE_AJREPORT_UNIVER_BASE_URL；清单、完整性校验、
- * 入口的版本与接口版本校验都由共用的 excel/components/univerRuntime.ts 做，本文件只声明入口接口：
+ * 入口的版本与接口版本校验都由共用的 document/utils/univer-runtime.ts 做，本文件只声明入口接口：
  * 1. 两个入口都导出 RUNTIME、mountPdf 与浏览器编解码 io（接口见 yudao-univer runtime-bundle 的 browser-src/pdf-workbench.ts、pdf-strict-viewer.ts），
  *    设计器用 pdf-workbench 入口的 workbench 模式（组件原生的左栏、画布、右侧属性面板）；
  * 2. 查看器、匿名分享由 io.encodePdf 用中文字体（见 resolveAjPdfFonts）把预览返回的已填快照生成一次 PDF，
@@ -11,14 +11,14 @@
  * 4. 字段树：宿主按 { code, name, fields: [字段名] } 传给 mountPdf 的 datasets、handle.setDatasets（入口写到 metadata.datasets，不进撤销栈），
  *    组件把「数据集编码.字段」（单值）或数据集编码（明细表）写到元素的 bindingField，同后端 AjPdfSnapshotFiller；保存前去掉（不写进模板），见 stripHostMetadata。
  */
-import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
+import type { UniverIoCapabilities } from '@/views/report/ajreport/document/utils'
 
 import {
   attachUniverEntryStyle,
   checkUniverEntry,
   getUniverIoCapabilities,
   loadUniverEntry
-} from '../../excel/components/univer-runtime'
+} from '@/views/report/ajreport/document/utils'
 
 export const PDF_MIME_TYPE = 'application/pdf' // PDF 的文件类型
 
@@ -226,6 +226,8 @@ const ELEMENT_LABELS: Record<string, string> = {
   annotation: '审阅批注',
   redaction: '脱敏涂黑'
 }
+
+/** 元素类型的显示名，未登记的类型原样返回 */
 const describeElement = (type: string) => ELEMENT_LABELS[type] || String(type)
 
 const UNSUPPORTED_METADATA: Record<string, string> = {
@@ -401,6 +403,7 @@ export const AJ_PDF_BLOCKED_COMMANDS: Record<string, string> = {
   'pdfs.command.rotate-page': '页面旋转不在 AJ PDF 合同里，服务端导出不处理'
 } // 工作台里不开放的组件能力：命令编号 → 原因（blockedCommands）
 
+/** 元素（形状再看形状类型）是否在当前范围内允许 */
 const isAllowedElement = (scope: AjPdfScope, type: string, shapeType?: string) =>
   scope.elementTypes.includes(type) &&
   (type !== 'shape' || scope.shapeTypes.includes(shapeType || 'rect'))
@@ -642,6 +645,7 @@ export const loadAjPdfBrowserRuntime = async (): Promise<UniverPdfRuntime> => {
   return runtime
 }
 
+/** 是否 PDF 运行时入口 */
 const isPdfRuntime = (runtime: any) => typeof runtime.mountPdf === 'function' && !!runtime.io
 
 /** 加载查看入口（不挂样式）；同一页面只加载一次 */
@@ -662,7 +666,7 @@ export const loadUniverPdfWorkbench = (): Promise<UniverPdfRuntime> =>
 export const checkPdfWorkbench = (): Promise<{ available: boolean; reason: string }> =>
   checkUniverEntry(UNIVER_PDF_WORKBENCH_ENTRY)
 
-/** 挂上工作台样式，返回释放函数：设计器离开时调用（引用计数见 univerRuntime.ts） */
+/** 挂上工作台样式，返回释放函数：设计器离开时调用（引用计数见 document/utils/univer-runtime.ts） */
 export const attachPdfWorkbenchStyle = (): Promise<() => void> =>
   attachUniverEntryStyle(UNIVER_PDF_WORKBENCH_ENTRY)
 

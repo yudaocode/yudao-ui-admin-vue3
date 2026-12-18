@@ -1,10 +1,10 @@
+<!-- 复制打印模板：版式内容同源，使用新编码、新名称 -->
 <script lang="ts" setup>
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import type { FormInstance } from 'element-plus'
 
 import { copyPrint } from '@/api/report/ajreport/print'
 
-/** 复制打印模板：版式内容同源，使用新编码、新名称 */
 defineOptions({ name: 'ReportAjPrintCopyForm' })
 const emit = defineEmits<{ success: [] }>()
 
@@ -41,10 +41,10 @@ function open(row: AjReportRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     return
   }
-  await formRef.value.validate()
   // 提交请求
   formLoading.value = true
   try {

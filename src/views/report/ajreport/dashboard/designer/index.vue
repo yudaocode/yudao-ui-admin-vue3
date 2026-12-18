@@ -8,12 +8,19 @@
 <script lang="ts" setup>
 import type { HistoryItem, ShortcutAction } from './utils'
 
-import { widgetTools, getToolByCode } from './tools/index'
 import { resetLinkage } from '@/views/report/ajreport/dashboard/components/core/linkage/linkage-state'
+
+import { widgetTools, getToolByCode } from './tools/index'
 import Widget from './modules/widget-shell.vue'
 import DynamicForm from './modules/setting/dynamic-form.vue'
+
 import RulerTool from '@/views/report/ajreport/dashboard/designer/modules/ruler-tool.vue' // 大屏设计页面的标尺
+
 import ContentMenu from './modules/content-menu.vue'
+
+import { checkPermi } from '@/utils/permission'
+import { cloneDeep, isEmpty, isPlainObject } from '@/utils'
+
 import DesignerToolbar from './modules/designer-toolbar.vue'
 import DesignerSidebar from './modules/designer-sidebar.vue'
 import ShortcutHelp from './modules/shortcut-help.vue'
@@ -22,8 +29,6 @@ import { useLayer } from './composables/use-layer'
 import { usePersist } from './composables/use-persist'
 import { useSnap } from './composables/use-snap'
 import { useShortcuts } from './composables/use-shortcuts'
-import { checkPermi } from '@/utils/permission'
-import { cloneDeep, isEmpty, isPlainObject } from '@/utils'
 import '../components/styles/iconfont.scss'
 import '../components/styles/designer.scss'
 
@@ -420,11 +425,13 @@ function layerClick(event, index: number) {
 
 // ========== 从工具栏拖入 ==========
 
+/** 开始从工具栏拖入组件 */
 function dragStart(widgetCode: string) {
   dragWidgetCode = widgetCode
   currentWidgetTotal = widgets.value.length // 开始拖入时画布上的组件数
 }
 
+/** 拖入结束：确实新增了组件时设置编号并选中 */
 function dragEnd() {
   // 新增组件后右侧配置要同步更新，否则当前选中的组件没更新会导致配置错乱；
   // 拖到画布之外不会添加组件，所以要先判断是否真的新增了
@@ -493,6 +500,7 @@ function widgetOnDragged(evt: DragEvent) {
   setOptionsOnClickWidget(widgets.value.length - 1)
 }
 
+/** 按组件配置项填充默认值 */
 function getWidgetConfigValue(widgetJson) {
   setWidgetConfigValue(widgetJson.options.setup, widgetJson.value.setup)
   setWidgetConfigValue(widgetJson.options.position, widgetJson.value.position)
@@ -537,7 +545,9 @@ function setOptionsOnClickScreen() {
 }
 
 /** 右侧面板当前数据面板所属的组件；显示大屏属性时为空 */
-const currentDataPanelOwner = () => (screenCode == 'screen' ? '' : dataPanelOwner.value)
+function currentDataPanelOwner() {
+  return screenCode == 'screen' ? '' : dataPanelOwner.value
+}
 
 /**
  * 右侧面板换成组件 index 的配置项（深拷贝）。数据面板仍属于同一组件时（拖动、缩放、再次点选该组件），

@@ -11,7 +11,7 @@
 <script lang="ts" setup>
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
-import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
+import type { UniverIoCapabilities } from '@/views/report/ajreport/document/utils'
 import type {
   AjWordActiveRow,
   AjWordEmptyStrategy,
@@ -19,13 +19,15 @@ import type {
 } from '../components/univer-docs'
 
 import { ElMessageBox } from 'element-plus'
+
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
 import { getDataSetByCode, getSimpleDataSetList } from '@/api/report/ajreport/data-set'
 import { designDocument, getDocumentDesign, importDocument } from '@/api/report/ajreport/document'
-import { getUniverIoCapabilities } from '../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 import { getReportPagePath } from '@/views/report/ajreport/utils'
+import { getUniverIoCapabilities } from '@/views/report/ajreport/document/utils'
+
 import { UniverDoc } from '../components'
 import { loadUniverDocsRuntime, parseDocSnapshot } from '../components/univer-docs'
 
@@ -42,9 +44,8 @@ const message = useMessage()
 const hasDesignPermission = checkPermi([AJ_PERMISSION.DOCUMENT.design])
 const reportCode = route.query.reportCode as string | undefined
 
-/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
 const designerMode: 'workbench' | 'classic' =
-  route.query.designer === 'classic' ? 'classic' : 'workbench'
+  route.query.designer === 'classic' ? 'classic' : 'workbench' // 用哪个设计器：打开时决定，切换时整页重新打开
 
 const docRef = ref<InstanceType<typeof UniverDoc>>()
 const fileInputRef = ref<HTMLInputElement>()
@@ -124,8 +125,9 @@ const rowDataSetOptions = computed(() => {
 }) // 行设置里可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后
 
 /** 字段占位符：#{数据集编码.字段} */
-const fieldToken = (setCode: string, field: string) =>
-  '#{' + setCode + '.' + String(field).trim() + '}'
+function fieldToken(setCode: string, field: string) {
+  return '#{' + setCode + '.' + String(field).trim() + '}'
+}
 
 /** 返回：有上一页时后退，否则回到数据报表列表 */
 function goBack() {

@@ -4,7 +4,7 @@
  * 运行时是通用资源包 @yudaocode/univer-runtime-bundle 的 browser/ 目录（锁定版本的 Univer 开源包加 yudao-univer 源码打成的外置 ESM），
  * 不随前端发布，也不进前端的 dist；地址通过构建变量 VITE_AJREPORT_UNIVER_BASE_URL 配置（只有这一个地址，默认见 .env）：
  * 公共 CDN 的 npm 路径，或部署方把同一制品的 browser/ 目录原样放到自己的静态服务器、内网目录。AJ 合同（占位符、快照格式、
- * 界面裁剪、命令拦截、PDF 校验等）由宿主挂载时传入，见 univerWorkbench.ts、word/components/univerDocsWorkbench.ts、pdf/components/univerPdfs.ts。
+ * 界面裁剪、命令拦截、PDF 校验等）由宿主挂载时传入，见 excel/components/univer-workbench.ts、word/components/univer-docs-workbench.ts、pdf/components/univer-pdfs.ts。
  * 资源包的入口：sheets（Excel 经典设计器、查看器、匿名分享）、docs（Word 经典设计器、查看器、匿名分享）、
  * sheets-workbench、docs-workbench（Excel、Word 设计器工作台，只在设计器页面加载），
  * PDF 套打的 pdf（查看器、匿名分享）、pdf-workbench（设计器），都按 mountPdf 挂载、模式不同；
@@ -89,7 +89,7 @@ export interface UniverChartInstance {
   dispose?: () => void
 }
 
-/** mountWorkbook 的选项；后半部分是宿主传入的 AJ 合同选项（取值见 univerWorkbench.ts） */
+/** mountWorkbook 的选项；后半部分是宿主传入的 AJ 合同选项（取值见 excel/components/univer-workbench.ts） */
 export interface UniverMountOptions {
   mode?: 'edit' | 'view'
   hideHeaders?: boolean

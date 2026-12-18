@@ -1,14 +1,14 @@
 /**
  * Word 设计器工作台（通用资源包 @yudaocode/univer-runtime-bundle 的 docs-workbench 入口）的类型、AJ 合同选项与加载。
  *
- * 工作台与 docs、sheets 入口在同一个资源包、同一份清单里，地址同样是 VITE_AJREPORT_UNIVER_BASE_URL（见 excel/components/univerRuntime.ts）；
+ * 工作台与 docs、sheets 入口在同一个资源包、同一份清单里，地址同样是 VITE_AJREPORT_UNIVER_BASE_URL（见 document/utils/univer-runtime.ts）；
  * 只有 Word 设计器用它（地址带 designer=classic 时用同一资源包 docs 入口的经典设计器），后台预览、匿名分享用 docs 入口。
  * 1. AJ 合同（占位符写法、页眉页脚拖入、保存剥离临时元数据、界面裁剪、被拦截的命令）由宿主挂载时传入，合同摘要也由宿主计算；
- * 2. 清单缓存、入口脚本与样式的完整性校验（SRI）、入口的版本与接口版本校验都由共用的 univerRuntime.ts 做（与 sheets、docs 入口同一份清单）；
+ * 2. 清单缓存、入口脚本与样式的完整性校验（SRI）、入口的版本与接口版本校验都由共用的 document/utils/univer-runtime.ts 做（与 sheets、docs 入口同一份清单）；
  *    同一页面入口脚本只加载一次，失败后清掉，下次进入可以重试；
  * 3. 工作台的样式（Univer 与 yudao-univer docs-ui 的全局样式）只在设计器页面上：最后一个设计器离开时移除，再次进入时重新挂上。
  */
-import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
+import type { UniverIoCapabilities } from '@/views/report/ajreport/document/utils'
 import type {
   AjWordActiveRow,
   AjWordBrowserImportWarning,
@@ -20,7 +20,7 @@ import {
   attachUniverEntryStyle,
   getUniverIoCapabilities,
   loadUniverEntry
-} from '../../excel/components/univer-runtime'
+} from '@/views/report/ajreport/document/utils'
 
 export const UNIVER_DOCS_WORKBENCH_ENTRY = 'docs-workbench' as const // 工作台入口名
 export const UNIVER_DOCS_WORKBENCH_API = 1 // 前端按这个接口版本调用工作台入口
@@ -293,7 +293,7 @@ export const loadUniverDocsWorkbench = (): Promise<UniverDocsWorkbenchRuntime> =
   )
 
 /**
- * 挂上工作台的样式（带完整性校验），返回释放函数：设计器离开时调用；同时在用的页面共用一份，最后一个释放后移除（引用计数见 univerRuntime.ts）
+ * 挂上工作台的样式（带完整性校验），返回释放函数：设计器离开时调用；同时在用的页面共用一份，最后一个释放后移除（引用计数见 document/utils/univer-runtime.ts）
  */
 export const attachWordWorkbenchStyle = (): Promise<() => void> =>
   attachUniverEntryStyle(UNIVER_DOCS_WORKBENCH_ENTRY)

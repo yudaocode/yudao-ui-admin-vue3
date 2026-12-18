@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { CodeEditorValidation } from '@/components/code-editor'
 
-import { AjMonacoEditor } from '../../../../components/aj-monaco-editor'
 import { AJ_EDITOR_MODE } from '@/views/report/ajreport/utils'
+
+import { AjMonacoEditor } from '../../../../components/aj-monaco-editor'
 
 defineOptions({ name: 'ReportAjDashboardJsonCodeEditor' })
 

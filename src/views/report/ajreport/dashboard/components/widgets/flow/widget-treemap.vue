@@ -6,10 +6,12 @@
 import type { TreemapRow } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
 
 import { TreemapChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from './use-flow-chart-data'
 import { buildTreemapData } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+
+import { useFlowChartData } from './use-flow-chart-data'
 
 // 宿主的 ECharts 按需注册里没有矩形树图，在本组件注册（同一个 echarts/core，重复注册无副作用）
 echarts.use([TreemapChart])
@@ -22,8 +24,7 @@ const props = defineProps<{
 }>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
-/** 「排序」配置 → ECharts treemap 的 sort：数据顺序为 false，缺省按降序（ECharts 默认） */
-const TREEMAP_SORT = { desc: 'desc', asc: 'asc', none: false }
+const TREEMAP_SORT = { desc: 'desc', asc: 'asc', none: false } // 「排序」配置对应 ECharts treemap 的 sort，缺省按降序
 
 const options = ref<any>({
   color: [],

@@ -6,6 +6,8 @@ import { defineAsyncComponent } from 'vue'
 // DataV 边框/装饰（@kjgl77/datav-vue3，Vue 3 版）只在用到时动态加载，不静态导入、不全局注册。
 // 样式 dist/style.css 随同一次动态加载注入（其选择器均以 .dv- 为前缀）。
 const asyncComponents = {}
+
+/** 按 showtype 加载 DataV 边框组件 */
 function getDvComponent(showtype) {
   // showtype 形如 'dv-border-Box-3'，对应 datav-vue3 的具名导出 BorderBox3
   const match = /(\d+)$/.exec(showtype || '')

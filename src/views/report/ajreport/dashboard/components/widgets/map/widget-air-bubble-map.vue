@@ -20,10 +20,12 @@ let geoCoordMap: GeoCoordMap = conversionProvince
 /**
  * 按所选地图取坐标表：全国图、世界图只用省级坐标（同改动前）；省级地图再合并地级市坐标（同名时取市级），数据可按城市名定位
  */
-const getGeoCoordMap = (name: string): GeoCoordMap =>
-  name === 'china' || name === 'world'
+function getGeoCoordMap(name: string): GeoCoordMap {
+  return name === 'china' || name === 'world'
     ? conversionProvince
     : { ...conversionProvince, ...conversionCity }
+}
+
 let data = [
   {
     name: '南海诸岛',
@@ -166,7 +168,9 @@ let data = [
     value: 9
   }
 ]
-let convertData = function (data) {
+
+/** 按地名取坐标，转成气泡数据 */
+function convertData(data) {
   let res: any[] = []
   for (let i = 0; i < data.length; i++) {
     const name = data[i].name
@@ -180,6 +184,7 @@ let convertData = function (data) {
   }
   return res
 }
+
 let max = 6000,
   min = 10
 // 气泡大小上下限：setOptionAirSize 会改写，必须每个实例各自持有，避免同页气泡图互相影响
@@ -388,6 +393,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
+/** 设置地图 */
 function setOptionsGeo() {
   const optionsSetup = props.value!.setup
   const geo = {
@@ -466,6 +472,7 @@ function setOptionsGeo() {
   options.value.geo = geo
 }
 
+/** 设置气泡的最大、最小尺寸 */
 function setOptionAirSize() {
   maxSize4Pin = optionsSetup.value.fontmaxSize4Pin
   minSize4Pin = optionsSetup.value.fontminSize4Pin
@@ -508,6 +515,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   const label = options.value.series[0]['label']
@@ -534,6 +542,7 @@ function staticDataFn(val) {
   label['normal'] = normal
 }
 
+/** 查询动态数据并渲染 */
 function getEchartData(val) {
   const data = queryEchartsData(val)
   data.then((res) => {
@@ -541,6 +550,7 @@ function getEchartData(val) {
   })
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   const label = options.value.series[0]['label']

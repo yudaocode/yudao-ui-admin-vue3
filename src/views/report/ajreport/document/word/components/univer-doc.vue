@@ -115,19 +115,34 @@ function requireHandle() {
 }
 
 /** 当前文档的快照（设计器保存用，带明细行配置） */
-const getSnapshot = () => requireHandle().save()
+function getSnapshot() {
+  return requireHandle().save()
+}
 
 /** 在光标处插入文字（字段占位符） */
-const insertText = (text: string) => requireHandle().insertText(text)
+function insertText(text: string) {
+  return requireHandle().insertText(text)
+}
 
-const getActiveRow = () => handle?.getActiveRow() ?? null
+/** 光标所在的表格行 */
+function getActiveRow() {
+  return handle?.getActiveRow() ?? null
+}
 
-const setRowLoop = (tableId: string, rowIndex: number, config: AjWordRowLoop | null) =>
-  requireHandle().setRowLoop(tableId, rowIndex, config)
+/** 设置表格行的明细循环 */
+function setRowLoop(tableId: string, rowIndex: number, config: AjWordRowLoop | null) {
+  return requireHandle().setRowLoop(tableId, rowIndex, config)
+}
 
-const getRowLoops = () => handle?.getRowLoops() ?? {}
+/** 全部明细行配置 */
+function getRowLoops() {
+  return handle?.getRowLoops() ?? {}
+}
 
-const isReady = () => !!handle
+/** 文档是否已挂载 */
+function isReady() {
+  return !!handle
+}
 
 /** 卸载 */
 onBeforeUnmount(() => {

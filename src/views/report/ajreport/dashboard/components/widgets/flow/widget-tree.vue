@@ -5,13 +5,15 @@
 -->
 <script lang="ts" setup>
 import { TreeChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from './use-flow-chart-data'
 import {
   toName,
   toNumber
 } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+
+import { useFlowChartData } from './use-flow-chart-data'
 import { buildTreeRows, nestTreeRows } from '../texts/table-tree'
 import { buildColors, buildTitle, buildTooltip, encodeHTML } from '../stat/stat-options'
 
@@ -52,6 +54,7 @@ function tooltipFormatter(params) {
   return encodeHTML(`${path || params.name}${value}`)
 }
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const colors = buildColors(setup)

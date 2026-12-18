@@ -6,10 +6,12 @@
 import type { ParallelRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { ParallelChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildParallelData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildColors, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 平行坐标系已全局注册，平行坐标系列在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -26,6 +28,7 @@ const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(pro
 let rows: ParallelRow[] = []
 const options = ref<any>({ series: [] })
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const { axes, series } = buildParallelData(rows)
@@ -78,6 +81,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as ParallelRow[]
   editorOptions()

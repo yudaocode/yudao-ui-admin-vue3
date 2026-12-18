@@ -67,14 +67,12 @@ const DEFAULT_TIMEOUT_MS = 20000
 /** 一维码左右静区：10 个模块宽（Code128、Code39、ITF 的最低要求；EAN、UPC 另有引擎自带的空白） */
 const LINEAR_QUIET_ZONE_MODULES = 10
 
-/** 本运行时按一维码生成的条码 SVG 的标记，PDF 栅格只对带标记的 SVG 提高倍数 */
-const LINEAR_BARCODE_ATTR = 'data-aj-linear-barcode'
+const LINEAR_BARCODE_ATTR = 'data-aj-linear-barcode' // 本运行时生成的一维码 SVG 的标记，PDF 栅格只对带标记的提高倍数
 
 /** PDF 栅格化时一维码 SVG 转画布的倍数：上游按 1 倍 CSS 像素转，再随整页放大，条空边缘被插值抹灰 */
 const PDF_LINEAR_RASTER_SCALE = 4
 
-/** 单个一维码画布的像素上限（约 16 MB RGBA），超出时按上限降低倍数 */
-const PDF_LINEAR_RASTER_MAX_PIXELS = 4000000
+const PDF_LINEAR_RASTER_MAX_PIXELS = 4000000 // 单个一维码画布的像素上限（约 16 MB RGBA），超出时降低倍数
 
 /**
  * 是否真正的一维码：按 bwip-js 的编码结果判断，只有一段条空序列（sbs）的才算。
@@ -135,6 +133,7 @@ const normalizeImageOrigins = (imageOrigins: string[]) => {
   return [...result]
 }
 
+/** 生成打印 iframe 的内容安全策略，兼容模式放开 unsafe-eval */
 const buildCsp = (mode: HiprintCspMode, origin: string, imageOrigins: string[]) => {
   const script = [origin]
   if (mode === 'compat') {
@@ -186,6 +185,7 @@ export const formatPaperNumberText = (format: string, paperNo: number, paperCoun
     )
     .join('')
 
+/** 生成打印 iframe 的 srcdoc 页面 */
 const buildSrcdoc = (csp: string) =>
   [
     '<!doctype html><html><head><meta charset="utf-8">',

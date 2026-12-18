@@ -1,8 +1,8 @@
 /**
- * Word 文档运行时（资源包的 docs 入口）的类型与加载：资源地址、清单校验、完整性校验与 Excel 共用一个加载器（见 excel/components/univerRuntime.ts），
+ * Word 文档运行时（资源包的 docs 入口）的类型与加载：资源地址、清单校验、完整性校验与 Excel 共用一个加载器（见 document/utils/univer-runtime.ts），
  * 本文件只声明 docs 入口的接口。接口说明见资源包 src/docs.js 的 mountDocument 注释。
  */
-import { loadUniverEntry } from '../../excel/components/univer-runtime'
+import { loadUniverEntry } from '@/views/report/ajreport/document/utils'
 
 /** 明细行无数据时的处理，同 yudao-univer 的 DocEmptyRowStrategy、后端 AjWordSnapshotFiller */
 export type AjWordEmptyStrategy = 'keep-blank' | 'remove' | 'placeholder'

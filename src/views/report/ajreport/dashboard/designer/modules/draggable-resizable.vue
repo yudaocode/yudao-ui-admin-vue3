@@ -9,7 +9,9 @@
 -->
 <script lang="ts" setup>
 /** 保留两位小数 */
-const getFixed = (val: number | string = 0, len = 2) => Number(Number(val || 0).toFixed(len))
+function getFixed(val: number | string = 0, len = 2) {
+  return Number(Number(val || 0).toFixed(len))
+}
 
 /** 发给父组件的位置载荷 */
 export interface DraggablePayload {
@@ -84,7 +86,10 @@ const focused = ref(false)
  * 内容区的第一个子元素：缩放时同步它的宽高。用时再取，不在挂载时缓存：
  * 按需加载的组件（统计图族等，见 registry.ts）挂载时还只是占位注释，加载完成后才有元素
  */
-const getChild = () => (itemRef.value?.firstElementChild as HTMLElement | null) || null
+function getChild() {
+  return (itemRef.value?.firstElementChild as HTMLElement | null) || null
+}
+
 // document 上登记的 mousemove / mouseup / keydown 处理函数，卸载时移除
 let docMove: ((ev: MouseEvent) => void) | null = null
 let docUp: (() => void) | null = null
@@ -100,7 +105,9 @@ const rangeList = [
   { classname: 'bottom-right' }
 ]
 
-const setPx = (val: number) => val + 'px'
+function setPx(val: number) {
+  return val + 'px'
+}
 
 const scaleVal = computed(() => props.scale)
 const styleMenuName = computed(() => ({
@@ -331,11 +338,13 @@ function rangeMove(e: MouseEvent, position: string) {
   handleClear()
 }
 
+/** 鼠标移出组件 */
 function handleOut() {
   overActive.value = false
   emit('out', getPayload())
 }
 
+/** 鼠标移入组件 */
 function handleOver() {
   if (props.disabled) {
     return
@@ -416,6 +425,7 @@ function handleClear() {
   document.addEventListener('mouseup', docUp)
 }
 
+/** 移除拖动时绑定的鼠标监听 */
 function removeDocumentListeners() {
   if (docMove) {
     document.removeEventListener('mousemove', docMove)
@@ -458,6 +468,7 @@ function bindKeydown() {
   document.addEventListener('keydown', docKeydown)
 }
 
+/** 移除键盘监听 */
 function unbindKeydown() {
   if (docKeydown) {
     document.removeEventListener('keydown', docKeydown)
@@ -465,13 +476,16 @@ function unbindKeydown() {
   }
 }
 
-const getPayload = (): DraggablePayload => ({
-  index: props.index,
-  width: baseWidth.value,
-  height: baseHeight.value,
-  left: baseLeft.value,
-  top: baseTop.value
-})
+/** 当前组件的位置和尺寸 */
+function getPayload(): DraggablePayload {
+  return {
+    index: props.index,
+    width: baseWidth.value,
+    height: baseHeight.value,
+    left: baseLeft.value,
+    top: baseTop.value
+  }
+}
 
 /** 开始拖动或缩放：通知父组件 focus */
 function handleMouseDown() {

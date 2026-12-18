@@ -7,10 +7,12 @@
 import type { CalendarHeatmapRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { CalendarComponent } from 'echarts/components'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildCalendarHeatmapData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildColors, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 热力图、视觉映射已全局注册，日历坐标系在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -34,11 +36,13 @@ function toRange(value: unknown) {
 }
 
 /** 数字框清空时为 null */
-const toLimit = (value: unknown) =>
-  value === null || value === undefined || value === '' || !Number.isFinite(Number(value))
+function toLimit(value: unknown) {
+  return value === null || value === undefined || value === '' || !Number.isFinite(Number(value))
     ? null
     : Number(value)
+}
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const { data, range, min, max, invalid } = buildCalendarHeatmapData(rows)
@@ -92,6 +96,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as CalendarHeatmapRow[]
   editorOptions()

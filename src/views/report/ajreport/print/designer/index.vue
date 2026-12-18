@@ -15,6 +15,8 @@ import {
 import { parseId, uniqueByField } from '@/utils'
 import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
+import { AJ_DATA_SET_PERMISSION, AJ_PERMISSION } from '@/utils/constants'
+
 import PropertyPanel from './modules/property-panel.vue'
 import { DESIGN_ELEMENT_TYPES, PrintDesigner } from './designer-engine'
 import { getConfiguredHiprintRuntime } from '../runtime/manifest'
@@ -22,7 +24,6 @@ import { validatePrintContent } from '../runtime/template-safety'
 import { downloadPrintFile, parsePrintFile } from '../runtime/template-file'
 import { collectPrintSampleFields, parsePrintSample } from '../runtime/print-sample'
 import { collectPrintDataSetFields, PRINT_DATA_SET_ROWS_FIELD } from '../runtime/print-data-set'
-import { AJ_DATA_SET_PERMISSION, AJ_PERMISSION } from '@/utils/constants'
 
 /**
  * 打印模板设计器：需要模板设计权限（隐藏路由不挂权限，进入后先用宿主的 checkPermi 校验，没有权限不取详情、不加载画布）。
@@ -307,8 +308,9 @@ const fieldOptions = computed(() =>
 ) // 属性面板的字段下拉：同一字段只列一次
 
 /** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
-const tableColumns = (path: string): string[] | undefined =>
-  sampleFields.value.tables[path] || dataSetFields.value.tables[path]
+function tableColumns(path: string): string[] | undefined {
+  return sampleFields.value.tables[path] || dataSetFields.value.tables[path]
+}
 
 const columnFieldOptions = computed(() => {
   const path = selection.value?.options.field
@@ -425,16 +427,29 @@ async function loadTemplate() {
 }
 
 /** 属性面板的修改转交画布 */
-const handleOption = (key: string, value: any) => designer?.setOption(key, value)
+function handleOption(key: string, value: any) {
+  return designer?.setOption(key, value)
+}
 
-const handleGeometry = (patch: { left?: number; top?: number; width?: number; height?: number }) =>
-  designer?.setGeometry(patch)
+/** 修改元素位置和尺寸 */
+function handleGeometry(patch: { left?: number; top?: number; width?: number; height?: number }) {
+  return designer?.setGeometry(patch)
+}
 
-const handleColumns = (columns: any[][]) => designer?.setColumns(columns)
+/** 修改表格列 */
+function handleColumns(columns: any[][]) {
+  return designer?.setColumns(columns)
+}
 
-const handlePanel = (patch: Record<string, any>) => designer?.setPanelOptions(patch)
+/** 修改面板属性 */
+function handlePanel(patch: Record<string, any>) {
+  return designer?.setPanelOptions(patch)
+}
 
-const handleDelete = () => designer?.deleteSelected()
+/** 删除选中的元素 */
+function handleDelete() {
+  return designer?.deleteSelected()
+}
 
 /** 添加元素 */
 function handleAdd(type: DesignElementType, options?: Record<string, any>) {
@@ -455,12 +470,20 @@ function handleDragStart(
   }
 }
 
-/** 撤销、重做与缩放 */
-const handleUndo = () => designer?.undo()
+/** 撤销 */
+function handleUndo() {
+  return designer?.undo()
+}
 
-const handleRedo = () => designer?.redo()
+/** 重做 */
+function handleRedo() {
+  return designer?.redo()
+}
 
-const handleZoom = (value: number) => designer?.zoom(value)
+/** 缩放画布 */
+function handleZoom(value: number) {
+  return designer?.zoom(value)
+}
 
 // ========== 导入导出、保存 ==========
 

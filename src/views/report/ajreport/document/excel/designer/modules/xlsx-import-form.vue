@@ -8,7 +8,8 @@
 <script setup lang="ts">
 import type { XlsxIoMode } from '../../components/xlsx-io'
 
-import { getUniverIoCapabilities, loadUniverSheetsIo } from '../../components/univer-runtime'
+import { getUniverIoCapabilities, loadUniverSheetsIo } from '@/views/report/ajreport/document/utils'
+
 import {
   importXlsxInBrowser,
   importXlsxOnServer,
@@ -24,8 +25,7 @@ const props = defineProps<{
   apply: (snapshot: Record<string, any>) => Promise<boolean> // 替换工作簿：设计器按快照重建表格，返回是否替换成功；完成前 loading 保持 true
 }>()
 
-/** 导入进行中（解析、挂载）：设计器的导入按钮显示加载中，并禁用保存、切换设计器 */
-const loading = defineModel<boolean>('loading', { default: false })
+const loading = defineModel<boolean>('loading', { default: false }) // 导入进行中（解析、挂载），设计器据此禁用保存和切换
 
 const message = useMessage()
 const route = useRoute()

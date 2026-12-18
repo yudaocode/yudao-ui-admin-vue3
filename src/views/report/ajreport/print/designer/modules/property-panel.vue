@@ -136,7 +136,9 @@ const GROUP_DEFINITIONS: { title: string; keys: string[] }[] = [
 const SPECIAL_KEYS = new Set(['field', 'src', 'columns', 'left', 'top', 'width', 'height'])
 
 /** 选中元素是否支持该属性 */
-const has = (key: string) => !!props.selection?.optionNames.includes(key)
+function has(key: string) {
+  return !!props.selection?.optionNames.includes(key)
+}
 
 /** 选中元素的属性分组：只列元素支持、且在允许清单里的属性；位置、字段等单独编辑的属性不重复列出 */
 const groups = computed(() => {
@@ -160,7 +162,9 @@ const groups = computed(() => {
 })
 
 /** 修改元素属性 */
-const emitOption = (key: string, value: any) => emit('option', key, value)
+function emitOption(key: string, value: any) {
+  return emit('option', key, value)
+}
 
 /** 修改图片地址：不安全的地址提示并忽略 */
 function handleImageSrc(value: string) {

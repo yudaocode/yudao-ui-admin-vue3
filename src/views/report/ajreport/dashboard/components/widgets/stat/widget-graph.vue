@@ -6,10 +6,12 @@
 import type { GraphRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { GraphChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildGraphData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildColors, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 宿主的 ECharts 按需注册里没有关系图，在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -48,6 +50,7 @@ function getForceScale() {
   return Number.isFinite(k) && k > 0 ? Math.min(Math.max(k, 0.5), 3) : 1
 }
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const { nodes, links, categories } = buildGraphData(rows)
@@ -116,6 +119,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as GraphRow[]
   editorOptions()

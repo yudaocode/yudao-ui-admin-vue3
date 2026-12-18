@@ -55,7 +55,9 @@ function setFormData(paramConfig) {
 }
 
 /** 条件是否缺失：null、undefined、空串算缺失，0、false 是有效值 */
-const isMissing = (value) => value === null || value === undefined || value === ''
+function isMissing(value) {
+  return value === null || value === undefined || value === ''
+}
 
 /** 点击：参数都填了才向联动目标发送整个表单 */
 function click() {

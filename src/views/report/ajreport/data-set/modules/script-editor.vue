@@ -4,12 +4,13 @@ import type * as Monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import type { CodeEditorValidation } from '@/components/code-editor'
 import type { MonacoLike, SqlParamHint } from '@/views/report/ajreport/utils'
 
-import { AjMonacoEditor } from '../../components/aj-monaco-editor'
 import {
   AJ_EDITOR_MODE,
   bindSqlParamHints,
   registerSqlCompletion
 } from '@/views/report/ajreport/utils'
+
+import { AjMonacoEditor } from '../../components/aj-monaco-editor'
 
 defineOptions({ name: 'ReportAjScriptEditor' })
 

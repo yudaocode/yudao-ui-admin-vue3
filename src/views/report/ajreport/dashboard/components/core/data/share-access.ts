@@ -92,8 +92,7 @@ export function getDashboard(reportCode: string) {
 const withReportCode = (data: AjDashboardGetDataReqVO, reportCode?: string) =>
   reportCode ? { ...data, reportCode } : data
 
-/** 管理端取数失败的合并提示：同一大屏、同样的错误在这段时间内只提示一次 */
-const DATA_ERROR_MERGE_MS = 3000
+const DATA_ERROR_MERGE_MS = 3000 // 取数失败提示的合并时长（毫秒）：同一大屏、同样的错误只提示一次
 const dataErrorShownAt = new Map<string, number>() // key 为「大屏编码 + 错误文字」，value 为提示时间
 
 /**

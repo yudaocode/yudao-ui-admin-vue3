@@ -5,11 +5,12 @@ import type {
 } from '@/views/report/ajreport/dashboard/designer/modules/draggable-resizable.vue'
 
 import DraggableResizable from '@/views/report/ajreport/dashboard/designer/modules/draggable-resizable.vue'
-import widgetComponents from '../../components/widgets/registry'
 import {
   getEntranceBinding,
   getEntranceConfig
 } from '@/views/report/ajreport/dashboard/components/core/widgets/entrance'
+
+import widgetComponents from '../../components/widgets/registry'
 
 // 渲染组件按注册表本地注册：<component :is="type"> 用保存的 type 按原样、转驼峰、首字母大写匹配
 defineOptions({ name: 'Widget', components: widgetComponents })

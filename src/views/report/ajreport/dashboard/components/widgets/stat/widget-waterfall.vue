@@ -9,12 +9,13 @@ import type {
 } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildWaterfallData,
   EMPTY_VALUE,
   toWaterfallSeries
 } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildAxisStyle,
   buildMargin,
@@ -45,20 +46,22 @@ const options = ref<any>({
 })
 
 /** 柱子颜色：期初、合计一色，增加、减少各一色 */
-const barColor = (bar: WaterfallBar, setup: Record<string, any>) =>
-  bar.kind === 'increase'
+function barColor(bar: WaterfallBar, setup: Record<string, any>) {
+  return bar.kind === 'increase'
     ? setup.increaseColor || '#36CBCB'
     : bar.kind === 'decrease'
       ? setup.decreaseColor || '#F56C6C'
       : setup.totalColor || '#409EFF'
+}
 
 /** 柱顶文字：期初、合计为累计值，增减带正负号 */
-const barLabel = (bar: WaterfallBar) =>
-  bar.kind === 'increase'
+function barLabel(bar: WaterfallBar) {
+  return bar.kind === 'increase'
     ? '+' + formatValue(bar.change)
     : bar.kind === 'decrease'
       ? formatValue(bar.change)
       : formatValue(bar.end)
+}
 
 /** 提示：名称、本行变化、变化后的累计 */
 function tooltipFormatter(params) {

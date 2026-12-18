@@ -8,6 +8,9 @@
  */
 
 import type { WidgetTool } from './types'
+
+import { entranceGroup } from '@/views/report/ajreport/dashboard/components/core/widgets/entrance'
+
 import { widgetText } from './configure/texts/widget-text'
 import { widgetMarquee } from './configure/texts/widget-marquee'
 import { widgetHref } from './configure/texts/widget-href'
@@ -73,7 +76,6 @@ import { widgetCalendarHeatmap } from './configure/stat-charts/widget-calendar-h
 import { widgetParallel } from './configure/stat-charts/widget-parallel'
 import { widgetThemeRiver } from './configure/stat-charts/widget-theme-river'
 import { widgetPolarBar } from './configure/stat-charts/widget-polar-bar'
-import { entranceGroup } from '@/views/report/ajreport/dashboard/components/core/widgets/entrance'
 
 export const widgetDefinitions: WidgetTool[] = [
   // type=html类型的组件

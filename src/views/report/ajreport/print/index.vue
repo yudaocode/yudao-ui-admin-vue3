@@ -7,11 +7,12 @@ import { checkPermi } from '@/utils/permission'
 import { openWindow } from '@/utils/window'
 import { formatDateTime } from '@/utils/date'
 import { deletePrint, getPrintPage } from '@/api/report/ajreport/print'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+
 import PrintForm from './modules/form.vue'
 import PrintCopyForm from './modules/copy-form.vue'
 import { ReportCard } from '../components'
 import { ShareForm } from '../share/components'
-import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
 
 /**
  * 打印模板（HiPrint 引擎）列表。本页只调用列表接口，不加载任何打印组件资源；

@@ -61,6 +61,7 @@ const videoWrapperStyle = computed(() => ({
   borderRadius: optionsSetUp.value.borderRadius + 'px'
 }))
 
+/** 勾选框、列表悬停颜色写入 CSS 变量 */
 function setProStyle() {
   nextTick(() => {
     const checks = document.querySelectorAll<HTMLElement>('.check-box')
@@ -76,6 +77,7 @@ function setProStyle() {
   })
 }
 
+/** 按勾选的视频分屏并播放 */
 function initVideo() {
   const getSplitParams = (num) => {
     if (num === 0) {
@@ -115,6 +117,7 @@ function initVideo() {
   }) // 分屏 播放模式
 }
 
+/** 勾选或取消播放的视频，最多 9 个 */
 function handleCheck(item) {
   const id = item.devid
   if (checkVideos.value.indexOf(id) === -1) {
@@ -154,12 +157,13 @@ function scheduleAutoPlayFirst() {
 }
 
 /** 数据集或静态数据的 {name, src} 转成监控点 */
-const toMonitorPoints = (rows) =>
-  rows.map((e, i) => ({
+function toMonitorPoints(rows) {
+  return rows.map((e, i) => ({
     monitorName: e.name,
     devid: i,
     videoUrl: e.src
   }))
+}
 
 /** 数据解析；也是联动目标收到消息时的处理 */
 function setOptionsData(e?, paramsConfig?) {

@@ -22,8 +22,11 @@ const emit = defineEmits<{ jump: [index: number] }>()
 const max = Revoke.MAX
 const reversed = computed(() => props.items.slice().reverse())
 
-const pad = (value: number) => String(value).padStart(2, '0')
+function pad(value: number) {
+  return String(value).padStart(2, '0')
+}
 
+/** 格式化为时:分:秒 */
 function formatTime(time: number) {
   const date = new Date(time)
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`

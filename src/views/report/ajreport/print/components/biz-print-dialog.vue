@@ -150,9 +150,7 @@ async function handleDownloadPdf() {
   }
   pdfLoading.value = true
   try {
-    const result = await previewRef.value.downloadPdf(
-      `${loadedCode.value}_${Date.now()}`
-    )
+    const result = await previewRef.value.downloadPdf(`${loadedCode.value}_${Date.now()}`)
     const failedCount = result?.failedImages?.length || 0
     if (failedCount > 0) {
       message.warning(`PDF 已生成，但有 ${failedCount} 张受信图片未能读取，未写进 PDF`)

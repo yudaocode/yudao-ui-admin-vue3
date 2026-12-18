@@ -3,7 +3,7 @@
  *
  * 工作台是通用资源包（@yudaocode/univer-runtime-bundle）的 sheets-workbench 入口（Univer 表格 + yudao-univer 的左栏、属性面板），
  * 只给 Excel 设计器用（地址带 designer=classic 时用同一资源包 sheets 入口的经典设计器）；后台预览、匿名分享用 sheets 入口。
- * 1. 清单缓存、完整性校验（SRI）、入口的版本与接口版本校验都在 univerRuntime.ts，这里只声明工作台的接口；
+ * 1. 清单缓存、完整性校验（SRI）、入口的版本与接口版本校验都在 document/utils/univer-runtime.ts，这里只声明工作台的接口；
  * 2. AJ 合同（占位符语法、ajFormat、图表组件键、界面裁剪、被拦截的命令）由宿主挂载时传入：取值都在本文件，
  *    Excel 经典、工作台两个挂载处共用；合同摘要（summarizeContract）也由宿主计算。
  */
@@ -14,9 +14,13 @@ import type {
   UniverHandle,
   UniverManifest,
   UniverMountOptions
-} from './univer-runtime'
+} from '@/views/report/ajreport/document/utils'
 
-import { attachUniverEntryStyle, loadUniverEntry, loadUniverManifest } from './univer-runtime'
+import {
+  attachUniverEntryStyle,
+  loadUniverEntry,
+  loadUniverManifest
+} from '@/views/report/ajreport/document/utils'
 
 export const UNIVER_WORKBENCH_ENTRY = 'sheets-workbench' as const // 工作台入口名
 /** 字段树的数据集：fields 是字段名，键为「数据集编码.字段」；unavailable 的数据集只显示、不列字段 */
@@ -155,13 +159,12 @@ const AJ_WORKBENCH_FEATURES: Record<string, boolean> = {
   builtinPreviewModal: false
 }
 
-/** 隐藏的组件菜单：导入、套打导出、填充数据集、打印预览；保留「属性面板」开关 */
 const AJ_WORKBENCH_HIDDEN_MENUS = [
   'yudao-sheets-ui.menu.import',
   'yudao-sheets-ui.menu.export',
   'yudao-sheets-ui.menu.fill-dataset',
   'yudao-sheets-ui.menu.print-preview'
-]
+] // 隐藏的组件菜单，保留「属性面板」开关
 
 /** 工作台里不开放的组件命令：命令编号 → 原因。菜单隐藏之外，执行前再拦一次 */
 const AJ_WORKBENCH_BLOCKED_COMMANDS: Record<string, string> = {
@@ -335,7 +338,7 @@ export const loadUniverWorkbench = async (): Promise<{
 }
 
 /**
- * 挂上工作台的样式（带完整性校验），返回释放函数：组件离开时调用，样式不留在其他页面上（引用计数见 univerRuntime.ts）
+ * 挂上工作台的样式（带完整性校验），返回释放函数：组件离开时调用，样式不留在其他页面上（引用计数见 document/utils/univer-runtime.ts）
  */
 export const attachUniverWorkbenchStyle = (): Promise<() => void> =>
   attachUniverEntryStyle(UNIVER_WORKBENCH_ENTRY)

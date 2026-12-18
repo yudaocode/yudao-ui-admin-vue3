@@ -105,8 +105,8 @@ watch(
 )
 
 /** 固定选项文本转成选项：每行「值=显示名」，没有等号时显示名同值 */
-const parseOptions = (text: string) =>
-  text
+function parseOptions(text: string) {
+  return text
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line)
@@ -115,6 +115,7 @@ const parseOptions = (text: string) =>
       const value = index < 0 ? line : line.slice(0, index).trim()
       return { value, label: index < 0 ? line : line.slice(index + 1).trim() || value }
     })
+}
 
 /** 确定：只写入与默认不同的字段；不可选数据集的参数设置原样保留 */
 function confirm() {

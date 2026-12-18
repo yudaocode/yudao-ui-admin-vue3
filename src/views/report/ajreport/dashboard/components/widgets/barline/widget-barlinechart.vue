@@ -106,8 +106,7 @@ const options = ref<any>({
   ]
 })
 
-/** 竖展示时坐标轴的位置：类目轴底、顶对应左、右，数值轴左、右对应下、上 */
-const VERTICAL_POSITION = { bottom: 'left', top: 'right', left: 'bottom', right: 'top' }
+const VERTICAL_POSITION = { bottom: 'left', top: 'right', left: 'bottom', right: 'top' } // 竖展示时坐标轴的位置映射
 
 /**
  * 竖展示（setup.verticalShow，同柱状图）的配置：类目轴放到左侧，柱、线的两个数值轴分别放到下方、上方，系列按 xAxisIndex 对应；
@@ -499,6 +498,7 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
+/** 设置图例 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -566,6 +566,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   // 静态数据固定一柱一线：先恢复成两个模板系列，切换前动态数据生成的多个系列不残留
   options.value.series = [cloneDeep(SERIES_TEMPLATES.bar), cloneDeep(SERIES_TEMPLATES.line)]
@@ -633,6 +634,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   options.value.xAxis.data = val.xAxis
   applyAxisLimit(options.value.xAxis, props.value!.setup.minX, props.value!.setup.maxX)

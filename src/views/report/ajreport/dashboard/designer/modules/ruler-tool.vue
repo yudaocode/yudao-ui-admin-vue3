@@ -86,21 +86,17 @@ let rulerWidth = 0 // 垂直标尺的宽度
 let rulerHeight = 0 // 水平标尺的高度
 let dragLineId = '' // 被移动线的 ID
 
-const wrapperStyle = computed(() => {
-  return {
-    width: windowWidth.value + 'px',
-    height: windowHeight.value + 'px',
-    position: props.position
-  }
-})
+const wrapperStyle = computed(() => ({
+  width: windowWidth.value + 'px',
+  height: windowHeight.value + 'px',
+  position: props.position
+}))
 
-const contentStyle = computed(() => {
-  return {
-    left: props.contentLayout.left + 'px',
-    top: props.contentLayout.top + 'px',
-    padding: leftTop.value + 'px 0px 0px ' + leftTop.value + 'px'
-  }
-})
+const contentStyle = computed(() => ({
+  left: props.contentLayout.left + 'px',
+  top: props.contentLayout.top + 'px',
+  padding: leftTop.value + 'px 0px 0px ' + leftTop.value + 'px'
+}))
 
 const lineList = computed(() => {
   let hCount = 0
@@ -124,12 +120,14 @@ watch(
   { immediate: true }
 )
 
+/** 初始化标尺 */
 function init() {
   box()
   scaleCalc()
   renderScale()
 }
 
+/** 窗口尺寸变化时重新生成标尺 */
 function windowResize() {
   xScale = []
   yScale = []
@@ -152,10 +150,12 @@ function renderScale() {
   }
 }
 
+/** 参考线的位置样式 */
 function getLineStyle({ type, top, left }: { type: string; top?: number; left?: number }) {
   return type === 'h' ? { top: top + 'px' } : { left: left + 'px' }
 }
 
+/** 拖动参考线 */
 function handleDragLine({ type, id }) {
   return type === 'h' ? dragHorizontalLine(id) : dragVerticalLine(id)
 }
@@ -181,6 +181,7 @@ function box() {
   setSpacing()
 }
 
+/** 记录标尺相对页面的偏移 */
 function setSpacing() {
   const h = horizontalRulerRef.value
   const v = verticalRulerRef.value

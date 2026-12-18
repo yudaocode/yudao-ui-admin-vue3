@@ -2,7 +2,7 @@
 /**
  * Excel 表格容器（Univer，上游跟进 AF.24）：设计器、后台预览、匿名分享三个入口共用。
  *
- * 表格运行时是外置的资源包，首次用到时才下载（见 univerRuntime.ts）；本组件只通过它暴露的接口操作表格，
+ * 表格运行时是外置的资源包，首次用到时才下载（见 document/utils/univer-runtime.ts）；本组件只通过它暴露的接口操作表格，
  * 宿主的包里没有 Univer。图表由宿主的 ECharts 画在运行时提供的浮动容器里（见 excelChart.ts）。
  * 组件卸载、重建表格时销毁 Univer 实例与各图表实例。
  * 查看（view）显示的是服务端展开数据集后的工作簿快照（公式格只带重算值，浏览器不重算）；设计器（edit）读写模板快照。
@@ -12,12 +12,12 @@ import type {
   UniverCellInfo,
   UniverHandle,
   UniverMountOptions
-} from './univer-runtime'
+} from '@/views/report/ajreport/document/utils'
 
 import echarts from '@/plugins/echarts'
+import { loadUniverRuntime } from '@/views/report/ajreport/document/utils'
 
 import { refreshChartOptions, toEChartsOption } from './excel-chart'
-import { loadUniverRuntime } from './univer-runtime'
 import { AJ_SHEETS_CONTRACT_OPTIONS } from './univer-workbench'
 
 defineOptions({ name: 'AjUniverSheet' })
@@ -160,38 +160,65 @@ function requireHandle() {
 }
 
 /** 当前工作簿的快照（设计器保存用） */
-const getSnapshot = () => requireHandle().save()
+function getSnapshot() {
+  return requireHandle().save()
+}
 
 /** 提交正在编辑的单元格（同按回车）；不在编辑时什么也不做 */
 async function endEditing() {
   await handle?.endEditing()
 }
 
-const getActiveCell = () => handle?.getActiveCell() ?? null
+/** 当前选中的单元格 */
+function getActiveCell() {
+  return handle?.getActiveCell() ?? null
+}
 
-const setCellValue = (row: number, column: number, value: any) =>
-  requireHandle().setCellValue(row, column, value)
+/** 设置单元格的值 */
+function setCellValue(row: number, column: number, value: any) {
+  return requireHandle().setCellValue(row, column, value)
+}
 
-const setCellCustom = (row: number, column: number, patch: Record<string, any>) =>
-  requireHandle().setCellCustom(row, column, patch)
+/** 设置单元格的自定义属性 */
+function setCellCustom(row: number, column: number, patch: Record<string, any>) {
+  return requireHandle().setCellCustom(row, column, patch)
+}
 
-const getSelectionRange = () => handle?.getSelectionRange() ?? null
+/** 当前选区 */
+function getSelectionRange() {
+  return handle?.getSelectionRange() ?? null
+}
 
-const getRangeValues = (
+/** 读取区域内单元格的值 */
+function getRangeValues(
   sheetId: string,
   range: { row: [number, number]; column: [number, number] }
-) => requireHandle().getRangeValues(sheetId, range)
+) {
+  return requireHandle().getRangeValues(sheetId, range)
+}
 
-const listCharts = () => handle?.listCharts() ?? []
+/** 查询图表列表 */
+function listCharts() {
+  return handle?.listCharts() ?? []
+}
 
-const addChart = (
+/** 新增图表 */
+function addChart(
   chart: AjExcelChart,
   box: { left: number; top: number; width: number; height: number }
-) => requireHandle().addChart(chart, box)
+) {
+  return requireHandle().addChart(chart, box)
+}
 
-const updateChart = (id: string, chart: AjExcelChart) => requireHandle().updateChart(id, chart)
+/** 更新图表 */
+function updateChart(id: string, chart: AjExcelChart) {
+  return requireHandle().updateChart(id, chart)
+}
 
-const removeChart = (id: string) => requireHandle().removeChart(id)
+/** 删除图表 */
+function removeChart(id: string) {
+  return requireHandle().removeChart(id)
+}
 
 /** 卸载 */
 onBeforeUnmount(() => {

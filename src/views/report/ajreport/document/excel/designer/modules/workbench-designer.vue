@@ -10,7 +10,7 @@
 <script lang="ts" setup>
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
-import type { AjExcelChart } from '../../components/univer-runtime'
+import type { AjExcelChart } from '@/views/report/ajreport/document/utils'
 import type {
   UniverWorkbenchBlocked,
   UniverWorkbenchContractSummary,
@@ -87,24 +87,24 @@ const viewConfigVisible = ref(false)
 const viewConfigLoaded = ref(false) // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
 const sheets = ref<{ id: string; name: string }[]>([]) // 打开查看设置时工作台里的工作表，展示分页选择用
 
-/** 开发环境的调试信息（只读）：最近一次的保存请求体、合同摘要、被拦截的组件命令 */
 const debug = reactive<{
   lastPayload: AjDocumentDesignReqVO | null
   lastSummary: UniverWorkbenchContractSummary | null
   blocked: UniverWorkbenchBlocked[]
-}>({ lastPayload: null, lastSummary: null, blocked: [] })
+}>({ lastPayload: null, lastSummary: null, blocked: [] }) // 开发环境的调试信息（只读）
 if (import.meta.env.DEV) {
   ;(window as any).__ajExcelWorkbench = { debug, frame: frameRef }
 }
 
 /** 字段树：已加入的数据集 → 工作台左栏（键为「数据集编码.字段」，不带示例值） */
-const toWorkbenchDatasets = (): UniverWorkbenchDataset[] =>
-  dataSet.value.map((item) => ({
+function toWorkbenchDatasets(): UniverWorkbenchDataset[] {
+  return dataSet.value.map((item) => ({
     code: item.code,
     name: item.name,
     fields: item.sampleFields ?? [],
     unavailable: item.unavailable
   }))
+}
 
 watch(dataSet, () => frameRef.value?.setDatasets(toWorkbenchDatasets()), { deep: true })
 
@@ -380,11 +380,12 @@ function findMergedLayoutCell(snapshot: Record<string, any>): string | undefined
 // ========== 图表（同原设计器：AjExcelChart 浮动图表，设置结构不变） ==========
 
 /** 数据区域各单元格的值与显示文本，作为图表的 chartData */
-const readChartData = (sheetId: string, range: { row: number[]; column: number[] }) =>
-  frameRef.value!.getRangeValues(sheetId, {
+function readChartData(sheetId: string, range: { row: number[]; column: number[] }) {
+  return frameRef.value!.getRangeValues(sheetId, {
     row: [range.row[0], range.row[1]],
     column: [range.column[0], range.column[1]]
   })
+}
 
 /** 插入图表：以当前选区为数据区域，默认折线图，放在选区右侧 */
 function insertChart() {

@@ -67,12 +67,16 @@ interface HttpConfig {
 
 const HTTP_HEADER_PLACEHOLDER = 'JSON，如 {"Content-Type":"application/json"}'
 const DEFAULT_HTTP_HEADER = '{"Content-Type":"application/json;charset=UTF-8"}'
-const createHttpConfig = (): HttpConfig => ({
-  apiUrl: '',
-  method: 'GET',
-  header: DEFAULT_HTTP_HEADER,
-  body: ''
-})
+
+/** 创建 HTTP 请求配置的初始值 */
+function createHttpConfig(): HttpConfig {
+  return {
+    apiUrl: '',
+    method: 'GET',
+    header: DEFAULT_HTTP_HEADER,
+    body: ''
+  }
+}
 
 /** HTTP 请求字段转成可编辑的文本：AJ 的 header、body 可能存成 JSON 对象；null、缺失时用默认值 */
 function toHttpText(value: unknown, defaultValue = ''): string {
@@ -83,8 +87,9 @@ function toHttpText(value: unknown, defaultValue = ''): string {
 }
 
 /** 请求方式：去空格、转大写；为空时用 GET */
-const normalizeHttpMethod = (value: unknown): string =>
-  toHttpText(value).trim().toUpperCase() || 'GET'
+function normalizeHttpMethod(value: unknown): string {
+  return toHttpText(value).trim().toUpperCase() || 'GET'
+}
 
 /** 是否标准 JSON 对象的文本 */
 function isJsonObjectText(text: string): boolean {
@@ -133,19 +138,22 @@ function parseHttpConfig(query?: string): HttpConfig {
   }
 }
 
-const createFormData = () => ({
-  id: undefined as number | undefined,
-  code: '',
-  name: '',
-  description: '',
-  type: AJ_DATA_SET_TYPE.SQL,
-  sourceCode: '',
-  query: '',
-  status: CommonStatusEnum.ENABLE,
-  cacheTime: 0,
-  version: undefined as number | undefined,
-  http: createHttpConfig()
-})
+/** 创建表单初始数据 */
+function createFormData() {
+  return {
+    id: undefined as number | undefined,
+    code: '',
+    name: '',
+    description: '',
+    type: AJ_DATA_SET_TYPE.SQL,
+    sourceCode: '',
+    query: '',
+    status: CommonStatusEnum.ENABLE,
+    cacheTime: 0,
+    version: undefined as number | undefined,
+    http: createHttpConfig()
+  }
+}
 
 const dialogVisible = ref(false)
 const isUpdate = ref(false) // 打开时按入口编号确定，详情未返回或加载失败时仍按编辑处理
@@ -371,9 +379,9 @@ function resetForm() {
 }
 
 /** 生成数据集编码：新增时可用，格式同复制数据集（前缀 + 时间戳），满足编码规则 */
-function generateCode() {
+async function generateCode() {
   formData.value.code = 'dataset_' + Date.now()
-  formRef.value?.validateField('code')
+  await formRef.value?.validateField('code', () => undefined)
 }
 
 /** 打开弹窗：新增时指定数据集类型（sql、http）；修改时按 id 取详情 */
@@ -398,7 +406,11 @@ async function open(id?: number, dataSetType?: string) {
 }
 
 let rowKey = 0
-const nextKey = () => ++rowKey
+
+/** 生成参数行的 key */
+function nextKey() {
+  return ++rowKey
+}
 
 /** 详情回填 */
 function fillForm(data: AjDataSetRespVO) {
@@ -490,23 +502,28 @@ function buildSampleResult(testResult: unknown): string {
 }
 
 /** 提交时去掉前端字段（nameLocked、key）和回填带来的 sort：顺序以列表为准，保存时按提交顺序重新编号 */
-const buildParams = (): AjDataSetParam[] =>
-  params.value.map(({ nameLocked: _nameLocked, sort: _sort, ...row }) => ({
+function buildParams(): AjDataSetParam[] {
+  return params.value.map(({ nameLocked: _nameLocked, sort: _sort, ...row }) => ({
     ...row,
     name: row.name.trim(),
     validationScript: row.validationScript ?? ''
   }))
+}
 
-const buildTransforms = (): AjDataSetTransform[] =>
-  transforms.value.map(({ key: _key, sort: _sort, ...row }) => row)
+/** 提交的数据转换：去掉前端的 key 和回填带来的 sort */
+function buildTransforms(): AjDataSetTransform[] {
+  return transforms.value.map(({ key: _key, sort: _sort, ...row }) => row)
+}
 
 /** 取数相关的请求字段：测试预览、保存共用；HTTP 类型不带数据源 */
-const buildQueryReq = () => ({
-  sourceCode: isSql.value ? formData.value.sourceCode : undefined,
-  query: buildQuery(),
-  params: buildParams(),
-  transforms: buildTransforms()
-})
+function buildQueryReq() {
+  return {
+    sourceCode: isSql.value ? formData.value.sourceCode : undefined,
+    query: buildQuery(),
+    params: buildParams(),
+    transforms: buildTransforms()
+  }
+}
 
 /** 影响取数结果的配置有任何修改，测试结果失效，需要重新测试预览 */
 watch(
@@ -518,10 +535,7 @@ watch(
 
 /** 提交前和测试前的校验：基本信息、参数、转换 */
 async function validateAll() {
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return false
   }
@@ -590,6 +604,7 @@ async function runTest() {
   }
 }
 
+/** 切到测试页签时执行测试 */
 function handleTabChange(name: string | number) {
   if (name === 'test') {
     runTest()
@@ -598,6 +613,7 @@ function handleTabChange(name: string | number) {
 
 // ==================== 提交 ====================
 
+/** 提交表单 */
 async function submitForm() {
   if (!(await validateAll())) {
     return

@@ -9,10 +9,12 @@ import type {
 } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
 
 import { SankeyChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from './use-flow-chart-data'
 import { buildSankeyData } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+
+import { useFlowChartData } from './use-flow-chart-data'
 
 // 宿主的 ECharts 按需注册里没有桑基图，在本组件注册（同一个 echarts/core，重复注册无副作用）
 echarts.use([SankeyChart])

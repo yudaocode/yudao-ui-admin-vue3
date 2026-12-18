@@ -28,7 +28,6 @@ const emit = defineEmits<{
 
 const message = useMessage()
 
-/** 标题、图例的位置：水平 left、center、right 与垂直 top、middle、bottom 的组合，同原设置 */
 const POSITIONS = [
   { value: 'left-top', label: '左上' },
   { value: 'center-top', label: '顶部居中' },
@@ -38,10 +37,12 @@ const POSITIONS = [
   { value: 'left-bottom', label: '左下' },
   { value: 'center-bottom', label: '底部居中' },
   { value: 'right-bottom', label: '右下' }
-]
+] // 标题、图例的位置：水平与垂直方向的组合
 
 /** 深拷贝：图表设置是纯 JSON，改副本后整体交给设计器，不改 props */
-const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value))
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value))
+}
 
 const form = computed(() => {
   const config = props.options.defaultOption ?? {}

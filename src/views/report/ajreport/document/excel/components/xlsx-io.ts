@@ -5,12 +5,12 @@
  *    导出只编码查看器里这一版已完成的预览快照（后台、匿名分享各自接口按同一权限取好的数），不重新取数、不请求后台：
  *    公式按预览带的展开后公式写回、预览算好的值作缓存，AjExcelChart 图表按服务端导出的口径转成原生图表，有图表转不了时整次导出失败并列出原因
  *    （见 xlsxNative.ts），编码器报告的警告随文件一起返回、由查看器提示。
- *    导入、导出按各自用到的方法分别开放，见 univerRuntime.ts 的 getUniverIoCapabilities、canExportXlsxInBrowser；
+ *    导入、导出按各自用到的方法分别开放，见 document/utils/univer-runtime.ts 的 getUniverIoCapabilities、canExportXlsxInBrowser；
  * 3. AJ 合同：图表只认 AjExcelChart 浮动图表（后端 AjExcelChartUtil 展开、导出）。编解码还原的原生图表能对应的转成 AjExcelChart，
  *    转不了的、以及其他组件模板数据（__templateMetadata）后端不展开、不导出，导入时去掉并逐项列入未导入项；
  *    解析出的工作簿在 AJ 里不能正常保存时（同工作台保存前的 checkContract）拒绝导入。两种方式都不自动换另一种方式
  */
-import type { UniverSheetsIo } from './univer-runtime'
+import type { UniverSheetsIo } from '@/views/report/ajreport/document/utils'
 import type { NativeSheetChart } from './xlsx-native'
 
 import { importDocument } from '@/api/report/ajreport/document'

@@ -19,7 +19,7 @@
 import type { SortableEvent } from 'vue-draggable-plus'
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignReqVO, AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
-import type { AjExcelChart, UniverCellInfo } from '../components/univer-runtime'
+import type { AjExcelChart, UniverCellInfo } from '@/views/report/ajreport/document/utils'
 import type { AjExcelViewConfig } from '../components/view-config'
 
 import { VueDraggable as AjFieldDraggable } from 'vue-draggable-plus'
@@ -52,9 +52,8 @@ const route = useRoute()
 const router = useRouter()
 const message = useMessage()
 
-/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
 const designerMode: 'workbench' | 'classic' =
-  route.query.designer === 'classic' ? 'classic' : 'workbench'
+  route.query.designer === 'classic' ? 'classic' : 'workbench' // 用哪个设计器：打开时决定，切换时整页重新打开
 
 const hasDesignPermission = checkPermi([AJ_PERMISSION.DOCUMENT.design])
 const reportCode = route.query.reportCode as string | undefined
@@ -370,11 +369,12 @@ function findMergedLayoutCell(snapshot: Record<string, any>): string | undefined
 // ========== 图表（上游跟进 AF.24：原图表插件的插入、设置换引擎后重做，图表设置的结构不变） ==========
 
 /** 数据区域各单元格的值与显示文本，作为图表的 chartData */
-const readChartData = (sheetId: string, range: { row: number[]; column: number[] }) =>
-  frameRef.value!.getRangeValues(sheetId, {
+function readChartData(sheetId: string, range: { row: number[]; column: number[] }) {
+  return frameRef.value!.getRangeValues(sheetId, {
     row: [range.row[0], range.row[1]],
     column: [range.column[0], range.column[1]]
   })
+}
 
 /** 插入图表：以当前选区为数据区域，默认折线图，放在选区右侧 */
 function insertChart() {

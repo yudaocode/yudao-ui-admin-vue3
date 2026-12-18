@@ -22,8 +22,9 @@ import {
   previewShareDocument,
   printShareDocument
 } from '@/api/report/ajreport/share/access'
-import { getUniverIoCapabilities } from '../../excel/components/univer-runtime'
 import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+import { getUniverIoCapabilities } from '@/views/report/ajreport/document/utils'
+
 import { UniverDoc } from '../components'
 import { DOCX_MIME_TYPE, loadUniverDocsRuntime, parseDocSnapshot } from '../components/univer-docs'
 
@@ -305,8 +306,9 @@ async function loadInitial() {
 }
 
 /** 导出文件名 */
-const exportFileName = (ext: string) =>
-  (currentReportCode.value || props.fileName || 'report') + ext
+function exportFileName(ext: string) {
+  return (currentReportCode.value || props.fileName || 'report') + ext
+}
 
 /** 导出 docx：服务端按屏幕上这一版预览的查询参数重新取数生成；浏览器只编码当前预览快照。失败时明确提示，不自动换另一种方式 */
 async function handleExport(mode: string) {

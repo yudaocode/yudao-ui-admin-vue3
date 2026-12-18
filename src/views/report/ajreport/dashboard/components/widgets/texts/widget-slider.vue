@@ -98,6 +98,7 @@ const liStyle = computed(() => {
   return isVertical.value ? { width: '100%', height: size } : { width: size, height: '100%' }
 })
 
+/** 停止自动轮播 */
 function stopAuto() {
   if (timer) {
     clearInterval(timer)
@@ -105,6 +106,7 @@ function stopAuto() {
   timer = null
 }
 
+/** 开始自动轮播 */
 function startAuto() {
   stopAuto()
   if (slides.value.length < 2) {
@@ -129,6 +131,7 @@ async function jump(target: number) {
   animating.value = true
 }
 
+/** 滚动到指定位置 */
 function go(target: number) {
   clearTimeout(snapTimer)
   animating.value = true
@@ -139,6 +142,7 @@ function go(target: number) {
   }
 }
 
+/** 回到第一张并重新开始轮播 */
 async function reset() {
   stopAuto()
   clearTimeout(snapTimer)
@@ -146,6 +150,7 @@ async function reset() {
   startAuto()
 }
 
+/** 切换到下一张 */
 function next() {
   const n = slides.value.length
   if (n < 2) {
@@ -161,6 +166,7 @@ function next() {
   }
 }
 
+/** 切换到上一张 */
 async function prev() {
   const n = slides.value.length
   if (n < 2) {
@@ -178,7 +184,10 @@ async function prev() {
   }
 }
 
-const goTo = (index: number) => go(index)
+/** 切换到指定的一张 */
+function goTo(index: number) {
+  return go(index)
+}
 
 /** 配置变化（图片列表、方向、轮播时间）：回到第一张并按新参数重新计时 */
 watch(slidesKey, () => reset())

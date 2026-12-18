@@ -9,8 +9,7 @@ export interface SnapLine {
   pos: number
 }
 
-/** 吸附距离（屏幕像素）：按当前缩放换算成画布像素，放大缩小后手感一致 */
-const SNAP_DISTANCE = 6
+const SNAP_DISTANCE = 6 // 吸附距离（屏幕像素），按当前缩放换算成画布像素
 
 /**
  * 在 targets 里找离 sources 最近、且不超过 threshold 的一对，返回要补的偏移和对齐到的目标线；没有时返回 null

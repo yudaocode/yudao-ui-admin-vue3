@@ -10,7 +10,7 @@
 <script lang="ts" setup>
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
-import type { UniverIoCapabilities } from '../../../excel/components/univer-runtime'
+import type { UniverIoCapabilities } from '@/views/report/ajreport/document/utils'
 import type {
   AjWordActiveRow,
   AjWordEmptyStrategy,
@@ -156,10 +156,11 @@ const rowDataSetOptions = computed(() => {
 }) // 明细行可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后
 
 /** 左栏字段树：可选的数据集及其字段（字段键由工作台加上数据集前缀） */
-const treeDatasets = () =>
-  dataSet.value
+function treeDatasets() {
+  return dataSet.value
     .filter((item) => !item.unavailable)
     .map((item) => ({ code: item.code, name: item.name, fields: item.sampleFields || [] }))
+}
 
 watch(
   () => treeDatasets(),

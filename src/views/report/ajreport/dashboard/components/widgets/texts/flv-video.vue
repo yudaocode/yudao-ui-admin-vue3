@@ -22,6 +22,8 @@ const currentLayout = ref('1x1')
 const players = reactive<Record<string, any>>({}) // 对象存储，key为videoId
 // 每个播放位的 <video> 元素，key为videoId
 const videoElements = new Map<string, HTMLVideoElement>()
+
+/** 记录或移除播放位的 video 元素 */
 function setVideoElement(videoId, el) {
   if (el) {
     videoElements.set(String(videoId), el)
@@ -155,6 +157,7 @@ function setLayout(layout) {
   })
 }
 
+/** 取地址的文件扩展名 */
 function getFileExtension(url) {
   // 匹配最后一个点后的字母数字组合（忽略查询参数和哈希）
   const match = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(url.split('/').pop())

@@ -6,10 +6,12 @@
 import type { TreemapRow } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
 
 import { SunburstChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from './use-flow-chart-data'
 import { buildTreemapData } from '@/views/report/ajreport/dashboard/components/core/charts/flow-chart-data'
+
+import { useFlowChartData } from './use-flow-chart-data'
 import { buildColors, buildTitle, buildTooltip, encodeHTML } from '../stat/stat-options'
 
 // 宿主的 ECharts 按需注册里没有旭日图，在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -23,8 +25,7 @@ const props = defineProps<{
 }>()
 const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(props, renderingFn)
 
-/** 「排序」配置 → ECharts sunburst 的 sort：数据顺序为 null */
-const SUNBURST_SORT = { desc: 'desc', asc: 'asc', none: null }
+const SUNBURST_SORT = { desc: 'desc', asc: 'asc', none: null } // 「排序」配置对应 ECharts sunburst 的 sort
 
 let data: ReturnType<typeof buildTreemapData> = []
 const options = ref<any>({ series: [] })
@@ -43,6 +44,7 @@ function tooltipFormatter(params) {
   return encodeHTML(`${path || params.name}：${params.value}${percent}`)
 }
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const inner = Math.min(Math.max(Number(setup.sunburstInnerRadius ?? 12), 0), 80)
@@ -77,6 +79,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(rows: unknown[]) {
   data = buildTreemapData(rows as TreemapRow[])
   editorOptions()

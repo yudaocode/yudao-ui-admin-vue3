@@ -49,6 +49,7 @@ const setCode = computed(() => {
   return code
 }) // 当前选中数据集的编码
 
+/** 加载数据集精简列表 */
 async function loadDataSet() {
   try {
     dataSet.value = await getSimpleDataSetList()
@@ -57,6 +58,7 @@ async function loadDataSet() {
   }
 }
 
+/** 选择数据集，加载它的参数和字段 */
 async function selectDataSet() {
   // 宿主按 setCode 取数据集（get-by-code 只返回最少字段：参数、字段名集合）
   const owner = props.formData
@@ -139,6 +141,7 @@ function getProperty(field: string) {
  */
 const isSingleField = computed(() => props.chartType === 'widget-text')
 
+/** 设置字段的图表用途 */
 function selectParams(val, key) {
   dirty.value = true
   if (!val) {
@@ -151,8 +154,9 @@ function selectParams(val, key) {
 }
 
 /** 字段显示名输入框的值 */
-const getAlias = (field: string) =>
-  fieldAliases.value.find((item) => item.field === field)?.alias || ''
+function getAlias(field: string) {
+  return fieldAliases.value.find((item) => item.field === field)?.alias || ''
+}
 
 /** 改字段显示名：清空时去掉这条映射（按原字段名显示） */
 function setAlias(field: string, alias: string) {
@@ -161,6 +165,7 @@ function setAlias(field: string, alias: string) {
   fieldAliases.value = alias ? [...rest, { field, alias }] : rest
 }
 
+/** 字段用途的字典类型 */
 function getDictKey() {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey
 }
@@ -210,6 +215,7 @@ async function echoDataSet(val) {
   }
 }
 
+/** 回显动态数据配置 */
 function echoDynamicData(val) {
   // 旧数据、刚选数据集未点「刷新」时，contextData、chartProperties 可能不存在
   // 复制原始对象：经响应式代理读字段，字段名恰为 hasOwnProperty 时拿到的是 Vue 的方法

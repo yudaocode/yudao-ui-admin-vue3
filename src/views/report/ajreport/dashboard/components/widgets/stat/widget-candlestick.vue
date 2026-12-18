@@ -7,10 +7,12 @@
 import type { CandlestickRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { CandlestickChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildCandlestickData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildAxisStyle, buildMargin, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 宿主的 ECharts 按需注册里没有 K 线图，在本组件注册；本组件异步加载（见 registry.ts），不进首屏
@@ -50,6 +52,7 @@ function tooltipFormatter(params) {
   ].join('<br/>')
 }
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const data = buildCandlestickData(rows)
@@ -87,6 +90,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as CandlestickRow[]
   editorOptions()

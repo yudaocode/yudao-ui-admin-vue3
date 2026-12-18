@@ -36,15 +36,14 @@ async function open(row: AjReportRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
   formLoading.value = true
   try {
+    // 提交请求
     await copyDocument(formData.value)
     message.success('复制成功')
     dialogVisible.value = false

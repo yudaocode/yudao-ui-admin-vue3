@@ -463,7 +463,9 @@ async function loadInitial() {
 }
 
 /** 导出文件名 */
-const exportFileName = () => (currentReportCode.value || props.fileName || 'report') + '.pdf'
+function exportFileName() {
+  return (currentReportCode.value || props.fileName || 'report') + '.pdf'
+}
 
 /**
  * 导出 PDF，失败时明确提示，不自动换另一种方式：

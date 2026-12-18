@@ -43,7 +43,9 @@ const prefix = computed(() => optionsSetup.value.prefix || '') // 前缀
 const suffix = computed(() => optionsSetup.value.suffix || '') // 后缀
 const accessibleText = computed(() => prefix.value + text.value + suffix.value) // 给辅助技术读的完整数值：前缀 + 数值 + 后缀
 
-const isDigit = (char: string) => char >= '0' && char <= '9'
+function isDigit(char: string) {
+  return char >= '0' && char <= '9'
+}
 
 /**
  * 本次要翻牌的位置（从右往左的位置，同 v-for 的 key）。在渲染前（watch 默认 pre）按新旧文本算出，其余位置的 Transition 关掉 CSS、直接替换：

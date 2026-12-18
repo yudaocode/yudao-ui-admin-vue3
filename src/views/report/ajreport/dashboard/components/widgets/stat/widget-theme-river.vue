@@ -8,10 +8,12 @@ import type { ThemeRiverRow } from '@/views/report/ajreport/dashboard/components
 
 import { ThemeRiverChart } from 'echarts/charts'
 import { SingleAxisComponent } from 'echarts/components'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildThemeRiverData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildAxisStyle,
   buildColors,
@@ -35,6 +37,7 @@ const { styleObj, registerLinkageTarget, setOptionsData } = useFlowChartData(pro
 let rows: ThemeRiverRow[] = []
 const options = ref<any>({ series: [] })
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const { data, names, invalid } = buildThemeRiverData(rows)
@@ -96,6 +99,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as ThemeRiverRow[]
   editorOptions()

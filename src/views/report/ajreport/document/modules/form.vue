@@ -32,21 +32,26 @@ const typeOptions = computed(() =>
     AJ_DOCUMENT_TYPES.includes(dict.value)
   )
 ) // 类型下拉：只列 Excel、Word、PDF（字典里还有大屏）
-const createFormData = (): AjReportSaveReqVO => ({
-  id: undefined,
-  code: '',
-  name: '',
-  groupName: '', // 分组暂不在表单展示，留空
-  type: AJ_REPORT_TYPE.EXCEL,
-  picUrl: '',
-  description: '',
-  author: '',
-  status: CommonStatusEnum.ENABLE,
-  version: undefined,
-  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
-  viewUserIds: [],
-  viewRoleIds: []
-})
+
+/** 创建表单初始数据 */
+function createFormData(): AjReportSaveReqVO {
+  return {
+    id: undefined,
+    code: '',
+    name: '',
+    groupName: '', // 分组暂不在表单展示，留空
+    type: AJ_REPORT_TYPE.EXCEL,
+    picUrl: '',
+    description: '',
+    author: '',
+    status: CommonStatusEnum.ENABLE,
+    version: undefined,
+    viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
+    viewUserIds: [],
+    viewRoleIds: []
+  }
+}
+
 const formData = ref<AjReportSaveReqVO>(createFormData())
 const formRules = reactive({
   name: [
@@ -89,10 +94,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

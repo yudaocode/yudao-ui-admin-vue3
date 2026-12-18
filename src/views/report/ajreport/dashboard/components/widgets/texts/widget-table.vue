@@ -150,8 +150,12 @@ const treeExpandDepth = computed(() => {
 // 点过展开、折叠的节点键（相对默认展开层级取反）；定时刷新保留，换数据、联动筛选、改配置时清空（见 initData）
 const treeToggledKeys = shallowRef<Set<string>>(new Set())
 /** 节点是否折叠：默认展开层级以下的节点折叠，点过的取反 */
-const isTreeCollapsed = (node: TableTreeRow) =>
-  node.hasChildren && node.depth >= treeExpandDepth.value !== treeToggledKeys.value.has(node.key)
+function isTreeCollapsed(node: TableTreeRow) {
+  return (
+    node.hasChildren && node.depth >= treeExpandDepth.value !== treeToggledKeys.value.has(node.key)
+  )
+}
+
 // 静态数据按根分页时当前页的树形行与全部数据的异常（showStaticPage 计算）：整棵树按全部行建，不按页重建
 const staticTreePage = shallowRef<{ rows: TableTreeRow[]; issues: TableTreeIssue[] }>()
 /** 当前的树形行（未按折叠过滤）及异常；不按树形显示时为 undefined */
@@ -520,6 +524,7 @@ function hackResetFun() {
   })
 }
 
+/** 按配置设置滚动参数 */
 function handlerRollFn() {
   const rollSet = optionsSetUp.value
   options.autoPlay = rollSet.isRoll
@@ -616,18 +621,25 @@ function setOptionsData(e?, paramsConfig?) {
 }
 
 /** 连续平滑滚动、开启「不足一屏也滚动」且有行、行数不超过可视行数：按行循环补足后滚动（与 RollList 的 fillShort 一致） */
-const isFillShort = () =>
-  !!optionsSetUp.value.isRoll &&
-  options.effect === 'smooth' &&
-  !!options.fillShort &&
-  displayRows.value.length > 0 &&
-  displayRows.value.length <= (Number(rollVis.value) || 1)
+function isFillShort() {
+  return (
+    !!optionsSetUp.value.isRoll &&
+    options.effect === 'smooth' &&
+    !!options.fillShort &&
+    displayRows.value.length > 0 &&
+    displayRows.value.length <= (Number(rollVis.value) || 1)
+  )
+}
 
 /** 表体是否在自动滚动：开启滚动且行数多于可视行数，或平滑滚动补足一屏 */
-const isRolling = () =>
-  (!!optionsSetUp.value.isRoll && displayRows.value.length > (Number(rollVis.value) || 1)) ||
-  isFillShort()
+function isRolling() {
+  return (
+    (!!optionsSetUp.value.isRoll && displayRows.value.length > (Number(rollVis.value) || 1)) ||
+    isFillShort()
+  )
+}
 
+/** 初始化表格 */
 function initData() {
   treeToggledKeys.value = new Set()
   handlerRollFn()
@@ -635,11 +647,12 @@ function initData() {
   setOptionsData()
 }
 
-/** 单元格内容按对齐方式在单元格里的水平位置（单元格是 flex 容器，只设 text-align 时内容仍居中） */
-const JUSTIFY_CONTENT = { left: 'flex-start', center: 'center', right: 'flex-end' }
+const JUSTIFY_CONTENT = { left: 'flex-start', center: 'center', right: 'flex-end' } // 单元格是 flex 容器，按对齐方式设置 justify-content
 
 /** 表头的列对齐：列设置了对齐方式时覆盖「表头设置」的文字位置，没设置时跟随它 */
-const headerAlign = (column) => (column.align ? { 'text-align': column.align } : {})
+function headerAlign(column) {
+  return column.align ? { 'text-align': column.align } : {}
+}
 
 /** 表体的列对齐：列的对齐方式优先，没设置时跟随「表体设置」的文字位置；老配置没有文字位置时同原来居中 */
 function bodyAlign(column) {
@@ -648,18 +661,25 @@ function bodyAlign(column) {
 }
 
 /** 计算 奇偶背景色 */
-const bodyTable = (index) => ({
-  'background-color': index % 2 ? optionsSetUp.value.eventColor : optionsSetUp.value.oldColor
-})
+function bodyTable(index) {
+  return {
+    'background-color': index % 2 ? optionsSetUp.value.eventColor : optionsSetUp.value.oldColor
+  }
+}
 
-const tableRowHeight = () => ({
-  height: optionsSetUp.value.rowHeight ? optionsSetUp.value.rowHeight + 'px' : options.rowHeight
-})
+/** 行高样式 */
+function tableRowHeight() {
+  return {
+    height: optionsSetUp.value.rowHeight ? optionsSetUp.value.rowHeight + 'px' : options.rowHeight
+  }
+}
 
 /** 文本单元格的悬浮提示：与单元格显示的文字相同（对象、数组按 JSON），空值不提示 */
-const toCellTitle = (value) =>
-  value === null || value === undefined ? undefined : toDisplayString(value)
+function toCellTitle(value) {
+  return value === null || value === undefined ? undefined : toDisplayString(value)
+}
 
+/** 列宽样式 */
 function tableFiledWidth(index) {
   const styleJson: Record<string, any> = {}
   if (optionsSetUp.value.dynamicAddTable[index].width) {

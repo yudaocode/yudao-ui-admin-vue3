@@ -52,6 +52,8 @@ const zoomable = computed(
 /** 放大按钮的可访问名称：带上图层名称，同一大屏有多张图片时可区分 */
 const zoomLabel = computed(() => '放大查看' + (transStyle.value.layerName || '图片'))
 let closeViewer: (() => void) | undefined // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
+
+/** 放大预览图片 */
 function handleZoom() {
   if (!zoomable.value) {
     return

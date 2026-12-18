@@ -1,7 +1,7 @@
+<!-- UReport2 设计器、预览弹窗 -->
 <script lang="ts" setup>
 import { getRefreshToken, getTenantId } from '@/utils/auth'
 
-/** UReport2 设计器、预览弹窗 */
 defineOptions({ name: 'UReportFrame' })
 const emit = defineEmits<{ success: [] }>()
 

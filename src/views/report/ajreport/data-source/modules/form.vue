@@ -63,17 +63,22 @@ const title = computed(() => `${isUpdate.value ? '编辑' : '新增'}数据源`)
 const formLoading = ref(false)
 const testLoading = ref(false)
 const testPassed = ref(false) // 当前连接配置是否已测试通过（同源：测试成功后方可保存）
-const createFormData = (): FormData => ({
-  id: undefined,
-  code: '',
-  name: '',
-  description: '',
-  type: '',
-  status: CommonStatusEnum.ENABLE,
-  version: undefined,
-  config: {},
-  auth: buildFormAuth()
-})
+
+/** 创建表单初始数据 */
+function createFormData(): FormData {
+  return {
+    id: undefined,
+    code: '',
+    name: '',
+    description: '',
+    type: '',
+    status: CommonStatusEnum.ENABLE,
+    version: undefined,
+    config: {},
+    auth: buildFormAuth()
+  }
+}
+
 const formData = ref<FormData>(createFormData())
 const formRules = reactive({
   type: [{ required: true, message: '数据源类型必选', trigger: 'change' }],
@@ -231,11 +236,9 @@ function beforeClose(done: () => void) {
   }
 }
 
+/** 测试连接 */
 async function testConnection() {
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -257,10 +260,7 @@ async function testConnection() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

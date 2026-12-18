@@ -9,8 +9,7 @@ export const FLIP_NUMBER_EMPTY = '--' // 空值占位：null、undefined、空�
 
 const MAX_DECIMALS = 10 // 小数位数上限：大屏数字用不到太多位
 
-/** 指数绝对值上限：覆盖 double 的范围（约 ±324），更大的按非数字处理，避免无界补零 */
-const MAX_EXPONENT = 400
+const MAX_EXPONENT = 400 // 指数绝对值上限：覆盖 double 范围（约 ±324），更大的按非数字处理
 
 /** 十进制数字文本：符号、整数部分、小数部分、指数（如 Java BigDecimal 的 1E+3） */
 const NUMBER_TEXT = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i

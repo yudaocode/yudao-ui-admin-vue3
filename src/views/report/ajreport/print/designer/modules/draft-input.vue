@@ -6,7 +6,11 @@ defineOptions({ name: 'PrintDraftInput', inheritAttrs: false })
 const props = defineProps<{ value?: string | number | null }>()
 const emit = defineEmits<{ change: [value: string] }>()
 
-const toText = (value: unknown) => (value === undefined || value === null ? '' : String(value))
+/** 转成文本：null、undefined 为空串 */
+function toText(value: unknown) {
+  return value === undefined || value === null ? '' : String(value)
+}
+
 const draft = ref(toText(props.value))
 watch(
   () => props.value,

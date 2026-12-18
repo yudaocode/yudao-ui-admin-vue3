@@ -30,8 +30,11 @@ const hasScript = computed(() => checkPermi([AJ_DATA_SET_PERMISSION.SCRIPT])) //
  * 没有脚本权限时，带校验规则的参数不能改名、改类型、删除：后端按「参数名 + 规则 + 是否 sql 片段」比对脚本，改了保存会被拒。
  * 类型整体禁用，不单独放行普通类型之间的切换，保持简单
  */
-const isRuleLocked = (row: ParamRow) => !hasScript.value && !!row.validationScript?.trim()
+function isRuleLocked(row: ParamRow) {
+  return !hasScript.value && !!row.validationScript?.trim()
+}
 
+/** 新增参数 */
 function addParam() {
   params.value.push({
     name: '',
@@ -49,6 +52,7 @@ const ruleDialogVisible = ref(false)
 const ruleScript = ref('')
 const ruleRow = ref<ParamRow>()
 
+/** 打开参数校验规则弹窗 */
 function openRuleEditor(row: ParamRow) {
   ruleRow.value = row
   // 只读用户看到的就是库里的内容；可编辑时空规则给出初始模板（同源）
@@ -56,6 +60,7 @@ function openRuleEditor(row: ParamRow) {
   ruleDialogVisible.value = true
 }
 
+/** 确认参数校验规则 */
 function confirmRule() {
   if (ruleRow.value) {
     // 没改动的初始模板等价于不校验，存空串，避免每个参数都被当成带脚本

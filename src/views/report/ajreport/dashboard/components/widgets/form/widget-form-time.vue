@@ -7,11 +7,12 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs'
 
+import dayjs from 'dayjs'
+
 import {
   useWidget,
   widgetProps
 } from '@/views/report/ajreport/dashboard/components/core/widgets/use-widget'
-import dayjs from 'dayjs'
 
 defineOptions({ name: 'WidgetFormTime' })
 
@@ -90,8 +91,11 @@ const pickerKey = computed(
 
 const RANGE_UNITS = ['year', 'month', 'day'] as const // 可选范围的单位：年、月、天；其他值按月（配置的默认单位）
 type RangeUnit = (typeof RANGE_UNITS)[number]
-const toRangeUnit = (value: unknown): RangeUnit =>
-  RANGE_UNITS.includes(value as RangeUnit) ? (value as RangeUnit) : 'month'
+
+/** 转成范围单位，不合法时按月 */
+function toRangeUnit(value: unknown): RangeUnit {
+  return RANGE_UNITS.includes(value as RangeUnit) ? (value as RangeUnit) : 'month'
+}
 
 /** 可选范围的数量：为空、不是数字或小于 0 时不限制 */
 function toRangeCount(value: unknown): number | undefined {
@@ -130,7 +134,10 @@ function isOutOfRange(date: Dayjs) {
   )
 }
 
-const disabledDate = (time: Date) => isOutOfRange(dayjs(time))
+/** 超出可选范围的日期不可选 */
+function disabledDate(time: Date) {
+  return isOutOfRange(dayjs(time))
+}
 
 const styleObj = computed(() => ({
   position: props.ispreview ? 'absolute' : 'static',

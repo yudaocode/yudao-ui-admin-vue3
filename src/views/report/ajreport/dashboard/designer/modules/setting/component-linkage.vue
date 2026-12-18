@@ -86,12 +86,7 @@ function initFormDynamicData() {
   }
   linkageForm.value = {
     widgetValue: '', // 选中的组件的名字
-    paramsConfig: paramsKey.map((item) => {
-      return {
-        originKey: item,
-        targetKey: ''
-      }
-    })
+    paramsConfig: paramsKey.map((item) => ({ originKey: item, targetKey: '' }))
   }
 }
 

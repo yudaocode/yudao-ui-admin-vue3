@@ -10,9 +10,10 @@
 //  其他配置子组件也依赖它们，改成 UnoCSS 只能逐个元素加类且够不到组件内部节点。
 //  U2 补（其他配置控件）：ComponentLinkage、CustomColorComponents、MultiIframeManager、ImageSelect 的静态布局改成 UnoCSS 类；
 //  弹窗、表格的 Element Plus 内部覆盖仍在各自 <style>，其余控件（CustomUpload、DynamicAddTable、DynamicAddRadar 等）本身没有样式块
+import { cloneDeep } from '@/utils'
+
 import ColorPicker from './color-picker.vue'
 import JsonCodeEditor from './json-code-editor.vue'
-import { cloneDeep } from '@/utils'
 import dynamicComponents from './dynamic-components.vue'
 import customColorComponents from './custom-color-components.vue'
 import customNameComponents from './custom-name-components.vue'
@@ -89,10 +90,11 @@ const TRIMMED_TEXT_NAMES = new Set([
  * 文本输入提交（change：失焦、回车）时的值。不在输入过程中 trim（v-model.trim 每次输入都去掉首尾空格，
  * 末尾敲的空格会被立即吞掉、只能在中间插入）；需要去空格的项在提交时去一次
  */
-const normalizeText = (val, name: string) =>
-  typeof val === 'string' && (TRIMMED_TEXT_NAMES.has(name) || /^(min|max)[XY]/.test(name))
+function normalizeText(val, name: string) {
+  return typeof val === 'string' && (TRIMMED_TEXT_NAMES.has(name) || /^(min|max)[XY]/.test(name))
     ? val.trim()
     : val
+}
 
 /**
  * 配置默认值里的数字有不少写成字符串（如 '1920'），Element Plus 的数字输入框只接受数字：
@@ -127,6 +129,7 @@ function fillImageSlots(name: string, urls: string[]) {
   emit('onChanged', formData.value)
 }
 
+/** 提交配置并关闭弹窗 */
 function saveData() {
   emit('onChanged', formData.value)
   dialogVisibleStaticData.value = false
@@ -147,6 +150,7 @@ function saveStaticData() {
   saveData()
 }
 
+/** 关闭弹窗 */
 function handleClose() {
   dialogVisibleStaticData.value = false
   methodsVisible.value = false

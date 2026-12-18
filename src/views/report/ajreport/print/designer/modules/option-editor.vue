@@ -7,8 +7,7 @@ import DraftInput from './draft-input.vue'
 
 defineOptions({ name: 'PrintOptionEditor' })
 
-/** name：属性名，开关按该属性自己的序列化合同读写（见 optionCatalog 的 getSwitchContract） */
-const props = defineProps<{ meta: PrintOptionMeta; value: any; name?: string }>()
+const props = defineProps<{ meta: PrintOptionMeta; value: any; name?: string }>() // name 为属性名，开关按它的序列化合同读写
 const emit = defineEmits<{ change: [value: any] }>()
 
 const switchContract = computed(() => getSwitchContract(props.name))

@@ -264,6 +264,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
+/** 设置地图 */
 function setOptionsGeo() {
   const optionsSetup = props.value!.setup
   const geo = {
@@ -353,38 +354,29 @@ function calMaxHeight(val, heightRate) {
 
 /** 计算柱体的主干 */
 function calScatterTrunk(val, heightRate) {
-  return val.map((item) => {
-    return {
-      coords: [
-        geoCoordMap[item.name],
-        [
-          geoCoordMap[item.name][0],
-          geoCoordMap[item.name][1] + item.value * calMaxHeight(val, heightRate)
-        ]
+  return val.map((item) => ({
+    coords: [
+      geoCoordMap[item.name],
+      [
+        geoCoordMap[item.name][0],
+        geoCoordMap[item.name][1] + item.value * calMaxHeight(val, heightRate)
       ]
-    }
-  })
+    ]
+  }))
 }
 
 /** 计算柱体顶部 */
 function calScatterTop(val, heightRate) {
-  return val.map((item) => {
-    return [
-      geoCoordMap[item.name][0],
-      geoCoordMap[item.name][1] + item.value * calMaxHeight(val, heightRate),
-      item.value
-    ]
-  })
+  return val.map((item) => [
+    geoCoordMap[item.name][0],
+    geoCoordMap[item.name][1] + item.value * calMaxHeight(val, heightRate),
+    item.value
+  ])
 }
 
 /** 计算柱体的底部 */
 function calScatterBottom(val) {
-  return val.map((item) => {
-    return {
-      name: item.name,
-      value: geoCoordMap[item.name]
-    }
-  })
+  return val.map((item) => ({ name: item.name, value: geoCoordMap[item.name] }))
 }
 
 /** 柱体主干 */
@@ -543,6 +535,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   let name: any[] = []
   let latitude: any[] = []
@@ -580,6 +573,7 @@ function staticDataFn(val) {
   options.value.series[4] = getOptionsBarBottomOut(optionsSetup, arrColor, allData)
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   let name: any[] = []
   let latitude: any[] = []

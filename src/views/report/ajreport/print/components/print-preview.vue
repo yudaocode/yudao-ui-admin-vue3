@@ -52,7 +52,9 @@ let printTarget: { template: any; data: any } | null = null
 let printing = false
 
 /** 解析运行时来源：只取部署配置，未配置时抛错 */
-const resolveRuntime = (): HiprintRuntimeSource => getConfiguredHiprintRuntime()
+function resolveRuntime(): HiprintRuntimeSource {
+  return getConfiguredHiprintRuntime()
+}
 
 let hostImageOrigins = ''
 
@@ -212,7 +214,9 @@ function destroy() {
 }
 
 /** 宿主 iframe（验收脚本检查用） */
-const getHost = () => host
+function getHost() {
+  return host
+}
 
 /** 卸载 */
 onBeforeUnmount(destroy)

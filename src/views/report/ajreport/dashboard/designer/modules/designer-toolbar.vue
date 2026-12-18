@@ -11,9 +11,10 @@ import type { UploadInstance, UploadRequestOptions } from 'element-plus'
 import type { HistoryItem } from '../utils'
 
 import { checkPermi } from '@/utils/permission'
-import HistoryPanel from './history-panel.vue'
 import { AJ_DASHBOARD_EXPORT_TYPE } from '@/utils/constants'
 import { AJ_DASHBOARD_FIT_OPTIONS } from '@/views/report/ajreport/utils'
+
+import HistoryPanel from './history-panel.vue'
 
 defineOptions({ name: 'AjDesignerToolbar' })
 

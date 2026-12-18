@@ -12,7 +12,7 @@
 <script lang="ts" setup>
 import type { AjDataSetCodeRespVO, AjDataSetRespVO } from '@/api/report/ajreport/data-set'
 import type { AjDocumentDesignRespVO } from '@/api/report/ajreport/document'
-import type { UniverIoCapabilities } from '../../excel/components/univer-runtime'
+import type { UniverIoCapabilities } from '@/views/report/ajreport/document/utils'
 import type {
   AjPdfHandle,
   AjPdfHostDataset,
@@ -115,14 +115,15 @@ const importVisible = ref(false)
 const importMode = ref<string>(IO_MODE.SERVER)
 
 /** 左栏字段树的数据集（宿主形状，交给入口的 datasets、setDatasets；入口生成「数据集编码.字段」的字段键） */
-const hostDatasets = (): AjPdfHostDataset[] =>
-  dataSet.value
+function hostDatasets(): AjPdfHostDataset[] {
+  return dataSet.value
     .filter((item) => !item.unavailable)
     .map((item) => ({
       code: item.code,
       name: item.name,
       fields: (item.sampleFields || []).map((field) => String(field).trim())
     }))
+}
 
 /**
  * 数据集增删后更新左栏字段树：setDatasets 只改 metadata.datasets、不进撤销栈，撤销不会把已删数据集的字段树带回来。

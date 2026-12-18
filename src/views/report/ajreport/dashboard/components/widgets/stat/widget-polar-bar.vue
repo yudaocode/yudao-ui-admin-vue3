@@ -7,8 +7,9 @@
 import type { PolarBarRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildPolarBarData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildColors, buildTitle, buildTooltip, encodeHTML } from './stat-options'
 
 // 柱状图、极坐标系已全局注册，本组件不额外注册图型
@@ -25,11 +26,13 @@ let rows: PolarBarRow[] = []
 const options = ref<any>({ series: [] })
 
 /** 数字框清空时为 undefined（按数据自动） */
-const toMax = (value: unknown) =>
-  value === null || value === undefined || value === '' || !(Number(value) > 0)
+function toMax(value: unknown) {
+  return value === null || value === undefined || value === '' || !(Number(value) > 0)
     ? undefined
     : Number(value)
+}
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const { categories, values } = buildPolarBarData(rows)
@@ -92,6 +95,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as PolarBarRow[]
   editorOptions()

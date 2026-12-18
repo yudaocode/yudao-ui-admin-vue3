@@ -18,7 +18,6 @@
 <script lang="ts" setup>
 import type { AjDashboardFitMode } from '@/utils/constants'
 
-import Widget from './modules/widget-view.vue'
 import { AJ_DASHBOARD_FIT_MODE } from '@/utils/constants'
 import {
   getDashboard,
@@ -37,6 +36,8 @@ import {
   isAjDashboardFitMode,
   parseAjDashboardFitQuery
 } from '@/views/report/ajreport/utils'
+
+import Widget from './modules/widget-view.vue'
 import '../components/styles/iconfont.scss'
 
 defineOptions({ name: 'AjDashboardViewer' })
@@ -102,7 +103,9 @@ const viewerOverflowClass = computed(() => {
 })
 
 /** 大屏编码：属性优先，否则取路由参数 */
-const getReportCode = () => props.reportCode || (route.query.reportCode as string)
+function getReportCode() {
+  return props.reportCode || (route.query.reportCode as string)
+}
 
 // 组件登录态取数的请求体必须带当前大屏的编码（编码可能来自 props 而不是路由）；匿名分享取数由令牌决定大屏，不带
 provide(DASHBOARD_REPORT_CODE_KEY, getReportCode)
@@ -112,10 +115,11 @@ provide(DASHBOARD_REPORT_CODE_KEY, getReportCode)
  * 通知组件（有组件编号时）按当前大屏 + 组件编号保持实例，刷新时只更新数据，已弹出的通知不重复弹出；
  * 切换大屏、离开页面时照常卸载、清理
  */
-const getWidgetKey = (widget: Record<string, any>, index: number) =>
-  widget.type === 'widget-notification' && widget.value?.widgetId
+function getWidgetKey(widget: Record<string, any>, index: number) {
+  return widget.type === 'widget-notification' && widget.value?.widgetId
     ? `notification-${getReportCode()}-${widget.value.widgetId}`
     : `${renderKey.value}-${index}`
+}
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
 let resizeFrame: number | null = null // 窗口缩放：每帧最多重新计算一次缩放

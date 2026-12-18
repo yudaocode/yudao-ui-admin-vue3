@@ -108,14 +108,13 @@ const SHORTCUTS: ShortcutDef[] = [
   }
 ]
 
-/** 只有说明、没有键盘动作的操作（鼠标配合、原有的按键），只在帮助里列出 */
 const OTHER_HELP: ((mac: boolean) => ShortcutHelpItem)[] = [
   () => ({ label: '微调位置', keys: '↑ ↓ ← →', note: '选中单个组件后，每次 1 像素' }),
   (mac) => ({ label: '缩放画布', keys: `${modName(mac)} + 滚轮`, note: '按工具栏的缩放档位' }),
   () => ({ label: '拖动画布', keys: '按住空格 + 拖动鼠标左键', note: '画布超出可视区时平移' }),
   () => ({ label: '多选', keys: 'Ctrl + 点击', note: '或在画布空白处拖出选框' }),
   () => ({ label: '显示 / 隐藏标尺', keys: 'R' })
-]
+] // 只在帮助里列出的操作：鼠标配合、原有按键，没有键盘动作
 
 /** 按键 → 动作；没有匹配时为 undefined */
 export const matchShortcut = (event: KeyboardEvent, mac: boolean) =>

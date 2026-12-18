@@ -36,6 +36,7 @@ import {
   AJ_REPORT_TYPE
 } from '@/utils/constants'
 import { AJ_EXCEL_PAGE_SIZES } from '@/views/report/ajreport/utils'
+import { canExportXlsxInBrowser, loadUniverSheetsIo } from '@/views/report/ajreport/document/utils'
 
 import QueryParamField from './modules/query-param-field.vue'
 import { UniverSheet } from '../components'
@@ -44,7 +45,6 @@ import {
   paginateSnapshot,
   resolvePagedSheetId
 } from '../components/sheet-pagination'
-import { canExportXlsxInBrowser, loadUniverSheetsIo } from '../components/univer-runtime'
 import { getViewConfig, parseSnapshot, trimBlank } from '../components/view-config'
 import { exportXlsxInBrowser, XLSX_IO_MODE } from '../components/xlsx-io'
 
@@ -53,8 +53,7 @@ defineOptions({ name: 'AjExcelViewer' })
 const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // 导出 Word 的文件类型（docx）
 const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' // 浏览器处理导出 xlsx 的文件类型
 
-/** 分页条的每页行数选项：从小到大排列（AJ_EXCEL_PAGE_SIZES 的第一个是默认值，不是最小值） */
-const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b)
+const PAGE_SIZE_OPTIONS = [...AJ_EXCEL_PAGE_SIZES].sort((a, b) => a - b) // 分页条的每页行数选项，从小到大；源数组首项是默认值
 
 const props = defineProps({
   // 内嵌查看时填满父容器，独立查看时使用整屏高度
@@ -245,8 +244,8 @@ function endQuery() {
 }
 
 /** 表单里的参数转成提交的查询参数 { 数据集编码: { 参数名: 值 } } */
-const buildFormSetParam = () =>
-  Object.fromEntries(
+function buildFormSetParam() {
+  return Object.fromEntries(
     paramGroups.value
       .filter((group) => group.name)
       .map((group) => [
@@ -254,6 +253,7 @@ const buildFormSetParam = () =>
         Object.fromEntries(group.children.map((param) => [param.name, toParamValue(param.value)]))
       ])
   )
+}
 
 /**
  * 表单值转成提交的参数值：多选用英文逗号拼接（与 SQL 的 in (${参数}) 配合）；undefined（清空的下拉）提交空串，保留参数键
@@ -278,7 +278,9 @@ function toFormValue(value: any, config?: AjExcelParamConfig) {
 }
 
 /** URL 查询参数里可能是报表参数的键：管理端的 reportCode 是报表编码，不当作参数 */
-const isUrlParamKey = (key: string) => !!props.shareToken || key !== 'reportCode'
+function isUrlParamKey(key: string) {
+  return !!props.shareToken || key !== 'reportCode'
+}
 
 /**
  * URL 中的查询参数初值（上游跟进 UP-F02）：只取持久模板 setParam 已声明的参数，键为「数据集编码.参数名」或「参数名」（前者优先，

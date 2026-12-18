@@ -34,6 +34,7 @@ const styleColor = computed(() => ({
   right: transStyle.value.right + 'px'
 }))
 
+/** 按格式格式化时间 */
 function formatFunction(date: Date, fmt: string) {
   if (/(y+)/.test(fmt)) {
     fmt = fmt.replace(RegExp.$1, (date.getFullYear() + '').substr(4 - RegExp.$1.length))
@@ -58,8 +59,12 @@ function formatFunction(date: Date, fmt: string) {
   return fmt
 }
 
-const check = (val: number) => (val < 10 ? '0' + val : val)
+/** 补零到两位 */
+function check(val: number) {
+  return val < 10 ? '0' + val : val
+}
 
+/** 按带星期的格式格式化时间 */
 function formatWeek(date: Date, fmt: string) {
   const year = date.getFullYear()
   const month = check(date.getMonth() + 1)
@@ -79,6 +84,7 @@ function formatWeek(date: Date, fmt: string) {
   }
 }
 
+/** 刷新显示的时间 */
 function displayTime() {
   const timeFormat = transStyle.value.timeFormat
   timestr.value =

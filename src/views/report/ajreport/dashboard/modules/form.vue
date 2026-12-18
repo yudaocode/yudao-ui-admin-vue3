@@ -26,21 +26,26 @@ const dialogVisible = ref(false)
 const isUpdate = ref(false) // 打开时按入口编号确定，详情未返回或加载失败时仍按编辑处理
 const title = computed(() => `${isUpdate.value ? '编辑' : '新增'}大屏`)
 const formLoading = ref(false)
-const createFormData = (): AjReportSaveReqVO => ({
-  id: undefined,
-  code: '',
-  name: '',
-  groupName: '', // 分组暂不在表单展示，留空（后端可选）
-  type: AJ_REPORT_TYPE.DASHBOARD, // 大屏的类型固定 screen
-  picUrl: '',
-  description: '',
-  author: '',
-  status: CommonStatusEnum.ENABLE,
-  version: undefined,
-  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
-  viewUserIds: [],
-  viewRoleIds: []
-})
+
+/** 创建表单初始数据 */
+function createFormData(): AjReportSaveReqVO {
+  return {
+    id: undefined,
+    code: '',
+    name: '',
+    groupName: '', // 分组暂不在表单展示，留空（后端可选）
+    type: AJ_REPORT_TYPE.DASHBOARD, // 大屏的类型固定 screen
+    picUrl: '',
+    description: '',
+    author: '',
+    status: CommonStatusEnum.ENABLE,
+    version: undefined,
+    viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
+    viewUserIds: [],
+    viewRoleIds: []
+  }
+}
+
 const formData = ref<AjReportSaveReqVO>(createFormData())
 const formRules = reactive({
   name: [
@@ -84,10 +89,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

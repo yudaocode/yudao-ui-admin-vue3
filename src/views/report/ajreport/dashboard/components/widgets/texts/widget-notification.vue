@@ -35,7 +35,9 @@ const handles = new Set<NotificationHandle>() // 未关闭的通知，卸载时�
 let unmounted = false // 已卸载：卸载前发出、之后才返回的取数结果不再弹出通知
 
 /** 转成文本：null、undefined 为空串 */
-const toText = (value: unknown) => (value === undefined || value === null ? '' : String(value))
+function toText(value: unknown) {
+  return value === undefined || value === null ? '' : String(value)
+}
 
 /** 一行数据转成通知：类型不合法时取配置的默认类型 */
 function toItem(row: Record<string, any>): NotificationItem {

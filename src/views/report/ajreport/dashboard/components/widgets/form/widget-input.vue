@@ -37,7 +37,9 @@ const placeholder = computed(() => {
 })
 
 /** 默认值转成输入框的文字 */
-const toInputText = (val) => (val === undefined || val === null ? '' : String(val))
+function toInputText(val) {
+  return val === undefined || val === null ? '' : String(val)
+}
 
 /** 回车或失去焦点：有联动配置时向目标组件发送 {value, label} */
 function change(val) {

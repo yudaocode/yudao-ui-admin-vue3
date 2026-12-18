@@ -6,7 +6,7 @@
  * 图表同样由宿主的 ECharts 画在运行时提供的浮动容器里；每次 create 都销毁旧实例、整个工作簿重新挂载（导入 xlsx 也一样）。
  * 挂载是异步的：用序号丢弃晚到的实例（重复创建、离开页面时）。工作台样式按组件挂上、离开时释放（引用计数见 univerWorkbench.ts）。
  */
-import type { AjExcelChart, UniverCellInfo } from '../../components/univer-runtime'
+import type { AjExcelChart, UniverCellInfo } from '@/views/report/ajreport/document/utils'
 import type {
   UniverWorkbenchBlocked,
   UniverWorkbenchContractSummary,
@@ -47,6 +47,7 @@ let mountAbort: AbortController | null = null
 let releaseStyle: (() => void) | null = null // 释放工作台样式；离开页面时调用
 let unmounted = false
 
+/** 记录错误并通知父组件 */
 function fail(error: unknown) {
   const failure = error instanceof Error ? error : new Error(String(error))
   errorMessage.value = failure.message
@@ -79,6 +80,7 @@ function renderChart(element: HTMLElement, chart: AjExcelChart, context: { chart
   }
 }
 
+/** 销毁工作台 */
 function destroy() {
   mountAbort?.abort()
   mountAbort = null
@@ -160,6 +162,7 @@ async function create(snapshot: Record<string, any> | null, datasets: UniverWork
   }
 }
 
+/** 取工作台实例，未就绪时报错 */
 function requireHandle() {
   if (!handle) {
     throw new Error('Excel 工作台尚未就绪')
@@ -167,49 +170,91 @@ function requireHandle() {
   return handle
 }
 
-const getSnapshot = () => requireHandle().save()
+/** 当前工作簿的快照 */
+function getSnapshot() {
+  return requireHandle().save()
+}
 
+/** 结束单元格编辑 */
 async function endEditing() {
   await handle?.endEditing()
 }
 
-const setDatasets = (datasets: UniverWorkbenchDataset[]) => handle?.setDatasets(datasets)
+/** 设置左栏的数据集 */
+function setDatasets(datasets: UniverWorkbenchDataset[]) {
+  return handle?.setDatasets(datasets)
+}
 
 /** 快照的合同摘要（宿主侧计算）；不传快照时取当前工作簿 */
-const summarize = (snapshot?: Record<string, any>): UniverWorkbenchContractSummary =>
-  summarizeContract(snapshot ?? requireHandle().save())
+function summarize(snapshot?: Record<string, any>): UniverWorkbenchContractSummary {
+  return summarizeContract(snapshot ?? requireHandle().save())
+}
 
-const getBlocked = () => handle?.getBlocked() ?? []
+/** 工作台不开放的能力 */
+function getBlocked() {
+  return handle?.getBlocked() ?? []
+}
 
-const getActiveCell = () => handle?.getActiveCell() ?? null
+/** 当前选中的单元格 */
+function getActiveCell() {
+  return handle?.getActiveCell() ?? null
+}
 
-const setCellValue = (row: number, column: number, value: any) =>
-  requireHandle().setCellValue(row, column, value)
+/** 设置单元格的值 */
+function setCellValue(row: number, column: number, value: any) {
+  return requireHandle().setCellValue(row, column, value)
+}
 
-const getSelectionRange = () => handle?.getSelectionRange() ?? null
+/** 当前选区 */
+function getSelectionRange() {
+  return handle?.getSelectionRange() ?? null
+}
 
-const getRangeValues = (
+/** 读取区域内单元格的值 */
+function getRangeValues(
   sheetId: string,
   range: { row: [number, number]; column: [number, number] }
-) => requireHandle().getRangeValues(sheetId, range)
+) {
+  return requireHandle().getRangeValues(sheetId, range)
+}
 
-const listCharts = () => handle?.listCharts() ?? []
+/** 查询图表列表 */
+function listCharts() {
+  return handle?.listCharts() ?? []
+}
 
-const addChart = (
+/** 新增图表 */
+function addChart(
   chart: AjExcelChart,
   box: { left: number; top: number; width: number; height: number }
-) => requireHandle().addChart(chart, box)
+) {
+  return requireHandle().addChart(chart, box)
+}
 
-const updateChart = (id: string, chart: AjExcelChart) => requireHandle().updateChart(id, chart)
+/** 更新图表 */
+function updateChart(id: string, chart: AjExcelChart) {
+  return requireHandle().updateChart(id, chart)
+}
 
-const removeChart = (id: string) => requireHandle().removeChart(id)
+/** 删除图表 */
+function removeChart(id: string) {
+  return requireHandle().removeChart(id)
+}
 
-const getHandle = () => handle
+/** 工作台实例，未挂载时为 null */
+function getHandle() {
+  return handle
+}
 
 /** 右侧属性面板（Univer 侧栏）是否显示；未挂载时为 false */
-const isInspectorOpen = () => handle?.isInspectorOpen() ?? false
+function isInspectorOpen() {
+  return handle?.isInspectorOpen() ?? false
+}
 
-const setInspectorOpen = (open: boolean) => handle?.setInspectorOpen(open)
+/** 显示或隐藏右侧属性面板 */
+function setInspectorOpen(open: boolean) {
+  return handle?.setInspectorOpen(open)
+}
 
 /** 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放 */
 onBeforeUnmount(() => {

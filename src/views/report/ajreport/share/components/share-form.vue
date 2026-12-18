@@ -1,3 +1,4 @@
+<!-- 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 import type { AjShareCreateReqVO } from '@/api/report/ajreport/share'
@@ -8,7 +9,6 @@ import { useClipboard } from '@/hooks/web/useClipboard'
 import { resolveShareUrl } from '@/views/report/ajreport/utils'
 import { Qrcode } from '@/components/qrcode'
 
-/** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
 defineOptions({ name: 'ReportAjShareForm' })
 
 const { t } = useI18n()
@@ -57,10 +57,7 @@ function open(report: { reportCode: string; reportName: string; reportType: stri
 /** 提交表单：创建分享链接 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

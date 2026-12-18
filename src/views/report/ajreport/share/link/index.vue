@@ -1,6 +1,7 @@
 <!-- 报表分享访问页 -->
 <script lang="ts" setup>
 import type { AjShareInfoRespVO, AjShareVerifyRespVO } from '@/api/report/ajreport/share/access'
+
 import {
   NETWORK_ERROR_CODE,
   getShareAccessInfo,
@@ -9,16 +10,17 @@ import {
   getSharePrint,
   verifyShareAccess
 } from '@/api/report/ajreport/share/access'
-import {
-  setShareAccessToken,
-  setShareAccessRejectedHandler
-} from '../../dashboard/components/core/data/share-access'
 import { AJ_REPORT_TYPE } from '@/utils/constants'
 import {
   AJ_SHARE_TOKEN_MAX_RETRY,
   getShareTokenRefreshDelay,
   getShareTokenRetryDelay
 } from '@/views/report/ajreport/utils'
+
+import {
+  setShareAccessToken,
+  setShareAccessRejectedHandler
+} from '../../dashboard/components/core/data/share-access'
 
 defineOptions({ name: 'ReportAjShareLink' })
 
@@ -32,8 +34,7 @@ const PrintViewer = defineAsyncComponent(() => import('../../print/viewer/index.
 const route = useRoute()
 const message = useMessage()
 
-/** 访问令牌在 sessionStorage 里的键前缀；只存短时令牌和到期时刻，不存分享码 */
-const STORAGE_KEY_PREFIX = 'ajreport:share-access:'
+const STORAGE_KEY_PREFIX = 'ajreport:share-access:' // 访问令牌的 sessionStorage 键前缀；只存短时令牌和到期时刻，不存分享码
 const state = ref<'loading' | 'invalid' | 'password' | 'ready'>('loading') // 页面状态：加载中、失效、输分享码、展示报表
 const errorMessage = ref('分享链接已失效') // 失效页的说明
 const passwordNotice = ref('') // 回到输码页时的说明，例如「访问时间已到」
@@ -54,7 +55,9 @@ const canRenew = computed(() => !info.value?.passwordRequired || !!password.valu
 // ========== 令牌的 sessionStorage 暂存（刷新页面时在令牌有效期内免输分享码） ==========
 
 /** 当前分享在 sessionStorage 里的键 */
-const storageKey = () => STORAGE_KEY_PREFIX + shareCode.value
+function storageKey() {
+  return STORAGE_KEY_PREFIX + shareCode.value
+}
 
 /** 暂存当前访问令牌和到期时刻 */
 function saveStoredToken() {
@@ -175,7 +178,9 @@ async function renewAccessToken(silent: boolean) {
 }
 
 /** 传给 Excel、Word、PDF、打印模板查看器：请求遇「链接已失效」时先静默换令牌 */
-const refreshAccessToken = () => renewAccessToken(true)
+function refreshAccessToken() {
+  return renewAccessToken(true)
+}
 
 let rejectedHandling: Promise<void> | undefined // 正在处理的「取数被拒」，同一时刻只处理一次
 

@@ -6,10 +6,12 @@
 import type { BoxplotRow } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
 
 import { BoxplotChart } from 'echarts/charts'
+
 import echarts from '@/plugins/echarts'
 import { Echart } from '@/components/echart'
-import { useFlowChartData } from '../flow/use-flow-chart-data'
 import { buildBoxplotData } from '@/views/report/ajreport/dashboard/components/core/charts/stat-chart-data'
+
+import { useFlowChartData } from '../flow/use-flow-chart-data'
 import {
   buildAxisStyle,
   buildColors,
@@ -47,6 +49,7 @@ function tooltipFormatter(params) {
     .join('<br/>')
 }
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   const setup = props.value!.setup
   const { categories, boxes, outliers, invalid } = buildBoxplotData(rows)
@@ -89,6 +92,7 @@ function editorOptions() {
   }
 }
 
+/** 渲染静态或动态数据的行 */
 function renderingFn(list: unknown[]) {
   rows = list as BoxplotRow[]
   editorOptions()
