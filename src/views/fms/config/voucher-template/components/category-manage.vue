@@ -69,10 +69,10 @@ function resetCategoryForm() {
 
 /** 保存模板分类 */
 async function saveCategory() {
-  if (!props.accountSetId || !categoryFormRef.value) {
+  if (!props.accountSetId) {
     return
   }
-  const valid = await categoryFormRef.value.validate()
+  const valid = await categoryFormRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

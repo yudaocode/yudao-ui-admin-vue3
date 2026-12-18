@@ -118,7 +118,11 @@ function open(settings?: FmsClosingSchemeRespVO) {
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value?.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (!voucherDate.value) {
     message.warning('凭证日期不能为空')
     return
@@ -128,6 +132,7 @@ async function submitForm() {
   const data = formData as FmsProfitLossSettingsSaveReqVO
   submitting.value = true
   try {
+    // 提交请求
     await saveProfitLossSettings(data)
     message.success('保存成功')
     dialogVisible.value = false

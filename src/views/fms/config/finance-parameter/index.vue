@@ -119,10 +119,11 @@ function getRuleMinimum(index: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || !accountSetId.value) {
+  if (!accountSetId.value) {
     return
   }
-  const valid = await formRef.value.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

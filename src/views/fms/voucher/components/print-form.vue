@@ -56,10 +56,7 @@ function open(accountId: number, accountCompanyName: string, voucherList: FmsVou
 /** 提交凭证打印 */
 async function submitForm() {
   // 校验打印设置
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

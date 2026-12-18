@@ -87,10 +87,7 @@ function handleAddUserChange(users: UserRespVO | UserRespVO[] | undefined) {
 /** 提交添加成员表单 */
 async function submitAddForm() {
   // 校验表单
-  if (!addFormRef.value) {
-    return
-  }
-  const valid = await addFormRef.value.validate()
+  const valid = await addFormRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

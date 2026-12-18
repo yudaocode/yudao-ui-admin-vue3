@@ -154,7 +154,6 @@ async function handleExport() {
   }
 }
 
-/** 监听账套和辅助核算类别切换 */
 watch(
   [() => props.accountSetId, () => props.auxiliaryType?.id],
   async ([accountSetId, auxiliaryTypeId]) => {

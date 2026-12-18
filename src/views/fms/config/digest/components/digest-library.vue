@@ -63,10 +63,10 @@ function editDigest(row: FmsDigestRespVO) {
 /** 保存常用摘要 */
 async function submitForm() {
   // 校验表单
-  if (!accountSetId.value || !formRef.value) {
+  if (!accountSetId.value) {
     return
   }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

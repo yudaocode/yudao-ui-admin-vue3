@@ -103,10 +103,8 @@ function handleRemove(index: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -132,6 +130,7 @@ async function submitForm() {
 
   submitting.value = true
   try {
+    // 提交请求
     if (formData.id) {
       await updateClosingTemplate(data)
       message.success('修改成功')

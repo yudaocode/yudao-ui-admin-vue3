@@ -123,7 +123,11 @@ function handleRemove(index: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value?.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (
     formData.subjects.length < 2 ||
     formData.subjects.some((item) => !item.digest || !item.subjectId)
@@ -145,6 +149,7 @@ async function submitForm() {
   const data = formData as FmsClosingSchemeSaveReqVO
   submitting.value = true
   try {
+    // 提交请求
     if (data.id) {
       await updateClosingScheme(data)
       message.success('修改成功')

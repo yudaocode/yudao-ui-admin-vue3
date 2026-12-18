@@ -69,10 +69,7 @@ function handleCategoryChange(nextCategories: FmsVoucherTemplateCategoryRespVO[]
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验模板表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

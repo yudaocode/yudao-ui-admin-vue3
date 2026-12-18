@@ -52,10 +52,10 @@ function open(row: FmsAccountSetRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || !accountSet.value) {
+  if (!accountSet.value) {
     return
   }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

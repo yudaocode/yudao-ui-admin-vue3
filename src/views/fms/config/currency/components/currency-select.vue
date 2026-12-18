@@ -62,7 +62,6 @@ async function loadCurrencyList() {
   }
 }
 
-/** 初始化并监听账套切换 */
 watch(accountSetId, loadCurrencyList, { immediate: true })
 </script>
 

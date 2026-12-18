@@ -55,10 +55,7 @@ function open(accountSetId: number, defaultMonth: string, words: FmsVoucherWordR
 /** 提交凭证移动 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -136,7 +133,7 @@ defineExpose({ open })
             :controls="false"
             :min="1"
             class="mx-5px !w-58px"
-            @blur="formRef?.validateField('sourceNumber')"
+            @blur="formRef?.validateField('sourceNumber', () => undefined)"
           />
           <span>号移动到：</span>
           <el-input-number

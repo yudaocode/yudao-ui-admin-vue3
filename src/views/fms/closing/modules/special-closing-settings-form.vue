@@ -86,7 +86,11 @@ function handleRemove(index: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value?.validate()
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
   if (
     formData.subjects.length < 2 ||
     formData.subjects.some((item) => !item.digest || !item.subjectId)
@@ -113,6 +117,7 @@ async function submitForm() {
   const data = formData as FmsSpecialClosingSettingsSaveReqVO
   submitting.value = true
   try {
+    // 提交请求
     await updateSpecialClosingSettings(data)
     message.success('保存成功')
     dialogVisible.value = false
