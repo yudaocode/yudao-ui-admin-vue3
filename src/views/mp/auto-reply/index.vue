@@ -141,7 +141,10 @@ async function handleDelete(id: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  await formRef.value?.validate()
+  // 校验表单
+  if (!(await formRef.value?.validate())) {
+    return
+  }
 
   // 处理回复消息
   const data: any = { ...replyForm.value }

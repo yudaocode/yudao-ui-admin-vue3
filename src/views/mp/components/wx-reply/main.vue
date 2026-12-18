@@ -10,13 +10,14 @@
 <script lang="ts" setup>
 import type { Reply } from './components/types'
 
+import { NewsType, ReplyType } from '@/utils/constants'
+
 import TabImage from './components/tab-image.vue'
 import TabMusic from './components/tab-music.vue'
 import TabNews from './components/tab-news.vue'
 import TabText from './components/tab-text.vue'
 import TabVideo from './components/tab-video.vue'
 import TabVoice from './components/tab-voice.vue'
-import { NewsType, ReplyType } from '@/utils/constants'
 import { createEmptyReply } from './components/types'
 
 defineOptions({ name: 'WxReplySelect' })

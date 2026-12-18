@@ -51,13 +51,12 @@ const uploadFormRef = ref<FormInstance>()
 const uploadVideoRef = ref<UploadInstance>()
 
 /** 校验后提交视频 */
-function submitVideo() {
-  uploadFormRef.value?.validate((valid) => {
-    if (!valid) {
-      return
-    }
-    uploadVideoRef.value?.submit()
-  })
+async function submitVideo() {
+  const valid = await uploadFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  uploadVideoRef.value?.submit()
 }
 
 const uploadRequest = createUploadRequest((file, onUploadProgress) =>

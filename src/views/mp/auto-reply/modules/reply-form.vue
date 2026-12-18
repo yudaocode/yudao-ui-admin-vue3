@@ -42,7 +42,7 @@ const rules = {
 
 defineExpose({
   resetFields: () => formRef.value?.resetFields(),
-  validate: async () => formRef.value?.validate()
+  validate: async () => (await formRef.value?.validate(() => undefined)) ?? false
 })
 </script>
 
