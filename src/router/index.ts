@@ -1,7 +1,7 @@
 import type { App } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { createRouter, createWebHistory } from 'vue-router'
-import remainingRouter from './modules/remaining'
+import { routes } from './routes'
 import { withBootstrapFailureGuard } from './bootstrapTarget'
 import { restoreSocialRoute } from '@/utils/social'
 
@@ -13,7 +13,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.VITE_BASE_PATH), // createWebHashHistory URL带#，createWebHistory URL不带#
   strict: true,
   // 首次加载失败时跳转登录页的守卫，见 bootstrapTarget.ts
-  routes: withBootstrapFailureGuard(remainingRouter as RouteRecordRaw[]),
+  routes: withBootstrapFailureGuard(routes as RouteRecordRaw[]),
   scrollBehavior: () => {
     // 新开标签时、返回标签时，滚动条回到顶部，否则会保留上次标签的滚动位置。
     const scrollbarWrap = document.querySelector('.v-layout-content-scrollbar .el-scrollbar__wrap')

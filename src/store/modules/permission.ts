@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 import { store } from '@/store'
 import { cloneDeep } from '@/utils'
-import remainingRouter from '@/router/modules/remaining'
+import { routes } from '@/router/routes'
 import { flatMultiLevelRoutes, generateRoute } from '@/utils/router-helper'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 
@@ -61,7 +61,7 @@ export const usePermissionStore = defineStore('permission', {
         }
       ])
       // 渲染菜单的所有路由
-      const routers = cloneDeep(remainingRouter).concat(routerMap)
+      const routers = cloneDeep(routes).concat(routerMap)
       // 全部生成成功后再一起写入
       this.addRouters = addRouters
       this.routers = routers
