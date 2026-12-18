@@ -2,10 +2,9 @@
 import type { FaceMessage, QuoteMessage } from '@/views/im/utils'
 import type { GroupMemberLite } from '../../../../components/group'
 import type { Conversation } from '@/views/im/home/types'
-import { parseId } from '@/utils'
-
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+import { parseId } from '@/utils'
 import { Icon } from '@/components/icon'
 import { updateFile } from '@/api/infra/file'
 import { useConversationStore } from '@/views/im/home/store/conversation-store'

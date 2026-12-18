@@ -1,7 +1,7 @@
 import type { MessageDO, SettingDO } from '../home/types'
-import { isPositiveId, parseId, compareId } from '@/utils'
 import { toRaw } from 'vue'
 
+import { isPositiveId, parseId, compareId } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
 import { ImConversationType } from '@/utils/constants'
 

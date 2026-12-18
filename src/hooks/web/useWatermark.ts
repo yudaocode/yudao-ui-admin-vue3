@@ -1,5 +1,6 @@
-import { useAppStore } from '@/store/modules/app'
 import { getCurrentScope, onScopeDispose, watch } from 'vue'
+
+import { useAppStore } from '@/store/modules/app'
 
 const domSymbol = Symbol('watermark-dom')
 // 局部水印的实例序号，用于生成互不冲突的节点 id

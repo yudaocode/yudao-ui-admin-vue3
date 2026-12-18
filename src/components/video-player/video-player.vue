@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import Player from 'xgplayer'
 import { ref, unref, onMounted, watch, onBeforeUnmount } from 'vue'
+
+import Player from 'xgplayer'
 import 'xgplayer/dist/index.min.css'
 
 const props = withDefaults(

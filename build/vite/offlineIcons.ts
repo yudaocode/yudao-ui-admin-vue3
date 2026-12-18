@@ -1,7 +1,8 @@
+import type { Plugin, ResolvedConfig } from 'vite'
+
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import { createRequire } from 'module'
 import { dirname, extname, join, resolve } from 'path'
-import type { Plugin, ResolvedConfig } from 'vite'
 
 // 离线图标子集：
 // 仅 VITE_USE_ONLINE_ICON=false 时，构建期扫描 src 中以字面量出现的 `prefix:name`（兼容 vi- 前缀）

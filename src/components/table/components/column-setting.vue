@@ -2,6 +2,9 @@
 import type { CheckboxValueType } from 'element-plus'
 import type { ColumnFixed, ColumnPreference, TableColumn } from '../types'
 
+import { computed, ref, watch } from 'vue'
+import { VueDraggable } from 'vue-draggable-plus'
+
 import {
   ElButton,
   ElCheckbox,
@@ -11,9 +14,9 @@ import {
   ElRadioGroup,
   ElText
 } from 'element-plus'
-import { computed, ref, watch } from 'vue'
-import { VueDraggable } from 'vue-draggable-plus'
+
 import { Icon } from '@/components/icon'
+
 import { DEFAULT_FILTER_COLUMN, getColumnKey, normalizeColumnFixed } from '../helper'
 
 // 列设置的一项草稿：只保存设置需要的字段，不引用、不修改调用方的列对象

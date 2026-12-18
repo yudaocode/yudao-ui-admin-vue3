@@ -1,5 +1,6 @@
-import mitt from 'mitt'
 import { getCurrentScope, onScopeDispose } from 'vue'
+
+import mitt from 'mitt'
 
 interface Option {
   name: string // 事件名称
