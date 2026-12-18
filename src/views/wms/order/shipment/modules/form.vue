@@ -151,9 +151,9 @@ function handleSelectInventory(inventories: InventorySelectRow[]) {
 
 /** 判断库存是否已选择 */
 function isInventorySelected(inventory: InventorySelectRow) {
-  return (formData.value.details || []).some((detail) => {
-    return detail.skuId === inventory.skuId && detail.warehouseId === inventory.warehouseId
-  })
+  return (formData.value.details || []).some(
+    (detail) => detail.skuId === inventory.skuId && detail.warehouseId === inventory.warehouseId
+  )
 }
 
 /** 获得已选择的库存标识 */

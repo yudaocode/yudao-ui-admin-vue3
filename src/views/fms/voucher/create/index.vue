@@ -63,7 +63,6 @@ import {
 import { FmsVoucherPrintForm } from '../components'
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue'
 
-/** 凭证金额位数 */
 const FMS_VOUCHER_MONEY_UNITS = [
   '亿',
   '千',
@@ -76,7 +75,7 @@ const FMS_VOUCHER_MONEY_UNITS = [
   '元',
   '角',
   '分'
-] as const
+] as const // 凭证金额位数
 
 defineOptions({ name: 'FmsVoucherCreate' })
 

@@ -24,8 +24,7 @@ const loading = ref(false)
 const groupList = ref<PmsKnowledgeGroupRespVO[]>([])
 const tableRef = ref<TableInstance>()
 const groupFormRef = ref<InstanceType<typeof KnowledgeGroupForm>>()
-/** 表格拖拽实例 */
-let sortable: Sortable | undefined
+let sortable: Sortable | undefined // 表格拖拽实例
 
 /** 打开弹窗 */
 async function open() {

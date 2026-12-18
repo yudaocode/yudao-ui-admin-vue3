@@ -46,9 +46,9 @@ const displayLabel = computed(() => {
     .join('、')
 })
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && selectedIds.value.length > 0
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && selectedIds.value.length > 0
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search))
 
