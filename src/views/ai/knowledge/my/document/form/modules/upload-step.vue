@@ -65,8 +65,7 @@ const supportedFileTypes = [
 const allowedExtensions = supportedFileTypes.map((ext) => ext.toLowerCase()) // 小写的扩展名列表
 const maxFileSize = 15 // 最大文件大小(MB)
 
-/** 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型 */
-const acceptedFileTypes = computed(() => getAcceptString(supportedFileTypes))
+const acceptedFileTypes = computed(() => getAcceptString(supportedFileTypes)) // 文件选择框的 accept 属性值，只显示支持的文件类型
 
 const modelData = computed({
   get: () => props.modelValue,

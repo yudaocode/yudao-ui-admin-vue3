@@ -125,10 +125,9 @@ const formRules = reactive({
 const formRef = ref<FormInstance>()
 /** 是否为远端 A2A：新增时由路由 query 决定，修改时以后端返回为准，页面内不可切换 */
 const a2a = computed(() => formData.value.agentMode === AiAgentModeEnum.A2A)
-/** 是否可以去对话：停用的 Agent 不能发起对话 */
 const chatable = computed(
   () => formData.value.status === undefined || formData.value.status === CommonStatusEnum.ENABLE
-)
+) // 是否可以去对话：停用的 Agent 不能发起对话
 
 /** 加载表单：新增时回填智能创建的草稿（经路由 state 传入）；修改时读取 Agent */
 async function getDetail() {

@@ -49,7 +49,6 @@ function toNames(kind: string, ids?: (number | undefined)[]) {
     .map((id) => nameMaps.value[kind]?.get(id) ?? `#${id}`)
 }
 
-/** 资源节点：只包含已启用并且有内容的 */
 const resources = computed<ResourceNode[]>(() => {
   const agent = props.agent
   const list: ResourceNode[] = []
@@ -107,7 +106,7 @@ const resources = computed<ResourceNode[]>(() => {
     add('askQuestion', 'right', '向用户提问', 'ep:chat-dot-round', ['ask_question'])
   }
   return list
-})
+}) // 资源节点：只包含已启用并且有内容的
 
 /** 节点：Agent 居中，两侧各一列，按列内数量垂直居中 */
 const nodes = computed(() => {
@@ -138,7 +137,6 @@ const nodes = computed(() => {
   ]
 })
 
-/** 连线：左侧指向 Agent，Agent 指向右侧 */
 const edges = computed(() =>
   resources.value.map((item) => ({
     id: `edge-${item.key}`,
@@ -146,7 +144,7 @@ const edges = computed(() =>
     target: item.side === 'left' ? 'agent' : item.key,
     markerEnd: MarkerType.ArrowClosed
   }))
-)
+) // 连线：左侧指向 Agent，Agent 指向右侧
 
 /** 适应画布 */
 function fit() {

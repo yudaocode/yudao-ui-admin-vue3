@@ -56,7 +56,6 @@ const formRules = reactive({
 })
 const formRef = ref<FormInstance>()
 
-/** 命中动作的说明 */
 const actionTip = computed(() => {
   switch (formData.value.action) {
     case AiSensitiveWordActionEnum.BLOCK:
@@ -66,7 +65,7 @@ const actionTip = computed(() => {
     default:
       return '只记录日志，照常发送'
   }
-})
+}) // 命中动作的说明
 
 /** 输入敏感词：去除重复的词 */
 function handleWordsChange(words: string[]) {

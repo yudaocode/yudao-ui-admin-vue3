@@ -65,10 +65,9 @@ const formRef = ref<FormInstance>()
 
 const toolList = ref<Pick<AiToolRespVO, 'id' | 'name' | 'code'>[]>([]) // 当前用户可用的工具
 const selectedToolIds = ref<number[]>([]) // 编排台已选用的工具编号；没有开启工具时为空
-/** 可指定的工具：只能从已选用的工具里选 */
 const toolOptions = computed(() =>
   toolList.value.filter((item) => selectedToolIds.value.includes(item.id))
-)
+) // 可指定的工具：只能从已选用的工具里选
 
 /** 打开抽屉：复制编排台当前的高级设置 */
 async function open(agent: Partial<AiAgentSaveReqVO>) {

@@ -81,7 +81,6 @@ const ruleRules = {
   ]
 }
 
-/** 解析设置只读摘要：未配置的字段按默认值展示 */
 const parseSummary = computed(() => {
   const config = { ...getDefaultParseConfig(), ...props.knowledge?.parseConfig }
   const parts = [config.engine === KnowledgeParseEngineEnum.DOCLING ? 'Docling' : 'Tika']
@@ -94,7 +93,7 @@ const parseSummary = computed(() => {
     parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`)
   }
   return parts.join(' · ')
-})
+}) // 解析设置只读摘要：未配置的字段按默认值展示
 const parseEngineTip = computed(() =>
   (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) ===
   KnowledgeParseEngineEnum.DOCLING
