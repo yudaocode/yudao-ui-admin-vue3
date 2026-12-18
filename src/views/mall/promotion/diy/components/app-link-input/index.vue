@@ -15,24 +15,21 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [link: string]
 }>()
-// 当前的链接
-const appLink = ref('')
-// 选择对话框
-const dialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>()
+const appLink = ref('') // 当前的链接
+const dialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>() // 选择对话框
+
 /** 处理打开对话框 */
 const handleOpenDialog = () => dialogRef.value?.open(appLink.value)
 
 /** 处理 APP 链接选中 */
 const handleLinkSelected = (link: string) => (appLink.value = link)
 
-// getter
 watch(
   () => props.modelValue,
   () => (appLink.value = props.modelValue),
   { immediate: true }
 )
 
-// setter
 watch(
   () => appLink.value,
   () => emit('update:modelValue', appLink.value)
