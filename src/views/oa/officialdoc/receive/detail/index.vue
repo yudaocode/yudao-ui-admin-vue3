@@ -18,7 +18,9 @@ const detail = ref<OaOfficialDocReceiveRespVO>({}) // 公文详情
 /** 查询详情 */
 async function getInfo() {
   const id = parseId(props.id || route.query.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   loading.value = true
   try {
     detail.value = await getReceive(id)
@@ -30,7 +32,9 @@ async function getInfo() {
 /** 查看关联发文 */
 const sendDetailRef = ref<InstanceType<typeof OaOfficialDocSendDetail>>() // 关联发文详情 Ref
 function openSendDetail() {
-  if (!detail.value.sendId) return
+  if (!detail.value.sendId) {
+    return
+  }
   sendDetailRef.value?.open(detail.value.sendId)
 }
 

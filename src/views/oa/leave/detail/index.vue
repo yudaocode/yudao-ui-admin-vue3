@@ -16,7 +16,9 @@ const detailData = ref<OaLeaveApplyRespVO>({ fileUrls: [] }) // 详情数据
 /** 查询详情 */
 async function getInfo() {
   const id = parseId(props.id || route.params.id || route.query.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   detailLoading.value = true
   try {
     detailData.value = await getLeaveApply(id)

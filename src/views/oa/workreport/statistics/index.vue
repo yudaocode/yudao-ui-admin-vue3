@@ -49,13 +49,17 @@ function getDefaultReportDate(type: number): [string, string] {
 
 /** 计算填写率，四舍五入保留一位小数 */
 function calculateFillRate(submittedCount: number, expectedCount: number) {
-  if (expectedCount === 0) return 0
+  if (expectedCount === 0) {
+    return 0
+  }
   return Math.round((submittedCount * 1000) / expectedCount) / 10
 }
 
 /** 查询工作汇报统计 */
 async function getStatistics() {
-  if (!queryParams.deptId || !reportDate.value?.length) return
+  if (!queryParams.deptId || !reportDate.value?.length) {
+    return
+  }
   loading.value = true
   try {
     // 1.1 设置统计时间范围，包含首日零点和末日最后一秒

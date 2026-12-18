@@ -45,8 +45,12 @@ const queryParams = reactive({
   pageSize: 20
 })
 const emptyText = computed(() => {
-  if (!accounts.value.length) return '请先添加并启用邮箱账号'
-  if (!folders.value.length) return '请点击同步，获取邮箱邮件'
+  if (!accounts.value.length) {
+    return '请先添加并启用邮箱账号'
+  }
+  if (!folders.value.length) {
+    return '请点击同步，获取邮箱邮件'
+  }
   return folders.value.some((folder) => folder.key === queryParams.folderKey)
     ? '暂无邮件'
     : '未识别到此文件夹，请同步后重试'
@@ -60,7 +64,9 @@ async function handleRefresh(keepDetail = false) {
     detailError.value = ''
   }
   listError.value = ''
-  if (!queryParams.accountId) return
+  if (!queryParams.accountId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getMailMessagePage({
@@ -110,7 +116,9 @@ async function handleAccountChange() {
 
 /** 手动全量同步索引，不受当前列表页码影响，不创建后台 Job */
 async function handleSync() {
-  if (!queryParams.accountId) return
+  if (!queryParams.accountId) {
+    return
+  }
   syncing.value = true
   try {
     const count = await syncMailMessageList(queryParams.accountId)
@@ -160,7 +168,9 @@ async function handleDetail(row: MailMessageVO) {
 
 /** 打开写信、回复、转发或草稿 */
 async function openForm(mode: string) {
-  if (!queryParams.accountId) return
+  if (!queryParams.accountId) {
+    return
+  }
   if (mode === OA_MAIL_COMPOSE_MODE.NEW) {
     composeData.value = {
       accountId: queryParams.accountId,
@@ -183,7 +193,9 @@ async function openForm(mode: string) {
 
 /** 修改已读或未读状态 */
 async function handleRead() {
-  if (!detail.value) return
+  if (!detail.value) {
+    return
+  }
   const current = detail.value
   operating.value = true
   try {
@@ -205,7 +217,9 @@ async function handleRead() {
 
 /** 删除当前邮件，彻底删除需要明确确认 */
 async function handleDelete() {
-  if (!detail.value) return
+  if (!detail.value) {
+    return
+  }
   const id = detail.value.id!
   await message.confirm(
     queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
@@ -224,7 +238,9 @@ async function handleDelete() {
 
 /** 将垃圾箱中的邮件恢复到收件箱 */
 async function handleRestore() {
-  if (!detail.value) return
+  if (!detail.value) {
+    return
+  }
   operating.value = true
   try {
     await restoreMailMessage(detail.value.id!)

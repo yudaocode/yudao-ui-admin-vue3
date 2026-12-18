@@ -9,6 +9,10 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaMeetingRoomForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -53,8 +57,6 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
-
 /** 选择负责人，回显联系方式 */
 function handleManagerChange(user: UserRespVO | UserRespVO[] | undefined) {
   formData.value.managerPhone = user && !Array.isArray(user) ? user.mobile : undefined
@@ -63,9 +65,13 @@ function handleManagerChange(user: UserRespVO | UserRespVO[] | undefined) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 2. 保存数据
   formLoading.value = true
   try {

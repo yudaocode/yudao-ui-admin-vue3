@@ -70,7 +70,9 @@ function handleSelect(item: OaVehicleApplyRespVO) {
 
 /** 确认选择 */
 function submitForm() {
-  if (!selectedItem.value) return
+  if (!selectedItem.value) {
+    return
+  }
   emit('selected', selectedItem.value)
   dialogVisible.value = false
 }

@@ -62,7 +62,9 @@ function handleCancelReply() {
 
 /** 查询回复列表 */
 async function getReplyList() {
-  if (!replyQueryParams.discussionId) return
+  if (!replyQueryParams.discussionId) {
+    return
+  }
   replyLoading.value = true
   try {
     const data = await getDiscussionReplyPage(replyQueryParams)
@@ -119,7 +121,9 @@ function getChildReplies(reply: OaDiscussionReplyRespVO): OaDiscussionReplyRespV
 
 /** 发表主回复或楼层内回复 */
 async function submitReply(target?: OaDiscussionReplyRespVO) {
-  if (submitLoading.value) return
+  if (submitLoading.value) {
+    return
+  }
   submitLoading.value = true
   try {
     // 提交回复

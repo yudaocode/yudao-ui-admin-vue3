@@ -37,14 +37,18 @@ async function getTask(id: number) {
 
 /** 打开反馈表单 */
 function openFeedbackForm() {
-  if (!task.value || task.value.canceled) return
+  if (!task.value || task.value.canceled) {
+    return
+  }
   feedbackFormRef.value?.open(task.value, detailMode.value)
 }
 
 /** 反馈成功后刷新详情和列表 */
 async function handleFeedbackSuccess() {
   emit('success')
-  if (task.value?.id) await getTask(task.value.id)
+  if (task.value?.id) {
+    await getTask(task.value.id)
+  }
 }
 
 /** 供父组件打开详情弹窗 */

@@ -27,7 +27,9 @@ const emit = defineEmits<{ success: [] }>()
 /** 打开反馈表单 */
 async function open(task: OaTaskRespVO, mode: string) {
   const status = (mode === 'published' ? task.status : task.receiverStatus) ?? OA_TASK_STATUS.NEW
-  if (task.canceled || (mode !== 'published' && status >= OA_TASK_STATUS.SUBMITTED)) return
+  if (task.canceled || (mode !== 'published' && status >= OA_TASK_STATUS.SUBMITTED)) {
+    return
+  }
   formData.value = { taskId: task.id!, publisher: mode === 'published', status, content: '' }
   statusOptions.value =
     mode === 'published'
@@ -43,7 +45,9 @@ async function open(task: OaTaskRespVO, mode: string) {
 /** 提交反馈 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   await formRef.value.validate()
   // 提交请求
   formLoading.value = true

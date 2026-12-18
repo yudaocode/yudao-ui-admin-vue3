@@ -7,6 +7,10 @@ import { OaVehicleSelect } from '@/views/oa/vehicle/components'
 
 defineOptions({ name: 'OaVehicleApplyForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -48,14 +52,16 @@ function handleVehicleSelected(vehicle?: OaVehicleRespVO) {
   formData.value.vehicleNo = vehicle?.no
 }
 
-const emit = defineEmits(['success'])
-
 /** 提交表单 */
 async function submitForm() {
   // 1.1 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 1.2 校验预计回车时间晚于出车时间
   if (formData.value.startTime! >= formData.value.endTime!) {
     message.warning('预计回车时间必须晚于预计出车时间')

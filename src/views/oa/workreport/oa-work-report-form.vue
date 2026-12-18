@@ -13,6 +13,8 @@ import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
 
 defineOptions({ name: 'OaWorkReportForm' })
 
+const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -70,7 +72,6 @@ async function open(type: string, id?: number, reportType: number = OA_WORK_REPO
 }
 
 /** 保存工作汇报草稿 */
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 1. 校验表单
   await formRef.value?.validate()
@@ -111,7 +112,9 @@ async function submitForm() {
 
 /** 处理汇报周期变化 */
 function handlePeriodChange(value?: string | number) {
-  if (!value) return
+  if (!value) {
+    return
+  }
   const date = dayjs(Number(value))
   // 日报默认覆盖当天
   if (formData.value.type === OA_WORK_REPORT_TYPE.DAILY) {

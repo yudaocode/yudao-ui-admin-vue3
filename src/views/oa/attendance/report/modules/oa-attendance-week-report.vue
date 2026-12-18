@@ -89,7 +89,9 @@ function getClockText(
 ) {
   const isClockIn = attendanceType === OA_ATTENDANCE_TYPE.CLOCK_IN
   const attendanceTime = isClockIn ? attendance?.clockInTime : attendance?.clockOutTime
-  if (!attendanceTime) return '-'
+  if (!attendanceTime) {
+    return '-'
+  }
   const status = isClockIn ? attendance?.clockInStatus : attendance?.clockOutStatus
   return `${formatDate(attendanceTime, 'HH:mm:ss')} ${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, status)}`
 }

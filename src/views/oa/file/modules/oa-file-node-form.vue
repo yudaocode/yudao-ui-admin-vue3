@@ -13,6 +13,10 @@ import { defaultProps, findNode, handleTree } from '@/utils/tree'
 
 defineOptions({ name: 'OaFileNodeForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -44,7 +48,9 @@ async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
   formData.value.id = row?.id
   formData.value.name = row?.name || ''
   formData.value.parentId = type === 'copy' ? OA_FILE_PARENT_ID_ROOT : parentId
-  if (type !== 'move' && type !== 'copy') return
+  if (type !== 'move' && type !== 'copy') {
+    return
+  }
   // 加载目标目录，移除当前节点的整棵子树，避免移动到自身及下级目录
   formLoading.value = true
   try {
@@ -64,12 +70,15 @@ async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
 }
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

@@ -7,6 +7,10 @@ import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaOvertimeApplyForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -26,7 +30,9 @@ const formRef = ref<FormInstance>() // 表单 Ref
 
 /** 按申请起止时间计算天数 */
 const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return undefined
+  }
   // 按整数毫秒保留一位小数，HALF_UP 舍入（0.15 天为 0.2 天）。
   const duration = Number(formData.value.endTime) - Number(formData.value.startTime)
   return Math.round(duration / (24 * 60 * 60 * 100)) / 10
@@ -52,14 +58,16 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

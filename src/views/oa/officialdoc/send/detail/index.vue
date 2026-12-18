@@ -24,7 +24,9 @@ const template = ref<OaOfficialDocTemplateRespVO>() // 套红模板
 /** 查询详情 */
 async function getInfo() {
   const id = parseId(props.id || route.query.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   loading.value = true
   try {
     detail.value = await getSend(id)

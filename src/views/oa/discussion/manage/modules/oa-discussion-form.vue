@@ -8,6 +8,8 @@ import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/disc
 
 defineOptions({ name: 'OaDiscussionForm' })
 
+const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -57,12 +59,15 @@ function handleDeleteVoteOption(index: number) {
 }
 
 /** 提交表单 */
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || formLoading.value) return
+  if (!formRef.value || formLoading.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 校验并整理投票选项
   if (formData.value.type === OA_DISCUSSION_TYPE.VOTE) {
     const options = formData.value.voteOptions || []

@@ -5,6 +5,10 @@ import { stockInSupplyItem } from '@/api/oa/supply/item'
 
 defineOptions({ name: 'OaSupplyStockForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 操作成功
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
@@ -23,11 +27,11 @@ function open(row: OaSupplyItemRespVO) {
   dialogVisible.value = true
 }
 
-const emit = defineEmits(['success']) // 操作成功
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   await formRef.value.validate()
   formLoading.value = true
   try {

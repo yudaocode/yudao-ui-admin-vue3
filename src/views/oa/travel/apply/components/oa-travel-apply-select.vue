@@ -8,6 +8,8 @@ import { formatDateTime } from '@/utils/date'
 
 defineOptions({ name: 'OaTravelApplySelect' })
 
+const emit = defineEmits<{ select: [apply: OaTravelApplyRespVO] }>() // 确认选中的申请
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
@@ -82,8 +84,6 @@ function handleConfirmRow(row: OaTravelApplyRespVO) {
   handleSelect(row)
   submitForm()
 }
-
-const emit = defineEmits<{ select: [apply: OaTravelApplyRespVO] }>() // 确认选中的申请
 
 /** 确认选择 */
 function submitForm() {

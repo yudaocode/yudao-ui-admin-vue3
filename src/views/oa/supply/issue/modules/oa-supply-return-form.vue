@@ -5,6 +5,10 @@ import { returnSupplyApplyItem } from '@/api/oa/supply/issue'
 
 defineOptions({ name: 'OaSupplyReturnForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单提交中，禁用提交按钮
@@ -26,14 +30,19 @@ function open(row: OaSupplyIssueRespVO) {
 }
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const { id, quantity, returnRemark } = formData.value
-  if (id === undefined || quantity === undefined) return
+  if (id === undefined || quantity === undefined) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

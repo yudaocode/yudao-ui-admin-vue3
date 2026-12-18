@@ -8,6 +8,8 @@ import OaMeetingRoomScheduleDialog from './oa-meeting-room-schedule-dialog.vue'
 
 defineOptions({ name: 'OaMeetingRoomSelectDialog' })
 
+const emit = defineEmits<{ select: [room: OaMeetingRoomRespVO] }>() // 选择成功回调
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 列表加载中
@@ -68,8 +70,6 @@ function handleSelect(room: OaMeetingRoomRespVO) {
   selectedId.value = room.id
   selectedRoom.value = room
 }
-
-const emit = defineEmits<{ select: [room: OaMeetingRoomRespVO] }>() // 选择成功回调
 
 /** 确认选择 */
 function submitForm() {

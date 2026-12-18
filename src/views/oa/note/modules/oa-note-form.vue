@@ -8,6 +8,8 @@ import { createNote, getNote, updateNote } from '@/api/oa/note'
 
 defineOptions({ name: 'OaNoteForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -27,8 +29,12 @@ const formRef = ref<FormInstance>()
 async function validateContent() {
   const body = new DOMParser().parseFromString(formData.value.content || '', 'text/html').body
   const text = (body.textContent || '').trim()
-  if (!text && !body.querySelector('img, video')) throw new Error('笔记内容不能为空')
-  if (text.length < 10) throw new Error('笔记内容不能少于 10 个字')
+  if (!text && !body.querySelector('img, video')) {
+    throw new Error('笔记内容不能为空')
+  }
+  if (text.length < 10) {
+    throw new Error('笔记内容不能少于 10 个字')
+  }
 }
 
 /** 打开弹窗 */
@@ -54,13 +60,16 @@ async function open(id?: number, categoryId?: number) {
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || formLoading.value) return
+  if (!formRef.value || formLoading.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   // 提交请求
   formLoading.value = true

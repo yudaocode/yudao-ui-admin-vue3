@@ -115,7 +115,9 @@ function handleDetail(id: number) {
 
 /** 修改收藏状态 */
 async function handleFavorite(note: OaNoteRespVO) {
-  if (!note.id) return
+  if (!note.id) {
+    return
+  }
   await updateNoteFavorite(note.id, !note.favorite)
   await handleRefresh()
 }
@@ -127,7 +129,9 @@ function handleSelectionChange(notes: OaNoteRespVO[]) {
 
 /** 批量删除本人笔记，单条失败不阻断其他条目 */
 async function handleDeleteList() {
-  if (deleteLoading.value || !selectedIds.value.length) return
+  if (deleteLoading.value || !selectedIds.value.length) {
+    return
+  }
   const ids = [...selectedIds.value]
   try {
     await message.delConfirm(

@@ -32,7 +32,9 @@ watch(
 
 /** 下载本人邮件附件 */
 async function downloadAttachment(part: string, name: string) {
-  if (!props.detail?.id) return
+  if (!props.detail?.id) {
+    return
+  }
   downloadingPart.value = part
   try {
     downloadFileFromBlobPart({

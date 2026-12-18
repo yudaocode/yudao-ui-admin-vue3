@@ -14,18 +14,24 @@ const loadError = ref(false) // 区块加载失败
 const clockLoading = ref(false) // 打卡提交中
 const attendance = ref<OaAttendanceRespVO>() // 今日最近打卡
 const attendanceText = computed(() => {
-  if (!attendance.value?.type) return '未打卡'
+  if (!attendance.value?.type) {
+    return '未打卡'
+  }
   return getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, attendance.value?.type)
 }) // 今日最近打卡类型
 const attendanceDescription = computed(() => {
-  if (!attendance.value?.attendanceTime) return '今天还没有考勤记录'
+  if (!attendance.value?.attendanceTime) {
+    return '今天还没有考勤记录'
+  }
   const status = getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.value?.status)
   return `${formatDate(attendance.value?.attendanceTime, 'HH:mm:ss')} · ${status}`
 }) // 今日最近打卡说明
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   loading.value = true
   loadError.value = false
   try {
@@ -39,7 +45,9 @@ async function getList() {
 
 /** 打卡后只刷新考勤卡片 */
 async function handleClock() {
-  if (clockLoading.value) return
+  if (clockLoading.value) {
+    return
+  }
   clockLoading.value = true
   try {
     await clockAttendance()

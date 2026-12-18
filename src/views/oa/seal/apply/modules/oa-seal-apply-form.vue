@@ -8,6 +8,10 @@ import { getIntDictOptions } from '@/utils/dict'
 
 defineOptions({ name: 'OaSealApplyForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -46,13 +50,16 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
 /** 保存草稿，提交审批由列表单独操作 */
 async function submitForm() {
   // 1.1 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 2. 保存申请
   formLoading.value = true
   try {

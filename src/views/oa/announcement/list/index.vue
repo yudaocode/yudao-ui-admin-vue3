@@ -59,13 +59,17 @@ function handleForm(id?: number) {
 
 /** 查看公告详情 */
 function handleDetail(announcement: OaAnnouncementRespVO) {
-  if (!announcement.id) return
+  if (!announcement.id) {
+    return
+  }
   detailRef.value?.open(announcement.id, false)
 }
 
 /** 删除公告 */
 async function handleDelete(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm()
     // 删除本人发布的公告

@@ -80,7 +80,9 @@ async function handleClock() {
 /** 获得指定类型的今日打卡文案 */
 function getClockText(type: number) {
   const attendance = todayAttendanceList.value.find((item) => item.type === type)
-  if (!attendance) return '未打卡'
+  if (!attendance) {
+    return '未打卡'
+  }
   return `${formatDate(attendance.attendanceTime, 'HH:mm:ss')}（${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.status)}）`
 }
 

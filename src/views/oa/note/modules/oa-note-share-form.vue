@@ -33,7 +33,9 @@ async function open(id: number) {
 
 /** 保存共享设置 */
 async function submitForm() {
-  if (formLoading.value || noteId.value === undefined) return
+  if (formLoading.value || noteId.value === undefined) {
+    return
+  }
   formLoading.value = true
   try {
     // 仅提交接收人，避免覆盖笔记正文和其他字段

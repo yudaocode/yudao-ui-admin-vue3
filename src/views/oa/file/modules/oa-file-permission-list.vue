@@ -12,6 +12,10 @@ import OaFilePermissionForm from './oa-file-permission-form.vue'
 
 defineOptions({ name: 'OaFilePermissionList' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -63,9 +67,6 @@ function handleForm(row?: OaFilePermissionRespVO) {
   formRef.value?.open(nodeId.value, row)
 }
 
-const emit = defineEmits<{
-  success: []
-}>()
 /** 共享变更后刷新列表 */
 async function handleSuccess() {
   await handleRefresh()

@@ -17,7 +17,9 @@ const saving = ref(false) // 笔记保存中
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   loading.value = true
   loadError.value = false
   try {
@@ -31,7 +33,9 @@ async function getList() {
 
 /** 新增快捷笔记 */
 async function createQuickNote() {
-  if (saving.value) return
+  if (saving.value) {
+    return
+  }
   const content = quickNote.value.trim()
   if (!content) {
     message.warning('请输入笔记内容')

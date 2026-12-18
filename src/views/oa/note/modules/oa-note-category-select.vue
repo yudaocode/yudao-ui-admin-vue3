@@ -29,7 +29,9 @@ function handleChange(value: unknown) {
 /** 查询分类列表 */
 async function getCategoryList() {
   // 已有分类列表时直接复用，避免重复请求
-  if (props.categories !== undefined) return
+  if (props.categories !== undefined) {
+    return
+  }
   loading.value = true
   try {
     categoryList.value = await getSimpleNoteCategoryList()

@@ -15,21 +15,27 @@ const emit = defineEmits(['edit']) // 修改日程事件
 
 /** 修改日程 */
 function handleEdit() {
-  if (!detail.value?.id) return
+  if (!detail.value?.id) {
+    return
+  }
   dialogVisible.value = false
   emit('edit', detail.value.id)
 }
 
 /** 打开日程详情 */
 async function open(id: number) {
-  if (detailLoading.value) return
+  if (detailLoading.value) {
+    return
+  }
   dialogVisible.value = true
   detail.value = undefined
   detailLoading.value = true
   try {
     // 查询并展示详情，关闭弹窗时不继续标记已读
     const data = await getSchedule(id)
-    if (!dialogVisible.value) return
+    if (!dialogVisible.value) {
+      return
+    }
     detail.value = data
     await nextTick()
     // 仅本人参与且尚未阅读时提交，列表、日历和编辑表单不调用此接口

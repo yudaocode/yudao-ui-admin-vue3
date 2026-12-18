@@ -8,6 +8,10 @@ import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
 
 defineOptions({ name: 'OaVehicleForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -46,12 +50,12 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
-
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   await formRef.value.validate()
   // 2. 保存基础信息
   formLoading.value = true

@@ -57,7 +57,9 @@ function handleReset() {
 
 /** 查看公告详情 */
 function handleDetail(announcement: OaAnnouncementRespVO) {
-  if (!announcement.id) return
+  if (!announcement.id) {
+    return
+  }
   detailRef.value?.open(announcement.id, true)
 }
 
@@ -98,7 +100,9 @@ async function handleForward(announcement: OaAnnouncementRespVO) {
 
 /** 删除按钮操作 */
 async function handleDelete(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm()
     // 仅移除自己的接收关系，不影响公告和其他接收人

@@ -10,7 +10,9 @@ const count = ref(0) // 通讯录数量
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   loading.value = true
   loadError.value = false
   try {

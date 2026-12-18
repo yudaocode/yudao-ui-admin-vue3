@@ -18,6 +18,10 @@ import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
 
 defineOptions({ name: 'OaTravelReimbursementForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 保存成功后刷新列表
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -39,7 +43,9 @@ const formRef = ref<FormInstance>()
 const applySelectRef = ref<InstanceType<typeof OaTravelApplySelect>>()
 
 const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return undefined
+  }
   return Math.ceil(
     dayjs(Number(formData.value.endTime)).diff(
       dayjs(Number(formData.value.startTime)),
@@ -86,7 +92,9 @@ async function open(type: string, id?: number) {
   dialogTitle.value = t('action.' + type) + '差旅报销'
   resetForm()
   // 修改时，加载单据及明细
-  if (!id) return
+  if (!id) {
+    return
+  }
   formLoading.value = true
   try {
     formData.value = await getTravelReimbursement(id)
@@ -96,13 +104,16 @@ async function open(type: string, id?: number) {
   }
 }
 
-const emit = defineEmits(['success']) // 保存成功后刷新列表
 /** 提交表单：保存草稿，审批由列表发起 */
 async function submitForm() {
   // 1. 校验表单及明细
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.items.length) {
     return message.warning('请添加费用明细')
   }

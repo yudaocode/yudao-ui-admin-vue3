@@ -175,7 +175,9 @@ async function openShareForm(contact: OaContactRespVO) {
 
 /** 提交联系人共享 */
 async function submitShare() {
-  if (!shareContactId.value || shareLoading.value) return
+  if (!shareContactId.value || shareLoading.value) {
+    return
+  }
   // 提交共享请求
   shareLoading.value = true
   try {
@@ -198,7 +200,9 @@ function openHandleForm(contact: OaContactRespVO) {
 
 /** 提交共享处理 */
 async function submitHandle() {
-  if (!handleContactId.value) return
+  if (!handleContactId.value) {
+    return
+  }
   // 提交共享处理请求
   handleLoading.value = true
   try {

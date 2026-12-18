@@ -12,7 +12,10 @@ import { MailAddressSelect } from '../../account/components'
 defineOptions({ name: 'OaMailMessageForm' })
 
 const props = defineProps<{ data: MailMessageVO }>()
-const emit = defineEmits(['success', 'close'])
+const emit = defineEmits<{
+  success: []
+  close: []
+}>()
 const message = useMessage()
 const formLoading = ref(false)
 const fileList = ref<UploadUserFile[]>([]) // 本次新增附件
@@ -35,7 +38,9 @@ function buildFormData() {
   const data = new FormData()
   data.append('data', new Blob([JSON.stringify(formData.value)], { type: 'application/json' }))
   for (const file of fileList.value) {
-    if (file.raw) data.append('files', file.raw, file.name)
+    if (file.raw) {
+      data.append('files', file.raw, file.name)
+    }
   }
   return data
 }
@@ -43,9 +48,13 @@ function buildFormData() {
 /** 发送邮件 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.recipients?.length) {
     message.warning('请填写收件人')
     return
@@ -82,8 +91,9 @@ async function handleSaveDraft() {
 
 /** 删除草稿 */
 async function handleDelete() {
-  if (!formData.value.draftId) return
-  // 删除的二次确认
+  if (!formData.value.draftId) {
+    return
+  }
   await message.confirm('确认将这封草稿移至已删除？')
   formLoading.value = true
   try {

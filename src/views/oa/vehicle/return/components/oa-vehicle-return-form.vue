@@ -10,6 +10,8 @@ import { BpmProcessInstanceStatus, OA_VEHICLE_RETURN_STATUS } from '@/utils/cons
 
 defineOptions({ name: 'OaVehicleReturnForm' })
 
+const emit = defineEmits(['success'])
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -62,8 +64,6 @@ async function open(id?: number, applyId?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
-
 /** 切换申请时带入计划值，还车人可按实际行程修改 */
 function handleApplyChange(apply?: OaVehicleApplyRespVO) {
   formData.value.actualStartTime = apply?.startTime ? formatDateTime(apply.startTime) : undefined
@@ -75,9 +75,13 @@ function handleApplyChange(apply?: OaVehicleApplyRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

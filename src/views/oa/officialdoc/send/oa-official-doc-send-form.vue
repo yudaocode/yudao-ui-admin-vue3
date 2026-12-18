@@ -14,6 +14,10 @@ import { DeptSelect } from '@/views/system/dept/components'
 
 defineOptions({ name: 'OaOfficialDocSendForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const userStore = useUserStore()
@@ -71,13 +75,16 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
 /** 保存草稿，提交审批由列表单独操作 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -121,7 +128,9 @@ async function handleTemplateChange() {
   const templateId = formData.value.templateId
   selectedTemplate.value = undefined
   formData.value.noPrefix = undefined
-  if (!templateId) return
+  if (!templateId) {
+    return
+  }
   formLoading.value = true
   try {
     const template = await getTemplate(templateId)

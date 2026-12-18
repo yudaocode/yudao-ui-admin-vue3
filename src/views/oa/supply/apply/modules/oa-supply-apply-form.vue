@@ -10,6 +10,10 @@ import { OaSupplyItemSelect } from '@/views/oa/supply/item/components'
 
 defineOptions({ name: 'OaSupplyApplyForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -56,14 +60,16 @@ function handleSelectItem(item: OaSupplyItemRespVO) {
   })
 }
 
-const emit = defineEmits(['success'])
-
 /** 保存申请，草稿仅表示尚未提交审批 */
 async function submitForm() {
   // 1. 校验表单和领用数量
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.items?.length) {
     return message.warning('请添加领用明细')
   }

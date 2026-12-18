@@ -14,7 +14,9 @@ const detail = ref<OaTravelApplyRespVO>({ items: [], fileUrls: [] })
 /** 查询详情 */
 async function getInfo() {
   detail.value = { items: [], fileUrls: [] }
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   loading.value = true
   try {
     detail.value = await getTravelApply(props.id as number)

@@ -14,6 +14,10 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaMeetingRoomBookingForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -69,8 +73,6 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
-
 /** 选择会议室，回显名称和位置 */
 function handleRoomSelect(room: OaMeetingRoomRespVO) {
   formData.value.roomId = room.id
@@ -81,9 +83,13 @@ function handleRoomSelect(room: OaMeetingRoomRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 2. 保存数据
   formLoading.value = true
   try {

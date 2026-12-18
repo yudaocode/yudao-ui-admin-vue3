@@ -5,6 +5,8 @@ import { createNoteCategory, getNoteCategory, updateNoteCategory } from '@/api/o
 
 defineOptions({ name: 'OaNoteCategoryForm' })
 
+const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -43,12 +45,15 @@ async function open(id?: number) {
 }
 
 /** 提交表单 */
-const emit = defineEmits<{ success: [] }>() // 定义 success 事件，用于操作成功后的回调
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || formLoading.value) return
+  if (!formRef.value || formLoading.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

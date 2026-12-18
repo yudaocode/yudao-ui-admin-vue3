@@ -7,7 +7,9 @@ import { OA_FILE_NODE_TYPE } from '@/utils/constants'
 defineOptions({ name: 'OaFileUpload' })
 
 const props = defineProps<{ parentId: number }>() // 上传目标目录
-const emit = defineEmits(['success']) // 定义 success 事件，用于上传成功后的回调
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于上传成功后的回调
 const message = useMessage() // 消息弹窗
 
 const uploadLoading = ref(false) // 文件上传中

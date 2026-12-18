@@ -42,7 +42,9 @@ async function getList() {
       list.push(...data.list)
       total = data.total
       queryParams.pageNo++
-      if (data.list.length === 0) break
+      if (data.list.length === 0) {
+        break
+      }
     } while (list.length < total)
     schedules.value = list
   } catch {

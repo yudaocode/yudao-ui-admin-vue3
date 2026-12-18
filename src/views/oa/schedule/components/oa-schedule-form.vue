@@ -8,6 +8,8 @@ import { UserSelectV2 } from '@/views/system/user/components'
 
 defineOptions({ name: 'OaScheduleForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -45,13 +47,16 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || formLoading.value) return
+  if (!formRef.value || formLoading.value) {
+    return
+  }
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 校验日程时间
   if (Number(formData.value.endTime) <= Number(formData.value.startTime)) {
     message.error('结束时间必须晚于开始时间')
