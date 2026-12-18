@@ -114,8 +114,12 @@ async function handleNavigate(name: string) {
 /** 计算状态进度条占比 */
 function getStatusPercent(item: OrderSummaryItem, status: number) {
   const count = item.statusCounts?.[status]
-  if (item.total === undefined || count === undefined) return undefined
-  if (item.total === 0) return '0%'
+  if (item.total === undefined || count === undefined) {
+    return undefined
+  }
+  if (item.total === 0) {
+    return '0%'
+  }
   return `${(count / item.total) * 100}%`
 }
 

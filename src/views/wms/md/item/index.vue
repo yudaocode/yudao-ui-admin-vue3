@@ -127,7 +127,9 @@ function spanMethod({ rowIndex, columnIndex }: { rowIndex: number; columnIndex: 
   }
   let rowspan = 1
   for (let index = rowIndex + 1; index < list.value.length; index++) {
-    if (list.value[index]?.itemId !== row.itemId) break
+    if (list.value[index]?.itemId !== row.itemId) {
+      break
+    }
     rowspan++
   }
   return { rowspan, colspan: 1 }

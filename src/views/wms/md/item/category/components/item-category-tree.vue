@@ -35,7 +35,9 @@ async function loadTree() {
 
 /** 基于名字过滤 */
 function filterNode(name: string, data: WmsItemCategoryRespVO) {
-  if (!name) return true
+  if (!name) {
+    return true
+  }
   return !!data.name?.includes(name)
 }
 

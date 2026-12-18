@@ -49,7 +49,9 @@ async function waitForPrintReady() {
 
 /** 打印移库单 */
 async function print(id: number) {
-  if (printing.value) return
+  if (printing.value) {
+    return
+  }
   printing.value = true
   try {
     printData.value = {}

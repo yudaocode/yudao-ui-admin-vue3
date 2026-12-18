@@ -137,10 +137,14 @@ function handleAddDetail() {
 
 /** 选择库存 */
 function handleSelectInventory(inventories: InventorySelectRow[]) {
-  if (!inventories.length) return
+  if (!inventories.length) {
+    return
+  }
   formData.value.details = formData.value.details || []
   inventories.forEach((inventory) => {
-    if (isInventorySelected(inventory)) return
+    if (isInventorySelected(inventory)) {
+      return
+    }
     formData.value.details!.push(buildDetail(inventory))
   })
 }
@@ -257,7 +261,9 @@ function buildSubmitData() {
 async function submitForm() {
   // 校验表单
   await formRef.value!.validate()
-  if (!validateDetails(false)) return
+  if (!validateDetails(false)) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -280,7 +286,9 @@ async function submitForm() {
 /** 完成出库：表单修改过则先保存，再完成 */
 async function handleComplete() {
   await formRef.value!.validate()
-  if (!validateDetails(true)) return
+  if (!validateDetails(true)) {
+    return
+  }
   try {
     await message.confirm('确认完成出库？完成后将更新库存。')
     formLoading.value = true

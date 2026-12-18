@@ -52,7 +52,9 @@ const formRef = ref<FormInstance>()
 async function open(id?: number) {
   dialogVisible.value = true
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -184,7 +186,13 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="备注" prop="remark">
-            <el-input v-model="formData.remark" maxlength="255" placeholder="请输入备注" />
+            <el-input
+              v-model="formData.remark"
+              maxlength="255"
+              placeholder="请输入备注"
+              :rows="3"
+              type="textarea"
+            />
           </el-form-item>
         </el-col>
       </el-row>

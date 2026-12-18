@@ -91,7 +91,9 @@ function handleReset() {
 /** 恢复预选状态（当前页可见范围内） */
 function applyPreSelection() {
   const table = tableRef.value
-  if (!table || selectedMap.value.size === 0) return
+  if (!table || selectedMap.value.size === 0) {
+    return
+  }
   list.value.forEach((row) => {
     if (row.id && selectedMap.value.has(row.id)) {
       table.toggleRowSelection(row, true, true)
@@ -106,7 +108,9 @@ function isRowSelectable(row: WmsItemSkuRespVO) {
 
 /** 选择变化 */
 async function handleSelectionChange(rows: WmsItemSkuRespVO[]) {
-  if (syncingSingleSelection.value) return
+  if (syncingSingleSelection.value) {
+    return
+  }
   if (!multiple.value) {
     let row: WmsItemSkuRespVO | undefined
     for (let i = rows.length - 1; i >= 0; i--) {
@@ -147,7 +151,9 @@ async function handleSelectionChange(rows: WmsItemSkuRespVO[]) {
 
 /** 双击行：切换勾选 */
 function handleRowDblClick(row: WmsItemSkuRespVO) {
-  if (row.id && disabledSelectedIds.value.has(row.id)) return
+  if (row.id && disabledSelectedIds.value.has(row.id)) {
+    return
+  }
   if (!multiple.value) {
     emit('change', [row])
     dialogVisible.value = false

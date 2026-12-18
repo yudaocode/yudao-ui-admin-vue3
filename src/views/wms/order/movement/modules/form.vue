@@ -129,16 +129,22 @@ function normalizeDetails(details: WmsMovementOrderDetailRespVO[]) {
 
 /** 添加移库单明细 */
 function handleAddDetail() {
-  if (!canAddDetail.value) return
+  if (!canAddDetail.value) {
+    return
+  }
   inventorySelectRef.value?.open(getSelectedInventoryKeys())
 }
 
 /** 选择库存 */
 function handleSelectInventory(inventories: InventorySelectRow[]) {
-  if (!inventories.length) return
+  if (!inventories.length) {
+    return
+  }
   formData.value.details = formData.value.details || []
   inventories.forEach((inventory) => {
-    if (isInventorySelected(inventory)) return
+    if (isInventorySelected(inventory)) {
+      return
+    }
     formData.value.details!.push(buildDetail(inventory))
   })
 }
@@ -269,7 +275,9 @@ function buildSubmitData() {
 /** 提交表单 */
 async function submitForm() {
   await formRef.value!.validate()
-  if (!validateDetails(false)) return
+  if (!validateDetails(false)) {
+    return
+  }
   formLoading.value = true
   try {
     const data = buildSubmitData()
@@ -290,7 +298,9 @@ async function submitForm() {
 /** 完成移库：表单修改过则先保存，再完成 */
 async function handleComplete() {
   await formRef.value!.validate()
-  if (!validateDetails(true)) return
+  if (!validateDetails(true)) {
+    return
+  }
   try {
     await message.confirm('确认完成移库？完成后将更新库存。')
     formLoading.value = true

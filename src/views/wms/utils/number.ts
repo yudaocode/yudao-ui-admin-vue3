@@ -13,10 +13,16 @@ export const DIMENSION_PRECISION = 1 // 长宽高小数位
 
 /** 转换成有限小数，空值、空串和非法值返回 undefined */
 function toFiniteDecimal(value: DecimalValue) {
-  if (isNullOrUndefined(value)) return undefined
-  if (typeof value === 'string' && value.trim() === '') return undefined
+  if (isNullOrUndefined(value)) {
+    return undefined
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return undefined
+  }
   const decimalValue = typeof value === 'string' ? Number(value) : value
-  if (!Number.isFinite(decimalValue)) return undefined
+  if (!Number.isFinite(decimalValue)) {
+    return undefined
+  }
   return decimalValue
 }
 
@@ -54,7 +60,9 @@ export function multiplyPrice(quantity?: number, price?: number) {
 
 /** 金额 / 数量，反算单价 */
 export function dividePrice(totalPrice?: number, quantity?: number) {
-  if (totalPrice === undefined || totalPrice === null || !quantity) return undefined
+  if (totalPrice === undefined || totalPrice === null || !quantity) {
+    return undefined
+  }
   return roundPrice(Number(totalPrice) / Number(quantity))
 }
 

@@ -59,7 +59,9 @@ function getActualPrice(detail: WmsCheckOrderDetailRespVO) {
 
 /** 计算明细盈亏金额 */
 function getDifferencePrice(detail: WmsCheckOrderDetailRespVO, differenceQuantity: number) {
-  if (detail.price === undefined || detail.price === null) return undefined
+  if (detail.price === undefined || detail.price === null) {
+    return undefined
+  }
   return roundPrice(differenceQuantity * Number(detail.price))
 }
 
@@ -99,7 +101,9 @@ async function waitForPrintReady() {
 
 /** 打印盘库单 */
 async function print(id: number) {
-  if (printing.value) return
+  if (printing.value) {
+    return
+  }
   printing.value = true
   try {
     printData.value = {}

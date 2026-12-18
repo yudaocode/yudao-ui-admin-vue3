@@ -61,7 +61,9 @@ function buildChartItemList<T>(
 function formatGoodsLegend(name: string) {
   const total = goodsShareList.value.reduce((sum, item) => sum + item.value, 0)
   const item = goodsShareList.value.find((goods) => goods.name === name)
-  if (!total || !item) return name
+  if (!total || !item) {
+    return name
+  }
   return `${name}  ${formatRatioAsPercent(item.value, total, 1)}%`
 }
 

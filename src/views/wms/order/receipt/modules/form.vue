@@ -130,11 +130,15 @@ function handleAddDetail() {
 
 /** 选择商品 SKU */
 function handleSelectSku(skus: WmsItemSkuRespVO[]) {
-  if (!skus.length) return
+  if (!skus.length) {
+    return
+  }
   formData.value.details = formData.value.details || []
   const selectedSkuIds = new Set(getSelectedSkuIds())
   skus.forEach((sku) => {
-    if (!sku.id || selectedSkuIds.has(sku.id)) return
+    if (!sku.id || selectedSkuIds.has(sku.id)) {
+      return
+    }
     formData.value.details!.push(buildDetail(sku))
     selectedSkuIds.add(sku.id)
   })
@@ -234,7 +238,9 @@ function buildSubmitData() {
 async function submitForm() {
   // 校验表单
   await formRef.value!.validate()
-  if (!validateDetails(false)) return
+  if (!validateDetails(false)) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -257,7 +263,9 @@ async function submitForm() {
 /** 完成入库：表单修改过则先保存，再完成 */
 async function handleComplete() {
   await formRef.value!.validate()
-  if (!validateDetails(true)) return
+  if (!validateDetails(true)) {
+    return
+  }
   try {
     await message.confirm('确认完成入库？完成后将更新库存。')
     formLoading.value = true
