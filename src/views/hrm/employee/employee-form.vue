@@ -31,6 +31,10 @@ import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeeForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -230,8 +234,6 @@ async function open(type: string, id?: number, defaultData?: Partial<HrmEmployee
     formLoading.value = false
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 确认入职和再入职不允许选择未来时间 */
 function disableFutureDate(date: Date) {

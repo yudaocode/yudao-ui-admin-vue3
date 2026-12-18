@@ -12,6 +12,10 @@ import { updateEmployee } from '@/api/hrm/portal/employee'
 
 defineOptions({ name: 'HrmPortalEmployeeForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
@@ -60,8 +64,6 @@ function open(employee: Partial<HrmPortalEmployeeRespVO>, fields: HrmEmployeeFie
 function isEditable(name: string) {
   return editableFields.value.has(name)
 }
-
-const emit = defineEmits(['success']) // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {

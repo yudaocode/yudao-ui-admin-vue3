@@ -16,6 +16,8 @@ import { HrmEmployeeSelect } from '../components'
 
 defineOptions({ name: 'HrmEmployeeCreateFromUserForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 type EmployeeRow = HrmEmployeeCreateFromUserReqVO & {
   index: number
   username: string
@@ -47,8 +49,6 @@ async function open() {
     loading.value = false
   }
 }
-
-const emit = defineEmits<{ success: [] }>()
 
 /** 根据系统用户选择结果生成可编辑的员工行 */
 function handleUserChange(value: UserRespVO | UserRespVO[] | undefined) {
@@ -106,7 +106,9 @@ async function submitForm() {
     return
   }
   // 校验表单
-  if (!formRef.value || !(await formRef.value.validate())) return
+  if (!formRef.value || !(await formRef.value.validate())) {
+    return
+  }
   // 提交请求
   loading.value = true
   try {

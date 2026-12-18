@@ -55,7 +55,9 @@ const indicatorFormRef = ref<InstanceType<typeof PerformancePlanIndicatorForm>>(
 const resultFormRef = ref<InstanceType<typeof PerformancePlanResultForm>>() // 结果设置表单 Ref
 const viewMode = computed(() => route.query.type === 'view') // 是否为查看模式
 const pageTitle = computed(() => {
-  if (!formData.value.id) return '新增 KPI 考核'
+  if (!formData.value.id) {
+    return '新增 KPI 考核'
+  }
   return `${viewMode.value ? '查看' : '修改'} KPI 考核：${formData.value.name}`
 })
 const planEditable = computed(
@@ -292,7 +294,9 @@ const formRules = reactive<FormRules>({
 /** 校验指定步骤 */
 async function validateStep(stepIndex: number) {
   await formRef.value?.validateField(steps[stepIndex].fields)
-  if (stepIndex === 1 && !indicatorFormRef.value?.validate()) throw new Error('请完善考核指标')
+  if (stepIndex === 1 && !indicatorFormRef.value?.validate()) {
+    throw new Error('请完善考核指标')
+  }
   if (stepIndex === steps.length - 1 && !resultFormRef.value?.validate()) {
     throw new Error('请完善结果等级')
   }
@@ -401,7 +405,9 @@ async function initForm() {
     })
 
     // 2. 修改或查看时加载 KPI 考核详情
-    if (route.query.type !== 'update' && !viewMode.value) return
+    if (route.query.type !== 'update' && !viewMode.value) {
+      return
+    }
     const id = parseId(route.query.id)
     if (!isPositiveId(id)) {
       message.error('KPI 考核编号不正确')

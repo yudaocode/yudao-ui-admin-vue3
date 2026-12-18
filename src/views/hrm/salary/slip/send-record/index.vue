@@ -57,13 +57,17 @@ function handleReset() {
 
 /** 查看工资条详情 */
 function handleDetail(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   push({ name: 'HrmSalarySlipSendRecordDetail', params: { id } })
 }
 
 /** 删除发放记录 */
 async function handleDeleteRecord(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm('删除后，本次发放的工资条将同时删除，是否继续？')
     await deleteSalarySlipSendRecord(id)

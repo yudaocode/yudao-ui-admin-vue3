@@ -9,6 +9,10 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmInsuranceAddEmployeeForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -38,8 +42,6 @@ async function open(recordId: number) {
     formLoading.value = false
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

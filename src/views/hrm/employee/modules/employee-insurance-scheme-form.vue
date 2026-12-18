@@ -6,6 +6,8 @@ import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmEmployeeInsuranceSchemeForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const { executeBatch } = useBatchOperation()
 
 const dialogVisible = ref(false)
@@ -27,11 +29,11 @@ function open(ids: number[]) {
   formRef.value?.resetFields()
 }
 
-const emit = defineEmits<{ success: [] }>()
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   // 校验表单
   await formRef.value.validate()
   // 提交请求

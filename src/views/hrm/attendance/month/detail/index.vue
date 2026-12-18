@@ -64,7 +64,9 @@ const calendarDays = computed(() => {
 
 /** 加载月度考勤详情 */
 async function getDetail() {
-  if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) return
+  if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) {
+    return
+  }
   loading.value = true
   try {
     detail.value = await getAttendanceMonthDetail({
@@ -97,8 +99,12 @@ function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
 
 /** 获得考勤结果颜色 */
 function getAttendanceResultType(result?: string): 'success' | 'warning' | 'danger' | 'info' {
-  if (result === '正常') return 'success'
-  if (result?.includes('旷工')) return 'danger'
+  if (result === '正常') {
+    return 'success'
+  }
+  if (result?.includes('旷工')) {
+    return 'danger'
+  }
   if (result?.includes('缺卡') || result?.includes('迟到') || result?.includes('早退')) {
     return 'warning'
   }

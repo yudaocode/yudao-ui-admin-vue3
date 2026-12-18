@@ -27,6 +27,8 @@ import { AreaCascader } from '@/views/system/area/components'
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 interface ProjectSummaryParam {
   columns: TableColumnCtx<HrmInsuranceSchemeProjectSaveReqVO>[]
   data: HrmInsuranceSchemeProjectSaveReqVO[]
@@ -87,7 +89,9 @@ async function open(id?: number) {
   dialogVisible.value = true
   dialogTitle.value = t(id ? 'action.update' : 'action.create')
   resetForm()
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -104,11 +108,11 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   // 校验表单
   await formRef.value.validate()
   // 提交请求
@@ -188,7 +192,9 @@ async function getInsuranceTypeList(areaId: number) {
   standardLoading.value = true
   try {
     const data = await getInsuranceStandardTypeList(areaId)
-    if (formData.value.areaId !== areaId) return
+    if (formData.value.areaId !== areaId) {
+      return
+    }
     insuranceTypeList.value = data
     const selectedType = data.find(
       (item) =>
@@ -215,14 +221,18 @@ async function handleAreaChange(areaId?: number) {
 /** 切换标准参保方案 */
 async function handleHouseTypeChange(typeCode?: string) {
   const areaId = formData.value.areaId
-  if (!areaId || !typeCode) return
+  if (!areaId || !typeCode) {
+    return
+  }
   standardLoading.value = true
   try {
     const projects = await getInsuranceStandardProjectList({
       areaId,
       typeCode
     })
-    if (formData.value.areaId !== areaId || formData.value.householdType !== typeCode) return
+    if (formData.value.areaId !== areaId || formData.value.householdType !== typeCode) {
+      return
+    }
     const customProjects =
       formData.value.projectList?.filter((project) => isCustomProject(project.type)) || []
     formData.value.projectList = [
@@ -242,7 +252,9 @@ async function handleHouseTypeChange(typeCode?: string) {
 /** 清空标准参保项目金额 */
 function resetStandardProjectValues() {
   formData.value.projectList?.forEach((project) => {
-    if (isCustomProject(project.type)) return
+    if (isCustomProject(project.type)) {
+      return
+    }
     project.baseAmount = 0
     project.corporateRate = 0
     project.personalRate = 0
@@ -280,8 +292,12 @@ function calculateAmount(
 /** 计算参保项目合计 */
 function getProjectSummaries({ columns, data }: ProjectSummaryParam) {
   return columns.map((column, index) => {
-    if (index === 0) return '总计'
-    if (!['corporateAmount', 'personalAmount'].includes(String(column.property))) return ''
+    if (index === 0) {
+      return '总计'
+    }
+    if (!['corporateAmount', 'personalAmount'].includes(String(column.property))) {
+      return ''
+    }
     const type = column.property === 'corporateAmount' ? 'corporate' : 'personal'
     return formatHrmMoney(
       data.reduce(

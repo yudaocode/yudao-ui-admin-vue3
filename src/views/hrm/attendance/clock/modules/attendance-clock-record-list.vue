@@ -82,7 +82,9 @@ function handleForm(id?: number) {
 
 /** 删除考勤打卡 */
 async function handleDelete(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除
@@ -105,7 +107,9 @@ function isManualClock(row: HrmAttendanceClockRespVO) {
 
 /** 批量删除考勤打卡 */
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return
+  if (checkedIds.value.length === 0) {
+    return
+  }
   try {
     await message.confirm(
       `确定删除选中的 ${checkedIds.value.length} 条打卡记录吗？删除后会立即影响日/月考勤统计。`

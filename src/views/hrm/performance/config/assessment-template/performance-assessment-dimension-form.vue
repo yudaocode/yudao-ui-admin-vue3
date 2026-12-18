@@ -6,6 +6,8 @@ import { HrmPerformanceQuotaType } from '@/utils/constants'
 /** 绩效考核维度表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentDimensionForm' })
 
+const emit = defineEmits<{ confirm: [dimension: HrmPerformanceAssessmentTemplateDimension] }>() // 定义组件事件
+
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formData = ref<HrmPerformanceAssessmentTemplateDimension>(createDefaultDimension()) // 表单数据
@@ -33,8 +35,6 @@ function open(dimension?: HrmPerformanceAssessmentTemplateDimension) {
     }
   }
 }
-
-const emit = defineEmits<{ confirm: [dimension: HrmPerformanceAssessmentTemplateDimension] }>() // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {

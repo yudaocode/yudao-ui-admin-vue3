@@ -9,6 +9,10 @@ import { HrmEmployeeSelect } from './components'
 
 defineOptions({ name: 'HrmEmployeeRegularForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -28,8 +32,6 @@ function open(row: HrmEmployeeRespVO) {
   employee.value = row
   resetForm(row)
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

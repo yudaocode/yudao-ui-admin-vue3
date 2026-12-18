@@ -4,6 +4,8 @@ import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-recor
 
 defineOptions({ name: 'HrmInsuranceFirstMonthForm' })
 
+const emit = defineEmits<{ success: [year: number] }>() // 定义组件事件
+
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -23,11 +25,11 @@ function open() {
   nextTick(() => formRef.value?.clearValidate())
 }
 
-const emit = defineEmits<{ success: [year: number] }>() // 定义组件事件
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   // 校验表单
   await formRef.value.validate()
   // 提交请求

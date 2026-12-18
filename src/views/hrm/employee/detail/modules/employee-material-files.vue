@@ -49,7 +49,9 @@ function openFileDialog(option: { label: string; value: number }) {
 
 /** 保存材料附件 */
 async function saveFiles() {
-  if (selectedType.value === undefined) return
+  if (selectedType.value === undefined) {
+    return
+  }
   // 提交请求
   saving.value = true
   try {

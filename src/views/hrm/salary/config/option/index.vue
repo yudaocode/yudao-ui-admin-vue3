@@ -84,7 +84,9 @@ async function handleAddOption(command: number | string, category: HrmSalaryOpti
   }
   // 2. 重新启用已移除的标准薪资项
   const option = getInactiveStandardOptions(category).find((item) => item.code === command)
-  if (!option) return
+  if (!option) {
+    return
+  }
   await updateSalaryOptionEnabled(option.id, true)
   message.success(t('common.createSuccess'))
   await handleRefresh()

@@ -16,6 +16,10 @@ import SalarySlipTemplateOptionEditor from '../template/salary-slip-template-opt
 
 defineOptions({ name: 'HrmSalarySlipSendForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 const { t } = useI18n()
 const dialogVisible = ref(false)
@@ -98,7 +102,9 @@ async function handleNextStep() {
 
 /** 加载待发员工 */
 async function loadEmployees() {
-  if (!monthRecordId.value) return
+  if (!monthRecordId.value) {
+    return
+  }
   employeeLoading.value = true
   try {
     const params = {
@@ -148,10 +154,6 @@ function handleSelectionChange(rows: HrmSalarySlipSendEmployeeRespVO[]) {
   rows.forEach((row) => selectedEmployeeIdSet.value.add(row.employeeId))
   selectedEmployeeIdSet.value = new Set(selectedEmployeeIdSet.value)
 }
-
-const emit = defineEmits<{
-  success: []
-}>()
 
 /** 发放工资条 */
 async function submitForm(all: boolean) {
@@ -203,7 +205,9 @@ function handleTemplateChange(id?: number) {
 
 /** 将当前快照另存为工资条模板 */
 async function handleSaveAsTemplate() {
-  if (!sendTemplate.value) return
+  if (!sendTemplate.value) {
+    return
+  }
   try {
     const result = await message.prompt('请输入新模板名称', '另存为模板')
     const name = result.value.trim()
@@ -227,7 +231,9 @@ async function handleSaveAsTemplate() {
 
 /** 删除工资条模板 */
 async function handleDeleteTemplate(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm()
     await deleteSalarySlipTemplate(id)

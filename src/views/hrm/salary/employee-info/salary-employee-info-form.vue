@@ -26,6 +26,10 @@ import { SalaryChangeTemplateSelect } from '../config/change-template/components
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -124,8 +128,6 @@ async function open(employeeId?: number, recordId?: number) {
     applySelectedTemplate(false)
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

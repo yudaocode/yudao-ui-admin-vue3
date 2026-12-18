@@ -12,6 +12,10 @@ import {
 /** 考勤节假日表单 */
 defineOptions({ name: 'HrmAttendanceHolidayForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 
@@ -49,14 +53,16 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success']) // 定义组件事件
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   // 校验表单
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

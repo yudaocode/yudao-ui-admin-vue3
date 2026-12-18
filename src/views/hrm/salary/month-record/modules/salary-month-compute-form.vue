@@ -12,6 +12,10 @@ import download from '@/utils/download'
 
 defineOptions({ name: 'HrmSalaryMonthComputeForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件
+
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
 
@@ -37,8 +41,6 @@ function open(record: HrmSalaryMonthRecordRespVO) {
   dialogVisible.value = true
   getPayrollEmployeeCount()
 }
-
-const emit = defineEmits(['success']) // 定义 success 事件
 
 /** 查询当前可计薪人数 */
 async function getPayrollEmployeeCount() {

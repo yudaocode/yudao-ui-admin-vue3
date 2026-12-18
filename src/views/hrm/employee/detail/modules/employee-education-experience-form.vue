@@ -10,6 +10,10 @@ import {
 
 defineOptions({ name: 'HrmEmployeeEducationExperienceForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -68,14 +72,12 @@ function open(employeeId: number, row?: HrmEmployeeEducationExperienceRespVO) {
   }
 }
 
-const emit = defineEmits<{
-  success: []
-}>() // 定义 success 事件，用于操作成功后的回调
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value || !(await formRef.value.validate())) return
+  if (!formRef.value || !(await formRef.value.validate())) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

@@ -5,6 +5,8 @@ import type { HrmAttendanceWifi } from '@/api/hrm/attendance/group'
 /** 考勤组打卡 WiFi 表单 */
 defineOptions({ name: 'HrmAttendanceGroupWifiForm' })
 
+const emit = defineEmits<{ confirm: [wifi: HrmAttendanceWifi] }>() // 定义组件事件
+
 const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i // MAC 地址格式
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
@@ -27,8 +29,6 @@ function open(wifi?: HrmAttendanceWifi) {
     formData.value = { ...wifi }
   }
 }
-
-const emit = defineEmits<{ confirm: [wifi: HrmAttendanceWifi] }>() // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {

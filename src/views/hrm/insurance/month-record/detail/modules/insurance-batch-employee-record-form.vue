@@ -13,6 +13,10 @@ import { InsuranceSchemeSelect } from '../../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { executeBatch } = useBatchOperation()
 
 const dialogVisible = ref(false)
@@ -35,8 +39,6 @@ function open(ids: number[]) {
   schemeType.value = undefined
   projectList.value = []
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

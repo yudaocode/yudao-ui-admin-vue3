@@ -9,6 +9,10 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmPerformancePlanAssessmentAddForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -41,8 +45,6 @@ async function open(id: number) {
 function isEmployeeSelectable(employee: HrmEmployeeRespVO) {
   return !!employee.id && selectableEmployeeIds.value.has(employee.id)
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

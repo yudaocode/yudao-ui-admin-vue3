@@ -173,7 +173,9 @@ function handleReset() {
 
 /** tab 切换 */
 function handleStatusTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined || tab.paneName === 'entry') return
+  if (tab.paneName === undefined || tab.paneName === 'entry') {
+    return
+  }
   queryParams.statusCategory = Number(tab.paneName)
   queryParams.entryStatus = undefined
   queryParams.status = undefined
@@ -244,7 +246,9 @@ function handleForm(type: string, id?: number) {
 
 /** 查看员工详情 */
 function handleDetail(id?: number) {
-  if (id === undefined) return
+  if (id === undefined) {
+    return
+  }
   router.push({ name: 'HrmEmployeeDetail', params: { id } })
 }
 
@@ -257,7 +261,9 @@ function openCreateFromUser() {
 
 /** 打开再入职表单 */
 function openRehire(id?: number) {
-  if (id === undefined) return
+  if (id === undefined) {
+    return
+  }
   formRef.value?.open('rehire', id)
 }
 
@@ -322,7 +328,9 @@ function openQuit(employee: HrmEmployeeRespVO) {
 
 /** 员工更多操作 */
 async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
-  if (!employee.id) return
+  if (!employee.id) {
+    return
+  }
   // 设置参保方案
   if (command === 'insurance-scheme') {
     insuranceSchemeFormRef.value?.open([employee.id])
@@ -376,7 +384,9 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
         '取消离职',
         {
           inputValidator: (reason: string) => {
-            if (!reason.trim()) return '取消原因不能为空'
+            if (!reason.trim()) {
+              return '取消原因不能为空'
+            }
             return reason.length <= 500 || '取消原因不能超过 500 个字符'
           }
         }
@@ -405,7 +415,9 @@ const checkedEmployees = ref<HrmEmployeeRespVO[]>([])
 
 /** 删除员工 */
 async function handleDelete(id?: number) {
-  if (id === undefined) return
+  if (id === undefined) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除
@@ -426,7 +438,9 @@ const batchDeleteLoading = ref(false)
 
 /** 批量删除员工 */
 async function handleDeleteBatch() {
-  if (!checkedIds.value.length) return
+  if (!checkedIds.value.length) {
+    return
+  }
   const ids = [...checkedIds.value]
   try {
     await ElMessageBox.confirm(
@@ -498,7 +512,9 @@ async function handleBatchCommand(command: string) {
 
 /** 发送填写员工档案通知 */
 async function handleSendArchiveFillMessage() {
-  if (!checkedIds.value.length) return
+  if (!checkedIds.value.length) {
+    return
+  }
   try {
     await ElMessageBox.confirm(
       `确定向选中的 ${checkedIds.value.length} 名员工发送填写档案通知吗？`,
@@ -531,7 +547,9 @@ watch(
     route.query.leaderEmployeeId
   ],
   () => {
-    if (route.path !== employeePath) return
+    if (route.path !== employeePath) {
+      return
+    }
     applyHomeFilter()
     handleQuery()
   },

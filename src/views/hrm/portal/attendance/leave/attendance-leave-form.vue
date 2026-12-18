@@ -7,6 +7,10 @@ import { createMyAttendanceLeave } from '@/api/hrm/portal/attendance/leave'
 
 defineOptions({ name: 'HrmPortalAttendanceLeaveForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗的是否展示
 const formLoading = ref(false) // 表单的加载中
@@ -49,13 +53,11 @@ function open() {
   resetForm()
 }
 
-const emit = defineEmits<{
-  success: []
-}>() // 定义 success 事件，用于操作成功后的回调
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   // 校验表单
   await formRef.value.validate()
   // 提交请求

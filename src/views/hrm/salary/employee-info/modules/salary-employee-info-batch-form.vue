@@ -18,6 +18,10 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -84,8 +88,6 @@ async function open(employeeIds: number[]) {
     formLoading.value = false
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交批量调薪 */
 async function submitForm() {

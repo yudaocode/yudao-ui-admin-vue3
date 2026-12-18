@@ -92,7 +92,9 @@ async function handleExport() {
 /** 页面激活时刷新考勤报告 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) return
+  if (!accessible.value) {
+    return
+  }
   await Promise.all([loadData(), leaveListRef.value?.refresh()])
 })
 </script>

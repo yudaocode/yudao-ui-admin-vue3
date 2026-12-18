@@ -17,6 +17,10 @@ import { InsuranceSchemeSelect } from '../../../scheme/components'
 
 defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -51,8 +55,6 @@ async function open(row: HrmInsuranceMonthEmployeeRecordRespVO) {
     formLoading.value = false
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

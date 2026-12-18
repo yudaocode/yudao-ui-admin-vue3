@@ -6,6 +6,10 @@ import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 
 defineOptions({ name: 'HrmSalaryOptionForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
@@ -43,8 +47,6 @@ async function open(parentCode: number) {
   // 加载薪资项分类
   optionList.value = await getSalaryOptionList()
 }
-
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 
 /** 提交表单 */
 async function submitForm() {

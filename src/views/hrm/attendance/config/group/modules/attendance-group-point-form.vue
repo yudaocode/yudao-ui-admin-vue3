@@ -7,6 +7,8 @@ import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/utils/constants'
 /** 考勤组打卡地点表单 */
 defineOptions({ name: 'HrmAttendanceGroupPointForm' })
 
+const emit = defineEmits<{ confirm: [point: HrmAttendancePoint] }>() // 定义组件事件
+
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formData = ref<HrmAttendancePoint>(createDefaultPoint()) // 表单数据
@@ -29,8 +31,6 @@ function open(point?: HrmAttendancePoint) {
     formData.value = { ...point }
   }
 }
-
-const emit = defineEmits<{ confirm: [point: HrmAttendancePoint] }>() // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {

@@ -53,7 +53,9 @@ function openEmployeeForm() {
 /** 页面激活时刷新员工档案 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) return
+  if (!accessible.value) {
+    return
+  }
   await getEmployee()
 })
 </script>

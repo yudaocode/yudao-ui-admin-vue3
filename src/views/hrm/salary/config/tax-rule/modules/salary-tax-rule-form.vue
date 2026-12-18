@@ -16,6 +16,10 @@ import {
 
 defineOptions({ name: 'HrmSalaryTaxRuleForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件
+
 const { t } = useI18n() // 国际化
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否显示
@@ -97,8 +101,6 @@ async function open(id?: number) {
     }
   }
 }
-
-const emit = defineEmits(['success']) // 定义 success 事件
 
 /** 切换个税类型 */
 function handleTypeChange(type?: number) {

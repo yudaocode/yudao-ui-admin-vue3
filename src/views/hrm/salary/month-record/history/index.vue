@@ -49,7 +49,9 @@ function handleReset() {
 
 /** 查看历史工资表详情 */
 function handleDetail(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   router.push({ name: 'HrmSalaryHistoryDetail', params: { id } })
 }
 

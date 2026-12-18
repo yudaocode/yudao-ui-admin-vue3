@@ -50,7 +50,9 @@ function handleReset() {
 
 /** 打开员工档案详情 */
 function openEmployeeDetail(id?: number) {
-  if (id === undefined) return
+  if (id === undefined) {
+    return
+  }
   router.push({ name: 'HrmEmployeeDetail', params: { id } })
 }
 

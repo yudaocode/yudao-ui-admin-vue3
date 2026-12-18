@@ -9,6 +9,10 @@ import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitInterviewForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 const { t } = useI18n()
 const { executeBatch } = useBatchOperation()
@@ -59,16 +63,16 @@ function open(
   }
 }
 
-const emit = defineEmits<{
-  success: []
-}>()
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -81,7 +85,9 @@ async function submitForm() {
           createRecruitInterview({ ...formData.value, candidateId })
         )
       )
-      if (!hasSuccess) return
+      if (!hasSuccess) {
+        return
+      }
     } else {
       await createRecruitInterview({
         ...formData.value,

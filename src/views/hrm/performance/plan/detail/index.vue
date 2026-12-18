@@ -109,7 +109,9 @@ function openSettings() {
 
 /** 打开员工考核详情 */
 function openAssessmentDetail(assessmentId?: number) {
-  if (!assessmentId) return
+  if (!assessmentId) {
+    return
+  }
   push({
     name: 'HrmPerformanceAssessmentDetail',
     params: { id: assessmentId },
@@ -254,7 +256,9 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  if (!id) return
+  if (!id) {
+    return
+  }
   getData()
 })
 </script>

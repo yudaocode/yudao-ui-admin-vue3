@@ -90,7 +90,9 @@ function handleReset() {
 
 /** tab 切换 */
 function handleStatusTabClick(tab: TabsPaneContext) {
-  if (tab.paneName === undefined) return
+  if (tab.paneName === undefined) {
+    return
+  }
   queryParams.status = Number(tab.paneName) as HrmRecruitPostStatusValue
   handleQuery()
 }
@@ -116,7 +118,9 @@ function isRecruiting(post: HrmRecruitPostRespVO) {
 
 /** 修改招聘职位状态 */
 async function handleStatus(row: HrmRecruitPostRespVO) {
-  if (!row.id) return
+  if (!row.id) {
+    return
+  }
   if (isRecruiting(row)) {
     let stopReason: string
     try {
@@ -126,8 +130,12 @@ async function handleStatus(row: HrmRecruitPostRespVO) {
         cancelButtonText: '取 消',
         inputValidator: (inputValue) => {
           const reason = String(inputValue ?? '').trim()
-          if (!reason) return '停止原因不能为空'
-          if (reason.length > 255) return '停止原因不能超过 255 个字符'
+          if (!reason) {
+            return '停止原因不能为空'
+          }
+          if (reason.length > 255) {
+            return '停止原因不能超过 255 个字符'
+          }
           return true
         }
       })

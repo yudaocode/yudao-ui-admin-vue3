@@ -12,6 +12,10 @@ import { PerformanceAssessmentConfigEditor } from '../components'
 /** 绩效考核模板表单 */
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -59,8 +63,6 @@ async function open(id?: number) {
     }
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

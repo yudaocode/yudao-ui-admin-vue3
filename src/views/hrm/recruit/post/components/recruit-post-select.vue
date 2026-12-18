@@ -52,7 +52,9 @@ function formatPostLabel(post: HrmRecruitPostRespVO) {
 async function ensureSelectedPost() {
   const postId = props.modelValue
   selectedPost.value = undefined
-  if (postId === undefined || postList.value.some((post) => post.id === postId)) return
+  if (postId === undefined || postList.value.some((post) => post.id === postId)) {
+    return
+  }
   const post = await getRecruitPost(postId)
   if (props.modelValue === postId && post?.id === postId) {
     selectedPost.value = post

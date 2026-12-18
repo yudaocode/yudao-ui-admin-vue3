@@ -68,7 +68,9 @@ function handleReset() {
 /** 计算工资项合计行 */
 function getSummaries({ columns }: { columns: Array<{ property?: string }> }) {
   return columns.map((column, index) => {
-    if (index === 0) return '合计'
+    if (index === 0) {
+      return '合计'
+    }
     const optionCode = Number(column.property?.replace('option-', ''))
     return Number.isSafeInteger(optionCode) ? formatHrmMoney(summaryMap.value[optionCode]) : ''
   })

@@ -45,7 +45,9 @@ function projectSummary({
   data: InsuranceSchemeProjectVO[]
 }) {
   return columns.map((column, index) => {
-    if (index === 0) return '合计'
+    if (index === 0) {
+      return '合计'
+    }
     const property = String(column.property || '')
     if (!['personalAmount', 'corporateAmount'].includes(property) && index !== columns.length - 1) {
       return ''

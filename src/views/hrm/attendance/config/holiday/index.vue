@@ -62,7 +62,9 @@ function handleForm(id?: number) {
 
 /** 删除考勤节假日 */
 async function handleDelete(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除

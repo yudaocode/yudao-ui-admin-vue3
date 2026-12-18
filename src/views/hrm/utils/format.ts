@@ -45,7 +45,9 @@ export function formatSalaryGroupScope(salaryGroup: HrmSalaryGroupRespVO): strin
 
 /** 格式化 HRM 年月 */
 export function formatHrmYearMonth(year?: number | null, month?: number | null): string {
-  if (!year || !month) return ''
+  if (!year || !month) {
+    return ''
+  }
   return `${year}-${String(month).padStart(2, '0')}`
 }
 
@@ -85,7 +87,9 @@ export function formatHrmAttendanceSpecialDate(
   specialDate: HrmAttendanceSpecialDate,
   shifts?: HrmAttendanceShift[]
 ): string {
-  if (specialDate.type === HrmAttendanceHolidayType.REST) return '休息'
+  if (specialDate.type === HrmAttendanceHolidayType.REST) {
+    return '休息'
+  }
   const week = specialDate.date ? dayjs(specialDate.date).day() || 7 : undefined
   const shift = shifts?.find((item) => week && item.weeks.includes(week)) || shifts?.[0]
   return shift ? `${shift.startTime} - ${shift.endTime}` : '上班'
@@ -93,8 +97,12 @@ export function formatHrmAttendanceSpecialDate(
 
 /** 格式化迟到早退扣款单位 */
 export function formatHrmAttendanceDeductUnit(method: number): string {
-  if (method === HrmAttendanceLateEarlyDeductMethod.BY_MINUTE) return '分钟'
-  if (method === HrmAttendanceLateEarlyDeductMethod.BY_COUNT) return '次'
+  if (method === HrmAttendanceLateEarlyDeductMethod.BY_MINUTE) {
+    return '分钟'
+  }
+  if (method === HrmAttendanceLateEarlyDeductMethod.BY_COUNT) {
+    return '次'
+  }
   return '月'
 }
 
@@ -165,13 +173,17 @@ export function formatHrmPerformanceCycleType(type?: number): string {
 
 /** 格式化绩效指标制定方式 */
 export function formatHrmPerformanceQuotaSettingType(type?: number): string {
-  if (type === HrmPerformanceQuotaSettingType.SYSTEM) return '系统制定'
+  if (type === HrmPerformanceQuotaSettingType.SYSTEM) {
+    return '系统制定'
+  }
   return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : ''
 }
 
 /** 格式化绩效申诉超期处理方式 */
 export function formatHrmPerformanceAppealTimeout(plan: HrmPerformancePlanRespVO): string {
-  if (!plan.resultConfirmation || !plan.appealTimeoutDays) return ''
+  if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
+    return ''
+  }
   const action = {
     [HrmPerformanceAppealTimeoutAction.REJECT]: '自动拒绝',
     [HrmPerformanceAppealTimeoutAction.APPROVE]: '自动通过'
@@ -228,7 +240,9 @@ export function formatEmployeeQuitReason(value?: number): string {
 
 /** 格式化 HRM 是否值 */
 export function formatHrmYesNo(value?: boolean | null): string {
-  if (value === undefined || value === null) return ''
+  if (value === undefined || value === null) {
+    return ''
+  }
   return value ? '是' : '否'
 }
 
@@ -240,7 +254,9 @@ export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
   const salaryRange = [post.minSalary, post.maxSalary]
     .filter((salary) => salary !== undefined && salary !== null)
     .join('-')
-  if (!salaryRange) return ''
+  if (!salaryRange) {
+    return ''
+  }
   const salaryUnit =
     post.salaryUnit !== undefined && post.salaryUnit !== null
       ? getDictLabel(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT, post.salaryUnit)
@@ -250,7 +266,9 @@ export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
 
 /** 格式化招聘职位年龄要求 */
 export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
-  if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) return '不限'
+  if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) {
+    return '不限'
+  }
   const hasMinAge = post.minAge !== undefined && post.minAge !== null
   const hasMaxAge = post.maxAge !== undefined && post.maxAge !== null
   if (hasMinAge && hasMaxAge) {
@@ -284,7 +302,9 @@ export function formatRecruitPostProgress(post: HrmRecruitPostRespVO): string {
 
 /** 计算时间范围的分钟数 */
 function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
-  if (!startTime || !endTime) return 0
+  if (!startTime || !endTime) {
+    return 0
+  }
   const [startHour, startMinute] = startTime.split(':').map(Number)
   const [endHour, endMinute] = endTime.split(':').map(Number)
   const start = startHour * 60 + startMinute

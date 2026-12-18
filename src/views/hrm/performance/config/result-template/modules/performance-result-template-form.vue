@@ -11,6 +11,10 @@ import { PerformanceResultLevelForm } from '../components'
 /** 绩效结果模板表单 */
 defineOptions({ name: 'HrmPerformanceResultTemplateForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -51,8 +55,6 @@ async function open(id?: number) {
     }
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

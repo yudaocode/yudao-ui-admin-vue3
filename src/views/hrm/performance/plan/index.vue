@@ -105,7 +105,9 @@ function openForm(type: string, id?: number) {
 
 /** 查看绩效计划详情 */
 function handleDetail(id?: number, tab?: 'employees') {
-  if (!id) return
+  if (!id) {
+    return
+  }
   push({ name: 'HrmPerformancePlanDetail', params: { id }, query: tab ? { tab } : undefined })
 }
 

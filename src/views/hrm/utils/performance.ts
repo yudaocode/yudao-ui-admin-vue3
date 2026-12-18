@@ -22,7 +22,9 @@ export function createDefaultAssessmentConfig(): AssessmentConfigVO {
 /** 校验考核维度和指标配置 */
 export function validateAssessmentConfig(config?: AssessmentConfigVO) {
   const dimensions = config?.dimensions || []
-  if (!dimensions.length) return '至少需要一个考核维度'
+  if (!dimensions.length) {
+    return '至少需要一个考核维度'
+  }
   const dimensionNames = new Set<string>()
   const quotaNames = new Set<string>()
   let dimensionTotalWeight = 0
@@ -80,7 +82,9 @@ export function validateAssessmentConfig(config?: AssessmentConfigVO) {
       return `维度（${dimensionName}）指标权重总和必须等于 100%`
     }
   }
-  if (!isHundred(dimensionTotalWeight)) return '维度权重总和必须等于 100%'
+  if (!isHundred(dimensionTotalWeight)) {
+    return '维度权重总和必须等于 100%'
+  }
 }
 
 /** 复制考核配置，避免计划编辑影响原模板数据 */

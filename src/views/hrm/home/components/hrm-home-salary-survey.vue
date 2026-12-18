@@ -59,7 +59,9 @@ const salaryDeptChartOptions = computed<EChartsOption>(() => ({
 
 /** 打开上月工资表详情 */
 function goSalaryRecord() {
-  if (!canOpenSalary.value) return
+  if (!canOpenSalary.value) {
+    return
+  }
   router.push({
     name: 'HrmSalaryHistoryDetail',
     params: { id: props.survey?.monthRecordId }

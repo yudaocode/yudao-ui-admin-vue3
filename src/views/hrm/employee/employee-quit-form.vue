@@ -14,6 +14,10 @@ import {
 
 defineOptions({ name: 'HrmEmployeeQuitForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -100,8 +104,6 @@ async function open(row: HrmEmployeeRespVO) {
     }
   }
 }
-
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
 
 /** 切换离职类型 */
 function handleQuitTypeChange(quitType?: number) {

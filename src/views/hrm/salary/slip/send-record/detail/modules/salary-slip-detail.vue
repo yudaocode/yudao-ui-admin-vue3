@@ -16,7 +16,9 @@ function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {
 
 /** 打开工资条明细 */
 async function open(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   dialogVisible.value = true
   loading.value = true
   detail.value = {}

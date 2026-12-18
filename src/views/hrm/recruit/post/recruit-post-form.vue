@@ -24,6 +24,10 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 
 defineOptions({ name: 'HrmRecruitPostForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -154,16 +158,16 @@ function handleAgeUnlimitedChange() {
   formRef.value?.clearValidate('minAge')
 }
 
-const emit = defineEmits<{
-  success: []
-}>()
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {

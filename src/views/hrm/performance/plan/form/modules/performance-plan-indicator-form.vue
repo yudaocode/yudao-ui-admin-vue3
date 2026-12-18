@@ -26,11 +26,15 @@ const assessmentConfig = computed({
 /** 切换考核模板，并复制为当前计划的指标配置快照 */
 async function handleAssessmentTemplateChange(templateId?: number) {
   model.value.assessmentConfig = createDefaultAssessmentConfig()
-  if (!templateId) return
+  if (!templateId) {
+    return
+  }
   templateLoading.value = true
   try {
     const template = await getPerformanceAssessmentTemplate(templateId)
-    if (model.value.assessmentTemplateId !== templateId) return
+    if (model.value.assessmentTemplateId !== templateId) {
+      return
+    }
     model.value.assessmentConfig = cloneAssessmentConfig(template)
   } finally {
     templateLoading.value = false

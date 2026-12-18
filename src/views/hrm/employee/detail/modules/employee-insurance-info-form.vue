@@ -11,6 +11,8 @@ import { InsuranceSchemeSelect } from '@/views/hrm/insurance/scheme/components'
 
 defineOptions({ name: 'HrmEmployeeInsuranceInfoForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -59,11 +61,11 @@ async function open(employeeId: number) {
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
-
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   // 校验表单
   await formRef.value.validate()
   // 提交请求

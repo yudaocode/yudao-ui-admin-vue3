@@ -8,6 +8,10 @@ import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateStatusListForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const { executeBatch } = useBatchOperation() // 批量操作执行方法
 
 const dialogVisible = ref(false) // 弹窗的是否展示
@@ -59,23 +63,25 @@ function open(ids: number[], status: HrmRecruitCandidateStatusValue) {
   dialogVisible.value = true
 }
 
-const emit = defineEmits<{
-  success: []
-}>() // 定义 success 事件，用于操作成功后的回调
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
     const hasSuccess = await executeBatch(
       candidateIds.value.map((id) => updateRecruitCandidateStatus({ id, status: formData.status! }))
     )
-    if (!hasSuccess) return
+    if (!hasSuccess) {
+      return
+    }
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

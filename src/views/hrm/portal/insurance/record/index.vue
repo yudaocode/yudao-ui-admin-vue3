@@ -66,7 +66,9 @@ function handleDetail(record: HrmPortalInsuranceRecordRespVO) {
 /** 页面激活时刷新参保记录 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) return
+  if (!accessible.value) {
+    return
+  }
   await init()
 })
 </script>

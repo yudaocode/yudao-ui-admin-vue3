@@ -31,7 +31,9 @@ const drawerVisible = ref(false) // 抽屉的是否展示
 const loading = ref(false) // 详情的加载中
 const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>() // 员工月度社保详情
 const projects = computed<DetailProject[]>(() => {
-  if (!detail.value) return []
+  if (!detail.value) {
+    return []
+  }
   return [...detail.value.socialSecurityProjectList, ...detail.value.providentFundProjectList].map(
     (project) => ({
       ...project,
@@ -42,7 +44,9 @@ const projects = computed<DetailProject[]>(() => {
 
 /** 打开详情 */
 async function open(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   drawerVisible.value = true
   loading.value = true
   detail.value = undefined
@@ -64,7 +68,9 @@ function handleEdit() {
 /** 计算参保项目合计 */
 function projectSummary({ columns, data }: SummaryParam) {
   return columns.map((column, index) => {
-    if (index === 0) return '缴费总价'
+    if (index === 0) {
+      return '缴费总价'
+    }
     if (!['corporateAmount', 'personalAmount', 'totalAmount'].includes(String(column.property))) {
       return ''
     }

@@ -9,6 +9,10 @@ import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
 
 defineOptions({ name: 'HrmPortalPerformanceAppealForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const formLoading = ref(false) // 表单加载中
@@ -49,8 +53,6 @@ async function open(assessmentId: number) {
     formLoading.value = false
   }
 }
-
-const emit = defineEmits(['success']) // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {

@@ -54,7 +54,9 @@ const selectValue = computed({
 async function ensureSelectedChannel() {
   const channelId = props.modelValue
   selectedChannel.value = undefined
-  if (channelId == null || channelList.value.some((channel) => channel.id === channelId)) return
+  if (channelId == null || channelList.value.some((channel) => channel.id === channelId)) {
+    return
+  }
   const channel = await getRecruitChannel(channelId)
   if (props.modelValue === channelId && channel?.id === channelId) {
     selectedChannel.value = channel

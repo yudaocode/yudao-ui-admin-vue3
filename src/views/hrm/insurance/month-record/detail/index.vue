@@ -123,7 +123,9 @@ function handleSelectionChange(rows: HrmInsuranceMonthEmployeeRecordRespVO[]) {
 
 /** 停止员工参保 */
 async function handleStop(ids: number[]) {
-  if (!editable.value || ids.length === 0) return
+  if (!editable.value || ids.length === 0) {
+    return
+  }
   await message.confirm(`确认停止选中的 ${ids.length} 名员工参保吗？`)
   await stopInsuranceMonthEmployeeRecordList({ ids })
   message.success('停止参保成功')

@@ -15,6 +15,10 @@ import {
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件
+
 const dialogVisible = ref(false) // 弹窗是否显示
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
@@ -58,8 +62,6 @@ async function open(
     loading.value = false
   }
 }
-
-const emit = defineEmits(['success']) // 定义 success 事件
 
 /** 更新员工指定薪资项金额 */
 function handleOptionUpdate(

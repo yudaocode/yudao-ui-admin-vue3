@@ -56,7 +56,9 @@ function handleDetail(employeeId: number) {
 
 /** 删除员工的全部绩效档案 */
 async function handleDelete(employeeIds: number[]) {
-  if (!employeeIds.length) return
+  if (!employeeIds.length) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除

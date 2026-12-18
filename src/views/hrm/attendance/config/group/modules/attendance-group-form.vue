@@ -37,6 +37,10 @@ import AttendanceGroupWifiForm from './attendance-group-wifi-form.vue'
 /** 考勤组表单 */
 defineOptions({ name: 'HrmAttendanceGroupForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -105,8 +109,6 @@ async function open(id?: number) {
     formLoading.value = false
   }
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

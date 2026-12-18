@@ -6,6 +6,10 @@ import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateChannelListForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { executeBatch } = useBatchOperation()
 
 const dialogVisible = ref(false)
@@ -26,16 +30,16 @@ function open(ids: number[]) {
   dialogVisible.value = true
 }
 
-const emit = defineEmits<{
-  success: []
-}>()
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -44,7 +48,9 @@ async function submitForm() {
         updateRecruitCandidateChannel({ id, channelId: formData.channelId! })
       )
     )
-    if (!hasSuccess) return
+    if (!hasSuccess) {
+      return
+    }
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

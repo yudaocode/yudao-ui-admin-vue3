@@ -158,7 +158,9 @@ function handleDetail(row: HrmPerformanceAssessmentRespVO) {
 
 /** 确认绩效结果 */
 async function confirmResult(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.confirm('确认当前绩效结果？确认后将进入后续流程。')
     await confirmPerformanceAssessmentResult({
@@ -240,7 +242,9 @@ function handleStatusTabChange() {
 /** 页面激活时刷新绩效任务 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) return
+  if (!accessible.value) {
+    return
+  }
   await loadData()
 })
 </script>

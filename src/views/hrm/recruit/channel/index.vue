@@ -57,7 +57,9 @@ function handleForm(id?: number) {
 
 /** 修改招聘渠道状态 */
 async function handleStatusChange(row: HrmRecruitChannelRespVO) {
-  if (!row.id || row.status === undefined) return
+  if (!row.id || row.status === undefined) {
+    return
+  }
   try {
     // 修改状态的二次确认
     const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'

@@ -58,7 +58,9 @@ function handleDetail(row: HrmPortalPerformanceAssessmentRespVO) {
 /** 页面激活时刷新绩效历史 */
 onActivated(async () => {
   accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) return
+  if (!accessible.value) {
+    return
+  }
   await handleRefresh()
 })
 </script>

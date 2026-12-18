@@ -10,6 +10,10 @@ import { SalaryChangeOptionSelect } from '../../option/components'
 
 defineOptions({ name: 'HrmSalaryChangeTemplateForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 const { t } = useI18n()
 const dialogVisible = ref(false)
@@ -45,8 +49,6 @@ async function open(id?: number) {
   await nextTick()
   await optionSelectRef.value?.init(!id)
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

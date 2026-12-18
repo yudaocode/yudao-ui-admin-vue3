@@ -68,7 +68,9 @@ function goTodo(action: TodoAction) {
     }
     return
   }
-  if (!canQueryEmployee) return
+  if (!canQueryEmployee) {
+    return
+  }
   const employeeFilters = {
     leave: {
       todoType: HrmEmployeeTodoType.PENDING_LEAVE,

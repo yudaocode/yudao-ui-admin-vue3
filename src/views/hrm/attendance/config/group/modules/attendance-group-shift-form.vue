@@ -7,6 +7,8 @@ import { formatHrmAttendanceShiftDuration } from '@/views/hrm/utils'
 /** 考勤组班次表单 */
 defineOptions({ name: 'HrmAttendanceGroupShiftForm' })
 
+const emit = defineEmits<{ confirm: [shift: HrmAttendanceShift] }>() // 定义组件事件
+
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceShift>(createDefaultShift()) // 表单数据
@@ -80,8 +82,6 @@ function open(shift?: HrmAttendanceShift) {
     formData.value = { ...shift, weeks: [...shift.weeks] }
   }
 }
-
-const emit = defineEmits<{ confirm: [shift: HrmAttendanceShift] }>() // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {

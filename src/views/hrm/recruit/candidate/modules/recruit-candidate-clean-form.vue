@@ -10,6 +10,10 @@ import { useBatchOperation } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmRecruitCandidateCleanForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义 success 事件，用于操作成功后的回调
+
 const message = useMessage() // 消息弹窗
 const { executeBatch } = useBatchOperation() // 批量操作执行方法
 
@@ -41,16 +45,16 @@ function open() {
   resetForm()
 }
 
-const emit = defineEmits<{
-  success: []
-}>() // 定义 success 事件，用于操作成功后的回调
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 查询并确认清理
   formLoading.value = true
   try {
@@ -70,7 +74,9 @@ async function submitForm() {
         })
       )
     )
-    if (!hasSuccess) return
+    if (!hasSuccess) {
+      return
+    }
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')

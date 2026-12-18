@@ -10,6 +10,10 @@ import { isCompletionRateQuota, isValidTargetValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceQuotaForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
+
 interface DimensionGroup {
   key: string
   dimensionId?: number
@@ -68,8 +72,6 @@ async function open(assessmentId?: number) {
     loading.value = false
   }
 }
-
-const emit = defineEmits(['success']) // 定义组件事件
 
 /** 计算指标权重合计 */
 function weightTotal(group: DimensionGroup) {

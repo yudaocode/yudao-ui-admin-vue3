@@ -56,7 +56,9 @@ const stageList = computed(() =>
   [...(detail.value.stages || [])].sort((first, second) => (first.sort || 0) - (second.sort || 0))
 )
 const activeStage = computed(() => {
-  if (detail.value.status === HrmPerformancePlanStatus.ARCHIVED) return stageList.value.length
+  if (detail.value.status === HrmPerformancePlanStatus.ARCHIVED) {
+    return stageList.value.length
+  }
   const index = stageList.value.findIndex(
     (stage) => stage.status !== HrmPerformanceAssessmentStageStatus.PROCESSED
   )
@@ -92,7 +94,9 @@ function close() {
 
 /** 查询员工考核详情 */
 async function getDetail() {
-  if (!assessmentId) return
+  if (!assessmentId) {
+    return
+  }
   loading.value = true
   recordLoading.value = true
   try {

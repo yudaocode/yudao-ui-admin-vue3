@@ -49,7 +49,9 @@ function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
 
 /** 取消待生效调整 */
 async function handleCancel(recordId?: number) {
-  if (!recordId) return
+  if (!recordId) {
+    return
+  }
   try {
     await message.confirm('确认取消该待生效的薪资调整吗？')
     await cancelSalaryChangeRecord(recordId)
@@ -61,7 +63,9 @@ async function handleCancel(recordId?: number) {
 
 /** 删除薪资调整记录 */
 async function handleDelete(recordId?: number) {
-  if (!recordId) return
+  if (!recordId) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除

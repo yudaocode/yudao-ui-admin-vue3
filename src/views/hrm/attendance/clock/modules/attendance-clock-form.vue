@@ -19,6 +19,10 @@ import { HrmEmployeeSelect } from '@/views/hrm/employee/components'
 /** 打卡记录表单 */
 defineOptions({ name: 'HrmAttendanceClockForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -64,12 +68,12 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits(['success'])
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   await formRef.value.validate()
   if (!shiftInfo.value) {
     message.warning('该员工当天未配置有效班次，不能补录打卡')

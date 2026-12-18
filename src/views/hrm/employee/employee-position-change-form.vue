@@ -20,6 +20,11 @@ const props = defineProps<{
     | typeof HrmEmployeeChangeType.DEMOTION
   submitRequest: (data: HrmEmployeeTransferReqVO) => Promise<unknown>
 }>()
+
+const emit = defineEmits<{
+  success: []
+}>()
+
 const message = useMessage()
 
 const dialogVisible = ref(false)
@@ -45,8 +50,6 @@ function open(row: HrmEmployeeRespVO) {
   employee.value = row
   resetForm(row)
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

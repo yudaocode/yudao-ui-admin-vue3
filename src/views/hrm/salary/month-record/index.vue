@@ -72,7 +72,9 @@ const summaryMap = computed<Record<number, number>>(() =>
 
 /** 查询工资表 */
 async function getRecord() {
-  if (!record.value.id) return
+  if (!record.value.id) {
+    return
+  }
   record.value = await getSalaryMonthRecord(record.value.id)
 }
 
@@ -171,7 +173,9 @@ function openSlipSendForm() {
 
 /** 删除工资表 */
 async function handleDelete() {
-  if (!record.value.id) return
+  if (!record.value.id) {
+    return
+  }
   try {
     await message.delConfirm(
       '删除当前工资表后，上月工资表将恢复为当前工资表且支持修改。请确认要删除当前工资表吗？'
@@ -195,7 +199,9 @@ async function getSummary() {
 /** 计算工资项合计行 */
 function getSummaries({ columns }: { columns: Array<{ property?: string }> }) {
   return columns.map((column, index) => {
-    if (index === 0) return '合计'
+    if (index === 0) {
+      return '合计'
+    }
     const optionCode = Number(column.property?.replace('option-', ''))
     return Number.isSafeInteger(optionCode) ? formatHrmMoney(summaryMap.value[optionCode]) : ''
   })

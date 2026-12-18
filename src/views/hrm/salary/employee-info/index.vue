@@ -115,7 +115,9 @@ function handleStatusTabChange() {
 
 /** 查看薪资档案详情 */
 function handleDetail(employeeId?: number) {
-  if (!employeeId) return
+  if (!employeeId) {
+    return
+  }
   router.push({ name: 'HrmSalaryEmployeeInfoDetail', params: { id: employeeId } })
 }
 

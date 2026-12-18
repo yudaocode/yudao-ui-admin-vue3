@@ -91,7 +91,9 @@ async function handleExport() {
 
 /** 打开审批进度 */
 function openProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) return
+  if (!processInstanceId) {
+    return
+  }
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {

@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { useDebounceFn } from '@vueuse/core'
 import type {
   HrmPerformanceAssessmentQuotaRespVO,
   PerformanceScorePreviewVO
 } from '@/api/hrm/performance/assessment'
 import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+
+import { useDebounceFn } from '@vueuse/core'
 import {
   getPerformanceAssessment,
   previewPerformanceAssessmentScore,
@@ -15,6 +16,10 @@ import { HrmPerformanceAssessmentStageStatus, HrmPerformanceRaterType } from '@/
 import { isCompletionRateQuota, isValidActualValue } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceReviewForm' })
+
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
 
 const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
@@ -84,8 +89,6 @@ async function open(assessmentId?: number, stageId?: number) {
     loading.value = false
   }
 }
-
-const emit = defineEmits(['success']) // 定义组件事件
 
 /** 判断指标是否已填写完整：手工指标需评分，录入阶段的完成率指标需合法实际值 */
 function isQuotaFilled(quota: HrmPerformanceAssessmentQuotaRespVO) {

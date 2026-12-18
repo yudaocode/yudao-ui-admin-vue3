@@ -90,7 +90,9 @@ function handleReset() {
 
 /** 打开单次考核详情 */
 function openAssessmentDetail(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   push({
     name: 'HrmPerformanceAssessmentDetail',
     params: { id },
@@ -105,7 +107,9 @@ function handleSelectionChange(rows: HrmPerformanceAssessmentRespVO[]) {
 
 /** 删除考核记录 */
 async function handleDelete(ids: number[]) {
-  if (!ids.length) return
+  if (!ids.length) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除
@@ -121,7 +125,9 @@ async function handleDelete(ids: number[]) {
 
 /** 初始化 */
 onMounted(() => {
-  if (!employeeId) return
+  if (!employeeId) {
+    return
+  }
   Promise.all([handleRefresh(), getPlanList()])
 })
 </script>

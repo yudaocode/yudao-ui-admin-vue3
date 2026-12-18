@@ -41,7 +41,9 @@ function handleForm(row?: HrmEmployeeContractRespVO) {
 
 /** 删除按钮操作 */
 async function handleDelete(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await message.delConfirm()
     // 发起删除

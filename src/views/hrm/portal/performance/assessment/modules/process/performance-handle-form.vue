@@ -22,6 +22,10 @@ const props = defineProps<{
   mode: 'result-audit' | 'appeal'
 }>()
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
+
 const message = useMessage() // 消息弹窗
 const dialogVisible = ref(false) // 弹窗是否展示
 const loading = ref(false) // 加载中
@@ -62,8 +66,6 @@ async function open(assessmentId?: number, stageId?: number) {
     loading.value = false
   }
 }
-
-const emit = defineEmits(['success']) // 定义组件事件
 
 /** 处理当前绩效阶段 */
 async function submitForm(pass: boolean) {

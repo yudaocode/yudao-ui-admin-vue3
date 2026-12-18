@@ -57,7 +57,9 @@ const surveyItems = computed(() => [
 
 /** 打开人事概况对应的员工列表 */
 function goEmployeeSurvey(surveyType?: HrmEmployeeSurveyTypeValue) {
-  if (!canQueryEmployee) return
+  if (!canQueryEmployee) {
+    return
+  }
   if (surveyType === undefined) {
     router.push({
       name: 'HrmEmployee',

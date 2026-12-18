@@ -45,7 +45,9 @@ const overviewItems = computed(() => [
 
 /** 打开当前直属团队对应的员工列表 */
 function openEmployeeList(surveyType?: HrmEmployeeSurveyTypeValue) {
-  if (!canOpenEmployeeList.value) return
+  if (!canOpenEmployeeList.value) {
+    return
+  }
   router.push({
     name: 'HrmEmployee',
     query: {

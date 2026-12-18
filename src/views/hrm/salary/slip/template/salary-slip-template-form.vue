@@ -20,6 +20,10 @@ import SalarySlipTemplateOptionEditor from './salary-slip-template-option-editor
 
 defineOptions({ name: 'HrmSalarySlipTemplateForm' })
 
+const emit = defineEmits<{
+  success: [id: number]
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 const dialogVisible = ref(false)
@@ -83,10 +87,6 @@ async function open(id?: number) {
   }
 }
 
-const emit = defineEmits<{
-  success: [id: number]
-}>()
-
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
@@ -132,7 +132,9 @@ function handleSelectedCodesChange(codes: number[]) {
       return
     }
     const salaryOption = salaryOptionList.value.find((item) => item.code === code)
-    if (!salaryOption) return
+    if (!salaryOption) {
+      return
+    }
     const categoryCode = salaryOption.parentCode || HrmSalaryOptionCategoryCode.ROOT
     ensureSalaryOptionCategory(categoryCode)
     formData.value.options?.push({

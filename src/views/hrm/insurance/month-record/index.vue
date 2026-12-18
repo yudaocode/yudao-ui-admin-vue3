@@ -38,7 +38,9 @@ async function handleRefresh(useLatestYear = false) {
 
 /** 查看月度社保表详情 */
 function handleDetail(id?: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   push({
     name: 'HrmInsuranceMonthRecordDetail',
     params: {
@@ -77,7 +79,9 @@ async function handleCreateNext() {
 
 /** 删除最新月度社保表 */
 async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
-  if (!row.id) return
+  if (!row.id) {
+    return
+  }
   try {
     await message.delConfirm(`确认删除“${row.title}”吗？`)
     // 发起删除

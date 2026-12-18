@@ -6,6 +6,10 @@ import { RecruitChannelSelect } from '../components'
 
 defineOptions({ name: 'HrmRecruitChannelDeleteForm' })
 
+const emit = defineEmits<{
+  success: []
+}>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -31,8 +35,6 @@ function open(channel: HrmRecruitChannelRespVO) {
   formData.value.id = channel.id
   channelName.value = channel.name
 }
-
-const emit = defineEmits(['success'])
 
 /** 提交表单 */
 async function submitForm() {

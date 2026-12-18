@@ -8,6 +8,10 @@ import { isCompletionRateQuota } from '@/views/hrm/utils'
 
 defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' })
 
+const emit = defineEmits<{
+  success: []
+}>() // 定义组件事件
+
 const message = useMessage() // 消息弹窗
 const drawerVisible = ref(false) // 抽屉是否展示
 const loading = ref(false) // 加载中
@@ -30,8 +34,6 @@ async function open(assessmentId?: number, stageId?: number) {
     loading.value = false
   }
 }
-
-const emit = defineEmits(['success']) // 定义组件事件
 
 /** 提交目标确认 */
 async function submitConfirm(pass: number) {

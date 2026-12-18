@@ -6,6 +6,8 @@ import { HrmAttendanceHolidayType } from '@/utils/constants'
 /** 考勤组特殊日期表单 */
 defineOptions({ name: 'HrmAttendanceGroupSpecialDateForm' })
 
+const emit = defineEmits<{ confirm: [specialDate: HrmAttendanceSpecialDate] }>() // 定义组件事件
+
 const dialogVisible = ref(false) // 弹窗的是否展示
 const dialogTitle = ref('') // 弹窗的标题
 const formData = ref<HrmAttendanceSpecialDate>({}) // 表单数据
@@ -24,8 +26,6 @@ function open(specialDate?: HrmAttendanceSpecialDate) {
     formData.value = { ...specialDate }
   }
 }
-
-const emit = defineEmits<{ confirm: [specialDate: HrmAttendanceSpecialDate] }>() // 定义组件事件
 
 /** 提交表单 */
 async function submitForm() {
