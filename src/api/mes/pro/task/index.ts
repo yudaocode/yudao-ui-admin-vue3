@@ -77,7 +77,7 @@ export interface MesProTaskRespVO {
   clientName?: string // 客户名称
   startTime?: Date // 开始生产时间
   duration?: number // 生产时长（工作日）
-  endTime?: Date | number // 结束生产时间
+  endTime?: Date // 结束生产时间
   colorCode?: string // 甘特图显示颜色
   requestDate?: Date // 需求日期
   finishDate?: Date // 完成日期

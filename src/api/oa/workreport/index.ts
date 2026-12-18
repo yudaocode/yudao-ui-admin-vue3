@@ -16,8 +16,8 @@ export interface OaWorkReportRespVO {
   status?: number // 汇报状态
   title?: string // 汇报标题
   periodKey?: string // 汇报周期标识
-  startTime: Date | number // 周期开始时间
-  endTime: Date | number // 周期结束时间
+  startTime: Date // 周期开始时间
+  endTime: Date // 周期结束时间
   summary?: string // 工作总结
   plan?: string // 工作计划补充说明
   problem?: string // 问题与协调事项
