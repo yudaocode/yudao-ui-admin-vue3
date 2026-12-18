@@ -12,7 +12,7 @@ import 'highlight.js/styles/github.css' // 导入代码高亮样式
 import xml from 'highlight.js/lib/languages/java'
 import json from 'highlight.js/lib/languages/json'
 import formCreate from '@form-create/element-ui'
-import { useFcDesigner } from '@/plugins/formCreate/designer'
+import { useFcDesigner } from '@/plugins/form-create/designer'
 
 defineOptions({ name: 'InfraBuild' })
 
@@ -64,7 +64,9 @@ function openModel(title: string) {
 
 /** 生成 JSON */
 function showJson() {
-  if (!designer.value) return
+  if (!designer.value) {
+    return
+  }
   openModel('生成 JSON')
   formType.value = 0
   formData.value = designer.value.getRule()
@@ -72,7 +74,9 @@ function showJson() {
 
 /** 生成 Options */
 function showOption() {
-  if (!designer.value) return
+  if (!designer.value) {
+    return
+  }
   openModel('生成 Options')
   formType.value = 1
   formData.value = designer.value.getOption()
@@ -80,7 +84,9 @@ function showOption() {
 
 /** 生成组件 */
 function showTemplate() {
-  if (!designer.value) return
+  if (!designer.value) {
+    return
+  }
   openModel('生成组件')
   formType.value = 2
   formData.value = makeTemplate(designer.value.getRule(), designer.value.getOption())

@@ -30,7 +30,9 @@ const formRef = ref<InstanceType<typeof Demo03CourseForm>>()
 
 /** 刷新子表 */
 async function handleRefresh() {
-  if (!props.studentId) return
+  if (!props.studentId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getDemo03CoursePage({ ...queryParams, studentId: props.studentId })

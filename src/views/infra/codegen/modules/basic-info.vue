@@ -24,7 +24,9 @@ const rules = reactive({
 
 /** 校验表单，失败时返回 false */
 async function validate() {
-  if (!formRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
   return await formRef.value.validate(() => undefined)
 }
 
@@ -32,7 +34,9 @@ async function validate() {
 watch(
   () => props.table,
   (table) => {
-    if (!table) return
+    if (!table) {
+      return
+    }
     formData.value = table
   },
   {

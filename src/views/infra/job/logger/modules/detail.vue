@@ -14,7 +14,9 @@ const detailData = ref({} as JobLogRespVO)
 /** 打开弹窗 */
 async function open(id: number) {
   dialogVisible.value = true
-  if (!id) return
+  if (!id) {
+    return
+  }
   detailLoading.value = true
   try {
     detailData.value = await getJobLog(id)

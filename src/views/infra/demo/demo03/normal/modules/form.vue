@@ -45,7 +45,9 @@ const demo03GradeFormRef = ref<InstanceType<typeof Demo03GradeForm>>()
 async function open(id?: number) {
   resetForm()
   dialogVisible.value = true
-  if (!id) return
+  if (!id) {
+    return
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -66,10 +68,14 @@ async function open(id?: number) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || !demo03CourseFormRef.value || !demo03GradeFormRef.value) return
+  if (!formRef.value || !demo03CourseFormRef.value || !demo03GradeFormRef.value) {
+    return
+  }
   // 校验表单
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!(await demo03CourseFormRef.value.validate())) {
     subTabsName.value = 'demo03Course'
     return

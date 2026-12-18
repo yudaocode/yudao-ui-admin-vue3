@@ -91,7 +91,9 @@ function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value
   // 逐个切换父节点，不重建表格
   eachTree(list.value, (row: Demo02CategoryRespVO) => {
-    if (!row.children?.length) return
+    if (!row.children?.length) {
+      return
+    }
     tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
   })
 }

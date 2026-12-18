@@ -25,7 +25,9 @@ async function getDictOptions() {
 watch(
   () => props.columns,
   (columns) => {
-    if (!columns) return
+    if (!columns) {
+      return
+    }
     formData.value = columns
   },
   {
