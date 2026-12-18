@@ -53,7 +53,9 @@ function updateIsoString() {
 watch(
   () => props.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     // 解析ISO 8601字符串到custom
     const match = val.match(
       /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/

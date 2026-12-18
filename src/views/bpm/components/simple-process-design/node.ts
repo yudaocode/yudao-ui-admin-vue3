@@ -1,3 +1,9 @@
+import type { RoleRespVO } from '@/api/system/role'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { PostSimpleRespVO } from '@/api/system/post'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
+
 import {
   BpmTaskStatusEnum,
   BpmCandidateStrategyEnum,
@@ -11,11 +17,6 @@ import {
   BpmUserTaskRejectHandlerTypeEnum,
   ProcessVariableEnum
 } from '@/utils/constants'
-import type { RoleRespVO } from '@/api/system/role'
-import type { DeptSimpleRespVO } from '@/api/system/dept'
-import type { PostSimpleRespVO } from '@/api/system/post'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import {
   SimpleFlowNode,
   NODE_DEFAULT_NAME,

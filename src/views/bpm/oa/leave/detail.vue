@@ -8,16 +8,15 @@ import { checkPermi } from '@/utils/permission'
 
 defineOptions({ name: 'BpmOALeaveDetail' })
 
-const props = defineProps({
-  id: {
-    type: [String, Number], // 流程详情传递的是 businessKey 字符串，由 parseId 解析
-    default: undefined
-  },
-  readonly: {
-    type: Boolean, // 只读，例如说：打印时
-    default: false
+const props = withDefaults(
+  defineProps<{
+    id?: string | number // 流程详情传递的是 businessKey 字符串，由 parseId 解析
+    readonly?: boolean // 只读，例如说：打印时
+  }>(),
+  {
+    readonly: false
   }
-})
+)
 
 const { query } = useRoute()
 const { push } = useRouter()
@@ -35,7 +34,9 @@ function handleUpdate() {
 /** 加载请假详情 */
 async function getDetail() {
   const id = parseId(props.id || query.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   detailLoading.value = true
   try {
     detailData.value = await getLeave(id)

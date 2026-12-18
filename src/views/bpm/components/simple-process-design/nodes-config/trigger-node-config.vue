@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
 import { BpmModelFormType, BpmNodeTypeEnum, BpmTriggerTypeEnum } from '@/utils/constants'
 import {
   SimpleFlowNode,
@@ -18,18 +20,14 @@ import {
 import HttpRequestSetting from './components/http-request-setting.vue'
 import ConditionDialog from './components/condition-dialog.vue'
 import { cloneDeep } from '@/utils'
-import type { FormInstance } from 'element-plus'
 const { proxy } = getCurrentInstance() as any
 
 defineOptions({
   name: 'TriggerNodeConfig'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 const message = useMessage() // 消息弹窗
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
@@ -201,7 +199,9 @@ function showConditionText(formSetting: FormTriggerSetting) {
 
 /** 添加修改字段设置项 */
 function addFormFieldSetting(formSetting: FormTriggerSetting) {
-  if (!formSetting) return
+  if (!formSetting) {
+    return
+  }
   if (!formSetting.updateFormFields) {
     formSetting.updateFormFields = {}
   }
@@ -210,7 +210,9 @@ function addFormFieldSetting(formSetting: FormTriggerSetting) {
 
 /** 更新字段 KEY */
 function updateFormFieldKey(formSetting: FormTriggerSetting, oldKey: string, newKey: string) {
-  if (!formSetting?.updateFormFields) return
+  if (!formSetting?.updateFormFields) {
+    return
+  }
   const value = formSetting.updateFormFields[oldKey]
   delete formSetting.updateFormFields[oldKey]
   formSetting.updateFormFields[newKey] = value
@@ -218,17 +220,25 @@ function updateFormFieldKey(formSetting: FormTriggerSetting, oldKey: string, new
 
 /** 删除修改字段设置项 */
 function deleteFormFieldSetting(formSetting: FormTriggerSetting, key: string) {
-  if (!formSetting?.updateFormFields) return
+  if (!formSetting?.updateFormFields) {
+    return
+  }
   delete formSetting.updateFormFields[key]
 }
 
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const showText = getShowText()
-  if (!showText) return false
+  if (!showText) {
+    return false
+  }
   currentNode.value.name = nodeName.value!
   currentNode.value.showText = showText
   if (configForm.value.type === BpmTriggerTypeEnum.HTTP_REQUEST) {

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+import type { FormInstance } from 'element-plus'
+
 import {
   SimpleFlowNode,
   APPROVE_TYPE,
@@ -45,17 +48,12 @@ import { convertTimeUnit, getApproveTypeText } from '../utils'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import UserTaskListener from './components/user-task-listener.vue'
 import ProcessExpressionDialog from '@/views/bpm/components/bpmn-process-designer/package/penal/task/task-components/ProcessExpressionDialog.vue'
-import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
-import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'UserTaskNodeConfig'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 const emits = defineEmits<{
   'find:returnTaskNodes': [nodeList: SimpleFlowNode[]]
 }>()
@@ -219,12 +217,20 @@ async function saveConfig() {
     return true
   }
 
-  if (!formRef.value) return false
-  if (!userTaskListenerRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
+  if (!userTaskListenerRef.value) {
+    return false
+  }
   const valid = (await formRef.value.validate()) && (await userTaskListenerRef.value.validate())
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const showText = getShowText()
-  if (!showText) return false
+  if (!showText) {
+    return false
+  }
 
   currentNode.value.candidateStrategy = configForm.value.candidateStrategy
   // 处理 candidateParam 参数

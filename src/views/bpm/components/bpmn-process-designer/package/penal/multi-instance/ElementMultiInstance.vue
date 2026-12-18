@@ -53,7 +53,7 @@ const changeLoopCharacteristicsType = (type) => {
   })
 }
 
-// 循环基数
+/** 循环基数 */
 function updateLoopCardinality(cardinality) {
   let loopCardinality = null
   if (cardinality && cardinality.length) {
@@ -70,7 +70,7 @@ function updateLoopCardinality(cardinality) {
   )
 }
 
-// 完成条件
+/** 完成条件 */
 function updateLoopCondition(condition) {
   let completionCondition = null
   if (condition && condition.length) {
@@ -87,7 +87,7 @@ function updateLoopCondition(condition) {
   )
 }
 
-// 重试周期
+/** 重试周期 */
 function updateLoopTimeCycle(timeCycle) {
   const extensionElements = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
@@ -105,7 +105,7 @@ function updateLoopTimeCycle(timeCycle) {
   )
 }
 
-// 直接更新的基础信息
+/** 直接更新的基础信息 */
 function updateLoopBase() {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnElement.value),
@@ -117,7 +117,7 @@ function updateLoopBase() {
   )
 }
 
-// 各异步状态
+/** 各异步状态 */
 const updateLoopAsync = (key) => {
   const { asyncBefore, asyncAfter } = loopInstanceForm.value
   let asyncAttr = Object.create(null)
@@ -184,7 +184,9 @@ function onApproveRatioChange() {
 }
 
 function updateLoopCharacteristics() {
-  if (!bpmnElement.value) return
+  if (!bpmnElement.value) {
+    return
+  }
   // 根据ApproveMethod生成multiInstanceLoopCharacteristics节点
   if (approveMethod.value === BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE) {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
 import type { ComponentPublicInstance } from 'vue'
+
+import { Plus } from '@element-plus/icons-vue'
 import { SimpleFlowNode, RouterSetting } from '../consts'
 import { BpmNodeTypeEnum, BpmSimpleModeConditionTypeEnum } from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
@@ -10,12 +11,9 @@ defineOptions({
   name: 'RouterNodeConfig'
 })
 const message = useMessage() // 消息弹窗
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 const processNodeTree = inject<Ref<SimpleFlowNode>>('processNodeTree')
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
@@ -39,9 +37,13 @@ async function saveConfig() {
       valid = false
     }
   }
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const showText = getShowText()
-  if (!showText) return false
+  if (!showText) {
+    return false
+  }
   currentNode.value.name = nodeName.value!
   currentNode.value.showText = showText
   currentNode.value.routerGroups = routerGroups.value
@@ -120,7 +122,9 @@ function getRouterNode(node?: SimpleFlowNode) {
   // 并行分支、包容分支内部节点不能跳转到外部节点
   // 条件分支节点可以向上跳转到外部节点
   while (true) {
-    if (!node) break
+    if (!node) {
+      break
+    }
     if (node.type !== BpmNodeTypeEnum.ROUTER_BRANCH_NODE && node.type !== BpmNodeTypeEnum.CONDITION_NODE) {
       nodeOptions.value.push({
         label: node.name,

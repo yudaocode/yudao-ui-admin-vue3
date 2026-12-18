@@ -11,17 +11,15 @@ defineOptions({
   name: 'SimpleProcessModel'
 })
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  },
-  readonly: {
-    type: Boolean,
-    required: false,
-    default: true
+const props = withDefaults(
+  defineProps<{
+    flowNode: SimpleFlowNode
+    readonly?: boolean
+  }>(),
+  {
+    readonly: true
   }
-})
+)
 
 const emits = defineEmits<{
   save: [node: SimpleFlowNode | undefined]
@@ -60,7 +58,9 @@ function startDrag(e: MouseEvent) {
 }
 
 function onDrag(e: MouseEvent) {
-  if (!isDragging.value) return
+  if (!isDragging.value) {
+    return
+  }
   e.preventDefault() // 禁用文本选择
 
   // 使用 requestAnimationFrame 优化性能
@@ -189,7 +189,7 @@ const importLocalFile = () => {
   }
 }
 
-// 在组件初始化时记录初始位置
+/** 在组件初始化时记录初始位置 */
 onMounted(() => {
   initialX.value = currentX.value
   initialY.value = currentY.value

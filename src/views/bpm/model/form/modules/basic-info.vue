@@ -2,27 +2,18 @@
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
+import type { FormInstance } from 'element-plus'
 
 import { DICT_TYPE } from '@/utils/constants'
 import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
 import { DeptSelectModal } from '@/views/system/dept/components'
 import { UserSelectModal } from '@/views/system/user/components'
-import type { FormInstance } from 'element-plus'
 
-const props = defineProps({
-  categoryList: {
-    type: Array as PropType<BpmCategoryRespVO[]>,
-    required: true
-  },
-  userList: {
-    type: Array,
-    required: true
-  },
-  deptList: {
-    type: Array,
-    required: true
-  }
-})
+const props = defineProps<{
+  categoryList: BpmCategoryRespVO[]
+  userList: unknown[]
+  deptList: unknown[]
+}>()
 const modelData = defineModel<any>()
 
 const formRef = ref<FormInstance>()

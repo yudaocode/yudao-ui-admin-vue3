@@ -27,7 +27,9 @@ function open() {
 
 /** 选择流程模型文件，并回填流程标识、名称 */
 async function handleChange(uploadFile: UploadFile) {
-  if (!uploadFile.raw) return
+  if (!uploadFile.raw) {
+    return
+  }
   if (!uploadFile.name.toLowerCase().endsWith('.json')) {
     message.error('仅支持上传 JSON 格式的流程模型文件')
     resetFile()
@@ -46,7 +48,9 @@ async function handleChange(uploadFile: UploadFile) {
 
 /** 提交导入 */
 async function submitForm() {
-  if (!file.value) return message.warning('请上传流程模型文件')
+  if (!file.value) {
+    return message.warning('请上传流程模型文件')
+  }
   // 校验表单
   await formRef.value?.validate()
   formLoading.value = true

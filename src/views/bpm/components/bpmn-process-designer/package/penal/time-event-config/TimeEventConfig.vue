@@ -15,15 +15,27 @@ const showHelp = ref(false)
 const dateValue = ref(null)
 
 const placeholder = computed(() => {
-  if (type.value === 'time') return '请输入时间'
-  if (type.value === 'duration') return '请输入持续时长'
-  if (type.value === 'cycle') return '请输入循环表达式'
+  if (type.value === 'time') {
+    return '请输入时间'
+  }
+  if (type.value === 'duration') {
+    return '请输入持续时长'
+  }
+  if (type.value === 'cycle') {
+    return '请输入循环表达式'
+  }
   return ''
 })
 const helpText = computed(() => {
-  if (type.value === 'time') return '选择具体时间'
-  if (type.value === 'duration') return 'ISO 8601格式，如PT1H'
-  if (type.value === 'cycle') return 'CRON表达式或ISO 8601周期'
+  if (type.value === 'time') {
+    return '选择具体时间'
+  }
+  if (type.value === 'duration') {
+    return 'ISO 8601格式，如PT1H'
+  }
+  if (type.value === 'cycle') {
+    return 'CRON表达式或ISO 8601周期'
+  }
   return ''
 })
 const helpHtml = computed(() => {
@@ -38,7 +50,7 @@ const helpHtml = computed(() => {
   return ''
 })
 
-// 初始化和监听
+/** 初始化和监听 */
 function syncFromBusinessObject() {
   if (props.businessObject) {
     const timerDef = (props.businessObject.eventDefinitions || [])[0]
@@ -57,7 +69,7 @@ function syncFromBusinessObject() {
   }
 }
 
-// 切换类型
+/** 切换类型 */
 function setType(t) {
   type.value = t
   condition.value = ''
@@ -83,7 +95,7 @@ function validate() {
   return true
 }
 
-// 选择时间
+/** 选择时间 */
 function onDateChange(val) {
   dateValue.value = val
 }
@@ -96,7 +108,7 @@ function onDateConfirm() {
   }
 }
 
-// 持续时长
+/** 持续时长 */
 function onDurationChange(val) {
   condition.value = val
 }
@@ -106,7 +118,7 @@ function onDurationConfirm() {
   updateNode()
 }
 
-// 循环
+/** 循环 */
 function onCycleChange(val) {
   condition.value = val
 }
@@ -116,24 +128,36 @@ function onCycleConfirm() {
   updateNode()
 }
 
-// 输入框聚焦时弹窗（可选）
+/** 输入框聚焦时弹窗（可选） */
 function handleInputFocus() {
-  if (type.value === 'time') showDatePicker.value = true
-  if (type.value === 'duration') showDurationDialog.value = true
-  if (type.value === 'cycle') showCycleDialog.value = true
+  if (type.value === 'time') {
+    showDatePicker.value = true
+  }
+  if (type.value === 'duration') {
+    showDurationDialog.value = true
+  }
+  if (type.value === 'cycle') {
+    showCycleDialog.value = true
+  }
 }
 
-// 同步到节点
+/** 同步到节点 */
 function updateNode() {
   const moddle = window.bpmnInstances?.moddle
   const modeling = window.bpmnInstances?.modeling
   const elementRegistry = window.bpmnInstances?.elementRegistry
-  if (!moddle || !modeling || !elementRegistry) return
+  if (!moddle || !modeling || !elementRegistry) {
+    return
+  }
 
   // 获取元素
-  if (!props.businessObject || !props.businessObject.id) return
+  if (!props.businessObject || !props.businessObject.id) {
+    return
+  }
   const element = elementRegistry.get(props.businessObject.id)
-  if (!element) return
+  if (!element) {
+    return
+  }
 
   // 1. 复用原有 timerDef，或新建
   let timerDef =

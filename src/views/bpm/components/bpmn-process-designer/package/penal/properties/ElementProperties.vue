@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { ElMessageBox } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+
+import { ElMessageBox } from 'element-plus'
 defineOptions({ name: 'ElementProperties' })
 const props = defineProps({
   id: String,
@@ -21,7 +22,9 @@ const bpmnInstances = () => (window as any)?.bpmnInstances
 
 function resetAttributesList() {
   const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement
@@ -50,7 +53,9 @@ function openAttributesForm(attr, index) {
   propertyForm.value = index === -1 ? {} : JSON.parse(JSON.stringify(attr))
   propertyFormModelVisible.value = true
   nextTick(() => {
-    if (attributeFormRef.value) attributeFormRef.value.clearValidate()
+    if (attributeFormRef.value) {
+      attributeFormRef.value.clearValidate()
+    }
   })
 }
 
@@ -77,7 +82,9 @@ function saveAttribute() {
   console.log(propertyForm.value, 'propertyForm.value')
   const { name, value } = propertyForm.value
   const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
 
   const bpmnElement = instances.bpmnElement
 
@@ -108,7 +115,9 @@ function saveAttribute() {
 
 function updateElementExtensions(properties) {
   const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
 
   const bpmnElement = instances.bpmnElement
   const extensions = instances.moddle.create('bpmn:ExtensionElements', {

@@ -1,18 +1,16 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
 import { SimpleFlowNode, TIME_UNIT_TYPES, TimeUnitType, DELAY_TYPE } from '../consts'
 import { BpmDelayTimerTypeEnum, BpmNodeTypeEnum } from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName } from '../node'
 import { convertTimeUnit } from '../utils'
-import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'DelayTimerNodeConfig'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
@@ -36,11 +34,17 @@ const configForm = ref({
 })
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const showText = getShowText()
-  if (!showText) return false
+  if (!showText) {
+    return false
+  }
   currentNode.value.name = nodeName.value!
   currentNode.value.showText = showText
   if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {

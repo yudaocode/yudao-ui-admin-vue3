@@ -36,7 +36,9 @@ function open(conditionObj: any | undefined) {
 /** 保存条件设置 */
 async function submitForm() {
   // 校验表单
-  if (!conditionRef.value) return
+  if (!conditionRef.value) {
+    return
+  }
   let valid = false // 表单校验结果
   try {
     valid = await conditionRef.value.validate()

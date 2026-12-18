@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
 import { getModelList } from '@/api/bpm/model'
 import { getForm } from '@/api/bpm/form'
 import {
@@ -21,16 +23,12 @@ import {
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsAndStartUser } from '../node'
 import { parseFormFields } from '@/components/form-create'
 import { convertTimeUnit } from '../utils'
-import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'ChildProcessNodeConfig'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 // 抽屉配置
 const { settingVisible, closeDrawer, openDrawer } = useDrawer()
 // 当前节点
@@ -118,9 +116,13 @@ const childFormFieldOptions = ref()
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'child'
-  if (!formRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const childInfo = childProcessOptions.value.find(
     (option: any) => option.key === configForm.value.calledProcessDefinitionKey
   )

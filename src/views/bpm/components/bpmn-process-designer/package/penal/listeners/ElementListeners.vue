@@ -38,7 +38,9 @@ const bpmnInstances = () => (window as any)?.bpmnInstances
 
 function resetListenersList() {
   const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement
@@ -57,7 +59,7 @@ function resetListenersList() {
   )
 }
 
-// 打开 监听器详情 侧边栏
+/** 打开 监听器详情 侧边栏 */
 function openListenerForm(listener, index?) {
   // debugger
   if (listener) {
@@ -85,7 +87,7 @@ function openListenerForm(listener, index?) {
   })
 }
 
-// 打开监听器字段编辑弹窗
+/** 打开监听器字段编辑弹窗 */
 function openListenerFieldForm(field, index?) {
   listenerFieldForm.value = field ? JSON.parse(JSON.stringify(field)) : {}
   editingListenerFieldIndex.value = field ? index : -1
@@ -97,12 +99,16 @@ function openListenerFieldForm(field, index?) {
   })
 }
 
-// 保存监听器注入字段
+/** 保存监听器注入字段 */
 async function saveListenerFiled() {
   // debugger
-  if (!listenerFieldFormRef.value) return
+  if (!listenerFieldFormRef.value) {
+    return
+  }
   let validateStatus = await listenerFieldFormRef.value.validate()
-  if (!validateStatus) return // 验证不通过直接返回
+  if (!validateStatus) {
+    return // 验证不通过直接返回
+  }
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(listenerFieldForm.value)
     listenerForm.value.fields.push(listenerFieldForm.value)
@@ -116,7 +122,7 @@ async function saveListenerFiled() {
   })
 }
 
-// 移除监听器字段
+/** 移除监听器字段 */
 function removeListenerField(index) {
   // debugger
   ElMessageBox.confirm('确认移除该字段吗？', '提示', {
@@ -130,7 +136,7 @@ function removeListenerField(index) {
     .catch(() => console.info('操作取消'))
 }
 
-// 移除监听器
+/** 移除监听器 */
 function removeListener(index) {
   ElMessageBox.confirm('确认移除该监听器吗？', '提示', {
     confirmButtonText: '确 认',
@@ -138,7 +144,9 @@ function removeListener(index) {
   })
     .then(() => {
       const instances = bpmnInstances()
-      if (!instances || !instances.bpmnElement) return
+      if (!instances || !instances.bpmnElement) {
+        return
+      }
 
       bpmnElementListeners.value.splice(index, 1)
       elementListenersList.value.splice(index, 1)
@@ -150,15 +158,21 @@ function removeListener(index) {
     .catch(() => console.info('操作取消'))
 }
 
-// 保存监听器配置
+/** 保存监听器配置 */
 async function saveListenerConfig() {
   // debugger
-  if (!listenerFormRef.value) return
+  if (!listenerFormRef.value) {
+    return
+  }
   let validateStatus = await listenerFormRef.value.validate()
-  if (!validateStatus) return // 验证不通过直接返回
+  if (!validateStatus) {
+    return // 验证不通过直接返回
+  }
 
   const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
 
   const bpmnElement = instances.bpmnElement
   const listenerObject = createListenerObject(listenerForm.value, false, prefix)
@@ -189,7 +203,9 @@ async function openProcessListenerDialog() {
 
 function selectProcessListener(listener) {
   const instances = bpmnInstances()
-  if (!instances || !instances.bpmnElement) return
+  if (!instances || !instances.bpmnElement) {
+    return
+  }
 
   const bpmnElement = instances.bpmnElement
   const listenerForm = initListenerForm2(listener)

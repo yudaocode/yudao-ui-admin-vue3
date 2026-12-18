@@ -1,54 +1,45 @@
 <script setup lang="ts">
+import type { RoleRespVO } from '@/api/system/role'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { PostSimpleRespVO } from '@/api/system/post'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
+
 import SimpleProcessModel from './simple-process-model.vue'
 import { SimpleFlowNode, NODE_DEFAULT_TEXT } from './consts'
 import { getForm } from '@/api/bpm/form'
 import { handleTree } from '@/utils/tree'
-import type { RoleRespVO } from '@/api/system/role'
 import { getSimpleRoleList } from '@/api/system/role'
-import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { getSimpleDeptList } from '@/api/system/dept'
-import type { PostSimpleRespVO } from '@/api/system/post'
 import { getSimplePostList } from '@/api/system/post'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
-import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import { BpmModelFormType, BpmNodeIdEnum, BpmNodeTypeEnum } from '@/utils/constants'
 
 defineOptions({
   name: 'SimpleProcessDesigner'
 })
 
-const emits = defineEmits(['success'])
+const emits = defineEmits<{
+  success: [simpleModelNode: SimpleFlowNode]
+}>()
 
-const props = defineProps({
-  modelName: {
-    type: String,
-    required: false
-  },
-  // 流程表单 ID
-  modelFormId: {
-    type: Number,
-    required: false,
-    default: undefined
-  },
-  // 表单类型
-  modelFormType: {
-    type: Number,
-    required: false,
-    default: BpmModelFormType.NORMAL
-  },
-  // 可发起流程的人员编号
-  startUserIds: {
-    type: Array,
-    required: false
-  },
-  // 可发起流程的部门编号
-  startDeptIds: {
-    type: Array,
-    required: false
+const props = withDefaults(
+  defineProps<{
+    modelName?: string
+    // 流程表单 ID
+    modelFormId?: number
+    // 表单类型
+    modelFormType?: number
+    // 可发起流程的人员编号
+    startUserIds?: unknown[]
+    // 可发起流程的部门编号
+    startDeptIds?: unknown[]
+  }>(),
+  {
+    modelFormType: BpmModelFormType.NORMAL
   }
-})
+)
 
 const processData = inject('processData') as Ref
 const loading = ref(false)

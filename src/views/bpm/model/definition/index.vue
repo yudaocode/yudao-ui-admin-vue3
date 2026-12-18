@@ -6,7 +6,7 @@ import type {
 } from '@/api/bpm/definition'
 
 import { getProcessDefinitionPage } from '@/api/bpm/definition'
-import { useFormCreate } from '@/plugins/formCreate'
+import { useFormCreate } from '@/plugins/form-create'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
 import { dateTimeColumnFormatter } from '@/utils/date'

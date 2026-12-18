@@ -1,6 +1,6 @@
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-// 创建监听器实例
+/** 创建监听器实例 */
 export function createListenerObject(options, isTask, prefix) {
   const listenerObj = Object.create(null)
   listenerObj.event = options.event
@@ -39,14 +39,14 @@ export function createListenerObject(options, isTask, prefix) {
   )
 }
 
-// 创建 监听器的注入字段 实例
+/** 创建 监听器的注入字段 实例 */
 export function createFieldObject(option, prefix) {
   const { name, fieldType, string, expression } = option
   const fieldConfig = fieldType === 'string' ? { name, string } : { name, expression }
   return bpmnInstances().moddle.create(`${prefix}:Field`, fieldConfig)
 }
 
-// 创建脚本实例
+/** 创建脚本实例 */
 export function createScriptObject(options, prefix) {
   const { scriptType, scriptFormat, value, resource } = options
   const scriptConfig =
@@ -54,7 +54,7 @@ export function createScriptObject(options, prefix) {
   return bpmnInstances().moddle.create(`${prefix}:Script`, scriptConfig)
 }
 
-// 更新元素扩展属性
+/** 更新元素扩展属性 */
 export function updateElementExtensions(element, extensionList) {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: extensionList
@@ -65,7 +65,7 @@ export function updateElementExtensions(element, extensionList) {
   })
 }
 
-// 创建一个id
+/** 创建一个id */
 export function uuid(length = 8, chars?) {
   let result = ''
   const charsString = chars || '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'

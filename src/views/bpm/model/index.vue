@@ -5,7 +5,7 @@ import draggable from 'vuedraggable'
 
 import { getSimpleCategoryList, updateCategorySortBatch } from '@/api/bpm/category'
 import { getModelList } from '@/api/bpm/model'
-import { useFormCreate } from '@/plugins/formCreate'
+import { useFormCreate } from '@/plugins/form-create'
 
 import { CategoryForm } from '../category/components'
 import CategoryDraggableModel from './modules/category-draggable-model.vue'

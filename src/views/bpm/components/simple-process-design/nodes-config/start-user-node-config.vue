@@ -1,19 +1,17 @@
 <script setup lang="ts">
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+
 import { SimpleFlowNode, START_USER_BUTTON_SETTING } from '../consts'
 import { BpmFieldPermissionType, BpmNodeTypeEnum } from '@/utils/constants'
 import { useWatchNode, useDrawer, useNodeName, useFormFieldsPermission } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import type { DeptSimpleRespVO } from '@/api/system/dept'
 defineOptions({
   name: 'StartUserNodeConfig'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 const startUserIds = inject<Ref<any[]>>('startUserIds') // 可发起流程的用户编号
 const startDeptIds = inject<Ref<any[]>>('startDeptIds') // 可发起流程的部门编号
 const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList')

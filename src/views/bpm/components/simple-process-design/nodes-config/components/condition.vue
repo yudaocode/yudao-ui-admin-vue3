@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
 import {
   COMPARISON_OPERATORS,
   CONDITION_CONFIG_TYPES,
@@ -11,15 +13,13 @@ import {
 } from '@/utils/constants'
 import { useFormFieldsAndStartUser } from '../../node'
 import { cloneDeep } from '@/utils'
-import type { FormInstance } from 'element-plus'
 
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: true
-  }
-})
-const emit = defineEmits(['update:modelValue'])
+const props = defineProps<{
+  modelValue: Record<string, any>
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [newValue: Record<string, any>]
+}>()
 const condition = computed({
   get() {
     return props.modelValue
@@ -90,7 +90,9 @@ function addConditionGroup(conditions) {
 }
 
 async function validate() {
-  if (!formRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
   return await formRef.value.validate()
 }
 

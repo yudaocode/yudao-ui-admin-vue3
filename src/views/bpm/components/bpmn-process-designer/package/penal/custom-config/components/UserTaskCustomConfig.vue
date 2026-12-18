@@ -228,7 +228,7 @@ function updateAssignEmptyUserIds() {
   updateElementExtensions()
 }
 
-// 字段权限：子表单的子字段，仅保存单独设置的权限
+/** 字段权限：子表单的子字段，仅保存单独设置的权限 */
 function setFieldsPermissionEl() {
   fieldsPermissionEl.value = getFieldsPermission().map((item) =>
     bpmnInstances().moddle.create(`${prefix}:FieldsPermission`, item)
@@ -288,7 +288,9 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 
   function findPredecessorsRecursively(element: BpmnElement) {
     // 如果该节点已经访问过，直接返回，避免循环
-    if (visited.has(element)) return
+    if (visited.has(element)) {
+      return
+    }
 
     // 标记当前节点为已访问
     visited.add(element)
@@ -300,7 +302,9 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 
     incomingConnections.forEach((connection: BpmnElement) => {
       const source = connection.source // 获取前置节点
-      if (!source) return
+      if (!source) {
+        return
+      }
 
       // 只添加不是开始事件的前置节点
       if (!isStartEvent(source)) {

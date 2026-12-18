@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { BpmOALeaveCreateReqVO, BpmOALeaveUpdateReqVO } from '@/api/bpm/oa/leave'
 import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
+import type { FormInstance } from 'element-plus'
 
 import dayjs from 'dayjs'
 
@@ -12,8 +13,7 @@ import { useTagsViewStore } from '@/store/modules/tagsView'
 import { DICT_TYPE, BpmCandidateStrategyEnum, BpmNodeIdEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { parseId } from '@/utils'
-import { ProcessInstanceTimeline } from '@/views/bpm/processInstance/components'
-import type { FormInstance } from 'element-plus'
+import { ProcessInstanceTimeline } from '@/views/bpm/process-instance/components'
 
 /** 请假表单：字段未填写时为 undefined，提交前由表单必填校验保证 */
 type LeaveFormData = Partial<
@@ -61,9 +61,13 @@ const processDefinitionId = ref('')
 /** 提交表单 */
 async function submitForm() {
   // 1.1 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 编辑：只保存请假申请，不发起流程
   if (isUpdate) {
     await submitUpdateForm()
@@ -102,7 +106,9 @@ async function submitForm() {
 /** 编辑：只提交修改了的字段，保存后关闭编辑页，返回详情 */
 async function submitUpdateForm() {
   const id = parseId(query.id)
-  if (!id) return handleInvalidId()
+  if (!id) {
+    return handleInvalidId()
+  }
   formLoading.value = true
   try {
     // 1. 只传业务编号和修改了的字段，流程信息由后端从请假申请中读取
@@ -225,11 +231,15 @@ onMounted(async () => {
   const id = parseId(query.id)
   // 编辑：只加载请假数据，不需要流程信息
   if (isUpdate) {
-    if (!id) return handleInvalidId()
+    if (!id) {
+      return handleInvalidId()
+    }
     await getDetail(id)
     return
   }
-  if (query.id !== undefined && !id) return handleInvalidId()
+  if (query.id !== undefined && !id) {
+    return handleInvalidId()
+  }
   // TODO @小北：这里可以简化，统一通过 getApprovalDetail 处理么？
   const processDefinitionDetail = await getProcessDefinition(undefined, processDefineKey)
 

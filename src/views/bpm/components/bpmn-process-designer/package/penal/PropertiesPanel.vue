@@ -57,9 +57,11 @@ const isReady = ref(false)
 provide('prefix', props.prefix)
 provide('width', props.width)
 
-// 初始化 bpmnInstances
+/** 初始化 bpmnInstances */
 function initBpmnInstances() {
-  if (!props.bpmnModeler) return false
+  if (!props.bpmnModeler) {
+    return false
+  }
   try {
     const instances = {
       modeler: props.bpmnModeler,
@@ -119,7 +121,9 @@ watch(
 )
 
 function getActiveElement() {
-  if (!isReady.value || !props.bpmnModeler) return
+  if (!isReady.value || !props.bpmnModeler) {
+    return
+  }
 
   // 初始第一个选中元素 bpmn:Process
   initFormOnChanged(null)
@@ -139,9 +143,11 @@ function getActiveElement() {
   })
 }
 
-// 初始化数据
+/** 初始化数据 */
 function initFormOnChanged(element) {
-  if (!isReady.value || !bpmnInstances()) return
+  if (!isReady.value || !bpmnInstances()) {
+    return
+  }
 
   let activatedElement = element
   if (!activatedElement) {
@@ -149,7 +155,9 @@ function initFormOnChanged(element) {
       bpmnInstances().elementRegistry.find((el) => el.type === 'bpmn:Process') ??
       bpmnInstances().elementRegistry.find((el) => el.type === 'bpmn:Collaboration')
   }
-  if (!activatedElement) return
+  if (!activatedElement) {
+    return
+  }
 
   try {
     console.log(`

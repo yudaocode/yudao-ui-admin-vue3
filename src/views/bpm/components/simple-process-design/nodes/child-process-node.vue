@@ -8,12 +8,9 @@ import ChildProcessNodeConfig from '../nodes-config/child-process-node-config.vu
 defineOptions({
   name: 'ChildProcessNode'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 // 定义事件，更新父组件。
 const emits = defineEmits<{
   'update:flowNode': [node: SimpleFlowNode | undefined]

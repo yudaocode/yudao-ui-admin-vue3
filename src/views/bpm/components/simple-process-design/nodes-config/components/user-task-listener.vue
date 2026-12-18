@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import HttpRequestParamSetting from './http-request-param-setting.vue'
 import type { FormInstance } from 'element-plus'
 
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: true
-  },
-  formFieldOptions: {
-    type: Object,
-    required: true
-  }
-})
-const emit = defineEmits(['update:modelValue'])
+import HttpRequestParamSetting from './http-request-param-setting.vue'
+
+const props = defineProps<{
+  modelValue: Record<string, any>
+  formFieldOptions: Record<string, any>
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [newValue: Record<string, any>]
+}>()
 const listenerFormRef = ref<FormInstance>()
 const configForm = computed({
   get() {
@@ -38,7 +35,9 @@ const taskListener = ref([
 ])
 
 async function validate() {
-  if (!listenerFormRef.value) return false
+  if (!listenerFormRef.value) {
+    return false
+  }
   return await listenerFormRef.value.validate()
 }
 

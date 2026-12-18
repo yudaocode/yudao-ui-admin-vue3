@@ -15,7 +15,7 @@ import {
   encodeFields,
   setConfAndFields
 } from '@/components/form-create'
-import { useFcDesigner } from '@/plugins/formCreate/designer'
+import { useFcDesigner } from '@/plugins/form-create/designer'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { parseId } from '@/utils'
 import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
@@ -91,9 +91,13 @@ function handleSave() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -123,7 +127,9 @@ function close() {
 /** 初始化 */
 onMounted(async () => {
   // 场景一：新增表单
-  if (!needId) return
+  if (!needId) {
+    return
+  }
   // 场景二：修改表单
   const id = parseId(query.id)
   if (!id) {
@@ -135,7 +141,9 @@ onMounted(async () => {
   formData.value = data
   setConfAndFields(designer, data.conf, data.fields)
 
-  if (route.query.type !== 'copy') return
+  if (route.query.type !== 'copy') {
+    return
+  }
   // 场景三： 复制表单
   const { id: foo, ...copied } = data
   formData.value = copied

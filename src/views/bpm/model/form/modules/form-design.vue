@@ -5,7 +5,7 @@ import type { BpmFormRespVO } from '@/api/bpm/form'
 import type { FormInstance } from 'element-plus'
 
 import { getForm } from '@/api/bpm/form'
-import { useFormCreate } from '@/plugins/formCreate'
+import { useFormCreate } from '@/plugins/form-create'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { setPreviewConfAndFields } from '@/components/form-create'

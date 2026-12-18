@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
 import { SimpleFlowNode, CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../consts'
 import {
   BpmCandidateStrategyEnum,
@@ -15,16 +17,12 @@ import {
 } from '../node'
 import FieldsPermissionSetting from './components/fields-permission-setting.vue'
 import { defaultProps } from '@/utils/tree'
-import type { FormInstance } from 'element-plus'
 defineOptions({
   name: 'CopyTaskNodeConfig'
 })
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  }
-})
+const props = defineProps<{
+  flowNode: SimpleFlowNode
+}>()
 const deptLevelLabel = computed(() => {
   let label = '部门负责人来源'
   if (configForm.value.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER) {
@@ -103,11 +101,17 @@ function changeCandidateStrategy() {
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user'
-  if (!formRef.value) return false
+  if (!formRef.value) {
+    return false
+  }
   const valid = await formRef.value.validate()
-  if (!valid) return false
+  if (!valid) {
+    return false
+  }
   const showText = getShowText()
-  if (!showText) return false
+  if (!showText) {
+    return false
+  }
   currentNode.value.name = nodeName.value!
   currentNode.value.candidateParam = handleCandidateParam()
   currentNode.value.candidateStrategy = configForm.value.candidateStrategy

@@ -59,9 +59,11 @@ const showHeaderEditor = ref(false)
 
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-// 判断字符串是否包含表达式
+/** 判断字符串是否包含表达式 */
 function isExpression(value: string): boolean {
-  if (!value) return false
+  if (!value) {
+    return false
+  }
   // 检测 ${...} 或 #{...} 格式的表达式
   return /\${[^}]+}/.test(value) || /#{[^}]+}/.test(value)
 }
@@ -152,14 +154,22 @@ function resetServiceTaskForm() {
 }
 
 function shouldPersistField(name: string, value: any) {
-  if (HTTP_BOOLEAN_FIELDS.has(name)) return true
-  if (name === 'requestMethod') return true
-  if (name === 'requestUrl') return !!value
+  if (HTTP_BOOLEAN_FIELDS.has(name)) {
+    return true
+  }
+  if (name === 'requestMethod') {
+    return true
+  }
+  if (name === 'requestUrl') {
+    return !!value
+  }
   return value !== undefined && value !== ''
 }
 
 function updateHttpExtensions(force = false) {
-  if (!bpmnElement.value) return
+  if (!bpmnElement.value) {
+    return
+  }
   if (!force && (httpInitializing.value || serviceTaskForm.value.executeType !== 'http')) {
     return
   }
@@ -217,7 +227,9 @@ function updateHttpExtensions(force = false) {
 }
 
 function removeHttpExtensions() {
-  if (!bpmnElement.value) return
+  if (!bpmnElement.value) {
+    return
+  }
   const { httpFields, otherExtensions } = collectHttpExtensionInfo()
   if (!httpFields.size) {
     return
@@ -234,7 +246,9 @@ function removeHttpExtensions() {
 }
 
 function updateElementTask() {
-  if (!bpmnElement.value) return
+  if (!bpmnElement.value) {
+    return
+  }
 
   const taskAttr: Record<string, any> = {
     class: null,

@@ -52,7 +52,9 @@ function clickEvent(index: number) {
 }
 
 function conditionNodeConfig(nodeId: string) {
-  if (readonly) return
+  if (readonly) {
+    return
+  }
   const conditionNode = proxy.$refs[nodeId][0]
   conditionNode.open()
 }
@@ -111,7 +113,9 @@ function recursiveFindParentNode(
   node: SimpleFlowNode,
   nodeType: number
 ) {
-  if (!node || node.type === BpmNodeTypeEnum.START_USER_NODE) return
+  if (!node || node.type === BpmNodeTypeEnum.START_USER_NODE) {
+    return
+  }
   if (node.type === nodeType) {
     nodeList.push(node)
   }

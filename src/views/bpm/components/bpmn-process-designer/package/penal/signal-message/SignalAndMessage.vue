@@ -30,7 +30,7 @@ const modelConfig = computed(() => {
 })
 const bpmnInstances = () => (window as any)?.bpmnInstances
 
-// 生成规范化的ID
+/** 生成规范化的ID */
 function generateStandardId(type: string): string {
   const prefix = type === 'message' ? 'Message_' : 'Signal_'
   const timestamp = Date.now()
@@ -147,10 +147,12 @@ function removeObject(type, row) {
     .catch(() => console.info('操作取消'))
 }
 
-// 触发建模器更新以保存更改
+/** 触发建模器更新以保存更改 */
 function saveChanges() {
   const modeler = bpmnInstances().modeler
-  if (!modeler) return
+  if (!modeler) {
+    return
+  }
 
   try {
     // 获取 canvas，通过它来触发图表的重新渲染

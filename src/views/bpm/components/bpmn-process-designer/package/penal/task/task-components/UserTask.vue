@@ -1,21 +1,22 @@
 <script lang="ts" setup>
+import type { RoleRespVO } from '@/api/system/role'
+import type { PostSimpleRespVO } from '@/api/system/post'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+
 import {
   CANDIDATE_STRATEGY,
   MULTI_LEVEL_DEPT
 } from '@/views/bpm/components/simple-process-design/consts'
 import { BpmCandidateStrategyEnum, BpmFieldPermissionType } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
-import type { RoleRespVO } from '@/api/system/role'
 import { getSimpleRoleList } from '@/api/system/role'
 import { getSimpleDeptList } from '@/api/system/dept'
-import type { PostSimpleRespVO } from '@/api/system/post'
 import { getSimplePostList } from '@/api/system/post'
-import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleUserList } from '@/api/system/user'
 import { getSimpleUserGroupList } from '@/api/bpm/user-group'
-import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import ProcessExpressionDialog from './ProcessExpressionDialog.vue'
-import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 import { useFormFieldsPermission } from '@/views/bpm/components/simple-process-design/node'
 
 defineOptions({ name: 'UserTask' })
@@ -215,7 +216,7 @@ function updateSkipExpression() {
 }
 
 const processExpressionDialogRef = ref<InstanceType<typeof ProcessExpressionDialog>>()
-// 打开监听器弹窗
+/** 打开监听器弹窗 */
 async function openProcessExpressionDialog() {
   processExpressionDialogRef.value?.open()
 }

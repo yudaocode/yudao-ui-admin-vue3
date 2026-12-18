@@ -5,7 +5,7 @@ import type { FormInstance } from 'element-plus'
 import type { BpmFormPageReqVO, BpmFormRespVO } from '@/api/bpm/form'
 
 import { deleteForm, getForm, getFormPage } from '@/api/bpm/form'
-import { useFormCreate } from '@/plugins/formCreate'
+import { useFormCreate } from '@/plugins/form-create'
 import { DICT_TYPE } from '@/utils/constants'
 import { setPreviewConfAndFields } from '@/components/form-create'
 import { dateTimeColumnFormatter } from '@/utils/date'

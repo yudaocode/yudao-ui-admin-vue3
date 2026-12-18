@@ -24,7 +24,9 @@ const { showInput, blurEvent, clickTitle } = useNodeName2(currentNode, BpmNodeTy
 const nodeSetting = ref<InstanceType<typeof CopyTaskNodeConfig>>()
 /** 打开节点配置 */
 function openNodeConfig() {
-  if (readonly) return
+  if (readonly) {
+    return
+  }
   nodeSetting.value?.showCopyTaskNodeConfig(currentNode.value)
   nodeSetting.value?.openDrawer()
 }

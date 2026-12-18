@@ -40,7 +40,9 @@ function resetBaseInfo() {
 
 function handleKeyUpdate(value) {
   // 校验 value 的值，只有 XML NCName 通过的情况下，才进行赋值。否则，会导致流程图报错，无法绘制的问题
-  if (!value) return
+  if (!value) {
+    return
+  }
   if (!value.match(/[a-zA-Z_][\-_.0-9a-zA-Z$]*/)) {
     console.log('key 不满足 XML NCName 规则，所以不进行赋值')
     return
@@ -57,7 +59,9 @@ function handleKeyUpdate(value) {
 
 function handleNameUpdate(value) {
   console.log(elementBaseInfo, 'elementBaseInfo')
-  if (!value) return
+  if (!value) {
+    return
+  }
   elementBaseInfo.value['name'] = value
 
   setTimeout(() => {

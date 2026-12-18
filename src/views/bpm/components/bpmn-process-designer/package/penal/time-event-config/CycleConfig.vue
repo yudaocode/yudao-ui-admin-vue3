@@ -113,10 +113,11 @@ function setDuration(type, val) {
 
 function updateIsoStr() {
   let str = `R${repeat.value}`
-  if (isoDate.value)
+  if (isoDate.value) {
     str +=
       '/' +
       (typeof isoDate.value === 'string' ? isoDate.value : new Date(isoDate.value).toISOString())
+  }
   if (isoDuration.value) {
     str += '/' + isoDuration.value
   }
@@ -130,7 +131,9 @@ watch([repeat, isoDate, isoDuration], updateIsoStr)
 watch(
   () => props.value,
   (val) => {
-    if (!val) return
+    if (!val) {
+      return
+    }
     if (tab.value === 'cron') {
       cronStr.value = val
     }

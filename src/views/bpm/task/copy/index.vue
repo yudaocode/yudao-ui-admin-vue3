@@ -70,8 +70,14 @@ onMounted(handleRefresh)
 
   <!-- 搜索 -->
   <ContentWrap>
-    <el-form ref="queryFormRef" :inline="true" class="-mb-15px" label-width="68px">
-      <el-form-item label="流程名称" prop="name">
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="68px"
+    >
+      <el-form-item label="流程名称" prop="processInstanceName">
         <el-input
           v-model="queryParams.processInstanceName"
           @keyup.enter="handleQuery"

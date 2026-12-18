@@ -15,7 +15,7 @@ import {
   updateModelSortBatch,
   updateModelState
 } from '@/api/bpm/model'
-import { useFormCreate } from '@/plugins/formCreate'
+import { useFormCreate } from '@/plugins/form-create'
 import { useAppStore } from '@/store/modules/app'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
@@ -285,7 +285,9 @@ function handleModelSortCancel() {
 /** 创建拖拽实例 */
 const initSort = useDebounceFn(() => {
   const table = document.querySelector(`.${props.categoryInfo.name} .el-table__body-wrapper tbody`)
-  if (!table) return
+  if (!table) {
+    return
+  }
 
   Sortable.create(table as HTMLElement, {
     group: 'shared',

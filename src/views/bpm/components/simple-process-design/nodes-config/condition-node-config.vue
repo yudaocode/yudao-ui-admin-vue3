@@ -9,16 +9,10 @@ import { cloneDeep } from '@/utils'
 defineOptions({
   name: 'ConditionNodeConfig'
 })
-const props = defineProps({
-  conditionNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true
-  },
-  nodeIndex: {
-    type: Number,
-    required: true
-  }
-})
+const props = defineProps<{
+  conditionNode: SimpleFlowNode
+  nodeIndex: number
+}>()
 const settingVisible = ref(false)
 const currentNode = ref<SimpleFlowNode>(props.conditionNode)
 const condition = ref<any>({
@@ -110,9 +104,13 @@ const conditionRef = ref<InstanceType<typeof Condition>>()
 async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单
-    if (!conditionRef.value) return false
+    if (!conditionRef.value) {
+      return false
+    }
     const valid = await conditionRef.value.validate()
-    if (!valid) return false
+    if (!valid) {
+      return false
+    }
     const showText = getConditionShowText(
       condition.value?.conditionType,
       condition.value?.conditionExpression,

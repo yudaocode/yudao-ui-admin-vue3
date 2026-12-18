@@ -1,9 +1,10 @@
 <script lang="ts" setup>
+import type Canvas from 'diagram-js/lib/core/Canvas'
+import type ElementRegistry from 'diagram-js/lib/core/ElementRegistry'
+
 import '../theme/index.scss'
 import BpmnViewer from 'bpmn-js/lib/Viewer'
 import MoveCanvasModule from 'diagram-js/lib/navigation/movecanvas'
-import type Canvas from 'diagram-js/lib/core/Canvas'
-import type ElementRegistry from 'diagram-js/lib/core/ElementRegistry'
 import { ZoomOut, ZoomIn, ScaleToOriginal } from '@element-plus/icons-vue'
 import { dateTimeColumnFormatter, durationColumnFormatter } from '@/utils/date'
 import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
@@ -291,9 +292,7 @@ onMounted(() => {
 })
 
 /** unmount：销毁 */
-onBeforeUnmount(() => {
-  clearViewer()
-})
+onBeforeUnmount(clearViewer)
 </script>
 
 <template>
