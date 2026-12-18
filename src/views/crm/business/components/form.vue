@@ -65,7 +65,6 @@ const customerList = ref<CrmCustomerRespVO[]>([])
 const subTabsName = ref('product') // 子表 tab
 const productFormRef = ref<InstanceType<typeof BusinessProductForm>>()
 
-/** 产品或折扣变化时，计算产品总金额和折扣后金额 */
 watch(
   () => formData.value,
   (val) => {
@@ -128,14 +127,13 @@ async function open(id?: number, customerId?: number, contactId?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验主表和产品子表
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
-  await productFormRef.value!.validate()
+  if (!(await productFormRef.value?.validate())) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

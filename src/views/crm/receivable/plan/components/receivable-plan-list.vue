@@ -79,7 +79,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 监听 customerId + contractId，加载最新的列表 */
 watch(
   () => [props.customerId, props.contractId],
   (newVal) => {

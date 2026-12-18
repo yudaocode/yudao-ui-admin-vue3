@@ -84,7 +84,6 @@ function createReceivable(planData: any) {
   formRef.value?.open(undefined, data)
 }
 
-/** 监听 customerId + contractId，加载最新的列表 */
 watch(
   () => [props.customerId, props.contractId],
   (newVal) => {

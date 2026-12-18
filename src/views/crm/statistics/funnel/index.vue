@@ -70,7 +70,6 @@ function handleReset() {
   handleQuery()
 }
 
-/** 切换页签时刷新当前页签 */
 watch(activeTab, () => {
   handleQuery()
 })

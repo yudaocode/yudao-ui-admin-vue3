@@ -92,7 +92,7 @@ function getCount() {
   getReceivablePlanRemindCount().then((count) => (receivablePlanRemindCount.value = count))
 }
 
-/** 激活 */
+/** 激活时刷新数量 */
 onActivated(getCount)
 
 /** 初始化 */

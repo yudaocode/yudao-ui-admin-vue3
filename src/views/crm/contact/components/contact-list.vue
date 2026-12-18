@@ -123,7 +123,6 @@ async function handleDeleteContactBusiness() {
   handleQuery()
 }
 
-/** 监听打开的 bizId + bizType，从而加载最新的列表 */
 watch(
   () => [props.bizId, props.bizType],
   () => {

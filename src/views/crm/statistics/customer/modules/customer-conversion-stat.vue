@@ -75,14 +75,12 @@ async function fetchAndFill() {
   }
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = customerCount.map(
-      (item: CrmStatisticsCustomerSummaryByDateRespVO) => {
-        return {
-          name: item.time,
-          value: item.customerCreateCount
-            ? formatRatioAsPercent(item.customerDealCount, item.customerCreateCount)
-            : 0
-        }
-      }
+      (item: CrmStatisticsCustomerSummaryByDateRespVO) => ({
+        name: item.time,
+        value: item.customerCreateCount
+          ? formatRatioAsPercent(item.customerDealCount, item.customerCreateCount)
+          : 0
+      })
     )
   }
   // 2.2 更新列表数据

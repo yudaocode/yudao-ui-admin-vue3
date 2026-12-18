@@ -85,13 +85,11 @@ const echartsOption = reactive<EChartsOption>({
 async function fetchAndFill() {
   // 1. 加载统计数据
   const customerDealCycleByArea = (await getCustomerDealCycleByArea(props.queryParams)).map(
-    (s: CrmStatisticsCustomerDealCycleByAreaRespVO) => {
-      return {
-        areaName: s.areaName,
-        customerDealCycle: s.customerDealCycle,
-        customerDealCount: s.customerDealCount
-      }
-    }
+    (s: CrmStatisticsCustomerDealCycleByAreaRespVO) => ({
+      areaName: s.areaName,
+      customerDealCycle: s.customerDealCycle,
+      customerDealCount: s.customerDealCount
+    })
   )
   // 2.1 更新 Echarts 数据
   if (echartsOption.xAxis && echartsOption.xAxis['data']) {

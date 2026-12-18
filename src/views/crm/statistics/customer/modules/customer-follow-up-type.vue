@@ -62,22 +62,18 @@ async function fetchAndFill() {
   // 2.1 更新 Echarts 数据
   if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
     echartsOption.series[0]['data'] = followUpSummaryByType.map(
-      (row: CrmStatisticsFollowUpSummaryByTypeRespVO) => {
-        return {
-          name: getDictLabel(DICT_TYPE.CRM_FOLLOW_UP_TYPE, row.followUpType),
-          value: row.followUpRecordCount
-        }
-      }
+      (row: CrmStatisticsFollowUpSummaryByTypeRespVO) => ({
+        name: getDictLabel(DICT_TYPE.CRM_FOLLOW_UP_TYPE, row.followUpType),
+        value: row.followUpRecordCount
+      })
     )
   }
   // 2.2 更新列表数据
   const totalCount = sumBy(followUpSummaryByType, 'followUpRecordCount')
-  list.value = followUpSummaryByType.map((row: CrmStatisticsFollowUpSummaryByTypeRespVO) => {
-    return {
-      ...row,
-      portion: formatRatioAsPercent(row.followUpRecordCount, totalCount)
-    }
-  })
+  list.value = followUpSummaryByType.map((row: CrmStatisticsFollowUpSummaryByTypeRespVO) => ({
+    ...row,
+    portion: formatRatioAsPercent(row.followUpRecordCount, totalCount)
+  }))
 }
 
 /** 加载统计数据 */

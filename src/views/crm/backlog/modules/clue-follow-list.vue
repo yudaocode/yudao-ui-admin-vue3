@@ -46,7 +46,7 @@ function handleDetail(id: number) {
   push({ name: 'CrmClueDetail', params: { id } })
 }
 
-/** 激活 */
+/** 激活时刷新列表 */
 onActivated(handleRefresh)
 
 /** 初始化 */

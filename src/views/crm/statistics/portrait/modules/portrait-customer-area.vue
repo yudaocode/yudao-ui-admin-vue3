@@ -89,12 +89,10 @@ async function loadData() {
   loading.value = true
   try {
     const areaList = await getCustomerArea(props.queryParams)
-    areaStatisticsList.value = areaList.map((item: CrmStatisticCustomerAreaRespVO) => {
-      return {
-        ...item,
-        areaName: stripAreaSuffix(item.areaName)
-      }
-    })
+    areaStatisticsList.value = areaList.map((item: CrmStatisticCustomerAreaRespVO) => ({
+      ...item,
+      areaName: stripAreaSuffix(item.areaName)
+    }))
     buildLeftMap()
     buildRightMap()
   } finally {

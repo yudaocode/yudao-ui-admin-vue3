@@ -42,7 +42,6 @@ watch(
   { immediate: true }
 )
 
-/** 售价或数量变化时，计算每行合计 */
 watch(
   () => formData.value,
   (val) => {
@@ -91,8 +90,8 @@ function handleProductChange(productId: number, row: ContractProduct) {
 }
 
 /** 表单校验 */
-function validate() {
-  return formRef.value!.validate()
+async function validate() {
+  return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
 /** 初始化 */

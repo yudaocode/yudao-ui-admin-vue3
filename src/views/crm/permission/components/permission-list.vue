@@ -152,7 +152,6 @@ watch(
   }
 )
 
-/** 业务编号变化时刷新团队成员列表 */
 watch(
   () => props.bizId,
   (bizId) => {

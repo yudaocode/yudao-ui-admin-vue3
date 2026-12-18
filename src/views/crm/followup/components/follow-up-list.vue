@@ -77,7 +77,6 @@ function getFileName(url: string) {
   return url.substring(url.lastIndexOf('/') + 1)
 }
 
-/** 业务编号变化时刷新列表 */
 watch(
   () => props.bizId,
   () => {

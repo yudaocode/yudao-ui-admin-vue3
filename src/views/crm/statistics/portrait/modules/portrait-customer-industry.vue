@@ -126,23 +126,19 @@ async function loadData() {
     // 2.1 更新 Echarts 数据
     if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
       echartsOption.series[0]['data'] = industryList.map(
-        (r: CrmStatisticCustomerIndustryRespVO) => {
-          return {
-            name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
-            value: r.customerCount
-          }
-        }
+        (r: CrmStatisticCustomerIndustryRespVO) => ({
+          name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
+          value: r.customerCount
+        })
       )
     }
     // 2.2 更新 Echarts2 数据
     if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
       echartsOption2.series[0]['data'] = industryList.map(
-        (r: CrmStatisticCustomerIndustryRespVO) => {
-          return {
-            name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
-            value: r.dealCount
-          }
-        }
+        (r: CrmStatisticCustomerIndustryRespVO) => ({
+          name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, r.industryId),
+          value: r.dealCount
+        })
       )
     }
     // 3. 计算比例

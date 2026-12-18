@@ -125,21 +125,17 @@ async function loadData() {
     const levelList = await getCustomerLevel(props.queryParams)
     // 2.1 更新 Echarts 数据
     if (echartsOption.series && echartsOption.series[0] && echartsOption.series[0]['data']) {
-      echartsOption.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
-        return {
-          name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
-          value: r.customerCount
-        }
-      })
+      echartsOption.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => ({
+        name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
+        value: r.customerCount
+      }))
     }
     // 2.2 更新 Echarts2 数据
     if (echartsOption2.series && echartsOption2.series[0] && echartsOption2.series[0]['data']) {
-      echartsOption2.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => {
-        return {
-          name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
-          value: r.dealCount
-        }
-      })
+      echartsOption2.series[0]['data'] = levelList.map((r: CrmStatisticCustomerLevelRespVO) => ({
+        name: getDictLabel(DICT_TYPE.CRM_CUSTOMER_LEVEL, r.level),
+        value: r.dealCount
+      }))
     }
     // 3. 计算比例
     list.value = calculateProportion(levelList)
