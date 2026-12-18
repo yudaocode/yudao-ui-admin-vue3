@@ -71,52 +71,52 @@ export interface AiSandboxConfigTestRespVO {
 /** 查询沙箱配置分页 */
 export const getSandboxConfigPage = async (params: AiSandboxConfigPageReqVO) => {
   return await request.get<PageResult<AiSandboxConfigRespVO>>({
-    url: '/ai/sandbox/page',
+    url: '/ai1/sandbox/page',
     params
   })
 }
 
 /** 查询沙箱配置 */
 export const getSandboxConfig = async (id: number) => {
-  return await request.get<AiSandboxConfigRespVO>({ url: '/ai/sandbox/get?id=' + id })
+  return await request.get<AiSandboxConfigRespVO>({ url: '/ai1/sandbox/get?id=' + id })
 }
 
 /** 查询沙箱配置精简列表（控制台）：含已停用 */
 export const getSimpleSandboxConfigList = async () => {
-  return await request.get<AiSandboxConfigRespVO[]>({ url: '/ai/sandbox/simple-list' })
+  return await request.get<AiSandboxConfigRespVO[]>({ url: '/ai1/sandbox/simple-list' })
 }
 
 /** 查询可绑定的沙箱配置精简列表 */
 export const getUsableSandboxConfigSimpleList = async () => {
-  return await request.get<AiSandboxConfigRespVO[]>({ url: '/ai/sandbox/usable-simple-list' })
+  return await request.get<AiSandboxConfigRespVO[]>({ url: '/ai1/sandbox/usable-simple-list' })
 }
 
 /** 新增沙箱配置 */
 export const createSandboxConfig = async (data: AiSandboxConfigSaveReqVO) => {
-  return await request.post<number>({ url: '/ai/sandbox/create', data })
+  return await request.post<number>({ url: '/ai1/sandbox/create', data })
 }
 
 /** 更新沙箱配置 */
 export const updateSandboxConfig = async (data: AiSandboxConfigSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai/sandbox/update', data })
+  return await request.put<boolean>({ url: '/ai1/sandbox/update', data })
 }
 
 /** 开启、停用沙箱配置 */
 export const updateSandboxConfigStatus = async (id: number, status: number) => {
-  return await request.put<boolean>({ url: '/ai/sandbox/update-status', params: { id, status } })
+  return await request.put<boolean>({ url: '/ai1/sandbox/update-status', params: { id, status } })
 }
 
 /** 删除沙箱配置 */
 export const deleteSandboxConfig = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/sandbox/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/sandbox/delete?id=' + id })
 }
 
 /** 按表单测试沙箱配置：不保存配置 */
 export const testSandboxConfig = async (data: AiSandboxConfigSaveReqVO) => {
-  return await request.post<AiSandboxConfigTestRespVO>({ url: '/ai/sandbox/test', data })
+  return await request.post<AiSandboxConfigTestRespVO>({ url: '/ai1/sandbox/test', data })
 }
 
 /** 取消进行中的沙箱配置测试 */
 export const cancelTestSandboxConfig = () => {
-  request.cancelRequest('/ai/sandbox/test')
+  request.cancelRequest('/ai1/sandbox/test')
 }

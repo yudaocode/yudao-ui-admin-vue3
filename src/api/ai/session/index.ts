@@ -57,35 +57,35 @@ export interface AiSessionRespVO {
 
 /** 新增【我的】会话：可一并保存选择的模型、联网搜索、思考档位 */
 export const createSessionMy = async (data: AiSessionCreateMyReqVO) => {
-  return await request.post<number>({ url: '/ai/session/create-my', data })
+  return await request.post<number>({ url: '/ai1/session/create-my', data })
 }
 
 /** 更新【我的】会话：字段为空时不修改；reasoningLevel 为空串时恢复模型默认档位 */
 export const updateSessionMy = async (data: AiSessionUpdateMyReqVO) => {
-  return await request.put<boolean>({ url: '/ai/session/update-my', data })
+  return await request.put<boolean>({ url: '/ai1/session/update-my', data })
 }
 
 /** 切换【我的】会话模型：modelId 为空时恢复 Agent 默认模型；思考档位恢复为模型默认 */
 export const updateSessionModelMy = async (data: AiSessionUpdateModelReqVO) => {
-  return await request.put<boolean>({ url: '/ai/session/update-model-my', data })
+  return await request.put<boolean>({ url: '/ai1/session/update-model-my', data })
 }
 
 /** 查询【我的】会话 */
 export const getSessionMy = async (id: number) => {
-  return await request.get<AiSessionRespVO>({ url: '/ai/session/get-my?id=' + id })
+  return await request.get<AiSessionRespVO>({ url: '/ai1/session/get-my?id=' + id })
 }
 
 /** 删除【我的】会话 */
 export const deleteSessionMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/session/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/session/delete-my?id=' + id })
 }
 
 /** 查询【我的】会话列表 */
 export const getSessionMyList = async (agentId?: number) => {
-  return await request.get<AiSessionRespVO[]>({ url: '/ai/session/my-list', params: { agentId } })
+  return await request.get<AiSessionRespVO[]>({ url: '/ai1/session/my-list', params: { agentId } })
 }
 
 /** 查询会话分页 */
 export const getSessionPage = async (params: AiSessionPageReqVO) => {
-  return await request.get<PageResult<AiSessionRespVO>>({ url: '/ai/session/page', params })
+  return await request.get<PageResult<AiSessionRespVO>>({ url: '/ai1/session/page', params })
 }

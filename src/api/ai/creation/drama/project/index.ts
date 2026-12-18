@@ -132,23 +132,23 @@ export interface AiDramaPublicRespVO {
 
 /** 新增项目 */
 export const createDramaProject = async (data: AiDramaProjectSaveReqVO) => {
-  return await request.post<number>({ url: `/ai/drama/project/create`, data })
+  return await request.post<number>({ url: `/ai1/drama/project/create`, data })
 }
 
 /** 更新【我的】项目 */
 export const updateDramaProjectMy = async (data: AiDramaProjectSaveReqVO) => {
-  return await request.put<boolean>({ url: `/ai/drama/project/update-my`, data })
+  return await request.put<boolean>({ url: `/ai1/drama/project/update-my`, data })
 }
 
 /** 删除【我的】项目 */
 export const deleteDramaProjectMy = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai/drama/project/delete-my?id=${id}` })
+  return await request.delete<boolean>({ url: `/ai1/drama/project/delete-my?id=${id}` })
 }
 
 /** 查询【我的】项目分页 */
 export const getDramaProjectMyPage = async (params: AiDramaProjectMyPageReqVO) => {
   return await request.get<PageResult<AiDramaProjectRespVO>>({
-    url: `/ai/drama/project/my-page`,
+    url: `/ai1/drama/project/my-page`,
     params
   })
 }
@@ -156,19 +156,19 @@ export const getDramaProjectMyPage = async (params: AiDramaProjectMyPageReqVO) =
 /** 查询【我的】项目详情：包含剧本、资产、分镜，用于工作台 */
 export const getDramaProjectDetailMy = async (id: number) => {
   return await request.get<AiDramaProjectDetailRespVO>({
-    url: `/ai/drama/project/get-detail-my?id=${id}`
+    url: `/ai1/drama/project/get-detail-my?id=${id}`
   })
 }
 
 /** 合成成片：异步合成，前端轮询项目详情的成片状态 */
 export const composeDramaProject = async (data: AiDramaComposeReqVO) => {
-  return await request.post<boolean>({ url: `/ai/drama/project/compose`, data })
+  return await request.post<boolean>({ url: `/ai1/drama/project/compose`, data })
 }
 
 /** 查询短剧市场分页：同租户已公开、成片已完成的项目 */
 export const getDramaProjectMarketPage = async (params: AiDramaProjectPublicPageReqVO) => {
   return await request.get<PageResult<AiDramaPublicRespVO>>({
-    url: `/ai/drama/project/market-page`,
+    url: `/ai1/drama/project/market-page`,
     params
   })
 }
@@ -176,14 +176,14 @@ export const getDramaProjectMarketPage = async (params: AiDramaProjectPublicPage
 /** 查询短剧市场详情：只返回成片、梗概、角色等展示信息 */
 export const getDramaProjectMarketDetail = async (id: number) => {
   return await request.get<AiDramaPublicRespVO>({
-    url: `/ai/drama/project/market-detail?id=${id}`
+    url: `/ai1/drama/project/market-detail?id=${id}`
   })
 }
 
 /** 查询项目分页：用于【短剧制作管理】 */
 export const getDramaProjectPage = async (params: AiDramaProjectPageReqVO) => {
   return await request.get<PageResult<AiDramaProjectRespVO>>({
-    url: `/ai/drama/project/page`,
+    url: `/ai1/drama/project/page`,
     params
   })
 }
@@ -191,16 +191,16 @@ export const getDramaProjectPage = async (params: AiDramaProjectPageReqVO) => {
 /** 查询项目详情：用于【短剧制作管理】只读查看 */
 export const getDramaProjectDetail = async (id: number) => {
   return await request.get<AiDramaProjectDetailRespVO>({
-    url: `/ai/drama/project/get-detail?id=${id}`
+    url: `/ai1/drama/project/get-detail?id=${id}`
   })
 }
 
 /** 更新项目的公开状态：用于【短剧制作管理】 */
 export const updateDramaProjectPublicStatus = async (data: AiDramaProjectUpdatePublicReqVO) => {
-  return await request.put<boolean>({ url: `/ai/drama/project/update-public`, data })
+  return await request.put<boolean>({ url: `/ai1/drama/project/update-public`, data })
 }
 
 /** 删除项目：用于【短剧制作管理】 */
 export const deleteDramaProject = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai/drama/project/delete?id=${id}` })
+  return await request.delete<boolean>({ url: `/ai1/drama/project/delete?id=${id}` })
 }

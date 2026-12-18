@@ -34,46 +34,46 @@ export interface AiAgentMemoryUpdateReqVO {
 /** 查询【我的】长期记忆：不存在时返回空 */
 export const getMemoryMy = async (agentId: number) => {
   return await request.get<AiAgentMemoryRespVO | undefined>({
-    url: '/ai/agent/memory/get-my?agentId=' + agentId
+    url: '/ai1/agent/memory/get-my?agentId=' + agentId
   })
 }
 
 /** 更新【我的】长期记忆 */
 export const updateMemoryMy = async (data: AiAgentMemoryUpdateMyReqVO) => {
-  return await request.put<boolean>({ url: '/ai/agent/memory/update-my', data })
+  return await request.put<boolean>({ url: '/ai1/agent/memory/update-my', data })
 }
 
 /** 清空【我的】长期记忆：已有对话不会再被归档 */
 export const clearMemoryMy = async (agentId: number) => {
-  return await request.delete<boolean>({ url: '/ai/agent/memory/clear-my?agentId=' + agentId })
+  return await request.delete<boolean>({ url: '/ai1/agent/memory/clear-my?agentId=' + agentId })
 }
 
 /** 查询长期记忆分页 */
 export const getMemoryPage = async (params: AiAgentMemoryPageReqVO) => {
   return await request.get<PageResult<AiAgentMemoryRespVO>>({
-    url: '/ai/agent/memory/page',
+    url: '/ai1/agent/memory/page',
     params
   })
 }
 
 /** 查询长期记忆 */
 export const getMemory = async (id: number) => {
-  return await request.get<AiAgentMemoryRespVO>({ url: '/ai/agent/memory/get?id=' + id })
+  return await request.get<AiAgentMemoryRespVO>({ url: '/ai1/agent/memory/get?id=' + id })
 }
 
 /** 更新长期记忆 */
 export const updateMemory = async (data: AiAgentMemoryUpdateReqVO) => {
-  return await request.put<boolean>({ url: '/ai/agent/memory/update', data })
+  return await request.put<boolean>({ url: '/ai1/agent/memory/update', data })
 }
 
 /** 删除长期记忆：之后会根据历史对话重新生成 */
 export const deleteMemory = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/agent/memory/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/agent/memory/delete?id=' + id })
 }
 
 /** 批量删除长期记忆 */
 export const deleteMemoryList = async (ids: number[]) => {
   return await request.delete<boolean>({
-    url: '/ai/agent/memory/delete-list?ids=' + ids.join(',')
+    url: '/ai1/agent/memory/delete-list?ids=' + ids.join(',')
   })
 }

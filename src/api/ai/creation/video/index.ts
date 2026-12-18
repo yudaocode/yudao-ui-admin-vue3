@@ -87,45 +87,45 @@ export interface AiVideoRespVO {
 
 /** 生成视频：视频生成、数字人口播、动作模仿，返回视频编号 */
 export const generateVideo = async (data: AiVideoGenerateReqVO) => {
-  return await request.post<number>({ url: '/ai/video/generate', data })
+  return await request.post<number>({ url: '/ai1/video/generate', data })
 }
 
 /** 查询【我的】视频分页 */
 export const getVideoMyPage = async (params: AiVideoMyPageReqVO) => {
-  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai/video/my-page', params })
+  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai1/video/my-page', params })
 }
 
 /** 查询视频市场分页：同租户已公开、已完成的视频 */
 export const getVideoMarketPage = async (params: AiVideoPublicPageReqVO) => {
-  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai/video/market-page', params })
+  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai1/video/market-page', params })
 }
 
 /** 查询视频详情：本人的视频，或已公开、已完成的视频 */
 export const getVideoDetail = async (id: number) => {
-  return await request.get<AiVideoRespVO>({ url: '/ai/video/get-detail?id=' + id })
+  return await request.get<AiVideoRespVO>({ url: '/ai1/video/get-detail?id=' + id })
 }
 
 /** 删除【我的】视频 */
 export const deleteVideoMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/video/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/video/delete-my?id=' + id })
 }
 
 /** 查询视频分页 */
 export const getVideoPage = async (params: AiVideoPageReqVO) => {
-  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai/video/page', params })
+  return await request.get<PageResult<AiVideoRespVO>>({ url: '/ai1/video/page', params })
 }
 
 /** 查询视频：不存在（例如已删除）时返回空 */
 export const getVideo = async (id: number) => {
-  return await request.get<AiVideoRespVO | null>({ url: '/ai/video/get?id=' + id })
+  return await request.get<AiVideoRespVO | null>({ url: '/ai1/video/get?id=' + id })
 }
 
 /** 更新视频：目前只支持修改是否公开 */
 export const updateVideo = async (data: AiVideoUpdateReqVO) => {
-  return await request.put<boolean>({ url: '/ai/video/update', data })
+  return await request.put<boolean>({ url: '/ai1/video/update', data })
 }
 
 /** 删除视频 */
 export const deleteVideo = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/video/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/video/delete?id=' + id })
 }

@@ -29,7 +29,7 @@ export interface AiSandboxInstanceRespVO {
 /** 查询沙箱实例分页：已回收的实例仍可查 */
 export const getSandboxInstancePage = async (params: AiSandboxInstancePageReqVO) => {
   return await request.get<PageResult<AiSandboxInstanceRespVO>>({
-    url: '/ai/sandbox/instance/page',
+    url: '/ai1/sandbox/instance/page',
     params
   })
 }

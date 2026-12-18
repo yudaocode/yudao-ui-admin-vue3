@@ -55,20 +55,20 @@ export interface AiRequestLogStatisticsRespVO {
 /** 查询请求日志分页 */
 export const getRequestLogPage = async (params: AiRequestLogPageReqVO) => {
   return await request.get<PageResult<AiRequestLogRespVO>>({
-    url: '/ai/request-log/page',
+    url: '/ai1/request-log/page',
     params
   })
 }
 
 /** 查询请求日志 */
 export const getRequestLog = async (id: number) => {
-  return await request.get<AiRequestLogRespVO>({ url: '/ai/request-log/get?id=' + id })
+  return await request.get<AiRequestLogRespVO>({ url: '/ai1/request-log/get?id=' + id })
 }
 
 /** 查询请求日志统计：统计全部匹配记录，不受分页影响 */
 export const getRequestLogStatistics = async (params: AiRequestLogPageReqVO) => {
   return await request.get<AiRequestLogStatisticsRespVO>({
-    url: '/ai/request-log/statistics',
+    url: '/ai1/request-log/statistics',
     params
   })
 }

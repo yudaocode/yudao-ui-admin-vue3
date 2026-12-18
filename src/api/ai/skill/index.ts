@@ -119,32 +119,32 @@ export interface AiSkillFileContentReqVO {
 
 /** 查询技能分页（控制台） */
 export const getSkillPage = async (params: AiSkillPageReqVO) => {
-  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai/skill/page', params })
+  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai1/skill/page', params })
 }
 
 /** 查询【我的】技能分页 */
 export const getSkillMyPage = async (params: AiSkillPageReqVO) => {
-  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai/skill/my-page', params })
+  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai1/skill/my-page', params })
 }
 
 /** 查询技能市场分页 */
 export const getSkillMarketPage = async (params: AiSkillPageReqVO) => {
-  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai/skill/market-page', params })
+  return await request.get<PageResult<AiSkillRespVO>>({ url: '/ai1/skill/market-page', params })
 }
 
 /** 查询技能：本人的、公开的，或拥有发布权限的管理员可看 */
 export const getSkill = async (id: number) => {
-  return await request.get<AiSkillRespVO>({ url: '/ai/skill/get?id=' + id })
+  return await request.get<AiSkillRespVO>({ url: '/ai1/skill/get?id=' + id })
 }
 
 /** 查询可用技能精简列表：只有编号、名称、描述 */
 export const getSimpleSkillList = async () => {
-  return await request.get<AiSkillRespVO[]>({ url: '/ai/skill/simple-list' })
+  return await request.get<AiSkillRespVO[]>({ url: '/ai1/skill/simple-list' })
 }
 
 /** 新增【我的】技能 */
 export const createSkillMy = async (data: AiSkillSaveReqVO) => {
-  return await request.post<number>({ url: '/ai/skill/create-my', data })
+  return await request.post<number>({ url: '/ai1/skill/create-my', data })
 }
 
 /** ZIP 导入【我的】技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md；overwrite 为 true 时覆盖我已有的同名技能 */
@@ -152,7 +152,7 @@ export const importSkillZipMy = async (file: File, overwrite?: boolean) => {
   const data = new FormData()
   data.append('file', file)
   data.append('overwrite', String(!!overwrite))
-  const res = await request.upload<IResponse<number>>({ url: '/ai/skill/import-zip-my', data })
+  const res = await request.upload<IResponse<number>>({ url: '/ai1/skill/import-zip-my', data })
   return res.data
 }
 
@@ -161,7 +161,7 @@ export const previewSkillZipImportMy = async (file: File) => {
   const data = new FormData()
   data.append('file', file)
   const res = await request.upload<IResponse<AiSkillImportZipPreviewRespVO>>({
-    url: '/ai/skill/import-zip-preview-my',
+    url: '/ai1/skill/import-zip-preview-my',
     data
   })
   return res.data
@@ -170,7 +170,7 @@ export const previewSkillZipImportMy = async (file: File) => {
 /** 从 Git 导入【我的】技能：一次性拉取，仓库较大时耗时较长 */
 export const importSkillGitMy = async (data: AiSkillImportGitReqVO) => {
   return await request.post<AiSkillImportGitRespVO>({
-    url: '/ai/skill/import-git-my',
+    url: '/ai1/skill/import-git-my',
     data,
     timeout: 150000
   })
@@ -178,63 +178,63 @@ export const importSkillGitMy = async (data: AiSkillImportGitReqVO) => {
 
 /** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */
 export const generateSkillDraft = async (data: AiSkillDraftReqVO) => {
-  return await request.post<string>({ url: '/ai/skill/generate-draft', data, timeout: 120000 })
+  return await request.post<string>({ url: '/ai1/skill/generate-draft', data, timeout: 120000 })
 }
 
 /** AI 优化 / 改写 SKILL.md 草稿：基于非空的当前内容；只返回文本，不落库 */
 export const optimizeSkillDraft = async (data: AiSkillDraftOptimizeReqVO) => {
-  return await request.post<string>({ url: '/ai/skill/optimize-draft', data, timeout: 120000 })
+  return await request.post<string>({ url: '/ai1/skill/optimize-draft', data, timeout: 120000 })
 }
 
 /** 更新【我的】技能 */
 export const updateSkillMy = async (data: AiSkillSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai/skill/update-my', data })
+  return await request.put<boolean>({ url: '/ai1/skill/update-my', data })
 }
 
 /** 上架、下架技能市场 */
 export const updateSkillPublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
-    url: '/ai/skill/update-public-status',
+    url: '/ai1/skill/update-public-status',
     params: { id, publicStatus }
   })
 }
 
 /** 删除【我的】技能 */
 export const deleteSkillMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/skill/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/skill/delete-my?id=' + id })
 }
 
 /** 查询技能文件列表 */
 export const getSkillFileList = async (skillId: number) => {
-  return await request.get<AiSkillFileRespVO[]>({ url: '/ai/skill/file/list?skillId=' + skillId })
+  return await request.get<AiSkillFileRespVO[]>({ url: '/ai1/skill/file/list?skillId=' + skillId })
 }
 
 /** 查询技能文件 */
 export const getSkillFile = async (id: number) => {
-  return await request.get<AiSkillFileRespVO>({ url: '/ai/skill/file/get?id=' + id })
+  return await request.get<AiSkillFileRespVO>({ url: '/ai1/skill/file/get?id=' + id })
 }
 
 /** 新增技能目录或文件 */
 export const createSkillFile = async (data: AiSkillFileCreateReqVO) => {
-  return await request.post<number>({ url: '/ai/skill/file/create', data })
+  return await request.post<number>({ url: '/ai1/skill/file/create', data })
 }
 
 /** 重命名技能目录或文件 */
 export const renameSkillFile = async (data: AiSkillFileRenameReqVO) => {
-  return await request.put<boolean>({ url: '/ai/skill/file/rename', data })
+  return await request.put<boolean>({ url: '/ai1/skill/file/rename', data })
 }
 
 /** 移动技能目录或文件 */
 export const moveSkillFile = async (data: AiSkillFileMoveReqVO) => {
-  return await request.put<boolean>({ url: '/ai/skill/file/move', data })
+  return await request.put<boolean>({ url: '/ai1/skill/file/move', data })
 }
 
 /** 更新技能文件内容 */
 export const updateSkillFileContent = async (data: AiSkillFileContentReqVO) => {
-  return await request.put<boolean>({ url: '/ai/skill/file/update-content', data })
+  return await request.put<boolean>({ url: '/ai1/skill/file/update-content', data })
 }
 
 /** 删除技能目录或文件 */
 export const deleteSkillFile = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/skill/file/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/skill/file/delete?id=' + id })
 }

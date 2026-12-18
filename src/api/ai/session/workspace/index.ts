@@ -41,7 +41,7 @@ export interface AiSessionWorkspaceDownloadZipReqVO {
 /** 查询【我的】会话工作空间 */
 export const getSessionWorkspaceMy = async (sessionId: number) => {
   return await request.get<AiSessionWorkspaceRespVO>({
-    url: '/ai/session/workspace/get-my',
+    url: '/ai1/session/workspace/get-my',
     params: { sessionId }
   })
 }
@@ -54,7 +54,7 @@ export const uploadSessionWorkspaceFileMy = async (params: AiSessionWorkspaceUpl
   data.append('unzip', String(!!params.unzip))
   data.append('file', params.file)
   const res = await request.upload<IResponse<boolean>>({
-    url: '/ai/session/workspace/upload-my',
+    url: '/ai1/session/workspace/upload-my',
     data
   })
   return res.data
@@ -62,20 +62,20 @@ export const uploadSessionWorkspaceFileMy = async (params: AiSessionWorkspaceUpl
 
 /** 批量删除【我的】会话工作空间里的文件、目录 */
 export const deleteSessionWorkspaceFileListMy = async (data: AiSessionWorkspaceDeleteReqVO) => {
-  return await request.delete<boolean>({ url: '/ai/session/workspace/delete-my', data })
+  return await request.delete<boolean>({ url: '/ai1/session/workspace/delete-my', data })
 }
 
 /** 清空【我的】会话工作空间 */
 export const clearSessionWorkspaceMy = async (sessionId: number) => {
   return await request.delete<boolean>({
-    url: '/ai/session/workspace/clear-my?sessionId=' + sessionId
+    url: '/ai1/session/workspace/clear-my?sessionId=' + sessionId
   })
 }
 
 /** 下载【我的】会话工作空间里的一个文件，也用于预览 */
 export const downloadSessionWorkspaceFileMy = async (sessionId: number, path: string) => {
   return await request.download<Blob>({
-    url: '/ai/session/workspace/download-my',
+    url: '/ai1/session/workspace/download-my',
     params: { sessionId, path }
   })
 }
@@ -83,7 +83,7 @@ export const downloadSessionWorkspaceFileMy = async (sessionId: number, path: st
 /** 打包下载【我的】会话工作空间里的文件、目录；路径为空时打包全部 */
 export const downloadSessionWorkspaceZipMy = async (data: AiSessionWorkspaceDownloadZipReqVO) => {
   return await request.download<Blob>({
-    url: '/ai/session/workspace/download-zip-my',
+    url: '/ai1/session/workspace/download-zip-my',
     method: 'POST',
     data
   })

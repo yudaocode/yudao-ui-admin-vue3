@@ -34,35 +34,35 @@ export interface AiHookRespVO {
 
 /** 查询 Hook 分页（控制台） */
 export const getHookPage = async (params: AiHookPageReqVO) => {
-  return await request.get<PageResult<AiHookRespVO>>({ url: '/ai/hook/page', params })
+  return await request.get<PageResult<AiHookRespVO>>({ url: '/ai1/hook/page', params })
 }
 
 /** 查询 Hook（控制台） */
 export const getHook = async (id: number) => {
-  return await request.get<AiHookRespVO>({ url: '/ai/hook/get?id=' + id })
+  return await request.get<AiHookRespVO>({ url: '/ai1/hook/get?id=' + id })
 }
 
 /** 查询已开启的 Hook 精简列表：Agent 表单使用，不含脚本代码 */
 export const getSimpleHookList = async () => {
-  return await request.get<AiHookRespVO[]>({ url: '/ai/hook/simple-list' })
+  return await request.get<AiHookRespVO[]>({ url: '/ai1/hook/simple-list' })
 }
 
 /** 新增自定义 Hook */
 export const createHook = async (data: AiHookSaveReqVO) => {
-  return await request.post<number>({ url: '/ai/hook/create', data })
+  return await request.post<number>({ url: '/ai1/hook/create', data })
 }
 
 /** 更新自定义 Hook */
 export const updateHook = async (data: AiHookSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai/hook/update', data })
+  return await request.put<boolean>({ url: '/ai1/hook/update', data })
 }
 
 /** 更新 Hook 状态 */
 export const updateHookStatus = async (id: number, status: number) => {
-  return await request.put<boolean>({ url: '/ai/hook/update-status', params: { id, status } })
+  return await request.put<boolean>({ url: '/ai1/hook/update-status', params: { id, status } })
 }
 
 /** 删除自定义 Hook */
 export const deleteHook = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai/hook/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai1/hook/delete?id=' + id })
 }

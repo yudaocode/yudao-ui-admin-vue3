@@ -177,104 +177,104 @@ export interface AiDramaVideoSubmissionRespVO {
 
 /** 新增分镜：返回分镜编号 */
 export const createDramaStoryboard = async (data: AiDramaStoryboardSaveReqVO) => {
-  return await request.post<number>({ url: `/ai/drama/storyboard/create`, data })
+  return await request.post<number>({ url: `/ai1/drama/storyboard/create`, data })
 }
 
 /** 更新分镜：镜头视频生成中时不允许 */
 export const updateDramaStoryboard = async (data: AiDramaStoryboardSaveReqVO) => {
-  return await request.put<boolean>({ url: `/ai/drama/storyboard/update`, data })
+  return await request.put<boolean>({ url: `/ai1/drama/storyboard/update`, data })
 }
 
 /** 删除分镜 */
 export const deleteDramaStoryboard = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai/drama/storyboard/delete?id=${id}` })
+  return await request.delete<boolean>({ url: `/ai1/drama/storyboard/delete?id=${id}` })
 }
 
 /** 查询分镜：包括历史剧本版本的分镜；不存在时为空 */
 export const getDramaStoryboard = async (id: number) => {
   return await request.get<AiDramaStoryboardRespVO | undefined>({
-    url: `/ai/drama/storyboard/get?id=${id}`
+    url: `/ai1/drama/storyboard/get?id=${id}`
   })
 }
 
 /** 查询指定剧本版本的分镜列表：用于只读查看历史剧本版本的镜头 */
 export const getDramaStoryboardList = async (scriptId: number) => {
   return await request.get<AiDramaStoryboardRespVO[]>({
-    url: `/ai/drama/storyboard/list?scriptId=${scriptId}`
+    url: `/ai1/drama/storyboard/list?scriptId=${scriptId}`
   })
 }
 
 /** 生成镜头视频：id 为分镜编号；requestId 每次点击生成一个，网络重试时沿用 */
 export const generateDramaStoryboardVideo = async (data: AiDramaStoryboardVideoReqVO) => {
-  return await request.post<boolean>({ url: `/ai/drama/storyboard/generate-video`, data })
+  return await request.post<boolean>({ url: `/ai1/drama/storyboard/generate-video`, data })
 }
 
 /** 批量生成镜头视频：id 为项目编号；未生成、已失败的镜头逐个提交，返回提交的数量 */
 export const generateDramaStoryboardVideoBatch = async (data: AiDramaStoryboardVideoReqVO) => {
-  return await request.post<number>({ url: `/ai/drama/storyboard/generate-video-batch`, data })
+  return await request.post<number>({ url: `/ai1/drama/storyboard/generate-video-batch`, data })
 }
 
 /** 生成镜头关键帧：异步出图；有修正说明时以当前关键帧为参考 */
 export const generateDramaStoryboardFrame = async (data: AiDramaStoryboardFrameReqVO) => {
-  return await request.post<boolean>({ url: `/ai/drama/storyboard/generate-frame`, data })
+  return await request.post<boolean>({ url: `/ai1/drama/storyboard/generate-frame`, data })
 }
 
 /** 批量生成镜头关键帧：当前剧本中镜头序号在范围内、还没有关键帧的镜头，返回提交的数量 */
 export const generateDramaStoryboardFrameBatch = async (data: AiDramaStoryboardFrameBatchReqVO) => {
-  return await request.post<number>({ url: `/ai/drama/storyboard/generate-frame-batch`, data })
+  return await request.post<number>({ url: `/ai1/drama/storyboard/generate-frame-batch`, data })
 }
 
 /** 承接上一镜头：上一镜头视频的尾帧，作为本镜头的起始帧 */
 export const useDramaPreviousLastFrame = async (id: number) => {
   return await request.put<boolean>({
-    url: `/ai/drama/storyboard/use-previous-last-frame?id=${id}`
+    url: `/ai1/drama/storyboard/use-previous-last-frame?id=${id}`
   })
 }
 
 /** 素材图片渲染为镜头视频 */
 export const renderDramaStoryboardMaterial = async (id: number) => {
-  return await request.post<boolean>({ url: `/ai/drama/storyboard/render-material?id=${id}` })
+  return await request.post<boolean>({ url: `/ai1/drama/storyboard/render-material?id=${id}` })
 }
 
 /** 导入外部视频为镜头视频：直接作为已完成的镜头视频 */
 export const importDramaStoryboardVideo = async (data: AiDramaStoryboardImportVideoReqVO) => {
-  return await request.post<boolean>({ url: `/ai/drama/storyboard/import-video`, data })
+  return await request.post<boolean>({ url: `/ai1/drama/storyboard/import-video`, data })
 }
 
 /** 查询镜头的声音预览：生成镜头视频时使用的发言角色、参考音频 */
 export const getDramaStoryboardVoice = async (id: number) => {
   return await request.get<AiDramaStoryboardVoiceRespVO>({
-    url: `/ai/drama/storyboard/get-voice?id=${id}`
+    url: `/ai1/drama/storyboard/get-voice?id=${id}`
   })
 }
 
 /** 更新镜头的发言角色：为空时按台词自动识别 */
 export const updateDramaStoryboardSpeakers = async (data: AiDramaStoryboardSpeakerReqVO) => {
-  return await request.put<boolean>({ url: `/ai/drama/storyboard/update-speakers`, data })
+  return await request.put<boolean>({ url: `/ai1/drama/storyboard/update-speakers`, data })
 }
 
 /** 查询镜头视频的提交记录列表：新的在前 */
 export const getDramaVideoSubmissionList = async (storyboardId: number) => {
   return await request.get<AiDramaVideoSubmissionRespVO[]>({
-    url: `/ai/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`
+    url: `/ai1/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`
   })
 }
 
 /** 确认提交结果未知的任务编号：填写在服务商控制台核对到的任务编号，镜头改为生成中 */
 export const resolveDramaVideoSubmission = async (data: AiDramaVideoSubmissionResolveReqVO) => {
-  return await request.put<boolean>({ url: `/ai/drama/storyboard/video-submission/resolve`, data })
+  return await request.put<boolean>({ url: `/ai1/drama/storyboard/video-submission/resolve`, data })
 }
 
 /** 确认提交结果未知的提交为已失败：已核对服务商未创建任务 */
 export const confirmDramaVideoSubmissionFail = async (id: number) => {
   return await request.put<boolean>({
-    url: `/ai/drama/storyboard/video-submission/confirm-fail?id=${id}`
+    url: `/ai1/drama/storyboard/video-submission/confirm-fail?id=${id}`
   })
 }
 
 /** 使用提交记录的视频：previous 为 true 时恢复提交前的视频，否则使用本次提交成功的视频 */
 export const useDramaVideoSubmission = async (id: number, previous: boolean) => {
   return await request.put<boolean>({
-    url: `/ai/drama/storyboard/video-submission/use-video?id=${id}&previous=${previous}`
+    url: `/ai1/drama/storyboard/video-submission/use-video?id=${id}&previous=${previous}`
   })
 }
