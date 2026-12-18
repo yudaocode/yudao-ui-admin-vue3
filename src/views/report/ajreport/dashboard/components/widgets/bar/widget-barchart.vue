@@ -435,7 +435,9 @@ function staticDataFn(val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }
@@ -561,7 +563,9 @@ function renderingFn(optionsSetup, val) {
       let str = ''
       for (let i = 0, s; (s = strs[i++]);) {
         str += s
-        if (!(i % rowsNum)) str += '\n'
+        if (!(i % rowsNum)) {
+          str += '\n'
+        }
       }
       return str
     }

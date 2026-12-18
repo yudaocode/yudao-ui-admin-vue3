@@ -12,10 +12,14 @@ function formatIntegerGroup(value: number) {
     const unitValue = 10 ** position
     const digit = Math.floor(value / unitValue) % 10
     if (digit === 0) {
-      if (result && value % unitValue > 0) zeroPending = true
+      if (result && value % unitValue > 0) {
+        zeroPending = true
+      }
       continue
     }
-    if (zeroPending) result += UPPERCASE_DIGITS[0]
+    if (zeroPending) {
+      result += UPPERCASE_DIGITS[0]
+    }
     result += `${UPPERCASE_DIGITS[digit]}${INTEGER_UNITS[position]}`
     zeroPending = false
   }
@@ -35,10 +39,14 @@ function formatIntegerAmount(value: number) {
   let zeroPending = false
   groups.forEach((group, index) => {
     if (group === 0) {
-      if (result) zeroPending = true
+      if (result) {
+        zeroPending = true
+      }
       return
     }
-    if (result && (zeroPending || group < 1000)) result += UPPERCASE_DIGITS[0]
+    if (result && (zeroPending || group < 1000)) {
+      result += UPPERCASE_DIGITS[0]
+    }
     result += `${formatIntegerGroup(group)}${GROUP_UNITS[groups.length - index - 1]}`
     zeroPending = false
   })
@@ -58,9 +66,14 @@ export function formatUppercaseMoney(value: number) {
   if (jiao === 0 && fen === 0) {
     result += '整'
   } else {
-    if (jiao > 0) result += `${UPPERCASE_DIGITS[jiao]}角`
-    else if (integerAmount > 0 && fen > 0) result += UPPERCASE_DIGITS[0]
-    if (fen > 0) result += `${UPPERCASE_DIGITS[fen]}分`
+    if (jiao > 0) {
+      result += `${UPPERCASE_DIGITS[jiao]}角`
+    } else if (integerAmount > 0 && fen > 0) {
+      result += UPPERCASE_DIGITS[0]
+    }
+    if (fen > 0) {
+      result += `${UPPERCASE_DIGITS[fen]}分`
+    }
   }
   return value < 0 ? `负${result}` : result
 }

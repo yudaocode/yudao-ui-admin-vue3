@@ -123,7 +123,9 @@ watch(
   () => props.mode,
   () => {
     const model = editor?.getModel()
-    if (model) monaco.editor.setModelLanguage(model, getMonacoLanguage())
+    if (model) {
+      monaco.editor.setModelLanguage(model, getMonacoLanguage())
+    }
     validateJson()
   }
 )

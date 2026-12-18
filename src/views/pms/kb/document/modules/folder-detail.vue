@@ -34,8 +34,11 @@ async function handleMoreCommand(command: string) {
     await handleDelete()
     return
   }
-  if (command === 'update') emit('update')
-  else if (command === 'move') emit('move')
+  if (command === 'update') {
+    emit('update')
+  } else if (command === 'move') {
+    emit('move')
+  }
 }
 
 /** 删除文件夹 */

@@ -146,7 +146,9 @@ const paramHintSources = new Map<string, () => SqlParamHint[]>()
 export const bindSqlParamHints = (modelUri: string, getHints: () => SqlParamHint[]) => {
   paramHintSources.set(modelUri, getHints)
   return () => {
-    if (paramHintSources.get(modelUri) === getHints) paramHintSources.delete(modelUri)
+    if (paramHintSources.get(modelUri) === getHints) {
+      paramHintSources.delete(modelUri)
+    }
   }
 }
 
@@ -160,8 +162,9 @@ const dedupeParamHints = (hints: SqlParamHint[]) => {
     const name = hint.name?.trim()
     if (!name || !PARAM_NAME.test(name)) continue
     const exists = map.get(name)
-    if (!exists || (hint.kind === 'login' && exists.kind !== 'login'))
+    if (!exists || (hint.kind === 'login' && exists.kind !== 'login')) {
       map.set(name, { ...hint, name })
+    }
   }
   return Array.from(map.values())
 }

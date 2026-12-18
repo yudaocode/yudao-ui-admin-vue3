@@ -97,7 +97,9 @@ const eChartOptions = reactive<EChartsOption>({
             return formatDate(date, 'MM-DD')
           case TimeRangeTypeEnum.WEEK:
             let weekDay = formatDate(date, 'ddd')
-            if (weekDay == '0') weekDay = '日'
+            if (weekDay == '0') {
+              weekDay = '日'
+            }
             return '周' + weekDay
           case TimeRangeTypeEnum.MONTH:
             return formatDate(date, 'D')

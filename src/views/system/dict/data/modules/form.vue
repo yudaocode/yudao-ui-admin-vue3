@@ -69,7 +69,9 @@ async function open(id?: number, dictType?: string) {
   dialogVisible.value = true
   if (!id) {
     // 新增时，预设当前字典类型
-    if (dictType) formData.value.dictType = dictType
+    if (dictType) {
+      formData.value.dictType = dictType
+    }
     return
   }
   formData.value.id = id

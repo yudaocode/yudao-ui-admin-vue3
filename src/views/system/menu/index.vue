@@ -101,7 +101,9 @@ const columns: Column<MenuRespVO[keyof MenuRespVO]>[] = [
           class="ml-4px"
           onChange={(val) => {
             // active/inactive-value 均为数字状态（0 开启、1 禁用），收窄 change 的联合类型
-            if (typeof val === 'number') handleStatusChanged(rowData, val)
+            if (typeof val === 'number') {
+              handleStatusChanged(rowData, val)
+            }
           }}
         />
       )

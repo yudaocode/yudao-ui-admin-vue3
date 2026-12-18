@@ -34,7 +34,9 @@ function commit() {
   const columns = JSON.parse(JSON.stringify(rows.value)) as any[][]
   columns.forEach((row) =>
     row.forEach((column) => {
-      if (!column.field) delete column.field
+      if (!column.field) {
+        delete column.field
+      }
     })
   )
   emit('change', columns)
@@ -42,8 +44,11 @@ function commit() {
 
 /** 修改列属性：空值恢复默认，去掉该键 */
 function setColumnOption(column: Record<string, any>, key: string, value: any) {
-  if (value === undefined) delete column[key]
-  else column[key] = value
+  if (value === undefined) {
+    delete column[key]
+  } else {
+    column[key] = value
+  }
   commit()
 }
 

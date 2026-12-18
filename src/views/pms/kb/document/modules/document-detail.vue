@@ -56,7 +56,9 @@ async function handleMoreCommand(command: string) {
     await handleDelete()
     return
   }
-  if (command === 'move') emit('move')
+  if (command === 'move') {
+    emit('move')
+  }
 }
 
 /** 删除文档 */

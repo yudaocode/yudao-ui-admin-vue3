@@ -92,7 +92,9 @@ async function handleForm(type: string, row?: any) {
     formData.value = { ...row }
     if (row.subjectId) {
       const subject = await getSubject(row.subjectId)
-      if (subject) subjectOptions.value = [subject]
+      if (subject) {
+        subjectOptions.value = [subject]
+      }
     }
   }
   formRef.value?.resetFields()

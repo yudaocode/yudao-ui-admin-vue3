@@ -104,8 +104,11 @@ function moveSeries(position: number, step: number) {
   const order: Record<string, number> = { length: count }
   for (let i = 0; i < count; i++) order[i] = current && current.length === count ? current[i] : i
   for (let i = 0; i < count; i++) {
-    if (order[i] === position) order[i] = target
-    else if (order[i] === target) order[i] = position
+    if (order[i] === position) {
+      order[i] = target
+    } else if (order[i] === target) {
+      order[i] = position
+    }
   }
   update({ chartDataSeriesOrder: order })
 }

@@ -62,11 +62,17 @@ export const useResize = (options: UseResizeOptions) => {
     const getDirection = (e: MouseEvent) => {
       const rect = dialogEl.getBoundingClientRect()
       let vertical = ''
-      if (e.clientY - rect.top <= EDGE_SIZE) vertical = 'top'
-      else if (rect.bottom - e.clientY <= EDGE_SIZE) vertical = 'bottom'
+      if (e.clientY - rect.top <= EDGE_SIZE) {
+        vertical = 'top'
+      } else if (rect.bottom - e.clientY <= EDGE_SIZE) {
+        vertical = 'bottom'
+      }
       let horizontal = ''
-      if (e.clientX - rect.left <= EDGE_SIZE) horizontal = 'left'
-      else if (rect.right - e.clientX <= EDGE_SIZE) horizontal = 'right'
+      if (e.clientX - rect.left <= EDGE_SIZE) {
+        horizontal = 'left'
+      } else if (rect.right - e.clientX <= EDGE_SIZE) {
+        horizontal = 'right'
+      }
       return [vertical, horizontal].filter(Boolean).join('-')
     }
 

@@ -44,7 +44,9 @@ async function handleRefresh() {
     list.value = data.list
     total.value = data.total
   } finally {
-    if (current === requestId) loading.value = false
+    if (current === requestId) {
+      loading.value = false
+    }
   }
 }
 

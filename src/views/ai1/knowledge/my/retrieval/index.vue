@@ -70,7 +70,9 @@ const stageCosts = computed(() => {
   }
   const data: Record<string, number> = {}
   Object.entries(cost).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) data[names[key] || key] = value
+    if (value !== undefined && value !== null) {
+      data[names[key] || key] = value
+    }
   })
   return data
 })

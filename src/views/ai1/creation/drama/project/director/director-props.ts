@@ -144,7 +144,9 @@ export function createDirectorProp(object: DirectorObject): T.Group {
     block(-0.8, 1.25, 0, 0.15, 2.5, 0.25)
     block(0.8, 1.25, 0, 0.15, 2.5, 0.25)
     block(0, 2.5, 0, 1.75, 0.18, 0.25)
-  } else block(0, 0.5, 0, 1, 1, 1)
+  } else {
+    block(0, 0.5, 0, 1, 1, 1)
+  }
   return root
 }
 
@@ -200,7 +202,9 @@ export function updateDirectorProp(
     )
     const muzzle = new T.Vector3(0, 0, 1.2).applyEuler(barrel.rotation).add(barrel.position)
     projectile.position.copy(muzzle.lerp(target, Math.max(0, Math.min(1, age / 0.5))))
-  } else barrel.rotation.set(-T.MathUtils.degToRad(8), 0, 0)
+  } else {
+    barrel.rotation.set(-T.MathUtils.degToRad(8), 0, 0)
+  }
   const flash = root.getObjectByName('fire-flash')!
   flash.visible = age >= 0 && age < 0.125
   ;(root.getObjectByName('fire-light') as T.PointLight).intensity = flash.visible ? 8 : 0

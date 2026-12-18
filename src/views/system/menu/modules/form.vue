@@ -52,7 +52,9 @@ async function open(id?: number, parentId?: number) {
   dialogVisible.value = true
   if (!id) {
     // 新增下级时，预设上级菜单
-    if (parentId !== undefined) formData.value.parentId = parentId
+    if (parentId !== undefined) {
+      formData.value.parentId = parentId
+    }
     return
   }
   formData.value.id = id

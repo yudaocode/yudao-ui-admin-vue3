@@ -176,7 +176,9 @@ export function buildGraphData(rows: GraphRow[] | null | undefined) {
     const key = JSON.stringify([source, target])
     const link = links.get(key)
     if (link) {
-      if (value !== null) link.value = (link.value || 0) + value
+      if (value !== null) {
+        link.value = (link.value || 0) + value
+      }
       continue
     }
     links.set(key, value === null ? { source, target } : { source, target, value })
@@ -233,7 +235,9 @@ export function buildBoxplotData(rows: BoxplotRow[] | null | undefined) {
   for (const row of rows || []) {
     const name = toName(row?.name)
     if (!name) continue
-    if (!categories.includes(name)) categories.push(name)
+    if (!categories.includes(name)) {
+      categories.push(name)
+    }
     const present = BOX_KEYS.filter(
       (key) => row?.[key] !== undefined && row?.[key] !== null && row?.[key] !== ''
     )
@@ -246,7 +250,9 @@ export function buildBoxplotData(rows: BoxplotRow[] | null | undefined) {
         invalid++
         continue
       }
-      if (!given.has(name)) given.set(name, values as number[])
+      if (!given.has(name)) {
+        given.set(name, values as number[])
+      }
       continue
     }
     const value = toFinite(row?.value)
@@ -502,7 +508,9 @@ export function buildThemeRiverData(rows: ThemeRiverRow[] | null | undefined) {
       continue
     }
     dates.add(date)
-    if (!names.includes(name)) names.push(name)
+    if (!names.includes(name)) {
+      names.push(name)
+    }
     const key = JSON.stringify([date, name])
     values.set(key, (values.get(key) || 0) + value)
   }

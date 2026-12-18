@@ -59,7 +59,9 @@ async function submitForm() {
     // 提交请求：失败时保留已选文件，便于重试
     const result = await props.importApi(file, updateSupport.value)
     const text = props.formatResult?.(result)
-    if (text) showResult(text)
+    if (text) {
+      showResult(text)
+    }
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success', result)

@@ -113,12 +113,18 @@ export const getUsedSize = (
   const mark = (row: any, column: any) => {
     const r = Number(row)
     const c = Number(column)
-    if (Number.isFinite(r) && r > maxRow) maxRow = r
-    if (Number.isFinite(c) && c > maxColumn) maxColumn = c
+    if (Number.isFinite(r) && r > maxRow) {
+      maxRow = r
+    }
+    if (Number.isFinite(c) && c > maxColumn) {
+      maxColumn = c
+    }
   }
   for (const [row, cells] of Object.entries<any>(sheet?.cellData ?? {})) {
     for (const [column, cell] of Object.entries<any>(cells ?? {})) {
-      if (cell && Object.keys(cell).length > 0) mark(row, column)
+      if (cell && Object.keys(cell).length > 0) {
+        mark(row, column)
+      }
     }
   }
   for (const merge of sheet?.mergeData ?? []) {
@@ -145,7 +151,9 @@ export const trimBlank = (snapshot: Record<string, any>): Record<string, any> =>
   const drawings = getDrawings(result)
   for (const [sheetId, sheet] of Object.entries<any>(result.sheets ?? {})) {
     const size = getUsedSize(sheet, drawings[sheetId] ?? [])
-    if (size) Object.assign(sheet, size)
+    if (size) {
+      Object.assign(sheet, size)
+    }
   }
   return result
 }

@@ -290,7 +290,9 @@ const loadLoader = (): Promise<UniverBrowserLoader> => {
     const url = new URL(loader, baseUrl)
     if (!integrity || !url.href.startsWith(baseUrl) || url.search || url.hash) throw unsupported
     // 取回或导入失败后，浏览器在本页缓存这次失败：重试时带上递增的 __retry 参数，按同一摘要重新取
-    if (loaderRetry) url.searchParams.set('__retry', String(loaderRetry))
+    if (loaderRetry) {
+      url.searchParams.set('__retry', String(loaderRetry))
+    }
     let bootstrap: any
     try {
       await preloadModule(url.href, integrity)

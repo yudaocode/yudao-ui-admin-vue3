@@ -96,7 +96,9 @@ function handleQuery() {
 
 /** 按条件变化自动查询，供需要即时刷新的账簿页面启用 */
 function handleAutoQuery() {
-  if (props.autoQuery) handleQuery()
+  if (props.autoQuery) {
+    handleQuery()
+  }
 }
 
 /** 重置更多查询条件 */

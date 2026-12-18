@@ -25,8 +25,12 @@ export interface IotOtaTaskRecordRespVO {
 /** 查询 OTA 升级记录状态统计 */
 export const getOtaTaskRecordStatusStatistics = async (firmwareId?: number, taskId?: number) => {
   const params: { firmwareId?: number; taskId?: number } = {}
-  if (firmwareId) params.firmwareId = firmwareId
-  if (taskId) params.taskId = taskId
+  if (firmwareId) {
+    params.firmwareId = firmwareId
+  }
+  if (taskId) {
+    params.taskId = taskId
+  }
   return await request.get<Record<string, number>>({
     url: `/iot/ota/task/record/get-status-statistics`,
     params

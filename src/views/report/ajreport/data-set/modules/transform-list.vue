@@ -134,7 +134,9 @@ const scriptStageTip = computed(() =>
     : '后置转换：查询后执行，data 是查询结果的数据行；返回的数据行交给下一个转换或作为数据集结果。'
 ) // 前置、后置的入参与返回值不同，弹窗内提示
 function confirmScript() {
-  if (editingTransform.value) editingTransform.value.transformScript = scriptEditorValue.value
+  if (editingTransform.value) {
+    editingTransform.value.transformScript = scriptEditorValue.value
+  }
   scriptDialogVisible.value = false
 }
 
@@ -168,8 +170,9 @@ function parseDict(dictConfig: string | undefined): DictField[] {
     }
     const fields = Object.keys(obj).map((name) => {
       const valid = isPlainObject(obj[name])
-      if (!valid && obj[name] !== null)
+      if (!valid && obj[name] !== null) {
         message.error(`字段 ${name} 的映射不是 JSON 对象，已按空映射打开`)
+      }
       const mapping = valid ? obj[name] : {}
       const children = Object.keys(mapping).map((key) => ({
         name: key,
@@ -207,7 +210,9 @@ function confirmDict() {
     message.error('请至少配置一个字段')
     return
   }
-  if (editingTransform.value) editingTransform.value.transformScript = JSON.stringify(result)
+  if (editingTransform.value) {
+    editingTransform.value.transformScript = JSON.stringify(result)
+  }
   dictDialogVisible.value = false
 }
 </script>

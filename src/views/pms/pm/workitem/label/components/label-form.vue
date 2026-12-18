@@ -32,7 +32,9 @@ async function open(id?: number) {
   formData.value.id = id
   try {
     const label = (await getWorkItemLabelList()).find((item) => item.id === id)
-    if (label) formData.value = { ...label }
+    if (label) {
+      formData.value = { ...label }
+    }
   } catch (error) {
     dialogVisible.value = false
     throw error

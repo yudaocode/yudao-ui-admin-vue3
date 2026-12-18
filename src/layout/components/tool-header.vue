@@ -103,7 +103,9 @@ export default defineComponent({
       const menu = sibling.querySelector('.el-menu--horizontal')
       if (!menu) return minWidth
       const more = menu.querySelector(':scope > .el-sub-menu.el-sub-menu__hide-arrow')
-      if (more) moreReserve = Math.max(moreReserve, more.getBoundingClientRect().width)
+      if (more) {
+        moreReserve = Math.max(moreReserve, more.getBoundingClientRect().width)
+      }
       const { paddingLeft, paddingRight } = getComputedStyle(sibling)
       return Math.max(minWidth, parseFloat(paddingLeft) + parseFloat(paddingRight) + moreReserve)
     }
@@ -178,7 +180,9 @@ export default defineComponent({
         quickRef.value
       ]
       targets.forEach((el) => {
-        if (el) observer?.observe(el)
+        if (el) {
+          observer?.observe(el)
+        }
       })
     }
 

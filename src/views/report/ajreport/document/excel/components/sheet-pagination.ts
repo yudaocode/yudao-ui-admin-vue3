@@ -259,7 +259,9 @@ export const paginateSnapshot = (
   const rowData = sheet.rowData ?? {}
   const bodyRows: number[] = []
   for (let row = headerRows; row <= lastRow; row++) {
-    if (!rowData[row]?.hd) bodyRows.push(row)
+    if (!rowData[row]?.hd) {
+      bodyRows.push(row)
+    }
   }
   const pageCount = Math.max(1, Math.ceil(bodyRows.length / size))
   const current = Math.min(Math.max(Math.floor(page) || 1, 1), pageCount)
@@ -273,8 +275,12 @@ export const paginateSnapshot = (
   const cellData: Record<string, any> = {}
   const nextRowData: Record<string, any> = {}
   for (const [row, target] of mapping) {
-    if (sheet.cellData?.[row]) cellData[target] = sheet.cellData[row]
-    if (rowData[row]) nextRowData[target] = rowData[row]
+    if (sheet.cellData?.[row]) {
+      cellData[target] = sheet.cellData[row]
+    }
+    if (rowData[row]) {
+      nextRowData[target] = rowData[row]
+    }
   }
 
   // 3. 合并：表头内的保留；跨表头、表体的只留表头部分；表体内的裁到本页，左上格不在本页时把内容带到本页的第一格
@@ -322,8 +328,11 @@ export const paginateSnapshot = (
         const data: Record<string, any> = {}
         for (const [id, drawing] of Object.entries<any>(own.data)) {
           const row = drawingRow(drawing)
-          if (row == null || row < headerRows) data[id] = drawing
-          else if (mapping.has(row)) data[id] = shiftDrawing(drawing, mapping.get(row)! - row)
+          if (row == null || row < headerRows) {
+            data[id] = drawing
+          } else if (mapping.has(row)) {
+            data[id] = shiftDrawing(drawing, mapping.get(row)! - row)
+          }
         }
         const order = ((own.order ?? []) as string[]).filter((id) => data[id])
         resources = [...snapshot.resources]

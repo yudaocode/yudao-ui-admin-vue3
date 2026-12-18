@@ -233,7 +233,9 @@ function handleRemoveStatus(index: number) {
 /** 移除分组中的状态 */
 function handleRemoveStatusByItem(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   const index = formData.value.statuses.indexOf(status)
-  if (index >= 0) handleRemoveStatus(index)
+  if (index >= 0) {
+    handleRemoveStatus(index)
+  }
 }
 
 /** 添加看板列 */

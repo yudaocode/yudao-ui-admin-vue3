@@ -135,7 +135,9 @@ const initOptions = computed((): Partial<RawEditorOptions> => ({
       fullscreen.value = event.state
     })
     editor.on('remove', () => {
-      if (editorRef.value === editor) editorRef.value = undefined
+      if (editorRef.value === editor) {
+        editorRef.value = undefined
+      }
     })
     props.options.setup?.(editor)
   }

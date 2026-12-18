@@ -87,7 +87,9 @@ watch(
     // week和year特殊处理
     arr[5] = arr[5] || '?'
     cronStr.value = arr.join(' ')
-    if (tab.value === 'cron') emit('change', cronStr.value)
+    if (tab.value === 'cron') {
+      emit('change', cronStr.value)
+    }
   },
   { deep: true }
 )
@@ -100,8 +102,11 @@ const isoDuration = ref('')
 function setDuration(type, val) {
   // 组装ISO 8601字符串
   let d = isoDuration.value
-  if (!d.includes(type)) d += val + type
-  else d = d.replace(new RegExp(`\\d+${type}`), val + type)
+  if (!d.includes(type)) {
+    d += val + type
+  } else {
+    d = d.replace(new RegExp(`\\d+${type}`), val + type)
+  }
   isoDuration.value = d
   updateIsoStr()
 }
@@ -112,9 +117,13 @@ function updateIsoStr() {
     str +=
       '/' +
       (typeof isoDate.value === 'string' ? isoDate.value : new Date(isoDate.value).toISOString())
-  if (isoDuration.value) str += '/' + isoDuration.value
+  if (isoDuration.value) {
+    str += '/' + isoDuration.value
+  }
   isoStr.value = str
-  if (tab.value === 'iso') emit('change', isoStr.value)
+  if (tab.value === 'iso') {
+    emit('change', isoStr.value)
+  }
 }
 
 watch([repeat, isoDate, isoDuration], updateIsoStr)
@@ -122,8 +131,12 @@ watch(
   () => props.value,
   (val) => {
     if (!val) return
-    if (tab.value === 'cron') cronStr.value = val
-    if (tab.value === 'iso') isoStr.value = val
+    if (tab.value === 'cron') {
+      cronStr.value = val
+    }
+    if (tab.value === 'iso') {
+      isoStr.value = val
+    }
   },
   { immediate: true }
 )

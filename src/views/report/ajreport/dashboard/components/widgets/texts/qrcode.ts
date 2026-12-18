@@ -32,7 +32,9 @@ export const toQrcodeColor = (color: unknown, fallback: string): string => {
   let a = 1
   if (alpha !== undefined) {
     a = alpha.endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha)
-    if (!Number.isFinite(a)) a = 1
+    if (!Number.isFinite(a)) {
+      a = 1
+    }
   }
   return '#' + toHexByte(+r) + toHexByte(+g) + toHexByte(+b) + toHexByte(a * 255)
 }

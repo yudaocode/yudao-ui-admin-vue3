@@ -168,7 +168,9 @@ export function createDirectorWorld(doc: DirectorDocument): DirectorWorld {
       puppets.set(o.id, p)
       for (const [joint, g] of Object.entries(p.joints)) g.userData = { objectId: o.id, joint }
     }
-    if (o.visible) path(guides, o.keys, '#3a84de', o.id)
+    if (o.visible) {
+      path(guides, o.keys, '#3a84de', o.id)
+    }
   })
   const camera = new T.PerspectiveCamera(45, doc.aspect === '16:9' ? 16 / 9 : 9 / 16, 0.05, 250)
   const cameraMarker = new T.Group()

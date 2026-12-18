@@ -209,7 +209,9 @@ function changeAllSchemes(checked: boolean | string | number) {
 /** 处理单个方案选择 */
 function changeSchemeChecked(id: number, checked: boolean | string | number) {
   if (checked) {
-    if (!selectedSchemeIds.value.includes(id)) selectedSchemeIds.value.push(id)
+    if (!selectedSchemeIds.value.includes(id)) {
+      selectedSchemeIds.value.push(id)
+    }
     return
   }
   selectedSchemeIds.value = selectedSchemeIds.value.filter((item) => item !== id)

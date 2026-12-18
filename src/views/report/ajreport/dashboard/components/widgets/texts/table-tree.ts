@@ -73,9 +73,13 @@ export const buildTreeRows = (
     issues.push(issue)
   }
   for (const node of nodes) {
-    if (!node.key) mark(node, 'empty-id')
-    else if (owner.has(node.key)) mark(node, 'duplicate-id')
-    else owner.set(node.key, node)
+    if (!node.key) {
+      mark(node, 'empty-id')
+    } else if (owner.has(node.key)) {
+      mark(node, 'duplicate-id')
+    } else {
+      owner.set(node.key, node)
+    }
   }
   const roots: TreeNode[] = []
   for (const node of nodes) {
@@ -149,7 +153,9 @@ const firstOnCycle = (
   // node 在环上：绕环一圈取输入顺序最靠前的
   let first = node
   for (let cur = owner.get(node.parent)!; cur !== node; cur = owner.get(cur.parent)!) {
-    if (order.get(cur)! < order.get(first)!) first = cur
+    if (order.get(cur)! < order.get(first)!) {
+      first = cur
+    }
   }
   return first
 }
@@ -162,7 +168,9 @@ export const visibleTreeRows = (treeRows: TableTreeRow[], collapsedKeys: Readonl
     if (item.depth > hideBelow) continue
     hideBelow = Infinity
     result.push(item)
-    if (item.hasChildren && collapsedKeys.has(item.key)) hideBelow = item.depth
+    if (item.hasChildren && collapsedKeys.has(item.key)) {
+      hideBelow = item.depth
+    }
   }
   return result
 }

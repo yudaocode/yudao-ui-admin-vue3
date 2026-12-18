@@ -25,13 +25,27 @@ function setUnit(key, val) {
 
 function updateIsoString() {
   let str = 'P'
-  if (custom.value.Y) str += custom.value.Y + 'Y'
-  if (custom.value.M) str += custom.value.M + 'M'
-  if (custom.value.D) str += custom.value.D + 'D'
-  if (custom.value.H || custom.value.m || custom.value.S) str += 'T'
-  if (custom.value.H) str += custom.value.H + 'H'
-  if (custom.value.m) str += custom.value.m + 'M'
-  if (custom.value.S) str += custom.value.S + 'S'
+  if (custom.value.Y) {
+    str += custom.value.Y + 'Y'
+  }
+  if (custom.value.M) {
+    str += custom.value.M + 'M'
+  }
+  if (custom.value.D) {
+    str += custom.value.D + 'D'
+  }
+  if (custom.value.H || custom.value.m || custom.value.S) {
+    str += 'T'
+  }
+  if (custom.value.H) {
+    str += custom.value.H + 'H'
+  }
+  if (custom.value.m) {
+    str += custom.value.m + 'M'
+  }
+  if (custom.value.S) {
+    str += custom.value.S + 'S'
+  }
   isoString.value = str === 'P' ? '' : str
   emit('change', isoString.value)
 }

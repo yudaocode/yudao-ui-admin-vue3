@@ -33,7 +33,9 @@ export async function exportDirectorVideo(
       renderer.render(world.scene, world.camera)
       await source.add(frame / doc.fps, 1 / doc.fps)
       progress((frame + 1) / totalFrames(doc))
-      if (frame % 8 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0))
+      if (frame % 8 === 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0))
+      }
     }
     await output.finalize()
     if (!output.target.buffer) throw new Error('视频编码未返回数据')

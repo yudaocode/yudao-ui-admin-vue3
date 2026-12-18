@@ -211,16 +211,18 @@ export function interpolatePose(
     if (a[joint] || b[joint]) {
       const start = a[joint] || [0, 0, 0],
         end = b[joint] || [0, 0, 0]
-      if (!quaternion || t === 0 || t === 1) pose[joint] = vector(start, end, t)
-      else {
+      if (!quaternion || t === 0 || t === 1) {
+        pose[joint] = vector(start, end, t)
+      } else {
         const q = (v: Vec3) =>
           new Quaternion().setFromEuler(new Euler(...(v.map(MathUtils.degToRad) as Vec3)))
         const e = new Euler().setFromQuaternion(q(start).slerp(q(end), t))
         pose[joint] = [e.x, e.y, e.z].map(MathUtils.radToDeg) as Vec3
       }
     }
-  if (a.height !== undefined || b.height !== undefined)
+  if (a.height !== undefined || b.height !== undefined) {
     pose.height = lerp(a.height || 0, b.height || 0, t)
+  }
   return pose
 }
 
@@ -239,10 +241,13 @@ export function objectAt(object: DirectorObject, frame: number): ObjectKey {
         .find(
           (k) => Math.hypot(a.position[0] - k.position[0], a.position[2] - k.position[2]) > 0.001
         )
-      if (prev) direction = [a.position[0] - prev.position[0], a.position[2] - prev.position[2]]
+      if (prev) {
+        direction = [a.position[0] - prev.position[0], a.position[2] - prev.position[2]]
+      }
     }
-    if (Math.hypot(...direction) > 0.001)
+    if (Math.hypot(...direction) > 0.001) {
       yaw = (Math.atan2(direction[0]!, direction[1]!) * 180) / Math.PI
+    }
   }
   return {
     frame,
@@ -272,8 +277,9 @@ export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   if (follow && actor) {
     const position = objectAt(actor, frame).position
     key.target = [position[0], position[1] + follow.height, position[2]]
-    if (follow.mode === 'follow')
+    if (follow.mode === 'follow') {
       key.position = position.map((v, i) => v + follow.offset[i]!) as Vec3
+    }
   }
   return key
 }
@@ -303,7 +309,9 @@ export function resizeDirector(doc: DirectorDocument, duration: number): Directo
             end: Math.min(c.end, end + 1),
             blend: Math.min(c.blend, Math.floor((Math.min(c.end, end + 1) - c.start) / 2))
           }))
-      if (o.fireFrame !== undefined && o.fireFrame > end) delete o.fireFrame
+      if (o.fireFrame !== undefined && o.fireFrame > end) {
+        delete o.fireFrame
+      }
     })
     next.camera.keys = upsertKey(
       next.camera.keys.filter((k) => k.frame < end),
@@ -311,7 +319,9 @@ export function resizeDirector(doc: DirectorDocument, duration: number): Directo
     )
   }
   next.duration = duration
-  if (next.markers) next.markers = next.markers.filter((m) => m.frame <= end)
+  if (next.markers) {
+    next.markers = next.markers.filter((m) => m.frame <= end)
+  }
   return next
 }
 
@@ -386,7 +396,9 @@ export function validateDirector(value: unknown): DirectorDocument {
         o.fireFrame >= totalFrames(doc))
     )
       fail('开炮时刻必须在大炮的时间轴范围内')
-    if (o.autoFace !== undefined && typeof o.autoFace !== 'boolean') fail('朝向选项无效')
+    if (o.autoFace !== undefined && typeof o.autoFace !== 'boolean') {
+      fail('朝向选项无效')
+    }
     if (
       [o.grounded, o.quaternionPose].some((v) => v !== undefined && typeof v !== 'boolean') ||
       (o.kind !== 'actor' && (o.grounded || o.quaternionPose))
@@ -421,12 +433,14 @@ export function validateDirector(value: unknown): DirectorDocument {
               !k.pose[j]!.every((n) => num(n, 180)))
           )
             fail('关节角度必须在 -180 至 180 度之间')
-        if (k.pose.height !== undefined && (!num(k.pose.height, 1) || k.pose.height < -0.9))
+        if (k.pose.height !== undefined && (!num(k.pose.height, 1) || k.pose.height < -0.9)) {
           fail('身体高度偏移无效')
+        }
       }
     if (o.clips !== undefined) {
-      if (o.kind !== 'actor' || !Array.isArray(o.clips) || o.clips.length > 100)
+      if (o.kind !== 'actor' || !Array.isArray(o.clips) || o.clips.length > 100) {
         fail('动作片段无效')
+      }
       const clips = new Set<string>()
       for (const [i, c] of o.clips.entries()) {
         if (
@@ -509,7 +523,9 @@ export function validateDirector(value: unknown): DirectorDocument {
         Math.hypot(follow.offset[0], follow.offset[1] - follow.height, follow.offset[2]) < 0.01))
   )
     fail('摄影机跟随参数无效')
-  if (JSON.stringify(doc).length > 1024 * 1024) fail('工程不能超过 1MB')
+  if (JSON.stringify(doc).length > 1024 * 1024) {
+    fail('工程不能超过 1MB')
+  }
   return cloneDirector(doc)
 }
 
@@ -598,9 +614,13 @@ function actionPose(action: DirectorAction, seconds: number, strength = 1): Dire
     set('head', Math.sin(seconds * 2) * 4)
   }
   for (const joint of Object.keys(directorJoints) as DirectorJoint[])
-    if (p[joint]) p[joint] = p[joint]!.map((v) => v * strength) as Vec3
+    if (p[joint]) {
+      p[joint] = p[joint]!.map((v) => v * strength) as Vec3
+    }
   // Larger gesture strengths must not swing the raised arm back through the head.
-  if (action === 'wave') p.rightArm![2] = Math.min(155, p.rightArm![2])
+  if (action === 'wave') {
+    p.rightArm![2] = Math.min(155, p.rightArm![2])
+  }
   p.height! *= strength
   return p
 }
@@ -680,7 +700,9 @@ export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
       : joint.startsWith('right')
         ? (joint.replace('right', 'left') as DirectorJoint)
         : joint
-    if (pose[source]) next[joint] = [pose[source]![0], -pose[source]![1], -pose[source]![2]]
+    if (pose[source]) {
+      next[joint] = [pose[source]![0], -pose[source]![1], -pose[source]![2]]
+    }
   }
   return next
 }

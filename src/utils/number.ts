@@ -62,11 +62,15 @@ function formatDecimalText(value: unknown, digits: number, useGrouping = false, 
   if (significant && roundIndex >= 0) {
     const padded = significant.padEnd(roundIndex + 1, '0')
     units = padded.slice(0, roundIndex) || '0'
-    if (padded.charAt(roundIndex) >= '5') units = incrementDigits(units)
+    if (padded.charAt(roundIndex) >= '5') {
+      units = incrementDigits(units)
+    }
   }
   units = units.padStart(digits + 1, '0')
   let integerPart = units.slice(0, units.length - digits)
-  if (useGrouping) integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  if (useGrouping) {
+    integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  }
   const negative = sign === '-' && /[1-9]/.test(units)
   return (negative ? '-' : '') + integerPart + (digits ? `.${units.slice(-digits)}` : '')
 }
@@ -187,7 +191,9 @@ export function formatRatioAsPercent(part: DecimalInput, total: DecimalInput, di
     remainder += divisor
   }
   // 半值远离零
-  if (remainder * 2 >= divisor) quotient++
+  if (remainder * 2 >= divisor) {
+    quotient++
+  }
   const sign = partUnits * totalUnits < 0 ? '-' : ''
   return formatDecimalText(`${sign}${quotient}`, fractionDigits, false, fractionDigits)
 }

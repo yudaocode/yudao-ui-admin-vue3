@@ -49,7 +49,9 @@ async function openByBusiness(bizId: number, bizType: number, bizCode?: string, 
       message.warning('未找到对应条码数据')
     }
   } finally {
-    if (loadingRequest === request) loading.value = false
+    if (loadingRequest === request) {
+      loading.value = false
+    }
   }
 }
 

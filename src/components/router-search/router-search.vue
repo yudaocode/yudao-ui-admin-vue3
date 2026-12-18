@@ -109,7 +109,9 @@ function setTopSearch(visible: boolean) {
 
 /** 打开搜索时刷新路由快照（弹框：Ctrl+K、openSearch；顶栏：点击图标、openSearch） */
 watch([showSearch, showTopSearch], ([modalVisible, topVisible]) => {
-  if (modalVisible || topVisible) refreshRoutes()
+  if (modalVisible || topVisible) {
+    refreshRoutes()
+  }
 })
 
 function openSearch() {

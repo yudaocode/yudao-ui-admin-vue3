@@ -70,7 +70,9 @@ const breadcrumbs = computed(() => {
     const parentId = node.parentId || node.folderId
     node = parentId ? nodes.value.find((item) => item.id === parentId) : undefined
   }
-  if (result[0]?.key !== nodes.value[0]?.key) result.unshift(nodes.value[0])
+  if (result[0]?.key !== nodes.value[0]?.key) {
+    result.unshift(nodes.value[0])
+  }
   return result
 })
 

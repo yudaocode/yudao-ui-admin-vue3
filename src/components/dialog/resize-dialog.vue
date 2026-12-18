@@ -88,7 +88,9 @@ let isUnmounted = false
 const handleOpened = () => {
   if (isUnmounted || !props.modelValue) return
   const dialogEl = getDialogEl()
-  if (dialogEl) attach(dialogEl)
+  if (dialogEl) {
+    attach(dialogEl)
+  }
 }
 
 /** 同步 v-model */

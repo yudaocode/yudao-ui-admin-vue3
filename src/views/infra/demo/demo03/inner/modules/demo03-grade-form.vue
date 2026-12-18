@@ -18,7 +18,9 @@ async function load(studentId: number) {
   formLoading.value = true
   try {
     const data = await getDemo03GradeByStudentId(studentId)
-    if (data) formData.value = data
+    if (data) {
+      formData.value = data
+    }
   } finally {
     formLoading.value = false
   }

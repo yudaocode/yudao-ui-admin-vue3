@@ -57,7 +57,9 @@ function handleValidate(result: CodeEditorValidation) {
 watch(
   () => props.modelValue,
   (value) => {
-    if (toRaw(value) !== lastEmitted) text.value = stringify(value)
+    if (toRaw(value) !== lastEmitted) {
+      text.value = stringify(value)
+    }
   },
   { deep: true }
 )

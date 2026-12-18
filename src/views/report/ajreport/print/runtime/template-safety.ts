@@ -465,7 +465,9 @@ export const preparePrint = (content: unknown): PreparedPrint => {
   const panels = valid.template.panels.map((panel, panelIndex) => {
     const panelPath = `template.panels[${panelIndex}]`
     const result = pickKeys(panel, PANEL_KEYS, panelPath, dropped, engineValue)
-    if (panel.paperNumberFormat !== undefined) result.paperNumberFormat = panel.paperNumberFormat
+    if (panel.paperNumberFormat !== undefined) {
+      result.paperNumberFormat = panel.paperNumberFormat
+    }
     result.printElements = (panel.printElements ?? []).map((element: any, elementIndex: number) => {
       const elementPath = `${panelPath}.printElements[${elementIndex}]`
       const type = element.printElementType.type
@@ -580,11 +582,15 @@ export const preparePrint = (content: unknown): PreparedPrint => {
       const src = holder?.[key]
       if (typeof src !== 'string' || !src || src.startsWith('data:')) return
       const next = visit(src)
-      if (next !== undefined) holder[key] = next
+      if (next !== undefined) {
+        holder[key] = next
+      }
     }
     for (const panel of template.panels) {
       for (const element of panel.printElements || []) {
-        if (element.printElementType?.type === 'image') update(element.options, 'src')
+        if (element.printElementType?.type === 'image') {
+          update(element.options, 'src')
+        }
       }
     }
     for (const record of Array.isArray(data) ? data : [data]) {

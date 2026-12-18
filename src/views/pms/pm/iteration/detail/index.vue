@@ -157,7 +157,9 @@ const statusDistribution = computed(() => {
 const teamNames = computed(() => {
   const names = new Set<string>()
   workItemList.value.forEach((item) => {
-    if (item.assigneeUserName) names.add(item.assigneeUserName)
+    if (item.assigneeUserName) {
+      names.add(item.assigneeUserName)
+    }
     item.memberUserNames?.forEach((name) => names.add(name))
   })
   return Array.from(names)

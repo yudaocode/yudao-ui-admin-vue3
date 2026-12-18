@@ -40,12 +40,17 @@ const walkSample = (
     for (const [key, value] of Object.entries(record)) {
       if (!key || key.includes('.')) continue // 含点的键无法用点分路径绑定
       const path = prefix ? `${prefix}.${key}` : key
-      if (isPlainObject(value)) visit(value, path)
-      else onValue(path, value)
+      if (isPlainObject(value)) {
+        visit(value, path)
+      } else {
+        onValue(path, value)
+      }
     }
   }
   for (const record of Array.isArray(sample) ? sample : sample ? [sample] : []) {
-    if (isPlainObject(record)) visit(record, '')
+    if (isPlainObject(record)) {
+      visit(record, '')
+    }
   }
 }
 
@@ -63,8 +68,9 @@ export const collectPrintSampleFields = (sample: PrintSampleData | undefined) =>
     for (const row of value) {
       if (!isPlainObject(row)) continue
       for (const [column, cell] of Object.entries(row)) {
-        if (column && !column.includes('.') && !isPlainObject(cell) && !Array.isArray(cell))
+        if (column && !column.includes('.') && !isPlainObject(cell) && !Array.isArray(cell)) {
           columns.add(column)
+        }
       }
     }
     tableMap.set(path, columns)
@@ -82,7 +88,9 @@ export const summarizePrintSample = (sample: PrintSampleData | undefined) => {
   // 无原型字典：按 Object.keys 顺序列出明细路径，原型同名键不会误命中
   const tables: Record<string, true> = Object.create(null)
   walkSample(sample, (path, value) => {
-    if (Array.isArray(value)) tables[path] = true
+    if (Array.isArray(value)) {
+      tables[path] = true
+    }
   })
   const detail = Object.keys(tables)
     .map((path) => {

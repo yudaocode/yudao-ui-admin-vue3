@@ -45,7 +45,9 @@ const isUnavailable = computed(
 ) // 离线模式下未注册的图标：渲染同尺寸占位，不请求 Iconify API；空 icon 不告警
 
 watchEffect(() => {
-  if (unref(isUnavailable)) warnUnavailableIcon(unref(symbolId))
+  if (unref(isUnavailable)) {
+    warnUnavailableIcon(unref(symbolId))
+  }
 })
 
 const getInnerSize = computed(() => {

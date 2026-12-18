@@ -18,7 +18,9 @@ const options = computed(() => {
     )
   })
   modelValue.value?.forEach((address) => {
-    if (!addresses.has(address)) addresses.set(address, address)
+    if (!addresses.has(address)) {
+      addresses.set(address, address)
+    }
   })
   return Array.from(addresses, ([value, label]) => ({ value, label }))
 })

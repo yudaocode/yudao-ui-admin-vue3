@@ -151,9 +151,12 @@ export const detectTitle = (chartData: any[][]): [ChartTitleCheck, ChartTitleChe
       }
     }
   }
-  if (rowCheck.range[1] + 1 === chartData.length) rowCheck = { exits: false, range: [0, 0] }
-  if (colCheck.range[1] + 1 === (chartData[0]?.length ?? 0))
+  if (rowCheck.range[1] + 1 === chartData.length) {
+    rowCheck = { exits: false, range: [0, 0] }
+  }
+  if (colCheck.range[1] + 1 === (chartData[0]?.length ?? 0)) {
     colCheck = { exits: false, range: [0, 0] }
+  }
   return [rowCheck, colCheck]
 }
 
@@ -217,7 +220,9 @@ const cellValue = (chartData: any[][], row: number, column: number) => {
   if (cell != null) {
     value = typeof cell === 'object' ? (cell.v != null ? cell.v : cell) : cell
   }
-  if (value === undefined || value === null || typeof value === 'object') value = ''
+  if (value === undefined || value === null || typeof value === 'object') {
+    value = ''
+  }
   return value
 }
 
@@ -275,7 +280,9 @@ export const buildCache = (
       for (let r = content.row[0]; r <= content.row[1]; r++) {
         const value = cellValue(chartData, r, c)
         line.push(value)
-        if (c === content.column[0]) types[r - content.row[0]] = valueType(value)
+        if (c === content.column[0]) {
+          types[r - content.row[0]] = valueType(value)
+        }
       }
       series.push(line)
     }
@@ -285,7 +292,9 @@ export const buildCache = (
       for (let c = content.column[0]; c <= content.column[1]; c++) {
         const value = cellValue(chartData, r, c)
         line.push(value)
-        if (r === content.row[0]) types[c - content.column[0]] = valueType(value)
+        if (r === content.row[0]) {
+          types[c - content.column[0]] = valueType(value)
+        }
       }
       series.push(line)
     }
@@ -392,7 +401,9 @@ export const applySeries = (
   defaultOption.legend = defaultOption.legend ?? {}
   defaultOption.legend.data = labels
   defaultOption.seriesData = seriesData
-  if (!Array.isArray(defaultOption.series)) defaultOption.series = []
+  if (!Array.isArray(defaultOption.series)) {
+    defaultOption.series = []
+  }
   // 3. 饼图：只画排在第一位的系列，每个分类是一块
   if (chartType === 'pie') {
     const first = seriesData[0] ?? []
@@ -454,12 +465,18 @@ export const applySeries = (
       markLine: { data: [] },
       markArea: { data: [] }
     }
-    if (chartType === 'line' && chartStyle === 'smooth') item.smooth = true
+    if (chartType === 'line' && chartStyle === 'smooth') {
+      item.smooth = true
+    }
     if (chartType === 'line' && chartStyle === 'label') {
       item.label = { show: true, formatter: '{c}', fontSize: 10, distance: 1 }
     }
-    if (chartType === 'area') item.areaStyle = {}
-    if (chartType !== 'line' && chartStyle === 'stack') item.stack = '示例'
+    if (chartType === 'area') {
+      item.areaStyle = {}
+    }
+    if (chartType !== 'line' && chartStyle === 'stack') {
+      item.stack = '示例'
+    }
     return item
   })
 }
@@ -638,7 +655,9 @@ export const changeChartType = (
   const options = clone(chartOptions)
   const [chartPro, chartType, chartStyle] = chartAllType.split('|')
   Object.assign(options, { chartAllType, chartPro, chartType, chartStyle })
-  if (options.defaultOption) options.defaultOption.series = []
+  if (options.defaultOption) {
+    options.defaultOption.series = []
+  }
   return refreshChartOptions(options)
 }
 
@@ -646,7 +665,9 @@ export const changeChartType = (
 const compact = (value: Record<string, any>) => {
   const result: Record<string, any> = {}
   for (const [key, item] of Object.entries(value)) {
-    if (item != null) result[key] = item
+    if (item != null) {
+      result[key] = item
+    }
   }
   return result
 }
@@ -656,11 +677,19 @@ const textStyle = (label: Record<string, any> | undefined) => {
   const style: Record<string, any> = {}
   if (!label) return style
   const group: string[] = Array.isArray(label.fontGroup) ? label.fontGroup : []
-  if (group.includes('bold')) style.fontWeight = 'bold'
-  if (group.includes('italic')) style.fontStyle = 'italic'
-  if (label.color) style.color = label.color
+  if (group.includes('bold')) {
+    style.fontWeight = 'bold'
+  }
+  if (group.includes('italic')) {
+    style.fontStyle = 'italic'
+  }
+  if (label.color) {
+    style.color = label.color
+  }
   const size = label.fontSize === 'custom' ? label.cusFontSize : label.fontSize
-  if (Number(size) > 0) style.fontSize = Number(size)
+  if (Number(size) > 0) {
+    style.fontSize = Number(size)
+  }
   return style
 }
 
@@ -747,10 +776,16 @@ const toAxis = (config: Record<string, any>, valueAxis: boolean) => {
         : {})
     }
   }
-  if (Array.isArray(config.data)) axis.data = config.data
+  if (Array.isArray(config.data)) {
+    axis.data = config.data
+  }
   if (valueAxis) {
-    if (tickLabel.min != null && tickLabel.min !== 'auto') axis.min = tickLabel.min
-    if (tickLabel.max != null && tickLabel.max !== 'auto') axis.max = tickLabel.max
+    if (tickLabel.min != null && tickLabel.min !== 'auto') {
+      axis.min = tickLabel.min
+    }
+    if (tickLabel.max != null && tickLabel.max !== 'auto') {
+      axis.max = tickLabel.max
+    }
     axis.axisLabel.formatter = (value: number) => {
       const scaled = Math.round(Number(value) * ratio * 1e10) / 1e10
       const text =
@@ -840,7 +875,9 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
       delete item.itemStyle
       for (const data of item.data ?? []) {
         // 原插件把「选中」存成字符串
-        if (data.selected === 'true') data.selected = true
+        if (data.selected === 'true') {
+          data.selected = true
+        }
         // 去掉空的样式对象，按饼图的缺省样式画
         for (const key of ['label', 'labelLine', 'itemStyle']) {
           if (
@@ -850,7 +887,9 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
           ) {
             delete data[key].lineStyle
           }
-          if (data[key] && Object.keys(data[key]).length === 0) delete data[key]
+          if (data[key] && Object.keys(data[key]).length === 0) {
+            delete data[key]
+          }
         }
       }
       // 分离型饼图：各块默认选中并偏移
@@ -888,10 +927,12 @@ export const toEChartsOption = (chartOptions: Record<string, any>): Record<strin
     option.yAxis[1].type = option.yAxis[1].type || option.yAxis[0].type || 'value'
     option.xAxis[1].position = 'top'
     option.yAxis[1].position = 'right'
-    if (option.xAxis[1].type === 'category' && !option.xAxis[1].data)
+    if (option.xAxis[1].type === 'category' && !option.xAxis[1].data) {
       option.xAxis[1].data = option.xAxis[0].data ?? []
-    if (option.yAxis[1].type === 'category' && !option.yAxis[1].data)
+    }
+    if (option.yAxis[1].type === 'category' && !option.yAxis[1].data) {
       option.yAxis[1].data = option.yAxis[0].data ?? []
+    }
   }
   return option
 }

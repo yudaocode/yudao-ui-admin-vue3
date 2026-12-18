@@ -115,9 +115,15 @@ function clearErrors() {
 /** 错误定位：节点、连线、字段 */
 function formatErrorLocation(item: WorkflowGraphError) {
   const parts: string[] = []
-  if (item.nodeId) parts.push(`节点 ${item.nodeId}`)
-  if (item.edgeId) parts.push(`连线 ${item.edgeId}`)
-  if (item.field) parts.push(`字段 ${item.field}`)
+  if (item.nodeId) {
+    parts.push(`节点 ${item.nodeId}`)
+  }
+  if (item.edgeId) {
+    parts.push(`连线 ${item.edgeId}`)
+  }
+  if (item.field) {
+    parts.push(`字段 ${item.field}`)
+  }
   return parts.join(' · ') || '整个工作流'
 }
 

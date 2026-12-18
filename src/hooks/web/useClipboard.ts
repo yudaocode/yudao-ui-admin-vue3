@@ -91,7 +91,9 @@ const useClipboard = (options: UseClipboardOptions = {}) => {
     let success = await writeByClipboardApi(str)
     // 失效的异步请求不能再启动一次新的旧版复制；已发出的系统 Clipboard API 无法撤回。
     if (id !== copyId) return success
-    if (!success) success = writeByExecCommand(str)
+    if (!success) {
+      success = writeByExecCommand(str)
+    }
     if (id !== copyId) return success
 
     clearTimer()

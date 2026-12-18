@@ -222,9 +222,13 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     return
   }
   const document = await getKnowledgeDocument(node.entityId)
-  if (command === 'rename') documentUpdateFormRef.value?.open(document.id)
-  else if (command === 'move') moveDialogRef.value?.open('document', document)
-  else if (command === 'delete') await deleteDocument(document)
+  if (command === 'rename') {
+    documentUpdateFormRef.value?.open(document.id)
+  } else if (command === 'move') {
+    moveDialogRef.value?.open('document', document)
+  } else if (command === 'delete') {
+    await deleteDocument(document)
+  }
 }
 
 /** 删除文件夹并刷新目录树 */
