@@ -20,7 +20,9 @@ const props = withDefaults(
 const deviceCountChartRef = ref()
 
 const hasData = computed(() => {
-  if (!props.statsData) return false
+  if (!props.statsData) {
+    return false
+  }
 
   const categories = Object.entries(props.statsData.productCategoryDeviceCounts || {})
   return categories.length > 0 && props.statsData.deviceCount !== -1
@@ -29,7 +31,9 @@ const hasData = computed(() => {
 /** 初始化图表 */
 function initChart() {
   // 如果没有数据，则不初始化图表
-  if (!hasData.value) return
+  if (!hasData.value) {
+    return
+  }
   // 确保 DOM 元素存在且已渲染
   if (!deviceCountChartRef.value) {
     console.warn('图表DOM元素不存在')

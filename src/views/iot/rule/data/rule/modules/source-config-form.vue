@@ -23,7 +23,9 @@ const upstreamMethods = computed(() => {
 
 /** 根据产品编号过滤设备 */
 function getFilteredDevices(productId: number) {
-  if (!productId) return []
+  if (!productId) {
+    return []
+  }
   return deviceList.value.filter((device: any) => device.productId === productId)
 }
 
@@ -37,7 +39,9 @@ function shouldShowIdentifierSelect(row: any) {
 
 /** 获取物模型选项 */
 function getThingModelOptions(row: any) {
-  if (!row.productId || !shouldShowIdentifierSelect(row)) return []
+  if (!row.productId || !shouldShowIdentifierSelect(row)) {
+    return []
+  }
   const thingModels: any[] = thingModelCache.value.get(row.productId) || []
   let filteredModels: any[] = []
   if (row.method === IotDeviceMessageMethodEnum.EVENT_POST.method) {
@@ -72,7 +76,9 @@ async function loadDeviceList() {
 /** 加载产品的物模型 */
 async function loadThingModel(productId: number) {
   // 已缓存，无需重复加载
-  if (thingModelCache.value.has(productId)) return
+  if (thingModelCache.value.has(productId)) {
+    return
+  }
   try {
     const thingModels = await getThingModelList({ productId })
     thingModelCache.value.set(productId, thingModels)

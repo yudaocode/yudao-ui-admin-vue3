@@ -40,20 +40,26 @@ const queryParams = reactive<IotAlertRecordPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 
 const filteredDeviceList = computed(() => {
-  if (!queryParams.productId) return deviceList.value
+  if (!queryParams.productId) {
+    return deviceList.value
+  }
   return deviceList.value.filter((device) => device.productId === queryParams.productId)
 }) // 根据选择的产品 ID，筛选设备列表
 
 /** 根据产品 ID 获取产品名称 */
 function getProductName(productId: number) {
-  if (!productId) return `-`
+  if (!productId) {
+    return `-`
+  }
   const product = productList.value.find((p) => p.id === productId)
   return product ? product.name : `加载中...`
 }
 
 /** 根据设备 ID 获取设备名称 */
 function getDeviceName(deviceId: number) {
-  if (!deviceId) return `-`
+  if (!deviceId) {
+    return `-`
+  }
   const device = deviceList.value.find((d) => d.id === deviceId)
   return device ? device.deviceName : `加载中...`
 }

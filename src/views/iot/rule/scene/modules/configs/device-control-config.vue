@@ -137,7 +137,9 @@ function handleServiceChange(serviceIdentifier?: string) {
 
 /** 查询产品的物模型 TSL，失败时返回 null */
 async function getThingModelTSL(productId: number) {
-  if (!productId) return null
+  if (!productId) {
+    return null
+  }
 
   try {
     return await getThingModelTSLByProductId(productId)
@@ -237,10 +239,14 @@ const isInitialized = ref(false)
 
 /** 按已有执行器回显物模型属性或服务 */
 async function initializeComponent() {
-  if (isInitialized.value) return
+  if (isInitialized.value) {
+    return
+  }
 
   const currentAction = action.value
-  if (!currentAction) return
+  if (!currentAction) {
+    return
+  }
 
   if (currentAction.productId && isPropertySetAction.value) {
     await loadThingModelProperties(currentAction.productId)
@@ -255,7 +261,9 @@ async function initializeComponent() {
 
 /** 校验表单 */
 async function validate(): Promise<boolean> {
-  if (!innerFormRef.value) return true
+  if (!innerFormRef.value) {
+    return true
+  }
   try {
     await innerFormRef.value.validate()
     return true
@@ -273,7 +281,9 @@ function clearValidate() {
 watch(
   () => [action.value.productId, action.value.type, action.value.identifier],
   async ([newProductId, , newIdentifier], [oldProductId, , oldIdentifier]) => {
-    if (!isInitialized.value) return
+    if (!isInitialized.value) {
+      return
+    }
 
     if (newProductId !== oldProductId) {
       if (newProductId && isPropertySetAction.value) {

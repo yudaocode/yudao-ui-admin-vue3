@@ -56,7 +56,9 @@ async function fetchMessageData() {
 /** 初始化图表 */
 function initChart() {
   // 检查是否有数据可以绘制
-  if (!hasData.value) return
+  if (!hasData.value) {
+    return
+  }
   // 确保 DOM 元素存在且已渲染
   if (!messageChartRef.value) {
     console.warn('图表 DOM 元素不存在')

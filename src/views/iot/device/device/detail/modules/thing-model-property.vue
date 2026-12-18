@@ -57,7 +57,9 @@ function openHistory(deviceId: number, identifier: string, dataType: string) {
 
 /** 格式化属性值和单位 */
 function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
-  if (item.value === null || item.value === undefined || item.value === '') return '-'
+  if (item.value === null || item.value === undefined || item.value === '') {
+    return '-'
+  }
   const unitName = item.dataSpecs?.unitName
   return unitName ? `${item.value} ${unitName}` : item.value
 }

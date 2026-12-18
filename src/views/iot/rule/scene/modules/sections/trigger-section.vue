@@ -65,7 +65,9 @@ async function validateAllTriggers(): Promise<boolean> {
       const deviceConfig = deviceTriggerRefs.value[i]
       if (deviceConfig?.validate) {
         const valid = await deviceConfig.validate()
-        if (!valid) return false
+        if (!valid) {
+          return false
+        }
       }
       continue
     }
@@ -74,7 +76,9 @@ async function validateAllTriggers(): Promise<boolean> {
       const timerConfig = timerConditionRefs.value[i]
       if (timerConfig?.validate) {
         const valid = await timerConfig.validate()
-        if (!valid) return false
+        if (!valid) {
+          return false
+        }
       }
     }
   }
@@ -89,7 +93,9 @@ function clearAllTriggerValidate() {
 
 /** 获取触发器标签类型（用于 el-tag 的 type 属性） */
 function getTriggerTagType(type: number): 'primary' | 'success' | 'info' | 'warning' | 'danger' {
-  if (type === IotRuleSceneTriggerTypeEnum.TIMER) return 'warning'
+  if (type === IotRuleSceneTriggerTypeEnum.TIMER) {
+    return 'warning'
+  }
   return isDeviceTrigger(type) ? 'success' : 'info'
 }
 

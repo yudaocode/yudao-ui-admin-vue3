@@ -38,12 +38,16 @@ function setSubGroupRef(el: unknown, index: number) {
 
 /** 校验所有附加条件组 */
 async function validate(): Promise<boolean> {
-  if (!conditionGroups.value?.length) return true
+  if (!conditionGroups.value?.length) {
+    return true
+  }
   for (let i = 0; i < conditionGroups.value.length; i++) {
     const subGroupRef = subGroupRefs.value[i]
     if (subGroupRef?.validate) {
       const valid = await subGroupRef.validate()
-      if (!valid) return false
+      if (!valid) {
+        return false
+      }
     }
   }
   return true
@@ -60,7 +64,9 @@ async function handleAdd() {
     conditionGroups.value = []
   }
   // 检查是否达到最大条件组数量限制
-  if (conditionGroups.value.length >= maxGroups) return
+  if (conditionGroups.value.length >= maxGroups) {
+    return
+  }
   // 使用 nextTick 确保响应式更新完成后再添加新的条件组
   await nextTick()
   if (conditionGroups.value) {

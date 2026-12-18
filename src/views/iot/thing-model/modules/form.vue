@@ -114,9 +114,13 @@ function close() {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     const data = cloneDeep(formData.value) as IotThingModelSaveReqVO // 表单校验已保证功能名称、标识符

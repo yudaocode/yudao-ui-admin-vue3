@@ -46,7 +46,9 @@ const desiredForm = ref<Record<string, any>>({}) // 期望值表单，只保存�
 
 const writableProperties = computed(() => {
   return props.thingModelList.filter((item) => {
-    if (item.type !== IoTThingModelTypeEnum.PROPERTY) return false
+    if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
+      return false
+    }
     const accessMode = item.property?.accessMode
     return (
       accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value ||
@@ -191,14 +193,20 @@ async function handleReset() {
 
 /** 期望值与上报值不一致（结构体、数组按内容深比较） */
 function isDelta(row: any) {
-  if (row.desiredValue === undefined || row.desiredValue === null) return false
+  if (row.desiredValue === undefined || row.desiredValue === null) {
+    return false
+  }
   return !isEqual(row.desiredValue, row.reportedValue)
 }
 
 /** 格式化属性值 */
 function formatValue(val: any) {
-  if (val === undefined || val === null) return '-'
-  if (typeof val === 'object') return JSON.stringify(val)
+  if (val === undefined || val === null) {
+    return '-'
+  }
+  if (typeof val === 'object') {
+    return JSON.stringify(val)
+  }
   return String(val)
 }
 

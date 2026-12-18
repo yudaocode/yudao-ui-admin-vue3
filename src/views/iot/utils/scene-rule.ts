@@ -135,7 +135,9 @@ export function validateTriggerItem(trigger: IotSceneRuleTrigger, index: number)
   }
 
   const groupError = validateTriggerConditionGroups(trigger.conditionGroups, index)
-  if (groupError) return groupError
+  if (groupError) {
+    return groupError
+  }
 
   return null
 }
@@ -160,7 +162,9 @@ export function buildSubConditionRules(
     type: [requiredRule('请选择条件类型')]
   }
 
-  if (!conditionType) return rules
+  if (!conditionType) {
+    return rules
+  }
 
   // 设备状态和设备属性都需要先确定具体产品、设备。
   if (
@@ -293,7 +297,9 @@ export function validateTriggerCondition(
       return `${path}: 时间条件不能为空`
     }
 
-    if (condition.operator === IotRuleSceneTriggerTimeOperatorEnum.TODAY.value) return null
+    if (condition.operator === IotRuleSceneTriggerTimeOperatorEnum.TODAY.value) {
+      return null
+    }
 
     if (isBlankValue(condition.param)) {
       return `${path}: 时间值不能为空`
@@ -325,7 +331,9 @@ export function validateTriggerConditionGroups(
   groups: IotSceneRuleTriggerCondition[][] | undefined,
   triggerIndex: number
 ): string | null {
-  if (!groups?.length) return null
+  if (!groups?.length) {
+    return null
+  }
 
   for (let g = 0; g < groups.length; g++) {
     const group = groups[g]
@@ -340,7 +348,9 @@ export function validateTriggerConditionGroups(
         group[c],
         `触发器 ${triggerIndex + 1} 子条件组 ${g + 1} 条件 ${c + 1}`
       )
-      if (error) return error
+      if (error) {
+        return error
+      }
     }
   }
 
@@ -360,7 +370,9 @@ export function validateTriggerConditionGroups(
  * @returns 是否为空
  */
 export const isActionParamsEmpty = (params?: string): boolean => {
-  if (!params || !String(params).trim()) return true
+  if (!params || !String(params).trim()) {
+    return true
+  }
   try {
     const parsed = JSON.parse(String(params))
     if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {

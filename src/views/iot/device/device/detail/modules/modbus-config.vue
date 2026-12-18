@@ -119,7 +119,7 @@ onMounted(async () => {
     <ContentWrap>
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">连接配置</span>
-        <el-button type="primary" @click="handleEditConfig" v-hasPermi="['iot:device:create']">
+        <el-button type="primary" @click="handleEditConfig" v-hasPermi="['iot:device:update']">
           编辑
         </el-button>
       </div>
@@ -162,11 +162,7 @@ onMounted(async () => {
     <ContentWrap class="mt-4">
       <div class="flex items-center justify-between mb-4">
         <span class="text-lg font-medium">点位配置</span>
-        <el-button
-          type="primary"
-          @click="handlePointForm()"
-          v-hasPermi="['iot:device:create']"
-        >
+        <el-button type="primary" @click="handlePointForm()" v-hasPermi="['iot:device:update']">
           <Icon icon="ep:plus" class="mr-1" />
           新增点位
         </el-button>
@@ -252,7 +248,7 @@ onMounted(async () => {
               link
               type="danger"
               @click="handleDeletePoint(scope.row.id, scope.row.name)"
-              v-hasPermi="['iot:device:delete']"
+              v-hasPermi="['iot:device:update']"
             >
               删除
             </el-button>

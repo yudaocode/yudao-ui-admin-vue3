@@ -218,10 +218,14 @@ function parseThingModelData() {
  * @returns 属性单位
  */
 function getPropertyUnit(property: any) {
-  if (!property) return undefined
+  if (!property) {
+    return undefined
+  }
 
   // 数值型数据的单位
-  if (property.dataSpecs && property.dataSpecs.unit) return property.dataSpecs.unit
+  if (property.dataSpecs && property.dataSpecs.unit) {
+    return property.dataSpecs.unit
+  }
 
   return undefined
 }
@@ -232,7 +236,9 @@ function getPropertyUnit(property: any) {
  * @returns 属性范围描述
  */
 function getPropertyRange(property: any) {
-  if (!property) return undefined
+  if (!property) {
+    return undefined
+  }
 
   // 数值型数据的范围
   if (property.dataSpecs) {

@@ -56,7 +56,9 @@ async function handleSubGroupAdd() {
   }
 
   // 检查是否达到最大子组数量限制
-  if (trigger.value.conditionGroups?.length >= maxSubGroups) return
+  if (trigger.value.conditionGroups?.length >= maxSubGroups) {
+    return
+  }
 
   // 使用 nextTick 确保响应式更新完成后再添加新的子组
   await nextTick()
@@ -87,16 +89,22 @@ function handleConditionGroupRemove() {
 /** 校验主条件及附加子条件组 */
 async function validate(): Promise<boolean> {
   const mainValid = (await mainConditionRef.value?.validate()) ?? true
-  if (!mainValid) return false
+  if (!mainValid) {
+    return false
+  }
 
   const groups = trigger.value.conditionGroups
-  if (!groups?.length) return true
+  if (!groups?.length) {
+    return true
+  }
 
   for (let i = 0; i < groups.length; i++) {
     const subGroupRef = subGroupRefs.value[i]
     if (subGroupRef?.validate) {
       const valid = await subGroupRef.validate()
-      if (!valid) return false
+      if (!valid) {
+        return false
+      }
     }
   }
   return true

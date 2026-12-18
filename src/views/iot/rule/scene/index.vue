@@ -21,7 +21,8 @@ const queryParams = reactive<IotSceneRulePageReqVO>({
   pageNo: 1,
   pageSize: 10,
   name: '',
-  status: undefined
+  status: undefined,
+  createTime: []
 })
 const loading = ref(true)
 const list = ref<IotSceneRuleRespVO[]>([])
@@ -63,6 +64,7 @@ function handleQuery() {
 function handleReset() {
   queryParams.name = ''
   queryParams.status = undefined
+  queryParams.createTime = []
   handleQuery()
 }
 
@@ -278,6 +280,17 @@ onMounted(handleRefresh)
               :value="dict.value"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="创建时间">
+          <el-date-picker
+            v-model="queryParams.createTime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            type="daterange"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+            class="!w-240px"
+          />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleQuery">

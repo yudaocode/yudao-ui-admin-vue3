@@ -33,7 +33,9 @@ const formData = ref<any>({
 function handleForm(val: any) {
   dialogVisible.value = true
   resetForm()
-  if (isEmpty(val)) return
+  if (isEmpty(val)) {
+    return
+  }
   // 编辑时回显数据
   formData.value = {
     identifier: val.identifier,

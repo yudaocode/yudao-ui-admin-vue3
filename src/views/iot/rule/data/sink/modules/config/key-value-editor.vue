@@ -47,7 +47,9 @@ watch(
   () => props.modelValue,
   (val) => {
     // 列表有值后以列表中的值为准
-    if (!val || isEmpty(val) || !isEmpty(items.value)) return
+    if (!val || isEmpty(val) || !isEmpty(items.value)) {
+      return
+    }
     items.value = Object.entries(val).map(([key, value]) => ({ key, value }))
   }
 )

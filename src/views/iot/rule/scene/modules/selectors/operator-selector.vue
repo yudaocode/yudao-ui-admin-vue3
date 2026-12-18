@@ -182,7 +182,9 @@ const allOperators = [
 ] // 全部操作符及其支持的数据类型
 
 const availableOperators = computed(() => {
-  if (!props.propertyType) return allOperators
+  if (!props.propertyType) {
+    return allOperators
+  }
   return allOperators.filter((op) =>
     (op.supportedTypes as any[]).includes(props.propertyType || '')
   )

@@ -132,11 +132,23 @@ async function updateDeviceConfig() {
     </div>
     <div class="mt-5 text-center">
       <el-button v-if="isEditing" @click="cancelEdit">取消</el-button>
-      <el-button v-if="isEditing" type="primary" @click="saveConfig" :disabled="!!jsonError">
+      <el-button
+        v-if="isEditing"
+        type="primary"
+        @click="saveConfig"
+        :disabled="!!jsonError"
+        v-hasPermi="['iot:device:update']"
+      >
         保存
       </el-button>
-      <el-button v-else @click="enableEdit">编辑</el-button>
-      <el-button v-if="!isEditing" type="success" @click="handleConfigPush" :loading="pushLoading">
+      <el-button v-else @click="enableEdit" v-hasPermi="['iot:device:update']">编辑</el-button>
+      <el-button
+        v-if="!isEditing"
+        type="success"
+        @click="handleConfigPush"
+        :loading="pushLoading"
+        v-hasPermi="['iot:device:message-send']"
+      >
         配置推送
       </el-button>
     </div>

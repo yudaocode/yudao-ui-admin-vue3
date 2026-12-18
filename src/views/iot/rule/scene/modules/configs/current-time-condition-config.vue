@@ -79,13 +79,17 @@ const needsSecondTimeInput = computed(() => {
 })
 
 const timeValue = computed(() => {
-  if (!condition.value.param) return ''
+  if (!condition.value.param) {
+    return ''
+  }
   const params = condition.value.param.split(',')
   return params[0] || ''
 }) // 从 param 中解析的第一个时间值
 
 const timeValue2 = computed(() => {
-  if (!condition.value.param) return ''
+  if (!condition.value.param) {
+    return ''
+  }
   const params = condition.value.param.split(',')
   return params[1] || ''
 }) // 从 param 中解析的第二个时间值

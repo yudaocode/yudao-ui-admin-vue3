@@ -16,7 +16,9 @@ const dataSpecs = useVModel(props, 'modelValue', emit) as Ref<any>
 
 /** 元素类型改变时，值为 struct 则初始化 dataSpecs 中的 dataSpecsList */
 function handleChange(val: string) {
-  if (val !== IoTDataSpecsDataTypeEnum.STRUCT) return
+  if (val !== IoTDataSpecsDataTypeEnum.STRUCT) {
+    return
+  }
 
   dataSpecs.value.dataSpecsList = []
 }

@@ -53,7 +53,9 @@ function createMarkerIcon(color: string, isOnline: boolean) {
 
 /** 初始化地图 */
 function initMap() {
-  if (!mapContainerRef.value || !window.BMapGL) return
+  if (!mapContainerRef.value || !window.BMapGL) {
+    return
+  }
 
   // 销毁旧实例
   if (mapInstance) {
@@ -136,7 +138,9 @@ async function loadDeviceData() {
 /** 加载设备位置并初始化地图 */
 async function init() {
   await loadDeviceData()
-  if (!hasData.value) return
+  if (!hasData.value) {
+    return
+  }
   await loadBaiduMapSdk()
   await nextTick()
   initMap()

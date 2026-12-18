@@ -86,7 +86,9 @@ const propertyList = computed(() => {
 }) // 属性类型的物模型
 
 const currentByteOrderOptions = computed(() => {
-  if (!formData.value.rawDataType) return []
+  if (!formData.value.rawDataType) {
+    return []
+  }
   return getByteOrderOptions(formData.value.rawDataType)
 }) // 当前字节序选项（根据数据类型动态变化）
 
@@ -135,9 +137,13 @@ function handleRawDataTypeChange(rawDataType: string) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const valid = await formRef.value.validate(() => undefined)
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求：位索引隐藏时（例如改了功能码、数据类型）不提交，后端会清空

@@ -16,7 +16,9 @@ export const MODBUS_WRITE_FUNCTION_CODES: Record<number, string> = {
 /** 解析 HEX 字符串（允许空格、换行），格式不正确时返回 undefined */
 export const parseHex = (hex: string): number[] | undefined => {
   const text = (hex || '').replace(/\s+/g, '')
-  if (text.length === 0 || text.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(text)) return undefined
+  if (text.length === 0 || text.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(text)) {
+    return undefined
+  }
   const bytes: number[] = []
   for (let i = 0; i < text.length; i += 2) {
     bytes.push(parseInt(text.substring(i, i + 2), 16))
@@ -40,7 +42,9 @@ export const bytesToBase64 = (bytes: number[]): string => {
 
 /** Base64 转为 HEX 字符串；格式不正确时返回 undefined */
 export const base64ToHex = (base64?: string): string | undefined => {
-  if (typeof base64 !== 'string' || base64.length === 0) return undefined
+  if (typeof base64 !== 'string' || base64.length === 0) {
+    return undefined
+  }
   try {
     const binary = window.atob(base64)
     const bytes: number[] = []
@@ -64,7 +68,9 @@ export const getUtf8ByteLength = (content: string): number => {
  * crypto.subtle 只在安全上下文（HTTPS、localhost）中可用；不可用或内容为空时返回空串，页面不展示短码
  */
 export const getScriptShortHash = async (content?: string): Promise<string> => {
-  if (!content || !window.crypto?.subtle) return ''
+  if (!content || !window.crypto?.subtle) {
+    return ''
+  }
   try {
     const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(content))
     return Array.from(new Uint8Array(digest))

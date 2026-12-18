@@ -16,7 +16,9 @@ const config = useVModel(props, 'modelValue', emit) as Ref<IotDataSinkRabbitMQCo
 
 /** 初始化 */
 onMounted(() => {
-  if (!isEmpty(config.value)) return
+  if (!isEmpty(config.value)) {
+    return
+  }
   config.value = {
     type: IotDataSinkTypeEnum.RABBITMQ + '', // 序列化成对应类型时使用
     host: '',

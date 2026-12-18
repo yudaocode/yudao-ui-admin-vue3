@@ -35,7 +35,9 @@ const serviceThingModels = computed(() => {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!props.deviceId) return
+  if (!props.deviceId) {
+    return
+  }
   loading.value = true
   try {
     const data = await getDeviceMessagePairPage(queryParams)
@@ -62,7 +64,9 @@ function handleReset() {
 
 /** 获取服务名称 */
 function getServiceName(identifier: string | undefined) {
-  if (!identifier) return '-'
+  if (!identifier) {
+    return '-'
+  }
   const service = serviceThingModels.value.find(
     (item: IotThingModelRespVO) => item.identifier === identifier
   )
@@ -71,17 +75,23 @@ function getServiceName(identifier: string | undefined) {
 
 /** 获取调用方式 */
 function getCallType(identifier: string | undefined) {
-  if (!identifier) return ''
+  if (!identifier) {
+    return ''
+  }
   const service = serviceThingModels.value.find(
     (item: IotThingModelRespVO) => item.identifier === identifier
   )
-  if (!service?.service?.callType) return ''
+  if (!service?.service?.callType) {
+    return ''
+  }
   return getThingModelServiceCallTypeLabel(service.service.callType)
 }
 
 /** 解析参数 */
 function parseParams(params: string) {
-  if (!params) return '-'
+  if (!params) {
+    return '-'
+  }
   try {
     const parsed = JSON.parse(params)
     if (parsed.params) {

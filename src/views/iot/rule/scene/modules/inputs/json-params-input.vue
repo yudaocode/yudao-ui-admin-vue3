@@ -303,7 +303,9 @@ watch(
   () => localValue.value,
   async (newValue, oldValue) => {
     // 避免循环更新
-    if (newValue === oldValue) return
+    if (newValue === oldValue) {
+      return
+    }
 
     // 使用 nextTick 确保在下一个 tick 中处理数据
     await nextTick()
@@ -327,7 +329,7 @@ watch(
   }
 )
 
-// 组件挂载后也尝试处理一次数据回显
+/** 组件挂载后也尝试处理一次数据回显 */
 onMounted(async () => {
   await nextTick()
   if (localValue.value) {

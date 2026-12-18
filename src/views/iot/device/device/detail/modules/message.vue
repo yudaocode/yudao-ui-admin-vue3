@@ -38,7 +38,9 @@ const methodOptions = computed(() => {
 
 /** 查询消息列表 */
 async function getMessageList() {
-  if (!props.deviceId) return
+  if (!props.deviceId) {
+    return
+  }
   loading.value = true
   try {
     queryParams.raw = rawFilter.value === 'all' ? undefined : rawFilter.value === 'withRaw'

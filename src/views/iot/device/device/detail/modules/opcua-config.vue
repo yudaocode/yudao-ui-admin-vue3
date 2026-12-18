@@ -58,7 +58,9 @@ function formatOption(
   options: { value: string | number; label: string }[],
   value?: string | number
 ) {
-  if (value === undefined || value === null || value === '') return '-'
+  if (value === undefined || value === null || value === '') {
+    return '-'
+  }
   const option = options.find((item) => item.value === value)
   return option ? option.label : value
 }

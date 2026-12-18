@@ -20,7 +20,9 @@ const deviceOfflineChartRef = ref()
 const deviceActiveChartRef = ref()
 
 const hasData = computed(() => {
-  if (!props.statsData) return false
+  if (!props.statsData) {
+    return false
+  }
   return props.statsData.deviceCount !== -1
 })
 
@@ -85,7 +87,9 @@ function initGaugeChart(el: any, value: number, color: string) {
 /** 初始化所有图表 */
 function initCharts() {
   // 如果没有数据，则不初始化图表
-  if (!hasData.value) return
+  if (!hasData.value) {
+    return
+  }
 
   // 使用 nextTick 确保 DOM 已更新
   nextTick(() => {

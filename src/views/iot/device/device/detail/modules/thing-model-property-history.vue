@@ -27,14 +27,18 @@ const queryParams = reactive({
 })
 
 const isComplexDataType = computed(() => {
-  if (!thingModelDataType.value) return false
+  if (!thingModelDataType.value) {
+    return false
+  }
   return [IoTDataSpecsDataTypeEnum.STRUCT, IoTDataSpecsDataTypeEnum.ARRAY].includes(
     thingModelDataType.value as any
   )
 }) // 是否为复杂数据类型（struct 或 array）
 
 const echartsData = computed(() => {
-  if (!list.value || list.value.length === 0) return []
+  if (!list.value || list.value.length === 0) {
+    return []
+  }
   return list.value.map((item) => [item.updateTime, item.value])
 })
 const echartsOption = reactive<any>({

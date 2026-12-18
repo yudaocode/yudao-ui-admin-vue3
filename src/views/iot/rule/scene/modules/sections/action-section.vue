@@ -55,7 +55,9 @@ async function validateAllActions(): Promise<boolean> {
       const deviceRef = deviceControlRefs.value[i]
       if (deviceRef?.validate) {
         const valid = await deviceRef.validate()
-        if (!valid) return false
+        if (!valid) {
+          return false
+        }
       }
       continue
     }
@@ -64,7 +66,9 @@ async function validateAllActions(): Promise<boolean> {
       const alertRef = alertConfigRefs.value[i]
       if (alertRef?.validate) {
         const valid = await alertRef.validate()
-        if (!valid) return false
+        if (!valid) {
+          return false
+        }
       }
     }
   }

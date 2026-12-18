@@ -16,7 +16,9 @@ const config = useVModel(props, 'modelValue', emit) as Ref<IotDataSinkWebSocketC
 
 /** 初始化 */
 onMounted(() => {
-  if (!isEmpty(config.value)) return
+  if (!isEmpty(config.value)) {
+    return
+  }
   config.value = {
     type: IotDataSinkTypeEnum.WEBSOCKET + '',
     serverUrl: '',

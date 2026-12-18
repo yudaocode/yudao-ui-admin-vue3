@@ -67,7 +67,9 @@ function open(id: number) {
 
 /** 加载升级任务详情 */
 async function getTaskInfo() {
-  if (!taskId.value) return
+  if (!taskId.value) {
+    return
+  }
   taskLoading.value = true
   try {
     detailData.value = await getOtaTask(taskId.value)
@@ -78,7 +80,9 @@ async function getTaskInfo() {
 
 /** 加载升级统计 */
 async function getStatistics() {
-  if (!taskId.value) return
+  if (!taskId.value) {
+    return
+  }
   taskStatisticsLoading.value = true
   try {
     taskStatistics.value = await getOtaTaskRecordStatusStatistics(undefined, taskId.value)
@@ -89,7 +93,9 @@ async function getStatistics() {
 
 /** 加载升级记录列表 */
 async function getRecordList() {
-  if (!taskId.value) return
+  if (!taskId.value) {
+    return
+  }
   recordLoading.value = true
   try {
     queryParams.taskId = taskId.value

@@ -135,7 +135,9 @@ async function checkListRule(
 /** 提交表单 */
 async function handleSubmit() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   try {
     await formRef.value.validate()
   } catch {
@@ -144,12 +146,20 @@ async function handleSubmit() {
 
   // 先校验各段内的表单项（错误显示在字段旁），再兜底校验整体数据（如 CRON 为空、没有执行器）
   const mainConditionValid = await triggerSectionRef.value?.validateAllTriggers?.()
-  if (mainConditionValid === false) return
-  if (!(await checkListRule(validateTriggers, formData.value.triggers))) return
+  if (mainConditionValid === false) {
+    return
+  }
+  if (!(await checkListRule(validateTriggers, formData.value.triggers))) {
+    return
+  }
 
   const actionValid = await actionSectionRef.value?.validateAllActions?.()
-  if (actionValid === false) return
-  if (!(await checkListRule(validateActions, formData.value.actions))) return
+  if (actionValid === false) {
+    return
+  }
+  if (!(await checkListRule(validateActions, formData.value.actions))) {
+    return
+  }
 
   submitLoading.value = true
   try {
