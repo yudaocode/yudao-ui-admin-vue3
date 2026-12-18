@@ -55,9 +55,9 @@ const selectedItem = ref<MesDvCheckPlanRespVO | undefined>()
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '') // 输入框显示文本：只展示名称，保持简洁
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 

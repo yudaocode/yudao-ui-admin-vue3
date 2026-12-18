@@ -260,9 +260,9 @@ const alertTitle = computed(() => {
   return `已按${parts.join('/')}预过滤`
 }) // 拼装 el-alert 提示文字
 
-const showAlert = computed(() => {
-  return props.batchId != null || props.warehouseId != null || props.virtualFilter === 'only'
-})
+const showAlert = computed(
+  () => props.batchId != null || props.warehouseId != null || props.virtualFilter === 'only'
+)
 
 /** 供父组件打开选择器 */
 defineExpose({ open })

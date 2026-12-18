@@ -58,9 +58,9 @@ const displayLabel = computed(() => {
   return `${selectedItem.value.itemCode} - ${selectedItem.value.itemName}`
 }) // 输入框显示文本：展示 "物料编码 - 物料名称"，保持简洁易读
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 

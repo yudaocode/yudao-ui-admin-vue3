@@ -37,9 +37,9 @@ const message = useMessage()
 const isReadOnly = computed(() => props.formType === 'detail')
 const isExecute = computed(() => props.formType === 'execute') // 是否执行盘点模式
 // 字段是否禁用：执行盘点模式下，新增时选择了盘点清单后，自动带出的字段禁用
-const isFieldsDisabled = computed(() => {
-  return isExecute.value && dialogFormType.value === 'create' && !!formData.value.lineId
-})
+const isFieldsDisabled = computed(
+  () => isExecute.value && dialogFormType.value === 'create' && !!formData.value.lineId
+)
 
 const loading = ref(false)
 const list = ref<MesWmStockTakingTaskResultRespVO[]>([])
@@ -199,7 +199,6 @@ function resetForm() {
   formRef.value?.resetFields()
 }
 
-/** 监听 taskId 变化 */
 watch(
   () => props.taskId,
   () => {

@@ -12,7 +12,6 @@ const emit = defineEmits<{
   navigate: [name: string]
 }>()
 
-/** 待办提醒列表：每项包含标签、描述、图标、目标路由名称、数量 */
 const alertItems = computed(() => [
   {
     label: '安灯报警',
@@ -38,7 +37,7 @@ const alertItems = computed(() => [
     count: props.summary.workOrderPrepareCount,
     iconClass: 'bg-[rgba(64,158,255,0.1)] color-[#409eff]'
   }
-])
+]) // 待办提醒列表：每项包含标签、描述、图标、目标路由名称、数量
 </script>
 
 <template>

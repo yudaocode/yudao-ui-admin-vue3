@@ -31,7 +31,6 @@ async function handleRefresh() {
   }
 }
 
-/** 监听批次编号变化 */
 watch(
   () => props.batchCode,
   (val) => {

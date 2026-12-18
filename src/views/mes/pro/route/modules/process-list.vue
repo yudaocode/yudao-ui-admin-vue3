@@ -116,7 +116,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 监听路线编号变化 */
 watch(
   () => props.routeId,
   (val) => {

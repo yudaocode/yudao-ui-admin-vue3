@@ -19,9 +19,9 @@ const emit = defineEmits<{
   navigate: [name: string]
 }>()
 
-const hasQualityData = computed(() => {
-  return props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity > 0
-}) // 是否有质量数据（合格品 + 不良品 > 0）
+const hasQualityData = computed(
+  () => props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity > 0
+) // 是否有质量数据（合格品 + 不良品 > 0）
 
 const qualityRate = computed(() => {
   const total = props.summary.todayQualifiedQuantity + props.summary.todayUnqualifiedQuantity

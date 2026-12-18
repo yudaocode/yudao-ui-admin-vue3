@@ -156,7 +156,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 监听 itemId 变化 */
 watch(
   () => props.itemId,
   (val) => {

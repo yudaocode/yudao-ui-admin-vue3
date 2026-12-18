@@ -195,7 +195,6 @@ function loadData(tasks: any[]) {
   addTodayMarker()
 }
 
-/** 监听 tasks 变化 */
 watch(
   () => props.tasks,
   (val) => {

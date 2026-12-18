@@ -114,7 +114,6 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-/** 监听记录编号变化 */
 watch(
   () => props.recordId,
   (val) => {

@@ -49,9 +49,9 @@ const selectedItem = ref<MesCalTeamRespVO | undefined>()
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '')
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search))
 

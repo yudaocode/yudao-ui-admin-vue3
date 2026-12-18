@@ -55,9 +55,9 @@ const selectedBom = ref<MesMdProductBomRespVO | undefined>()
 
 const displayLabel = computed(() => selectedBom.value?.bomItemName ?? '')
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 

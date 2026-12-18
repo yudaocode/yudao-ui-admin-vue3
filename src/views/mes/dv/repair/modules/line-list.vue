@@ -122,7 +122,6 @@ async function submitForm() {
   }
 }
 
-/** 监听工单编号变化 */
 watch(
   () => props.repairId,
   (val) => {

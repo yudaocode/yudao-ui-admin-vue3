@@ -66,9 +66,9 @@ const displayLabel = computed(() => {
   return [item.warehouseName, item.batchCode, `数量:${item.quantity}`].filter(Boolean).join(' / ')
 }) // 输入框显示文本：展示 仓库 / 批次 / 数量，保持简洁
 
-const showClear = computed(() => {
-  return props.clearable && !props.disabled && hovering.value && props.modelValue != null
-})
+const showClear = computed(
+  () => props.clearable && !props.disabled && hovering.value && props.modelValue != null
+)
 
 const suffixIcon = computed(() => (showClear.value ? CircleClose : Search)) // 后缀图标：悬停且有值时显示清除，否则显示搜索
 
