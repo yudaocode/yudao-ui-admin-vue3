@@ -107,6 +107,7 @@ const unescapeHtml = (value: string) =>
 const isRecord = (value: unknown): value is Record<string, any> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+/** 递归转换值里的字符串，RAW_KEYS 下的值保持原样 */
 const mapStrings = (value: any, fn: (text: string) => string): any => {
   if (typeof value === 'string') {
     return fn(value)
@@ -136,6 +137,7 @@ const mapTableTestData = (value: unknown, fn: (text: string) => string) => {
   }
 }
 
+/** 只保留允许的属性，丢弃的属性位置记入 dropped */
 const pick = (
   source: Record<string, any>,
   allowed: Set<string>,

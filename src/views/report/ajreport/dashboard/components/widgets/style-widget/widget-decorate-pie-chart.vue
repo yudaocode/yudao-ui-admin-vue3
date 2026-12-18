@@ -211,6 +211,7 @@ const styleObj = computed(() => ({
   background: optionsSetup.value.background
 }))
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsLastRing()
   setOptionsEightRing()
@@ -257,6 +258,7 @@ function setOptionsLastRing() {
   series.itemStyle['normal'] = normal
 }
 
+/** 生成八段环的数据 */
 function setRingPie2() {
   const optionsSetup = props.value!.setup
   const dataArr: any[] = []
@@ -295,6 +297,7 @@ function setOptionsEightRing() {
   series[2].data = setRingPie2()
 }
 
+/** 生成点状环的数据 */
 function setRingPie3() {
   const optionsSetup = props.value!.setup
   const dataArr: any[] = []

@@ -12,6 +12,7 @@ const bootstrapTargets = new WeakMap<
   { location: RouteLocationRaw; failed: boolean }
 >()
 
+/** 记录导航的跳转目标及是否加载失败 */
 export const setBootstrapTarget = (
   to: RouteLocationNormalized,
   location: RouteLocationRaw,

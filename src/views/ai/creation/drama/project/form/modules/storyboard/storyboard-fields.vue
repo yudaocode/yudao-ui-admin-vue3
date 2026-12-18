@@ -61,6 +61,7 @@ function getState(): StoryboardFieldsState {
   }
 }
 
+/** 表单快照：用于判断是否有修改 */
 function snapshot() {
   return JSON.stringify(getState())
 }

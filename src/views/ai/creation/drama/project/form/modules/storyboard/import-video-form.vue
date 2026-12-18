@@ -14,12 +14,14 @@ const saving = ref(false)
 const storyboard = ref<AiDramaStoryboardRespVO>()
 const fileUrl = ref('')
 
+/** 打开弹窗 */
 function open(row: AiDramaStoryboardRespVO) {
   storyboard.value = row
   fileUrl.value = ''
   dialogVisible.value = true
 }
 
+/** 提交表单 */
 async function submitForm() {
   saving.value = true
   try {

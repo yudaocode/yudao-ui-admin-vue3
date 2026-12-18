@@ -164,6 +164,7 @@ const options = ref<any>({
   ]
 })
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsColor()
@@ -173,6 +174,7 @@ function editorOptions() {
   setOptionSurplusColor()
 }
 
+/** 设置标题 */
 function setOptionsTitle() {
   const optionsSetup = props.value!.setup
   const title = options.value.title
@@ -220,6 +222,7 @@ function setOptionsColor() {
   itemStyle['normal'] = normal
 }
 
+/** 设置剩余部分的颜色 */
 function setOptionSurplusColor() {
   const itemStyle = options.value.series[0]['data'][1]['itemStyle']
   const normal = {
@@ -228,6 +231,7 @@ function setOptionSurplusColor() {
   itemStyle['normal'] = normal
 }
 
+/** 设置刻度线 */
 function setOptionLine() {
   const optionsSetup = props.value!.setup
   const series = options.value.series[1]
@@ -243,6 +247,7 @@ function setOptionLine() {
   series.splitLine = splitLine
 }
 
+/** 设置内外半径 */
 function setOptionRadius() {
   const optionsSetup = props.value!.setup
   options.value.series[0].radius = [optionsSetup.innerNumber + '%', optionsSetup.outerNumber + '%']
@@ -259,6 +264,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const title = options.value.title
   const num = val[0]['num']

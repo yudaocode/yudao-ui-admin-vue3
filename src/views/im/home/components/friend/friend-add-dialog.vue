@@ -47,6 +47,7 @@ const dialogTitle = computed(() => (step.value === 'apply' ? '申请添加朋友
 /** 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮） */
 const presetMode = computed(() => !!presetUser.value)
 
+/** 重置搜索与提交状态 */
 function resetAll() {
   loading.value = false
   submitting.value = false

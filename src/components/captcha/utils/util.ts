@@ -1,3 +1,4 @@
+/** 按父容器宽度计算验证码图片和滑动条尺寸 */
 export function resetSize(vm) {
   let img_width, img_height, bar_width, bar_height //图片的宽度、高度，移动条的宽度、高度
   const EmployeeWindow = window as any

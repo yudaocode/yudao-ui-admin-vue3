@@ -3,6 +3,7 @@ import { computed, nextTick, unref } from 'vue'
 
 import { useTagsViewStoreWithOut } from '@/store/modules/tagsView'
 
+/** 标签页的关闭、刷新与标题设置 */
 export const useTagsView = () => {
   const tagsViewStore = useTagsViewStoreWithOut()
 

@@ -432,6 +432,7 @@ function setUnique(arr) {
   return newArr
 }
 
+/** 取静态数据里某个系列按 x 轴对齐的值 */
 function getStaticSeriesData(xAxisList, yAxis, data, type) {
   const typeData = new Array(xAxisList.length).fill(0)
   for (const i in xAxisList) {
@@ -723,6 +724,7 @@ function renderingFn(optionsSetup, val) {
   setOptionsLegendName(legendName)
 }
 
+/** 取动态数据里指定名称、类型的系列数据 */
 function getDynamicSeriesData(legend, series, type) {
   let data: any[] = []
   for (const i in series) {

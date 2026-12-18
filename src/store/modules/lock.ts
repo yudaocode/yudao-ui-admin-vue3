@@ -44,6 +44,7 @@ export const useLockStore = defineStore('lock', {
   persist: true
 })
 
+/** 在 setup 外获取锁屏 Store */
 export const useLockStoreWithOut = () => {
   return useLockStore(store)
 }

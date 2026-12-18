@@ -1,5 +1,6 @@
 import variables from '@/styles/global.module.scss'
 
+/** 获取样式变量与带命名空间的类名 */
 export const useDesign = () => {
   const scssVariables = variables
 

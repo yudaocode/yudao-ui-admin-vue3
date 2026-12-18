@@ -44,6 +44,7 @@ export const widgetProps = {
   }
 }
 
+/** 大屏组件公共逻辑：样式、联动、取数与定时刷新 */
 export const useWidget = (
   // 文本、表格等只作联动目标的组件没有 widgetIndex 属性（只有联动源用到它），按可选接收
   props: { value?: Record<string, any>; ispreview: boolean; widgetIndex?: number },

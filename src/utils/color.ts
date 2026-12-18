@@ -37,6 +37,7 @@ export const hexToRGB = (hex: string, opacity?: number) => {
   return sHex
 }
 
+/** 是否为深色（非十六进制颜色返回 undefined） */
 export const isDarkColor = (color: string) => {
   if (!isHexColor(color)) {
     return

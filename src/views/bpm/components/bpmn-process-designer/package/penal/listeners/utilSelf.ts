@@ -27,6 +27,7 @@ export function initListenerForm(listener) {
   return self
 }
 
+/** 复制监听器并补充监听器类型 */
 export function initListenerType(listener) {
   let listenerType
   if (listener.class) {

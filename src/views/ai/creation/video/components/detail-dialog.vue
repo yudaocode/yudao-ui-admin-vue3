@@ -31,10 +31,12 @@ async function open(id: number, detailScope = 'mine') {
   }
 }
 
+/** 下载视频 */
 function handleDownload() {
   openSafeUrl(detailData.value!.videoUrl)
 }
 
+/** 做同款 */
 function handleSame() {
   emit('same', detailData.value!)
   dialogVisible.value = false

@@ -449,10 +449,12 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   setSeriesData(val)
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   setSeriesData(val)
 }

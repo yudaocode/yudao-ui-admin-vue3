@@ -70,6 +70,7 @@ function closeIf(id: number) {
   }
 }
 
+/** 再次生成：带入左侧面板 */
 function handleAgain() {
   if (detailData.value) {
     emit('again', detailData.value)
@@ -77,6 +78,7 @@ function handleAgain() {
   }
 }
 
+/** 复制朗读文本 */
 async function copyText() {
   if (!detailData.value) {
     return

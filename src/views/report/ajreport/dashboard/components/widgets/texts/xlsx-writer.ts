@@ -13,6 +13,7 @@ const encoder = new TextEncoder()
 
 let crcTable: Uint32Array | null = null
 
+/** 生成并缓存 CRC32 查找表 */
 function getCrcTable(): Uint32Array {
   if (crcTable) {
     return crcTable

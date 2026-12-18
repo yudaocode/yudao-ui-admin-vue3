@@ -91,6 +91,7 @@ const isAbortError = (error: unknown) => error instanceof Error && error.name ==
 const normalizePageValue = (value: number) =>
   Number.isFinite(value) ? Math.max(1, Math.trunc(value)) : 1
 
+/** 管理列表、详情、选择与增删改请求的状态 */
 export const useCrud = <
   Row,
   Detail = Row,

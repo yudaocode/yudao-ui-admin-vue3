@@ -248,6 +248,7 @@ export const isSafeImageSrc = (value: unknown) => {
   return /^https?:\/\//i.test(src)
 }
 
+/** 校验对象不含函数格式化、样式函数等脚本属性 */
 const checkScriptKeys = (value: Record<string, any>, path: string) => {
   for (const [key, item] of Object.entries(value)) {
     if (isScriptKey(key) && hasValue(item)) {
@@ -266,6 +267,7 @@ const checkField = (value: unknown, path: string) => {
   }
 }
 
+/** 校验表格列：二维对象数组，字段、单元格类型合法且不含脚本 */
 const checkColumns = (columns: unknown, path: string) => {
   if (columns === undefined || columns === null) {
     return
@@ -378,6 +380,7 @@ export const escapeHtml = (value: string) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 
+/** 递归转义值里的字符串 */
 const escapeDeep = (value: any): any => {
   if (typeof value === 'string') {
     return escapeHtml(value)
@@ -433,6 +436,7 @@ export interface PreparedPrint {
   ) => { template: { panels: any[] }; data: any } // 按映射替换模板与已准备数据里的图片地址（映射里没有的保持原样），返回新的模板与数据，原对象不改
 }
 
+/** 只保留允许的属性并逐个转换，丢弃的属性位置记入 dropped */
 const pickKeys = (
   source: Record<string, any>,
   allowed: Set<string>,

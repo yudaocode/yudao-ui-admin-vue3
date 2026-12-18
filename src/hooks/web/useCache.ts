@@ -28,6 +28,7 @@ export const CACHE_KEY = {
   TenantId: 'tenantId'
 }
 
+/** 获取本地或会话存储缓存 */
 export const useCache = (type: CacheType = 'localStorage') => {
   const wsCache: WebStorageCache = new WebStorageCache({
     storage: type
@@ -38,6 +39,7 @@ export const useCache = (type: CacheType = 'localStorage') => {
   }
 }
 
+/** 清除用户信息、路由和访问租户缓存 */
 export const deleteUserCache = () => {
   const { wsCache } = useCache()
   wsCache.delete(CACHE_KEY.USER)

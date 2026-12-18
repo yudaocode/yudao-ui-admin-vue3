@@ -55,10 +55,12 @@ function loadImage(source: string) {
   cropperKey.value++
 }
 
+/** 裁剪结束时更新预览图 */
 function handleCropend({ imgBase64 }: CropendResult) {
   previewSource.value = imgBase64
 }
 
+/** 保存裁剪器实例 */
 function handleReady(cropperInstance: Cropper) {
   cropper.value = cropperInstance
 }
@@ -68,6 +70,7 @@ function handleCropendError() {
   previewSource.value = ''
 }
 
+/** 执行工具栏操作 */
 function handlerToolbar(event: string, arg?: number) {
   if (!cropper.value) {
     return
@@ -124,6 +127,7 @@ function open() {
   dialogVisible.value = true
 }
 
+/** 关闭弹窗 */
 function close() {
   dialogVisible.value = false
 }

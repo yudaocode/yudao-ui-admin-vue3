@@ -102,6 +102,7 @@ const formData = reactive({
   follow: { objectId: '', mode: 'aim' as 'aim' | 'follow', height: 0 }
 })
 
+/** 按选中对象和当前帧回填表单 */
 function resetFormData() {
   const item = object.value
   if (item) {

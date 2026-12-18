@@ -426,6 +426,7 @@ const writeDrawings = (snapshot: Record<string, any>, drawings: Record<string, a
   }
 }
 
+/** 是否 AJ 图表的绘图对象 */
 const isAjChart = (item: any) =>
   item?.drawingType === DRAWING_TYPE_DOM && item?.componentKey === AJ_CHART_COMPONENT_KEY
 

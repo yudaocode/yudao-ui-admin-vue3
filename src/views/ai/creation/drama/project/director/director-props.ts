@@ -3,6 +3,7 @@ import type { DirectorObject } from './director'
 
 import * as T from 'three'
 
+/** 创建网格部件并加到父节点 */
 function part(
   parent: T.Object3D,
   geometry: T.BufferGeometry,
@@ -19,6 +20,7 @@ function part(
   return item
 }
 
+/** 按对象类型创建道具白模 */
 export function createDirectorProp(object: DirectorObject): T.Group {
   const root = new T.Group(),
     mat = new T.MeshStandardMaterial({ color: object.color, roughness: 0.8 })

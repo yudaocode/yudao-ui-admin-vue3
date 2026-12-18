@@ -73,6 +73,7 @@ function play(key: VoiceKey, url: string) {
   audio.play().catch(finalize)
 }
 
+/** 语音消息播放 */
 export function useVoicePlayer() {
   /** 指定 key 是否正在播放 */
   function isPlaying(key: VoiceKey): boolean {

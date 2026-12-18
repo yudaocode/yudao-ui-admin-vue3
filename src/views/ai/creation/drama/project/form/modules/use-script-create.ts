@@ -120,6 +120,7 @@ export function readJsonField(raw: string, key: string): string | undefined {
   return result
 }
 
+/** 从故事想法创建项目：返回任务状态与发起、清除、登记方法 */
 export function useScriptCreate() {
   // 身份变化：中断并丢弃上一个身份的任务
   checkIdentity()

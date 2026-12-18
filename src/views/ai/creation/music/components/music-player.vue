@@ -50,6 +50,7 @@ function play(music: AiMusicRespVO, list?: AiMusicRespVO[]) {
   start(music)
 }
 
+/** 开始播放指定音乐 */
 function start(music: AiMusicRespVO) {
   const audio = audioRef.value
   if (!audio || !music.audioUrl) {
@@ -70,6 +71,7 @@ function start(music: AiMusicRespVO) {
     .catch(() => {})
 }
 
+/** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value
   if (!audio || !current.value) {
@@ -82,18 +84,21 @@ function togglePlay() {
   }
 }
 
+/** 播放上一首 */
 function playPrev() {
   if (hasPrev.value) {
     start(playlist.value[currentIndex.value - 1])
   }
 }
 
+/** 播放下一首 */
 function playNext() {
   if (hasNext.value) {
     start(playlist.value[currentIndex.value + 1])
   }
 }
 
+/** 播放进度更新：未拖动进度条时同步 */
 function handleTimeUpdate() {
   currentTime.value = audioRef.value?.currentTime || 0
   if (!seeking) {
@@ -101,6 +106,7 @@ function handleTimeUpdate() {
   }
 }
 
+/** 音频加载完成：读取时长 */
 function handleLoaded() {
   const value = audioRef.value?.duration
   if (value && Number.isFinite(value)) {
@@ -108,6 +114,7 @@ function handleLoaded() {
   }
 }
 
+/** 拖动结束：跳转到对应进度 */
 function handleSeek(value: number | number[]) {
   seeking = false
   if (audioRef.value) {
@@ -120,12 +127,14 @@ watch(sliderValue, () => {
   seeking = Math.abs(sliderValue.value - currentTime.value) > 1
 })
 
+/** 播放结束：有下一首时继续播放 */
 function handleEnded() {
   if (hasNext.value) {
     playNext()
   }
 }
 
+/** 音频加载失败：提示 */
 function handleError() {
   if (current.value) {
     message.error('音频加载失败')

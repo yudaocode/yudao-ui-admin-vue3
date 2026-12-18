@@ -52,10 +52,12 @@ function handleUploadSuccess(result: CropperChangeResult) {
   emit('change', result)
 }
 
+/** 打开裁剪弹窗 */
 function open() {
   cropperModalRef.value?.open()
 }
 
+/** 关闭裁剪弹窗 */
 function close() {
   cropperModalRef.value?.close()
 }

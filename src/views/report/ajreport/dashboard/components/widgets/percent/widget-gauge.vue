@@ -120,6 +120,7 @@ const options = ref<any>({
   ]
 })
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptions()
@@ -154,6 +155,7 @@ function setOptionsTitle() {
   options.value.title = title
 }
 
+/** 设置仪表盘样式 */
 function setOptions() {
   const optionsSetup = props.value!.setup
   const series = options.value.series
@@ -288,6 +290,7 @@ function setOptions() {
   }
 }
 
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -297,6 +300,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const series = options.value.series
   const num = val[0]['num']
@@ -308,6 +312,7 @@ function staticDataFn(val) {
   series[0].data = data
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const series = options.value.series
   const data = [

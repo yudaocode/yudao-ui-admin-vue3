@@ -329,6 +329,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   //颜色
@@ -426,6 +427,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   //颜色

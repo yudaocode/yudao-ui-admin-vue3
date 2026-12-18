@@ -289,6 +289,7 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
+/** 设置图例 */
 function setOptionsLegend() {
   const optionsSetup = props.value!.setup
   const legend = {
@@ -341,6 +342,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const series = options.value.series
   const optionsSetup = props.value!.setup
@@ -472,6 +474,7 @@ function staticDataFn(val) {
   setOptionsLegendName(legendName)
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   //颜色

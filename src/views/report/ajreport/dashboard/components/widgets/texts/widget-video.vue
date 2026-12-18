@@ -36,12 +36,14 @@ const hlsHost = ref<HTMLElement>()
 let disposeHls: (() => void) | undefined
 let mountSeq = 0 // 换地址、卸载后，之前还在加载的播放器创建完立即销毁
 
+/** 销毁 HLS 播放器 */
 function unmountHls() {
   mountSeq++
   disposeHls?.()
   disposeHls = undefined
 }
 
+/** 创建 HLS 播放器 */
 async function mountHls() {
   unmountHls()
   if (!hls.value || !hlsHost.value) {

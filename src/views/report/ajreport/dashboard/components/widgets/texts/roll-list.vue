@@ -102,6 +102,7 @@ const ulStyle = computed(() =>
       }
 )
 
+/** 停止滚动 */
 function stop() {
   if (timer) {
     clearInterval(timer)
@@ -162,6 +163,7 @@ watch(paused, (value) => {
   }
 })
 
+/** 记录页面是否在后台 */
 function handleVisibility() {
   pageHidden.value = document.hidden
 }
@@ -183,6 +185,7 @@ function moveTo(pos: number) {
   offset.value = li ? li.offsetTop : 0
 }
 
+/** 无动画回到开头 */
 async function snapToStart() {
   animating.value = false
   offset.value = 0
@@ -273,6 +276,7 @@ function tickDown() {
   }
 }
 
+/** 滚动一步 */
 function tick() {
   if (paused.value || snapTimer) {
     return // 暂停时（悬停、后台、父组件暂停）跳过这一步；接缝跳转、滚完 end 等本步动画结束（见 afterAnimation）
@@ -304,6 +308,7 @@ function tick() {
 
 let running = false // 已开始滚动（平滑滚动暂停后据此继续）
 
+/** 开始滚动 */
 function start() {
   stop()
   if (idleEnd.value) {

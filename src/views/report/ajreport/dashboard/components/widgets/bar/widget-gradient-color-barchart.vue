@@ -491,6 +491,7 @@ function dynamicDataFn(refreshTime) {
   loadDynamicData(optionsData.dynamicData, refreshTime, (res) => renderingFn(optionsSetup, res))
 }
 
+/** 渲染动态数据 */
 function renderingFn(optionsSetup, val) {
   // 根据图表的宽度 x轴的字体大小、长度来估算X轴的label能展示多少个字
   const xAxisDataLength = val.length !== 0 ? val.xAxis.length : 1

@@ -71,6 +71,7 @@ const writeByExecCommand = (value: string): boolean => {
   }
 }
 
+/** 复制文本到剪贴板 */
 const useClipboard = (options: UseClipboardOptions = {}) => {
   const { copiedDuring = 1500 } = options
 

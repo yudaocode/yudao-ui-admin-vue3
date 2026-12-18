@@ -35,6 +35,7 @@ const TIME_AGO_MESSAGE_MAP: Record<LocaleType, UseTimeAgoMessages> = {
   }
 }
 
+/** 相对时间（随语言切换更新） */
 export const useTimeAgo = (time: Date | number | string) => {
   const localeStore = useLocaleStoreWithOut()
 

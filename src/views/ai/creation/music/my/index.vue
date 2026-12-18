@@ -114,6 +114,7 @@ async function handleDelete(item: AiMusicRespVO) {
 
 let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 静默轮询是否进行中：上一次未返回时不再发起，避免慢响应时轮询互相作废
+/** 开始轮询：有未结束的作品时静默刷新 */
 function startPolling() {
   stopPolling()
   pollTimer = setInterval(async () => {
@@ -129,6 +130,7 @@ function startPolling() {
   }, POLL_INTERVAL)
 }
 
+/** 停止轮询 */
 function stopPolling() {
   if (pollTimer) {
     clearInterval(pollTimer)

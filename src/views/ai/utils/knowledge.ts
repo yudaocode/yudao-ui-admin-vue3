@@ -53,6 +53,7 @@ export const getDefaultSearchConfig = () => ({
   rerankCandidateCount: 20
 })
 
+/** 默认解析配置 */
 export const getDefaultParseConfig = () => ({
   engine: KnowledgeParseEngineEnum.BUILTIN,
   ocrEnabled: false,
@@ -61,6 +62,7 @@ export const getDefaultParseConfig = () => ({
   imageOcrEnabled: false
 })
 
+/** 默认去重配置 */
 export const getDefaultDedupConfig = () => ({
   strategy: KnowledgeDedupStrategyEnum.CONTENT,
   action: KnowledgeDedupActionEnum.REJECT

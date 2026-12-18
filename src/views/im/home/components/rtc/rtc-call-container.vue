@@ -570,14 +570,17 @@ function triggerNoAnswerCallCheck() {
 
 // ==================== 设备控制 ====================
 
+/** 切换麦克风 */
 async function toggleMic() {
   await lk.setMicEnabled(!lk.micEnabled.value)
 }
 
+/** 切换摄像头 */
 async function toggleCamera() {
   await lk.setCameraEnabled(!lk.cameraEnabled.value)
 }
 
+/** 切换扬声器 */
 function toggleSpeaker() {
   lk.setSpeakerEnabled(!lk.speakerEnabled.value)
 }

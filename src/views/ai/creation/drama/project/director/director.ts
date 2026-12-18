@@ -146,14 +146,17 @@ export const directorEases: Record<DirectorEase, string> = {
 
 // ========== 核心操作：插值、校验、关键帧 ==========
 
+/** 深拷贝：JSON 序列化，只用于纯数据 */
 export function cloneDirector<T>(value: T): T {
   return JSON.parse(JSON.stringify(value))
 }
 
+/** 总帧数：时长 × 帧率 */
 export function totalFrames(doc: DirectorDocument) {
   return doc.duration * doc.fps
 }
 
+/** 空白导演工程：24 帧、8 秒、16:9 */
 export function emptyDirector(): DirectorDocument {
   return {
     schema: 1,
@@ -165,6 +168,7 @@ export function emptyDirector(): DirectorDocument {
   }
 }
 
+/** 新建对象 */
 export function newDirectorObject(kind: DirectorKind, count = 0): DirectorObject {
   return {
     id: crypto.randomUUID(),
@@ -178,6 +182,7 @@ export function newDirectorObject(kind: DirectorKind, count = 0): DirectorObject
   }
 }
 
+/** 查找帧所在的前后关键帧及进度 */
 function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T, number] {
   const a =
     keys
@@ -196,10 +201,12 @@ function vector(a: Vec3, b: Vec3, t: number): Vec3 {
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 }
 
+/** 按缓动方式换算进度 */
 export function easeValue(t: number, ease?: DirectorEase) {
   return ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
 }
 
+/** 关节姿态插值 */
 export function interpolatePose(
   a: DirectorPose = {},
   b: DirectorPose = {},
@@ -226,6 +233,7 @@ export function interpolatePose(
   return pose
 }
 
+/** 对象在指定帧的状态 */
 export function objectAt(object: DirectorObject, frame: number): ObjectKey {
   const [a, b, raw] = interval(object.keys, frame),
     t = easeValue(raw, a.ease)
@@ -261,6 +269,7 @@ export function objectAt(object: DirectorObject, frame: number): ObjectKey {
   }
 }
 
+/** 机位在指定帧的状态 */
 export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   const [a, b, raw] = interval(doc.camera.keys, frame),
     t = easeValue(raw, a.ease)
@@ -284,6 +293,7 @@ export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   return key
 }
 
+/** 写入关键帧：同帧覆盖，按帧排序 */
 export function upsertKey<T extends { frame: number }>(keys: T[], key: T): T[] {
   return [...keys.filter((k) => k.frame !== key.frame), cloneDirector(key)].sort(
     (a, b) => a.frame - b.frame
@@ -326,6 +336,7 @@ export function resizeDirector(doc: DirectorDocument, duration: number): Directo
   return next
 }
 
+/** 校验导演工程，不合法时抛出原因 */
 export function validateDirector(value: unknown): DirectorDocument {
   const doc = value as DirectorDocument
   const fail = (message: string): never => {
@@ -651,6 +662,7 @@ function actionPose(action: DirectorAction, seconds: number, strength = 1): Dire
   return p
 }
 
+/** 角色在指定帧的动作姿态 */
 export function actorMotion(
   object: DirectorObject,
   frame: number,
@@ -721,6 +733,7 @@ export function newActionClip(
   }
 }
 
+/** 左右镜像姿态 */
 export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
   const next: DirectorPose = { height: pose.height }
   for (const joint of Object.keys(directorJoints) as DirectorJoint[]) {

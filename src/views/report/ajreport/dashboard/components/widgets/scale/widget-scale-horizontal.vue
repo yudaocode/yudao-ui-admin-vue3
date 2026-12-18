@@ -235,6 +235,7 @@ function setOptionsMaxScale() {
   scale = setScale(max)
 }
 
+/** 按最大值生成刻度数据 */
 function setScale(max) {
   let scale: any[] = []
   for (let i = 0; i <= max; i++) {
@@ -253,6 +254,7 @@ function setScale(max) {
   return scale
 }
 
+/** 设置各 x 轴的最大值 */
 function setOptionsXAxis() {
   options.value.xAxis[0].max = max
   options.value.xAxis[1].max = max
@@ -383,6 +385,7 @@ function setOptionsColor(inputValue, inputMax) {
   return gradient
 }
 
+/** 显示值限制在 0～最大值之间 */
 function setShowValue(inputValue, inputMax) {
   let showValue = inputValue
   if (inputValue > inputMax) {
@@ -410,6 +413,7 @@ function setOptionsMargin() {
   options.value.grid = grid
 }
 
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -459,6 +463,7 @@ function staticDataFn(val) {
   series.data[0] = data
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   const num = val[0].value

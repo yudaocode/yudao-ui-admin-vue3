@@ -67,12 +67,14 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
 
 const { delView } = useTagsViewStore()
 const { push, currentRoute } = useRouter()
+/** 关闭：返回入口页面，控制台进入时回【Skills 管理】，其它回独立的 Skills 配置 */
 function close() {
   delView(unref(currentRoute))
   // 返回入口页面：控制台进入时回【Skills 管理】，其它回独立的 Skills 配置
   push(fromManager ? '/ai/console/skill/manager' : { name: 'AiSkillConfig' })
 }
 
+/** 返回 */
 async function handleBack() {
   if (await confirmDiscard()) {
     close()

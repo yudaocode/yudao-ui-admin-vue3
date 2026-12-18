@@ -16,6 +16,7 @@ export const isPlainObject = (val: unknown): val is Record<any, any> => {
   return is(val, 'Object')
 }
 
+/** 是否为空：null、undefined、空数组、空字符串、空 Map / Set 或空对象 */
 export const isEmpty = <T = unknown>(value?: T): boolean => {
   if (value === null || value === undefined) {
     return true

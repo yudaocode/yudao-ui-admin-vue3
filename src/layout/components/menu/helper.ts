@@ -5,6 +5,7 @@ interface HasOneShowingChild {
   onlyOneChild?: OnlyOneChildType
 }
 
+/** 判断子路由是否只有一个可显示的子项 */
 export const hasOneShowingChild = (
   children: AppRouteRecordRaw[] = [],
   parent: AppRouteRecordRaw

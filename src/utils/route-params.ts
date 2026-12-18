@@ -23,6 +23,7 @@ const parseQueryString = (queryString = ''): Record<string, any> => {
   return qs.parse(queryString.replace(/^\?/, '')) as Record<string, any>
 }
 
+/** 拆分路由地址的路径、查询参数和 hash */
 export const splitRoutePath = (rawPath: string | null | undefined): ParsedRouteLocation => {
   if (!rawPath) {
     return { path: '' }
@@ -48,6 +49,7 @@ export const splitRoutePath = (rawPath: string | null | undefined): ParsedRouteL
   }
 }
 
+/** 解析外链地址：带内嵌标记时去掉标记并按 iframe 打开 */
 export const parseExternalRouteLocation = (rawPath: string): ParsedRouteLocation => {
   try {
     const url = new URL(rawPath)
@@ -64,6 +66,7 @@ export const parseExternalRouteLocation = (rawPath: string): ParsedRouteLocation
   }
 }
 
+/** 生成外链菜单的路由路径 */
 export const getExternalRoutePath = (id: number | string | undefined, name: string): string => {
   return `${EXTERNAL_LINK_ROUTE_PREFIX}/${encodeURIComponent(String(id || name))}`
 }
@@ -77,6 +80,7 @@ export const getDynamicPathParamNames = (path: string): string[] => {
   return names
 }
 
+/** 从查询参数中拆出路径的动态参数 */
 export const splitDynamicRouteParams = (
   path: string,
   query?: Record<string, any>
@@ -120,6 +124,7 @@ const encodeRouteParam = (matched: string, value: any): string => {
   return encodeURIComponent(String(value))
 }
 
+/** 用参数替换路径中的动态段 */
 export const resolveDynamicPath = (path: string, params?: Record<string, any>): string => {
   if (!params) {
     return path
@@ -130,6 +135,7 @@ export const resolveDynamicPath = (path: string, params?: Record<string, any>): 
   })
 }
 
+/** 按路径和菜单参数创建路由跳转地址 */
 export const createRouteLocation = (
   path: string,
   meta?: RouteMetaLike,

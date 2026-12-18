@@ -37,6 +37,7 @@ export const treeToList = <T = any>(tree: any, config: Partial<TreeHelperConfig>
   return result
 }
 
+/** 查找首个满足条件的节点 */
 export const findNode = <T = any>(
   tree: any,
   func: Fn,
@@ -54,6 +55,7 @@ export const findNode = <T = any>(
   return null
 }
 
+/** 查找首个满足条件节点的路径 */
 export const findPath = <T = any>(
   tree: any,
   func: Fn,
@@ -81,6 +83,7 @@ export const findPath = <T = any>(
   return null
 }
 
+/** 按条件过滤树节点 */
 export const filter = <T = any>(
   tree: T[],
   func: (n: T) => boolean,

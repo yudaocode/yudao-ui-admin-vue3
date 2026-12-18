@@ -29,6 +29,7 @@ function isUnknown(row: AiDramaVideoSubmissionRespVO) {
   return row.status === AiDramaStatusEnum.PENDING && !row.taskId
 }
 
+/** 加载提交记录 */
 async function getList() {
   loading.value = true
   try {
@@ -38,6 +39,7 @@ async function getList() {
   }
 }
 
+/** 打开弹窗 */
 async function open(row: AiDramaStoryboardRespVO) {
   storyboard.value = row
   list.value = []
@@ -51,6 +53,7 @@ async function refresh() {
   await getList()
 }
 
+/** 填写任务编号 */
 async function handleResolve(row: AiDramaVideoSubmissionRespVO) {
   let taskId: string
   try {
@@ -68,6 +71,7 @@ async function handleResolve(row: AiDramaVideoSubmissionRespVO) {
   await refresh()
 }
 
+/** 确认失败 */
 async function handleConfirmFail(row: AiDramaVideoSubmissionRespVO) {
   try {
     await message.confirm('确认已核对服务商没有创建该任务？确认后可重新生成')
@@ -79,6 +83,7 @@ async function handleConfirmFail(row: AiDramaVideoSubmissionRespVO) {
   await refresh()
 }
 
+/** 使用此视频、恢复提交前的视频 */
 async function handleUse(row: AiDramaVideoSubmissionRespVO, previous: boolean) {
   try {
     await message.confirm(previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？')

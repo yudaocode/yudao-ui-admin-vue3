@@ -2,6 +2,7 @@ import type { RouteMeta } from 'vue-router'
 
 import { pathResolve } from '@/utils/router-helper'
 
+/** 过滤出可显示在面包屑中的路由 */
 export const filterBreadcrumb = (
   routes: AppRouteRecordRaw[],
   parentPath = ''

@@ -60,6 +60,7 @@ export interface RequestClient {
   cancelAllRequest: () => void
 }
 
+/** 创建可按取消键中止请求的请求客户端 */
 export const createRequest = (options: CreateRequestOptions = {}): RequestClient => {
   const instance = axios.create(options.axiosConfig)
   const controllers = new Set<AbortController>()

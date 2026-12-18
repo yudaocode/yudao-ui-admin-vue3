@@ -101,14 +101,17 @@ const CANVAS_INPUTS: Record<DramaCanvasKind, DramaCanvasKind[]> = {
   previs: ['text', 'script']
 } // 每种节点允许的输入节点
 
+/** 生成节点编号：n- 前缀加 UUID */
 function newId() {
   return `n-${crypto.randomUUID()}`
 }
 
+/** 空白画布文档 */
 export function emptyDramaCanvas(): DramaCanvasDocument {
   return { schema: 1, nodes: [], edges: [] }
 }
 
+/** 新建画布节点 */
 export function newDramaCanvasNode(
   kind: DramaCanvasKind,
   position: DramaCanvasNode['position']

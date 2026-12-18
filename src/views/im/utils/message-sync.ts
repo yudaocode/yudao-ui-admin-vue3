@@ -98,6 +98,7 @@ export function reopenRelation(clientConversationId: string, messageId?: number)
   return applyRelationState(clientConversationId, false, messageId)
 }
 
+/** 会话的关系是否已终止 */
 export function isRelationTerminated(clientConversationId: string): boolean {
   return relationStates.get(clientConversationId)?.terminated === true
 }

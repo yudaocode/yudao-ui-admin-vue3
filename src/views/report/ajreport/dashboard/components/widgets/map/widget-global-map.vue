@@ -262,12 +262,14 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   options.value.series[0].data = val
   const seriesData = options.value.series[0].data.map(({ value }) => value)
   options.value.visualMap.max = Math.max(...seriesData)
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   options.value.series[0].data = val
   const seriesData = options.value.series[0].data.map(({ value }) => value)

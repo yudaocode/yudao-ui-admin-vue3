@@ -21,6 +21,7 @@ const loading = ref(false)
 const error = ref('')
 let stopPolling = () => {}
 
+/** 生成扫码登录二维码并轮询扫码状态 */
 async function createQrcode() {
   stopPolling()
   let stopped = false

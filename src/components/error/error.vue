@@ -45,6 +45,7 @@ const emit = defineEmits<{
   errorClick: [type: string]
 }>()
 
+/** 触发错误页按钮点击事件 */
 function btnClick() {
   emit('errorClick', props.type)
 }

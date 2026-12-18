@@ -82,6 +82,7 @@ const SchemaSlotRender: FunctionalComponent<{
 }> = (renderProps) => renderProps.render(renderProps.params)
 SchemaSlotRender.props = ['render', 'params']
 
+/** 获取传给描述项的属性 */
 function getBindItemValue(item: DescriptionsSchema) {
   // slots 是渲染函数，不作为属性传给 ElDescriptionsItem
   const delArr: string[] = ['field', 'slots']
@@ -104,6 +105,7 @@ function getFieldValue(field: string) {
 
 const show = ref(true) // 是否展开
 
+/** 切换展开和收起 */
 function toggleClick() {
   if (props.collapse) {
     show.value = !unref(show)

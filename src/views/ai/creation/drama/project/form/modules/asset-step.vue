@@ -66,6 +66,7 @@ const readiness = computed(() => {
   }
 }) // 已出图的数量
 
+/** 出图 */
 async function handleGenerate(type: 'appearance' | 'location' | 'visual_asset', id: number) {
   const modelId = imageModelId.value!
   if (type === 'appearance') {
@@ -95,6 +96,7 @@ async function handleUndo(type: 'location' | 'visual_asset', id: number) {
   emit('refresh')
 }
 
+/** 一键补齐图片 */
 async function handleGenerateMissing() {
   generatingMissing.value = true
   try {
@@ -111,10 +113,12 @@ async function handleGenerateMissing() {
 
 // ========== 角色 ==========
 
+/** 查找角色选用的样音 */
 function getSelectedAudio(character: AiDramaCharacterRespVO) {
   return character.audios.find((item) => item.id === character.sampleAudioId)?.fileUrl
 }
 
+/** 删除角色 */
 async function handleDeleteCharacter(id: number) {
   try {
     await message.delConfirm('删除角色会一并删除其形象与样音，是否继续？')
@@ -126,6 +130,7 @@ async function handleDeleteCharacter(id: number) {
 
 // ========== 场景 ==========
 
+/** 删除场景 */
 async function handleDeleteLocation(id: number) {
   try {
     await message.delConfirm()
@@ -137,6 +142,7 @@ async function handleDeleteLocation(id: number) {
 
 // ========== 道具 ==========
 
+/** 删除道具 */
 async function handleDeleteProp(id: number) {
   try {
     await message.delConfirm()

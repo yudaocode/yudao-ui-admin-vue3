@@ -66,6 +66,7 @@ export function useCanvasExecution(options: {
     throw text
   }
 
+  /** 按编号取节点：已删除时中止 */
   const getNode = (id: string) => {
     const node = doc.value.nodes.find((item) => item.id === id)
     if (!node) {
@@ -92,6 +93,7 @@ export function useCanvasExecution(options: {
 
   // ========== 保存到项目 ==========
 
+  /** 剧本：保存正文 */
   const syncScript = async (node: DramaCanvasNode, text: string) => {
     if (!(node.data.content || text).trim()) {
       return fail('请填写剧本正文，或连接文本节点')
@@ -107,6 +109,7 @@ export function useCanvasExecution(options: {
     await bindBusiness(node.id, { id, type: 'script' })
   }
 
+  /** 角色：保存名称和形象的描述、参考图 */
   const syncCharacter = async (node: DramaCanvasNode, prompt: string, referenceUrl: string) => {
     // 1. 角色：新建时自带第一个形象
     let character = detail.value.characters.find((item) => item.id === node.data.business?.id)
@@ -142,6 +145,7 @@ export function useCanvasExecution(options: {
     }
   }
 
+  /** 场景：保存名称、描述、参考图 */
   const syncLocation = async (node: DramaCanvasNode, prompt: string, referenceUrl: string) => {
     const location = detail.value.locations.find((item) => item.id === node.data.business?.id)
     if (location) {
@@ -162,6 +166,7 @@ export function useCanvasExecution(options: {
     await bindBusiness(node.id, { id, type: 'location' })
   }
 
+  /** 道具：保存名称、描述、参考图 */
   const syncProp = async (node: DramaCanvasNode, prompt: string, referenceUrl: string) => {
     const asset = detail.value.visualAssets.find((item) => item.id === node.data.business?.id)
     if (asset) {
@@ -360,6 +365,7 @@ export function useCanvasExecution(options: {
     }
   }
 
+  /** 生成：先保存到项目，再按节点类型打磨剧本、出图、合成样音或生成视频 */
   const generateNode = async (id: string) => {
     await validateCurrentScriptNode(getNode(id))
     await syncNode(id)

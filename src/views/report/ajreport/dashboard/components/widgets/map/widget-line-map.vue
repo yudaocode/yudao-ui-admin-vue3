@@ -214,6 +214,7 @@ function getCoord(dataItem, end: 'source' | 'target'): number[] | undefined {
   return geoCoordMap[dataItem[end]]
 }
 
+/** 数据转成起点、终点坐标的线路 */
 function convertData(data) {
   let res: any[] = []
   for (let i = 0; i < data.length; i++) {
@@ -232,6 +233,7 @@ function convertData(data) {
   return res
 }
 
+/** 按当前配置刷新图表 options */
 async function editorOptions() {
   // 先确保地图已注册；快速切换地图时用序号丢弃过期的调用
   const seq = ++mapLoadSeq
@@ -423,6 +425,7 @@ function setOptionsSymbol() {
   series['effect'] = effect
 }
 
+/** 动效标记：飞机图形或箭头 */
 function setSymbol(optionsSetup) {
   let symbol
   if (optionsSetup.symbol == 'plane') {
@@ -433,6 +436,7 @@ function setSymbol(optionsSetup) {
   return symbol
 }
 
+/** 动效周期，飞机图形时减 1 */
 function setPeriod(optionsSetup) {
   let period
   if (optionsSetup.symbol == 'plane') {
@@ -498,6 +502,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const series = options.value.series
   series[0]['data'] = convertData(val)
@@ -522,6 +527,7 @@ function staticDataFn(val) {
   })
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const series = options.value.series
   series[0]['data'] = convertData(val)

@@ -9,6 +9,7 @@ interface Option {
 
 const emitter = mitt()
 
+/** 订阅事件总线，作用域销毁时自动取消 */
 export const useEmitt = (option?: Option) => {
   if (option) {
     emitter.on(option.name, option.callback)

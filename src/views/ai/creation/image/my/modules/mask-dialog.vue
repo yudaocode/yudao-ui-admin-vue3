@@ -61,6 +61,7 @@ function getScale() {
   return canvas.width / canvas.getBoundingClientRect().width
 }
 
+/** 事件位置换算为画布坐标 */
 function getPoint(event: PointerEvent) {
   const canvas = canvasRef.value!
   const rect = canvas.getBoundingClientRect()
@@ -112,6 +113,7 @@ function redraw() {
   }
 }
 
+/** 开始涂抹 */
 function handlePointerDown(event: PointerEvent) {
   if (!canvasRef.value?.width) {
     return
@@ -121,6 +123,7 @@ function handlePointerDown(event: PointerEvent) {
   redraw()
 }
 
+/** 涂抹：记录轨迹并重绘 */
 function handlePointerMove(event: PointerEvent) {
   if (!drawing) {
     return
@@ -129,6 +132,7 @@ function handlePointerMove(event: PointerEvent) {
   redraw()
 }
 
+/** 结束涂抹 */
 function handlePointerUp() {
   if (!drawing) {
     return
@@ -144,6 +148,7 @@ function handleUndo() {
   redraw()
 }
 
+/** 清空涂抹 */
 function handleClear() {
   strokes.value = []
   redraw()

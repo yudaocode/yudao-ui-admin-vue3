@@ -76,6 +76,7 @@ export const usePermissionStore = defineStore('permission', {
   persist: false
 })
 
+/** 在 setup 外获取权限 Store */
 export const usePermissionStoreWithOut = () => {
   return usePermissionStore(store)
 }

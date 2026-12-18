@@ -21,6 +21,7 @@ const options = ref<any>({
   series: []
 })
 
+/** 按当前配置刷新图表 options */
 function editorOptions() {
   setOptionsTitle()
   setOptionsRadar()
@@ -158,6 +159,7 @@ function setOptionsMargin() {
   options.value.radar.radius = '70%'
 }
 
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -167,6 +169,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const optionsSetup = props.value!.setup
   //颜色
@@ -251,6 +254,7 @@ function withFieldNames(indicator, fieldNames?: Record<string, string>) {
   )
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   //颜色

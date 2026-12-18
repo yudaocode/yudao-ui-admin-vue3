@@ -45,6 +45,7 @@ function play(speech: AiSpeechRespVO) {
   audio.play().catch(() => message.error('音频加载失败，请稍后重试或下载后播放'))
 }
 
+/** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value
   if (!audio || !current.value) {
@@ -57,6 +58,7 @@ function togglePlay() {
   }
 }
 
+/** 播放进度更新 */
 function handleTimeUpdate() {
   currentTime.value = audioRef.value?.currentTime || 0
   if (!seeking.value) {
@@ -64,6 +66,7 @@ function handleTimeUpdate() {
   }
 }
 
+/** 音频加载完成：读取时长 */
 function handleLoaded() {
   const value = audioRef.value?.duration
   if (value && Number.isFinite(value)) {
@@ -71,6 +74,7 @@ function handleLoaded() {
   }
 }
 
+/** 跳转进度：拖动、点击、键盘调整都会触发；时长未知、与当前进度相同（组件自行修正边界值）时不跳转 */
 function handleSeek(value: number | number[]) {
   seeking.value = false
   if (audioRef.value) {
@@ -87,6 +91,7 @@ function handleEnded() {
   }
 }
 
+/** 音频加载失败：切换、关闭时的中止不提示 */
 function handleError() {
   if (current.value && audioRef.value?.getAttribute('src')) {
     message.error('音频加载失败，请稍后重试或下载后播放')

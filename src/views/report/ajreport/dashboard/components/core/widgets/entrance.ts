@@ -65,6 +65,7 @@ export const entranceGroup = (): WidgetOptionGroup => ({
   ]
 })
 
+/** 转成数字并限制在 min～max 之间，空值或非数字时取 fallback */
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const num = Number(value)
   if (value === '' || value === null || value === undefined || !Number.isFinite(num)) {
@@ -81,6 +82,7 @@ export interface AjEntranceConfig {
   loop: boolean
 }
 
+/** 读取组件的入场动画配置，类型不合法时为 null */
 export const getEntranceConfig = (setup?: Record<string, any> | null): AjEntranceConfig | null => {
   const type = setup?.entranceType
   if (typeof type !== 'string' || !ENTRANCE_CODES.has(type)) {

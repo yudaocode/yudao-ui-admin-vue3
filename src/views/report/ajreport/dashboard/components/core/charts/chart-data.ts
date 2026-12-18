@@ -205,6 +205,7 @@ function piechartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   return analysisData
 }
 
+/** 文本数据解析 */
 function textChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = []
   for (let i = 0; i < data.length; i++) {
@@ -221,6 +222,7 @@ function textChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   return analysisData
 }
 
+/** 日历数据解析 */
 function calendarChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = []
   for (let i = 0; i < data.length; i++) {
@@ -238,6 +240,7 @@ function calendarChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   return analysisData
 }
 
+/** 视频监控数据解析 */
 function videoMonitorChartFn(chartProperties: ChartProperties, data: ChartRow[]) {
   const analysisData: ChartRow[] = []
   for (let i = 0; i < data.length; i++) {

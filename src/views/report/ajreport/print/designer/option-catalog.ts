@@ -1411,5 +1411,6 @@ const SWITCH_CONTRACTS: Record<string, PrintSwitchContract> = {
   barAutoWidth: { on: 'true', off: undefined, isOn: (value) => value === 'true' }
 }
 
+/** 开关属性的取值约定，未单列的用默认约定 */
 export const getSwitchContract = (name?: string): PrintSwitchContract =>
   (name && SWITCH_CONTRACTS[name]) || DEFAULT_SWITCH

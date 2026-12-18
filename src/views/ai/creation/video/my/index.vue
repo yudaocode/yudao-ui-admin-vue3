@@ -59,6 +59,7 @@ function handleSearch() {
 
 // ========== 作品操作 ==========
 
+/** 查看视频详情 */
 function handleDetail(item: AiVideoRespVO) {
   detailRef.value?.open(item.id)
 }
@@ -89,6 +90,7 @@ async function applyPendingSame() {
   await handleSame(await getVideoDetail(sameId))
 }
 
+/** 删除 */
 async function handleDelete(item: AiVideoRespVO) {
   try {
     await message.delConfirm('确认删除该作品？删除后不可恢复。')
@@ -104,6 +106,7 @@ async function handleDelete(item: AiVideoRespVO) {
 
 let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 静默轮询是否进行中：上一次未返回时不再发起
+/** 开始轮询：有未结束的作品时静默刷新 */
 function startPolling() {
   stopPolling()
   pollTimer = setInterval(async () => {
@@ -119,6 +122,7 @@ function startPolling() {
   }, POLL_INTERVAL)
 }
 
+/** 停止轮询 */
 function stopPolling() {
   if (pollTimer) {
     clearInterval(pollTimer)

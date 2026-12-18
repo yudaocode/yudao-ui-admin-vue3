@@ -19,6 +19,7 @@ const props = withDefaults(
 const SHAPE_TYPES = ['rect', 'circle', 'line', 'arrow'] // 图形类型：rect 矩形、circle 圆形、line 直线、arrow 箭头；未知值按矩形
 const DASH = { solid: undefined, dashed: [4, 3], dotted: [1, 2] } // 线型对应的 stroke-dasharray（按线宽的倍数）
 
+/** 转成不小于 min 的数字，否则取 fallback */
 function toNumber(value: unknown, fallback: number, min = 0) {
   const n = Number(value)
   return Number.isFinite(n) && n >= min ? n : fallback

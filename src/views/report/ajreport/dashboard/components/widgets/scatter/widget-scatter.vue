@@ -384,6 +384,7 @@ function dynamicDataFn(refreshTime) {
   loadDynamicData(val, refreshTime, (res) => renderingFn(optionsSetup, res))
 }
 
+/** 渲染动态数据 */
 function renderingFn(optionsSetup, val) {
   //颜色
   const customColor = optionsSetup.customColor

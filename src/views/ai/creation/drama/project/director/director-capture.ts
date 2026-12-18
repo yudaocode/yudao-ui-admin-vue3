@@ -138,11 +138,13 @@ interface PoseRecording {
 }
 const down = new Vector3(0, -1, 0),
   up = new Vector3(0, 1, 0)
+/** 四元数转为角度 */
 function degrees(q: Quaternion): Vec3 {
   const e = new Euler().setFromQuaternion(q, 'XYZ')
   return [e.x, e.y, e.z].map((n) => Number(MathUtils.radToDeg(n).toFixed(3))) as Vec3
 }
 
+/** 由两个方向轴构造旋转 */
 function basis(x: Vector3, y: Vector3) {
   x.normalize()
   const z = x.clone().cross(y).normalize()
@@ -150,6 +152,7 @@ function basis(x: Vector3, y: Vector3) {
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 }
 
+/** 是否拍到全身：髋、膝、踝在画面内且可见 */
 function fullBody(image: PoseLandmark[]) {
   return (
     [23, 24, 25, 26, 27, 28].every((i) => image[i]![1] < 1.04 && image[i]![1] > 0) &&
@@ -224,6 +227,7 @@ function retargetPose(sample: PoseSample): DirectorPose {
   return result
 }
 
+/** 将动作录制转为导演工程 */
 function captureDirector(recording: PoseRecording, name = '视频动作复刻'): DirectorDocument {
   if (
     recording.version !== 1 ||

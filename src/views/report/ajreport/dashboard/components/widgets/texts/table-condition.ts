@@ -47,6 +47,7 @@ const toNumber = (value: unknown) => {
 const COLOR_PATTERN =
   /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\(\s*[\d.%\s,/+-]+\))$/i
 
+/** 是否支持的颜色写法 */
 export const isSupportedColor = (color: unknown): color is string =>
   typeof color === 'string' && COLOR_PATTERN.test(color.trim())
 

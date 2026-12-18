@@ -16,9 +16,11 @@ export const IOT_PROVIDE_KEY = {
   PRODUCT: 'IOT_PRODUCT'
 } // IoT 依赖注入 KEY
 
+/** 获取物模型服务调用方式的名称 */
 export const getThingModelServiceCallTypeLabel = (value: string): string | undefined =>
   Object.values(IoTThingModelServiceCallTypeEnum).find((type) => type.value === value)?.label
 
+/** 获取物模型事件类型的名称 */
 export const getEventTypeLabel = (value: string): string | undefined =>
   Object.values(IoTThingModelEventTypeEnum).find((type) => type.value === value)?.label
 
@@ -28,6 +30,7 @@ export const getAccessModeLabel = (value: string): string => {
   return mode?.label || value
 }
 
+/** 获取物模型数据类型选项 */
 export const getDataTypeOptions = () => {
   return [
     { value: IoTDataSpecsDataTypeEnum.INT, label: '整数型' },

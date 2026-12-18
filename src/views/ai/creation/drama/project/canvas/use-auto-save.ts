@@ -24,6 +24,7 @@ export interface DramaAutoSaveOptions {
   delay?: number // 编辑停顿多久后保存，单位毫秒
 }
 
+/** 自动保存：返回开关、暂停状态与控制方法 */
 export function useDramaAutoSave(options: DramaAutoSaveOptions) {
   const delay = options.delay ?? 1200
   const enabled = useStorage(options.storageKey, false) // 是否开启自动保存，默认关闭
@@ -32,6 +33,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
   const waiting = ref(false) // 到点时不能保存，等能保存时再排队
   let timer: ReturnType<typeof setTimeout> | undefined
 
+  /** 取消排队中的保存 */
   const cancel = () => {
     waiting.value = false
     if (timer) {
@@ -49,6 +51,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
     timer = setTimeout(run, delay)
   }
 
+  /** 到点保存：不能保存时等待，保存失败时暂停 */
   const run = async () => {
     timer = undefined
     if (!enabled.value || paused.value || !options.dirty.value) {

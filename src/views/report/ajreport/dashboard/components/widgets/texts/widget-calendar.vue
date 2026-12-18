@@ -63,6 +63,7 @@ const dayStyle = computed(() => ({
   backgroundColor: optionsSetup.value.borderColor
 }))
 
+/** 生成日期格子数据 */
 function createDayObject(date: Dayjs, isCurrentMonth: boolean) {
   const isToday = date.isSame(dayjs(), 'day')
   const isBeforeRange = date.isBefore(rangeStartDate, 'day')
@@ -163,6 +164,7 @@ function dayCellClass(day: ReturnType<typeof createDayObject>) {
   return 'bg-[rgb(0_59_81)] text-white'
 }
 
+/** 日期格子样式：选中、今天、其他日期 */
 function cellStyle(isToday, isSelected) {
   if (isSelected) {
     return {
@@ -178,10 +180,12 @@ function cellStyle(isToday, isSelected) {
   }
 }
 
+/** 切换到上个月 */
 function prevMonth() {
   currentMonth.value = dayjs(currentMonth.value).subtract(1, 'month')
 }
 
+/** 切换到下个月 */
 function nextMonth() {
   currentMonth.value = dayjs(currentMonth.value).add(1, 'month')
 }

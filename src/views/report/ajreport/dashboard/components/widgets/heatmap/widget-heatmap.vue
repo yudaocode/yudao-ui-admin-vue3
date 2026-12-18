@@ -359,6 +359,7 @@ function setOptionsVisualMap() {
   options.value.visualMap = visualMap
 }
 
+/** 数据解析 */
 function setOptionsData(e?, paramsConfig?) {
   stopRefresh() // 不管咋，先干掉上一次的定时任务，避免多跑
   mapLinkageParams(e, paramsConfig) // 联动接收者：按参数映射改写取数参数（兼容 dynamicData undefined）
@@ -397,6 +398,7 @@ function toStaticRows(val): Record<string, any>[] {
   return Array.isArray(rows) ? rows.filter((item) => item && typeof item === 'object') : []
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const rows = toStaticRows(val)
   const xAxisList = setUnique(rows.map((item) => item.axis))

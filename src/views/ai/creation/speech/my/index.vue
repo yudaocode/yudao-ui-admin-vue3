@@ -31,6 +31,7 @@ const playerState = ref<{ id?: number; playing: boolean }>({ playing: false })
 const modelLoading = ref(true)
 const models = ref<SpeechModel[]>([]) // 已启用的语音模型：只保留支持语音合成的平台
 
+/** 加载语音模型 */
 async function getModels() {
   modelLoading.value = true
   try {
@@ -71,10 +72,12 @@ function handleSubmitted() {
 
 // ========== 操作 ==========
 
+/** 播放 */
 function handlePlay(item: AiSpeechRespVO) {
   playerRef.value?.play(item)
 }
 
+/** 查看语音详情 */
 function handleDetail(item: AiSpeechRespVO) {
   detailRef.value?.open(item.id)
 }
@@ -104,6 +107,7 @@ async function handleDelete(item: AiSpeechRespVO) {
 
 let polling = false // 上一轮未结束时不再发起，避免慢响应时请求堆积
 
+/** 轮询：逐条查询生成中的语音 */
 async function poll() {
   if (polling || loading.value || !hasRunning.value) {
     return

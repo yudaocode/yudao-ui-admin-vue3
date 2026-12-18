@@ -148,6 +148,7 @@ async function handleSwitchImage(image: SlideImageVersion) {
 // ========== 导出 ==========
 
 const exporting = ref(false)
+/** 导出：文件名取标题 */
 async function handleExport(format: AiPptExportFormatEnum) {
   if (!ppt.value) {
     return

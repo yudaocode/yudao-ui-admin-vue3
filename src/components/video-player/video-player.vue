@@ -18,6 +18,7 @@ const playerRef = ref<Player>()
 
 const videoEl = ref<HTMLDivElement>()
 
+/** 初始化视频播放器 */
 function intiPlayer() {
   if (!unref(videoEl)) {
     return

@@ -20,6 +20,7 @@ export const normalizeColumnFixed = (fixed: unknown): ColumnFixed => {
   return false
 }
 
+/** 计算序号（可跨页累加） */
 export const setIndex = (reserveIndex: boolean, index: number, size: number, current: number) => {
   const newIndex = index + 1
   if (reserveIndex) {

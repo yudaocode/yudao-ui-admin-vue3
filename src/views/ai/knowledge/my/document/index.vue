@@ -189,6 +189,7 @@ async function handleBatchReprocess() {
   } catch {}
 }
 
+/** 记录勾选的文档编号 */
 function handleSelectionChange(rows: AiKnowledgeDocumentRespVO[]) {
   selectedIds.value = rows.map((row) => row.id)
 }

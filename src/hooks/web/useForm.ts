@@ -61,6 +61,7 @@ export const required = (
   }
 }
 
+/** 管理表单值、校验与提交状态 */
 export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>) => {
   let initialValues = clone(options.initialValues)
   const values = ref(clone(initialValues)) as Ref<Model>

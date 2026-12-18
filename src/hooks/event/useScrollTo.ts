@@ -21,6 +21,7 @@ const move = (el: HTMLElement, position: string, amount: number) => {
   el[position] = amount
 }
 
+/** 平滑滚动到指定位置 */
 export function useScrollTo({
   el,
   position = 'scrollLeft',

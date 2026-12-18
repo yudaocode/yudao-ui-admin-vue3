@@ -51,6 +51,7 @@ function togglePlay() {
   audio.play().catch(() => message.error('音频加载失败'))
 }
 
+/** 停止播放 */
 function stopPlay() {
   audioRef.value?.pause()
 }

@@ -39,6 +39,7 @@ const projectVideos = computed(() => [
     .map((item) => ({ url: item.videoUrl!, label: `镜头 #${item.sceneNo} ${item.title || ''}` }))
 ]) // 项目中已有的视频：动作参考、已完成的镜头视频
 
+/** 释放本地视频的临时地址 */
 function release() {
   if (blobUrl) {
     URL.revokeObjectURL(blobUrl)
@@ -46,12 +47,14 @@ function release() {
   blobUrl = ''
 }
 
+/** 打开弹窗 */
 function open() {
   dialogVisible.value = true
   result.value = undefined
   progress.value = 0
 }
 
+/** 选择本地视频 */
 function handleFileChange(file: UploadFile) {
   if (!file.raw) {
     return
@@ -67,12 +70,14 @@ function handleFileChange(file: UploadFile) {
   result.value = undefined
 }
 
+/** 选择项目视频 */
 function handleProjectVideoChange(url: string) {
   release()
   source.value = url
   result.value = undefined
 }
 
+/** 解析视频动作 */
 async function handleCapture() {
   running.value = true
   progress.value = 0
@@ -93,11 +98,13 @@ async function handleCapture() {
   }
 }
 
+/** 导入解析结果 */
 function handleApply() {
   emit('import', result.value!.document)
   dialogVisible.value = false
 }
 
+/** 关闭弹窗：取消进行中的解析 */
 function handleClose(done?: () => void) {
   controller?.abort()
   dialogVisible.value = false

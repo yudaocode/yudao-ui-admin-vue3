@@ -10,6 +10,7 @@ import {
 
 const { default_headers } = config
 
+/** 发送请求，并按 requestKey 登记以便取消 */
 const request = (option: any) => {
   // requestKey 只用于取消登记，不传给 axios
   const { headersType, headers, requestKey, ...otherOption } = option

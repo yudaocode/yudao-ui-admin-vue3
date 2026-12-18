@@ -12,6 +12,7 @@ import {
 } from '../flow-charts/common'
 import { statAxisGroup, statBaseItems, statLegendItem, statMarginGroup } from './common'
 
+/** 示例数据：三个主题连续 10 天，半导体缺 03-05 */
 const sampleRows = () => {
   const topics = [
     { name: '人工智能', base: 30 },

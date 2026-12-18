@@ -8,11 +8,13 @@ export type TabMapTypes = {
 
 export const tabPathMap = reactive<TabMapTypes>({})
 
+/** 获取路径的全部父级路径 */
 export const getAllParentPath = <T = Recordable>(treeData: T[], path: string) => {
   const menuList = findPath(treeData, (n) => n.path === path) as AppRouteRecordRaw[]
   return (menuList || []).map((item) => item.path)
 }
 
+/** 初始化一级菜单的路径映射 */
 export const initTabMap = (routes: AppRouteRecordRaw[]) => {
   for (const v of routes) {
     const meta = (v.meta ?? {}) as RouteMeta
@@ -22,6 +24,7 @@ export const initTabMap = (routes: AppRouteRecordRaw[]) => {
   }
 }
 
+/** 过滤可显示的菜单路由，补全完整路径 */
 export const filterMenusPath = (
   routes: AppRouteRecordRaw[],
   allRoutes: AppRouteRecordRaw[]

@@ -6,6 +6,7 @@ import { useLocaleStoreWithOut } from '@/store/modules/locale'
 // 语言包与默认语言取自语言注册表；语言包仍为静态引入，切换语言无需加载 chunk
 import { DEFAULT_LOCALE, localeMessages } from '@/config/locale'
 
+/** 按语言创建 i18n 实例 */
 const createAppI18n = (locale: LocaleType) =>
   createI18n({
     legacy: false,

@@ -3,6 +3,7 @@ import { getRootPath } from '@/utils/layout'
 import { resolveDynamicPath } from '@/utils/route-params'
 import { pathResolve } from '@/utils/router-helper'
 
+/** 把相对菜单路径转为绝对路径，外链原样返回 */
 export const normalizeMenuTargetPath = (targetPath: string): string => {
   if (!targetPath || isHttpUrl(targetPath)) {
     return targetPath
@@ -10,6 +11,7 @@ export const normalizeMenuTargetPath = (targetPath: string): string => {
   return targetPath.startsWith('/') ? targetPath : pathResolve('/', targetPath)
 }
 
+/** 按路径查找菜单路由及其完整路径 */
 export const findRouteByPath = (
   routes: AppRouteRecordRaw[],
   targetPath: string,
@@ -37,6 +39,7 @@ export const findRouteByPath = (
   }
 }
 
+/** 获取路径所属的一级菜单路由 */
 export const getRootMenuRoute = (
   routes: AppRouteRecordRaw[],
   targetPath: string
@@ -58,6 +61,7 @@ export const getRootMenuRoute = (
   }
 }
 
+/** 获取一级菜单的激活路径 */
 export const getRootMenuActivePath = (routes: AppRouteRecordRaw[], targetPath: string): string => {
   return (
     getRootMenuRoute(routes, targetPath)?.fullPath ||

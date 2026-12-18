@@ -108,6 +108,7 @@ function dynamicDataFn(val, refreshTime) {
   }
 }
 
+/** 查询下拉选项 */
 async function getEchartData(val) {
   options.value = await queryEchartsData(val)
 }

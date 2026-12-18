@@ -149,6 +149,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const staticData = typeof val == 'string' ? JSON.parse(val) : val
   const optionsSetup = props.value!.setup
@@ -226,6 +227,7 @@ function staticDataFn(val) {
   options.value.series[0] = series
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   const optionsSetup = props.value!.setup
   const numberValue = optionsSetup.numberValue ? '\n{c}' : ''

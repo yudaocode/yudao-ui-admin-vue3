@@ -64,6 +64,7 @@ function emitValue(url) {
   emit('change', url)
 }
 
+/** 打开图片选择弹窗 */
 function openFileDialog() {
   isShow.value = true
   handleQueryPageList()
@@ -116,10 +117,12 @@ async function handleUploadRequest(options: UploadRequestOptions) {
   }
 }
 
+/** 记录当前行 */
 function handleCurrentRowChange(row) {
   currentRow.value = row
 }
 
+/** 记录勾选的图片 */
 function handleSelectionChange(rows) {
   checkedRows.value = rows
 }
@@ -160,6 +163,7 @@ function inputUrl(val: string) {
   emit('update:value', imgUrl.value)
 }
 
+/** 提交输入的图片地址 */
 function changeInput(val) {
   imgUrl.value = (val || '').trim()
   emitValue(imgUrl.value)

@@ -1,6 +1,7 @@
 import { generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
+/** 单图上传组件的表单设计器规则 */
 export const useUploadImageRule = () => {
   const label = '单图上传'
   const name = 'ImageUpload'

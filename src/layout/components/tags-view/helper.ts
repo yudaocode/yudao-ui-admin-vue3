@@ -1,6 +1,7 @@
 import type { RouteMeta, RouteLocationNormalizedLoaded } from 'vue-router'
 import { pathResolve } from '@/utils/router-helper'
 
+/** 筛选固定在标签栏的路由 */
 export const filterAffixTags = (routes: AppRouteRecordRaw[], parentPath = '') => {
   let tags: RouteLocationNormalizedLoaded[] = []
   routes.forEach((route) => {

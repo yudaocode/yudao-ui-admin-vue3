@@ -65,6 +65,7 @@ const getLoginFormExpireSeconds = (): number => {
   return LOGIN_FORM_EXPIRE_SECONDS
 }
 
+/** 读取记住的登录表单 */
 export const getLoginForm = (): LoginFormType | undefined => {
   const cache = wsCache.get(CACHE_KEY.LoginForm)
   if (!cache || typeof cache !== 'object') {
@@ -83,10 +84,12 @@ export const getLoginForm = (): LoginFormType | undefined => {
   return loginForm
 }
 
+/** 保存记住的登录表单 */
 export const setLoginForm = (loginForm: LoginFormType) => {
   wsCache.set(CACHE_KEY.LoginForm, pickLoginForm(loginForm), { exp: LOGIN_FORM_EXPIRE_SECONDS })
 }
 
+/** 清除记住的登录表单 */
 export const removeLoginForm = () => {
   wsCache.delete(CACHE_KEY.LoginForm)
 }

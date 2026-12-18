@@ -21,6 +21,7 @@ const getKey = (namespace: string | undefined, key: string) => {
   return `${namespace}.${key}`
 }
 
+/** 获取翻译函数（可带命名空间） */
 export const useI18n = (
   namespace?: string
 ): {

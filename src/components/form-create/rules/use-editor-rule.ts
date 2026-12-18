@@ -1,6 +1,7 @@
 import { generateUUID } from '@/utils'
 import { localeProps, makeRequiredRule } from '@/components/form-create/helpers'
 
+/** 富文本组件的表单设计器规则 */
 export const useEditorRule = () => {
   const label = '富文本'
   const name = 'Tinymce'

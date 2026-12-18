@@ -51,10 +51,12 @@ const edges = computed(() =>
   }))
 )
 
+/** 按编号查找资源 */
 function findResource(id: string) {
   return graph.value.resources.find((item) => item.id === id)
 }
 
+/** 只能从非镜头资源连到镜头 */
 function isValidConnection(connection: Connection) {
   return (
     findResource(connection.source)?.kind !== 'shot' &&
@@ -78,10 +80,12 @@ async function saveReference(sourceId: string, targetId: string, remove: boolean
   emit('refresh')
 }
 
+/** 连线：添加引用 */
 function handleConnect(connection: Connection) {
   return saveReference(connection.source, connection.target, false)
 }
 
+/** 断开引用 */
 async function handleUnbind(edgeId: string) {
   const link = graph.value.links.find((item) => item.id === edgeId)
   if (!link) {

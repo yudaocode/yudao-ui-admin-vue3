@@ -27,6 +27,7 @@ const modelLoading = ref(false)
 const models = ref<AiModelRespVO[]>([]) // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
 const modelId = ref<number>()
 
+/** 加载可用的识别服务：当前选中的不可用时选中第一个 */
 async function getModelList() {
   modelLoading.value = true
   try {
@@ -90,6 +91,7 @@ function resetResult() {
 
 // ========== 选择图片 ==========
 
+/** 选择图片：重置识别结果和本地预览 */
 function selectFile(newFile: File) {
   if (!newFile.type.startsWith('image/')) {
     message.warning('请选择图片文件')
@@ -131,6 +133,7 @@ async function uploadImage(image: File): Promise<string> {
   return await uploadFile(image)
 }
 
+/** 识别：先上传图片，再提交识别 */
 async function recognize() {
   if (!file.value || !modelId.value) {
     return

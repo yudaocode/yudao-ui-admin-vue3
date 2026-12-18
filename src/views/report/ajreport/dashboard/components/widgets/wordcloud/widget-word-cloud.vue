@@ -145,6 +145,7 @@ function setOptionsData(e?, paramsConfig?) {
     : loadDynamicData(optionsData.dynamicData, optionsData.refreshTime, renderingFn)
 }
 
+/** 渲染静态数据 */
 function staticDataFn(val) {
   const staticData = typeof val == 'string' ? JSON.parse(val) : val
   for (const key in options.value.series) {
@@ -152,6 +153,7 @@ function staticDataFn(val) {
   }
 }
 
+/** 渲染动态数据 */
 function renderingFn(val) {
   for (const key in options.value.series) {
     options.value.series[key].data = val
