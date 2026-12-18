@@ -23,6 +23,8 @@ import { getSimpleUserList } from '@/api/system/user'
 
 defineOptions({ name: 'AiSandboxForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -253,7 +255,6 @@ async function handleTest() {
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单

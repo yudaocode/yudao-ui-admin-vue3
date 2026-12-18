@@ -90,13 +90,13 @@ export interface AiKnowledgeUpdateSearchConfigReqVO {
 
 /** 查询知识库分页（控制台） */
 export const getKnowledgePage = async (params: AiKnowledgePageReqVO) => {
-  return await request.get<PageResult<AiKnowledgeRespVO>>({ url: '/ai1/knowledge/page', params })
+  return await request.get<PageResult<AiKnowledgeRespVO>>({ url: '/ai/knowledge/page', params })
 }
 
 /** 查询【我的】知识库分页 */
 export const getKnowledgeMyPage = async (params: AiKnowledgePageReqVO) => {
   return await request.get<PageResult<AiKnowledgeRespVO>>({
-    url: '/ai1/knowledge/my-page',
+    url: '/ai/knowledge/my-page',
     params
   })
 }
@@ -104,50 +104,50 @@ export const getKnowledgeMyPage = async (params: AiKnowledgePageReqVO) => {
 /** 查询知识库市场分页：只返回摘要 */
 export const getKnowledgeMarketPage = async (params: AiKnowledgePageReqVO) => {
   return await request.get<PageResult<AiKnowledgeRespVO>>({
-    url: '/ai1/knowledge/market-page',
+    url: '/ai/knowledge/market-page',
     params
   })
 }
 
 /** 查询知识库 */
 export const getKnowledge = async (id: number) => {
-  return await request.get<AiKnowledgeRespVO>({ url: '/ai1/knowledge/get?id=' + id })
+  return await request.get<AiKnowledgeRespVO>({ url: '/ai/knowledge/get?id=' + id })
 }
 
 /** 新增【我的】知识库 */
 export const createKnowledgeMy = async (data: AiKnowledgeSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/knowledge/create-my', data })
+  return await request.post<number>({ url: '/ai/knowledge/create-my', data })
 }
 
 /** 更新【我的】知识库 */
 export const updateKnowledgeMy = async (data: AiKnowledgeSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/knowledge/update-my', data })
+  return await request.put<boolean>({ url: '/ai/knowledge/update-my', data })
 }
 
 /** 上架、下架知识库市场 */
 export const updateKnowledgePublicStatus = async (id: number, publicStatus: boolean) => {
   return await request.put<boolean>({
-    url: '/ai1/knowledge/update-public-status',
+    url: '/ai/knowledge/update-public-status',
     params: { id, publicStatus }
   })
 }
 
 /** 删除【我的】知识库 */
 export const deleteKnowledgeMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/knowledge/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/knowledge/delete-my?id=' + id })
 }
 
 /** 更新【我的】知识库检索配置：保存为库配置（searchConfig 逐字段合并；rerankModelId 为空表示关闭重排） */
 export const updateKnowledgeSearchConfig = async (data: AiKnowledgeUpdateSearchConfigReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/knowledge/update-search-config', data })
+  return await request.put<boolean>({ url: '/ai/knowledge/update-search-config', data })
 }
 
 /** 重建【我的】知识库全文索引：异步执行 */
 export const rebuildKnowledgeIndex = async (id: number) => {
-  return await request.post<boolean>({ url: '/ai1/knowledge/rebuild-index?id=' + id })
+  return await request.post<boolean>({ url: '/ai/knowledge/rebuild-index?id=' + id })
 }
 
 /** 查询可用知识库精简列表 */
 export const getSimpleKnowledgeList = async () => {
-  return await request.get<AiKnowledgeRespVO[]>({ url: '/ai1/knowledge/simple-list' })
+  return await request.get<AiKnowledgeRespVO[]>({ url: '/ai/knowledge/simple-list' })
 }

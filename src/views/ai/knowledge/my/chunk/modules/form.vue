@@ -12,6 +12,8 @@ import {
 
 defineOptions({ name: 'KnowledgeChunkForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -52,7 +54,6 @@ async function open(type: string, id?: number, documentId?: number, documentName
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   if (!formRef.value) {

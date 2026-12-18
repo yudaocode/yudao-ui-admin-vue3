@@ -5,6 +5,8 @@ import { getMemory, updateMemory } from '@/api/ai/memory'
 
 defineOptions({ name: 'AiMemoryForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const { t } = useI18n()
 const message = useMessage()
 
@@ -39,7 +41,6 @@ async function open(id: number) {
   }
 }
 
-const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单

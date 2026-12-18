@@ -106,20 +106,20 @@ export interface AiUsageMyRespVO {
 
 /** 查询【我的】使用概览：只统计当前登录用户 */
 export const getUsageMy = async (days = 7) => {
-  return await request.get<AiUsageMyRespVO>({ url: '/ai1/usage/summary-my', params: { days } })
+  return await request.get<AiUsageMyRespVO>({ url: '/ai/usage/summary-my', params: { days } })
 }
 
 /** 查询用量汇总 */
 export const getUsageSummary = async (params: AiUsageReqVO) => {
-  return await request.get<AiUsageSummaryRespVO>({ url: '/ai1/usage/summary', params })
+  return await request.get<AiUsageSummaryRespVO>({ url: '/ai/usage/summary', params })
 }
 
 /** 查询用量趋势 */
 export const getUsageTrendList = async (params: AiUsageReqVO) => {
-  return await request.get<AiUsageTrendRespVO[]>({ url: '/ai1/usage/trend', params })
+  return await request.get<AiUsageTrendRespVO[]>({ url: '/ai/usage/trend', params })
 }
 
 /** 查询用量明细分页 */
 export const getUsagePage = async (params: AiUsageReqVO) => {
-  return await request.get<PageResult<AiUsageDetailRespVO>>({ url: '/ai1/usage/page', params })
+  return await request.get<PageResult<AiUsageDetailRespVO>>({ url: '/ai/usage/page', params })
 }

@@ -77,38 +77,38 @@ const EXPORT_TIMEOUT = 5 * 60 * 1000 // 导出需要逐页下载图片，超时�
 
 /** 生成 PPT：上传材料时只提交文件地址，由后端按地址读取 */
 export const generatePpt = async (data: AiPptGenerateReqVO) => {
-  return await request.post<number>({ url: '/ai1/ppt/generate', data })
+  return await request.post<number>({ url: '/ai/ppt/generate', data })
 }
 
 /** 继续生成【我的】PPT */
 export const resumePptMy = async (id: number) => {
-  return await request.post<boolean>({ url: '/ai1/ppt/resume-my?id=' + id })
+  return await request.post<boolean>({ url: '/ai/ppt/resume-my?id=' + id })
 }
 
 /** 重绘【我的】PPT 的一页 */
 export const redrawSlideMy = async (data: AiPptRedrawReqVO) => {
-  return await request.post<boolean>({ url: '/ai1/ppt/redraw-slide-my', data })
+  return await request.post<boolean>({ url: '/ai/ppt/redraw-slide-my', data })
 }
 
 /** 切换【我的】PPT 一页的图片版本 */
 export const updateSlideImageMy = async (data: AiPptSlideImageReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/ppt/update-slide-image-my', data })
+  return await request.put<boolean>({ url: '/ai/ppt/update-slide-image-my', data })
 }
 
 /** 查询【我的】PPT 分页 */
 export const getPptMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiPptRespVO>>({ url: '/ai1/ppt/my-page', params })
+  return await request.get<PageResult<AiPptRespVO>>({ url: '/ai/ppt/my-page', params })
 }
 
 /** 查询【我的】PPT */
 export const getPptMy = async (id: number) => {
-  return await request.get<AiPptRespVO>({ url: '/ai1/ppt/get-my?id=' + id })
+  return await request.get<AiPptRespVO>({ url: '/ai/ppt/get-my?id=' + id })
 }
 
 /** 导出【我的】PPT：仅已完成，format 参见 AiPptExportFormatEnum */
 export const exportPptMy = async (id: number, format: string) => {
   return await request.download<Blob>({
-    url: '/ai1/ppt/export-my',
+    url: '/ai/ppt/export-my',
     params: { id, format },
     timeout: EXPORT_TIMEOUT
   })
@@ -116,23 +116,23 @@ export const exportPptMy = async (id: number, format: string) => {
 
 /** 删除【我的】PPT */
 export const deletePptMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/ppt/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/ppt/delete-my?id=' + id })
 }
 
 /** 查询 PPT 分页 */
 export const getPptPage = async (params: AiPptPageReqVO) => {
-  return await request.get<PageResult<AiPptRespVO>>({ url: '/ai1/ppt/page', params })
+  return await request.get<PageResult<AiPptRespVO>>({ url: '/ai/ppt/page', params })
 }
 
 /** 查询 PPT */
 export const getPpt = async (id: number) => {
-  return await request.get<AiPptRespVO>({ url: '/ai1/ppt/get?id=' + id })
+  return await request.get<AiPptRespVO>({ url: '/ai/ppt/get?id=' + id })
 }
 
 /** 导出 PPT：仅已完成，format 参见 AiPptExportFormatEnum */
 export const exportPpt = async (id: number, format: string) => {
   return await request.download<Blob>({
-    url: '/ai1/ppt/export',
+    url: '/ai/ppt/export',
     params: { id, format },
     timeout: EXPORT_TIMEOUT
   })
@@ -140,5 +140,5 @@ export const exportPpt = async (id: number, format: string) => {
 
 /** 删除 PPT */
 export const deletePpt = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/ppt/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/ppt/delete?id=' + id })
 }

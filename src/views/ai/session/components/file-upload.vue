@@ -160,7 +160,7 @@ function updateModelValue() {
   emit('update:modelValue', getUploadedUrls())
 }
 
-// 组件销毁时清理定时器
+/** 卸载 */
 onUnmounted(() => {
   if (hideTimer.value) {
     clearTimeout(hideTimer.value)

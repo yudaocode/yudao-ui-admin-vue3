@@ -36,7 +36,7 @@ export interface AiSensitiveWordConfigRespVO {
 /** 查询敏感词配置分页 */
 export const getSensitiveWordConfigPage = async (params: AiSensitiveWordConfigPageReqVO) => {
   return await request.get<PageResult<AiSensitiveWordConfigRespVO>>({
-    url: '/ai1/sensitive-word-config/page',
+    url: '/ai/sensitive-word-config/page',
     params
   })
 }
@@ -44,36 +44,36 @@ export const getSensitiveWordConfigPage = async (params: AiSensitiveWordConfigPa
 /** 查询敏感词配置 */
 export const getSensitiveWordConfig = async (id: number) => {
   return await request.get<AiSensitiveWordConfigRespVO>({
-    url: '/ai1/sensitive-word-config/get?id=' + id
+    url: '/ai/sensitive-word-config/get?id=' + id
   })
 }
 
 /** 查询已开启的敏感词配置精简列表：Agent 选用，不返回敏感词 */
 export const getSimpleSensitiveWordConfigList = async () => {
   return await request.get<AiSensitiveWordConfigRespVO[]>({
-    url: '/ai1/sensitive-word-config/simple-list'
+    url: '/ai/sensitive-word-config/simple-list'
   })
 }
 
 /** 新增敏感词配置 */
 export const createSensitiveWordConfig = async (data: AiSensitiveWordConfigSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/sensitive-word-config/create', data })
+  return await request.post<number>({ url: '/ai/sensitive-word-config/create', data })
 }
 
 /** 更新敏感词配置 */
 export const updateSensitiveWordConfig = async (data: AiSensitiveWordConfigSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/sensitive-word-config/update', data })
+  return await request.put<boolean>({ url: '/ai/sensitive-word-config/update', data })
 }
 
 /** 更新敏感词配置状态 */
 export const updateSensitiveWordConfigStatus = async (id: number, status: number) => {
   return await request.put<boolean>({
-    url: '/ai1/sensitive-word-config/update-status',
+    url: '/ai/sensitive-word-config/update-status',
     params: { id, status }
   })
 }
 
 /** 删除敏感词配置 */
 export const deleteSensitiveWordConfig = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/sensitive-word-config/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/sensitive-word-config/delete?id=' + id })
 }

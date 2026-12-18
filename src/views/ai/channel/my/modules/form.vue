@@ -9,6 +9,8 @@ import { createChannelMy, getChannelMy, updateChannelMy } from '@/api/ai/channel
 
 defineOptions({ name: 'AiChannelForm' })
 
+const emit = defineEmits<{ success: [] }>()
+
 const RECEIVER_MAX_COUNT = 20 // 收件人数量上限
 const MAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // 邮箱的格式
 const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
@@ -105,7 +107,6 @@ function handleTypeChange() {
   nextTick(() => formRef.value?.clearValidate())
 }
 
-const emit = defineEmits<{ success: [] }>()
 /** 提交表单 */
 async function submitForm() {
   // 校验表单

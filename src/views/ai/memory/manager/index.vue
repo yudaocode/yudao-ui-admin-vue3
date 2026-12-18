@@ -26,6 +26,9 @@ const queryParams = reactive({
   userId: undefined as number | undefined
 })
 const queryFormRef = ref<FormInstance>()
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof MemoryForm>>()
+const detailRef = ref<InstanceType<typeof MemoryDetail>>()
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -51,15 +54,11 @@ function handleReset() {
   handleQuery()
 }
 
-// TODO @AI：类似这种，是不是后续都放前面？记录到 agents md 里？
-const formRef = ref<InstanceType<typeof MemoryForm>>()
 /** 修改操作 */
 function handleForm(id: number) {
   formRef.value?.open(id)
 }
 
-// TODO @AI：类似这种，是不是后续都放前面？记录到 agents md 里？
-const detailRef = ref<InstanceType<typeof MemoryDetail>>()
 /** 查看详情 */
 function handleDetail(row: AiAgentMemoryRespVO) {
   detailRef.value?.open(row)
@@ -77,7 +76,7 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
-const checkedIds = ref<number[]>([])
+/** 记录勾选的记忆编号 */
 function handleRowCheckboxChange(rows: AiAgentMemoryRespVO[]) {
   checkedIds.value = rows.map((row) => row.id)
 }

@@ -64,48 +64,48 @@ export interface AiAutomationLogRespVO {
 /** 查询定时任务分页 */
 export const getAutomationPage = async (params: AiAutomationPageReqVO) => {
   return await request.get<PageResult<AiAutomationRespVO>>({
-    url: '/ai1/automation/page',
+    url: '/ai/automation/page',
     params
   })
 }
 
 /** 查询定时任务 */
 export const getAutomation = async (id: number) => {
-  return await request.get<AiAutomationRespVO | null>({ url: '/ai1/automation/get?id=' + id })
+  return await request.get<AiAutomationRespVO | null>({ url: '/ai/automation/get?id=' + id })
 }
 
 /** 新增定时任务 */
 export const createAutomation = async (data: AiAutomationSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/automation/create', data })
+  return await request.post<number>({ url: '/ai/automation/create', data })
 }
 
 /** 更新定时任务 */
 export const updateAutomation = async (data: AiAutomationSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/automation/update', data })
+  return await request.put<boolean>({ url: '/ai/automation/update', data })
 }
 
 /** 更新定时任务状态 */
 export const updateAutomationStatus = async (id: number, status: number) => {
   return await request.put<boolean>({
-    url: '/ai1/automation/update-status',
+    url: '/ai/automation/update-status',
     params: { id, status }
   })
 }
 
 /** 删除定时任务 */
 export const deleteAutomation = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/automation/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/automation/delete?id=' + id })
 }
 
 /** 立即执行一次定时任务，返回执行记录编号 */
 export const executeAutomation = async (id: number) => {
-  return await request.post<number>({ url: '/ai1/automation/execute', params: { id } })
+  return await request.post<number>({ url: '/ai/automation/execute', params: { id } })
 }
 
 /** 查询定时任务执行记录分页 */
 export const getAutomationLogPage = async (params: AiAutomationLogPageReqVO) => {
   return await request.get<PageResult<AiAutomationLogRespVO>>({
-    url: '/ai1/automation/log/page',
+    url: '/ai/automation/log/page',
     params
   })
 }
@@ -113,6 +113,6 @@ export const getAutomationLogPage = async (params: AiAutomationLogPageReqVO) => 
 /** 查询定时任务执行记录 */
 export const getAutomationLog = async (id: number) => {
   return await request.get<AiAutomationLogRespVO | null>({
-    url: '/ai1/automation/log/get?id=' + id
+    url: '/ai/automation/log/get?id=' + id
   })
 }

@@ -56,7 +56,7 @@ export const generateMindMap = ({
   ctrl: AbortController
 }) => {
   const token = getAccessToken()
-  return fetchEventSource(`${config.base_url}/ai1/mind-map/generate-stream`, {
+  return fetchEventSource(`${config.base_url}/ai/mind-map/generate-stream`, {
     method: 'post',
     headers: {
       'Content-Type': 'application/json',
@@ -73,10 +73,10 @@ export const generateMindMap = ({
 
 /** 查询思维导图分页 */
 export const getMindMapPage = async (params: AiMindMapPageReqVO) => {
-  return await request.get<PageResult<AiMindMapRespVO>>({ url: `/ai1/mind-map/page`, params })
+  return await request.get<PageResult<AiMindMapRespVO>>({ url: `/ai/mind-map/page`, params })
 }
 
 /** 删除思维导图 */
 export const deleteMindMap = async (id: number) => {
-  return await request.delete<boolean>({ url: `/ai1/mind-map/delete?id=` + id })
+  return await request.delete<boolean>({ url: `/ai/mind-map/delete?id=` + id })
 }

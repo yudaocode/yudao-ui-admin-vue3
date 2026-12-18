@@ -136,45 +136,45 @@ export interface AiKnowledgeChunkSearchFailure {
 /** 查询分段分页 */
 export const getKnowledgeChunkPage = async (params: AiKnowledgeChunkPageReqVO) => {
   return await request.get<PageResult<AiKnowledgeChunkRespVO>>({
-    url: '/ai1/knowledge/chunk/page',
+    url: '/ai/knowledge/chunk/page',
     params
   })
 }
 
 /** 查询分段 */
 export const getKnowledgeChunk = async (id: number) => {
-  return await request.get<AiKnowledgeChunkRespVO>({ url: '/ai1/knowledge/chunk/get?id=' + id })
+  return await request.get<AiKnowledgeChunkRespVO>({ url: '/ai/knowledge/chunk/get?id=' + id })
 }
 
 /** 删除分段 */
 export const deleteKnowledgeChunk = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/knowledge/chunk/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/knowledge/chunk/delete?id=' + id })
 }
 
 /** 新增分段 */
 export const createKnowledgeChunk = async (data: AiKnowledgeChunkSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/knowledge/chunk/create', data })
+  return await request.post<number>({ url: '/ai/knowledge/chunk/create', data })
 }
 
 /** 更新分段内容 */
 export const updateKnowledgeChunk = async (data: AiKnowledgeChunkSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/knowledge/chunk/update', data })
+  return await request.put<boolean>({ url: '/ai/knowledge/chunk/update', data })
 }
 
 /** 更新分段状态 */
 export const updateKnowledgeChunkStatus = async (data: AiKnowledgeChunkUpdateStatusReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/knowledge/chunk/update-status', data })
+  return await request.put<boolean>({ url: '/ai/knowledge/chunk/update-status', data })
 }
 
 /** 分段预览：导入第二步，智能分段会调用模型 */
 export const splitContent = async (data: AiKnowledgeChunkSplitReqVO) => {
-  return await request.post<AiKnowledgeChunkRespVO[]>({ url: '/ai1/knowledge/chunk/split', data })
+  return await request.post<AiKnowledgeChunkRespVO[]>({ url: '/ai/knowledge/chunk/split', data })
 }
 
 /** 智能分段调用预估：只解析，不调用模型；非智能分段为 0 */
 export const estimateSplitCalls = async (data: AiKnowledgeChunkSplitReqVO) => {
   return await request.post<AiKnowledgeChunkSplitEstimateRespVO>({
-    url: '/ai1/knowledge/chunk/split-estimate',
+    url: '/ai/knowledge/chunk/split-estimate',
     data
   })
 }
@@ -182,7 +182,7 @@ export const estimateSplitCalls = async (data: AiKnowledgeChunkSplitReqVO) => {
 /** 召回测试 */
 export const searchKnowledgeChunk = async (data: AiKnowledgeChunkSearchReqVO) => {
   return await request.post<AiKnowledgeChunkSearchRespVO>({
-    url: '/ai1/knowledge/chunk/search',
+    url: '/ai/knowledge/chunk/search',
     data
   })
 }
@@ -190,9 +190,9 @@ export const searchKnowledgeChunk = async (data: AiKnowledgeChunkSearchReqVO) =>
 /** 召回测试：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示 */
 export const searchKnowledgeChunkForCompare = async (data: AiKnowledgeChunkSearchReqVO) => {
   return await request.post<AiKnowledgeChunkSearchRespVO | AiKnowledgeChunkSearchFailure>({
-    url: '/ai1/knowledge/chunk/search',
+    url: '/ai/knowledge/chunk/search',
     data,
-    requestKey: `/ai1/knowledge/chunk/search#compare-${data.retrievalMode}`,
+    requestKey: `/ai/knowledge/chunk/search#compare-${data.retrievalMode}`,
     transformResponse: [toCompareResponse]
   })
 }

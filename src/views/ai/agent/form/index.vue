@@ -317,7 +317,8 @@ function undoPrompt() {
 
 /** 初始化 */
 onMounted(getDetail)
-// TODO @AI：是不是缺少注释，以及和前面的空行噢？
+
+/** 卸载 */
 onBeforeUnmount(() => {
   promptController?.abort()
 })
