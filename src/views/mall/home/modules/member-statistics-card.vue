@@ -1,3 +1,4 @@
+<!-- 会员用户统计卡片 -->
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
@@ -7,7 +8,6 @@ import { getMemberRegisterCountList } from '@/api/mall/statistics/member'
 import { CardTitle } from '@/components/card'
 import { formatDate } from '@/utils/date'
 
-/** 会员用户统计卡片 */
 defineOptions({ name: 'MemberStatisticsCard' })
 
 const loading = ref(true)

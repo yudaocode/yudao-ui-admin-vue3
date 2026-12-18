@@ -1,15 +1,17 @@
+<!-- 列表导航属性面板 -->
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
+
 import {
   EMPTY_MENU_LIST_ITEM_PROPERTY,
   MenuListProperty
 } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-list/config'
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
-import ComponentContainerProperty from '../../component-container-property.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
 import InputWithColor from '@/views/mall/promotion/diy/components/input-with-color/index.vue'
 
-/** 列表导航属性面板 */
+import ComponentContainerProperty from '../../component-container-property.vue'
+
 defineOptions({ name: 'MenuListProperty' })
 
 const props = defineProps<{ modelValue: MenuListProperty }>()

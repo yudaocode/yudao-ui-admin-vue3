@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { UserOrderProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
+import { UserOrderProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 用户订单属性面板

@@ -1,3 +1,4 @@
+<!-- 推广订单列表 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
@@ -12,7 +13,6 @@ import { getIntDictOptions } from '@/utils/dict'
 import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
-/** 推广订单列表 */
 defineOptions({ name: 'BrokerageOrderListDialog' })
 
 const dialogVisible = ref(false)

@@ -46,7 +46,6 @@ const emit = defineEmits<{
 
 // 魔方矩阵：所有的方块
 const cubes = ref<Cube[][]>([])
-/** 监听行数、列数变化 */
 watch(
   () => [props.rows, props.cols],
   () => {
@@ -69,7 +68,6 @@ watch(
 
 // 热区列表
 const hotAreas = ref<Rect[]>([])
-/** 初始化热区 */
 watch(
   () => props.modelValue,
   () => (hotAreas.value = props.modelValue || []),
@@ -167,6 +165,8 @@ function emitUpdateModelValue() {
 
 // 热区选中
 const selectedHotAreaIndex = ref(0)
+
+/** 选中热区并通知父组件 */
 function handleHotAreaSelected(hotArea: Rect, index: number) {
   selectedHotAreaIndex.value = index
   emit('hotAreaSelected', hotArea, index)

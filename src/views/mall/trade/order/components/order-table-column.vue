@@ -113,7 +113,6 @@ function imagePreview(imgUrl: string) {
   })
 }
 
-/** 监听列表数据变化，重新计算表头宽度 */
 watch(
   () => props.list,
   async () => {

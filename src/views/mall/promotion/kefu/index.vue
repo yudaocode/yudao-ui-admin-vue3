@@ -34,7 +34,6 @@ const { data, close, open } = useWebSocket(server.value, {
   heartbeat: true
 })
 
-/** 监听 WebSocket 数据 */
 watch(
   () => data.value,
   (newData) => {

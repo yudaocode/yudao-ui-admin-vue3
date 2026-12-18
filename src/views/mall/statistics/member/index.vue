@@ -126,12 +126,10 @@ async function loadMemberSummary() {
 /** 按照省份，加载会员统计列表 */
 async function loadMemberAreaStatisticsList() {
   const list = await getMemberAreaStatisticsList()
-  areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => {
-    return {
-      ...item,
-      areaName: stripAreaSuffix(item.areaName)
-    }
-  })
+  areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => ({
+    ...item,
+    areaName: stripAreaSuffix(item.areaName)
+  }))
   let min = 0
   let max = 0
   areaChartOptions.series![0].data = areaStatisticsList.value.map((item) => {

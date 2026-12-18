@@ -73,17 +73,20 @@ async function validate() {
       throw new Error('SKU 列表未加载')
     }
     skuListRef.value.validateSku()
-    if (!formRef.value) {
-      throw new Error('库存价格表单未加载')
-    }
-    await formRef.value.validate()
-    // 校验通过更新数据
-    Object.assign(props.propFormData, formData)
   } catch (e) {
     message.error('【库存价格】不完善，请填写相关信息')
     emit('update:activeName', 'sku')
     throw e // 目的截断之后的校验
   }
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    message.error('【库存价格】不完善，请填写相关信息')
+    emit('update:activeName', 'sku')
+    return false
+  }
+  // 校验通过更新数据
+  Object.assign(props.propFormData, formData)
+  return true
 }
 
 /** 切换分销类型 */
@@ -122,7 +125,6 @@ function generateSkus(propertyList: any[]) {
   skuListRef.value?.generateTableData(propertyList)
 }
 
-/** 将传进来的值赋值给 formData */
 watch(
   () => props.propFormData,
   (data) => {

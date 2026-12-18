@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { DividerProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
+
+import { DividerProperty } from './config'
 // 导航栏属性面板
 defineOptions({ name: 'DividerProperty' })
 const props = defineProps<{ modelValue: DividerProperty }>()

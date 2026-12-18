@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { UserWalletProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
+import { UserWalletProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 用户资产属性面板

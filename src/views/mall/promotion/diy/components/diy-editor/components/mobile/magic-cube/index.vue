@@ -1,7 +1,7 @@
+<!-- 广告魔方 -->
 <script setup lang="ts">
 import { MagicCubeProperty } from './config'
 
-/** 广告魔方 */
 defineOptions({ name: 'MagicCube' })
 const props = defineProps<{ property: MagicCubeProperty }>()
 // 一个方块的大小

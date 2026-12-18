@@ -1,13 +1,15 @@
+<!-- 组件库：目前左侧的【基础组件】、【图文组件】部分 -->
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import { componentConfigs } from './mobile/index'
+
 import { cloneDeep } from '@/utils'
 import {
   DiyComponent,
   DiyComponentLibrary
 } from '@/views/mall/promotion/diy/components/diy-editor/util'
 
-/** 组件库：目前左侧的【基础组件】、【图文组件】部分 */
+import { componentConfigs } from './mobile/index'
+
 defineOptions({ name: 'ComponentLibrary' })
 
 // 组件列表
@@ -19,7 +21,7 @@ const groups = reactive<any[]>([])
 // 展开的折叠面板
 const extendGroups = reactive<string[]>([])
 
-/** 监听 list 属性，按照 DiyComponentLibrary 的 name 分组 */
+/** 按 DiyComponentLibrary 的 name 分组 */
 watch(
   () => props.list,
   () => {

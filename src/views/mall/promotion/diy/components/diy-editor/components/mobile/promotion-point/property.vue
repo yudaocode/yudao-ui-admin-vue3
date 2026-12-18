@@ -1,8 +1,10 @@
 <script lang="ts" setup>
-import { PromotionPointProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import { PointShowcase } from '@/views/mall/promotion/point/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
+
+import { PromotionPointProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 秒杀属性面板
@@ -20,7 +22,7 @@ const formData = useVModel(props, 'modelValue', emit)
         <PointShowcase v-model="formData.activityIds" />
       </el-card>
       <el-card class="property-group" header="商品样式" shadow="never">
-        <el-form-item label="布局" prop="type">
+        <el-form-item label="布局" prop="layoutType">
           <el-radio-group v-model="formData.layoutType">
             <el-tooltip class="item" content="单列大图" placement="bottom">
               <el-radio-button value="oneColBigImg">

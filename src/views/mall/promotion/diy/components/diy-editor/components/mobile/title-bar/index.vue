@@ -1,7 +1,7 @@
+<!-- 标题栏 -->
 <script setup lang="ts">
 import { TitleBarProperty } from './config'
 
-/** 标题栏 */
 defineOptions({ name: 'TitleBar' })
 
 defineProps<{ property: TitleBarProperty }>()

@@ -1,3 +1,4 @@
+<!-- 拼团成员列表 -->
 <script lang="ts" setup>
 import type { CombinationRecordPageItemRespVO } from '@/api/mall/promotion/combination/combination-record'
 
@@ -5,7 +6,6 @@ import { getCombinationRecordPage } from '@/api/mall/promotion/combination/combi
 import { DICT_TYPE } from '@/utils/constants'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
-/** 拼团成员列表 */
 defineOptions({ name: 'CombinationRecordListDialog' })
 
 const dialogVisible = ref(false)

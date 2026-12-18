@@ -1,10 +1,12 @@
+<!-- 商品卡片 -->
 <script setup lang="ts">
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
-import { ProductCardProperty } from './config'
+
 import { getSpuList } from '@/api/mall/product/spu'
+
+import { ProductCardProperty } from './config'
 import { formatFenToYuan } from '../../../../../../../../../utils'
 
-/** 商品卡片 */
 defineOptions({ name: 'ProductCard' })
 const props = defineProps<{ property: ProductCardProperty }>()
 const spuList = ref<ProductSpuRespVO[]>([])

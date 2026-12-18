@@ -1,3 +1,4 @@
+<!-- 推广人列表 -->
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 
@@ -6,7 +7,6 @@ import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/tra
 import { getBrokerageUserPage } from '@/api/mall/trade/brokerage/user'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
-/** 推广人列表 */
 defineOptions({ name: 'BrokerageUserListDialog' })
 
 const dialogVisible = ref(false)

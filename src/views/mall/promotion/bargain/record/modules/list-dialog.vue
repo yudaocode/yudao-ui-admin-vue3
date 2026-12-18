@@ -1,3 +1,4 @@
+<!-- 助力列表 -->
 <script setup lang="ts">
 import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain/bargain-help'
 
@@ -5,7 +6,6 @@ import { getBargainHelpPage } from '@/api/mall/promotion/bargain/bargain-help'
 import { fenToYuanFormatter } from '@/utils'
 import { dateTimeColumnFormatter } from '@/utils/date'
 
-/** 助力列表 */
 defineOptions({ name: 'BargainRecordListDialog' })
 
 const dialogVisible = ref(false)

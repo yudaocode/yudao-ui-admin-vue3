@@ -1,11 +1,11 @@
+<!-- 页面设置属性面板 -->
 <script setup lang="ts">
-import { PageConfigProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
-// 导航栏属性面板
+
+import { PageConfigProperty } from './config'
 defineOptions({ name: 'PageConfigProperty' })
-// 表单校验
-const rules = {}
 
 const props = defineProps<{ modelValue: PageConfigProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: PageConfigProperty] }>()
@@ -13,7 +13,7 @@ const formData = useVModel(props, 'modelValue', emit)
 </script>
 
 <template>
-  <el-form label-width="80px" :model="formData" :rules="rules">
+  <el-form label-width="80px" :model="formData">
     <el-form-item label="页面描述" prop="description">
       <el-input
         type="textarea"

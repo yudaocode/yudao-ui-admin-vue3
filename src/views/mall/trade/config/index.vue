@@ -62,10 +62,7 @@ async function submitForm() {
     return
   }
   // 校验表单
-  if (!formRef) {
-    return
-  }
-  const valid = await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

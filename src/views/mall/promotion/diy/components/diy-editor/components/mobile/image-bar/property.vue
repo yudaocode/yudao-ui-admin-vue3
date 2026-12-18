@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ImageBarProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
+
+import { ImageBarProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 图片展示属性面板

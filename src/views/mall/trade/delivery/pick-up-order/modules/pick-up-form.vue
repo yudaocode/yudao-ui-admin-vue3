@@ -1,3 +1,4 @@
+<!-- 订单核销表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
@@ -7,7 +8,6 @@ import { getOrderByPickUpVerifyCode, pickUpOrderByVerifyCode } from '@/api/mall/
 import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
 import TradeOrderDetail from '@/views/mall/trade/order/detail/index.vue'
 
-/** 订单核销表单 */
 defineOptions({ name: 'OrderPickUpForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
@@ -62,10 +62,7 @@ function resetForm() {
 /** 校验核销码后查询订单 */
 async function getOrderByPickUpVerifyCodeClick() {
   // 校验表单
-  if (!formRef) {
-    return
-  }
-  const valid = await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

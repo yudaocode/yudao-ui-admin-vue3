@@ -32,18 +32,15 @@ const rules = reactive({
 
 /** 表单校验 */
 async function validate() {
-  if (!formRef) {
-    return
-  }
-  try {
-    await unref(formRef)?.validate()
-    // 校验通过更新数据
-    Object.assign(props.propFormData, formData.value)
-  } catch (e) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     message.error('【商品详情】不完善，请填写相关信息')
     emit('update:activeName', 'description')
-    throw e // 目的截断之后的校验
+    return false
   }
+  // 校验通过更新数据
+  Object.assign(props.propFormData, formData.value)
+  return true
 }
 
 /** 富文本编辑器如果输入过再清空会有残留，需再重置一次 */
@@ -60,7 +57,6 @@ watch(
   }
 )
 
-/** 将传进来的值赋值给 formData */
 watch(
   () => props.propFormData,
   (data) => {

@@ -1,10 +1,10 @@
+<!-- 商品分类选择组件 -->
 <script lang="ts" setup>
 import type { ProductCategoryRespVO } from '@/api/mall/product/category'
 
 import { getCategoryList } from '@/api/mall/product/category'
 import { defaultProps, handleTree } from '@/utils/tree'
 
-/** 商品分类选择组件 */
 defineOptions({ name: 'ProductCategorySelect' })
 
 const props = withDefaults(

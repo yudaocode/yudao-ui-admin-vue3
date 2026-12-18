@@ -39,21 +39,17 @@ const deliveryTemplateList = ref<DeliveryExpressTemplateSimpleRespVO[]>([])
 
 /** 表单校验 */
 async function validate() {
-  if (!formRef) {
-    return
-  }
-  try {
-    await unref(formRef)?.validate()
-    // 校验通过更新数据
-    Object.assign(props.propFormData, formData)
-  } catch (e) {
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
     message.error('【物流设置】不完善，请填写相关信息')
     emit('update:activeName', 'delivery')
-    throw e // 目的截断之后的校验
+    return false
   }
+  // 校验通过更新数据
+  Object.assign(props.propFormData, formData)
+  return true
 }
 
-/** 将传进来的值赋值给 formData */
 watch(
   () => props.propFormData,
   (data) => {

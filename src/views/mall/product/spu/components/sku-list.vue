@@ -212,7 +212,6 @@ function getSkuTableRef() {
   return activitySkuListRef.value
 }
 
-/** 将传进来的值赋值给 formData */
 watch(
   () => props.propFormData,
   (data) => {
@@ -227,7 +226,6 @@ watch(
   }
 )
 
-/** 监听属性列表，生成相关参数和表头 */
 watch(
   () => props.propertyList,
   (propertyList: PropertyAndValues[]) => {

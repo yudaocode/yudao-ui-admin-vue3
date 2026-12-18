@@ -1,12 +1,14 @@
+<!-- 轮播图 -->
 <script setup lang="ts">
 import { CarouselProperty } from './config'
 
-/** 轮播图 */
 defineOptions({ name: 'Carousel' })
 
 defineProps<{ property: CarouselProperty }>()
 
 const currentIndex = ref(0)
+
+/** 记录当前轮播序号 */
 function handleIndexChange(index: number) {
   currentIndex.value = index + 1
 }

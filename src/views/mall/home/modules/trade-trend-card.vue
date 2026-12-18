@@ -1,3 +1,4 @@
+<!-- 交易量趋势 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs'
 import type { EChartsOption } from 'echarts'
@@ -10,7 +11,6 @@ import { fenToYuan } from '@/utils'
 import { TimeRangeTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
-/** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' })
 
 const timeRangeType = ref(TimeRangeTypeEnum.DAY30) // 日期快捷选择按钮, 默认30天

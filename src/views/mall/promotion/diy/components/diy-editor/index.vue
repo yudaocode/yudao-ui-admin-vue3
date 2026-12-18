@@ -1,9 +1,14 @@
+<!-- 页面装修详情页 -->
 <script lang="ts" setup>
 import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util'
 import type { PropType } from 'vue'
+
 import draggable from 'vuedraggable'
-import ComponentLibrary from './components/component-library.vue'
+
 import { cloneDeep, isEmpty, isString } from '@/utils'
+import { IFrame } from '@/components/iframe'
+
+import ComponentLibrary from './components/component-library.vue'
 import { component as PAGE_CONFIG_COMPONENT } from './components/mobile/page-config/config'
 import {
   component as NAVIGATION_BAR_COMPONENT,
@@ -14,9 +19,7 @@ import {
 import { component as TAB_BAR_COMPONENT } from './components/mobile/tab-bar/config'
 import { componentConfigs, components } from './components/mobile'
 import ComponentContainer from './components/component-container.vue'
-import { IFrame } from '@/components/iframe'
 
-/** 页面装修详情页 */
 defineOptions({ name: 'DiyPageDetail', components }) // 注册所有的装修组件，供 <component :is> 按 id 渲染
 
 // 左侧组件库
@@ -69,10 +72,7 @@ function normalizeNavigationBarProperty(property: NavigationBarProperty) {
   return navigationBarProperty
 }
 
-/**
- * 监听传入的页面配置
- * 解析出 pageConfigComponent 页面整体的配置，navigationBarComponent、pageComponents、tabBarComponent 页面上、中、下的配置
- */
+/** 解析传入的页面配置：pageConfigComponent 为页面整体，navigationBarComponent、pageComponents、tabBarComponent 为页面上、中、下的配置 */
 watch(
   () => props.modelValue,
   () => {
@@ -258,8 +258,9 @@ function handleReset() {
   emits('reset')
 }
 
-// 预览
 const previewDialogVisible = ref(false)
+
+/** 打开预览弹窗 */
 function handlePreview() {
   previewDialogVisible.value = true
 }

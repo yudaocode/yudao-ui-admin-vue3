@@ -35,7 +35,7 @@ async function open(id?: number) {
 /** 提交回复 */
 async function submitReplyForm() {
   // 校验表单
-  const valid = await formRef.value?.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

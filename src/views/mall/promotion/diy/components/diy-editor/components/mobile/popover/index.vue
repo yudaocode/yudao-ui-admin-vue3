@@ -1,13 +1,14 @@
+<!-- 弹窗广告 -->
 <script setup lang="ts">
 import { PopoverProperty } from './config'
 
-/** 弹窗广告 */
 defineOptions({ name: 'Popover' })
 // 定义属性
 defineProps<{ property: PopoverProperty }>()
 
-// 处理选中
 const activeIndex = ref(0)
+
+/** 处理选中 */
 function handleActive(index: number) {
   activeIndex.value = index
 }

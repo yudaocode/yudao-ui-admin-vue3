@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
-import { PromotionSeckillProperty } from './config'
+
 import { useVModel } from '@vueuse/core'
+
 import { getSeckillActivityPage } from '@/api/mall/promotion/seckill/seckill-activity'
 import { CommonStatusEnum } from '@/utils/constants'
 import { SeckillShowcase } from '@/views/mall/promotion/seckill/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
+
+import { PromotionSeckillProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 秒杀属性面板
@@ -32,7 +35,7 @@ onMounted(async () => {
         <SeckillShowcase v-model="formData.activityIds" />
       </el-card>
       <el-card header="商品样式" class="property-group" shadow="never">
-        <el-form-item label="布局" prop="type">
+        <el-form-item label="布局" prop="layoutType">
           <el-radio-group v-model="formData.layoutType">
             <el-tooltip class="item" content="单列大图" placement="bottom">
               <el-radio-button value="oneColBigImg">

@@ -78,7 +78,6 @@ function emitSpuChange() {
   }
 }
 
-/** 绑定值变化时回显商品 */
 watch(
   () => props.modelValue,
   async () => {

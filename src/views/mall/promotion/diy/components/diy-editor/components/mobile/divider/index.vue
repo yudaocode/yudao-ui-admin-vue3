@@ -1,7 +1,7 @@
+<!-- 分割线 -->
 <script setup lang="ts">
 import { DividerProperty } from './config'
 
-/** 页面顶部导航栏 */
 defineOptions({ name: 'Divider' })
 
 defineProps<{ property: DividerProperty }>()

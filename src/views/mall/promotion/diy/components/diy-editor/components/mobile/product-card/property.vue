@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ProductCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import { SpuShowcase } from '@/views/mall/product/spu/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
+
+import { ProductCardProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 商品卡片属性面板
@@ -20,7 +22,7 @@ const formData = useVModel(props, 'modelValue', emit)
         <SpuShowcase v-model="formData.spuIds" />
       </el-card>
       <el-card header="商品样式" class="property-group" shadow="never">
-        <el-form-item label="布局" prop="type">
+        <el-form-item label="布局" prop="layoutType">
           <el-radio-group v-model="formData.layoutType">
             <el-tooltip class="item" content="单列大图" placement="bottom">
               <el-radio-button value="oneColBigImg">

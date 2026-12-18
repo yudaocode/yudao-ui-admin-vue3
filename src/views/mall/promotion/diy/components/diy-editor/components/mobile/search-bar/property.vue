@@ -1,19 +1,20 @@
+<!-- 搜索框属性面板 -->
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
+
 import { SearchProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/config'
 import { isString } from '@/utils'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
-import ComponentContainerProperty from '../../component-container-property.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
 
-/** 搜索框属性面板 */
+import ComponentContainerProperty from '../../component-container-property.vue'
+
 defineOptions({ name: 'SearchProperty' })
 
 const props = defineProps<{ modelValue: SearchProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: SearchProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
 
-/** 监听热词数组变化 */
 watch(
   () => formData.value.hotKeywords,
   (newVal) => {

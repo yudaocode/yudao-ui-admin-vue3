@@ -1,3 +1,4 @@
+<!-- 运营数据卡片 -->
 <script lang="ts" setup>
 import { getSpuCount } from '@/api/mall/product/spu'
 import { getWalletRechargePrice } from '@/api/mall/statistics/pay'
@@ -14,7 +15,6 @@ type OperationDataItem = {
   decimals?: number
 }
 
-/** 运营数据卡片 */
 defineOptions({ name: 'OperationDataCard' })
 
 const router = useRouter()
@@ -76,7 +76,7 @@ function handleClick(routerName: string) {
   router.push({ name: routerName })
 }
 
-/** 激活时 */
+/** 激活时刷新运营数据 */
 onActivated(() => {
   getOrderData()
   getProductData()

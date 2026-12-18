@@ -1,3 +1,4 @@
+<!-- 商品概况 -->
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
@@ -17,7 +18,6 @@ import { calculateRelativeRate, fenToYuan } from '@/utils'
 import download from '@/utils/download'
 import * as DateUtil from '@/utils/date'
 
-/** 商品概况 */
 defineOptions({ name: 'ProductSummary' })
 
 const message = useMessage()

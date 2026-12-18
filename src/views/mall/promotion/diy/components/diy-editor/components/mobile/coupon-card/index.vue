@@ -1,15 +1,17 @@
+<!-- 优惠券卡片 -->
 <script setup lang="ts">
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import type { ScrollbarInstance } from 'element-plus'
-import { CouponCardProperty } from './config'
+
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
-import { CouponDiscount } from './component'
 import {
   CouponDiscountDesc,
   CouponValidTerm
 } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/coupon-card/component'
 
-/** 商品卡片 */
+import { CouponCardProperty } from './config'
+import { CouponDiscount } from './component'
+
 defineOptions({ name: 'CouponCard' })
 const props = defineProps<{ property: CouponCardProperty }>()
 const couponList = ref<CouponTemplateRespVO[]>([])
@@ -30,7 +32,6 @@ const phoneWidth = ref(375)
 const containerRef = ref<ScrollbarInstance>()
 const scrollbarWidth = ref('100%')
 const couponWidth = ref(375)
-/** 计算布局参数 */
 watch(
   () => [props.property, phoneWidth, couponList.value.length],
   () => {

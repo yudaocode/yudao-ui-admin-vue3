@@ -26,7 +26,6 @@ const formData = ref<
   payPrice: '', // 应付金额(总)
   newPayPrice: '' // 调价后应付金额(总)
 })
-/** 调价变化时，重算调价后应付金额 */
 watch(
   () => formData.value.adjustPrice,
   (adjustPrice) => {
@@ -57,10 +56,7 @@ async function open(row: TradeOrderDetailRespVO) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate(() => undefined)
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

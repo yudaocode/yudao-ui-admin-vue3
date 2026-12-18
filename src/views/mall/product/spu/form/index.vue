@@ -106,12 +106,12 @@ async function getDetail() {
 async function submitForm() {
   formLoading.value = true
   try {
-    // 校验各表单
-    await unref(infoRef)?.validate()
-    await unref(skuRef)?.validate()
-    await unref(deliveryRef)?.validate()
-    await unref(descriptionRef)?.validate()
-    await unref(otherRef)?.validate()
+    // 校验各表单：不通过时子表单已提示并切到对应页签
+    for (const subFormRef of [infoRef, skuRef, deliveryRef, descriptionRef, otherRef]) {
+      if (!(await subFormRef.value?.validate())) {
+        return
+      }
+    }
     // 深拷贝一份, 这样最终 server 端不满足，不需要影响原始数据
     const deepCopyFormData = cloneDeep(unref(formData.value)) as Partial<ProductSpuSaveReqVO>
     // 校验商品名称不能为空（用于 SKU name）

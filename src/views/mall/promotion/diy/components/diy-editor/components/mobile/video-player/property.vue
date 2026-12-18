@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { VideoPlayerProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
+import { VideoPlayerProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 视频播放属性面板

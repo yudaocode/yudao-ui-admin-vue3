@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
-import { CouponCardProperty } from './config'
+
 import { useVModel } from '@vueuse/core'
+
 import { getCouponTemplateList } from '@/api/mall/promotion/coupon/coupon-template'
 import { formatFenToYuan, percentToDiscount } from '@/utils'
 import { CouponTemplateTakeTypeEnum, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { CouponSelect } from '@/views/mall/promotion/coupon/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
+
+import { CouponCardProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 优惠券卡片属性面板
@@ -23,6 +26,7 @@ function handleAddCoupon() {
   couponSelectDialog.value?.open()
 }
 
+/** 选择优惠券后同步优惠券编号 */
 function handleCouponSelect() {
   formData.value.couponIds = couponList.value.map((coupon) => coupon.id)
 }
@@ -68,7 +72,7 @@ watch(
         </el-form-item>
       </el-card>
       <el-card header="优惠券样式" class="property-group" shadow="never">
-        <el-form-item label="列数" prop="type">
+        <el-form-item label="列数" prop="columns">
           <el-radio-group v-model="formData.columns">
             <el-tooltip class="item" content="一列" placement="bottom">
               <el-radio-button :value="1">

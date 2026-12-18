@@ -1,6 +1,6 @@
+<!-- 菜单导航 -->
 <script setup lang="ts">
 import { MenuSwiperProperty, MenuSwiperItemProperty } from './config'
-/** 菜单导航 */
 defineOptions({ name: 'MenuSwiper' })
 const props = defineProps<{ property: MenuSwiperProperty }>()
 // 标题的高度

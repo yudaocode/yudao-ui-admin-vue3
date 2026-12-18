@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { CombinationActivityPageItemRespVO } from '@/api/mall/promotion/combination/combination-activity'
-import { PromotionCombinationProperty } from './config'
+
 import { useVModel } from '@vueuse/core'
+
 import { getCombinationActivityPage } from '@/api/mall/promotion/combination/combination-activity'
 import { CommonStatusEnum } from '@/utils/constants'
 import { CombinationShowcase } from '@/views/mall/promotion/combination/components'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
+
+import { PromotionCombinationProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 拼团属性面板
@@ -32,7 +35,7 @@ onMounted(async () => {
         <CombinationShowcase v-model="formData.activityIds" />
       </el-card>
       <el-card header="商品样式" class="property-group" shadow="never">
-        <el-form-item label="布局" prop="type">
+        <el-form-item label="布局" prop="layoutType">
           <el-radio-group v-model="formData.layoutType">
             <el-tooltip class="item" content="单列大图" placement="bottom">
               <el-radio-button value="oneColBigImg">

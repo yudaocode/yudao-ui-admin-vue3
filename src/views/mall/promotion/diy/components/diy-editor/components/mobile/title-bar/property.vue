@@ -1,23 +1,22 @@
 <script setup lang="ts">
-import { TitleBarProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
-import ComponentContainerProperty from '../../component-container-property.vue'
 import InputWithColor from '@/views/mall/promotion/diy/components/input-with-color/index.vue'
+
+import { TitleBarProperty } from './config'
+import ComponentContainerProperty from '../../component-container-property.vue'
 // 导航栏属性面板
 defineOptions({ name: 'TitleBarProperty' })
 
 const props = defineProps<{ modelValue: TitleBarProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: TitleBarProperty] }>()
 const formData = useVModel(props, 'modelValue', emit)
-
-// 表单校验
-const rules = {}
 </script>
 
 <template>
   <ComponentContainerProperty v-model="formData.style">
-    <el-form label-width="85px" :model="formData" :rules="rules">
+    <el-form label-width="85px" :model="formData">
       <el-card header="风格" class="property-group" shadow="never">
         <el-form-item label="背景图片" prop="bgImgUrl">
           <ImageUpload v-model="formData.bgImgUrl" width="100%" height="40px">

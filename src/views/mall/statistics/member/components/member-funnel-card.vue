@@ -1,3 +1,4 @@
+<!-- 会员概览卡片 -->
 <script lang="ts" setup>
 import type { MemberAnalyseRespVO } from '@/api/mall/statistics/member'
 
@@ -6,7 +7,6 @@ import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
 import { calculateRelativeRate, formatFenToYuan } from '@/utils'
 
-/** 会员概览卡片 */
 defineOptions({ name: 'MemberFunnelCard' })
 
 const loading = ref(true)

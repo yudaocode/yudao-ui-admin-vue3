@@ -1,9 +1,11 @@
+<!-- 营销文章 -->
 <script setup lang="ts">
 import type { ArticleRespVO } from '@/api/mall/promotion/article'
-import { PromotionArticleProperty } from './config'
+
 import { getArticle } from '@/api/mall/promotion/article'
 
-/** 营销文章 */
+import { PromotionArticleProperty } from './config'
+
 defineOptions({ name: 'PromotionArticle' })
 const props = defineProps<{ property: PromotionArticleProperty }>()
 const article = ref<ArticleRespVO>()

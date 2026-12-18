@@ -1,7 +1,7 @@
+<!-- 页面底部导航栏 -->
 <script setup lang="ts">
 import { TabBarProperty } from './config'
 
-/** 页面底部导航栏 */
 defineOptions({ name: 'TabBar' })
 
 defineProps<{ property: TabBarProperty }>()

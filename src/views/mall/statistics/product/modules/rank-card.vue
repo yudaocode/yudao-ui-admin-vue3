@@ -1,3 +1,4 @@
+<!-- 商品排行 -->
 <script lang="ts" setup>
 import type { ProductStatisticsRespVO } from '@/api/mall/statistics/product'
 
@@ -6,7 +7,6 @@ import { CardTitle } from '@/components/card'
 import { ShortcutDateRangePicker } from '@/components/shortcut-date-range-picker'
 import { buildSortingField, fenToYuanFormatter } from '@/utils'
 
-/** 商品排行 */
 defineOptions({ name: 'ProductRank' })
 
 const loading = ref(false)

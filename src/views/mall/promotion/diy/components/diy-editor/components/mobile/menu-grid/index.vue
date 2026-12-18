@@ -1,6 +1,6 @@
+<!-- 宫格导航 -->
 <script setup lang="ts">
 import { MenuGridProperty } from './config'
-/** 宫格导航 */
 defineOptions({ name: 'MenuGrid' })
 defineProps<{ property: MenuGridProperty }>()
 </script>

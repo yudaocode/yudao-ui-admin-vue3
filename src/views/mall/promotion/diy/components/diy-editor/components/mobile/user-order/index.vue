@@ -1,7 +1,7 @@
+<!-- 用户订单 -->
 <script setup lang="ts">
 import { UserOrderProperty } from './config'
 
-/** 用户订单 */
 defineOptions({ name: 'UserOrder' })
 // 定义属性
 defineProps<{ property: UserOrderProperty }>()

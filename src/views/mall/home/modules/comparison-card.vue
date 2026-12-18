@@ -1,9 +1,9 @@
+<!-- 交易对照卡片 -->
 <script lang="ts" setup>
 import { toNumber } from 'lodash-es'
 
 import { calculateRelativeRate } from '@/utils'
 
-/** 交易对照卡片 */
 defineOptions({ name: 'ComparisonCard' })
 
 const props = withDefaults(

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { PopoverProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
+
+import { PopoverProperty } from './config'
 
 // 弹窗广告属性面板
 defineOptions({ name: 'PopoverProperty' })

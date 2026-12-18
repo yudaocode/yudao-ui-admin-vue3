@@ -3,9 +3,13 @@ import { DiyComponent } from '@/views/mall/promotion/diy/components/diy-editor/u
 
 export const NAVIGATION_BAR_SHOW_TYPES = ['always', 'scroll'] as const
 export type NavigationBarShowType = (typeof NAVIGATION_BAR_SHOW_TYPES)[number]
+
+/** 是否为有效的导航栏显示方式 */
 export const isNavigationBarShowType = (showType: unknown): showType is NavigationBarShowType =>
   NAVIGATION_BAR_SHOW_TYPES.includes(showType as NavigationBarShowType)
 const NAVIGATION_BAR_SCROLL_SHOW_VALUES: unknown[] = [false, 0, '0', 'false']
+
+/** 导航栏是否一直显示（兼容旧的 alwaysShow 配置） */
 export const isNavigationBarAlwaysShow = (
   property: Pick<NavigationBarProperty, 'showType' | 'alwaysShow'>
 ) => {

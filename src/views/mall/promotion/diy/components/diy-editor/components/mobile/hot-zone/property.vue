@@ -1,3 +1,4 @@
+<!-- 热区属性面板 -->
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
 
@@ -6,7 +7,6 @@ import { HotZoneProperty } from '@/views/mall/promotion/diy/components/diy-edito
 import HotZoneEditDialog from './components/hot-zone-edit-dialog/index.vue'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
-/** 热区属性面板 */
 defineOptions({ name: 'HotZoneProperty' })
 
 const props = defineProps<{ modelValue: HotZoneProperty }>()

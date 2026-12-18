@@ -1,10 +1,13 @@
+<!-- 积分商城卡片 -->
 <script lang="ts" setup>
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { PointActivityRespVO } from '@/api/mall/promotion/point'
-import { PromotionPointProperty } from './config'
+
 import { getSpuList } from '@/api/mall/product/spu'
 import { getPointActivityListByIds } from '@/api/mall/promotion/point'
 import { formatFenToYuan } from '@/utils'
+
+import { PromotionPointProperty } from './config'
 
 /** 带积分商城活动信息的商品 SPU */
 interface SpuExtensionWithPoint extends ProductSpuRespVO {
@@ -14,7 +17,6 @@ interface SpuExtensionWithPoint extends ProductSpuRespVO {
   pointPrice: number // 兑换金额，单位：分
 }
 
-/** 积分商城卡片 */
 defineOptions({ name: 'PromotionPoint' })
 const props = defineProps<{ property: PromotionPointProperty }>()
 const spuList = ref<SpuExtensionWithPoint[]>([])

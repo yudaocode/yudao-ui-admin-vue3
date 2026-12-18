@@ -1,9 +1,11 @@
 <script lang="ts" setup>
-import { NavigationBarCellProperty } from '../config'
 import { useVModel } from '@vueuse/core'
+
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 import MagicCubeEditor from '@/views/mall/promotion/diy/components/magic-cube-editor/index.vue'
+
+import { NavigationBarCellProperty } from '../config'
 // 导航栏属性面板
 defineOptions({ name: 'NavigationBarCellProperty' })
 
@@ -24,6 +26,8 @@ const cellCount = computed(() => (props.isMp ? 6 : 8)) // 单元格数量：小�
 
 // 选中的热区
 const selectedHotAreaIndex = ref(0)
+
+/** 选中热区，未设置类型时默认为文字 */
 function handleHotAreaSelected(cellValue: NavigationBarCellProperty, index: number) {
   selectedHotAreaIndex.value = index
   // 默认设置为选中文字，并设置属性

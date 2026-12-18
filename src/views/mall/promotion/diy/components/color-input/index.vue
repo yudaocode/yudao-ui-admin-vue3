@@ -1,7 +1,7 @@
+<!-- 颜色输入框 -->
 <script setup lang="ts">
 import { PREDEFINE_COLORS } from '@/utils/color'
 
-// 颜色输入框
 defineOptions({ name: 'ColorInput' })
 
 const props = withDefaults(

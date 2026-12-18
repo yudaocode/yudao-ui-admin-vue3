@@ -1,7 +1,10 @@
 <!-- 满减送活动新增和编辑表单 -->
 <script lang="ts" setup>
-import type { RewardActivitySaveReqVO } from '@/api/mall/promotion/reward/reward-activity'
-import type { FormInstance } from 'element-plus'
+import type {
+  RewardActivityRuleVO,
+  RewardActivitySaveReqVO
+} from '@/api/mall/promotion/reward/reward-activity'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import {
   createRewardActivity,
@@ -39,10 +42,41 @@ const formData = ref<RewardActivityFormData>({
   productSpuIds: [],
   rules: []
 })
-const formRules = reactive({
+const formRules = reactive<FormRules>({
   name: [{ required: true, message: '活动名称不能为空', trigger: 'blur' }],
   startAndEndTime: [{ required: true, message: '活动时间不能为空', trigger: 'blur' }],
   conditionType: [{ required: true, message: '条件类型不能为空', trigger: 'change' }],
+  rules: [
+    {
+      validator: (_rule, value: RewardActivityRuleVO[] | undefined, callback) => {
+        const isPrice = formData.value.conditionType === PromotionConditionTypeEnum.PRICE.type
+        for (const [index, item] of (value ?? []).entries()) {
+          const level = `活动层级${index + 1}：`
+          // 满 N 元按提交时元转分的结果判断，满 N 件按整数件数原值提交
+          if (isPrice) {
+            if (yuanToFen(item.limit || 0) < 1) {
+              callback(new Error(`${level}优惠门槛必须大于等于 0.01 元`))
+              return
+            }
+          } else if (!Number.isInteger(Number(item.limit)) || Number(item.limit) < 1) {
+            callback(new Error(`${level}优惠门槛必须是大于等于 1 的整数`))
+            return
+          }
+          if (yuanToFen(item.discountPrice || 0) < 1) {
+            callback(new Error(`${level}优惠价格必须大于等于 0.01 元`))
+            return
+          }
+          // 积分可不填或填 0（都不赠送），填写时必须是非负整数
+          const point = `${item.point ?? ''}`
+          if (point !== '' && (!Number.isInteger(Number(point)) || Number(point) < 0)) {
+            callback(new Error(`${level}赠送的积分必须是大于等于 0 的整数`))
+            return
+          }
+        }
+        callback()
+      }
+    }
+  ],
   productScope: [{ required: true, message: '商品范围不能为空', trigger: 'blur' }],
   productSpuIds: [{ required: true, message: '商品不能为空', trigger: 'blur' }],
   productCategoryIds: [{ required: true, message: '商品分类不能为空', trigger: 'blur' }]
@@ -90,10 +124,7 @@ async function open(id?: number) {
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  if (!formRef.value) {
-    return
-  }
-  const valid = await formRef.value.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }
@@ -211,7 +242,7 @@ defineExpose({ open })
           </el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="优惠设置">
+      <el-form-item label="优惠设置" prop="rules">
         <RewardRule ref="rewardRuleRef" v-model="formData" />
       </el-form-item>
       <el-form-item label="活动范围" prop="productScope">

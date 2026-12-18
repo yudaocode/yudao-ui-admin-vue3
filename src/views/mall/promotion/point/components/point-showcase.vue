@@ -75,7 +75,6 @@ function emitActivityChange() {
   }
 }
 
-/** 按编号回显积分商城活动 */
 watch(
   () => props.modelValue,
   async () => {

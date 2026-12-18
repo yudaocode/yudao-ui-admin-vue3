@@ -1,7 +1,7 @@
+<!-- 公告栏 -->
 <script setup lang="ts">
 import { NoticeBarProperty } from './config'
 
-/** 公告栏 */
 defineOptions({ name: 'NoticeBar' })
 
 defineProps<{ property: NoticeBarProperty }>()

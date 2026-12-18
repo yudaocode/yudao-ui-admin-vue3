@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { UserCardProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
+import { UserCardProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 用户卡片属性面板

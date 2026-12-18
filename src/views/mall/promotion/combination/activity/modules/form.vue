@@ -188,16 +188,19 @@ async function resetForm() {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!formRef.value || formLoading.value) {
+  if (formLoading.value) {
     return
   }
   // 校验与提交期间保持加载，不可重复提交、选择商品或重新打开
   formLoading.value = true
   try {
     // 校验表单
-    const valid = await formRef.value.validate()
+    const valid = await formRef.value?.validate(() => undefined)
+    if (!valid) {
+      return
+    }
     // 校验期间已关闭弹窗：不再提交
-    if (!valid || !dialogVisible.value) {
+    if (!dialogVisible.value) {
       return
     }
     if (spuList.value.length === 0) {

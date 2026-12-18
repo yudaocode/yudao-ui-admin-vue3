@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ComponentStyle } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import { useVModel } from '@vueuse/core'
+
+import { ComponentStyle } from '@/views/mall/promotion/diy/components/diy-editor/util'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
 
 /**
@@ -82,6 +83,7 @@ const treeData = [
   }
 ]
 
+/** 把统一的边距、内边距、圆角同步到四个方向 */
 function handleSliderChange(prop: string) {
   switch (prop) {
     case 'margin':

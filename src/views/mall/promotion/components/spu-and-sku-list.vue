@@ -88,9 +88,6 @@ async function deleteSpu(spuId: number) {
   emits('delete', spuId)
 }
 
-/**
- * 将传进来的值赋值给 skuList
- */
 watch(
   () => props.spuList,
   (data) => {
@@ -104,9 +101,6 @@ watch(
     immediate: true
   }
 )
-/**
- * 将传进来的值赋值给 skuList
- */
 watch(
   () => props.spuPropertyListP,
   (data) => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { UserCouponProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
+import { UserCouponProperty } from './config'
 import ComponentContainerProperty from '../../component-container-property.vue'
 
 // 用户卡券属性面板

@@ -76,7 +76,6 @@ function emitActivityChange() {
   }
 }
 
-/** 按编号回显秒杀活动 */
 watch(
   () => props.modelValue,
   async () => {

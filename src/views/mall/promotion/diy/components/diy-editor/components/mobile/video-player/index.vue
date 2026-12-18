@@ -1,7 +1,7 @@
+<!-- 视频播放 -->
 <script setup lang="ts">
 import { VideoPlayerProperty } from './config'
 
-/** 视频播放 */
 defineOptions({ name: 'VideoPlayer' })
 
 defineProps<{ property: VideoPlayerProperty }>()

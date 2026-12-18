@@ -1,11 +1,13 @@
+<!-- 商品栏 -->
 <script setup lang="ts">
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { ScrollbarInstance } from 'element-plus'
-import { ProductListProperty } from './config'
+
 import { getSpuList } from '@/api/mall/product/spu'
 import { formatFenToYuan } from '@/utils'
 
-/** 商品栏 */
+import { ProductListProperty } from './config'
+
 defineOptions({ name: 'ProductList' })
 const props = defineProps<{ property: ProductListProperty }>()
 const spuList = ref<ProductSpuRespVO[]>([])
@@ -25,7 +27,6 @@ const columns = ref(2)
 const scrollbarWidth = ref('100%')
 const imageSize = ref('0')
 const gridTemplateColumns = ref('')
-/** 计算布局参数 */
 watch(
   () => [props.property, phoneWidth, spuList.value.length],
   () => {

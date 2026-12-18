@@ -1,5 +1,11 @@
+<!-- 热区编辑对话框 -->
 <script setup lang="ts">
+import { remove } from 'lodash-es'
+
 import { HotZoneItemProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/hot-zone/config'
+import { AppLink } from '@/views/mall/promotion/diy/components/app-link-input/data'
+import AppLinkSelectDialog from '@/views/mall/promotion/diy/components/app-link-input/select-dialog.vue'
+
 import {
   CONTROL_DOT_LIST,
   CONTROL_TYPE_ENUM,
@@ -9,11 +15,7 @@ import {
   zoomIn,
   zoomOut
 } from './controller'
-import { AppLink } from '@/views/mall/promotion/diy/components/app-link-input/data'
-import { remove } from 'lodash-es'
-import AppLinkSelectDialog from '@/views/mall/promotion/diy/components/app-link-input/select-dialog.vue'
 
-/** 热区编辑对话框 */
 defineOptions({ name: 'HotZoneEditDialog' })
 
 // 定义属性
@@ -141,11 +143,14 @@ function handleClose() {
 
 const activeHotZone = ref<HotZoneItemProperty>()
 const appLinkDialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>()
+
+/** 打开链接选择弹窗 */
 function handleShowAppLinkDialog(hotZone: HotZoneItemProperty) {
   activeHotZone.value = hotZone
   appLinkDialogRef.value?.open(hotZone.url)
 }
 
+/** 把选中的链接回填到热区 */
 function handleAppLinkChange(appLink: AppLink) {
   if (!appLink || !activeHotZone.value) {
     return

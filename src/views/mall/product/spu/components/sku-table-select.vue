@@ -42,7 +42,6 @@ async function loadSpuDetail(spuId: number) {
   }
 }
 
-/** 商品变化时重新加载规格 */
 watch(
   () => props.spuId,
   () => {

@@ -1,3 +1,4 @@
+<!-- 修改上级推广人 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
@@ -6,7 +7,6 @@ import type { BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 import { getBrokerageUser, updateBindUser } from '@/api/mall/trade/brokerage/user'
 import { formatDateTime } from '@/utils/date'
 
-/** 修改上级推广人 */
 defineOptions({ name: 'BrokerageUserUpdateForm' })
 const emit = defineEmits<{ success: [value: boolean] }>()
 
@@ -41,10 +41,7 @@ async function submitForm() {
     return
   }
   // 校验表单
-  if (!formRef) {
-    return
-  }
-  const valid = await formRef.value!.validate()
+  const valid = await formRef.value?.validate(() => undefined)
   if (!valid) {
     return
   }

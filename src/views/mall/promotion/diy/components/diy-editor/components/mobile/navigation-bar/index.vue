@@ -1,10 +1,12 @@
+<!-- 页面顶部导航栏 -->
 <script setup lang="ts">
-import { NavigationBarCellProperty, NavigationBarProperty } from './config'
-import SearchBar from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/index.vue'
 import { StyleValue } from 'vue'
+
+import SearchBar from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/index.vue'
 import { SearchProperty } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/search-bar/config'
 
-/** 页面顶部导航栏 */
+import { NavigationBarCellProperty, NavigationBarProperty } from './config'
+
 defineOptions({ name: 'NavigationBar' })
 
 const props = defineProps<{ property: NavigationBarProperty }>()
@@ -34,17 +36,18 @@ function getCellStyle(cell: NavigationBarCellProperty) {
   } as StyleValue
 }
 // 获得搜索框属性
-const getSearchProp = computed(() => (cell: NavigationBarCellProperty) => {
-  return {
-    height: 30,
-    backgroundColor: cell.backgroundColor,
-    showScan: cell.showScan,
-    placeholder: cell.placeholder,
-    borderRadius: cell.borderRadius,
-    textColor: cell.textColor,
-    placeholderPosition: cell.placeholderPosition
-  } as SearchProperty
-})
+const getSearchProp = computed(
+  () => (cell: NavigationBarCellProperty) =>
+    ({
+      height: 30,
+      backgroundColor: cell.backgroundColor,
+      showScan: cell.showScan,
+      placeholder: cell.placeholder,
+      borderRadius: cell.borderRadius,
+      textColor: cell.textColor,
+      placeholderPosition: cell.placeholderPosition
+    }) as SearchProperty
+)
 </script>
 
 <template>

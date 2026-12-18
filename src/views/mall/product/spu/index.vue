@@ -199,7 +199,7 @@ function formatCategoryName(categoryId: number) {
   return treeToString(categoryList.value, categoryId)
 }
 
-/** 激活时 */
+/** 激活时刷新列表 */
 onActivated(handleRefresh)
 
 /** 初始化 */

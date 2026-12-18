@@ -1,6 +1,8 @@
+<!-- 带颜色选择器输入框 -->
 <script lang="ts" setup>
-import { PREDEFINE_COLORS } from '@/utils/color'
 import { useVModels } from '@vueuse/core'
+
+import { PREDEFINE_COLORS } from '@/utils/color'
 
 /**
  * 带颜色选择器输入框

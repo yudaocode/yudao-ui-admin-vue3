@@ -1,7 +1,7 @@
+<!-- 交易统计值组件 -->
 <script lang="ts" setup>
 import { toNumber } from 'lodash-es'
 
-/** 交易统计值组件 */
 defineOptions({ name: 'TradeStatisticValue' })
 
 withDefaults(

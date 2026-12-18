@@ -1,12 +1,14 @@
+<!-- 秒杀卡片 -->
 <script setup lang="ts">
 import type { ProductSpuRespVO } from '@/api/mall/product/spu'
 import type { SeckillActivityRespVO } from '@/api/mall/promotion/seckill/seckill-activity'
-import { PromotionSeckillProperty } from './config'
+
 import { getSpuList } from '@/api/mall/product/spu'
 import { getSeckillActivityListByIds } from '@/api/mall/promotion/seckill/seckill-activity'
 import { formatFenToYuan, parseId, isIdType } from '@/utils'
 
-/** 秒杀卡片 */
+import { PromotionSeckillProperty } from './config'
+
 defineOptions({ name: 'PromotionSeckill' })
 const props = defineProps<{ property: PromotionSeckillProperty }>()
 const spuList = ref<ProductSpuRespVO[]>([])

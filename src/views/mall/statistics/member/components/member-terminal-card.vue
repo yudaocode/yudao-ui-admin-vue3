@@ -1,3 +1,4 @@
+<!-- 会员终端卡片 -->
 <script lang="ts" setup>
 import type { EChartsOption } from 'echarts'
 
@@ -9,7 +10,6 @@ import { CardTitle } from '@/components/card'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 
-/** 会员终端卡片 */
 defineOptions({ name: 'MemberTerminalCard' })
 
 const loading = ref(true)

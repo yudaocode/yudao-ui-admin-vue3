@@ -121,7 +121,7 @@ function handleCommand(command: string, row: TradeOrderDetailRespVO) {
   }
 }
 
-/** 监听路由变化更新列表，解决订单保存/更新后，列表不刷新的问题 */
+/** 订单保存、更新后返回时刷新列表 */
 watch(
   () => currentRoute.value,
   () => {

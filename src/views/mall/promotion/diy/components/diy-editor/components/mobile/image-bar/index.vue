@@ -1,7 +1,7 @@
+<!-- 图片展示 -->
 <script setup lang="ts">
 import { ImageBarProperty } from './config'
 
-/** 图片展示 */
 defineOptions({ name: 'ImageBar' })
 
 defineProps<{ property: ImageBarProperty }>()

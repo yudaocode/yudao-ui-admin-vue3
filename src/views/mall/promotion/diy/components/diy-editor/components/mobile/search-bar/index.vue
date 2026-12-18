@@ -1,6 +1,6 @@
+<!-- 搜索框 -->
 <script setup lang="ts">
 import { SearchProperty } from './config'
-/** 搜索框 */
 defineOptions({ name: 'SearchBar' })
 defineProps<{ property: SearchProperty }>()
 </script>

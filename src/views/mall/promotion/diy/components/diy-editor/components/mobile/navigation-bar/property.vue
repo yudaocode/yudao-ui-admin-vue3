@@ -1,14 +1,12 @@
+<!-- 导航栏属性面板 -->
 <script setup lang="ts">
-import { isNavigationBarAlwaysShow, isNavigationBarShowType, NavigationBarProperty } from './config'
 import { useVModel } from '@vueuse/core'
+
 import NavigationBarCellProperty from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/navigation-bar/components/cell-property.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
-// 导航栏属性面板
+
+import { isNavigationBarAlwaysShow, isNavigationBarShowType, NavigationBarProperty } from './config'
 defineOptions({ name: 'NavigationBarProperty' })
-// 表单校验
-const rules = {
-  name: [{ required: true, message: '请输入页面名称', trigger: 'blur' }]
-}
 
 const props = defineProps<{ modelValue: NavigationBarProperty }>()
 const emit = defineEmits<{ 'update:modelValue': [value: NavigationBarProperty] }>()
@@ -31,7 +29,7 @@ watch(
 </script>
 
 <template>
-  <el-form label-width="80px" :model="formData" :rules="rules">
+  <el-form label-width="80px" :model="formData">
     <el-form-item label="样式" prop="styleType">
       <el-radio-group v-model="formData!.styleType">
         <el-radio value="normal">标准</el-radio>

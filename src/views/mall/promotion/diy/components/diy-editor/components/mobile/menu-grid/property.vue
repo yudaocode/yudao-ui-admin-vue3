@@ -1,16 +1,18 @@
+<!-- 宫格导航属性面板 -->
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
+
 import {
   EMPTY_MENU_GRID_ITEM_PROPERTY,
   MenuGridProperty
 } from '@/views/mall/promotion/diy/components/diy-editor/components/mobile/menu-grid/config'
 import AppLinkInput from '@/views/mall/promotion/diy/components/app-link-input/index.vue'
 import ColorInput from '@/views/mall/promotion/diy/components/color-input/index.vue'
-import ComponentContainerProperty from '../../component-container-property.vue'
 import Draggable from '@/views/mall/promotion/diy/components/draggable/index.vue'
 import InputWithColor from '@/views/mall/promotion/diy/components/input-with-color/index.vue'
 
-/** 宫格导航属性面板 */
+import ComponentContainerProperty from '../../component-container-property.vue'
+
 defineOptions({ name: 'MenuGridProperty' })
 
 const props = defineProps<{ modelValue: MenuGridProperty }>()

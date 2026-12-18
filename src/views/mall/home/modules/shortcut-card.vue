@@ -1,7 +1,7 @@
+<!-- 快捷入口卡片 -->
 <script lang="ts" setup>
 import { CardTitle } from '@/components/card'
 
-/** 快捷入口卡片 */
 defineOptions({ name: 'ShortcutCard' })
 
 const router = useRouter()

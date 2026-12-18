@@ -113,7 +113,6 @@ async function handleDeleteConversation() {
   kefuStore.deleteConversation(rightClickConversation.value.id)
 }
 
-/** 监听右键菜单的显示状态，添加点击事件监听器 */
 watch(showRightMenu, (val) => {
   if (val) {
     document.body.addEventListener('click', closeRightMenu)

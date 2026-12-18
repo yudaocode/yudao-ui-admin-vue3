@@ -78,7 +78,6 @@ function emitActivityChange() {
   }
 }
 
-/** 按编号回显拼团活动 */
 watch(
   () => props.modelValue,
   async () => {
