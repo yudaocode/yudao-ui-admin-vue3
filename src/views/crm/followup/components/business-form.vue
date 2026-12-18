@@ -22,7 +22,6 @@ function handleRemove(index: number) {
   formData.value.splice(index, 1)
 }
 
-/** 同步关联的商机 */
 watch(
   () => props.businesses,
   async (val) => {

@@ -21,8 +21,7 @@ type ProductSalesRow = Partial<CrmStatisticsProductSalesRespVO> & {
   summaryLabel?: string
 }
 
-/** 表格列下标：列顺序变更时，需要同步调整合并列和可点击列 */
-const SUMMARY_LABEL_COLUMN_INDEX = 0
+const SUMMARY_LABEL_COLUMN_INDEX = 0 // 表格列下标：列顺序变更时，需要同步调整合并列和可点击列
 const CATEGORY_COLUMN_INDEX = 1
 const PRODUCT_COLUMN_INDEX = 2
 const CONTRACT_NO_COLUMN_INDEX = 3

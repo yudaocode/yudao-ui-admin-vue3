@@ -29,7 +29,6 @@ function handleDetail(id: number) {
   push({ name: 'CrmContactDetail', params: { id } })
 }
 
-/** 同步关联的联系人 */
 watch(
   () => props.contacts,
   async (val) => {

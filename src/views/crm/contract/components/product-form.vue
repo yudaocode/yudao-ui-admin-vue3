@@ -34,7 +34,6 @@ const formRules = reactive({
 const formRef = ref<FormInstance>()
 const productList = ref<CrmProductRespVO[]>([])
 
-/** 同步父表单传入的产品项 */
 watch(
   () => props.products,
   async (val) => {
