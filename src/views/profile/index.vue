@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import { BasicInfo, ProfileUser, ResetPwd, UserSocial } from './components'
+import BasicInfo from './modules/basic-info.vue'
+import ProfileUser from './modules/profile-user.vue'
+import ResetPwd from './modules/reset-pwd.vue'
+import UserSocial from './modules/user-social.vue'
 
 const { t } = useI18n()
 defineOptions({ name: 'Profile' })
