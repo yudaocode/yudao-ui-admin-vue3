@@ -459,139 +459,146 @@ onBeforeUnmount(cancelAutoSave)
 </script>
 
 <template>
-  <div
-    class="flex flex-col overflow-hidden bg-[var(--el-bg-color)]"
-    :class="
-      fullscreen
-        ? 'fixed inset-0 z-1500'
-        : 'border border-solid border-[var(--el-border-color-light)] rounded-8px'
-    "
-    :style="fullscreen ? undefined : { height: pageHeight }"
-    data-testid="workflow-design-page"
-  >
-    <!-- 顶栏 -->
+  <div class="flex flex-col" :style="{ height: pageHeight }">
+    <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
     <div
-      class="h-52px flex shrink-0 items-center gap-12px border-b border-b-solid border-[var(--el-border-color-light)] px-16px"
+      class="min-h-0 flex flex-1 flex-col overflow-hidden bg-[var(--el-bg-color)]"
+      :class="
+        fullscreen
+          ? 'fixed inset-0 z-1500'
+          : 'border border-solid border-[var(--el-border-color-light)] rounded-8px'
+      "
+      data-testid="workflow-design-page"
     >
-      <!-- 左侧：返回、名称、发布状态、保存状态 -->
-      <div class="min-w-0 flex flex-1 items-center gap-8px">
-        <el-button link aria-label="返回列表" @click="handleBack">
-          <Icon icon="ep:arrow-left" :size="16" />
-        </el-button>
-        <el-input
-          v-if="nameEditing"
-          ref="nameInputRef"
-          v-model="formData.name"
-          class="!w-260px"
-          placeholder="请输入工作流名称"
-          data-testid="workflow-name-input"
-          @blur="nameEditing = false"
-          @keyup.enter="nameEditing = false"
-        />
-        <el-tooltip v-else content="点击修改名称" placement="bottom" :show-after="400">
-          <button
-            type="button"
-            class="min-w-0 flex cursor-pointer items-center gap-6px border-none rounded-4px bg-transparent px-4px py-2px text-16px text-[var(--el-text-color-primary)] font-600 hover:bg-[var(--el-fill-color-light)]"
-            data-testid="workflow-name"
-            @click="startEditName"
-          >
-            <span class="truncate">{{ formData.name || '未命名工作流' }}</span>
-            <Icon
-              icon="ep:edit"
-              :size="14"
-              class="shrink-0 text-[var(--el-text-color-placeholder)]"
-            />
-          </button>
-        </el-tooltip>
-        <!-- 发布状态：线上版本号、草稿是否有未发布的修改 -->
-        <template v-if="loaded && isUpdate">
-          <el-tag v-if="formData.version" type="success" size="small" class="shrink-0">
-            已发布 v{{ formData.version }}
-          </el-tag>
-          <el-tag v-else type="info" size="small" class="shrink-0">未发布</el-tag>
-          <el-tag
-            v-if="formData.version && formData.draftChanged"
-            type="warning"
-            size="small"
-            class="shrink-0"
-          >
-            草稿有未发布修改
-          </el-tag>
-        </template>
-        <span
-          v-if="saveStatusText"
-          class="max-w-360px truncate text-12px"
-          :title="saveStatusText"
-          :class="
-            saveFailed ? 'text-[var(--el-color-danger)]' : 'text-[var(--el-text-color-secondary)]'
-          "
-          data-testid="workflow-save-status"
-        >
-          {{ saveStatusText }}
-        </span>
-      </div>
-
-      <!-- 右侧：操作 -->
-      <div class="flex shrink-0 items-center">
-        <el-button data-testid="workflow-basic-info" @click="openBasicInfo">
-          <Icon icon="ep:setting" class="mr-4px" />基本信息
-        </el-button>
-        <el-button
-          v-hasPermi="['ai:workflow:query']"
-          :disabled="!isUpdate"
-          @click="workflowDesignRef?.openRecords()"
-        >
-          <Icon icon="ep:list" class="mr-4px" />运行记录
-        </el-button>
-        <el-button
-          :disabled="!workflowDesignRef"
-          data-testid="workflow-validate"
-          @click="workflowDesignRef?.validateGraph()"
-        >
-          <Icon icon="ep:circle-check" class="mr-4px" />校验
-        </el-button>
-        <el-button
-          v-hasPermi="['ai:workflow:test']"
-          :disabled="!workflowDesignRef"
-          type="primary"
-          plain
-          data-testid="workflow-debug"
-          @click="workflowDesignRef?.openDebug()"
-        >
-          <Icon icon="ep:video-play" class="mr-4px" />调试
-        </el-button>
-        <template v-if="isUpdate">
-          <el-button v-hasPermi="['ai:workflow:query']" @click="openVersion">版本</el-button>
-          <el-button
-            v-hasPermi="['ai:workflow:update']"
-            type="success"
-            plain
-            @click="handlePublish"
-          >
-            发布
+      <!-- 顶栏 -->
+      <div
+        class="h-52px flex shrink-0 items-center gap-12px border-b border-b-solid border-[var(--el-border-color-light)] px-16px"
+      >
+        <!-- 左侧：返回、名称、发布状态、保存状态 -->
+        <div class="min-w-0 flex flex-1 items-center gap-8px">
+          <el-button link aria-label="返回列表" @click="handleBack">
+            <Icon icon="ep:arrow-left" :size="16" />
           </el-button>
-        </template>
-        <el-button type="primary" :loading="saving" data-testid="workflow-save" @click="handleSave">
-          保存
-        </el-button>
-      </div>
-    </div>
+          <el-input
+            v-if="nameEditing"
+            ref="nameInputRef"
+            v-model="formData.name"
+            class="!w-260px"
+            placeholder="请输入工作流名称"
+            data-testid="workflow-name-input"
+            @blur="nameEditing = false"
+            @keyup.enter="nameEditing = false"
+          />
+          <el-tooltip v-else content="点击修改名称" placement="bottom" :show-after="400">
+            <button
+              type="button"
+              class="min-w-0 flex cursor-pointer items-center gap-6px border-none rounded-4px bg-transparent px-4px py-2px text-16px text-[var(--el-text-color-primary)] font-600 hover:bg-[var(--el-fill-color-light)]"
+              data-testid="workflow-name"
+              @click="startEditName"
+            >
+              <span class="truncate">{{ formData.name || '未命名工作流' }}</span>
+              <Icon
+                icon="ep:edit"
+                :size="14"
+                class="shrink-0 text-[var(--el-text-color-placeholder)]"
+              />
+            </button>
+          </el-tooltip>
+          <!-- 发布状态：线上版本号、草稿是否有未发布的修改 -->
+          <template v-if="loaded && isUpdate">
+            <el-tag v-if="formData.version" type="success" size="small" class="shrink-0">
+              已发布 v{{ formData.version }}
+            </el-tag>
+            <el-tag v-else type="info" size="small" class="shrink-0">未发布</el-tag>
+            <el-tag
+              v-if="formData.version && formData.draftChanged"
+              type="warning"
+              size="small"
+              class="shrink-0"
+            >
+              草稿有未发布修改
+            </el-tag>
+          </template>
+          <span
+            v-if="saveStatusText"
+            class="max-w-360px truncate text-12px"
+            :title="saveStatusText"
+            :class="
+              saveFailed ? 'text-[var(--el-color-danger)]' : 'text-[var(--el-text-color-secondary)]'
+            "
+            data-testid="workflow-save-status"
+          >
+            {{ saveStatusText }}
+          </span>
+        </div>
 
-    <!-- 画布 -->
-    <div v-loading="!loaded" class="min-h-0 flex-1">
-      <div v-if="graphUnreadable" class="p-16px">
-        <el-alert type="error" :title="GRAPH_UNREADABLE_MESSAGE" :closable="false" show-icon />
+        <!-- 右侧：操作 -->
+        <div class="flex shrink-0 items-center">
+          <el-button data-testid="workflow-basic-info" @click="openBasicInfo">
+            <Icon icon="ep:setting" class="mr-4px" />基本信息
+          </el-button>
+          <el-button
+            v-hasPermi="['ai:workflow:query']"
+            :disabled="!isUpdate"
+            @click="workflowDesignRef?.openRecords()"
+          >
+            <Icon icon="ep:list" class="mr-4px" />运行记录
+          </el-button>
+          <el-button
+            :disabled="!workflowDesignRef"
+            data-testid="workflow-validate"
+            @click="workflowDesignRef?.validateGraph()"
+          >
+            <Icon icon="ep:circle-check" class="mr-4px" />校验
+          </el-button>
+          <el-button
+            v-hasPermi="['ai:workflow:test']"
+            :disabled="!workflowDesignRef"
+            type="primary"
+            plain
+            data-testid="workflow-debug"
+            @click="workflowDesignRef?.openDebug()"
+          >
+            <Icon icon="ep:video-play" class="mr-4px" />调试
+          </el-button>
+          <template v-if="isUpdate">
+            <el-button v-hasPermi="['ai:workflow:query']" @click="openVersion">版本</el-button>
+            <el-button
+              v-hasPermi="['ai:workflow:update']"
+              type="success"
+              plain
+              @click="handlePublish"
+            >
+              发布
+            </el-button>
+          </template>
+          <el-button
+            type="primary"
+            :loading="saving"
+            data-testid="workflow-save"
+            @click="handleSave"
+          >
+            保存
+          </el-button>
+        </div>
       </div>
-      <WorkflowDesign
-        v-else-if="loaded"
-        :key="designKey"
-        ref="workflowDesignRef"
-        v-model="formData"
-        :fullscreen="fullscreen"
-        @ready="handleGraphReady"
-        @change="handleGraphChange"
-        @toggle-fullscreen="fullscreen = !fullscreen"
-      />
+
+      <!-- 画布 -->
+      <div v-loading="!loaded" class="min-h-0 flex-1">
+        <div v-if="graphUnreadable" class="p-16px">
+          <el-alert type="error" :title="GRAPH_UNREADABLE_MESSAGE" :closable="false" show-icon />
+        </div>
+        <WorkflowDesign
+          v-else-if="loaded"
+          :key="designKey"
+          ref="workflowDesignRef"
+          v-model="formData"
+          :fullscreen="fullscreen"
+          @ready="handleGraphReady"
+          @change="handleGraphChange"
+          @toggle-fullscreen="fullscreen = !fullscreen"
+        />
+      </div>
     </div>
   </div>
 

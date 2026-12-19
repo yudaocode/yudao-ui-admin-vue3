@@ -53,6 +53,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

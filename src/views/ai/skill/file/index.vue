@@ -101,6 +101,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <!-- 头部 -->
   <ContentWrap>
     <el-page-header @back="handleBack">

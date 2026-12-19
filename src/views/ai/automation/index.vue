@@ -142,6 +142,7 @@ onMounted(handleQuery)
 </script>
 
 <template>
+  <DocAlert title="AI 定时任务" url="https://doc.iocoder.cn/ai/automation/" />
   <!-- 搜索 -->
   <ContentWrap>
     <el-form

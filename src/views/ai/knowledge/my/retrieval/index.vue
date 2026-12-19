@@ -291,6 +291,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
   <div class="flex w-full gap-20px">
     <!-- 左栏：当前配置与本次测试参数 -->
     <ContentWrap class="min-w-320px w-360px flex-shrink-0">

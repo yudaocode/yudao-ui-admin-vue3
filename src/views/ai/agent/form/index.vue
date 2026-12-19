@@ -330,6 +330,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
   <ContentWrap v-loading="formLoading">
     <!-- 顶栏 -->
     <div

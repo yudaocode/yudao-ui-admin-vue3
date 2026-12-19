@@ -70,6 +70,7 @@ onMounted(() => {
 
 <template>
   <div class="h-full flex flex-col overflow-hidden">
+    <DocAlert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
     <ContentWrap class="flex-shrink-0">
       <!-- 搜索工作栏 -->
       <el-form

@@ -83,6 +83,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

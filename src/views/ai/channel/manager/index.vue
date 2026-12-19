@@ -73,6 +73,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="AI 消息渠道" url="https://doc.iocoder.cn/ai/channel/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

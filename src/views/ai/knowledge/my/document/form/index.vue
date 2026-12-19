@@ -134,7 +134,8 @@ defineExpose({
 </script>
 
 <template>
-  <ContentWrap>
+  <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+  <ContentWrap class="relative">
     <div class="mx-auto">
       <!-- 头部导航栏 -->
       <div

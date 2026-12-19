@@ -102,6 +102,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="Agent Hook" url="https://doc.iocoder.cn/ai/hook/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

@@ -735,7 +735,7 @@ defineExpose({ dirty, confirmLeave })
 
   <div
     v-loading="loading"
-    class="h-[calc(100vh-260px)] min-h-560px flex overflow-hidden border border-[var(--el-border-color-lighter)] rounded-4px border-solid bg-[var(--el-bg-color-page)]"
+    class="h-[calc(100vh-306px)] min-h-560px flex overflow-hidden border border-[var(--el-border-color-lighter)] rounded-4px border-solid bg-[var(--el-bg-color-page)]"
   >
     <template v-if="mode === 'workflow'">
       <div ref="flowRef" class="relative min-w-0 flex-1">

@@ -56,6 +56,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="Agent 自定义工具" url="https://doc.iocoder.cn/ai/tool/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

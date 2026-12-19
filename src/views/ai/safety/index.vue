@@ -95,6 +95,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="AI 内容安全" url="https://doc.iocoder.cn/ai/safety/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

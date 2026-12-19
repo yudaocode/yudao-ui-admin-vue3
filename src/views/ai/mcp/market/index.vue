@@ -63,6 +63,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="MCP 工具" url="https://doc.iocoder.cn/ai/mcp-client/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

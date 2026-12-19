@@ -57,6 +57,7 @@ onMounted(handleRefresh)
 </script>
 
 <template>
+  <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
   <ContentWrap>
     <!-- 搜索工作栏 -->
     <el-form

@@ -214,6 +214,7 @@ onBeforeUnmount(stopPolling)
 </script>
 
 <template>
+  <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
   <ContentWrap>
     <div class="flex items-center justify-between gap-12px">
       <div class="min-w-0 flex items-center gap-8px">
