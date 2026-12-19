@@ -74,6 +74,9 @@ async function open(type: string, id?: number) {
     formLoading.value = true
     try {
       formData.value = await getMiscReceipt(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }

@@ -128,6 +128,9 @@ async function open(type: string, id?: number) {
     // 修改时会回显仓库和库区，所以需要加载对应的列表
     await loadLocationList(formData.value.warehouseId)
     await loadAreaList(formData.value.locationId)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }

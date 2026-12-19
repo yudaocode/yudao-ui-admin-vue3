@@ -48,6 +48,9 @@ async function open(type: string, id: number) {
     if (formData.value.productId) {
       await loadRouteProcesses(formData.value.productId)
     }
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }

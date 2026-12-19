@@ -128,6 +128,9 @@ async function open(type: string, id?: number, data?: Partial<MesQcIpqcRespVO>) 
     formLoading.value = true
     try {
       formData.value = await getIpqc(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }

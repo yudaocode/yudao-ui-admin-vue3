@@ -37,6 +37,9 @@ async function open(workItemId: number, id?: number, remainingHours = 0) {
   formLoading.value = true
   try {
     formData.value = await getWorkItemWorkLog(id)
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }

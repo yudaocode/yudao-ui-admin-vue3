@@ -113,6 +113,9 @@ async function open(type: string, id?: number, parentRow?: any) {
     formLoading.value = true
     try {
       formData.value = await getWorkOrder(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
     } finally {
       formLoading.value = false
     }

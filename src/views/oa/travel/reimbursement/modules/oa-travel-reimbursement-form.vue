@@ -101,6 +101,9 @@ async function open(type: string, id?: number) {
   try {
     formData.value = await getTravelReimbursement(id)
     // TODO DONE @AI：详情直接回填，明细由接口保证，附件空值由上传组件处理。
+  } catch (error) {
+    dialogVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
