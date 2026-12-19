@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { NewsItem } from './types'
 
-import { uploadPermanentMaterial } from '@/api/mp/material'
+import { uploadNewsImage } from '@/api/mp/material'
 
 import CoverSelect from './cover-select.vue'
 import { createEmptyNewsItem } from './types'
@@ -67,10 +67,10 @@ function plusNews() {
   activeNewsIndex.value = newsList.value.length - 1
 }
 
-/** 正文图片上传为公众号永久素材，插入素材地址 */
+/** 上传当前公众号的正文图片，插入公众号返回的图片地址 */
 async function uploadImage(file: File) {
-  const res = await uploadPermanentMaterial({ accountId: unref(accountId)!, type: 'image', file })
-  return res.data.url
+  const res = await uploadNewsImage({ accountId: unref(accountId)!, file })
+  return res.data
 }
 </script>
 

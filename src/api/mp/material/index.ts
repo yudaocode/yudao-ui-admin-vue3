@@ -89,3 +89,11 @@ export const uploadPermanentMaterial = (
     onUploadProgress
   })
 }
+
+/** 上传图文内容中的图片 */
+export const uploadNewsImage = (data: MpMaterialUploadNewsImageReqVO & { file: File }) => {
+  return request.upload<IResponse<string>>({
+    url: '/mp/material/upload-news-image',
+    data
+  })
+}
