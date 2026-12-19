@@ -251,13 +251,27 @@ onMounted(async () => {
             </template>
           </el-table-column>
           <el-table-column
+            label="最近点检时间"
+            align="center"
+            prop="lastCheckTime"
+            :formatter="dateTimeColumnFormatter"
+            width="180px"
+          />
+          <el-table-column
+            label="最近保养时间"
+            align="center"
+            prop="lastMaintenTime"
+            :formatter="dateTimeColumnFormatter"
+            width="180px"
+          />
+          <el-table-column
             label="创建时间"
             align="center"
             prop="createTime"
             :formatter="dateTimeColumnFormatter"
             width="180px"
           />
-          <el-table-column label="操作" align="center" width="170">
+          <el-table-column label="操作" align="center" width="170" fixed="right">
             <template #default="scope">
               <el-button
                 link

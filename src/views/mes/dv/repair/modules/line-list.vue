@@ -10,7 +10,7 @@ import {
   getRepairLinePage,
   updateRepairLine
 } from '@/api/mes/dv/repair/line'
-import { getSubject, getSubjectPage } from '@/api/mes/dv/subject'
+import { DvSubjectSelect } from '@/views/mes/dv/subject/components'
 
 defineOptions({ name: 'RepairLineList' })
 
@@ -59,23 +59,14 @@ const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const formLoading = ref(false)
 const lineFormType = ref('') // 行表单的类型：create / update
-const subjectOptions = ref<any[]>([])
 const formData = ref<any>({})
 const formRules = reactive<FormRules>({
   malfunction: [{ required: true, message: '故障描述不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
 
-/** 获取项目选项 */
-async function getSubjectOptions(query: string) {
-  try {
-    const data = await getSubjectPage({ name: query, pageNo: 1, pageSize: 20 })
-    subjectOptions.value = data.list
-  } catch {}
-}
-
 /** 新增或编辑维修工单明细 */
-async function handleForm(type: string, row?: any) {
+function handleForm(type: string, row?: any) {
   dialogVisible.value = true
   dialogTitle.value = type === 'create' ? '添加明细' : '编辑明细'
   lineFormType.value = type
@@ -90,12 +81,6 @@ async function handleForm(type: string, row?: any) {
     }
   } else {
     formData.value = { ...row }
-    if (row.subjectId) {
-      const subject = await getSubject(row.subjectId)
-      if (subject) {
-        subjectOptions.value = [subject]
-      }
-    }
   }
   formRef.value?.resetFields()
 }
@@ -170,21 +155,7 @@ watch(
     <Dialog :title="dialogTitle" v-model="dialogVisible" width="500px">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
         <el-form-item label="项目" prop="subjectId">
-          <el-select
-            v-model="formData.subjectId"
-            filterable
-            remote
-            reserve-keyword
-            placeholder="请输入项目名称搜索"
-            :remote-method="getSubjectOptions"
-          >
-            <el-option
-              v-for="item in subjectOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+          <DvSubjectSelect v-model="formData.subjectId" />
         </el-form-item>
         <el-form-item label="故障描述" prop="malfunction">
           <el-input v-model="formData.malfunction" type="textarea" placeholder="请输入故障描述" />
