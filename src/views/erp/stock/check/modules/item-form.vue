@@ -21,6 +21,19 @@ const formRules = reactive<FormRules>({
   inId: [{ required: true, message: '盘点编号不能为空', trigger: 'blur' }],
   warehouseId: [{ required: true, message: '仓库名字不能为空', trigger: 'blur' }],
   productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
+  actualCount: [
+    { required: true, message: '实际库存不能为空', trigger: 'blur' },
+    {
+      validator: (_rule, value, callback) => {
+        if (Number(value) >= 0) {
+          callback()
+        } else {
+          callback(new Error('实际库存不能小于 0'))
+        }
+      },
+      trigger: 'blur'
+    }
+  ],
   count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
 })
 const formRef = ref<FormInstance>()
