@@ -6,6 +6,8 @@ import { getSimpleProductList } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
 import { IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 
+const message = useMessage()
+
 const formData = ref<any[]>([])
 const productList = ref<any[]>([])
 const deviceList = ref<any[]>([])
@@ -129,6 +131,10 @@ function handleRemove(index: number) {
 
 /** 校验表单 */
 async function validate() {
+  if (formData.value.length === 0) {
+    message.error('请至少添加一条数据源配置')
+    return false
+  }
   return (await formRef.value?.validate(() => undefined)) ?? false
 }
 
