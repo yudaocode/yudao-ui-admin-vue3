@@ -78,6 +78,10 @@ async function submitForm() {
   if (!valid) {
     return
   }
+  if (!formData.value.items?.length) {
+    message.warning('报销明细不能为空')
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -164,26 +168,40 @@ defineExpose({ open })
       <el-table :data="formData.items" border>
         <el-table-column type="index" label="序号" width="60" />
         <el-table-column label="费用发生时间" min-width="210">
-          <template #default="{ row }">
-            <el-date-picker
-              v-model="row.expenseTime"
-              type="datetime"
-              value-format="x"
-              placeholder="请选择费用时间"
-              class="!w-full"
-            />
+          <template #default="{ row, $index }">
+            <el-form-item
+              :prop="`items.${$index}.expenseTime`"
+              :label-width="0"
+              :rules="[{ required: true, message: '费用发生时间不能为空', trigger: 'change' }]"
+              class="!mb-0"
+            >
+              <el-date-picker
+                v-model="row.expenseTime"
+                type="datetime"
+                value-format="x"
+                placeholder="请选择费用时间"
+                class="!w-full"
+              />
+            </el-form-item>
           </template>
         </el-table-column>
         <el-table-column label="费用类型" min-width="160">
-          <template #default="{ row }">
-            <el-select v-model="row.expenseType" placeholder="请选择费用类型">
-              <el-option
-                v-for="dict in getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE)"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
-              />
-            </el-select>
+          <template #default="{ row, $index }">
+            <el-form-item
+              :prop="`items.${$index}.expenseType`"
+              :label-width="0"
+              :rules="[{ required: true, message: '费用类型不能为空', trigger: 'change' }]"
+              class="!mb-0"
+            >
+              <el-select v-model="row.expenseType" placeholder="请选择费用类型">
+                <el-option
+                  v-for="dict in getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE)"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                />
+              </el-select>
+            </el-form-item>
           </template>
         </el-table-column>
         <el-table-column label="费用说明" min-width="160">
@@ -191,7 +209,9 @@ defineExpose({ open })
             <el-form-item
               :prop="`items.${$index}.description`"
               :label-width="0"
-              :rules="[{ required: true, message: '费用说明不能为空', trigger: 'blur' }]"
+              :rules="[
+                { required: true, whitespace: true, message: '费用说明不能为空', trigger: 'blur' }
+              ]"
               class="!mb-0"
             >
               <el-input v-model="row.description" placeholder="请输入费用说明" />
@@ -199,27 +219,51 @@ defineExpose({ open })
           </template>
         </el-table-column>
         <el-table-column label="票据张数" min-width="160">
-          <template #default="{ row }">
-            <el-input-number
-              v-model="row.invoiceCount"
-              :min="0"
-              :precision="0"
-              :max="2147483647"
-              controls-position="right"
-              class="!w-full"
-            />
+          <template #default="{ row, $index }">
+            <el-form-item
+              :prop="`items.${$index}.invoiceCount`"
+              :label-width="0"
+              :rules="[
+                { required: true, message: '票据张数不能为空', trigger: 'blur' },
+                { pattern: /^\d+$/, message: '票据张数必须是非负整数', trigger: 'blur' }
+              ]"
+              class="!mb-0"
+            >
+              <el-input-number
+                v-model="row.invoiceCount"
+                :min="0"
+                :precision="0"
+                :max="2147483647"
+                controls-position="right"
+                class="!w-full"
+              />
+            </el-form-item>
           </template>
         </el-table-column>
         <el-table-column label="报销金额" min-width="160">
-          <template #default="{ row }">
-            <el-input-number
-              v-model="row.price"
-              :min="0"
-              :precision="2"
-              :max="9999999999999999.99"
-              controls-position="right"
-              class="!w-full"
-            />
+          <template #default="{ row, $index }">
+            <el-form-item
+              :prop="`items.${$index}.price`"
+              :label-width="0"
+              :rules="[
+                { required: true, message: '报销金额不能为空', trigger: 'blur' },
+                {
+                  pattern: /^\d+(?:\.\d{1,2})?$/,
+                  message: '报销金额不能小于 0，且最多 2 位小数',
+                  trigger: 'blur'
+                }
+              ]"
+              class="!mb-0"
+            >
+              <el-input-number
+                v-model="row.price"
+                :min="0"
+                :precision="2"
+                :max="9999999999999999.99"
+                controls-position="right"
+                class="!w-full"
+              />
+            </el-form-item>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="75">
