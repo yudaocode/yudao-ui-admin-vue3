@@ -33,7 +33,17 @@ const formData = ref<BusinessStatusFormData>({
   statuses: []
 })
 const formRules = reactive<FormRules>({
-  name: [{ required: true, message: '状态组名不能为空', trigger: 'blur' }]
+  name: [{ required: true, message: '状态组名不能为空', trigger: 'blur' }],
+  statuses: [{ required: true, type: 'array', message: '商机状态集合不能为空' }],
+  statusName: [{ required: true, whitespace: true, message: '状态名不能为空', trigger: 'blur' }],
+  statusPercent: [
+    { required: true, message: '赢单率不能为空', trigger: 'blur' },
+    {
+      pattern: /^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/,
+      message: '赢单率范围为 0-100，最多两位小数',
+      trigger: 'blur'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
 const deptList = ref<Tree[]>([])
@@ -160,23 +170,36 @@ defineExpose({ open })
             </template>
           </el-table-column>
           <el-table-column align="center" label="阶段名称" width="160" prop="name">
-            <template #default="{ row }">
-              <el-input v-if="!row.endStatus" v-model="row.name" placeholder="请输入状态名称" />
+            <template #default="{ row, $index }">
+              <el-form-item
+                v-if="!row.endStatus"
+                :prop="`statuses.${$index}.name`"
+                :rules="formRules.statusName"
+                class="mb-0px!"
+              >
+                <el-input v-model="row.name" placeholder="请输入状态名称" />
+              </el-form-item>
               <el-text v-else>{{ row.name }}</el-text>
             </template>
           </el-table-column>
           <el-table-column width="140" align="center" label="赢单率（%）" prop="percent">
-            <template #default="{ row }">
-              <el-input-number
+            <template #default="{ row, $index }">
+              <el-form-item
                 v-if="!row.endStatus"
-                v-model="row.percent"
-                placeholder="请输入赢单率"
-                controls-position="right"
-                :min="0"
-                :max="100"
-                :precision="2"
-                class="!w-1/1"
-              />
+                :prop="`statuses.${$index}.percent`"
+                :rules="formRules.statusPercent"
+                class="mb-0px!"
+              >
+                <el-input-number
+                  v-model="row.percent"
+                  placeholder="请输入赢单率"
+                  controls-position="right"
+                  :min="0"
+                  :max="100"
+                  :precision="2"
+                  class="!w-1/1"
+                />
+              </el-form-item>
               <el-text v-else>{{ row.percent }}</el-text>
             </template>
           </el-table-column>
