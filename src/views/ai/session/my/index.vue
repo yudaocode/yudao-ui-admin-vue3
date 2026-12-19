@@ -78,7 +78,7 @@ const { wsCache } = useCache()
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID' // 缓存 Key：上次选择的 Agent 编号
 const DEFAULT_AGENT_CODE = 'default' // 内置默认 Agent（通用助手）的标识，新会话空白页默认使用
 const DEFAULT_WELCOME_MESSAGE = '你好，有什么可以帮你的？' // Agent 未配置欢迎语时的兜底文案
-const MAX_RESUME_ATTEMPTS = 3 // 断线后最多自动续传的次数
+const MAX_RESUME_ATTEMPTS = 3 // 断线后连续没有收到新事件时，最多自动续传的次数
 const RESUME_DELAY_MS = 500 // 续传的等待基数，单位：毫秒
 const STOP_CONFIRM_DELAY_MS = 30_000 // 停止后等待终态的时长，超时回读确认，单位：毫秒
 
@@ -1311,7 +1311,7 @@ async function runStream(
     endRound()
   }
   let opener = open
-  let attempts = 0
+  let attempts = 0 // 连续没有收到新事件的续传次数
   let confirmed = false // 数据库是否已确认终态
   let current = false // 结束时是否仍是当前这一轮
   try {
@@ -1322,6 +1322,7 @@ async function runStream(
         connection.handlers = handlers
         connection.round = controller
       }
+      const fromEventId = state.lastEventId // 本次连接开始时的续传位置
       await Promise.race([connection.closed, roundEnded])
       if (!state.finished) {
         connection = undefined
@@ -1362,6 +1363,11 @@ async function runStream(
       // 没有消息编号：本轮没有被受理，由发送方撤回并保留草稿
       if (!state.messageId) {
         break
+      }
+      // 本次连接收到了续传位置之后的事件：生成仍在前进（例如单次连接到期由服务端关闭），续传次数清零。
+      // stream、空闲 ping 不带事件编号，同编号、旧编号也不算前进，建连即失败、读取连续失败仍按上限放弃
+      if (isStreamEventAfter(state.lastEventId, fromEventId)) {
+        attempts = 0
       }
       // 已达续传上限
       if (attempts >= MAX_RESUME_ATTEMPTS) {
@@ -1459,6 +1465,24 @@ interface StreamState {
   onFinished?: () => void // 收到终态时的回调：结束这一轮
 }
 
+/** 事件编号（Redis 结果流条目编号「毫秒时间戳-序号」）是否晚于续传位置；续传位置为空时，合法编号即晚于；无法解析的不算晚于 */
+function isStreamEventAfter(eventId: string | undefined, fromEventId: string | undefined) {
+  const parse = (id?: string): number[] =>
+    id && /^\d+-\d+$/.test(id) ? id.split('-').map(Number) : []
+  const [time, sequence] = parse(eventId)
+  if (time === undefined || sequence === undefined) {
+    return false
+  }
+  if (!fromEventId) {
+    return true
+  }
+  const [fromTime, fromSequence] = parse(fromEventId)
+  if (fromTime === undefined || fromSequence === undefined) {
+    return false
+  }
+  return time > fromTime || (time === fromTime && sequence > fromSequence)
+}
+
 /** 创建 SSE 回调 */
 function createStreamHandlers(
   assistantMessage: AiSessionMessageItem,
@@ -1471,8 +1495,11 @@ function createStreamHandlers(
       if (!isCurrentStream(controller) || state.finished) {
         return
       }
-      // 记录事件编号，用于续传
+      // 有编号的事件只处理晚于游标的，旧号、同号是重放：丢弃
       if (event.id) {
+        if (!isStreamEventAfter(event.id, state.lastEventId)) {
+          return
+        }
         state.lastEventId = event.id
       }
       switch (event.event) {
