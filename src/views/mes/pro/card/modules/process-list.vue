@@ -1,6 +1,6 @@
 <!-- 流转卡工序记录列表 -->
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 
 import type {
   MesProCardProcessRespVO,
@@ -80,7 +80,44 @@ const processFormData = ref({
   userId: undefined as number | undefined,
   remark: undefined as string | undefined
 })
-const processFormRules = reactive({})
+const processFormRules = reactive<FormRules>({
+  inputTime: [
+    {
+      validator: (_rule, _value, callback) => {
+        const { inputTime, outputTime } = processFormData.value
+        if (
+          inputTime != null &&
+          inputTime !== '' &&
+          outputTime != null &&
+          outputTime !== '' &&
+          Number(inputTime) > Number(outputTime)
+        ) {
+          callback(new Error('进入工序时间不能晚于出工序时间'))
+          return
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ],
+  unqualifiedQuantity: [
+    {
+      validator: (_rule, _value, callback) => {
+        const { outputQuantity, unqualifiedQuantity } = processFormData.value
+        if (
+          outputQuantity != null &&
+          unqualifiedQuantity != null &&
+          unqualifiedQuantity > outputQuantity
+        ) {
+          callback(new Error('不合格数量不能大于产出数量'))
+          return
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ]
+})
 
 /** 打开工序记录表单 */
 function openProcessForm(type: string, row?: any) {
