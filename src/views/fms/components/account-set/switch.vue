@@ -3,7 +3,7 @@
 import { updateAccountSetDefaultStatus } from '@/api/fms/config/account-user'
 import { useEmitt } from '@/hooks/web/useEmitt'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { useFmsStore } from '@/views/fms/store/fms'
+import { getAccountSetOwner, isAccountSetOwner, useFmsStore } from '@/views/fms/store/fms'
 
 import FmsAccountSetGuide from './guide.vue'
 
@@ -57,11 +57,11 @@ watch(
   () => showAccountSetGuide()
 )
 
-/** 进入 FMS 或切换账套后加载当前会计期间 */
+/** 账套列表确认当前账套后加载会计期间，不用缓存中未经确认的账套请求 */
 watch(
-  [isFmsRoute, accountSetId],
-  async ([visible, id]) => {
-    if (visible && id && !fmsStore.getCurrentMonth) {
+  [isFmsRoute, accountSetId, () => fmsStore.accountSetListLoaded],
+  async ([visible, id, loaded]) => {
+    if (visible && id && loaded && !fmsStore.getCurrentMonth) {
       await fmsStore.loadCurrentMonth()
     }
   },
@@ -80,9 +80,14 @@ async function loadAccountSetList(force = false) {
   if (loading.value) {
     return
   }
+  const owner = getAccountSetOwner()
   loading.value = true
   try {
     await fmsStore.loadAccountSetList(force)
+    // 访问租户或登录用户已切换：旧结果不再处理，加载状态归新的加载
+    if (!isAccountSetOwner(owner)) {
+      return
+    }
     accountSetListLoaded.value = true
     const accountSet = accountSetList.value.find((item) => item.id === accountSetId.value)
     if (!accountSet) {
@@ -99,7 +104,9 @@ async function loadAccountSetList(force = false) {
       level: accountSet.level!
     })
   } finally {
-    loading.value = false
+    if (isAccountSetOwner(owner)) {
+      loading.value = false
+    }
   }
 }
 
@@ -127,6 +134,8 @@ async function handleTenantChange() {
   fmsStore.resetAccountSetContext()
   accountSetListLoaded.value = false
   accountSetGuideShown.value = false
+  // 旧租户的列表请求不阻止新租户加载
+  loading.value = false
   if (isFmsRoute.value) {
     await loadAccountSetList()
   }
