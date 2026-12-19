@@ -25,6 +25,17 @@ export enum PermissionLevelEnum {
   WRITE = 3 // 读写
 }
 
+/**
+ * CRM 审批状态枚举
+ */
+export enum CrmAuditStatusEnum {
+  DRAFT = 0, // 未提交
+  PROCESS = 10, // 审批中
+  APPROVE = 20, // 审核通过
+  REJECT = 30, // 审核不通过
+  CANCEL = 40 // 已取消
+}
+
 // ========== CRM 客户限制配置 ==========
 
 /**

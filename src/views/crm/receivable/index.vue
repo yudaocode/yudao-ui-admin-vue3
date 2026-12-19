@@ -13,7 +13,7 @@ import {
   submitReceivable
 } from '@/api/crm/receivable'
 import { yuanFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
 
@@ -299,7 +299,7 @@ onMounted(async () => {
       <el-table-column align="center" fixed="right" label="操作" width="180px">
         <template #default="scope">
           <el-button
-            v-if="scope.row.auditStatus === 0"
+            v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"
@@ -308,7 +308,7 @@ onMounted(async () => {
             编辑
           </el-button>
           <el-button
-            v-if="scope.row.auditStatus === 0"
+            v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"

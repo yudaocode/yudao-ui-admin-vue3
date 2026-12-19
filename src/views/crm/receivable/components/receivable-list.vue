@@ -5,7 +5,7 @@ import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
 import { deleteReceivable, getReceivablePageByCustomer } from '@/api/crm/receivable'
 import { yuanFormatter } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { dateColumnFormatter } from '@/utils/date'
 
 import ReceivableForm from './form.vue'
@@ -137,7 +137,7 @@ defineExpose({ createReceivable })
       <el-table-column align="center" fixed="right" label="操作" width="130px">
         <template #default="scope">
           <el-button
-            v-if="scope.row.auditStatus === 0"
+            v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"

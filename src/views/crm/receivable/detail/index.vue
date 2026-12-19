@@ -4,7 +4,7 @@ import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
 import type { CrmReceivableRespVO } from '@/api/crm/receivable'
 
 import { getOperateLogPage } from '@/api/crm/operate-log'
-import { BizTypeEnum } from '@/utils/constants'
+import { BizTypeEnum, CrmAuditStatusEnum } from '@/utils/constants'
 import { getReceivable } from '@/api/crm/receivable'
 import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
@@ -79,7 +79,7 @@ onMounted(async () => {
 <template>
   <ReceivableDetailsHeader v-loading="loading" :receivable="detailData">
     <el-button
-      v-if="permissionListRef?.validateWrite && detailData.auditStatus === 0"
+      v-if="permissionListRef?.validateWrite && detailData.auditStatus === CrmAuditStatusEnum.DRAFT"
       v-hasPermi="['crm:receivable:update']"
       @click="handleEdit"
     >

@@ -14,7 +14,7 @@ import { createReceivable, getReceivable, updateReceivable } from '@/api/crm/rec
 import { getSimpleReceivablePlanList } from '@/api/crm/receivable/plan'
 import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
-import { DICT_TYPE } from '@/utils/constants'
+import { CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import { checkPermi } from '@/utils/permission'
 
@@ -55,7 +55,7 @@ async function open(id?: number, receivablePlan?: Partial<CrmReceivablePlanRespV
     formLoading.value = true
     try {
       const data = (await getReceivable(id)) as CrmReceivableRespVO
-      if (data.auditStatus !== 0) {
+      if (data.auditStatus !== CrmAuditStatusEnum.DRAFT) {
         message.warning('仅草稿状态的回款可以编辑')
         dialogVisible.value = false
         return
@@ -239,7 +239,7 @@ defineExpose({ open })
               <el-option
                 v-for="data in contractList"
                 :key="data.id"
-                :disabled="data.auditStatus !== 20"
+                :disabled="data.auditStatus !== CrmAuditStatusEnum.APPROVE"
                 :label="data.name"
                 :value="data.id!"
               />
