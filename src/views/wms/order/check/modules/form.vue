@@ -374,7 +374,11 @@ function validateDetails(required: boolean) {
   }
   for (let i = 0; i < formData.value.details.length; i++) {
     const detail = formData.value.details[i]
-    if (detail.checkQuantity === undefined || detail.checkQuantity < 0) {
+    if (
+      detail.checkQuantity === undefined ||
+      detail.checkQuantity === null ||
+      detail.checkQuantity < 0
+    ) {
       message.error(`第 ${i + 1} 行明细实盘数量不能小于 0`)
       return false
     }
