@@ -162,9 +162,23 @@ async function submitForm() {
 
 /** 提交操作：表单修改过则先保存，再提交 */
 async function handleSubmit() {
+  // 校验表单：编辑模式下可能先保存表单修改
+  if (isEditable.value) {
+    const valid = await formRef.value?.validate(() => undefined)
+    if (!valid) {
+      return
+    }
+  }
   try {
     await message.confirm('确认提交该盘点任务？【提交后将不能修改】')
-    formLoading.value = true
+  } catch (error) {
+    if (error === 'cancel' || error === 'close') {
+      return
+    }
+    throw error
+  }
+  formLoading.value = true
+  try {
     // 1. 编辑模式下，表单有修改时先保存
     if (isEditable.value && JSON.stringify(formData.value) !== originalFormData.value) {
       const data = formData.value as MesWmStockTakingTaskSaveReqVO
@@ -175,7 +189,6 @@ async function handleSubmit() {
     message.success('提交成功')
     dialogVisible.value = false
     emit('success')
-  } catch {
   } finally {
     formLoading.value = false
   }
