@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { HrmSalarySlipSendEmployeeRespVO } from '@/api/hrm/salary/slip/send-record'
-import type { HrmSalarySlipTemplateRespVO } from '@/api/hrm/salary/slip/template'
+import type {
+  HrmSalarySlipTemplateRespVO,
+  SalarySlipTemplateOptionVO
+} from '@/api/hrm/salary/slip/template'
 import type { TableInstance } from 'element-plus'
 import { getSalarySlipSendEmployeePage, sendSalarySlip } from '@/api/hrm/salary/slip/send-record'
 import {
@@ -36,6 +39,7 @@ const selectedEmployeeIdSet = ref<Set<number>>(new Set())
 const templateList = ref<HrmSalarySlipTemplateRespVO[]>([])
 const selectedTemplateId = ref<number>()
 const sendTemplate = ref<HrmSalarySlipTemplateRespVO>() // 本次发放的模板快照
+const sendOptions = ref<SalarySlipTemplateOptionVO[]>([]) // 进入第二步时的模板明细，第一步卸载后仍用于发放
 const templateFormRef = ref<InstanceType<typeof SalarySlipTemplateForm>>()
 const templateEditorRef = ref<InstanceType<typeof SalarySlipTemplateOptionEditor>>()
 const employeeTableRef = ref<TableInstance>()
@@ -95,6 +99,7 @@ async function handleNextStep() {
     message.warning(validateMessage)
     return
   }
+  sendOptions.value = getTemplateOptions()
   currentStep.value = 1
   if (!employeeLoaded.value) {
     await loadEmployees()
@@ -168,7 +173,7 @@ async function submitForm(all: boolean) {
     await sendSalarySlip({
       monthRecordId: monthRecordId.value,
       hideEmpty: Boolean(sendTemplate.value.hideEmpty),
-      options: getTemplateOptions(),
+      options: sendOptions.value,
       all,
       employeeIds: all ? undefined : selectedEmployeeIds.value,
       search: all ? queryParams.search : undefined,
