@@ -77,6 +77,7 @@ async function getDetail() {
     close()
     return
   }
+  const view = unref(currentRoute) // 发起加载的商品页，失败时只关闭它
   formLoading.value = true
   try {
     const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
@@ -97,6 +98,14 @@ async function getDetail() {
       }
     })
     formData.value = res
+  } catch (error) {
+    // 已切到其它页时只移除本页标签，不跳转
+    if (unref(currentRoute).fullPath === view.fullPath) {
+      close()
+    } else {
+      delView(view)
+    }
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -104,6 +113,10 @@ async function getDetail() {
 
 /** 提交表单 */
 async function submitForm() {
+  // 编辑时商品详情未加载成功，不提交
+  if (params.id !== undefined && !formData.value.id) {
+    return
+  }
   formLoading.value = true
   try {
     // 校验各表单：不通过时子表单已提示并切到对应页签
