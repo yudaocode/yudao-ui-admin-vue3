@@ -7,19 +7,15 @@ import { ElLoading } from 'element-plus'
 import { Verify } from '@/components/captcha'
 import { useIcon } from '@/hooks/web/useIcon'
 import * as authUtil from '@/utils/auth'
-import {
-  getTenantByWebsite as getTenantByWebsiteApi,
-  getTenantIdByName,
-  register
-} from '@/api/login'
+import { register } from '@/api/login'
 
 import { LoginFormTitle } from '../components'
-import { LoginStateEnum, resolveLoginRedirect, useLoginState } from '../use-login'
+import { LoginStateEnum, resolveLoginRedirect, useLoginState, useLoginTenant } from '../use-login'
 
 defineOptions({ name: 'RegisterForm' })
 
 const { t } = useI18n()
-const iconHouse = useIcon({ icon: 'ep:house' })
+const { tenantEnable, tenantList, loadTenantList, validateTenant } = useLoginTenant()
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
 const formLogin = ref<FormInstance>()
@@ -41,10 +37,7 @@ function equalToPassword(_rule, value) {
 }
 
 const registerRules = {
-  tenantName: [
-    { required: true, trigger: 'blur', message: '请输入您所属的租户' },
-    { min: 2, max: 20, message: '租户账号长度必须介于 2 和 20 之间', trigger: 'blur' }
-  ],
+  tenantId: [{ required: true, trigger: 'change', message: '请选择您所属的租户' }],
   username: [
     { required: true, trigger: 'blur', message: '请输入您的账号' },
     { min: 4, max: 30, message: '用户账号长度必须介于 4 和 30 之间', trigger: 'blur' }
@@ -67,11 +60,9 @@ const registerRules = {
 const registerData = reactive({
   isShowPassword: false,
   captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE,
-  tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   registerForm: {
-    tenantName: import.meta.env.VITE_APP_DEFAULT_LOGIN_TENANT || '',
+    tenantId: undefined as number | undefined,
     nickname: '',
-    tenantId: 0,
     username: '',
     password: '',
     confirmPassword: '',
@@ -90,9 +81,9 @@ async function handleRegister(params: any) {
   registerPending = true
   loginLoading.value = true
   try {
-    if (registerData.tenantEnable) {
-      await getTenantId()
-      registerData.registerForm.tenantId = authUtil.getTenantId()
+    const tenantValid = await validateTenant(formLogin.value, registerData.registerForm.tenantId)
+    if (!tenantValid) {
+      return
     }
 
     if (registerData.captchaEnable) {
@@ -152,26 +143,6 @@ async function getCode() {
   }
 }
 
-/** 获取租户 ID */
-async function getTenantId() {
-  if (registerData.tenantEnable === 'true') {
-    const res = await getTenantIdByName(registerData.registerForm.tenantName)
-    authUtil.setTenantId(res)
-  }
-}
-
-/** 根据域名，获得租户信息 */
-async function getTenantByWebsite() {
-  if (registerData.tenantEnable === 'true') {
-    const website = location.host
-    const res = await getTenantByWebsiteApi(website)
-    if (res) {
-      registerData.registerForm.tenantName = res.name
-      authUtil.setTenantId(res.id)
-    }
-  }
-}
-
 watch(
   () => currentRoute.value,
   (route: RouteLocationNormalizedLoaded) => {
@@ -183,9 +154,8 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  // getCookie()
-  getTenantByWebsite()
+onMounted(async () => {
+  registerData.registerForm.tenantId = await loadTenantList()
 })
 </script>
 
@@ -207,15 +177,23 @@ onMounted(() => {
         </el-form-item>
       </el-col>
       <el-col :span="24" class="px-10px">
-        <el-form-item v-if="registerData.tenantEnable === 'true'" prop="tenantName">
-          <el-input
-            v-model="registerData.registerForm.tenantName"
-            :placeholder="t('login.tenantname')"
-            :prefix-icon="iconHouse"
-            link
-            type="primary"
-            size="large"
-          />
+        <el-form-item v-if="tenantEnable" prop="tenantId">
+          <el-select
+            v-model="registerData.registerForm.tenantId"
+            :placeholder="t('login.tenantNamePlaceholder')"
+            class="w-full"
+            filterable
+          >
+            <template #prefix>
+              <Icon icon="ep:house" />
+            </template>
+            <el-option
+              v-for="item in tenantList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
       </el-col>
       <el-col :span="24" class="px-10px">

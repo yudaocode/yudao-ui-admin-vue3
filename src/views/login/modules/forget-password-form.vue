@@ -5,13 +5,12 @@ import type { FormInstance } from 'element-plus'
 import { ElLoading } from 'element-plus'
 
 import { useIcon } from '@/hooks/web/useIcon'
-import { getTenantIdByName, sendSmsCode, smsResetPassword } from '@/api/login'
+import { sendSmsCode, smsResetPassword } from '@/api/login'
 import { Verify } from '@/components/captcha'
-import * as authUtil from '@/utils/auth'
 import { useValidator } from '@/hooks/web/useValidator'
 
 import { LoginFormTitle } from '../components'
-import { LoginStateEnum, useLoginState } from '../use-login'
+import { LoginStateEnum, useLoginState, useLoginTenant } from '../use-login'
 defineOptions({ name: 'ForgetPasswordForm' })
 const verify = ref<InstanceType<typeof Verify>>()
 
@@ -21,7 +20,7 @@ const message = useMessage()
 const { currentRoute } = useRouter()
 const formSmsResetPassword = ref<FormInstance>()
 const loginLoading = ref(false)
-const iconHouse = useIcon({ icon: 'ep:house' })
+const { tenantEnable, tenantList, loadTenantList, validateTenant } = useLoginTenant()
 const iconCellphone = useIcon({ icon: 'ep:cellphone' })
 const iconCircleCheck = useIcon({ icon: 'ep:circle-check' })
 const { handleBackLogin, getLoginState, setLoginState } = useLoginState()
@@ -40,7 +39,7 @@ function validatePass2(_rule, value) {
 }
 
 const rules = {
-  tenantName: [{ required: true, min: 2, max: 20, trigger: 'blur', message: '长度为4到16位' }],
+  tenantId: [required()],
   mobile: [{ required: true, min: 11, max: 11, trigger: 'blur', message: '手机号长度为11位' }],
   password: [
     {
@@ -57,8 +56,7 @@ const rules = {
 
 const resetPasswordData = reactive({
   captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE,
-  tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
-  tenantName: '',
+  tenantId: undefined as number | undefined,
   username: '',
   password: '',
   check_password: '',
@@ -67,7 +65,6 @@ const resetPasswordData = reactive({
 })
 
 const smsVO = reactive({
-  tenantName: '',
   mobile: '',
   captchaVerification: '',
   scene: 23
@@ -89,8 +86,9 @@ async function getCode() {
 
 /** 发送重置密码的短信验证码 */
 async function getSmsCode(params) {
-  if (resetPasswordData.tenantEnable === 'true') {
-    await getTenantId()
+  const tenantValid = await validateTenant(formSmsResetPassword.value, resetPasswordData.tenantId)
+  if (!tenantValid) {
+    return
   }
   smsVO.captchaVerification = params.captchaVerification
   smsVO.mobile = resetPasswordData.mobile
@@ -117,18 +115,6 @@ watch(
   }
 )
 
-/** 按租户名设置租户编号 */
-async function getTenantId() {
-  if (resetPasswordData.tenantEnable === 'true') {
-    const res = await getTenantIdByName(resetPasswordData.tenantName)
-    if (res == null) {
-      message.error(t('login.invalidTenantName'))
-      throw t('login.invalidTenantName')
-    }
-    authUtil.setTenantId(res)
-  }
-}
-
 /** 重置密码 */
 async function resetPassword() {
   // 校验表单
@@ -136,7 +122,10 @@ async function resetPassword() {
   if (!valid) {
     return
   }
-  await getTenantId()
+  const tenantValid = await validateTenant(formSmsResetPassword.value, resetPasswordData.tenantId)
+  if (!tenantValid) {
+    return
+  }
   loginLoading.value = true
   await smsResetPassword(resetPasswordData)
     .then(async () => {
@@ -152,6 +141,11 @@ async function resetPassword() {
       }, 400)
     })
 }
+
+/** 初始化 */
+onMounted(async () => {
+  resetPasswordData.tenantId = await loadTenantList()
+})
 </script>
 
 <template>
@@ -173,14 +167,23 @@ async function resetPassword() {
         </el-form-item>
       </el-col>
       <el-col :span="24" class="px-10px">
-        <el-form-item v-if="resetPasswordData.tenantEnable === 'true'" prop="tenantName">
-          <el-input
-            v-model="resetPasswordData.tenantName"
+        <el-form-item v-if="tenantEnable" prop="tenantId">
+          <el-select
+            v-model="resetPasswordData.tenantId"
             :placeholder="t('login.tenantNamePlaceholder')"
-            :prefix-icon="iconHouse"
-            type="primary"
-            link
-          />
+            class="w-full"
+            filterable
+          >
+            <template #prefix>
+              <Icon icon="ep:house" />
+            </template>
+            <el-option
+              v-for="item in tenantList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
       </el-col>
       <!-- 手机号 -->

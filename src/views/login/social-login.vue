@@ -11,7 +11,7 @@ import 'animate.css'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useAppStore } from '@/store/modules/app'
 import { useIcon } from '@/hooks/web/useIcon'
-import { getTenantIdByName, login, socialLogin } from '@/api/login'
+import { login, socialLogin } from '@/api/login'
 import * as authUtil from '@/utils/auth'
 import { ThemeSwitch } from '@/layout/components/theme-switch'
 import { LocaleDropdown } from '@/layout/components/locale-dropdown'
@@ -19,7 +19,7 @@ import { Verify } from '@/components/captcha'
 import router from '@/router'
 import { useValidator } from '@/hooks/web/useValidator'
 
-import { LoginStateEnum, resolveLoginRedirect, useLoginState } from './use-login'
+import { LoginStateEnum, resolveLoginRedirect, useLoginState, useLoginTenant } from './use-login'
 import { LoginFormTitle } from './components'
 
 defineOptions({ name: 'SocialLogin' })
@@ -30,7 +30,7 @@ const { required } = useValidator()
 const appStore = useAppStore()
 const { getPrefixCls } = useDesign()
 const prefixCls = getPrefixCls('login')
-const iconHouse = useIcon({ icon: 'ep:house' })
+const { tenantEnable, tenantList, loadTenantList, validateTenant } = useLoginTenant()
 const iconAvatar = useIcon({ icon: 'ep:avatar' })
 const iconLock = useIcon({ icon: 'ep:lock' })
 const formLogin = ref<FormInstance>()
@@ -43,16 +43,15 @@ const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
 
 const LoginRules = {
-  tenantName: [required()],
+  tenantId: [required()],
   username: [required()],
   password: [required()]
 }
 const loginData = reactive({
   isShowPassword: false,
   captchaEnable: import.meta.env.VITE_APP_CAPTCHA_ENABLE !== 'false',
-  tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE !== 'false',
   loginForm: {
-    tenantName: '芋道源码',
+    tenantId: undefined as number | undefined,
     username: 'admin',
     password: 'admin123',
     captchaVerification: '',
@@ -78,25 +77,18 @@ async function getCode() {
   }
 }
 
-/** 获取租户ID */
-async function getTenantId() {
-  if (loginData.tenantEnable) {
-    const res = await getTenantIdByName(loginData.loginForm.tenantName)
-    authUtil.setTenantId(res)
-  }
-}
-
-/** 记住我 */
-function getCookie() {
+/** 记住我，并选中默认租户 */
+async function getCookie() {
   const loginForm = authUtil.getLoginForm()
   if (loginForm) {
     loginData.loginForm = {
       ...loginData.loginForm,
       username: loginForm.username ? loginForm.username : loginData.loginForm.username,
-      rememberMe: loginForm.rememberMe ? true : false,
-      tenantName: loginForm.tenantName ? loginForm.tenantName : loginData.loginForm.tenantName
+      rememberMe: loginForm.rememberMe ? true : false
     }
   }
+  // 优先选中发起第三方授权时的租户
+  loginData.loginForm.tenantId = await loadTenantList(loginForm?.tenantName, authUtil.getTenantId())
 }
 
 watch(
@@ -135,7 +127,10 @@ async function handleLogin(params) {
   loginPending = true
   loginLoading.value = true
   try {
-    await getTenantId()
+    const tenantValid = await validateTenant(formLogin.value, loginData.loginForm.tenantId)
+    if (!tenantValid) {
+      return
+    }
     // 校验表单
     const valid = await formLogin.value?.validate(() => undefined)
     if (!valid) {
@@ -164,7 +159,11 @@ async function handleLogin(params) {
       background: 'rgba(0, 0, 0, 0.7)'
     })
     if (loginDataLoginForm.rememberMe) {
-      authUtil.setLoginForm(loginDataLoginForm)
+      authUtil.setLoginForm({
+        ...loginDataLoginForm,
+        tenantName:
+          tenantList.value.find((item) => item.id === loginDataLoginForm.tenantId)?.name ?? ''
+      })
     } else {
       authUtil.removeLoginForm()
     }
@@ -271,14 +270,23 @@ onMounted(() => {
                   </el-form-item>
                 </el-col>
                 <el-col :span="24" style="padding-right: 10px; padding-left: 10px">
-                  <el-form-item v-if="loginData.tenantEnable" prop="tenantName">
-                    <el-input
-                      v-model="loginData.loginForm.tenantName"
+                  <el-form-item v-if="tenantEnable" prop="tenantId">
+                    <el-select
+                      v-model="loginData.loginForm.tenantId"
                       :placeholder="t('login.tenantNamePlaceholder')"
-                      :prefix-icon="iconHouse"
-                      link
-                      type="primary"
-                    />
+                      class="w-full"
+                      filterable
+                    >
+                      <template #prefix>
+                        <Icon icon="ep:house" />
+                      </template>
+                      <el-option
+                        v-for="item in tenantList"
+                        :key="item.id"
+                        :label="item.name"
+                        :value="item.id"
+                      />
+                    </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24" style="padding-right: 10px; padding-left: 10px">

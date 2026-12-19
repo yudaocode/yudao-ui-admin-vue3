@@ -5,12 +5,12 @@ import type { FormInstance } from 'element-plus'
 import { ElLoading } from 'element-plus'
 
 import { useIcon } from '@/hooks/web/useIcon'
-import { setTenantId, setToken } from '@/utils/auth'
-import { getTenantIdByName, sendSmsCode, smsLogin } from '@/api/login'
+import { setToken } from '@/utils/auth'
+import { sendSmsCode, smsLogin } from '@/api/login'
 import { useValidator } from '@/hooks/web/useValidator'
 
 import { LoginFormTitle } from '../components'
-import { LoginStateEnum, resolveLoginRedirect, useLoginState } from '../use-login'
+import { LoginStateEnum, resolveLoginRedirect, useLoginState, useLoginTenant } from '../use-login'
 
 defineOptions({ name: 'MobileForm' })
 
@@ -20,27 +20,26 @@ const message = useMessage()
 const { currentRoute, push } = useRouter()
 const formSmsLogin = ref<FormInstance>()
 const loginLoading = ref(false)
-const iconHouse = useIcon({ icon: 'ep:house' })
+const { tenantEnable, tenantList, loadTenantList, validateTenant } = useLoginTenant()
 const iconCellphone = useIcon({ icon: 'ep:cellphone' })
 const iconCircleCheck = useIcon({ icon: 'ep:circle-check' })
 const { handleBackLogin, getLoginState } = useLoginState()
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.MOBILE)
 
 const rules = {
-  tenantName: [required()],
+  tenantId: [required()],
   mobileNumber: [required()],
   code: [required()]
 }
 const loginData = reactive({
   codeImg: '',
-  tenantEnable: import.meta.env.VITE_APP_TENANT_ENABLE,
   token: '',
   loading: {
     signIn: false
   },
   loginForm: {
     uuid: '',
-    tenantName: '芋道源码',
+    tenantId: undefined as number | undefined,
     mobileNumber: '',
     code: ''
   }
@@ -60,7 +59,10 @@ const redirect = ref<string>('')
 
 /** 发送登录短信验证码 */
 async function getSmsCode() {
-  await getTenantId()
+  const tenantValid = await validateTenant(formSmsLogin.value, loginData.loginForm.tenantId)
+  if (!tenantValid) {
+    return
+  }
   smsVO.smsCode.mobile = loginData.loginForm.mobileNumber
   await sendSmsCode(smsVO.smsCode).then(async () => {
     message.success(t('login.SmsSendMsg'))
@@ -85,17 +87,12 @@ watch(
   }
 )
 
-/** 获取租户 ID */
-async function getTenantId() {
-  if (loginData.tenantEnable === 'true') {
-    const res = await getTenantIdByName(loginData.loginForm.tenantName)
-    setTenantId(res)
-  }
-}
-
 /** 登录 */
 async function signIn() {
-  await getTenantId()
+  const tenantValid = await validateTenant(formSmsLogin.value, loginData.loginForm.tenantId)
+  if (!tenantValid) {
+    return
+  }
   // 校验表单
   const valid = await formSmsLogin.value?.validate(() => undefined)
   if (!valid) {
@@ -127,6 +124,11 @@ async function signIn() {
       }, 400)
     })
 }
+
+/** 初始化 */
+onMounted(async () => {
+  loginData.loginForm.tenantId = await loadTenantList()
+})
 </script>
 
 <template>
@@ -148,14 +150,23 @@ async function signIn() {
         </el-form-item>
       </el-col>
       <el-col :span="24" class="px-10px">
-        <el-form-item v-if="loginData.tenantEnable === 'true'" prop="tenantName">
-          <el-input
-            v-model="loginData.loginForm.tenantName"
+        <el-form-item v-if="tenantEnable" prop="tenantId">
+          <el-select
+            v-model="loginData.loginForm.tenantId"
             :placeholder="t('login.tenantNamePlaceholder')"
-            :prefix-icon="iconHouse"
-            type="primary"
-            link
-          />
+            class="w-full"
+            filterable
+          >
+            <template #prefix>
+              <Icon icon="ep:house" />
+            </template>
+            <el-option
+              v-for="item in tenantList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
       </el-col>
       <!-- 手机号 -->
