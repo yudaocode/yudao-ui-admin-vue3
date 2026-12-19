@@ -214,7 +214,7 @@ onMounted(handleRefresh)
             link
             type="success"
             @click="handleForm('finish', scope.row.id)"
-            v-hasPermi="['mes:wm-sales-notice:update']"
+            v-hasPermi="['mes:wm-product-sales:create']"
             v-if="scope.row.status === MesWmSalesNoticeStatusEnum.APPROVED"
           >
             执行出库

@@ -86,7 +86,7 @@ const formData = ref<Partial<MesWmReturnSalesLineRespVO>>({
   itemId: undefined,
   quantity: undefined,
   batchId: undefined,
-  rqcCheckFlag: true,
+  rqcCheckFlag: false,
   remark: undefined
 })
 const formRules = reactive<FormRules>({

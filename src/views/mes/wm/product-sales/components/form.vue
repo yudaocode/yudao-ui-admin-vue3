@@ -20,6 +20,7 @@ import {
   submitProductSales,
   updateProductSales
 } from '@/api/mes/wm/product-sales'
+import { getSalesNotice } from '@/api/mes/wm/sales-notice'
 import {
   MesAutoCodeRuleCode,
   MesWmProductSalesStatusEnum,
@@ -101,7 +102,7 @@ function handleNoticeChange(notice: MesWmSalesNoticeRespVO | undefined) {
 }
 
 /** 打开表单 */
-async function open(type: string, id?: number) {
+async function open(type: string, id?: number, noticeId?: number) {
   dialogVisible.value = true
   formType.value = type
   resetForm()
@@ -113,6 +114,21 @@ async function open(type: string, id?: number) {
     } catch (error) {
       dialogVisible.value = false
       throw error
+    } finally {
+      formLoading.value = false
+    }
+  } else if (noticeId) {
+    // 从发货通知执行出库时，回填通知单信息
+    formLoading.value = true
+    try {
+      const notice = await getSalesNotice(noticeId)
+      if (notice.status !== MesWmSalesNoticeStatusEnum.APPROVED) {
+        message.warning('发货通知单不是待出库状态，无法执行出库')
+        dialogVisible.value = false
+        return
+      }
+      formData.value.noticeId = notice.id
+      handleNoticeChange(notice)
     } finally {
       formLoading.value = false
     }

@@ -17,6 +17,8 @@ import { DICT_TYPE, MesWmProductSalesStatusEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { dateColumnFormatter } from '@/utils/date'
+import { parseId } from '@/utils'
+import { checkPermi } from '@/utils/permission'
 import { MdClientSelect } from '@/views/mes/md/client/components'
 
 import { ProductSalesForm } from './components'
@@ -25,6 +27,8 @@ defineOptions({ name: 'MesWmProductSales' })
 
 const message = useMessage()
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
 const loading = ref(true)
 const list = ref<MesWmProductSalesRespVO[]>([])
@@ -108,8 +112,26 @@ async function handleExport() {
   }
 }
 
+/** 从发货通知执行出库时，带入通知单打开新增；用后清除参数，避免刷新重复打开 */
+function openNoticeCreate() {
+  const noticeId = parseId(route.query.noticeId)
+  if (!noticeId) {
+    return
+  }
+  router.replace({ query: {} })
+  if (!checkPermi(['mes:wm-product-sales:create'])) {
+    return
+  }
+  formRef.value?.open('create', undefined, noticeId)
+}
+
+watch(() => route.query.noticeId, openNoticeCreate)
+
 /** 初始化 */
-onMounted(handleRefresh)
+onMounted(() => {
+  handleRefresh()
+  openNoticeCreate()
+})
 </script>
 
 <template>

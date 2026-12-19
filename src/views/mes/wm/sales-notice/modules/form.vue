@@ -20,6 +20,7 @@ defineOptions({ name: 'SalesNoticeForm' })
 const emit = defineEmits<{ success: [] }>()
 
 const message = useMessage()
+const router = useRouter()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -143,9 +144,10 @@ async function handleSubmit() {
   }
 }
 
-/** 执行出库操作（暂未实现） */
+/** 执行出库：带入发货通知单，打开销售出库新增 */
 function handleFinish() {
-  message.info('执行出库功能暂时不支持，敬请期待！')
+  dialogVisible.value = false
+  router.push({ name: 'MesWmProductSales', query: { noticeId: String(formData.value.id) } })
 }
 
 /** 重置表单 */
@@ -279,7 +281,13 @@ defineExpose({ open })
       >
         提 交
       </el-button>
-      <el-button v-if="isFinish" @click="handleFinish" type="success" :disabled="formLoading">
+      <el-button
+        v-if="isFinish && formData.status === MesWmSalesNoticeStatusEnum.APPROVED"
+        v-hasPermi="['mes:wm-product-sales:create']"
+        @click="handleFinish"
+        type="success"
+        :disabled="formLoading"
+      >
         执行出库
       </el-button>
       <el-button @click="dialogVisible = false">关 闭</el-button>
