@@ -40,7 +40,12 @@ const defaultData: Partial<CrmClueSaveReqVO> = {
 const formData = ref<Partial<CrmClueSaveReqVO>>({ ...defaultData })
 const formRules = reactive<FormRules<CrmClueSaveReqVO>>({
   name: [{ required: true, message: '线索名称不能为空', trigger: 'blur' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }]
+  ownerUserId: [{ required: true, message: '负责人不能为空', trigger: 'blur' }],
+  mobile: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
+  email: [
+    { type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change'] },
+    { max: 255, message: '邮箱长度不能超过 255 个字符', trigger: 'blur' }
+  ]
 })
 const formRef = ref<FormInstance>()
 const userOptions = ref<UserSimpleRespVO[]>([])
