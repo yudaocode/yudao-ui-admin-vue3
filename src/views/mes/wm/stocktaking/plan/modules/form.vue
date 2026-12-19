@@ -51,8 +51,23 @@ const formData = ref<Partial<MesWmStockTakingPlanRespVO>>({ ...defaultData })
 const formRules = reactive<FormRules>({
   code: [{ required: true, message: '方案编码不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '方案名称不能为空', trigger: 'blur' }],
-  type: [{ required: true, message: '盘点类型不能为空', trigger: 'change' }]
-})
+  type: [{ required: true, message: '盘点类型不能为空', trigger: 'change' }],
+  startTime: [{ required: true, message: '开始时间不能为空', trigger: 'change' }],
+  endTime: [
+    { required: true, message: '结束时间不能为空', trigger: 'change' },
+    {
+      validator: (_rule, value, callback) => {
+        const startTime = formData.value.startTime
+        if (value && startTime && Number(value) <= Number(startTime)) {
+          callback(new Error('结束时间必须晚于开始时间'))
+          return
+        }
+        callback()
+      },
+      trigger: 'change'
+    }
+  ]
+}) // 开始、结束时间只在动态盘点时渲染并参与校验
 const formRef = ref<FormInstance>()
 
 /** 打开表单 */

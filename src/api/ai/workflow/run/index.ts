@@ -60,7 +60,7 @@ export interface AiWorkflowRunRespVO {
   startTime: Date // 开始时间
   endTime?: Date | null // 结束时间；运行中为空
   duration?: number | null // 耗时，单位：毫秒；运行中为空
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
   nodes?: {
     nodeKey: string // 节点编号
     iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1

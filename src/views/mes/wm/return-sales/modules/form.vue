@@ -6,6 +6,7 @@ import type { MesWmReturnSalesRespVO, MesWmReturnSalesSaveReqVO } from '@/api/me
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import {
+  checkReturnSalesQuantity,
   createReturnSales,
   finishReturnSales,
   getReturnSales,
@@ -149,7 +150,11 @@ async function handleSubmit() {
 /** 执行上架 */
 async function handleStock() {
   try {
-    await message.confirm('确认执行上架？')
+    // 校验退货数量与上架明细数量是否一致
+    const quantityMatch = await checkReturnSalesQuantity(formData.value.id!)
+    await message.confirm(
+      quantityMatch ? '确认执行上架？' : '退货数量与上架数量不一致，确认执行上架？'
+    )
     formLoading.value = true
     await stockReturnSales(formData.value.id!)
     message.success('上架成功')

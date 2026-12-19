@@ -3,7 +3,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { useClipboard } from '@vueuse/core'
 
-import { updateProductStatus } from '@/api/iot/product/product'
+import { syncProductPropertyTable, updateProductStatus } from '@/api/iot/product/product'
 import { ProductForm } from '@/views/iot/product/product/components'
 import { ProductStatusEnum } from '@/utils/constants'
 
@@ -64,6 +64,17 @@ async function confirmUnpublish(id: number) {
   formRef.value!.close() // 关闭弹框
   emit('refresh')
 }
+
+/** 同步物模型超级表结构 */
+async function confirmSyncPropertyTable(id: number) {
+  try {
+    await message.confirm(`确认要同步产品「${product.name}」的物模型超级表结构吗？`)
+  } catch {
+    return
+  }
+  await syncProductPropertyTable(id)
+  message.success('同步成功')
+}
 </script>
 
 <template>
@@ -100,6 +111,12 @@ async function confirmUnpublish(id: number) {
           v-if="product.status === ProductStatusEnum.PUBLISHED"
         >
           撤销发布
+        </el-button>
+        <el-button
+          @click="confirmSyncPropertyTable(product.id)"
+          v-hasPermi="['iot:product:update']"
+        >
+          同步物模型表结构
         </el-button>
       </div>
     </div>

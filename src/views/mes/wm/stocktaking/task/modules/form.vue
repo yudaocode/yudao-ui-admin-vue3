@@ -362,7 +362,13 @@ defineExpose({ open })
       <el-button v-if="isSubmit" @click="handleSubmit" type="warning" :disabled="formLoading">
         提 交
       </el-button>
-      <el-button v-if="isExecute" @click="handleExecute" type="primary" :disabled="formLoading">
+      <el-button
+        v-if="isExecute"
+        v-hasPermi="['mes:wm-stock-taking-task:finish']"
+        @click="handleExecute"
+        type="primary"
+        :disabled="formLoading"
+      >
         执行盘点
       </el-button>
       <el-button @click="dialogVisible = false">关 闭</el-button>

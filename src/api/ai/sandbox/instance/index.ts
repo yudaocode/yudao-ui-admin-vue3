@@ -6,6 +6,12 @@ export interface AiSandboxInstancePageReqVO extends PageParam {
   status?: number // 状态，参见 AiSandboxInstanceStatusEnum 枚举
 }
 
+/** AI 沙箱实例关联的会话 */
+export interface AiSandboxInstanceSession {
+  id: number // 会话编号
+  title?: string // 会话标题
+}
+
 /** AI 沙箱实例 Response VO */
 export interface AiSandboxInstanceRespVO {
   id: number // 编号
@@ -16,10 +22,7 @@ export interface AiSandboxInstanceRespVO {
   status: number // 状态，参见 AiSandboxInstanceStatusEnum 枚举
   lastActiveTime: Date // 最后活跃时间
   createTime: Date // 创建时间
-  sessions?: {
-    id: number // 会话编号
-    title?: string // 会话标题
-  }[] // 关联的未删除会话
+  sessions?: AiSandboxInstanceSession[] // 关联的未删除会话
   userId?: number // 用户编号
   userNickname?: string // 用户昵称
   agentId?: number // Agent 编号

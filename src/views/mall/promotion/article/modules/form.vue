@@ -30,7 +30,7 @@ const formData = ref<Partial<ArticleSaveReqVO>>({
   introduction: undefined,
   sort: 0,
   status: 0,
-  spuId: 0,
+  spuId: undefined,
   recommendHot: false,
   recommendBanner: false,
   content: undefined
@@ -41,7 +41,7 @@ const formRules = reactive({
   picUrl: [{ required: true, message: '文章封面图片地址不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
-  spuId: [{ required: true, message: '商品关联id不能为空', trigger: 'blur' }],
+  spuId: [{ required: true, message: '关联商品不能为空', trigger: 'blur' }],
   recommendHot: [{ required: true, message: '是否热门(小程序)不能为空', trigger: 'blur' }],
   recommendBanner: [{ required: true, message: '是否轮播图(小程序)不能为空', trigger: 'blur' }],
   content: [{ required: true, message: '文章内容不能为空', trigger: 'blur' }]
@@ -110,7 +110,7 @@ function resetForm() {
     introduction: undefined,
     sort: 0,
     status: 0,
-    spuId: 0,
+    spuId: undefined,
     recommendHot: false,
     recommendBanner: false,
     content: undefined

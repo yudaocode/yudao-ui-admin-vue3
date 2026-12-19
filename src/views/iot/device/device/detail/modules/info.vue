@@ -11,6 +11,7 @@ import { getDeviceAuthInfo } from '@/api/iot/device/device'
 import { MapDialog } from '@/components/map'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
 
 const { product, device } = defineProps<{ product: IotProductRespVO; device: IotDeviceRespVO }>()
 const emit = defineEmits<{ refresh: [] }>()
@@ -92,7 +93,7 @@ function handleAuthInfoDialogClose() {
           </template>
           <span v-else class="text-[var(--el-text-color-secondary)]">暂无位置信息</span>
         </el-descriptions-item>
-        <el-descriptions-item label="认证信息">
+        <el-descriptions-item label="认证信息" v-if="checkPermi(['iot:device:auth-info'])">
           <el-button type="primary" @click="handleAuthInfoDialogOpen" plain size="small">
             查看
           </el-button>

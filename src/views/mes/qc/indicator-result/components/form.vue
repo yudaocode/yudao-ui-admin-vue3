@@ -28,8 +28,7 @@ const { t } = useI18n()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const title = computed(() => `${formType.value === 'update' ? '编辑' : '新增'}检验结果`)
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}检验结果`)
 const formLoading = ref(false)
 // 明细行含前端回填的 valueNumber（数值型检测值），提交前转回 value
 const formData = ref<Omit<Partial<MesQcIndicatorResultRespVO>, 'items'> & { items: any[] }>({
@@ -54,7 +53,6 @@ async function handleGenerateCode() {
 /** 打开表单 */
 async function open(id?: number) {
   dialogVisible.value = true
-  formType.value = id ? 'update' : 'create'
   resetForm()
   formLoading.value = true
   try {
@@ -107,7 +105,7 @@ async function submitForm() {
       return submitItem
     })
     // 提交请求
-    if (formType.value === 'update') {
+    if (formData.value.id) {
       await updateIndicatorResult(data as MesQcIndicatorResultSaveReqVO)
       message.success(t('common.updateSuccess'))
     } else {

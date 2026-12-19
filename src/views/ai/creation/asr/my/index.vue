@@ -133,23 +133,47 @@ function handleUploadChange(uploadFile: UploadFile) {
 // ========== 录音 ==========
 
 const recording = ref(false)
+const recordStopping = ref(false) // 正在结束录音（转为 WAV）
 const recordSeconds = ref(0) // 已录音的秒数
 let recorder: WavRecorder | undefined
 let recordTimer: any // 计时，达到最长时长后自动停止
+let active = true // 页面是否处于激活状态
+
+/** 取消录音：放弃进行中的录音和未完成的转换，释放麦克风 */
+function cancelRecord() {
+  clearInterval(recordTimer)
+  recorder?.cancel()
+  recorder = undefined
+  recording.value = false
+  recordStopping.value = false
+  recordSeconds.value = 0
+}
 
 /** 点击录音：未录音时开始，录音中时停止 */
 async function handleRecord() {
+  if (recordStopping.value) {
+    return
+  }
   if (recording.value) {
     await stopRecord()
     return
   }
   const limit = maxSeconds.value
+  let started: WavRecorder
   try {
-    recorder = await startWavRecorder(limit)
+    started = await startWavRecorder(limit)
   } catch {
-    message.error('无法使用麦克风，请检查浏览器的麦克风权限')
+    if (active) {
+      message.error('无法使用麦克风，请检查浏览器的麦克风权限')
+    }
     return
   }
+  // 等待麦克风权限期间页面已离开：放弃这次录音
+  if (!active) {
+    started.cancel()
+    return
+  }
+  recorder = started
   recording.value = true
   recordSeconds.value = 0
   recordTimer = setInterval(() => {
@@ -169,10 +193,20 @@ async function stopRecord() {
   }
   recorder = undefined
   recording.value = false
+  recordStopping.value = true
   try {
-    setAudio(await current.stop(), `录音-${formatDate(new Date(), 'YYYYMMDDHHmmss')}.wav`)
+    const blob = await current.stop()
+    // 转换期间打开了记录或页面离开：丢弃结果
+    if (!recordStopping.value) {
+      return
+    }
+    recordStopping.value = false
+    setAudio(blob, `录音-${formatDate(new Date(), 'YYYYMMDDHHmmss')}.wav`)
   } catch {
-    message.error('录音处理失败，请重新录音')
+    if (recordStopping.value) {
+      recordStopping.value = false
+      message.error('录音处理失败，请重新录音')
+    }
   }
 }
 
@@ -260,9 +294,11 @@ function handleDownload() {
 /** 打开记录：展示识别结果；没有本地音频，重新识别需要重新上传或录音 */
 function openRecord(item: AiAsrRespVO) {
   if (item.id === record.value?.id) {
+    cancelRecord() // 不替换当前内容，但放弃仍在进行的录音
     historyRef.value?.close()
     return
   }
+  cancelRecord()
   resetResult()
   revokeObjectUrl()
   audio.value = undefined
@@ -286,11 +322,22 @@ function handleDeleted(id: number) {
 /** 初始化 */
 onMounted(getModelList)
 
+/** 激活 */
+onActivated(() => {
+  active = true
+})
+
+/** 失活：放弃进行中的录音，释放麦克风 */
+onDeactivated(() => {
+  cancelRecord()
+  active = false
+})
+
 /** 卸载：放弃进行中的录音，释放麦克风和预览地址 */
 onBeforeUnmount(() => {
-  clearInterval(recordTimer)
-  recorder?.cancel()
+  cancelRecord()
   revokeObjectUrl()
+  active = false
 })
 </script>
 
@@ -366,7 +413,7 @@ onBeforeUnmount(() => {
         <el-button
           class="mt-12px !w-full"
           :type="recording ? 'danger' : undefined"
-          :disabled="recognizing || !modelId"
+          :disabled="recognizing || recordStopping || !modelId"
           @click="handleRecord"
         >
           <Icon :icon="recording ? 'ep:video-pause' : 'ep:microphone'" class="mr-4px" />
@@ -386,7 +433,7 @@ onBeforeUnmount(() => {
           size="large"
           class="mt-16px !w-full"
           :loading="recognizing"
-          :disabled="!audio || !modelId || recording"
+          :disabled="!audio || !modelId || recording || recordStopping"
           @click="recognize"
         >
           {{ recognizing ? '识别中' : record || requestError ? '重新识别' : '开始识别' }}

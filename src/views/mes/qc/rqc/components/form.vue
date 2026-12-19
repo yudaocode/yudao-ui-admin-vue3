@@ -399,6 +399,7 @@ defineExpose({ open })
         type="success"
         :disabled="formLoading"
         v-if="formType === 'update' && formData.status === MesQcStatusEnum.DRAFT"
+        v-hasPermi="['mes:qc-rqc:finish']"
       >
         完 成
       </el-button>

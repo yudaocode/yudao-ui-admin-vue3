@@ -25,7 +25,7 @@ export interface AiWorkflowRespVO {
   id: number // 编号
   code: string // 工作流标识
   name: string // 工作流名称
-  remark?: string // 备注
+  remark: string // 备注
   status: number // 状态，参见 CommonStatusEnum 枚举
   graph?: string // 工作流模型 JSON：所有者、管理员读到草稿，其他用户读到线上版本；分页不返回
   version?: number | null // 线上版本号；为空表示还没有发布
@@ -36,7 +36,7 @@ export interface AiWorkflowRespVO {
   edgeCount?: number // 连线数量
   draftChanged?: boolean // 草稿是否有未发布的修改；只在查询单个工作流、并且是所有者或管理员时返回
   createTime: Date // 创建时间
-  updateTime?: Date // 更新时间
+  updateTime: Date // 更新时间
 }
 
 /** AI 工作流发布 Request VO */
@@ -50,15 +50,18 @@ export interface AiWorkflowValidateReqVO {
   graph: string // 工作流模型（Vue Flow 图的 JSON 字符串，可未保存）
 }
 
+/** AI 工作流图校验错误 */
+export interface AiWorkflowGraphError {
+  nodeId?: string // 出错的节点编号；与整图相关时为空
+  edgeId?: string // 出错的边编号；不是边的错误时为空
+  field?: string // 出错的字段：节点的 id、type、data.config 内的配置路径，或边的 source、target
+  message: string // 错误信息
+}
+
 /** AI 工作流图校验 Response VO */
 export interface AiWorkflowValidateRespVO {
   valid: boolean // 是否通过
-  errors: {
-    nodeId?: string // 出错的节点编号；与整图相关时为空
-    edgeId?: string // 出错的边编号；不是边的错误时为空
-    field?: string // 出错的字段：节点的 id、type、data.config 内的配置路径，或边的 source、target
-    message: string // 错误信息
-  }[] // 错误列表，通过时为空数组
+  errors: AiWorkflowGraphError[] // 错误列表，通过时为空数组
 }
 
 /** AI 工作流版本 Response VO */

@@ -31,7 +31,7 @@ export interface AiRequestLogRespVO {
   errorMessage?: string | null // 错误信息
   beginTime: Date // 开始时间
   endTime: Date // 结束时间
-  duration: number | null // 耗时（毫秒）
+  duration: number // 耗时（毫秒）
   inputTokens?: number | null // 输入 Token，未知为 null
   outputTokens?: number | null // 输出 Token，未知为 null
   totalTokens?: number | null // 合计 Token，未知为 null

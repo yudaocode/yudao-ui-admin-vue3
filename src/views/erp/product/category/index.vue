@@ -241,6 +241,7 @@ onMounted(handleQuery)
             type="danger"
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['erp:product-category:delete']"
+            :disabled="!!scope.row.children?.length"
           >
             删除
           </el-button>

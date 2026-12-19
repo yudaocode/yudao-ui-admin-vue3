@@ -7,6 +7,7 @@ import type { PayAppRespVO, PayAppPageReqVO } from '@/api/pay/app'
 import { deleteApp, getAppPage, updateAppStatus } from '@/api/pay/app'
 import { DICT_TYPE, CommonStatusEnum, PayChannelEnum } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { checkPermi } from '@/utils/permission'
 
 import AlipayChannelForm from './modules/alipay-channel-form.vue'
 import AppForm from './modules/app-form.vue'
@@ -113,6 +114,15 @@ function isChannelExists(channelCodes: string[] | undefined, channelCode: string
     return false
   }
   return channelCodes.includes(channelCode)
+}
+
+/** 判断能否配置该渠道：渠道按钮兼作配置状态，无渠道权限时禁用 */
+function canConfigChannel(row: PayAppRespVO, channelCode: string) {
+  const exists = isChannelExists(row.channelCodes, channelCode)
+  return (
+    checkPermi(['pay:channel:query']) &&
+    checkPermi([exists ? 'pay:channel:update' : 'pay:channel:create'])
+  )
 }
 
 /** 新增或编辑支付渠道 */
@@ -228,6 +238,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="success"
+              :disabled="!canConfigChannel(scope.row, channel.code)"
               @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:check" />
@@ -237,6 +248,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="danger"
+              :disabled="!canConfigChannel(scope.row, channel.code)"
               @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:close" />
@@ -257,6 +269,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="success"
+              :disabled="!canConfigChannel(scope.row, channel.code)"
               @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:check" />
@@ -266,6 +279,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="danger"
+              :disabled="!canConfigChannel(scope.row, channel.code)"
               @click="handleChannelForm(scope.row, channel.code)"
             >
               <Icon icon="ep:close" />
@@ -281,6 +295,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="success"
+              :disabled="!canConfigChannel(scope.row, PayChannelEnum.WALLET.code)"
               @click="handleChannelForm(scope.row, PayChannelEnum.WALLET.code)"
             >
               <Icon icon="ep:check" />
@@ -290,6 +305,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="danger"
+              :disabled="!canConfigChannel(scope.row, PayChannelEnum.WALLET.code)"
               @click="handleChannelForm(scope.row, PayChannelEnum.WALLET.code)"
             >
               <Icon icon="ep:close" />
@@ -305,6 +321,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="success"
+              :disabled="!canConfigChannel(scope.row, PayChannelEnum.MOCK.code)"
               @click="handleChannelForm(scope.row, PayChannelEnum.MOCK.code)"
             >
               <Icon icon="ep:check" />
@@ -314,6 +331,7 @@ onMounted(handleQuery)
               circle
               size="small"
               type="danger"
+              :disabled="!canConfigChannel(scope.row, PayChannelEnum.MOCK.code)"
               @click="handleChannelForm(scope.row, PayChannelEnum.MOCK.code)"
             >
               <Icon icon="ep:close" />

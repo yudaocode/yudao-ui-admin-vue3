@@ -13,7 +13,7 @@ export interface AiSensitiveWordConfigSaveReqVO {
   category: number // 分类，参见 ai_sensitive_word_category 字典
   name: string // 配置名称
   description?: string // 描述
-  words?: string[] // 敏感词
+  words: string[] // 敏感词
   action: number // 命中动作，参见 AiSensitiveWordActionEnum 枚举
   replacement?: string // 替换文本：命中动作为替换时必填
   status: number // 状态，参见 CommonStatusEnum 枚举

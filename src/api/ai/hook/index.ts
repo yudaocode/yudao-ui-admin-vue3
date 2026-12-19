@@ -13,7 +13,6 @@ export interface AiHookSaveReqVO {
   name: string // Hook 名称
   type?: number // 脚本类型，参见 AiScriptTypeEnum 枚举，只支持 BEAN、GROOVY
   description?: string // 说明
-  className?: string // 内置 Hook 的类全名
   scriptCode?: string // 自定义 Hook 的 Groovy 脚本
   status: number // 状态，参见 CommonStatusEnum 枚举
 }

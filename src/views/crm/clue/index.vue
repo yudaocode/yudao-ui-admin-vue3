@@ -8,6 +8,7 @@ import { deleteClue, exportClue, getCluePage } from '@/api/crm/clue'
 import { DICT_TYPE } from '@/utils/constants'
 import download from '@/utils/download'
 import { dateTimeColumnFormatter } from '@/utils/date'
+import { getIntDictOptions } from '@/utils/dict'
 
 import { ClueForm } from './components'
 
@@ -27,7 +28,11 @@ const queryParams = reactive<CrmCluePageReqVO>({
   name: undefined,
   telephone: undefined,
   mobile: undefined,
-  transformStatus: false
+  transformStatus: false,
+  source: undefined,
+  industryId: undefined,
+  level: undefined,
+  createTime: undefined
 })
 const queryFormRef = ref<FormInstance>()
 const exportLoading = ref(false)
@@ -150,6 +155,62 @@ onMounted(handleRefresh)
           placeholder="请输入电话"
           clearable
           @keyup.enter="handleQuery"
+          class="!w-240px"
+        />
+      </el-form-item>
+      <el-form-item label="客户来源" prop="source">
+        <el-select
+          v-model="queryParams.source"
+          placeholder="请选择客户来源"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="客户行业" prop="industryId">
+        <el-select
+          v-model="queryParams.industryId"
+          placeholder="请选择客户行业"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="客户级别" prop="level">
+        <el-select
+          v-model="queryParams.level"
+          placeholder="请选择客户级别"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="dict in getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL)"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="创建时间" prop="createTime">
+        <el-date-picker
+          v-model="queryParams.createTime"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="daterange"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           class="!w-240px"
         />
       </el-form-item>

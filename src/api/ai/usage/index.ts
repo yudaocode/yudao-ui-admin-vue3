@@ -25,7 +25,7 @@ export interface AiUsageSummaryRespVO {
   totalTokens?: number | null // 已知合计 Token
   knownUsageCount: number // 用量已知条数
   unknownUsageCount: number // 用量未知条数
-  avgDuration?: number // 成功请求平均耗时，单位：毫秒
+  avgDuration?: number | null // 成功请求平均耗时，单位：毫秒
   cacheHitRate?: number | null // 缓存命中率，0~100 百分数；无覆盖样本时为空
   cacheCoveredRequestCount?: number // 缓存覆盖样本数：显式返回缓存读 Token 的请求
   cacheEligibleRequestCount?: number // 缓存可统计请求数：覆盖率的分母
@@ -67,7 +67,7 @@ export interface AiUsageDetailRespVO {
   inputTokens?: number | null // 已知输入 Token 合计
   outputTokens?: number | null // 已知输出 Token 合计
   totalTokens?: number | null // 已知合计 Token
-  avgDuration?: number // 成功请求的平均耗时，单位：毫秒
+  avgDuration?: number | null // 成功请求的平均耗时，单位：毫秒
   cacheHitRate?: number | null // 缓存命中率，0~100 百分数；无覆盖样本时为空
   cacheCoveredRequestCount: number // 缓存覆盖的请求数
   cacheEligibleRequestCount: number // 缓存覆盖的基数
@@ -86,9 +86,9 @@ export interface AiUsageMyRespVO {
   previousSessionCount: number // 上一周期的会话数
   previousMessageCount: number // 上一周期的消息数
   requestCount: number // 请求数
-  inputTokens?: number // 已知输入 Token 合计
-  outputTokens?: number // 已知输出 Token 合计
-  totalTokens?: number // 已知合计 Token
+  inputTokens?: number | null // 已知输入 Token 合计
+  outputTokens?: number | null // 已知输出 Token 合计
+  totalTokens?: number | null // 已知合计 Token
   unknownUsageCount: number // 用量未知的请求数
   trends: {
     time: string // 日期，格式 yyyy-MM-dd

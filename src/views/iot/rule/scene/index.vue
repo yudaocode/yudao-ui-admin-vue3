@@ -240,7 +240,7 @@ onMounted(handleRefresh)
         </p>
       </div>
       <div>
-        <el-button type="primary" @click="handleForm()">
+        <el-button type="primary" @click="handleForm()" v-hasPermi="['iot:scene-rule:create']">
           <Icon icon="ep:plus" />
           新增规则
         </el-button>
@@ -454,7 +454,12 @@ onMounted(handleRefresh)
         <el-table-column label="操作" width="210" fixed="right">
           <template #default="{ row }">
             <div>
-              <el-button type="primary" link @click="handleForm(row)">
+              <el-button
+                type="primary"
+                link
+                @click="handleForm(row)"
+                v-hasPermi="['iot:scene-rule:update']"
+              >
                 <Icon icon="ep:edit" />
                 编辑
               </el-button>
@@ -462,11 +467,18 @@ onMounted(handleRefresh)
                 :type="row.status === 0 ? 'warning' : 'success'"
                 link
                 @click="handleToggleStatus(row)"
+                v-hasPermi="['iot:scene-rule:update']"
               >
                 <Icon :icon="row.status === 0 ? 'ep:video-pause' : 'ep:video-play'" />
                 {{ getDictLabel(DICT_TYPE.COMMON_STATUS, row.status) }}
               </el-button>
-              <el-button type="danger" class="!mr-10px" link @click="handleDelete(row.id)">
+              <el-button
+                type="danger"
+                class="!mr-10px"
+                link
+                @click="handleDelete(row.id)"
+                v-hasPermi="['iot:scene-rule:delete']"
+              >
                 <Icon icon="ep:delete" />
                 删除
               </el-button>

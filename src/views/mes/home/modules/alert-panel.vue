@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { MesHomeSummaryRespVO } from '@/api/mes/home'
 
+import { checkPermi } from '@/utils/permission'
+
 defineOptions({ name: 'HomeAlertPanel' })
 
 const props = defineProps<{
@@ -12,32 +14,37 @@ const emit = defineEmits<{
   navigate: [name: string]
 }>()
 
-const alertItems = computed(() => [
-  {
-    label: '安灯报警',
-    desc: '未处置的安灯呼叫',
-    icon: 'ep:warning-filled',
-    routeName: 'MesProAndonRecord',
-    count: props.summary.andonActiveCount,
-    iconClass: 'bg-[rgba(245,108,108,0.1)] color-[#f56c6c]'
-  },
-  {
-    label: '设备维修',
-    desc: '待处理的维修工单',
-    icon: 'ep:set-up',
-    routeName: 'MesDvRepair',
-    count: props.summary.repairActiveCount,
-    iconClass: 'bg-[rgba(230,162,60,0.1)] color-[#e6a23c]'
-  },
-  {
-    label: '待排产工单',
-    desc: '草稿状态的生产工单',
-    icon: 'ep:document-checked',
-    routeName: 'MesProWorkOrder',
-    count: props.summary.workOrderPrepareCount,
-    iconClass: 'bg-[rgba(64,158,255,0.1)] color-[#409eff]'
-  }
-]) // 待办提醒列表：每项包含标签、描述、图标、目标路由名称、数量
+const alertItems = computed(() =>
+  [
+    {
+      label: '安灯报警',
+      desc: '未处置的安灯呼叫',
+      icon: 'ep:warning-filled',
+      routeName: 'MesProAndonRecord',
+      permission: 'mes:pro-andon-record:query',
+      count: props.summary.andonActiveCount,
+      iconClass: 'bg-[rgba(245,108,108,0.1)] color-[#f56c6c]'
+    },
+    {
+      label: '设备维修',
+      desc: '待处理的维修工单',
+      icon: 'ep:set-up',
+      routeName: 'MesDvRepair',
+      permission: 'mes:dv-repair:query',
+      count: props.summary.repairActiveCount,
+      iconClass: 'bg-[rgba(230,162,60,0.1)] color-[#e6a23c]'
+    },
+    {
+      label: '待排产工单',
+      desc: '草稿状态的生产工单',
+      icon: 'ep:document-checked',
+      routeName: 'MesProWorkOrder',
+      permission: 'mes:pro-work-order:query',
+      count: props.summary.workOrderPrepareCount,
+      iconClass: 'bg-[rgba(64,158,255,0.1)] color-[#409eff]'
+    }
+  ].filter((item) => checkPermi([item.permission]))
+) // 待办提醒列表：每项包含标签、描述、图标、目标路由名称、数量，按目标页面的查询权限过滤
 </script>
 
 <template>

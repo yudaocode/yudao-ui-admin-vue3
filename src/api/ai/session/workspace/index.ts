@@ -5,7 +5,7 @@ export interface AiSessionWorkspaceFileRespVO {
   path: string // 相对会话工作目录的路径，以 / 分隔
   directory: boolean // 是否目录
   size?: number // 文件大小，单位：字节；目录为空
-  updateTime?: number // 最后修改时间
+  updateTime?: Date // 最后修改时间
 }
 
 /** AI 会话工作空间 Response VO：会话在沙箱里的工作目录 */

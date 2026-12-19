@@ -5,8 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { MesProRouteRespVO, MesProRouteSaveReqVO } from '@/api/mes/pro/route'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { createRoute, getRoute, updateRoute, updateRouteStatus } from '@/api/mes/pro/route'
-import { CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { createRoute, getRoute, updateRoute } from '@/api/mes/pro/route'
+import { MesAutoCodeRuleCode } from '@/utils/constants'
 
 import RouteProcessList from './process-list.vue'
 import RouteProductList from './product-list.vue'
@@ -17,16 +17,13 @@ const emit = defineEmits<{ success: [] }>()
 const message = useMessage()
 
 const dialogVisible = ref(false)
-const formType = ref<string>('create') // 表单的类型：create / update / enable / detail
+const formType = ref<string>('create') // 表单的类型：create / update / detail
 const isEditable = computed(() => ['create', 'update'].includes(formType.value))
-const isEnable = computed(() => formType.value === 'enable')
-const isDetail = computed(() => ['detail', 'enable'].includes(formType.value))
-const isHeaderReadonly = computed(() => ['enable', 'detail'].includes(formType.value))
+const isDetail = computed(() => formType.value === 'detail')
 const title = computed(() => {
   const titles: Record<string, string> = {
     create: '新增工艺路线',
     update: '编辑工艺路线',
-    enable: '启用工艺路线',
     detail: '工艺路线详情'
   }
   return titles[formType.value] || formType.value
@@ -53,7 +50,7 @@ async function open(type: string, id?: number) {
   formType.value = type
   activeTab.value = 'process'
   resetForm()
-  // 编辑、启用、详情时，加载数据
+  // 编辑、详情时，加载数据
   if (id) {
     formLoading.value = true
     try {
@@ -97,24 +94,6 @@ async function submitForm() {
   }
 }
 
-/** 确认启用 */
-async function handleEnable() {
-  try {
-    await message.confirm(
-      '确认启用"' + formData.value.name + '"工艺路线吗？启用前请确认工序和产品 BOM 配置完整。'
-    )
-    formLoading.value = true
-    await updateRouteStatus(formData.value.id!, CommonStatusEnum.ENABLE)
-    message.success('启用成功')
-    dialogVisible.value = false
-    // 发送操作成功的事件
-    emit('success')
-  } catch {
-  } finally {
-    formLoading.value = false
-  }
-}
-
 /** 重置表单 */
 function resetForm() {
   formData.value = { ...defaultData }
@@ -138,7 +117,7 @@ defineExpose({ open })
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="编码" prop="code">
-            <el-input v-model="formData.code" placeholder="请输入编码" :disabled="isHeaderReadonly">
+            <el-input v-model="formData.code" placeholder="请输入编码" :disabled="isDetail">
               <template #append>
                 <el-button @click="generateCode"> 生成 </el-button>
               </template>
@@ -147,11 +126,7 @@ defineExpose({ open })
         </el-col>
         <el-col :span="12">
           <el-form-item label="名称" prop="name">
-            <el-input
-              v-model="formData.name"
-              placeholder="请输入名称"
-              :disabled="isHeaderReadonly"
-            />
+            <el-input v-model="formData.name" placeholder="请输入名称" :disabled="isDetail" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -161,7 +136,7 @@ defineExpose({ open })
           type="textarea"
           :rows="3"
           placeholder="请输入工艺路线说明"
-          :disabled="isHeaderReadonly"
+          :disabled="isDetail"
         />
       </el-form-item>
       <el-form-item label="备注" prop="remark">
@@ -169,10 +144,10 @@ defineExpose({ open })
           v-model="formData.remark"
           type="textarea"
           placeholder="请输入备注"
-          :disabled="isHeaderReadonly"
+          :disabled="isDetail"
         />
       </el-form-item>
-      <!-- 编辑/启用/详情时展示 Tab -->
+      <!-- 编辑/详情时展示 Tab -->
       <template v-if="formData.id">
         <el-tabs v-model="activeTab">
           <el-tab-pane label="组成工序" name="process">
@@ -187,9 +162,6 @@ defineExpose({ open })
     <template #footer>
       <el-button v-if="isEditable" type="primary" @click="submitForm" :disabled="formLoading">
         保 存
-      </el-button>
-      <el-button v-if="isEnable" type="success" @click="handleEnable" :disabled="formLoading">
-        确认启用
       </el-button>
       <el-button @click="dialogVisible = false">关 闭</el-button>
     </template>

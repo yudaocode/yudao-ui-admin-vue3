@@ -129,6 +129,11 @@ export const debugProductScript = async (data: IotProductScriptDebugReqVO) => {
   return await request.post<IotProductScriptDebugRespVO>({ url: `/iot/product/debug-script`, data })
 }
 
+/** 同步产品属性表结构到时序库 */
+export const syncProductPropertyTable = async (id: number) => {
+  return await request.post<boolean>({ url: `/iot/product/sync-property-table?id=${id}` })
+}
+
 /** 查询产品精简列表 */
 export const getSimpleProductList = async (deviceType?: number) => {
   return await request.get<IotProductRespVO[]>({

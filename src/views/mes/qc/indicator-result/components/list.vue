@@ -79,7 +79,7 @@ watch(
     <!-- 操作按钮 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain @click="handleForm()">
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['mes:qc-iqc:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
       </el-col>
@@ -92,8 +92,22 @@ watch(
       <el-table-column label="备注" align="center" prop="remark" min-width="200" />
       <el-table-column label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleForm(scope.row.id)">修改</el-button>
-          <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
+          <el-button
+            link
+            type="primary"
+            @click="handleForm(scope.row.id)"
+            v-hasPermi="['mes:qc-iqc:update']"
+          >
+            修改
+          </el-button>
+          <el-button
+            link
+            type="danger"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['mes:qc-iqc:delete']"
+          >
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
