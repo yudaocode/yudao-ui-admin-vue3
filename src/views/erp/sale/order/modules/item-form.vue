@@ -18,7 +18,19 @@ const formLoading = ref(false)
 const formData = ref<any[]>([])
 const formRules = reactive<FormRules<SaleOrderItemVO>>({
   productId: [{ required: true, message: '产品不能为空', trigger: 'blur' }],
-  count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
+  count: [
+    { required: true, message: '产品数量不能为空', trigger: 'blur' },
+    {
+      validator: (_rule, value, callback) => {
+        if (Number(value) > 0) {
+          callback()
+        } else {
+          callback(new Error('产品数量必须大于 0'))
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
 })
 const formRef = ref<FormInstance>()
 const productList = ref<ErpProductRespVO[]>([])
