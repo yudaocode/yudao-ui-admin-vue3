@@ -92,6 +92,22 @@ function clearPreview() {
   emptyResult.value = false
 }
 
+/** 换模板：清掉旧模板的状态与预览 */
+function resetTemplate() {
+  clearPreview()
+  template.value = undefined
+  content.value = undefined
+  loadError.value = ''
+  sampleText.value = '{}'
+  previewLoading.value = false
+  pdfLoading.value = false
+  source.value = SOURCE.SAMPLE
+  dataSet.value = null
+  dataSetLoading.value = false
+  dataSetParams.value = []
+  dataSetMode.value = 'single'
+}
+
 /** 加载模板关联的数据集：查询条件的默认值为数据集的示例值 */
 async function loadDataSet(id: number) {
   dataSetLoading.value = true
@@ -284,6 +300,18 @@ async function handleDownloadPdf() {
     pdfLoading.value = false
   }
 }
+
+/** 同一标签页换模板编号时组件复用：按新编号重新加载 */
+watch(
+  () => route.query.id,
+  () => {
+    if (props.shareToken) {
+      return
+    }
+    resetTemplate()
+    loadTemplate()
+  }
+)
 
 /** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
 onMounted(() => (props.shareToken ? loadShare() : loadTemplate()))

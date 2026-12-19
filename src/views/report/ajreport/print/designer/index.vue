@@ -380,6 +380,35 @@ function handleChange() {
   refreshState()
 }
 
+/** 换模板：回收旧画布，清掉旧模板的状态 */
+function resetTemplate() {
+  designer?.destroy()
+  designer = null
+  template.value = undefined
+  version.value = 0
+  loading.value = false
+  ready.value = false
+  saving.value = false
+  dirty.value = false
+  editedWhileSaving = false
+  errorMessage.value = ''
+  droppedKeys.value = []
+  selection.value = null
+  panelOptions.value = {}
+  history.value = { canUndo: false, canRedo: false }
+  zoom.value = 1
+  sample.value = {}
+  sampleDialogVisible.value = false
+  fieldGroupsOpen.value = ['dataSet', 'sample']
+  setCode.value = ''
+  dataSetMeta.value = null
+  dataSetLoading.value = false
+  dataSetVisible.value = false
+  tryVisible.value = false
+  tryLoading.value = false
+  tryRows.value = null
+}
+
 /** 加载模板 */
 async function loadTemplate() {
   // 校验设计权限：没有权限不取详情、不加载画布
@@ -598,11 +627,31 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
   event.returnValue = ''
 }
 
+/** 同一标签页换模板编号时组件复用：按新编号重新加载 */
+watch(
+  () => route.query.id,
+  () => {
+    resetTemplate()
+    loadTemplate()
+  }
+)
+
 /** 初始化 */
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('beforeunload', handleBeforeUnload)
   loadTemplate()
+})
+
+/** 同一标签页换模板：有未保存修改时先确认 */
+onBeforeRouteUpdate(async (to, from) => {
+  if (to.query.id === from.query.id || !dirty.value) {
+    return true
+  }
+  return await message.confirm('当前模板有未保存的修改，切换后将丢失，确定切换吗？').then(
+    () => true,
+    () => false
+  )
 })
 
 /** 卸载 */
