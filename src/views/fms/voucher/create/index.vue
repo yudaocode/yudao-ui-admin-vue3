@@ -1055,10 +1055,15 @@ onBeforeUnmount(removePageShortcutListener)
         >
           新增
         </el-button>
-        <el-button v-if="canSaveAndCreate" type="primary" @click="submitForm(true)">
+        <el-button
+          v-if="canSaveAndCreate"
+          type="primary"
+          :loading="loading"
+          @click="submitForm(true)"
+        >
           保存并新增
         </el-button>
-        <el-button v-if="canSave" @click="submitForm(false)">保存</el-button>
+        <el-button v-if="canSave" :loading="loading" @click="submitForm(false)">保存</el-button>
         <el-button
           v-if="
             formData.id &&
@@ -1520,10 +1525,15 @@ onBeforeUnmount(removePageShortcutListener)
       </div>
     </div>
     <div v-if="canSave" class="mt-16px flex justify-end">
-      <el-button v-if="canSaveAndCreate" type="primary" @click="submitForm(true)">
+      <el-button
+        v-if="canSaveAndCreate"
+        type="primary"
+        :loading="loading"
+        @click="submitForm(true)"
+      >
         保存并新增
       </el-button>
-      <el-button @click="submitForm(false)">保存</el-button>
+      <el-button :loading="loading" @click="submitForm(false)">保存</el-button>
     </div>
   </ContentWrap>
 
