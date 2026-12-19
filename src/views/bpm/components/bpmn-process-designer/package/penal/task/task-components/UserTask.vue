@@ -93,7 +93,9 @@ function resetTaskForm() {
     if (userTaskForm.value.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION) {
       // 特殊：流程表达式，只有一个 input 输入框
       userTaskForm.value.candidateParam = [candidateParamStr]
-    } else if (userTaskForm.value.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER) {
+    } else if (
+      userTaskForm.value.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
+    ) {
       // 特殊：多级不部门负责人，需要通过'|'分割
       userTaskForm.value.candidateParam = candidateParamStr
         .split('|')[0]
@@ -106,7 +108,8 @@ function resetTaskForm() {
       deptLevel.value = +candidateParamStr.split('|')[1]
     } else if (
       userTaskForm.value.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
-      userTaskForm.value.candidateStrategy == BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
+      userTaskForm.value.candidateStrategy ==
+        BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
     ) {
       userTaskForm.value.candidateParam = +candidateParamStr
       deptLevel.value = +candidateParamStr
@@ -188,7 +191,8 @@ function updateElementTask() {
   // 特殊处理发起人部门负责人、发起人连续部门负责人
   if (
     userTaskForm.value.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
-    userTaskForm.value.candidateStrategy == BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
+    userTaskForm.value.candidateStrategy ==
+      BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
   ) {
     candidateParam = deptLevel.value + ''
   }
@@ -435,7 +439,8 @@ onBeforeUnmount(() => {
       v-if="
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
-        userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
+        userTaskForm.candidateStrategy ==
+          BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
         userTaskForm.candidateStrategy == BpmCandidateStrategyEnum.FORM_DEPT_LEADER
       "
       :label="deptLevelLabel!"

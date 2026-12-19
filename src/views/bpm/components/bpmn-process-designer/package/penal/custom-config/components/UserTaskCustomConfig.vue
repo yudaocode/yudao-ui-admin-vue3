@@ -110,7 +110,9 @@ function resetCustomConfigList() {
   // 审批类型
   approveType.value =
     elExtensionElements.value.values?.filter((ex) => ex.$type === `${prefix}:ApproveType`)?.[0] ||
-    bpmnInstances().moddle.create(`${prefix}:ApproveType`, { value: BpmUserTaskApproveTypeEnum.USER })
+    bpmnInstances().moddle.create(`${prefix}:ApproveType`, {
+      value: BpmUserTaskApproveTypeEnum.USER
+    })
 
   // 审批人与提交人为同一人时
   assignStartUserHandlerTypeEl.value =

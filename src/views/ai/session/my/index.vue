@@ -65,11 +65,7 @@ import {
 
 import SessionList from './modules/session-list.vue'
 import SessionMessageList from './modules/message-list.vue'
-import {
-  SessionMessageInput,
-  SessionMessageSources,
-  SessionWorkspace
-} from '../components'
+import { SessionMessageInput, SessionMessageSources, SessionWorkspace } from '../components'
 
 defineOptions({ name: 'AiSession' })
 

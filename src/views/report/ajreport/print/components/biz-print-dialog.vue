@@ -199,7 +199,9 @@ defineExpose({ open })
         <Icon icon="ep:download" class="mr-5px" /> 下载 PDF
       </el-button>
       <span class="biz-print__summary">
-        共 {{ rows.length }} 条<template v-if="pageCount !== undefined">，{{ pageCount }} 页</template>
+        共
+        {{ rows.length }}
+        条<template v-if="pageCount !== undefined">，{{ pageCount }} 页</template>
       </span>
     </div>
     <el-alert
