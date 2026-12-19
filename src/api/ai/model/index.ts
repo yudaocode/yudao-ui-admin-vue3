@@ -75,38 +75,38 @@ export interface AiModelTestRespVO {
 
 /** 查询模型分页 */
 export const getModelPage = async (params: AiModelPageReqVO) => {
-  return await request.get<PageResult<AiModelRespVO>>({ url: '/ai1/model/page', params })
+  return await request.get<PageResult<AiModelRespVO>>({ url: '/ai/model/page', params })
 }
 
 /** 查询模型精简列表 */
 export const getSimpleModelList = async (type?: number, platform?: string) => {
   return await request.get<AiModelRespVO[]>({
-    url: '/ai1/model/simple-list',
+    url: '/ai/model/simple-list',
     params: { type, platform }
   })
 }
 
 /** 查询模型 */
 export const getModel = async (id: number) => {
-  return await request.get<AiModelRespVO>({ url: '/ai1/model/get?id=' + id })
+  return await request.get<AiModelRespVO>({ url: '/ai/model/get?id=' + id })
 }
 
 /** 新增模型 */
 export const createModel = async (data: AiModelSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/model/create', data })
+  return await request.post<number>({ url: '/ai/model/create', data })
 }
 
 /** 更新模型 */
 export const updateModel = async (data: AiModelSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/model/update', data })
+  return await request.put<boolean>({ url: '/ai/model/update', data })
 }
 
 /** 删除模型 */
 export const deleteModel = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/model/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/model/delete?id=' + id })
 }
 
 /** 验证模型：按类型实际调用一次（对话、嵌入、重排），文字识别只校验配置 */
 export const testModel = async (id: number) => {
-  return await request.post<AiModelTestRespVO>({ url: '/ai1/model/test?id=' + id })
+  return await request.post<AiModelTestRespVO>({ url: '/ai/model/test?id=' + id })
 }

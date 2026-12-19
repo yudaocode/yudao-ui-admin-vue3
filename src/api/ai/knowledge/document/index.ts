@@ -161,7 +161,7 @@ export interface AiKnowledgeDocumentUpdateReqVO extends AiKnowledgeChunkRuleReqV
 /** 查询文档分页 */
 export const getKnowledgeDocumentPage = async (params: AiKnowledgeDocumentPageReqVO) => {
   return await request.get<PageResult<AiKnowledgeDocumentRespVO>>({
-    url: '/ai1/knowledge/document/page',
+    url: '/ai/knowledge/document/page',
     params
   })
 }
@@ -169,14 +169,14 @@ export const getKnowledgeDocumentPage = async (params: AiKnowledgeDocumentPageRe
 /** 查询文档 */
 export const getKnowledgeDocument = async (id: number) => {
   return await request.get<AiKnowledgeDocumentRespVO>({
-    url: '/ai1/knowledge/document/get?id=' + id
+    url: '/ai/knowledge/document/get?id=' + id
   })
 }
 
 /** 查询文档处理进度列表：用于轮询 */
 export const getKnowledgeDocumentProcessList = async (ids: number[]) => {
   return await request.get<AiKnowledgeDocumentProcessRespVO[]>({
-    url: '/ai1/knowledge/document/get-process-list',
+    url: '/ai/knowledge/document/get-process-list',
     params: { ids: ids.join(',') }
   })
 }
@@ -184,7 +184,7 @@ export const getKnowledgeDocumentProcessList = async (ids: number[]) => {
 /** 预览文档：类型参见 AiKnowledgeDocumentPreviewTypeEnum */
 export const previewKnowledgeDocument = async (id: number, type: string) => {
   return await request.get<AiKnowledgeDocumentPreviewRespVO>({
-    url: '/ai1/knowledge/document/preview',
+    url: '/ai/knowledge/document/preview',
     params: { id, type }
   })
 }
@@ -194,7 +194,7 @@ export const previewKnowledgeDocumentImport = async (
   data: AiKnowledgeDocumentImportPreviewReqVO
 ) => {
   return await request.post<AiKnowledgeDocumentImportPreviewRespVO[]>({
-    url: '/ai1/knowledge/document/import-preview',
+    url: '/ai/knowledge/document/import-preview',
     data
   })
 }
@@ -202,38 +202,38 @@ export const previewKnowledgeDocumentImport = async (
 /** 新增文档（多个）：本地文件或远程链接；带上导入预览的预期（expectedXxx）时，提交会核对 */
 export const createKnowledgeDocumentList = async (data: AiKnowledgeDocumentCreateListReqVO) => {
   return await request.post<AiKnowledgeDocumentCreateListRespVO>({
-    url: '/ai1/knowledge/document/create-list',
+    url: '/ai/knowledge/document/create-list',
     data
   })
 }
 
 /** 更新文档：名称与分段规则，不会自动重切 */
 export const updateKnowledgeDocument = async (data: AiKnowledgeDocumentUpdateReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/knowledge/document/update', data })
+  return await request.put<boolean>({ url: '/ai/knowledge/document/update', data })
 }
 
 /** 仅重切：沿用已解析正文，按当前分段规则重切；智能分段会重新调用模型 */
 export const rechunkKnowledgeDocument = async (id: number) => {
-  return await request.post<boolean>({ url: '/ai1/knowledge/document/rechunk?id=' + id })
+  return await request.post<boolean>({ url: '/ai/knowledge/document/rechunk?id=' + id })
 }
 
 /** 重新处理：重新解析并重切，支持批量 */
 export const reprocessKnowledgeDocumentList = async (ids: number[]) => {
   return await request.post<boolean>({
-    url: '/ai1/knowledge/document/reprocess',
+    url: '/ai/knowledge/document/reprocess',
     params: { ids: ids.join(',') }
   })
 }
 
 /** 删除文档 */
 export const deleteKnowledgeDocument = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/knowledge/document/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/knowledge/document/delete?id=' + id })
 }
 
 /** 批量删除文档 */
 export const deleteKnowledgeDocumentList = async (ids: number[]) => {
   return await request.delete<boolean>({
-    url: '/ai1/knowledge/document/delete-list',
+    url: '/ai/knowledge/document/delete-list',
     params: { ids: ids.join(',') }
   })
 }
@@ -241,7 +241,7 @@ export const deleteKnowledgeDocumentList = async (ids: number[]) => {
 /** 查询指定文档的图片列表 */
 export const getKnowledgeDocumentImageList = async (documentId: number) => {
   return await request.get<AiKnowledgeDocumentImageRespVO[]>({
-    url: '/ai1/knowledge/document-image/list',
+    url: '/ai/knowledge/document-image/list',
     params: { documentId }
   })
 }

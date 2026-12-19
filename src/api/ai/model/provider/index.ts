@@ -62,56 +62,56 @@ export interface AiModelProviderImportModelsReqVO {
 /** 查询模型供应商分页 */
 export const getModelProviderPage = async (params: AiModelProviderPageReqVO) => {
   return await request.get<PageResult<AiModelProviderRespVO>>({
-    url: '/ai1/model-provider/page',
+    url: '/ai/model-provider/page',
     params
   })
 }
 
 /** 查询模型供应商精简列表：包含禁用的供应商，不含密钥、地址、请求头 */
 export const getSimpleModelProviderList = async () => {
-  return await request.get<AiModelProviderRespVO[]>({ url: '/ai1/model-provider/simple-list' })
+  return await request.get<AiModelProviderRespVO[]>({ url: '/ai/model-provider/simple-list' })
 }
 
 /** 查询模型供应商 */
 export const getModelProvider = async (id: number) => {
-  return await request.get<AiModelProviderRespVO>({ url: '/ai1/model-provider/get?id=' + id })
+  return await request.get<AiModelProviderRespVO>({ url: '/ai/model-provider/get?id=' + id })
 }
 
 /** 新增模型供应商 */
 export const createModelProvider = async (data: AiModelProviderSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/model-provider/create', data })
+  return await request.post<number>({ url: '/ai/model-provider/create', data })
 }
 
 /** 更新模型供应商 */
 export const updateModelProvider = async (data: AiModelProviderSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/model-provider/update', data })
+  return await request.put<boolean>({ url: '/ai/model-provider/update', data })
 }
 
 /** 删除模型供应商 */
 export const deleteModelProvider = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/model-provider/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/model-provider/delete?id=' + id })
 }
 
 /** 测试模型供应商连通性 */
 export const testModelProvider = async (id: number) => {
   return await request.post<AiModelProviderConnectRespVO>({
-    url: '/ai1/model-provider/test?id=' + id
+    url: '/ai/model-provider/test?id=' + id
   })
 }
 
 /** 查询模型供应商的远程模型列表：上下文窗口、输出 Token 上限按供应商返回的元数据解析，用于导入时预填 */
 export const getRemoteModelList = async (id: number) => {
   return await request.get<AiModelProviderRemoteModelRespVO[]>({
-    url: '/ai1/model-provider/remote-model-list?id=' + id
+    url: '/ai/model-provider/remote-model-list?id=' + id
   })
 }
 
 /** 查询模型供应商已导入的模型标识列表：含已停用的模型 */
 export const getImportedModelList = async (id: number) => {
-  return await request.get<string[]>({ url: '/ai1/model-provider/imported-model-list?id=' + id })
+  return await request.get<string[]>({ url: '/ai/model-provider/imported-model-list?id=' + id })
 }
 
 /** 导入远程模型：返回导入数量；每个模型必须带上下文窗口、输出 Token 上限 */
 export const importModelList = async (data: AiModelProviderImportModelsReqVO) => {
-  return await request.post<number>({ url: '/ai1/model-provider/import-model-list', data })
+  return await request.post<number>({ url: '/ai/model-provider/import-model-list', data })
 }

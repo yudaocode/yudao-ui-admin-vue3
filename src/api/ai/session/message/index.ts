@@ -255,21 +255,21 @@ const openSessionStream = (
 /** 查询【我的】会话消息列表 */
 export const getSessionMessageMyList = async (sessionId: number) => {
   return await request.get<AiSessionMessageRespVO[]>({
-    url: '/ai1/session/message/my-list?sessionId=' + sessionId
+    url: '/ai/session/message/my-list?sessionId=' + sessionId
   })
 }
 
 /** 查询会话消息列表 */
 export const getSessionMessageList = async (sessionId: number) => {
   return await request.get<AiSessionMessageRespVO[]>({
-    url: '/ai1/session/message/list?sessionId=' + sessionId
+    url: '/ai/session/message/list?sessionId=' + sessionId
   })
 }
 
 /** 查询会话消息分页 */
 export const getSessionMessagePage = async (params: AiSessionMessagePageReqVO) => {
   return await request.get<PageResult<AiSessionMessageRespVO>>({
-    url: '/ai1/session/message/page',
+    url: '/ai/session/message/page',
     params
   })
 }
@@ -278,7 +278,7 @@ export const getSessionMessagePage = async (params: AiSessionMessagePageReqVO) =
 export const stopSessionMessageMy = async (messageId: number) => {
   // silent：失败原因交给调用方提示一次，例如“正在整理上下文，暂时不能停止”，避免拦截器与调用方各提示一条
   return await request.post<boolean>({
-    url: '/ai1/session/message/stop-my?messageId=' + messageId,
+    url: '/ai/session/message/stop-my?messageId=' + messageId,
     silent: true
   })
 }
@@ -288,7 +288,7 @@ export const confirmSessionMessageTool = async (
   data: AiSessionMessageConfirmToolReqVO,
   silent = false
 ) => {
-  return await request.post<number>({ url: '/ai1/session/message/confirm-tool', data, silent })
+  return await request.post<number>({ url: '/ai/session/message/confirm-tool', data, silent })
 }
 
 /** 发送消息（流式） */
@@ -300,7 +300,7 @@ export const sendSessionMessageStream = async (
   if (controller.signal.aborted) {
     return
   }
-  return await openSessionStream(`/ai1/session/message/send-stream`, data, controller, handlers)
+  return await openSessionStream(`/ai/session/message/send-stream`, data, controller, handlers)
 }
 
 /**
@@ -308,7 +308,7 @@ export const sendSessionMessageStream = async (
  * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
  */
 export const answerSessionMessage = async (data: AiSessionMessageAnswerReqVO, silent = false) => {
-  return await request.post<number>({ url: '/ai1/session/message/answer', data, silent })
+  return await request.post<number>({ url: '/ai/session/message/answer', data, silent })
 }
 
 /** 续传消息（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复 */
@@ -323,7 +323,7 @@ export const resumeSessionMessageStream = (
     params.set('lastEventId', lastEventId)
   }
   return openSessionStream(
-    `/ai1/session/message/resume-stream?${params.toString()}`,
+    `/ai/session/message/resume-stream?${params.toString()}`,
     undefined,
     controller,
     handlers

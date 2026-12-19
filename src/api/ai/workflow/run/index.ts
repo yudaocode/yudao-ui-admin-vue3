@@ -91,40 +91,40 @@ export interface AiWorkflowNodeRunRespVO {
 
 /** 调试 AI 工作流：运行当前画布，返回运行编号 */
 export const debugWorkflowRun = async (data: AiWorkflowRunDebugReqVO) => {
-  return await request.post<number>({ url: '/ai1/workflow/run/debug', data })
+  return await request.post<number>({ url: '/ai/workflow/run/debug', data })
 }
 
 /** 单节点试跑 AI 工作流：同步返回这个节点的输入输出 */
 export const debugWorkflowNode = async (data: AiWorkflowNodeDebugReqVO) => {
   return await request.post<AiWorkflowNodeDebugRespVO>({
-    url: '/ai1/workflow/run/debug-node',
+    url: '/ai/workflow/run/debug-node',
     data
   })
 }
 
 /** 运行 AI 工作流：运行线上版本，返回运行编号 */
 export const createWorkflowRun = async (data: AiWorkflowRunCreateReqVO) => {
-  return await request.post<number>({ url: '/ai1/workflow/run/create', data })
+  return await request.post<number>({ url: '/ai/workflow/run/create', data })
 }
 
 /** 停止 AI 工作流运行 */
 export const stopWorkflowRun = async (id: number) => {
-  return await request.post<boolean>({ url: '/ai1/workflow/run/stop?id=' + id })
+  return await request.post<boolean>({ url: '/ai/workflow/run/stop?id=' + id })
 }
 
 /** 提交 AI 工作流人工确认 */
 export const confirmWorkflowRun = async (data: AiWorkflowRunConfirmReqVO) => {
-  return await request.post<boolean>({ url: '/ai1/workflow/run/confirm', data })
+  return await request.post<boolean>({ url: '/ai/workflow/run/confirm', data })
 }
 
 /** 查询 AI 工作流运行：含节点摘要，运行中按 1 秒轮询 */
 export const getWorkflowRun = async (id: number) => {
-  return await request.get<AiWorkflowRunRespVO>({ url: '/ai1/workflow/run/get?id=' + id })
+  return await request.get<AiWorkflowRunRespVO>({ url: '/ai/workflow/run/get?id=' + id })
 }
 
 /** 查询 AI 工作流运行的图：JSON 字符串 */
 export const getWorkflowRunGraph = async (id: number) => {
-  return await request.get<string>({ url: '/ai1/workflow/run/get-graph?id=' + id })
+  return await request.get<string>({ url: '/ai/workflow/run/get-graph?id=' + id })
 }
 
 /** 查询 AI 工作流节点运行：输入输出快照；循环体内的节点按轮次获取 */
@@ -134,7 +134,7 @@ export const getWorkflowRunNode = async (
   iterationIndex?: number
 ) => {
   return await request.get<AiWorkflowNodeRunRespVO>({
-    url: '/ai1/workflow/run/get-node',
+    url: '/ai/workflow/run/get-node',
     params: { runId, nodeKey, iterationIndex }
   })
 }
@@ -142,7 +142,7 @@ export const getWorkflowRunNode = async (
 /** 查询 AI 工作流运行分页 */
 export const getWorkflowRunPage = async (params: AiWorkflowRunPageReqVO) => {
   return await request.get<PageResult<AiWorkflowRunRespVO>>({
-    url: '/ai1/workflow/run/page',
+    url: '/ai/workflow/run/page',
     params
   })
 }

@@ -51,41 +51,41 @@ export interface AiChannelCheckRespVO {
 
 /** 查询【我的】消息渠道分页 */
 export const getChannelMyPage = async (params: AiChannelPageReqVO) => {
-  return await request.get<PageResult<AiChannelRespVO>>({ url: '/ai1/channel/my-page', params })
+  return await request.get<PageResult<AiChannelRespVO>>({ url: '/ai/channel/my-page', params })
 }
 
 /** 查询【我的】消息渠道 */
 export const getChannelMy = async (id: number) => {
-  return await request.get<AiChannelRespVO | null>({ url: '/ai1/channel/get-my?id=' + id })
+  return await request.get<AiChannelRespVO | null>({ url: '/ai/channel/get-my?id=' + id })
 }
 
 /** 新增【我的】消息渠道 */
 export const createChannelMy = async (data: AiChannelSaveReqVO) => {
-  return await request.post<number>({ url: '/ai1/channel/create-my', data })
+  return await request.post<number>({ url: '/ai/channel/create-my', data })
 }
 
 /** 更新【我的】消息渠道 */
 export const updateChannelMy = async (data: AiChannelSaveReqVO) => {
-  return await request.put<boolean>({ url: '/ai1/channel/update-my', data })
+  return await request.put<boolean>({ url: '/ai/channel/update-my', data })
 }
 
 /** 更新【我的】消息渠道状态 */
 export const updateChannelStatusMy = async (id: number, status: number) => {
   return await request.put<boolean>({
-    url: '/ai1/channel/update-status-my',
+    url: '/ai/channel/update-status-my',
     params: { id, status }
   })
 }
 
 /** 删除【我的】消息渠道 */
 export const deleteChannelMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/channel/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/channel/delete-my?id=' + id })
 }
 
 /** 检测【我的】消息渠道的连接：不保存检测结果 */
 export const checkChannelMy = async (id: number) => {
   return await request.post<AiChannelCheckRespVO>({
-    url: '/ai1/channel/check-my',
+    url: '/ai/channel/check-my',
     params: { id },
     timeout: 30000
   })
@@ -94,7 +94,7 @@ export const checkChannelMy = async (id: number) => {
 /** 按表单里的凭证配置检测消息渠道连接：不保存 */
 export const testChannel = async (data: AiChannelSaveReqVO) => {
   return await request.post<AiChannelCheckRespVO>({
-    url: '/ai1/channel/test',
+    url: '/ai/channel/test',
     data,
     timeout: 30000
   })
@@ -102,18 +102,18 @@ export const testChannel = async (data: AiChannelSaveReqVO) => {
 
 /** 查询可用的消息渠道精简列表：自己的、已启用的 */
 export const getSimpleChannelList = async () => {
-  return await request.get<AiChannelRespVO[]>({ url: '/ai1/channel/simple-list' })
+  return await request.get<AiChannelRespVO[]>({ url: '/ai/channel/simple-list' })
 }
 
 /** 查询消息渠道分页（控制台） */
 export const getChannelPage = async (params: AiChannelPageReqVO) => {
-  return await request.get<PageResult<AiChannelRespVO>>({ url: '/ai1/channel/page', params })
+  return await request.get<PageResult<AiChannelRespVO>>({ url: '/ai/channel/page', params })
 }
 
 /** 更新消息渠道状态（控制台） */
 export const updateChannelStatus = async (id: number, status: number) => {
   return await request.put<boolean>({
-    url: '/ai1/channel/update-status',
+    url: '/ai/channel/update-status',
     params: { id, status }
   })
 }

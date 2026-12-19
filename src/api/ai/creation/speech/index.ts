@@ -40,35 +40,35 @@ export interface AiSpeechRespVO {
 
 /** 合成语音：返回语音编号，结果轮询【我的】语音获取 */
 export const generateSpeech = async (data: AiSpeechGenerateReqVO) => {
-  return await request.post<number>({ url: '/ai1/speech/generate', data })
+  return await request.post<number>({ url: '/ai/speech/generate', data })
 }
 
 /** 查询【我的】语音分页 */
 export const getSpeechMyPage = async (params: PageParam) => {
-  return await request.get<PageResult<AiSpeechRespVO>>({ url: '/ai1/speech/my-page', params })
+  return await request.get<PageResult<AiSpeechRespVO>>({ url: '/ai/speech/my-page', params })
 }
 
 /** 查询【我的】语音：生成中的会同步一次结果 */
 export const getSpeechMy = async (id: number) => {
-  return await request.get<AiSpeechRespVO>({ url: '/ai1/speech/get-my?id=' + id })
+  return await request.get<AiSpeechRespVO>({ url: '/ai/speech/get-my?id=' + id })
 }
 
 /** 删除【我的】语音 */
 export const deleteSpeechMy = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/speech/delete-my?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/speech/delete-my?id=' + id })
 }
 
 /** 查询语音分页 */
 export const getSpeechPage = async (params: AiSpeechPageReqVO) => {
-  return await request.get<PageResult<AiSpeechRespVO>>({ url: '/ai1/speech/page', params })
+  return await request.get<PageResult<AiSpeechRespVO>>({ url: '/ai/speech/page', params })
 }
 
 /** 查询语音：不存在时返回空 */
 export const getSpeech = async (id: number) => {
-  return await request.get<AiSpeechRespVO | null>({ url: '/ai1/speech/get?id=' + id })
+  return await request.get<AiSpeechRespVO | null>({ url: '/ai/speech/get?id=' + id })
 }
 
 /** 删除语音 */
 export const deleteSpeech = async (id: number) => {
-  return await request.delete<boolean>({ url: '/ai1/speech/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/ai/speech/delete?id=' + id })
 }
