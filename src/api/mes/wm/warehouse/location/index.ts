@@ -1,62 +1,82 @@
 import request from '@/config/axios'
 
-// MES 库区 VO
-export interface WmWarehouseLocationVO {
-  id: number
-  code: string
-  name: string
-  warehouseId: number
-  warehouseName: string
-  area: number
-  frozen: boolean
-  remark: string
-  createTime: string
+/** MES 库区分页 Request VO */
+export interface MesWmWarehouseLocationPageReqVO extends PageParam {
+  code?: string // 库区编码
+  name?: string // 库区名称
+  warehouseId?: number // 仓库编号
 }
 
-// MES 库区 API
-export const WmWarehouseLocationApi = {
-  // 查询库区分页
-  getWarehouseLocationPage: async (params: any) => {
-    return await request.get({ url: '/mes/wm/warehouse-location/page', params })
-  },
+/** MES 库区新增/修改 Request VO */
+export interface MesWmWarehouseLocationSaveReqVO {
+  id?: number // 编号
+  code: string // 库区编码
+  name: string // 库区名称
+  warehouseId: number // 仓库编号
+  area?: number // 面积
+  frozen: boolean // 是否冻结
+  remark?: string // 备注
+}
 
-  // 查询库区精简列表
-  getWarehouseLocationSimpleList: async (warehouseId?: number) => {
-    return await request.get({
-      url: '/mes/wm/warehouse-location/simple-list',
-      params: { warehouseId }
-    })
-  },
+/** MES 库区 Response VO */
+export interface MesWmWarehouseLocationRespVO {
+  id: number // 编号
+  code: string // 库区编码
+  name: string // 库区名称
+  warehouseId: number // 仓库编号
+  warehouseName?: string // 仓库名称
+  area?: number // 面积
+  frozen: boolean // 是否冻结
+  remark?: string // 备注
+  createTime: Date // 创建时间
+}
 
-  // 查询库区详情
-  getWarehouseLocation: async (id: number) => {
-    return await request.get({ url: '/mes/wm/warehouse-location/get?id=' + id })
-  },
+/** 查询库区分页 */
+export const getWarehouseLocationPage = async (params: MesWmWarehouseLocationPageReqVO) => {
+  return await request.get<PageResult<MesWmWarehouseLocationRespVO>>({
+    url: '/mes/wm/warehouse-location/page',
+    params
+  })
+}
 
-  // 新增库区
-  createWarehouseLocation: async (data: WmWarehouseLocationVO) => {
-    return await request.post({ url: '/mes/wm/warehouse-location/create', data })
-  },
+/** 查询库区精简列表 */
+export const getSimpleWarehouseLocationList = async (warehouseId?: number) => {
+  return await request.get<MesWmWarehouseLocationRespVO[]>({
+    url: '/mes/wm/warehouse-location/simple-list',
+    params: { warehouseId }
+  })
+}
 
-  // 修改库区
-  updateWarehouseLocation: async (data: WmWarehouseLocationVO) => {
-    return await request.put({ url: '/mes/wm/warehouse-location/update', data })
-  },
+/** 查询库区 */
+export const getWarehouseLocation = async (id: number) => {
+  return await request.get<MesWmWarehouseLocationRespVO>({
+    url: '/mes/wm/warehouse-location/get?id=' + id
+  })
+}
 
-  // 删除库区
-  deleteWarehouseLocation: async (id: number) => {
-    return await request.delete({ url: '/mes/wm/warehouse-location/delete?id=' + id })
-  },
+/** 新增库区 */
+export const createWarehouseLocation = async (data: MesWmWarehouseLocationSaveReqVO) => {
+  return await request.post<number>({ url: '/mes/wm/warehouse-location/create', data })
+}
 
-  // 批量设置库区下所有库位的混放规则
-  updateAreaByLocationId: async (
-    locationId: number,
-    allowItemMixing?: boolean,
-    allowBatchMixing?: boolean
-  ) => {
-    return await request.put({
-      url: '/mes/wm/warehouse-location/update-by-location-id',
-      params: { locationId, allowItemMixing, allowBatchMixing }
-    })
-  }
+/** 更新库区 */
+export const updateWarehouseLocation = async (data: MesWmWarehouseLocationSaveReqVO) => {
+  return await request.put<boolean>({ url: '/mes/wm/warehouse-location/update', data })
+}
+
+/** 删除库区 */
+export const deleteWarehouseLocation = async (id: number) => {
+  return await request.delete<boolean>({ url: '/mes/wm/warehouse-location/delete?id=' + id })
+}
+
+/** 批量设置库区下所有库位的混放规则 */
+export const updateAreaByLocationId = async (
+  locationId: number,
+  allowItemMixing?: boolean,
+  allowBatchMixing?: boolean
+) => {
+  return await request.put<boolean>({
+    url: '/mes/wm/warehouse-location/update-by-location-id',
+    params: { locationId, allowItemMixing, allowBatchMixing }
+  })
 }

@@ -1,3 +1,32 @@
+<!-- IM 数据看板页 -->
+<script lang="ts" setup>
+import type { ImStatisticsManagerOverviewRespVO } from '@/api/im/manager/statistics'
+
+import { getStatisticsOverview } from '@/api/im/manager/statistics'
+
+import GroupSizeChart from './modules/group-size-chart.vue'
+import MessageTrendChart from './modules/message-trend-chart.vue'
+import MessageTypeChart from './modules/message-type-chart.vue'
+import OverviewCards from './modules/overview-cards.vue'
+import TopSendersChart from './modules/top-senders-chart.vue'
+import UserTrendChart from './modules/user-trend-chart.vue'
+
+defineOptions({ name: 'ImStatistics' })
+
+const overview = ref<ImStatisticsManagerOverviewRespVO>() // 父页只拉概览数据；趋势 / 分布组件各自独立拉取，互不阻塞
+const overviewLoading = ref(false)
+
+/** 初始化 */
+onMounted(async () => {
+  overviewLoading.value = true
+  try {
+    overview.value = await getStatisticsOverview()
+  } finally {
+    overviewLoading.value = false
+  }
+})
+</script>
+
 <template>
   <div class="im-statistics">
     <!-- 页头 -->
@@ -33,31 +62,6 @@
     </el-row>
   </div>
 </template>
-
-<script lang="ts" setup>
-import * as StatisticsApi from '@/api/im/manager/statistics'
-import OverviewCards from './components/OverviewCards.vue'
-import MessageTrendChart from './components/MessageTrendChart.vue'
-import UserTrendChart from './components/UserTrendChart.vue'
-import MessageTypeChart from './components/MessageTypeChart.vue'
-import GroupSizeChart from './components/GroupSizeChart.vue'
-import TopSendersChart from './components/TopSendersChart.vue'
-
-defineOptions({ name: 'ImStatistics' })
-
-// 父页只拉概览数据；趋势 / 分布组件各自独立拉取，互不阻塞
-const overview = ref<StatisticsApi.ImStatisticsOverviewVO>()
-const overviewLoading = ref(false)
-
-onMounted(async () => {
-  overviewLoading.value = true
-  try {
-    overview.value = await StatisticsApi.getStatisticsOverview()
-  } finally {
-    overviewLoading.value = false
-  }
-})
-</script>
 
 <style lang="scss" scoped>
 .im-statistics {

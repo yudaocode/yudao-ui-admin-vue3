@@ -5,92 +5,56 @@
   ① 移除暂时用不到的 websocket
   ② 代码优化，补充注释，提升阅读性
 -->
-<template>
-  <ContentWrap>
-    <div class="msg-div" ref="msgDivRef">
-      <!-- 加载更多 -->
-      <div v-loading="loading"></div>
-      <div v-if="!loading">
-        <div class="el-table__empty-block" v-if="hasMore" @click="loadMore"
-          ><span class="el-table__empty-text">点击加载更多</span></div
-        >
-        <div class="el-table__empty-block" v-if="!hasMore"
-          ><span class="el-table__empty-text">没有更多了</span></div
-        >
-      </div>
-
-      <!-- 消息列表 -->
-      <MsgList :list="list" :account-id="accountId" :user="user" />
-    </div>
-
-    <div class="msg-send" v-loading="sendLoading">
-      <WxReplySelect ref="replySelectRef" v-model="reply" />
-      <el-button type="success" class="send-but" @click="sendMsg">发送(S)</el-button>
-    </div>
-  </ContentWrap>
-</template>
-
 <script lang="ts" setup>
-import WxReplySelect, { Reply, ReplyType } from '@/views/mp/components/wx-reply'
-import MsgList from './components/MsgList.vue'
+import type { MpMessageRespVO, MpMessageSendReqVO } from '@/api/mp/message'
+import type { Reply } from '@/views/mp/components/wx-reply'
+
+import type { User } from './types'
+
 import { getMessagePage, sendMessage } from '@/api/mp/message'
 import { getUser } from '@/api/mp/user'
-import profile from '@/assets/imgs/profile.jpg'
-import { User } from './types'
+import profile from '@/assets/mp/profile.jpg'
+import { ReplyType } from '@/utils/constants'
+import { WxReplySelect } from '@/views/mp/components/wx-reply'
+
+import MsgList from './components/msg-list.vue'
 
 defineOptions({ name: 'WxMsg' })
 
-const message = useMessage() // 消息弹窗
+const props = defineProps<{
+  userId: number
+}>()
 
-const props = defineProps({
-  userId: {
-    type: Number,
-    required: true
-  }
-})
+const message = useMessage()
 
 const accountId = ref(-1) // 公众号ID，需要通过userId初始化
-const loading = ref(false) // 消息列表是否正在加载中
-const hasMore = ref(true) // 是否可以加载更多
-const list = ref<any[]>([]) // 消息列表
+const loading = ref(false)
+const hasMore = ref(true)
+const list = ref<MpMessageRespVO[]>([])
 const queryParams = reactive({
   pageNo: 1, // 当前页数
   pageSize: 14, // 每页显示多少条
   accountId: accountId
 })
 
-// 由于微信不再提供昵称，直接使用“用户”展示
 const user: User = reactive({
   nickname: '用户',
   avatar: profile,
   accountId: accountId // 公众号账号编号
-})
+}) // 由于微信不再提供昵称，直接使用“用户”展示
 
-// ========= 消息发送 =========
-const sendLoading = ref(false) // 发送消息是否加载中
-// 微信发送消息
+const sendLoading = ref(false)
 const reply = ref<Reply>({
   type: ReplyType.Text,
   accountId: -1,
   articles: []
 })
 
-const replySelectRef = ref<InstanceType<typeof WxReplySelect> | null>(null) // WxReplySelect组件ref，用于消息发送成功后清除内容
-const msgDivRef = ref<HTMLDivElement | null>(null) // 消息显示窗口ref，用于滚动到底部
+const replySelectRef = ref<InstanceType<typeof WxReplySelect>>() // 用于消息发送成功后清除内容
+const msgDivRef = ref<HTMLDivElement>() // 消息显示窗口，用于滚动到底部
 
-/** 完成加载 */
-onMounted(async () => {
-  const data = await getUser(props.userId)
-  user.nickname = data.nickname?.length > 0 ? data.nickname : user.nickname
-  user.avatar = data.headImageUrl?.length > 0 ? data.headImageUrl : user.avatar
-  accountId.value = data.accountId
-  reply.value.accountId = data.accountId
-
-  refreshChange()
-})
-
-// 执行发送
-const sendMsg = async () => {
+/** 发送消息 */
+async function sendMsg() {
   if (!unref(reply)) {
     return
   }
@@ -104,7 +68,7 @@ const sendMsg = async () => {
     message.success('图文消息条数限制在 1 条以内，已默认发送第一条')
   }
 
-  const data = await sendMessage({ userId: props.userId, ...reply.value })
+  const data = await sendMessage({ userId: props.userId, ...reply.value } as MpMessageSendReqVO)
   sendLoading.value = false
 
   list.value = [...list.value, ...[data]]
@@ -114,12 +78,14 @@ const sendMsg = async () => {
   replySelectRef.value?.clear()
 }
 
-const loadMore = () => {
+/** 加载更多消息 */
+function loadMore() {
   queryParams.pageNo++
   getPage(queryParams, null)
 }
 
-const getPage = async (page: any, params: any = null) => {
+/** 加载消息分页 */
+async function getPage(page: any, params: any = null) {
   loading.value = true
   const dataTemp = await getMessagePage(
     Object.assign(
@@ -158,18 +124,55 @@ const getPage = async (page: any, params: any = null) => {
   }
 }
 
-const refreshChange = () => {
+/** 刷新消息列表 */
+function refreshChange() {
   getPage(queryParams)
 }
 
 /** 定位到消息底部 */
-const scrollToBottom = async () => {
+async function scrollToBottom() {
   await nextTick()
   if (msgDivRef.value) {
     msgDivRef.value.scrollTop = msgDivRef.value.scrollHeight
   }
 }
+
+/** 初始化 */
+onMounted(async () => {
+  const data = await getUser(props.userId)
+  user.nickname = data.nickname || user.nickname
+  user.avatar = data.headImageUrl || user.avatar
+  accountId.value = data.accountId
+  reply.value.accountId = data.accountId
+
+  refreshChange()
+})
 </script>
+
+<template>
+  <ContentWrap>
+    <div class="msg-div" ref="msgDivRef">
+      <!-- 加载更多 -->
+      <div v-loading="loading"></div>
+      <div v-if="!loading">
+        <div class="el-table__empty-block" v-if="hasMore" @click="loadMore"
+          ><span class="el-table__empty-text">点击加载更多</span></div
+        >
+        <div class="el-table__empty-block" v-if="!hasMore"
+          ><span class="el-table__empty-text">没有更多了</span></div
+        >
+      </div>
+
+      <!-- 消息列表 -->
+      <MsgList :list="list" :account-id="accountId" :user="user" />
+    </div>
+
+    <div class="msg-send" v-loading="sendLoading">
+      <WxReplySelect ref="replySelectRef" v-model="reply" />
+      <el-button type="success" class="send-but" @click="sendMsg">发送(S)</el-button>
+    </div>
+  </ContentWrap>
+</template>
 
 <style lang="scss" scoped>
 .msg-div {

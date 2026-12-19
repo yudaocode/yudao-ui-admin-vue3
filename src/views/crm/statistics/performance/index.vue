@@ -1,4 +1,86 @@
-<!-- 数据统计 - 员工业绩分析 -->
+<!-- 员工业绩分析页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { useUserStore } from '@/store/modules/user'
+import { formatDateTime, beginOfDay, endOfDay } from '@/utils/date'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import ContractCountPerformance from './modules/contract-count-performance.vue'
+import ContractPricePerformance from './modules/contract-price-performance.vue'
+import ContractSummary from './modules/contract-summary.vue'
+import ReceivablePricePerformance from './modules/receivable-price-performance.vue'
+
+defineOptions({ name: 'CrmStatisticsPerformance' })
+
+const queryParams = reactive({
+  deptId: useUserStore().getUser.deptId,
+  userId: undefined,
+  times: [
+    formatDateTime(beginOfDay(new Date(new Date().getFullYear(), 0, 1))),
+    formatDateTime(endOfDay(new Date(new Date().getFullYear(), 11, 31)))
+  ]
+})
+const queryFormRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+
+const userListByDeptId = computed(() =>
+  queryParams.deptId
+    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
+    : []
+)
+
+const activeTab = ref('ContractCountPerformance')
+const ContractCountPerformanceRef = ref<InstanceType<typeof ContractCountPerformance>>()
+const ContractPricePerformanceRef = ref<InstanceType<typeof ContractPricePerformance>>()
+const ReceivablePricePerformanceRef = ref<InstanceType<typeof ReceivablePricePerformance>>()
+const ContractSummaryRef = ref<InstanceType<typeof ContractSummary>>()
+
+/** 搜索：按所选年份刷新当前页签的统计 */
+function handleQuery() {
+  // 时间范围取所选年份的全年
+  const selectYear = parseInt(queryParams.times[0])
+  queryParams.times[0] = formatDateTime(beginOfDay(new Date(selectYear, 0, 1)))
+  queryParams.times[1] = formatDateTime(endOfDay(new Date(selectYear, 11, 31)))
+
+  switch (activeTab.value) {
+    case 'ContractCountPerformance': // 员工合同数量统计
+      ContractCountPerformanceRef.value?.loadData?.()
+      break
+    case 'ContractPricePerformance': // 员工合同金额统计
+      ContractPricePerformanceRef.value?.loadData?.()
+      break
+    case 'ReceivablePricePerformance': // 员工回款金额统计
+      ReceivablePricePerformanceRef.value?.loadData?.()
+      break
+    case 'ContractSummary': // 合同汇总表
+      ContractSummaryRef.value?.loadData?.()
+      break
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+watch(activeTab, () => {
+  handleQuery()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  deptList.value = handleTree(await getSimpleDeptList())
+  userList.value = handleTree(await getSimpleUserList())
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -41,7 +123,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"> <Icon icon="ep:search" class="mr-5px" /> 搜索 </el-button>
-        <el-button @click="resetQuery"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
+        <el-button @click="handleReset"> <Icon icon="ep:refresh" class="mr-5px" /> 重置 </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -71,84 +153,3 @@
     </el-tabs>
   </el-col>
 </template>
-
-<script lang="ts" setup>
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
-import { useUserStore } from '@/store/modules/user'
-import { beginOfDay, endOfDay, formatDate } from '@/utils/formatTime'
-import { defaultProps, handleTree } from '@/utils/tree'
-import ContractCountPerformance from './components/ContractCountPerformance.vue'
-import ContractPricePerformance from './components/ContractPricePerformance.vue'
-import ReceivablePricePerformance from './components/ReceivablePricePerformance.vue'
-import ContractSummary from './components/ContractSummary.vue'
-
-defineOptions({ name: 'CrmStatisticsPerformance' })
-
-const queryParams = reactive({
-  deptId: useUserStore().getUser.deptId,
-  userId: undefined,
-  times: [
-    formatDate(beginOfDay(new Date(new Date().getFullYear(), 0, 1))),
-    formatDate(endOfDay(new Date(new Date().getFullYear(), 11, 31)))
-  ]
-})
-
-const queryFormRef = ref() // 搜索的表单
-const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
-// 根据选择的部门筛选员工清单
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserApi.UserVO) => u.deptId === queryParams.deptId)
-    : []
-)
-
-// 活跃标签
-const activeTab = ref('ContractCountPerformance')
-const ContractCountPerformanceRef = ref() // 员工合同数量统计
-const ContractPricePerformanceRef = ref() // 员工合同金额统计
-const ReceivablePricePerformanceRef = ref() // 员工回款金额统计
-const ContractSummaryRef = ref() // 合同汇总表
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  // 从 queryParams.times[0] 中获取到了年份
-  const selectYear = parseInt(queryParams.times[0])
-  queryParams.times[0] = formatDate(beginOfDay(new Date(selectYear, 0, 1)))
-  queryParams.times[1] = formatDate(endOfDay(new Date(selectYear, 11, 31)))
-
-  // 执行查询
-  switch (activeTab.value) {
-    case 'ContractCountPerformance':
-      ContractCountPerformanceRef.value?.loadData?.()
-      break
-    case 'ContractPricePerformance':
-      ContractPricePerformanceRef.value?.loadData?.()
-      break
-    case 'ReceivablePricePerformance':
-      ReceivablePricePerformanceRef.value?.loadData?.()
-      break
-    case 'ContractSummary':
-      ContractSummaryRef.value?.loadData?.()
-      break
-  }
-}
-
-// 当 activeTab 改变时，刷新当前活动的 tab
-watch(activeTab, () => {
-  handleQuery()
-})
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-// 加载部门树
-onMounted(async () => {
-  deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-  userList.value = handleTree(await UserApi.getSimpleUserList())
-})
-</script>

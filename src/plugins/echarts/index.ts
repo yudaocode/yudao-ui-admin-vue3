@@ -17,6 +17,7 @@ import {
 
 import {
   AriaComponent,
+  DatasetComponent,
   DataZoomComponent,
   GridComponent,
   LegendComponent,
@@ -35,6 +36,7 @@ echarts.use([
   TitleComponent,
   TooltipComponent,
   ToolboxComponent,
+  DatasetComponent,
   DataZoomComponent,
   GridComponent,
   PolarComponent,

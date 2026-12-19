@@ -1,0 +1,91 @@
+<script lang="ts" setup>
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+
+import { ElTable } from 'element-plus'
+
+import { getSpuDetail } from '@/api/mall/product/spu'
+import { formatFenToYuan } from '@/utils'
+
+defineOptions({ name: 'SkuTableSelect' })
+
+const props = defineProps<{
+  spuId?: number
+}>()
+const emits = defineEmits<{ change: [spu: ProductSkuRespVO] }>() // 确认选择时的触发事件
+
+const list = ref<any[]>([])
+const loading = ref(false)
+const dialogVisible = ref(false)
+const selectedSkuId = ref()
+
+/** 选中商品规格 */
+function handleSelected(row: ProductSkuRespVO) {
+  emits('change', row)
+  // 关闭弹窗
+  dialogVisible.value = false
+  selectedSkuId.value = undefined
+}
+
+/** 打开弹窗 */
+function open() {
+  dialogVisible.value = true
+}
+
+/** 加载商品规格列表 */
+async function loadSpuDetail(spuId: number) {
+  loading.value = true
+  try {
+    const spu = await getSpuDetail(spuId)
+    list.value = spu.skus ?? []
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(
+  () => props.spuId,
+  () => {
+    if (!props.spuId) {
+      return
+    }
+    loadSpuDetail(props.spuId)
+  }
+)
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog v-model="dialogVisible" :appendToBody="true" title="选择规格" width="700">
+    <el-table v-loading="loading" :data="list" show-overflow-tooltip>
+      <el-table-column label="#" width="55">
+        <template #default="{ row }">
+          <el-radio :value="row.id" v-model="selectedSkuId" @change="handleSelected(row)">
+            &nbsp;
+          </el-radio>
+        </template>
+      </el-table-column>
+      <el-table-column label="图片" min-width="80">
+        <template #default="{ row }">
+          <el-image
+            :src="row.picUrl"
+            class="h-30px w-30px"
+            :preview-src-list="[row.picUrl]"
+            preview-teleported
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="规格" align="center" min-width="80">
+        <template #default="{ row }">
+          {{ row.properties?.map((p) => p.valueName)?.join(' ') }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" label="销售价(元)" min-width="80">
+        <template #default="{ row }">
+          {{ formatFenToYuan(row.price) }}
+        </template>
+      </el-table-column>
+    </el-table>
+  </Dialog>
+</template>

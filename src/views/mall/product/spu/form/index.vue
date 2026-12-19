@@ -1,87 +1,34 @@
-<template>
-  <ContentWrap v-loading="formLoading">
-    <el-tabs v-model="activeName">
-      <el-tab-pane label="基础设置" name="info">
-        <InfoForm
-          ref="infoRef"
-          v-model:activeName="activeName"
-          :is-detail="isDetail"
-          :propFormData="formData"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="价格库存" name="sku">
-        <SkuForm
-          ref="skuRef"
-          v-model:activeName="activeName"
-          :is-detail="isDetail"
-          :propFormData="formData"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="物流设置" name="delivery">
-        <DeliveryForm
-          ref="deliveryRef"
-          v-model:activeName="activeName"
-          :is-detail="isDetail"
-          :propFormData="formData"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="商品详情" name="description">
-        <DescriptionForm
-          ref="descriptionRef"
-          v-model:activeName="activeName"
-          :is-detail="isDetail"
-          :propFormData="formData"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="其它设置" name="other">
-        <OtherForm
-          ref="otherRef"
-          v-model:activeName="activeName"
-          :is-detail="isDetail"
-          :propFormData="formData"
-        />
-      </el-tab-pane>
-    </el-tabs>
-    <el-form>
-      <el-form-item style="float: right">
-        <el-button v-if="!isDetail" :loading="formLoading" type="primary" @click="submitForm">
-          保存
-        </el-button>
-        <el-button @click="close">返回</el-button>
-      </el-form-item>
-    </el-form>
-  </ContentWrap>
-</template>
+<!-- 商品新增、编辑和详情页 -->
 <script lang="ts" setup>
-import { cloneDeep } from 'lodash-es'
+import type { ProductSpuSaveReqVO } from '@/api/mall/product/spu'
+
+import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import InfoForm from './InfoForm.vue'
-import DescriptionForm from './DescriptionForm.vue'
-import OtherForm from './OtherForm.vue'
-import SkuForm from './SkuForm.vue'
-import DeliveryForm from './DeliveryForm.vue'
-import { convertToInteger, floatToFixed2, formatToFraction } from '@/utils'
-import { isEmpty } from '@/utils/is'
+import { cloneDeep, yuanToFen, fenToYuan, formatFenToYuan, isEmpty, parseId } from '@/utils'
+
+import DeliveryForm from './modules/delivery-form.vue'
+import DescriptionForm from './modules/description-form.vue'
+import InfoForm from './modules/info-form.vue'
+import OtherForm from './modules/other-form.vue'
+import SkuForm from './modules/sku-form.vue'
 
 defineOptions({ name: 'ProductSpuAdd' })
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
-const { push, currentRoute } = useRouter() // 路由
-const { params, name } = useRoute() // 查询参数
-const { delView } = useTagsViewStore() // 视图操作
+const { t } = useI18n()
+const message = useMessage()
+const { push, currentRoute } = useRouter()
+const { params, name } = useRoute()
+const { delView } = useTagsViewStore()
 
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const activeName = ref('info') // Tag 激活的窗口
-const isDetail = ref(false) // 是否查看详情
-const infoRef = ref() // 商品信息 Ref
-const skuRef = ref() // 商品规格 Ref
-const deliveryRef = ref() // 物流设置 Ref
-const descriptionRef = ref() // 商品详情 Ref
-const otherRef = ref() // 其他设置 Ref
-// SPU 表单数据
-const formData = ref<ProductSpuApi.Spu>({
+const formLoading = ref(false)
+const activeName = ref('info')
+const isDetail = ref(false)
+const infoRef = ref<InstanceType<typeof InfoForm>>()
+const skuRef = ref<InstanceType<typeof SkuForm>>()
+const deliveryRef = ref<InstanceType<typeof DeliveryForm>>()
+const descriptionRef = ref<InstanceType<typeof DescriptionForm>>()
+const otherRef = ref<InstanceType<typeof OtherForm>>()
+const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '', // 商品名称
   categoryId: undefined, // 商品分类
   keyword: '', // 关键字
@@ -114,66 +61,86 @@ const formData = ref<ProductSpuApi.Spu>({
   virtualSalesCount: 0 // 虚拟销量
 })
 
-/** 获得详情 */
-const getDetail = async () => {
+/** 加载商品详情 */
+async function getDetail() {
   if ('ProductSpuDetail' === name) {
     isDetail.value = true
   }
-  const id = params.id as unknown as number
-  if (id) {
-    formLoading.value = true
-    try {
-      const res = (await ProductSpuApi.getSpu(id)) as ProductSpuApi.Spu
-      res.skus?.forEach((item) => {
-        if (isDetail.value) {
-          item.price = floatToFixed2(item.price)
-          item.marketPrice = floatToFixed2(item.marketPrice)
-          item.costPrice = floatToFixed2(item.costPrice)
-          item.firstBrokeragePrice = floatToFixed2(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = floatToFixed2(item.secondBrokeragePrice)
-        } else {
-          // 回显价格分转元
-          item.price = formatToFraction(item.price)
-          item.marketPrice = formatToFraction(item.marketPrice)
-          item.costPrice = formatToFraction(item.costPrice)
-          item.firstBrokeragePrice = formatToFraction(item.firstBrokeragePrice)
-          item.secondBrokeragePrice = formatToFraction(item.secondBrokeragePrice)
-        }
-      })
-      formData.value = res
-    } finally {
-      formLoading.value = false
+  // 新增
+  if (params.id === undefined) {
+    return
+  }
+  // 编辑、详情
+  const id = parseId(params.id)
+  if (!id) {
+    message.warning('参数错误，商品不能为空！')
+    close()
+    return
+  }
+  const view = unref(currentRoute) // 发起加载的商品页，失败时只关闭它
+  formLoading.value = true
+  try {
+    const res = (await getSpuDetail(id)) as Partial<ProductSpuSaveReqVO>
+    res.skus?.forEach((item: any) => {
+      if (isDetail.value) {
+        item.price = formatFenToYuan(item.price)
+        item.marketPrice = formatFenToYuan(item.marketPrice)
+        item.costPrice = formatFenToYuan(item.costPrice)
+        item.firstBrokeragePrice = formatFenToYuan(item.firstBrokeragePrice)
+        item.secondBrokeragePrice = formatFenToYuan(item.secondBrokeragePrice)
+      } else {
+        // 回显价格分转元
+        item.price = fenToYuan(item.price)
+        item.marketPrice = fenToYuan(item.marketPrice)
+        item.costPrice = fenToYuan(item.costPrice)
+        item.firstBrokeragePrice = fenToYuan(item.firstBrokeragePrice)
+        item.secondBrokeragePrice = fenToYuan(item.secondBrokeragePrice)
+      }
+    })
+    formData.value = res
+  } catch (error) {
+    // 已切到其它页时只移除本页标签，不跳转
+    if (unref(currentRoute).fullPath === view.fullPath) {
+      close()
+    } else {
+      delView(view)
     }
+    throw error
+  } finally {
+    formLoading.value = false
   }
 }
 
-/** 提交按钮 */
-const submitForm = async () => {
-  // 提交请求
+/** 提交表单 */
+async function submitForm() {
+  // 编辑时商品详情未加载成功，不提交
+  if (params.id !== undefined && !formData.value.id) {
+    return
+  }
   formLoading.value = true
   try {
-    // 校验各表单
-    await unref(infoRef)?.validate()
-    await unref(skuRef)?.validate()
-    await unref(deliveryRef)?.validate()
-    await unref(descriptionRef)?.validate()
-    await unref(otherRef)?.validate()
+    // 校验各表单：不通过时子表单已提示并切到对应页签
+    for (const subFormRef of [infoRef, skuRef, deliveryRef, descriptionRef, otherRef]) {
+      if (!(await subFormRef.value?.validate())) {
+        return
+      }
+    }
     // 深拷贝一份, 这样最终 server 端不满足，不需要影响原始数据
-    const deepCopyFormData = cloneDeep(unref(formData.value)) as ProductSpuApi.Spu
+    const deepCopyFormData = cloneDeep(unref(formData.value)) as Partial<ProductSpuSaveReqVO>
     // 校验商品名称不能为空（用于 SKU name）
     if (isEmpty(deepCopyFormData.name)) {
       message.error('商品名称不能为空')
       return
     }
-    deepCopyFormData.skus!.forEach((item) => {
+    deepCopyFormData.skus!.forEach((item: any) => {
       // 给sku name赋值（使用商品名称作为 SKU 名称）
       item.name = deepCopyFormData.name
       // sku相关价格元转分
-      item.price = convertToInteger(item.price)
-      item.marketPrice = convertToInteger(item.marketPrice)
-      item.costPrice = convertToInteger(item.costPrice)
-      item.firstBrokeragePrice = convertToInteger(item.firstBrokeragePrice)
-      item.secondBrokeragePrice = convertToInteger(item.secondBrokeragePrice)
+      item.price = yuanToFen(item.price)
+      item.marketPrice = yuanToFen(item.marketPrice)
+      item.costPrice = yuanToFen(item.costPrice)
+      item.firstBrokeragePrice = yuanToFen(item.firstBrokeragePrice)
+      item.secondBrokeragePrice = yuanToFen(item.secondBrokeragePrice)
     })
     // 处理轮播图列表
     const newSliderPicUrls: any[] = []
@@ -182,14 +149,13 @@ const submitForm = async () => {
       typeof item === 'object' ? newSliderPicUrls.push(item.url) : newSliderPicUrls.push(item)
     })
     deepCopyFormData.sliderPicUrls = newSliderPicUrls
-    // 校验都通过后提交表单
-    const data = deepCopyFormData as ProductSpuApi.Spu
-    const id = params.id as unknown as number
-    if (!id) {
-      await ProductSpuApi.createSpu(data)
+    // 提交请求
+    const data = deepCopyFormData as ProductSpuSaveReqVO
+    if (params.id === undefined) {
+      await createSpu(data)
       message.success(t('common.createSuccess'))
     } else {
-      await ProductSpuApi.updateSpu(data)
+      await updateSpu(data)
       message.success(t('common.updateSuccess'))
     }
     close()
@@ -198,14 +164,67 @@ const submitForm = async () => {
   }
 }
 
-/** 关闭按钮 */
-const close = () => {
+/** 关闭当前页并返回商品列表 */
+function close() {
   delView(unref(currentRoute))
   push({ name: 'ProductSpu' })
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <ContentWrap v-loading="formLoading">
+    <el-tabs v-model="activeName">
+      <el-tab-pane label="基础设置" name="info">
+        <InfoForm
+          ref="infoRef"
+          :is-detail="isDetail"
+          :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="价格库存" name="sku">
+        <SkuForm
+          ref="skuRef"
+          :is-detail="isDetail"
+          :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="物流设置" name="delivery">
+        <DeliveryForm
+          ref="deliveryRef"
+          :is-detail="isDetail"
+          :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="商品详情" name="description">
+        <DescriptionForm
+          ref="descriptionRef"
+          :is-detail="isDetail"
+          :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="其它设置" name="other">
+        <OtherForm
+          ref="otherRef"
+          :is-detail="isDetail"
+          :propFormData="formData"
+          @update:active-name="(name) => (activeName = name)"
+        />
+      </el-tab-pane>
+    </el-tabs>
+    <el-form>
+      <el-form-item style="float: right">
+        <el-button v-if="!isDetail" :loading="formLoading" type="primary" @click="submitForm">
+          保存
+        </el-button>
+        <el-button @click="close">返回</el-button>
+      </el-form-item>
+    </el-form>
+  </ContentWrap>
+</template>

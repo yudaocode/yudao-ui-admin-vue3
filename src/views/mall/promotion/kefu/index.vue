@@ -1,48 +1,50 @@
-<template>
-  <el-container class="kefu-layout">
-    <!-- 会话列表 -->
-    <KeFuConversationList ref="keFuConversationRef" @change="handleChange" />
-    <!-- 会话详情（选中会话的消息列表） -->
-    <KeFuMessageList ref="keFuChatBoxRef" />
-    <!-- 会员信息（选中会话的会员信息） -->
-    <MemberInfo ref="memberInfoRef" />
-  </el-container>
-</template>
-
+<!-- 客服中心页 -->
 <script lang="ts" setup>
-import { KeFuConversationList, KeFuMessageList, MemberInfo } from './components'
-import { WebSocketMessageTypeConstants } from './components/tools/constants'
-import { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { getRefreshToken } from '@/utils/auth'
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+
 import { useWebSocket } from '@vueuse/core'
+
 import { useMallKefuStore } from '@/store/modules/mall/kefu'
+import { getRefreshToken } from '@/utils/auth'
+import { WebSocketMessageTypeConstants } from '@/utils/constants'
+
+import KeFuConversationList from './modules/conversation-list.vue'
+import MemberInfo from './modules/member/member-info.vue'
+import KeFuMessageList from './modules/message-list.vue'
 
 defineOptions({ name: 'KeFu' })
 
-const message = useMessage() // 消息弹窗
-const kefuStore = useMallKefuStore() // 客服缓存
+const message = useMessage()
+const kefuStore = useMallKefuStore()
+
+const keFuConversationRef = ref<InstanceType<typeof KeFuConversationList>>()
+const keFuChatBoxRef = ref<InstanceType<typeof KeFuMessageList>>()
+const memberInfoRef = ref<InstanceType<typeof MemberInfo>>()
 
 // ======================= WebSocket start =======================
+
 const server = ref(
   (import.meta.env.VITE_BASE_URL + '/infra/ws').replace('http', 'ws') +
     '?token=' +
     getRefreshToken() // 使用 getRefreshToken() 方法，而不使用 getAccessToken() 方法的原因：WebSocket 无法方便的刷新访问令牌
-) // WebSocket 服务地址
+)
 
-/** 发起 WebSocket 连接 */
 const { data, close, open } = useWebSocket(server.value, {
   autoReconnect: true,
   heartbeat: true
 })
 
-/** 监听 WebSocket 数据 */
 watch(
   () => data.value,
   (newData) => {
-    if (!newData) return
+    if (!newData) {
+      return
+    }
     try {
       // 1. 收到心跳
-      if (newData === 'pong') return
+      if (newData === 'pong') {
+        return
+      }
 
       // 2.1 解析 type 消息类型
       const jsonMessage = JSON.parse(newData)
@@ -76,20 +78,18 @@ watch(
     immediate: false // 不立即执行
   }
 )
+
 // ======================= WebSocket end =======================
 
 /** 加载指定会话的消息列表 */
-const keFuChatBoxRef = ref<InstanceType<typeof KeFuMessageList>>()
-const memberInfoRef = ref<InstanceType<typeof MemberInfo>>()
-const handleChange = (conversation: KeFuConversationRespVO) => {
+function handleChange(conversation: KeFuConversationRespVO) {
   keFuChatBoxRef.value?.getNewMessageList(conversation)
   memberInfoRef.value?.initHistory(conversation)
 }
 
-const keFuConversationRef = ref<InstanceType<typeof KeFuConversationList>>()
 /** 初始化 */
 onMounted(() => {
-  /** 加载会话列表 */
+  // 加载会话列表
   kefuStore.setConversationList().then(() => {
     keFuConversationRef.value?.calculationLastMessageTime()
   })
@@ -97,12 +97,23 @@ onMounted(() => {
   open()
 })
 
-/** 销毁 */
+/** 卸载 */
 onBeforeUnmount(() => {
   // 关闭 websocket 连接
   close()
 })
 </script>
+
+<template>
+  <el-container class="kefu-layout">
+    <!-- 会话列表 -->
+    <KeFuConversationList ref="keFuConversationRef" @change="handleChange" />
+    <!-- 会话详情（选中会话的消息列表） -->
+    <KeFuMessageList ref="keFuChatBoxRef" />
+    <!-- 会员信息（选中会话的会员信息） -->
+    <MemberInfo ref="memberInfoRef" />
+  </el-container>
+</template>
 
 <style lang="scss">
 .kefu-layout {

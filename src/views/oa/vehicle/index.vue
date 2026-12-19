@@ -1,3 +1,86 @@
+<!-- 车辆列表页 -->
+<script setup lang="ts">
+import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import type { FormInstance } from 'element-plus'
+
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { deleteVehicle, getVehiclePage } from '@/api/oa/vehicle'
+import { DeptSelect } from '@/views/system/dept/components'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+
+import OaVehicleForm from './modules/oa-vehicle-form.vue'
+
+defineOptions({ name: 'OaVehicle' })
+
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(false)
+const list = ref<OaVehicleRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  // 搜索参数
+  pageNo: 1,
+  pageSize: 10,
+  no: '',
+  name: '',
+  category: '',
+  deptId: undefined,
+  status: undefined,
+  type: undefined,
+  brandModel: undefined,
+  compulsoryInsuranceExpireTime: [],
+  commercialInsuranceExpireTime: [],
+  inspectionExpireTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaVehicleForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getVehiclePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑车辆 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除车辆 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteVehicle(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -41,7 +124,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -108,13 +191,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
-          v-hasPermi="['oa:vehicle:create']"
-          type="primary"
-          plain
-          @click="openForm('create')"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button v-hasPermi="['oa:vehicle:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -156,31 +234,36 @@
       <el-table-column
         label="交强险到期时间"
         prop="compulsoryInsuranceExpireTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="商业险到期时间"
         prop="commercialInsuranceExpireTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="年检到期时间"
         prop="inspectionExpireTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="显示顺序" prop="sort" width="100" />
       <el-table-column label="备注" prop="remark" min-width="180" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="160">
         <template #default="{ row }">
           <el-button
             v-hasPermi="['oa:vehicle:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -200,90 +283,10 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 新增和修改表单 -->
-  <OaVehicleForm ref="formRef" @success="getList" />
+  <OaVehicleForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as VehicleApi from '@/api/oa/vehicle'
-import OaVehicleForm from './OaVehicleForm.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-
-defineOptions({ name: 'OaVehicle' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 列表加载状态
-const list = ref<VehicleApi.VehicleVO[]>([]) // 列表数据
-const total = ref(0) // 总记录数
-const queryParams = reactive({
-  // 搜索参数
-  pageNo: 1,
-  pageSize: 10,
-  no: '',
-  name: '',
-  category: '',
-  deptId: undefined,
-  status: undefined,
-  type: undefined,
-  brandModel: undefined,
-  compulsoryInsuranceExpireTime: [],
-  commercialInsuranceExpireTime: [],
-  inspectionExpireTime: []
-})
-const queryFormRef = ref() // 搜索表单
-const formRef = ref() // 新增和修改表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await VehicleApi.getVehiclePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开弹窗 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await VehicleApi.deleteVehicle(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

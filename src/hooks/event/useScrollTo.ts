@@ -16,10 +16,12 @@ const easeInOutQuad = (t: number, b: number, c: number, d: number) => {
   t--
   return (-c / 2) * (t * (t - 2) - 1) + b
 }
+
 const move = (el: HTMLElement, position: string, amount: number) => {
   el[position] = amount
 }
 
+/** 平滑滚动到指定位置 */
 export function useScrollTo({
   el,
   position = 'scrollLeft',

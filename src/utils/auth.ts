@@ -6,34 +6,28 @@ const { wsCache } = useCache()
 const AccessTokenKey = 'ACCESS_TOKEN'
 const RefreshTokenKey = 'REFRESH_TOKEN'
 
-// 获取token
+/** 获取token */
 export const getAccessToken = () => {
-  // 此处与TokenKey相同，此写法解决初始化时Cookies中不存在TokenKey报错
-  const accessToken = wsCache.get(AccessTokenKey)
-  return accessToken ? accessToken : wsCache.get('ACCESS_TOKEN')
+  return wsCache.get(AccessTokenKey)
 }
 
-// 刷新token
+/** 刷新token */
 export const getRefreshToken = () => {
   return wsCache.get(RefreshTokenKey)
 }
 
-// 设置token
+/** 设置token */
 export const setToken = (token: TokenType) => {
   wsCache.set(RefreshTokenKey, token.refreshToken)
   wsCache.set(AccessTokenKey, token.accessToken)
 }
 
-// 删除token
+/** 删除token */
 export const removeToken = () => {
   wsCache.delete(AccessTokenKey)
   wsCache.delete(RefreshTokenKey)
 }
 
-/** 格式化token（jwt格式） */
-export const formatToken = (token: string): string => {
-  return 'Bearer ' + token
-}
 // ========== 账号相关 ==========
 
 /** 获取当前登录用户编号 */
@@ -71,6 +65,7 @@ const getLoginFormExpireSeconds = (): number => {
   return LOGIN_FORM_EXPIRE_SECONDS
 }
 
+/** 读取记住的登录表单 */
 export const getLoginForm = (): LoginFormType | undefined => {
   const cache = wsCache.get(CACHE_KEY.LoginForm)
   if (!cache || typeof cache !== 'object') {
@@ -89,10 +84,12 @@ export const getLoginForm = (): LoginFormType | undefined => {
   return loginForm
 }
 
+/** 保存记住的登录表单 */
 export const setLoginForm = (loginForm: LoginFormType) => {
   wsCache.set(CACHE_KEY.LoginForm, pickLoginForm(loginForm), { exp: LOGIN_FORM_EXPIRE_SECONDS })
 }
 
+/** 清除记住的登录表单 */
 export const removeLoginForm = () => {
   wsCache.delete(CACHE_KEY.LoginForm)
 }
@@ -103,7 +100,7 @@ export const getTenantId = () => {
   return wsCache.get(CACHE_KEY.TenantId)
 }
 
-export const setTenantId = (tenantId: number) => {
+export const setTenantId = (tenantId: number | null) => {
   wsCache.set(CACHE_KEY.TenantId, tenantId)
 }
 

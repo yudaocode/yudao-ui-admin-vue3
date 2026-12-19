@@ -1,7 +1,3 @@
-import { Reply, NewsType, ReplyType, createEmptyReply } from './components/types'
-
-import WxReplySelect from './main.vue'
-
-export type { Reply }
-export { createEmptyReply, NewsType, ReplyType }
-export default WxReplySelect
+export type { Reply } from './components/types'
+export { createEmptyReply } from './components/types'
+export { default as WxReplySelect } from './main.vue'

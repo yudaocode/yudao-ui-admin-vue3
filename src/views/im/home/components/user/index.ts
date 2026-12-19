@@ -1,0 +1,5 @@
+export { default as RecommendCardDialog } from './recommend-card-dialog.vue'
+export { default as UserAvatar } from './user-avatar.vue'
+export { default as UserInfoCard } from './user-info-card.vue'
+export { default as UserInfo } from './user-info.vue'
+export type { UserInfoRelation } from './user-info.vue'

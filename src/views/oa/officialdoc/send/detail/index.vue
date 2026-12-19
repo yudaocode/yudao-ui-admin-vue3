@@ -1,3 +1,54 @@
+<!-- 公文发文详情页 -->
+<script setup lang="ts">
+import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+
+import { parseId } from '@/utils'
+import { useUserStore } from '@/store/modules/user'
+import { getSend } from '@/api/oa/officialdoc/send'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getTemplate } from '@/api/oa/officialdoc/template'
+
+import OaOfficialDocSendForm from '../oa-official-doc-send-form.vue'
+import { OaOfficialDocPreview } from '../../components'
+
+defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const userStore = useUserStore()
+const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>()
+const route = useRoute()
+const loading = ref(false)
+const detail = ref<OaOfficialDocSendRespVO>({})
+const template = ref<OaOfficialDocTemplateRespVO>() // 套红模板
+
+/** 查询详情 */
+async function getInfo() {
+  const id = parseId(props.id || route.query.id)
+  if (!id) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getSend(id)
+    template.value = detail.value.templateId
+      ? await getTemplate(detail.value.templateId)
+      : undefined
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <el-button
@@ -8,7 +59,7 @@
       v-hasPermi="['oa:officialdoc-send:update']"
       class="mb-16px"
       type="primary"
-      @click="formRef?.open('update', detail.id)"
+      @click="formRef?.open(detail.id)"
     >
       编辑公文
     </el-button>
@@ -36,7 +87,7 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="发文日期">
-        {{ detail.issueTime ? formatDate(detail.issueTime) : '' }}
+        {{ detail.issueTime ? formatDateTime(detail.issueTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附注">{{ detail.remark }}</el-descriptions-item>
       <el-descriptions-item label="单据编号">{{ detail.no }}</el-descriptions-item>
@@ -60,62 +111,16 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detail.createTime ? formatDate(detail.createTime) : '' }}
+        {{ detail.createTime ? formatDateTime(detail.createTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
       <el-descriptions-item label="正式公文" :span="2">
-        <UploadFile :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.formalFileUrl || ''" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
     <OaOfficialDocPreview v-if="detail.id" :document="detail" :template="template" />
   </div>
   <OaOfficialDocSendForm ref="formRef" @success="getInfo" />
 </template>
-<script setup lang="ts">
-import { parseId } from '@/utils/id'
-
-import OaOfficialDocSendForm from '../OaOfficialDocSendForm.vue'
-import { useUserStore } from '@/store/modules/user'
-import * as SendApi from '@/api/oa/officialdoc/send'
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
-import * as TemplateApi from '@/api/oa/officialdoc/template'
-import OaOfficialDocPreview from '../../components/OaOfficialDocPreview.vue'
-
-defineOptions({ name: 'OaOfficialDocSendBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const userStore = useUserStore() // 当前用户
-const formRef = ref<InstanceType<typeof OaOfficialDocSendForm>>() // 草稿编辑表单
-const route = useRoute() // 路由参数
-const loading = ref(false) // 详情加载状态
-const detail = ref<SendApi.OfficialDocSendVO>({}) // 公文详情
-const template = ref<TemplateApi.OfficialDocTemplateVO>() // 套红模板
-
-/** 查询详情 */
-async function getInfo() {
-  const id = parseId(props.id || route.query.id)
-  if (!id) return
-  loading.value = true
-  try {
-    detail.value = await SendApi.getSend(id)
-    template.value = detail.value.templateId
-      ? await TemplateApi.getTemplate(detail.value.templateId)
-      : undefined
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化及切换公文 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

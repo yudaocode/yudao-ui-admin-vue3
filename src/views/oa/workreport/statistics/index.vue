@@ -1,3 +1,133 @@
+<!-- 工作汇报统计页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type {
+  OaWorkReportStatisticsReqVO,
+  OaWorkReportStatisticsRespVO,
+  OaWorkReportUserStatisticsVO
+} from '@/api/oa/workreport'
+import dayjs from 'dayjs'
+
+import { getDateRange } from '@/utils/date'
+import { getWorkReportStatistics } from '@/api/oa/workreport'
+import { DeptTreeSelect } from '@/views/system/dept/components'
+import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
+
+import OaWorkReportStatisticsDetail from './modules/oa-work-report-statistics-detail.vue'
+
+defineOptions({ name: 'OaWorkReportStatistics' })
+
+const loading = ref(false) // 统计加载中
+const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY)
+const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>()
+const reportDate = ref<[string, string]>(getDefaultReportDate(activeType.value)) // 统计日期范围
+const queryParams = reactive<OaWorkReportStatisticsReqVO>({
+  type: OA_WORK_REPORT_TYPE.DAILY,
+  startTime: '',
+  endTime: '',
+  queryStartTime: '',
+  queryEndTime: '',
+  deptId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const statistics = ref<OaWorkReportStatisticsRespVO>({
+  userCount: 0,
+  expectedCount: 0,
+  submittedCount: 0,
+  missingCount: 0,
+  users: []
+})
+const statisticsDetailRef = ref<InstanceType<typeof OaWorkReportStatisticsDetail>>()
+
+/** 获得默认统计日期范围：月报从年初开始，日报和周报从月初开始 */
+function getDefaultReportDate(type: number): [string, string] {
+  const currentTime = dayjs()
+  return [
+    currentTime
+      .startOf(type === OA_WORK_REPORT_TYPE.MONTHLY ? 'year' : 'month')
+      .format('YYYY-MM-DD'),
+    currentTime.format('YYYY-MM-DD')
+  ]
+}
+
+/** 计算填写率，四舍五入保留一位小数 */
+function calculateFillRate(submittedCount: number, expectedCount: number) {
+  if (expectedCount === 0) {
+    return 0
+  }
+  return Math.round((submittedCount * 1000) / expectedCount) / 10
+}
+
+/** 查询工作汇报统计 */
+async function getStatistics() {
+  if (!queryParams.deptId || !reportDate.value?.length) {
+    return
+  }
+  loading.value = true
+  try {
+    // 1.1 设置统计时间范围，包含首日零点和末日最后一秒
+    ;[queryParams.startTime, queryParams.endTime] = getDateRange(
+      reportDate.value[0],
+      reportDate.value[1]
+    )
+    // 1.2 设置完整周期的查询范围，避免统计从周中、月中开始时漏掉汇报
+    let queryStartTime = dayjs(queryParams.startTime)
+    let queryEndTime = dayjs(queryParams.endTime)
+    if (queryParams.type === OA_WORK_REPORT_TYPE.WEEKLY) {
+      queryStartTime = queryStartTime.subtract((queryStartTime.day() + 6) % 7, 'day')
+      queryEndTime = queryEndTime.add((7 - queryEndTime.day()) % 7, 'day')
+    } else if (queryParams.type === OA_WORK_REPORT_TYPE.MONTHLY) {
+      queryStartTime = queryStartTime.startOf('month')
+      queryEndTime = queryEndTime.endOf('month')
+    }
+    ;[queryParams.queryStartTime, queryParams.queryEndTime] = getDateRange(
+      queryStartTime,
+      queryEndTime
+    )
+
+    // 2. 查询并更新工作汇报统计结果
+    statistics.value = await getWorkReportStatistics(queryParams)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换汇报类型 */
+function handleTypeChange(type: string | number) {
+  queryParams.type = Number(type)
+  reportDate.value = getDefaultReportDate(queryParams.type)
+  getStatistics()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  getStatistics()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  deptTreeRef.value?.reset()
+  reportDate.value = getDefaultReportDate(activeType.value)
+  queryParams.deptId = undefined
+  getStatistics()
+}
+
+/** 处理部门节点点击 */
+function handleDeptNodeClick(deptId?: number) {
+  queryParams.deptId = deptId
+  getStatistics()
+}
+
+/** 打开员工汇报明细 */
+function openStatisticsDetail(user: OaWorkReportUserStatisticsVO, tab: string) {
+  statisticsDetailRef.value?.open(user, tab, queryParams)
+}
+
+/** 初始化 */
+onMounted(getStatistics)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -38,7 +168,7 @@
           </el-form-item>
           <el-form-item>
             <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-            <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+            <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
           </el-form-item>
         </el-form>
       </ContentWrap>
@@ -165,125 +295,3 @@
   <!-- 员工汇报明细 -->
   <OaWorkReportStatisticsDetail ref="statisticsDetailRef" />
 </template>
-
-<script setup lang="ts">
-import type { FormInstance } from 'element-plus'
-import dayjs from 'dayjs'
-import { getDateRange } from '@/utils/formatTime'
-import * as WorkReportApi from '@/api/oa/workreport'
-import DeptTreeSelect from '@/views/system/dept/components/DeptTreeSelect.vue'
-import { OA_WORK_REPORT_TYPE } from '@/views/oa/utils/constants'
-import OaWorkReportStatisticsDetail from './OaWorkReportStatisticsDetail.vue'
-
-defineOptions({ name: 'OaWorkReportStatistics' })
-
-const loading = ref(false) // 统计加载中
-const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY) // 当前汇报类型
-const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>() // 部门树 Ref
-const reportDate = ref<[string, string]>(getDefaultReportDate(activeType.value)) // 统计日期范围
-const queryParams = reactive<WorkReportApi.OaWorkReportStatisticsReqVO>({
-  type: OA_WORK_REPORT_TYPE.DAILY,
-  startTime: '',
-  endTime: '',
-  queryStartTime: '',
-  queryEndTime: '',
-  deptId: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const statistics = ref<WorkReportApi.OaWorkReportStatisticsVO>({
-  userCount: 0,
-  expectedCount: 0,
-  submittedCount: 0,
-  missingCount: 0,
-  users: []
-}) // 汇报统计
-const statisticsDetailRef = ref<InstanceType<typeof OaWorkReportStatisticsDetail>>() // 员工汇报明细 Ref
-
-/** 获得默认统计日期范围：月报从年初开始，日报和周报从月初开始 */
-function getDefaultReportDate(type: number): [string, string] {
-  const currentTime = dayjs()
-  return [
-    currentTime
-      .startOf(type === OA_WORK_REPORT_TYPE.MONTHLY ? 'year' : 'month')
-      .format('YYYY-MM-DD'),
-    currentTime.format('YYYY-MM-DD')
-  ]
-}
-
-/** 计算填写率，四舍五入保留一位小数 */
-function calculateFillRate(submittedCount: number, expectedCount: number) {
-  if (expectedCount === 0) {
-    return 0
-  }
-  return Math.round((submittedCount * 1000) / expectedCount) / 10
-}
-
-/** 查询工作汇报统计 */
-async function getStatistics() {
-  if (!queryParams.deptId || !reportDate.value?.length) return
-  loading.value = true
-  try {
-    // 1.1 设置统计时间范围，包含首日零点和末日最后一秒
-    ;[queryParams.startTime, queryParams.endTime] = getDateRange(
-      reportDate.value[0],
-      reportDate.value[1]
-    )
-    // 1.2 设置完整周期的查询范围，避免统计从周中、月中开始时漏掉汇报
-    let queryStartTime = dayjs(queryParams.startTime)
-    let queryEndTime = dayjs(queryParams.endTime)
-    if (queryParams.type === OA_WORK_REPORT_TYPE.WEEKLY) {
-      queryStartTime = queryStartTime.subtract((queryStartTime.day() + 6) % 7, 'day')
-      queryEndTime = queryEndTime.add((7 - queryEndTime.day()) % 7, 'day')
-    } else if (queryParams.type === OA_WORK_REPORT_TYPE.MONTHLY) {
-      queryStartTime = queryStartTime.startOf('month')
-      queryEndTime = queryEndTime.endOf('month')
-    }
-    ;[queryParams.queryStartTime, queryParams.queryEndTime] = getDateRange(
-      queryStartTime,
-      queryEndTime
-    )
-
-    // 2. 查询并更新工作汇报统计结果
-    statistics.value = await WorkReportApi.getWorkReportStatistics(queryParams)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换汇报类型 */
-function handleTypeChange(type: string | number) {
-  queryParams.type = Number(type)
-  reportDate.value = getDefaultReportDate(queryParams.type)
-  getStatistics()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  getStatistics()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  deptTreeRef.value?.reset()
-  reportDate.value = getDefaultReportDate(activeType.value)
-  queryParams.deptId = undefined
-  getStatistics()
-}
-
-/** 处理部门节点点击 */
-function handleDeptNodeClick(deptId?: number) {
-  queryParams.deptId = deptId
-  getStatistics()
-}
-
-/** 打开员工汇报明细 */
-function openStatisticsDetail(user: WorkReportApi.OaWorkReportUserStatisticsVO, tab: string) {
-  statisticsDetailRef.value?.open(user, tab, queryParams)
-}
-
-/** 初始化 */
-onMounted(() => {
-  getStatistics()
-})
-</script>

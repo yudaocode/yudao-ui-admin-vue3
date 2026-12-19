@@ -1,5 +1,6 @@
-import SkuList from './SkuList.vue'
-import { Spu } from '@/api/mall/product/spu'
+import type { ProductSkuRespVO, ProductSpuRespVO } from '@/api/mall/product/spu'
+
+import SkuList from './sku-list.vue'
 
 interface PropertyAndValues {
   id: number
@@ -23,33 +24,13 @@ interface RuleConfig {
   message: string
 }
 
-/**
- * 获得商品的规格列表 - 商品相关的公共函数
- *
- * @param spu
- * @return PropertyAndValues 规格列表
- */
-const getPropertyList = (spu: Spu): PropertyAndValues[] => {
-  //  直接拿返回的 skus 属性逆向生成出 propertyList
-  const properties: PropertyAndValues[] = []
-  // 只有是多规格才处理
-  if (spu.specType) {
-    spu.skus?.forEach((sku) => {
-      sku.properties?.forEach(({ propertyId, propertyName, valueId, valueName }) => {
-        // 添加属性
-        if (!properties?.some((item) => item.id === propertyId)) {
-          properties.push({ id: propertyId!, name: propertyName!, values: [] })
-        }
-        // 添加属性值
-        const index = properties?.findIndex((item) => item.id === propertyId)
-        if (!properties[index].values?.some((value) => value.id === valueId)) {
-          properties[index].values?.push({ id: valueId!, name: valueName! })
-        }
-      })
-    })
-  }
-  return properties
-}
+/** SKU 编辑行：新增的行尚无编号 */
+type SkuRow = Omit<ProductSkuRespVO, 'id'> & { id?: number }
 
-export type { PropertyAndValues, RuleConfig }
-export { SkuList, getPropertyList }
+/** SkuList 的商品数据：商品表单（保存结构）与活动配置（详情结构）共用 */
+type SkuListSpu = Partial<Omit<ProductSpuRespVO, 'skus'>> & { skus?: SkuRow[] }
+
+export type { PropertyAndValues, RuleConfig, SkuListSpu, SkuRow }
+export { SkuList }
+export { default as SpuShowcase } from './spu-showcase.vue'
+export { default as SkuTableSelect } from './sku-table-select.vue'

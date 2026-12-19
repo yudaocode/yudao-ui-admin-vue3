@@ -1,9 +1,244 @@
-<!-- WMS 盘库单 -->
+<!-- 盘库单列表页 -->
+<script lang="ts" setup>
+import type { WmsCheckOrderPageReqVO, WmsCheckOrderRespVO } from '@/api/wms/order/check'
+import type { WmsCheckOrderDetailRespVO } from '@/api/wms/order/check/detail'
+
+import { deleteCheckOrder, exportCheckOrder, getCheckOrderPage } from '@/api/wms/order/check'
+import { getCheckOrderDetailListByOrderId } from '@/api/wms/order/check/detail'
+import {
+  DICT_TYPE,
+  OrderDeleteStatusList,
+  OrderStatusEnum,
+  OrderUpdateStatusList
+} from '@/utils/constants'
+import { formatYuan } from '@/utils'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDateTime, defaultShortcuts } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import {
+  formatQuantity,
+  getLossClass,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION,
+  roundPrice
+} from '@/views/wms/utils'
+
+import CheckOrderDetail from './modules/detail.vue'
+import CheckOrderForm from './modules/form.vue'
+import CheckOrderPrint from './modules/print.vue'
+
+defineOptions({ name: 'WmsCheckOrder' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+type TableColumnKey = 'no' | 'status' | 'warehouse' | 'quantityAmount' | 'operateInfo' | 'remark'
+
+const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
+  { label: '单号', value: 'no' },
+  { label: '盘库状态', value: 'status' },
+  { label: '仓库', value: 'warehouse' },
+  { label: '盈亏/金额', value: 'quantityAmount' },
+  { label: '操作信息', value: 'operateInfo' },
+  { label: '备注', value: 'remark' }
+]
+const checkedTableColumns = ref<TableColumnKey[]>([
+  'no',
+  'status',
+  'warehouse',
+  'quantityAmount',
+  'operateInfo',
+  'remark'
+])
+
+const loading = ref(true)
+const list = ref<WmsCheckOrderRespVO[]>([])
+const total = ref(0)
+
+/** 获得默认的查询参数 */
+function getDefaultQueryParams() {
+  return {
+    pageNo: 1,
+    pageSize: 10,
+    no: undefined as string | undefined,
+    status: undefined as number | undefined,
+    warehouseId: undefined as number | undefined,
+    orderTime: undefined as string[] | undefined,
+    totalQuantityMin: undefined as number | undefined,
+    totalQuantityMax: undefined as number | undefined,
+    totalPriceMin: undefined as number | undefined,
+    totalPriceMax: undefined as number | undefined,
+    actualPriceMin: undefined as number | undefined,
+    actualPriceMax: undefined as number | undefined,
+    creator: undefined as number | undefined,
+    updater: undefined as number | undefined,
+    createTime: undefined as string[] | undefined,
+    updateTime: undefined as string[] | undefined
+  }
+}
+const queryParams = reactive(getDefaultQueryParams())
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof CheckOrderForm>>()
+const detailRef = ref<InstanceType<typeof CheckOrderDetail>>()
+const printRef = ref<InstanceType<typeof CheckOrderPrint>>()
+const detailMap = reactive<Record<number, WmsCheckOrderDetailRespVO[]>>({}) // 展开行的盘库单明细，按盘库单编号缓存
+
+/** 判断表格列是否可见 */
+function isTableColumnVisible(column: TableColumnKey) {
+  return checkedTableColumns.value.includes(column)
+}
+
+/** 是否允许修改盘库单 */
+function canUpdateCheckOrder(status?: number) {
+  return status !== undefined && OrderUpdateStatusList.includes(status)
+}
+
+/** 是否允许删除盘库单 */
+function canDeleteCheckOrder(status?: number) {
+  return status !== undefined && OrderDeleteStatusList.includes(status)
+}
+
+/** 获得盘库单修改禁用提示 */
+function getCheckOrderUpdateTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已盘库，无法修改'
+  }
+  if (status === OrderStatusEnum.CANCELED) {
+    return '已作废，无法修改'
+  }
+  return '当前状态无法修改'
+}
+
+/** 获得盘库单删除禁用提示 */
+function getCheckOrderDeleteTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已盘库，无法删除'
+  }
+  return '当前状态无法删除'
+}
+
+/** 计算盘库单盈亏金额 */
+function getDifferencePrice(row: WmsCheckOrderRespVO) {
+  return roundPrice(Number(row.actualPrice || 0) - Number(row.totalPrice || 0))
+}
+
+/** 计算明细盈亏数量 */
+function getDetailDifferenceQuantity(detail: WmsCheckOrderDetailRespVO) {
+  return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
+}
+
+/** 计算明细实际金额 */
+function getDetailActualPrice(detail: WmsCheckOrderDetailRespVO) {
+  if (
+    detail.checkQuantity === undefined ||
+    detail.checkQuantity === null ||
+    detail.price === undefined ||
+    detail.price === null
+  ) {
+    return undefined
+  }
+  return roundPrice(Number(detail.checkQuantity) * Number(detail.price))
+}
+
+/** 计算明细盈亏金额 */
+function getDetailDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
+  if (detail.price === undefined || detail.price === null) {
+    return undefined
+  }
+  return roundPrice(getDetailDifferenceQuantity(detail) * Number(detail.price))
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCheckOrderPage(queryParams as WmsCheckOrderPageReqVO)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  Object.assign(queryParams, getDefaultQueryParams())
+  await handleQuery()
+}
+
+/** 展开明细 */
+async function handleExpandChange(
+  row: WmsCheckOrderRespVO,
+  expandedRows: WmsCheckOrderRespVO[] | boolean
+) {
+  const expanded = Array.isArray(expandedRows)
+    ? expandedRows.some((item) => item.id === row.id)
+    : expandedRows
+  if (!row.id || !expanded) {
+    return
+  }
+  delete detailMap[row.id]
+  detailMap[row.id] = await getCheckOrderDetailListByOrderId(row.id)
+}
+
+/** 新增或编辑盘库单 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看盘库单详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 打印盘库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id)
+}
+
+/** 删除盘库单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteCheckOrder(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出盘库单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportCheckOrder(queryParams as WmsCheckOrderPageReqVO)
+    download.excel(data, '盘库单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【单据】盘库" url="https://doc.iocoder.cn/wms/order/check/" />
+  <DocAlert title="【单据】盘库" url="https://doc.iocoder.cn/wms/order/check/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -143,7 +378,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -172,7 +407,7 @@
           v-hasPermi="['wms:check-order:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -191,7 +426,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 盘库单列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <el-table
       v-loading="loading"
@@ -206,7 +441,7 @@
           <el-table :data="detailMap[scope.row.id] || []" border>
             <el-table-column label="商品信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.itemName || '-' }}</div>
+                <div>{{ detailScope.row.itemName }}</div>
                 <div v-if="detailScope.row.itemCode" class="text-12px text-gray-500">
                   商品编号：{{ detailScope.row.itemCode }}
                 </div>
@@ -214,7 +449,7 @@
             </el-table-column>
             <el-table-column label="规格信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.skuName || '-' }}</div>
+                <div>{{ detailScope.row.skuName }}</div>
                 <div v-if="detailScope.row.skuCode" class="text-12px text-gray-500">
                   规格编号：{{ detailScope.row.skuCode }}
                 </div>
@@ -232,12 +467,12 @@
             </el-table-column>
             <el-table-column align="right" label="单价(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(detailScope.row.price) }}
+                {{ formatYuan(detailScope.row.price) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="实际金额(元)" width="140">
               <template #default="detailScope">
-                {{ formatPrice(getDetailActualPrice(detailScope.row)) }}
+                {{ formatYuan(getDetailActualPrice(detailScope.row)) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="盈亏数量" width="120">
@@ -250,7 +485,7 @@
             <el-table-column align="right" label="实际盈亏金额(元)" width="160">
               <template #default="detailScope">
                 <span :class="getLossClass(getDetailDifferencePrice(detailScope.row))">
-                  {{ formatPrice(getDetailDifferencePrice(detailScope.row)) }}
+                  {{ formatYuan(getDetailDifferencePrice(detailScope.row)) }}
                 </span>
               </template>
             </el-table-column>
@@ -260,7 +495,7 @@
       <el-table-column v-if="isTableColumnVisible('no')" fixed="left" label="单号" width="210">
         <template #default="scope">
           单号：
-          <el-button link type="primary" @click="openDetail(scope.row.id)">
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.no }}
           </el-button>
         </template>
@@ -273,13 +508,11 @@
         width="110"
       >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column v-if="isTableColumnVisible('warehouse')" label="仓库" min-width="180">
-        <template #default="scope">
-          {{ scope.row.warehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.warehouseName }}</template>
       </el-table-column>
       <el-table-column
         v-if="isTableColumnVisible('quantityAmount')"
@@ -289,35 +522,35 @@
         <template #default="scope">
           <div class="flex items-center justify-between">
             <span>盈亏数：</span>
-            <span :class="getLossClass(scope.row.totalQuantity)">{{
-              formatQuantity(scope.row.totalQuantity)
-            }}</span>
+            <span :class="getLossClass(scope.row.totalQuantity)">
+              {{ formatQuantity(scope.row.totalQuantity) }}
+            </span>
           </div>
           <div class="flex items-center justify-between">
             <span>总金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span>实际金额：</span>
-            <span>{{ formatPrice(scope.row.actualPrice) }}</span>
+            <span>{{ formatYuan(scope.row.actualPrice) }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span>盈亏金额：</span>
-            <span :class="getLossClass(getDifferencePrice(scope.row))">{{
-              formatPrice(getDifferencePrice(scope.row))
-            }}</span>
+            <span :class="getLossClass(getDifferencePrice(scope.row))">
+              {{ formatYuan(getDifferencePrice(scope.row)) }}
+            </span>
           </div>
         </template>
       </el-table-column>
       <el-table-column v-if="isTableColumnVisible('operateInfo')" label="操作信息" min-width="280">
         <template #default="scope">
           <div>
-            创建：{{ formatNullableDate(scope.row.createTime) }} /
-            {{ scope.row.creatorName || scope.row.creator || '-' }}
+            创建：{{ formatDateTime(scope.row.createTime, '-') }} /
+            {{ scope.row.creatorName || scope.row.creator }}
           </div>
           <div>
-            更新：{{ formatNullableDate(scope.row.updateTime) }} /
-            {{ scope.row.updaterName || scope.row.updater || '-' }}
+            更新：{{ formatDateTime(scope.row.updateTime, '-') }} /
+            {{ scope.row.updaterName || scope.row.updater }}
           </div>
         </template>
       </el-table-column>
@@ -340,7 +573,7 @@
                 :disabled="!canUpdateCheckOrder(scope.row.status)"
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="handleForm(scope.row.id)"
               >
                 修改
               </el-button>
@@ -379,244 +612,12 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <CheckOrderForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <CheckOrderForm ref="formRef" @success="handleRefresh" />
   <CheckOrderDetail ref="detailRef" />
   <CheckOrderPrint ref="printRef" />
 </template>
-
-<script lang="ts" setup>
-import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { CheckOrderApi, CheckOrderVO } from '@/api/wms/order/check'
-import { CheckOrderDetailVO } from '@/api/wms/order/check/detail'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
-import {
-  OrderDeleteStatusList,
-  OrderStatusEnum,
-  OrderUpdateStatusList
-} from '@/views/wms/utils/constants'
-import {
-  formatPrice,
-  formatQuantity,
-  getLossClass,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION,
-  roundPrice
-} from '@/views/wms/utils/format'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import CheckOrderDetail from './CheckOrderDetail.vue'
-import CheckOrderForm from './CheckOrderForm.vue'
-import CheckOrderPrint from './CheckOrderPrint.vue'
-import download from '@/utils/download'
-
-/** WMS 盘库单 */
-defineOptions({ name: 'WmsCheckOrder' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-type TableColumnKey = 'no' | 'status' | 'warehouse' | 'quantityAmount' | 'operateInfo' | 'remark'
-
-const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
-  { label: '单号', value: 'no' },
-  { label: '盘库状态', value: 'status' },
-  { label: '仓库', value: 'warehouse' },
-  { label: '盈亏/金额', value: 'quantityAmount' },
-  { label: '操作信息', value: 'operateInfo' },
-  { label: '备注', value: 'remark' }
-]
-const checkedTableColumns = ref<TableColumnKey[]>([
-  'no',
-  'status',
-  'warehouse',
-  'quantityAmount',
-  'operateInfo',
-  'remark'
-])
-
-const loading = ref(true) // 列表的加载中
-const list = ref<CheckOrderVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-
-/** 获得默认的查询参数 */
-function getDefaultQueryParams() {
-  return {
-    pageNo: 1,
-    pageSize: 10,
-    no: undefined as string | undefined,
-    status: undefined as number | undefined,
-    warehouseId: undefined as number | undefined,
-    orderTime: undefined as string[] | undefined,
-    totalQuantityMin: undefined as number | undefined,
-    totalQuantityMax: undefined as number | undefined,
-    totalPriceMin: undefined as number | undefined,
-    totalPriceMax: undefined as number | undefined,
-    actualPriceMin: undefined as number | undefined,
-    actualPriceMax: undefined as number | undefined,
-    creator: undefined as number | undefined,
-    updater: undefined as number | undefined,
-    createTime: undefined as string[] | undefined,
-    updateTime: undefined as string[] | undefined
-  }
-}
-const queryParams = reactive(getDefaultQueryParams())
-const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, CheckOrderDetailVO[]>>({}) // 盘库单明细数据
-
-/** 判断表格列是否可见 */
-function isTableColumnVisible(column: TableColumnKey) {
-  return checkedTableColumns.value.includes(column)
-}
-
-/** 是否允许修改盘库单 */
-const canUpdateCheckOrder = (status?: number) => {
-  return status !== undefined && OrderUpdateStatusList.includes(status)
-}
-
-/** 是否允许删除盘库单 */
-const canDeleteCheckOrder = (status?: number) => {
-  return status !== undefined && OrderDeleteStatusList.includes(status)
-}
-
-/** 获得盘库单修改禁用提示 */
-const getCheckOrderUpdateTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已盘库，无法修改'
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改'
-  }
-  return '当前状态无法修改'
-}
-
-/** 获得盘库单删除禁用提示 */
-const getCheckOrderDeleteTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已盘库，无法删除'
-  }
-  return '当前状态无法删除'
-}
-
-/** 计算盘库单盈亏金额 */
-const getDifferencePrice = (row: CheckOrderVO) => {
-  return roundPrice(Number(row.actualPrice || 0) - Number(row.totalPrice || 0))
-}
-
-/** 计算明细盈亏数量 */
-const getDetailDifferenceQuantity = (detail: CheckOrderDetailVO) => {
-  return Number(detail.checkQuantity || 0) - Number(detail.quantity || 0)
-}
-
-/** 计算明细实际金额 */
-const getDetailActualPrice = (detail: CheckOrderDetailVO) => {
-  if (
-    detail.checkQuantity === undefined ||
-    detail.checkQuantity === null ||
-    detail.price === undefined ||
-    detail.price === null
-  ) {
-    return undefined
-  }
-  return roundPrice(Number(detail.checkQuantity) * Number(detail.price))
-}
-
-/** 计算明细盈亏金额 */
-const getDetailDifferencePrice = (detail: CheckOrderDetailVO) => {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined
-  }
-  return roundPrice(getDetailDifferenceQuantity(detail) * Number(detail.price))
-}
-
-/** 查询盘库单列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await CheckOrderApi.getCheckOrderPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  Object.assign(queryParams, getDefaultQueryParams())
-  handleQuery()
-}
-
-/** 展开明细 */
-const handleExpandChange = async (row: CheckOrderVO, expandedRows: CheckOrderVO[] | boolean) => {
-  const expanded = Array.isArray(expandedRows)
-    ? expandedRows.some((item) => item.id === row.id)
-    : expandedRows
-  if (!row.id || !expanded) {
-    return
-  }
-  delete detailMap[row.id]
-  detailMap[row.id] = await CheckOrderApi.getCheckOrderDetailListByOrderId(row.id)
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 查看盘库单详情 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 打印盘库单 */
-const printRef = ref()
-const handlePrint = (id: number) => {
-  printRef.value.print(id)
-}
-
-/** 删除盘库单 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await CheckOrderApi.deleteCheckOrder(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await CheckOrderApi.exportCheckOrder(queryParams)
-    download.excel(data, '盘库单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

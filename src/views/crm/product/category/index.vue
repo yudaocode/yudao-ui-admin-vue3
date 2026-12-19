@@ -1,8 +1,93 @@
-<template>
-  <doc-alert title="【产品】产品管理、产品分类" url="https://doc.iocoder.cn/crm/product/" />
+<!-- 产品分类树表页 -->
+<script lang="ts" setup>
+import type { FormInstance, TableInstance } from 'element-plus'
 
+import type {
+  CrmProductCategoryListReqVO,
+  CrmProductCategoryRespVO
+} from '@/api/crm/product/category'
+
+import { deleteProductCategory, getProductCategoryList } from '@/api/crm/product/category'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { eachTree, handleTree } from '@/utils/tree'
+
+import ProductCategoryForm from './modules/form.vue'
+
+defineOptions({ name: 'CrmProductCategory' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<CrmProductCategoryRespVO[]>([])
+const queryParams = reactive<CrmProductCategoryListReqVO>({
+  name: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const tableRef = ref<TableInstance>()
+const isExpandAll = ref(true) // 是否展开，默认全部展开
+const formRef = ref<InstanceType<typeof ProductCategoryForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProductCategoryList(queryParams)
+    list.value = handleTree(data, 'id', 'parentId')
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑产品分类 */
+function handleForm(id?: number, parentId?: number) {
+  formRef.value?.open(id, parentId)
+}
+
+/** 删除产品分类 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProductCategory(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 展开或折叠全部产品分类 */
+function handleToggleExpandAll() {
+  isExpandAll.value = !isExpandAll.value
+  // 逐个切换父分类，不重建表格
+  eachTree(list.value, (row) => {
+    if (!row.children?.length) {
+      return
+    }
+    tableRef.value?.toggleRowExpansion(row, isExpandAll.value)
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【产品】产品管理、产品分类" url="https://doc.iocoder.cn/crm/product/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -21,14 +106,17 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['crm:product-category:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
+        </el-button>
+        <el-button type="danger" plain @click="handleToggleExpandAll">
+          <Icon icon="ep:sort" class="mr-5px" /> 展开/折叠
         </el-button>
       </el-form-item>
     </el-form>
@@ -36,22 +124,38 @@
 
   <!-- 列表 -->
   <ContentWrap>
-    <el-table v-loading="loading" :data="list" row-key="id" default-expand-all>
+    <el-table
+      ref="tableRef"
+      v-loading="loading"
+      :data="list"
+      row-key="id"
+      :default-expand-all="isExpandAll"
+    >
       <el-table-column label="分类编号" align="center" prop="id" />
       <el-table-column label="分类名称" align="center" prop="name" />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
+          <!-- 后端只允许一级分类作为上级 -->
+          <el-button
+            v-if="scope.row.parentId === 0"
+            link
+            type="primary"
+            @click="handleForm(undefined, scope.row.id)"
+            v-hasPermi="['crm:product-category:create']"
+          >
+            新增下级
+          </el-button>
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['crm:product-category:update']"
           >
             编辑
@@ -69,71 +173,6 @@
     </el-table>
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ProductCategoryForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ProductCategoryForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as ProductCategoryApi from '@/api/crm/product/category'
-import ProductCategoryForm from './ProductCategoryForm.vue'
-import { handleTree } from '@/utils/tree'
-
-defineOptions({ name: 'CrmProductCategory' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<any[]>([]) // 列表的数据
-const queryParams = reactive({
-  name: null
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ProductCategoryApi.getProductCategoryList(queryParams)
-    list.value = handleTree(data, 'id', 'parentId')
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ProductCategoryApi.deleteProductCategory(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

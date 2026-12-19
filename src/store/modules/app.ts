@@ -1,13 +1,15 @@
+import { useCssVar } from '@vueuse/core'
+import { ElMessage } from 'element-plus'
+import { defineStore } from 'pinia'
+
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { ElementPlusSize } from '@/types/elementPlus'
 import { LayoutType } from '@/types/layout'
 import { ThemeTypes } from '@/types/theme'
-import { humpToUnderline, setCssVar } from '@/utils'
-import { colorIsDark, getCssColorVariable, hexToRGB, lighten, mix } from '@/utils/color'
+import { camelToKebabCase, setCssVar } from '@/utils'
+import { getCssColorVariable, hexToRGB, isDarkColor, lighten, mix } from '@/utils/color'
 import { isHeaderNavLayout, normalizeLayout } from '@/utils/layout'
-import { useCssVar } from '@vueuse/core'
-import { ElMessage } from 'element-plus'
-import { defineStore } from 'pinia'
+
 import { store } from '../index'
 
 const { wsCache } = useCache()
@@ -67,45 +69,45 @@ const resolveCustomThemeParts = (): ThemePart[] => {
   return [...THEME_PARTS]
 }
 
-// 按菜单背景色推导菜单主题（原 setMenuTheme 规则，由 Setting 移入）
+/** 按菜单背景色推导菜单主题（原 setMenuTheme 规则，由 Setting 移入） */
 const getMenuThemeByColor = (color: string): Recordable => {
   const primaryColor = useCssVar('--el-color-primary', document.documentElement)
-  const isDarkColor = colorIsDark(color)
+  const isDark = isDarkColor(color)
   return {
     // 左侧菜单边框颜色
-    leftMenuBorderColor: isDarkColor ? 'inherit' : '#eee',
+    leftMenuBorderColor: isDark ? 'inherit' : '#eee',
     // 左侧菜单背景颜色
     leftMenuBgColor: color,
     // 左侧菜单浅色背景颜色
-    leftMenuBgLightColor: isDarkColor ? lighten(color!, 6) : color,
+    leftMenuBgLightColor: isDark ? lighten(color!, 6) : color,
     // 左侧菜单选中背景颜色
-    leftMenuBgActiveColor: isDarkColor
+    leftMenuBgActiveColor: isDark
       ? 'var(--el-color-primary)'
       : hexToRGB(primaryColor.value || '#409eff', 0.1),
     // 左侧菜单收起选中背景颜色
-    leftMenuCollapseBgActiveColor: isDarkColor
+    leftMenuCollapseBgActiveColor: isDark
       ? 'var(--el-color-primary)'
       : hexToRGB(primaryColor.value || '#409eff', 0.1),
     // 左侧菜单字体颜色
-    leftMenuTextColor: isDarkColor ? '#bfcbd9' : '#333',
+    leftMenuTextColor: isDark ? '#bfcbd9' : '#333',
     // 左侧菜单选中字体颜色
-    leftMenuTextActiveColor: isDarkColor ? '#fff' : 'var(--el-color-primary)',
+    leftMenuTextActiveColor: isDark ? '#fff' : 'var(--el-color-primary)',
     // logo字体颜色
     // 浅色菜单取上游浅色 Logo 标题色，避免继承暗色模式正文浅色字后在白底上不可读
-    logoTitleTextColor: isDarkColor ? '#fff' : '#172033',
+    logoTitleTextColor: isDark ? '#fff' : '#172033',
     // logo边框颜色
-    logoBorderColor: isDarkColor ? color : '#eee'
+    logoBorderColor: isDark ? color : '#eee'
   }
 }
 
-// 按头部背景色推导头部主题（原 setHeaderTheme 规则）
+/** 按头部背景色推导头部主题（原 setHeaderTheme 规则） */
 const getHeaderThemeByColor = (color: string): Recordable => {
-  const isDarkColor = colorIsDark(color)
+  const isDark = isDarkColor(color)
   return {
     topHeaderBgColor: color,
-    topHeaderTextColor: isDarkColor ? '#fff' : 'inherit',
-    topHeaderHoverColor: isDarkColor ? lighten(color!, 6) : '#f6f6f6',
-    topToolBorderColor: isDarkColor ? color : '#eee'
+    topHeaderTextColor: isDark ? '#fff' : 'inherit',
+    topHeaderHoverColor: isDark ? lighten(color!, 6) : '#f6f6f6',
+    topToolBorderColor: isDark ? color : '#eee'
   }
 }
 
@@ -465,7 +467,7 @@ export const useAppStore = defineStore('app', {
       }
       for (const key in this.theme) {
         const part = getThemePart(key)
-        const prop = `--${humpToUnderline(key)}`
+        const prop = `--${camelToKebabCase(key)}`
         if (part === 'menu') {
           menuTheme ? setCssVar(prop, menuTheme[key]) : removeCssVar(prop)
         } else if (!part || isCustom(part)) {
@@ -497,6 +499,7 @@ export const useAppStore = defineStore('app', {
   persist: false
 })
 
+/** 在 setup 外获取应用 Store */
 export const useAppStoreWithOut = () => {
   return useAppStore(store)
 }

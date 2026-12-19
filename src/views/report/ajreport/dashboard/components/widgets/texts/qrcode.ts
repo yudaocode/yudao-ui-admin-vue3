@@ -2,6 +2,7 @@
  * 二维码组件（widgetQrcode.vue）的取值与颜色换算，都是不依赖组件实例的纯函数。
  * 宿主 Qrcode 用的 qrcode 库只接受十六进制颜色，配置面板的取色器（带透明度）给的是 rgba()，这里统一换成 #rrggbbaa
  */
+import { jsonValueToString } from '@/views/report/ajreport/utils'
 
 /** 十六进制颜色：#rgb、#rgba、#rrggbb、#rrggbbaa（qrcode 库支持的写法） */
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
@@ -21,17 +22,27 @@ const toHexByte = (value: number) =>
  * transparent 转成全透明，rgba 的透明度换算成末两位
  */
 export const toQrcodeColor = (color: unknown, fallback: string): string => {
-  if (typeof color !== 'string') return fallback
+  if (typeof color !== 'string') {
+    return fallback
+  }
   const text = color.trim()
-  if (HEX_COLOR.test(text)) return text
-  if (text.toLowerCase() === 'transparent') return '#00000000'
+  if (HEX_COLOR.test(text)) {
+    return text
+  }
+  if (text.toLowerCase() === 'transparent') {
+    return '#00000000'
+  }
   const match = RGB_COLOR.exec(text)
-  if (!match) return fallback
+  if (!match) {
+    return fallback
+  }
   const [, r, g, b, alpha] = match
   let a = 1
   if (alpha !== undefined) {
     a = alpha.endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha)
-    if (!Number.isFinite(a)) a = 1
+    if (!Number.isFinite(a)) {
+      a = 1
+    }
   }
   return '#' + toHexByte(+r) + toHexByte(+g) + toHexByte(+b) + toHexByte(a * 255)
 }
@@ -41,7 +52,11 @@ export const toQrcodeColor = (color: unknown, fallback: string): string => {
  * （首尾空格扫码后会成为链接的一部分，导致打不开）
  */
 export const toQrcodeText = (value: unknown): string => {
-  if (value === null || value === undefined) return ''
-  if (typeof value === 'object') return JSON.stringify(value)
-  return String(value).trim()
+  if (value === null || value === undefined) {
+    return ''
+  }
+  if (typeof value === 'object') {
+    return JSON.stringify(value)
+  }
+  return jsonValueToString(value).trim()
 }

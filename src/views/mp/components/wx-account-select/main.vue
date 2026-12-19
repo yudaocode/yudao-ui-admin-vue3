@@ -1,32 +1,27 @@
-<template>
-  <el-select v-model="account.id" placeholder="请选择公众号" class="!w-240px" @change="onChanged">
-    <el-option v-for="item in accountList" :key="item.id" :label="item.name" :value="item.id" />
-  </el-select>
-</template>
-
 <script lang="ts" setup>
-import * as MpAccountApi from '@/api/mp/account'
+import type { MpAccountSimpleRespVO } from '@/api/mp/account'
+import { getSimpleAccountList } from '@/api/mp/account'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-
-const message = useMessage() // 消息弹窗
-const { delView } = useTagsViewStore() // 视图操作
-const { push, currentRoute } = useRouter() // 路由
 
 defineOptions({ name: 'WxAccountSelect' })
 
-const account: MpAccountApi.AccountVO = reactive({
+const emit = defineEmits<{
+  change: [id: number, name: string]
+}>()
+
+const message = useMessage()
+const { delView } = useTagsViewStore()
+const { push, currentRoute } = useRouter()
+
+const account: MpAccountSimpleRespVO = reactive({
   id: -1,
   name: ''
 })
+const accountList = ref<MpAccountSimpleRespVO[]>([])
 
-const accountList = ref<MpAccountApi.AccountVO[]>([])
-
-const emit = defineEmits<{
-  (e: 'change', id: number, name: string)
-}>()
-
-const handleQuery = async () => {
-  accountList.value = await MpAccountApi.getSimpleAccountList()
+/** 查询公众号列表，并默认选中第一个 */
+async function handleQuery() {
+  accountList.value = await getSimpleAccountList()
   if (accountList.value.length == 0) {
     message.error('未配置公众号，请在【公众号管理 -> 账号管理】菜单，进行配置')
     delView(unref(currentRoute))
@@ -43,7 +38,8 @@ const handleQuery = async () => {
   }
 }
 
-const onChanged = (id?: number) => {
+/** 切换公众号 */
+function onChanged(id?: number) {
   const found = accountList.value.find((v) => v.id === id)
   if (account.id) {
     account.name = found ? found.name : ''
@@ -52,7 +48,11 @@ const onChanged = (id?: number) => {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleQuery()
-})
+onMounted(handleQuery)
 </script>
+
+<template>
+  <el-select v-model="account.id" placeholder="请选择公众号" class="!w-240px" @change="onChanged">
+    <el-option v-for="item in accountList" :key="item.id" :label="item.name" :value="item.id" />
+  </el-select>
+</template>

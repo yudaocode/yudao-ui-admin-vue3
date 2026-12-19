@@ -1,5 +1,6 @@
-import { useI18n } from '@/hooks/web/useI18n'
 import { FormItemRule } from 'element-plus'
+
+import { useI18n } from '@/hooks/web/useI18n'
 
 interface LengthRange {
   min: number
@@ -7,14 +8,16 @@ interface LengthRange {
   message?: string
 }
 
+/** 常用表单校验规则 */
 export const useValidator = () => {
   // 在调用时获取 t：模块顶层获取会早于 setupI18n，导致只能返回原始 key
   const { t } = useI18n()
 
+  // 默认提示在校验时按当前语言取值，不刷新页面切换语言后同样生效
   const required = (message?: string): FormItemRule => {
     return {
       required: true,
-      message: message || t('common.required')
+      message: message || (() => t('common.required'))
     }
   }
 

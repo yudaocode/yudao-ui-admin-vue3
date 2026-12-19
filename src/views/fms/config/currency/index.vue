@@ -1,3 +1,70 @@
+<!-- 币别列表页 -->
+<script lang="ts" setup>
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+
+import { deleteCurrency, getCurrencyList } from '@/api/fms/config/currency'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { useFmsStore } from '@/views/fms/store/fms'
+import { formatExchangeRate } from '@/views/fms/utils'
+
+import FmsCurrencyForm from './modules/form.vue'
+
+defineOptions({ name: 'FmsCurrency' })
+
+const message = useMessage()
+const { t } = useI18n()
+const fmsStore = useFmsStore()
+
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(true)
+const list = ref<FmsCurrencyRespVO[]>([])
+const formRef = ref<InstanceType<typeof FmsCurrencyForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    list.value = []
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getCurrencyList(accountSetId.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑币别 */
+function handleForm(type: string, row?: FmsCurrencyRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  formRef.value?.open(type, accountSetId.value, row)
+}
+
+/** 删除币别 */
+async function handleDelete(row: FmsCurrencyRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  try {
+    await message.confirm(`是否确认删除币别“${row.name}”？`)
+    // 发起删除
+    await deleteCurrency(accountSetId.value, row.id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+watch(accountSetId, () => handleRefresh())
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【设置】币别、科目、辅助核算、初始余额"
@@ -10,7 +77,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['fms:config:currency:create']"
           v-if="fmsStore.isAccountSetWritable"
         >
@@ -39,7 +106,7 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" width="160">
@@ -47,7 +114,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row)"
+            @click="handleForm('update', scope.row)"
             v-hasPermi="['fms:config:currency:update']"
             v-if="fmsStore.isAccountSetWritable"
           >
@@ -68,68 +135,5 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <FmsCurrencyForm ref="formRef" @success="getList" />
+  <FmsCurrencyForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { FmsCurrencyApi } from '@/api/fms/config/currency'
-import type { FmsCurrencyVO } from '@/api/fms/config/currency'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { formatExchangeRate } from '@/views/fms/utils/format'
-import FmsCurrencyForm from './FmsCurrencyForm.vue'
-
-defineOptions({ name: 'FmsCurrency' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const fmsStore = useFmsStore() // FMS 状态
-
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(true) // 列表的加载中
-const list = ref<FmsCurrencyVO[]>([]) // 列表的数据
-
-watch(accountSetId, () => getList())
-
-/** 查询币别列表 */
-async function getList() {
-  if (!accountSetId.value) {
-    list.value = []
-    loading.value = false
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await FmsCurrencyApi.getCurrencyList(accountSetId.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开币别表单 */
-const formRef = ref<InstanceType<typeof FmsCurrencyForm>>()
-function openForm(type: string, row?: FmsCurrencyVO) {
-  if (!accountSetId.value) return
-  formRef.value?.open(type, accountSetId.value, row)
-}
-
-/** 删除币别 */
-async function handleDelete(row: FmsCurrencyVO) {
-  if (!accountSetId.value) return
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除币别“${row.name}”？`)
-    // 发起删除
-    await FmsCurrencyApi.deleteCurrency(accountSetId.value, row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

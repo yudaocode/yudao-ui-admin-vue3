@@ -1,9 +1,152 @@
-<template>
-  <doc-alert title="【回款】回款管理、回款计划" url="https://doc.iocoder.cn/crm/receivable/" />
-  <doc-alert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+<!-- 回款列表页 -->
+<script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
 
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
+import type { CrmReceivablePageReqVO, CrmReceivableRespVO } from '@/api/crm/receivable'
+
+import { getSimpleCustomerList } from '@/api/crm/customer'
+import {
+  deleteReceivable,
+  exportReceivable,
+  getReceivablePage,
+  submitReceivable
+} from '@/api/crm/receivable'
+import { yuanFormatter } from '@/utils'
+import { CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+
+import { ReceivableForm } from './components'
+
+defineOptions({ name: 'Receivable' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmReceivableRespVO[]>([])
+const queryParams = reactive<CrmReceivablePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  sceneType: 1, // 默认和 activeName 相等
+  no: undefined,
+  customerId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const activeName = ref('1') // 场景 tab
+const customerList = ref<CrmCustomerRespVO[]>([])
+const formRef = ref<InstanceType<typeof ReceivableForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getReceivablePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 切换场景 tab */
+function handleTabClick(tab: TabsPaneContext) {
+  if (tab.paneName === undefined) {
+    return
+  }
+  queryParams.sceneType = Number(tab.paneName)
+  handleQuery()
+}
+
+/** 新增或编辑回款 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看回款详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmReceivableDetail', params: { id } })
+}
+
+/** 查看客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 查看合同详情 */
+function handleContractDetail(id: number) {
+  push({ name: 'CrmContractDetail', params: { id } })
+}
+
+/** 删除回款 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteReceivable(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出回款 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportReceivable(queryParams)
+    download.excel(data, '回款.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 提交回款审批 */
+async function handleSubmit(row: CrmReceivableRespVO) {
+  await message.confirm(`您确定提交编号为【${row.no}】的回款审核吗？`)
+  await submitReceivable(row.id)
+  message.success('提交审核成功！')
+  await handleRefresh()
+}
+
+/** 查看审批 */
+function handleProcessDetail(row: CrmReceivableRespVO) {
+  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载客户选项
+  customerList.value = await getSimpleCustomerList()
+})
+</script>
+
+<template>
+  <DocAlert title="【回款】回款管理、回款计划" url="https://doc.iocoder.cn/crm/receivable/" />
+  <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -40,7 +183,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -48,7 +191,7 @@
           v-hasPermi="['crm:receivable:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -77,7 +220,7 @@
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column align="center" fixed="left" label="回款编号" prop="no" width="180">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.no }}
           </el-link>
         </template>
@@ -87,7 +230,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openCustomerDetail(scope.row.customerId)"
+            @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
           </el-link>
@@ -98,14 +241,14 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openContractDetail(scope.row.contractId)"
+            @click="handleContractDetail(scope.row.contractId)"
           >
             {{ scope.row.contract.no }}
           </el-link>
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="回款日期"
         prop="returnTime"
@@ -116,11 +259,11 @@
         label="回款金额(元)"
         prop="price"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column align="center" label="回款方式" prop="returnType" width="130px">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="scope.row.returnType" />
+          <DictTag :type="DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE" :value="scope.row.returnType" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" width="200" />
@@ -129,19 +272,19 @@
         label="合同金额（元）"
         prop="contract.totalPrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -150,21 +293,22 @@
       <el-table-column align="center" label="创建人" prop="creatorName" width="120" />
       <el-table-column align="center" fixed="right" label="回款状态" prop="auditStatus" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
+          <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
         </template>
       </el-table-column>
       <el-table-column align="center" fixed="right" label="操作" width="180px">
         <template #default="scope">
           <el-button
+            v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
           <el-button
-            v-if="scope.row.auditStatus === 0"
+            v-if="scope.row.auditStatus === CrmAuditStatusEnum.DRAFT"
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"
@@ -197,142 +341,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ReceivableForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ReceivableForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as ReceivableApi from '@/api/crm/receivable'
-import ReceivableForm from './ReceivableForm.vue'
-import * as CustomerApi from '@/api/crm/customer'
-import { TabsPaneContext } from 'element-plus'
-import { erpPriceTableColumnFormatter } from '@/utils'
-
-defineOptions({ name: 'Receivable' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ReceivableApi.ReceivableVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
-  no: undefined,
-  customerId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
-
-/** tab 切换 */
-const handleTabClick = (tab: TabsPaneContext) => {
-  if (tab.paneName === undefined) {
-    return
-  }
-  queryParams.sceneType = String(tab.paneName)
-  handleQuery()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ReceivableApi.getReceivablePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ReceivableApi.deleteReceivable(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 提交审核 **/
-const handleSubmit = async (row: ReceivableApi.ReceivableVO) => {
-  await message.confirm(`您确定提交编号为【${row.no}】的回款审核吗？`)
-  await ReceivableApi.submitReceivable(row.id)
-  message.success('提交审核成功！')
-  await getList()
-}
-
-/** 查看审批 */
-const handleProcessDetail = (row: ReceivableApi.ReceivableVO) => {
-  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
-}
-
-/** 打开回款详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmReceivableDetail', params: { id } })
-}
-
-/** 打开客户详情 */
-const openCustomerDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 打开合同详情 */
-const openContractDetail = (id: number) => {
-  push({ name: 'CrmContractDetail', params: { id } })
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ReceivableApi.exportReceivable(queryParams)
-    download.excel(data, '回款.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 获得客户列表
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-})
-</script>

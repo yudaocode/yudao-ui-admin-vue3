@@ -1,8 +1,155 @@
-<template>
-  <doc-alert title="【库存】其它入库、其它出库" url="https://doc.iocoder.cn/erp/stock-in-out/" />
+<!-- 其它出库单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
+import type { ErpStockOutPageReqVO, ErpStockOutRespVO } from '@/api/erp/stock/out'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import {
+  deleteStockOut,
+  exportStockOut,
+  getStockOutPage,
+  updateStockOutStatus
+} from '@/api/erp/stock/out'
+import { getSimpleUserList } from '@/api/system/user'
+import { yuanFormatter, countFormatter } from '@/utils'
+import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateColumnFormatter } from '@/utils/date'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+
+import StockOutForm from './modules/form.vue'
+
+defineOptions({ name: 'ErpStockOut' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<ErpStockOutRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<ErpStockOutPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  productId: undefined,
+  customerId: undefined,
+  warehouseId: undefined,
+  outTime: [],
+  status: undefined,
+  remark: undefined,
+  creator: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const selectionList = ref<ErpStockOutRespVO[]>([])
+const productList = ref<ErpProductRespVO[]>([])
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
+const customerList = ref<ErpCustomerRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const formRef = ref<InstanceType<typeof StockOutForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getStockOutPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑其它出库单 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id ? 'update' : 'create', id)
+}
+
+/** 查看其它出库单详情 */
+function handleDetail(id: number) {
+  return formRef.value?.open('detail', id)
+}
+
+/** 删除其它出库单 */
+async function handleDelete(ids: number[]) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteStockOut(ids)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
+  } catch {}
+}
+
+/** 记录勾选的其它出库单 */
+function handleSelectionChange(rows: ErpStockOutRespVO[]) {
+  selectionList.value = rows
+}
+
+/** 导出其它出库单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportStockOut(queryParams)
+    download.excel(data, '其它出库单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 审批或反审批其它出库单 */
+async function handleUpdateStatus(id: number, status: number) {
+  try {
+    await message.confirm(
+      `确定${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}该出库单吗？`
+    )
+    // 发起审批或反审批
+    await updateStockOutStatus(id, status)
+    message.success(`${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`)
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载产品、仓库列表、客户
+  productList.value = await getProductSimpleList()
+  await warehouseSelectRef.value?.load()
+  customerList.value = await getCustomerSimpleList()
+  userList.value = await getSimpleUserList()
+})
+</script>
+
+<template>
+  <DocAlert title="【库存】其它入库、其它出库" url="https://doc.iocoder.cn/erp/stock-in-out/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -63,20 +210,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="仓库" prop="warehouseId">
-        <el-select
+        <WarehouseSelect
+          ref="warehouseSelectRef"
           v-model="queryParams.warehouseId"
-          clearable
-          filterable
-          placeholder="请选择仓库"
           class="!w-240px"
-        >
-          <el-option
-            v-for="item in warehouseList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="创建人" prop="creator">
         <el-select
@@ -115,13 +253,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['erp:stock-out:create']"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['erp:stock-out:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button
@@ -163,58 +296,44 @@
         label="出库时间"
         align="center"
         prop="outTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120px"
       />
       <el-table-column label="创建人" align="center" prop="creatorName" />
-      <el-table-column
-        label="数量"
-        align="center"
-        prop="totalCount"
-        :formatter="erpCountTableColumnFormatter"
-      />
-      <el-table-column
-        label="金额"
-        align="center"
-        prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
+      <el-table-column label="数量" align="center" prop="totalCount" :formatter="countFormatter" />
+      <el-table-column label="金额" align="center" prop="totalPrice" :formatter="yuanFormatter" />
       <el-table-column label="状态" align="center" fixed="right" width="90" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="220">
         <template #default="scope">
-          <el-button
-            link
-            @click="openForm('detail', scope.row.id)"
-            v-hasPermi="['erp:stock-out:query']"
-          >
+          <el-button link @click="handleDetail(scope.row.id)" v-hasPermi="['erp:stock-out:query']">
             详情
           </el-button>
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:stock-out:update']"
-            :disabled="scope.row.status === 20"
+            :disabled="scope.row.status === ErpAuditStatusEnum.AUDITED"
           >
             编辑
           </el-button>
           <el-button
             link
             type="primary"
-            @click="handleUpdateStatus(scope.row.id, 20)"
+            @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.AUDITED)"
             v-hasPermi="['erp:stock-out:update-status']"
-            v-if="scope.row.status === 10"
+            v-if="scope.row.status === ErpAuditStatusEnum.UNAUDITED"
           >
             审批
           </el-button>
           <el-button
             link
             type="danger"
-            @click="handleUpdateStatus(scope.row.id, 10)"
+            @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.UNAUDITED)"
             v-hasPermi="['erp:stock-out:update-status']"
             v-else
           >
@@ -236,140 +355,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <StockOutForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <StockOutForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { StockOutApi, StockOutVO } from '@/api/erp/stock/out'
-import StockOutForm from './StockOutForm.vue'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
-import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
-import { UserVO } from '@/api/system/user'
-import * as UserApi from '@/api/system/user'
-import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
-
-/** ERP 其它出库单列表 */
-defineOptions({ name: 'ErpStockOut' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<StockOutVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  productId: undefined,
-  customerId: undefined,
-  warehouseId: undefined,
-  outTime: [],
-  status: undefined,
-  remark: undefined,
-  creator: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
-const customerList = ref<CustomerVO[]>([]) // 客户列表
-const userList = ref<UserVO[]>([]) // 用户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await StockOutApi.getStockOutPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (ids: number[]) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await StockOutApi.deleteStockOut(ids)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
-  } catch {}
-}
-
-/** 审批/反审批操作 */
-const handleUpdateStatus = async (id: number, status: number) => {
-  try {
-    // 审批的二次确认
-    await message.confirm(`确定${status === 20 ? '审批' : '反审批'}该出库单吗？`)
-    // 发起审批
-    await StockOutApi.updateStockOutStatus(id, status)
-    message.success(`${status === 20 ? '审批' : '反审批'}成功`)
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await StockOutApi.exportStockOut(queryParams)
-    download.excel(data, '其它出库单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 选中操作 */
-const selectionList = ref<StockOutVO[]>([])
-const handleSelectionChange = (rows: StockOutVO[]) => {
-  selectionList.value = rows
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载产品、仓库列表、客户
-  productList.value = await ProductApi.getProductSimpleList()
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-  userList.value = await UserApi.getSimpleUserList()
-})
-</script>

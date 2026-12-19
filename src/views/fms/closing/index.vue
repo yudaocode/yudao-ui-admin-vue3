@@ -1,3 +1,165 @@
+<!-- 期末结账页 -->
+<script lang="ts" setup>
+import type { FmsClosingOverviewRespVO } from '@/api/fms/closing/period'
+
+import dayjs from 'dayjs'
+
+import { cancelClosePeriod, closePeriod, getClosingOverview } from '@/api/fms/closing/period'
+import { getAccountSet } from '@/api/fms/config/account-set'
+import { formatDate } from '@/utils/date'
+import { useFmsStore } from '@/views/fms/store/fms'
+import { formatFmsAmount } from '@/views/fms/utils'
+
+import ClosingSchemeList from './modules/scheme-list.vue'
+import ClosingStatusCard from './modules/status-card.vue'
+
+defineOptions({ name: 'FmsClosing' })
+
+const message = useMessage()
+const fmsStore = useFmsStore()
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const month = ref(dayjs().format('YYYY-MM')) // 选中的会计期间
+const currentMonth = ref(dayjs().format('YYYY-MM')) // 当前会计期间
+const startMonth = ref(dayjs().format('YYYY-MM')) // 账套启用期间
+const loading = ref(false)
+const submitting = ref(false) // 结账操作的提交中
+const monthLabel = computed(() => formatDate(`${month.value}-01`, 'YYYY年MM月')) // 会计期间文本
+const isCurrentPeriod = computed(() => month.value === currentMonth.value)
+const overview = reactive<FmsClosingOverviewRespVO>({
+  month: month.value,
+  closed: false,
+  voucherReviewRequired: false,
+  pendingVoucherCount: 0,
+  voucherCount: 0,
+  profitLossBalance: 0,
+  balanceSheetDifference: 0,
+  initialBalanceBalanced: false,
+  voucherNumberContinuous: false,
+  profitLossVoucherGenerated: false,
+  incomeStatementBalanced: false,
+  incomeStatementUnmappedSubjectCount: 0,
+  balanceSheetProfitLossTransferred: false,
+  balanceSheetBalanced: false,
+  balanceSheetUnmappedSubjectCount: 0,
+  canClose: false
+})
+const isBeforeCurrentPeriod = computed(() =>
+  dayjs(`${month.value}-01`).isBefore(dayjs(`${currentMonth.value}-01`), 'month')
+)
+const canClose = computed(() => overview.canClose) // 是否满足后端全部结账条件
+const balanceSheetCheckLabel = computed(() => {
+  if (!overview.balanceSheetProfitLossTransferred) {
+    return '损益未结转'
+  }
+  if (overview.balanceSheetUnmappedSubjectCount > 0) {
+    return `${overview.balanceSheetUnmappedSubjectCount} 个科目未纳入公式`
+  }
+  return overview.balanceSheetBalanced ? '检查通过' : '不平衡'
+})
+
+/** 初始化页面 */
+async function init() {
+  if (!accountSetId.value) {
+    return
+  }
+  const [currentMonthValue, accountSet] = await Promise.all([
+    fmsStore.loadCurrentMonth(),
+    getAccountSet(accountSetId.value)
+  ])
+  currentMonth.value = currentMonthValue || dayjs().format('YYYY-MM')
+  startMonth.value = dayjs(accountSet.startTime).format('YYYY-MM')
+  month.value = currentMonth.value
+  await getOverview()
+}
+
+/** 加载结账概况 */
+async function getOverview() {
+  if (!accountSetId.value || !month.value) {
+    return
+  }
+  loading.value = true
+  try {
+    Object.assign(
+      overview,
+      await getClosingOverview({
+        accountSetId: accountSetId.value,
+        month: month.value
+      })
+    )
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 结账 */
+async function closeToPeriod() {
+  if (!accountSetId.value || isBeforeCurrentPeriod.value) {
+    return
+  }
+  try {
+    await message.confirm(
+      isCurrentPeriod.value
+        ? `结账后将锁定 ${monthLabel.value}，是否继续？`
+        : `将按期间顺序结账至 ${monthLabel.value}，是否继续？`
+    )
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await closePeriod({
+      accountSetId: accountSetId.value,
+      month: month.value
+    })
+    message.success('结账成功')
+    currentMonth.value = (await fmsStore.loadCurrentMonth()) || currentMonth.value
+    month.value = currentMonth.value
+    await getOverview()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 反结账 */
+async function cancelToPeriod() {
+  if (!accountSetId.value || !overview.closed) {
+    return
+  }
+  try {
+    await message.confirm(
+      `反结账会影响历史报表数据，将撤销 ${monthLabel.value} 及之后的结账，确认继续吗？`
+    )
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await cancelClosePeriod({
+      accountSetId: accountSetId.value,
+      month: month.value
+    })
+    message.success('反结账成功')
+    currentMonth.value = (await fmsStore.loadCurrentMonth()) || currentMonth.value
+    month.value = currentMonth.value
+    await getOverview()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 禁用账套启用前和可操作范围外的月份 */
+function disabledMonth(date: Date) {
+  const selectedMonth = dayjs(date).startOf('month')
+  const latestSelectableMonth = dayjs().startOf('month')
+  return (
+    selectedMonth.isBefore(dayjs(`${startMonth.value}-01`), 'month') ||
+    selectedMonth.isAfter(latestSelectableMonth, 'month')
+  )
+}
+
+watch(accountSetId, init, { immediate: true })
+</script>
+
 <template>
   <doc-alert title="【结账】期末结账" url="https://doc.iocoder.cn/fms/closing/" />
   <!-- 会计期间 -->
@@ -76,7 +238,7 @@
       <el-col :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="损益结转"
-          :value="formatMoney(overview.profitLossBalance)"
+          :value="formatFmsAmount(overview.profitLossBalance)"
           :tag-type="
             overview.profitLossVoucherGenerated && overview.profitLossBalance === 0
               ? 'success'
@@ -116,7 +278,7 @@
       <el-col :xs="24" :sm="12" :lg="6">
         <ClosingStatusCard
           title="资产负债平衡"
-          :value="`差额 ${formatMoney(overview.balanceSheetDifference)}`"
+          :value="`差额 ${formatFmsAmount(overview.balanceSheetDifference)}`"
           :tag-type="
             overview.balanceSheetProfitLossTransferred &&
             overview.balanceSheetBalanced &&
@@ -165,158 +327,8 @@
         完成上方检查后才可结账
       </el-text>
       <el-text v-if="!overview.closed && isBeforeCurrentPeriod" type="warning">
-        结账目标不能早于当前会计期间 {{ currentMonthLabel }}
+        结账目标不能早于当前会计期间 {{ formatDate(`${currentMonth}-01`, 'YYYY年MM月') }}
       </el-text>
     </el-space>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import dayjs from 'dayjs'
-import { FmsClosingPeriodApi } from '@/api/fms/closing/period'
-import type { FmsClosingOverviewVO } from '@/api/fms/closing/period'
-import { FmsAccountSetApi } from '@/api/fms/config/account-set'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
-import ClosingSchemeList from './ClosingSchemeList.vue'
-import ClosingStatusCard from './ClosingStatusCard.vue'
-
-defineOptions({ name: 'FmsClosing' })
-
-const message = useMessage() // 消息弹窗
-const fmsStore = useFmsStore() // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const month = ref(dayjs().format('YYYY-MM')) // 选中的会计期间
-const currentMonth = ref(dayjs().format('YYYY-MM')) // 当前会计期间
-const startMonth = ref(dayjs().format('YYYY-MM')) // 账套启用期间
-const loading = ref(false) // 页面数据的加载中
-const submitting = ref(false) // 结账操作的提交中
-const monthLabel = computed(() => dayjs(`${month.value}-01`).format('YYYY年MM月')) // 会计期间文本
-const currentMonthLabel = computed(() => dayjs(`${currentMonth.value}-01`).format('YYYY年MM月')) // 当前会计期间文本
-const isCurrentPeriod = computed(() => month.value === currentMonth.value) // 是否当前会计期间
-const overview = reactive<FmsClosingOverviewVO>({
-  month: month.value,
-  closed: false,
-  voucherReviewRequired: false,
-  pendingVoucherCount: 0,
-  voucherCount: 0,
-  profitLossBalance: 0,
-  balanceSheetDifference: 0,
-  initialBalanceBalanced: false,
-  voucherNumberContinuous: false,
-  profitLossVoucherGenerated: false,
-  incomeStatementBalanced: false,
-  incomeStatementUnmappedSubjectCount: 0,
-  balanceSheetProfitLossTransferred: false,
-  balanceSheetBalanced: false,
-  balanceSheetUnmappedSubjectCount: 0,
-  canClose: false
-}) // 结账概况
-const isBeforeCurrentPeriod = computed(() =>
-  dayjs(`${month.value}-01`).isBefore(dayjs(`${currentMonth.value}-01`), 'month')
-) // 是否早于当前会计期间
-const canClose = computed(() => overview.canClose) // 是否满足后端全部结账条件
-const balanceSheetCheckLabel = computed(() => {
-  if (!overview.balanceSheetProfitLossTransferred) return '损益未结转'
-  if (overview.balanceSheetUnmappedSubjectCount > 0) {
-    return `${overview.balanceSheetUnmappedSubjectCount} 个科目未纳入公式`
-  }
-  return overview.balanceSheetBalanced ? '检查通过' : '不平衡'
-}) // 资产负债表检查结果文本
-
-/** 初始化页面 */
-async function init() {
-  if (!accountSetId.value) {
-    return
-  }
-  const [currentMonthValue, accountSet] = await Promise.all([
-    fmsStore.loadCurrentMonth(),
-    FmsAccountSetApi.getAccountSet(accountSetId.value)
-  ])
-  currentMonth.value = currentMonthValue || dayjs().format('YYYY-MM')
-  startMonth.value = dayjs(accountSet.startTime).format('YYYY-MM')
-  month.value = currentMonth.value
-  await getOverview()
-}
-
-/** 获得结账概况 */
-async function getOverview() {
-  if (!accountSetId.value || !month.value) return
-  loading.value = true
-  try {
-    Object.assign(
-      overview,
-      await FmsClosingPeriodApi.getClosingOverview({
-        accountSetId: accountSetId.value,
-        month: month.value
-      })
-    )
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 结账 */
-async function closeToPeriod() {
-  if (!accountSetId.value || isBeforeCurrentPeriod.value) return
-  try {
-    await message.confirm(
-      isCurrentPeriod.value
-        ? `结账后将锁定 ${monthLabel.value}，是否继续？`
-        : `将按期间顺序结账至 ${monthLabel.value}，是否继续？`
-    )
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await FmsClosingPeriodApi.closePeriod({
-      accountSetId: accountSetId.value,
-      month: month.value
-    })
-    message.success('结账成功')
-    currentMonth.value = (await fmsStore.loadCurrentMonth()) || currentMonth.value
-    month.value = currentMonth.value
-    await getOverview()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 反结账 */
-async function cancelToPeriod() {
-  if (!accountSetId.value || !overview.closed) return
-  try {
-    await message.confirm(
-      `反结账会影响历史报表数据，将撤销 ${monthLabel.value} 及之后的结账，确认继续吗？`
-    )
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await FmsClosingPeriodApi.cancelClosePeriod({
-      accountSetId: accountSetId.value,
-      month: month.value
-    })
-    message.success('反结账成功')
-    currentMonth.value = (await fmsStore.loadCurrentMonth()) || currentMonth.value
-    month.value = currentMonth.value
-    await getOverview()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 禁用账套启用前和可操作范围外的月份 */
-function disabledMonth(date: Date) {
-  const selectedMonth = dayjs(date).startOf('month')
-  const latestSelectableMonth = dayjs().startOf('month')
-  return (
-    selectedMonth.isBefore(dayjs(`${startMonth.value}-01`), 'month') ||
-    selectedMonth.isAfter(latestSelectableMonth, 'month')
-  )
-}
-
-watch(accountSetId, init, { immediate: true })
-</script>

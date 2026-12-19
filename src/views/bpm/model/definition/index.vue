@@ -1,5 +1,77 @@
+<!-- 流程定义列表页 -->
+<script lang="ts" setup>
+import type {
+  BpmProcessDefinitionPageReqVO,
+  BpmProcessDefinitionRespVO
+} from '@/api/bpm/definition'
+
+import { getProcessDefinitionPage } from '@/api/bpm/definition'
+import { useFormCreate } from '@/plugins/form-create'
+import { DICT_TYPE, BpmModelFormType } from '@/utils/constants'
+import { setPreviewConfAndFields } from '@/components/form-create'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+defineOptions({ name: 'BpmProcessDefinition' })
+
+useFormCreate() // 按需安装 form-create，需在渲染表单之前
+
+const { push } = useRouter()
+const { query } = useRoute()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BpmProcessDefinitionRespVO[]>([])
+const queryParams = reactive<BpmProcessDefinitionPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  key: typeof query.key === 'string' ? query.key : undefined // 路由参数只接受单个流程标识
+})
+const formDetailVisible = ref(false)
+const formDetailPreview = ref({
+  rule: [],
+  option: {}
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProcessDefinitionPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查看表单详情：流程表单弹窗预览，业务表单跳转其创建页 */
+async function handleFormDetail(row: any) {
+  if (row.formType == BpmModelFormType.NORMAL) {
+    // 设置表单
+    setPreviewConfAndFields(formDetailPreview, row.formConf, row.formFields)
+    // 弹窗打开
+    formDetailVisible.value = true
+  } else {
+    await push({
+      path: row.formCustomCreatePath
+    })
+  }
+}
+
+/** 恢复流程模型 */
+async function openModelForm(id?: string) {
+  await push({
+    name: 'BpmModelUpdate',
+    params: { id, type: 'definition' }
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
+  <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
 
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
@@ -30,7 +102,7 @@
       </el-table-column>
       <el-table-column label="流程类型" prop="modelType" min-width="120">
         <template #default="{ row }">
-          <dict-tag :value="row.modelType" :type="DICT_TYPE.BPM_MODEL_TYPE" />
+          <DictTag :value="row.modelType" :type="DICT_TYPE.BPM_MODEL_TYPE" />
         </template>
       </el-table-column>
       <el-table-column label="表单信息" prop="formType" min-width="150">
@@ -64,7 +136,7 @@
         align="center"
         prop="deploymentTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
@@ -84,84 +156,15 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 弹窗：表单详情 -->
+  <!-- 表单详情弹窗 -->
   <Dialog title="表单详情" v-model="formDetailVisible" width="800">
     <form-create :rule="formDetailPreview.rule" :option="formDetailPreview.option" />
   </Dialog>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import * as DefinitionApi from '@/api/bpm/definition'
-import { setConfAndFields2 } from '@/utils/formCreate'
-import { useFormCreate } from '@/plugins/formCreate'
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmModelFormType } from '@/utils/constants'
-
-defineOptions({ name: 'BpmProcessDefinition' })
-
-useFormCreate() // 按需安装 form-create，需在渲染表单之前
-
-const { push } = useRouter() // 路由
-const { query } = useRoute() // 查询参数
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  key: query.key
-})
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await DefinitionApi.getProcessDefinitionPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 流程表单的详情按钮操作 */
-const formDetailVisible = ref(false)
-const formDetailPreview = ref({
-  rule: [],
-  option: {}
-})
-const handleFormDetail = async (row: any) => {
-  if (row.formType == BpmModelFormType.NORMAL) {
-    // 设置表单
-    setConfAndFields2(formDetailPreview, row.formConf, row.formFields)
-    // 弹窗打开
-    formDetailVisible.value = true
-  } else {
-    await push({
-      path: row.formCustomCreatePath
-    })
-  }
-}
-
-/** 恢复流程模型弹窗 */
-const openModelForm = async (id?: number) => {
-  await push({
-    name: 'BpmModelUpdate',
-    params: { id, type: 'definition' }
-  })
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
 
 <style lang="scss" scoped>
 .flow-icon {

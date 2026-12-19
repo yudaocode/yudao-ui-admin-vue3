@@ -1,0 +1,88 @@
+<!-- 执行器选择 -->
+<script setup lang="ts">
+import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
+
+import { getProcessListenerPage } from '@/api/bpm/process-listener'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+
+defineOptions({ name: 'ProcessListenerDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const list = ref<BpmProcessListenerRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  type: '',
+  status: CommonStatusEnum.ENABLE
+})
+
+/** 打开弹窗 */
+async function open(type: string) {
+  queryParams.pageNo = 1
+  queryParams.type = type
+  getList()
+  dialogVisible.value = true
+}
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getProcessListenerPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+const emit = defineEmits(['success', 'select'])
+/** 选择监听器 */
+async function select(row: BpmProcessListenerRespVO) {
+  dialogVisible.value = false
+  // 发送操作成功的事件
+  emit('select', row)
+}
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog title="请选择监听器" v-model="dialogVisible" width="1024px">
+    <ContentWrap>
+      <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+        <el-table-column label="名字" align="center" prop="name" />
+        <el-table-column label="类型" align="center" prop="type">
+          <template #default="scope">
+            <dict-tag :type="DICT_TYPE.BPM_PROCESS_LISTENER_TYPE" :value="scope.row.type" />
+          </template>
+        </el-table-column>
+        <el-table-column label="事件" align="center" prop="event" />
+        <el-table-column label="值类型" align="center" prop="valueType">
+          <template #default="scope">
+            <dict-tag
+              :type="DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE"
+              :value="scope.row.valueType"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="值" align="center" prop="value" />
+        <el-table-column label="操作" align="center">
+          <template #default="scope">
+            <el-button link type="primary" @click="select(scope.row)"> 选择 </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页 -->
+      <Pagination
+        :total="total"
+        v-model:page="queryParams.pageNo"
+        v-model:limit="queryParams.pageSize"
+        @pagination="getList"
+      />
+    </ContentWrap>
+  </Dialog>
+</template>

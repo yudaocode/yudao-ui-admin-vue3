@@ -1,4 +1,94 @@
-<!-- 数据统计 - 销售漏斗分析 -->
+<!-- 销售漏斗分析页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
+import type { CrmStatisticsFunnelReqVO } from '@/api/crm/statistics/funnel'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { useUserStore } from '@/store/modules/user'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import BusinessInversionRateSummary from './modules/business-inversion-rate-summary.vue'
+import BusinessSummary from './modules/business-summary.vue'
+import FunnelBusiness from './modules/funnel-business.vue'
+
+defineOptions({ name: 'CrmStatisticsFunnel' })
+
+const queryParams = reactive<CrmStatisticsFunnelReqVO>({
+  interval: 2, // WEEK, 周
+  deptId: useUserStore().getUser.deptId,
+  userId: undefined,
+  statusTypeId: undefined,
+  times: [
+    // 默认显示最近一周的数据
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDateTime(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+  ]
+})
+const queryFormRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const statusTypeList = ref<CrmBusinessStatusRespVO[]>([]) // 商机状态组列表
+
+const userListByDeptId = computed(() =>
+  queryParams.deptId
+    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
+    : []
+)
+
+const activeTab = ref('funnelRef')
+const funnelRef = ref<InstanceType<typeof FunnelBusiness>>()
+const businessSummaryRef = ref<InstanceType<typeof BusinessSummary>>()
+const businessInversionRateSummaryRef = ref<InstanceType<typeof BusinessInversionRateSummary>>()
+
+/** 搜索：刷新当前页签的统计 */
+function handleQuery() {
+  switch (activeTab.value) {
+    case 'funnelRef': // 销售漏斗分析
+      funnelRef.value?.loadData?.()
+      break
+    case 'businessSummaryRef': // 新增商机分析
+      businessSummaryRef.value?.loadData?.()
+      break
+    case 'businessInversionRateSummaryRef': // 商机转化率分析
+      businessInversionRateSummaryRef.value?.loadData?.()
+      break
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  queryParams.statusTypeId = statusTypeList.value[0]?.id
+  handleQuery()
+}
+
+watch(activeTab, () => {
+  handleQuery()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  const [deptSimpleList, userSimpleList, businessStatusTypeList] = await Promise.all([
+    getSimpleDeptList(),
+    getSimpleUserList(),
+    getSimpleBusinessStatusTypeList()
+  ])
+  deptList.value = handleTree(deptSimpleList)
+  userList.value = handleTree(userSimpleList)
+  statusTypeList.value = businessStatusTypeList
+  queryParams.statusTypeId = statusTypeList.value[0]?.id
+  handleQuery()
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -86,7 +176,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           查询
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -112,88 +202,3 @@
     </el-tabs>
   </el-col>
 </template>
-
-<script lang="ts" setup>
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
-import * as BusinessStatusApi from '@/api/crm/business/status'
-import { useUserStore } from '@/store/modules/user'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
-import { defaultProps, handleTree } from '@/utils/tree'
-import FunnelBusiness from './components/FunnelBusiness.vue'
-import BusinessSummary from './components/BusinessSummary.vue'
-import BusinessInversionRateSummary from './components/BusinessInversionRateSummary.vue'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-
-defineOptions({ name: 'CrmStatisticsFunnel' })
-
-const queryParams = reactive({
-  interval: 2, // WEEK, 周
-  deptId: useUserStore().getUser.deptId,
-  userId: undefined as number | undefined,
-  statusTypeId: undefined as number | undefined,
-  times: [
-    // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
-  ]
-})
-
-const queryFormRef = ref() // 搜索的表单
-const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
-const statusTypeList = ref<BusinessStatusApi.BusinessStatusTypeVO[]>([]) // 商机状态组
-
-/** 根据选择的部门筛选员工清单 */
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserApi.UserVO) => u.deptId === queryParams.deptId)
-    : []
-)
-
-const activeTab = ref('funnelRef') // 活跃标签
-const funnelRef = ref() // 销售漏斗
-const businessSummaryRef = ref() // 新增商机分析
-const businessInversionRateSummaryRef = ref() // 商机转化率分析
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  switch (activeTab.value) {
-    case 'funnelRef':
-      funnelRef.value?.loadData?.()
-      break
-    case 'businessSummaryRef':
-      businessSummaryRef.value?.loadData?.()
-      break
-    case 'businessInversionRateSummaryRef':
-      businessInversionRateSummaryRef.value?.loadData?.()
-      break
-  }
-}
-
-/** 当 activeTab 改变时，刷新当前活动的 tab */
-watch(activeTab, () => {
-  handleQuery()
-})
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  queryParams.statusTypeId = statusTypeList.value[0]?.id
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(async () => {
-  const [deptSimpleList, userSimpleList, businessStatusTypeList] = await Promise.all([
-    DeptApi.getSimpleDeptList(),
-    UserApi.getSimpleUserList(),
-    BusinessStatusApi.getBusinessStatusTypeSimpleList()
-  ])
-  deptList.value = handleTree(deptSimpleList)
-  userList.value = handleTree(userSimpleList)
-  statusTypeList.value = businessStatusTypeList
-  queryParams.statusTypeId = statusTypeList.value[0]?.id
-  handleQuery()
-})
-</script>

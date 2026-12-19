@@ -1,4 +1,6 @@
-import { computed, ref, toRaw, type Ref } from 'vue'
+import type { Ref } from 'vue'
+
+import { computed, ref, toRaw } from 'vue'
 
 /**
  * 可选的无 UI 表单状态 hook（名称与导出对齐上游 packages/hooks/src/useForm.ts，来源 c7f8db52d、14d2bec7b）
@@ -7,7 +9,7 @@ import { computed, ref, toRaw, type Ref } from 'vue'
  * - values / dirty / reset 只处理顶层字段（浅复制、Object.is 比较），不做嵌套深比较
  * - 0、false 是合法的非空值；本文件的 required 只把 null / undefined / 空白字符串 / 空数组视为空
  * - 本地保留的修复：reset 代次隔离旧校验与提交、校验序号单调递增、dirty 两侧取原始对象比较
- * - 不加入自动导入；el-form 规则中自动导入的 required 仍来自 @/utils/formRules
+ * - 不加入自动导入；el-form 规则的必填项用 @/hooks/web/useValidator 的 required()
  */
 export type FormModel = object
 export type FormField<Model extends FormModel> = Extract<keyof Model, string>
@@ -45,7 +47,7 @@ const message = (value: string | (() => string)) => (typeof value === 'function'
 
 /**
  * 本 hook 的必填校验函数（与上游同名），需从 @/hooks/web/useForm 显式导入；
- * 与自动导入的 @/utils/formRules required（Element Plus FormItemRule 对象）不是同一个
+ * 与 @/hooks/web/useValidator 的 required()（返回 Element Plus FormItemRule 对象）不是同一个
  */
 export const required = (
   errorMessage: string | (() => string) = 'This field is required'
@@ -59,6 +61,7 @@ export const required = (
   }
 }
 
+/** 管理表单值、校验与提交状态 */
 export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>) => {
   let initialValues = clone(options.initialValues)
   const values = ref(clone(initialValues)) as Ref<Model>
@@ -122,8 +125,11 @@ export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>)
     const merged = { ...errors.value }
     for (const field of Object.keys(nextErrors) as FormField<Model>[]) {
       const fieldMessages = nextErrors[field] as string | string[] | null | undefined
-      if (fieldMessages == null || fieldMessages.length === 0) delete merged[field]
-      else merged[field] = typeof fieldMessages === 'string' ? [fieldMessages] : fieldMessages
+      if (fieldMessages == null || fieldMessages.length === 0) {
+        delete merged[field]
+      } else {
+        merged[field] = typeof fieldMessages === 'string' ? [fieldMessages] : fieldMessages
+      }
     }
     errors.value = merged
   }
@@ -145,7 +151,9 @@ export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>)
       for (const validator of validators) {
         try {
           const result = await validator(values.value[field], values.value)
-          if (result) fieldErrors.push(...toArray(result))
+          if (result) {
+            fieldErrors.push(...toArray(result))
+          }
         } catch (error) {
           fieldErrors.push(error instanceof Error ? error.message : String(error))
         }
@@ -173,27 +181,39 @@ export const useForm = <Model extends FormModel>(options: UseFormOptions<Model>)
 
   // 同一时间只允许一次提交；reset 后旧提交的结果、错误与结束状态不影响新的提交
   const submit = async <Result>(handler: (formValues: Model) => Promise<Result> | Result) => {
-    if (submitting.value) return undefined
+    if (submitting.value) {
+      return undefined
+    }
 
     const currentEpoch = epoch
     submitting.value = true
     submitError.value = null
     submitCount.value += 1
     try {
-      if (!(await validate())) return undefined
-      if (currentEpoch !== epoch) return undefined
+      if (!(await validate())) {
+        return undefined
+      }
+      if (currentEpoch !== epoch) {
+        return undefined
+      }
       return await handler(clone(values.value))
     } catch (error) {
-      if (currentEpoch === epoch) submitError.value = error
+      if (currentEpoch === epoch) {
+        submitError.value = error
+      }
       throw error
     } finally {
-      if (currentEpoch === epoch) submitting.value = false
+      if (currentEpoch === epoch) {
+        submitting.value = false
+      }
     }
   }
 
   const reset = (nextValues?: Model) => {
     epoch += 1
-    if (nextValues) initialValues = clone(nextValues)
+    if (nextValues) {
+      initialValues = clone(nextValues)
+    }
     values.value = clone(initialValues)
     errors.value = {}
     touchedFields.value = []

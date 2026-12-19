@@ -1,8 +1,8 @@
-import request from '@/config/axios'
 import type { SalarySlipTemplateOptionVO } from '../template'
+import request from '@/config/axios'
 
 // 工资条发放记录 VO
-export interface SalarySlipSendRecordVO {
+export interface HrmSalarySlipSendRecordRespVO {
   id?: number // 工资条发放记录编号
   monthRecordId?: number // 月度工资表编号
   employeeCount?: number // 工资条数量
@@ -28,7 +28,7 @@ export interface SalarySlipSendReqVO {
 }
 
 // 工资条待发员工 VO
-export interface SalarySlipSendEmployeeVO {
+export interface HrmSalarySlipSendEmployeeRespVO {
   monthEmployeeRecordId: number // 员工月度工资记录编号
   employeeId: number // 员工编号
   employeeName?: string // 员工姓名
@@ -42,35 +42,49 @@ export interface SalarySlipSendEmployeeVO {
   sent: boolean // 是否已发送
 }
 
-// 发送工资条
+/** HRM 工资条待发员工 Request VO */
+export interface HrmSalarySlipSendEmployeeReqVO extends PageParam {
+  monthRecordId?: number // 月度工资表编号
+  search?: string // 员工姓名、工号或手机号
+  deptId?: number // 部门编号
+  sent?: boolean // 是否已发送
+}
+
+/** HRM 工资条发放记录分页 Request VO */
+export interface HrmSalarySlipSendRecordPageReqVO extends PageParam {
+  year?: number // 年份
+  month?: number // 月份
+}
+
+/** 发送工资条 */
 export const sendSalarySlip = async (data: SalarySlipSendReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/slip-send-record/create', data })
 }
 
-// 获得工资条待发员工分页
-export const getSalarySlipSendEmployeePage = async (params: PageParam) => {
-  return await request.get<PageResult<SalarySlipSendEmployeeVO[]>>({
+/** 获得工资条待发员工分页 */
+export const getSalarySlipSendEmployeePage = async (params: HrmSalarySlipSendEmployeeReqVO) => {
+  return await request.get<PageResult<HrmSalarySlipSendEmployeeRespVO>>({
     url: '/hrm/salary/slip-send-record/employee-page',
     params
   })
 }
 
-// 删除工资条发放记录
+/** 删除工资条发放记录 */
 export const deleteSalarySlipSendRecord = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/slip-send-record/delete?id=' + id })
 }
 
-// 获得工资条发放记录分页
-export const getSalarySlipSendRecordPage = async (params: PageParam) => {
-  return await request.get<PageResult<SalarySlipSendRecordVO[]>>({
+/** 获得工资条发放记录分页 */
+export const getSalarySlipSendRecordPage = async (params: HrmSalarySlipSendRecordPageReqVO) => {
+  return await request.get<PageResult<HrmSalarySlipSendRecordRespVO>>({
     url: '/hrm/salary/slip-send-record/page',
     params
   })
 }
 
-// 获得工资条发放记录详情
+/** 获得工资条发放记录详情 */
 export const getSalarySlipSendRecord = async (id: number) => {
-  return await request.get<SalarySlipSendRecordVO>({
+  return await request.get<HrmSalarySlipSendRecordRespVO>({
     url: '/hrm/salary/slip-send-record/get?id=' + id
   })
 }

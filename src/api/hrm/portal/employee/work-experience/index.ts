@@ -1,9 +1,9 @@
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
 import request from '@/config/axios'
-import type { HrmEmployeeWorkExperienceVO } from '@/api/hrm/employee/work-experience'
 
-// 获得当前员工的工作经历列表
+/** 获得当前员工的工作经历列表 */
 export const getEmployeeWorkExperienceList = async () => {
-  return await request.get<HrmEmployeeWorkExperienceVO[]>({
+  return await request.get<HrmEmployeeWorkExperienceRespVO[]>({
     url: '/hrm/portal/employee/work-experience/list'
   })
 }

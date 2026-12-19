@@ -1,3 +1,80 @@
+<!-- 会议室列表页 -->
+<script setup lang="ts">
+import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import type { FormInstance } from 'element-plus'
+import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+
+import OaMeetingRoomForm from './modules/oa-meeting-room-form.vue'
+import { OaMeetingRoomScheduleDialog } from './components'
+
+defineOptions({ name: 'OaMeetingRoom' })
+
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(true)
+const list = ref<OaMeetingRoomRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  managerName: undefined as string | undefined,
+  name: undefined as string | undefined,
+  location: undefined as string | undefined,
+  type: undefined as number | undefined,
+  status: undefined as number | undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaMeetingRoomForm>>()
+const scheduleRef = ref<InstanceType<typeof OaMeetingRoomScheduleDialog>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMeetingRoomPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑会议室 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除会议室 */
+async function handleDelete(id: number) {
+  try {
+    // 1. 删除确认
+    await message.delConfirm()
+    // 2. 发起删除
+    await deleteMeetingRoom(id)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -71,12 +148,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:meeting-room:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -130,14 +207,19 @@
       </el-table-column>
       <el-table-column label="显示顺序" prop="sort" min-width="80" show-overflow-tooltip />
       <el-table-column label="备注" prop="remark" min-width="180" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <el-button
             link
             type="primary"
             v-hasPermi="['oa:meeting-room:query', 'oa:meeting-room-booking:query']"
-            @click="scheduleRef.open(row.id, row.name)"
+            @click="scheduleRef?.open(row.id, row.name)"
           >
             预定信息
           </el-button>
@@ -145,7 +227,7 @@
             v-hasPermi="['oa:meeting-room:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -164,86 +246,11 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <OaMeetingRoomForm ref="formRef" @success="getList" />
+  <OaMeetingRoomForm ref="formRef" @success="handleRefresh" />
   <OaMeetingRoomScheduleDialog ref="scheduleRef" />
 </template>
-
-<script setup lang="ts">
-import * as MeetingRoomApi from '@/api/oa/meetingroom/room'
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-
-import OaMeetingRoomForm from './OaMeetingRoomForm.vue'
-import OaMeetingRoomScheduleDialog from './components/OaMeetingRoomScheduleDialog.vue'
-
-defineOptions({ name: 'OaMeetingRoom' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表加载中
-const list = ref<MeetingRoomApi.MeetingRoomVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  managerName: undefined as string | undefined,
-  name: undefined as string | undefined,
-  location: undefined as string | undefined,
-  type: undefined as number | undefined,
-  status: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索表单引用
-const formRef = ref() // 表单引用
-const scheduleRef = ref() // 日程弹窗引用
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await MeetingRoomApi.getMeetingRoomPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 新增、修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 1. 删除确认
-    await message.delConfirm()
-    // 2. 发起删除
-    await MeetingRoomApi.deleteMeetingRoom(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

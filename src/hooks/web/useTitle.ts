@@ -1,7 +1,8 @@
 import type { RouteMeta } from 'vue-router'
 import { watch, ref, computed, effectScope } from 'vue'
-import { isString } from '@/utils/is'
-import { BACKEND_TITLE_SOURCE, getRouteTitle } from '@/utils/routeTitle'
+
+import { isString } from '@/utils'
+import { BACKEND_TITLE_SOURCE, getRouteTitle } from '@/utils/route-title'
 import { useAppStoreWithOut } from '@/store/modules/app'
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 
@@ -20,7 +21,7 @@ const title = computed(() => {
 
 let titleWatching = false
 
-// backendTitle 为 true 时 newTitle 是后端菜单原文，原样展示不翻译（见 isBackendTitle）
+/** backendTitle 为 true 时 newTitle 是后端菜单原文，原样展示不翻译（见 isBackendTitle） */
 export const useTitle = (newTitle?: string, backendTitle = false) => {
   titleMeta.value = {
     title: newTitle,

@@ -1,3 +1,20 @@
+<!-- OA 工作台 -->
+<script setup lang="ts">
+import { checkPermi } from '@/utils/permission'
+
+import OaHomeAttendance from './modules/oa-home-attendance.vue'
+import OaHomeContactCount from './modules/oa-home-contact-count.vue'
+import OaHomeDiscussionCount from './modules/oa-home-discussion-count.vue'
+import OaHomeTaskCount from './modules/oa-home-task-count.vue'
+import OaHomeAnnouncement from './modules/oa-home-announcement.vue'
+import OaHomePlan from './modules/oa-home-plan.vue'
+import OaHomeTaskStatistics from './modules/oa-home-task-statistics.vue'
+import OaHomeCalendar from './modules/oa-home-calendar.vue'
+import OaHomeNote from './modules/oa-home-note.vue'
+
+defineOptions({ name: 'OaHome' })
+</script>
+
 <template>
   <doc-alert title="OA 手册（功能开启）" url="https://doc.iocoder.cn/oa/build/" />
   <div class="min-h-full">
@@ -21,18 +38,3 @@
     </el-row>
   </div>
 </template>
-
-<script setup lang="ts">
-import { checkPermi } from '@/utils/permission'
-import OaHomeAttendance from './components/OaHomeAttendance.vue'
-import OaHomeContactCount from './components/OaHomeContactCount.vue'
-import OaHomeDiscussionCount from './components/OaHomeDiscussionCount.vue'
-import OaHomeTaskCount from './components/OaHomeTaskCount.vue'
-import OaHomeAnnouncement from './components/OaHomeAnnouncement.vue'
-import OaHomePlan from './components/OaHomePlan.vue'
-import OaHomeTaskStatistics from './components/OaHomeTaskStatistics.vue'
-import OaHomeCalendar from './components/OaHomeCalendar.vue'
-import OaHomeNote from './components/OaHomeNote.vue'
-
-defineOptions({ name: 'OaHome' })
-</script>

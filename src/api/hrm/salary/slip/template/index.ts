@@ -12,7 +12,7 @@ export interface SalarySlipTemplateOptionVO {
 }
 
 // 工资条模板 VO
-export interface SalarySlipTemplateVO {
+export interface HrmSalarySlipTemplateRespVO {
   id?: number // 工资条模板编号
   name: string // 模板名称
   hideEmpty?: boolean // 是否隐藏空工资项
@@ -21,27 +21,37 @@ export interface SalarySlipTemplateVO {
   createTime?: Date // 创建时间
 }
 
-// 创建工资条模板
-export const createSalarySlipTemplate = async (data: SalarySlipTemplateVO) => {
+// HRM 工资条模板新增/修改 Request VO
+export interface HrmSalarySlipTemplateSaveReqVO {
+  id?: number // 工资条模板编号
+  name: string // 模板名称
+  hideEmpty?: boolean // 是否隐藏空工资项
+  options?: SalarySlipTemplateOptionVO[] // 模板工资项
+}
+
+/** 创建工资条模板 */
+export const createSalarySlipTemplate = async (data: HrmSalarySlipTemplateSaveReqVO) => {
   return await request.post<number>({ url: '/hrm/salary/slip-template/create', data })
 }
 
-// 更新工资条模板
-export const updateSalarySlipTemplate = async (data: SalarySlipTemplateVO) => {
+/** 更新工资条模板 */
+export const updateSalarySlipTemplate = async (data: HrmSalarySlipTemplateSaveReqVO) => {
   return await request.put<boolean>({ url: '/hrm/salary/slip-template/update', data })
 }
 
-// 删除工资条模板
+/** 删除工资条模板 */
 export const deleteSalarySlipTemplate = async (id: number) => {
   return await request.delete<boolean>({ url: '/hrm/salary/slip-template/delete?id=' + id })
 }
 
-// 获得工资条模板详情
+/** 获得工资条模板详情 */
 export const getSalarySlipTemplate = async (id: number) => {
-  return await request.get<SalarySlipTemplateVO>({ url: '/hrm/salary/slip-template/get?id=' + id })
+  return await request.get<HrmSalarySlipTemplateRespVO>({
+    url: '/hrm/salary/slip-template/get?id=' + id
+  })
 }
 
-// 获得工资条模板列表
+/** 获得工资条模板列表 */
 export const getSalarySlipTemplateList = async () => {
-  return await request.get<SalarySlipTemplateVO[]>({ url: '/hrm/salary/slip-template/list' })
+  return await request.get<HrmSalarySlipTemplateRespVO[]>({ url: '/hrm/salary/slip-template/list' })
 }

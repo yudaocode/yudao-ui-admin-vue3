@@ -84,6 +84,20 @@ export default tseslint.config(
       ],
       'vue/multi-word-component-names': 'off',
       'vue/no-v-html': 'off',
+      'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
+
+      // 纯类型用独立的 import type，并放在值导入前
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "ImportDeclaration[importKind='value'] > ImportSpecifier[importKind='type']",
+          message: '纯类型导入改用独立的 import type'
+        },
+        {
+          selector: "ImportDeclaration[importKind='value'] ~ ImportDeclaration[importKind='type']",
+          message: 'import type 放在值导入前'
+        }
+      ],
 
       // TypeScript rules
       '@typescript-eslint/ban-ts-comment': 'off',

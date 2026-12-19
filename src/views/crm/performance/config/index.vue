@@ -1,7 +1,140 @@
-<!-- CRM 业绩目标设置 -->
+<!-- 业绩目标列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CrmPerformanceConfigRespVO } from '@/api/crm/performance/config'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { PerformanceConfigObjectTypeEnum, BizTypeEnum } from '@/utils/constants'
+import { deletePerformanceConfig, getPerformanceConfigPage } from '@/api/crm/performance/config'
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { yuanFormatter } from '@/utils'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import PerformanceConfigForm from './modules/form.vue'
+
+defineOptions({ name: 'CrmPerformanceConfig' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const bizTypeOptions = [
+  { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
+  { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE }
+]
+const objectTypeOptions = [
+  { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
+  { label: '员工', value: PerformanceConfigObjectTypeEnum.USER }
+]
+const monthFields = [
+  { label: '一月', prop: 'januaryTargetPrice' },
+  { label: '二月', prop: 'februaryTargetPrice' },
+  { label: '三月', prop: 'marchTargetPrice' },
+  { label: '四月', prop: 'aprilTargetPrice' },
+  { label: '五月', prop: 'mayTargetPrice' },
+  { label: '六月', prop: 'juneTargetPrice' },
+  { label: '七月', prop: 'julyTargetPrice' },
+  { label: '八月', prop: 'augustTargetPrice' },
+  { label: '九月', prop: 'septemberTargetPrice' },
+  { label: '十月', prop: 'octoberTargetPrice' },
+  { label: '十一月', prop: 'novemberTargetPrice' },
+  { label: '十二月', prop: 'decemberTargetPrice' }
+] as const
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<CrmPerformanceConfigRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const queryParams = reactive<any>({
+  pageNo: 1,
+  pageSize: 10,
+  year: String(new Date().getFullYear()),
+  bizType: undefined,
+  objectType: undefined,
+  objectId: undefined
+}) // 年份选择器的值是 YYYY 文本，请求前转成数字
+const formRef = ref<InstanceType<typeof PerformanceConfigForm>>()
+
+/** 构建分页请求参数 */
+function getApiParams() {
+  return {
+    ...queryParams,
+    year: queryParams.year ? Number(queryParams.year) : undefined
+  }
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPerformanceConfigPage(getApiParams())
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 对象类型变化时重置目标对象 */
+function handleObjectTypeChange() {
+  queryParams.objectId = undefined
+  handleQuery()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑业绩目标 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除业绩目标 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePerformanceConfig(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 获取目标类型名称 */
+function getBizTypeLabel(value: number) {
+  return bizTypeOptions.find((item) => item.value === value)?.label || ''
+}
+
+/** 获取对象类型名称 */
+function getObjectTypeLabel(value: number) {
+  return objectTypeOptions.find((item) => item.value === value)?.label || ''
+}
+
+/** 初始化 */
+onMounted(async () => {
+  deptList.value = handleTree(await getSimpleDeptList())
+  userList.value = await getSimpleUserList()
+  await handleRefresh()
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -93,14 +226,14 @@
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['crm:performance-config:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />
@@ -127,21 +260,21 @@
         :label="item.label"
         align="right"
         :prop="item.prop"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         width="120"
       />
       <el-table-column
         label="年度目标"
         align="right"
         prop="yearTargetPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
         width="140"
       />
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" fixed="right" width="120">
@@ -149,7 +282,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
             v-hasPermi="['crm:performance-config:update']"
           >
             编辑
@@ -169,137 +302,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <PerformanceConfigForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <PerformanceConfigForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
-import {
-  PerformanceConfigObjectTypeEnum,
-  PerformanceConfigApi,
-  CrmPerformanceConfigVO
-} from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
-import PerformanceConfigForm from './PerformanceConfigForm.vue'
-import { dateFormatter } from '@/utils/formatTime'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { erpPriceTableColumnFormatter } from '@/utils'
-
-defineOptions({ name: 'CrmPerformanceConfig' })
-
-const message = useMessage()
-const { t } = useI18n()
-
-// 目标类型选项
-const bizTypeOptions = [
-  { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
-  { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE }
-]
-// 目标对象类型选项
-const objectTypeOptions = [
-  { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
-  { label: '员工', value: PerformanceConfigObjectTypeEnum.USER }
-]
-// 月度目标字段
-const monthFields = [
-  { label: '一月', prop: 'januaryTargetPrice' },
-  { label: '二月', prop: 'februaryTargetPrice' },
-  { label: '三月', prop: 'marchTargetPrice' },
-  { label: '四月', prop: 'aprilTargetPrice' },
-  { label: '五月', prop: 'mayTargetPrice' },
-  { label: '六月', prop: 'juneTargetPrice' },
-  { label: '七月', prop: 'julyTargetPrice' },
-  { label: '八月', prop: 'augustTargetPrice' },
-  { label: '九月', prop: 'septemberTargetPrice' },
-  { label: '十月', prop: 'octoberTargetPrice' },
-  { label: '十一月', prop: 'novemberTargetPrice' },
-  { label: '十二月', prop: 'decemberTargetPrice' }
-] as const
-
-const loading = ref(false) // 加载中
-const total = ref(0) // 列表总数
-const list = ref<CrmPerformanceConfigVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
-const queryParams = reactive<any>({
-  pageNo: 1,
-  pageSize: 10,
-  year: String(new Date().getFullYear()),
-  bizType: undefined,
-  objectType: undefined,
-  objectId: undefined
-})
-
-/** 获取接口参数 */
-const getApiParams = () => ({
-  ...queryParams,
-  year: queryParams.year ? Number(queryParams.year) : undefined
-})
-
-/** 查询业绩目标列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await PerformanceConfigApi.getPerformanceConfigPage(getApiParams())
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 对象类型变化时重置目标对象 */
-const handleObjectTypeChange = () => {
-  queryParams.objectId = undefined
-  handleQuery()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const formRef = ref() // 表单 Ref
-/** 打开表单 */
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除业绩目标 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await PerformanceConfigApi.deletePerformanceConfig(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 获取目标类型名称 */
-const getBizTypeLabel = (value: number) =>
-  bizTypeOptions.find((item) => item.value === value)?.label || ''
-
-/** 获取对象类型名称 */
-const getObjectTypeLabel = (value: number) =>
-  objectTypeOptions.find((item) => item.value === value)?.label || ''
-
-/** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-  userList.value = await UserApi.getSimpleUserList()
-  await getList()
-})
-</script>

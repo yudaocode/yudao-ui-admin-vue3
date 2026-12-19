@@ -1,46 +1,63 @@
 import request from '@/config/axios'
 
-// MES 安灯配置 VO
-export interface ProAndonConfigVO {
-  id: number // 编号
-  reason: string // 呼叫原因
-  level: number // 级别
-  handlerRoleId: number // 处置人角色编号
-  handlerRoleName: string // 处置人角色名称
-  handlerUserId: number // 处置人编号
-  handlerUserNickname: string // 处置人昵称
-  remark: string // 备注
+/** MES 安灯呼叫配置分页 Request VO */
+export interface MesProAndonConfigPageReqVO extends PageParam {
+  reason?: string // 呼叫原因
+  level?: number // 级别
 }
 
-// MES 安灯配置 API
-export const ProAndonConfigApi = {
-  // 查询安灯配置分页
-  getAndonConfigPage: async (params: any) => {
-    return await request.get({ url: `/mes/pro/andon-config/page`, params })
-  },
+/** MES 安灯呼叫配置新增/修改 Request VO */
+export interface MesProAndonConfigSaveReqVO {
+  id?: number // 编号
+  reason: string // 呼叫原因
+  level: number // 级别
+  handlerRoleId?: number // 处置人角色编号
+  handlerUserId?: number // 处置人编号
+  remark?: string // 备注
+}
 
-  // 查询安灯配置列表
-  getAndonConfigList: async () => {
-    return await request.get({ url: `/mes/pro/andon-config/list` })
-  },
+/** MES 安灯呼叫配置 Response VO */
+export interface MesProAndonConfigRespVO {
+  id: number // 编号
+  reason?: string // 呼叫原因
+  level?: number // 级别
+  handlerRoleId?: number // 处置人角色编号
+  handlerRoleName?: string // 处置人角色名称
+  handlerUserId?: number // 处置人编号
+  handlerUserNickname?: string // 处置人昵称
+  remark?: string // 备注
+  createTime: Date // 创建时间
+}
 
-  // 查询安灯配置详情
-  getAndonConfig: async (id: number) => {
-    return await request.get({ url: `/mes/pro/andon-config/get?id=` + id })
-  },
+/** 查询安灯呼叫配置分页 */
+export const getAndonConfigPage = async (params: MesProAndonConfigPageReqVO) => {
+  return await request.get<PageResult<MesProAndonConfigRespVO>>({
+    url: `/mes/pro/andon-config/page`,
+    params
+  })
+}
 
-  // 新增安灯配置
-  createAndonConfig: async (data: ProAndonConfigVO) => {
-    return await request.post({ url: `/mes/pro/andon-config/create`, data })
-  },
+/** 查询安灯呼叫配置列表 */
+export const getAndonConfigList = async () => {
+  return await request.get<MesProAndonConfigRespVO[]>({ url: `/mes/pro/andon-config/list` })
+}
 
-  // 修改安灯配置
-  updateAndonConfig: async (data: ProAndonConfigVO) => {
-    return await request.put({ url: `/mes/pro/andon-config/update`, data })
-  },
+/** 查询安灯呼叫配置 */
+export const getAndonConfig = async (id: number) => {
+  return await request.get<MesProAndonConfigRespVO>({ url: `/mes/pro/andon-config/get?id=` + id })
+}
 
-  // 删除安灯配置
-  deleteAndonConfig: async (id: number) => {
-    return await request.delete({ url: `/mes/pro/andon-config/delete?id=` + id })
-  }
+/** 新增安灯呼叫配置 */
+export const createAndonConfig = async (data: MesProAndonConfigSaveReqVO) => {
+  return await request.post<number>({ url: `/mes/pro/andon-config/create`, data })
+}
+
+/** 更新安灯呼叫配置 */
+export const updateAndonConfig = async (data: MesProAndonConfigSaveReqVO) => {
+  return await request.put<boolean>({ url: `/mes/pro/andon-config/update`, data })
+}
+
+/** 删除安灯呼叫配置 */
+export const deleteAndonConfig = async (id: number) => {
+  return await request.delete<boolean>({ url: `/mes/pro/andon-config/delete?id=` + id })
 }

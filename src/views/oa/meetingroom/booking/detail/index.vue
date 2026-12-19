@@ -1,3 +1,43 @@
+<!-- 会议室预定详情页 -->
+<script setup lang="ts">
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import { getMeetingRoomBooking } from '@/api/oa/meetingroom/booking'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const route = useRoute() // 路由
+const detailLoading = ref(false) // 详情加载中
+const detailData = ref<OaMeetingRoomBookingRespVO>({
+  attendeeUserIds: [],
+  fileUrls: []
+}) // 预定详情
+
+/** 获得预定详情 */
+async function getInfo() {
+  const id = props.id || route.query.id
+  if (!id) {
+    return
+  }
+  detailLoading.value = true
+  try {
+    detailData.value = await getMeetingRoomBooking(id as number)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 会议室预定信息 -->
@@ -17,10 +57,10 @@
       <el-descriptions-item label="申请部门">{{ detailData.deptName }}</el-descriptions-item>
       <el-descriptions-item label="主持人">{{ detailData.moderatorName }}</el-descriptions-item>
       <el-descriptions-item label="开始时间">
-        {{ formatDate(detailData.startTime) }}
+        {{ formatDateTime(detailData.startTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="结束时间">
-        {{ formatDate(detailData.endTime) }}
+        {{ formatDateTime(detailData.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="参会人">
         {{ detailData.attendeeNames?.join('、') }}
@@ -57,51 +97,13 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="会议内容">{{ detailData.description }}</el-descriptions-item>
       <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaMeetingRoomBookingBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const route = useRoute() // 路由
-const detailLoading = ref(false) // 详情加载中
-const detailData = ref<MeetingRoomBookingApi.MeetingRoomBookingVO>({
-  attendeeUserIds: [],
-  fileUrls: []
-}) // 预定详情
-
-/** 获得预定详情 */
-async function getInfo() {
-  const id = props.id || route.query.id
-  if (!id) return
-  detailLoading.value = true
-  try {
-    detailData.value = await MeetingRoomBookingApi.getMeetingRoomBooking(id as number)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换预定 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

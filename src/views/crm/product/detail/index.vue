@@ -1,49 +1,43 @@
-<template>
-  <ProductDetailsHeader :loading="loading" :product="product" @refresh="getProductData(id)" />
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="详细资料">
-        <ProductDetailsInfo :product="product" />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
-</template>
+<!-- 产品详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
+import type { CrmProductRespVO } from '@/api/crm/product'
 
+import { getOperateLogPage } from '@/api/crm/operate-log'
+import { BizTypeEnum } from '@/utils/constants'
+import { getProduct } from '@/api/crm/product'
+import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { OperateLogVO } from '@/api/system/operatelog'
-import * as ProductApi from '@/api/crm/product'
-import ProductDetailsHeader from '@/views/crm/product/detail/ProductDetailsHeader.vue'
-import ProductDetailsInfo from '@/views/crm/product/detail/ProductDetailsInfo.vue'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { getOperateLogPage } from '@/api/crm/operateLog'
+import { parseId } from '@/utils'
+
+import ProductDetailsHeader from './modules/header.vue'
+import ProductDetailsInfo from './modules/info.vue'
 
 defineOptions({ name: 'CrmProductDetail' })
 
 const route = useRoute()
 const message = useMessage()
-const id = parseId(route.params.id) as number // 编号
-const loading = ref(true) // 加载中
-const product = ref<ProductApi.ProductVO>({} as ProductApi.ProductVO) // 详情
+const { delView } = useTagsViewStore()
+const { currentRoute } = useRouter()
 
-/** 获取详情 */
-const getProductData = async (id: number) => {
+const id = parseId(route.params.id) as number
+const loading = ref(true)
+const detailData = ref<CrmProductRespVO>({} as CrmProductRespVO)
+const logList = ref<CrmOperateLogRespVO[]>([])
+
+/** 加载产品详情 */
+async function getDetail(id: number) {
   loading.value = true
   try {
-    product.value = await ProductApi.getProduct(id)
+    detailData.value = await getProduct(id)
     await getOperateLog(id)
   } finally {
     loading.value = false
   }
 }
 
-/** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
-const getOperateLog = async (productId: number) => {
+/** 加载产品操作日志 */
+async function getOperateLog(productId: number) {
   if (!productId) {
     return
   }
@@ -55,14 +49,26 @@ const getOperateLog = async (productId: number) => {
 }
 
 /** 初始化 */
-const { delView } = useTagsViewStore() // 视图操作
-const { currentRoute } = useRouter() // 路由
 onMounted(async () => {
   if (!id) {
     message.warning('参数错误，产品不能为空！')
     delView(unref(currentRoute))
     return
   }
-  await getProductData(id)
+  await getDetail(id)
 })
 </script>
+
+<template>
+  <ProductDetailsHeader :loading="loading" :product="detailData" @refresh="getDetail(id)" />
+  <el-col>
+    <el-tabs>
+      <el-tab-pane label="详细资料">
+        <ProductDetailsInfo :product="detailData" />
+      </el-tab-pane>
+      <el-tab-pane label="操作日志">
+        <OperateLog :loading="loading" :log-list="logList" />
+      </el-tab-pane>
+    </el-tabs>
+  </el-col>
+</template>

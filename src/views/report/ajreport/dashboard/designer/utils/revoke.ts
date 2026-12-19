@@ -25,21 +25,17 @@ interface WidgetSummary {
 /** 一条历史记录 */
 interface HistoryEntry {
   snapshot: string
-  /** 可读说明 */
-  label: string
-  /** 记录时间（毫秒） */
-  time: number
+  label: string // 可读说明
+  time: number // 记录时间（毫秒）
   summary: WidgetSummary[]
 }
 
 /** 历史面板的一行 */
 export interface HistoryItem {
-  /** 在全部记录里的位置，传给 goTo */
-  index: number
+  index: number // 在全部记录里的位置，传给 goTo
   label: string
   time: number
-  /** past 已做（可撤销到）、current 当前、future 已撤销（可重做到） */
-  state: 'past' | 'current' | 'future'
+  state: 'past' | 'current' | 'future' // past 已做（可撤销到）、current 当前、future 已撤销（可重做到）
 }
 
 /** 组件的显示名称：图层名称，没有时用组件类型 */
@@ -72,24 +68,32 @@ const describe = (verb: string, names: string[]) =>
  * 同一步里多种修改时按「锁定 / 编组 / 缩放 / 移动 / 配置 / 数据」取最先命中的一种
  */
 export const describeChange = (before: WidgetSummary[] | null, after: WidgetSummary[]) => {
-  if (!before) return '打开大屏'
+  if (!before) {
+    return '打开大屏'
+  }
   const beforeIds = new Set(before.map((item) => item.id))
   const afterIds = new Set(after.map((item) => item.id))
   const added = after.filter((item) => !beforeIds.has(item.id))
   const removed = before.filter((item) => !afterIds.has(item.id))
-  if (added.length && !removed.length)
+  if (added.length && !removed.length) {
     return describe(
       '新增',
       added.map((item) => item.name)
     )
-  if (removed.length && !added.length)
+  }
+  if (removed.length && !added.length) {
     return describe(
       '删除',
       removed.map((item) => item.name)
     )
-  if (added.length && removed.length) return '替换组件'
+  }
+  if (added.length && removed.length) {
+    return '替换组件'
+  }
   const order = (list: WidgetSummary[]) => list.map((item) => item.id).join('|')
-  if (order(before) !== order(after)) return '调整图层顺序'
+  if (order(before) !== order(after)) {
+    return '调整图层顺序'
+  }
   const beforeMap = new Map(before.map((item) => [item.id, item]))
   const changed = (key: keyof WidgetSummary) =>
     after.filter((item) => beforeMap.get(item.id)![key] !== item[key]).map((item) => item.name)
@@ -107,13 +111,21 @@ export const describeChange = (before: WidgetSummary[] | null, after: WidgetSumm
       : describe('解除编组', grouped)
   }
   const resized = changed('size')
-  if (resized.length) return describe('缩放', resized)
+  if (resized.length) {
+    return describe('缩放', resized)
+  }
   const moved = changed('position')
-  if (moved.length) return describe('移动', moved)
+  if (moved.length) {
+    return describe('移动', moved)
+  }
   const setup = changed('setup')
-  if (setup.length) return describe('修改配置', setup)
+  if (setup.length) {
+    return describe('修改配置', setup)
+  }
   const data = changed('data')
-  if (data.length) return describe('修改数据', data)
+  if (data.length) {
+    return describe('修改数据', data)
+  }
   return '更新'
 }
 
@@ -133,8 +145,7 @@ export class Revoke {
   // 上次插入数据时间
   time = 0
 
-  /** 最多保留的记录数（不含当前记录），超过时丢弃最早的 */
-  static readonly MAX = 2000
+  static readonly MAX = 2000 // 最多保留的记录数（不含当前记录），超过时丢弃最早的
 
   /** 新记录的说明：与上一条已入栈的记录比较 */
   private entryOf(snapshot: string, record: unknown): HistoryEntry {
@@ -236,9 +247,13 @@ export class Revoke {
    * 之前的记录可再撤销，之后的记录可再重做；设计器换上快照后的那次 push 恢复它为当前记录
    */
   goTo(index: number): unknown[] | false {
-    if (!this.currentRecord) return false
+    if (!this.currentRecord) {
+      return false
+    }
     const all = this.all()
-    if (index < 0 || index >= all.length || all[index] === this.currentRecord) return false
+    if (index < 0 || index >= all.length || all[index] === this.currentRecord) {
+      return false
+    }
     const target = all[index]
     this.recordList = all.slice(0, index)
     this.redoList = all.slice(index + 1).reverse()

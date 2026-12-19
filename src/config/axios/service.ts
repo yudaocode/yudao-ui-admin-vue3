@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
-
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import qs from 'qs'
+
 import { config } from '@/config/axios/config'
 import {
   getAccessToken,
@@ -11,14 +11,15 @@ import {
   removeToken,
   setToken
 } from '@/utils/auth'
+import router, { resetRouter } from '@/router'
+import { deleteUserCache } from '@/hooks/web/useCache'
+import { createApiEncrypt } from '@/utils/encrypt'
+
 import errorCode from './errorCode'
 import { isCanceledByRequestCancellation, throwIfRequestCanceled } from './requestCancellation'
 
-import router, { resetRouter } from '@/router'
-import { deleteUserCache } from '@/hooks/web/useCache'
-import { ApiEncrypt } from '@/utils/encrypt'
-
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
+const apiEncrypt = createApiEncrypt(import.meta.env)
 const { result_code, base_url, request_timeout } = config
 
 // 需要忽略的提示。忽略后，自动 Promise.reject('error')
@@ -26,8 +27,7 @@ const ignoreMsgs = [
   '无效的刷新令牌', // 刷新令牌被删除时，不用提示
   '刷新令牌已过期' // 使用刷新令牌，刷新获取新的访问令牌时，结果因为过期失败，此时需要忽略。否则，会导致继续 401，无法跳转到登出界面
 ]
-// 是否显示重新登录
-export const isRelogin = { show: false }
+export const isRelogin = { show: false } // 是否显示重新登录
 /**
  * 请求选项 silent 为 true 时，业务错误、500、网络与 HTTP 错误不弹出提示，改以要提示的文字拒绝（SilentRequestError），由调用方自行提示；
  * 默认 false。401 刷新令牌与登出、忽略的提示、901、空响应与解密失败、请求取消的处理不变（仍由这里提示或原样拒绝）
@@ -41,13 +41,27 @@ export class SilentRequestError extends Error {
     this.name = 'SilentRequestError'
   }
 }
+
+/** 是否为明确的附件响应 */
+const isAttachment = (response: AxiosResponse) =>
+  /^\s*attachment/i.test(String(response.headers['content-disposition'] ?? ''))
+
+/** 是否为 CommonResult 失败响应：code 为非成功整数，msg 为字符串，只含 code、msg、空 data */
+const isErrorResult = (result: any) =>
+  Number.isInteger(result?.code) &&
+  result.code !== 0 &&
+  result.code !== result_code &&
+  typeof result.msg === 'string' &&
+  result.data == null &&
+  Object.keys(result).every((key) => ['code', 'msg', 'data'].includes(key))
+
 // Axios 无感知刷新令牌，参考 https://www.dashingdog.cn/article/11 与 https://segmentfault.com/a/1190000020210980 实现
 // 请求队列
 let requestList: any[] = []
 // 是否正在刷新中
 let isRefreshToken = false
-// 请求白名单，无须 token 的接口
-const whiteList: string[] = ['/login', '/refresh-token']
+// 请求白名单，无须 token 的接口；按去掉 query 后的完整路径匹配，避免 /system/login-log 等业务接口被误判
+const whiteList: string[] = ['/system/auth/login', '/system/auth/refresh-token']
 
 // 创建axios实例
 const service: AxiosInstance = axios.create({
@@ -55,9 +69,7 @@ const service: AxiosInstance = axios.create({
   timeout: request_timeout, // 请求超时时间
   withCredentials: false, // 禁用 Cookie 等信息
   // 自定义参数序列化函数
-  paramsSerializer: (params) => {
-    return qs.stringify(params, { allowDots: true })
-  }
+  paramsSerializer: (params) => qs.stringify(params, { allowDots: true })
 })
 
 // request拦截器
@@ -71,9 +83,9 @@ service.interceptors.request.use(
       // 保留 false，刷新令牌后重新发起的请求复用同一个 config，仍不设置访问租户
       config.headers.delete('visit-tenant-id')
     }
-    // 是否需要设置 token；命中白名单的接口（如 /login）不带 token
+    // 是否需要设置 token；命中白名单的接口（如 /system/auth/login）不带 token
     let isToken = (config!.headers || {}).isToken !== false
-    if (isToken && whiteList.some((v) => config.url?.includes(v))) {
+    if (isToken && whiteList.includes(config.url?.split('?')[0] ?? '')) {
       isToken = false
     }
     if (getAccessToken() && isToken) {
@@ -82,7 +94,9 @@ service.interceptors.request.use(
     // 设置租户
     if (tenantEnable && tenantEnable === 'true') {
       const tenantId = getTenantId()
-      if (tenantId) config.headers['tenant-id'] = tenantId
+      if (tenantId) {
+        config.headers['tenant-id'] = tenantId
+      }
       // 只有登录时，才设置 visit-tenant-id 访问租户
       const visitTenantId = getVisitTenantId()
       if (config.headers.Authorization && visitTenantId && isVisitTenant) {
@@ -109,9 +123,9 @@ service.interceptors.request.use(
       try {
         // 加密请求数据
         if (config.data) {
-          config.data = ApiEncrypt.encryptRequest(config.data)
+          config.data = apiEncrypt.encryptRequest(config.data)
           // 设置加密标识头
-          config.headers[ApiEncrypt.getEncryptHeader()] = 'true'
+          config.headers[apiEncrypt.getEncryptHeader()] = 'true'
         }
       } catch (error) {
         console.error('请求数据加密失败:', error)
@@ -154,14 +168,14 @@ service.interceptors.response.use(
     }
 
     // 检查是否需要解密响应数据
-    const encryptHeader = ApiEncrypt.getEncryptHeader()
+    const encryptHeader = apiEncrypt.getEncryptHeader()
     const isEncryptResponse =
       response.headers[encryptHeader] === 'true' ||
       response.headers[encryptHeader.toLowerCase()] === 'true'
     if (isEncryptResponse && typeof data === 'string') {
       try {
         // 解密响应数据
-        data = ApiEncrypt.decryptResponse(data)
+        data = apiEncrypt.decryptResponse(data)
       } catch (error) {
         console.error('响应数据解密失败:', error)
         throw withMessage(new Error('响应数据解密失败: ' + (error as Error).message))
@@ -173,16 +187,18 @@ service.interceptors.response.use(
     // 不依赖 XHR 对象；配置未设置时回退读取 XHR 的 responseType
     const responseType = config.responseType || response.request?.responseType
     if (responseType === 'blob' || responseType === 'arraybuffer') {
-      // 注意：如果导出的响应为 json，说明可能失败了，不直接返回进行下载
-      if (response.data.type !== 'application/json') {
+      // 注意：如果导出的响应为 json，说明可能失败了，不直接返回进行下载。
+      // 认证、鉴权过滤器写出的类型带 charset（application/json;charset=UTF-8），按包含判断
+      const dataType = String(response.data?.type ?? '').toLowerCase()
+      if (!dataType.includes('application/json') || isAttachment(response)) {
         return response.data
       }
-      try {
-        data = await new Response(response.data).json()
-      } catch (error) {
-        throw withMessage(error as Error)
-      }
+      const result = await new Response(response.data).json().catch(() => undefined)
       throwIfRequestCanceled(config)
+      if (!isErrorResult(result)) {
+        return response.data
+      }
+      data = result
     }
     const code = data.code ?? result_code
     // 获取错误信息
@@ -312,6 +328,7 @@ const refreshToken = async () => {
 // 登录类页面（账号登录、第三方登录回调）：未认证时不弹出重新登录提示
 const loginPagePaths = ['/login', '/social-login']
 
+/** 未认证时提示重新登录 */
 const handleAuthorized = () => {
   const { t } = useI18n()
   // 按当前路由判断是否在登录页，不按地址包含 login 判断，避免 /system/login-log 等业务页被误判而不提示

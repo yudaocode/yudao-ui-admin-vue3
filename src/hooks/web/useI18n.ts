@@ -1,4 +1,4 @@
-import { i18n } from '@/plugins/vueI18n'
+import { i18n } from '@/plugins/vue-i18n'
 
 type I18nGlobalTranslation = {
   (key: string): string
@@ -21,15 +21,14 @@ const getKey = (namespace: string | undefined, key: string) => {
   return `${namespace}.${key}`
 }
 
+/** 获取翻译函数（可带命名空间） */
 export const useI18n = (
   namespace?: string
 ): {
   t: I18nGlobalTranslation
 } => {
   const normalFn = {
-    t: (key: string) => {
-      return getKey(namespace, key)
-    }
+    t: (key: string) => getKey(namespace, key)
   }
 
   if (!i18n) {
@@ -39,8 +38,12 @@ export const useI18n = (
   const { t, ...methods } = i18n.global
 
   const tFn: I18nGlobalTranslation = (key: string, ...arg: any[]) => {
-    if (!key) return ''
-    if (!key.includes('.') && !namespace) return key
+    if (!key) {
+      return ''
+    }
+    if (!key.includes('.') && !namespace) {
+      return key
+    }
     // 只放宽 t 的重载签名检查，不再整行 @ts-ignore
     return (t as any)(getKey(namespace, key), ...(arg as I18nTranslationRestParameters))
   }

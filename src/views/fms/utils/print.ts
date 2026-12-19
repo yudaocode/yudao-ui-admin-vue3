@@ -1,13 +1,14 @@
 import { escapeHtml as escapeHtmlText } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
+import { formatDate } from '@/utils/date'
 
+/** FMS 表格打印参数 */
 export interface FmsTablePrintOptions {
-  title: string
-  companyName: string
-  periodLabel: string
-  centerText?: string
-  footerLabels?: string[]
-  tableElement: HTMLElement
+  title: string // 打印标题
+  companyName: string // 编制单位名称
+  periodLabel: string // 会计期间文案
+  centerText?: string // 表头居中文案
+  footerLabels?: string[] // 页脚标签
+  tableElement: HTMLElement // 待打印的表格元素
 }
 
 /**
@@ -70,9 +71,12 @@ export function buildFmsTablePrintHtml(options: FmsTablePrintOptions) {
     </html>`
 }
 
+/** 克隆表格区域，并移除打印时不需要的控件 */
 function cloneTableSection(tableElement: HTMLElement, selector: string) {
   const source = tableElement.querySelector<HTMLElement>(selector)
-  if (!source) return undefined
+  if (!source) {
+    return undefined
+  }
   const clone = source.cloneNode(true) as HTMLElement
   clone.querySelectorAll('button').forEach((button) => {
     button.replaceWith(document.createTextNode(button.textContent || ''))
@@ -84,6 +88,7 @@ function cloneTableSection(tableElement: HTMLElement, selector: string) {
   return clone
 }
 
+/** 转义 HTML 文本 */
 export function escapeHtml(value?: string | number) {
   return escapeHtmlText(String(value ?? ''))
 }

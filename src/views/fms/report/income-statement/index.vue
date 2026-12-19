@@ -1,3 +1,88 @@
+<!-- 利润表页 -->
+<script lang="ts" setup>
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '@/api/fms/report'
+import type { FmsIncomeStatementCheckRespVO } from '@/api/fms/report/income-statement'
+
+import {
+  checkIncomeStatement,
+  exportIncomeStatement,
+  getIncomeStatement
+} from '@/api/fms/report/income-statement'
+import download from '@/utils/download'
+import {
+  FmsReportFormulaForm,
+  FmsReportCheckAlert,
+  FmsReportPeriodBar,
+  FmsReportPrintButton
+} from '@/views/fms/report/components'
+import { useFmsStore } from '@/views/fms/store/fms'
+import { FMS_REPORT_TYPE } from '@/utils/constants'
+import { formatFmsAmount } from '@/views/fms/utils'
+
+defineOptions({ name: 'FmsIncomeStatement' })
+
+const fmsStore = useFmsStore()
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const exportLoading = ref(false)
+const list = ref<FmsReportItemRespVO[]>([])
+const checkResult = ref<FmsIncomeStatementCheckRespVO>()
+const periodLabel = ref('') // 会计期间文本，用于导出文件名
+const queryParams = reactive<FmsReportListReqVO>({
+  accountSetId: 0,
+  startMonth: '',
+  endMonth: ''
+})
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>()
+
+watch(accountSetId, () => handleRefresh())
+
+/** 刷新利润表和检查结果 */
+async function handleRefresh() {
+  if (!accountSetId.value || !queryParams.endMonth) {
+    list.value = []
+    checkResult.value = undefined
+    return
+  }
+  loading.value = true
+  try {
+    queryParams.accountSetId = accountSetId.value
+    list.value = await getIncomeStatement(queryParams)
+    checkResult.value = await checkIncomeStatement(queryParams)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 工具栏查询 */
+async function handleQuery(value: { startMonth: string; endMonth: string; label: string }) {
+  periodLabel.value = value.label
+  Object.assign(queryParams, value, { accountSetId: accountSetId.value })
+  await handleRefresh()
+}
+
+/** 导出利润表 */
+async function handleExport() {
+  exportLoading.value = true
+  try {
+    const data = await exportIncomeStatement(queryParams)
+    download.excel(data, `利润表-${periodLabel.value}.xls`)
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 项目名称样式：按层级缩进，汇总项加粗 */
+function itemClass(item: FmsReportItemRespVO) {
+  return [{ 'pl-20px': item.level === 2, 'pl-40px': item.level === 3, 'font-600': !item.editable }]
+}
+
+/** 打开公式编辑弹窗 */
+function openFormula(item: FmsReportItemRespVO) {
+  formulaFormRef.value?.open(item, 'income')
+}
+</script>
+
 <template>
   <doc-alert title="【报表】财务报表" url="https://doc.iocoder.cn/fms/report/" />
   <!-- 工具栏 -->
@@ -53,91 +138,14 @@
       </el-table-column>
       <el-table-column label="行次" width="90" prop="rowNo" align="center" />
       <el-table-column label="本年累计金额" min-width="180" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.yearAmount) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.yearAmount) }}</template>
       </el-table-column>
       <el-table-column label="本期金额" min-width="180" align="right">
-        <template #default="scope">{{ formatMoney(scope.row.currentAmount) }}</template>
+        <template #default="scope">{{ formatFmsAmount(scope.row.currentAmount) }}</template>
       </el-table-column>
     </el-table>
   </ContentWrap>
 
   <!-- 公式编辑弹窗 -->
-  <FmsReportFormulaForm ref="formulaFormRef" @success="getList" />
+  <FmsReportFormulaForm ref="formulaFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import download from '@/utils/download'
-import { FmsIncomeStatementApi } from '@/api/fms/report/incomeStatement'
-import type { FmsIncomeStatementCheckVO } from '@/api/fms/report/incomeStatement'
-import type { FmsReportItemVO, FmsReportListReqVO } from '@/api/fms/report'
-import FmsReportFormulaForm from '@/views/fms/report/components/FmsReportFormulaForm.vue'
-import FmsReportCheckAlert from '@/views/fms/report/components/FmsReportCheckAlert.vue'
-import FmsReportPeriodBar from '@/views/fms/report/components/FmsReportPeriodBar.vue'
-import FmsReportPrintButton from '@/views/fms/report/components/FmsReportPrintButton.vue'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
-import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
-
-defineOptions({ name: 'FmsIncomeStatement' })
-
-const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const list = ref<FmsReportItemVO[]>([]) // 利润表的项目列表
-const checkResult = ref<FmsIncomeStatementCheckVO>() // 检查结果
-const periodLabel = ref('') // 会计期间文本，用于导出文件名
-const queryParams = reactive<FmsReportListReqVO>({
-  accountSetId: 0,
-  startMonth: '',
-  endMonth: ''
-})
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>() // 公式编辑弹窗
-
-watch(accountSetId, () => getList())
-
-/** 工具栏查询 */
-async function handleQuery(value: { startMonth: string; endMonth: string; label: string }) {
-  periodLabel.value = value.label
-  Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  await getList()
-}
-
-/** 查询列表和检查结果 */
-async function getList() {
-  if (!accountSetId.value || !queryParams.endMonth) {
-    list.value = []
-    checkResult.value = undefined
-    return
-  }
-  loading.value = true
-  try {
-    queryParams.accountSetId = accountSetId.value
-    list.value = await FmsIncomeStatementApi.getIncomeStatement(queryParams)
-    checkResult.value = await FmsIncomeStatementApi.checkIncomeStatement(queryParams)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 导出 Excel */
-async function handleExport() {
-  exportLoading.value = true
-  try {
-    const data = await FmsIncomeStatementApi.exportIncomeStatement(queryParams)
-    download.excel(data, `利润表-${periodLabel.value}.xls`)
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 项目名称样式：按层级缩进，汇总项加粗 */
-function itemClass(item: FmsReportItemVO) {
-  return [{ 'pl-20px': item.level === 2, 'pl-40px': item.level === 3, 'font-600': !item.editable }]
-}
-
-/** 打开公式编辑弹窗 */
-function openFormula(item: FmsReportItemVO) {
-  formulaFormRef.value?.open(item, 'income')
-}
-</script>

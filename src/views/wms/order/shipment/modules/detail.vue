@@ -1,0 +1,141 @@
+<!-- 出库单详情 -->
+<script lang="ts" setup>
+import type { WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
+import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
+
+import { getShipmentOrder } from '@/api/wms/order/shipment'
+import { formatYuan } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { formatQuantity, formatSumPrice, formatSumQuantity, multiplyPrice } from '@/views/wms/utils'
+
+defineOptions({ name: 'WmsShipmentOrderDetail' })
+
+interface DetailRow extends WmsShipmentOrderDetailRespVO {
+  totalPrice?: number
+}
+
+const loading = ref(false)
+const dialogVisible = ref(false)
+const detailData = ref<Partial<WmsShipmentOrderRespVO>>({})
+const detailRows = computed<DetailRow[]>(() =>
+  (detailData.value.details || []).map((detail) => ({
+    ...detail,
+    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price)
+  }))
+)
+
+/** 计算表格的合计行数据 */
+function getSummaries({ columns, data }: { columns: any[]; data: DetailRow[] }) {
+  return columns.map((column, index) => {
+    if (index === 0) {
+      return '合计'
+    }
+    if (column.property === 'quantity') {
+      return formatSumQuantity(data, (detail) => detail.quantity)
+    }
+    if (column.property === 'totalPrice') {
+      return formatSumPrice(data, (detail) => detail.totalPrice)
+    }
+    return ''
+  })
+}
+
+/** 打开弹窗 */
+async function open(id: number) {
+  dialogVisible.value = true
+  loading.value = true
+  try {
+    detailData.value = await getShipmentOrder(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="出库单详情" width="1200px">
+    <div v-loading="loading">
+      <div class="mb-16px text-18px font-bold">单据信息</div>
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="出库单号">{{ detailData.no }}</el-descriptions-item>
+        <el-descriptions-item label="出库类型">
+          <DictTag
+            v-if="detailData.type !== undefined"
+            :type="DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE"
+            :value="detailData.type"
+          />
+        </el-descriptions-item>
+        <el-descriptions-item label="仓库">{{ detailData.warehouseName }}</el-descriptions-item>
+        <el-descriptions-item label="单据状态">
+          <DictTag
+            v-if="detailData.status !== undefined"
+            :type="DICT_TYPE.WMS_ORDER_STATUS"
+            :value="detailData.status"
+          />
+        </el-descriptions-item>
+        <el-descriptions-item label="单据日期">
+          {{ formatDate(detailData.orderTime, 'YYYY-MM-DD', '-') }}
+        </el-descriptions-item>
+        <el-descriptions-item label="客户">{{ detailData.merchantName }}</el-descriptions-item>
+        <el-descriptions-item label="业务单号">{{ detailData.bizOrderNo }}</el-descriptions-item>
+        <el-descriptions-item label="总数量">
+          {{ formatQuantity(detailData.totalQuantity) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="总金额">
+          {{ formatYuan(detailData.totalPrice) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间">
+          {{ formatDateTime(detailData.createTime, '-') }}
+        </el-descriptions-item>
+        <el-descriptions-item label="创建人">
+          {{ detailData.creatorName || detailData.creator }}
+        </el-descriptions-item>
+        <el-descriptions-item label="更新时间">
+          {{ formatDateTime(detailData.updateTime, '-') }}
+        </el-descriptions-item>
+        <el-descriptions-item label="更新人">
+          {{ detailData.updaterName || detailData.updater }}
+        </el-descriptions-item>
+        <el-descriptions-item :span="2" label="备注">{{ detailData.remark }}</el-descriptions-item>
+      </el-descriptions>
+
+      <div class="mb-16px mt-24px text-18px font-bold">商品明细</div>
+      <el-table :data="detailRows" :summary-method="getSummaries" border show-summary>
+        <el-table-column label="商品名称" min-width="180" prop="itemName">
+          <template #default="scope">
+            <div>{{ scope.row.itemName }}</div>
+            <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
+              商品编号：{{ scope.row.itemCode }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="规格名称" min-width="180" prop="skuName">
+          <template #default="scope">
+            <div>{{ scope.row.skuName }}</div>
+            <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
+              规格编号：{{ scope.row.skuCode }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column align="right" label="数量" prop="quantity" width="120">
+          <template #default="scope">{{ formatQuantity(scope.row.quantity) }}</template>
+        </el-table-column>
+        <el-table-column align="center" label="单位" prop="unit" width="100" />
+        <el-table-column align="right" label="单价" prop="price" width="140">
+          <template #default="scope">
+            {{ formatYuan(scope.row.price) }}
+          </template>
+        </el-table-column>
+        <el-table-column align="right" label="总价" prop="totalPrice" width="140">
+          <template #default="scope">
+            {{ formatYuan(scope.row.totalPrice) }}
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </Dialog>
+</template>

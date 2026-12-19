@@ -1,38 +1,49 @@
 import request from '@/config/axios'
 
-/** IoT OTA 任务信息 */
-export interface OtaTask {
-  id?: number // 任务编号
-  name: string // 任务名称
-  description?: string // 任务描述
+/** IoT OTA 升级任务分页 Request VO */
+export interface IotOtaTaskPageReqVO extends PageParam {
+  name?: string // 任务名称
   firmwareId?: number // 固件编号
-  status?: number // 任务状态
-  deviceScope: number // 升级范围
-  deviceIds?: number[] // 指定设备ID列表（当升级范围为指定设备时使用）
-  deviceTotalCount?: number // 设备总共数量
-  deviceSuccessCount?: number // 设备成功数量
-  createTime?: Date // 创建时间
 }
 
-// IoT OTA 任务 API
-export const IoTOtaTaskApi = {
-  // 查询 OTA 升级任务分页
-  getOtaTaskPage: async (params: any) => {
-    return await request.get({ url: `/iot/ota/task/page`, params })
-  },
+/** IoT OTA 升级任务创建 Request VO */
+export interface IotOtaTaskCreateReqVO {
+  name: string // 任务名称
+  description?: string // 任务描述
+  firmwareId: number // 固件编号
+  deviceScope: number // 升级范围，参见 IotOtaTaskDeviceScopeEnum 枚举
+  deviceIds?: number[] // 选中的设备编号数组（升级范围为指定设备时必填）
+}
 
-  // 查询 OTA 升级任务详情
-  getOtaTask: async (id: number) => {
-    return await request.get({ url: `/iot/ota/task/get?id=` + id })
-  },
+/** IoT OTA 升级任务 Response VO */
+export interface IotOtaTaskRespVO {
+  id: number // 任务编号
+  name: string // 任务名称
+  description?: string // 任务描述
+  firmwareId: number // 固件编号
+  status: number // 任务状态，参见 IotOtaTaskStatusEnum 枚举
+  deviceScope: number // 升级范围，参见 IotOtaTaskDeviceScopeEnum 枚举
+  deviceTotalCount: number // 设备总数量
+  deviceSuccessCount: number // 设备成功数量
+  createTime: Date // 创建时间
+}
 
-  // 创建 OTA 升级任务
-  createOtaTask: async (data: OtaTask) => {
-    return await request.post({ url: `/iot/ota/task/create`, data })
-  },
+/** 查询 OTA 升级任务分页 */
+export const getOtaTaskPage = async (params: IotOtaTaskPageReqVO) => {
+  return await request.get<PageResult<IotOtaTaskRespVO>>({ url: `/iot/ota/task/page`, params })
+}
 
-  // 取消 OTA 升级任务
-  cancelOtaTask: async (id: number) => {
-    return await request.post({ url: `/iot/ota/task/cancel?id=` + id })
-  }
+/** 查询 OTA 升级任务 */
+export const getOtaTask = async (id: number) => {
+  return await request.get<IotOtaTaskRespVO>({ url: `/iot/ota/task/get?id=` + id })
+}
+
+/** 新增 OTA 升级任务 */
+export const createOtaTask = async (data: IotOtaTaskCreateReqVO) => {
+  return await request.post<number>({ url: `/iot/ota/task/create`, data })
+}
+
+/** 取消 OTA 升级任务 */
+export const cancelOtaTask = async (id: number) => {
+  return await request.post<boolean>({ url: `/iot/ota/task/cancel?id=` + id })
 }

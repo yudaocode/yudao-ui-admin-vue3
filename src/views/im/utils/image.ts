@@ -1,12 +1,16 @@
 // ====================================================================
+
 // IM 图片工具
 // ====================================================================
+
 // - probeImageSize：加载本地 File 或远程 URL，读出 naturalWidth / naturalHeight
 // - loadImage：加载远程 URL 到 HTMLImageElement（失败返回 null，不抛错），供 canvas 绘制使用
+// - getImageUrl：取图片消息展示地址，优先缩略图
 // ====================================================================
 
-/** 默认占位尺寸：probe 失败 / 解码异常时兜底，避免 width/height 为 0 让消息渲染塌掉 */
-const DEFAULT_FALLBACK_SIZE = { width: 200, height: 200 } as const
+import type { ImageMessage } from './message'
+
+const DEFAULT_FALLBACK_SIZE = { width: 200, height: 200 } as const // 默认占位尺寸：探测或解码失败时兜底，避免宽高为 0 让消息塌掉
 
 /** 加载远程 URL 到 HTMLImageElement，失败返回 null；canvas 绘制要求 crossOrigin=anonymous（默认开） */
 export function loadImage(
@@ -54,4 +58,9 @@ export function probeImageSize(source: File | string): Promise<{ width: number; 
     }
     img.src = src
   })
+}
+
+/** 获取图片消息地址 */
+export function getImageUrl(image?: Partial<ImageMessage> | null): string {
+  return image?.thumbnailUrl || image?.url || ''
 }

@@ -1,3 +1,93 @@
+<!-- 候选人详情页 -->
+<script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
+import { OperateLog } from '@/components/operate-log'
+import { parseId, isPositiveId } from '@/utils'
+
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { getOperateLogPage } from '@/api/hrm/operate-log'
+import { getRecruitCandidate } from '@/api/hrm/recruit/candidate'
+import { getRecruitInterviewListByCandidate } from '@/api/hrm/recruit/interview'
+import RecruitCandidateForm from '@/views/hrm/recruit/candidate/recruit-candidate-form.vue'
+import { HrmBizType } from '@/utils/constants'
+
+import RecruitCandidateDetailsHeader from './modules/recruit-candidate-details-header.vue'
+import RecruitCandidateDetailsInfo from './modules/recruit-candidate-details-info.vue'
+import RecruitCandidateInterviewList from './modules/recruit-candidate-interview-list.vue'
+import RecruitCandidateMaterialFiles from './modules/recruit-candidate-material-files.vue'
+
+defineOptions({ name: 'HrmRecruitCandidateDetail' })
+
+const route = useRoute()
+const message = useMessage()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const candidateId = parseId(route.params.id) as number
+const loading = ref(true)
+const activeTab = ref('detail')
+const candidate = ref<HrmRecruitCandidateRespVO>({} as HrmRecruitCandidateRespVO)
+
+/** 关闭窗口 */
+function close() {
+  delView(unref(currentRoute))
+  push({ name: 'HrmRecruitCandidate' })
+}
+
+/** 获取详情 */
+async function getCandidate() {
+  loading.value = true
+  try {
+    const data = await getRecruitCandidate(candidateId)
+    if (!data) {
+      message.warning('招聘候选人不存在')
+      close()
+      return
+    }
+    candidate.value = data
+    await Promise.all([getInterviewList(), getOperateLog()])
+  } finally {
+    loading.value = false
+  }
+}
+
+const interviewList = ref<HrmRecruitInterviewRespVO[]>([])
+
+/** 获取面试记录 */
+async function getInterviewList() {
+  interviewList.value = await getRecruitInterviewListByCandidate(candidateId)
+}
+
+const logList = ref<HrmOperateLogRespVO[]>([])
+
+/** 获取操作日志 */
+async function getOperateLog() {
+  const data = await getOperateLogPage({
+    bizType: HrmBizType.RECRUIT_CANDIDATE,
+    bizId: candidateId
+  })
+  logList.value = data.list
+}
+
+const formRef = ref<InstanceType<typeof RecruitCandidateForm>>()
+
+/** 编辑 */
+function openForm() {
+  formRef.value?.open(candidateId)
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (!isPositiveId(candidateId)) {
+    message.warning('参数错误，招聘候选人不能为空！')
+    close()
+    return
+  }
+  await getCandidate()
+})
+</script>
+
 <template>
   <RecruitCandidateDetailsHeader :candidate="candidate" :loading="loading">
     <el-button
@@ -21,7 +111,7 @@
         <RecruitCandidateInterviewList :interview-list="interviewList" />
       </el-tab-pane>
       <el-tab-pane label="操作记录" name="operateLog">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :loading="loading" :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>
@@ -29,90 +119,3 @@
   <!-- 表单弹窗：添加/修改 -->
   <RecruitCandidateForm ref="formRef" @success="getCandidate" />
 </template>
-
-<script lang="ts" setup>
-import { parseId, isPositiveId } from '@/utils/id'
-
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import type { OperateLogVO } from '@/api/system/operatelog'
-import { getOperateLogPage } from '@/api/hrm/operate-log'
-import * as RecruitCandidateApi from '@/api/hrm/recruit/candidate'
-import * as RecruitInterviewApi from '@/api/hrm/recruit/interview'
-import RecruitCandidateForm from '@/views/hrm/recruit/candidate/RecruitCandidateForm.vue'
-import { HrmBizType } from '@/views/hrm/utils/constants'
-import RecruitCandidateDetailsHeader from './RecruitCandidateDetailsHeader.vue'
-import RecruitCandidateDetailsInfo from './RecruitCandidateDetailsInfo.vue'
-import RecruitCandidateInterviewList from './RecruitCandidateInterviewList.vue'
-import RecruitCandidateMaterialFiles from './RecruitCandidateMaterialFiles.vue'
-
-defineOptions({ name: 'HrmRecruitCandidateDetail' })
-
-const route = useRoute() // 路由
-const message = useMessage() // 消息弹窗
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 视图操作
-const candidateId = parseId(route.params.id) as number // 招聘候选人编号
-const loading = ref(true) // 详情的加载中
-const activeTab = ref('detail') // 当前选中的页签
-const candidate = ref<RecruitCandidateApi.HrmRecruitCandidateVO>(
-  {} as RecruitCandidateApi.HrmRecruitCandidateVO
-) // 候选人详情
-
-/** 关闭窗口 */
-function close() {
-  delView(unref(currentRoute))
-  push({ name: 'HrmRecruitCandidate' })
-}
-
-/** 获取详情 */
-async function getCandidate() {
-  loading.value = true
-  try {
-    const data = await RecruitCandidateApi.getRecruitCandidate(candidateId)
-    if (!data) {
-      message.warning('招聘候选人不存在')
-      close()
-      return
-    }
-    candidate.value = data
-    await Promise.all([getInterviewList(), getOperateLog()])
-  } finally {
-    loading.value = false
-  }
-}
-
-const interviewList = ref<RecruitInterviewApi.HrmRecruitInterviewVO[]>([]) // 面试记录列表
-
-/** 获取面试记录 */
-async function getInterviewList() {
-  interviewList.value = await RecruitInterviewApi.getRecruitInterviewListByCandidate(candidateId)
-}
-
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
-
-/** 获取操作日志 */
-async function getOperateLog() {
-  const data = await getOperateLogPage({
-    bizType: HrmBizType.RECRUIT_CANDIDATE,
-    bizId: candidateId
-  })
-  logList.value = data.list
-}
-
-const formRef = ref<InstanceType<typeof RecruitCandidateForm>>() // 表单 Ref
-
-/** 编辑 */
-function openForm() {
-  formRef.value?.open('update', candidateId)
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (!isPositiveId(candidateId)) {
-    message.warning('参数错误，招聘候选人不能为空！')
-    close()
-    return
-  }
-  await getCandidate()
-})
-</script>

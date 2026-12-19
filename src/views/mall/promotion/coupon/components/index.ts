@@ -1,4 +1,2 @@
-import CouponSendForm from './CouponSendForm.vue'
-import CouponSelect from './CouponSelect.vue'
-
-export { CouponSendForm, CouponSelect }
+export { default as CouponSendForm } from './coupon-send-form.vue'
+export { default as CouponSelect } from './coupon-select.vue'

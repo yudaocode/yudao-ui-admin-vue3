@@ -1,12 +1,119 @@
-<!-- MES 工艺路线列表 -->
+<!-- 工艺路线列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesProRoutePageReqVO, MesProRouteRespVO } from '@/api/mes/pro/route'
+
+import { deleteRoute, exportRoute, getRoutePage, updateRouteStatus } from '@/api/mes/pro/route'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
+
+import RouteForm from './modules/form.vue'
+
+defineOptions({ name: 'MesProRoute' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesProRouteRespVO[]>([])
+const total = ref(0)
+const exportLoading = ref(false)
+const queryParams = reactive<MesProRoutePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof RouteForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getRoutePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 打开工艺路线表单：新增、编辑或查看详情 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 切换工艺路线状态 */
+async function handleStatusChange(row: MesProRouteRespVO) {
+  try {
+    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
+    await message.confirm('确认要“' + text + '”“' + row.name + '”工艺路线吗?')
+    // 发起状态修改
+    await updateRouteStatus(row.id!, row.status!)
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  }
+}
+
+/** 删除工艺路线 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteRoute(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出工艺路线 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportRoute(queryParams)
+    download.excel(data, '工艺路线.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【生产】工序设置、工艺流程"
     url="https://doc.iocoder.cn/mes/pro/process-route/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -44,11 +151,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:pro-route:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -71,7 +178,7 @@
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="路线编码" align="center" prop="code" min-width="180">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-button>
         </template>
@@ -94,7 +201,7 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="220" fixed="right">
@@ -108,7 +215,7 @@
               <el-button
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="handleForm('update', scope.row.id)"
                 v-hasPermi="['mes:pro-route:update']"
                 :disabled="scope.row.status !== CommonStatusEnum.DISABLE"
               >
@@ -141,109 +248,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改/启用/详情 -->
-  <RouteForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <RouteForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { CommonStatusEnum } from '@/utils/constants'
-import { checkPermi } from '@/utils/permission'
-import download from '@/utils/download'
-import { ProRouteApi, ProRouteVO } from '@/api/mes/pro/route'
-import RouteForm from './RouteForm.vue'
-
-defineOptions({ name: 'MesProRoute' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<ProRouteVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const exportLoading = ref(false) // 导出的加载中
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 表单弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ProRouteApi.getRoutePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 状态开关操作 */
-const handleStatusChange = async (row: ProRouteVO) => {
-  try {
-    const text = row.status === CommonStatusEnum.ENABLE ? '启用' : '停用'
-    await message.confirm('确认要“' + text + '”“' + row.name + '”工艺路线吗?')
-    await ProRouteApi.updateRouteStatus(row.id!, row.status!)
-    await getList()
-  } catch {
-    row.status =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  }
-}
-
-/** 添加/修改操作 */
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await ProRouteApi.deleteRoute(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await ProRouteApi.exportRoute(queryParams)
-    download.excel(data, '工艺路线.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

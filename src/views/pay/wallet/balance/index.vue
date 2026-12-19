@@ -1,6 +1,68 @@
+<!-- 会员钱包列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PayWalletPageReqVO, PayWalletRespVO } from '@/api/pay/wallet/balance'
+
+import { getWalletPage } from '@/api/pay/wallet/balance'
+import { formatFenToYuan } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import WalletDetail from './modules/detail.vue'
+
+defineOptions({ name: 'WalletBalance' })
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<PayWalletRespVO[]>([])
+const queryParams = reactive<PayWalletPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  userType: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const detailRef = ref<InstanceType<typeof WalletDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getWalletPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看钱包流水 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -45,7 +107,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -57,31 +119,31 @@
       <el-table-column label="用户编号" align="center" prop="userId" />
       <el-table-column label="用户类型" align="center" prop="userType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
+          <DictTag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
         </template>
       </el-table-column>
       <el-table-column label="余额" align="center" prop="balance">
-        <template #default="{ row }"> {{ fenToYuan(row.balance) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.balance) }} 元</template>
       </el-table-column>
       <el-table-column label="累计支出" align="center" prop="totalExpense">
-        <template #default="{ row }"> {{ fenToYuan(row.totalExpense) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.totalExpense) }} 元</template>
       </el-table-column>
       <el-table-column label="累计充值" align="center" prop="totalRecharge">
-        <template #default="{ row }"> {{ fenToYuan(row.totalRecharge) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.totalRecharge) }} 元</template>
       </el-table-column>
       <el-table-column label="冻结金额" align="center" prop="freezePrice">
-        <template #default="{ row }"> {{ fenToYuan(row.freezePrice) }} 元</template>
+        <template #default="{ row }"> {{ formatFenToYuan(row.freezePrice) }} 元</template>
       </el-table-column>
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm(scope.row.id)">详情</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -90,67 +152,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 弹窗 -->
-  <WalletForm ref="formRef" />
+  <!-- 详情弹窗 -->
+  <WalletDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { fenToYuan } from '@/utils'
-import * as WalletApi from '@/api/pay/wallet/balance'
-import WalletForm from './WalletForm.vue'
-
-defineOptions({ name: 'WalletBalance' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: null,
-  userType: null,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await WalletApi.getWalletPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (id?: number) => {
-  formRef.value.open(id)
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

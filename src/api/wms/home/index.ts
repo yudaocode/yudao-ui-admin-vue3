@@ -1,77 +1,69 @@
 import request from '@/config/axios'
 
-// WMS 首页统计查询参数
-export interface WmsHomeStatisticsReqVO {
-  warehouseId?: number
-  goodsLimit?: number
-  warehouseLimit?: number
+/** WMS 首页库存汇总统计 Response VO */
+export interface WmsHomeInventorySummaryRespVO {
+  totalQuantity: number // 总库存数量
+  goodsShareList?: {
+    id: number // 商品编号
+    name: string // 商品名称
+    quantity: number // 库存数量
+  }[] // 商品库存占比列表
+  warehouseDistributionList?: {
+    id: number // 仓库编号
+    name: string // 仓库名称
+    quantity: number // 库存数量
+  }[] // 仓库库存分布列表
 }
 
-// WMS 首页单据状态统计 VO
-export interface WmsHomeOrderStatusVO {
-  status: number
-  count: number
+/** WMS 首页单据状态统计 Response VO */
+export interface WmsHomeOrderStatusRespVO {
+  status: number // 单据状态，参见 WmsOrderStatusEnum 枚举
+  count: number // 单据数量
 }
 
-// WMS 首页单据汇总统计 VO
-export interface WmsHomeOrderSummaryVO {
-  type: number
-  total: number
-  statuses: WmsHomeOrderStatusVO[]
+/** WMS 首页单据汇总统计 Response VO */
+export interface WmsHomeOrderSummaryRespVO {
+  type: number // 单据类型，参见 WmsOrderTypeEnum 枚举
+  total: number // 单据总数
+  statuses?: WmsHomeOrderStatusRespVO[] // 状态分布
 }
 
-// WMS 首页单据趋势 VO
-export interface WmsHomeOrderTrendVO {
-  time: string | number
-  receiptCount: number
-  shipmentCount: number
-  movementCount: number
-  checkCount: number
+/** WMS 首页单据趋势 Response VO */
+export interface WmsHomeOrderTrendRespVO {
+  time: Date // 时间
+  receiptCount: number // 入库单数量
+  shipmentCount: number // 出库单数量
+  movementCount: number // 移库单数量
+  checkCount: number // 盘库单数量
 }
 
-// WMS 首页商品库存排行 VO
-export interface WmsHomeInventoryItemRankVO {
-  id: number
-  name: string
-  quantity: number
+/** WMS 首页统计查询参数 */
+export interface WmsHomeStatisticsReq {
+  warehouseId?: number // 仓库编号
+  goodsLimit?: number // 商品排行数量
+  warehouseLimit?: number // 仓库排行数量
 }
 
-// WMS 首页仓库库存排行 VO
-export interface WmsHomeInventoryWarehouseRankVO {
-  id: number
-  name: string
-  quantity: number
+/** 查询首页单据汇总统计 */
+export const getOrderSummary = async (params?: WmsHomeStatisticsReq) => {
+  return await request.get<WmsHomeOrderSummaryRespVO[]>({
+    url: `/wms/home-statistics/order-summary`,
+    params
+  })
 }
 
-// WMS 首页库存汇总统计 VO
-export interface WmsHomeInventorySummaryVO {
-  totalQuantity: number
-  goodsShareList: WmsHomeInventoryItemRankVO[]
-  warehouseDistributionList: WmsHomeInventoryWarehouseRankVO[]
+/** 查询首页单据趋势 */
+export const getOrderTrend = async (days?: number, params?: WmsHomeStatisticsReq) => {
+  return await request.get<WmsHomeOrderTrendRespVO[]>({
+    url: `/wms/home-statistics/order-trend`,
+    params: { ...params, days }
+  })
 }
 
-// WMS 首页统计 API
-export const WmsHomeStatisticsApi = {
-  // 获得首页单据汇总统计
-  getOrderSummary: async (params?: WmsHomeStatisticsReqVO): Promise<WmsHomeOrderSummaryVO[]> => {
-    return await request.get({ url: `/wms/home-statistics/order-summary`, params })
-  },
-
-  // 获得首页单据趋势
-  getOrderTrend: async (
-    days?: number,
-    params?: WmsHomeStatisticsReqVO
-  ): Promise<WmsHomeOrderTrendVO[]> => {
-    return await request.get({
-      url: `/wms/home-statistics/order-trend`,
-      params: { ...params, days }
-    })
-  },
-
-  // 获得首页库存汇总统计
-  getInventorySummary: async (
-    params?: WmsHomeStatisticsReqVO
-  ): Promise<WmsHomeInventorySummaryVO> => {
-    return await request.get({ url: `/wms/home-statistics/inventory-summary`, params })
-  }
+/** 查询首页库存汇总统计 */
+export const getInventorySummary = async (params?: WmsHomeStatisticsReq) => {
+  return await request.get<WmsHomeInventorySummaryRespVO>({
+    url: `/wms/home-statistics/inventory-summary`,
+    params
+  })
 }

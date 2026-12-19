@@ -1,3 +1,39 @@
+<!-- 差旅报销详情页 -->
+<script setup lang="ts">
+import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
+import { getTravelReimbursement } from '@/api/oa/travel/reimbursement'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaTravelReimbursementDetail' })
+
+const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
+const loading = ref(false) // 详情加载中
+const detail = ref<OaTravelReimbursementRespVO>({ items: [], fileUrls: [] }) // 差旅报销信息
+
+/** 查询详情 */
+async function getInfo() {
+  detail.value = { items: [], fileUrls: [] }
+  if (!props.id) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getTravelReimbursement(props.id as number)
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(
+  () => props.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <el-descriptions :column="3" border>
@@ -15,17 +51,17 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
-        {{ formatDate(detail.createTime) }}
+        {{ formatDateTime(detail.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="关联出差申请" :span="3">
         {{ detail.travelApplyNo }}
       </el-descriptions-item>
       <el-descriptions-item label="出差事由" :span="3">{{ detail.reason }}</el-descriptions-item>
       <el-descriptions-item label="开始日期">
-        {{ formatDate(detail.startTime) }}
+        {{ formatDateTime(detail.startTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="结束日期">
-        {{ formatDate(detail.endTime) }}
+        {{ formatDateTime(detail.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="出差天数">{{ detail.days }}</el-descriptions-item>
       <el-descriptions-item label="报销总金额">{{ detail.totalPrice }}</el-descriptions-item>
@@ -34,7 +70,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="3">{{ detail.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="3">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
     <!-- 费用明细 -->
@@ -56,37 +92,3 @@
     </el-table>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as TravelApi from '@/api/oa/travel/reimbursement'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelReimbursementDetail' })
-
-const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
-const loading = ref(false) // 详情加载中
-const detail = ref<TravelApi.TravelReimbursementVO>({ items: [], fileUrls: [] }) // 差旅报销信息
-
-/** 查询详情 */
-async function getInfo() {
-  detail.value = { items: [], fileUrls: [] }
-  if (!props.id) return
-  loading.value = true
-  try {
-    detail.value = await TravelApi.getTravelReimbursement(props.id as number)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化及切换单据 */
-watch(
-  () => props.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

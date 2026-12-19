@@ -1,6 +1,8 @@
 // ====================================================================
+
 // IM 用户展示 utility
 // ====================================================================
+
 // 职责：统一回答"某个用户在 UI 上应该如何展示"，包含：
 // 1. 显示名（getFriendDisplayName / getMemberDisplayName / getGroupDisplayName / getSenderDisplayName 等）
 // 2. 上下文感知名（tryGetSenderDisplayName / getSenderRealNickname）：渲染时按 conversation 上下文实时查 friendStore / groupStore / userStore，让备注 / 群昵称 / 真实昵称变更后所有历史消息立即响应式刷新
@@ -9,23 +11,26 @@
 // 命名约定：显示名相关函数一律使用 displayName，与 friend.displayName / member.displayUserName 字段对齐
 // ====================================================================
 
+import type { MentionCandidate } from './message'
+import type { Conversation, Friend, Group, User } from '../home/types'
+
 import { countBy } from 'lodash-es'
 
 import { useUserStore } from '@/store/modules/user'
-import { CommonStatusEnum, SystemUserSexEnum } from '@/utils/constants'
 import {
+  CommonStatusEnum,
+  SystemUserSexEnum,
   ImConversationType,
   ImFriendAddSource,
-  IM_AT_ALL_NICKNAME,
   IM_AT_ALL_USER_ID
-} from './constants'
+} from '@/utils/constants'
 import { getCurrentUserId } from '@/utils/auth'
-import { type MentionCandidate } from './message'
-import { useConversationStore } from '../home/store/conversationStore'
-import { useFriendStore } from '../home/store/friendStore'
-import { useGroupStore } from '../home/store/groupStore'
-import { useImUiStore } from '../home/store/uiStore'
-import type { Conversation, Friend, Group, User } from '../home/types'
+
+import { IM_AT_ALL_NICKNAME } from './constants'
+import { useConversationStore } from '../home/store/conversation-store'
+import { useFriendStore } from '../home/store/friend-store'
+import { useGroupStore } from '../home/store/group-store'
+import { useImUiStore } from '../home/store/ui-store'
 
 // 候选缺失场景的稳定空数组；让 textMentions computed 在非 TEXT / 非群聊 / 无 @ 时返回同一引用，
 // MessageBubble 的 textSegments 才不会跟着无谓重算
@@ -324,8 +329,7 @@ export function getGenderColor(sex?: number): string {
   return ''
 }
 
-/** 头像色卡底色调色板（参考微信） */
-const AVATAR_BG_COLORS = ['#07C160', '#1A95FF', '#FA9D3B', '#9163E0', '#F76760', '#1ABC9C']
+const AVATAR_BG_COLORS = ['#07C160', '#1A95FF', '#FA9D3B', '#9163E0', '#F76760', '#1ABC9C'] // 头像色卡底色调色板（参考微信）
 
 /** 头像色卡文字：中文取首字、英文取前 2 字母大写、其他取首字大写、空名返回空串 */
 export function getAvatarText(name?: string): string {

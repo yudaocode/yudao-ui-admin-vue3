@@ -1,38 +1,46 @@
 import request from '@/config/axios'
 
-/** 用户钱包查询参数 */
+/** 用户钱包明细 Request VO */
 export interface PayWalletUserReqVO {
-  userId: number
+  userId: number // 用户编号
 }
 
-/** 钱包 VO */
-export interface WalletVO {
-  id: number
-  userId: number
-  userType: number
-  balance: number
-  totalExpense: number
-  totalRecharge: number
-  freezePrice: number
+/** 会员钱包分页 Request VO */
+export interface PayWalletPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  userType?: number // 用户类型，参见 UserTypeEnum 枚举
+  createTime?: string[] // 创建时间
 }
 
-/** 修改会员钱包余额 Request VO */
-export interface WalletBalanceUpdateReqVO {
-  userId: number
-  balance: number
+/** 修改钱包余额 Request VO */
+export interface PayWalletUpdateBalanceReqVO {
+  userId: number // 用户编号
+  balance: number // 变动余额，正数为增加，负数为减少
 }
 
-/** 查询用户钱包详情 */
-export const getWallet = async (params: PayWalletUserReqVO) => {
-  return await request.get<WalletVO>({ url: `/pay/wallet/get`, params })
+/** 用户钱包 Response VO */
+export interface PayWalletRespVO {
+  id: number // 编号
+  userId: number // 用户编号
+  userType: number // 用户类型，参见 UserTypeEnum 枚举
+  balance: number // 余额，单位分
+  totalExpense: number // 累计支出，单位分
+  totalRecharge: number // 累计充值，单位分
+  freezePrice: number // 冻结金额，单位分
+  createTime: Date // 创建时间
 }
 
-/** 查询会员钱包列表 */
-export const getWalletPage = async (params: any) => {
-  return await request.get({ url: `/pay/wallet/page`, params })
+/** 查询用户钱包 */
+export async function getWallet(params: PayWalletUserReqVO) {
+  return await request.get<PayWalletRespVO>({ url: '/pay/wallet/get', params })
 }
 
-/** 修改会员钱包余额 */
-export const updateWalletBalance = async (data: WalletBalanceUpdateReqVO) => {
-  return await request.put({ url: `/pay/wallet/update-balance`, data })
+/** 查询会员钱包分页 */
+export async function getWalletPage(params: PayWalletPageReqVO) {
+  return await request.get<PageResult<PayWalletRespVO>>({ url: '/pay/wallet/page', params })
+}
+
+/** 更新会员用户余额 */
+export async function updateWalletBalance(data: PayWalletUpdateBalanceReqVO) {
+  return await request.put<boolean>({ url: '/pay/wallet/update-balance', data })
 }

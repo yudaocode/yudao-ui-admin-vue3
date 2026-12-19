@@ -1,0 +1,93 @@
+<!-- 退货检验单行子列表（只读） -->
+<script lang="ts" setup>
+import type { MesQcRqcLinePageReqVO, MesQcRqcLineRespVO } from '@/api/mes/qc/rqc/line'
+
+import { getRqcLinePage } from '@/api/mes/qc/rqc/line'
+import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
+import { DefectRecordInlineList } from '@/views/mes/qc/defect-record/components'
+
+defineOptions({ name: 'RqcLineList' })
+
+const props = defineProps<{
+  rqcId: number
+  formType?: string // 表单类型：传递给缺陷记录弹窗
+}>()
+
+const loading = ref(false)
+const list = ref<MesQcRqcLineRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesQcRqcLinePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  rqcId: undefined
+})
+const defectListRef = ref<InstanceType<typeof DefectRecordInlineList>>()
+
+/** 打开缺陷记录弹窗 */
+function openDefectDialog(row: MesQcRqcLineRespVO) {
+  defectListRef.value?.open(MesQcTypeEnum.RQC, props.rqcId, row.id)
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!props.rqcId) {
+    return
+  }
+  queryParams.rqcId = props.rqcId
+  loading.value = true
+  try {
+    const data = await getRqcLinePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(
+  () => props.rqcId,
+  () => {
+    queryParams.pageNo = 1
+    handleRefresh()
+  },
+  { immediate: true }
+)
+</script>
+
+<template>
+  <div class="overflow-hidden">
+    <!-- 列表 -->
+    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+      <el-table-column label="检测项名称" align="center" prop="indicatorName" min-width="150" />
+      <el-table-column label="检测项类型" align="center" prop="indicatorType" width="120">
+        <template #default="scope">
+          <DictTag :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="scope.row.indicatorType" />
+        </template>
+      </el-table-column>
+      <el-table-column label="检测工具" align="center" prop="tool" width="120" />
+      <el-table-column label="检测方法" align="center" prop="checkMethod" min-width="180" />
+      <el-table-column label="标准值" align="center" prop="standardValue" width="100" />
+      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
+      <el-table-column label="误差上限" align="center" prop="maxThreshold" width="100" />
+      <el-table-column label="误差下限" align="center" prop="minThreshold" width="100" />
+      <el-table-column label="致命缺陷数" align="center" prop="criticalQuantity" width="100" />
+      <el-table-column label="严重缺陷数" align="center" prop="majorQuantity" width="100" />
+      <el-table-column label="轻微缺陷数" align="center" prop="minorQuantity" width="100" />
+      <el-table-column label="操作" align="center" width="100" fixed="right">
+        <template #default="scope">
+          <el-button link type="primary" @click="openDefectDialog(scope.row)"> 缺陷列表 </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      :total="total"
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      @pagination="handleRefresh"
+    />
+
+    <!-- 缺陷记录弹窗（内联编辑） -->
+    <DefectRecordInlineList ref="defectListRef" :form-type="formType" @refresh="handleRefresh" />
+  </div>
+</template>

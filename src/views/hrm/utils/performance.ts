@@ -1,12 +1,12 @@
 import type {
   AssessmentConfigVO,
-  AssessmentDimensionVO
+  HrmPerformanceAssessmentTemplateDimension
 } from '@/api/hrm/performance/config/assessment-template'
 import {
   HrmPerformanceQuotaScoreType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType
-} from '@/views/hrm/utils/constants'
+} from '@/utils/constants'
 
 /** 创建默认考核配置 */
 export function createDefaultAssessmentConfig(): AssessmentConfigVO {
@@ -102,7 +102,7 @@ export function cloneAssessmentConfig(config: AssessmentConfigVO): AssessmentCon
 }
 
 /** 获得指标权重合计 */
-export function getQuotaWeightTotal(dimension: AssessmentDimensionVO) {
+export function getQuotaWeightTotal(dimension: HrmPerformanceAssessmentTemplateDimension) {
   return (dimension.quotas || []).reduce((total, quota) => total + Number(quota.weight || 0), 0)
 }
 

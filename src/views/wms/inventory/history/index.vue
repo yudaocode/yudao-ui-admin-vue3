@@ -1,9 +1,72 @@
-<!-- WMS 库存流水 -->
-<template>
-  <doc-alert title="【库存】库存记录、流水、统计" url="https://doc.iocoder.cn/wms/inventory/" />
+<!-- 库存流水列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type {
+  WmsInventoryHistoryPageReqVO,
+  WmsInventoryHistoryRespVO
+} from '@/api/wms/inventory/history'
+
+import { getInventoryHistoryPage } from '@/api/wms/inventory/history'
+import { formatYuan } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter, defaultShortcuts } from '@/utils/date'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import { formatQuantity } from '@/views/wms/utils'
+
+defineOptions({ name: 'WmsInventoryHistory' })
+
+const loading = ref(true)
+const list = ref<WmsInventoryHistoryRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<WmsInventoryHistoryPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  orderType: undefined,
+  orderNo: undefined,
+  itemCode: undefined,
+  itemName: undefined,
+  skuCode: undefined,
+  skuName: undefined,
+  warehouseId: undefined,
+  createTime: undefined
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getInventoryHistoryPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【库存】库存记录、流水、统计" url="https://doc.iocoder.cn/wms/inventory/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -91,7 +154,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -99,7 +162,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 库存流水列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <div class="mb-12px text-16px font-500">库存流水</div>
     <el-table
@@ -112,12 +175,12 @@
       <el-table-column fixed="left" label="单据号" prop="orderNo" width="180" />
       <el-table-column align="center" fixed="left" label="单据类型" width="110">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_TYPE" :value="scope.row.orderType" />
+          <DictTag :type="DICT_TYPE.WMS_ORDER_TYPE" :value="scope.row.orderType" />
         </template>
       </el-table-column>
       <el-table-column label="商品信息" min-width="220">
         <template #default="scope">
-          <div class="text-14px">{{ scope.row.itemName || '-' }}</div>
+          <div class="text-14px">{{ scope.row.itemName }}</div>
           <div v-if="scope.row.itemCode" class="text-12px text-gray-500">
             商品编号：{{ scope.row.itemCode }}
           </div>
@@ -125,26 +188,20 @@
       </el-table-column>
       <el-table-column label="规格信息" min-width="180">
         <template #default="scope">
-          <div class="text-14px">{{ scope.row.skuName || '-' }}</div>
+          <div class="text-14px">{{ scope.row.skuName }}</div>
           <div v-if="scope.row.skuCode" class="text-12px text-gray-500">
             规格编号：{{ scope.row.skuCode }}
           </div>
         </template>
       </el-table-column>
       <el-table-column label="仓库" min-width="160">
-        <template #default="scope">
-          {{ scope.row.warehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.warehouseName }}</template>
       </el-table-column>
       <el-table-column align="right" label="操作前" min-width="110">
-        <template #default="scope">
-          {{ formatQuantity(scope.row.beforeQuantity) || '-' }}
-        </template>
+        <template #default="scope">{{ formatQuantity(scope.row.beforeQuantity) }}</template>
       </el-table-column>
       <el-table-column align="right" label="操作后" min-width="110">
-        <template #default="scope">
-          {{ formatQuantity(scope.row.afterQuantity) || '-' }}
-        </template>
+        <template #default="scope">{{ formatQuantity(scope.row.afterQuantity) }}</template>
       </el-table-column>
       <el-table-column label="数量/金额(元)" min-width="150">
         <template #default="scope">
@@ -154,19 +211,19 @@
           </div>
           <div v-if="scope.row.price || scope.row.price === 0" class="flex justify-between">
             <span>单价：</span>
-            <span>{{ formatPrice(scope.row.price) }}</span>
+            <span>{{ formatYuan(scope.row.price) }}</span>
           </div>
           <div
             v-if="scope.row.totalPrice || scope.row.totalPrice === 0"
             class="flex justify-between"
           >
             <span>金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         fixed="right"
         label="操作时间"
@@ -179,64 +236,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter, defaultShortcuts } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { InventoryHistoryApi, InventoryHistoryVO } from '@/api/wms/inventory/history'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
-import { formatPrice, formatQuantity } from '@/views/wms/utils/format'
-
-/** WMS 库存流水 */
-defineOptions({ name: 'WmsInventoryHistory' })
-
-const loading = ref(true) // 列表的加载中
-const list = ref<InventoryHistoryVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  orderType: undefined as number | undefined,
-  orderNo: undefined as string | undefined,
-  itemCode: undefined as string | undefined,
-  itemName: undefined as string | undefined,
-  skuCode: undefined as string | undefined,
-  skuName: undefined as string | undefined,
-  warehouseId: undefined as number | undefined,
-  createTime: undefined as string[] | undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询库存流水列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await InventoryHistoryApi.getInventoryHistoryPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

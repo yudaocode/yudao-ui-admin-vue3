@@ -1,3 +1,111 @@
+<!-- 请假记录 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+import { formatDate, dateTimeColumnFormatter, getMonthRange } from '@/utils/date'
+import download from '@/utils/download'
+import { buildSortingField } from '@/utils'
+import { exportAttendanceLeave, getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
+import { DeptSelect } from '@/views/system/dept/components'
+
+defineOptions({ name: 'HrmAttendanceLeave' })
+
+const message = useMessage()
+const router = useRouter()
+const loading = ref(true)
+const exportLoading = ref(false)
+const total = ref(0)
+const list = ref<HrmAttendanceLeaveRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const currentMonth = formatDate(new Date(), 'YYYY-MM')
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  month: currentMonth,
+  startTime: getMonthRange(currentMonth),
+  employeeKeyword: '',
+  deptIds: [] as number[],
+  types: [] as string[],
+  approvalStatus: undefined as number | undefined,
+  sortingFields: [] as ReturnType<typeof buildSortingField>[]
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAttendanceLeavePage(getQueryParams())
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 获得请求参数 */
+function getQueryParams() {
+  const { month: _, ...params } = queryParams
+  return params
+}
+
+/** 月份变化 */
+function handleMonthChange() {
+  queryParams.startTime = getMonthRange(queryParams.month)
+  handleQuery()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  queryParams.startTime = getMonthRange(queryParams.month)
+  handleQuery()
+}
+
+/** 表格排序操作 */
+function handleSortChange(params: { prop: string | null; order: string | null }) {
+  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
+  handleQuery()
+}
+
+/** 导出按钮操作 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportAttendanceLeave(getQueryParams())
+    download.excel(data, '请假记录.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 打开审批进度 */
+function openProcessDetail(processInstanceId?: string) {
+  if (!processInstanceId) {
+    return
+  }
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: processInstanceId
+    }
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
@@ -42,7 +150,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="item in getStrDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
+            v-for="item in getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE)"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -66,7 +174,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           v-hasPermi="['hrm:attendance:leave:export']"
           plain
@@ -103,7 +211,7 @@
         prop="startTime"
         width="170"
         sortable="custom"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="请假结束时间"
@@ -111,7 +219,7 @@
         prop="endTime"
         width="170"
         sortable="custom"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="请假天数" align="center" prop="day" width="100" sortable="custom">
         <template #default="scope">{{ scope.row.day || 0 }} 天</template>
@@ -136,7 +244,6 @@
           >
             审批进度
           </el-button>
-          <span v-else>-</span>
         </template>
       </el-table-column>
     </el-table>
@@ -145,116 +252,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import { dateFormatter, formatDate, getMonthRange } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { buildSortingField } from '@/utils'
-import * as AttendanceLeaveApi from '@/api/hrm/attendance/leave'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-
-/** 请假记录 */
-defineOptions({ name: 'HrmAttendanceLeave' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(true) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<AttendanceLeaveApi.HrmAttendanceLeaveVO[]>([]) // 列表的数据
-const queryFormRef = ref<FormInstance>() // 搜索的表单
-const currentMonth = formatDate(new Date(), 'YYYY-MM') // 当前月份
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  month: currentMonth,
-  startTime: getMonthRange(currentMonth),
-  employeeKeyword: '',
-  deptIds: [] as number[],
-  types: [] as string[],
-  approvalStatus: undefined as number | undefined,
-  sortingFields: [] as ReturnType<typeof buildSortingField>[]
-})
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await AttendanceLeaveApi.getAttendanceLeavePage(getQueryParams())
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 获得请求参数 */
-function getQueryParams() {
-  const { month: _, ...params } = queryParams
-  return params
-}
-
-/** 月份变化 */
-function handleMonthChange() {
-  queryParams.startTime = getMonthRange(queryParams.month)
-  handleQuery()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.startTime = getMonthRange(queryParams.month)
-  handleQuery()
-}
-
-/** 表格排序操作 */
-function handleSortChange(params: { prop: string | null; order: string | null }) {
-  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
-  handleQuery()
-}
-
-/** 导出按钮操作 */
-async function handleExport() {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await AttendanceLeaveApi.exportAttendanceLeave(getQueryParams())
-    download.excel(data, '请假记录.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 打开审批进度 */
-function openProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) {
-    return
-  }
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id: processInstanceId
-    }
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,3 +1,231 @@
+<!-- 场景联动列表页 -->
+<script setup lang="ts">
+import type { IotSceneRulePageReqVO, IotSceneRuleRespVO } from '@/api/iot/rule/scene'
+
+import { deleteSceneRule, getSceneRulePage, updateSceneRuleStatus } from '@/api/iot/rule/scene'
+import { ContentWrap } from '@/components/content-wrap'
+import { DICT_TYPE, CommonStatusEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
+import { CronUtils } from '@/utils/cron'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
+import { getActionTypeLabel, getTriggerTypeLabel } from '@/views/iot/utils'
+
+import RuleSceneForm from './modules/form.vue'
+
+defineOptions({ name: 'IoTSceneRule' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const queryParams = reactive<IotSceneRulePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: '',
+  status: undefined,
+  createTime: []
+})
+const loading = ref(true)
+const list = ref<IotSceneRuleRespVO[]>([])
+const total = ref(0)
+const selectedRows = ref<IotSceneRuleRespVO[]>([])
+
+const formVisible = ref(false) // 表单弹窗的显示状态和当前编辑的规则
+const currentRule = ref<IotSceneRuleRespVO>()
+
+const statistics = ref({
+  total: 0,
+  enabled: 0,
+  disabled: 0,
+  timerRules: 0 // 定时规则数量
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSceneRulePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    // 更新统计数据
+    updateStatistics()
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.name = ''
+  queryParams.status = undefined
+  queryParams.createTime = []
+  handleQuery()
+}
+
+/** 新增或编辑场景联动 */
+function handleForm(row?: IotSceneRuleRespVO) {
+  currentRule.value = row
+  formVisible.value = true
+}
+
+/** 删除场景联动 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSceneRule(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 切换场景联动状态 */
+async function handleToggleStatus(row: IotSceneRuleRespVO) {
+  try {
+    // 修改状态的二次确认
+    const text = row.status === CommonStatusEnum.ENABLE ? '禁用' : '启用'
+    await message.confirm('确认要' + text + '"' + row.name + '"吗?')
+    // 发起修改状态
+    await updateSceneRuleStatus(
+      row.id!,
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+    )
+    message.success(text + '成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    // 取消后，进行恢复按钮
+    row.status =
+      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
+  }
+}
+
+/** 记录勾选的规则 */
+function handleSelectionChange(selection: IotSceneRuleRespVO[]) {
+  selectedRows.value = selection
+}
+
+/** 更新统计数据 */
+function updateStatistics() {
+  statistics.value = {
+    total: list.value.length,
+    enabled: list.value.filter((item) => item.status === CommonStatusEnum.ENABLE).length,
+    disabled: list.value.filter((item) => item.status === CommonStatusEnum.DISABLE).length,
+    timerRules: list.value.filter((item) => hasTimerTrigger(item)).length
+  }
+}
+
+/** 获取规则摘要信息 */
+function getRuleSceneSummary(rule: IotSceneRuleRespVO) {
+  const triggerSummary =
+    rule.triggers?.map((trigger: any) => {
+      // 构建基础描述
+      let description = getTriggerTypeLabel(trigger.type)
+      switch (trigger.type) {
+        case IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE:
+          break
+        case IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST:
+        case IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST:
+        case IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE:
+          if (trigger.identifier) {
+            description += ` (${trigger.identifier})`
+          }
+          break
+        case IotRuleSceneTriggerTypeEnum.TIMER:
+          description = `${getTriggerTypeLabel(trigger.type)} (${CronUtils.format(trigger.cronExpression || '')})`
+          break
+        default:
+          description = getTriggerTypeLabel(trigger.type)
+      }
+      // 添加设备信息（如果有）
+      if (trigger.deviceId) {
+        description += ` [设备 ID: ${trigger.deviceId}]`
+      } else if (trigger.productId) {
+        description += ` [产品 ID: ${trigger.productId}]`
+      }
+      return description
+    }) || []
+
+  const actionSummary =
+    rule.actions?.map((action: any) => {
+      // 构建基础描述
+      let description = getActionTypeLabel(action.type)
+      // 添加设备信息（如果有）
+      if (action.deviceId) {
+        description += ` [设备 ID: ${action.deviceId}]`
+      } else if (action.productId) {
+        description += ` [产品 ID: ${action.productId}]`
+      }
+      // 添加告警配置信息（如果有）
+      if (action.alertConfigId) {
+        description += ` [告警配置 ID: ${action.alertConfigId}]`
+      }
+      return description
+    }) || []
+
+  return {
+    triggerSummary: triggerSummary.join(', ') || '无触发器',
+    actionSummary: actionSummary.join(', ') || '无执行器'
+  }
+}
+
+/** 获取触发器摘要 */
+function getTriggerSummary(rule: IotSceneRuleRespVO) {
+  return getRuleSceneSummary(rule).triggerSummary
+}
+
+/** 获取执行器摘要 */
+function getActionSummary(rule: IotSceneRuleRespVO) {
+  return getRuleSceneSummary(rule).actionSummary
+}
+
+/** 检查规则是否包含定时触发器 */
+function hasTimerTrigger(rule: IotSceneRuleRespVO): boolean {
+  return (
+    rule.triggers?.some((trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER) || false
+  )
+}
+
+/** 获取 CRON 表达式的执行频率描述 */
+function getCronFrequency(rule: IotSceneRuleRespVO): string {
+  const timerTrigger = rule.triggers?.find(
+    (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER
+  )
+  if (timerTrigger?.cronExpression) {
+    return CronUtils.getFrequencyDescription(timerTrigger.cronExpression)
+  }
+  return ''
+}
+
+/** 获取下次执行时间 */
+function getNextExecutionTime(rule: IotSceneRuleRespVO): Date | null {
+  const timerTrigger = rule.triggers?.find(
+    (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER
+  )
+  if (timerTrigger?.cronExpression) {
+    return CronUtils.getNextExecutionTime(timerTrigger.cronExpression)
+  }
+  return null
+}
+
+/** 获取 CRON 表达式原始值 */
+function getCronExpression(rule: IotSceneRuleRespVO): string {
+  const timerTrigger = rule.triggers?.find(
+    (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER
+  )
+  return timerTrigger?.cronExpression || ''
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 页面头部 -->
@@ -12,7 +240,7 @@
         </p>
       </div>
       <div>
-        <el-button type="primary" @click="handleAdd">
+        <el-button type="primary" @click="handleForm()" v-hasPermi="['iot:scene-rule:create']">
           <Icon icon="ep:plus" />
           新增规则
         </el-button>
@@ -52,12 +280,23 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="创建时间">
+          <el-date-picker
+            v-model="queryParams.createTime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            type="daterange"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
+            class="!w-240px"
+          />
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
             <Icon icon="ep:search" />
             搜索
           </el-button>
-          <el-button @click="resetQuery">
+          <el-button @click="handleReset">
             <Icon icon="ep:refresh" />
             重置
           </el-button>
@@ -157,7 +396,7 @@
           <template #default="{ row }">
             <div class="flex items-center gap-8px">
               <span class="font-500 text-[#303133]">{{ row.name }}</span>
-              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
+              <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
             </div>
             <div v-if="row.description" class="text-12px text-[#909399] mt-4px">
               {{ row.description }}
@@ -183,7 +422,7 @@
                 </el-tooltip>
                 <div v-if="getNextExecutionTime(row)" class="text-12px text-[#909399] mt-2px">
                   <Icon icon="ep:clock" class="mr-2px" />
-                  下次执行: {{ formatDate(getNextExecutionTime(row)!) }}
+                  下次执行: {{ formatDateTime(getNextExecutionTime(row)!) }}
                 </div>
               </div>
             </div>
@@ -202,20 +441,25 @@
         <el-table-column label="最近触发" prop="lastTriggerTime" width="180">
           <template #default="{ row }">
             <span v-if="row.lastTriggerTime">
-              {{ formatDate(row.lastTriggerTime) }}
+              {{ formatDateTime(row.lastTriggerTime) }}
             </span>
             <span v-else class="text-gray-400">未触发</span>
           </template>
         </el-table-column>
         <el-table-column label="创建时间" prop="createTime" width="180">
           <template #default="{ row }">
-            {{ formatDate(row.createTime) }}
+            {{ formatDateTime(row.createTime) }}
           </template>
         </el-table-column>
         <el-table-column label="操作" width="210" fixed="right">
           <template #default="{ row }">
             <div>
-              <el-button type="primary" link @click="handleEdit(row)">
+              <el-button
+                type="primary"
+                link
+                @click="handleForm(row)"
+                v-hasPermi="['iot:scene-rule:update']"
+              >
                 <Icon icon="ep:edit" />
                 编辑
               </el-button>
@@ -223,11 +467,18 @@
                 :type="row.status === 0 ? 'warning' : 'success'"
                 link
                 @click="handleToggleStatus(row)"
+                v-hasPermi="['iot:scene-rule:update']"
               >
                 <Icon :icon="row.status === 0 ? 'ep:video-pause' : 'ep:video-play'" />
                 {{ getDictLabel(DICT_TYPE.COMMON_STATUS, row.status) }}
               </el-button>
-              <el-button type="danger" class="!mr-10px" link @click="handleDelete(row.id)">
+              <el-button
+                type="danger"
+                class="!mr-10px"
+                link
+                @click="handleDelete(row.id)"
+                v-hasPermi="['iot:scene-rule:delete']"
+              >
                 <Icon icon="ep:delete" />
                 删除
               </el-button>
@@ -241,251 +492,11 @@
         :total="total"
         v-model:page="queryParams.pageNo"
         v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+        @pagination="handleRefresh"
       />
     </el-card>
 
     <!-- 表单对话框 -->
-    <RuleSceneForm v-model="formVisible" :rule-scene="currentRule" @success="getList" />
+    <RuleSceneForm v-model="formVisible" :rule-scene="currentRule" @success="handleRefresh" />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { ContentWrap } from '@/components/ContentWrap'
-import RuleSceneForm from './form/RuleSceneForm.vue'
-import { IotSceneRule, RuleSceneApi } from '@/api/iot/rule/scene'
-import {
-  getActionTypeLabel,
-  getTriggerTypeLabel,
-  IotRuleSceneTriggerTypeEnum
-} from '@/views/iot/utils/constants'
-import { formatDate } from '@/utils/formatTime'
-import { CommonStatusEnum } from '@/utils/constants'
-import { CronUtils } from '@/utils/cron'
-
-/** 场景联动规则管理页面 */
-defineOptions({ name: 'IoTSceneRule' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-/** 查询参数 */
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: '',
-  status: undefined
-})
-
-const loading = ref(true) // 列表的加载中
-const list = ref<IotSceneRule[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const selectedRows = ref<IotSceneRule[]>([]) // 选中的行数据
-
-/** 表单状态 */
-const formVisible = ref(false) // 是否可见
-const currentRule = ref<IotSceneRule>() // 表单数据
-
-/** 统计数据 */
-const statistics = ref({
-  total: 0,
-  enabled: 0,
-  disabled: 0,
-  timerRules: 0 // 定时规则数量
-})
-
-/** 获取规则摘要信息 */
-const getRuleSceneSummary = (rule: IotSceneRule) => {
-  const triggerSummary =
-    rule.triggers?.map((trigger: any) => {
-      // 构建基础描述
-      let description = getTriggerTypeLabel(trigger.type)
-      switch (trigger.type) {
-        case IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE:
-          break
-        case IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST:
-        case IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST:
-        case IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE:
-          if (trigger.identifier) {
-            description += ` (${trigger.identifier})`
-          }
-          break
-        case IotRuleSceneTriggerTypeEnum.TIMER:
-          description = `${getTriggerTypeLabel(trigger.type)} (${CronUtils.format(trigger.cronExpression || '')})`
-          break
-        default:
-          description = getTriggerTypeLabel(trigger.type)
-      }
-      // 添加设备信息（如果有）
-      if (trigger.deviceId) {
-        description += ` [设备 ID: ${trigger.deviceId}]`
-      } else if (trigger.productId) {
-        description += ` [产品 ID: ${trigger.productId}]`
-      }
-      return description
-    }) || []
-
-  const actionSummary =
-    rule.actions?.map((action: any) => {
-      // 构建基础描述
-      let description = getActionTypeLabel(action.type)
-      // 添加设备信息（如果有）
-      if (action.deviceId) {
-        description += ` [设备 ID: ${action.deviceId}]`
-      } else if (action.productId) {
-        description += ` [产品 ID: ${action.productId}]`
-      }
-      // 添加告警配置信息（如果有）
-      if (action.alertConfigId) {
-        description += ` [告警配置 ID: ${action.alertConfigId}]`
-      }
-      return description
-    }) || []
-
-  return {
-    triggerSummary: triggerSummary.join(', ') || '无触发器',
-    actionSummary: actionSummary.join(', ') || '无执行器'
-  }
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await RuleSceneApi.getRuleScenePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    // 更新统计数据
-    updateStatistics()
-    loading.value = false
-  }
-}
-
-/** 更新统计数据 */
-const updateStatistics = () => {
-  statistics.value = {
-    total: list.value.length,
-    enabled: list.value.filter((item) => item.status === CommonStatusEnum.ENABLE).length,
-    disabled: list.value.filter((item) => item.status === CommonStatusEnum.DISABLE).length,
-    timerRules: list.value.filter((item) => hasTimerTrigger(item)).length
-  }
-}
-
-/** 获取触发器摘要 */
-const getTriggerSummary = (rule: IotSceneRule) => {
-  return getRuleSceneSummary(rule).triggerSummary
-}
-
-/** 获取执行器摘要 */
-const getActionSummary = (rule: IotSceneRule) => {
-  return getRuleSceneSummary(rule).actionSummary
-}
-
-/** 检查规则是否包含定时触发器 */
-const hasTimerTrigger = (rule: IotSceneRule): boolean => {
-  return (
-    rule.triggers?.some((trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER) || false
-  )
-}
-
-/** 获取 CRON 表达式的执行频率描述 */
-const getCronFrequency = (rule: IotSceneRule): string => {
-  const timerTrigger = rule.triggers?.find(
-    (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER
-  )
-  if (timerTrigger?.cronExpression) {
-    return CronUtils.getFrequencyDescription(timerTrigger.cronExpression)
-  }
-  return ''
-}
-
-/** 获取下次执行时间 */
-const getNextExecutionTime = (rule: IotSceneRule): Date | null => {
-  const timerTrigger = rule.triggers?.find(
-    (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER
-  )
-  if (timerTrigger?.cronExpression) {
-    return CronUtils.getNextExecutionTime(timerTrigger.cronExpression)
-  }
-  return null
-}
-
-/** 获取 CRON 表达式原始值 */
-const getCronExpression = (rule: IotSceneRule): string => {
-  const timerTrigger = rule.triggers?.find(
-    (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER
-  )
-  return timerTrigger?.cronExpression || ''
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryParams.name = ''
-  queryParams.status = undefined
-  handleQuery()
-}
-
-/** 添加操作 */
-const handleAdd = () => {
-  currentRule.value = undefined
-  formVisible.value = true
-}
-
-/** 修改操作 */
-const handleEdit = (row: IotSceneRule) => {
-  currentRule.value = row
-  formVisible.value = true
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await RuleSceneApi.deleteRuleScene(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch (error) {}
-}
-
-/** 修改状态 */
-const handleToggleStatus = async (row: IotSceneRule) => {
-  try {
-    // 修改状态的二次确认
-    const text = row.status === CommonStatusEnum.ENABLE ? '禁用' : '启用'
-    await message.confirm('确认要' + text + '"' + row.name + '"吗?')
-    // 发起修改状态
-    await RuleSceneApi.updateRuleSceneStatus(
-      row.id!,
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-    )
-    message.success(text + '成功')
-    // 刷新
-    await getList()
-  } catch {
-    // 取消后，进行恢复按钮
-    row.status =
-      row.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
-  }
-}
-
-/** 多选框选中数据 */
-const handleSelectionChange = (selection: IotSceneRule[]) => {
-  selectedRows.value = selection
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

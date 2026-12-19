@@ -1,5 +1,89 @@
+<!-- 知识库关注列表页 -->
+<script lang="ts" setup>
+import type { PmsKnowledgeFavoritePageReqVO } from '@/api/pms/kb/interaction/favorite'
+import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
+
+import {
+  deleteKnowledgeFavorite,
+  getKnowledgeFavoritePage
+} from '@/api/pms/kb/interaction/favorite'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
+import { getDictLabel } from '@/utils/dict'
+import { formatFileSize } from '@/utils/file'
+import { getKnowledgeObjectIcon } from '@/views/pms/kb/utils'
+
+defineOptions({ name: 'PmsKnowledgeFavorite' })
+
+const message = useMessage()
+const router = useRouter()
+
+const loading = ref(false)
+const activeType = ref('all')
+const list = ref<PmsKnowledgeInteractionItemRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<PmsKnowledgeFavoritePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  type: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getKnowledgeFavoritePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换关注类型 */
+function handleTypeChange(name: string | number) {
+  queryParams.type = name === 'all' ? undefined : Number(name)
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 打开内容详情 */
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
+  if (item.type === PmsKnowledgeObjectType.LIBRARY) {
+    router.push({ name: 'PmsKnowledgeLibraryDetail', params: { libraryId: item.libraryId } })
+    return
+  }
+  if (item.documentId) {
+    router.push({
+      name: 'PmsKnowledgeDocumentDetail',
+      params: { libraryId: item.libraryId, documentId: item.documentId }
+    })
+    return
+  }
+  router.push({
+    name: 'PmsKnowledgeFolderDetail',
+    params: { libraryId: item.libraryId, folderId: item.folderId }
+  })
+}
+
+/** 取消关注 */
+async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
+  try {
+    await message.confirm(`确认取消关注“${item.name}”吗？`)
+    // 发起取消关注
+    await deleteKnowledgeFavorite(item.type, item.entityId)
+    message.success('已取消关注')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
+  <DocAlert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
 
   <ContentWrap>
     <el-tabs v-model="activeType" @tab-change="handleTypeChange">
@@ -27,24 +111,26 @@
             <span v-if="scope.row.fileType">{{ scope.row.fileType.toUpperCase() }}</span>
             <span v-if="scope.row.fileType && scope.row.fileSize != null"> · </span>
             <span v-if="scope.row.fileSize != null">
-              {{ formatKnowledgeFileSize(scope.row.fileSize) }}
+              {{ formatFileSize(scope.row.fileSize) }}
             </span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="类型" width="100">
-        <template #default="scope">{{ getKnowledgeObjectTypeName(scope.row.type) }}</template>
+        <template #default="scope">
+          {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE, scope.row.type) }}
+        </template>
       </el-table-column>
       <el-table-column label="所属知识库" min-width="180" prop="libraryName" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="内容更新时间"
         prop="targetUpdateTime"
         width="180"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="关注时间"
         prop="createTime"
@@ -61,83 +147,7 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import * as KnowledgeFavoriteApi from '@/api/pms/kb/interaction/favorite'
-import { dateFormatter } from '@/utils/formatTime'
-import { PmsKnowledgeObjectType } from '@/views/pms/kb/utils/constants'
-import {
-  formatKnowledgeFileSize,
-  getKnowledgeObjectIcon,
-  getKnowledgeObjectTypeName
-} from '@/views/pms/kb/utils/format'
-
-// TODO DONE @AI：该页面实际调用 `/pms/kb/favorite` 接口并展示用户关注内容，已统一命名为 favorite。
-defineOptions({ name: 'PmsKnowledgeFavorite' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(false) // 数据加载中
-const activeType = ref('all') // 当前对象类型
-const list = ref<KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO[]>([]) // 关注列表
-const total = ref(0) // 数据总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  type: undefined as number | undefined
-}) // 查询参数
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await KnowledgeFavoriteApi.getKnowledgeFavoritePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换关注类型 */
-function handleTypeChange(name: string | number) {
-  queryParams.type = name === 'all' ? undefined : Number(name)
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 打开内容详情 */
-function openItem(item: KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO) {
-  if (item.type === PmsKnowledgeObjectType.LIBRARY) {
-    router.push(`/pms/kb/library/${item.libraryId}`)
-    return
-  }
-  if (item.documentId) {
-    router.push(`/pms/kb/library/${item.libraryId}/document/${item.documentId}`)
-    return
-  }
-  router.push(`/pms/kb/library/${item.libraryId}/folder/${item.folderId}`)
-}
-
-/** 取消关注 */
-async function handleCancelFavorite(item: KnowledgeFavoriteApi.PmsKnowledgeInteractionItemVO) {
-  try {
-    // 取消关注的二次确认
-    await message.confirm(`确认取消关注“${item.name}”吗？`)
-    // 发起取消关注
-    await KnowledgeFavoriteApi.deleteKnowledgeFavorite(item.type, item.entityId)
-    message.success('已取消关注')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

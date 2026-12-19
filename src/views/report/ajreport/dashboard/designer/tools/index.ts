@@ -6,9 +6,10 @@
  * @LastEditors: qianlishi
  * @LastEditTime: 2023-3-9 15:00:35
  */
-import { screenConfig } from './configure/screen'
 import type { ScreenConfig, WidgetTool } from './types'
-import { widgetDefinitions } from './widgetDefinitions'
+
+import { screenConfig } from './configure/screen'
+import { widgetDefinitions } from './widget-definitions'
 
 /** 工具栏的一个分组 */
 interface WidgetToolGroup {
@@ -35,8 +36,7 @@ const groupToolsByType = (tools: WidgetTool[]): WidgetToolGroup[] => {
   return groups
 }
 
-/** 工具栏分组 */
-const widgetTools = groupToolsByType(widgetDefinitions)
+const widgetTools = groupToolsByType(widgetDefinitions) // 工具栏分组
 
 /** 按 code 取配置：'screen' 是大屏根配置，其余是组件定义；找不到返回 undefined */
 const getToolByCode = (code: string): ScreenConfig | WidgetTool | undefined => {

@@ -1,8 +1,11 @@
-import { store } from '@/store'
+import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
+import type { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
+
 import { defineStore } from 'pinia'
-import { KeFuConversationApi, KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
-import { KeFuMessageRespVO } from '@/api/mall/promotion/kefu/message'
-import { isEmpty } from '@/utils/is'
+
+import { store } from '@/store'
+import { getConversation, getConversationList } from '@/api/mall/promotion/kefu/conversation'
+import { isEmpty } from '@/utils'
 
 interface MallKefuInfoVO {
   conversationList: KeFuConversationRespVO[] // 会话列表
@@ -32,7 +35,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
     // ======================= 会话相关 =======================
     /** 加载会话缓存列表 */
     async setConversationList() {
-      this.conversationList = await KeFuConversationApi.getConversationList()
+      this.conversationList = await getConversationList()
       this.conversationSort()
     },
     /** 更新会话缓存已读 */
@@ -49,7 +52,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
         return
       }
 
-      const conversation = await KeFuConversationApi.getConversation(conversationId)
+      const conversation = await getConversation(conversationId)
       this.deleteConversation(conversationId)
       conversation && this.conversationList.push(conversation)
       this.conversationSort()
@@ -70,12 +73,13 @@ export const useMallKefuStore = defineStore('mall-kefu', {
           return a.adminPinned ? -1 : 1
         }
         // 按照最后消息时间排序，最近的会在前面
-        return (b.lastMessageTime as unknown as number) - (a.lastMessageTime as unknown as number)
+        return Number(b.lastMessageTime) - Number(a.lastMessageTime)
       })
     }
   }
 })
 
+/** 在 setup 外获取商城客服 Store */
 export const useMallKefuStoreWithOut = () => {
   return useMallKefuStore(store)
 }

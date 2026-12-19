@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// ERP 采购全局统计 VO
+/** ERP 采购全局统计 Response VO */
 export interface ErpPurchaseSummaryRespVO {
   todayPrice: number // 今日采购金额
   yesterdayPrice: number // 昨日采购金额
@@ -8,21 +8,20 @@ export interface ErpPurchaseSummaryRespVO {
   yearPrice: number // 今年采购金额
 }
 
-// ERP 采购时间段统计 VO
+/** ERP 采购某个时间段的统计 Response VO */
 export interface ErpPurchaseTimeSummaryRespVO {
   time: string // 时间
   price: number // 采购金额
 }
 
-// ERP 采购统计 API
-export const PurchaseStatisticsApi = {
-  // 获得采购统计
-  getPurchaseSummary: async (): Promise<ErpPurchaseSummaryRespVO> => {
-    return await request.get({ url: `/erp/purchase-statistics/summary` })
-  },
+/** 查询采购统计 */
+export const getPurchaseSummary = async () => {
+  return await request.get<ErpPurchaseSummaryRespVO>({ url: `/erp/purchase-statistics/summary` })
+}
 
-  // 获得采购时间段统计
-  getPurchaseTimeSummary: async (): Promise<ErpPurchaseTimeSummaryRespVO[]> => {
-    return await request.get({ url: `/erp/purchase-statistics/time-summary` })
-  }
+/** 查询采购时间段统计 */
+export const getPurchaseTimeSummary = async () => {
+  return await request.get<ErpPurchaseTimeSummaryRespVO[]>({
+    url: `/erp/purchase-statistics/time-summary`
+  })
 }

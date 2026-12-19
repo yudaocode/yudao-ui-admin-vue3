@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface VehicleVO {
+export interface OaVehicleRespVO {
   id?: number // 编号
   no?: string // 车牌号
   name?: string // 车辆名称
@@ -11,9 +11,9 @@ export interface VehicleVO {
   brandModel?: string // 品牌型号
   seatCount?: number // 座位数
   barePrice?: number // 裸车价格（元）
-  compulsoryInsuranceExpireTime?: string // 交强险到期时间
-  commercialInsuranceExpireTime?: string // 商业险到期时间
-  inspectionExpireTime?: string // 年检到期时间
+  compulsoryInsuranceExpireTime?: Date | string // 交强险到期时间
+  commercialInsuranceExpireTime?: Date | string // 商业险到期时间
+  inspectionExpireTime?: Date | string // 年检到期时间
   picUrl?: string // 车辆照片 URL
   status?: number // 车辆信息管理状态
   sort?: number // 显示顺序
@@ -21,27 +21,61 @@ export interface VehicleVO {
   createTime?: Date // 创建时间
 }
 
-// 查询车辆分页
-export const getVehiclePage = (params: PageParam) => {
-  return request.get({ url: '/oa/vehicle/page', params })
+// 车辆新增/修改 Request VO
+export interface OaVehicleSaveReqVO {
+  id?: number // 编号
+  no?: string // 车牌号
+  name?: string // 车辆名称
+  deptId?: number // 所属部门编号
+  type?: string // 车型
+  category?: string // 车辆分类
+  brandModel?: string // 品牌型号
+  seatCount?: number // 座位数
+  barePrice?: number // 裸车价格（元）
+  compulsoryInsuranceExpireTime?: Date | string // 交强险到期时间
+  commercialInsuranceExpireTime?: Date | string // 商业险到期时间
+  inspectionExpireTime?: Date | string // 年检到期时间
+  picUrl?: string // 车辆照片 URL
+  status?: number // 车辆信息管理状态
+  sort?: number // 显示顺序
+  remark?: string // 备注
 }
 
-// 查询车辆详情
+/** 车辆分页 Request VO */
+export interface OaVehiclePageReqVO extends PageParam {
+  no?: string // 车牌号
+  name?: string // 车辆名称
+  deptId?: number // 所属部门编号
+  category?: string // 分类
+  status?: number // 状态
+  type?: string // 车型
+  brandModel?: string // 品牌型号
+  compulsoryInsuranceExpireTime?: string[] // 交强险到期时间
+  commercialInsuranceExpireTime?: string[] // 商业险到期时间
+  inspectionExpireTime?: string[] // 年检到期时间
+}
+
+/** 查询车辆分页 */
+export const getVehiclePage = (params: OaVehiclePageReqVO) => {
+  return request.get<PageResult<OaVehicleRespVO>>({ url: '/oa/vehicle/page', params })
+}
+
+/** 查询车辆详情 */
 export const getVehicle = (id: number) => {
-  return request.get({ url: '/oa/vehicle/get', params: { id } })
+  return request.get<OaVehicleRespVO>({ url: '/oa/vehicle/get', params: { id } })
 }
 
-// 新增车辆
-export const createVehicle = (data: VehicleVO) => {
-  return request.post({ url: '/oa/vehicle/create', data })
+/** 新增车辆 */
+export const createVehicle = (data: OaVehicleSaveReqVO) => {
+  return request.post<number>({ url: '/oa/vehicle/create', data })
 }
 
-// 修改车辆
-export const updateVehicle = (data: VehicleVO) => {
-  return request.put({ url: '/oa/vehicle/update', data })
+/** 修改车辆 */
+export const updateVehicle = (data: OaVehicleSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/vehicle/update', data })
 }
 
-// 删除车辆
+/** 删除车辆 */
 export const deleteVehicle = (id: number) => {
-  return request.delete({ url: '/oa/vehicle/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/vehicle/delete', params: { id } })
 }

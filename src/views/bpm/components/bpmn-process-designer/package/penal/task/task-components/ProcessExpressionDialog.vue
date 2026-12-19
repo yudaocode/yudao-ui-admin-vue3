@@ -1,0 +1,72 @@
+<!-- 表达式选择 -->
+<script setup lang="ts">
+import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
+
+import { CommonStatusEnum } from '@/utils/constants'
+import { getProcessExpressionPage } from '@/api/bpm/process-expression'
+
+defineOptions({ name: 'ProcessExpressionDialog' })
+
+const dialogVisible = ref(false)
+const loading = ref(true)
+const list = ref<BpmProcessExpressionRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  status: CommonStatusEnum.ENABLE
+})
+
+/** 打开弹窗 */
+function open() {
+  queryParams.pageNo = 1
+  getList()
+  dialogVisible.value = true
+}
+
+/** 查询列表 */
+async function getList() {
+  loading.value = true
+  try {
+    const data = await getProcessExpressionPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+const emit = defineEmits(['success', 'select'])
+/** 选择流程表达式 */
+async function select(row: BpmProcessExpressionRespVO) {
+  dialogVisible.value = false
+  // 发送操作成功的事件
+  emit('select', row)
+}
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog title="请选择表达式" v-model="dialogVisible" width="1024px">
+    <ContentWrap>
+      <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
+        <el-table-column label="名字" align="center" prop="name" />
+        <el-table-column label="表达式" align="center" prop="expression" />
+        <el-table-column label="操作" align="center">
+          <template #default="scope">
+            <el-button link type="primary" @click="select(scope.row)"> 选择 </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <!-- 分页 -->
+      <Pagination
+        :total="total"
+        v-model:page="queryParams.pageNo"
+        v-model:limit="queryParams.pageSize"
+        @pagination="getList"
+      />
+    </ContentWrap>
+  </Dialog>
+</template>

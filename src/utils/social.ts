@@ -1,22 +1,21 @@
 import type { RouterHistory } from 'vue-router'
 
-/** 第三方登录回调时，记录 hash 路由的目标路由的参数名 */
-const SOCIAL_ROUTE_KEY = 'socialRoute'
+const SOCIAL_ROUTE_KEY = 'socialRoute' // 第三方登录回调时，记录 hash 路由的目标路由的参数名
 
 /**
  * 获得第三方登录（社交登录、社交绑定）的回调地址
  *
- * 1. params 需要整体 encode 一次，否则钉钉回调会丢失参数，配合 getUrlValue() 使用
+ * 1. params 需要整体 encode 一次，否则钉钉回调会丢失参数，回调页用 getQueryParam() 先 decode 再取值
  * 2. hash 路由时，回调地址不能带 #，否则 code、state 会被拼接到 # 之后，导致回调参数丢失（https://t.zsxq.com/QY7xI）。
  *    所以回调到 # 之前的页面，并通过 socialRoute 参数记录目标路由，配合 restoreSocialRoute() 使用
  *
  * @param href 目标路由的 href，即 router.resolve(path).href。history 路由为 /base/path，hash 路由为 #/path
  * @param params 回调需要携带的参数，例如说 type、redirect
  */
-export const buildSocialRedirectUri = (
+export function buildSocialRedirectUri(
   href: string,
   params: Record<string, number | string>
-): string => {
+): string {
   const query = new URLSearchParams(
     Object.entries(params).map(([key, value]) => [key, String(value)])
   )
@@ -35,7 +34,7 @@ export const buildSocialRedirectUri = (
  * 配合 buildSocialRedirectUri() 使用：将 /?socialRoute=/xxx&code=... 还原为 /?socialRoute=/xxx&code=...#/xxx
  * 只有 hash 路由的回调地址才会带 socialRoute，所以 history 路由时不会处理
  */
-export const restoreSocialRoute = (): void => {
+export function restoreSocialRoute(): void {
   // 已经有路由，无需还原
   if (location.hash.length > 2) {
     return
@@ -63,7 +62,7 @@ export const restoreSocialRoute = (): void => {
  * 1. 从 location.search 读取，兼容 history、hash 路由（hash 路由时，回调参数在 # 之前）
  * 2. 钉钉新版登录回调的是 authCode，其它平台是 code
  */
-export const getSocialCallback = (): { code: string; state: string } => {
+export function getSocialCallback(): { code: string; state: string } {
   const searchParams = new URLSearchParams(location.search)
   return {
     code: searchParams.get('code') || searchParams.get('authCode') || '',
@@ -71,17 +70,16 @@ export const getSocialCallback = (): { code: string; state: string } => {
   }
 }
 
-/** 第三方登录回调清理后，仍需保留的参数：登录后的重定向地址，不含敏感信息 */
-const SOCIAL_REDIRECT_KEY = 'redirect'
+const SOCIAL_REDIRECT_KEY = 'redirect' // 回调清理后仍保留的参数：登录后的重定向地址，不含敏感信息
 
 /**
  * 清理第三方登录回调的 search，只保留 redirect，且不改变 redirect 的编码
  *
  * 1. 路由 query 中的 redirect：原样保留
- * 2. buildSocialRedirectUri() 整体 encode 的参数：只保留其中的 redirect，并按同样的方式 encode，配合 getUrlValue() 使用
+ * 2. buildSocialRedirectUri() 整体 encode 的参数：只保留其中的 redirect，并按同样的方式 encode，供回调页 getQueryParam() 读取
  * 3. 其它参数（code、authCode、state 等授权参数，以及 type、socialRoute）：全部清理
  */
-const cleanSocialSearch = (search: string): string => {
+function cleanSocialSearch(search: string): string {
   const routeRedirects: string[] = []
   const encodedRedirects: string[] = []
   for (const segment of search.slice(1).split('&')) {
@@ -116,7 +114,7 @@ const cleanSocialSearch = (search: string): string => {
  *
  * @param routerHistory 路由的 history，即 router.options.history
  */
-export const clearSocialCallback = (routerHistory: RouterHistory): void => {
+export function clearSocialCallback(routerHistory: RouterHistory): void {
   const search = cleanSocialSearch(location.search)
   if (search === location.search) {
     return

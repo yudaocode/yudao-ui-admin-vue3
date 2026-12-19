@@ -1,3 +1,270 @@
+<!-- KPI 考核详情页 -->
+<script lang="ts" setup>
+import type { FormInstance, TableInstance } from 'element-plus'
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type {
+  HrmPerformanceAssessmentRespVO,
+  PerformanceStageCountVO
+} from '@/api/hrm/performance/assessment'
+import { OperateLog } from '@/components/operate-log'
+import { parseId } from '@/utils'
+
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { DICT_TYPE, HrmBizType, HrmPerformancePlanStatus } from '@/utils/constants'
+import { getDictLabel, getIntDictOptions } from '@/utils/dict'
+import { getOperateLogPage } from '@/api/hrm/operate-log'
+import {
+  archivePerformancePlan,
+  deletePerformancePlan,
+  getPerformancePlan,
+  getPerformancePlanLevelCount,
+  getPerformancePlanStageCount,
+  openPerformancePlanScoring,
+  startPerformancePlan,
+  startPerformancePlanInterview,
+  terminatePerformancePlan
+} from '@/api/hrm/performance/plan'
+import {
+  getPerformanceAssessmentPage,
+  removePerformancePlanEmployees
+} from '@/api/hrm/performance/assessment'
+import { DeptSelect } from '@/views/system/dept/components'
+
+import PerformancePlanAssessmentAddForm from '../performance-plan-assessment-add-form.vue'
+import PerformancePlanDetailsHeader from './modules/performance-plan-details-header.vue'
+import PerformancePlanDetailsInfo from './modules/performance-plan-details-info.vue'
+
+defineOptions({ name: 'HrmPerformancePlanDetail' })
+
+const RESULT_LEVEL_EMPTY_VALUE = '__RESULT_LEVEL_EMPTY__' // 未定级绩效结果的筛选哨兵值
+const route = useRoute()
+const message = useMessage()
+const { t } = useI18n()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const id = parseId(route.params.id) as number
+const loading = ref(false)
+const employeeLoading = ref(false)
+const plan = ref<HrmPerformancePlanRespVO>({ name: '' })
+const employeeList = ref<HrmPerformanceAssessmentRespVO[]>([])
+const employeeTotal = ref(0)
+const levelList = ref<string[]>([])
+const stageCountList = ref<PerformanceStageCountVO[]>([])
+const selectedEmployeeIds = ref<number[]>([])
+const logList = ref<HrmOperateLogRespVO[]>([])
+const logLoading = ref(true)
+const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details')
+const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>()
+const employeeQueryFormRef = ref<FormInstance>()
+const employeeTableRef = ref<TableInstance>()
+const employeeQuery = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  planId: id,
+  search: undefined,
+  deptId: undefined,
+  employeeType: undefined,
+  employeeStatus: undefined,
+  stageType: undefined,
+  resultLevel: undefined as string | undefined,
+  resultLevelEmpty: undefined as boolean | undefined
+})
+const resultLevelFilter = computed({
+  get: () =>
+    employeeQuery.resultLevelEmpty ? RESULT_LEVEL_EMPTY_VALUE : employeeQuery.resultLevel,
+  set: (value?: string) => {
+    employeeQuery.resultLevel = value && value !== RESULT_LEVEL_EMPTY_VALUE ? value : undefined
+    employeeQuery.resultLevelEmpty = value === RESULT_LEVEL_EMPTY_VALUE ? true : undefined
+  }
+})
+const isEditable = computed(
+  () =>
+    plan.value.status === HrmPerformancePlanStatus.DRAFT ||
+    plan.value.status === HrmPerformancePlanStatus.NOT_STARTED
+)
+const showMoreActions = computed(
+  () => isEditable.value || plan.value.status === HrmPerformancePlanStatus.RUNNING
+)
+
+/** 关闭详情 */
+function close() {
+  delView(unref(currentRoute))
+  push({ name: 'HrmPerformancePlan' })
+}
+
+/** 打开 KPI 考核表单 */
+function openForm() {
+  push({
+    name: 'HrmPerformancePlanForm',
+    query: { type: 'update', id }
+  })
+}
+
+/** 查看 KPI 考核设置 */
+function openSettings() {
+  push({
+    name: 'HrmPerformancePlanForm',
+    query: { type: 'view', id }
+  })
+}
+
+/** 打开员工考核详情 */
+function openAssessmentDetail(assessmentId?: number) {
+  if (!assessmentId) {
+    return
+  }
+  push({
+    name: 'HrmPerformanceAssessmentDetail',
+    params: { id: assessmentId },
+    query: { planId: id }
+  })
+}
+
+/** 获得计划详情 */
+async function getPlan() {
+  loading.value = true
+  try {
+    const data = await getPerformancePlan(id)
+    if (!data) {
+      close()
+      return
+    }
+    plan.value = data
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 获得参评员工 */
+async function getEmployeeList() {
+  employeeLoading.value = true
+  try {
+    const data = await getPerformanceAssessmentPage(employeeQuery)
+    employeeList.value = data.list
+    employeeTotal.value = data.total
+    selectedEmployeeIds.value = []
+    employeeTableRef.value?.clearSelection()
+  } finally {
+    employeeLoading.value = false
+  }
+}
+
+/** 获得参评员工统计 */
+async function getEmployeeStatistics() {
+  const [stageCounts, levelCounts] = await Promise.all([
+    getPerformancePlanStageCount(id),
+    getPerformancePlanLevelCount(id)
+  ])
+  stageCountList.value = stageCounts
+  levelList.value = levelCounts
+    .map((item) => item.levelName)
+    .filter((levelName): levelName is string => !!levelName)
+}
+
+/** 获得操作日志 */
+async function getOperateLog() {
+  logLoading.value = true
+  try {
+    const data = await getOperateLogPage({
+      bizType: HrmBizType.PERFORMANCE_PLAN,
+      bizId: id
+    })
+    logList.value = data.list
+  } finally {
+    logLoading.value = false
+  }
+}
+
+/** 刷新详情 */
+async function getData() {
+  await Promise.all([getPlan(), getEmployeeList(), getEmployeeStatistics(), getOperateLog()])
+}
+
+/** 搜索参评员工 */
+function handleEmployeeQuery() {
+  employeeQuery.pageNo = 1
+  getEmployeeList()
+}
+
+/** 重置参评员工搜索 */
+function resetEmployeeQuery() {
+  employeeQueryFormRef.value?.resetFields()
+  resultLevelFilter.value = undefined
+  handleEmployeeQuery()
+}
+
+/** 处理参评员工选择 */
+function handleEmployeeSelectionChange(rows: HrmPerformanceAssessmentRespVO[]) {
+  selectedEmployeeIds.value = rows
+    .map((row) => row.employeeId)
+    .filter((employeeId): employeeId is number => !!employeeId)
+}
+
+/** 移除参评员工 */
+async function handleRemoveEmployees() {
+  try {
+    await message.confirm(`确认移除选中的 ${selectedEmployeeIds.value.length} 名参评员工？`)
+    await removePerformancePlanEmployees({
+      planId: id,
+      employeeIds: selectedEmployeeIds.value
+    })
+    message.success('参评员工移除成功')
+    await getData()
+  } catch {}
+}
+
+/** 执行计划生命周期操作 */
+async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' | 'terminate') {
+  const actionName = {
+    start: '启动计划',
+    open: '开启评分',
+    interview: '发起绩效面谈',
+    archive: '归档计划',
+    terminate: '终止计划'
+  }[action]
+  try {
+    await message.confirm(`确认${actionName}？`)
+    if (action === 'start') {
+      await startPerformancePlan(id)
+    } else if (action === 'open') {
+      await openPerformancePlanScoring(id)
+    } else if (action === 'interview') {
+      await startPerformancePlanInterview(id)
+    } else if (action === 'archive') {
+      await archivePerformancePlan(id)
+    } else {
+      await terminatePerformancePlan(id)
+    }
+    message.success(t('common.updateSuccess'))
+    if (action === 'terminate') {
+      close()
+      return
+    }
+    await getData()
+  } catch {}
+}
+
+/** 删除绩效计划 */
+async function handleDelete() {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePerformancePlan(id)
+    message.success(t('common.delSuccess'))
+    close()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (!id) {
+    return
+  }
+  getData()
+})
+</script>
+
 <template>
   <PerformancePlanDetailsHeader :loading="loading" :plan="plan" @back="close">
     <el-space wrap>
@@ -187,7 +454,7 @@
             <el-table-column label="员工姓名" prop="employeeName" min-width="130">
               <template #default="scope">
                 <el-button link type="primary" @click="openAssessmentDetail(scope.row.id)">
-                  {{ scope.row.employeeName || '-' }}
+                  {{ scope.row.employeeName }}
                 </el-button>
               </template>
             </el-table-column>
@@ -231,248 +498,10 @@
         </ContentWrap>
       </el-tab-pane>
       <el-tab-pane label="操作日志" name="operateLog">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :loading="logLoading" :log-list="logList" />
       </el-tab-pane>
     </el-tabs>
   </el-col>
 
   <PerformancePlanAssessmentAddForm ref="assessmentAddFormRef" @success="getData" />
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { TableInstance } from 'element-plus'
-import type { OperateLogVO } from '@/api/system/operatelog'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE, getDictLabel, getIntDictOptions } from '@/utils/dict'
-import { getOperateLogPage } from '@/api/hrm/operate-log'
-import * as PerformancePlanApi from '@/api/hrm/performance/plan'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
-import { HrmBizType, HrmPerformancePlanStatus } from '@/views/hrm/utils/constants'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import PerformancePlanAssessmentAddForm from '../PerformancePlanAssessmentAddForm.vue'
-import PerformancePlanDetailsHeader from './PerformancePlanDetailsHeader.vue'
-import PerformancePlanDetailsInfo from './PerformancePlanDetailsInfo.vue'
-
-defineOptions({ name: 'HrmPerformancePlanDetail' })
-
-const RESULT_LEVEL_EMPTY_VALUE = '__RESULT_LEVEL_EMPTY__' // 未定级绩效结果的筛选哨兵值
-const route = useRoute() // 当前路由
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 页签操作
-const id = parseId(route.params.id) as number // 绩效计划编号
-const loading = ref(false) // 详情加载中
-const employeeLoading = ref(false) // 参评员工加载中
-const plan = ref<PerformancePlanApi.PerformancePlanVO>({ name: '' }) // 绩效计划
-const employeeList = ref<PerformanceAssessmentApi.PerformanceAssessmentVO[]>([]) // 参评员工列表
-const employeeTotal = ref(0) // 参评员工总数
-const levelList = ref<string[]>([]) // 结果等级列表
-const stageCountList = ref<PerformanceAssessmentApi.PerformanceStageCountVO[]>([]) // 阶段统计列表
-const selectedEmployeeIds = ref<number[]>([]) // 选中的员工编号
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
-const activeTab = ref(route.query.tab === 'employees' ? 'employees' : 'details') // 当前页签
-const assessmentAddFormRef = ref<InstanceType<typeof PerformancePlanAssessmentAddForm>>() // 新增考核表单 Ref
-const employeeQueryFormRef = ref() // 员工搜索表单 Ref
-const employeeTableRef = ref<TableInstance>() // 员工表格 Ref
-const employeeQuery = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  planId: id,
-  search: undefined,
-  deptId: undefined,
-  employeeType: undefined,
-  employeeStatus: undefined,
-  stageType: undefined,
-  resultLevel: undefined as string | undefined,
-  resultLevelEmpty: undefined as boolean | undefined
-})
-const resultLevelFilter = computed({
-  get: () =>
-    employeeQuery.resultLevelEmpty ? RESULT_LEVEL_EMPTY_VALUE : employeeQuery.resultLevel,
-  set: (value?: string) => {
-    employeeQuery.resultLevel = value && value !== RESULT_LEVEL_EMPTY_VALUE ? value : undefined
-    employeeQuery.resultLevelEmpty = value === RESULT_LEVEL_EMPTY_VALUE ? true : undefined
-  }
-})
-const isEditable = computed(
-  () =>
-    plan.value.status === HrmPerformancePlanStatus.DRAFT ||
-    plan.value.status === HrmPerformancePlanStatus.NOT_STARTED
-)
-const showMoreActions = computed(
-  () => isEditable.value || plan.value.status === HrmPerformancePlanStatus.RUNNING
-)
-
-/** 关闭详情 */
-function close() {
-  delView(unref(currentRoute))
-  push({ name: 'HrmPerformancePlan' })
-}
-
-/** 打开 KPI 考核表单 */
-function openForm() {
-  push({
-    name: 'HrmPerformancePlanForm',
-    query: { type: 'update', id }
-  })
-}
-
-/** 查看 KPI 考核设置 */
-function openSettings() {
-  push({
-    name: 'HrmPerformancePlanForm',
-    query: { type: 'view', id }
-  })
-}
-
-/** 打开员工考核详情 */
-function openAssessmentDetail(assessmentId?: number) {
-  if (!assessmentId) {
-    return
-  }
-  push({
-    name: 'HrmPerformanceAssessmentDetail',
-    params: { id: assessmentId },
-    query: { planId: id }
-  })
-}
-
-/** 获得计划详情 */
-async function getPlan() {
-  loading.value = true
-  try {
-    const data = await PerformancePlanApi.getPerformancePlan(id)
-    if (!data) {
-      close()
-      return
-    }
-    plan.value = data
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 获得参评员工 */
-async function getEmployeeList() {
-  employeeLoading.value = true
-  try {
-    const data = await PerformanceAssessmentApi.getPerformanceAssessmentPage(employeeQuery)
-    employeeList.value = data.list
-    employeeTotal.value = data.total
-    selectedEmployeeIds.value = []
-    employeeTableRef.value?.clearSelection()
-  } finally {
-    employeeLoading.value = false
-  }
-}
-
-/** 获得参评员工统计 */
-async function getEmployeeStatistics() {
-  const [stageCounts, levelCounts] = await Promise.all([
-    PerformancePlanApi.getPerformancePlanStageCount(id),
-    PerformancePlanApi.getPerformancePlanLevelCount(id)
-  ])
-  stageCountList.value = stageCounts
-  levelList.value = levelCounts
-    .map((item) => item.levelName)
-    .filter((levelName): levelName is string => !!levelName)
-}
-
-/** 获得操作日志 */
-async function getOperateLog() {
-  const data = await getOperateLogPage({
-    bizType: HrmBizType.PERFORMANCE_PLAN,
-    bizId: id
-  })
-  logList.value = data.list
-}
-
-/** 刷新详情 */
-async function getData() {
-  await Promise.all([getPlan(), getEmployeeList(), getEmployeeStatistics(), getOperateLog()])
-}
-
-/** 搜索参评员工 */
-function handleEmployeeQuery() {
-  employeeQuery.pageNo = 1
-  getEmployeeList()
-}
-
-/** 重置参评员工搜索 */
-function resetEmployeeQuery() {
-  employeeQueryFormRef.value?.resetFields()
-  resultLevelFilter.value = undefined
-  handleEmployeeQuery()
-}
-
-/** 处理参评员工选择 */
-function handleEmployeeSelectionChange(rows: PerformanceAssessmentApi.PerformanceAssessmentVO[]) {
-  selectedEmployeeIds.value = rows
-    .map((row) => row.employeeId)
-    .filter((employeeId): employeeId is number => !!employeeId)
-}
-
-/** 移除参评员工 */
-async function handleRemoveEmployees() {
-  try {
-    await message.confirm(`确认移除选中的 ${selectedEmployeeIds.value.length} 名参评员工？`)
-    await PerformanceAssessmentApi.removePerformancePlanEmployees({
-      planId: id,
-      employeeIds: selectedEmployeeIds.value
-    })
-    message.success('参评员工移除成功')
-    await getData()
-  } catch {}
-}
-
-/** 执行计划生命周期操作 */
-async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' | 'terminate') {
-  const actionName = {
-    start: '启动计划',
-    open: '开启评分',
-    interview: '发起绩效面谈',
-    archive: '归档计划',
-    terminate: '终止计划'
-  }[action]
-  try {
-    await message.confirm(`确认${actionName}？`)
-    if (action === 'start') {
-      await PerformancePlanApi.startPerformancePlan(id)
-    } else if (action === 'open') {
-      await PerformancePlanApi.openPerformancePlanScoring(id)
-    } else if (action === 'interview') {
-      await PerformancePlanApi.startPerformancePlanInterview(id)
-    } else if (action === 'archive') {
-      await PerformancePlanApi.archivePerformancePlan(id)
-    } else {
-      await PerformancePlanApi.terminatePerformancePlan(id)
-    }
-    message.success(t('common.updateSuccess'))
-    if (action === 'terminate') {
-      close()
-      return
-    }
-    await getData()
-  } catch {}
-}
-
-/** 删除绩效计划 */
-async function handleDelete() {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await PerformancePlanApi.deletePerformancePlan(id)
-    message.success(t('common.delSuccess'))
-    close()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getData()
-})
-</script>

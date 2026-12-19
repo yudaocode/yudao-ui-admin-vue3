@@ -1,75 +1,100 @@
 import request from '@/config/axios'
-import type { PmsKnowledgeDocumentTreeNode } from '../document'
 
-// PMS 知识库文件夹 VO
-export interface PmsKnowledgeFolderVO {
+/** 知识库文件夹 Response VO */
+export interface PmsKnowledgeFolderRespVO {
   id: number // 文件夹编号
   libraryId: number // 知识库编号
   permissionId: number // 协作权限编号
-  currentUserLevel: number // 当前用户协作等级
+  currentUserLevel: number // 当前用户协作等级，参见 PmsKnowledgeContentLevelEnum 枚举
   parentId: number // 父文件夹编号
   title: string // 文件夹标题
   childFolderCount: number // 直属子文件夹数量
   documentCount: number // 直属文档数量
-  status: number // 状态
+  status: number // 文件夹状态，参见 PmsKnowledgeDocumentStatusEnum 枚举
   favoriteStatus: boolean // 当前用户是否已关注
-  createTime: number // 创建时间
-  updateTime: number // 更新时间
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
-// PMS 知识库文件夹移动 VO
+/** 知识库文件夹新增/修改 Request VO */
+export interface PmsKnowledgeFolderSaveReqVO {
+  id?: number // 文件夹编号
+  libraryId: number // 知识库编号
+  parentId: number // 父文件夹编号
+  title: string // 文件夹标题
+}
+
+/** 知识库文件夹移动 Request VO */
 export interface PmsKnowledgeFolderMoveReqVO {
   id: number // 文件夹编号
   targetLibraryId: number // 目标知识库编号
-  targetParentId: number // 目标父文件夹编号，0 表示根目录
+  targetParentId: number // 目标父文件夹编号
 }
 
-// PMS 知识库文件夹树节点 VO
-export interface PmsKnowledgeFolderTreeNode {
+/** 知识库文件夹树节点 Response VO */
+export interface PmsKnowledgeTreeFolderNodeRespVO {
   id: number // 文件夹编号
   permissionId: number // 协作权限编号
-  currentUserLevel: number // 当前用户协作等级
+  currentUserLevel: number // 当前用户协作等级，参见 PmsKnowledgeContentLevelEnum 枚举
   parentId: number // 父文件夹编号
   title: string // 文件夹标题
-  children: PmsKnowledgeFolderTreeNode[] // 子文件夹列表
-  documents: PmsKnowledgeDocumentTreeNode[] // 文件夹下的文档列表
+  children: PmsKnowledgeTreeFolderNodeRespVO[] // 子文件夹列表
+  documents: PmsKnowledgeTreeDocumentNodeRespVO[] // 文件夹下的文档列表
 }
 
-// PMS 知识库目录树 VO
-export interface PmsKnowledgeTreeVO {
+/** 知识库文档树节点 Response VO */
+export interface PmsKnowledgeTreeDocumentNodeRespVO {
+  id: number // 文档编号
+  permissionId: number // 协作权限编号
+  currentUserLevel: number // 当前用户协作等级，参见 PmsKnowledgeContentLevelEnum 枚举
+  parentId: number // 父文档编号
+  title: string // 文档标题
+  type: number // 文档类型，参见 PmsKnowledgeDocumentTypeEnum 枚举
+  fileType?: string // 文件类型
+  children: PmsKnowledgeTreeDocumentNodeRespVO[] // 子文档列表
+}
+
+/** 知识库目录树 Response VO */
+export interface PmsKnowledgeTreeRespVO {
   libraryId: number // 知识库编号
   writeStatus: boolean // 当前用户是否可编辑
   manageStatus: boolean // 当前用户是否可管理目录结构
-  folders: PmsKnowledgeFolderTreeNode[] // 根文件夹列表
-  documents: PmsKnowledgeDocumentTreeNode[] // 根文档列表
+  folders: PmsKnowledgeTreeFolderNodeRespVO[] // 根文件夹列表
+  documents: PmsKnowledgeTreeDocumentNodeRespVO[] // 根文档列表
 }
 
-// 查询知识库目录树
-export const getKnowledgeTree = (libraryId: number) => {
-  return request.get<PmsKnowledgeTreeVO>({ url: '/pms/kb/folder/tree', params: { libraryId } })
+/** 查询知识库目录树 */
+export const getKnowledgeTree = async (libraryId: number) => {
+  return await request.get<PmsKnowledgeTreeRespVO>({
+    url: '/pms/kb/folder/tree',
+    params: { libraryId }
+  })
 }
 
-// 查询知识库文件夹详情
-export const getKnowledgeFolder = (id: number, view = false) => {
-  return request.get<PmsKnowledgeFolderVO>({ url: '/pms/kb/folder/get', params: { id, view } })
+/** 查询文件夹详情 */
+export const getKnowledgeFolder = async (id: number, view = false) => {
+  return await request.get<PmsKnowledgeFolderRespVO>({
+    url: '/pms/kb/folder/get',
+    params: { id, view }
+  })
 }
 
-// 新增知识库文件夹
-export const createKnowledgeFolder = (data: PmsKnowledgeFolderVO) => {
-  return request.post({ url: '/pms/kb/folder/create', data })
+/** 新增文件夹 */
+export const createKnowledgeFolder = async (data: PmsKnowledgeFolderSaveReqVO) => {
+  return await request.post<number>({ url: '/pms/kb/folder/create', data })
 }
 
-// 修改知识库文件夹
-export const updateKnowledgeFolder = (data: PmsKnowledgeFolderVO) => {
-  return request.put({ url: '/pms/kb/folder/update', data })
+/** 更新文件夹 */
+export const updateKnowledgeFolder = async (data: PmsKnowledgeFolderSaveReqVO) => {
+  return await request.put<boolean>({ url: '/pms/kb/folder/update', data })
 }
 
-// 删除知识库文件夹
-export const deleteKnowledgeFolder = (id: number) => {
-  return request.delete({ url: '/pms/kb/folder/delete', params: { id } })
+/** 将文件夹移入回收站 */
+export const deleteKnowledgeFolder = async (id: number) => {
+  return await request.delete<boolean>({ url: '/pms/kb/folder/delete', params: { id } })
 }
 
-// 移动知识库文件夹
-export const moveKnowledgeFolder = (data: PmsKnowledgeFolderMoveReqVO) => {
-  return request.put({ url: '/pms/kb/folder/move', data })
+/** 移动文件夹 */
+export const moveKnowledgeFolder = async (data: PmsKnowledgeFolderMoveReqVO) => {
+  return await request.put<boolean>({ url: '/pms/kb/folder/move', data })
 }

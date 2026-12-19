@@ -1,110 +1,25 @@
-<template>
-  <!--
-    通讯录 Tab 整页（参考微信 PC 通讯录）
-    - 左：搜索 + GroupList / FriendList 两个折叠分组（好友按字母分桶）
-    - 右：选中项的详情，好友走共享 <UserInfo>（relation=friend），群聊走 GroupDetail
-    - 本页仅做：选中分发 + 数据源转换 + 跨组件事件落 store
-  -->
-  <div class="flex flex-1 h-full min-w-0 bg-[var(--el-bg-color)]">
-    <ResizableAside :default-width="260" :storage-key="StorageKeys.localStorage.asideWidth">
-      <!-- 顶部：仅搜索框；h-14 与消息 Tab 顶部对齐，避免切换时搜索框上下抖动 -->
-      <div
-        class="flex flex-shrink-0 items-center h-14 px-4 border-b border-b-solid border-[var(--el-border-color-lighter)]"
-      >
-        <el-input v-model="keyword" placeholder="搜索" clearable class="flex-1">
-          <template #prefix>
-            <Icon icon="ant-design:search-outlined" />
-          </template>
-        </el-input>
-      </div>
-
-      <!-- 列表主体：拆 FriendRequestList / GroupList / FriendList 三个子组件，各自管理折叠 + 过滤；本页只透传选中态 -->
-      <el-scrollbar class="flex-1">
-        <FriendRequestList
-          :requests="friendRequests"
-          :active-id="selection?.type === 'request' ? selection.request.id : undefined"
-          @select="handleSelectRequest"
-        />
-        <GroupList
-          :groups="groups"
-          :keyword="keyword"
-          :active-id="selection?.type === 'group' ? selection.group.id : undefined"
-          @select="handleSelectGroup"
-        />
-        <FriendList
-          :friends="friends"
-          :keyword="keyword"
-          :active-id="selection?.type === 'friend' ? selection.friend.id : undefined"
-          @select="handleSelectFriend"
-          @chat="handleChatFriend"
-          @delete="handleDeleteFriend"
-        />
-      </el-scrollbar>
-    </ResizableAside>
-
-    <!-- 右侧详情区 -->
-    <div class="flex-1 min-w-0">
-      <!-- 空态：占位图标 + 提示文案 -->
-      <div
-        v-if="!selection"
-        class="flex flex-col items-center justify-center h-full gap-3 text-[var(--el-text-color-secondary)]"
-      >
-        <Icon
-          icon="ant-design:contacts-outlined"
-          :size="64"
-          class="text-[var(--el-text-color-placeholder)]"
-        />
-        <span class="text-sm">在左侧选择好友或群聊查看详情</span>
-      </div>
-      <!-- 好友详情 -->
-      <div v-else-if="selection.type === 'friend'" class="flex justify-center pt-12 px-6">
-        <div class="w-full max-w-[320px]">
-          <UserInfo
-            :user="friendUser"
-            :display-name="selection.friend.displayName || ''"
-            relation="friend"
-            @chat="handleChatFriend(selection.friend)"
-            @deleted="selection = null"
-            @saved="onRemarkSaved"
-          />
-        </div>
-      </div>
-      <!-- 群详情 -->
-      <GroupDetail
-        v-else-if="selection.type === 'group'"
-        :group="selection.group"
-        @chat="handleChatGroup"
-      />
-      <!-- 新的朋友 - 申请详情 -->
-      <FriendRequestDetail
-        v-else-if="selection.type === 'request'"
-        :request="currentRequest"
-        @chat="handleChatPeer"
-      />
-    </div>
-  </div>
-</template>
-
+<!-- IM 通讯录页 -->
 <script lang="ts" setup>
+import type { FriendLite, FriendRequest, Group, GroupLite, User } from '../../types'
+
 import { computed, onMounted, ref, watch } from 'vue'
-import Icon from '@/components/Icon/src/Icon.vue'
-import { useMessage } from '@/hooks/web/useMessage'
 import { useRouter } from 'vue-router'
 
-import ResizableAside from '../../components/ResizableAside.vue'
-import UserInfo from '../../components/user/UserInfo.vue'
-import FriendList from './FriendList.vue'
-import FriendRequestList from './FriendRequestList.vue'
-import FriendRequestDetail from './FriendRequestDetail.vue'
-import GroupList from './GroupList.vue'
-import GroupDetail from './GroupDetail.vue'
-import { useConversationStore } from '../../store/conversationStore'
-import { useFriendStore } from '../../store/friendStore'
-import { useGroupStore } from '../../store/groupStore'
-import { getFriendDisplayName, getGroupDisplayName, isGroupQuit } from '../../../utils/user'
-import type { FriendLite, FriendRequest, Group, GroupLite, User } from '../../types'
-import { ImConversationType } from '../../../utils/constants'
-import { StorageKeys } from '../../../utils/db'
+import { Icon } from '@/components/icon'
+import { useMessage } from '@/hooks/web/useMessage'
+import { ImConversationType } from '@/utils/constants'
+
+import { ResizableAside } from '../../components'
+import { UserInfo } from '../../components/user'
+import FriendList from './modules/friend-list.vue'
+import FriendRequestList from './modules/friend-request-list.vue'
+import FriendRequestDetail from './modules/friend-request-detail.vue'
+import GroupList from './modules/group-list.vue'
+import GroupDetail from './modules/group-detail.vue'
+import { useConversationStore } from '../../store/conversation-store'
+import { useFriendStore } from '../../store/friend-store'
+import { useGroupStore } from '../../store/group-store'
+import { getFriendDisplayName, getGroupDisplayName, isGroupQuit, StorageKeys } from '../../../utils'
 
 defineOptions({ name: 'ImContactPage' })
 
@@ -132,11 +47,9 @@ const currentRequest = computed<FriendRequest>(() => {
   return friendStore.getFriendRequest(req.id) || req
 })
 
-/** 我相关的申请列表（用 friendStore 里的实时副本，便于通知到达后自动刷新） */
-const friendRequests = computed<FriendRequest[]>(() => friendStore.friendRequests)
+const friendRequests = computed<FriendRequest[]>(() => friendStore.friendRequests) // 我相关的申请列表（用 friendStore 里的实时副本，便于通知到达后自动刷新）
 
-/** 好友列表的展示快照：附带后端算好的拼音，给 FriendList 做字母分桶 / 拼音搜索 */
-const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList)
+const friends = computed<FriendLite[]>(() => friendStore.getActiveFriendLiteList) // 好友列表的展示快照：附带后端算好的拼音，给 FriendList 做字母分桶 / 拼音搜索
 
 const groups = computed<GroupLite[]>(() =>
   // 通讯录只展示当前仍在群的；已退群历史群只留在 store 里供消息展示群名 / 头像，不进通讯录
@@ -216,14 +129,6 @@ const friendUser = computed<User | null>(() => {
     nickname: friend.nickname,
     avatar: friend.avatar
   }
-})
-
-onMounted(async () => {
-  await Promise.all([
-    friendStore.fetchFriendList(),
-    friendStore.fetchFriendRequestList(),
-    groupStore.fetchGroupList()
-  ])
 })
 
 /** 选中好友 → 切到好友详情 */
@@ -310,4 +215,100 @@ function onRemarkSaved(displayName: string) {
     selection.value.friend.displayName = displayName
   }
 }
+
+/** 初始化 */
+onMounted(async () => {
+  await Promise.all([
+    friendStore.fetchFriendList(),
+    friendStore.fetchFriendRequestList(),
+    groupStore.fetchGroupList()
+  ])
+})
 </script>
+
+<template>
+  <!--
+    通讯录 Tab 整页（参考微信 PC 通讯录）
+    - 左：搜索 + GroupList / FriendList 两个折叠分组（好友按字母分桶）
+    - 右：选中项的详情，好友走共享 <UserInfo>（relation=friend），群聊走 GroupDetail
+    - 本页仅做：选中分发 + 数据源转换 + 跨组件事件落 store
+  -->
+  <div class="flex flex-1 h-full min-w-0 bg-[var(--el-bg-color)]">
+    <ResizableAside :default-width="260" :storage-key="StorageKeys.localStorage.asideWidth">
+      <!-- 顶部：仅搜索框；h-14 与消息 Tab 顶部对齐，避免切换时搜索框上下抖动 -->
+      <div
+        class="flex flex-shrink-0 items-center h-14 px-4 border-b border-b-solid border-[var(--el-border-color-lighter)]"
+      >
+        <el-input v-model="keyword" placeholder="搜索" clearable class="flex-1">
+          <template #prefix>
+            <Icon icon="ant-design:search-outlined" />
+          </template>
+        </el-input>
+      </div>
+
+      <!-- 列表主体：拆 FriendRequestList / GroupList / FriendList 三个子组件，各自管理折叠 + 过滤；本页只透传选中态 -->
+      <el-scrollbar class="flex-1">
+        <FriendRequestList
+          :requests="friendRequests"
+          :active-id="selection?.type === 'request' ? selection.request.id : undefined"
+          @select="handleSelectRequest"
+        />
+        <GroupList
+          :groups="groups"
+          :keyword="keyword"
+          :active-id="selection?.type === 'group' ? selection.group.id : undefined"
+          @select="handleSelectGroup"
+        />
+        <FriendList
+          :friends="friends"
+          :keyword="keyword"
+          :active-id="selection?.type === 'friend' ? selection.friend.id : undefined"
+          @select="handleSelectFriend"
+          @chat="handleChatFriend"
+          @delete="handleDeleteFriend"
+        />
+      </el-scrollbar>
+    </ResizableAside>
+
+    <!-- 右侧详情区 -->
+    <div class="flex-1 min-w-0">
+      <!-- 空态：占位图标 + 提示文案 -->
+      <div
+        v-if="!selection"
+        class="flex flex-col items-center justify-center h-full gap-3 text-[var(--el-text-color-secondary)]"
+      >
+        <Icon
+          icon="ant-design:contacts-outlined"
+          :size="64"
+          class="text-[var(--el-text-color-placeholder)]"
+        />
+        <span class="text-sm">在左侧选择好友或群聊查看详情</span>
+      </div>
+      <!-- 好友详情 -->
+      <div v-else-if="selection.type === 'friend'" class="flex justify-center pt-12 px-6">
+        <div class="w-full max-w-[320px]">
+          <UserInfo
+            :user="friendUser"
+            :display-name="selection.friend.displayName || ''"
+            relation="friend"
+            @chat="handleChatFriend(selection.friend)"
+            @deleted="selection = null"
+            @saved="onRemarkSaved"
+          />
+        </div>
+      </div>
+      <!-- 群详情 -->
+      <GroupDetail
+        v-else-if="selection.type === 'group'"
+        :group="selection.group"
+        @chat="handleChatGroup"
+      />
+      <!-- 新的朋友 - 申请详情 -->
+      <FriendRequestDetail
+        v-else-if="selection.type === 'request'"
+        :request="currentRequest"
+        @chat="handleChatPeer"
+      />
+    </div>
+  </div>
+</template>

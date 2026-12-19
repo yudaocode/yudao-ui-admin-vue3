@@ -1,13 +1,13 @@
 import request from '@/config/axios'
 
-/** FMS 结账期间查询参数 */
-export interface FmsClosingPeriodReqVO {
+/** FMS 结账查询 Request VO */
+export interface FmsClosingQueryReqVO {
   accountSetId: number // 账套编号
   month: string // 目标会计期间
 }
 
-/** FMS 结账概况信息 */
-export interface FmsClosingOverviewVO {
+/** FMS 结账概况 Response VO */
+export interface FmsClosingOverviewRespVO {
   month: string // 会计期间
   closed: boolean // 是否已结账
   voucherReviewRequired: boolean // 是否要求凭证审核
@@ -27,31 +27,28 @@ export interface FmsClosingOverviewVO {
   canClose: boolean // 是否满足全部结账条件
 }
 
-// FMS 结账期间 API
-export const FmsClosingPeriodApi = {
-  // 查询当前会计期间
-  getCurrentMonth: async (accountSetId: number) => {
-    return await request.get<string>({
-      url: '/fms/closing/period/current-month',
-      params: { accountSetId }
-    })
-  },
+/** 查询当前会计期间 */
+export const getCurrentMonth = async (accountSetId: number) => {
+  return await request.get<string>({
+    url: '/fms/closing/period/current-month',
+    params: { accountSetId }
+  })
+}
 
-  // 查询结账概况
-  getClosingOverview: async (params: FmsClosingPeriodReqVO) => {
-    return await request.get<FmsClosingOverviewVO>({
-      url: '/fms/closing/period/overview',
-      params
-    })
-  },
+/** 查询结账概况 */
+export const getClosingOverview = async (params: FmsClosingQueryReqVO) => {
+  return await request.get<FmsClosingOverviewRespVO>({
+    url: '/fms/closing/period/overview',
+    params
+  })
+}
 
-  // 结账
-  closePeriod: async (data: FmsClosingPeriodReqVO) => {
-    return await request.put({ url: '/fms/closing/period/close', data })
-  },
+/** 结账 */
+export const closePeriod = async (data: FmsClosingQueryReqVO) => {
+  return await request.put<boolean>({ url: '/fms/closing/period/close', data })
+}
 
-  // 反结账
-  cancelClosePeriod: async (params: FmsClosingPeriodReqVO) => {
-    return await request.delete({ url: '/fms/closing/period/cancel', params })
-  }
+/** 反结账 */
+export const cancelClosePeriod = async (params: FmsClosingQueryReqVO) => {
+  return await request.delete<boolean>({ url: '/fms/closing/period/cancel', params })
 }

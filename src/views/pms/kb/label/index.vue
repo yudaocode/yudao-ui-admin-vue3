@@ -1,5 +1,119 @@
+<!-- 文档标签页 -->
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type {
+  PmsKnowledgeDocumentLabelPageReqVO,
+  PmsKnowledgeDocumentLabelRespVO
+} from '@/api/pms/kb/content/document/label'
+
+import {
+  getKnowledgeDocumentLabelList,
+  getKnowledgeDocumentPageByLabel
+} from '@/api/pms/kb/content/document/label'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { parseId } from '@/utils'
+
+import KnowledgeLabelManageDialog from './modules/manage.vue'
+
+defineOptions({ name: 'PmsKnowledgeDocumentLabel' })
+
+const router = useRouter()
+const route = useRoute()
+
+const labelLoading = ref(true)
+const loading = ref(false)
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+const labelKeyword = ref('')
+const selectedLabelId = ref<number | undefined>(
+  route.query.labelId ? parseId(route.query.labelId) : undefined
+)
+const documentList = ref<PmsKnowledgeDocumentRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({ pageNo: 1, pageSize: 10 })
+const labelManageRef = ref<InstanceType<typeof KnowledgeLabelManageDialog>>()
+
+const filteredLabelList = computed(() =>
+  labelList.value.filter((label) => label.name.includes(labelKeyword.value.trim()))
+)
+const selectedLabel = computed(() =>
+  labelList.value.find((label) => label.id === selectedLabelId.value)
+)
+
+/** 加载标签列表 */
+async function getLabelList() {
+  labelLoading.value = true
+  try {
+    labelList.value = await getKnowledgeDocumentLabelList()
+    if (!labelList.value.some((label) => label.id === selectedLabelId.value)) {
+      selectedLabelId.value = labelList.value[0]?.id
+      queryParams.pageNo = 1
+    }
+    await getDocumentList()
+  } finally {
+    labelLoading.value = false
+  }
+}
+
+/** 加载文档列表 */
+async function getDocumentList() {
+  if (!selectedLabelId.value) {
+    documentList.value = []
+    total.value = 0
+    return
+  }
+  loading.value = true
+  try {
+    const params: PmsKnowledgeDocumentLabelPageReqVO = {
+      ...queryParams,
+      labelId: selectedLabelId.value
+    }
+    const data = await getKnowledgeDocumentPageByLabel(params)
+    documentList.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 选择标签 */
+function handleSelectLabel(labelId: number) {
+  selectedLabelId.value = labelId
+  queryParams.pageNo = 1
+  router.replace({ query: { labelId: String(labelId) } })
+  getDocumentList()
+}
+
+/** 清除标签筛选，保留标签管理页但不强制选中首个标签 */
+function clearSelectedLabel() {
+  selectedLabelId.value = undefined
+  queryParams.pageNo = 1
+  documentList.value = []
+  total.value = 0
+  router.replace({ query: {} })
+}
+
+/** 查看文档详情 */
+function handleDetail(document: PmsKnowledgeDocumentRespVO) {
+  router.push({
+    name: 'PmsKnowledgeDocumentDetail',
+    params: { libraryId: document.libraryId, documentId: document.id }
+  })
+}
+
+watch(
+  () => route.query.labelId,
+  (labelId) => {
+    selectedLabelId.value = labelId ? parseId(labelId) : undefined
+    getDocumentList()
+  }
+)
+
+/** 初始化 */
+onMounted(getLabelList)
+</script>
+
 <template>
-  <doc-alert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
+  <DocAlert title="【PMS】文档与协作" url="https://doc.iocoder.cn/pms/kb/document/" />
 
   <el-row :gutter="20">
     <!-- 左侧标签列表 -->
@@ -62,7 +176,7 @@
         >
           <el-table-column label="文档标题" min-width="240">
             <template #default="scope">
-              <el-link type="primary" @click="openDocumentDetail(scope.row)">
+              <el-link type="primary" @click="handleDetail(scope.row)">
                 {{ scope.row.title }}
               </el-link>
             </template>
@@ -70,7 +184,7 @@
           <el-table-column label="知识库" min-width="180" prop="libraryName" />
           <el-table-column label="创建人" prop="creatorUserName" width="130" />
           <el-table-column
-            :formatter="dateFormatter"
+            :formatter="dateTimeColumnFormatter"
             align="center"
             label="更新时间"
             prop="updateTime"
@@ -92,106 +206,3 @@
   <!-- 标签管理 -->
   <KnowledgeLabelManageDialog ref="labelManageRef" @success="getLabelList" />
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import * as KnowledgeDocumentApi from '@/api/pms/kb/content/document'
-import * as KnowledgeDocumentLabelApi from '@/api/pms/kb/content/document/label'
-import { dateFormatter } from '@/utils/formatTime'
-import KnowledgeLabelManageDialog from './KnowledgeLabelManageDialog.vue'
-
-defineOptions({ name: 'PmsKnowledgeDocumentLabel' })
-
-const router = useRouter() // 路由
-const route = useRoute() // 当前路由
-const labelLoading = ref(true) // 标签列表加载中
-const loading = ref(false) // 文档列表加载中
-const labelList = ref<KnowledgeDocumentLabelApi.PmsKnowledgeDocumentLabelVO[]>([]) // 标签列表
-const labelKeyword = ref('') // 标签关键字
-const selectedLabelId = ref<number | undefined>(
-  route.query.labelId ? parseId(route.query.labelId) : undefined
-) // 当前标签编号
-const documentList = ref<KnowledgeDocumentApi.PmsKnowledgeDocumentVO[]>([]) // 文档列表
-const total = ref(0) // 文档总数
-const queryParams = reactive({ pageNo: 1, pageSize: 10 }) // 查询参数
-const labelManageRef = ref<InstanceType<typeof KnowledgeLabelManageDialog>>() // 标签管理 Ref
-
-const filteredLabelList = computed(() =>
-  labelList.value.filter((label) => label.name.includes(labelKeyword.value.trim()))
-) // 筛选后的标签列表
-const selectedLabel = computed(() =>
-  labelList.value.find((label) => label.id === selectedLabelId.value)
-) // 当前选中的标签
-
-/** 获得标签列表 */
-async function getLabelList() {
-  labelLoading.value = true
-  try {
-    labelList.value = await KnowledgeDocumentLabelApi.getKnowledgeDocumentLabelList()
-    if (!labelList.value.some((label) => label.id === selectedLabelId.value)) {
-      selectedLabelId.value = labelList.value[0]?.id
-      queryParams.pageNo = 1
-    }
-    await getDocumentList()
-  } finally {
-    labelLoading.value = false
-  }
-}
-
-/** 查询文档列表 */
-async function getDocumentList() {
-  if (!selectedLabelId.value) {
-    documentList.value = []
-    total.value = 0
-    return
-  }
-  loading.value = true
-  try {
-    const params = {
-      ...queryParams,
-      labelId: selectedLabelId.value
-    }
-    const data = await KnowledgeDocumentLabelApi.getKnowledgeDocumentPageByLabel(params)
-    documentList.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 选择标签 */
-function handleSelectLabel(labelId: number) {
-  selectedLabelId.value = labelId
-  queryParams.pageNo = 1
-  router.replace({ query: { labelId: String(labelId) } })
-  getDocumentList()
-}
-
-/** 清除标签筛选，保留标签管理页但不强制选中首个标签 */
-function clearSelectedLabel() {
-  selectedLabelId.value = undefined
-  queryParams.pageNo = 1
-  documentList.value = []
-  total.value = 0
-  router.replace({ query: {} })
-}
-
-/** 打开文档详情 */
-function openDocumentDetail(document: KnowledgeDocumentApi.PmsKnowledgeDocumentVO) {
-  router.push(`/pms/kb/library/${document.libraryId}/document/${document.id}`)
-}
-
-/** 初始化 */
-onMounted(() => {
-  getLabelList()
-})
-
-watch(
-  () => route.query.labelId,
-  (labelId) => {
-    selectedLabelId.value = labelId ? parseId(labelId) : undefined
-    getDocumentList()
-  }
-)
-</script>

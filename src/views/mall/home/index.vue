@@ -1,5 +1,49 @@
+<!-- 商城首页 -->
+<script lang="ts" setup>
+import type { DataComparisonRespVO } from '@/api/mall/statistics/common'
+import type { MemberCountRespVO } from '@/api/mall/statistics/member'
+import type { TradeOrderSummaryRespVO } from '@/api/mall/statistics/trade'
+
+import { getUserCountComparison } from '@/api/mall/statistics/member'
+import { getOrderComparison } from '@/api/mall/statistics/trade'
+import { fenToYuan } from '@/utils'
+import { MemberFunnelCard, MemberTerminalCard } from '@/views/mall/statistics/member/components'
+
+import ComparisonCard from './modules/comparison-card.vue'
+import MemberStatisticsCard from './modules/member-statistics-card.vue'
+import OperationDataCard from './modules/operation-data-card.vue'
+import ShortcutCard from './modules/shortcut-card.vue'
+import TradeTrendCard from './modules/trade-trend-card.vue'
+
+defineOptions({ name: 'MallHome' })
+
+const loading = ref(true)
+const orderComparison = ref<DataComparisonRespVO<TradeOrderSummaryRespVO>>()
+const userComparison = ref<DataComparisonRespVO<MemberCountRespVO>>()
+
+/** 加载交易对照数据 */
+async function loadOrderComparison() {
+  orderComparison.value = await getOrderComparison()
+}
+
+/** 加载会员用户数量对照数据 */
+async function loadUserCountComparison() {
+  userComparison.value = await getUserCountComparison()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  try {
+    await Promise.all([loadOrderComparison(), loadUserCountComparison()])
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
 <template>
-  <doc-alert title="商城手册（功能开启）" url="https://doc.iocoder.cn/mall/build/" />
+  <DocAlert title="商城手册（功能开启）" url="https://doc.iocoder.cn/mall/build/" />
 
   <div class="flex flex-col">
     <!-- 数据对照 -->
@@ -10,8 +54,8 @@
           title="销售额"
           prefix="￥"
           :decimals="2"
-          :value="fenToYuanNumber(orderComparison?.value?.orderPayPrice || 0)"
-          :reference="fenToYuanNumber(orderComparison?.reference?.orderPayPrice || 0)"
+          :value="fenToYuan(orderComparison?.value?.orderPayPrice || 0)"
+          :reference="fenToYuan(orderComparison?.reference?.orderPayPrice || 0)"
         />
       </el-col>
       <el-col :md="6" :sm="12" :xs="24" :loading="loading">
@@ -65,45 +109,7 @@
     <MemberStatisticsCard />
   </div>
 </template>
-<script lang="ts" setup>
-import * as TradeStatisticsApi from '@/api/mall/statistics/trade'
-import * as MemberStatisticsApi from '@/api/mall/statistics/member'
-import { DataComparisonRespVO } from '@/api/mall/statistics/common'
-import { TradeOrderSummaryRespVO } from '@/api/mall/statistics/trade'
-import { MemberCountRespVO } from '@/api/mall/statistics/member'
-import { fenToYuanNumber } from '@/utils'
-import ComparisonCard from './components/ComparisonCard.vue'
-import MemberStatisticsCard from './components/MemberStatisticsCard.vue'
-import OperationDataCard from './components/OperationDataCard.vue'
-import ShortcutCard from './components/ShortcutCard.vue'
-import TradeTrendCard from './components/TradeTrendCard.vue'
-import MemberTerminalCard from '@/views/mall/statistics/member/components/MemberTerminalCard.vue'
-import MemberFunnelCard from '@/views/mall/statistics/member/components/MemberFunnelCard.vue'
 
-/** 商城首页 */
-defineOptions({ name: 'MallHome' })
-
-const loading = ref(true) // 加载中
-const orderComparison = ref<DataComparisonRespVO<TradeOrderSummaryRespVO>>() // 交易对照数据
-const userComparison = ref<DataComparisonRespVO<MemberCountRespVO>>() // 用户对照数据
-
-/** 查询交易对照卡片数据 */
-const getOrderComparison = async () => {
-  orderComparison.value = await TradeStatisticsApi.getOrderComparison()
-}
-
-/** 查询会员用户数量对照卡片数据 */
-const getUserCountComparison = async () => {
-  userComparison.value = await MemberStatisticsApi.getUserCountComparison()
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  loading.value = true
-  await Promise.all([getOrderComparison(), getUserCountComparison()])
-  loading.value = false
-})
-</script>
 <style lang="scss" scoped>
 .row {
   .el-col {

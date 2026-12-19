@@ -1,3 +1,13 @@
+<!-- 考勤打卡管理 -->
+<script lang="ts" setup>
+import AttendanceClockOverview from './modules/attendance-clock-overview.vue'
+import AttendanceClockRecordList from './modules/attendance-clock-record-list.vue'
+
+defineOptions({ name: 'HrmAttendanceClock' })
+
+const activeTab = ref('overview') // 当前页签
+</script>
+
 <template>
   <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
@@ -10,13 +20,3 @@
     </el-tab-pane>
   </el-tabs>
 </template>
-
-<script lang="ts" setup>
-import AttendanceClockOverview from './AttendanceClockOverview.vue'
-import AttendanceClockRecordList from './AttendanceClockRecordList.vue'
-
-/** 考勤打卡管理 */
-defineOptions({ name: 'HrmAttendanceClock' })
-
-const activeTab = ref('overview') // 当前页签
-</script>

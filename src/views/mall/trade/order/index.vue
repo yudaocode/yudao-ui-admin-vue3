@@ -1,6 +1,145 @@
+<!-- 交易订单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+
+import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
+import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
+import { getOrderPage } from '@/api/mall/trade/order'
+import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
+import { getIntDictOptions, getStringDictOptions } from '@/utils/dict'
+
+import { OrderDeliveryForm, OrderTableColumn, OrderUpdateRemarkForm } from './components'
+
+defineOptions({ name: 'TradeOrder' })
+
+const { currentRoute, push } = useRouter()
+
+const loading = ref(true)
+const total = ref(2)
+const list = ref<TradeOrderDetailRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const queryParams = ref({
+  pageNo: 1, // 页数
+  pageSize: 10, // 每页显示数量
+  status: undefined, // 订单状态
+  payChannelCode: undefined, // 支付方式
+  createTime: undefined, // 创建时间
+  terminal: undefined, // 订单来源
+  type: undefined, // 订单类型
+  deliveryType: undefined, // 配送方式
+  logisticsId: undefined, // 快递公司
+  pickUpStoreId: undefined as number[] | undefined, // 自提门店
+  pickUpVerifyCode: undefined // 自提核销码
+})
+const queryType = reactive({ queryParam: '' }) // 订单搜索类型 queryParam
+const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([])
+const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
+const deliveryFormRef = ref<InstanceType<typeof OrderDeliveryForm>>()
+const updateRemarkForm = ref<InstanceType<typeof OrderUpdateRemarkForm>>()
+
+const dynamicSearchList = ref([
+  { value: 'no', label: '订单号' },
+  { value: 'userId', label: '用户UID' },
+  { value: 'userNickname', label: '用户昵称' },
+  { value: 'userMobile', label: '用户电话' }
+]) // 订单聚合搜索 select 类型配置（动态搜索）
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const { pickUpStoreId, ...params } = unref(queryParams)
+    const data = await getOrderPage({
+      ...params,
+      pickUpStoreIds: pickUpStoreId?.length ? pickUpStoreId : undefined
+    })
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.value.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  queryParams.value = {
+    pageNo: 1, // 页数
+    pageSize: 10, // 每页显示数量
+    status: undefined, // 订单状态
+    payChannelCode: undefined, // 支付方式
+    createTime: undefined, // 创建时间
+    terminal: undefined, // 订单来源
+    type: undefined, // 订单类型
+    deliveryType: undefined, // 配送方式
+    logisticsId: undefined, // 快递公司
+    pickUpStoreId: undefined, // 自提门店
+    pickUpVerifyCode: undefined // 自提核销码
+  }
+  handleQuery()
+}
+
+/**
+ * 聚合搜索切换查询对象时触发
+ * @param val
+ */
+function inputChangeSelect(val: string) {
+  dynamicSearchList.value
+    .filter((item) => item.value !== val)
+    ?.forEach((item1) => {
+      // 清除集合搜索无用属性
+      if (queryParams.value.hasOwnProperty(item1.value)) {
+        delete queryParams.value[item1.value]
+      }
+    })
+}
+
+/** 查看订单详情 */
+function handleDetail(id: number) {
+  push({ name: 'TradeOrderDetail', params: { id } })
+}
+
+/** 操作分发 */
+function handleCommand(command: string, row: TradeOrderDetailRespVO) {
+  switch (command) {
+    case 'remark':
+      updateRemarkForm.value?.open(row)
+      break
+    case 'delivery':
+      deliveryFormRef.value?.open(row)
+      break
+  }
+}
+
+/** 订单保存、更新后返回时刷新列表 */
+watch(
+  () => currentRoute.value,
+  () => {
+    handleRefresh()
+  }
+)
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  pickUpStoreList.value = await getSimpleDeliveryPickUpStoreList()
+  deliveryExpressList.value = await getSimpleDeliveryExpressList()
+})
+</script>
+
 <template>
-  <doc-alert title="【交易】交易订单" url="https://doc.iocoder.cn/mall/trade-order/" />
-  <doc-alert title="【交易】购物车" url="https://doc.iocoder.cn/mall/trade-cart/" />
+  <DocAlert title="【交易】交易订单" url="https://doc.iocoder.cn/mall/trade-order/" />
+  <DocAlert title="【交易】购物车" url="https://doc.iocoder.cn/mall/trade-cart/" />
 
   <!-- 搜索 -->
   <ContentWrap>
@@ -29,7 +168,7 @@
           placeholder="全部"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -156,7 +295,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -175,7 +314,7 @@
               v-hasPermi="['trade:order:query']"
               link
               type="primary"
-              @click="openDetail(row.id)"
+              @click="handleDetail(row.id)"
             >
               <Icon icon="ep:notification" />
               详情
@@ -217,145 +356,11 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 各种操作的弹窗 -->
-  <OrderDeliveryForm ref="deliveryFormRef" @success="getList" />
-  <OrderUpdateRemarkForm ref="updateRemarkForm" @success="getList" />
+  <OrderDeliveryForm ref="deliveryFormRef" @success="handleRefresh" />
+  <OrderUpdateRemarkForm ref="updateRemarkForm" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from 'element-plus'
-import OrderDeliveryForm from '@/views/mall/trade/order/form/OrderDeliveryForm.vue'
-import OrderUpdateRemarkForm from '@/views/mall/trade/order/form/OrderUpdateRemarkForm.vue'
-import * as TradeOrderApi from '@/api/mall/trade/order'
-import * as PickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
-import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
-import * as DeliveryExpressApi from '@/api/mall/trade/delivery/express'
-import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
-import { OrderTableColumn } from './components'
-
-defineOptions({ name: 'TradeOrder' })
-
-const { currentRoute, push } = useRouter() // 路由跳转
-const loading = ref(true) // 列表的加载中
-const total = ref(2) // 列表的总页数
-const list = ref<TradeOrderApi.OrderVO[]>([]) // 列表的数据
-const queryFormRef = ref<FormInstance>() // 搜索的表单
-// 表单搜索
-const queryParams = ref({
-  pageNo: 1, // 页数
-  pageSize: 10, // 每页显示数量
-  status: undefined, // 订单状态
-  payChannelCode: undefined, // 支付方式
-  createTime: undefined, // 创建时间
-  terminal: undefined, // 订单来源
-  type: undefined, // 订单类型
-  deliveryType: undefined, // 配送方式
-  logisticsId: undefined, // 快递公司
-  pickUpStoreId: undefined as number[] | undefined, // 自提门店
-  pickUpVerifyCode: undefined // 自提核销码
-})
-const queryType = reactive({ queryParam: '' }) // 订单搜索类型 queryParam
-
-// 订单聚合搜索 select 类型配置（动态搜索）
-const dynamicSearchList = ref([
-  { value: 'no', label: '订单号' },
-  { value: 'userId', label: '用户UID' },
-  { value: 'userNickname', label: '用户昵称' },
-  { value: 'userMobile', label: '用户电话' }
-])
-/**
- * 聚合搜索切换查询对象时触发
- * @param val
- */
-const inputChangeSelect = (val: string) => {
-  dynamicSearchList.value
-    .filter((item) => item.value !== val)
-    ?.forEach((item1) => {
-      // 清除集合搜索无用属性
-      if (queryParams.value.hasOwnProperty(item1.value)) {
-        delete queryParams.value[item1.value]
-      }
-    })
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const { pickUpStoreId, ...params } = unref(queryParams)
-    const data = await TradeOrderApi.getOrderPage({
-      ...params,
-      pickUpStoreIds: pickUpStoreId?.length ? pickUpStoreId : undefined
-    })
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = async () => {
-  queryParams.value.pageNo = 1
-  await getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  queryParams.value = {
-    pageNo: 1, // 页数
-    pageSize: 10, // 每页显示数量
-    status: undefined, // 订单状态
-    payChannelCode: undefined, // 支付方式
-    createTime: undefined, // 创建时间
-    terminal: undefined, // 订单来源
-    type: undefined, // 订单类型
-    deliveryType: undefined, // 配送方式
-    logisticsId: undefined, // 快递公司
-    pickUpStoreId: undefined, // 自提门店
-    pickUpVerifyCode: undefined // 自提核销码
-  }
-  handleQuery()
-}
-
-/** 查看订单详情 */
-const openDetail = (id: number) => {
-  push({ name: 'TradeOrderDetail', params: { id } })
-}
-
-/** 操作分发 */
-const deliveryFormRef = ref()
-const updateRemarkForm = ref()
-const handleCommand = (command: string, row: TradeOrderApi.OrderVO) => {
-  switch (command) {
-    case 'remark':
-      updateRemarkForm.value?.open(row)
-      break
-    case 'delivery':
-      deliveryFormRef.value?.open(row)
-      break
-  }
-}
-
-// 监听路由变化更新列表，解决订单保存/更新后，列表不刷新的问题。
-watch(
-  () => currentRoute.value,
-  () => {
-    getList()
-  }
-)
-
-const pickUpStoreList = ref<PickUpStoreApi.DeliveryPickUpStoreVO[]>([]) // 自提门店精简列表
-const deliveryExpressList = ref<DeliveryExpressApi.DeliveryExpressVO[]>([]) // 物流公司
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  pickUpStoreList.value = await PickUpStoreApi.getSimpleDeliveryPickUpStoreList()
-  deliveryExpressList.value = await DeliveryExpressApi.getSimpleDeliveryExpressList()
-})
-</script>

@@ -1,4 +1,132 @@
-<!-- 打印模板列表：独立功能，不进报表管理；新建、编辑、复制、删除都在本页，设计、预览在新窗口打开 -->
+<!-- 打印模板列表页：独立功能，不进报表管理；新建、编辑、复制、删除都在本页，设计、预览在新窗口打开 -->
+<script lang="ts" setup>
+import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+import type { FormInstance } from 'element-plus'
+
+import { checkPermi } from '@/utils/permission'
+import { openWindow } from '@/utils/window'
+import { formatDateTime } from '@/utils/date'
+import { deletePrint, getPrintPage } from '@/api/report/ajreport/print'
+import { AJ_PERMISSION, AJ_REPORT_TYPE } from '@/utils/constants'
+
+import PrintForm from './modules/form.vue'
+import PrintCopyForm from './modules/copy-form.vue'
+import { ReportCard } from '../components'
+import { ShareForm } from '../share/components'
+
+/**
+ * 打印模板（HiPrint 引擎）列表。本页只调用列表接口，不加载任何打印组件资源；
+ * 设计器、预览打印页是隐藏路由，进入后才按需加载运行时
+ */
+defineOptions({ name: 'ReportAjPrint' })
+
+const message = useMessage()
+const router = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<AjReportRespVO[]>([])
+const queryParams = reactive<AjReportPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  code: undefined
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPrintPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof PrintForm>>()
+/** 新增或编辑打印模板 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+const copyFormRef = ref<InstanceType<typeof PrintCopyForm>>()
+/** 复制打印模板 */
+function handleCopy(row: AjReportRespVO) {
+  copyFormRef.value?.open(row)
+}
+
+/** 删除打印模板 */
+async function handleDelete(row: AjReportRespVO) {
+  try {
+    await message.delConfirm(`是否确认删除打印模板「${row.name}」？`)
+    await deletePrint(row.id!)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+const shareFormRef = ref<InstanceType<typeof ShareForm>>()
+/** 分享打印模板：编码、类型传给分享弹窗（需 report:aj:print:share） */
+function handleShare(row: AjReportRespVO) {
+  shareFormRef.value?.open({
+    reportCode: row.code,
+    reportName: row.name,
+    reportType: AJ_REPORT_TYPE.PRINT
+  })
+}
+
+/** 在新窗口打开设计器、预览打印页 */
+function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
+  const route = router.resolve({ path: `/report/aj/print/${page}`, query: { id: row.id } })
+  openWindow(route.href)
+}
+
+const hasMoreAction = computed(() =>
+  checkPermi([
+    AJ_PERMISSION.PRINT.update,
+    AJ_PERMISSION.PRINT.create,
+    AJ_PERMISSION.PRINT.share,
+    AJ_PERMISSION.PRINT.delete
+  ])
+) // 「更多」里至少有一个有权限的操作时才显示
+
+/** 更多操作 */
+function handleCommand(command: string, row: AjReportRespVO) {
+  switch (command) {
+    case 'update':
+      handleForm(row.id)
+      break
+    case 'share':
+      handleShare(row)
+      break
+    case 'copy':
+      handleCopy(row)
+      break
+    case 'delete':
+      handleDelete(row)
+      break
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -29,11 +157,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 查询</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['report:aj:print:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -58,20 +186,20 @@
         <div v-if="item.description" class="truncate" :title="item.description">
           {{ item.description }}
         </div>
-        <div>版本 {{ item.version }} · {{ formatDate(item.updateTime) }}</div>
+        <div>版本 {{ item.version }} · {{ formatDateTime(item.updateTime) }}</div>
         <template #actions>
           <el-button
             v-if="checkPermi([AJ_PERMISSION.PRINT.query, AJ_PERMISSION.PRINT.design])"
             link
             type="primary"
-            @click="openPage(item, 'viewer')"
+            @click="handleOpenPage(item, 'viewer')"
           >
             <Icon icon="ep:view" class="mr-3px" /> 预览打印
           </el-button>
           <el-button
             link
             type="primary"
-            @click="openPage(item, 'designer')"
+            @click="handleOpenPage(item, 'designer')"
             v-hasPermi="['report:aj:print:design']"
           >
             <Icon icon="ep:edit" class="mr-3px" /> 设计
@@ -108,140 +236,13 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：新增、编辑、复制 -->
-  <PrintForm ref="formRef" @success="getList" />
-  <PrintCopyForm ref="copyFormRef" @success="getList" />
+  <PrintForm ref="formRef" @success="handleRefresh" />
+  <PrintCopyForm ref="copyFormRef" @success="handleRefresh" />
   <!-- 分享弹窗 -->
   <ShareForm ref="shareFormRef" />
 </template>
-
-<script lang="ts" setup>
-import { checkPermi } from '@/utils/permission'
-import { formatDate } from '@/utils/formatTime'
-import * as PrintApi from '@/api/report/ajreport/print'
-import type { AjReportPageReqVO, AjReportVO } from '@/api/report/ajreport/report'
-import PrintForm from './PrintForm.vue'
-import PrintCopyForm from './PrintCopyForm.vue'
-import ReportCard from '../components/ReportCard.vue'
-import ShareForm from '../share/ShareForm.vue'
-import { AJ_PERMISSION, AJ_REPORT_TYPE } from '../utils/constants'
-
-/**
- * 打印模板（HiPrint 引擎）列表。本页只调用列表接口，不加载任何打印组件资源；
- * 设计器、预览打印页是隐藏路由，进入后才按需加载运行时
- */
-defineOptions({ name: 'ReportAjPrint' })
-
-const message = useMessage()
-const router = useRouter()
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总条数
-const list = ref<AjReportVO[]>([]) // 列表的数据
-const queryParams = reactive<AjReportPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  code: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await PrintApi.getPrintPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 复制 */
-const copyFormRef = ref() // 复制表单 Ref
-const openCopy = (row: AjReportVO) => {
-  copyFormRef.value.open(row)
-}
-
-/** 删除操作 */
-const handleDelete = async (row: AjReportVO) => {
-  try {
-    await message.delConfirm(`是否确认删除打印模板「${row.name}」？`)
-    await PrintApi.deletePrint(row.id!)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 分享：打印模板的编码、类型传给分享弹窗（需 report:aj:print:share） */
-const shareFormRef = ref() // 分享表单 Ref
-const openShare = (row: AjReportVO) => {
-  shareFormRef.value.open({
-    reportCode: row.code,
-    reportName: row.name,
-    reportType: AJ_REPORT_TYPE.PRINT
-  })
-}
-
-/** 在新窗口打开设计器、预览打印页 */
-const openPage = (row: AjReportVO, page: 'designer' | 'viewer') => {
-  const route = router.resolve({ path: `/report/aj/print/${page}`, query: { id: row.id } })
-  window.open(route.href, '_blank')
-}
-
-/** 「更多」里至少有一个有权限的操作时才显示 */
-const hasMoreAction = computed(() =>
-  checkPermi([
-    AJ_PERMISSION.PRINT.update,
-    AJ_PERMISSION.PRINT.create,
-    AJ_PERMISSION.PRINT.share,
-    AJ_PERMISSION.PRINT.delete
-  ])
-)
-
-/** 更多操作 */
-const handleCommand = (command: string, row: AjReportVO) => {
-  switch (command) {
-    case 'update':
-      openForm('update', row.id)
-      break
-    case 'share':
-      openShare(row)
-      break
-    case 'copy':
-      openCopy(row)
-      break
-    case 'delete':
-      handleDelete(row)
-      break
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

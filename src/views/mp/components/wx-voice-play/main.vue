@@ -9,43 +9,23 @@
     2）重构后的做法：后端接收到微信公众号的视频消息后，将视频消息的 media_id 的文件内容保存到文件服务器中，这样前端可以直接使用 URL 播放。
   ② 代码优化：将 props 中的 reply 调成为 data 中对应的属性，并补充相关注释
 -->
-<template>
-  <div class="wx-voice-div" @click="playVoice">
-    <el-icon>
-      <Icon v-if="playing !== true" icon="ep:video-play" :size="32" />
-      <Icon v-else icon="ep:video-pause" :size="32" />
-      <span class="amr-duration" v-if="duration">{{ duration }} 秒</span>
-    </el-icon>
-    <div v-if="content">
-      <el-tag type="success" size="small">语音识别</el-tag>
-      {{ content }}
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 // 因为微信语音是 amr 格式，所以需要用到 amr 解码器：https://www.npmjs.com/package/benz-amr-recorder
 import BenzAMRRecorder from 'benz-amr-recorder'
 
 defineOptions({ name: 'WxVoicePlayer' })
 
-const props = defineProps({
-  url: {
-    type: String, // 语音地址，例如说：https://www.iocoder.cn/xxx.amr
-    required: true
-  },
-  content: {
-    type: String, // 语音文本
-    required: false
-  }
-})
+const props = defineProps<{
+  url: string // 语音地址，例如说：https://www.iocoder.cn/xxx.amr
+  content?: string // 语音文本
+}>()
 
 const amr = ref()
 const playing = ref(false)
 const duration = ref()
 
 /** 处理点击，播放或暂停 */
-const playVoice = () => {
+function playVoice() {
   // 情况一：未初始化，则创建 BenzAMRRecorder
   if (amr.value === undefined) {
     amrInit()
@@ -60,7 +40,7 @@ const playVoice = () => {
 }
 
 /** 音频初始化 */
-const amrInit = () => {
+function amrInit() {
   amr.value = new BenzAMRRecorder()
   // 设置播放
   amr.value.initWithUrl(props.url).then(function () {
@@ -74,18 +54,33 @@ const amrInit = () => {
 }
 
 /** 音频播放 */
-const amrPlay = () => {
+function amrPlay() {
   playing.value = true
   amr.value.play()
 }
 
 /** 音频暂停 */
-const amrStop = () => {
+function amrStop() {
   playing.value = false
   amr.value.stop()
 }
 // TODO 芋艿：下面样式有点问题
 </script>
+
+<template>
+  <div class="wx-voice-div" @click="playVoice">
+    <el-icon>
+      <Icon v-if="playing !== true" icon="ep:video-play" :size="32" />
+      <Icon v-else icon="ep:video-pause" :size="32" />
+      <span class="amr-duration" v-if="duration">{{ duration }} 秒</span>
+    </el-icon>
+    <div v-if="content">
+      <el-tag type="success" size="small">语音识别</el-tag>
+      {{ content }}
+    </div>
+  </div>
+</template>
+
 <style lang="scss" scoped>
 .wx-voice-div {
   display: flex;

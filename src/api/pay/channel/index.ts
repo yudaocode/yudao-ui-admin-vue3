@@ -1,46 +1,53 @@
 import request from '@/config/axios'
 
-export interface ChannelVO {
-  id: number
-  code: string
-  config: string
-  status: number
-  remark: string
-  feeRate: number
-  appId: number
-  createTime: Date
+/** 支付渠道创建 Request VO */
+export interface PayChannelCreateReqVO {
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  feeRate: number // 渠道费率，单位：百分比
+  appId: number // 应用编号
+  code: string // 渠道编码，参见 PayChannelEnum 枚举
+  config: string // 渠道配置的 json 字符串
 }
 
-// 查询列表支付渠道
-export const getChannelPage = (params: PageParam) => {
-  return request.get({ url: '/pay/channel/page', params })
+/** 支付渠道更新 Request VO */
+export interface PayChannelUpdateReqVO {
+  id: number // 渠道编号
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  feeRate: number // 渠道费率，单位：百分比
+  appId: number // 应用编号
+  config: string // 渠道配置的json字符串
 }
 
-// 查询详情支付渠道
-export const getChannel = (appId: string, code: string) => {
-  const params = {
-    appId: appId,
-    code: code
-  }
-  return request.get({ url: '/pay/channel/get', params: params })
+/** 支付渠道 Response VO */
+export interface PayChannelRespVO {
+  id: number // 渠道编号
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  feeRate: number // 渠道费率，单位：百分比
+  appId: number // 应用编号
+  code: string // 渠道编码，参见 PayChannelEnum 枚举
+  config: string // 配置
+  createTime: Date // 创建时间
 }
 
-// 新增支付渠道
-export const createChannel = (data: ChannelVO) => {
-  return request.post({ url: '/pay/channel/create', data })
+/** 查询支付渠道 */
+export async function getChannel(appId: number, code: string) {
+  return await request.get<PayChannelRespVO>({ url: '/pay/channel/get', params: { appId, code } })
 }
 
-// 修改支付渠道
-export const updateChannel = (data: ChannelVO) => {
-  return request.put({ url: '/pay/channel/update', data })
+/** 新增支付渠道 */
+export async function createChannel(data: PayChannelCreateReqVO) {
+  return await request.post<number>({ url: '/pay/channel/create', data })
 }
 
-// 删除支付渠道
-export const deleteChannel = (id: number) => {
-  return request.delete({ url: '/pay/channel/delete?id=' + id })
+/** 更新支付渠道 */
+export async function updateChannel(data: PayChannelUpdateReqVO) {
+  return await request.put<boolean>({ url: '/pay/channel/update', data })
 }
 
-// 导出支付渠道
-export const exportChannel = (params) => {
-  return request.download({ url: '/pay/channel/export-excel', params })
+/** 删除支付渠道 */
+export async function deleteChannel(id: number) {
+  return await request.delete<boolean>({ url: '/pay/channel/delete?id=' + id })
 }

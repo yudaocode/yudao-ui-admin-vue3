@@ -1,3 +1,94 @@
+<!-- 离职申请列表页 -->
+<script setup lang="ts">
+import type { OaResignApplyRespVO } from '@/api/oa/resign'
+import type { FormInstance } from 'element-plus'
+import { getResignApplyPage, submitResignApply } from '@/api/oa/resign'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import OaResignApplyForm from './modules/oa-resign-apply-form.vue'
+import OaResignApplyDetail from './modules/oa-resign-apply-detail.vue'
+
+defineOptions({ name: 'OaResignApply' })
+
+const router = useRouter() // 路由
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表的加载中
+const list = ref<OaResignApplyRespVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>() // 搜索的表单
+const formRef = ref<InstanceType<typeof OaResignApplyForm>>() // 添加、修改表单 Ref
+const detailRef = ref<InstanceType<typeof OaResignApplyDetail>>() // 详情 Ref
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getResignApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑离职申请 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看离职申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id
+    }
+  })
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交二次确认
+    await message.confirm('确认提交申请？')
+    // 发起审批
+    await submitResignApply(id, {})
+    message.success('提交成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【流程】考勤、请假、加班、转正与离职"
@@ -41,12 +132,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:resign-apply:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -58,7 +149,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="标题" min-width="240">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.title }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.title }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="紧急程度" width="110">
@@ -67,7 +158,12 @@
         </template>
       </el-table-column>
       <el-table-column label="申请人" prop="creatorName" width="120" />
-      <el-table-column label="申请时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="申请时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="审批状态" width="110">
         <template #default="{ row }">
           <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
@@ -92,7 +188,7 @@
             v-hasPermi="['oa:resign-apply:create']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -112,100 +208,11 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 添加或修改离职申请弹窗 -->
-  <OaResignApplyForm ref="formRef" @success="getList" />
+  <OaResignApplyForm ref="formRef" @success="handleRefresh" />
   <!-- 离职申请详情弹窗 -->
   <OaResignApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import * as ResignApplyApi from '@/api/oa/resign'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import OaResignApplyForm from './OaResignApplyForm.vue'
-import OaResignApplyDetail from './OaResignApplyDetail.vue'
-
-defineOptions({ name: 'OaResignApply' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const list = ref<ResignApplyApi.ResignApplyVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await ResignApplyApi.getResignApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id
-    }
-  })
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交二次确认
-    await message.confirm('确认提交申请？')
-    // 发起审批
-    await ResignApplyApi.submitResignApply(id, {})
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

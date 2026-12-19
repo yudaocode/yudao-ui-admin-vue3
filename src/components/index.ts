@@ -1,9 +1,9 @@
 import type { App } from 'vue'
-import { Icon } from './Icon'
-import { Permission } from './Permission'
+import { Icon } from './icon'
+import { Permission } from './permission'
 
-export { Icon, registerIcons } from './Icon'
-export type { IconRegistry } from './Icon'
+export { Icon, registerIcons } from './icon'
+export type { IconRegistry } from './icon'
 
 export const setupGlobCom = (app: App<Element>): void => {
   app.component('Icon', Icon)

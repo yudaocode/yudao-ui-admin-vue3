@@ -1,8 +1,92 @@
+<!-- Banner 列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { BannerPageReqVO, BannerRespVO } from '@/api/mall/promotion/banner'
+
+import { deleteBanner, getBannerPage } from '@/api/mall/promotion/banner'
+import { createImageViewer } from '@/components/image-viewer'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import BannerForm from './modules/form.vue'
+
+defineOptions({ name: 'Banner' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BannerRespVO[]>([])
+const queryParams = reactive<BannerPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  status: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof BannerForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBannerPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑 Banner */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除 Banner */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteBanner(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 预览 Banner 图片 */
+function imagePreview(imgUrl: string) {
+  createImageViewer({
+    urlList: [imgUrl]
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【营销】内容管理" url="https://doc.iocoder.cn/mall/promotion-content/" />
+  <DocAlert title="【营销】内容管理" url="https://doc.iocoder.cn/mall/promotion-content/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -45,7 +129,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -53,7 +137,7 @@
           v-hasPermi="['promotion:banner:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -73,17 +157,17 @@
       </el-table-column>
       <el-table-column align="center" label="状态" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="定位" prop="position">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PROMOTION_BANNER_POSITION" :value="scope.row.position" />
+          <DictTag :type="DICT_TYPE.PROMOTION_BANNER_POSITION" :value="scope.row.position" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="跳转地址" prop="url" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -97,7 +181,7 @@
             v-hasPermi="['promotion:banner:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -117,90 +201,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <BannerForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <BannerForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as BannerApi from '@/api/mall/promotion/banner'
-import BannerForm from './BannerForm.vue'
-import { createImageViewer } from '@/components/ImageViewer'
-
-defineOptions({ name: 'Banner' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: null,
-  status: null,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 文章封面预览 */
-const imagePreview = (imgUrl: string) => {
-  createImageViewer({
-    urlList: [imgUrl]
-  })
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await BannerApi.getBannerPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await BannerApi.deleteBanner(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

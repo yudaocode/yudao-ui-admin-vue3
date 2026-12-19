@@ -1,110 +1,49 @@
-<template>
-  <ClueDetailsHeader :clue="clue" :loading="loading">
-    <el-button
-      v-if="permissionListRef?.validateWrite"
-      v-hasPermi="['crm:clue:update']"
-      type="primary"
-      @click="openForm"
-    >
-      编辑
-    </el-button>
-    <el-button v-if="permissionListRef?.validateOwnerUser" type="primary" @click="transfer">
-      转移
-    </el-button>
-    <el-button
-      v-if="permissionListRef?.validateOwnerUser && !clue.transformStatus"
-      type="success"
-      @click="handleTransform"
-    >
-      转化为客户
-    </el-button>
-    <el-button v-if="clue.transformStatus" disabled type="success">已转化客户</el-button>
-  </ClueDetailsHeader>
-  <el-col>
-    <el-tabs>
-      <el-tab-pane label="跟进记录">
-        <FollowUpList :biz-id="clueId" :biz-type="BizTypeEnum.CRM_CLUE" />
-      </el-tab-pane>
-      <el-tab-pane label="基本信息">
-        <ClueDetailsInfo :clue="clue" />
-      </el-tab-pane>
-      <el-tab-pane label="团队成员">
-        <PermissionList
-          ref="permissionListRef"
-          :biz-id="clue.id!"
-          :biz-type="BizTypeEnum.CRM_CLUE"
-          :show-action="true"
-          @quit-team="close"
-        />
-      </el-tab-pane>
-      <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-col>
-
-  <!-- 表单弹窗：添加/修改 -->
-  <ClueForm ref="formRef" @success="getClue" />
-  <CrmTransferForm ref="transferFormRef" :biz-type="BizTypeEnum.CRM_CLUE" @success="close" />
-</template>
+<!-- 线索详情页 -->
 <script lang="ts" setup>
+import type { CrmClueRespVO } from '@/api/crm/clue'
+import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
+
+import { getClue, transformClue } from '@/api/crm/clue'
+import { getOperateLogPage } from '@/api/crm/operate-log'
+import { parseId } from '@/utils'
+import { BizTypeEnum } from '@/utils/constants'
+import { OperateLog } from '@/components/operate-log'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as ClueApi from '@/api/crm/clue'
-import ClueForm from '@/views/crm/clue/ClueForm.vue'
-import ClueDetailsHeader from './ClueDetailsHeader.vue' // 线索明细 - 头部
-import ClueDetailsInfo from './ClueDetailsInfo.vue' // 线索明细 - 详细信息
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
-import FollowUpList from '@/views/crm/followup/index.vue'
-import { BizTypeEnum } from '@/api/crm/permission'
-import type { OperateLogVO } from '@/api/system/operatelog'
-import { getOperateLogPage } from '@/api/crm/operateLog'
+import { FollowUpList } from '@/views/crm/followup/components'
+import { CrmTransferForm, PermissionList } from '@/views/crm/permission/components'
+
+import { ClueForm } from '../components'
+import ClueDetailsHeader from './modules/header.vue'
+import ClueDetailsInfo from './modules/info.vue'
 
 defineOptions({ name: 'CrmClueDetail' })
 
-const clueId = ref(0) // 线索编号
-const loading = ref(true) // 加载中
-const message = useMessage() // 消息弹窗
-const { delView } = useTagsViewStore() // 视图操作
-const { currentRoute } = useRouter() // 路由
+const message = useMessage()
+const { delView } = useTagsViewStore()
+const { currentRoute } = useRouter()
+const { params } = useRoute()
 
-const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
+const clueId = ref(0)
+const loading = ref(true)
+const detailData = ref<CrmClueRespVO>({} as CrmClueRespVO)
+const logList = ref<CrmOperateLogRespVO[]>([])
+const permissionListRef = ref<InstanceType<typeof PermissionList>>()
+const formRef = ref<InstanceType<typeof ClueForm>>()
+const transferFormRef = ref<InstanceType<typeof CrmTransferForm>>()
 
-/** 获取详情 */
-const clue = ref<ClueApi.ClueVO>({} as ClueApi.ClueVO) // 线索详情
-const getClue = async () => {
+/** 加载线索详情 */
+async function getDetail() {
   loading.value = true
   try {
-    clue.value = await ClueApi.getClue(clueId.value)
+    detailData.value = await getClue(clueId.value)
     await getOperateLog()
   } finally {
     loading.value = false
   }
 }
 
-/** 编辑线索 */
-const formRef = ref<InstanceType<typeof ClueForm>>() // 线索表单 Ref
-const openForm = () => {
-  formRef.value?.open('update', clueId.value)
-}
-
-/** 线索转移 */
-const transferFormRef = ref<InstanceType<typeof CrmTransferForm>>() // 线索转移表单 ref
-const transfer = () => {
-  transferFormRef.value?.open(clueId.value)
-}
-
-/** 转化为客户 */
-const handleTransform = async () => {
-  await message.confirm(`确定将【${clue.value.name}】转化为客户吗？`)
-  await ClueApi.transformClue(clueId.value)
-  message.success(`转化客户【${clue.value.name}】成功`)
-  await getClue()
-}
-
-/** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
-const getOperateLog = async () => {
+/** 加载操作日志 */
+async function getOperateLog() {
   const data = await getOperateLogPage({
     bizType: BizTypeEnum.CRM_CLUE,
     bizId: clueId.value
@@ -112,19 +51,94 @@ const getOperateLog = async () => {
   logList.value = data.list
 }
 
-const close = () => {
+/** 编辑线索 */
+function handleEdit() {
+  formRef.value?.open(clueId.value)
+}
+
+/** 转移线索 */
+function handleTransfer() {
+  transferFormRef.value?.open(clueId.value)
+}
+
+/** 线索转化为客户 */
+async function handleTransform() {
+  await message.confirm(`确定将【${detailData.value.name}】转化为客户吗？`)
+  await transformClue(clueId.value)
+  message.success(`转化客户【${detailData.value.name}】成功`)
+  await getDetail()
+}
+
+/** 关闭当前标签页 */
+function handleClose() {
   delView(unref(currentRoute))
 }
 
 /** 初始化 */
-const { params } = useRoute()
 onMounted(() => {
-  if (!params.id) {
+  const id = parseId(params.id)
+  if (!id) {
     message.warning('参数错误，线索不能为空！')
-    close()
+    handleClose()
     return
   }
-  clueId.value = params.id as unknown as number
-  getClue()
+  clueId.value = id
+  getDetail()
 })
 </script>
+
+<template>
+  <ClueDetailsHeader :clue="detailData" :loading="loading">
+    <el-button
+      v-if="permissionListRef?.validateWrite"
+      v-hasPermi="['crm:clue:update']"
+      type="primary"
+      @click="handleEdit"
+    >
+      编辑
+    </el-button>
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:clue:update']"
+      type="primary"
+      @click="handleTransfer"
+    >
+      转移
+    </el-button>
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser && !detailData.transformStatus"
+      v-hasPermi="['crm:clue:update']"
+      type="success"
+      @click="handleTransform"
+    >
+      转化为客户
+    </el-button>
+    <el-button v-if="detailData.transformStatus" disabled type="success">已转化客户</el-button>
+  </ClueDetailsHeader>
+  <el-col>
+    <el-tabs>
+      <el-tab-pane label="跟进记录">
+        <FollowUpList :biz-id="clueId" :biz-type="BizTypeEnum.CRM_CLUE" />
+      </el-tab-pane>
+      <el-tab-pane label="基本信息">
+        <ClueDetailsInfo :clue="detailData" />
+      </el-tab-pane>
+      <el-tab-pane label="团队成员">
+        <PermissionList
+          ref="permissionListRef"
+          :biz-id="detailData.id!"
+          :biz-type="BizTypeEnum.CRM_CLUE"
+          :show-action="true"
+          @quit-team="handleClose"
+        />
+      </el-tab-pane>
+      <el-tab-pane label="操作日志">
+        <OperateLog :loading="loading" :log-list="logList" />
+      </el-tab-pane>
+    </el-tabs>
+  </el-col>
+
+  <!-- 表单弹窗 -->
+  <ClueForm ref="formRef" @success="getDetail" />
+  <CrmTransferForm ref="transferFormRef" :biz-type="BizTypeEnum.CRM_CLUE" @success="handleClose" />
+</template>

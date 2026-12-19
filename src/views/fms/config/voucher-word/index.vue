@@ -1,3 +1,73 @@
+<!-- 凭证字列表页 -->
+<script lang="ts" setup>
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+
+import { deleteVoucherWord, getVoucherWordList } from '@/api/fms/config/voucher-word'
+import { DICT_TYPE } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+import FmsVoucherWordForm from './modules/form.vue'
+
+defineOptions({ name: 'FmsVoucherWord' })
+
+const message = useMessage()
+const { t } = useI18n()
+const fmsStore = useFmsStore()
+
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(true)
+const list = ref<FmsVoucherWordRespVO[]>([])
+const formRef = ref<InstanceType<typeof FmsVoucherWordForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    list.value = []
+    loading.value = false
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getVoucherWordList(accountSetId.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑凭证字 */
+function handleForm(type: string, row?: FmsVoucherWordRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  formRef.value?.open(type, accountSetId.value, row)
+}
+
+/** 删除凭证字 */
+async function handleDelete(row: FmsVoucherWordRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  if (row.defaultStatus) {
+    message.error('默认凭证字不允许删除')
+    return
+  }
+  try {
+    await message.confirm(`是否确认删除凭证字“${row.name}”？`)
+    // 发起删除
+    await deleteVoucherWord(accountSetId.value, row.id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+watch(accountSetId, handleRefresh)
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【设置】凭证字、常用摘要、凭证模板"
@@ -10,7 +80,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['fms:config:voucher-word:create']"
           v-if="fmsStore.isAccountSetWritable"
         >
@@ -34,7 +104,7 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="操作" align="center" width="160">
@@ -42,7 +112,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row)"
+            @click="handleForm('update', scope.row)"
             v-hasPermi="['fms:config:voucher-word:update']"
             v-if="fmsStore.isAccountSetWritable"
           >
@@ -63,71 +133,5 @@
   </ContentWrap>
 
   <!-- 添加或修改凭证字对话框 -->
-  <FmsVoucherWordForm ref="formRef" @success="getList" />
+  <FmsVoucherWordForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { FmsVoucherWordApi } from '@/api/fms/config/voucher-word'
-import type { FmsVoucherWordVO } from '@/api/fms/config/voucher-word'
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { useFmsStore } from '@/views/fms/store/fms'
-import FmsVoucherWordForm from './FmsVoucherWordForm.vue'
-
-defineOptions({ name: 'FmsVoucherWord' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const fmsStore = useFmsStore() // FMS 状态
-
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(true) // 列表的加载中
-const list = ref<FmsVoucherWordVO[]>([]) // 列表的数据
-
-watch(accountSetId, getList)
-
-/** 查询凭证字列表 */
-async function getList() {
-  if (!accountSetId.value) {
-    list.value = []
-    loading.value = false
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await FmsVoucherWordApi.getVoucherWordList(accountSetId.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开凭证字表单 */
-const formRef = ref<InstanceType<typeof FmsVoucherWordForm>>()
-function openForm(type: string, row?: FmsVoucherWordVO) {
-  if (!accountSetId.value) return
-  formRef.value?.open(type, accountSetId.value, row)
-}
-
-/** 删除凭证字 */
-async function handleDelete(row: FmsVoucherWordVO) {
-  if (!accountSetId.value) return
-  if (row.defaultStatus) {
-    message.error('默认凭证字不允许删除')
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.confirm(`是否确认删除凭证字“${row.name}”？`)
-    // 发起删除
-    await FmsVoucherWordApi.deleteVoucherWord(accountSetId.value, row.id!)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

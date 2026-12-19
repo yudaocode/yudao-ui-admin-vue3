@@ -1,6 +1,103 @@
+<!-- OTA 固件列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+
+import type { IotOtaFirmwarePageReqVO, IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+
+import { deleteOtaFirmware, getOtaFirmwarePage } from '@/api/iot/ota/firmware'
+import { getSimpleProductList } from '@/api/iot/product/product'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import OtaFirmwareForm from './modules/form.vue'
+
+defineOptions({ name: 'IoTOtaFirmware' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const list = ref<IotOtaFirmwareRespVO[]>([])
+const total = ref(0)
+const productList = ref<IotProductRespVO[]>([])
+const queryParams = reactive<IotOtaFirmwarePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  productId: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OtaFirmwareForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getOtaFirmwarePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 根据产品编号，获取产品名称 */
+function getProductName(productId: number) {
+  const product = productList.value.find((p) => p.id === productId)
+  return product?.name || ''
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑 OTA 固件 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看 OTA 固件详情 */
+function handleDetail(firmwareId: number) {
+  push({ name: 'IoTOtaFirmwareDetail', params: { id: firmwareId } })
+}
+
+/** 删除 OTA 固件 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteOtaFirmware(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 打开产品详情 */
+function openProductDetail(productId: number) {
+  push({ name: 'IoTProductDetail', params: { id: productId } })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  productList.value = await getSimpleProductList()
+  handleRefresh()
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -46,11 +143,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['iot:ota-firmware:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -95,14 +192,14 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" min-width="180px">
         <template #default="scope">
           <el-button
             link
-            @click="openFirmwareDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
             v-hasPermi="['iot:ota-firmware:query']"
           >
             详情
@@ -110,7 +207,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['iot:ota-firmware:update']"
           >
             编辑
@@ -131,102 +228,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <OtaFirmwareForm ref="formRef" @success="getList" />
+  <OtaFirmwareForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { IoTOtaFirmwareApi, IoTOtaFirmware } from '@/api/iot/ota/firmware'
-import { ProductApi, ProductVO } from '@/api/iot/product/product'
-import OtaFirmwareForm from './OtaFirmwareForm.vue'
-
-/** IoT OTA 固件列表 */
-defineOptions({ name: 'IoTOtaFirmware' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由
-
-const loading = ref(true) // 列表的加载中
-const list = ref<IoTOtaFirmware[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const productList = ref<ProductVO[]>([]) // 产品列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  productId: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await IoTOtaFirmwareApi.getOtaFirmwarePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 根据产品编号，获取产品名称 */
-const getProductName = (productId: number) => {
-  const product = productList.value.find((p) => p.id === productId)
-  return product?.name || ''
-}
-
-/** 打开产品详情 */
-const openProductDetail = (productId: number) => {
-  push({ name: 'IoTProductDetail', params: { id: productId } })
-}
-
-/** 打开固件详情 */
-const openFirmwareDetail = (firmwareId: number) => {
-  push({ name: 'IoTOtaFirmwareDetail', params: { id: firmwareId } })
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await IoTOtaFirmwareApi.deleteOtaFirmware(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  productList.value = await ProductApi.getSimpleProductList()
-  getList()
-})
-</script>

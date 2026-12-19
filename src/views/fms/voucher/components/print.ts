@@ -1,7 +1,15 @@
-import dayjs from 'dayjs'
-import type { FmsVoucherEntryVO, FmsVoucherVO } from '@/api/fms/voucher'
-import { formatMoney, formatSubjectDisplay, formatUppercaseMoney } from '@/views/fms/utils/format'
-import { escapeHtml } from '@/views/fms/utils/print'
+import type { FmsVoucherRespVO } from '@/api/fms/voucher'
+
+import { formatDate } from '@/utils/date'
+import {
+  formatSubjectDisplay,
+  formatFmsAmount,
+  formatUppercaseMoney,
+  escapeHtml
+} from '@/views/fms/utils'
+
+/** 凭证分录 */
+type VoucherEntry = FmsVoucherRespVO['entries'][number]
 
 /** 凭证打印纸张类型 */
 export type VoucherPrintPaperType = 'A4' | 'B5' | 'CUSTOM'
@@ -22,23 +30,19 @@ export interface VoucherPrintSetting {
 
 /** 凭证打印分页信息 */
 interface VoucherPrintPage {
-  voucher: FmsVoucherVO
-  entries: Array<FmsVoucherEntryVO | undefined>
+  voucher: FmsVoucherRespVO
+  entries: Array<VoucherEntry | undefined>
   currentPage: number
   totalPages: number
 }
 
-/** 标准纸张尺寸，单位：毫米 */
 const STANDARD_PAPER_SIZE: Record<'A4' | 'B5', { width: number; height: number }> = {
   A4: { width: 210, height: 297 },
   B5: { width: 176, height: 250 }
-}
-/** 凭证打印基础页边距，单位：毫米 */
-const VOUCHER_PRINT_BASE_MARGIN = 8
-/** 每页凭证分录数量 */
+} // 标准纸张尺寸，单位：毫米
+const VOUCHER_PRINT_BASE_MARGIN = 8 // 凭证打印基础页边距，单位：毫米
 const VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE = 4
 
-/** 默认凭证打印设置 */
 export const DEFAULT_VOUCHER_PRINT_SETTING: VoucherPrintSetting = {
   paperType: 'B5',
   orientation: 'landscape',
@@ -47,12 +51,12 @@ export const DEFAULT_VOUCHER_PRINT_SETTING: VoucherPrintSetting = {
   marginLeft: 0,
   marginTop: 0,
   fontSize: 16
-}
+} // 默认凭证打印设置
 
 /** 构建凭证打印 HTML */
 export function buildVoucherPrintHtml(
   companyName: string,
-  vouchers: FmsVoucherVO[],
+  vouchers: FmsVoucherRespVO[],
   setting: VoucherPrintSetting
 ) {
   const { width, height } = getPaperSize(setting)
@@ -75,7 +79,7 @@ export function buildVoucherPrintHtml(
 export function buildVoucherListPrintHtml(
   companyName: string,
   period: string,
-  vouchers: FmsVoucherVO[]
+  vouchers: FmsVoucherRespVO[]
 ) {
   const rows = vouchers.map(buildVoucherListRowHtml).join('')
   const content = `
@@ -97,7 +101,7 @@ export function buildVoucherListPrintHtml(
 }
 
 /** 按每页固定分录数拆分凭证打印页 */
-function buildVoucherPrintPages(vouchers: FmsVoucherVO[]) {
+function buildVoucherPrintPages(vouchers: FmsVoucherRespVO[]) {
   const pages: VoucherPrintPage[] = []
   vouchers.forEach((voucher) => {
     const totalPages = Math.max(
@@ -105,7 +109,7 @@ function buildVoucherPrintPages(vouchers: FmsVoucherVO[]) {
       Math.ceil(voucher.entries.length / VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE)
     )
     for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
-      const entries: Array<FmsVoucherEntryVO | undefined> = voucher.entries.slice(
+      const entries: Array<VoucherEntry | undefined> = voucher.entries.slice(
         pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE,
         pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE + VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE
       )
@@ -125,8 +129,8 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
         <tr>
           <td>${escapeHtml(entry?.digest)}</td>
           <td>${escapeHtml(entry ? formatSubject(entry) : '')}</td>
-          <td class="money">${entry?.debitAmount ? escapeHtml(formatMoney(entry.debitAmount)) : ''}</td>
-          <td class="money">${entry?.creditAmount ? escapeHtml(formatMoney(entry.creditAmount)) : ''}</td>
+          <td class="money">${entry?.debitAmount ? escapeHtml(formatFmsAmount(entry.debitAmount)) : ''}</td>
+          <td class="money">${entry?.creditAmount ? escapeHtml(formatFmsAmount(entry.creditAmount)) : ''}</td>
         </tr>
       `
     )
@@ -138,13 +142,13 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
       <div class="attachment-count">附单据&nbsp;&nbsp;${voucher.attachmentCount || ''}&nbsp;&nbsp;张</div>
       <div class="voucher-meta">
         <span>单位：${escapeHtml(companyName)}</span>
-        <span>日期：${dayjs(voucher.voucherTime).format('YYYY年MM月DD日')}</span>
+        <span>日期：${formatDate(voucher.voucherTime, 'YYYY年MM月DD日')}</span>
         <span>凭证号：${escapeHtml(voucher.voucherWordName)}-${voucher.voucherNumber}（${page.currentPage}/${page.totalPages}）</span>
       </div>
       <table class="voucher-table">
         <thead><tr><th>摘要</th><th>会计科目</th><th>借方金额</th><th>贷方金额</th></tr></thead>
         <tbody>${entryRows}</tbody>
-        <tfoot><tr><td colspan="2">合计：${escapeHtml(formatUppercaseMoney(Number(voucher.debitAmount)))}</td><td class="money">${escapeHtml(formatMoney(voucher.debitAmount))}</td><td class="money">${escapeHtml(formatMoney(voucher.creditAmount))}</td></tr></tfoot>
+        <tfoot><tr><td colspan="2">合计：${escapeHtml(formatUppercaseMoney(Number(voucher.debitAmount)))}</td><td class="money">${escapeHtml(formatFmsAmount(voucher.debitAmount))}</td><td class="money">${escapeHtml(formatFmsAmount(voucher.creditAmount))}</td></tr></tfoot>
       </table>
       <div class="voucher-footer"><span>财务主管：</span><span>审核：${escapeHtml(voucher.reviewerUserName)}</span><span>出纳：</span><span>制单：${escapeHtml(voucher.creatorUserName)}</span></div>
     </section>
@@ -152,15 +156,15 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
 }
 
 /** 构建凭证列表行 HTML */
-function buildVoucherListRowHtml(voucher: FmsVoucherVO) {
+function buildVoucherListRowHtml(voucher: FmsVoucherRespVO) {
   return `
     <tr>
-      <td>${dayjs(voucher.voucherTime).format('YYYY-MM-DD')}</td>
+      <td>${formatDate(voucher.voucherTime)}</td>
       <td>${escapeHtml(voucher.voucherWordName)}-${voucher.voucherNumber}</td>
       <td>${voucher.entries.map((entry) => `<div>${escapeHtml(entry.digest)}</div>`).join('')}</td>
       <td>${voucher.entries.map((entry) => `<div>${escapeHtml(formatSubject(entry))}</div>`).join('')}</td>
-      <td class="money">${voucher.entries.map((entry) => `<div>${entry.debitAmount ? escapeHtml(formatMoney(entry.debitAmount)) : ''}</div>`).join('')}</td>
-      <td class="money">${voucher.entries.map((entry) => `<div>${entry.creditAmount ? escapeHtml(formatMoney(entry.creditAmount)) : ''}</div>`).join('')}</td>
+      <td class="money">${voucher.entries.map((entry) => `<div>${entry.debitAmount ? escapeHtml(formatFmsAmount(entry.debitAmount)) : ''}</div>`).join('')}</td>
+      <td class="money">${voucher.entries.map((entry) => `<div>${entry.creditAmount ? escapeHtml(formatFmsAmount(entry.creditAmount)) : ''}</div>`).join('')}</td>
       <td>${escapeHtml(voucher.creatorUserName)}</td>
       <td>${escapeHtml(voucher.reviewerUserName)}</td>
     </tr>
@@ -222,7 +226,7 @@ function getPaperSize(setting: VoucherPrintSetting) {
 }
 
 /** 格式化凭证分录科目 */
-function formatSubject(entry: FmsVoucherEntryVO) {
+function formatSubject(entry: VoucherEntry) {
   return formatSubjectDisplay(
     entry.subjectCode,
     entry.subjectName,

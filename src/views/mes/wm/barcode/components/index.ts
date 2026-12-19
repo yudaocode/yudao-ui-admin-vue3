@@ -1,3 +1,2 @@
-export { default as Barcode } from './Barcode.vue'
-export { default as BarcodeDetail } from './BarcodeDetail.vue'
-export { default as PrinterLabel } from './PrinterLabel.vue'
+export { default as BarcodeDetail } from './detail.vue'
+export { default as PrinterLabel } from './printer-label.vue'

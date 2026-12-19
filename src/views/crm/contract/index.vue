@@ -1,9 +1,152 @@
-<template>
-  <doc-alert title="【合同】合同管理、合同提醒" url="https://doc.iocoder.cn/crm/contract/" />
-  <doc-alert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+<!-- 合同列表页 -->
+<script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
 
+import type { CrmContractPageReqVO, CrmContractRespVO } from '@/api/crm/contract'
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
+
+import { deleteContract, exportContract, getContractPage, submitContract } from '@/api/crm/contract'
+import { getSimpleCustomerList } from '@/api/crm/customer'
+import { formatYuan, yuanFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+
+import { ContractForm } from './components'
+
+defineOptions({ name: 'CrmContract' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmContractRespVO[]>([])
+const queryParams = reactive<CrmContractPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  sceneType: 1, // 默认和 activeName 相等
+  name: undefined,
+  customerId: undefined,
+  no: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const activeName = ref('1') // 场景 tab
+const customerList = ref<CrmCustomerRespVO[]>([])
+const formRef = ref<InstanceType<typeof ContractForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getContractPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 切换场景 tab */
+function handleTabClick(tab: TabsPaneContext) {
+  if (tab.paneName === undefined) {
+    return
+  }
+  queryParams.sceneType = Number(tab.paneName)
+  handleQuery()
+}
+
+/** 新增或编辑合同 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看合同详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmContractDetail', params: { id } })
+}
+
+/** 删除合同 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteContract(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 提交合同审批 */
+async function handleSubmit(row: CrmContractRespVO) {
+  await message.confirm(`您确定提交【${row.name}】审核吗？`)
+  await submitContract(row.id)
+  message.success('提交审核成功！')
+  await handleRefresh()
+}
+
+/** 查看审批 */
+function handleProcessDetail(row: CrmContractRespVO) {
+  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
+}
+
+/** 导出合同 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportContract(queryParams)
+    download.excel(data, '合同.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 查看客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 查看联系人详情 */
+function handleContactDetail(id: number) {
+  push({ name: 'CrmContactDetail', params: { id } })
+}
+
+/** 查看商机详情 */
+function handleBusinessDetail(id: number) {
+  push({ name: 'CrmBusinessDetail', params: { id } })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  customerList.value = await getSimpleCustomerList()
+})
+</script>
+
+<template>
+  <DocAlert title="【合同】合同管理、合同提醒" url="https://doc.iocoder.cn/crm/contract/" />
+  <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -52,11 +195,11 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['crm:contract:create']" type="primary" @click="openForm('create')">
+        <el-button v-hasPermi="['crm:contract:create']" type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -85,7 +228,7 @@
       <el-table-column align="center" fixed="left" label="合同编号" prop="no" width="180" />
       <el-table-column align="center" fixed="left" label="合同名称" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-link>
         </template>
@@ -95,7 +238,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openCustomerDetail(scope.row.customerId)"
+            @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
           </el-link>
@@ -106,7 +249,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openBusinessDetail(scope.row.businessId)"
+            @click="handleBusinessDetail(scope.row.businessId)"
           >
             {{ scope.row.businessName }}
           </el-link>
@@ -117,35 +260,35 @@
         label="合同金额（元）"
         prop="totalPrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         align="center"
         label="下单时间"
         prop="orderDate"
         width="120"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column
         align="center"
         label="合同开始时间"
         prop="startTime"
         width="120"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column
         align="center"
         label="合同结束时间"
         prop="endTime"
         width="120"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column align="center" label="客户签约人" prop="signContactName" width="130">
         <template #default="scope">
           <el-link
             :underline="false"
             type="primary"
-            @click="openContactDetail(scope.row.signContactId)"
+            @click="handleContactDetail(scope.row.signContactId)"
           >
             {{ scope.row.signContactName }}
           </el-link>
@@ -158,21 +301,21 @@
         label="已回款金额（元）"
         prop="totalReceivablePrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         align="center"
         label="未回款金额（元）"
         prop="totalReceivablePrice"
         width="140"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       >
         <template #default="scope">
-          {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.totalReceivablePrice) }}
+          {{ formatYuan(scope.row.totalPrice - scope.row.totalReceivablePrice) }}
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
@@ -181,14 +324,14 @@
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -197,7 +340,7 @@
       <el-table-column align="center" label="创建人" prop="creatorName" width="120" />
       <el-table-column align="center" fixed="right" label="合同状态" prop="auditStatus" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
+          <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
         </template>
       </el-table-column>
       <el-table-column fixed="right" label="操作" width="250">
@@ -207,7 +350,7 @@
             v-hasPermi="['crm:contract:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -233,7 +376,7 @@
             v-hasPermi="['crm:contract:query']"
             link
             type="primary"
-            @click="openDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
           >
             详情
           </el-button>
@@ -253,149 +396,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ContractForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ContractForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as ContractApi from '@/api/crm/contract'
-import ContractForm from './ContractForm.vue'
-import { DICT_TYPE } from '@/utils/dict'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
-import * as CustomerApi from '@/api/crm/customer'
-import { TabsPaneContext } from 'element-plus'
-
-defineOptions({ name: 'CrmContract' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ContractApi.ContractVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
-  name: null,
-  customerId: null,
-  orderDate: [],
-  no: null
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
-
-/** tab 切换 */
-const handleTabClick = (tab: TabsPaneContext) => {
-  if (tab.paneName === undefined) {
-    return
-  }
-  queryParams.sceneType = String(tab.paneName)
-  handleQuery()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ContractApi.getContractPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ContractApi.deleteContract(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ContractApi.exportContract(queryParams)
-    download.excel(data, '合同.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 提交审核 **/
-const handleSubmit = async (row: ContractApi.ContractVO) => {
-  await message.confirm(`您确定提交【${row.name}】审核吗？`)
-  await ContractApi.submitContract(row.id)
-  message.success('提交审核成功！')
-  await getList()
-}
-
-/** 查看审批 */
-const handleProcessDetail = (row: ContractApi.ContractVO) => {
-  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
-}
-
-/** 打开合同详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmContractDetail', params: { id } })
-}
-
-/** 打开客户详情 */
-const openCustomerDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 打开联系人详情 */
-const openContactDetail = (id: number) => {
-  push({ name: 'CrmContactDetail', params: { id } })
-}
-
-/** 打开商机详情 */
-const openBusinessDetail = (id: number) => {
-  push({ name: 'CrmBusinessDetail', params: { id } })
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-})
-</script>

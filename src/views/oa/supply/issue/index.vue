@@ -1,3 +1,71 @@
+<!-- 领用发放列表页 -->
+<script setup lang="ts">
+import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
+import type { FormInstance } from 'element-plus'
+import { getSupplyApplyItemPage } from '@/api/oa/supply/issue'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import OaSupplyIssueForm from './modules/oa-supply-issue-form.vue'
+import OaSupplyReturnForm from './modules/oa-supply-return-form.vue'
+
+defineOptions({ name: 'OaSupplyIssue' })
+
+const loading = ref(true) // 列表加载中
+const list = ref<OaSupplyIssueRespVO[]>([]) // 列表数据
+const total = ref(0) // 列表总数
+const queryParams = reactive<OaSupplyIssuePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  itemName: undefined,
+  creatorName: undefined,
+  manageType: undefined,
+  useType: undefined,
+  createTime: []
+}) // 查询条件
+const queryFormRef = ref<FormInstance>() // 搜索表单
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSupplyApplyItemPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const issueFormRef = ref<InstanceType<typeof OaSupplyIssueForm>>() // 发放表单
+/** 发放操作 */
+function openIssueForm(row: OaSupplyIssueRespVO) {
+  issueFormRef.value?.open(row)
+}
+
+const returnFormRef = ref<InstanceType<typeof OaSupplyReturnForm>>() // 归还表单
+/** 归还操作 */
+function openReturnForm(row: OaSupplyIssueRespVO) {
+  returnFormRef.value?.open(row)
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】办公用品、用印管理"
@@ -74,7 +142,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -106,7 +174,12 @@
         </template>
       </el-table-column>
       <el-table-column label="发放人" prop="issueUserName" min-width="100" />
-      <el-table-column label="发放时间" prop="issueTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发放时间"
+        prop="issueTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="80">
         <template #default="{ row }">
           <el-button
@@ -135,76 +208,11 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 发放弹窗 -->
-  <OaSupplyIssueForm ref="issueFormRef" @success="getList" />
+  <OaSupplyIssueForm ref="issueFormRef" @success="handleRefresh" />
   <!-- 归还弹窗 -->
-  <OaSupplyReturnForm ref="returnFormRef" @success="getList" />
+  <OaSupplyReturnForm ref="returnFormRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import * as SupplyIssueApi from '@/api/oa/supply/issue'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import OaSupplyIssueForm from './OaSupplyIssueForm.vue'
-import OaSupplyReturnForm from './OaSupplyReturnForm.vue'
-
-defineOptions({ name: 'OaSupplyIssue' })
-
-const loading = ref(true) // 列表加载中
-const list = ref<SupplyIssueApi.SupplyApplyItemVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  itemName: undefined,
-  creatorName: undefined,
-  manageType: undefined,
-  useType: undefined,
-  createTime: []
-}) // 查询条件
-const queryFormRef = ref() // 搜索表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await SupplyIssueApi.getSupplyApplyItemPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 发放操作 */
-const issueFormRef = ref() // 发放表单
-function openIssueForm(row: SupplyIssueApi.SupplyApplyItemVO) {
-  issueFormRef.value.open(row)
-}
-
-/** 归还操作 */
-const returnFormRef = ref() // 归还表单
-function openReturnForm(row: SupplyIssueApi.SupplyApplyItemVO) {
-  returnFormRef.value.open(row)
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

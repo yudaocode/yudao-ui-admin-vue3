@@ -1,28 +1,35 @@
 import request from '@/config/axios'
 
-// MES 假期设置 VO
-export interface CalHolidayVO {
-  id: number // 编号
-  day: number // 日期（时间戳）
+/** MES 假期设置新增/修改 Request VO */
+export interface MesCalHolidaySaveReqVO {
+  id?: number // 编号
+  day: Date | number // 日期
   type: number // 日期类型
-  remark: string // 备注
-  createTime: string // 创建时间
+  remark?: string // 备注
 }
 
-// MES 假期设置 API
-export const CalHolidayApi = {
-  // 查询假期设置列表（支持可选日期范围过滤）
-  getHolidayList: async (params?: { startDay?: string; endDay?: string }) => {
-    return await request.get({ url: `/mes/cal/holiday/list`, params })
-  },
+/** MES 假期设置 Response VO */
+export interface MesCalHolidayRespVO {
+  id: number // 编号
+  day?: Date // 日期
+  type?: number // 日期类型
+  remark?: string // 备注
+}
 
-  // 根据日期查询假期设置
-  getHolidayByDay: async (day: string) => {
-    return await request.get({ url: `/mes/cal/holiday/get-by-day`, params: { day } })
-  },
+/** 查询假期设置列表 */
+export const getHolidayList = async (params?: { startDay?: string; endDay?: string }) => {
+  return await request.get<MesCalHolidayRespVO[]>({ url: `/mes/cal/holiday/list`, params })
+}
 
-  // 保存假期设置（含 upsert 逻辑）
-  saveHoliday: async (data: CalHolidayVO) => {
-    return await request.post({ url: `/mes/cal/holiday/save`, data })
-  }
+/** 按日期查询假期设置 */
+export const getHolidayByDay = async (day: string) => {
+  return await request.get<MesCalHolidayRespVO>({
+    url: `/mes/cal/holiday/get-by-day`,
+    params: { day }
+  })
+}
+
+/** 保存假期设置 */
+export const saveHoliday = async (data: MesCalHolidaySaveReqVO) => {
+  return await request.post<number>({ url: `/mes/cal/holiday/save`, data })
 }

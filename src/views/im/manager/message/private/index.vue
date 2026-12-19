@@ -1,6 +1,88 @@
+<!-- 私聊消息列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  ImPrivateMessageManagerPageReqVO,
+  ImPrivateMessageManagerRespVO
+} from '@/api/im/manager/message/private'
+
+import { getManagerPrivateMessagePage } from '@/api/im/manager/message/private'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { parseId } from '@/utils'
+import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import { MessageContentPreview } from '../components'
+import PrivateMessageDetail from './modules/detail.vue'
+
+defineOptions({ name: 'ImPrivateMessage' })
+
+const { currentRoute } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImPrivateMessageManagerRespVO[]>([])
+const queryParams = reactive<ImPrivateMessageManagerPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  senderId: undefined,
+  receiverId: undefined,
+  type: undefined,
+  content: undefined,
+  sendTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const detailRef = ref<InstanceType<typeof PrivateMessageDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerPrivateMessagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 查看私聊消息详情 */
+function handleDetail(row: ImPrivateMessageManagerRespVO) {
+  detailRef.value?.open(row)
+}
+
+/** 初始化 */
+onMounted(() => {
+  // 从路由 query 读取搜索参数
+  const query = currentRoute.value.query
+  if (query.senderId) {
+    queryParams.senderId = parseId(query.senderId)
+  }
+  if (query.receiverId) {
+    queryParams.receiverId = parseId(query.receiverId)
+  }
+  handleRefresh()
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -55,7 +137,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -66,19 +148,19 @@
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="发送人" align="center" min-width="160">
         <template #default="{ row }">
-          <span>{{ row.senderNickname || '-' }}</span>
+          <span>{{ row.senderNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.senderId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="接收人" align="center" min-width="160">
         <template #default="{ row }">
-          <span>{{ row.receiverNickname || '-' }}</span>
+          <span>{{ row.receiverNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.receiverId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="类型" align="center" prop="type" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="row.type" />
+          <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="row.type" />
         </template>
       </el-table-column>
       <el-table-column label="内容预览" align="left" min-width="240">
@@ -98,7 +180,7 @@
         width="100"
       >
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -109,7 +191,7 @@
         width="110"
       >
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS" :value="row.receiptStatus" />
+          <DictTag :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS" :value="row.receiptStatus" />
         </template>
       </el-table-column>
       <el-table-column
@@ -117,14 +199,14 @@
         align="center"
         prop="sendTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="{ row }">
           <el-button
             link
             type="primary"
-            @click="openDetail(row)"
+            @click="handleDetail(row)"
             v-hasPermi="['im:manager:message:query']"
           >
             详情
@@ -132,86 +214,15 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 详情 -->
+  <!-- 详情弹窗 -->
   <PrivateMessageDetail ref="detailRef" />
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MESSAGE_PRIVATE_READ_ENABLED } from '@/views/im/utils/config'
-import * as ManagerPrivateMessageApi from '@/api/im/manager/message/private'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import MessageContentPreview from '../MessageContentPreview.vue'
-import PrivateMessageDetail from './PrivateMessageDetail.vue'
-
-defineOptions({ name: 'ImPrivateMessage' })
-
-const { currentRoute } = useRouter()
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ManagerPrivateMessageApi.ImManagerPrivateMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  senderId: undefined as number | undefined,
-  receiverId: undefined as number | undefined,
-  type: undefined as number | undefined,
-  content: undefined as string | undefined,
-  sendTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询私聊消息分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ManagerPrivateMessageApi.getManagerPrivateMessagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开详情弹窗 */
-const detailRef = ref<InstanceType<typeof PrivateMessageDetail>>() // 详情弹窗 Ref
-const openDetail = (row: ManagerPrivateMessageApi.ImManagerPrivateMessageVO) => {
-  detailRef.value?.open(row)
-}
-
-/** 初始化：从路由 query 读取搜索参数 */
-onMounted(() => {
-  const query = currentRoute.value.query
-  if (query.senderId) {
-    queryParams.senderId = parseId(query.senderId)
-  }
-  if (query.receiverId) {
-    queryParams.receiverId = parseId(query.receiverId)
-  }
-  getList()
-})
-</script>

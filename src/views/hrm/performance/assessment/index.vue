@@ -1,3 +1,84 @@
+<!-- 绩效档案列表页 -->
+<script lang="ts" setup>
+import type { HrmPerformanceArchiveEmployeeRespVO } from '@/api/hrm/performance/assessment'
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
+import {
+  deletePerformanceArchiveEmployeeRecords,
+  getPerformanceArchiveEmployeePage
+} from '@/api/hrm/performance/assessment'
+
+defineOptions({ name: 'HrmPerformanceAssessment' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const { push } = useRouter() // 路由操作
+const loading = ref(false) // 加载中
+const total = ref(0) // 列表总数
+const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 列表数据
+const selectedRows = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 选中的数据
+const selectedEmployeeIds = computed(() => selectedRows.value.map((row) => row.employeeId)) // 选中的员工编号
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  search: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPerformanceArchiveEmployeePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+    selectedRows.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 查看员工绩效档案详情 */
+function handleDetail(employeeId: number) {
+  push({ name: 'HrmPerformanceAssessmentEmployee', params: { employeeId } })
+}
+
+/** 删除员工的全部绩效档案 */
+async function handleDelete(employeeIds: number[]) {
+  if (!employeeIds.length) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePerformanceArchiveEmployeeRecords(employeeIds)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 选择员工 */
+function handleSelectionChange(rows: HrmPerformanceArchiveEmployeeRespVO[]) {
+  selectedRows.value = rows
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【绩效】绩效考核、绩效档案"
@@ -23,7 +104,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -47,7 +128,7 @@
       <el-table-column type="selection" width="46" />
       <el-table-column label="员工姓名" prop="employeeName" min-width="130" fixed="left">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.employeeId)">
+          <el-button link type="primary" @click="handleDetail(scope.row.employeeId)">
             {{ scope.row.employeeName }}
           </el-button>
         </template>
@@ -63,7 +144,6 @@
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="scope.row.employeeStatus"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -80,85 +160,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
-
-defineOptions({ name: 'HrmPerformanceAssessment' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const { push } = useRouter() // 路由操作
-const loading = ref(false) // 加载中
-const total = ref(0) // 列表总数
-const list = ref<PerformanceAssessmentApi.PerformanceArchiveEmployeeVO[]>([]) // 列表数据
-const selectedRows = ref<PerformanceAssessmentApi.PerformanceArchiveEmployeeVO[]>([]) // 选中的数据
-const selectedEmployeeIds = computed(() => selectedRows.value.map((row) => row.employeeId)) // 选中的员工编号
-const queryFormRef = ref() // 搜索表单 Ref
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  search: undefined
-})
-
-/** 查询绩效档案列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await PerformanceAssessmentApi.getPerformanceArchiveEmployeePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-    selectedRows.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 选择员工 */
-function handleSelectionChange(rows: PerformanceAssessmentApi.PerformanceArchiveEmployeeVO[]) {
-  selectedRows.value = rows
-}
-
-/** 打开员工绩效档案详情 */
-function openDetail(employeeId: number) {
-  push({ name: 'HrmPerformanceAssessmentEmployee', params: { employeeId } })
-}
-
-/** 删除员工的全部绩效档案 */
-async function handleDelete(employeeIds: number[]) {
-  if (!employeeIds.length) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await PerformanceAssessmentApi.deletePerformanceArchiveEmployeeRecords(employeeIds)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

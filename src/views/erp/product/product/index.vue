@@ -1,9 +1,130 @@
-<!-- ERP 产品列表 -->
-<template>
-  <doc-alert title="【产品】产品信息、分类、单位" url="https://doc.iocoder.cn/erp/product/" />
+<!-- 产品列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
+import type {
+  ErpImportRespVO,
+  ErpProductPageReqVO,
+  ErpProductRespVO
+} from '@/api/erp/product/product'
+
+import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import {
+  deleteProduct,
+  exportProduct,
+  getProductPage,
+  importProduct,
+  importProductTemplate
+} from '@/api/erp/product/product'
+import { ExcelImportForm, formatExcelImportSummary } from '@/components/excel-import-form'
+import { yuanFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import ProductForm from './modules/form.vue'
+
+defineOptions({ name: 'ErpProduct' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<ErpProductRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<ErpProductPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  categoryId: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const categoryList = ref<ErpProductCategoryRespVO[]>([])
+const formRef = ref<InstanceType<typeof ProductForm>>()
+const importFormRef = ref<InstanceType<typeof ExcelImportForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProductPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑产品 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除产品 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteProduct(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导入产品 */
+function handleImport() {
+  importFormRef.value?.open()
+}
+
+/** 拼接导入结果，失败原因最多展示 10 条 */
+function formatImportResult(result: ErpImportRespVO) {
+  return formatExcelImportSummary(result, 10)
+}
+
+/** 导出产品 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportProduct(queryParams)
+    download.excel(data, '产品.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleQuery()
+  // 加载产品分类
+  const categoryData = await getProductCategorySimpleList()
+  categoryList.value = handleTree(categoryData, 'id', 'parentId')
+})
+</script>
+
+<template>
+  <DocAlert title="【产品】产品信息、分类、单位" url="https://doc.iocoder.cn/erp/product/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -33,16 +154,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['erp:product:create']"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['erp:product:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
-        <el-button type="warning" plain @click="openImportForm" v-hasPermi="['erp:product:create']">
+        <el-button type="warning" plain @click="handleImport" v-hasPermi="['erp:product:create']">
           <Icon icon="ep:upload" class="mr-5px" /> 导入
         </el-button>
         <el-button
@@ -70,30 +186,25 @@
         label="采购价格"
         align="center"
         prop="purchasePrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="销售价格"
         align="center"
         prop="salePrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
-      <el-table-column
-        label="最低价格"
-        align="center"
-        prop="minPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
+      <el-table-column label="最低价格" align="center" prop="minPrice" :formatter="yuanFormatter" />
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="110">
@@ -101,7 +212,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:product:update']"
           >
             编辑
@@ -122,121 +233,22 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ProductForm ref="formRef" @success="getList" />
-  <!-- Excel 导入弹窗 -->
+  <!-- 表单弹窗 -->
+  <ProductForm ref="formRef" @success="handleRefresh" />
+
+  <!-- 导入弹窗 -->
   <ExcelImportForm
     ref="importFormRef"
-    action="/erp/product"
     title="产品导入"
-    businessName="产品"
-    templateFileName="产品导入模板.xls"
-    @success="getList"
+    :import-api="importProduct"
+    :template-api="importProductTemplate"
+    template-file-name="产品导入模板.xls"
+    update-support-text="是否更新已经存在的产品数据"
+    :format-result="formatImportResult"
+    @success="handleRefresh"
   />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
-import { ProductCategoryApi, ProductCategoryVO } from '@/api/erp/product/category'
-import ProductForm from './ProductForm.vue'
-import { DICT_TYPE } from '@/utils/dict'
-import { defaultProps, handleTree } from '@/utils/tree'
-import { erpPriceTableColumnFormatter } from '@/utils'
-
-/** ERP 产品列表 */
-defineOptions({ name: 'ErpProduct' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<ProductVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  categoryId: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const categoryList = ref<ProductCategoryVO[]>([]) // 产品分类列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ProductApi.getProductPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** Excel 导入 */
-const importFormRef = ref()
-const openImportForm = () => {
-  importFormRef.value.open()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ProductApi.deleteProduct(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ProductApi.exportProduct(queryParams)
-    download.excel(data, '产品.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 产品分类
-  const categoryData = await ProductCategoryApi.getProductCategorySimpleList()
-  categoryList.value = handleTree(categoryData, 'id', 'parentId')
-})
-</script>

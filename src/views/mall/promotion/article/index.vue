@@ -1,8 +1,105 @@
+<!-- 文章列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
+import type { ArticlePageReqVO, ArticleRespVO } from '@/api/mall/promotion/article'
+import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
+
+import { getSimpleSpuList } from '@/api/mall/product/spu'
+import { deleteArticle, getArticlePage } from '@/api/mall/promotion/article'
+import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
+import { createImageViewer } from '@/components/image-viewer'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import ArticleForm from './modules/form.vue'
+
+defineOptions({ name: 'PromotionArticle' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ArticleRespVO[]>([])
+const queryParams = reactive<ArticlePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  categoryId: undefined,
+  title: undefined,
+  status: undefined,
+  spuId: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const categoryList = ref<ArticleCategorySimpleRespVO[]>([])
+const spuList = ref<ProductSpuSimpleRespVO[]>([])
+const formRef = ref<InstanceType<typeof ArticleForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getArticlePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑文章 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除文章 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteArticle(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 预览文章封面 */
+function imagePreview(imgUrl: string) {
+  createImageViewer({
+    urlList: [imgUrl]
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载文章分类和商品精简列表
+  categoryList.value = await getSimpleArticleCategoryList()
+  spuList.value = await getSimpleSpuList()
+})
+</script>
+
 <template>
-  <doc-alert title="【营销】内容管理" url="https://doc.iocoder.cn/mall/promotion-content/" />
+  <DocAlert title="【营销】内容管理" url="https://doc.iocoder.cn/mall/promotion-content/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -60,7 +157,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -68,7 +165,7 @@
           v-hasPermi="['promotion:article:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -98,11 +195,11 @@
       <el-table-column align="center" label="排序" min-width="60" prop="sort" />
       <el-table-column align="center" label="状态" min-width="60" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="发布时间"
         prop="createTime"
@@ -114,7 +211,7 @@
             v-hasPermi="['promotion:article:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -134,97 +231,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ArticleForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ArticleForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as ArticleApi from '@/api/mall/promotion/article'
-import ArticleForm from './ArticleForm.vue'
-import * as ArticleCategoryApi from '@/api/mall/promotion/articleCategory'
-import * as ProductSpuApi from '@/api/mall/product/spu'
-import { createImageViewer } from '@/components/ImageViewer'
-
-defineOptions({ name: 'PromotionArticle' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  categoryId: undefined,
-  title: null,
-  status: undefined,
-  spuId: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-/** 文章封面预览 */
-const imagePreview = (imgUrl: string) => {
-  createImageViewer({
-    urlList: [imgUrl]
-  })
-}
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ArticleApi.getArticlePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ArticleApi.deleteArticle(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-const categoryList = ref<ArticleCategoryApi.ArticleCategoryVO[]>([])
-const spuList = ref<ProductSpuApi.Spu[]>([])
-onMounted(async () => {
-  await getList()
-  // 加载分类、商品列表
-  categoryList.value =
-    (await ArticleCategoryApi.getSimpleArticleCategoryList()) as ArticleCategoryApi.ArticleCategoryVO[]
-  spuList.value = (await ProductSpuApi.getSpuSimpleList()) as ProductSpuApi.Spu[]
-})
-</script>

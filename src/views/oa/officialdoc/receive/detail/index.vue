@@ -1,3 +1,55 @@
+<!-- 公文收文详情页 -->
+<script setup lang="ts">
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+
+import { parseId } from '@/utils'
+
+import { getReceive } from '@/api/oa/officialdoc/receive'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { FilePreview } from '@/components/file-preview'
+
+import OaOfficialDocSendDetail from '../../send/oa-official-doc-send-detail.vue'
+
+defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const route = useRoute() // 路由参数
+const loading = ref(false) // 详情加载状态
+const detail = ref<OaOfficialDocReceiveRespVO>({}) // 公文详情
+
+/** 查询详情 */
+async function getInfo() {
+  const id = parseId(props.id || route.query.id)
+  if (!id) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getReceive(id)
+  } finally {
+    loading.value = false
+  }
+}
+
+const sendDetailRef = ref<InstanceType<typeof OaOfficialDocSendDetail>>() // 关联发文详情 Ref
+/** 查看关联发文 */
+function openSendDetail() {
+  if (!detail.value.sendId) {
+    return
+  }
+  sendDetailRef.value?.open(detail.value.sendId)
+}
+
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <!-- 公文信息 -->
@@ -6,7 +58,7 @@
         <DictTag :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="detail.receiveType ?? ''" />
       </el-descriptions-item>
       <el-descriptions-item label="收文时间">
-        {{ detail.receiveTime ? formatDate(detail.receiveTime) : '' }}
+        {{ detail.receiveTime ? formatDateTime(detail.receiveTime) : '' }}
       </el-descriptions-item>
       <!-- 关联发文信息 -->
       <template v-if="detail.sendId">
@@ -25,7 +77,7 @@
       <el-descriptions-item label="领导批示">{{ detail.instruction }}</el-descriptions-item>
       <el-descriptions-item label="办理结果">{{ detail.result }}</el-descriptions-item>
       <el-descriptions-item label="办理期限">
-        {{ detail.deadlineTime ? formatDate(detail.deadlineTime) : '' }}
+        {{ detail.deadlineTime ? formatDateTime(detail.deadlineTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="内容摘要">{{ detail.summary }}</el-descriptions-item>
       <el-descriptions-item label="备注">{{ detail.remark }}</el-descriptions-item>
@@ -63,13 +115,13 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ detail.createTime ? formatDate(detail.createTime) : '' }}
+        {{ detail.createTime ? formatDateTime(detail.createTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
       <el-descriptions-item label="正式公文" :span="2">
-        <UploadFile :model-value="detail.formalFileUrl || ''" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.formalFileUrl || ''" disabled :show-description="false" />
       </el-descriptions-item>
       <el-descriptions-item v-if="detail.sendId" label="关联发文" :span="2">
         <el-button type="primary" link @click="openSendDetail">查看关联发文</el-button>
@@ -87,47 +139,3 @@
     <OaOfficialDocSendDetail ref="sendDetailRef" />
   </div>
 </template>
-<script setup lang="ts">
-import { parseId } from '@/utils/id'
-
-import * as ReceiveApi from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { formatDate } from '@/utils/formatTime'
-import OaOfficialDocSendDetail from '../../send/OaOfficialDocSendDetail.vue'
-import { FilePreview } from '@/components/FilePreview'
-
-defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const route = useRoute() // 路由参数
-const loading = ref(false) // 详情加载状态
-const detail = ref<ReceiveApi.OfficialDocReceiveVO>({}) // 公文详情
-
-/** 查询详情 */
-async function getInfo() {
-  const id = parseId(props.id || route.query.id)
-  if (!id) return
-  loading.value = true
-  try {
-    detail.value = await ReceiveApi.getReceive(id)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查看关联发文 */
-const sendDetailRef = ref() // 关联发文详情 Ref
-function openSendDetail() {
-  sendDetailRef.value.open(detail.value.sendId)
-}
-
-/** 初始化及切换公文 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

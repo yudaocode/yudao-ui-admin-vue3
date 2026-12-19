@@ -1,3 +1,127 @@
+<!-- 还车申请列表页 -->
+<script setup lang="ts">
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import type { FormInstance } from 'element-plus'
+import { DeptSelect } from '@/views/system/dept/components'
+import {
+  cancelVehicleReturn,
+  deleteVehicleReturn,
+  getVehicleReturnPage,
+  submitVehicleReturn
+} from '@/api/oa/vehicle/return'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import { OaVehicleReturnForm } from './components'
+import OaVehicleReturnDetail from './modules/oa-vehicle-return-detail.vue'
+
+defineOptions({ name: 'OaVehicleReturn' })
+
+const router = useRouter()
+const message = useMessage()
+const { t } = useI18n()
+const loading = ref(true)
+const list = ref<OaVehicleReturnRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: undefined,
+  vehicleNo: undefined,
+  applyNo: undefined,
+  deptId: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getVehicleReturnPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof OaVehicleReturnForm>>()
+/** 新增或编辑还车申请 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 审批进度 */
+function handleProcessDetail(row: OaVehicleReturnRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+const detailRef = ref<InstanceType<typeof OaVehicleReturnDetail>>()
+/** 查看还车申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除还车申请 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteVehicleReturn(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    // 操作的二次确认
+    await message.confirm('确认提交还车申请？')
+    // 提交申请并发起审批
+    await submitVehicleReturn(id)
+    message.success('提交成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 取消按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    // 操作的二次确认
+    await message.confirm('确认取消还车申请？')
+    // 发起取消
+    await cancelVehicleReturn(id)
+    message.success('取消成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -72,12 +196,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:vehicle-return:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -90,7 +214,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="220">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column
@@ -112,7 +236,7 @@
       <el-table-column
         label="回车时间"
         prop="actualReturnTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
@@ -123,7 +247,12 @@
       />
       <el-table-column label="申请人" prop="userName" width="120" />
       <el-table-column label="申请部门" prop="deptName" width="160" show-overflow-tooltip />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="160" fixed="right">
         <template #default="{ row }">
           <el-button
@@ -140,7 +269,7 @@
               v-hasPermi="['oa:vehicle-return:update']"
               link
               type="primary"
-              @click="openForm('update', row.id)"
+              @click="handleForm(row.id)"
             >
               修改
             </el-button>
@@ -178,130 +307,12 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <OaVehicleReturnForm ref="formRef" @success="getList" />
+  <OaVehicleReturnForm ref="formRef" @success="handleRefresh" />
   <!-- 详情弹窗 -->
   <OaVehicleReturnDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import * as VehicleReturnApi from '@/api/oa/vehicle/return'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import OaVehicleReturnForm from './OaVehicleReturnForm.vue'
-import OaVehicleReturnDetail from './OaVehicleReturnDetail.vue'
-
-defineOptions({ name: 'OaVehicleReturn' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表的加载中
-const list = ref<VehicleReturnApi.VehicleReturnVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: undefined,
-  vehicleNo: undefined,
-  applyNo: undefined,
-  deptId: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await VehicleReturnApi.getVehicleReturnPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 审批进度 */
-function handleProcessDetail(row: VehicleReturnApi.VehicleReturnVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-/** 查看详情操作 */
-const detailRef = ref() // 详情 Ref
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await VehicleReturnApi.deleteVehicleReturn(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    // 操作的二次确认
-    await message.confirm('确认提交还车申请？')
-    // 提交申请并发起审批
-    await VehicleReturnApi.submitVehicleReturn(id)
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 取消按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    // 操作的二次确认
-    await message.confirm('确认取消还车申请？')
-    // 发起取消
-    await VehicleReturnApi.cancelVehicleReturn(id)
-    message.success('取消成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

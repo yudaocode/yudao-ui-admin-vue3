@@ -1,3 +1,252 @@
+<!-- 现金流量表页 -->
+<script lang="ts" setup>
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '@/api/fms/report'
+import type {
+  FmsCashFlowAdjustmentRespVO,
+  FmsCashFlowCheckRespVO
+} from '@/api/fms/report/cash-flow-statement'
+
+import {
+  checkCashFlowStatement,
+  exportCashFlowStatement,
+  getCashFlowAdjustmentList,
+  getCashFlowStatement,
+  updateCashFlowAdjustment,
+  updateCashFlowStatement
+} from '@/api/fms/report/cash-flow-statement'
+import download from '@/utils/download'
+import {
+  FmsReportFormulaForm,
+  FmsReportCheckAlert,
+  FmsReportPeriodBar,
+  FmsReportPrintButton
+} from '@/views/fms/report/components'
+import { useFmsStore } from '@/views/fms/store/fms'
+import { FMS_REPORT_TYPE } from '@/utils/constants'
+import { formatFmsAmount } from '@/views/fms/utils'
+
+defineOptions({ name: 'FmsCashFlowStatement' })
+
+const message = useMessage()
+const fmsStore = useFmsStore()
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false)
+const exportLoading = ref(false)
+const submitting = ref(false) // 辅助数据保存的提交中
+const adjustmentMode = ref(false) // 是否为辅助数据调整模式
+const statementAdjustmentMode = ref(false) // 是否为现金流量表人工调整模式
+const list = ref<FmsReportItemRespVO[]>([])
+const checkResult = ref<FmsCashFlowCheckRespVO>()
+const adjustmentList = ref<FmsCashFlowAdjustmentRespVO[]>([]) // 现金流量辅助数据列表
+const tableList = computed<Array<FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO>>(() =>
+  adjustmentMode.value ? adjustmentList.value : list.value
+) // 表格数据：辅助数据调整模式展示辅助数据列表，否则展示项目列表
+const periodLabel = ref('') // 会计期间文本，用于导出文件名
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>()
+const queryParams = reactive<FmsReportListReqVO>({
+  accountSetId: 0,
+  startMonth: '',
+  endMonth: ''
+})
+
+watch(accountSetId, () => {
+  adjustmentMode.value = false
+  statementAdjustmentMode.value = false
+  handleRefresh()
+})
+
+/** 刷新现金流量表和检查结果 */
+async function handleRefresh() {
+  if (!accountSetId.value || !queryParams.endMonth) {
+    list.value = []
+    checkResult.value = undefined
+    return
+  }
+  loading.value = true
+  try {
+    queryParams.accountSetId = accountSetId.value
+    list.value = await getCashFlowStatement(queryParams)
+    checkResult.value = await checkCashFlowStatement(queryParams)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 工具栏查询 */
+async function handleQuery(value: { startMonth: string; endMonth: string; label: string }) {
+  periodLabel.value = value.label
+  Object.assign(queryParams, value, { accountSetId: accountSetId.value })
+  await handleRefresh()
+}
+
+/** 导出现金流量表 */
+async function handleExport() {
+  exportLoading.value = true
+  try {
+    const data = await exportCashFlowStatement(queryParams)
+    download.excel(data, `现金流量表-${periodLabel.value}.xls`)
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 进入辅助数据调整模式 */
+async function openAdjustment() {
+  statementAdjustmentMode.value = false
+  adjustmentMode.value = true
+  await getAdjustmentList()
+}
+
+/** 保存现金流量表 */
+async function saveStatementAdjustment() {
+  const items = list.value.filter(isAmountAdjustable).map(({ id, currentAmount, yearAmount }) => ({
+    id,
+    currentAmount: Number(currentAmount || 0),
+    yearAmount: Number(yearAmount || 0)
+  }))
+  if (!accountSetId.value || !items.length) {
+    return
+  }
+  submitting.value = true
+  try {
+    await updateCashFlowStatement({ ...queryParams, items })
+    message.success('保存成功')
+    statementAdjustmentMode.value = false
+    await handleRefresh()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 清空现金流量表金额，保存后重新按公式计算 */
+function clearStatementAdjustment() {
+  list.value.filter(isAmountAdjustable).forEach((item) => {
+    item.currentAmount = 0
+    item.yearAmount = 0
+  })
+}
+
+/** 查询辅助数据列表 */
+async function getAdjustmentList() {
+  if (!accountSetId.value || !queryParams.endMonth) {
+    return
+  }
+  loading.value = true
+  try {
+    queryParams.accountSetId = accountSetId.value
+    adjustmentList.value = await getCashFlowAdjustmentList(queryParams)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 保存辅助数据 */
+async function saveAdjustment(next = false) {
+  const items = adjustmentList.value
+    .filter((item) => item.editable)
+    .map((item) => ({
+      id: item.id,
+      currentAmount: Number(item.currentAmount || 0),
+      yearAmount: Number(item.yearAmount || 0)
+    }))
+  if (!accountSetId.value || !items.length) {
+    return
+  }
+  submitting.value = true
+  try {
+    await updateCashFlowAdjustment({
+      accountSetId: accountSetId.value,
+      items
+    })
+    message.success('保存成功')
+    adjustmentMode.value = false
+    statementAdjustmentMode.value = next
+    await handleRefresh()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 清空辅助数据金额，保存后重新按科目公式计算 */
+function clearAdjustment() {
+  adjustmentList.value
+    .filter((item) => item.editable)
+    .forEach((item) => {
+      item.currentAmount = 0
+      item.yearAmount = 0
+    })
+  recalculateAdjustmentLineItems()
+}
+
+/** 根据当前辅助数据即时重算行次公式项目 */
+function recalculateAdjustmentLineItems() {
+  const lineMap = new Map(adjustmentList.value.map((item) => [item.rowNo, item]))
+  adjustmentList.value.forEach((item) => {
+    if (!item.formula?.includes('L')) {
+      return
+    }
+    item.currentAmount = calculateAdjustmentLineAmount(item.formula, lineMap, 'currentAmount')
+    item.yearAmount = calculateAdjustmentLineAmount(item.formula, lineMap, 'yearAmount')
+    lineMap.set(item.rowNo, item)
+  })
+}
+
+/** 按 +/- L行次 语义计算辅助数据金额 */
+function calculateAdjustmentLineAmount(
+  formula: string,
+  lineMap: Map<number, FmsCashFlowAdjustmentRespVO>,
+  amountField: 'currentAmount' | 'yearAmount'
+) {
+  let expressions: unknown
+  try {
+    expressions = JSON.parse(formula)
+  } catch {
+    return 0
+  }
+  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string') {
+    return 0
+  }
+  let amount = 0
+  for (const match of expressions[0].matchAll(/([+-]?)(L\d+)/g)) {
+    const rowAmount = Number(lineMap.get(Number(match[2].slice(1)))?.[amountField] || 0)
+    amount += match[1] === '-' ? -rowAmount : rowAmount
+  }
+  return Number(amount.toFixed(2))
+}
+
+/** 返回现金流量表 */
+async function closeAdjustment() {
+  adjustmentMode.value = false
+  adjustmentList.value = []
+  await handleRefresh()
+}
+
+/** 返回辅助数据调整 */
+async function returnToAdjustment() {
+  statementAdjustmentMode.value = false
+  adjustmentMode.value = true
+  await getAdjustmentList()
+}
+
+/** 是否允许直接修改现金流量表金额 */
+function isAmountAdjustable(item: FmsReportItemRespVO) {
+  return Boolean(item.rowNo && !item.formula?.includes('L'))
+}
+
+/** 打开公式编辑弹窗 */
+function openFormula(item: FmsCashFlowAdjustmentRespVO) {
+  formulaFormRef.value?.open(item, 'cash-flow')
+}
+
+/** 项目名称样式：按层级缩进，汇总项加粗；group 用于悬停显示公式编辑按钮 */
+function itemClass(item: FmsReportItemRespVO | FmsCashFlowAdjustmentRespVO) {
+  return [
+    'group flex min-h-32px items-center',
+    { 'pl-20px': item.level === 2, 'pl-40px': item.level === 3, 'font-600': !item.editable }
+  ]
+}
+</script>
+
 <template>
   <doc-alert title="【报表】财务报表" url="https://doc.iocoder.cn/fms/report/" />
   <!-- 工具栏 -->
@@ -176,7 +425,7 @@
               class="w-full [&_.el-input__inner]:text-right"
             />
           </div>
-          <span v-else>{{ formatMoney(scope.row.yearAmount) }}</span>
+          <span v-else>{{ formatFmsAmount(scope.row.yearAmount) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -201,7 +450,7 @@
               class="w-full [&_.el-input__inner]:text-right"
             />
           </div>
-          <span v-else>{{ formatMoney(scope.row.currentAmount) }}</span>
+          <span v-else>{{ formatFmsAmount(scope.row.currentAmount) }}</span>
         </template>
       </el-table-column>
     </el-table>
@@ -216,231 +465,3 @@
   <!-- 公式编辑弹窗 -->
   <FmsReportFormulaForm ref="formulaFormRef" @success="getAdjustmentList" />
 </template>
-
-<script lang="ts" setup>
-import download from '@/utils/download'
-import { FmsCashFlowStatementApi } from '@/api/fms/report/cashFlowStatement'
-import type {
-  FmsCashFlowAdjustmentVO,
-  FmsCashFlowCheckVO
-} from '@/api/fms/report/cashFlowStatement'
-import type { FmsReportItemVO, FmsReportListReqVO } from '@/api/fms/report'
-import FmsReportFormulaForm from '@/views/fms/report/components/FmsReportFormulaForm.vue'
-import FmsReportCheckAlert from '@/views/fms/report/components/FmsReportCheckAlert.vue'
-import FmsReportPeriodBar from '@/views/fms/report/components/FmsReportPeriodBar.vue'
-import FmsReportPrintButton from '@/views/fms/report/components/FmsReportPrintButton.vue'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { formatMoney } from '@/views/fms/utils/format'
-import { FMS_REPORT_TYPE } from '@/views/fms/utils/constants'
-
-defineOptions({ name: 'FmsCashFlowStatement' })
-
-const message = useMessage()
-const fmsStore = useFmsStore()
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 列表的加载中
-const exportLoading = ref(false) // 导出的加载中
-const submitting = ref(false) // 辅助数据保存的提交中
-const adjustmentMode = ref(false) // 是否为辅助数据调整模式
-const statementAdjustmentMode = ref(false) // 是否为现金流量表人工调整模式
-const list = ref<FmsReportItemVO[]>([]) // 现金流量表的项目列表
-const checkResult = ref<FmsCashFlowCheckVO>() // 检查结果
-const adjustmentList = ref<FmsCashFlowAdjustmentVO[]>([]) // 现金流量辅助数据列表
-const tableList = computed<Array<FmsReportItemVO | FmsCashFlowAdjustmentVO>>(() =>
-  adjustmentMode.value ? adjustmentList.value : list.value
-) // 表格数据：辅助数据调整模式展示辅助数据列表，否则展示项目列表
-const periodLabel = ref('') // 会计期间文本，用于导出文件名
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>() // 公式编辑弹窗
-const queryParams = reactive<FmsReportListReqVO>({
-  accountSetId: 0,
-  startMonth: '',
-  endMonth: ''
-})
-
-watch(accountSetId, () => {
-  adjustmentMode.value = false
-  statementAdjustmentMode.value = false
-  getList()
-})
-
-/** 工具栏查询 */
-async function handleQuery(value: { startMonth: string; endMonth: string; label: string }) {
-  periodLabel.value = value.label
-  Object.assign(queryParams, value, { accountSetId: accountSetId.value })
-  await getList()
-}
-
-/** 查询列表和检查结果 */
-async function getList() {
-  if (!accountSetId.value || !queryParams.endMonth) {
-    list.value = []
-    checkResult.value = undefined
-    return
-  }
-  loading.value = true
-  try {
-    queryParams.accountSetId = accountSetId.value
-    list.value = await FmsCashFlowStatementApi.getCashFlowStatement(queryParams)
-    checkResult.value = await FmsCashFlowStatementApi.checkCashFlowStatement(queryParams)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 导出 Excel */
-async function handleExport() {
-  exportLoading.value = true
-  try {
-    const data = await FmsCashFlowStatementApi.exportCashFlowStatement(queryParams)
-    download.excel(data, `现金流量表-${periodLabel.value}.xls`)
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 进入辅助数据调整模式 */
-async function openAdjustment() {
-  statementAdjustmentMode.value = false
-  adjustmentMode.value = true
-  await getAdjustmentList()
-}
-
-/** 保存现金流量表 */
-async function saveStatementAdjustment() {
-  const items = list.value.filter(isAmountAdjustable).map(({ id, currentAmount, yearAmount }) => ({
-    id,
-    currentAmount: Number(currentAmount || 0),
-    yearAmount: Number(yearAmount || 0)
-  }))
-  if (!accountSetId.value || !items.length) return
-  submitting.value = true
-  try {
-    await FmsCashFlowStatementApi.updateCashFlowStatement({ ...queryParams, items })
-    message.success('保存成功')
-    statementAdjustmentMode.value = false
-    await getList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 清空现金流量表金额，保存后重新按公式计算 */
-function clearStatementAdjustment() {
-  list.value.filter(isAmountAdjustable).forEach((item) => {
-    item.currentAmount = 0
-    item.yearAmount = 0
-  })
-}
-
-/** 查询辅助数据列表 */
-async function getAdjustmentList() {
-  if (!accountSetId.value || !queryParams.endMonth) return
-  loading.value = true
-  try {
-    queryParams.accountSetId = accountSetId.value
-    adjustmentList.value = await FmsCashFlowStatementApi.getCashFlowAdjustmentList(queryParams)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 保存辅助数据 */
-async function saveAdjustment(next = false) {
-  const items = adjustmentList.value
-    .filter((item) => item.editable)
-    .map((item) => ({
-      id: item.id,
-      currentAmount: Number(item.currentAmount || 0),
-      yearAmount: Number(item.yearAmount || 0)
-    }))
-  if (!accountSetId.value || !items.length) return
-  submitting.value = true
-  try {
-    await FmsCashFlowStatementApi.updateCashFlowAdjustment({
-      accountSetId: accountSetId.value,
-      items
-    })
-    message.success('保存成功')
-    adjustmentMode.value = false
-    statementAdjustmentMode.value = next
-    await getList()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 清空辅助数据金额，保存后重新按科目公式计算 */
-function clearAdjustment() {
-  adjustmentList.value
-    .filter((item) => item.editable)
-    .forEach((item) => {
-      item.currentAmount = 0
-      item.yearAmount = 0
-    })
-  recalculateAdjustmentLineItems()
-}
-
-/** 根据当前辅助数据即时重算行次公式项目 */
-function recalculateAdjustmentLineItems() {
-  const lineMap = new Map(adjustmentList.value.map((item) => [item.rowNo, item]))
-  adjustmentList.value.forEach((item) => {
-    if (!item.formula?.includes('L')) return
-    item.currentAmount = calculateAdjustmentLineAmount(item.formula, lineMap, 'currentAmount')
-    item.yearAmount = calculateAdjustmentLineAmount(item.formula, lineMap, 'yearAmount')
-    lineMap.set(item.rowNo, item)
-  })
-}
-
-/** 按后端相同的 +/- L行次 语义计算辅助数据金额 */
-function calculateAdjustmentLineAmount(
-  formula: string,
-  lineMap: Map<number, FmsCashFlowAdjustmentVO>,
-  amountField: 'currentAmount' | 'yearAmount'
-) {
-  let expressions: unknown
-  try {
-    expressions = JSON.parse(formula)
-  } catch {
-    return 0
-  }
-  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string') return 0
-  let amount = 0
-  for (const match of expressions[0].matchAll(/([+-]?)(L\d+)/g)) {
-    const rowAmount = Number(lineMap.get(Number(match[2].slice(1)))?.[amountField] || 0)
-    amount += match[1] === '-' ? -rowAmount : rowAmount
-  }
-  return Number(amount.toFixed(2))
-}
-
-/** 返回现金流量表 */
-async function closeAdjustment() {
-  adjustmentMode.value = false
-  adjustmentList.value = []
-  await getList()
-}
-
-/** 返回辅助数据调整 */
-async function returnToAdjustment() {
-  statementAdjustmentMode.value = false
-  adjustmentMode.value = true
-  await getAdjustmentList()
-}
-
-/** 是否允许直接修改现金流量表金额 */
-function isAmountAdjustable(item: FmsReportItemVO) {
-  return Boolean(item.rowNo && !item.formula?.includes('L'))
-}
-
-/** 打开公式编辑弹窗 */
-function openFormula(item: FmsCashFlowAdjustmentVO) {
-  formulaFormRef.value?.open(item, 'cash-flow')
-}
-
-/** 项目名称样式：按层级缩进，汇总项加粗；group 用于悬停显示公式编辑按钮 */
-function itemClass(item: FmsReportItemVO | FmsCashFlowAdjustmentVO) {
-  return [
-    'group flex min-h-32px items-center',
-    { 'pl-20px': item.level === 2, 'pl-40px': item.level === 3, 'font-600': !item.editable }
-  ]
-}
-</script>

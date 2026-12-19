@@ -1,3 +1,342 @@
+<!-- 凭证列表页 -->
+<script lang="ts" setup>
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '@/api/fms/voucher'
+import type { FormInstance } from 'element-plus'
+
+import dayjs from 'dayjs'
+
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
+import {
+  deleteVoucherList,
+  exportVoucher,
+  getVoucherPage,
+  getVoucherPrintList,
+  updateVoucherReviewStatus
+} from '@/api/fms/voucher'
+import { DICT_TYPE, FMS_VOUCHER_STATUS } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateColumnFormatter, formatDate, getMonthRange } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
+import { FmsSubjectSelect } from '@/views/fms/config/subject/components'
+import { FmsVoucherWordSelect } from '@/views/fms/config/voucher-word/components'
+import { useFmsStore } from '@/views/fms/store/fms'
+import { formatFmsEntryAmount } from '@/views/fms/utils'
+import { UserSelect } from '@/views/system/user/components'
+
+import { buildVoucherListPrintHtml, FmsVoucherPrintForm } from '../components'
+import FmsVoucherAttachmentForm from './modules/attachment-form.vue'
+import FmsVoucherImportForm from './modules/import-form.vue'
+import FmsVoucherMoveForm from './modules/move-form.vue'
+import FmsVoucherTidyForm from './modules/tidy-form.vue'
+
+defineOptions({ name: 'FmsVoucherList' })
+
+const message = useMessage()
+const router = useRouter()
+const fmsStore = useFmsStore()
+const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS)
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<FmsVoucherRespVO[]>([])
+const queryParams = reactive<FmsVoucherPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  accountSetId: 0
+})
+const queryFormRef = ref<FormInstance>()
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const selectedRows = ref<FmsVoucherRespVO[]>([]) // 选中的凭证列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([])
+const subjects = ref<FmsSubjectRespVO[]>([]) // 会计科目树
+const monthRange = ref<string[]>([dayjs().format('YYYY-MM'), dayjs().format('YYYY-MM')]) // 凭证期间范围
+const moveFormRef = ref<InstanceType<typeof FmsVoucherMoveForm>>()
+const importFormRef = ref<InstanceType<typeof FmsVoucherImportForm>>()
+const tidyFormRef = ref<InstanceType<typeof FmsVoucherTidyForm>>()
+const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>()
+const attachmentFormRef = ref<InstanceType<typeof FmsVoucherAttachmentForm>>()
+
+watch(accountSetId, () => init())
+
+/** 初始化凭证列表页面 */
+async function init() {
+  if (!accountSetId.value) {
+    list.value = []
+    return
+  }
+  queryParams.accountSetId = accountSetId.value
+  const [wordList, subjectList, accountingMonth] = await Promise.all([
+    getSimpleVoucherWordList(accountSetId.value),
+    getSimpleSubjectList({ accountSetId: accountSetId.value }),
+    fmsStore.loadCurrentMonth()
+  ])
+  voucherWords.value = wordList
+  subjects.value = subjectList
+  if (accountingMonth) {
+    monthRange.value = [accountingMonth, accountingMonth]
+  }
+  await handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    return
+  }
+  loading.value = true
+  try {
+    const data = await getVoucherPage(buildQueryParams())
+    list.value = data.list
+    total.value = data.total
+    selectedRows.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  const accountingMonth = fmsStore.getCurrentMonth || dayjs().format('YYYY-MM')
+  monthRange.value = [accountingMonth, accountingMonth]
+  queryParams.minAmount = undefined
+  queryParams.maxAmount = undefined
+  handleQuery()
+}
+
+/** 处理更多操作 */
+async function handleMoreCommand(
+  command: 'print' | 'printList' | 'export' | 'import' | 'move' | 'tidy'
+) {
+  if (!accountSetId.value) {
+    return
+  }
+  switch (command) {
+    case 'print':
+      await handlePrintVoucher()
+      return
+    case 'printList':
+      await handlePrintList()
+      return
+    case 'export':
+      await handleExport()
+      return
+    case 'import':
+      importFormRef.value?.open(accountSetId.value)
+      return
+    default:
+      break
+  }
+  if (!voucherWords.value.length) {
+    message.warning('请先设置凭证字')
+    return
+  }
+  const defaultMonth = monthRange.value[1] || fmsStore.getCurrentMonth || dayjs().format('YYYY-MM')
+  const formRef = command === 'move' ? moveFormRef : tidyFormRef
+  formRef.value?.open(accountSetId.value, defaultMonth, voucherWords.value)
+}
+
+/** 打印凭证 */
+async function handlePrintVoucher(row?: FmsVoucherRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  let vouchers = row ? [row] : selectedRows.value
+  if (!vouchers.length) {
+    vouchers = await getAllVoucherList()
+  }
+  if (!vouchers.length) {
+    message.warning('暂无可打印的凭证')
+    return
+  }
+  printFormRef.value?.open(accountSetId.value, fmsStore.getAccountSet?.companyName || '', vouchers)
+}
+
+/** 打印凭证列表 */
+async function handlePrintList() {
+  const vouchers = await getAllVoucherList()
+  if (!vouchers.length) {
+    message.warning('暂无可打印的凭证')
+    return
+  }
+  const startPeriod = formatDate(`${monthRange.value[0]}-01`, 'YYYY年第MM期')
+  const endPeriod = formatDate(`${monthRange.value[1]}-01`, 'YYYY年第MM期')
+  printFormRef.value?.previewHtml(
+    buildVoucherListPrintHtml(
+      fmsStore.getAccountSet?.companyName || '',
+      startPeriod === endPeriod ? startPeriod : `${startPeriod} 至 ${endPeriod}`,
+      vouchers
+    )
+  )
+}
+
+/** 删除凭证 */
+async function handleDelete(row: FmsVoucherRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  try {
+    await message.delConfirm(
+      `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`
+    )
+    await deleteVoucherList(accountSetId.value, [row.id])
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 查询全部凭证 */
+async function getAllVoucherList() {
+  loading.value = true
+  try {
+    return await getVoucherPrintList(buildQueryParams())
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 构建凭证查询参数 */
+function buildQueryParams(ids?: number[]): FmsVoucherPageReqVO {
+  const params: FmsVoucherPageReqVO = { ...queryParams }
+  if (ids?.length) {
+    params.ids = ids
+  }
+  if (monthRange.value.length === 2) {
+    const [beginTime] = getMonthRange(monthRange.value[0])
+    const [, endTime] = getMonthRange(monthRange.value[1])
+    params.voucherTime = [beginTime, endTime]
+  }
+  return params
+}
+
+/** 打开凭证详情 */
+function openVoucher(row: FmsVoucherRespVO) {
+  router.push({
+    path: '/fms/voucher/create',
+    query: {
+      id: row.id,
+      ids: list.value.map((item) => item.id).join(',')
+    }
+  })
+}
+
+/** 打开凭证附件弹窗 */
+function openAttachmentDialog(row: FmsVoucherRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  attachmentFormRef.value?.open(accountSetId.value, row)
+}
+
+/** 判断凭证附件是否可编辑 */
+function canEditVoucherAttachments(row: FmsVoucherRespVO) {
+  return (
+    fmsStore.isAccountSetWritable &&
+    row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW &&
+    !row.closingGenerated &&
+    checkPermi(['fms:voucher:update'])
+  )
+}
+
+/** 审核或反审核凭证 */
+async function handleReview(row: FmsVoucherRespVO, status: number) {
+  if (!accountSetId.value) {
+    return
+  }
+  try {
+    await message.confirm(
+      status === FMS_VOUCHER_STATUS.APPROVED ? '确认审核该凭证吗？' : '确认反审核该凭证吗？'
+    )
+    await updateVoucherReviewStatus(accountSetId.value, [row.id], status)
+    message.success('操作成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 批量审核或反审核凭证 */
+async function handleBatchReview(status: number) {
+  if (!accountSetId.value || !selectedRows.value.length) {
+    return
+  }
+  const rows = selectedRows.value.filter((row) =>
+    status === FMS_VOUCHER_STATUS.APPROVED
+      ? row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW
+      : row.status === FMS_VOUCHER_STATUS.APPROVED
+  )
+  if (!rows.length) {
+    message.warning('所选凭证不符合当前审核操作')
+    return
+  }
+  try {
+    await message.confirm(
+      status === FMS_VOUCHER_STATUS.APPROVED
+        ? `确认审核选中的 ${rows.length} 张凭证吗？`
+        : `确认反审核选中的 ${rows.length} 张凭证吗？`
+    )
+    await updateVoucherReviewStatus(
+      accountSetId.value,
+      rows.map((row) => row.id),
+      status
+    )
+    message.success('操作成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 处理凭证选择变化 */
+function handleSelectionChange(rows: FmsVoucherRespVO[]) {
+  selectedRows.value = rows
+}
+
+/** 批量删除凭证 */
+async function handleDeleteBatch() {
+  if (!accountSetId.value) {
+    return
+  }
+  const rows = selectedRows.value
+  if (rows.some((row) => row.status === FMS_VOUCHER_STATUS.APPROVED)) {
+    message.warning('批量删除不能包含已审核凭证')
+    return
+  }
+  try {
+    await message.delConfirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`)
+    await deleteVoucherList(
+      accountSetId.value,
+      rows.map((row) => row.id)
+    )
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出凭证 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    loading.value = true
+    const ids = selectedRows.value.length ? selectedRows.value.map((row) => row.id) : undefined
+    const data = await exportVoucher(buildQueryParams(ids))
+    download.excel(data, '凭证列表.xls')
+  } catch {
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(init)
+</script>
+
 <template>
   <doc-alert title="【凭证】凭证管理" url="https://doc.iocoder.cn/fms/voucher/" />
   <!-- 搜索 -->
@@ -87,11 +426,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="router.push('/fms/voucher/create')"
+          @click="router.push({ name: 'FmsVoucherCreate' })"
           v-hasPermi="['fms:voucher:create']"
           v-if="fmsStore.isAccountSetWritable"
         >
@@ -168,7 +507,7 @@
       >
         批量反审核
       </el-button>
-      <el-button type="danger" @click="handleBatchDelete" v-hasPermi="['fms:voucher:delete']">
+      <el-button type="danger" @click="handleDeleteBatch" v-hasPermi="['fms:voucher:delete']">
         批量删除
       </el-button>
     </div>
@@ -187,7 +526,7 @@
         width="46"
       />
       <el-table-column
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         align="center"
         label="日期"
         prop="voucherTime"
@@ -246,7 +585,7 @@
             class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
           >
             <div v-for="entry in scope.row.entries" :key="entry.id">
-              {{ Number(entry.debitAmount) ? formatMoney(entry.debitAmount) : '' }}
+              {{ formatFmsEntryAmount(entry.debitAmount) }}
             </div>
           </div>
         </template>
@@ -257,7 +596,7 @@
             class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:min-h-28px [&>div]:overflow-hidden [&>div]:border-b [&>div]:border-[var(--el-border-color-lighter)] [&>div]:border-b-dashed [&>div]:leading-28px [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div:last-child]:border-b-0"
           >
             <div v-for="entry in scope.row.entries" :key="entry.id">
-              {{ Number(entry.creditAmount) ? formatMoney(entry.creditAmount) : '' }}
+              {{ formatFmsEntryAmount(entry.creditAmount) }}
             </div>
           </div>
         </template>
@@ -330,328 +669,14 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 移动、导入、打印和整理凭证弹窗 -->
-  <FmsVoucherMoveForm ref="moveFormRef" @success="getList" />
-  <FmsVoucherImportForm ref="importFormRef" @success="getList" />
+  <FmsVoucherMoveForm ref="moveFormRef" @success="handleRefresh" />
+  <FmsVoucherImportForm ref="importFormRef" @success="handleRefresh" />
   <FmsVoucherPrintForm ref="printFormRef" />
-  <FmsVoucherTidyForm ref="tidyFormRef" @success="getList" />
-  <FmsVoucherAttachmentForm ref="attachmentFormRef" @success="getList" />
+  <FmsVoucherTidyForm ref="tidyFormRef" @success="handleRefresh" />
+  <FmsVoucherAttachmentForm ref="attachmentFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import dayjs from 'dayjs'
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
-import { FmsVoucherWordApi } from '@/api/fms/config/voucher-word'
-import type { FmsVoucherWordVO } from '@/api/fms/config/voucher-word'
-import { FmsVoucherApi } from '@/api/fms/voucher'
-import type { FmsVoucherPageReqVO, FmsVoucherVO } from '@/api/fms/voucher'
-import { useFmsStore } from '@/views/fms/store/fms'
-import download from '@/utils/download'
-import { checkPermi } from '@/utils/permission'
-import { dateFormatter2, getMonthRange } from '@/utils/formatTime'
-import FmsSubjectSelect from '@/views/fms/config/subject/components/FmsSubjectSelect.vue'
-import FmsVoucherWordSelect from '@/views/fms/config/voucher-word/components/FmsVoucherWordSelect.vue'
-import FmsVoucherPrintForm from '../components/FmsVoucherPrintForm.vue'
-import { buildVoucherListPrintHtml } from '../components/print'
-import FmsVoucherAttachmentForm from './FmsVoucherAttachmentForm.vue'
-import FmsVoucherMoveForm from './FmsVoucherMoveForm.vue'
-import FmsVoucherImportForm from './FmsVoucherImportForm.vue'
-import FmsVoucherTidyForm from './FmsVoucherTidyForm.vue'
-import UserSelect from '@/views/system/user/components/UserSelect.vue'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { FMS_VOUCHER_STATUS } from '@/views/fms/utils/constants'
-import { formatMoney } from '@/views/fms/utils/format'
-
-defineOptions({ name: 'FmsVoucherList' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter()
-const fmsStore = useFmsStore()
-const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS)
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总条数
-const list = ref<FmsVoucherVO[]>([]) // 凭证列表
-const queryParams = reactive<FmsVoucherPageReqVO>({
-  pageNo: 1,
-  pageSize: 10,
-  accountSetId: 0
-})
-const queryFormRef = ref() // 搜索的表单 Ref
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const selectedRows = ref<FmsVoucherVO[]>([]) // 选中的凭证列表
-const voucherWords = ref<FmsVoucherWordVO[]>([]) // 凭证字列表
-const subjects = ref<FmsSubjectVO[]>([]) // 会计科目树
-const monthRange = ref<string[]>([dayjs().format('YYYY-MM'), dayjs().format('YYYY-MM')]) // 凭证期间范围
-
-watch(accountSetId, () => init())
-
-/** 初始化凭证列表页面 */
-async function init() {
-  if (!accountSetId.value) {
-    list.value = []
-    return
-  }
-  queryParams.accountSetId = accountSetId.value
-  const [wordList, subjectList, accountingMonth] = await Promise.all([
-    FmsVoucherWordApi.getVoucherWordSimpleList(accountSetId.value),
-    FmsSubjectApi.getSubjectSimpleList(accountSetId.value),
-    fmsStore.loadCurrentMonth()
-  ])
-  voucherWords.value = wordList
-  subjects.value = subjectList
-  if (accountingMonth) {
-    monthRange.value = [accountingMonth, accountingMonth]
-  }
-  await getList()
-}
-
-/** 查询凭证列表 */
-async function getList() {
-  if (!accountSetId.value) return
-  loading.value = true
-  try {
-    const data = await FmsVoucherApi.getVoucherPage(buildQueryParams())
-    list.value = data.list
-    total.value = data.total
-    selectedRows.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索凭证 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索条件 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  const accountingMonth = fmsStore.getCurrentMonth || dayjs().format('YYYY-MM')
-  monthRange.value = [accountingMonth, accountingMonth]
-  queryParams.minAmount = undefined
-  queryParams.maxAmount = undefined
-  handleQuery()
-}
-
-/** 处理更多操作 */
-const moveFormRef = ref<InstanceType<typeof FmsVoucherMoveForm>>() // 凭证移动表单 Ref
-const importFormRef = ref<InstanceType<typeof FmsVoucherImportForm>>() // 凭证导入表单 Ref
-const tidyFormRef = ref<InstanceType<typeof FmsVoucherTidyForm>>() // 凭证整理表单 Ref
-async function handleMoreCommand(
-  command: 'print' | 'printList' | 'export' | 'import' | 'move' | 'tidy'
-) {
-  if (!accountSetId.value) return
-  switch (command) {
-    case 'print':
-      await handlePrintVoucher()
-      return
-    case 'printList':
-      await handlePrintList()
-      return
-    case 'export':
-      await handleExport()
-      return
-    case 'import':
-      importFormRef.value?.open(accountSetId.value)
-      return
-    default:
-      break
-  }
-  if (!voucherWords.value.length) {
-    message.warning('请先设置凭证字')
-    return
-  }
-  const defaultMonth = monthRange.value[1] || fmsStore.getCurrentMonth || dayjs().format('YYYY-MM')
-  const formRef = command === 'move' ? moveFormRef : tidyFormRef
-  formRef.value?.open(accountSetId.value, defaultMonth, voucherWords.value)
-}
-
-/** 打印凭证 */
-const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>() // 凭证打印表单 Ref
-async function handlePrintVoucher(row?: FmsVoucherVO) {
-  if (!accountSetId.value) return
-  let vouchers = row ? [row] : selectedRows.value
-  if (!vouchers.length) {
-    vouchers = await getAllVoucherList()
-  }
-  if (!vouchers.length) {
-    message.warning('暂无可打印的凭证')
-    return
-  }
-  printFormRef.value?.open(accountSetId.value, fmsStore.getAccountSet?.companyName || '', vouchers)
-}
-
-/** 打印凭证列表 */
-async function handlePrintList() {
-  const vouchers = await getAllVoucherList()
-  if (!vouchers.length) {
-    message.warning('暂无可打印的凭证')
-    return
-  }
-  const startPeriod = dayjs(`${monthRange.value[0]}-01`).format('YYYY年第MM期')
-  const endPeriod = dayjs(`${monthRange.value[1]}-01`).format('YYYY年第MM期')
-  printFormRef.value?.previewHtml(
-    buildVoucherListPrintHtml(
-      fmsStore.getAccountSet?.companyName || '',
-      startPeriod === endPeriod ? startPeriod : `${startPeriod} 至 ${endPeriod}`,
-      vouchers
-    )
-  )
-}
-
-/** 导出凭证 */
-async function handleExport() {
-  try {
-    await message.exportConfirm()
-    loading.value = true
-    const ids = selectedRows.value.length ? selectedRows.value.map((row) => row.id) : undefined
-    const data = await FmsVoucherApi.exportVoucher(buildQueryParams(ids))
-    download.excel(data, '凭证列表.xls')
-  } catch {
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 查询全部凭证 */
-async function getAllVoucherList() {
-  loading.value = true
-  try {
-    return await FmsVoucherApi.getVoucherPrintList(buildQueryParams())
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 构建凭证查询参数 */
-function buildQueryParams(ids?: number[]): FmsVoucherPageReqVO {
-  const params: FmsVoucherPageReqVO = { ...queryParams }
-  if (ids?.length) {
-    params.ids = ids
-  }
-  if (monthRange.value.length === 2) {
-    const [beginTime] = getMonthRange(monthRange.value[0])
-    const [, endTime] = getMonthRange(monthRange.value[1])
-    params.voucherTime = [beginTime, endTime]
-  }
-  return params
-}
-
-/** 打开凭证详情 */
-function openVoucher(row: FmsVoucherVO) {
-  router.push({
-    path: '/fms/voucher/create',
-    query: {
-      id: row.id,
-      ids: list.value.map((item) => item.id).join(',')
-    }
-  })
-}
-
-/** 打开凭证附件弹窗 */
-const attachmentFormRef = ref<InstanceType<typeof FmsVoucherAttachmentForm>>() // 凭证附件表单 Ref
-function openAttachmentDialog(row: FmsVoucherVO) {
-  if (!accountSetId.value) return
-  attachmentFormRef.value?.open(accountSetId.value, row)
-}
-
-/** 判断凭证附件是否可编辑 */
-function canEditVoucherAttachments(row: FmsVoucherVO) {
-  return (
-    fmsStore.isAccountSetWritable &&
-    row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW &&
-    !row.closingGenerated &&
-    checkPermi(['fms:voucher:update'])
-  )
-}
-
-/** 审核或反审核凭证 */
-async function handleReview(row: FmsVoucherVO, status: number) {
-  if (!accountSetId.value) return
-  try {
-    await message.confirm(
-      status === FMS_VOUCHER_STATUS.APPROVED ? '确认审核该凭证吗？' : '确认反审核该凭证吗？'
-    )
-    await FmsVoucherApi.updateVoucherReviewStatus(accountSetId.value, [row.id], status)
-    message.success('操作成功')
-    await getList()
-  } catch {}
-}
-
-/** 批量审核或反审核凭证 */
-async function handleBatchReview(status: number) {
-  if (!accountSetId.value || !selectedRows.value.length) return
-  const rows = selectedRows.value.filter((row) =>
-    status === FMS_VOUCHER_STATUS.APPROVED
-      ? row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW
-      : row.status === FMS_VOUCHER_STATUS.APPROVED
-  )
-  if (!rows.length) {
-    message.warning('所选凭证不符合当前审核操作')
-    return
-  }
-  try {
-    await message.confirm(
-      status === FMS_VOUCHER_STATUS.APPROVED
-        ? `确认审核选中的 ${rows.length} 张凭证吗？`
-        : `确认反审核选中的 ${rows.length} 张凭证吗？`
-    )
-    await FmsVoucherApi.updateVoucherReviewStatus(
-      accountSetId.value,
-      rows.map((row) => row.id),
-      status
-    )
-    message.success('操作成功')
-    await getList()
-  } catch {}
-}
-
-/** 删除凭证 */
-async function handleDelete(row: FmsVoucherVO) {
-  if (!accountSetId.value) return
-  try {
-    await message.delConfirm(
-      `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`
-    )
-    await FmsVoucherApi.deleteVoucherList(accountSetId.value, [row.id])
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 批量删除凭证 */
-async function handleBatchDelete() {
-  if (!accountSetId.value) return
-  const rows = selectedRows.value
-  if (rows.some((row) => row.status === FMS_VOUCHER_STATUS.APPROVED)) {
-    message.warning('批量删除不能包含已审核凭证')
-    return
-  }
-  try {
-    await message.delConfirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`)
-    await FmsVoucherApi.deleteVoucherList(
-      accountSetId.value,
-      rows.map((row) => row.id)
-    )
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 处理凭证选择变化 */
-function handleSelectionChange(rows: FmsVoucherVO[]) {
-  selectedRows.value = rows
-}
-
-onMounted(() => {
-  init()
-})
-</script>

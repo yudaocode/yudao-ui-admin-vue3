@@ -1,3 +1,40 @@
+<!-- 出差申请详情页 -->
+<script setup lang="ts">
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { getTravelApply } from '@/api/oa/travel/apply'
+import { AreaCascader } from '@/views/system/area/components'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaTravelApplyDetail' })
+
+const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
+const loading = ref(false)
+const detail = ref<OaTravelApplyRespVO>({ items: [], fileUrls: [] })
+
+/** 查询详情 */
+async function getInfo() {
+  detail.value = { items: [], fileUrls: [] }
+  if (!props.id) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getTravelApply(props.id as number)
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(
+  () => props.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <!-- 单据信息 -->
@@ -16,15 +53,15 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间" :span="2">
-        {{ formatDate(detail.createTime) }}
+        {{ formatDateTime(detail.createTime) }}
       </el-descriptions-item>
 
       <el-descriptions-item label="出差事由" :span="3">{{ detail.reason }}</el-descriptions-item>
       <el-descriptions-item label="开始日期">
-        {{ formatDate(detail.startTime) }}
+        {{ formatDateTime(detail.startTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="结束日期">
-        {{ formatDate(detail.endTime) }}
+        {{ formatDateTime(detail.endTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="出差天数">{{ detail.days }}</el-descriptions-item>
       <el-descriptions-item label="同行人">{{ detail.companion }}</el-descriptions-item>
@@ -34,7 +71,7 @@
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="3">{{ detail.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="3">
-        <UploadFile :model-value="detail.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detail.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
     <!-- 行程明细 -->
@@ -43,12 +80,17 @@
       <el-table-column type="index" label="序号" width="60" align="center" />
       <el-table-column label="出发城市" min-width="180">
         <template #default="{ row }">
-          <AreaSelect :model-value="row.departureAreaId" disabled check-strictly class="!w-full" />
+          <AreaCascader
+            :model-value="row.departureAreaId"
+            disabled
+            check-strictly
+            class="!w-full"
+          />
         </template>
       </el-table-column>
       <el-table-column label="到达城市" min-width="180">
         <template #default="{ row }">
-          <AreaSelect :model-value="row.arrivalAreaId" disabled check-strictly class="!w-full" />
+          <AreaCascader :model-value="row.arrivalAreaId" disabled check-strictly class="!w-full" />
         </template>
       </el-table-column>
       <el-table-column label="开始日期" width="120">
@@ -66,38 +108,3 @@
     </el-table>
   </div>
 </template>
-
-<script setup lang="ts">
-import * as TravelApi from '@/api/oa/travel/apply'
-import AreaSelect from '@/views/system/area/components/AreaSelect.vue'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelApplyDetail' })
-
-const props = defineProps<{ id?: number | string }>() // 单据编号，列表弹窗与 BPM 业务表单共用
-const loading = ref(false) // 详情加载中
-const detail = ref<TravelApi.TravelApplyVO>({ items: [], fileUrls: [] }) // 出差申请信息
-
-/** 查询详情 */
-async function getInfo() {
-  detail.value = { items: [], fileUrls: [] }
-  if (!props.id) return
-  loading.value = true
-  try {
-    detail.value = await TravelApi.getTravelApply(props.id as number)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化及切换单据 */
-watch(
-  () => props.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

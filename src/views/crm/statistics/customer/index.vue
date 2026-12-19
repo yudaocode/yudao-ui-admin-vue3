@@ -1,4 +1,106 @@
-<!-- 数据统计 - 员工客户分析 -->
+<!-- 员工客户分析页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { CrmStatisticsCustomerReqVO } from '@/api/crm/statistics/customer'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { useUserStore } from '@/store/modules/user'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, beginOfDay, defaultShortcuts, endOfDay } from '@/utils/date'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+import CustomerConversionStat from './modules/customer-conversion-stat.vue'
+import CustomerDealCycleByArea from './modules/customer-deal-cycle-by-area.vue'
+import CustomerDealCycleByProduct from './modules/customer-deal-cycle-by-product.vue'
+import CustomerDealCycleByUser from './modules/customer-deal-cycle-by-user.vue'
+import CustomerFollowUpSummary from './modules/customer-follow-up-summary.vue'
+import CustomerFollowUpType from './modules/customer-follow-up-type.vue'
+import CustomerPoolSummary from './modules/customer-pool-summary.vue'
+import CustomerSummary from './modules/customer-summary.vue'
+
+defineOptions({ name: 'CrmStatisticsCustomer' })
+
+const queryParams = reactive<CrmStatisticsCustomerReqVO>({
+  interval: 2, // WEEK, 周
+  deptId: useUserStore().getUser.deptId,
+  userId: undefined,
+  times: [
+    // 默认显示最近一周的数据
+    formatDateTime(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
+    formatDateTime(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
+  ]
+})
+const queryFormRef = ref<FormInstance>()
+const deptList = ref<Tree[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+
+const userListByDeptId = computed(() =>
+  queryParams.deptId
+    ? userList.value.filter((u: UserSimpleRespVO) => u.deptId === queryParams.deptId)
+    : []
+)
+
+const activeTab = ref('customerSummary')
+const customerSummaryRef = ref<InstanceType<typeof CustomerSummary>>()
+const followUpSummaryRef = ref<InstanceType<typeof CustomerFollowUpSummary>>()
+const followUpTypeRef = ref<InstanceType<typeof CustomerFollowUpType>>()
+const conversionStatRef = ref<InstanceType<typeof CustomerConversionStat>>()
+const customerPoolSummaryRef = ref<InstanceType<typeof CustomerPoolSummary>>()
+const dealCycleByUserRef = ref<InstanceType<typeof CustomerDealCycleByUser>>()
+const dealCycleByAreaRef = ref<InstanceType<typeof CustomerDealCycleByArea>>()
+const dealCycleByProductRef = ref<InstanceType<typeof CustomerDealCycleByProduct>>()
+
+/** 搜索：刷新当前页签的统计 */
+function handleQuery() {
+  switch (activeTab.value) {
+    case 'customerSummary': // 客户总量分析
+      customerSummaryRef.value?.loadData?.()
+      break
+    case 'followUpSummary': // 客户跟进次数分析
+      followUpSummaryRef.value?.loadData?.()
+      break
+    case 'followUpType': // 客户跟进方式分析
+      followUpTypeRef.value?.loadData?.()
+      break
+    case 'conversionStat': // 客户转化率分析
+      conversionStatRef.value?.loadData?.()
+      break
+    case 'poolSummary': // 公海客户分析
+      customerPoolSummaryRef.value?.loadData?.()
+      break
+    case 'dealCycleByUser': // 员工客户成交周期分析
+      dealCycleByUserRef.value?.loadData?.()
+      break
+    case 'dealCycleByArea': // 地区客户成交周期分析
+      dealCycleByAreaRef.value?.loadData?.()
+      break
+    case 'dealCycleByProduct': // 产品客户成交周期分析
+      dealCycleByProductRef.value?.loadData?.()
+      break
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+watch(activeTab, () => {
+  handleQuery()
+})
+
+/** 初始化 */
+onMounted(async () => {
+  deptList.value = handleTree(await getSimpleDeptList())
+  userList.value = handleTree(await getSimpleUserList())
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 搜索工作栏 -->
@@ -70,7 +172,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           查询
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -114,101 +216,3 @@
     </el-tabs>
   </el-col>
 </template>
-
-<script lang="ts" setup>
-import * as DeptApi from '@/api/system/dept'
-import * as UserApi from '@/api/system/user'
-import { useUserStore } from '@/store/modules/user'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { beginOfDay, defaultShortcuts, endOfDay, formatDate } from '@/utils/formatTime'
-import { defaultProps, handleTree } from '@/utils/tree'
-import CustomerConversionStat from './components/CustomerConversionStat.vue'
-import CustomerDealCycleByUser from './components/CustomerDealCycleByUser.vue'
-import CustomerDealCycleByArea from './components/CustomerDealCycleByArea.vue'
-import CustomerDealCycleByProduct from './components/CustomerDealCycleByProduct.vue'
-import CustomerFollowUpSummary from './components/CustomerFollowUpSummary.vue'
-import CustomerFollowUpType from './components/CustomerFollowUpType.vue'
-import CustomerSummary from './components/CustomerSummary.vue'
-import CustomerPoolSummary from './components/CustomerPoolSummary.vue'
-
-defineOptions({ name: 'CrmStatisticsCustomer' })
-
-const queryParams = reactive({
-  interval: 2, // WEEK, 周
-  deptId: useUserStore().getUser.deptId,
-  userId: undefined,
-  times: [
-    // 默认显示最近一周的数据
-    formatDate(beginOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24 * 7))),
-    formatDate(endOfDay(new Date(new Date().getTime() - 3600 * 1000 * 24)))
-  ]
-})
-
-const queryFormRef = ref() // 搜索的表单
-const deptList = ref<Tree[]>([]) // 部门树形结构
-const userList = ref<UserApi.UserVO[]>([]) // 全量用户清单
-
-/** 根据选择的部门筛选员工清单 */
-const userListByDeptId = computed(() =>
-  queryParams.deptId
-    ? userList.value.filter((u: UserApi.UserVO) => u.deptId === queryParams.deptId)
-    : []
-)
-
-const activeTab = ref('customerSummary') // 活跃标签
-const customerSummaryRef = ref() // 1. 客户总量分析
-const followUpSummaryRef = ref() // 2. 客户跟进次数分析
-const followUpTypeRef = ref() // 3. 客户跟进方式分析
-const conversionStatRef = ref() // 4. 客户转化率分析
-const customerPoolSummaryRef = ref() // 5. 客户公海分析
-const dealCycleByUserRef = ref() // 6. 成交周期分析(按员工)
-const dealCycleByAreaRef = ref() // 7. 成交周期分析(按地区)
-const dealCycleByProductRef = ref() // 8. 成交周期分析(按产品)
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  switch (activeTab.value) {
-    case 'customerSummary': // 客户总量分析
-      customerSummaryRef.value?.loadData?.()
-      break
-    case 'followUpSummary': // 客户跟进次数分析
-      followUpSummaryRef.value?.loadData?.()
-      break
-    case 'followUpType': // 客户跟进方式分析
-      followUpTypeRef.value?.loadData?.()
-      break
-    case 'conversionStat': // 客户转化率分析
-      conversionStatRef.value?.loadData?.()
-      break
-    case 'poolSummary': // 公海客户分析
-      customerPoolSummaryRef.value?.loadData?.()
-      break
-    case 'dealCycleByUser': // 成交周期分析
-      dealCycleByUserRef.value?.loadData?.()
-      break
-    case 'dealCycleByArea': // 成交周期分析
-      dealCycleByAreaRef.value?.loadData?.()
-      break
-    case 'dealCycleByProduct': // 成交周期分析
-      dealCycleByProductRef.value?.loadData?.()
-      break
-  }
-}
-
-/** 当 activeTab 改变时，刷新当前活动的 tab */
-watch(activeTab, () => {
-  handleQuery()
-})
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 */
-onMounted(async () => {
-  deptList.value = handleTree(await DeptApi.getSimpleDeptList())
-  userList.value = handleTree(await UserApi.getSimpleUserList())
-})
-</script>

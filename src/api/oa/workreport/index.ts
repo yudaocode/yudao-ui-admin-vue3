@@ -9,15 +9,15 @@ export interface OaWorkReportPlanItemVO {
   content: string // 计划内容
 }
 
-export interface OaWorkReportVO {
+export interface OaWorkReportRespVO {
   id?: number // 汇报编号
   no?: string // 汇报单号
   type: number // 汇报类型
   status?: number // 汇报状态
   title?: string // 汇报标题
   periodKey?: string // 汇报周期标识
-  startTime: string | number // 周期开始时间
-  endTime: string | number // 周期结束时间
+  startTime: Date // 周期开始时间
+  endTime: Date // 周期结束时间
   summary?: string // 工作总结
   plan?: string // 工作计划补充说明
   problem?: string // 问题与协调事项
@@ -29,8 +29,24 @@ export interface OaWorkReportVO {
   userName?: string // 汇报人昵称
   deptId?: number // 汇报人部门编号
   deptName?: string // 汇报人部门名称
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
+}
+
+// OA 工作汇报新增/修改 Request VO
+export interface OaWorkReportSaveReqVO {
+  id?: number // 汇报编号
+  type: number // 汇报类型
+  title?: string // 汇报标题
+  startTime: Date | number // 周期开始时间
+  endTime: Date | number // 周期结束时间
+  summary?: string // 工作总结
+  plan?: string // 工作计划补充说明
+  problem?: string // 问题与协调事项
+  workItems: OaWorkReportWorkItemVO[] // 已完成工作项
+  planItems: OaWorkReportPlanItemVO[] // 工作计划项
+  fileUrls: string[] // 附件地址列表
+  remark?: string // 备注
 }
 
 export interface OaWorkReportStatisticsReportVO {
@@ -39,8 +55,8 @@ export interface OaWorkReportStatisticsReportVO {
   title: string // 汇报标题
   periodKey: string // 汇报周期标识
   status: number // 汇报状态
-  startTime: string | number // 开始日期
-  createTime: string | number // 创建时间
+  startTime: Date // 开始日期
+  createTime: Date // 创建时间
 }
 
 export interface OaWorkReportUserStatisticsVO {
@@ -55,7 +71,7 @@ export interface OaWorkReportUserStatisticsVO {
   missingPeriodKeys: string[] // 未填周期
 }
 
-export interface OaWorkReportStatisticsVO {
+export interface OaWorkReportStatisticsRespVO {
   userCount: number // 统计人数
   expectedCount: number // 应填数量
   submittedCount: number // 已填数量
@@ -72,42 +88,54 @@ export interface OaWorkReportStatisticsReqVO {
   deptId?: number // 部门编号
 }
 
-// 查询我的工作汇报分页
-export const getWorkReportPage = (params: PageParam) => {
-  return request.get({ url: '/oa/work-report/page', params })
+/** OA 我的工作汇报分页 Request VO */
+export interface OaWorkReportPageReqVO extends PageParam {
+  type?: number // 汇报类型
+  status?: number // 汇报状态
+  no?: string // 汇报单号
+  deptId?: number // 部门编号
+  periodTime?: string[] // 汇报开始时间范围
+  startTime?: string // 开始日期
+  endTime?: string // 结束日期
+  createTime?: string[] // 创建时间
 }
 
-// 查询工作汇报详情
+/** 查询我的工作汇报分页 */
+export const getWorkReportPage = (params: OaWorkReportPageReqVO) => {
+  return request.get<PageResult<OaWorkReportRespVO>>({ url: '/oa/work-report/page', params })
+}
+
+/** 查询工作汇报详情 */
 export const getWorkReport = (id: number) => {
-  return request.get({ url: '/oa/work-report/get?id=' + id })
+  return request.get<OaWorkReportRespVO>({ url: '/oa/work-report/get?id=' + id })
 }
 
-// 新增工作汇报草稿
-export const createWorkReport = (data: OaWorkReportVO) => {
-  return request.post({ url: '/oa/work-report/create', data })
+/** 新增工作汇报草稿 */
+export const createWorkReport = (data: OaWorkReportSaveReqVO) => {
+  return request.post<number>({ url: '/oa/work-report/create', data })
 }
 
-// 修改工作汇报草稿
-export const updateWorkReport = (data: OaWorkReportVO) => {
-  return request.put({ url: '/oa/work-report/update', data })
+/** 修改工作汇报草稿 */
+export const updateWorkReport = (data: OaWorkReportSaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/work-report/update', data })
 }
 
-// 删除工作汇报草稿
+/** 删除工作汇报草稿 */
 export const deleteWorkReport = (id: number) => {
-  return request.delete({ url: '/oa/work-report/delete?id=' + id })
+  return request.delete<boolean>({ url: '/oa/work-report/delete?id=' + id })
 }
 
-// 提交工作汇报
+/** 提交工作汇报 */
 export const submitWorkReport = (id: number) => {
-  return request.put({ url: '/oa/work-report/submit?id=' + id })
+  return request.put<boolean>({ url: '/oa/work-report/submit?id=' + id })
 }
 
-// 取消提交工作汇报
+/** 取消提交工作汇报 */
 export const cancelWorkReport = (id: number) => {
-  return request.put({ url: '/oa/work-report/cancel?id=' + id })
+  return request.put<boolean>({ url: '/oa/work-report/cancel?id=' + id })
 }
 
-// 查询工作汇报统计
+/** 查询工作汇报统计 */
 export const getWorkReportStatistics = (params: OaWorkReportStatisticsReqVO) => {
-  return request.get({ url: '/oa/work-report/statistics', params })
+  return request.get<OaWorkReportStatisticsRespVO>({ url: '/oa/work-report/statistics', params })
 }

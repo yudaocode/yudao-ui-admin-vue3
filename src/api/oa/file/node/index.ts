@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-export interface OaFileNodeVO {
+export interface OaFileNodeRespVO {
   id?: number // 节点编号
   parentId: number // 父目录编号
   type: number // 类型：0 目录、1 文件
@@ -11,13 +11,22 @@ export interface OaFileNodeVO {
   size?: number // 文件大小
   status?: number // 回收状态
   creator?: string // 创建人
-  createTime?: string // 创建时间
-  updateTime?: string // 更新时间
+  createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
   level?: number // 当前权限
   favorite?: boolean // 是否收藏
 }
 
-export interface OaFileStorageVO {
+// 云盘文件新增 Request VO
+export interface OaFileNodeSaveReqVO {
+  parentId: number // 父目录编号
+  type: number // 类型：0 目录、1 文件
+  name: string // 名称
+  url?: string // 上传文件地址；详情返回授权后的临时地址，列表不返回
+  size?: number // 文件大小
+}
+
+export interface OaFileStorageRespVO {
   usedSize: number // 已用容量（字节）
   totalSize: number // 总容量（字节）
   fileCount: number // 我的文件数量
@@ -25,57 +34,66 @@ export interface OaFileStorageVO {
   receivedCount: number // 共享给我的入口数量
 }
 
-// 查询本人云盘概览
+/** 云盘文件分页 Request VO */
+export interface OaFileNodePageReqVO extends PageParam {
+  scope?: string // 列表范围：my、shared、favorite、recycle
+  parentId?: number // 父目录编号，不传时查询范围内全部文件
+  name?: string // 名称
+  category?: number // 文件分类
+  createTime?: string[] // 创建时间范围
+}
+
+/** 查询本人云盘概览 */
 export const getFileStorage = () => {
-  return request.get<OaFileStorageVO>({ url: '/oa/file-node/get-storage' })
+  return request.get<OaFileStorageRespVO>({ url: '/oa/file-node/get-storage' })
 }
 
-// 查询文件分页
-export const getFileNodePage = (params: any) => {
-  return request.get({ url: '/oa/file-node/page', params })
+/** 查询文件分页 */
+export const getFileNodePage = (params: OaFileNodePageReqVO) => {
+  return request.get<PageResult<OaFileNodeRespVO>>({ url: '/oa/file-node/page', params })
 }
 
-// 查询本人可用目录
+/** 查询本人可用目录 */
 export const getFileDirectoryList = () => {
-  return request.get<OaFileNodeVO[]>({ url: '/oa/file-node/directory-list' })
+  return request.get<OaFileNodeRespVO[]>({ url: '/oa/file-node/directory-list' })
 }
 
-// 新增文件或目录
-export const createFileNode = (data: OaFileNodeVO) => {
-  return request.post({ url: '/oa/file-node/create', data })
+/** 新增文件或目录 */
+export const createFileNode = (data: OaFileNodeSaveReqVO) => {
+  return request.post<number>({ url: '/oa/file-node/create', data })
 }
 
-// 重命名节点
+/** 重命名节点 */
 export const updateFileNodeName = (id: number, name: string) => {
-  return request.put({ url: '/oa/file-node/update-name', data: { id, name } })
+  return request.put<boolean>({ url: '/oa/file-node/update-name', data: { id, name } })
 }
 
-// 复制文件或整目录
+/** 复制文件或整目录 */
 export const copyFileNode = (id: number, parentId: number) => {
-  return request.post({ url: '/oa/file-node/copy', data: { id, parentId } })
+  return request.post<number>({ url: '/oa/file-node/copy', data: { id, parentId } })
 }
 
-// 移动节点
+/** 移动节点 */
 export const updateFileNodeParent = (id: number, parentId: number) => {
-  return request.put({ url: '/oa/file-node/update-parent', data: { id, parentId } })
+  return request.put<boolean>({ url: '/oa/file-node/update-parent', data: { id, parentId } })
 }
 
-// 移入回收站
+/** 移入回收站 */
 export const recycleFileNode = (id: number) => {
-  return request.put({ url: '/oa/file-node/recycle', params: { id } })
+  return request.put<boolean>({ url: '/oa/file-node/recycle', params: { id } })
 }
 
-// 恢复节点
+/** 恢复节点 */
 export const restoreFileNode = (id: number) => {
-  return request.put({ url: '/oa/file-node/restore', params: { id } })
+  return request.put<boolean>({ url: '/oa/file-node/restore', params: { id } })
 }
 
-// 彻底删除业务节点
+/** 彻底删除业务节点 */
 export const deleteFileNode = (id: number) => {
-  return request.delete({ url: '/oa/file-node/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/file-node/delete', params: { id } })
 }
 
-// 查询文件详情
+/** 查询文件详情 */
 export const getFileNode = (id: number) => {
-  return request.get<OaFileNodeVO>({ url: '/oa/file-node/get', params: { id } })
+  return request.get<OaFileNodeRespVO>({ url: '/oa/file-node/get', params: { id } })
 }

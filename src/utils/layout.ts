@@ -20,6 +20,7 @@ const RENDER_MODE_MAP: Record<VbenLayoutType, LayoutRenderMode> = {
 
 const VBEN_LAYOUTS = Object.keys(RENDER_MODE_MAP)
 
+/** 规范布局值，不支持时回退默认布局 */
 export const normalizeLayout = (layout?: LayoutType | string | null): VbenLayoutType => {
   if (!layout) {
     return DEFAULT_LAYOUT
@@ -58,6 +59,7 @@ export const isTwoColumnLayout = (layout?: LayoutType | string | null): boolean 
   return normalized === 'sidebar-mixed-nav' || normalized === 'header-mixed-nav'
 }
 
+/** 获取路径的一级路径 */
 export const getRootPath = (path = '/'): string => {
   if (!path || path === '/') {
     return '/'

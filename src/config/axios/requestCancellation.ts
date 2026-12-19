@@ -1,5 +1,6 @@
-import axios, { CanceledError } from 'axios'
 import type { InternalAxiosRequestConfig } from 'axios'
+
+import axios, { CanceledError } from 'axios'
 
 /**
  * request 封装的请求取消能力（cancelRequest / cancelAllRequest）
@@ -60,7 +61,9 @@ export const runCancellableRequest = <T>(
     const current = pendingRequests.get(key)
     if (current) {
       current.delete(controller)
-      if (current.size === 0) pendingRequests.delete(key)
+      if (current.size === 0) {
+        pendingRequests.delete(key)
+      }
     }
   })
 }
@@ -69,9 +72,13 @@ export const runCancellableRequest = <T>(
 export const cancelRequest = (cancelKey: string | string[]) => {
   const keys = Array.isArray(cancelKey) ? cancelKey : [cancelKey]
   for (const key of keys) {
-    if (typeof key !== 'string' || key === '') continue
+    if (typeof key !== 'string' || key === '') {
+      continue
+    }
     const controllers = pendingRequests.get(key)
-    if (!controllers) continue
+    if (!controllers) {
+      continue
+    }
     for (const controller of [...controllers]) controller.abort()
   }
 }
@@ -95,7 +102,9 @@ export const throwIfRequestCanceled = (config: InternalAxiosRequestConfig) => {
 
 /** 是否为本能力创建、且已被 cancelRequest / cancelAllRequest 中止的请求错误；调用方自管 signal 的取消不在此列 */
 export const isCanceledByRequestCancellation = (error: unknown): boolean => {
-  if (!axios.isCancel(error)) return false
+  if (!axios.isCancel(error)) {
+    return false
+  }
   const signal = (error as CanceledError<unknown>).config?.signal
   return !!signal && managedSignals.has(signal as AbortSignal) && !!signal.aborted
 }

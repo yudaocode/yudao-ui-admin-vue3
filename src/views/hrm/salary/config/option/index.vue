@@ -1,3 +1,155 @@
+<!-- 工资项列表页 -->
+<script lang="ts" setup>
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
+import { DICT_TYPE, HrmSalaryOptionType } from '@/utils/constants'
+import { handleTree } from '@/utils/tree'
+import {
+  deleteSalaryOption,
+  getSalaryOptionList,
+  syncSalaryOption,
+  updateSalaryOptionEnabled,
+  updateSalaryOptionVisible
+} from '@/api/hrm/salary/config/option'
+
+import SalaryOptionForm from './modules/salary-option-form.vue'
+
+defineOptions({ name: 'HrmSalaryOption' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const loading = ref(false) // 列表加载中
+const list = ref<HrmSalaryOptionRespVO[]>([]) // 工资项树
+const activeTab = ref('enterprise') // 当前工资项类型
+const enterpriseOptionList = computed(
+  () =>
+    list.value
+      .filter((item) => !item.systemFlag)
+      .map((item) => ({
+        ...item,
+        children: item.enabled ? (item.children || []).filter((child) => child.enabled) : []
+      })) // 企业可选项
+)
+const systemOptionList = computed(() => list.value.filter((item) => item.systemFlag)) // 系统默认项
+const activeList = computed(() =>
+  activeTab.value === 'enterprise' ? enterpriseOptionList.value : systemOptionList.value
+) // 当前工资项树
+const formRef = ref<InstanceType<typeof SalaryOptionForm>>() // 工资项表单
+
+/** 是否为工资项分类 */
+function isCategory(option: HrmSalaryOptionRespVO) {
+  return !option.parentCode
+}
+
+/** 是否为可选分类 */
+function isOptionalCategory(option: HrmSalaryOptionRespVO) {
+  return isCategory(option) && !!option.templateId && !option.systemFlag
+}
+
+/** 是否为企业可选薪资项 */
+function isEnterpriseOption(option: HrmSalaryOptionRespVO) {
+  return !isCategory(option) && !option.systemFlag
+}
+
+/** 是否为系统标准薪资项 */
+function isSystemStandardOption(option: HrmSalaryOptionRespVO) {
+  return !isCategory(option) && !!option.templateId && option.systemFlag
+}
+
+/** 获得分类下已移除的标准薪资项 */
+function getInactiveStandardOptions(category: HrmSalaryOptionRespVO) {
+  const sourceCategory = list.value.find((item) => item.id === category.id)
+  return (sourceCategory?.children || []).filter((item) => item.templateId && !item.enabled)
+}
+
+/** 查询工资表薪资项树 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSalaryOptionList()
+    list.value = handleTree(data, 'code', 'parentCode')
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开新增表单 */
+function openForm(parentCode: number) {
+  formRef.value?.open(parentCode)
+}
+
+/** 添加薪资项 */
+async function handleAddOption(command: number | string, category: HrmSalaryOptionRespVO) {
+  // 1. 添加自定义薪资项
+  if (command === 'custom') {
+    openForm(category.code)
+    return
+  }
+  // 2. 重新启用已移除的标准薪资项
+  const option = getInactiveStandardOptions(category).find((item) => item.code === command)
+  if (!option) {
+    return
+  }
+  await updateSalaryOptionEnabled(option.id, true)
+  message.success(t('common.createSuccess'))
+  await handleRefresh()
+}
+
+/** 更新薪资项启用状态 */
+async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
+  try {
+    // 更新启用状态
+    await updateSalaryOptionEnabled(option.id, option.enabled)
+    message.success(t('common.updateSuccess'))
+    await handleRefresh()
+  } catch {
+    // 更新失败时，恢复列表状态
+    await handleRefresh()
+  }
+}
+
+/** 更新薪资项显示状态 */
+async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
+  try {
+    // 更新显示状态
+    await updateSalaryOptionVisible(option.id, option.visible)
+    message.success(t('common.updateSuccess'))
+    await handleRefresh()
+  } catch {
+    // 更新失败时，恢复列表状态
+    await handleRefresh()
+  }
+}
+
+/** 同步标准薪资项 */
+async function handleSync() {
+  // 同步标准薪资项
+  await syncSalaryOption()
+  message.success('同步完成，已保留启用和显示设置；已移除的标准项可通过「添加薪资项」恢复')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 删除企业可选薪资项 */
+async function handleDelete(option: HrmSalaryOptionRespVO) {
+  try {
+    await message.delConfirm()
+    // 标准薪资项仅停用，企业自定义薪资项直接删除
+    if (option.templateId) {
+      await updateSalaryOptionEnabled(option.id, false)
+    } else {
+      // 发起删除
+      await deleteSalaryOption(option.id)
+    }
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
@@ -42,7 +194,6 @@
             :type="DICT_TYPE.HRM_SALARY_OPTION_TYPE"
             :value="scope.row.type"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column align="center" label="计税" prop="taxEnabled" width="90">
@@ -52,7 +203,6 @@
             :type="DICT_TYPE.HRM_SALARY_YES_NO"
             :value="scope.row.taxEnabled ? 1 : 0"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -71,7 +221,6 @@
             v-model="scope.row.visible"
             @change="handleUpdateVisible(scope.row)"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="180" prop="remark" show-overflow-tooltip />
@@ -112,7 +261,6 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-            <span v-else>-</span>
           </template>
           <el-button
             v-else-if="isEnterpriseOption(scope.row)"
@@ -123,159 +271,11 @@
           >
             删除
           </el-button>
-          <span v-else>-</span>
         </template>
       </el-table-column>
     </el-table>
   </ContentWrap>
 
   <!-- 表单弹窗：新增 -->
-  <SalaryOptionForm ref="formRef" @success="getList" />
+  <SalaryOptionForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { handleTree } from '@/utils/tree'
-import * as SalaryOptionApi from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionType } from '@/views/hrm/utils/constants'
-import SalaryOptionForm from './SalaryOptionForm.vue'
-
-defineOptions({ name: 'HrmSalaryOption' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(false) // 列表加载中
-const list = ref<SalaryOptionApi.SalaryOptionVO[]>([]) // 工资项树
-const activeTab = ref('enterprise') // 当前工资项类型
-const enterpriseOptionList = computed(
-  () =>
-    list.value
-      .filter((item) => !item.systemFlag)
-      .map((item) => ({
-        ...item,
-        children: item.enabled ? (item.children || []).filter((child) => child.enabled) : []
-      })) // 企业可选项
-)
-const systemOptionList = computed(() => list.value.filter((item) => item.systemFlag)) // 系统默认项
-const activeList = computed(() =>
-  activeTab.value === 'enterprise' ? enterpriseOptionList.value : systemOptionList.value
-) // 当前工资项树
-const formRef = ref<InstanceType<typeof SalaryOptionForm>>() // 工资项表单
-
-/** 是否为工资项分类 */
-function isCategory(option: SalaryOptionApi.SalaryOptionVO) {
-  return !option.parentCode
-}
-
-/** 是否为可选分类 */
-function isOptionalCategory(option: SalaryOptionApi.SalaryOptionVO) {
-  return isCategory(option) && !!option.templateId && !option.systemFlag
-}
-
-/** 是否为企业可选薪资项 */
-function isEnterpriseOption(option: SalaryOptionApi.SalaryOptionVO) {
-  return !isCategory(option) && !option.systemFlag
-}
-
-/** 是否为系统标准薪资项 */
-function isSystemStandardOption(option: SalaryOptionApi.SalaryOptionVO) {
-  return !isCategory(option) && !!option.templateId && option.systemFlag
-}
-
-/** 获得分类下已移除的标准薪资项 */
-function getInactiveStandardOptions(category: SalaryOptionApi.SalaryOptionVO) {
-  const sourceCategory = list.value.find((item) => item.id === category.id)
-  return (sourceCategory?.children || []).filter((item) => item.templateId && !item.enabled)
-}
-
-/** 查询工资表薪资项树 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await SalaryOptionApi.getSalaryOptionList()
-    list.value = handleTree(data, 'code', 'parentCode')
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开新增表单 */
-function openForm(parentCode: number) {
-  formRef.value?.open(parentCode)
-}
-
-/** 添加薪资项 */
-async function handleAddOption(command: number | string, category: SalaryOptionApi.SalaryOptionVO) {
-  // 1. 添加自定义薪资项
-  if (command === 'custom') {
-    openForm(category.code)
-    return
-  }
-  // 2. 重新启用已移除的标准薪资项
-  const option = getInactiveStandardOptions(category).find((item) => item.code === command)
-  if (!option) {
-    return
-  }
-  await SalaryOptionApi.updateSalaryOptionEnabled(option.id, true)
-  message.success(t('common.createSuccess'))
-  await getList()
-}
-
-/** 更新薪资项启用状态 */
-async function handleUpdateEnabled(option: SalaryOptionApi.SalaryOptionVO) {
-  try {
-    // 更新启用状态
-    await SalaryOptionApi.updateSalaryOptionEnabled(option.id, option.enabled)
-    message.success(t('common.updateSuccess'))
-    await getList()
-  } catch {
-    // 更新失败时，恢复列表状态
-    await getList()
-  }
-}
-
-/** 更新薪资项显示状态 */
-async function handleUpdateVisible(option: SalaryOptionApi.SalaryOptionVO) {
-  try {
-    // 更新显示状态
-    await SalaryOptionApi.updateSalaryOptionVisible(option.id, option.visible)
-    message.success(t('common.updateSuccess'))
-    await getList()
-  } catch {
-    // 更新失败时，恢复列表状态
-    await getList()
-  }
-}
-
-/** 同步标准薪资项 */
-async function handleSync() {
-  // 同步标准薪资项
-  await SalaryOptionApi.syncSalaryOption()
-  message.success('同步完成，已保留启用和显示设置；已移除的标准项可通过「添加薪资项」恢复')
-  // 刷新列表
-  await getList()
-}
-
-/** 删除企业可选薪资项 */
-async function handleDelete(option: SalaryOptionApi.SalaryOptionVO) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 标准薪资项仅停用，企业自定义薪资项直接删除
-    if (option.templateId) {
-      await SalaryOptionApi.updateSalaryOptionEnabled(option.id, false)
-    } else {
-      // 发起删除
-      await SalaryOptionApi.deleteSalaryOption(option.id)
-    }
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,3 +1,94 @@
+<!-- 转正申请列表页 -->
+<script setup lang="ts">
+import type { OaRegularApplyRespVO } from '@/api/oa/regular'
+import type { FormInstance } from 'element-plus'
+import { getRegularApplyPage, submitRegularApply } from '@/api/oa/regular'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import OaRegularApplyForm from './modules/oa-regular-apply-form.vue'
+import OaRegularApplyDetail from './modules/oa-regular-apply-detail.vue'
+
+defineOptions({ name: 'OaRegularApply' })
+
+const router = useRouter() // 路由
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表的加载中
+const list = ref<OaRegularApplyRespVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>() // 搜索的表单
+const formRef = ref<InstanceType<typeof OaRegularApplyForm>>() // 添加、修改表单 Ref
+const detailRef = ref<InstanceType<typeof OaRegularApplyDetail>>() // 详情 Ref
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getRegularApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑转正申请 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看转正申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id
+    }
+  })
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交二次确认
+    await message.confirm('确认提交申请？')
+    // 发起审批
+    await submitRegularApply(id, {})
+    message.success('提交成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【流程】考勤、请假、加班、转正与离职"
@@ -41,12 +132,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:regular-apply:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -58,7 +149,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="标题" min-width="240">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.title }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.title }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="紧急程度" width="110">
@@ -67,7 +158,12 @@
         </template>
       </el-table-column>
       <el-table-column label="申请人" prop="creatorName" width="120" />
-      <el-table-column label="申请时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="申请时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="审批状态" width="110">
         <template #default="{ row }">
           <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
@@ -92,7 +188,7 @@
             v-hasPermi="['oa:regular-apply:create']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -112,100 +208,11 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 添加或修改转正申请弹窗 -->
-  <OaRegularApplyForm ref="formRef" @success="getList" />
+  <OaRegularApplyForm ref="formRef" @success="handleRefresh" />
   <!-- 转正申请详情弹窗 -->
   <OaRegularApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import * as RegularApplyApi from '@/api/oa/regular'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import OaRegularApplyForm from './OaRegularApplyForm.vue'
-import OaRegularApplyDetail from './OaRegularApplyDetail.vue'
-
-defineOptions({ name: 'OaRegularApply' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const list = ref<RegularApplyApi.RegularApplyVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await RegularApplyApi.getRegularApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id
-    }
-  })
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交二次确认
-    await message.confirm('确认提交申请？')
-    // 发起审批
-    await RegularApplyApi.submitRegularApply(id, {})
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

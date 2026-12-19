@@ -1,11 +1,106 @@
+<!-- 维修工单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesDvRepairPageReqVO, MesDvRepairRespVO } from '@/api/mes/dv/repair'
+
+import { deleteRepair, exportRepair, getRepairPage } from '@/api/mes/dv/repair'
+import { DICT_TYPE, MesDvRepairStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DvMachinerySelect } from '@/views/mes/dv/machinery/components'
+
+import RepairForm from './modules/form.vue'
+
+defineOptions({ name: 'MesDvRepair' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesDvRepairRespVO[]>([])
+const total = ref(0)
+const exportLoading = ref(false)
+const queryParams = reactive<MesDvRepairPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  machineryId: undefined,
+  result: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof RepairForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getRepairPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑、查看、完成维修或验收维修工单 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除维修工单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteRepair(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出维修工单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportRepair(queryParams)
+    download.excel(data, '维修工单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【设备】点检记录、保养记录、维修单"
     url="https://doc.iocoder.cn/mes/dv/check-record/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -61,11 +156,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:dv-repair:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -92,7 +187,7 @@
             v-hasPermi="['mes:dv-repair:query']"
             link
             type="primary"
-            @click="openForm('detail', scope.row.id)"
+            @click="handleForm('detail', scope.row.id)"
           >
             {{ scope.row.code }}
           </el-button>
@@ -105,26 +200,26 @@
         label="报修日期"
         align="center"
         prop="requireDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="维修完成日期"
         align="center"
         prop="finishDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="验收日期"
         align="center"
         prop="confirmDate"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="维修结果" align="center" prop="result" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="scope.row.result" />
+          <DictTag :type="DICT_TYPE.MES_DV_REPAIR_RESULT" :value="scope.row.result" />
         </template>
       </el-table-column>
       <el-table-column
@@ -136,7 +231,7 @@
       <el-table-column label="验收人员" align="center" prop="confirmUserNickname" min-width="100" />
       <el-table-column label="单据状态" align="center" prop="status" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_DV_REPAIR_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="240" fixed="right">
@@ -145,7 +240,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:dv-repair:update']"
             v-if="scope.row.status === MesDvRepairStatusEnum.PREPARE"
           >
@@ -164,7 +259,7 @@
           <el-button
             link
             type="success"
-            @click="openForm('confirm', scope.row.id)"
+            @click="handleForm('confirm', scope.row.id)"
             v-hasPermi="['mes:dv-repair:update']"
             v-if="scope.row.status === MesDvRepairStatusEnum.CONFIRMED"
           >
@@ -174,7 +269,7 @@
           <el-button
             link
             type="success"
-            @click="openForm('finish', scope.row.id)"
+            @click="handleForm('finish', scope.row.id)"
             v-hasPermi="['mes:dv-repair:update']"
             v-if="scope.row.status === MesDvRepairStatusEnum.APPROVING"
           >
@@ -188,98 +283,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <RepairForm ref="formRef" @success="getList" />
+  <RepairForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import download from '@/utils/download'
-import { DvRepairApi } from '@/api/mes/dv/repair'
-import DvMachinerySelect from '@/views/mes/dv/machinery/components/DvMachinerySelect.vue'
-import RepairForm from './RepairForm.vue'
-import { MesDvRepairStatusEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'MesDvRepair' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const exportLoading = ref(false) // 导出的加载中
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  machineryId: undefined,
-  result: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 表单弹窗
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await DvRepairApi.getRepairPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改/详情/完成维修/验收操作 */
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await DvRepairApi.deleteRepair(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await DvRepairApi.exportRepair(queryParams)
-    download.excel(data, '维修工单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

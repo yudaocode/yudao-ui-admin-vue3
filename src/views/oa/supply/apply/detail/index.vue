@@ -1,3 +1,40 @@
+<!-- 领用申请详情页 -->
+<script setup lang="ts">
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import { getSupplyApply } from '@/api/oa/supply/apply'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+defineOptions({ name: 'OaSupplyApplyBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const route = useRoute() // 路由
+const detailLoading = ref(false) // 详情加载中
+const detailData = ref<OaSupplyApplyRespVO>({ items: [], fileUrls: [] }) // 申请详情
+
+/** 获得申请详情 */
+async function getInfo() {
+  const id = props.id || route.query.id
+  if (!id) {
+    return
+  }
+  detailLoading.value = true
+  try {
+    detailData.value = await getSupplyApply(id as number)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+watch(
+  () => props.id || route.query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <ContentWrap>
     <el-descriptions v-loading="detailLoading" :column="2" border>
@@ -30,14 +67,14 @@
         />
       </el-descriptions-item>
       <el-descriptions-item label="创建时间">
-        {{ formatDate(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="申请事由" :span="2">
         {{ detailData.reason }}
       </el-descriptions-item>
       <el-descriptions-item label="备注" :span="2">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
     <!-- 领用明细 -->
@@ -56,37 +93,3 @@
     </el-table>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import * as SupplyApplyApi from '@/api/oa/supply/apply'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-
-defineOptions({ name: 'OaSupplyApplyBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const route = useRoute() // 路由
-const detailLoading = ref(false) // 详情加载中
-const detailData = ref<SupplyApplyApi.SupplyApplyVO>({ items: [], fileUrls: [] }) // 申请详情
-
-/** 获得申请详情 */
-async function getInfo() {
-  const id = props.id || route.query.id
-  if (!id) return
-  detailLoading.value = true
-  try {
-    detailData.value = await SupplyApplyApi.getSupplyApply(id as number)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换申请 */
-watch(
-  () => props.id || route.query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

@@ -1,44 +1,14 @@
-<template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
-
-  <template v-if="accessible">
-    <ContentWrap>
-      <div class="flex items-center justify-between">
-        <span class="text-18px font-600">我的档案</span>
-        <el-button @click="refreshEmployee">
-          <Icon icon="ep:refresh" class="mr-5px" />刷新
-        </el-button>
-      </div>
-    </ContentWrap>
-
-    <el-col v-loading="loading">
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="基本信息" name="base">
-          <EmployeeBaseInfo
-            ref="baseInfoRef"
-            :employee="employee"
-            :field-config-list="fieldConfigList"
-            @edit="openEmployeeForm"
-          />
-        </el-tab-pane>
-        <el-tab-pane label="岗位信息" name="post" lazy>
-          <EmployeePostInfo ref="postInfoRef" :employee="employee" />
-        </el-tab-pane>
-      </el-tabs>
-    </el-col>
-
-    <EmployeeForm ref="employeeFormRef" @success="getEmployee" />
-  </template>
-</template>
-
+<!-- 我的员工档案页 -->
 <script lang="ts" setup>
-import type { HrmEmployeeFieldConfigVO } from '@/api/hrm/employee/config'
-import * as EmployeeApi from '@/api/hrm/portal/employee'
-import * as EmployeeFieldConfigApi from '@/api/hrm/portal/employee/field-config'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
-import EmployeeBaseInfo from './EmployeeBaseInfo.vue'
-import EmployeeForm from './EmployeeForm.vue'
-import EmployeePostInfo from './EmployeePostInfo.vue'
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import { getEmployee as getEmployeeApi } from '@/api/hrm/portal/employee'
+import { getEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
+import { checkHrmPortalAccess } from '@/views/hrm/utils'
+
+import EmployeeBaseInfo from './modules/employee-base-info.vue'
+import EmployeeForm from './modules/employee-form.vue'
+import EmployeePostInfo from './modules/employee-post-info.vue'
 
 defineOptions({ name: 'HrmPortalEmployee' })
 
@@ -46,8 +16,8 @@ const router = useRouter() // 路由
 const accessible = ref(false) // 是否允许访问员工端
 const loading = ref(false) // 页面加载中
 const activeTab = ref('base') // 当前页签
-const employee = ref<EmployeeApi.HrmPortalEmployeeVO>({} as EmployeeApi.HrmPortalEmployeeVO) // 当前员工档案
-const fieldConfigList = ref<HrmEmployeeFieldConfigVO[]>([]) // 员工档案字段配置
+const employee = ref<HrmPortalEmployeeRespVO>({} as HrmPortalEmployeeRespVO) // 当前员工档案
+const fieldConfigList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段配置
 const baseInfoRef = ref<InstanceType<typeof EmployeeBaseInfo>>() // 基本信息 Ref
 const postInfoRef = ref<InstanceType<typeof EmployeePostInfo>>() // 岗位信息 Ref
 const employeeFormRef = ref<InstanceType<typeof EmployeeForm>>() // 员工档案表单 Ref
@@ -57,8 +27,8 @@ async function getEmployee() {
   loading.value = true
   try {
     const [employeeData, fields] = await Promise.all([
-      EmployeeApi.getEmployee(),
-      EmployeeFieldConfigApi.getEmployeeFieldConfigList()
+      getEmployeeApi(),
+      getEmployeeFieldConfigList()
     ])
     employee.value = employeeData
     fieldConfigList.value = fields
@@ -91,3 +61,36 @@ onActivated(async () => {
   await getEmployee()
 })
 </script>
+
+<template>
+  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+
+  <template v-if="accessible">
+    <ContentWrap>
+      <div class="flex items-center justify-between">
+        <span class="text-18px font-600">我的档案</span>
+        <el-button @click="refreshEmployee">
+          <Icon icon="ep:refresh" class="mr-5px" />刷新
+        </el-button>
+      </div>
+    </ContentWrap>
+
+    <el-col v-loading="loading">
+      <el-tabs v-model="activeTab">
+        <el-tab-pane label="基本信息" name="base">
+          <EmployeeBaseInfo
+            ref="baseInfoRef"
+            :employee="employee"
+            :field-config-list="fieldConfigList"
+            @edit="openEmployeeForm"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="岗位信息" name="post" lazy>
+          <EmployeePostInfo ref="postInfoRef" :employee="employee" />
+        </el-tab-pane>
+      </el-tabs>
+    </el-col>
+
+    <EmployeeForm ref="employeeFormRef" @success="getEmployee" />
+  </template>
+</template>

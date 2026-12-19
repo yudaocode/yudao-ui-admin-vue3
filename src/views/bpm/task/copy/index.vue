@@ -1,14 +1,83 @@
-<!-- 工作流 - 抄送我的流程 -->
-<template>
-  <doc-alert
-    title="审批转办、委派、抄送"
-    url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/"
-  />
+<!-- 抄送我的流程列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { BpmProcessInstanceCopyRespVO } from '@/api/bpm/process-instance'
+
+import { getProcessInstanceCopyPage } from '@/api/bpm/process-instance'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+defineOptions({ name: 'BpmProcessInstanceCopy' })
+
+const { push } = useRouter()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<BpmProcessInstanceCopyRespVO[]>([])
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  processInstanceName: '',
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProcessInstanceCopyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看流程实例详情 */
+function handleDetail(row: BpmProcessInstanceCopyRespVO) {
+  const query: { id: string; activityId?: string } = {
+    id: row.processInstanceId,
+    activityId: undefined
+  }
+  if (row.activityId) {
+    query.activityId = row.activityId
+  }
+  push({
+    name: 'BpmProcessInstanceDetail',
+    query: query
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="审批转办、委派、抄送" url="https://doc.iocoder.cn/bpm/task-delegation-and-cc/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
-    <el-form ref="queryFormRef" :inline="true" class="-mb-15px" label-width="68px">
-      <el-form-item label="流程名称" prop="name">
+    <el-form
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="68px"
+    >
+      <el-form-item label="流程名称" prop="processInstanceName">
         <el-input
           v-model="queryParams.processInstanceName"
           @keyup.enter="handleQuery"
@@ -33,7 +102,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -62,7 +131,7 @@
         min-width="100"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="流程发起时间"
         prop="processInstanceStartTime"
@@ -78,84 +147,19 @@
         label="抄送时间"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column align="center" label="操作" fixed="right" width="80">
         <template #default="scope">
-          <el-button link type="primary" @click="handleAudit(scope.row)">详情</el-button>
+          <el-button link type="primary" @click="handleDetail(scope.row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页 -->
     <Pagination
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import * as ProcessInstanceApi from '@/api/bpm/processInstance'
-
-defineOptions({ name: 'BpmProcessInstanceCopy' })
-
-const { push } = useRouter() // 路由
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  processInstanceId: '',
-  processInstanceName: '',
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询任务列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ProcessInstanceApi.getProcessInstanceCopyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 处理审批按钮 */
-const handleAudit = (row: any) => {
-  const query = {
-    id: row.processInstanceId,
-    activityId: undefined
-  }
-  if (row.activityId) {
-    query.activityId = row.activityId
-  }
-  push({
-    name: 'BpmProcessInstanceDetail',
-    query: query
-  })
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

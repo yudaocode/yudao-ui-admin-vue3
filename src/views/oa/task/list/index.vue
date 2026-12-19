@@ -1,3 +1,84 @@
+<!-- 任务列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { OaTaskRespVO } from '@/api/oa/task'
+
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { deleteTask, getPublishedTaskPage } from '@/api/oa/task'
+import { formatDate, dateTimeColumnFormatter } from '@/utils/date'
+import { getTaskStatusProgress } from '@/views/oa/utils'
+
+import { OaTaskDetail } from '../components'
+import OaTaskForm from './modules/oa-task-form.vue'
+
+defineOptions({ name: 'OaTaskList' })
+
+const message = useMessage()
+const loading = ref(true)
+const list = ref<OaTaskRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  status: undefined,
+  canceled: undefined,
+  publishTime: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaTaskForm>>()
+const detailRef = ref<InstanceType<typeof OaTaskDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPublishedTaskPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑任务 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看任务详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id, 'published')
+}
+
+/** 删除发布的任务 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteTask(id)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -58,8 +139,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button v-hasPermi="['oa:task:create']" plain type="primary" @click="openForm('create')">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button v-hasPermi="['oa:task:create']" plain type="primary" @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -71,7 +152,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="任务标题" prop="title" min-width="200" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openDetail(scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
           <el-tag v-if="scope.row.top" class="ml-6px" size="small" type="danger">置顶</el-tag>
@@ -88,7 +169,7 @@
             scope.row.receivers
               ?.map((receiver) => receiver.userName)
               .filter(Boolean)
-              .join('、') || '-'
+              .join('、')
           }}
         </template>
       </el-table-column>
@@ -117,14 +198,19 @@
       </el-table-column>
       <el-table-column label="发布人" prop="publisherUserName" min-width="100" />
       <el-table-column label="发布部门" prop="publisherDeptName" min-width="120" />
-      <el-table-column label="发布时间" prop="publishTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发布时间"
+        prop="publishTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" width="130" fixed="right">
         <template #default="scope">
           <el-button
             v-hasPermi="['oa:task:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -143,90 +229,11 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <OaTaskForm ref="formRef" @success="getList" />
+  <OaTaskForm ref="formRef" @success="handleRefresh" />
   <!-- 任务详情 -->
-  <OaTaskDetail ref="detailRef" @success="getList" />
+  <OaTaskDetail ref="detailRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import type { FormInstance } from 'element-plus'
-import * as TaskApi from '@/api/oa/task'
-import { dateFormatter, formatDate } from '@/utils/formatTime'
-import OaTaskDetail from './components/OaTaskDetail.vue'
-import OaTaskForm from './OaTaskForm.vue'
-
-import { getTaskStatusProgress } from '@/views/oa/utils/format'
-
-defineOptions({ name: 'OaTaskList' })
-
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表加载中
-const list = ref<TaskApi.OaTaskVO[]>([]) // 任务列表
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  status: undefined,
-  canceled: undefined,
-  publishTime: undefined
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-const formRef = ref<InstanceType<typeof OaTaskForm>>() // 任务表单 Ref
-const detailRef = ref<InstanceType<typeof OaTaskDetail>>() // 任务详情 Ref
-
-/** 查询任务列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await TaskApi.getPublishedTaskPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 打开任务表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 打开任务详情 */
-function openDetail(id: number) {
-  detailRef.value?.open(id, 'published')
-}
-
-/** 删除发布的任务 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    await TaskApi.deleteTask(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

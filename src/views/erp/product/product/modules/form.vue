@@ -1,0 +1,240 @@
+<!-- 产品新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
+import type { ProductSaveReqVO } from '@/api/erp/product/product'
+import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
+
+import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
+import { getProductUnitSimpleList } from '@/api/erp/product/unit'
+import { DICT_TYPE, CommonStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { defaultProps, handleTree } from '@/utils/tree'
+
+defineOptions({ name: 'ProductForm' })
+const emit = defineEmits<{ success: [] }>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}产品`)
+const formLoading = ref(false)
+const defaultData: Partial<ProductSaveReqVO> = {
+  id: undefined,
+  name: undefined,
+  barCode: undefined,
+  categoryId: undefined,
+  unitId: undefined,
+  status: CommonStatusEnum.ENABLE,
+  standard: undefined,
+  remark: undefined,
+  expiryDay: undefined,
+  weight: undefined,
+  purchasePrice: undefined,
+  salePrice: undefined,
+  minPrice: undefined
+}
+const formData = ref<Partial<ProductSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules<ProductSaveReqVO>>({
+  name: [{ required: true, message: '产品名称不能为空', trigger: 'blur' }],
+  barCode: [{ required: true, message: '产品条码不能为空', trigger: 'blur' }],
+  categoryId: [{ required: true, message: '产品分类编号不能为空', trigger: 'blur' }],
+  unitId: [{ required: true, message: '单位编号不能为空', trigger: 'blur' }],
+  status: [{ required: true, message: '产品状态不能为空', trigger: 'blur' }]
+})
+const formRef = ref<FormInstance>()
+const categoryList = ref<ErpProductCategoryRespVO[]>([])
+const unitList = ref<ErpProductUnitRespVO[]>([])
+
+/** 打开表单 */
+async function open(id?: number) {
+  dialogVisible.value = true
+  resetForm()
+  if (id) {
+    formData.value.id = id
+    formLoading.value = true
+    try {
+      formData.value = await getProduct(id)
+    } catch (error) {
+      dialogVisible.value = false
+      throw error
+    } finally {
+      formLoading.value = false
+    }
+  }
+  // 加载产品分类
+  const categoryData = await getProductCategorySimpleList()
+  categoryList.value = handleTree(categoryData, 'id', 'parentId')
+  // 加载产品单位
+  unitList.value = await getProductUnitSimpleList()
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as ProductSaveReqVO
+    if (!formData.value.id) {
+      await createProduct(data)
+      message.success(t('common.createSuccess'))
+    } else {
+      await updateProduct(data)
+      message.success(t('common.updateSuccess'))
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog :title="title" v-model="dialogVisible">
+    <el-form
+      ref="formRef"
+      :model="formData"
+      :rules="formRules"
+      label-width="100px"
+      v-loading="formLoading"
+    >
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="名称" prop="name">
+            <el-input v-model="formData.name" placeholder="请输入名称" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="条码" prop="barCode">
+            <el-input v-model="formData.barCode" placeholder="请输入条码" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="分类" prop="categoryId">
+            <el-tree-select
+              v-model="formData.categoryId"
+              :data="categoryList"
+              :props="defaultProps"
+              check-strictly
+              default-expand-all
+              placeholder="请选择分类"
+              class="w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="单位" prop="unitId">
+            <el-select v-model="formData.unitId" clearable placeholder="请选择单位" class="w-1/1">
+              <el-option
+                v-for="unit in unitList"
+                :key="unit.id"
+                :label="unit.name"
+                :value="unit.id"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="状态" prop="status">
+            <el-radio-group v-model="formData.status">
+              <el-radio
+                v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
+                :key="dict.value"
+                :value="dict.value"
+              >
+                {{ dict.label }}
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="规格" prop="standard">
+            <el-input v-model="formData.standard" placeholder="请输入规格" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="保质期天数" prop="expiryDay">
+            <el-input-number
+              v-model="formData.expiryDay"
+              placeholder="请输入保质期天数"
+              :min="0"
+              :precision="0"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="重量（kg）" prop="weight">
+            <el-input-number
+              v-model="formData.weight"
+              placeholder="请输入重量（kg）"
+              :min="0"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="采购价格" prop="purchasePrice">
+            <el-input-number
+              v-model="formData.purchasePrice"
+              placeholder="请输入采购价格，单位：元"
+              :min="0"
+              :precision="2"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="销售价格" prop="salePrice">
+            <el-input-number
+              v-model="formData.salePrice"
+              placeholder="请输入销售价格，单位：元"
+              :min="0"
+              :precision="2"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="最低价格" prop="minPrice">
+            <el-input-number
+              v-model="formData.minPrice"
+              placeholder="请输入最低价格，单位：元"
+              :min="0"
+              :precision="2"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="备注" prop="remark">
+            <el-input type="textarea" v-model="formData.remark" placeholder="请输入备注" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

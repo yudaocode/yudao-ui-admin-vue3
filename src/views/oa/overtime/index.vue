@@ -1,3 +1,94 @@
+<!-- 加班申请列表页 -->
+<script setup lang="ts">
+import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
+import type { FormInstance } from 'element-plus'
+import { getOvertimeApplyPage, submitOvertimeApply } from '@/api/oa/overtime'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import OaOvertimeApplyForm from './modules/oa-overtime-apply-form.vue'
+import OaOvertimeApplyDetail from './modules/oa-overtime-apply-detail.vue'
+
+defineOptions({ name: 'OaOvertimeApply' })
+
+const router = useRouter() // 路由
+const message = useMessage() // 消息弹窗
+
+const loading = ref(false) // 列表的加载中
+const list = ref<OaOvertimeApplyRespVO[]>([]) // 列表的数据
+const total = ref(0) // 列表的总条数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>() // 搜索的表单
+const formRef = ref<InstanceType<typeof OaOvertimeApplyForm>>() // 添加、修改表单 Ref
+const detailRef = ref<InstanceType<typeof OaOvertimeApplyDetail>>() // 详情 Ref
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getOvertimeApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑加班申请 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看加班申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id
+    }
+  })
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交二次确认
+    await message.confirm('确认提交申请？')
+    // 发起审批
+    await submitOvertimeApply(id, {})
+    message.success('提交成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【流程】考勤、请假、加班、转正与离职"
@@ -41,12 +132,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:overtime-apply:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -58,7 +149,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="标题" min-width="240">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.title }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.title }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="紧急程度" width="110">
@@ -67,7 +158,12 @@
         </template>
       </el-table-column>
       <el-table-column label="申请人" prop="creatorName" width="120" />
-      <el-table-column label="申请时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="申请时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="审批状态" width="110">
         <template #default="{ row }">
           <el-tag v-if="row.status === BpmProcessInstanceStatus.NOT_START" type="info">
@@ -92,7 +188,7 @@
             v-hasPermi="['oa:overtime-apply:create']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -112,100 +208,11 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 添加或修改加班申请弹窗 -->
-  <OaOvertimeApplyForm ref="formRef" @success="getList" />
+  <OaOvertimeApplyForm ref="formRef" @success="handleRefresh" />
   <!-- 加班申请详情弹窗 -->
   <OaOvertimeApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import * as OvertimeApplyApi from '@/api/oa/overtime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import OaOvertimeApplyForm from './OaOvertimeApplyForm.vue'
-import OaOvertimeApplyDetail from './OaOvertimeApplyDetail.vue'
-
-defineOptions({ name: 'OaOvertimeApply' })
-
-const router = useRouter() // 路由
-const message = useMessage() // 消息弹窗
-
-const loading = ref(false) // 列表的加载中
-const list = ref<OvertimeApplyApi.OvertimeApplyVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await OvertimeApplyApi.getOvertimeApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: {
-      id
-    }
-  })
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交二次确认
-    await message.confirm('确认提交申请？')
-    // 发起审批
-    await OvertimeApplyApi.submitOvertimeApply(id, {})
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

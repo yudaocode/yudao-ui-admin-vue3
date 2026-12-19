@@ -1,3 +1,74 @@
+<!-- 讨论列表页 -->
+<script setup lang="ts">
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { getDiscussionPage } from '@/api/oa/discussion'
+import { buildSortingField } from '@/utils'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'OaDiscussionList' })
+
+const loading = ref(true)
+const list = ref<OaDiscussionRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  userId: undefined as number | undefined,
+  sortingFields: [] as ReturnType<typeof buildSortingField>[]
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDiscussionPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 表格排序操作 */
+function handleSortChange(params: { prop: string | null; order: string | null }) {
+  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
+  handleQuery()
+}
+
+const router = useRouter()
+/** 查看讨论详情 */
+function handleDetail(id: number) {
+  router.push({
+    name: 'OaDiscussionDetail',
+    params: {
+      id
+    }
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -41,7 +112,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -51,7 +122,7 @@
     <el-table v-loading="loading" :data="list" @sort-change="handleSortChange">
       <el-table-column label="标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="openDetail(scope.row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
@@ -71,7 +142,7 @@
       <el-table-column
         label="发布时间"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
         sortable="custom"
       />
@@ -81,76 +152,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as DiscussionApi from '@/api/oa/discussion'
-import { buildSortingField } from '@/utils'
-import { dateFormatter } from '@/utils/formatTime'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-
-defineOptions({ name: 'OaDiscussionList' })
-
-const loading = ref(true) // 列表加载中
-const list = ref<DiscussionApi.OaDiscussionVO[]>([]) // 讨论列表
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  userId: undefined as number | undefined,
-  sortingFields: [] as ReturnType<typeof buildSortingField>[]
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询讨论列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await DiscussionApi.getDiscussionPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 表格排序操作 */
-function handleSortChange(params: { prop: string | null; order: string | null }) {
-  queryParams.sortingFields = params.order ? [buildSortingField(params)] : []
-  handleQuery()
-}
-
-/** 打开讨论详情 */
-const router = useRouter() // 路由
-function openDetail(id: number) {
-  router.push({
-    name: 'OaDiscussionDetail',
-    params: {
-      id
-    }
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

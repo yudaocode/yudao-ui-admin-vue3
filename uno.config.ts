@@ -103,7 +103,7 @@ ${selector}:after {
     ]
   ],
   presets: [presetUno({ dark: 'class', attributify: false })],
-  // 变体分组：展开 hover:(a b)、lt-xl:(a b) 等写法，如 Login.vue、MessageFiles.vue 中的分组类
+  // 变体分组：展开 hover:(a b)、lt-xl:(a b) 等写法，如 login/index.vue、MessageFiles.vue 中的分组类
   transformers: [transformerVariantGroup()],
   shortcuts: {
     'wh-full': 'w-full h-full'

@@ -1,5 +1,5 @@
 /**
- * 大屏设计器的快捷键清单：按键绑定（useShortcuts.ts）和「快捷键」帮助（ShortcutHelp.vue）共用这一份，
+ * 大屏设计器的快捷键清单：按键绑定（useShortcuts.ts）和「快捷键」帮助（shortcut-help.vue）共用这一份，
  * 帮助里显示的按键就是实际绑定的按键，按平台显示 ⌘ 或 Ctrl。
  *
  * 作用域：只在设计器页面、焦点不在文本输入（输入框、文本域、下拉框、可编辑区域）里、没有打开弹窗时响应；
@@ -15,19 +15,16 @@ export type ShortcutAction =
 export interface ShortcutHelpItem {
   label: string
   keys: string
-  /** 补充说明：作用对象、前提 */
-  note?: string
+  note?: string // 补充说明：作用对象、前提
 }
 
 interface ShortcutDef {
   action: ShortcutAction
   label: string
   note?: string
-  /** 帮助里显示的按键 */
-  keys: (mac: boolean) => string
+  keys: (mac: boolean) => string // 帮助里显示的按键
   match: (event: KeyboardEvent, mac: boolean) => boolean
-  /** 在文本输入里也响应 */
-  allowInText?: boolean
+  allowInText?: boolean // 在文本输入里也响应
 }
 
 /** 是否 macOS：⌘ 作修饰键 */
@@ -111,14 +108,13 @@ const SHORTCUTS: ShortcutDef[] = [
   }
 ]
 
-/** 只有说明、没有键盘动作的操作（鼠标配合、原有的按键），只在帮助里列出 */
 const OTHER_HELP: ((mac: boolean) => ShortcutHelpItem)[] = [
   () => ({ label: '微调位置', keys: '↑ ↓ ← →', note: '选中单个组件后，每次 1 像素' }),
   (mac) => ({ label: '缩放画布', keys: `${modName(mac)} + 滚轮`, note: '按工具栏的缩放档位' }),
   () => ({ label: '拖动画布', keys: '按住空格 + 拖动鼠标左键', note: '画布超出可视区时平移' }),
   () => ({ label: '多选', keys: 'Ctrl + 点击', note: '或在画布空白处拖出选框' }),
   () => ({ label: '显示 / 隐藏标尺', keys: 'R' })
-]
+] // 只在帮助里列出的操作：鼠标配合、原有按键，没有键盘动作
 
 /** 按键 → 动作；没有匹配时为 undefined */
 export const matchShortcut = (event: KeyboardEvent, mac: boolean) =>
@@ -130,7 +126,6 @@ export const getShortcutHelp = (mac: boolean): ShortcutHelpItem[] => [
   ...OTHER_HELP.map((item) => item(mac))
 ]
 
-/** 不当作文本输入的 input 类型（按键对它们没有编辑含义） */
 const NON_TEXT_INPUT_TYPES = new Set([
   'checkbox',
   'radio',
@@ -141,19 +136,29 @@ const NON_TEXT_INPUT_TYPES = new Set([
   'color',
   'file',
   'image'
-])
+]) // 不当作文本输入的 input 类型（按键对它们没有编辑含义）
 
 /**
  * 按键目标是否在编辑文本：输入框、文本域、下拉框、可编辑区域。
  * 画布组件的隐藏输入框（.avue-draggable-focus）不算：它只为接收方向键，选中组件后焦点就在它上面
  */
 export const isTextEditingTarget = (target: EventTarget | null) => {
-  if (!(target instanceof HTMLElement)) return false
-  if (target.classList.contains('avue-draggable-focus')) return false
-  if (target.isContentEditable) return true
+  if (!(target instanceof HTMLElement)) {
+    return false
+  }
+  if (target.classList.contains('avue-draggable-focus')) {
+    return false
+  }
+  if (target.isContentEditable) {
+    return true
+  }
   const tag = target.tagName
-  if (tag === 'TEXTAREA' || tag === 'SELECT') return true
-  if (tag === 'INPUT') return !NON_TEXT_INPUT_TYPES.has((target as HTMLInputElement).type)
+  if (tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true
+  }
+  if (tag === 'INPUT') {
+    return !NON_TEXT_INPUT_TYPES.has((target as HTMLInputElement).type)
+  }
   return false
 }
 

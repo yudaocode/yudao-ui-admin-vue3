@@ -1,9 +1,11 @@
-import router from '@/router'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
-import { getRawRoute } from '@/utils/routerHelper'
+
 import { defineStore } from 'pinia'
+
+import router from '@/router'
+import { getRawRoute } from '@/utils/router-helper'
+
 import { store } from '../index'
-import { findIndex } from '@/utils'
 import { useUserStoreWithOut } from './user'
 
 export interface TagsViewState {
@@ -37,8 +39,12 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
     // 新增tag
     addVisitedView(view: RouteLocationNormalizedLoaded) {
-      if (this.visitedViews.some((v) => v.fullPath === view.fullPath)) return
-      if (view.meta?.noTagsView) return
+      if (this.visitedViews.some((v) => v.fullPath === view.fullPath)) {
+        return
+      }
+      if (view.meta?.noTagsView) {
+        return
+      }
       const visitedView = Object.assign({}, view, { title: view.meta?.title || 'no-name' })
 
       if (visitedView.meta) {
@@ -79,8 +85,11 @@ export const useTagsViewStore = defineStore('tagsView', {
         }
         cacheMap.add(name)
       }
-      if (Array.from(this.cachedViews).sort().toString() === Array.from(cacheMap).sort().toString())
+      if (
+        Array.from(this.cachedViews).sort().toString() === Array.from(cacheMap).sort().toString()
+      ) {
         return
+      }
       this.cachedViews = cacheMap
     },
     // 删除某个
@@ -100,7 +109,7 @@ export const useTagsViewStore = defineStore('tagsView', {
     // 删除缓存（按路由名）：传入 view 时删除该页的缓存，未传入时删除当前路由的缓存
     delCachedView(view?: RouteLocationNormalizedLoaded) {
       const route = view || router.currentRoute.value
-      const index = findIndex<string>(this.getCachedViews, (v) => v === route.name)
+      const index = this.getCachedViews.findIndex((v) => v === route.name)
       // 需要注释，解决“标签页刷新无效”。相关案例：https://github.com/yudaocode/yudao-ui-admin-vue3/issues/180
       // for (const v of this.visitedViews) {
       //   if (v.name === route.name) {
@@ -146,33 +155,27 @@ export const useTagsViewStore = defineStore('tagsView', {
     },
     // 删除其他tag
     delOthersVisitedViews(view: RouteLocationNormalizedLoaded) {
-      this.visitedViews = this.visitedViews.filter((v) => {
-        return v?.meta?.affix || v.fullPath === view.fullPath
-      })
+      this.visitedViews = this.visitedViews.filter(
+        (v) => v?.meta?.affix || v.fullPath === view.fullPath
+      )
     },
     // 删除左侧
     delLeftViews(view: RouteLocationNormalizedLoaded) {
-      const index = findIndex<RouteLocationNormalizedLoaded>(
-        this.visitedViews,
-        (v) => v.fullPath === view.fullPath
-      )
+      const index = this.visitedViews.findIndex((v) => v.fullPath === view.fullPath)
       if (index > -1) {
-        this.visitedViews = this.visitedViews.filter((v, i) => {
-          return v?.meta?.affix || v.fullPath === view.fullPath || i > index
-        })
+        this.visitedViews = this.visitedViews.filter(
+          (v, i) => v?.meta?.affix || v.fullPath === view.fullPath || i > index
+        )
         this.addCachedView()
       }
     },
     // 删除右侧
     delRightViews(view: RouteLocationNormalizedLoaded) {
-      const index = findIndex<RouteLocationNormalizedLoaded>(
-        this.visitedViews,
-        (v) => v.fullPath === view.fullPath
-      )
+      const index = this.visitedViews.findIndex((v) => v.fullPath === view.fullPath)
       if (index > -1) {
-        this.visitedViews = this.visitedViews.filter((v, i) => {
-          return v?.meta?.affix || v.fullPath === view.fullPath || i < index
-        })
+        this.visitedViews = this.visitedViews.filter(
+          (v, i) => v?.meta?.affix || v.fullPath === view.fullPath || i < index
+        )
         this.addCachedView()
       }
     },
@@ -184,9 +187,13 @@ export const useTagsViewStore = defineStore('tagsView', {
     // 未传入（undefined / null）时修改当前选中的 tag，没有选中的 tag 则不修改
     setTitle(title: string, path?: string) {
       const selectedTag = this.selectedTag
-      if (path == null && !selectedTag) return
+      if (path == null && !selectedTag) {
+        return
+      }
       const isTarget = (v: RouteLocationNormalizedLoaded) => {
-        if (path != null) return v.path === path
+        if (path != null) {
+          return v.path === path
+        }
         // 芋道同一路径、不同 query 的页面各自成 tag，当前 tag 按 fullPath 定位；没有 fullPath 的自建 tag 回退按 path
         return selectedTag?.fullPath
           ? v.fullPath === selectedTag.fullPath
@@ -205,6 +212,7 @@ export const useTagsViewStore = defineStore('tagsView', {
   persist: false
 })
 
+/** 在 setup 外获取标签页 Store */
 export const useTagsViewStoreWithOut = () => {
   return useTagsViewStore(store)
 }

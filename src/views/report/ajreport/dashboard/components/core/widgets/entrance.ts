@@ -12,7 +12,6 @@
 import type { WidgetOptionGroup } from '@/views/report/ajreport/dashboard/designer/tools/types'
 import '../../styles/entrance.scss'
 
-/** 动画类型：code 与关键帧 aj-entrance-<code> 对应 */
 export const AJ_ENTRANCE_OPTIONS = [
   { code: 'none', name: '无' },
   { code: 'fade', name: '淡入' },
@@ -22,14 +21,13 @@ export const AJ_ENTRANCE_OPTIONS = [
   { code: 'slide-down', name: '自上而下' },
   { code: 'slide-left', name: '自右向左' },
   { code: 'slide-right', name: '自左向右' }
-]
+] // 动画类型：code 与关键帧 aj-entrance-<code> 对应
 
 const ENTRANCE_CODES = new Set(
   AJ_ENTRANCE_OPTIONS.map((item) => item.code).filter((code) => code !== 'none')
 )
 
-/** 默认时长、时长与延迟的取值范围（毫秒） */
-export const AJ_ENTRANCE_DURATION = 800
+export const AJ_ENTRANCE_DURATION = 800 // 默认时长、时长与延迟的取值范围（毫秒）
 const MIN_DURATION = 100
 const MAX_DURATION = 10000
 const MAX_DELAY = 60000
@@ -67,10 +65,12 @@ export const entranceGroup = (): WidgetOptionGroup => ({
   ]
 })
 
+/** 转成数字并限制在 min～max 之间，空值或非数字时取 fallback */
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const num = Number(value)
-  if (value === '' || value === null || value === undefined || !Number.isFinite(num))
+  if (value === '' || value === null || value === undefined || !Number.isFinite(num)) {
     return fallback
+  }
   return Math.min(Math.max(num, min), max)
 }
 
@@ -82,9 +82,12 @@ export interface AjEntranceConfig {
   loop: boolean
 }
 
+/** 读取组件的入场动画配置，类型不合法时为 null */
 export const getEntranceConfig = (setup?: Record<string, any> | null): AjEntranceConfig | null => {
   const type = setup?.entranceType
-  if (typeof type !== 'string' || !ENTRANCE_CODES.has(type)) return null
+  if (typeof type !== 'string' || !ENTRANCE_CODES.has(type)) {
+    return null
+  }
   return {
     type,
     duration: clamp(setup!.entranceDuration, MIN_DURATION, MAX_DURATION, AJ_ENTRANCE_DURATION),
@@ -102,7 +105,9 @@ export const getEntranceBinding = (
   play: boolean,
   once = false
 ): { class?: string[]; style?: Record<string, string> } => {
-  if (!config || !play) return {}
+  if (!config || !play) {
+    return {}
+  }
   const loop = config.loop && !once
   return {
     class: ['aj-entrance', `aj-entrance-${config.type}`],

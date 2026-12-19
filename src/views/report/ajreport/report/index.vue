@@ -1,29 +1,11 @@
-<template>
-  <!-- 看表宿主页：按报表编码取类型，再渲染对应类型的查看器（内嵌模式）。容器高度按布局的 CSS 变量计算 -->
-  <div
-    class="overflow-hidden bg-white"
-    :style="{ height: hostHeight }"
-    v-loading="loading"
-  >
-    <el-empty
-      v-if="!loading && errorMessage"
-      class="h-full"
-      :description="errorMessage || '报表不存在或没有查看权限'"
-    />
-    <component
-      :is="viewerComponent"
-      v-else-if="viewerComponent && report"
-      :key="viewerKey"
-      :report-code="report.code"
-      embedded
-    />
-  </div>
-</template>
+<!-- 报表查看页 -->
 <script lang="ts" setup>
 import type { Component } from 'vue'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
+
 import { useAppStore } from '@/store/modules/app'
-import * as ReportApi from '@/api/report/ajreport/report'
-import { AJ_REPORT_TYPE } from '../utils/constants'
+import { getReportByCode } from '@/api/report/ajreport/report'
+import { AJ_REPORT_TYPE } from '@/utils/constants'
 
 /**
  * 看表宿主页：业务菜单挂载的看表页（路由查询参数 reportCode）。
@@ -32,20 +14,19 @@ import { AJ_REPORT_TYPE } from '../utils/constants'
  */
 defineOptions({ name: 'ReportAjReport' })
 
-// 各查看器体积大，按类型异步加载
 const viewers: Record<string, Component> = {
   [AJ_REPORT_TYPE.DASHBOARD]: defineAsyncComponent(() => import('../dashboard/viewer/index.vue')),
   [AJ_REPORT_TYPE.EXCEL]: defineAsyncComponent(() => import('../document/excel/viewer/index.vue')),
   [AJ_REPORT_TYPE.WORD]: defineAsyncComponent(() => import('../document/word/viewer/index.vue')),
   [AJ_REPORT_TYPE.PDF]: defineAsyncComponent(() => import('../document/pdf/viewer/index.vue'))
-}
+} // 各查看器体积大，按类型异步加载
 
 const route = useRoute()
 const appStore = useAppStore()
 
 const loading = ref(false)
 const errorMessage = ref('')
-const report = ref<ReportApi.AjReportVO>()
+const report = ref<AjReportRespVO>()
 
 const reportCode = computed(() => {
   const code = route.query.reportCode
@@ -65,12 +46,8 @@ const hostHeight = computed(
     }2 * var(--app-content-padding))`
 )
 
-/**
- * 按编码取报表类型
- *
- * @param isStale 编码已经变了、或页面已离开时返回 true：晚到的结果丢弃，不盖掉新编码的内容
- */
-const load = async (code: string, isStale: () => boolean) => {
+/** 按编码取报表类型 */
+async function load(code: string) {
   report.value = undefined
   errorMessage.value = ''
   if (!code) {
@@ -80,8 +57,7 @@ const load = async (code: string, isStale: () => boolean) => {
   }
   loading.value = true
   try {
-    const result = await ReportApi.getReportByCode(code, true)
-    if (isStale()) return
+    const result = await getReportByCode(code, true)
     if (!result) {
       errorMessage.value = '报表不存在或没有查看权限'
     } else if (!viewers[result.type]) {
@@ -90,20 +66,29 @@ const load = async (code: string, isStale: () => boolean) => {
       report.value = result
     }
   } catch (error: any) {
-    if (isStale()) return
     errorMessage.value = error?.message || '报表不存在或没有查看权限'
   } finally {
-    if (!isStale()) loading.value = false
+    loading.value = false
   }
 }
 
-watch(
-  reportCode,
-  (code, _oldCode, onCleanup) => {
-    let stale = false
-    onCleanup(() => (stale = true))
-    load(code, () => stale)
-  },
-  { immediate: true }
-)
+watch(reportCode, (code) => load(code), { immediate: true })
 </script>
+
+<template>
+  <!-- 看表宿主页：按报表编码取类型，再渲染对应类型的查看器（内嵌模式）。容器高度按布局的 CSS 变量计算 -->
+  <div class="overflow-hidden bg-white" :style="{ height: hostHeight }" v-loading="loading">
+    <el-empty
+      v-if="!loading && errorMessage"
+      class="h-full"
+      :description="errorMessage || '报表不存在或没有查看权限'"
+    />
+    <component
+      :is="viewerComponent"
+      v-else-if="viewerComponent && report"
+      :key="viewerKey"
+      :report-code="report.code"
+      embedded
+    />
+  </div>
+</template>

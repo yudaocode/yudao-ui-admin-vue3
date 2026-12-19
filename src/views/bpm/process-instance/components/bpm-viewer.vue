@@ -1,0 +1,86 @@
+<script lang="ts" setup>
+import { onMounted } from 'vue'
+
+import { MyProcessViewer } from '@/views/bpm/components/bpmn-process-designer/package'
+
+defineOptions({ name: 'BpmProcessInstanceBpmnViewer' })
+
+const props = withDefaults(
+  defineProps<{
+    loading?: boolean // 是否加载中
+    bpmnXml?: string // BPMN XML
+    modelView?: Record<string, any>
+  }>(),
+  {
+    loading: false,
+    bpmnXml: ''
+  }
+)
+
+const view = ref<Record<string, any>>({
+  bpmnXml: ''
+})
+
+watch(
+  () => props.modelView,
+  async (newModelView) => {
+    if (newModelView) {
+      view.value = {
+        ...newModelView,
+        bpmnXml: newModelView.bpmnXml || ''
+      }
+    }
+  }
+)
+
+watch(
+  () => props.bpmnXml,
+  (value) => {
+    view.value.bpmnXml = value || ''
+  }
+)
+
+/** 初始同步 props 到 view */
+function syncView() {
+  if (props.modelView) {
+    view.value = props.modelView
+  }
+  if (props.bpmnXml) {
+    view.value.bpmnXml = props.bpmnXml
+  }
+}
+
+/** 初始化 */
+onMounted(syncView)
+</script>
+
+<template>
+  <el-card v-loading="loading" class="box-card">
+    <MyProcessViewer key="designer" :xml="view.bpmnXml || ''" :view="view" class="process-viewer" />
+  </el-card>
+</template>
+
+<style lang="scss" scoped>
+.box-card {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  margin-bottom: 0;
+  flex-direction: column;
+
+  :deep(.el-card__body) {
+    display: flex;
+    min-height: 0;
+    padding: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  :deep(.process-viewer) {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+</style>

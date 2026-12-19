@@ -1,3 +1,33 @@
+<!-- 员工端开通引导页 -->
+<script lang="ts" setup>
+import { checkPermi } from '@/utils/permission'
+import { redirectBoundEmployeeFromOpeningGuide } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalOpeningGuide' })
+
+const router = useRouter() // 路由
+const visible = ref(false) // 页面是否展示
+const canCreateEmployee = checkPermi(['hrm:employee:create']) // 是否拥有员工创建权限
+const description = canCreateEmployee
+  ? '请先在员工管理中创建员工档案，并将绑定用户设置为当前后台账号。'
+  : '请联系公司管理员在员工管理中创建员工档案，并绑定当前后台账号。'
+
+/** 前往员工档案列表 */
+function goEmployee() {
+  router.push({ name: 'HrmEmployee' })
+}
+
+/** 返回个人工作台 */
+function goHome() {
+  router.push('/')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  visible.value = !(await redirectBoundEmployeeFromOpeningGuide(router))
+})
+</script>
+
 <template>
   <ContentWrap v-if="visible" class="min-h-[calc(100vh-130px)]">
     <!-- 未绑定员工档案提示 -->
@@ -26,32 +56,3 @@
     </div>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { checkPermi } from '@/utils/permission'
-import { redirectBoundEmployeeFromOpeningGuide } from '@/views/hrm/utils/employee'
-
-defineOptions({ name: 'HrmPortalOpeningGuide' })
-
-const router = useRouter() // 路由
-const visible = ref(false) // 页面是否展示
-const canCreateEmployee = checkPermi(['hrm:employee:create']) // 是否拥有员工创建权限
-const description = canCreateEmployee
-  ? '请先在员工管理中创建员工档案，并将绑定用户设置为当前后台账号。'
-  : '请联系公司管理员在员工管理中创建员工档案，并绑定当前后台账号。'
-
-/** 前往员工档案列表 */
-function goEmployee() {
-  router.push({ name: 'HrmEmployee' })
-}
-
-/** 返回个人工作台 */
-function goHome() {
-  router.push('/')
-}
-
-/** 初始化 */
-onMounted(async () => {
-  visible.value = !(await redirectBoundEmployeeFromOpeningGuide(router))
-})
-</script>

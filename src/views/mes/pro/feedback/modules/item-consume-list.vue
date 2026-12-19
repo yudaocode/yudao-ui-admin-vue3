@@ -1,0 +1,66 @@
+<!-- 物料消耗记录行列表（只读，带分页） -->
+<script lang="ts" setup>
+import { getItemConsumeLinePage } from '@/api/mes/wm/item-consume/line'
+
+defineOptions({ name: 'ItemConsumeList' })
+
+const props = defineProps<{
+  feedbackId: number
+}>()
+
+const loading = ref(false)
+const list = ref<any[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  feedbackId: undefined as number | undefined
+})
+
+/** 加载消耗行数据 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    queryParams.feedbackId = props.feedbackId
+    const data = await getItemConsumeLinePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(
+  () => props.feedbackId,
+  (val) => {
+    if (val) {
+      queryParams.pageNo = 1
+      handleRefresh()
+    } else {
+      list.value = []
+      total.value = 0
+    }
+  },
+  { immediate: true }
+)
+</script>
+
+<template>
+  <div class="overflow-hidden">
+    <el-table v-loading="loading" :data="list" stripe>
+      <el-table-column label="物资编码" align="center" prop="itemCode" min-width="120" />
+      <el-table-column label="物资名称" align="center" prop="itemName" min-width="140" />
+      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
+      <el-table-column label="消耗数量" align="center" prop="quantity" min-width="100" />
+      <el-table-column label="单位" align="center" prop="unitName" min-width="80" />
+      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      :total="total"
+      @pagination="handleRefresh"
+    />
+  </div>
+</template>

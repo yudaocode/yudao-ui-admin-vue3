@@ -1,4 +1,5 @@
 import { useTimeAgo as useTimeAgoCore, UseTimeAgoMessages } from '@vueuse/core'
+
 import { useLocaleStoreWithOut } from '@/store/modules/locale'
 
 // 按语言注册表的全部语言配置词表：注册表新增语言而这里未补齐时，类型检查会报错
@@ -34,6 +35,7 @@ const TIME_AGO_MESSAGE_MAP: Record<LocaleType, UseTimeAgoMessages> = {
   }
 }
 
+/** 相对时间（随语言切换更新） */
 export const useTimeAgo = (time: Date | number | string) => {
   const localeStore = useLocaleStoreWithOut()
 

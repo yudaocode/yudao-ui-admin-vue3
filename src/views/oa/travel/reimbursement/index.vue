@@ -1,3 +1,133 @@
+<!-- 差旅报销列表页 -->
+<script setup lang="ts">
+import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
+import type { FormInstance } from 'element-plus'
+
+import {
+  cancelTravelReimbursement,
+  deleteTravelReimbursement,
+  getTravelReimbursementPage,
+  submitTravelReimbursement
+} from '@/api/oa/travel/reimbursement'
+import { DeptSelect } from '@/views/system/dept/components'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { formatDateTime, dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import OaTravelReimbursementForm from './modules/oa-travel-reimbursement-form.vue'
+import OaTravelReimbursementDetail from './modules/oa-travel-reimbursement-detail.vue'
+
+defineOptions({ name: 'OaTravelReimbursement' })
+
+const message = useMessage()
+const router = useRouter()
+const loading = ref(false)
+const list = ref<OaTravelReimbursementRespVO[]>([])
+const total = ref(0)
+const formRef = ref<InstanceType<typeof OaTravelReimbursementForm>>()
+const detailRef = ref<InstanceType<typeof OaTravelReimbursementDetail>>()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: undefined,
+  deptId: undefined,
+  createTime: [],
+  payStatus: undefined
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTravelReimbursementPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑差旅报销 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 查看差旅报销详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 判断单据是否允许修改、提交及删除 */
+function isEditable(row: OaTravelReimbursementRespVO) {
+  return [
+    BpmProcessInstanceStatus.NOT_START,
+    BpmProcessInstanceStatus.REJECT,
+    BpmProcessInstanceStatus.CANCEL
+  ].includes(row.status!)
+}
+
+/** 删除单据 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteTravelReimbursement(id)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交的二次确认
+    await message.confirm('确认提交差旅报销申请？')
+    // 发起提交
+    await submitTravelReimbursement(id)
+    message.success('提交成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 撤回按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    // 撤回的二次确认
+    await message.confirm('确认撤回当前单据？')
+    // 发起撤回
+    await cancelTravelReimbursement(id)
+    message.success('撤回成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 查看审批进度 */
+function openProcess(row: OaTravelReimbursementRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert title="【流程】出差、费用报销" url="https://doc.iocoder.cn/oa/travel-reimbursement/" />
   <!-- 搜索 -->
@@ -66,12 +196,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:travel-reimbursement:save']"
           type="primary"
           plain
-          @click="formRef.open('create')"
+          @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -84,7 +214,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="200">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" width="110" align="center">
@@ -107,10 +237,10 @@
         show-overflow-tooltip
       />
       <el-table-column label="开始日期" width="180" header-align="center">
-        <template #default="{ row }">{{ formatDate(row.startTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.startTime) }}</template>
       </el-table-column>
       <el-table-column label="结束日期" width="180" header-align="center">
-        <template #default="{ row }">{{ formatDate(row.endTime) }}</template>
+        <template #default="{ row }">{{ formatDateTime(row.endTime) }}</template>
       </el-table-column>
 
       <el-table-column
@@ -130,7 +260,7 @@
       <el-table-column
         label="创建时间"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
         header-align="center"
       />
@@ -141,7 +271,7 @@
             v-hasPermi="['oa:travel-reimbursement:save']"
             link
             type="primary"
-            @click="openUpdate(row.id)"
+            @click="handleForm('update', row.id)"
           >
             修改
           </el-button>
@@ -183,133 +313,11 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单及详情 -->
-  <OaTravelReimbursementForm ref="formRef" @success="getList" />
+  <OaTravelReimbursementForm ref="formRef" @success="handleRefresh" />
   <OaTravelReimbursementDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import OaTravelReimbursementForm from './OaTravelReimbursementForm.vue'
-import OaTravelReimbursementDetail from './OaTravelReimbursementDetail.vue'
-import * as TravelApi from '@/api/oa/travel/reimbursement'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { formatDate, dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaTravelReimbursement' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(false) // 列表加载中
-const list = ref<TravelApi.TravelReimbursementVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
-const formRef = ref() // 新增、修改表单
-const detailRef = ref() // 详情 Ref
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: undefined,
-  deptId: undefined,
-  createTime: [],
-  payStatus: undefined
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await TravelApi.getTravelReimbursementPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置搜索 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开详情 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 修改当前单据 */
-function openUpdate(id: number) {
-  formRef.value.open('update', id)
-}
-
-/** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: TravelApi.TravelReimbursementVO) {
-  return [
-    BpmProcessInstanceStatus.NOT_START,
-    BpmProcessInstanceStatus.REJECT,
-    BpmProcessInstanceStatus.CANCEL
-  ].includes(row.status!)
-}
-
-/** 删除单据 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    await TravelApi.deleteTravelReimbursement(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交的二次确认
-    await message.confirm('确认提交差旅报销申请？')
-    // 发起提交
-    await TravelApi.submitTravelReimbursement(id)
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 撤回按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    // 撤回的二次确认
-    await message.confirm('确认撤回当前单据？')
-    // 发起撤回
-    await TravelApi.cancelTravelReimbursement(id)
-    message.success('撤回成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 查看审批进度 */
-function openProcess(row: TravelApi.TravelReimbursementVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

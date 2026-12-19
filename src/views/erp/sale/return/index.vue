@@ -1,8 +1,161 @@
-<template>
-  <doc-alert title="【销售】销售订单、出库、退货" url="https://doc.iocoder.cn/erp/sale/" />
+<!-- 销售退货列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
+import type { ErpSaleReturnPageReqVO, ErpSaleReturnRespVO } from '@/api/erp/sale/return'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getProductSimpleList } from '@/api/erp/product/product'
+import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import {
+  deleteSaleReturn,
+  exportSaleReturn,
+  getSaleReturnPage,
+  updateSaleReturnStatus
+} from '@/api/erp/sale/return'
+import { getSimpleUserList } from '@/api/system/user'
+import { formatYuan, yuanFormatter, countFormatter } from '@/utils'
+import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateColumnFormatter } from '@/utils/date'
+import { WarehouseSelect } from '@/views/erp/stock/warehouse/components'
+
+import SaleReturnForm from './modules/form.vue'
+
+defineOptions({ name: 'ErpSaleReturn' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<ErpSaleReturnRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<ErpSaleReturnPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  customerId: undefined,
+  productId: undefined,
+  warehouseId: undefined,
+  returnTime: [],
+  orderNo: undefined,
+  accountId: undefined,
+  status: undefined,
+  remark: undefined,
+  creator: undefined,
+  refundStatus: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const selectionList = ref<ErpSaleReturnRespVO[]>([])
+const productList = ref<ErpProductRespVO[]>([])
+const customerList = ref<ErpCustomerRespVO[]>([])
+const userList = ref<UserSimpleRespVO[]>([])
+const warehouseSelectRef = ref<InstanceType<typeof WarehouseSelect>>()
+const accountList = ref<ErpAccountRespVO[]>([])
+const formRef = ref<InstanceType<typeof SaleReturnForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSaleReturnPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑销售退货 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id ? 'update' : 'create', id)
+}
+
+/** 查看销售退货详情 */
+function handleDetail(id: number) {
+  return formRef.value?.open('detail', id)
+}
+
+/** 删除销售退货 */
+async function handleDelete(ids: number[]) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSaleReturn(ids)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
+  } catch {}
+}
+
+/** 记录勾选的销售退货 */
+function handleSelectionChange(rows: ErpSaleReturnRespVO[]) {
+  selectionList.value = rows
+}
+
+/** 导出销售退货 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportSaleReturn(queryParams)
+    download.excel(data, '销售退货.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 审批或反审批销售退货 */
+async function handleUpdateStatus(id: number, status: number) {
+  try {
+    await message.confirm(
+      `确定${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}该退货吗？`
+    )
+    // 发起审批或反审批
+    await updateSaleReturnStatus(id, status)
+    message.success(`${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`)
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  productList.value = await getProductSimpleList()
+  customerList.value = await getCustomerSimpleList()
+  userList.value = await getSimpleUserList()
+  await warehouseSelectRef.value?.load()
+  accountList.value = await getAccountSimpleList()
+})
+</script>
+
+<template>
+  <DocAlert title="【销售】销售订单、出库、退货" url="https://doc.iocoder.cn/erp/sale/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -63,20 +216,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="仓库" prop="warehouseId">
-        <el-select
+        <WarehouseSelect
+          ref="warehouseSelectRef"
           v-model="queryParams.warehouseId"
-          clearable
-          filterable
-          placeholder="请选择仓库"
           class="!w-240px"
-        >
-          <el-option
-            v-for="item in warehouseList"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="创建人" prop="creator">
         <el-select
@@ -157,11 +301,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['erp:sale-return:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -205,7 +349,7 @@
         label="退货时间"
         align="center"
         prop="returnTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="120px"
       />
       <el-table-column label="创建人" align="center" prop="creatorName" />
@@ -213,38 +357,38 @@
         label="总数量"
         align="center"
         prop="totalCount"
-        :formatter="erpCountTableColumnFormatter"
+        :formatter="countFormatter"
       />
       <el-table-column
         label="应退金额"
         align="center"
         prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column
         label="已退金额"
         align="center"
         prop="refundPrice"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="未退金额" align="center">
         <template #default="scope">
           <span v-if="scope.row.refundPrice === scope.row.totalPrice">0</span>
           <el-tag type="danger" v-else>
-            {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.refundPrice) }}
+            {{ formatYuan(scope.row.totalPrice - scope.row.refundPrice) }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="审核状态" align="center" fixed="right" width="90" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="220">
         <template #default="scope">
           <el-button
             link
-            @click="openForm('detail', scope.row.id)"
+            @click="handleDetail(scope.row.id)"
             v-hasPermi="['erp:sale-return:query']"
           >
             详情
@@ -252,25 +396,25 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:sale-return:update']"
-            :disabled="scope.row.status === 20"
+            :disabled="scope.row.status === ErpAuditStatusEnum.AUDITED"
           >
             编辑
           </el-button>
           <el-button
             link
             type="primary"
-            @click="handleUpdateStatus(scope.row.id, 20)"
+            @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.AUDITED)"
             v-hasPermi="['erp:sale-return:update-status']"
-            v-if="scope.row.status === 10"
+            v-if="scope.row.status === ErpAuditStatusEnum.UNAUDITED"
           >
             审批
           </el-button>
           <el-button
             link
             type="danger"
-            @click="handleUpdateStatus(scope.row.id, 10)"
+            @click="handleUpdateStatus(scope.row.id, ErpAuditStatusEnum.UNAUDITED)"
             v-hasPermi="['erp:sale-return:update-status']"
             v-else
           >
@@ -292,150 +436,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <SaleReturnForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <SaleReturnForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { SaleReturnApi, SaleReturnVO } from '@/api/erp/sale/return'
-import SaleReturnForm from './SaleReturnForm.vue'
-import { ProductApi, ProductVO } from '@/api/erp/product/product'
-import { UserVO } from '@/api/system/user'
-import * as UserApi from '@/api/system/user'
-import {
-  erpCountTableColumnFormatter,
-  erpPriceInputFormatter,
-  erpPriceTableColumnFormatter
-} from '@/utils'
-import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
-import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
-import { AccountApi, AccountVO } from '@/api/erp/finance/account'
-
-/** ERP 销售退货列表 */
-defineOptions({ name: 'ErpSaleReturn' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<SaleReturnVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  customerId: undefined,
-  productId: undefined,
-  warehouseId: undefined,
-  returnTime: [],
-  orderNo: undefined,
-  accountId: undefined,
-  status: undefined,
-  remark: undefined,
-  creator: undefined,
-  refundStatus: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const productList = ref<ProductVO[]>([]) // 产品列表
-const customerList = ref<CustomerVO[]>([]) // 客户列表
-const userList = ref<UserVO[]>([]) // 用户列表
-const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
-const accountList = ref<AccountVO[]>([]) // 账户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await SaleReturnApi.getSaleReturnPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (ids: number[]) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await SaleReturnApi.deleteSaleReturn(ids)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-    selectionList.value = selectionList.value.filter((item) => !ids.includes(item.id))
-  } catch {}
-}
-
-/** 审批/反审批操作 */
-const handleUpdateStatus = async (id: number, status: number) => {
-  try {
-    // 审批的二次确认
-    await message.confirm(`确定${status === 20 ? '审批' : '反审批'}该退货吗？`)
-    // 发起审批
-    await SaleReturnApi.updateSaleReturnStatus(id, status)
-    message.success(`${status === 20 ? '审批' : '反审批'}成功`)
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await SaleReturnApi.exportSaleReturn(queryParams)
-    download.excel(data, '销售退货.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 选中操作 */
-const selectionList = ref<SaleReturnVO[]>([])
-const handleSelectionChange = (rows: SaleReturnVO[]) => {
-  selectionList.value = rows
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载产品、仓库列表、客户
-  productList.value = await ProductApi.getProductSimpleList()
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-  userList.value = await UserApi.getSimpleUserList()
-  warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
-  accountList.value = await AccountApi.getAccountSimpleList()
-})
-</script>

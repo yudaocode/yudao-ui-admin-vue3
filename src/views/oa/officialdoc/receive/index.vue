@@ -1,3 +1,131 @@
+<!-- 公文收文列表页 -->
+<script setup lang="ts">
+import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
+import type { FormInstance } from 'element-plus'
+import {
+  cancelReceive,
+  claimReceive,
+  deleteReceive,
+  getReceivePage,
+  submitReceive
+} from '@/api/oa/officialdoc/receive'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { BpmProcessInstanceStatus, DICT_TYPE, OaOfficialDocHandleStatus } from '@/utils/constants'
+import { useUserStore } from '@/store/modules/user'
+
+import OaOfficialDocReceiveForm from './modules/oa-official-doc-receive-form.vue'
+import OaOfficialDocReceiveDetail from './modules/oa-official-doc-receive-detail.vue'
+
+defineOptions({ name: 'OaOfficialDocReceive' })
+
+const message = useMessage() // 消息弹窗
+const router = useRouter() // 路由
+const { t } = useI18n() // 国际化
+const userStore = useUserStore() // 当前用户
+
+const loading = ref(true) // 列表加载中
+const list = ref<OaOfficialDocReceiveRespVO[]>([]) // 列表数据
+const total = ref(0) // 列表总数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined as string | undefined,
+  documentNo: undefined as string | undefined,
+  status: undefined as number | undefined
+})
+const queryFormRef = ref<FormInstance>() // 搜索表单
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getReceivePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof OaOfficialDocReceiveForm>>() // 表单 Ref
+/** 新增或编辑收文 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+const detailRef = ref<InstanceType<typeof OaOfficialDocReceiveDetail>>() // 详情 Ref
+/** 查看收文详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除收文 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteReceive(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 提交审批 */
+async function handleSubmit(id: number) {
+  try {
+    await message.confirm('确认提交当前公文？')
+    await submitReceive(id)
+    message.success('提交成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(row: OaOfficialDocReceiveRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+/** 撤销审批 */
+async function handleCancel(id: number) {
+  try {
+    // 撤销的二次确认
+    await message.confirm('确认撤销审批吗？')
+    // 发起撤销
+    await cancelReceive(id)
+    message.success('撤销成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 签收公文 */
+async function handleClaim(id: number) {
+  await claimReceive(id)
+  message.success('签收成功')
+  await handleRefresh()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert title="【流程】公文管理" url="https://doc.iocoder.cn/oa/official-doc/" />
   <!-- 搜索工作栏 -->
@@ -45,12 +173,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:officialdoc-receive:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -63,7 +191,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="190">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="公文标题" prop="title" min-width="190" show-overflow-tooltip />
@@ -102,7 +230,7 @@
         label="创建时间"
         prop="createTime"
         min-width="190"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" fixed="right" width="180">
         <template #default="{ row }">
@@ -159,7 +287,7 @@
             v-hasPermi="['oa:officialdoc-receive:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -198,133 +326,12 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <OaOfficialDocReceiveForm ref="formRef" @success="getList" />
+  <OaOfficialDocReceiveForm ref="formRef" @success="handleRefresh" />
   <!-- 详情弹窗 -->
   <OaOfficialDocReceiveDetail ref="detailRef" />
 </template>
-<script setup lang="ts">
-import * as ReceiveApi from '@/api/oa/officialdoc/receive'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { useUserStore } from '@/store/modules/user'
-import { OaOfficialDocHandleStatus } from '@/views/oa/utils/constants'
-import OaOfficialDocReceiveForm from './OaOfficialDocReceiveForm.vue'
-import OaOfficialDocReceiveDetail from './OaOfficialDocReceiveDetail.vue'
-
-defineOptions({ name: 'OaOfficialDocReceive' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const { t } = useI18n() // 国际化
-const userStore = useUserStore() // 当前用户
-
-const loading = ref(true) // 列表加载中
-const list = ref<ReceiveApi.OfficialDocReceiveVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined as string | undefined,
-  documentNo: undefined as string | undefined,
-  status: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await ReceiveApi.getReceivePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 修改操作 */
-const formRef = ref() // 表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 提交审批 */
-async function handleSubmit(id: number) {
-  try {
-    await message.confirm('确认提交当前公文？')
-    await ReceiveApi.submitReceive(id)
-    message.success('提交成功')
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ReceiveApi.deleteReceive(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 查看详情 */
-const detailRef = ref() // 详情 Ref
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(row: ReceiveApi.OfficialDocReceiveVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-/** 撤销审批 */
-async function handleCancel(id: number) {
-  try {
-    // 撤销的二次确认
-    await message.confirm('确认撤销审批吗？')
-    // 发起撤销
-    await ReceiveApi.cancelReceive(id)
-    message.success('撤销成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 签收公文 */
-async function handleClaim(id: number) {
-  await ReceiveApi.claimReceive(id)
-  message.success('签收成功')
-  await getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

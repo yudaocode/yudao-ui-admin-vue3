@@ -1,3 +1,110 @@
+<!-- 社保表列表页 -->
+<script lang="ts" setup>
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+import {
+  createNextInsuranceMonthRecord,
+  deleteInsuranceMonthRecord,
+  getInsuranceMonthRecordList,
+  getLastInsuranceMonthRecord
+} from '@/api/hrm/insurance/month-record'
+import { HrmInsuranceMonthStatus } from '@/utils/constants'
+import { formatHrmMoney } from '@/views/hrm/utils'
+
+import InsuranceFirstMonthForm from './modules/insurance-first-month-form.vue'
+
+defineOptions({ name: 'HrmInsuranceMonthRecord' })
+
+const message = useMessage() // 消息弹窗
+const { push } = useRouter() // 路由操作
+
+const loading = ref(true) // 列表的加载中
+const createLoading = ref(false) // 新建次月社保表的加载中
+const queryYear = ref(String(new Date().getFullYear())) // 查询年份
+const list = ref<HrmInsuranceMonthRecordRespVO[]>([]) // 月度社保表列表
+const latestRecord = ref<HrmInsuranceMonthRecordRespVO>() // 最近月度社保表
+const firstMonthFormRef = ref<InstanceType<typeof InsuranceFirstMonthForm>>() // 首月社保表单 Ref
+
+/** 刷新列表 */
+async function handleRefresh(useLatestYear = false) {
+  loading.value = true
+  try {
+    latestRecord.value = await getLastInsuranceMonthRecord()
+    if (useLatestYear && latestRecord.value?.year) {
+      queryYear.value = String(latestRecord.value.year)
+    }
+    list.value = await getInsuranceMonthRecordList(Number(queryYear.value))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 查看月度社保表详情 */
+function handleDetail(id?: number) {
+  if (!id) {
+    return
+  }
+  push({
+    name: 'HrmInsuranceMonthRecordDetail',
+    params: {
+      id
+    }
+  })
+}
+
+/** 新建月度社保表 */
+function handleCreate() {
+  if (!latestRecord.value) {
+    firstMonthFormRef.value?.open()
+    return
+  }
+  handleCreateNext()
+}
+
+/** 首月社保表创建成功 */
+function handleCreateFirstSuccess(year: number) {
+  queryYear.value = String(year)
+  handleRefresh()
+}
+
+/** 新建次月社保表 */
+async function handleCreateNext() {
+  try {
+    await message.confirm('新建次月社保后，本月数据将不可修改。请确认要新建次月社保吗？')
+    createLoading.value = true
+    const id = await createNextInsuranceMonthRecord()
+    message.success('新建成功')
+    handleDetail(id)
+  } finally {
+    createLoading.value = false
+  }
+}
+
+/** 删除最新月度社保表 */
+async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
+  if (!row.id) {
+    return
+  }
+  try {
+    await message.delConfirm(`确认删除“${row.title}”吗？`)
+    // 发起删除
+    await deleteInsuranceMonthRecord(row.id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 是否为可删除的最近社保表 */
+function isLatestEditableRecord(row: HrmInsuranceMonthRecordRespVO) {
+  return row.id === latestRecord.value?.id && row.status === HrmInsuranceMonthStatus.UNARCHIVED
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh(true)
+})
+</script>
+
 <template>
   <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
@@ -10,7 +117,7 @@
         format="YYYY 年"
         type="year"
         value-format="YYYY"
-        @change="getList()"
+        @change="handleRefresh()"
       />
       <el-button
         v-hasPermi="['hrm:insurance:month-record:create']"
@@ -27,7 +134,7 @@
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column fixed="left" label="社保表" min-width="190" prop="title">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.title }}
           </el-link>
         </template>
@@ -72,103 +179,3 @@
 
   <InsuranceFirstMonthForm ref="firstMonthFormRef" @success="handleCreateFirstSuccess" />
 </template>
-
-<script lang="ts" setup>
-import * as InsuranceMonthRecordApi from '@/api/hrm/insurance/month-record'
-import { HrmInsuranceMonthStatus } from '@/views/hrm/utils/constants'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
-import InsuranceFirstMonthForm from './InsuranceFirstMonthForm.vue'
-
-defineOptions({ name: 'HrmInsuranceMonthRecord' })
-
-const message = useMessage() // 消息弹窗
-const { push } = useRouter() // 路由操作
-
-const loading = ref(true) // 列表的加载中
-const createLoading = ref(false) // 新建次月社保表的加载中
-const queryYear = ref(String(new Date().getFullYear())) // 查询年份
-const list = ref<InsuranceMonthRecordApi.InsuranceMonthRecordVO[]>([]) // 月度社保表列表
-const latestRecord = ref<InsuranceMonthRecordApi.InsuranceMonthRecordVO>() // 最近月度社保表
-const firstMonthFormRef = ref<InstanceType<typeof InsuranceFirstMonthForm>>() // 首月社保表单 Ref
-
-/** 获得月度社保表列表 */
-async function getList(useLatestYear = false) {
-  loading.value = true
-  try {
-    latestRecord.value = await InsuranceMonthRecordApi.getLastInsuranceMonthRecord()
-    if (useLatestYear && latestRecord.value?.year) {
-      queryYear.value = String(latestRecord.value.year)
-    }
-    list.value = await InsuranceMonthRecordApi.getInsuranceMonthRecordList(Number(queryYear.value))
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开月度社保表详情 */
-function openDetail(id?: number) {
-  if (!id) {
-    return
-  }
-  push({
-    name: 'HrmInsuranceMonthRecordDetail',
-    params: {
-      id
-    }
-  })
-}
-
-/** 新建月度社保表 */
-function handleCreate() {
-  if (!latestRecord.value) {
-    firstMonthFormRef.value?.open()
-    return
-  }
-  handleCreateNext()
-}
-
-/** 首月社保表创建成功 */
-function handleCreateFirstSuccess(year: number) {
-  queryYear.value = String(year)
-  getList()
-}
-
-/** 新建次月社保表 */
-async function handleCreateNext() {
-  try {
-    await message.confirm('新建次月社保后，本月数据将不可修改。请确认要新建次月社保吗？')
-    createLoading.value = true
-    const id = await InsuranceMonthRecordApi.createNextInsuranceMonthRecord()
-    message.success('新建成功')
-    openDetail(id)
-  } finally {
-    createLoading.value = false
-  }
-}
-
-/** 删除最新月度社保表 */
-async function handleDelete(row: InsuranceMonthRecordApi.InsuranceMonthRecordVO) {
-  if (!row.id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm(`确认删除“${row.title}”吗？`)
-    // 发起删除
-    await InsuranceMonthRecordApi.deleteInsuranceMonthRecord(row.id)
-    message.success('删除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 是否为可删除的最近社保表 */
-function isLatestEditableRecord(row: InsuranceMonthRecordApi.InsuranceMonthRecordVO) {
-  return row.id === latestRecord.value?.id && row.status === HrmInsuranceMonthStatus.UNARCHIVED
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList(true)
-})
-</script>

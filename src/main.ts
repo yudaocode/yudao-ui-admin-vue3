@@ -5,10 +5,10 @@ import 'virtual:element-plus-style'
 import 'virtual:uno.css'
 
 // 导入全局的svg图标
-import '@/plugins/svgIcon'
+import '@/plugins/svg-icon'
 
 // 初始化多语言
-import { setupI18n } from '@/plugins/vueI18n'
+import { setupI18n } from '@/plugins/vue-i18n'
 
 // 引入状态管理
 import { setupStore } from '@/store'
@@ -17,7 +17,7 @@ import { setupStore } from '@/store'
 import { setupGlobCom } from '@/components'
 
 // 引入 element-plus
-import { setupElementPlus } from '@/plugins/elementPlus'
+import { setupElementPlus } from '@/plugins/element-plus'
 
 // 引入全局样式
 import '@/styles/index.scss'
@@ -35,7 +35,6 @@ import App from './App.vue'
 import './permission'
 
 import '@/plugins/tongji' // 百度统计
-import Logger from '@/utils/Logger'
 
 import VueDOMPurifyHTML from 'vue-dompurify-html' // 解决v-html 的安全隐患
 
@@ -47,7 +46,7 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-// 创建实例
+/** 创建实例 */
 const setupAll = async () => {
   const app = createApp(App)
 
@@ -59,7 +58,7 @@ const setupAll = async () => {
 
   setupElementPlus(app)
 
-  // form-create 改为在使用表单的页面按需安装（见 @/plugins/formCreate 的 useFormCreate），
+  // form-create 改为在使用表单的页面按需安装（见 @/plugins/form-create 的 useFormCreate），
   // 这里提前声明它全局 mixin 中的 formCreateInject 属性，避免已渲染过的组件将其透传为 DOM 属性
   // type: null、default: undefined 与原插件 props: ['formCreateInject'] 一致，接受任意类型
   app.mixin({ props: { formCreateInject: { type: null, default: undefined } } })
@@ -82,4 +81,10 @@ const setupAll = async () => {
 
 setupAll()
 
-Logger.prettyPrimary(`欢迎使用`, import.meta.env.VITE_APP_TITLE)
+// 控制台欢迎信息
+console.log(
+  `%c 欢迎使用 %c ${import.meta.env.VITE_APP_TITLE} %c`,
+  'background: #2d8cf0; border: 1px solid #2d8cf0; padding: 1px; border-radius: 4px 0 0 4px; color: #fff;',
+  'border: 1px solid #2d8cf0; padding: 1px; border-radius: 0 4px 4px 0; color: #2d8cf0;',
+  'background: transparent'
+)

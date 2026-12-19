@@ -1,3 +1,92 @@
+<!-- 我的工资条列表页 -->
+<script lang="ts" setup>
+import type {
+  HrmPortalSalarySlipRespVO,
+  HrmSalarySlipOptionRespVO,
+  SalarySlipListReqVO
+} from '@/api/hrm/portal/salary/slip'
+import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
+import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
+import { checkHrmPortalAccess, formatHrmMoney } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalSalarySlip' })
+
+const router = useRouter() // 路由
+const accessible = ref(false) // 是否可访问
+const loading = ref(false) // 加载中
+const monthRange = ref<string[]>([]) // 月份范围
+const sort = ref(HrmSalarySlipSort.RECENT_SEND) // 排序方式
+const slips = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
+const hasFilter = computed(
+  () => monthRange.value.length > 0 || sort.value !== HrmSalarySlipSort.RECENT_SEND
+)
+
+/** 加载工资条 */
+async function loadSlips() {
+  loading.value = true
+  try {
+    const params: SalarySlipListReqVO = {}
+    if (monthRange.value.length === 2) {
+      params.startMonth = monthRange.value[0]
+      params.endMonth = monthRange.value[1]
+    }
+    const sortOption = HRM_SALARY_SLIP_SORT_OPTIONS.find((item) => item.value === sort.value)
+    if (sortOption) {
+      params.orderType = sortOption.orderType
+      params.order = sortOption.order
+    }
+    const data = (await getSalarySlipList(params)) || []
+    slips.value = data
+    const unreadIds = data.filter((slip) => slip.readStatus === 0).map((slip) => slip.id)
+    if (unreadIds.length) {
+      await markSalarySlipRead(unreadIds)
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 重置筛选条件 */
+function resetFilter() {
+  monthRange.value = []
+  sort.value = HrmSalarySlipSort.RECENT_SEND
+  loadSlips()
+}
+
+/** 构建工资条展示行 */
+function buildSlipRow(slip: HrmPortalSalarySlipRespVO) {
+  return getLeafOptions(slip.options).reduce<Record<string, string | number>>(
+    (row, option) => {
+      row[`option${option.code}`] = option.value || 0
+      return row
+    },
+    { monthTitle: `${slip.year}-${String(slip.month).padStart(2, '0')}` }
+  )
+}
+
+/** 获取工资条末级项目 */
+function getLeafOptions(options: HrmSalarySlipOptionRespVO[]) {
+  const result: HrmSalarySlipOptionRespVO[] = []
+  options.forEach((option) => {
+    if (option.children?.length) {
+      result.push(...getLeafOptions(option.children))
+    } else {
+      result.push(option)
+    }
+  })
+  return result
+}
+
+/** 页面激活时刷新工资条 */
+onActivated(async () => {
+  accessible.value = await checkHrmPortalAccess(router)
+  if (!accessible.value) {
+    return
+  }
+  await loadSlips()
+})
+</script>
+
 <template>
   <doc-alert title="【薪资】月度工资、工资条" url="https://doc.iocoder.cn/hrm/salary/payroll/" />
 
@@ -77,87 +166,3 @@
     <ContentWrap v-else><el-empty description="暂无工资条" /></ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import * as SalarySlipApi from '@/api/hrm/portal/salary/slip'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
-import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/views/hrm/utils/constants'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
-
-defineOptions({ name: 'HrmPortalSalarySlip' })
-
-const router = useRouter() // 路由
-const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
-const monthRange = ref<string[]>([]) // 月份范围
-const sort = ref(HrmSalarySlipSort.RECENT_SEND) // 排序方式
-const slips = ref<SalarySlipApi.SalarySlipVO[]>([]) // 工资条列表
-const hasFilter = computed(
-  () => monthRange.value.length > 0 || sort.value !== HrmSalarySlipSort.RECENT_SEND
-)
-
-/** 加载工资条 */
-async function loadSlips() {
-  loading.value = true
-  try {
-    const params: SalarySlipApi.SalarySlipListReqVO = {}
-    if (monthRange.value.length === 2) {
-      params.startMonth = monthRange.value[0]
-      params.endMonth = monthRange.value[1]
-    }
-    const sortOption = HRM_SALARY_SLIP_SORT_OPTIONS.find((item) => item.value === sort.value)
-    if (sortOption) {
-      params.orderType = sortOption.orderType
-      params.order = sortOption.order
-    }
-    const data = (await SalarySlipApi.getSalarySlipList(params)) || []
-    slips.value = data
-    const unreadIds = data.filter((slip) => slip.readStatus === 0).map((slip) => slip.id)
-    if (unreadIds.length) {
-      await SalarySlipApi.markSalarySlipRead(unreadIds)
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 重置筛选条件 */
-function resetFilter() {
-  monthRange.value = []
-  sort.value = HrmSalarySlipSort.RECENT_SEND
-  loadSlips()
-}
-
-/** 构建工资条展示行 */
-function buildSlipRow(slip: SalarySlipApi.SalarySlipVO) {
-  return getLeafOptions(slip.options).reduce<Record<string, string | number>>(
-    (row, option) => {
-      row[`option${option.code}`] = option.value || 0
-      return row
-    },
-    { monthTitle: `${slip.year}-${String(slip.month).padStart(2, '0')}` }
-  )
-}
-
-/** 获取工资条末级项目 */
-function getLeafOptions(options: SalarySlipApi.SalarySlipOptionVO[]) {
-  const result: SalarySlipApi.SalarySlipOptionVO[] = []
-  options.forEach((option) => {
-    if (option.children?.length) {
-      result.push(...getLeafOptions(option.children))
-    } else {
-      result.push(option)
-    }
-  })
-  return result
-}
-
-/** 页面激活时刷新工资条 */
-onActivated(async () => {
-  accessible.value = await checkHrmPortalAccess(router)
-  if (!accessible.value) {
-    return
-  }
-  await loadSlips()
-})
-</script>

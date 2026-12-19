@@ -1,8 +1,129 @@
-<template>
-  <doc-alert title="邮件配置" url="https://doc.iocoder.cn/mail" />
+<!-- 邮件模板列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import type { MailTemplatePageReqVO, MailTemplateRespVO } from '@/api/system/mail/template'
+
+import { getSimpleMailAccountList } from '@/api/system/mail/account'
+import {
+  deleteMailTemplate,
+  deleteMailTemplateList,
+  getMailTemplatePage
+} from '@/api/system/mail/template'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import MailTemplateForm from './modules/form.vue'
+import MailTemplateSendForm from './modules/send-form.vue'
+
+defineOptions({ name: 'SystemMailTemplate' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<MailTemplateRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const queryParams = reactive<MailTemplatePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: '',
+  name: '',
+  accountId: undefined,
+  status: undefined,
+  createTime: []
+})
+const checkedIds = ref<number[]>([])
+const accountList = ref<MailAccountSimpleRespVO[]>([])
+const formRef = ref<InstanceType<typeof MailTemplateForm>>()
+const sendFormRef = ref<InstanceType<typeof MailTemplateSendForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMailTemplatePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑邮件模板 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除邮件模板 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteMailTemplate(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的邮件模板编号 */
+function handleRowCheckboxChange(rows: MailTemplateRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除邮件模板 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteMailTemplateList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 测试发送邮件 */
+function handleSend(id: number) {
+  return sendFormRef.value?.open(id)
+}
+
+/** 获取邮箱账号名称 */
+function getAccountMail(accountId: number) {
+  const account = accountList.value.find((account) => account.id === accountId)
+  return account?.mail || ''
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载邮箱账号选项
+  accountList.value = await getSimpleMailAccountList()
+})
+</script>
+
+<template>
+  <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -62,6 +183,7 @@
         <el-date-picker
           v-model="queryParams.createTime"
           type="daterange"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           value-format="YYYY-MM-DD HH:mm:ss"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
@@ -70,11 +192,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['system:mail-template:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />新增
@@ -138,7 +260,7 @@
       />
       <el-table-column label="开启状态" align="center" prop="status" width="80">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -146,14 +268,14 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="210" fixed="right">
         <template #default="scope">
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['system:mail-template:update']"
           >
             修改
@@ -161,7 +283,7 @@
           <el-button
             link
             type="primary"
-            @click="openSendForm(scope.row.id)"
+            @click="handleSend(scope.row.id)"
             v-hasPermi="['system:mail-template:send-mail']"
           >
             测试
@@ -182,121 +304,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <MailTemplateForm ref="formRef" @success="getList" />
-  <!-- 表单弹窗：测试发送 -->
+  <!-- 表单弹窗 -->
+  <MailTemplateForm ref="formRef" @success="handleRefresh" />
+  <!-- 测试发送弹窗 -->
   <MailTemplateSendForm ref="sendFormRef" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as MailTemplateApi from '@/api/system/mail/template'
-import * as MailAccountApi from '@/api/system/mail/account'
-import MailTemplateForm from './MailTemplateForm.vue'
-import MailTemplateSendForm from './MailTemplateSendForm.vue'
-
-defineOptions({ name: 'SystemMailTemplate' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: '',
-  name: '',
-  accountId: undefined,
-  status: undefined,
-  createTime: []
-})
-const accountList = ref<MailAccountApi.MailAccountVO[]>([]) // 邮箱账号列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MailTemplateApi.getMailTemplatePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 发送邮件按钮 */
-const sendFormRef = ref()
-const openSendForm = (id: number) => {
-  sendFormRef.value.open(id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await MailTemplateApi.deleteMailTemplate(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: MailTemplateApi.MailTemplateVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await MailTemplateApi.deleteMailTemplateList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 获取邮箱账号名称 */
-const getAccountMail = (accountId: number) => {
-  const account = accountList.value.find((account) => account.id === accountId)
-  return account?.mail || ''
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载邮箱账号列表
-  accountList.value = await MailAccountApi.getSimpleMailAccountList()
-})
-</script>

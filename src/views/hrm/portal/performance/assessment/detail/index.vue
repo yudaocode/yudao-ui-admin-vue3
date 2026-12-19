@@ -1,3 +1,73 @@
+<!-- 我的绩效考核详情页 -->
+<script lang="ts" setup>
+import type {
+  HrmPortalPerformanceAssessmentRespVO,
+  HrmPerformanceProcessRecordRespVO,
+  HrmPerformanceAssessmentRespVO
+} from '@/api/hrm/portal/performance/assessment'
+import { DICT_TYPE, HrmPerformanceStageType } from '@/utils/constants'
+import { getFileNameFromUrl } from '@/utils/file'
+import { openSafeUrl } from '@/utils/url'
+import {
+  getPerformanceAssessment,
+  getPerformanceAssessmentProcessRecordList
+} from '@/api/hrm/portal/performance/assessment'
+import { PerformanceProcessRecordTimeline } from '@/views/hrm/performance/assessment/components'
+import {
+  formatHrmDate,
+  formatHrmDateTime,
+  formatHrmScore,
+  isCompletionRateQuota
+} from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
+
+const message = useMessage()
+const drawerVisible = ref(false)
+const loading = ref(false)
+const activeTab = ref('detail')
+const assessment = ref<HrmPerformanceAssessmentRespVO>()
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([])
+
+/** 打开绩效考核详情 */
+async function open(
+  row: HrmPortalPerformanceAssessmentRespVO | HrmPerformanceAssessmentRespVO,
+  taskType?: number
+) {
+  if (!row.id) {
+    return
+  }
+  let stageId: number | undefined
+  if (taskType !== undefined) {
+    const task = row as HrmPerformanceAssessmentRespVO
+    stageId =
+      taskType === HrmPerformanceStageType.OTHER_SCORE
+        ? task.currentReviewStage?.id
+        : task.currentStage?.id
+    if (!stageId) {
+      message.error('绩效任务阶段不存在')
+      return
+    }
+  }
+  drawerVisible.value = true
+  activeTab.value = 'detail'
+  loading.value = true
+  try {
+    const [assessmentData, records] = await Promise.all([
+      getPerformanceAssessment(row.id, stageId),
+      getPerformanceAssessmentProcessRecordList(row.id, stageId)
+    ])
+    assessment.value = assessmentData
+    recordList.value = records
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 供父组件打开详情抽屉 */
+defineExpose({ open })
+</script>
+
 <template>
   <el-drawer v-model="drawerVisible" title="绩效详情" size="760px">
     <div v-loading="loading">
@@ -5,7 +75,7 @@
         <el-tab-pane label="绩效详情" name="detail">
           <el-descriptions v-if="assessment" :column="2" border>
             <el-descriptions-item label="考核名称" :span="2">
-              {{ assessment.name || '-' }}
+              {{ assessment.name }}
             </el-descriptions-item>
             <el-descriptions-item label="开始日期">
               {{ formatHrmDate(assessment.startTime) }}
@@ -23,16 +93,16 @@
               {{ formatHrmScore(assessment.score) }}
             </el-descriptions-item>
             <el-descriptions-item label="绩效等级">
-              {{ assessment.resultLevel || '-' }}
+              {{ assessment.resultLevel }}
             </el-descriptions-item>
             <el-descriptions-item label="绩效系数">
-              {{ assessment.coefficient ?? '-' }}
+              {{ assessment.coefficient }}
             </el-descriptions-item>
             <el-descriptions-item label="归档时间" :span="2">
               {{ formatHrmDateTime(assessment.archiveTime) }}
             </el-descriptions-item>
             <el-descriptions-item label="指标确认人">
-              {{ assessment.targetConfirmationEmployeeName || '-' }}
+              {{ assessment.targetConfirmationEmployeeName }}
             </el-descriptions-item>
             <el-descriptions-item label="指标确认结果">
               <el-tag
@@ -49,22 +119,21 @@
               >
                 已退回
               </el-tag>
-              <span v-else>-</span>
             </el-descriptions-item>
             <el-descriptions-item label="自评说明" :span="2">
-              {{ assessment.selfComment || '-' }}
+              {{ assessment.selfComment }}
             </el-descriptions-item>
             <el-descriptions-item label="评分说明" :span="2">
-              {{ assessment.reviewerComment || '-' }}
+              {{ assessment.reviewerComment }}
             </el-descriptions-item>
             <el-descriptions-item label="结果说明" :span="2">
-              {{ assessment.resultComment || '-' }}
+              {{ assessment.resultComment }}
             </el-descriptions-item>
             <el-descriptions-item label="结果确认时间" :span="2">
               {{ formatHrmDateTime(assessment.resultConfirmationTime) }}
             </el-descriptions-item>
             <el-descriptions-item label="指标确认意见" :span="2">
-              {{ assessment.targetConfirmationComment || '-' }}
+              {{ assessment.targetConfirmationComment }}
             </el-descriptions-item>
             <el-descriptions-item label="申诉状态">
               <dict-tag
@@ -79,7 +148,7 @@
               {{ formatHrmDateTime(assessment.appealTime) }}
             </el-descriptions-item>
             <el-descriptions-item label="申诉原因" :span="2">
-              {{ assessment.appealReason || '-' }}
+              {{ assessment.appealReason }}
             </el-descriptions-item>
             <el-descriptions-item label="申诉附件" :span="2">
               <div v-if="assessment.appealFileUrls?.length" class="flex flex-col items-start">
@@ -93,10 +162,9 @@
                   {{ getFileNameFromUrl(url) }}
                 </el-link>
               </div>
-              <span v-else>-</span>
             </el-descriptions-item>
             <el-descriptions-item label="申诉审批意见" :span="2">
-              {{ assessment.appealComment || '-' }}
+              {{ assessment.appealComment }}
             </el-descriptions-item>
           </el-descriptions>
 
@@ -119,10 +187,10 @@
               </template>
             </el-table-column>
             <el-table-column label="目标值" min-width="110">
-              <template #default="scope">{{ scope.row.targetValue || '-' }}</template>
+              <template #default="scope">{{ scope.row.targetValue }}</template>
             </el-table-column>
             <el-table-column label="实际值" min-width="110">
-              <template #default="scope">{{ scope.row.actualValue || '-' }}</template>
+              <template #default="scope">{{ scope.row.actualValue }}</template>
             </el-table-column>
             <el-table-column label="最终得分" width="90" align="center">
               <template #default="scope">{{ formatHrmScore(scope.row.finalScore) }}</template>
@@ -154,61 +222,3 @@
     </div>
   </el-drawer>
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE } from '@/utils/dict'
-import { getFileNameFromUrl } from '@/utils/file'
-import { openSafeUrl } from '@/utils/url'
-import * as PerformanceAssessmentApi from '@/api/hrm/portal/performance/assessment'
-import PerformanceProcessRecordTimeline from '@/views/hrm/performance/assessment/components/PerformanceProcessRecordTimeline.vue'
-import { HrmPerformanceStageType } from '@/views/hrm/utils/constants'
-import { formatHrmDate, formatHrmDateTime, formatHrmScore } from '@/views/hrm/utils/format'
-import { isCompletionRateQuota } from '@/views/hrm/utils/performance'
-
-defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' })
-
-const message = useMessage() // 消息弹窗
-const drawerVisible = ref(false) // 抽屉是否展示
-const loading = ref(false) // 加载中
-const activeTab = ref('detail') // 当前页签
-const assessment = ref<PerformanceAssessmentApi.PortalPerformanceAssessmentVO>() // 考核详情
-const recordList = ref<PerformanceAssessmentApi.PerformanceRecordVO[]>([]) // 流程记录列表
-
-/** 打开绩效考核详情 */
-async function open(
-  row:
-    | PerformanceAssessmentApi.PortalPerformanceAssessmentSummaryVO
-    | PerformanceAssessmentApi.PortalPerformanceAssessmentVO,
-  taskType?: number
-) {
-  if (!row.id) {
-    return
-  }
-  let stageId: number | undefined
-  if (taskType !== undefined) {
-    const task = row as PerformanceAssessmentApi.PortalPerformanceAssessmentVO
-    stageId =
-      taskType === HrmPerformanceStageType.OTHER_SCORE
-        ? task.currentReviewStage?.id
-        : task.currentStage?.id
-    if (!stageId) {
-      message.error('绩效任务阶段不存在')
-      return
-    }
-  }
-  drawerVisible.value = true
-  activeTab.value = 'detail'
-  loading.value = true
-  try {
-    const [assessmentData, records] = await Promise.all([
-      PerformanceAssessmentApi.getPerformanceAssessment(row.id, stageId),
-      PerformanceAssessmentApi.getPerformanceAssessmentProcessRecordList(row.id, stageId)
-    ])
-    assessment.value = assessmentData
-    recordList.value = records
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open }) // 提供 open 方法，用于打开组件
-</script>

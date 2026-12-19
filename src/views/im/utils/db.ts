@@ -1,9 +1,9 @@
-import { isPositiveId, parseId, compareId } from '@/utils/id'
+import type { MessageDO, SettingDO } from '../home/types'
 import { toRaw } from 'vue'
 
+import { isPositiveId, parseId, compareId } from '@/utils'
 import { getCurrentUserId } from '@/utils/auth'
-import { ImConversationType } from './constants'
-import type { MessageDO, SettingDO } from '../home/types'
+import { ImConversationType } from '@/utils/constants'
 
 export const DB_SCHEMA_VERSION = 2
 
@@ -36,7 +36,7 @@ export interface MessageDOPageResult {
 /** IM 本地存储 key */
 export const StorageKeys = {
   localStorage: {
-    /** 侧边栏宽度，三个 Tab 共用一份记忆 */
+    /** 侧边栏宽度，两个 Tab 共用一份记忆 */
     asideWidth: 'im:aside',
     /** 会话列表置顶折叠展开态 */
     conversationPinnedExpanded: 'im:conversation:pinnedExpanded'

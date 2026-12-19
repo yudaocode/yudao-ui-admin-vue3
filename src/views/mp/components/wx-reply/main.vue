@@ -7,6 +7,75 @@
   ③ 优化消息的临时缓存策略，发送消息时，只清理被发送消息的 tab，不会强制切回到 text 输入
   ④ 支持发送【视频】消息时，支持新建视频
 -->
+<script lang="ts" setup>
+import type { Reply } from './components/types'
+
+import { NewsType, ReplyType } from '@/utils/constants'
+
+import TabImage from './components/tab-image.vue'
+import TabMusic from './components/tab-music.vue'
+import TabNews from './components/tab-news.vue'
+import TabText from './components/tab-text.vue'
+import TabVideo from './components/tab-video.vue'
+import TabVoice from './components/tab-voice.vue'
+import { createEmptyReply } from './components/types'
+
+defineOptions({ name: 'WxReplySelect' })
+
+interface Props {
+  modelValue: Reply
+  newsType?: NewsType
+}
+const props = withDefaults(defineProps<Props>(), {
+  newsType: () => NewsType.Published
+})
+const emit = defineEmits<{
+  'update:modelValue': [value: Reply]
+}>()
+
+const reply = computed<Reply>({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+const tabCache = new Map<ReplyType, Reply>() // 作为多个标签保存各自Reply的缓存
+const currentTab = ref<ReplyType>(props.modelValue.type || ReplyType.Text) // 采用独立的ref来保存当前tab，避免在watch标签变化，对reply进行赋值会产生了循环调用
+
+watch(
+  currentTab,
+  (newTab, oldTab) => {
+    // 第一次进入：oldTab 为 undefined
+    // 判断 newTab 是因为 Reply 为 Partial
+    if (oldTab === undefined || newTab === undefined) {
+      return
+    }
+
+    tabCache.set(oldTab, unref(reply))
+
+    // 从缓存里面取出新tab内容，有则覆盖Reply，没有则创建空Reply
+    const temp = tabCache.get(newTab)
+    if (temp) {
+      reply.value = temp
+    } else {
+      const newData = createEmptyReply(reply)
+      newData.type = newTab
+      reply.value = newData
+    }
+  },
+  {
+    immediate: true
+  }
+)
+
+/** 清除除了`type`, `accountId`的字段 */
+function clear() {
+  reply.value = createEmptyReply(reply)
+}
+
+defineExpose({
+  clear
+})
+</script>
+
 <template>
   <el-tabs type="border-card" v-model="currentTab">
     <!-- 类型 1：文本 -->
@@ -58,73 +127,6 @@
     </el-tab-pane>
   </el-tabs>
 </template>
-
-<script lang="ts" setup>
-import { Reply, NewsType, ReplyType, createEmptyReply } from './components/types'
-import TabText from './components/TabText.vue'
-import TabImage from './components/TabImage.vue'
-import TabVoice from './components/TabVoice.vue'
-import TabVideo from './components/TabVideo.vue'
-import TabNews from './components/TabNews.vue'
-import TabMusic from './components/TabMusic.vue'
-
-defineOptions({ name: 'WxReplySelect' })
-
-interface Props {
-  modelValue: Reply
-  newsType?: NewsType
-}
-const props = withDefaults(defineProps<Props>(), {
-  newsType: () => NewsType.Published
-})
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply)
-}>()
-
-const reply = computed<Reply>({
-  get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
-})
-// 作为多个标签保存各自Reply的缓存
-const tabCache = new Map<ReplyType, Reply>()
-// 采用独立的ref来保存当前tab，避免在watch标签变化，对reply进行赋值会产生了循环调用
-const currentTab = ref<ReplyType>(props.modelValue.type || ReplyType.Text)
-
-watch(
-  currentTab,
-  (newTab, oldTab) => {
-    // 第一次进入：oldTab 为 undefined
-    // 判断 newTab 是因为 Reply 为 Partial
-    if (oldTab === undefined || newTab === undefined) {
-      return
-    }
-
-    tabCache.set(oldTab, unref(reply))
-
-    // 从缓存里面取出新tab内容，有则覆盖Reply，没有则创建空Reply
-    const temp = tabCache.get(newTab)
-    if (temp) {
-      reply.value = temp
-    } else {
-      const newData = createEmptyReply(reply)
-      newData.type = newTab
-      reply.value = newData
-    }
-  },
-  {
-    immediate: true
-  }
-)
-
-/** 清除除了`type`, `accountId`的字段 */
-const clear = () => {
-  reply.value = createEmptyReply(reply)
-}
-
-defineExpose({
-  clear
-})
-</script>
 
 <style lang="scss" scoped>
 .select-item {

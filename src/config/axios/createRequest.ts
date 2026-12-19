@@ -17,41 +17,36 @@
  * 等待期间按原始 config 的取消键登记、跟随原始 signal；发送前再按 beforeRequest 返回的 config 重新登记。
  * 配置 beforeRequest 时 getRequestKey 会对原始与返回的 config 各调用一次，应为纯函数。
  */
-import axios, {
-  CanceledError,
-  type AxiosInstance,
-  type AxiosRequestConfig,
-  type AxiosResponse,
-  type CreateAxiosDefaults
-} from 'axios'
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, CreateAxiosDefaults } from 'axios'
+
+import axios, { CanceledError } from 'axios'
 
 type MaybePromise<Value> = Value | Promise<Value>
 
-// 等待 value 完成；期间 signal 中止则立即以 CanceledError 拒绝，不再等待 value，其后的结果或异常被忽略
-// （与默认请求 requestCancellation 的“取消即拒绝”一致）
+/** 等待 value 完成；期间 signal 中止则立即以 CanceledError 拒绝，不再等待 value，其后的结果或异常被忽略 */
 const untilAborted = <Value>(value: MaybePromise<Value>, signal: AbortSignal) =>
   new Promise<Value>((resolve, reject) => {
     const onAbort = () => reject(new CanceledError())
-    if (signal.aborted) onAbort()
-    else signal.addEventListener('abort', onAbort, { once: true })
+    if (signal.aborted) {
+      onAbort()
+    } else {
+      signal.addEventListener('abort', onAbort, { once: true })
+    }
     Promise.resolve(value)
       .then(resolve, reject)
       .finally(() => signal.removeEventListener('abort', onAbort))
   })
 
 export interface RequestConfig<Data = unknown> extends AxiosRequestConfig<Data> {
-  /** 取消登记的键，只用于 cancelRequest，发送前移除，不会传给 axios */
-  requestKey?: string
+  requestKey?: string // 取消登记的键，只用于 cancelRequest，发送前移除，不会传给 axios
 }
 
 export interface CreateRequestOptions {
   axiosConfig?: CreateAxiosDefaults
   beforeRequest?: <Data>(config: RequestConfig<Data>) => MaybePromise<RequestConfig<Data>>
   transformResponse?: (response: AxiosResponse) => MaybePromise<unknown>
-  /** 请求前置、发送、响应转换中的错误都会经过这里（包括取消，可用 isCancel 区分），之后原样抛出 */
-  onError?: (error: unknown) => MaybePromise<void>
-  /** 未传 requestKey 时生成取消键；默认不设置，取消键回退为 url。返回空串时只能被 cancelAllRequest 取消 */
-  getRequestKey?: <Data>(config: RequestConfig<Data>) => string
+  onError?: (error: unknown) => MaybePromise<void> // 请求前置、发送、响应转换中的错误都会经过这里（包括取消，可用 isCancel 区分），之后原样抛出
+  getRequestKey?: <Data>(config: RequestConfig<Data>) => string // 未传 requestKey 时生成取消键；默认不设置，取消键回退为 url。返回空串时只能被 cancelAllRequest 取消
 }
 
 export interface RequestClient {
@@ -65,6 +60,7 @@ export interface RequestClient {
   cancelAllRequest: () => void
 }
 
+/** 创建可按取消键中止请求的请求客户端 */
 export const createRequest = (options: CreateRequestOptions = {}): RequestClient => {
   const instance = axios.create(options.axiosConfig)
   const controllers = new Set<AbortController>()
@@ -72,7 +68,9 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
 
   const track = (controller: AbortController, key: string) => {
     controllers.add(controller)
-    if (!key) return
+    if (!key) {
+      return
+    }
     const keyedControllers = controllersByKey.get(key) ?? new Set<AbortController>()
     keyedControllers.add(controller)
     controllersByKey.set(key, keyedControllers)
@@ -80,10 +78,14 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
 
   const untrack = (controller: AbortController, key: string) => {
     controllers.delete(controller)
-    if (!key) return
+    if (!key) {
+      return
+    }
     const keyedControllers = controllersByKey.get(key)
     keyedControllers?.delete(controller)
-    if (keyedControllers?.size === 0) controllersByKey.delete(key)
+    if (keyedControllers?.size === 0) {
+      controllersByKey.delete(key)
+    }
   }
 
   // 取消键优先级：requestKey > getRequestKey(config) > url > ''
@@ -104,11 +106,15 @@ export const createRequest = (options: CreateRequestOptions = {}): RequestClient
       untrack(controller, key)
       track(controller, nextKey)
       key = nextKey
-      if (nextSignal === externalSignal) return
+      if (nextSignal === externalSignal) {
+        return
+      }
       unfollow()
       externalSignal = nextSignal
       unfollow = () => {}
-      if (!nextSignal) return
+      if (!nextSignal) {
+        return
+      }
       const abort = () => controller.abort(nextSignal.reason)
       if (nextSignal.aborted) {
         abort()

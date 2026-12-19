@@ -1,0 +1,59 @@
+<!-- AI 短剧：导入外部视频为镜头视频 -->
+<script setup lang="ts">
+import type { AiDramaStoryboardRespVO } from '@/api/ai/creation/drama/storyboard'
+
+import { importDramaStoryboardVideo } from '@/api/ai/creation/drama/storyboard'
+
+defineOptions({ name: 'AiDramaImportVideoForm' })
+
+const emit = defineEmits<{ success: [] }>()
+const message = useMessage()
+
+const dialogVisible = ref(false)
+const saving = ref(false)
+const storyboard = ref<AiDramaStoryboardRespVO>()
+const fileUrl = ref('')
+
+/** 打开弹窗 */
+function open(row: AiDramaStoryboardRespVO) {
+  storyboard.value = row
+  fileUrl.value = ''
+  dialogVisible.value = true
+}
+
+/** 提交表单 */
+async function submitForm() {
+  saving.value = true
+  try {
+    await importDramaStoryboardVideo({ id: storyboard.value!.id, fileUrl: fileUrl.value })
+    message.success('已导入')
+    dialogVisible.value = false
+    emit('success')
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog v-model="dialogVisible" :title="`导入视频 · #${storyboard?.sceneNo ?? ''}`" width="520px">
+    <el-form label-width="80px">
+      <el-form-item label="视频文件">
+        <FileUpload v-model="fileUrl" :accept="['mp4', 'mov']" :max-size="200" />
+      </el-form-item>
+    </el-form>
+    <div class="text-12px leading-18px text-[var(--el-text-color-secondary)]">
+      导入后直接作为已完成的镜头视频，并截取尾帧供下一镜承接；宽、高不超过
+      3840；原视频可在提交记录中恢复
+    </div>
+    <template #footer>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+      <el-button type="primary" :loading="saving" :disabled="!fileUrl" @click="submitForm">
+        导 入
+      </el-button>
+    </template>
+  </Dialog>
+</template>

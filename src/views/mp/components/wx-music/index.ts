@@ -1,3 +1,1 @@
-import WxMusic from './main.vue'
-
-export default WxMusic
+export { default as WxMusic } from './main.vue'

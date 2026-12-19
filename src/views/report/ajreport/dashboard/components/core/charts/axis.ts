@@ -26,14 +26,20 @@ export function axisLimit(
   side: 'min' | 'max',
   categories?: readonly unknown[]
 ): string | number | null {
-  if (v === null || v === undefined || String(v).trim() === '') return null
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return null
+  }
   if (v === 'dataMin' || v === 'dataMax') {
     return v === (side === 'min' ? 'dataMin' : 'dataMax') ? v : null
   }
-  if (!categories) return Number.isFinite(Number(v)) ? v : null
+  if (!categories) {
+    return Number.isFinite(Number(v)) ? v : null
+  }
   // 类目轴：优先按真实类目名，取它的序号；找不到再把数字（含数字字符串）当序号，须是范围内的整数（0 合法）
   const index = categories.findIndex((item) => String(item) === String(v))
-  if (index !== -1) return index
+  if (index !== -1) {
+    return index
+  }
   const ordinal = Number(v)
   return Number.isInteger(ordinal) && ordinal >= 0 && ordinal < categories.length ? ordinal : null
 }
@@ -67,12 +73,15 @@ export function applyAxisLimit(
  * @returns 传给 ECharts 的 axisLabel.interval：非负整数，或 'auto'
  */
 export function axisLabelInterval(v: string | number | null | undefined): number | 'auto' {
-  if (v === null || v === undefined || String(v).trim() === '') return 'auto'
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return 'auto'
+  }
   const interval = Number(v)
   return Number.isInteger(interval) && interval >= 0 ? interval : 'auto'
 }
 
 // ========== Y 轴标签固定宽度 ==========
+
 //
 // Y 轴标签固定宽度（柱状图、折线图的「Y轴设置 - 标签宽度」）：多个图表并排时，绘图区左边（Y 轴在右侧时为右边）对齐，
 // 不随标签文字长短变化。没配置时不改 grid，旧大屏显示不变。
@@ -84,15 +93,16 @@ export function axisLabelInterval(v: string | number | null | undefined): number
 // 绘图区该侧按「边距 + 偏移 + 标签宽度 + 标签与轴的间距」定位，标签超宽截断；
 // 其余方向用 outerBounds（边距）+ outerBoundsContain: 'axisLabel' 收进轴标签，效果同原来的 containLabel。
 
-/** ECharts axisLabel.margin 的默认值：标签与轴线的间距 */
-const AXIS_LABEL_MARGIN = 8
+const AXIS_LABEL_MARGIN = 8 // ECharts axisLabel.margin 的默认值：标签与轴线的间距
 
 /**
  * 配置面板里的标签宽度（输入框保存的字符串；数字也接受）
  * @returns 正数为像素宽度；空、非数字、0 或负数为 null（自适应）
  */
 export function axisLabelWidth(v: string | number | null | undefined): number | null {
-  if (v === null || v === undefined || String(v).trim() === '') return null
+  if (v === null || v === undefined || String(v).trim() === '') {
+    return null
+  }
   const width = Number(v)
   return Number.isFinite(width) && width > 0 ? width : null
 }

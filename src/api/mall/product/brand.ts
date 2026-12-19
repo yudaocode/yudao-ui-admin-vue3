@@ -1,61 +1,65 @@
 import request from '@/config/axios'
 
-/**
- * 商品品牌
- */
-export interface BrandVO {
-  /**
-   * 品牌编号
-   */
-  id?: number
-  /**
-   * 品牌名称
-   */
-  name: string
-  /**
-   * 品牌图片
-   */
-  picUrl: string
-  /**
-   * 品牌排序
-   */
-  sort?: number
-  /**
-   * 品牌描述
-   */
-  description?: string
-  /**
-   * 开启状态
-   */
-  status: number
+/** 商品品牌新增/修改 Request VO */
+export interface ProductBrandSaveReqVO {
+  id?: number // 品牌编号
+  name: string // 品牌名称
+  picUrl: string // 品牌图片
+  sort: number // 品牌排序
+  description?: string // 品牌描述
+  status: number // 状态
 }
 
-// 创建商品品牌
-export const createBrand = (data: BrandVO) => {
-  return request.post({ url: '/product/brand/create', data })
+/** 品牌 Response VO */
+export interface ProductBrandRespVO {
+  name: string // 品牌名称
+  picUrl: string // 品牌图片
+  sort: number // 品牌排序
+  description?: string // 品牌描述
+  status: number // 状态
+  id: number // 品牌编号
+  createTime: Date // 创建时间
 }
 
-// 更新商品品牌
-export const updateBrand = (data: BrandVO) => {
-  return request.put({ url: '/product/brand/update', data })
+/** 商品品牌分页 Request VO */
+export interface ProductBrandPageReqVO extends PageParam {
+  name?: string // 品牌名称
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-// 删除商品品牌
-export const deleteBrand = (id: number) => {
-  return request.delete({ url: `/product/brand/delete?id=${id}` })
+/** 品牌精简信息 Response VO */
+export interface ProductBrandSimpleRespVO {
+  id: number // 品牌编号
+  name: string // 品牌名称
 }
 
-// 获得商品品牌
-export const getBrand = (id: number) => {
-  return request.get({ url: `/product/brand/get?id=${id}` })
+/** 新增品牌 */
+export const createBrand = async (data: ProductBrandSaveReqVO) => {
+  return await request.post<number>({ url: '/product/brand/create', data })
 }
 
-// 获得商品品牌列表
-export const getBrandParam = (params: PageParam) => {
-  return request.get({ url: '/product/brand/page', params })
+/** 更新品牌 */
+export const updateBrand = async (data: ProductBrandSaveReqVO) => {
+  return await request.put<boolean>({ url: '/product/brand/update', data })
 }
 
-// 获得商品品牌精简信息列表
-export const getSimpleBrandList = () => {
-  return request.get({ url: '/product/brand/list-all-simple' })
+/** 删除品牌 */
+export const deleteBrand = async (id: number) => {
+  return await request.delete<boolean>({ url: '/product/brand/delete?id=' + id })
+}
+
+/** 查询品牌 */
+export const getBrand = async (id: number) => {
+  return await request.get<ProductBrandRespVO>({ url: '/product/brand/get?id=' + id })
+}
+
+/** 查询品牌分页 */
+export const getBrandPage = async (params: ProductBrandPageReqVO) => {
+  return await request.get<PageResult<ProductBrandRespVO>>({ url: '/product/brand/page', params })
+}
+
+/** 查询品牌精简列表 */
+export const getSimpleBrandList = async () => {
+  return await request.get<ProductBrandSimpleRespVO[]>({ url: '/product/brand/list-all-simple' })
 }

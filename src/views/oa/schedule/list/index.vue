@@ -1,3 +1,90 @@
+<!-- 日程列表页 -->
+<script setup lang="ts">
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { deleteSchedule, getSchedulePage } from '@/api/oa/schedule'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { useUserStoreWithOut } from '@/store/modules/user'
+
+import { OaScheduleForm, OaScheduleDetail } from '../components'
+
+defineOptions({ name: 'OaScheduleList' })
+
+const message = useMessage()
+const { t } = useI18n()
+const userStore = useUserStoreWithOut()
+
+const loading = ref(true)
+const list = ref<OaScheduleRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  includeMine: true,
+  includeReceived: true,
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  priority: undefined,
+  startTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSchedulePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  queryParams.includeMine = true
+  queryParams.includeReceived = true
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof OaScheduleForm>>()
+/** 新增或编辑日程 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+const detailRef = ref<InstanceType<typeof OaScheduleDetail>>()
+/** 查看日程详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除日程 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSchedule(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -67,13 +154,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          v-hasPermi="['oa:schedule:create']"
-          @click="openForm('create')"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button type="primary" plain v-hasPermi="['oa:schedule:create']" @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -85,7 +167,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="标题" prop="title" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">
-          <el-link type="primary" :underline="false" @click="openDetail(row.id)">
+          <el-link type="primary" :underline="false" @click="handleDetail(row.id)">
             {{ row.title }}
           </el-link>
         </template>
@@ -100,16 +182,29 @@
           <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="scope.row.priority" />
         </template>
       </el-table-column>
-      <el-table-column label="开始时间" prop="startTime" :formatter="dateFormatter" width="180" />
-      <el-table-column label="结束时间" prop="endTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="开始时间"
+        prop="startTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
+      <el-table-column
+        label="结束时间"
+        prop="endTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="参与人" min-width="150" show-overflow-tooltip>
-        <template #default="scope">
-          {{ scope.row.participantUserNames?.join('、') || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.participantUserNames?.join('、') }}</template>
       </el-table-column>
       <el-table-column label="发布人" prop="creatorName" min-width="100" />
       <el-table-column label="部门" prop="creatorDeptName" min-width="120" show-overflow-tooltip />
-      <el-table-column label="发布时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="发布时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="提醒" width="70">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.remind" />
@@ -122,7 +217,7 @@
             type="primary"
             link
             v-hasPermi="['oa:schedule:update']"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -143,98 +238,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 添加或修改日程对话框 -->
-  <OaScheduleForm ref="formRef" @success="getList" />
+  <OaScheduleForm ref="formRef" @success="handleRefresh" />
   <!-- 日程详情对话框 -->
-  <OaScheduleDetail ref="detailRef" @edit="openForm('update', $event)" />
+  <OaScheduleDetail ref="detailRef" @edit="handleForm($event)" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as ScheduleApi from '@/api/oa/schedule'
-import { dateFormatter } from '@/utils/formatTime'
-import { useUserStoreWithOut } from '@/store/modules/user'
-import OaScheduleForm from './components/OaScheduleForm.vue'
-import OaScheduleDetail from './components/OaScheduleDetail.vue'
-
-defineOptions({ name: 'OaScheduleList' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const userStore = useUserStoreWithOut() // 当前用户信息
-
-const loading = ref(true) // 列表加载中
-const list = ref<ScheduleApi.OaScheduleVO[]>([]) // 日程列表
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  includeMine: true,
-  includeReceived: true,
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  priority: undefined,
-  startTime: []
-}) // 查询参数
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询日程列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await ScheduleApi.getSchedulePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.includeMine = true
-  queryParams.includeReceived = true
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof OaScheduleForm>>() // 日程表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ScheduleApi.deleteSchedule(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 查看日程详情 */
-const detailRef = ref<InstanceType<typeof OaScheduleDetail>>() // 日程详情 Ref
-function openDetail(id: number) {
-  detailRef.value?.open(id)
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

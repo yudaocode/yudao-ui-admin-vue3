@@ -1,3 +1,49 @@
+<!-- 用印申请详情页 -->
+<script setup lang="ts">
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import { parseId } from '@/utils'
+
+import { getSealApply } from '@/api/oa/seal/apply'
+import { formatDateTime } from '@/utils/date'
+import {
+  DICT_TYPE,
+  BpmProcessInstanceStatus,
+  OaSealApplyType,
+  OaSealUseMode
+} from '@/utils/constants'
+
+defineOptions({ name: 'OaSealApplyDetail' })
+
+const props = defineProps<{ id?: number | string }>() // 用印申请编号，BPM 通过业务编号传入
+const route = useRoute() // 路由参数
+const detailLoading = ref(false) // 详情的加载中
+const detailData = ref<OaSealApplyRespVO>({}) // 详情数据
+
+/** 查询详情 */
+async function getInfo() {
+  // 获取弹窗或 BPM 传入的业务编号，兼容路由查询参数
+  const id = parseId(props.id || route.query.id)
+  if (!id) {
+    return
+  }
+  detailLoading.value = true
+  try {
+    // 查询用印申请详情
+    detailData.value = await getSealApply(id)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+watch(
+  () => props.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="detailLoading">
     <!-- 用印申请信息 -->
@@ -12,9 +58,7 @@
           :value="detailData.sealType"
         />
       </el-descriptions-item>
-      <el-descriptions-item label="保管部门">
-        {{ detailData.keeperDeptName || '-' }}
-      </el-descriptions-item>
+      <el-descriptions-item label="保管部门">{{ detailData.keeperDeptName }}</el-descriptions-item>
       <el-descriptions-item label="保管人">{{ detailData.keeperName }}</el-descriptions-item>
       <el-descriptions-item label="申请人">{{ detailData.userName }}</el-descriptions-item>
       <el-descriptions-item label="申请部门">{{ detailData.deptName }}</el-descriptions-item>
@@ -29,16 +73,16 @@
         {{ detailData.contractParty }}
       </el-descriptions-item>
       <el-descriptions-item label="预计用印时间">
-        {{ detailData.expectedUseTime ? formatDate(detailData.expectedUseTime) : '' }}
+        {{ detailData.expectedUseTime ? formatDateTime(detailData.expectedUseTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="实际用印时间">
-        {{ detailData.actualUseTime ? formatDate(detailData.actualUseTime) : '' }}
+        {{ detailData.actualUseTime ? formatDateTime(detailData.actualUseTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.mode === OaSealUseMode.BORROW" label="预计归还时间">
-        {{ detailData.expectedReturnTime ? formatDate(detailData.expectedReturnTime) : '' }}
+        {{ detailData.expectedReturnTime ? formatDateTime(detailData.expectedReturnTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item v-if="detailData.mode === OaSealUseMode.BORROW" label="实际归还时间">
-        {{ detailData.actualReturnTime ? formatDate(detailData.actualReturnTime) : '' }}
+        {{ detailData.actualReturnTime ? formatDateTime(detailData.actualReturnTime) : '' }}
       </el-descriptions-item>
       <el-descriptions-item label="备注">{{ detailData.remark }}</el-descriptions-item>
       <el-descriptions-item label="审批状态">
@@ -64,48 +108,8 @@
         <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData.urgent ?? ''" />
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
   </div>
 </template>
-
-<script setup lang="ts">
-import { parseId } from '@/utils/id'
-
-import * as SealApplyApi from '@/api/oa/seal/apply'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { OaSealApplyType, OaSealUseMode } from '@/views/oa/utils/constants'
-
-defineOptions({ name: 'OaSealApplyDetail' })
-
-const props = defineProps<{ id?: number | string }>() // 用印申请编号，BPM 通过业务编号传入
-const route = useRoute() // 路由参数
-const detailLoading = ref(false) // 详情的加载中
-const detailData = ref<SealApplyApi.SealApplyVO>({}) // 详情数据
-
-/** 查询详情 */
-async function getInfo() {
-  // 获取弹窗或 BPM 传入的业务编号，兼容路由查询参数
-  const id = parseId(props.id || route.query.id)
-  if (!id) return
-  detailLoading.value = true
-  try {
-    // 查询用印申请详情
-    detailData.value = await SealApplyApi.getSealApply(id)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换申请 */
-watch(
-  () => props.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

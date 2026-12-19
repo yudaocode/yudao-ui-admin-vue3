@@ -1,0 +1,249 @@
+<!-- 装箱单装箱明细列表 -->
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+
+import type {
+  MesWmPackageLinePageReqVO,
+  MesWmPackageLineRespVO,
+  MesWmPackageLineSaveReqVO
+} from '@/api/mes/wm/packages/line'
+
+import {
+  createPackageLine,
+  deletePackageLine,
+  getPackageLine,
+  getPackageLinePage,
+  updatePackageLine
+} from '@/api/mes/wm/packages/line'
+import { dateColumnFormatter } from '@/utils/date'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+import { ProWorkOrderSelect } from '@/views/mes/pro/work-order/components'
+import { MesProWorkOrderStatusEnum } from '@/utils/constants'
+
+defineOptions({ name: 'PackageLineList' })
+
+const props = defineProps<{
+  packageId: number
+  formType: string
+}>()
+
+const { t } = useI18n()
+const message = useMessage()
+
+const isEditable = computed(() => ['create', 'update'].includes(props.formType))
+
+const loading = ref(false)
+const list = ref<MesWmPackageLineRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesWmPackageLinePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  packageId: undefined
+})
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    // TODO @芋艿：需确认“父箱详情 -> 装箱清单”是否要和【对齐】一样，自动汇总当前箱及其子孙箱明细；
+    // 目前前端仅传当前 packageId，最终查询范围取决于后端 package-line/page 的实现。
+    queryParams.packageId = props.packageId
+    const data = await getPackageLinePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 删除装箱明细 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deletePackageLine(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+const dialogVisible = ref(false)
+const title = computed(() => `${lineFormType.value === 'update' ? '编辑' : '新增'}装箱明细`)
+const lineFormType = ref('')
+const formLoading = ref(false)
+const defaultData: Partial<MesWmPackageLineSaveReqVO> = {
+  id: undefined,
+  packageId: undefined,
+  materialStockId: undefined,
+  itemId: undefined,
+  quantity: undefined,
+  workOrderId: undefined,
+  expireDate: undefined,
+  remark: undefined
+}
+const formData = ref<Partial<MesWmPackageLineSaveReqVO>>({ ...defaultData })
+const formRules = reactive<FormRules>({
+  workOrderId: [{ required: true, message: '请选择生产工单', trigger: 'change' }],
+  itemId: [{ required: true, message: '请选择产品物料', trigger: 'change' }],
+  quantity: [
+    { required: true, message: '装箱数量不能为空', trigger: 'blur' },
+    { type: 'number', min: 0.01, message: '装箱数量必须大于0', trigger: 'blur' }
+  ]
+})
+const formRef = ref<FormInstance>()
+
+/** 新增或编辑装箱明细 */
+async function handleForm(id?: number) {
+  dialogVisible.value = true
+  lineFormType.value = id ? 'update' : 'create'
+  resetForm()
+  if (id) {
+    formLoading.value = true
+    try {
+      formData.value = (await getPackageLine(id)) as any
+    } finally {
+      formLoading.value = false
+    }
+  }
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = {
+      ...formData.value,
+      packageId: props.packageId
+    } as MesWmPackageLineSaveReqVO
+    if (lineFormType.value === 'update') {
+      await updatePackageLine(data)
+      message.success(t('common.updateSuccess'))
+    } else {
+      await createPackageLine(data)
+      message.success(t('common.createSuccess'))
+    }
+    dialogVisible.value = false
+    // 刷新列表
+    await handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.value = { ...defaultData }
+  formRef.value?.resetFields()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <div class="overflow-hidden">
+    <el-button v-if="isEditable" type="primary" plain @click="handleForm()" class="mb-10px">
+      <Icon icon="ep:plus" class="mr-5px" /> 添加明细
+    </el-button>
+    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true" border>
+      <el-table-column label="产品物料编码" align="center" prop="itemCode" min-width="120" />
+      <el-table-column label="产品物料名称" align="center" prop="itemName" min-width="140" />
+      <el-table-column label="规格型号" align="center" prop="specification" min-width="120" />
+      <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
+      <el-table-column label="装箱数量" align="center" prop="quantity" width="100" />
+      <el-table-column label="生产工单编号" align="center" prop="workOrderCode" min-width="140" />
+      <!-- TODO @芋艿：批次号？到底怎么设置好？ -->
+      <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
+      <el-table-column
+        label="有效期"
+        align="center"
+        prop="expireDate"
+        :formatter="dateColumnFormatter"
+        width="120"
+      />
+      <el-table-column v-if="isEditable" label="操作" align="center" width="120">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleForm(scope.row.id)">编辑</el-button>
+          <el-button link type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <Pagination
+      :total="total"
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      @pagination="handleRefresh"
+    />
+  </div>
+
+  <!-- 添加/编辑明细弹窗 -->
+  <Dialog :title="title" v-model="dialogVisible" width="960px">
+    <el-form
+      ref="formRef"
+      :model="formData"
+      :rules="formRules"
+      label-width="110px"
+      v-loading="formLoading"
+    >
+      <el-row>
+        <el-col :span="8">
+          <el-form-item label="生产工单" prop="workOrderId">
+            <ProWorkOrderSelect
+              v-model="formData.workOrderId"
+              :status="MesProWorkOrderStatusEnum.CONFIRMED"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="产品物料" prop="itemId">
+            <MdItemSelect v-model="formData.itemId" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="装箱数量" prop="quantity">
+            <el-input-number
+              v-model="formData.quantity"
+              :precision="2"
+              :min="0.01"
+              controls-position="right"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <!-- TODO @芋艿：批次号？到底怎么设置好？ -->
+      <el-row>
+        <el-col :span="8">
+          <el-form-item label="有效期" prop="expireDate">
+            <el-date-picker
+              v-model="formData.expireDate"
+              type="date"
+              value-format="x"
+              placeholder="请选择有效期"
+              class="!w-1/1"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row>
+        <el-col :span="24">
+          <el-form-item label="备注" prop="remark">
+            <el-input v-model="formData.remark" type="textarea" placeholder="请输入备注" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
+      <el-button @click="dialogVisible = false">取 消</el-button>
+    </template>
+  </Dialog>
+</template>

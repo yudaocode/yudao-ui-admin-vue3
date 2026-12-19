@@ -1,3 +1,60 @@
+<!-- 账套列表页 -->
+<script lang="ts" setup>
+import type { FmsAccountSetRespVO } from '@/api/fms/config/account-set'
+
+import { FmsAccountUserLevelEnum } from '@/utils/constants'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+import FmsAccountSetForm from './modules/form.vue'
+import FmsAccountSetInitializeForm from './modules/initialize-form.vue'
+import FmsAccountSetMemberForm from './modules/member-form.vue'
+
+defineOptions({ name: 'FmsAccountSet' })
+
+const fmsStore = useFmsStore()
+
+const loading = ref(true)
+const list = ref<FmsAccountSetRespVO[]>([])
+const formRef = ref<InstanceType<typeof FmsAccountSetForm>>()
+const initializeFormRef = ref<InstanceType<typeof FmsAccountSetInitializeForm>>()
+const memberFormRef = ref<InstanceType<typeof FmsAccountSetMemberForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    // 同步刷新 Store 的账套列表，并重算当前账套与成员级别
+    list.value = await fmsStore.loadAccountSetList(true)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑账套 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 初始化账套 */
+function openInitializeForm(accountSet: FmsAccountSetRespVO) {
+  initializeFormRef.value?.open(accountSet)
+}
+
+/** 账套授权 */
+function openMemberForm(accountSet: FmsAccountSetRespVO) {
+  memberFormRef.value?.open(accountSet)
+}
+
+/** 账套初始化成功 */
+async function handleInitializeSuccess() {
+  await handleRefresh()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【设置】账套管理、财务参数、财务指标"
@@ -10,7 +67,7 @@
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['fms:config:account-set:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -38,7 +95,7 @@
         align="center"
         width="120"
         prop="startTime"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
       />
       <el-table-column label="账套状态" align="center" width="100" prop="initialized">
         <template #default="scope">
@@ -51,7 +108,7 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" fixed="right" width="200">
         <template #default="scope">
@@ -59,7 +116,7 @@
             v-if="scope.row.level === FmsAccountUserLevelEnum.OWNER"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['fms:config:account-set:update']"
           >
             编辑
@@ -88,72 +145,9 @@
   </ContentWrap>
 
   <!-- 添加或修改账套 -->
-  <FmsAccountSetForm ref="formRef" @success="getList" />
+  <FmsAccountSetForm ref="formRef" @success="handleRefresh" />
   <!-- 初始化账套 -->
   <FmsAccountSetInitializeForm ref="initializeFormRef" @success="handleInitializeSuccess" />
   <!-- 账套成员授权 -->
-  <FmsAccountSetMemberForm ref="memberFormRef" @success="getList" />
+  <FmsAccountSetMemberForm ref="memberFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { FmsAccountSetApi } from '@/api/fms/config/account-set'
-import type { FmsAccountSetVO } from '@/api/fms/config/account-set'
-import { FmsAccountUserLevelEnum } from '@/api/fms/config/account-user'
-import FmsAccountSetForm from './FmsAccountSetForm.vue'
-import FmsAccountSetInitializeForm from './FmsAccountSetInitializeForm.vue'
-import FmsAccountSetMemberForm from './FmsAccountSetMemberForm.vue'
-
-defineOptions({ name: 'FmsAccountSet' })
-
-const fmsStore = useFmsStore() // FMS 状态
-
-const loading = ref(true) // 列表的加载中
-const list = ref<FmsAccountSetVO[]>([]) // 账套列表
-
-/** 查询账套列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await FmsAccountSetApi.getAccountSetList()
-    // 清除已删除或无权访问的当前账套
-    if (
-      fmsStore.getAccountSetId &&
-      !list.value.some((item) => item.id === fmsStore.getAccountSetId)
-    ) {
-      fmsStore.clearAccountSet()
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof FmsAccountSetForm>>() // 账套表单 Ref
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 初始化账套操作 */
-const initializeFormRef = ref<InstanceType<typeof FmsAccountSetInitializeForm>>() // 初始化表单 Ref
-function openInitializeForm(accountSet: FmsAccountSetVO) {
-  initializeFormRef.value?.open(accountSet)
-}
-
-/** 账套授权操作 */
-const memberFormRef = ref<InstanceType<typeof FmsAccountSetMemberForm>>() // 授权表单 Ref
-function openMemberForm(accountSet: FmsAccountSetVO) {
-  memberFormRef.value?.open(accountSet)
-}
-
-/** 账套初始化成功 */
-async function handleInitializeSuccess() {
-  await getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

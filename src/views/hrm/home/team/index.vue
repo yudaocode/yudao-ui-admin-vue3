@@ -1,3 +1,49 @@
+<!-- 团队工作台 -->
+<script lang="ts" setup>
+import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/api/hrm/home'
+import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
+
+import { HrmHomeCalendar } from '../components'
+import HrmTeamOverview from './modules/hrm-team-overview.vue'
+import HrmTeamSurvey from './modules/hrm-team-survey.vue'
+
+defineOptions({ name: 'HrmTeamHome' })
+
+const router = useRouter()
+const loading = ref(false)
+const summary = ref<HrmTeamHomeStatisticsRespVO>()
+const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
+
+/** 获得团队工作台统计 */
+async function getSummary() {
+  loading.value = true
+  try {
+    summary.value = await getTeamHomeStatisticsSummary()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 团队日历中的员工事项支持跳转详情 */
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
+  return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
+}
+
+/** 打开下属员工档案 */
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
+  if (item.typeId) {
+    router.push({ name: 'HrmEmployeeDetail', params: { id: item.typeId } })
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getSummary()
+  calendarRef.value?.refresh()
+})
+</script>
+
 <template>
   <doc-alert title="【组织】工作台、组织架构" url="https://doc.iocoder.cn/hrm/organization/" />
 
@@ -17,7 +63,7 @@
       <el-col :lg="8" :md="24">
         <HrmHomeCalendar
           ref="calendarRef"
-          :get-calendar-items="HomeApi.getTeamHomeCalendar"
+          :get-calendar-items="getTeamHomeCalendar"
           :is-item-clickable="isCalendarItemClickable"
           @item-click="openCalendarItem"
         />
@@ -25,46 +71,3 @@
     </el-row>
   </div>
 </template>
-
-<script lang="ts" setup>
-import * as HomeApi from '@/api/hrm/home'
-import { HrmHomeCalendarItemType } from '@/views/hrm/utils/constants'
-import HrmHomeCalendar from '../components/HrmHomeCalendar.vue'
-import HrmTeamOverview from './components/HrmTeamOverview.vue'
-import HrmTeamSurvey from './components/HrmTeamSurvey.vue'
-
-defineOptions({ name: 'HrmTeamHome' })
-
-const router = useRouter() // 路由
-const loading = ref(false) // 加载中
-const summary = ref<HomeApi.HrmTeamHomeStatisticsRespVO>() // 工作台汇总数据
-const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>() // 日历组件 Ref
-
-/** 获得团队工作台统计 */
-async function getSummary() {
-  loading.value = true
-  try {
-    summary.value = await HomeApi.getTeamHomeStatisticsSummary()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 团队日历中的员工事项支持跳转详情 */
-function isCalendarItemClickable(item: HomeApi.HrmHomeCalendarItemVO) {
-  return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
-}
-
-/** 打开下属员工档案 */
-function openCalendarItem(item: HomeApi.HrmHomeCalendarItemVO) {
-  if (item.typeId) {
-    router.push({ name: 'HrmEmployeeDetail', params: { id: item.typeId } })
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getSummary()
-  calendarRef.value?.refresh()
-})
-</script>

@@ -1,11 +1,125 @@
+<!-- SN 码列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesWmSnGroupRespVO, MesWmSnPageReqVO } from '@/api/mes/wm/sn'
+
+import {
+  deleteSnBatch,
+  exportSnDetailExcel,
+  exportSnGroupExcel,
+  getSnGroupPage
+} from '@/api/mes/wm/sn'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { MdItemSelect } from '@/views/mes/md/item/components'
+
+import WmSnDetailDialog from './modules/detail.vue'
+import WmSnGenerateForm from './modules/form.vue'
+
+defineOptions({ name: 'MesWmSn' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const list = ref<MesWmSnGroupRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesWmSnPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  uuid: undefined,
+  code: undefined,
+  itemId: undefined,
+  batchCode: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof WmSnGenerateForm>>()
+const detailRef = ref<InstanceType<typeof WmSnDetailDialog>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSnGroupPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 生成 SN 码 */
+function handleForm() {
+  formRef.value?.open()
+}
+
+/** 查看 SN 码明细 */
+function handleDetail(row: MesWmSnGroupRespVO) {
+  detailRef.value?.open(row)
+}
+
+/** 删除 SN 码 */
+async function handleDelete(uuid: string) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSnBatch(uuid)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出 SN 码分组 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportSnGroupExcel(queryParams)
+    download.excel(data, 'SN码分组.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 导出 SN 码明细 */
+async function handleExportDetail(uuid: string) {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    const data = await exportSnDetailExcel(uuid)
+    download.excel(data, 'SN码明细.xls')
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【仓库】仓库与库区库位、条码赋码、SN码"
     url="https://doc.iocoder.cn/mes/wm/warehouse-setup/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -47,8 +161,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openForm()" v-hasPermi="['mes:wm-sn:create']">
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['mes:wm-sn:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 生成 SN 码
         </el-button>
         <el-button
@@ -77,7 +191,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['mes:wm-sn:query']"
           >
             {{ scope.row.count }}
@@ -88,7 +202,7 @@
         label="生成时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="240" fixed="right">
@@ -96,7 +210,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row)"
             v-hasPermi="['mes:wm-sn:query']"
           >
             查看明细
@@ -125,119 +239,13 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：生成 SN 码 -->
-  <WmSnGenerateForm ref="formRef" @success="getList" />
+  <WmSnGenerateForm ref="formRef" @success="handleRefresh" />
 
   <!-- SN 码明细弹窗 -->
   <WmSnDetailDialog ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as WmSnApi from '@/api/mes/wm/sn'
-import MdItemSelect from '@/views/mes/md/item/components/MdItemSelect.vue'
-import WmSnGenerateForm from './WmSnGenerateForm.vue'
-import WmSnDetailDialog from './WmSnDetailDialog.vue'
-
-defineOptions({ name: 'MesWmSn' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const list = ref<WmSnApi.WmSnGroupVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  // 查询参数
-  pageNo: 1,
-  pageSize: 10,
-  uuid: undefined,
-  code: undefined,
-  itemId: undefined,
-  batchCode: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await WmSnApi.getSnGroupPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref() // 表单 Ref
-const openForm = () => {
-  formRef.value.open()
-}
-
-/** 查看 SN 码明细 */
-const detailRef = ref()
-const openDetail = (row: WmSnApi.WmSnGroupVO) => {
-  detailRef.value.open(row)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (uuid: string) => {
-  try {
-    await message.delConfirm()
-    await WmSnApi.deleteSnBatch(uuid)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 导出分组按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await WmSnApi.exportSnGroupExcel(queryParams)
-    download.excel(data, 'SN码分组.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 导出批次明细按钮操作 */
-const handleExportDetail = async (uuid: string) => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    const data = await WmSnApi.exportSnDetailExcel(uuid)
-    download.excel(data, 'SN码明细.xls')
-  } catch {}
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

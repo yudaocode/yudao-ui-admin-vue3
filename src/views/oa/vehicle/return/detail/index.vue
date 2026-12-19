@@ -1,3 +1,42 @@
+<!-- 还车申请详情页 -->
+<script setup lang="ts">
+import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import { getVehicleReturn } from '@/api/oa/vehicle/return'
+import { formatDateTime } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
+
+const props = defineProps<{ id?: number | string }>()
+const { query } = useRoute() // 查询参数
+const detailLoading = ref(false) // 详情加载中
+const detailData = ref<OaVehicleReturnRespVO>({ fileUrls: [] }) // 申请详情
+
+/** 获得申请详情 */
+async function getInfo() {
+  const id = props.id || query.id
+  if (!id) {
+    return
+  }
+  detailLoading.value = true
+  detailData.value = { fileUrls: [] }
+  try {
+    // 查询申请详情，BPM 通过业务编号传入 id
+    detailData.value = await getVehicleReturn(id as number)
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+watch(
+  () => props.id || query.id,
+  () => {
+    getInfo()
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <ContentWrap>
     <!-- 还车信息 -->
@@ -6,7 +45,7 @@
       <el-descriptions-item label="用车申请单号">{{ detailData.applyNo }}</el-descriptions-item>
       <el-descriptions-item label="车牌号">{{ detailData.vehicleNo }}</el-descriptions-item>
       <el-descriptions-item label="实际出车时间">
-        {{ formatDate(detailData.actualStartTime) }}
+        {{ formatDateTime(detailData.actualStartTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="实际出车地点">
         {{ detailData.startLocation }}
@@ -14,7 +53,7 @@
       <el-descriptions-item label="用车事由">{{ detailData.reason }}</el-descriptions-item>
       <el-descriptions-item label="随行人">{{ detailData.passenger }}</el-descriptions-item>
       <el-descriptions-item label="实际回车时间">
-        {{ formatDate(detailData.actualReturnTime) }}
+        {{ formatDateTime(detailData.actualReturnTime) }}
       </el-descriptions-item>
       <el-descriptions-item label="实际回车地点">
         {{ detailData.returnLocation }}
@@ -33,45 +72,8 @@
         {{ detailData.remark }}
       </el-descriptions-item>
       <el-descriptions-item label="附件" :span="2">
-        <UploadFile :model-value="detailData.fileUrls || []" disabled :is-show-tip="false" />
+        <FileUpload :model-value="detailData.fileUrls || []" disabled :show-description="false" />
       </el-descriptions-item>
     </el-descriptions>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import * as VehicleReturnApi from '@/api/oa/vehicle/return'
-import { DICT_TYPE } from '@/utils/dict'
-import { formatDate } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-
-defineOptions({ name: 'OaVehicleReturnBusinessDetail' })
-
-const props = defineProps<{ id?: number | string }>()
-const { query } = useRoute() // 查询参数
-const detailLoading = ref(false) // 详情加载中
-const detailData = ref<VehicleReturnApi.VehicleReturnVO>({ fileUrls: [] }) // 申请详情
-
-/** 获得申请详情 */
-async function getInfo() {
-  const id = props.id || query.id
-  if (!id) return
-  detailLoading.value = true
-  detailData.value = { fileUrls: [] }
-  try {
-    // 查询申请详情，BPM 通过业务编号传入 id
-    detailData.value = await VehicleReturnApi.getVehicleReturn(id as number)
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 初始化及切换申请 */
-watch(
-  () => props.id || query.id,
-  () => {
-    getInfo()
-  },
-  { immediate: true }
-)
-</script>

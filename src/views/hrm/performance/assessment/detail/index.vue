@@ -1,3 +1,200 @@
+<!-- 员工考核详情页 -->
+<script lang="ts" setup>
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceAssessmentStageRespVO,
+  HrmPerformanceProcessRecordRespVO
+} from '@/api/hrm/performance/assessment'
+import { parseId } from '@/utils'
+
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import {
+  DICT_TYPE,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformancePlanStatus
+} from '@/utils/constants'
+import {
+  getPerformanceAssessment,
+  getPerformanceAssessmentArchive,
+  getPerformanceAssessmentArchiveProcessRecordList,
+  getPerformanceAssessmentProcessRecordList
+} from '@/api/hrm/performance/assessment'
+import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils'
+
+import { PerformanceProcessRecordTimeline } from '../components'
+
+defineOptions({ name: 'HrmPerformanceAssessmentDetail' })
+
+interface PerformanceScoreRow {
+  key: string
+  dimensionId?: number
+  quotaId?: number
+  dimensionName?: string
+  quotaName?: string
+  description?: string
+  standard?: string
+  targetValue?: string
+  actualValue?: string
+  weight?: number
+  raterName?: string
+  score?: number
+  comment?: string
+}
+
+const route = useRoute()
+const { currentRoute, push } = useRouter()
+const { delView } = useTagsViewStore()
+const assessmentId = parseId(route.params.id)
+const employeeId = parseId(route.query.employeeId)
+const planId = parseId(route.query.planId)
+const archived = route.query.archived === 'true'
+const loading = ref(false)
+const recordLoading = ref(false)
+const detail = ref<HrmPerformanceAssessmentRespVO>({})
+const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([])
+const activeTab = ref('score')
+const stageList = computed(() =>
+  [...(detail.value.stages || [])].sort((first, second) => (first.sort || 0) - (second.sort || 0))
+)
+const activeStage = computed(() => {
+  if (detail.value.status === HrmPerformancePlanStatus.ARCHIVED) {
+    return stageList.value.length
+  }
+  const index = stageList.value.findIndex(
+    (stage) => stage.status !== HrmPerformanceAssessmentStageStatus.PROCESSED
+  )
+  return index >= 0 ? index : stageList.value.length
+})
+const scoreRows = computed<PerformanceScoreRow[]>(() =>
+  (detail.value.quotas || []).flatMap((quota) => buildQuotaScoreRows(quota))
+)
+const hasAssessmentComment = computed(
+  () => !!detail.value.selfComment || !!detail.value.reviewerComment || !!detail.value.resultComment
+)
+
+/** 关闭员工考核详情 */
+function close() {
+  delView(unref(currentRoute))
+  if (planId) {
+    push({
+      name: 'HrmPerformancePlanDetail',
+      params: { id: planId },
+      query: { tab: 'employees' }
+    })
+    return
+  }
+  if (employeeId) {
+    push({
+      name: 'HrmPerformanceAssessmentEmployee',
+      params: { employeeId }
+    })
+    return
+  }
+  push('/hrm/performance/assessment')
+}
+
+/** 查询员工考核详情 */
+async function getDetail() {
+  if (!assessmentId) {
+    return
+  }
+  loading.value = true
+  recordLoading.value = true
+  try {
+    const [assessment, records] = archived
+      ? await Promise.all([
+          getPerformanceAssessmentArchive(assessmentId),
+          getPerformanceAssessmentArchiveProcessRecordList(assessmentId)
+        ])
+      : await Promise.all([
+          getPerformanceAssessment(assessmentId),
+          getPerformanceAssessmentProcessRecordList(assessmentId)
+        ])
+    detail.value = assessment
+    processRecordList.value = records
+  } finally {
+    loading.value = false
+    recordLoading.value = false
+  }
+}
+
+/** 构建指标评分明细 */
+function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO): PerformanceScoreRow[] {
+  const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
+    stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id)
+  )
+  if (!scoreStages.length) {
+    return [buildScoreRow(quota)]
+  }
+  return scoreStages.map((stage) => {
+    const quotaScore = stage.quotaScoreList?.find((score) => score.assessmentQuotaId === quota.id)
+    return buildScoreRow(quota, stage, quotaScore?.score, quotaScore?.comment)
+  })
+}
+
+/** 构建一行指标评分 */
+function buildScoreRow(
+  quota: HrmPerformanceAssessmentQuotaRespVO,
+  stage?: HrmPerformanceAssessmentStageRespVO,
+  score?: number,
+  comment?: string
+): PerformanceScoreRow {
+  return {
+    key: `${quota.id || 0}-${stage?.id || 0}`,
+    dimensionId: quota.dimensionId,
+    quotaId: quota.id,
+    dimensionName: quota.dimensionName,
+    quotaName: quota.name,
+    description: quota.description,
+    standard: quota.standard,
+    targetValue: quota.targetValue,
+    actualValue: quota.actualValue,
+    weight: quota.weight,
+    raterName: stage?.handlerName,
+    score: score ?? quota.finalScore,
+    comment: comment || quota.comment
+  }
+}
+
+/** 合并相同维度和指标的评分单元格 */
+function spanScoreCell({
+  row,
+  columnIndex,
+  rowIndex
+}: {
+  row: PerformanceScoreRow
+  columnIndex: number
+  rowIndex: number
+}) {
+  if (columnIndex === 0) {
+    return getRowSpan(rowIndex, (item) => item.dimensionId === row.dimensionId)
+  }
+  if (columnIndex >= 1 && columnIndex <= 6) {
+    return getRowSpan(rowIndex, (item) => item.quotaId === row.quotaId)
+  }
+  return { rowspan: 1, colspan: 1 }
+}
+
+/** 获得连续相同数据的合并行数 */
+function getRowSpan(rowIndex: number, matcher: (row: PerformanceScoreRow) => boolean) {
+  if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1])) {
+    return { rowspan: 0, colspan: 0 }
+  }
+  let rowspan = 1
+  while (
+    rowIndex + rowspan < scoreRows.value.length &&
+    matcher(scoreRows.value[rowIndex + rowspan])
+  ) {
+    rowspan += 1
+  }
+  return { rowspan, colspan: 1 }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <ContentWrap v-loading="loading">
     <div class="mb-20px flex items-center gap-12px">
@@ -11,7 +208,7 @@
         <el-avatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</el-avatar>
         <div class="min-w-0">
           <div class="flex items-center gap-8px">
-            <span class="truncate text-20px font-600">{{ detail.name || '-' }}</span>
+            <span class="truncate text-20px font-600">{{ detail.name }}</span>
             <dict-tag
               v-if="detail.status != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
@@ -19,19 +216,19 @@
             />
           </div>
           <div class="mt-6px text-[var(--el-text-color-secondary)]">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }} · {{ detail.jobNumber }}
           </div>
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-32px text-center">
         <div>
           <div class="text-13px text-[var(--el-text-color-secondary)]">绩效得分</div>
-          <div class="mt-4px text-24px font-600">{{ detail.score ?? '-' }}</div>
+          <div class="mt-4px text-24px font-600">{{ detail.score }}</div>
         </div>
         <div>
           <div class="text-13px text-[var(--el-text-color-secondary)]">考核结果</div>
           <div class="mt-4px text-18px font-600">
-            {{ detail.resultLevel || '-' }}
+            {{ detail.resultLevel }}
             <span v-if="detail.coefficient != null" class="text-13px font-400">
               （系数 {{ detail.coefficient }}）
             </span>
@@ -44,16 +241,15 @@
       <el-descriptions-item label="考核周期">
         {{ formatHrmPerformanceCycleType(detail.cycleType) }}
       </el-descriptions-item>
-      <el-descriptions-item label="周期范围">{{ detail.cycle || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="部门">{{ detail.deptName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="职位">{{ detail.postName || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="周期范围">{{ detail.cycle }}</el-descriptions-item>
+      <el-descriptions-item label="部门">{{ detail.deptName }}</el-descriptions-item>
+      <el-descriptions-item label="职位">{{ detail.postName }}</el-descriptions-item>
       <el-descriptions-item label="聘用形式">
         <dict-tag
           v-if="detail.employeeType != null"
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           :value="detail.employeeType"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="当前阶段">
         <dict-tag
@@ -61,10 +257,9 @@
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
           :value="detail.stageType"
         />
-        <span v-else>-</span>
       </el-descriptions-item>
       <el-descriptions-item label="当前处理人">
-        {{ detail.currentHandlerName || '-' }}
+        {{ detail.currentHandlerName }}
       </el-descriptions-item>
       <el-descriptions-item label="考核时间">
         {{ formatHrmDateRange(detail.startTime, detail.endTime) }}
@@ -82,7 +277,7 @@
         finish-status="success"
         process-status="process"
       >
-        <el-step v-for="stage in stageList" :key="stage.id" :title="stage.name || '-'">
+        <el-step v-for="stage in stageList" :key="stage.id" :title="stage.name ?? ''">
           <template #description>
             <div class="mt-4px">{{ stage.handlerName || '系统' }}</div>
             <dict-tag
@@ -143,15 +338,11 @@
             考核评语
           </div>
           <el-descriptions :column="3" border>
-            <el-descriptions-item label="自评说明">{{
-              detail.selfComment || '-'
-            }}</el-descriptions-item>
+            <el-descriptions-item label="自评说明">{{ detail.selfComment }}</el-descriptions-item>
             <el-descriptions-item label="评分说明">
-              {{ detail.reviewerComment || '-' }}
+              {{ detail.reviewerComment }}
             </el-descriptions-item>
-            <el-descriptions-item label="结果说明">
-              {{ detail.resultComment || '-' }}
-            </el-descriptions-item>
+            <el-descriptions-item label="结果说明">{{ detail.resultComment }}</el-descriptions-item>
           </el-descriptions>
         </template>
       </el-tab-pane>
@@ -161,191 +352,3 @@
     </el-tabs>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DICT_TYPE } from '@/utils/dict'
-import * as PerformanceAssessmentApi from '@/api/hrm/performance/assessment'
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformancePlanStatus
-} from '@/views/hrm/utils/constants'
-import { formatHrmDateRange, formatHrmPerformanceCycleType } from '@/views/hrm/utils/format'
-import PerformanceProcessRecordTimeline from '../components/PerformanceProcessRecordTimeline.vue'
-
-defineOptions({ name: 'HrmPerformanceAssessmentDetail' })
-
-interface PerformanceScoreRow {
-  key: string
-  dimensionId?: number
-  quotaId?: number
-  dimensionName?: string
-  quotaName?: string
-  description?: string
-  standard?: string
-  targetValue?: string
-  actualValue?: string
-  weight?: number
-  raterName?: string
-  score?: number
-  comment?: string
-}
-
-const route = useRoute() // 当前路由
-const { currentRoute, push } = useRouter() // 路由操作
-const { delView } = useTagsViewStore() // 页签操作
-const assessmentId = parseId(route.params.id) // 考核编号
-const employeeId = parseId(route.query.employeeId) // 员工编号
-const planId = parseId(route.query.planId) // 绩效计划编号
-const archived = route.query.archived === 'true' // 是否已归档
-const loading = ref(false) // 加载中
-const recordLoading = ref(false) // 流程记录加载中
-const detail = ref<PerformanceAssessmentApi.PerformanceAssessmentVO>({}) // 详情数据
-const processRecordList = ref<PerformanceAssessmentApi.PerformanceProcessRecordVO[]>([]) // 流程记录列表
-const activeTab = ref('score') // 当前页签
-const stageList = computed(() =>
-  [...(detail.value.stages || [])].sort((first, second) => (first.sort || 0) - (second.sort || 0))
-)
-const activeStage = computed(() => {
-  if (detail.value.status === HrmPerformancePlanStatus.ARCHIVED) {
-    return stageList.value.length
-  }
-  const index = stageList.value.findIndex(
-    (stage) => stage.status !== HrmPerformanceAssessmentStageStatus.PROCESSED
-  )
-  return index >= 0 ? index : stageList.value.length
-})
-const scoreRows = computed<PerformanceScoreRow[]>(() =>
-  (detail.value.quotas || []).flatMap((quota) => buildQuotaScoreRows(quota))
-)
-const hasAssessmentComment = computed(
-  () => !!detail.value.selfComment || !!detail.value.reviewerComment || !!detail.value.resultComment
-)
-
-/** 关闭员工考核详情 */
-function close() {
-  delView(unref(currentRoute))
-  if (planId) {
-    push({
-      name: 'HrmPerformancePlanDetail',
-      params: { id: planId },
-      query: { tab: 'employees' }
-    })
-    return
-  }
-  if (employeeId) {
-    push({
-      name: 'HrmPerformanceAssessmentEmployee',
-      params: { employeeId }
-    })
-    return
-  }
-  push('/hrm/performance/assessment')
-}
-
-/** 查询员工考核详情 */
-async function getDetail() {
-  if (!assessmentId) {
-    return
-  }
-  loading.value = true
-  recordLoading.value = true
-  try {
-    const [assessment, records] = archived
-      ? await Promise.all([
-          PerformanceAssessmentApi.getPerformanceAssessmentArchive(assessmentId),
-          PerformanceAssessmentApi.getPerformanceAssessmentArchiveProcessRecordList(assessmentId)
-        ])
-      : await Promise.all([
-          PerformanceAssessmentApi.getPerformanceAssessment(assessmentId),
-          PerformanceAssessmentApi.getPerformanceAssessmentProcessRecordList(assessmentId)
-        ])
-    detail.value = assessment
-    processRecordList.value = records
-  } finally {
-    loading.value = false
-    recordLoading.value = false
-  }
-}
-
-/** 构建指标评分明细 */
-function buildQuotaScoreRows(
-  quota: PerformanceAssessmentApi.PerformanceAssessmentQuotaVO
-): PerformanceScoreRow[] {
-  const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
-    stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id)
-  )
-  if (!scoreStages.length) {
-    return [buildScoreRow(quota)]
-  }
-  return scoreStages.map((stage) => {
-    const quotaScore = stage.quotaScoreList?.find((score) => score.assessmentQuotaId === quota.id)
-    return buildScoreRow(quota, stage, quotaScore?.score, quotaScore?.comment)
-  })
-}
-
-/** 构建一行指标评分 */
-function buildScoreRow(
-  quota: PerformanceAssessmentApi.PerformanceAssessmentQuotaVO,
-  stage?: PerformanceAssessmentApi.PerformanceAssessmentStageVO,
-  score?: number,
-  comment?: string
-): PerformanceScoreRow {
-  return {
-    key: `${quota.id || 0}-${stage?.id || 0}`,
-    dimensionId: quota.dimensionId,
-    quotaId: quota.id,
-    dimensionName: quota.dimensionName,
-    quotaName: quota.name,
-    description: quota.description,
-    standard: quota.standard,
-    targetValue: quota.targetValue,
-    actualValue: quota.actualValue,
-    weight: quota.weight,
-    raterName: stage?.handlerName,
-    score: score ?? quota.finalScore,
-    comment: comment || quota.comment
-  }
-}
-
-/** 合并相同维度和指标的评分单元格 */
-function spanScoreCell({
-  row,
-  columnIndex,
-  rowIndex
-}: {
-  row: PerformanceScoreRow
-  columnIndex: number
-  rowIndex: number
-}) {
-  if (columnIndex === 0) {
-    return getRowSpan(rowIndex, (item) => item.dimensionId === row.dimensionId)
-  }
-  if (columnIndex >= 1 && columnIndex <= 6) {
-    return getRowSpan(rowIndex, (item) => item.quotaId === row.quotaId)
-  }
-  return { rowspan: 1, colspan: 1 }
-}
-
-/** 获得连续相同数据的合并行数 */
-function getRowSpan(rowIndex: number, matcher: (row: PerformanceScoreRow) => boolean) {
-  if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1])) {
-    return { rowspan: 0, colspan: 0 }
-  }
-  let rowspan = 1
-  while (
-    rowIndex + rowspan < scoreRows.value.length &&
-    matcher(scoreRows.value[rowIndex + rowspan])
-  ) {
-    rowspan += 1
-  }
-  return { rowspan, colspan: 1 }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

@@ -1,3 +1,85 @@
+<!-- FMS 首页 -->
+<script lang="ts" setup>
+import type { FmsHomeMetricDetailRespVO, FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
+
+import { getHome, getHomeMetricDetail } from '@/api/fms/home'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+import FmsHomeMetricCards from './modules/metric-cards.vue'
+import FmsHomeMetricCharts from './modules/metric-charts.vue'
+import FmsHomeShortcuts from './modules/shortcuts.vue'
+
+defineOptions({ name: 'FmsHome' })
+
+const fmsStore = useFmsStore()
+
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const loading = ref(false) // 首页加载状态
+const metricLoading = ref(false)
+const home = ref<FmsHomeRespVO>() // 首页数据
+const metricDetail = ref<FmsHomeMetricDetailRespVO>()
+const selectedMetricKey = ref<string>()
+
+watch(accountSetId, init, { immediate: true })
+
+/** 初始化首页 */
+async function init() {
+  home.value = undefined
+  metricLoading.value = false
+  selectedMetricKey.value = undefined
+  metricDetail.value = undefined
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId) {
+    loading.value = false
+    return
+  }
+  await loadHome(currentAccountSetId)
+}
+
+/** 加载首页数据 */
+async function loadHome(currentAccountSetId: number) {
+  loading.value = true
+  try {
+    const result = await getHome(currentAccountSetId)
+    if (accountSetId.value === currentAccountSetId) {
+      home.value = result
+      const firstMetric = result.metrics[0]
+      if (firstMetric) {
+        await selectMetric(firstMetric)
+      }
+    }
+  } finally {
+    if (accountSetId.value === currentAccountSetId) {
+      loading.value = false
+    }
+  }
+}
+
+/** 选择财务指标 */
+async function selectMetric(metric: FmsHomeMetricRespVO) {
+  const currentAccountSetId = accountSetId.value
+  if (!currentAccountSetId) {
+    return
+  }
+  selectedMetricKey.value = metric.key
+  metricDetail.value = undefined
+  metricLoading.value = true
+  // 连点指标卡或切换账套后，旧指标的响应不再写入
+  const isCurrent = () =>
+    accountSetId.value === currentAccountSetId && selectedMetricKey.value === metric.key
+  try {
+    const result = await getHomeMetricDetail(currentAccountSetId, metric.key)
+    if (isCurrent()) {
+      metricDetail.value = result
+    }
+  } finally {
+    if (isCurrent()) {
+      metricLoading.value = false
+    }
+  }
+}
+</script>
+
 <template>
   <doc-alert title="FMS 手册（功能开启）" url="https://doc.iocoder.cn/fms/build/" />
 
@@ -19,78 +101,3 @@
     </ContentWrap>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { FmsHomeApi } from '@/api/fms/home'
-import type { FmsHomeMetricDetailVO, FmsHomeMetricVO, FmsHomeVO } from '@/api/fms/home'
-import { useFmsStore } from '@/views/fms/store/fms'
-import FmsHomeMetricCards from './components/FmsHomeMetricCards.vue'
-import FmsHomeMetricCharts from './components/FmsHomeMetricCharts.vue'
-import FmsHomeShortcuts from './components/FmsHomeShortcuts.vue'
-
-defineOptions({ name: 'FmsHome' })
-
-const fmsStore = useFmsStore() // FMS Store
-
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const loading = ref(false) // 首页加载状态
-const metricLoading = ref(false) // 指标明细加载状态
-const home = ref<FmsHomeVO>() // 首页数据
-const metricDetail = ref<FmsHomeMetricDetailVO>() // 指标明细
-const selectedMetricKey = ref<string>() // 选中的指标标识
-let metricRequestSequence = 0 // 指标明细请求序号
-
-watch(accountSetId, init, { immediate: true })
-
-/** 初始化首页 */
-async function init() {
-  metricRequestSequence++
-  home.value = undefined
-  metricLoading.value = false
-  selectedMetricKey.value = undefined
-  metricDetail.value = undefined
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) {
-    loading.value = false
-    return
-  }
-  await getHome(currentAccountSetId)
-}
-
-/** 加载首页数据 */
-async function getHome(currentAccountSetId: number) {
-  loading.value = true
-  try {
-    const result = await FmsHomeApi.getHome(currentAccountSetId)
-    if (accountSetId.value === currentAccountSetId) {
-      home.value = result
-      const firstMetric = result.metrics[0]
-      if (firstMetric) await selectMetric(firstMetric)
-    }
-  } finally {
-    if (accountSetId.value === currentAccountSetId) {
-      loading.value = false
-    }
-  }
-}
-
-/** 选择财务指标 */
-async function selectMetric(metric: FmsHomeMetricVO) {
-  const currentAccountSetId = accountSetId.value
-  if (!currentAccountSetId) return
-  const requestSequence = ++metricRequestSequence
-  selectedMetricKey.value = metric.key
-  metricDetail.value = undefined
-  metricLoading.value = true
-  try {
-    const result = await FmsHomeApi.getHomeMetricDetail(currentAccountSetId, metric.key)
-    if (requestSequence === metricRequestSequence) {
-      metricDetail.value = result
-    }
-  } finally {
-    if (requestSequence === metricRequestSequence) {
-      metricLoading.value = false
-    }
-  }
-}
-</script>

@@ -1,9 +1,9 @@
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import request from '@/config/axios'
-import type { HrmEmployeeFieldConfigVO } from '@/api/hrm/employee/config'
 
-// 获得当前员工的档案字段配置
+/** 获得当前员工的档案字段配置 */
 export const getEmployeeFieldConfigList = async () => {
-  return await request.get<HrmEmployeeFieldConfigVO[]>({
+  return await request.get<HrmEmployeeFieldConfigRespVO[]>({
     url: '/hrm/portal/employee/field-config/list'
   })
 }

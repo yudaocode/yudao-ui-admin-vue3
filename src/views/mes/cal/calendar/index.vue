@@ -1,6 +1,16 @@
-<!-- MES 排班日历 -->
+<!-- 排班日历页 -->
+<script lang="ts" setup>
+import TeamView from './modules/team-view.vue'
+import TypeView from './modules/type-view.vue'
+import UserView from './modules/user-view.vue'
+
+defineOptions({ name: 'MesCalCalendar' })
+
+const activeTab = ref('type')
+</script>
+
 <template>
-  <doc-alert title="【排班】排班计划、排班日历" url="https://doc.iocoder.cn/mes/cal/calendar/" />
+  <DocAlert title="【排班】排班计划、排班日历" url="https://doc.iocoder.cn/mes/cal/calendar/" />
 
   <ContentWrap>
     <el-tabs v-model="activeTab" type="border-card">
@@ -16,13 +26,3 @@
     </el-tabs>
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import TypeView from './TypeView.vue'
-import TeamView from './TeamView.vue'
-import UserView from './UserView.vue'
-
-defineOptions({ name: 'MesCalCalendar' })
-
-const activeTab = ref('type')
-</script>

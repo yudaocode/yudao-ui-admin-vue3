@@ -2,6 +2,7 @@ import type { NProgressOptions } from 'nprogress'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
+/** 顶部页面进度条 */
 export const useNProgress = () => {
   NProgress.configure({ showSpinner: false } as NProgressOptions)
 

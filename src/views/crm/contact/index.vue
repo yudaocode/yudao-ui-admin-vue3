@@ -1,9 +1,132 @@
+<!-- 联系人列表页 -->
+<script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
+
+import type { CrmContactPageReqVO, CrmContactRespVO } from '@/api/crm/contact'
+import type { CrmCustomerRespVO } from '@/api/crm/customer'
+
+import { deleteContact, exportContact, getContactPage } from '@/api/crm/contact'
+import { getSimpleCustomerList } from '@/api/crm/customer'
+import { DICT_TYPE } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import { ContactForm } from './components'
+
+defineOptions({ name: 'CrmContact' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmContactRespVO[]>([])
+const queryParams = reactive<CrmContactPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  sceneType: 1, // 默认和 activeName 相等
+  mobile: undefined,
+  telephone: undefined,
+  email: undefined,
+  customerId: undefined,
+  name: undefined,
+  wechat: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const activeName = ref('1') // 场景页签
+const customerList = ref<CrmCustomerRespVO[]>([])
+const formRef = ref<InstanceType<typeof ContactForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getContactPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑联系人 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看联系人详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmContactDetail', params: { id } })
+}
+
+/** 查看客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 删除联系人 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteContact(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出联系人 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportContact(queryParams)
+    download.excel(data, '联系人.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 切换场景页签 */
+function handleTabClick(tab: TabsPaneContext) {
+  if (tab.paneName === undefined) {
+    return
+  }
+  queryParams.sceneType = Number(tab.paneName)
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载客户选项
+  customerList.value = await getSimpleCustomerList()
+})
+</script>
+
 <template>
-  <doc-alert title="【客户】客户管理、公海客户" url="https://doc.iocoder.cn/crm/customer/" />
-  <doc-alert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+  <DocAlert title="【客户】客户管理、公海客户" url="https://doc.iocoder.cn/crm/customer/" />
+  <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -79,11 +202,11 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="openForm('create')">
+        <el-button v-hasPermi="['crm:contact:create']" type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -111,7 +234,7 @@
     <el-table v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
       <el-table-column align="center" fixed="left" label="联系人姓名" prop="name" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.id)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.name }}
           </el-link>
         </template>
@@ -121,7 +244,7 @@
           <el-link
             :underline="false"
             type="primary"
-            @click="openCustomerDetail(scope.row.customerId)"
+            @click="handleCustomerDetail(scope.row.customerId)"
           >
             {{ scope.row.customerName }}
           </el-link>
@@ -134,19 +257,19 @@
       <el-table-column align="center" label="地址" prop="detailAddress" width="120" />
       <el-table-column align="center" label="关键决策人" prop="master" width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.master" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="直属上级" prop="parentName" width="160">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="openDetail(scope.row.parentId)">
+          <el-link :underline="false" type="primary" @click="handleDetail(scope.row.parentId)">
             {{ scope.row.parentName }}
           </el-link>
         </template>
       </el-table-column>
       <el-table-column label="地址" align="center" prop="detailAddress" width="180" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="下次联系时间"
         prop="contactNextTime"
@@ -154,12 +277,12 @@
       />
       <el-table-column align="center" label="性别" prop="sex">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
+          <DictTag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="最后跟进时间"
         prop="contactLastTime"
@@ -168,14 +291,14 @@
       <el-table-column align="center" label="负责人" prop="ownerUserName" width="120" />
       <el-table-column align="center" label="所属部门" prop="ownerUserDeptName" width="100" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="更新时间"
         prop="updateTime"
         width="180px"
       />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -188,7 +311,7 @@
             v-hasPermi="['crm:contact:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -208,128 +331,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ContactForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ContactForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import * as ContactApi from '@/api/crm/contact'
-import ContactForm from './ContactForm.vue'
-import { DICT_TYPE } from '@/utils/dict'
-import * as CustomerApi from '@/api/crm/customer'
-import { TabsPaneContext } from 'element-plus'
-
-defineOptions({ name: 'CrmContact' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  sceneType: '1', // 默认和 activeName 相等
-  mobile: undefined,
-  telephone: undefined,
-  email: undefined,
-  customerId: undefined,
-  name: undefined,
-  wechat: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-const activeName = ref('1') // 列表 tab
-const customerList = ref<CustomerApi.CustomerVO[]>([]) // 客户列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ContactApi.getContactPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** tab 切换 */
-const handleTabClick = (tab: TabsPaneContext) => {
-  if (tab.paneName === undefined) {
-    return
-  }
-  queryParams.sceneType = String(tab.paneName)
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ContactApi.deleteContact(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ContactApi.exportContact(queryParams)
-    download.excel(data, '联系人.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 打开联系人详情 */
-const { push } = useRouter()
-const openDetail = (id: number) => {
-  push({ name: 'CrmContactDetail', params: { id } })
-}
-
-/** 打开客户详情 */
-const openCustomerDetail = (id: number) => {
-  push({ name: 'CrmCustomerDetail', params: { id } })
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  customerList.value = await CustomerApi.getCustomerSimpleList()
-})
-</script>

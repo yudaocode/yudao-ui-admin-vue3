@@ -1,71 +1,71 @@
 import request from '@/config/axios'
 
-/** 分享记录：任何接口都不返回分享码，只返回 passwordEnabled */
-export interface AjShareVO {
-  id?: number
-  code: string
+/** 分享 Response VO：任何接口都不返回分享码，只返回 passwordEnabled */
+export interface AjShareRespVO {
+  id: number // 编号
+  code: string // 分享编码
   validDays: number // 有效天数：0 永久，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
   expireTime?: Date // 过期时间：永久有效时为空
   url: string // 应用内路径：展示、复制前用 resolveShareUrl 补全
-  reportCode: string
-  reportName: string
+  reportCode: string // 报表编码
+  reportName: string // 报表名称
   reportType?: string // 报表类型：打印模板为 print
   passwordEnabled: boolean // 是否设置了分享码
-  createTime?: Date
+  createTime?: Date // 创建时间
   updateTime?: Date // 创建或最近一次延期的时间
 }
 
-/** 分享分页查询条件 */
+/** 分享分页 Request VO */
 export interface AjSharePageReqVO extends PageParam {
-  code?: string
-  reportCode?: string
-  reportName?: string
-  validDays?: number
+  code?: string // 分享编码
+  reportCode?: string // 报表编码，模糊匹配
+  reportName?: string // 报表名称，模糊匹配
+  validDays?: number // 有效天数，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
 }
 
-/** 创建分享请求 */
+/** 分享创建 Request VO */
 export interface AjShareCreateReqVO {
-  reportCode: string
-  validDays: number
+  reportCode: string // 报表编码
+  validDays: number // 有效天数：0 永久，见 DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS
   passwordEnabled: boolean // 是否设置分享码
   password?: string // 自定义分享码：4 ~ 10 位字母或数字，不填时随机生成 4 位
 }
 
-/** 创建分享响应 */
+/** 分享创建 Response VO */
 export interface AjShareCreateRespVO {
-  code: string
+  code: string // 分享编码
   url: string // 应用内路径：展示、复制前用 resolveShareUrl 补全
   password?: string // 分享码：只在创建时返回一次，可能为空
   expireTime?: Date // 过期时间：永久有效时为空
 }
 
-/** 分享延期请求 */
+/** 分享延期 Request VO */
 export interface AjShareDelayReqVO {
-  id: number
-  validDays: number // 延期天数：1、7、30
+  id: number // 分享编号
+  validDays: number // 延期天数：正数在原过期时间上顺延，0 改为永久有效
 }
 
-// 创建分享
+/** 新增分享 */
 export const createShare = async (data: AjShareCreateReqVO) => {
   return await request.post<AjShareCreateRespVO>({ url: '/report/aj/share/create', data })
 }
 
-// 查询分享分页
+/** 查询分享分页 */
 export const getSharePage = async (params: AjSharePageReqVO) => {
-  return await request.get<PageResult<AjShareVO[]>>({ url: '/report/aj/share/page', params })
+  return await request.get<PageResult<AjShareRespVO>>({ url: '/report/aj/share/page', params })
 }
 
-// 分享延期
+/** 延期分享 */
 export const delayShare = async (data: AjShareDelayReqVO) => {
   return await request.put<boolean>({ url: '/report/aj/share/delay', data })
 }
 
-// 删除分享
+/** 删除分享 */
 export const deleteShare = async (id: number) => {
-  return await request.delete<boolean>({ url: '/report/aj/share/delete?id=' + id })
+  return await request.delete<boolean>({ url: '/report/aj/share/delete', params: { id } })
 }
 
-// 批量删除分享
+/** 批量删除分享 */
 export const deleteShareList = async (ids: number[]) => {
   return await request.delete<boolean>({
     url: '/report/aj/share/delete-list',

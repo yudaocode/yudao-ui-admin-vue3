@@ -1,3 +1,54 @@
+<!-- 社保方案列表页 -->
+<script lang="ts" setup>
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { deleteInsuranceScheme, getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
+import { formatHrmMoney } from '@/views/hrm/utils'
+
+import InsuranceSchemeForm from './modules/insurance-scheme-form.vue'
+
+defineOptions({ name: 'HrmInsuranceScheme' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表的加载中
+const list = ref<HrmInsuranceSchemeRespVO[]>([]) // 参保方案列表
+const formRef = ref<InstanceType<typeof InsuranceSchemeForm>>() // 参保方案表单 Ref
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    list.value = await getInsuranceSchemeList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑参保方案 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除参保方案 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteInsuranceScheme(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert title="【社保】社保管理" url="https://doc.iocoder.cn/hrm/insurance/" />
 
@@ -7,7 +58,7 @@
         v-hasPermi="['hrm:insurance:scheme:create']"
         plain
         type="primary"
-        @click="openForm('create')"
+        @click="handleForm()"
       >
         <Icon icon="ep:plus" class="mr-5px" />新建参保方案
       </el-button>
@@ -43,7 +94,7 @@
             v-hasPermi="['hrm:insurance:scheme:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             编辑
           </el-button>
@@ -60,56 +111,5 @@
     </el-table>
   </ContentWrap>
 
-  <InsuranceSchemeForm ref="formRef" @success="getList" />
+  <InsuranceSchemeForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import * as InsuranceSchemeApi from '@/api/hrm/insurance/scheme'
-import { formatHrmMoney } from '@/views/hrm/utils/format'
-import InsuranceSchemeForm from './InsuranceSchemeForm.vue'
-
-defineOptions({ name: 'HrmInsuranceScheme' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<InsuranceSchemeApi.InsuranceSchemeVO[]>([]) // 参保方案列表
-const formRef = ref<InstanceType<typeof InsuranceSchemeForm>>() // 参保方案表单 Ref
-
-/** 获得参保方案列表 */
-async function getList() {
-  loading.value = true
-  try {
-    list.value = await InsuranceSchemeApi.getInsuranceSchemeList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开参保方案表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除参保方案 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await InsuranceSchemeApi.deleteInsuranceScheme(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

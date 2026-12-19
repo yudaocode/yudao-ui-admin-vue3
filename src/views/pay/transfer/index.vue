@@ -1,6 +1,92 @@
+<!-- 转账单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PayTransferPageReqVO, PayTransferRespVO } from '@/api/pay/transfer'
+
+import { exportTransfer, getTransferPage } from '@/api/pay/transfer'
+import { formatFenToYuan } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getStringDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import TransferDetail from './modules/detail.vue'
+
+defineOptions({ name: 'PayTransfer' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<PayTransferRespVO[]>([])
+const queryParams = reactive<PayTransferPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  appId: undefined,
+  channelCode: undefined,
+  merchantOrderId: undefined,
+  status: undefined,
+  userName: undefined,
+  userAccount: undefined,
+  channelTransferNo: undefined,
+  createTime: [] as string[]
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const detailRef = ref<InstanceType<typeof TransferDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getTransferPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看转账单详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 导出转账单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportTransfer(queryParams)
+    download.excel(data, '转账单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -25,7 +111,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -49,7 +135,7 @@
           class="!w-240px"
         >
           <el-option
-            v-for="dict in getStrDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS)"
             :key="dict.value"
             :label="dict.label"
             :value="dict.value"
@@ -96,7 +182,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="success"
           plain
@@ -118,18 +204,18 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="支付应用" align="center" prop="appName" min-width="100" />
       <el-table-column label="转账金额" align="center" prop="price">
         <template #default="scope">
-          <span>￥{{ (scope.row.price / 100.0).toFixed(2) }}</span>
+          <span>￥{{ formatFenToYuan(scope.row.price) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="转账状态" align="center" prop="status" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PAY_TRANSFER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.PAY_TRANSFER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="订单号" align="left" width="300">
@@ -153,7 +239,7 @@
       <el-table-column label="转账标题" align="center" prop="subject" width="120" />
       <el-table-column label="转账渠道" align="center" prop="channelCode">
         <template #default="scope">
-          <dict-tag
+          <DictTag
             v-if="scope.row.channelCode"
             :type="DICT_TYPE.PAY_CHANNEL_CODE"
             :value="scope.row.channelCode"
@@ -164,12 +250,19 @@
         label="转账成功时间"
         align="center"
         prop="successTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row.id)"> 详情 </el-button>
+          <el-button
+            link
+            type="primary"
+            @click="handleDetail(scope.row.id)"
+            v-hasPermi="['pay:transfer:query']"
+          >
+            详情
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -178,96 +271,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
+    <!-- 详情弹窗 -->
     <TransferDetail ref="detailRef" />
   </ContentWrap>
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as TransferApi from '@/api/pay/transfer'
-import { DICT_TYPE, getStrDictOptions } from '@/utils/dict'
-import TransferDetail from './TransferDetail.vue'
-import download from '@/utils/download'
-
-defineOptions({ name: 'PayTransfer' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<TransferApi.TransferVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: null as string | null,
-  appId: null as number | null,
-  channelId: null as number | null,
-  channelCode: null as string | null,
-  merchantOrderId: null as string | null,
-  status: null as number | null,
-  successTime: [] as string[],
-  price: null as number | null,
-  subject: null as string | null,
-  userName: null as string | null,
-  userAccount: null as string | null,
-  channelTransferNo: null as string | null,
-  createTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await TransferApi.getTransferPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await TransferApi.exportTransfer(queryParams)
-    download.excel(data, '转账单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>
 
 <style scoped>
 .transfer-font {

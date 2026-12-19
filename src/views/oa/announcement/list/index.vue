@@ -1,3 +1,91 @@
+<!-- 公告列表页 -->
+<script setup lang="ts">
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { deleteAnnouncement, getPublishedAnnouncementPage } from '@/api/oa/announcement'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import { OaAnnouncementDetail } from '../components'
+import OaAnnouncementForm from './modules/oa-announcement-form.vue'
+
+defineOptions({ name: 'OaAnnouncementList' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<OaAnnouncementRespVO[]>([])
+const total = ref(0)
+const formRef = ref<InstanceType<typeof OaAnnouncementForm>>()
+const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>()
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  title: undefined,
+  type: undefined,
+  priority: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPublishedAnnouncementPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑公告 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看公告详情 */
+function handleDetail(announcement: OaAnnouncementRespVO) {
+  if (!announcement.id) {
+    return
+  }
+  detailRef.value?.open(announcement.id, false)
+}
+
+/** 删除公告 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 删除本人发布的公告
+    await deleteAnnouncement(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【协作】公告、讨论、通讯录与笔记"
@@ -63,12 +151,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           type="primary"
           plain
           v-hasPermi="['oa:announcement:create']"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -82,12 +170,11 @@
       <el-table-column label="置顶" width="70" align="center">
         <template #default="scope">
           <el-tag v-if="scope.row.top" type="danger" effect="plain">置顶</el-tag>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="公告标题" prop="title" min-width="220" show-overflow-tooltip>
         <template #default="scope">
-          <el-button link type="primary" @click="openDetail(scope.row)">
+          <el-button link type="primary" @click="handleDetail(scope.row)">
             {{ scope.row.title }}
           </el-button>
         </template>
@@ -108,9 +195,7 @@
         min-width="120"
         show-overflow-tooltip
       >
-        <template #default="scope">
-          {{ scope.row.publisherUserName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.publisherUserName }}</template>
       </el-table-column>
       <!-- 所属部门为发布人的部门 -->
       <el-table-column
@@ -119,16 +204,21 @@
         min-width="140"
         show-overflow-tooltip
       >
-        <template #default="scope">{{ scope.row.publisherDeptName || '-' }}</template>
+        <template #default="scope">{{ scope.row.publisherDeptName }}</template>
       </el-table-column>
-      <el-table-column label="发布时间" prop="createTime" width="180" :formatter="dateFormatter" />
+      <el-table-column
+        label="发布时间"
+        prop="createTime"
+        width="180"
+        :formatter="dateTimeColumnFormatter"
+      />
       <el-table-column label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
           <el-button
             type="primary"
             link
             v-hasPermi="['oa:announcement:update']"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
@@ -148,94 +238,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 添加或修改公告对话框 -->
-  <OaAnnouncementForm ref="formRef" @success="getList" />
+  <OaAnnouncementForm ref="formRef" @success="handleRefresh" />
   <!-- 公告详情 -->
   <OaAnnouncementDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as AnnouncementApi from '@/api/oa/announcement'
-import { dateFormatter } from '@/utils/formatTime'
-import OaAnnouncementDetail from './components/OaAnnouncementDetail.vue'
-import OaAnnouncementForm from './OaAnnouncementForm.vue'
-
-defineOptions({ name: 'OaAnnouncementList' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AnnouncementApi.OaAnnouncementVO[]>([]) // 公告列表
-const total = ref(0) // 列表的总条数
-const formRef = ref<InstanceType<typeof OaAnnouncementForm>>() // 公告表单 Ref
-const detailRef = ref<InstanceType<typeof OaAnnouncementDetail>>() // 公告详情 Ref
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  title: undefined,
-  type: undefined,
-  priority: undefined,
-  createTime: []
-}) // 查询参数
-const queryFormRef = ref() // 搜索表单 Ref
-
-/** 查询公告列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await AnnouncementApi.getPublishedAnnouncementPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 打开公告详情 */
-function openDetail(announcement: AnnouncementApi.OaAnnouncementVO) {
-  if (!announcement.id) return
-  detailRef.value?.open(announcement.id, false)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) return
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 删除本人发布的公告
-    await AnnouncementApi.deleteAnnouncement(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

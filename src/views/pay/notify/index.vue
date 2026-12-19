@@ -1,7 +1,79 @@
+<!-- 回调通知列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { PayNotifyTaskPageReqVO, PayNotifyTaskRespVO } from '@/api/pay/notify'
+
+import { getNotifyTaskPage } from '@/api/pay/notify'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { PayAppSelect } from '@/views/pay/app/components'
+
+import NotifyDetail from './modules/detail.vue'
+
+defineOptions({ name: 'PayNotify' })
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<PayNotifyTaskRespVO[]>([])
+const queryParams = reactive<PayNotifyTaskPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  appId: undefined,
+  type: undefined,
+  dataId: undefined,
+  status: undefined,
+  merchantOrderId: undefined,
+  merchantRefundId: undefined,
+  merchantTransferId: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const appSelectRef = ref<InstanceType<typeof PayAppSelect>>()
+const detailRef = ref<InstanceType<typeof NotifyDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getNotifyTaskPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看回调通知详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载支付应用选项
+  await appSelectRef.value?.loadAppList()
+})
+</script>
+
 <template>
   <doc-alert title="支付功能开启" url="https://doc.iocoder.cn/pay/build/" />
 
-  <!-- 搜索工作栏 -->
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -11,15 +83,7 @@
       label-width="100px"
     >
       <el-form-item label="应用编号" prop="appId">
-        <el-select
-          v-model="queryParams.appId"
-          placeholder="请选择应用信息"
-          clearable
-          filterable
-          class="!w-240px"
-        >
-          <el-option v-for="item in appList" :key="item.id" :label="item.name" :value="item.id" />
-        </el-select>
+        <PayAppSelect ref="appSelectRef" v-model="queryParams.appId" filterable />
       </el-form-item>
       <el-form-item label="通知类型" prop="type">
         <el-select
@@ -102,7 +166,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -127,13 +191,13 @@
       </el-table-column>
       <el-table-column label="通知类型" align="center" prop="type">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.PAY_NOTIFY_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column label="关联编号" align="center" prop="dataId" />
       <el-table-column label="通知状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.PAY_NOTIFY_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -141,14 +205,14 @@
         align="center"
         prop="lastExecuteTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="下次通知时间"
         align="center"
         prop="nextNotifyTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="通知次数" align="center" prop="notifyTimes">
         <template #default="scope">
@@ -162,7 +226,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row.id)"
+            @click="handleDetail(scope.row.id)"
             v-hasPermi="['pay:notify:query']"
           >
             查看详情
@@ -170,81 +234,15 @@
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页组件 -->
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：预览 -->
+  <!-- 详情弹窗 -->
   <NotifyDetail ref="detailRef" />
 </template>
-
-<script lang="ts" setup>
-import * as PayNotifyApi from '@/api/pay/notify'
-import * as PayAppApi from '@/api/pay/app'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import NotifyDetail from './NotifyDetail.vue'
-
-defineOptions({ name: 'PayNotify' })
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<PayNotifyApi.NotifyTaskVO[]>([]) // 列表的数据
-const queryParams = ref({
-  pageNo: 1,
-  pageSize: 10,
-  appId: null as number | null,
-  type: null as number | null,
-  dataId: null as string | null,
-  status: null as number | null,
-  merchantOrderId: null as string | null,
-  merchantRefundId: null as string | null,
-  merchantTransferId: null as string | null,
-  createTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-const appList = ref<PayAppApi.AppVO[]>([]) // 支付应用列表集合
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.value.pageNo = 1
-  getList()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await PayNotifyApi.getNotifyTaskPage(queryParams.value)
-    list.value = data.list
-    total.value = data.total
-    loading.value = false
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-/** 详情按钮操作 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 获得筛选项
-  appList.value = await PayAppApi.getAppList()
-})
-</script>

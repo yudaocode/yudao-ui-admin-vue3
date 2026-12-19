@@ -1,3 +1,116 @@
+<!-- 领用申请列表页 -->
+<script setup lang="ts">
+import type { OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
+import type { FormInstance } from 'element-plus'
+import {
+  cancelSupplyApply,
+  deleteSupplyApply,
+  getSupplyApplyPage,
+  submitSupplyApply
+} from '@/api/oa/supply/apply'
+import { getIntDictOptions } from '@/utils/dict'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DeptSelect } from '@/views/system/dept/components'
+
+import OaSupplyApplyForm from './modules/oa-supply-apply-form.vue'
+import OaSupplyApplyDetail from './modules/oa-supply-apply-detail.vue'
+
+defineOptions({ name: 'OaSupplyApply' })
+
+const message = useMessage()
+const router = useRouter()
+const loading = ref(true)
+const list = ref<OaSupplyApplyRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  status: undefined,
+  deptId: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaSupplyApplyForm>>()
+const detailRef = ref<InstanceType<typeof OaSupplyApplyDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSupplyApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑领用申请 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 查看领用申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除领用申请 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    await deleteSupplyApply(id)
+    message.success('删除成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    await message.confirm('确定提交该领用申请吗？')
+    await submitSupplyApply(id)
+    message.success('提交成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 取消按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    await message.confirm('确定取消该领用申请吗？')
+    await cancelSupplyApply(id)
+    message.success('取消成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 查看审批进度 */
+function handleProcessDetail(id: string) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id }
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】办公用品、用印管理"
@@ -54,12 +167,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:supply-apply:create']"
           type="primary"
           plain
-          @click="formRef.open('create')"
+          @click="handleForm('create')"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -71,7 +184,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="210">
         <template #default="{ row }">
-          <el-button link type="primary" @click="detailRef.open(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" width="120">
@@ -85,7 +198,12 @@
       <el-table-column label="申请事由" prop="reason" min-width="200" show-overflow-tooltip />
       <el-table-column label="申请人" prop="creatorName" min-width="100" />
       <el-table-column label="申请部门" prop="deptName" min-width="120" />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="175">
         <template #default="{ row }">
           <template v-if="[-1, 3, 4].includes(row.status)">
@@ -93,7 +211,7 @@
               v-hasPermi="['oa:supply-apply:update']"
               link
               type="primary"
-              @click="formRef.open('update', row.id)"
+              @click="handleForm('update', row.id)"
             >
               修改
             </el-button>
@@ -138,106 +256,10 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 表单与详情 -->
-  <OaSupplyApplyForm ref="formRef" @success="getList" />
+  <OaSupplyApplyForm ref="formRef" @success="handleRefresh" />
   <OaSupplyApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import * as SupplyApplyApi from '@/api/oa/supply/apply'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { dateFormatter } from '@/utils/formatTime'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import OaSupplyApplyForm from './OaSupplyApplyForm.vue'
-import OaSupplyApplyDetail from './OaSupplyApplyDetail.vue'
-
-defineOptions({ name: 'OaSupplyApply' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-const loading = ref(true) // 列表加载中
-const list = ref<SupplyApplyApi.SupplyApplyVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  status: undefined,
-  deptId: undefined,
-  createTime: []
-}) // 查询条件
-const queryFormRef = ref() // 搜索表单
-const formRef = ref() // 申请表单
-const detailRef = ref() // 详情弹窗
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await SupplyApplyApi.getSupplyApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    await message.delConfirm()
-    await SupplyApplyApi.deleteSupplyApply(id)
-    message.success('删除成功')
-    await getList()
-  } catch {}
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    await message.confirm('确定提交该领用申请吗？')
-    await SupplyApplyApi.submitSupplyApply(id)
-    message.success('提交成功')
-    await getList()
-  } catch {}
-}
-
-/** 取消按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    await message.confirm('确定取消该领用申请吗？')
-    await SupplyApplyApi.cancelSupplyApply(id)
-    message.success('取消成功')
-    await getList()
-  } catch {}
-}
-
-/** 查看审批进度 */
-function handleProcessDetail(id: string) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id }
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

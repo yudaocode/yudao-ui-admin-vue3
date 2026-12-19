@@ -1,5 +1,137 @@
+<!-- 字典类型列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { DictTypePageReqVO, DictTypeRespVO } from '@/api/system/dict/dict.type'
+
+import {
+  deleteDictType,
+  deleteDictTypeList,
+  exportDictType,
+  getDictTypePage
+} from '@/api/system/dict/dict.type'
+import { useDictStore } from '@/store/modules/dict'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import DictTypeForm from './modules/form.vue'
+
+defineOptions({ name: 'SystemDictType' })
+
+const message = useMessage()
+const { t } = useI18n()
+const dictStore = useDictStore()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<DictTypeRespVO[]>([])
+const queryParams = reactive<DictTypePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  type: undefined,
+  status: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const checkedIds = ref<number[]>([])
+const formRef = ref<InstanceType<typeof DictTypeForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getDictTypePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑字典类型 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 字典类型保存成功：刷新字典缓存和列表 */
+function handleFormSuccess() {
+  refreshDictCache()
+  handleRefresh()
+}
+
+/** 删除字典类型 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteDictType(id)
+    message.success(t('common.delSuccess'))
+    refreshDictCache()
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 记录勾选的字典类型编号 */
+function handleRowCheckboxChange(rows: DictTypeRespVO[]) {
+  checkedIds.value = rows.map((row) => row.id)
+}
+
+/** 批量删除字典类型 */
+async function handleDeleteBatch() {
+  try {
+    await message.delConfirm()
+    // 发起批量删除
+    await deleteDictTypeList(checkedIds.value)
+    checkedIds.value = []
+    message.success(t('common.delSuccess'))
+    refreshDictCache()
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出字典类型 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportDictType(queryParams)
+    download.excel(data, '字典类型.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 刷新字典缓存：字典变更后，让其它页面（如 BPM 流程表单的字典选择器）读取到最新数据。刷新失败不影响本次操作结果 */
+function refreshDictCache() {
+  dictStore.resetDict().catch((error) => console.error('[dict] 刷新字典缓存失败', error))
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
-  <!-- 搜索工作栏 -->
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       ref="queryFormRef"
@@ -57,16 +189,11 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
-        <el-button
-          v-hasPermi="['system:dict:create']"
-          plain
-          type="primary"
-          @click="openForm('create')"
-        >
+        <el-button v-hasPermi="['system:dict:create']" plain type="primary" @click="handleForm()">
           <Icon class="mr-5px" icon="ep:plus" />
           新增
         </el-button>
@@ -103,12 +230,12 @@
       <el-table-column align="center" label="字典类型" prop="type" width="300" />
       <el-table-column align="center" label="状态" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column align="center" label="备注" prop="remark" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="创建时间"
         prop="createTime"
@@ -120,11 +247,11 @@
             v-hasPermi="['system:dict:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
           >
             修改
           </el-button>
-          <router-link :to="'/dict/type/data/' + scope.row.type">
+          <router-link :to="{ name: 'SystemDictData', params: { dictType: scope.row.type } }">
             <el-button link type="primary">数据</el-button>
           </router-link>
           <el-button
@@ -143,134 +270,10 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
+  <!-- 表单弹窗 -->
   <DictTypeForm ref="formRef" @success="handleFormSuccess" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { useDictStore } from '@/store/modules/dict'
-import * as DictTypeApi from '@/api/system/dict/dict.type'
-import DictTypeForm from './DictTypeForm.vue'
-import download from '@/utils/download'
-
-defineOptions({ name: 'SystemDictType' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const dictStore = useDictStore() // 字典缓存
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref([]) // 字典表格数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: '',
-  type: '',
-  status: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询字典类型列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await DictTypeApi.getDictTypePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 刷新字典缓存：字典变更后，让其它页面（如 BPM 流程表单的字典选择器）读取到最新数据。刷新失败不影响本次操作结果 */
-const refreshDictCache = () => {
-  dictStore.resetDict().catch((error) => console.error('[dict] 刷新字典缓存失败', error))
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 添加/修改成功 */
-const handleFormSuccess = () => {
-  refreshDictCache()
-  getList()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await DictTypeApi.deleteDictType(id)
-    message.success(t('common.delSuccess'))
-    refreshDictCache()
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 批量删除按钮操作 */
-const checkedIds = ref<number[]>([])
-const handleRowCheckboxChange = (rows: DictTypeApi.DictTypeVO[]) => {
-  checkedIds.value = rows.map((row) => row.id!)
-}
-
-const handleDeleteBatch = async () => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起批量删除
-    await DictTypeApi.deleteDictTypeList(checkedIds.value)
-    checkedIds.value = []
-    message.success(t('common.delSuccess'))
-    refreshDictCache()
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await DictTypeApi.exportDictType(queryParams)
-    download.excel(data, '字典类型.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

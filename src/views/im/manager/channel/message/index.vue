@@ -1,4 +1,85 @@
+<!-- 频道消息列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  ImChannelMessagePageReqVO,
+  ImChannelMessageRespVO
+} from '@/api/im/manager/channel/message'
+
+import {
+  deleteManagerChannelMessage,
+  getManagerChannelMessagePage
+} from '@/api/im/manager/channel/message'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import { ChannelSelect } from '../components'
+import ChannelMessageSendForm from './modules/send-form.vue'
+
+defineOptions({ name: 'ImChannelMessage' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImChannelMessageRespVO[]>([])
+const queryParams = reactive<ImChannelMessagePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  channelId: undefined,
+  sendTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const sendFormRef = ref<InstanceType<typeof ChannelMessageSendForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerChannelMessagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 删除频道消息 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteManagerChannelMessage(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 立即推送频道消息 */
+function handleSend() {
+  sendFormRef.value!.open()
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
     <el-form
       class="-mb-15px"
@@ -20,6 +101,7 @@
           v-model="queryParams.sendTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           start-placeholder="开始"
           end-placeholder="结束"
           class="!w-300px"
@@ -27,11 +109,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openSendForm"
+          @click="handleSend"
           v-hasPermi="['im:manager:channel-message:send']"
         >
           <Icon icon="ep:promotion" class="mr-5px" />立即推送
@@ -40,6 +122,7 @@
     </el-form>
   </ContentWrap>
 
+  <!-- 列表 -->
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
       <el-table-column label="编号" align="center" prop="id" width="80" />
@@ -78,7 +161,7 @@
         align="center"
         prop="sendTime"
         width="170"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="scope">
@@ -93,84 +176,15 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 分页 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <ChannelMessageSendForm ref="sendFormRef" @success="getList" />
+  <!-- 推送弹窗 -->
+  <ChannelMessageSendForm ref="sendFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import * as MessageApi from '@/api/im/manager/channel/message'
-import ChannelSelect from '../list/components/ChannelSelect.vue'
-import ChannelMessageSendForm from './ChannelMessageSendForm.vue'
-
-defineOptions({ name: 'ImChannelMessage' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MessageApi.ImManagerChannelMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  channelId: undefined as number | undefined,
-  sendTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询消息分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MessageApi.getManagerChannelMessagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开「立即推送」弹窗 */
-const sendFormRef = ref()
-const openSendForm = () => {
-  sendFormRef.value.open()
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await MessageApi.deleteManagerChannelMessage(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

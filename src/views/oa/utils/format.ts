@@ -1,5 +1,7 @@
 import dayjs from 'dayjs'
-import { OA_TASK_STATUS } from './constants'
+
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
+import { getDictObj } from '@/utils/dict'
 
 // TODO DONE @AI：移除车辆状态、还车状态、共享类型和共享权限的字典包装，调用处直接使用 getDictLabel。
 
@@ -12,6 +14,19 @@ export function getDiscussionVoteModeName(multiple?: boolean) {
 export function getTaskStatusProgress(status?: number) {
   const statuses: number[] = Object.values(OA_TASK_STATUS)
   return status && statuses.includes(status) ? status * 20 : 0
+}
+
+/** 获得日程条优先级颜色，与字典标签颜色保持一致 */
+export function getOaPriorityStyle(priority: number) {
+  const dict = getDictObj(DICT_TYPE.OA_PRIORITY, priority)
+  if (dict?.cssClass && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(dict.cssClass)) {
+    return { backgroundColor: dict.cssClass, color: '#fff' }
+  }
+  const color = dict?.colorType || 'primary'
+  return {
+    backgroundColor: `var(--el-color-${color}-light-9)`,
+    color: `var(--el-color-${color})`
+  }
 }
 
 /** 获得工作汇报周次：包含 1 月 1 日的周为当年第 1 周 */
@@ -46,4 +61,12 @@ export function getWorkReportWeekOptions(year: number) {
       label: `${year}年第${index + 1}周（${startTime.format('MM-DD')}~${startTime.add(6, 'day').format('MM-DD')}）`
     }
   })
+}
+
+/** 获得工作汇报保存的起止时间：开始取当日零点，结束取当日末秒并舍去毫秒，避免后端保存进位到次日 */
+export function getWorkReportSaveTime(startTime: Date | number, endTime: Date | number) {
+  return {
+    startTime: dayjs(Number(startTime)).startOf('day').valueOf(),
+    endTime: dayjs(Number(endTime)).endOf('day').millisecond(0).valueOf()
+  }
 }

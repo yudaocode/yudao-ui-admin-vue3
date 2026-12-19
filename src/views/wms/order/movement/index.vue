@@ -1,9 +1,232 @@
-<!-- WMS 移库单 -->
+<!-- 移库单列表页 -->
+<script lang="ts" setup>
+import type { WmsMovementOrderPageReqVO, WmsMovementOrderRespVO } from '@/api/wms/order/movement'
+import type { WmsMovementOrderDetailRespVO } from '@/api/wms/order/movement/detail'
+
+import {
+  deleteMovementOrder,
+  exportMovementOrder,
+  getMovementOrderPage
+} from '@/api/wms/order/movement'
+import { getMovementOrderDetailListByOrderId } from '@/api/wms/order/movement/detail'
+import {
+  DICT_TYPE,
+  OrderDeleteStatusList,
+  OrderStatusEnum,
+  OrderUpdateStatusList
+} from '@/utils/constants'
+import { formatYuan } from '@/utils'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDateTime, defaultShortcuts } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import {
+  formatQuantity,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION
+} from '@/views/wms/utils'
+
+import MovementOrderDetail from './modules/detail.vue'
+import MovementOrderForm from './modules/form.vue'
+import MovementOrderPrint from './modules/print.vue'
+
+defineOptions({ name: 'WmsMovementOrder' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+type TableColumnKey =
+  | 'no'
+  | 'status'
+  | 'sourceWarehouse'
+  | 'targetWarehouse'
+  | 'quantityAmount'
+  | 'operateInfo'
+  | 'remark'
+
+const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
+  { label: '单号', value: 'no' },
+  { label: '移库状态', value: 'status' },
+  { label: '来源仓库', value: 'sourceWarehouse' },
+  { label: '目标仓库', value: 'targetWarehouse' },
+  { label: '数量/金额(元)', value: 'quantityAmount' },
+  { label: '操作信息', value: 'operateInfo' },
+  { label: '备注', value: 'remark' }
+]
+const checkedTableColumns = ref<TableColumnKey[]>([
+  'no',
+  'status',
+  'sourceWarehouse',
+  'targetWarehouse',
+  'quantityAmount',
+  'operateInfo',
+  'remark'
+])
+
+const loading = ref(true)
+const list = ref<WmsMovementOrderRespVO[]>([])
+const total = ref(0)
+
+/** 获得默认的查询参数 */
+function getDefaultQueryParams() {
+  return {
+    pageNo: 1,
+    pageSize: 10,
+    no: undefined as string | undefined,
+    status: undefined as number | undefined,
+    sourceWarehouseId: undefined as number | undefined,
+    targetWarehouseId: undefined as number | undefined,
+    orderTime: undefined as string[] | undefined,
+    totalQuantityMin: undefined as number | undefined,
+    totalQuantityMax: undefined as number | undefined,
+    totalPriceMin: undefined as number | undefined,
+    totalPriceMax: undefined as number | undefined,
+    creator: undefined as number | undefined,
+    updater: undefined as number | undefined,
+    createTime: undefined as string[] | undefined,
+    updateTime: undefined as string[] | undefined
+  }
+}
+const queryParams = reactive(getDefaultQueryParams())
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof MovementOrderForm>>()
+const detailRef = ref<InstanceType<typeof MovementOrderDetail>>()
+const printRef = ref<InstanceType<typeof MovementOrderPrint>>()
+const detailMap = reactive<Record<number, WmsMovementOrderDetailRespVO[]>>({}) // 展开行的移库单明细，按移库单编号缓存
+
+/** 判断表格列是否可见 */
+function isTableColumnVisible(column: TableColumnKey) {
+  return checkedTableColumns.value.includes(column)
+}
+
+/** 是否允许修改移库单 */
+function canUpdateMovementOrder(status?: number) {
+  return status !== undefined && OrderUpdateStatusList.includes(status)
+}
+
+/** 是否允许删除移库单 */
+function canDeleteMovementOrder(status?: number) {
+  return status !== undefined && OrderDeleteStatusList.includes(status)
+}
+
+/** 获得移库单修改禁用提示 */
+function getMovementOrderUpdateTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已移库，无法修改'
+  }
+  if (status === OrderStatusEnum.CANCELED) {
+    return '已作废，无法修改'
+  }
+  return '当前状态无法修改'
+}
+
+/** 获得移库单删除禁用提示 */
+function getMovementOrderDeleteTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已移库，无法删除'
+  }
+  return '当前状态无法删除'
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMovementOrderPage(queryParams as WmsMovementOrderPageReqVO)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  Object.assign(queryParams, getDefaultQueryParams())
+  await handleQuery()
+}
+
+/** 计算明细金额 */
+function getDetailTotalPrice(detail: WmsMovementOrderDetailRespVO) {
+  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
+    return detail.totalPrice
+  }
+  return multiplyPrice(detail.quantity, detail.price)
+}
+
+/** 展开明细 */
+async function handleExpandChange(
+  row: WmsMovementOrderRespVO,
+  expandedRows: WmsMovementOrderRespVO[] | boolean
+) {
+  const expanded = Array.isArray(expandedRows)
+    ? expandedRows.some((item) => item.id === row.id)
+    : expandedRows
+  if (!row.id || !expanded) {
+    return
+  }
+  delete detailMap[row.id]
+  detailMap[row.id] = await getMovementOrderDetailListByOrderId(row.id)
+}
+
+/** 新增或编辑移库单 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看移库单详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 打印移库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id)
+}
+
+/** 删除移库单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteMovementOrder(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出移库单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportMovementOrder(queryParams as WmsMovementOrderPageReqVO)
+    download.excel(data, '移库单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【单据】移库" url="https://doc.iocoder.cn/wms/order/movement/" />
+  <DocAlert title="【单据】移库" url="https://doc.iocoder.cn/wms/order/movement/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -127,7 +350,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -156,7 +379,7 @@
           v-hasPermi="['wms:movement-order:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -175,7 +398,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 移库单列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <el-table
       v-loading="loading"
@@ -190,7 +413,7 @@
           <el-table :data="detailMap[scope.row.id] || []" border>
             <el-table-column label="商品信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.itemName || '-' }}</div>
+                <div>{{ detailScope.row.itemName }}</div>
                 <div v-if="detailScope.row.itemCode" class="text-12px text-gray-500">
                   商品编号：{{ detailScope.row.itemCode }}
                 </div>
@@ -198,7 +421,7 @@
             </el-table-column>
             <el-table-column label="规格信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.skuName || '-' }}</div>
+                <div>{{ detailScope.row.skuName }}</div>
                 <div v-if="detailScope.row.skuCode" class="text-12px text-gray-500">
                   规格编号：{{ detailScope.row.skuCode }}
                 </div>
@@ -211,12 +434,12 @@
             </el-table-column>
             <el-table-column align="right" label="单价(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(detailScope.row.price) || '-' }}
+                {{ formatYuan(detailScope.row.price) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="金额(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(getDetailTotalPrice(detailScope.row)) || '-' }}
+                {{ formatYuan(getDetailTotalPrice(detailScope.row)) }}
               </template>
             </el-table-column>
           </el-table>
@@ -225,7 +448,7 @@
       <el-table-column v-if="isTableColumnVisible('no')" fixed="left" label="单号" width="210">
         <template #default="scope">
           单号：
-          <el-button link type="primary" @click="openDetail(scope.row.id)">
+          <el-button link type="primary" @click="handleDetail(scope.row.id)">
             {{ scope.row.no }}
           </el-button>
         </template>
@@ -238,7 +461,7 @@
         width="110"
       >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -246,18 +469,14 @@
         label="来源仓库"
         min-width="180"
       >
-        <template #default="scope">
-          {{ scope.row.sourceWarehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.sourceWarehouseName }}</template>
       </el-table-column>
       <el-table-column
         v-if="isTableColumnVisible('targetWarehouse')"
         label="目标仓库"
         min-width="180"
       >
-        <template #default="scope">
-          {{ scope.row.targetWarehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.targetWarehouseName }}</template>
       </el-table-column>
       <el-table-column
         v-if="isTableColumnVisible('quantityAmount')"
@@ -271,19 +490,19 @@
           </div>
           <div class="flex items-center justify-between">
             <span>金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column v-if="isTableColumnVisible('operateInfo')" label="操作信息" min-width="280">
         <template #default="scope">
           <div>
-            创建：{{ formatNullableDate(scope.row.createTime) }} /
-            {{ scope.row.creatorName || scope.row.creator || '-' }}
+            创建：{{ formatDateTime(scope.row.createTime, '-') }} /
+            {{ scope.row.creatorName || scope.row.creator }}
           </div>
           <div>
-            更新：{{ formatNullableDate(scope.row.updateTime) }} /
-            {{ scope.row.updaterName || scope.row.updater || '-' }}
+            更新：{{ formatDateTime(scope.row.updateTime, '-') }} /
+            {{ scope.row.updaterName || scope.row.updater }}
           </div>
         </template>
       </el-table-column>
@@ -306,7 +525,7 @@
                 :disabled="!canUpdateMovementOrder(scope.row.status)"
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="handleForm(scope.row.id)"
               >
                 修改
               </el-button>
@@ -345,231 +564,12 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <MovementOrderForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <MovementOrderForm ref="formRef" @success="handleRefresh" />
   <MovementOrderDetail ref="detailRef" />
   <MovementOrderPrint ref="printRef" />
 </template>
-
-<script lang="ts" setup>
-import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MovementOrderApi, MovementOrderVO } from '@/api/wms/order/movement'
-import { MovementOrderDetailVO } from '@/api/wms/order/movement/detail'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
-import {
-  OrderDeleteStatusList,
-  OrderStatusEnum,
-  OrderUpdateStatusList
-} from '@/views/wms/utils/constants'
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION
-} from '@/views/wms/utils/format'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import MovementOrderDetail from './MovementOrderDetail.vue'
-import MovementOrderForm from './MovementOrderForm.vue'
-import MovementOrderPrint from './MovementOrderPrint.vue'
-import download from '@/utils/download'
-
-/** WMS 移库单 */
-defineOptions({ name: 'WmsMovementOrder' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-type TableColumnKey =
-  | 'no'
-  | 'status'
-  | 'sourceWarehouse'
-  | 'targetWarehouse'
-  | 'quantityAmount'
-  | 'operateInfo'
-  | 'remark'
-
-const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
-  { label: '单号', value: 'no' },
-  { label: '移库状态', value: 'status' },
-  { label: '来源仓库', value: 'sourceWarehouse' },
-  { label: '目标仓库', value: 'targetWarehouse' },
-  { label: '数量/金额(元)', value: 'quantityAmount' },
-  { label: '操作信息', value: 'operateInfo' },
-  { label: '备注', value: 'remark' }
-]
-const checkedTableColumns = ref<TableColumnKey[]>([
-  'no',
-  'status',
-  'sourceWarehouse',
-  'targetWarehouse',
-  'quantityAmount',
-  'operateInfo',
-  'remark'
-])
-
-const loading = ref(true) // 列表的加载中
-const list = ref<MovementOrderVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-
-/** 获得默认的查询参数 */
-function getDefaultQueryParams() {
-  return {
-    pageNo: 1,
-    pageSize: 10,
-    no: undefined as string | undefined,
-    status: undefined as number | undefined,
-    sourceWarehouseId: undefined as number | undefined,
-    targetWarehouseId: undefined as number | undefined,
-    orderTime: undefined as string[] | undefined,
-    totalQuantityMin: undefined as number | undefined,
-    totalQuantityMax: undefined as number | undefined,
-    totalPriceMin: undefined as number | undefined,
-    totalPriceMax: undefined as number | undefined,
-    creator: undefined as number | undefined,
-    updater: undefined as number | undefined,
-    createTime: undefined as string[] | undefined,
-    updateTime: undefined as string[] | undefined
-  }
-}
-const queryParams = reactive(getDefaultQueryParams())
-const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, MovementOrderDetailVO[]>>({}) // 移库单明细数据
-
-/** 判断表格列是否可见 */
-function isTableColumnVisible(column: TableColumnKey) {
-  return checkedTableColumns.value.includes(column)
-}
-
-/** 是否允许修改移库单 */
-const canUpdateMovementOrder = (status?: number) => {
-  return status !== undefined && OrderUpdateStatusList.includes(status)
-}
-
-/** 是否允许删除移库单 */
-const canDeleteMovementOrder = (status?: number) => {
-  return status !== undefined && OrderDeleteStatusList.includes(status)
-}
-
-/** 获得移库单修改禁用提示 */
-const getMovementOrderUpdateTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已移库，无法修改'
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改'
-  }
-  return '当前状态无法修改'
-}
-
-/** 获得移库单删除禁用提示 */
-const getMovementOrderDeleteTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已移库，无法删除'
-  }
-  return '当前状态无法删除'
-}
-
-/** 查询移库单列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MovementOrderApi.getMovementOrderPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  Object.assign(queryParams, getDefaultQueryParams())
-  handleQuery()
-}
-
-/** 计算明细金额 */
-const getDetailTotalPrice = (detail: MovementOrderDetailVO) => {
-  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
-    return detail.totalPrice
-  }
-  return multiplyPrice(detail.quantity, detail.price)
-}
-
-/** 展开明细 */
-const handleExpandChange = async (
-  row: MovementOrderVO,
-  expandedRows: MovementOrderVO[] | boolean
-) => {
-  const expanded = Array.isArray(expandedRows)
-    ? expandedRows.some((item) => item.id === row.id)
-    : expandedRows
-  if (!row.id || !expanded) {
-    return
-  }
-  delete detailMap[row.id]
-  detailMap[row.id] = await MovementOrderApi.getMovementOrderDetailListByOrderId(row.id)
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 查看移库单详情 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 打印移库单 */
-const printRef = ref()
-const handlePrint = (id: number) => {
-  printRef.value.print(id)
-}
-
-/** 删除移库单 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await MovementOrderApi.deleteMovementOrder(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await MovementOrderApi.exportMovementOrder(queryParams)
-    download.excel(data, '移库单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

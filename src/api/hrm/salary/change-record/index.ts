@@ -1,13 +1,13 @@
-import request from '@/config/axios'
 import type { SalaryOptionValueVO } from '../config/option'
+import request from '@/config/axios'
 
 // 员工调薪记录 VO
-export interface SalaryChangeRecordVO {
+export interface HrmSalaryChangeRecordRespVO {
   id?: number // 调薪记录编号
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
   changeReason?: number // 调薪原因
-  effectTime?: number // 生效时间
+  effectTime?: Date // 生效时间
   beforeTotal?: number // 调整前转正工资
   afterTotal?: number // 调整后转正工资
   probationBeforeTotal?: number // 调整前试用期工资
@@ -19,23 +19,23 @@ export interface SalaryChangeRecordVO {
   createTime?: Date // 创建时间
 }
 
-// 获得员工调薪记录
+/** 获得员工调薪记录 */
 export const getSalaryChangeRecord = async (id: number) => {
-  return await request.get<SalaryChangeRecordVO>({
+  return await request.get<HrmSalaryChangeRecordRespVO>({
     url: '/hrm/salary/change-record/get',
     params: { id }
   })
 }
 
-// 获得员工调薪记录列表
+/** 获得员工调薪记录列表 */
 export const getSalaryChangeRecordList = async (employeeId: number) => {
-  return await request.get<SalaryChangeRecordVO[]>({
+  return await request.get<HrmSalaryChangeRecordRespVO[]>({
     url: '/hrm/salary/change-record/list',
     params: { employeeId }
   })
 }
 
-// 取消员工调薪记录
+/** 取消员工调薪记录 */
 export const cancelSalaryChangeRecord = async (id: number) => {
   return await request.put<boolean>({
     url: '/hrm/salary/change-record/cancel',
@@ -43,7 +43,7 @@ export const cancelSalaryChangeRecord = async (id: number) => {
   })
 }
 
-// 删除员工调薪记录
+/** 删除员工调薪记录 */
 export const deleteSalaryChangeRecord = async (id: number) => {
   return await request.delete<boolean>({
     url: '/hrm/salary/change-record/delete',

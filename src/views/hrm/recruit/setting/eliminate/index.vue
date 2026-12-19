@@ -1,3 +1,67 @@
+<!-- 原因列表页 -->
+<script lang="ts" setup>
+import { getRecruitEliminateReasonList, saveRecruitEliminateReason } from '@/api/hrm/recruit/config'
+
+defineOptions({ name: 'HrmRecruitEliminateReason' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const loading = ref(true) // 列表的加载中
+const saving = ref(false) // 保存按钮的加载中
+const reasonList = ref<string[]>([]) // 淘汰原因列表
+
+/** 查询列表 */
+async function getReasonList() {
+  loading.value = true
+  try {
+    reasonList.value = await getRecruitEliminateReasonList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 添加按钮操作 */
+function addReason() {
+  if (reasonList.value.some((reason) => !reason.trim())) {
+    message.warning('请先填写新增的淘汰原因')
+    return
+  }
+  reasonList.value.push('')
+}
+
+/** 删除按钮操作 */
+function removeReason(index: number) {
+  reasonList.value.splice(index, 1)
+}
+
+/** 保存按钮操作 */
+async function saveReasonList() {
+  // 校验表单
+  const reasons = reasonList.value.map((reason) => reason.trim())
+  if (reasons.some((reason) => !reason)) {
+    message.warning('淘汰原因不能为空')
+    return
+  }
+  if (new Set(reasons).size !== reasons.length) {
+    message.warning('淘汰原因不能重复')
+    return
+  }
+
+  // 提交请求
+  saving.value = true
+  try {
+    await saveRecruitEliminateReason(reasons)
+    message.success(t('common.updateSuccess'))
+    await getReasonList()
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getReasonList)
+</script>
+
 <template>
   <doc-alert title="【招聘】招聘管理" url="https://doc.iocoder.cn/hrm/recruit/" />
 
@@ -44,68 +108,3 @@
     </el-table>
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import * as RecruitConfigApi from '@/api/hrm/recruit/config'
-
-defineOptions({ name: 'HrmRecruitEliminateReason' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表的加载中
-const saving = ref(false) // 保存按钮的加载中
-const reasonList = ref<string[]>([]) // 淘汰原因列表
-
-/** 查询列表 */
-async function getReasonList() {
-  loading.value = true
-  try {
-    reasonList.value = await RecruitConfigApi.getRecruitEliminateReasonList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加按钮操作 */
-function addReason() {
-  if (reasonList.value.some((reason) => !reason.trim())) {
-    message.warning('请先填写新增的淘汰原因')
-    return
-  }
-  reasonList.value.push('')
-}
-
-/** 删除按钮操作 */
-function removeReason(index: number) {
-  reasonList.value.splice(index, 1)
-}
-
-/** 保存按钮操作 */
-async function saveReasonList() {
-  // 校验表单
-  const reasons = reasonList.value.map((reason) => reason.trim())
-  if (reasons.some((reason) => !reason)) {
-    message.warning('淘汰原因不能为空')
-    return
-  }
-  if (new Set(reasons).size !== reasons.length) {
-    message.warning('淘汰原因不能重复')
-    return
-  }
-
-  // 提交请求
-  saving.value = true
-  try {
-    await RecruitConfigApi.saveRecruitEliminateReason(reasons)
-    message.success(t('common.updateSuccess'))
-    await getReasonList()
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getReasonList()
-})
-</script>

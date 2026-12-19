@@ -1,8 +1,99 @@
-<template>
-  <doc-alert title="【商品】商品评价" url="https://doc.iocoder.cn/mall/product-comment/" />
+<!-- 商品评价列表页 -->
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
 
+import type { ProductCommentPageReqVO, ProductCommentRespVO } from '@/api/mall/product/comment'
+
+import { getCommentPage, updateCommentVisible } from '@/api/mall/product/comment'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import CommentForm from './modules/form.vue'
+import ReplyForm from './modules/reply-form.vue'
+
+defineOptions({ name: 'ProductComment' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ProductCommentRespVO[]>([])
+const queryParams = reactive<ProductCommentPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  replyStatus: undefined,
+  spuName: undefined,
+  userNickname: undefined,
+  orderId: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof CommentForm>>()
+const replyFormRef = ref<InstanceType<typeof ReplyForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCommentPage(queryParams)
+    // visible 如果为 null，会导致刷新的时候触发 e-switch 的 change 事件
+    data.list.forEach((item) => {
+      if (!item.visible) {
+        item.visible = false
+      }
+    })
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 新增虚拟评论 */
+function handleForm(id?: number) {
+  formRef.value!.open(id)
+}
+
+/** 回复评论 */
+function handleReply(id: number) {
+  replyFormRef.value!.open(id)
+}
+
+/** 显示或隐藏评论 */
+async function handleVisibleChange(row: ProductCommentRespVO) {
+  if (loading.value) {
+    return
+  }
+  let changedValue = row.visible
+  try {
+    await message.confirm(changedValue ? '是否显示评论？' : '是否隐藏评论？')
+    await updateCommentVisible({ id: row.id, visible: changedValue })
+    await handleRefresh()
+  } catch {
+    row.visible = !changedValue
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【商品】商品评价" url="https://doc.iocoder.cn/mall/product-comment/" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -56,14 +147,14 @@
           <Icon icon="ep:search" class="mr-5px" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon icon="ep:refresh" class="mr-5px" />
           重置
         </el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['product:comment:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" />
@@ -128,7 +219,7 @@
         label="评论时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="是否展示" align="center" width="80px">
@@ -160,99 +251,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <CommentForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <CommentForm ref="formRef" @success="handleRefresh" />
   <!-- 回复表单弹窗 -->
-  <ReplyForm ref="replyFormRef" @success="getList" />
+  <ReplyForm ref="replyFormRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import * as CommentApi from '@/api/mall/product/comment'
-import CommentForm from './CommentForm.vue'
-import ReplyForm from './ReplyForm.vue'
-
-defineOptions({ name: 'ProductComment' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<CommentApi.CommentVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  replyStatus: null,
-  spuName: null,
-  userNickname: null,
-  orderId: null,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await CommentApi.getCommentPage(queryParams)
-    // visible 如果为 null，会导致刷新的时候触发 e-switch 的 change 事件
-    data.list.forEach((item) => {
-      if (!item.visible) {
-        item.visible = false
-      }
-    })
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 回复按钮操作 **/
-const replyFormRef = ref()
-const handleReply = (id: number) => {
-  replyFormRef.value.open(id)
-}
-
-/** 显示/隐藏 **/
-const handleVisibleChange = async (row: CommentApi.CommentVO) => {
-  if (loading.value) {
-    return
-  }
-  let changedValue = row.visible
-  try {
-    await message.confirm(changedValue ? '是否显示评论？' : '是否隐藏评论？')
-    await CommentApi.updateCommentVisible({ id: row.id, visible: changedValue })
-    await getList()
-  } catch {
-    row.visible = !changedValue
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

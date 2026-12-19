@@ -64,7 +64,7 @@ declare global {
   }
   // 分页数据公共返回
   interface PageResult<T> {
-    list: T // 数据
+    list: T[] // 数据
     total: number // 总量
   }
 }

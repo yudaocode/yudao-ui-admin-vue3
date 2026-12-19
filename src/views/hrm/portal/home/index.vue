@@ -1,44 +1,29 @@
-<template>
-  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
-
-  <div v-if="accessible" v-loading="loading">
-    <el-row :gutter="16">
-      <el-col :span="16">
-        <EmployeeSurvey :employee="employee" :salary-slip-summary="salarySlipSummary" />
-      </el-col>
-      <el-col :span="8">
-        <HrmHomeCalendar
-          ref="calendarRef"
-          :get-calendar-items="HomeCalendarApi.getEmployeeHomeCalendar"
-          :show-item-time="isCalendarItemTimeVisible"
-        />
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
+<!-- 员工个人工作台 -->
 <script lang="ts" setup>
-import * as EmployeeApi from '@/api/hrm/portal/employee'
-import * as HomeCalendarApi from '@/api/hrm/portal/home/calendar'
-import * as SalarySlipApi from '@/api/hrm/portal/salary/slip'
-import type { HrmHomeCalendarItemVO } from '@/api/hrm/home'
-import HrmHomeCalendar from '@/views/hrm/home/components/HrmHomeCalendar.vue'
-import { HrmHomeCalendarItemType } from '@/views/hrm/utils/constants'
-import { checkHrmPortalAccess } from '@/views/hrm/utils/employee'
-import EmployeeSurvey from './EmployeeSurvey.vue'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
+import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
+import { getEmployee } from '@/api/hrm/portal/employee'
+import { getEmployeeHomeCalendar } from '@/api/hrm/portal/home/calendar'
+import { getUnreadSalarySlipSummary } from '@/api/hrm/portal/salary/slip'
+import { HrmHomeCalendar } from '@/views/hrm/home/components'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
+import { checkHrmPortalAccess } from '@/views/hrm/utils'
+
+import EmployeeSurvey from './modules/employee-survey.vue'
 
 defineOptions({ name: 'HrmPortalHome' })
 
-const router = useRouter() // 路由
-const accessible = ref(false) // 是否可访问
+const router = useRouter()
+const accessible = ref(false)
 const initialized = ref(false) // 是否已完成首次访问检查
-const loading = ref(false) // 加载中
-const employee = ref<EmployeeApi.HrmPortalEmployeeVO>() // 员工信息
-const salarySlipSummary = ref<SalarySlipApi.SalarySlipUnreadSummaryVO>() // 工资条汇总数据
-const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>() // 日历组件 Ref
+const loading = ref(false)
+const employee = ref<HrmPortalEmployeeRespVO>()
+const salarySlipSummary = ref<HrmPortalSalarySlipUnreadSummaryRespVO>()
+const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>()
 
 /** 员工端仅为个人备忘展示具体时间 */
-function isCalendarItemTimeVisible(item: HrmHomeCalendarItemVO) {
+function isCalendarItemTimeVisible(item: HrmHomeCalendarItemRespVO) {
   return item.type === HrmHomeCalendarItemType.NOTE
 }
 
@@ -47,8 +32,8 @@ async function refreshAll() {
   loading.value = true
   try {
     const [employeeData, salarySummary] = await Promise.all([
-      EmployeeApi.getEmployee(),
-      SalarySlipApi.getUnreadSalarySlipSummary(),
+      getEmployee(),
+      getUnreadSalarySlipSummary(),
       calendarRef.value?.refresh()
     ])
     employee.value = employeeData
@@ -82,3 +67,22 @@ onActivated(async () => {
   await refreshAll()
 })
 </script>
+
+<template>
+  <doc-alert title="【员工】员工管理" url="https://doc.iocoder.cn/hrm/employee/" />
+
+  <div v-if="accessible" v-loading="loading">
+    <el-row :gutter="16">
+      <el-col :span="16">
+        <EmployeeSurvey :employee="employee" :salary-slip-summary="salarySlipSummary" />
+      </el-col>
+      <el-col :span="8">
+        <HrmHomeCalendar
+          ref="calendarRef"
+          :get-calendar-items="getEmployeeHomeCalendar"
+          :show-item-time="isCalendarItemTimeVisible"
+        />
+      </el-col>
+    </el-row>
+  </div>
+</template>

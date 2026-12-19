@@ -1,6 +1,86 @@
+<!-- 群聊消息列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type {
+  ImGroupMessageManagerPageReqVO,
+  ImGroupMessageManagerRespVO
+} from '@/api/im/manager/message/group'
+
+import { getManagerGroupMessagePage } from '@/api/im/manager/message/group'
+import { DICT_TYPE, IM_AT_ALL_USER_ID } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { parseId } from '@/utils'
+import { GroupSelect } from '@/views/im/manager/group/components'
+import { MESSAGE_GROUP_READ_ENABLED, IM_AT_ALL_NICKNAME } from '@/views/im/utils'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+import { MessageContentPreview } from '../components'
+import GroupMessageDetail from './modules/detail.vue'
+
+defineOptions({ name: 'ImGroupMessage' })
+
+const { currentRoute } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImGroupMessageManagerRespVO[]>([])
+const queryParams = reactive<ImGroupMessageManagerPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  groupId: undefined,
+  senderId: undefined,
+  type: undefined,
+  content: undefined,
+  sendTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const detailRef = ref<InstanceType<typeof GroupMessageDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerGroupMessagePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 查看群聊消息详情 */
+function handleDetail(row: ImGroupMessageManagerRespVO) {
+  detailRef.value?.open(row)
+}
+
+/** 初始化 */
+onMounted(() => {
+  // 从路由 query 读取搜索参数
+  const query = currentRoute.value.query
+  if (query.groupId) {
+    queryParams.groupId = parseId(query.groupId)
+  }
+  handleRefresh()
+})
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -51,7 +131,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -62,19 +142,19 @@
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="群" align="center" min-width="180">
         <template #default="{ row }">
-          <span>{{ row.groupName || '-' }}</span>
+          <span>{{ row.groupName }}</span>
           <span class="text-gray-400 ml-5px">({{ row.groupId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="发送人" align="center" min-width="160">
         <template #default="{ row }">
-          <span>{{ row.senderNickname || '-' }}</span>
+          <span>{{ row.senderNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.senderId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="类型" align="center" prop="type" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="row.type" />
+          <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="row.type" />
         </template>
       </el-table-column>
       <el-table-column
@@ -82,7 +162,7 @@
         align="center"
         prop="sendTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="内容预览" align="left" min-width="240">
         <template #default="{ row }">
@@ -105,7 +185,6 @@
               </template>
             </span>
           </template>
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -116,7 +195,7 @@
         width="110"
       >
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS" :value="row.receiptStatus" />
+          <DictTag :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS" :value="row.receiptStatus" />
         </template>
       </el-table-column>
       <el-table-column
@@ -127,7 +206,7 @@
         width="100"
       >
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="100" fixed="right">
@@ -135,7 +214,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(row)"
+            @click="handleDetail(row)"
             v-hasPermi="['im:manager:message:query']"
           >
             详情
@@ -148,81 +227,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 详情 -->
+  <!-- 详情弹窗 -->
   <GroupMessageDetail ref="detailRef" />
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { IM_AT_ALL_NICKNAME, IM_AT_ALL_USER_ID } from '@/views/im/utils/constants'
-import { MESSAGE_GROUP_READ_ENABLED } from '@/views/im/utils/config'
-import * as ManagerGroupMessageApi from '@/api/im/manager/message/group'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import GroupSelect from '@/views/im/manager/group/components/GroupSelect.vue'
-import MessageContentPreview from '../MessageContentPreview.vue'
-import GroupMessageDetail from './GroupMessageDetail.vue'
-
-defineOptions({ name: 'ImGroupMessage' })
-
-const { currentRoute } = useRouter()
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ManagerGroupMessageApi.ImManagerGroupMessageVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  groupId: undefined as number | undefined,
-  senderId: undefined as number | undefined,
-  type: undefined as number | undefined,
-  content: undefined as string | undefined,
-  sendTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询群聊消息分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ManagerGroupMessageApi.getManagerGroupMessagePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 打开详情弹窗 */
-const detailRef = ref<InstanceType<typeof GroupMessageDetail>>() // 详情弹窗 Ref
-const openDetail = (row: ManagerGroupMessageApi.ImManagerGroupMessageVO) => {
-  detailRef.value?.open(row)
-}
-
-/** 初始化：从路由 query 读取搜索参数 */
-onMounted(() => {
-  const query = currentRoute.value.query
-  if (query.groupId) {
-    queryParams.groupId = parseId(query.groupId)
-  }
-  getList()
-})
-</script>

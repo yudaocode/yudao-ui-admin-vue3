@@ -1,8 +1,142 @@
+<!-- 分销用户列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
+
+import {
+  clearBindUser,
+  getBrokerageUserPage,
+  updateBrokerageEnabled
+} from '@/api/mall/trade/brokerage/user'
+import { fenToYuanFormatter } from '@/utils'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
+
+import BrokerageUserCreateForm from './modules/create-form.vue'
+import BrokerageOrderListDialog from './modules/order-list-dialog.vue'
+import BrokerageUserUpdateForm from './modules/update-form.vue'
+import BrokerageUserListDialog from './modules/user-list-dialog.vue'
+
+defineOptions({ name: 'TradeBrokerageUser' })
+
+const message = useMessage()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<BrokerageUserRespVO[]>([])
+const queryParams = reactive<BrokerageUserPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  bindUserId: undefined,
+  brokerageEnabled: true,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const listDialogRef = ref<InstanceType<typeof BrokerageUserListDialog>>()
+const orderDialogRef = ref<InstanceType<typeof BrokerageOrderListDialog>>()
+const updateFormRef = ref<InstanceType<typeof BrokerageUserUpdateForm>>()
+const createFormRef = ref<InstanceType<typeof BrokerageUserCreateForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBrokerageUserPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 处理更多操作 */
+function handleCommand(command: string, row: BrokerageUserRespVO) {
+  switch (command) {
+    case 'openBrokerageUserTable':
+      openBrokerageUserTable(row.id)
+      break
+    case 'openBrokerageOrderTable':
+      openBrokerageOrderTable(row.id)
+      break
+    case 'openUpdateBindUserForm':
+      openUpdateBindUserForm(row)
+      break
+    case 'handleClearBindUser':
+      handleClearBindUser(row)
+      break
+  }
+}
+
+/** 打开推广人列表 */
+function openBrokerageUserTable(id: number) {
+  listDialogRef.value!.open(id)
+}
+
+/** 打开推广订单列表 */
+function openBrokerageOrderTable(id: number) {
+  orderDialogRef.value!.open(id)
+}
+
+/** 打开表单：修改上级推广人 */
+function openUpdateBindUserForm(row: BrokerageUserRespVO) {
+  updateFormRef.value!.open(row)
+}
+
+/** 创建分销员 */
+function openCreateUserForm() {
+  createFormRef.value?.open()
+}
+
+/** 清除上级推广人 */
+async function handleClearBindUser(row: BrokerageUserRespVO) {
+  try {
+    await message.confirm(`确认要清除"${row.nickname}"的上级推广人吗？`)
+    // 发起修改
+    await clearBindUser({ id: row.id })
+    message.success('清除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 推广资格：开通/关闭 */
+async function handleBrokerageEnabledChange(row: BrokerageUserRespVO) {
+  try {
+    const text = row.brokerageEnabled ? '开通' : '关闭'
+    await message.confirm(`确认要${text}"${row.nickname}"的推广资格吗？`)
+    // 发起修改
+    await updateBrokerageEnabled({ id: row.id, enabled: row.brokerageEnabled })
+    message.success(text + '成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    // 异常时，需要重置回之前的值
+    row.brokerageEnabled = !row.brokerageEnabled
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【交易】分销返佣" url="https://doc.iocoder.cn/mall/trade-brokerage/" />
+  <DocAlert title="【交易】分销返佣" url="https://doc.iocoder.cn/mall/trade-brokerage/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -46,7 +180,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -81,14 +215,14 @@
         prop="brokerageOrderCount"
       />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="推广订单金额"
         min-width="110px"
         prop="brokerageOrderPrice"
       />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="已提现金额"
         min-width="100px"
@@ -96,14 +230,14 @@
       />
       <el-table-column align="center" label="已提现次数" min-width="100px" prop="withdrawCount" />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="未提现金额"
         min-width="100px"
         prop="price"
       />
       <el-table-column
-        :formatter="fenToYuanFormat"
+        :formatter="fenToYuanFormatter"
         align="center"
         label="冻结中佣金"
         min-width="100px"
@@ -122,7 +256,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="成为推广员时间"
         prop="brokerageTime"
@@ -130,7 +264,7 @@
       />
       <el-table-column align="center" label="上级推广员编号" prop="bindUserId" width="150px" />
       <el-table-column
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         align="center"
         label="推广员绑定时间"
         prop="bindUserTime"
@@ -190,142 +324,15 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 修改上级推广人表单 -->
-  <BrokerageUserUpdateForm ref="updateFormRef" @success="getList" />
+  <BrokerageUserUpdateForm ref="updateFormRef" @success="handleRefresh" />
   <!-- 推广人列表 -->
   <BrokerageUserListDialog ref="listDialogRef" />
   <!-- 推广订单列表 -->
   <BrokerageOrderListDialog ref="orderDialogRef" />
   <!-- 创建分销员 -->
-  <BrokerageUserCreateForm ref="createFormRef" @success="getList" />
+  <BrokerageUserCreateForm ref="createFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import * as BrokerageUserApi from '@/api/mall/trade/brokerage/user'
-import { checkPermi } from '@/utils/permission'
-import { fenToYuanFormat } from '@/utils/formatter'
-import BrokerageUserUpdateForm from '@/views/mall/trade/brokerage/user/BrokerageUserUpdateForm.vue'
-import BrokerageUserListDialog from '@/views/mall/trade/brokerage/user/BrokerageUserListDialog.vue'
-import BrokerageOrderListDialog from '@/views/mall/trade/brokerage/user/BrokerageOrderListDialog.vue'
-import BrokerageUserCreateForm from '@/views/mall/trade/brokerage/user/BrokerageUserCreateForm.vue'
-
-defineOptions({ name: 'TradeBrokerageUser' })
-
-const message = useMessage() // 消息弹窗
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<BrokerageUserApi.BrokerageUserVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  bindUserId: null,
-  brokerageEnabled: true,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await BrokerageUserApi.getBrokerageUserPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-const handleCommand = (command: string, row: BrokerageUserApi.BrokerageUserVO) => {
-  switch (command) {
-    case 'openBrokerageUserTable':
-      openBrokerageUserTable(row.id)
-      break
-    case 'openBrokerageOrderTable':
-      openBrokerageOrderTable(row.id)
-      break
-    case 'openUpdateBindUserForm':
-      openUpdateBindUserForm(row)
-      break
-    case 'handleClearBindUser':
-      handleClearBindUser(row)
-      break
-  }
-}
-
-/** 打开推广人列表 */
-const listDialogRef = ref()
-const openBrokerageUserTable = (id: number) => {
-  listDialogRef.value.open(id)
-}
-
-/** 打开推广订单列表 */
-const orderDialogRef = ref()
-const openBrokerageOrderTable = (id: number) => {
-  orderDialogRef.value.open(id)
-}
-
-/** 打开表单：修改上级推广人 */
-const updateFormRef = ref()
-const openUpdateBindUserForm = (row: BrokerageUserApi.BrokerageUserVO) => {
-  updateFormRef.value.open(row)
-}
-
-/** 创建分销员 */
-const createFormRef = ref<InstanceType<typeof BrokerageUserCreateForm>>()
-const openCreateUserForm = () => {
-  createFormRef.value?.open()
-}
-
-/** 清除上级推广人 */
-const handleClearBindUser = async (row: BrokerageUserApi.BrokerageUserVO) => {
-  try {
-    // 二次确认
-    await message.confirm(`确认要清除"${row.nickname}"的上级推广人吗？`)
-    // 发起修改
-    await BrokerageUserApi.clearBindUser({ id: row.id })
-    message.success('清除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 推广资格：开通/关闭 */
-const handleBrokerageEnabledChange = async (row: BrokerageUserApi.BrokerageUserVO) => {
-  try {
-    // 二次确认
-    const text = row.brokerageEnabled ? '开通' : '关闭'
-    await message.confirm(`确认要${text}"${row.nickname}"的推广资格吗？`)
-    // 发起修改
-    await BrokerageUserApi.updateBrokerageEnabled({ id: row.id, enabled: row.brokerageEnabled })
-    message.success(text + '成功')
-    // 刷新列表
-    await getList()
-  } catch {
-    // 异常时，需要重置回之前的值
-    row.brokerageEnabled = !row.brokerageEnabled
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

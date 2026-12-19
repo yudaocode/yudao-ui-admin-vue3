@@ -1,29 +1,41 @@
 import request from '@/config/axios'
 
-export interface DemoOrderVO {
-  spuId: number
-  createTime: Date
+/** 示例订单创建 Request VO */
+export interface PayDemoOrderCreateReqVO {
+  spuId: number // 商品编号
 }
 
-// 创建示例订单
-export function createDemoOrder(data: DemoOrderVO) {
-  return request.post({
-    url: '/pay/demo-order/create',
-    data: data
-  })
+/** 示例订单 Response VO */
+export interface PayDemoOrderRespVO {
+  id: number // 订单编号
+  userId: number // 用户编号
+  spuId: number // 商品编号
+  spuName?: string // 商家备注
+  price: number // 价格，单位：分
+  payStatus: boolean // 是否已支付
+  payOrderId?: number // 支付订单编号
+  payTime?: Date // 订单支付时间
+  payChannelCode?: string // 支付渠道，参见 PayChannelEnum 枚举
+  payRefundId?: number // 支付退款编号
+  refundPrice: number // 退款金额，单位：分
+  refundTime?: Date // 退款时间
+  createTime: Date // 创建时间
 }
 
-// 获得示例订单分页
-export function getDemoOrderPage(query: PageParam) {
-  return request.get({
+/** 新增示例订单 */
+export async function createDemoOrder(data: PayDemoOrderCreateReqVO) {
+  return await request.post<number>({ url: '/pay/demo-order/create', data })
+}
+
+/** 查询示例订单分页 */
+export async function getDemoOrderPage(params: PageParam) {
+  return await request.get<PageResult<PayDemoOrderRespVO>>({
     url: '/pay/demo-order/page',
-    params: query
+    params
   })
 }
 
-// 退款示例订单
-export function refundDemoOrder(id: number) {
-  return request.put({
-    url: '/pay/demo-order/refund?id=' + id
-  })
+/** 发起示例订单的退款 */
+export async function refundDemoOrder(id: number) {
+  return await request.put<boolean>({ url: '/pay/demo-order/refund?id=' + id })
 }

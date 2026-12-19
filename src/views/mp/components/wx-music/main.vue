@@ -1,6 +1,22 @@
 <!--
   【微信消息 - 音乐】
 -->
+<script lang="ts" setup>
+defineOptions({ name: 'WxMusic' })
+
+const props = defineProps<{
+  title?: string
+  description?: string
+  musicUrl?: string
+  hqMusicUrl?: string
+  thumbMediaUrl: string
+}>()
+
+defineExpose({
+  musicUrl: props.musicUrl
+})
+</script>
+
 <template>
   <div>
     <el-link
@@ -24,37 +40,6 @@
     </el-link>
   </div>
 </template>
-
-<script lang="ts" setup>
-defineOptions({ name: 'WxMusic' })
-
-const props = defineProps({
-  title: {
-    required: false,
-    type: String
-  },
-  description: {
-    required: false,
-    type: String
-  },
-  musicUrl: {
-    required: false,
-    type: String
-  },
-  hqMusicUrl: {
-    required: false,
-    type: String
-  },
-  thumbMediaUrl: {
-    required: true,
-    type: String
-  }
-})
-
-defineExpose({
-  musicUrl: props.musicUrl
-})
-</script>
 
 <style lang="scss" scoped>
 /* 因为 joolun 实现依赖 avue 组件，该页面使用了 card.scss  */

@@ -1,3 +1,156 @@
+<!-- 工作计划报表页 -->
+<script setup lang="ts">
+import type { Dayjs } from 'dayjs'
+import type { FormInstance, FormRules } from 'element-plus'
+import type { OaPlanReportRespVO } from '@/api/oa/plan'
+
+import dayjs from 'dayjs'
+
+import { DICT_TYPE, OA_PLAN_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
+import { formatDate } from '@/utils/date'
+
+defineOptions({ name: 'OaPlanReport' })
+
+const message = useMessage() // 消息弹窗
+const loading = ref(true) // 列表加载中
+const list = ref<OaPlanReportRespVO[]>([]) // 工作计划报表列表
+const total = ref(0) // 列表总数
+const periodDate = ref(dayjs().format('YYYY-MM-DD')) // 统计日期，周计划归一到周一，月计划归一到月初
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  userName: undefined,
+  type: OA_PLAN_TYPE.DAY as number,
+  createTime: [] as string[]
+}) // 查询参数
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
+
+const commentDialogVisible = ref(false) // 点评弹窗是否显示
+const commentLoading = ref(false) // 点评提交中
+const commentFormRef = ref<FormInstance>() // 点评表单 Ref
+const commentFormData = ref({ id: 0, comment: '' }) // 点评表单数据
+const commentFormRules = reactive<FormRules>({
+  comment: [{ required: true, whitespace: true, message: '点评内容不能为空', trigger: 'blur' }]
+}) // 点评表单校验规则
+
+/** 查询工作计划报表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getPlanReportPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  queryParams.type = OA_PLAN_TYPE.DAY
+  periodDate.value = dayjs().format('YYYY-MM-DD')
+  updatePeriod()
+  handleQuery()
+}
+
+/** 切换计划类型 */
+function handleTypeChange() {
+  periodDate.value = dayjs().format('YYYY-MM-DD')
+  updatePeriod()
+  handleQuery()
+}
+
+/** 切换上一个或下一个统计周期 */
+function handlePeriodChange(step: number) {
+  const unit =
+    queryParams.type === OA_PLAN_TYPE.DAY
+      ? 'day'
+      : queryParams.type === OA_PLAN_TYPE.WEEK
+        ? 'week'
+        : 'month'
+  periodDate.value = dayjs(periodDate.value).add(step, unit).format('YYYY-MM-DD')
+  updatePeriod()
+  handleQuery()
+}
+
+/** 选择统计日期 */
+function handlePeriodDateChange() {
+  updatePeriod()
+  handleQuery()
+}
+
+/** 更新统计周期 */
+function updatePeriod() {
+  const beginTime = getPeriodBeginTime(dayjs(periodDate.value))
+  periodDate.value = beginTime.format('YYYY-MM-DD')
+  const endTime =
+    queryParams.type === OA_PLAN_TYPE.DAY
+      ? beginTime
+      : queryParams.type === OA_PLAN_TYPE.WEEK
+        ? beginTime.add(6, 'day')
+        : beginTime.endOf('month')
+  queryParams.createTime = [
+    formatDate(beginTime.startOf('day'), 'YYYY-MM-DD HH:mm:ss'),
+    formatDate(endTime.endOf('day'), 'YYYY-MM-DD HH:mm:ss')
+  ]
+}
+
+/** 获得统计周期开始时间 */
+function getPeriodBeginTime(date: Dayjs) {
+  if (queryParams.type === OA_PLAN_TYPE.DAY) {
+    return date.startOf('day')
+  }
+  if (queryParams.type === OA_PLAN_TYPE.WEEK) {
+    // 周报固定从周一开始，周日归入当前周
+    const dayOfWeek = date.day()
+    return date.subtract(dayOfWeek === 0 ? 6 : dayOfWeek - 1, 'day').startOf('day')
+  }
+  return date.startOf('month')
+}
+
+/** 打开点评表单 */
+function openCommentForm(planId: number) {
+  commentFormRef.value?.resetFields()
+  commentFormData.value = { id: planId, comment: '' }
+  commentDialogVisible.value = true
+}
+
+/** 提交计划点评 */
+async function submitComment() {
+  // 1. 校验点评内容
+  const valid = await commentFormRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  // 2. 提交请求
+  commentLoading.value = true
+  try {
+    await addPlanComment(commentFormData.value.id, commentFormData.value.comment.trim())
+    message.success('点评成功')
+    commentDialogVisible.value = false
+    // 3. 刷新报表
+    await handleRefresh()
+  } finally {
+    commentLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  updatePeriod()
+  handleRefresh()
+})
+</script>
+
 <template>
   <doc-alert
     title="【协作】日程、任务、计划与汇报"
@@ -48,7 +201,7 @@
         <el-button @click="handlePeriodChange(-1)">上一周期</el-button>
         <el-button @click="handlePeriodChange(1)">下一周期</el-button>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -90,13 +243,12 @@
             :type="DICT_TYPE.OA_PLAN_STATUS"
             :value="scope.row.status"
           />
-          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column label="总结" prop="summary" min-width="180" show-overflow-tooltip />
       <el-table-column label="点评" min-width="180">
         <template #default="scope">
-          <div class="whitespace-pre-line">{{ scope.row.comment || '-' }}</div>
+          <div class="whitespace-pre-line">{{ scope.row.comment }}</div>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="90" fixed="right">
@@ -118,7 +270,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 计划点评表单 -->
@@ -147,147 +299,3 @@
     </template>
   </Dialog>
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import dayjs from 'dayjs'
-import type { Dayjs } from 'dayjs'
-import type { FormInstance, FormRules } from 'element-plus'
-import * as PlanApi from '@/api/oa/plan'
-import { getDateRange } from '@/utils/formatTime'
-import { OA_PLAN_TYPE } from '../../utils/constants'
-
-defineOptions({ name: 'OaPlanReport' })
-
-const message = useMessage() // 消息弹窗
-const loading = ref(true) // 列表加载中
-const list = ref<PlanApi.OaPlanReportVO[]>([]) // 工作计划报表列表
-const total = ref(0) // 列表总数
-const periodDate = ref(dayjs().format('YYYY-MM-DD')) // 统计日期，周计划归一到周一，月计划归一到月初
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userName: undefined,
-  type: OA_PLAN_TYPE.DAY as number,
-  createTime: [] as string[]
-}) // 查询参数
-const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
-
-const commentDialogVisible = ref(false) // 点评弹窗是否显示
-const commentLoading = ref(false) // 点评提交中
-const commentFormRef = ref<FormInstance>() // 点评表单 Ref
-const commentFormData = ref({ id: 0, comment: '' }) // 点评表单数据
-const commentFormRules = reactive<FormRules>({
-  comment: [{ required: true, whitespace: true, message: '点评内容不能为空', trigger: 'blur' }]
-}) // 点评表单校验规则
-
-/** 查询工作计划报表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await PlanApi.getPlanReportPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  queryParams.type = OA_PLAN_TYPE.DAY
-  periodDate.value = dayjs().format('YYYY-MM-DD')
-  updatePeriod()
-  handleQuery()
-}
-
-/** 切换计划类型 */
-function handleTypeChange() {
-  periodDate.value = dayjs().format('YYYY-MM-DD')
-  updatePeriod()
-  handleQuery()
-}
-
-/** 切换上一个或下一个统计周期 */
-function handlePeriodChange(step: number) {
-  const unit =
-    queryParams.type === OA_PLAN_TYPE.DAY
-      ? 'day'
-      : queryParams.type === OA_PLAN_TYPE.WEEK
-        ? 'week'
-        : 'month'
-  periodDate.value = dayjs(periodDate.value).add(step, unit).format('YYYY-MM-DD')
-  updatePeriod()
-  handleQuery()
-}
-
-/** 选择统计日期 */
-function handlePeriodDateChange() {
-  updatePeriod()
-  handleQuery()
-}
-
-/** 更新统计周期 */
-function updatePeriod() {
-  // 查询时间覆盖整个自然周期，包含结束日的最后一秒
-  const beginTime = getPeriodBeginTime(dayjs(periodDate.value))
-  periodDate.value = beginTime.format('YYYY-MM-DD')
-  const endTime =
-    queryParams.type === OA_PLAN_TYPE.DAY
-      ? beginTime
-      : queryParams.type === OA_PLAN_TYPE.WEEK
-        ? beginTime.add(6, 'day')
-        : beginTime.endOf('month')
-  queryParams.createTime = getDateRange(beginTime, endTime)
-}
-
-/** 获得统计周期开始时间 */
-function getPeriodBeginTime(date: Dayjs) {
-  if (queryParams.type === OA_PLAN_TYPE.DAY) {
-    return date.startOf('day')
-  }
-  if (queryParams.type === OA_PLAN_TYPE.WEEK) {
-    // 周报固定从周一开始，周日归入当前周
-    const dayOfWeek = date.day()
-    return date.subtract(dayOfWeek === 0 ? 6 : dayOfWeek - 1, 'day').startOf('day')
-  }
-  return date.startOf('month')
-}
-
-/** 打开点评表单 */
-function openCommentForm(planId: number) {
-  commentFormRef.value?.resetFields()
-  commentFormData.value = { id: planId, comment: '' }
-  commentDialogVisible.value = true
-}
-
-/** 提交计划点评 */
-async function submitComment() {
-  // 1. 校验点评内容
-  await commentFormRef.value?.validate()
-  // 2. 提交请求，禁用按钮避免重复点评
-  commentLoading.value = true
-  try {
-    await PlanApi.addPlanComment(commentFormData.value.id, commentFormData.value.comment.trim())
-    message.success('点评成功')
-    commentDialogVisible.value = false
-    // 3. 刷新报表
-    await getList()
-  } finally {
-    commentLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  updatePeriod()
-  getList()
-})
-</script>

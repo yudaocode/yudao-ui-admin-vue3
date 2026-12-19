@@ -1,3 +1,58 @@
+<!-- 薪资组列表页 -->
+<script lang="ts" setup>
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import { deleteSalaryGroup, getSalaryGroupPage } from '@/api/hrm/salary/config/group'
+import { formatSalaryGroupScope } from '@/views/hrm/utils'
+
+import SalaryGroupForm from './modules/salary-group-form.vue'
+
+defineOptions({ name: 'HrmSalaryGroup' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表加载中
+const total = ref(0) // 列表总数
+const list = ref<HrmSalaryGroupRespVO[]>([]) // 薪资组列表
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10
+}) // 查询参数
+const formRef = ref<InstanceType<typeof SalaryGroupForm>>() // 薪资组表单
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSalaryGroupPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑薪资组 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除薪资组 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSalaryGroup(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【薪资】计薪设置、薪资档案、月度工资、工资条"
@@ -6,12 +61,7 @@
 
   <!-- 操作栏 -->
   <ContentWrap>
-    <el-button
-      v-hasPermi="['hrm:salary:group:create']"
-      plain
-      type="primary"
-      @click="openForm('create')"
-    >
+    <el-button v-hasPermi="['hrm:salary:group:create']" plain type="primary" @click="handleForm()">
       <Icon class="mr-5px" icon="ep:plus" />新增
     </el-button>
   </ContentWrap>
@@ -54,7 +104,7 @@
             v-hasPermi="['hrm:salary:group:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row.id!)"
+            @click="handleForm(scope.row.id!)"
           >
             <Icon icon="ep:edit" />编辑
           </el-button>
@@ -73,65 +123,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 薪资组表单 -->
-  <SalaryGroupForm ref="formRef" @success="getList" />
+  <SalaryGroupForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import * as SalaryGroupApi from '@/api/hrm/salary/config/group'
-import { formatSalaryGroupScope } from '@/views/hrm/utils/format'
-import SalaryGroupForm from './SalaryGroupForm.vue'
-
-defineOptions({ name: 'HrmSalaryGroup' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表加载中
-const total = ref(0) // 列表总数
-const list = ref<SalaryGroupApi.SalaryGroupVO[]>([]) // 薪资组列表
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10
-}) // 查询参数
-const formRef = ref<InstanceType<typeof SalaryGroupForm>>() // 薪资组表单
-
-/** 查询薪资组列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await SalaryGroupApi.getSalaryGroupPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开新增/修改表单 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除薪资组 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await SalaryGroupApi.deleteSalaryGroup(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

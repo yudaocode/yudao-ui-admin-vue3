@@ -1,11 +1,168 @@
+<!-- 条码清单列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesWmBarcodePageReqVO, MesWmBarcodeRespVO } from '@/api/mes/wm/barcode'
+
+import { deleteBarcode, exportBarcode, getBarcodePage } from '@/api/mes/wm/barcode'
+import { Barcode } from '@/components/barcode'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { BizPrintDialog } from '@/views/report/ajreport/print/components'
+
+import { BarcodeDetail } from './components'
+import { buildBarcodePrintData } from './components/print-data'
+import BarcodeForm from './modules/form.vue'
+
+defineOptions({ name: 'MesWmBarcode' })
+
+const message = useMessage()
+const { t } = useI18n()
+const { push } = useRouter()
+
+const loading = ref(true)
+const list = ref<MesWmBarcodeRespVO[]>([])
+const total = ref(0)
+const selectedIds = ref<number[]>([])
+const selectedRows = ref<MesWmBarcodeRespVO[]>([])
+const queryParams = reactive<MesWmBarcodePageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  bizType: undefined,
+  bizCode: undefined,
+  bizName: undefined,
+  content: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof BarcodeForm>>()
+const viewDialogRef = ref<InstanceType<typeof BarcodeDetail>>()
+const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getBarcodePage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑条码 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除条码 */
+async function handleDelete(id?: number) {
+  const ids = id ? [id] : selectedIds.value
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await Promise.all(ids.map((id) => deleteBarcode(id)))
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 多选框选中数据 */
+function handleSelectionChange(selection: MesWmBarcodeRespVO[]) {
+  selectedIds.value = selection.map((item) => item.id)
+  selectedRows.value = selection
+}
+
+/** 导出条码清单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportBarcode(queryParams)
+    download.excel(data, '条码清单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/**
+ * 模板打印：只用勾选的已加载行（跳过尚无条码内容的行），不重新读取条码。
+ * 按条码配置绑定的打印模板编码批量打印，要求勾选行绑定同一个模板编码
+ */
+function handleTemplatePrint() {
+  const rows = selectedRows.value.filter((row) => row.content)
+  if (!rows.length) {
+    message.warning('勾选的条码都没有条码内容，无法打印')
+    return
+  }
+  // 校验绑定：有未绑定的行，或绑定了不同模板，都不批量打印
+  const codes = new Set(rows.map((row) => row.printTemplateCode || ''))
+  if (codes.has('')) {
+    message.warning(
+      '勾选的条码中有业务类型未在条码配置中绑定打印模板，无法批量模板打印；可在条码配置中绑定模板，或在「查看」中逐条打印'
+    )
+    return
+  }
+  if (codes.size > 1) {
+    message.warning(
+      `勾选的条码绑定了不同的打印模板（${[...codes].join('、')}），请按业务类型分开勾选后再打印`
+    )
+    return
+  }
+  if (rows.length < selectedRows.value.length) {
+    message.warning(`已跳过 ${selectedRows.value.length - rows.length} 条无条码内容的记录`)
+  }
+  const printTime = new Date()
+  templatePrintRef.value?.open(
+    rows.map((row) => buildBarcodePrintData(row, printTime)),
+    rows[0].printTemplateCode!
+  )
+}
+
+/** 查看条码 */
+function handleView(row: MesWmBarcodeRespVO) {
+  viewDialogRef.value?.open(row)
+}
+
+/** 查看条码 - 打开详情弹窗 */
+function handleBarcode(row: MesWmBarcodeRespVO) {
+  handleView(row)
+}
+
+/** 条码设置 */
+function handleConfig() {
+  push({ name: 'MesWmBarcodeConfig' })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【仓库】仓库与库区库位、条码赋码、SN码"
     url="https://doc.iocoder.cn/mes/wm/warehouse-setup/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -57,11 +214,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['mes:wm-barcode:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -123,12 +280,12 @@
       </el-table-column>
       <el-table-column label="条码格式" align="center" prop="format">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="scope.row.format" />
+          <DictTag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="scope.row.format" />
         </template>
       </el-table-column>
       <el-table-column label="业务类型" align="center" prop="bizType">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="scope.row.bizType" />
+          <DictTag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="scope.row.bizType" />
         </template>
       </el-table-column>
       <el-table-column label="条码内容" align="center" prop="content" show-overflow-tooltip />
@@ -136,7 +293,7 @@
       <el-table-column label="业务名称" align="center" prop="bizName" show-overflow-tooltip />
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="220px" fixed="right">
@@ -152,7 +309,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mes:wm-barcode:update']"
           >
             编辑
@@ -181,165 +338,15 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <BarcodeForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <BarcodeForm ref="formRef" @success="handleRefresh" />
 
   <!-- 查看弹窗 -->
   <BarcodeDetail ref="viewDialogRef" />
   <!-- 模板打印（HiPrint 打印模板）：勾选的已加载行 -->
   <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
 </template>
-
-<script setup lang="ts">
-import { getIntDictOptions, DICT_TYPE } from '@/utils/dict'
-import { WmBarcodeApi } from '@/api/mes/wm/barcode'
-import { Barcode, BarcodeDetail } from './components'
-import BarcodeForm from './BarcodeForm.vue'
-import download from '@/utils/download'
-import BizPrintDialog from '@/views/report/ajreport/print/components/BizPrintDialog.vue'
-import { buildBarcodePrintData } from './components/barcodePrintData'
-
-defineOptions({ name: 'MesWmBarcode' })
-
-const message = useMessage()
-const { t } = useI18n()
-const { push } = useRouter()
-
-const loading = ref(true)
-const list = ref([])
-const total = ref(0)
-const selectedIds = ref<number[]>([])
-const selectedRows = ref<any[]>([])
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  bizType: undefined,
-  bizCode: undefined,
-  bizName: undefined,
-  content: undefined
-})
-const queryFormRef = ref()
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await WmBarcodeApi.getBarcodePage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 多选框选中数据 */
-const handleSelectionChange = (selection: any[]) => {
-  selectedIds.value = selection.map((item) => item.id)
-  selectedRows.value = selection
-}
-
-/**
- * 模板打印：只用勾选的已加载行（跳过尚无条码内容的行），不重新读取条码。
- * 按条码配置绑定的打印模板编码批量打印，要求勾选行绑定同一个模板编码
- */
-const templatePrintRef = ref()
-const handleTemplatePrint = () => {
-  const rows = selectedRows.value.filter((row) => row.content)
-  if (!rows.length) {
-    message.warning('勾选的条码都没有条码内容，无法打印')
-    return
-  }
-  // 校验绑定：有未绑定的行，或绑定了不同模板，都不批量打印
-  const codes = new Set(rows.map((row) => row.printTemplateCode || ''))
-  if (codes.has('')) {
-    message.warning(
-      '勾选的条码中有业务类型未在条码配置中绑定打印模板，无法批量模板打印；可在条码配置中绑定模板，或在「查看」中逐条打印'
-    )
-    return
-  }
-  if (codes.size > 1) {
-    message.warning(
-      `勾选的条码绑定了不同的打印模板（${[...codes].join('、')}），请按业务类型分开勾选后再打印`
-    )
-    return
-  }
-  if (rows.length < selectedRows.value.length) {
-    message.warning(`已跳过 ${selectedRows.value.length - rows.length} 条无条码内容的记录`)
-  }
-  const printTime = new Date()
-  templatePrintRef.value.open(
-    rows.map((row) => buildBarcodePrintData(row, printTime)),
-    rows[0].printTemplateCode
-  )
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id?: number) => {
-  const ids = id ? [id] : selectedIds.value
-  try {
-    await message.delConfirm()
-    await Promise.all(ids.map((id) => WmBarcodeApi.deleteBarcode(id)))
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 查看条码 */
-const viewDialogRef = ref()
-const handleView = (row: any) => {
-  viewDialogRef.value.open(row)
-}
-
-/** 查看条码 - 打开详情弹窗 */
-const handleBarcode = (row: any) => {
-  handleView(row)
-}
-
-/** 条码设置 */
-const handleConfig = () => {
-  push({ name: 'MesWmBarcodeConfig' })
-}
-
-/** 导出按钮操作 */
-const exportLoading = ref(false)
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await WmBarcodeApi.exportBarcode(queryParams)
-    download.excel(data, '条码清单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

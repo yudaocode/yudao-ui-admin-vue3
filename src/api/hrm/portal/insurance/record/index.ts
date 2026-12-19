@@ -13,7 +13,7 @@ export interface InsuranceSchemeProjectVO {
 }
 
 // 员工端社保记录 VO
-export interface InsuranceRecordVO {
+export interface HrmPortalInsuranceRecordRespVO {
   id: number // 员工月度社保记录编号
   monthRecordId?: number // 月度社保表编号
   employeeId: number // 员工编号
@@ -37,17 +37,17 @@ export interface InsuranceRecordListReqVO {
   year?: number // 年份
 }
 
-// 获得我的社保记录列表
+/** 获得我的社保记录列表 */
 export const getInsuranceRecordList = async (params?: InsuranceRecordListReqVO) => {
-  return await request.get<InsuranceRecordVO[]>({
+  return await request.get<HrmPortalInsuranceRecordRespVO[]>({
     url: '/hrm/portal/insurance/record/list',
     params
   })
 }
 
-// 获得我的社保记录详情
+/** 获得我的社保记录详情 */
 export const getInsuranceRecord = async (id: number) => {
-  return await request.get<InsuranceRecordVO>({
+  return await request.get<HrmPortalInsuranceRecordRespVO>({
     url: '/hrm/portal/insurance/record/get',
     params: { id }
   })

@@ -1,46 +1,67 @@
 import request from '@/config/axios'
 
-/** OPC UA 点位配置 VO */
-export interface DeviceOpcUaPointVO {
-  id?: number // 主键
-  deviceId: number // 设备编号
-  thingModelId?: number // 物模型属性编号
-  identifier?: string // 属性标识符（只读，取自物模型）
-  name?: string // 属性名称（只读，取自物模型）
-  thingModelValid?: boolean // 物模型属性是否仍然有效（只读）
-  nodeId: string // NodeId，推荐 nsu= 写法
-  collectMode: number // 采集方式
-  collectInterval: number // 采集间隔，单位：毫秒
-  writable?: boolean // 是否可写（默认 false；物模型属性需要为读写）
-  status: number // 状态
+/** IoT 设备 OPC UA 点位配置分页 Request VO */
+export interface IotDeviceOpcUaPointPageReqVO extends PageParam {
+  deviceId?: number // 设备编号
+  nodeId?: string // NodeId（模糊匹配）
+  collectMode?: number // 采集方式，参见 IotOpcUaCollectModeEnum 枚举
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** OPC UA 点位配置 API */
-export const DeviceOpcUaPointApi = {
-  /** 获取设备的 OPC UA 点位分页 */
-  getOpcUaPointPage: async (params: any) => {
-    return await request.get({ url: `/iot/device-opc-ua-point/page`, params })
-  },
+/** IoT 设备 OPC UA 点位配置新增/修改 Request VO */
+export interface IotDeviceOpcUaPointSaveReqVO {
+  id?: number // 主键
+  deviceId: number // 设备编号
+  thingModelId: number // 物模型属性编号
+  nodeId: string // NodeId
+  collectMode: number // 采集方式，参见 IotOpcUaCollectModeEnum 枚举
+  collectInterval: number // 采集间隔（毫秒）
+  writable?: boolean // 是否可写（默认 false；物模型属性需要为读写）
+  status: number // 状态，参见 CommonStatusEnum 枚举
+}
 
-  /** 获取 OPC UA 点位详情 */
-  getOpcUaPoint: async (id: number) => {
-    return await request.get<DeviceOpcUaPointVO>({
-      url: `/iot/device-opc-ua-point/get?id=${id}`
-    })
-  },
+/** IoT 设备 OPC UA 点位配置 Response VO */
+export interface IotDeviceOpcUaPointRespVO {
+  id: number // 主键
+  deviceId: number // 设备编号
+  thingModelId: number // 物模型属性编号
+  identifier?: string // 属性标识符（关联物模型；物模型失效时为空）
+  name?: string // 属性名称（关联物模型；物模型失效时为空）
+  thingModelValid?: boolean // 物模型属性是否有效（已删除或不再是属性时为 false）
+  nodeId: string // NodeId
+  collectMode: number // 采集方式，参见 IotOpcUaCollectModeEnum 枚举
+  collectInterval: number // 采集间隔（毫秒）
+  writable: boolean // 是否可写
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  createTime: Date // 创建时间
+}
 
-  /** 创建 OPC UA 点位配置 */
-  createOpcUaPoint: async (data: DeviceOpcUaPointVO) => {
-    return await request.post({ url: `/iot/device-opc-ua-point/create`, data })
-  },
+/** 查询设备 OPC UA 点位配置分页 */
+export const getDeviceOpcUaPointPage = async (params: IotDeviceOpcUaPointPageReqVO) => {
+  return await request.get<PageResult<IotDeviceOpcUaPointRespVO>>({
+    url: `/iot/device-opc-ua-point/page`,
+    params
+  })
+}
 
-  /** 更新 OPC UA 点位配置 */
-  updateOpcUaPoint: async (data: DeviceOpcUaPointVO) => {
-    return await request.put({ url: `/iot/device-opc-ua-point/update`, data })
-  },
+/** 查询设备 OPC UA 点位配置 */
+export const getDeviceOpcUaPoint = async (id: number) => {
+  return await request.get<IotDeviceOpcUaPointRespVO>({
+    url: `/iot/device-opc-ua-point/get?id=${id}`
+  })
+}
 
-  /** 删除 OPC UA 点位配置 */
-  deleteOpcUaPoint: async (id: number) => {
-    return await request.delete({ url: `/iot/device-opc-ua-point/delete?id=${id}` })
-  }
+/** 新增设备 OPC UA 点位配置 */
+export const createDeviceOpcUaPoint = async (data: IotDeviceOpcUaPointSaveReqVO) => {
+  return await request.post<number>({ url: `/iot/device-opc-ua-point/create`, data })
+}
+
+/** 更新设备 OPC UA 点位配置 */
+export const updateDeviceOpcUaPoint = async (data: IotDeviceOpcUaPointSaveReqVO) => {
+  return await request.put<boolean>({ url: `/iot/device-opc-ua-point/update`, data })
+}
+
+/** 删除设备 OPC UA 点位配置 */
+export const deleteDeviceOpcUaPoint = async (id: number) => {
+  return await request.delete<boolean>({ url: `/iot/device-opc-ua-point/delete?id=${id}` })
 }

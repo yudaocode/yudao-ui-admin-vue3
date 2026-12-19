@@ -1,9 +1,9 @@
+import type { OaSupplyIssueRespVO } from '../issue'
 import request from '@/config/axios'
-import type { SupplyApplyItemVO } from '../issue'
 
-export interface SupplyApplyVO {
+export interface OaSupplyApplyRespVO {
   id?: number // 编号
-  applyTime?: string // 领用日期
+  applyTime?: Date | string // 领用日期
   useType?: number // 使用类型
   pickupMethod?: number // 领取方式
   reason?: string // 申请事由
@@ -16,41 +16,64 @@ export interface SupplyApplyVO {
   deptName?: string // 申请部门
   status?: number // 单据状态
   processInstanceId?: string // 流程实例编号
-  createTime?: string // 创建时间
-  items?: SupplyApplyItemVO[] // 领用明细
+  createTime?: Date // 创建时间
+  items?: OaSupplyIssueRespVO[] // 领用明细
 }
 
-// 查询本人领用申请分页
-export const getSupplyApplyPage = (params: PageParam) => {
-  return request.get({ url: '/oa/supply-apply/page', params })
+// 用品领用申请新增/修改 Request VO
+export interface OaSupplyApplySaveReqVO {
+  id?: number // 编号
+  applyTime?: Date | string // 领用日期
+  useType?: number // 使用类型
+  pickupMethod?: number // 领取方式
+  reason?: string // 申请事由
+  fileUrls: string[] // 附件地址列表
+  remark?: string // 备注
+  items?: {
+    itemId: number // 办公用品编号
+    applyQuantity: number // 领用数量
+  }[] // 领用明细
 }
 
-// 查询领用申请详情
+/** 用品领用申请分页 Request VO */
+export interface OaSupplyApplyPageReqVO extends PageParam {
+  no?: string // 申请单号
+  status?: number // 单据状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间
+}
+
+/** 查询本人领用申请分页 */
+export const getSupplyApplyPage = (params: OaSupplyApplyPageReqVO) => {
+  return request.get<PageResult<OaSupplyApplyRespVO>>({ url: '/oa/supply-apply/page', params })
+}
+
+/** 查询领用申请详情 */
 export const getSupplyApply = (id: number) => {
-  return request.get({ url: '/oa/supply-apply/get', params: { id } })
+  return request.get<OaSupplyApplyRespVO>({ url: '/oa/supply-apply/get', params: { id } })
 }
 
-// 新增领用申请
-export const createSupplyApply = (data: SupplyApplyVO) => {
-  return request.post({ url: '/oa/supply-apply/create', data })
+/** 新增领用申请 */
+export const createSupplyApply = (data: OaSupplyApplySaveReqVO) => {
+  return request.post<number>({ url: '/oa/supply-apply/create', data })
 }
 
-// 修改领用申请
-export const updateSupplyApply = (data: SupplyApplyVO) => {
-  return request.put({ url: '/oa/supply-apply/update', data })
+/** 修改领用申请 */
+export const updateSupplyApply = (data: OaSupplyApplySaveReqVO) => {
+  return request.put<boolean>({ url: '/oa/supply-apply/update', data })
 }
 
-// 删除领用申请
+/** 删除领用申请 */
 export const deleteSupplyApply = (id: number) => {
-  return request.delete({ url: '/oa/supply-apply/delete', params: { id } })
+  return request.delete<boolean>({ url: '/oa/supply-apply/delete', params: { id } })
 }
 
-// 提交领用申请
+/** 提交领用申请 */
 export const submitSupplyApply = (id: number) => {
-  return request.put({ url: '/oa/supply-apply/submit', params: { id } })
+  return request.put<boolean>({ url: '/oa/supply-apply/submit', params: { id } })
 }
 
-// 取消领用申请
+/** 取消领用申请 */
 export const cancelSupplyApply = (id: number) => {
-  return request.put({ url: '/oa/supply-apply/cancel', params: { id } })
+  return request.put<boolean>({ url: '/oa/supply-apply/cancel', params: { id } })
 }

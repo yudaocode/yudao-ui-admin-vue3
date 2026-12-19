@@ -1,0 +1,93 @@
+<script lang="ts" setup>
+import type { FormInstance, FormRules } from 'element-plus'
+import { updateRecruitCandidatePost } from '@/api/hrm/recruit/candidate'
+import { RecruitPostSelect } from '@/views/hrm/recruit/post/components'
+import { useBatchOperation } from '@/views/hrm/utils'
+
+defineOptions({ name: 'HrmRecruitCandidatePostListForm' })
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const { executeBatch } = useBatchOperation()
+
+const dialogVisible = ref(false)
+const formLoading = ref(false)
+const candidateIds = ref<number[]>([])
+const formData = reactive({
+  postId: undefined as number | undefined
+})
+const formRules = reactive<FormRules>({
+  postId: [{ required: true, message: '应聘职位不能为空', trigger: 'change' }]
+})
+const formRef = ref<FormInstance>()
+
+/** 打开弹窗 */
+function open(ids: number[]) {
+  candidateIds.value = [...ids]
+  resetForm()
+  dialogVisible.value = true
+}
+
+/** 提交表单 */
+async function submitForm() {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined)
+  if (!valid) {
+    return
+  }
+  // 提交请求
+  formLoading.value = true
+  try {
+    const hasSuccess = await executeBatch(
+      candidateIds.value.map((id) => updateRecruitCandidatePost({ id, postId: formData.postId! }))
+    )
+    if (!hasSuccess) {
+      return
+    }
+    dialogVisible.value = false
+    // 发送操作成功的事件
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 重置表单 */
+function resetForm() {
+  formData.postId = undefined
+  formRef.value?.resetFields()
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
+<template>
+  <Dialog v-model="dialogVisible" title="批量修改应聘职位" width="520">
+    <el-form
+      ref="formRef"
+      v-loading="formLoading"
+      :model="formData"
+      :rules="formRules"
+      label-width="96px"
+    >
+      <el-form-item label="候选人数">
+        <el-input :model-value="`${candidateIds.length} 人`" disabled />
+      </el-form-item>
+      <el-form-item label="应聘职位" prop="postId">
+        <RecruitPostSelect
+          v-model="formData.postId"
+          :clearable="false"
+          class="!w-1/1"
+          placeholder="请选择应聘职位"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">保存</el-button>
+      <el-button @click="dialogVisible = false">取消</el-button>
+    </template>
+  </Dialog>
+</template>

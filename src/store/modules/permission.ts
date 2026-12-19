@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
+
 import { store } from '@/store'
-import { cloneDeep } from 'lodash-es'
-import remainingRouter from '@/router/modules/remaining'
-import { flatMultiLevelRoutes, generateRoute } from '@/utils/routerHelper'
+import { cloneDeep } from '@/utils'
+import { routes } from '@/router/routes'
+import { flatMultiLevelRoutes, generateRoute } from '@/utils/router-helper'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 
 const { wsCache } = useCache()
@@ -51,7 +52,7 @@ export const usePermissionStore = defineStore('permission', {
         {
           path: '/:path(.*)*',
           // redirect: '/404',
-          component: () => import('@/views/Error/404.vue'),
+          component: () => import('@/views/error/404.vue'),
           name: '404Page',
           meta: {
             hidden: true,
@@ -60,7 +61,7 @@ export const usePermissionStore = defineStore('permission', {
         }
       ])
       // 渲染菜单的所有路由
-      const routers = cloneDeep(remainingRouter).concat(routerMap)
+      const routers = cloneDeep(routes).concat(routerMap)
       // 全部生成成功后再一起写入
       this.addRouters = addRouters
       this.routers = routers
@@ -75,6 +76,7 @@ export const usePermissionStore = defineStore('permission', {
   persist: false
 })
 
+/** 在 setup 外获取权限 Store */
 export const usePermissionStoreWithOut = () => {
   return usePermissionStore(store)
 }

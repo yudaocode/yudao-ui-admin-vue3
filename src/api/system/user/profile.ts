@@ -20,8 +20,6 @@ export interface ProfileVO {
   mobile: string
   sex: number
   avatar: string
-  status: number
-  remark: string
   loginIp: string
   loginDate: Date
   createTime: Date
@@ -35,19 +33,19 @@ export interface UserProfileUpdateReqVO {
   avatar?: string
 }
 
-// 查询用户个人信息
+/** 查询用户个人信息 */
 export const getUserProfile = () => {
-  return request.get({ url: '/system/user/profile/get' })
+  return request.get<ProfileVO>({ url: '/system/user/profile/get' })
 }
 
-// 修改用户个人信息
+/** 修改用户个人信息 */
 export const updateUserProfile = (data: UserProfileUpdateReqVO) => {
-  return request.put({ url: '/system/user/profile/update', data })
+  return request.put<boolean>({ url: '/system/user/profile/update', data })
 }
 
-// 用户密码重置
+/** 用户密码重置 */
 export const updateUserPassword = (oldPassword: string, newPassword: string) => {
-  return request.put({
+  return request.put<boolean>({
     url: '/system/user/profile/update-password',
     data: {
       oldPassword: oldPassword,

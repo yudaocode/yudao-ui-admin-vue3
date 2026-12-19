@@ -1,11 +1,134 @@
+<!-- 点检保养方案列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
+
+import {
+  deleteCheckPlan,
+  disableCheckPlan,
+  enableCheckPlan,
+  exportCheckPlan,
+  getCheckPlanPage
+} from '@/api/mes/dv/check-plan'
+import { DICT_TYPE, MesDvCheckPlanStatusEnum } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+
+import CheckPlanForm from './modules/form.vue'
+
+defineOptions({ name: 'MesDvCheckPlan' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<MesDvCheckPlanRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<MesDvCheckPlanPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  code: undefined,
+  name: undefined,
+  type: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof CheckPlanForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getCheckPlanPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增、编辑或查看点检保养方案 */
+function handleForm(type: string, id?: number) {
+  formRef.value?.open(type, id)
+}
+
+/** 删除点检保养方案 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteCheckPlan(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 启用点检保养方案 */
+async function handleEnable(id: number) {
+  try {
+    await message.confirm('确认启用该点检保养方案？启用后将不可修改或删除。')
+    // 发起启用
+    await enableCheckPlan(id)
+    message.success('启用成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 停用点检保养方案 */
+async function handleDisable(id: number) {
+  try {
+    await message.confirm('确认停用该点检保养方案？')
+    // 发起停用
+    await disableCheckPlan(id)
+    message.success('停用成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出点检保养方案 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportCheckPlan(queryParams)
+    download.excel(data, '点检保养方案.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【设备】点检保养项目、点检保养方案"
     url="https://doc.iocoder.cn/mes/dv/check-plan/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -59,11 +182,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm('create')"
           v-hasPermi="['mes:dv-check-plan:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -86,7 +209,7 @@
     <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="方案编码" align="center" prop="code" min-width="120">
         <template #default="scope">
-          <el-button link type="primary" @click="openForm('detail', scope.row.id)">
+          <el-button link type="primary" @click="handleForm('detail', scope.row.id)">
             {{ scope.row.code }}
           </el-button>
         </template>
@@ -94,39 +217,39 @@
       <el-table-column label="方案名称" align="center" prop="name" min-width="150" />
       <el-table-column label="方案类型" align="center" prop="type" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.MES_DV_SUBJECT_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column label="周期数量" align="center" prop="cycleCount" min-width="80" />
       <el-table-column label="周期类型" align="center" prop="cycleType" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_DV_CYCLE_TYPE" :value="scope.row.cycleType" />
+          <DictTag :type="DICT_TYPE.MES_DV_CYCLE_TYPE" :value="scope.row.cycleType" />
         </template>
       </el-table-column>
       <el-table-column
         label="开始日期"
         align="center"
         prop="startDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column
         label="结束日期"
         align="center"
         prop="endDate"
-        :formatter="dateFormatter2"
+        :formatter="dateColumnFormatter"
         width="180px"
       />
       <el-table-column label="状态" align="center" prop="status" min-width="100">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center" width="200">
@@ -135,7 +258,7 @@
             v-if="scope.row.status === MesDvCheckPlanStatusEnum.PREPARE"
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm('update', scope.row.id)"
             v-hasPermi="['mes:dv-check-plan:update']"
           >
             编辑
@@ -175,116 +298,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <CheckPlanForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <CheckPlanForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter, dateFormatter2 } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { DvCheckPlanApi, DvCheckPlanVO } from '@/api/mes/dv/checkplan'
-import CheckPlanForm from './CheckPlanForm.vue'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { MesDvCheckPlanStatusEnum } from '@/views/mes/utils/constants'
-
-defineOptions({ name: 'MesDvCheckPlan' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<DvCheckPlanVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  code: undefined,
-  name: undefined,
-  type: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await DvCheckPlanApi.getCheckPlanPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    await message.delConfirm()
-    await DvCheckPlanApi.deleteCheckPlan(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 启用按钮操作 */
-const handleEnable = async (id: number) => {
-  try {
-    await message.confirm('确认启用该点检保养方案？启用后将不可修改或删除。')
-    await DvCheckPlanApi.enableCheckPlan(id)
-    message.success('启用成功')
-    await getList()
-  } catch {}
-}
-
-/** 停用按钮操作 */
-const handleDisable = async (id: number) => {
-  try {
-    await message.confirm('确认停用该点检保养方案？')
-    await DvCheckPlanApi.disableCheckPlan(id)
-    message.success('停用成功')
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await DvCheckPlanApi.exportCheckPlan(queryParams)
-    download.excel(data, '点检保养方案.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-})
-</script>

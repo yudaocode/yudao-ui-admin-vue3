@@ -1,52 +1,218 @@
+<!-- 交易订单详情页 -->
+<script lang="ts" setup>
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+import type { DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pick-up-store'
+import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+
+import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
+import { getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import { getOrderDetail, getOrderExpressTrackList, pickUpOrderById } from '@/api/mall/trade/order'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { formatFenToYuan, parseId } from '@/utils'
+import { DICT_TYPE, DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
+import { getDictLabel, getDictObj } from '@/utils/dict'
+import { formatDateTime } from '@/utils/date'
+import { checkPermi } from '@/utils/permission'
+import { OrderDeliveryForm, OrderUpdateRemarkForm } from '@/views/mall/trade/order/components'
+
+import OrderUpdateAddressForm from './modules/address-form.vue'
+import OrderUpdatePriceForm from './modules/price-form.vue'
+
+defineOptions({ name: 'TradeOrderDetail' })
+
+const props = withDefaults(
+  defineProps<{
+    id?: number // 订单ID
+    showPickUp?: boolean // 显示核销按钮
+  }>(),
+  {
+    showPickUp: true
+  }
+)
+
+const message = useMessage()
+const { params } = useRoute()
+const { delView } = useTagsViewStore()
+const { push, currentRoute } = useRouter()
+
+const id = parseId(params.id || props.id)
+const detailData = ref<Partial<TradeOrderDetailRespVO>>({
+  items: [],
+  logs: []
+}) // 订单详情
+const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([])
+const expressTrackList = ref<Array<{ time?: Date | string; content?: string }>>([])
+const pickUpStore = ref<DeliveryPickUpStoreRespVO>()
+const updateRemarkForm = ref<InstanceType<typeof OrderUpdateRemarkForm>>()
+const deliveryFormRef = ref<InstanceType<typeof OrderDeliveryForm>>()
+const updateAddressFormRef = ref<InstanceType<typeof OrderUpdateAddressForm>>()
+const updatePriceFormRef = ref<InstanceType<typeof OrderUpdatePriceForm>>()
+
+/** 获得 userType 颜色 */
+function getUserTypeColor(type: number) {
+  const dict = getDictObj(DICT_TYPE.USER_TYPE, type)
+  switch (dict?.colorType) {
+    case 'success':
+      return '#67C23A'
+    case 'info':
+      return '#909399'
+    case 'warning':
+      return '#E6A23C'
+    case 'danger':
+      return '#F56C6C'
+  }
+  return '#409EFF'
+}
+
+/** 加载订单详情 */
+async function getDetail() {
+  if (id) {
+    const res = (await getOrderDetail(id)) as TradeOrderDetailRespVO
+    // 订单不存在时关闭页面返回
+    if (!res) {
+      message.error('交易订单不存在')
+      close()
+      return
+    }
+    detailData.value = res
+  }
+}
+
+/** 订单详情是否已加载，未加载时禁用操作按钮 */
+function isDetailLoaded(data: Partial<TradeOrderDetailRespVO>): data is TradeOrderDetailRespVO {
+  return data.id !== undefined
+}
+
+/** 商家备注 */
+function remark() {
+  if (isDetailLoaded(detailData.value)) {
+    updateRemarkForm.value?.open(detailData.value)
+  }
+}
+
+/** 订单发货 */
+function delivery() {
+  if (isDetailLoaded(detailData.value)) {
+    deliveryFormRef.value?.open(detailData.value)
+  }
+}
+
+/** 修改收货地址 */
+function updateAddress() {
+  if (isDetailLoaded(detailData.value)) {
+    updateAddressFormRef.value?.open(detailData.value)
+  }
+}
+
+/** 订单调价 */
+function updatePrice() {
+  if (isDetailLoaded(detailData.value)) {
+    updatePriceFormRef.value?.open(detailData.value)
+  }
+}
+
+/** 核销 */
+async function handlePickUp() {
+  try {
+    await message.confirm('确认核销订单吗？')
+    // 提交
+    await pickUpOrderById(detailData.value.id!)
+    message.success('核销成功')
+    // 刷新详情
+    await getDetail()
+  } catch {}
+}
+
+/** 关闭 tag */
+function close() {
+  delView(unref(currentRoute))
+  push({ name: 'TradeOrder' })
+}
+
+/** 复制成功 */
+function clipboardSuccess() {
+  message.success('复制成功')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await getDetail()
+  // 如果配送方式为快递，则查询物流公司
+  if (detailData.value.deliveryType === DeliveryTypeEnum.EXPRESS.type) {
+    deliveryExpressList.value = await getSimpleDeliveryExpressList()
+    if (detailData.value.logisticsId) {
+      expressTrackList.value = await getOrderExpressTrackList(detailData.value.id!)
+    }
+  } else if (detailData.value.deliveryType === DeliveryTypeEnum.PICK_UP.type) {
+    if (detailData.value.pickUpStoreId) {
+      pickUpStore.value = await getDeliveryPickUpStore(detailData.value.pickUpStoreId)
+    }
+  }
+})
+</script>
+
 <template>
   <ContentWrap>
     <!-- 订单信息 -->
     <el-descriptions title="订单信息">
-      <el-descriptions-item label="订单号: ">{{ formData.no }}</el-descriptions-item>
-      <el-descriptions-item label="买家: ">{{ formData?.user?.nickname }}</el-descriptions-item>
+      <el-descriptions-item label="订单号: ">{{ detailData.no }}</el-descriptions-item>
+      <el-descriptions-item label="买家: ">{{ detailData?.user?.nickname }}</el-descriptions-item>
       <el-descriptions-item label="订单类型: ">
-        <dict-tag :type="DICT_TYPE.TRADE_ORDER_TYPE" :value="formData.type!" />
+        <DictTag :type="DICT_TYPE.TRADE_ORDER_TYPE" :value="detailData.type!" />
       </el-descriptions-item>
       <el-descriptions-item label="订单来源: ">
-        <dict-tag :type="DICT_TYPE.TERMINAL" :value="formData.terminal!" />
+        <DictTag :type="DICT_TYPE.TERMINAL" :value="detailData.terminal!" />
       </el-descriptions-item>
-      <el-descriptions-item label="买家留言: ">{{ formData.userRemark }}</el-descriptions-item>
-      <el-descriptions-item label="商家备注: ">{{ formData.remark }}</el-descriptions-item>
-      <el-descriptions-item label="支付单号: ">{{ formData.payOrderId }}</el-descriptions-item>
+      <el-descriptions-item label="买家留言: ">{{ detailData.userRemark }}</el-descriptions-item>
+      <el-descriptions-item label="商家备注: ">{{ detailData.remark }}</el-descriptions-item>
+      <el-descriptions-item label="支付单号: ">{{ detailData.payOrderId }}</el-descriptions-item>
       <el-descriptions-item label="付款方式: ">
-        <dict-tag :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="formData.payChannelCode!" />
+        <DictTag :type="DICT_TYPE.PAY_CHANNEL_CODE" :value="detailData.payChannelCode!" />
       </el-descriptions-item>
-      <el-descriptions-item v-if="formData.brokerageUser" label="推广用户: ">
-        {{ formData.brokerageUser?.nickname }}
+      <el-descriptions-item v-if="detailData.brokerageUser" label="推广用户: ">
+        {{ detailData.brokerageUser?.nickname }}
       </el-descriptions-item>
     </el-descriptions>
 
     <!-- 订单状态 -->
     <el-descriptions :column="1" title="订单状态">
       <el-descriptions-item label="订单状态: ">
-        <dict-tag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="formData.status!" />
+        <DictTag :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="detailData.status!" />
       </el-descriptions-item>
-      <el-descriptions-item v-hasPermi="['trade:order:update']" label-class-name="no-colon">
+      <el-descriptions-item
+        v-if="checkPermi(['trade:order:update', 'trade:order:pick-up'])"
+        label-class-name="no-colon"
+      >
         <el-button
-          v-if="formData.status! === TradeOrderStatusEnum.UNPAID.status"
+          v-if="detailData.status! === TradeOrderStatusEnum.UNPAID.status"
+          v-hasPermi="['trade:order:update']"
           type="primary"
           @click="updatePrice"
         >
           调整价格
         </el-button>
-        <el-button type="primary" @click="remark">备注</el-button>
+        <el-button
+          v-hasPermi="['trade:order:update']"
+          type="primary"
+          :disabled="!isDetailLoaded(detailData)"
+          @click="remark"
+        >
+          备注
+        </el-button>
         <!-- 待发货 -->
-        <template v-if="formData.status! === TradeOrderStatusEnum.UNDELIVERED.status">
+        <template v-if="detailData.status! === TradeOrderStatusEnum.UNDELIVERED.status">
           <!-- 快递发货 -->
           <el-button
-            v-if="formData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
+            v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
+            v-hasPermi="['trade:order:update']"
             type="primary"
             @click="delivery"
           >
             发货
           </el-button>
           <el-button
-            v-if="formData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
+            v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type"
+            v-hasPermi="['trade:order:update']"
             type="primary"
             @click="updateAddress"
           >
@@ -54,7 +220,8 @@
           </el-button>
           <!-- 到店自提 -->
           <el-button
-            v-if="formData.deliveryType === DeliveryTypeEnum.PICK_UP.type && showPickUp"
+            v-if="detailData.deliveryType === DeliveryTypeEnum.PICK_UP.type && showPickUp"
+            v-hasPermi="['trade:order:pick-up']"
             type="primary"
             @click="handlePickUp"
           >
@@ -75,7 +242,7 @@
       <el-descriptions-item labelClassName="no-colon">
         <el-row :gutter="20">
           <el-col :span="15">
-            <el-table :data="formData.items" border>
+            <el-table :data="detailData.items" border>
               <el-table-column label="商品" prop="spuName" width="auto">
                 <template #default="{ row }">
                   {{ row.spuName }}
@@ -85,15 +252,15 @@
                 </template>
               </el-table-column>
               <el-table-column label="商品原价" prop="price" width="150">
-                <template #default="{ row }">{{ fenToYuan(row.price) }}元</template>
+                <template #default="{ row }">{{ formatFenToYuan(row.price) }}元</template>
               </el-table-column>
               <el-table-column label="数量" prop="count" width="100" />
               <el-table-column label="合计" prop="payPrice" width="150">
-                <template #default="{ row }">{{ fenToYuan(row.payPrice) }}元</template>
+                <template #default="{ row }">{{ formatFenToYuan(row.payPrice) }}元</template>
               </el-table-column>
               <el-table-column label="售后状态" prop="afterSaleStatus" width="120">
                 <template #default="{ row }">
-                  <dict-tag
+                  <DictTag
                     :type="DICT_TYPE.TRADE_ORDER_ITEM_AFTER_SALE_STATUS"
                     :value="row.afterSaleStatus"
                   />
@@ -108,65 +275,67 @@
     <el-descriptions :column="4">
       <!-- 第一层 -->
       <el-descriptions-item label="商品总额: ">
-        {{ fenToYuan(formData.totalPrice!) }} 元
+        {{ formatFenToYuan(detailData.totalPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item label="运费金额: ">
-        {{ fenToYuan(formData.deliveryPrice!) }} 元
+        {{ formatFenToYuan(detailData.deliveryPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item label="订单调价: ">
-        {{ fenToYuan(formData.adjustPrice!) }} 元
+        {{ formatFenToYuan(detailData.adjustPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item v-for="item in 1" :key="item" label-class-name="no-colon" />
       <!-- 第二层 -->
       <el-descriptions-item>
         <template #label><span style="color: red">优惠劵优惠: </span></template>
-        {{ fenToYuan(formData.couponPrice!) }} 元
+        {{ formatFenToYuan(detailData.couponPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><span style="color: red">VIP 优惠: </span></template>
-        {{ fenToYuan(formData.vipPrice!) }} 元
+        {{ formatFenToYuan(detailData.vipPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><span style="color: red">活动优惠: </span></template>
-        {{ fenToYuan(formData.discountPrice!) }} 元
+        {{ formatFenToYuan(detailData.discountPrice!) }} 元
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><span style="color: red">积分抵扣: </span></template>
-        {{ fenToYuan(formData.pointPrice!) }} 元
+        {{ formatFenToYuan(detailData.pointPrice!) }} 元
       </el-descriptions-item>
       <!-- 第三层 -->
       <el-descriptions-item v-for="item in 3" :key="item" label-class-name="no-colon" />
       <el-descriptions-item label="应付金额: ">
-        {{ fenToYuan(formData.payPrice!) }} 元
+        {{ formatFenToYuan(detailData.payPrice!) }} 元
       </el-descriptions-item>
     </el-descriptions>
 
     <!-- 物流信息 -->
     <el-descriptions :column="4" title="收货信息">
       <el-descriptions-item label="配送方式: ">
-        <dict-tag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="formData.deliveryType!" />
+        <DictTag :type="DICT_TYPE.TRADE_DELIVERY_TYPE" :value="detailData.deliveryType!" />
       </el-descriptions-item>
-      <el-descriptions-item label="收货人: ">{{ formData.receiverName }}</el-descriptions-item>
-      <el-descriptions-item label="联系电话: ">{{ formData.receiverMobile }}</el-descriptions-item>
+      <el-descriptions-item label="收货人: ">{{ detailData.receiverName }}</el-descriptions-item>
+      <el-descriptions-item label="联系电话: ">
+        {{ detailData.receiverMobile }}
+      </el-descriptions-item>
       <!-- 快递配送 -->
-      <div v-if="formData.deliveryType === DeliveryTypeEnum.EXPRESS.type">
-        <el-descriptions-item v-if="formData.receiverDetailAddress" label="收货地址: ">
-          {{ formData.receiverAreaName }} {{ formData.receiverDetailAddress }}
+      <div v-if="detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type">
+        <el-descriptions-item v-if="detailData.receiverDetailAddress" label="收货地址: ">
+          {{ detailData.receiverAreaName }} {{ detailData.receiverDetailAddress }}
           <el-link
-            v-clipboard:copy="formData.receiverAreaName + ' ' + formData.receiverDetailAddress"
+            v-clipboard:copy="detailData.receiverAreaName + ' ' + detailData.receiverDetailAddress"
             v-clipboard:success="clipboardSuccess"
             icon="ep:document-copy"
             type="primary"
           />
         </el-descriptions-item>
-        <el-descriptions-item v-if="formData.logisticsId" label="物流公司: ">
-          {{ deliveryExpressList.find((item) => item.id === formData.logisticsId)?.name }}
+        <el-descriptions-item v-if="detailData.logisticsId" label="物流公司: ">
+          {{ deliveryExpressList.find((item) => item.id === detailData.logisticsId)?.name }}
         </el-descriptions-item>
-        <el-descriptions-item v-if="formData.logisticsId" label="运单号: ">
-          {{ formData.logisticsNo }}
+        <el-descriptions-item v-if="detailData.logisticsId" label="运单号: ">
+          {{ detailData.logisticsNo }}
         </el-descriptions-item>
-        <el-descriptions-item v-if="formData.deliveryTime" label="发货时间: ">
-          {{ formatDate(formData.deliveryTime) }}
+        <el-descriptions-item v-if="detailData.deliveryTime" label="发货时间: ">
+          {{ formatDateTime(detailData.deliveryTime) }}
         </el-descriptions-item>
         <el-descriptions-item v-for="item in 2" :key="item" label-class-name="no-colon" />
         <el-descriptions-item v-if="expressTrackList.length > 0" label="物流详情: ">
@@ -174,7 +343,7 @@
             <el-timeline-item
               v-for="(express, index) in expressTrackList"
               :key="index"
-              :timestamp="formatDate(express.time)"
+              :timestamp="formatDateTime(express.time)"
             >
               {{ express.content }}
             </el-timeline-item>
@@ -182,8 +351,8 @@
         </el-descriptions-item>
       </div>
       <!-- 自提门店 -->
-      <div v-if="formData.deliveryType === DeliveryTypeEnum.PICK_UP.type">
-        <el-descriptions-item v-if="formData.pickUpStoreId" label="自提门店: ">
+      <div v-if="detailData.deliveryType === DeliveryTypeEnum.PICK_UP.type">
+        <el-descriptions-item v-if="detailData.pickUpStoreId" label="自提门店: ">
           {{ pickUpStore?.name }}
         </el-descriptions-item>
       </div>
@@ -194,9 +363,9 @@
       <el-descriptions-item labelClassName="no-colon">
         <el-timeline>
           <el-timeline-item
-            v-for="(log, index) in formData.logs"
+            v-for="(log, index) in detailData.logs"
             :key="index"
-            :timestamp="formatDate(log.createTime!)"
+            :timestamp="formatDateTime(log.createTime!)"
             placement="top"
           >
             <div class="el-timeline-right-content">
@@ -222,133 +391,7 @@
   <OrderUpdateAddressForm ref="updateAddressFormRef" @success="getDetail" />
   <OrderUpdatePriceForm ref="updatePriceFormRef" @success="getDetail" />
 </template>
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
 
-import * as TradeOrderApi from '@/api/mall/trade/order'
-import { fenToYuan } from '@/utils'
-import { formatDate } from '@/utils/formatTime'
-import { DICT_TYPE, getDictLabel, getDictObj } from '@/utils/dict'
-import OrderUpdateRemarkForm from '@/views/mall/trade/order/form/OrderUpdateRemarkForm.vue'
-import OrderDeliveryForm from '@/views/mall/trade/order/form/OrderDeliveryForm.vue'
-import OrderUpdateAddressForm from '@/views/mall/trade/order/form/OrderUpdateAddressForm.vue'
-import OrderUpdatePriceForm from '@/views/mall/trade/order/form/OrderUpdatePriceForm.vue'
-import * as DeliveryExpressApi from '@/api/mall/trade/delivery/express'
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@/utils/constants'
-import * as DeliveryPickUpStoreApi from '@/api/mall/trade/delivery/pickUpStore'
-import { propTypes } from '@/utils/propTypes'
-
-defineOptions({ name: 'TradeOrderDetail' })
-
-const message = useMessage() // 消息弹窗
-
-/** 获得 userType 颜色 */
-const getUserTypeColor = (type: number) => {
-  const dict = getDictObj(DICT_TYPE.USER_TYPE, type)
-  switch (dict?.colorType) {
-    case 'success':
-      return '#67C23A'
-    case 'info':
-      return '#909399'
-    case 'warning':
-      return '#E6A23C'
-    case 'danger':
-      return '#F56C6C'
-  }
-  return '#409EFF'
-}
-
-// 订单详情
-const formData = ref<TradeOrderApi.OrderVO>({
-  items: [],
-  logs: []
-})
-
-/** 各种操作 */
-const updateRemarkForm = ref() // 订单备注表单 Ref
-const remark = () => {
-  updateRemarkForm.value?.open(formData.value)
-}
-const deliveryFormRef = ref() // 发货表单 Ref
-const delivery = () => {
-  deliveryFormRef.value?.open(formData.value)
-}
-const updateAddressFormRef = ref() // 收货地址表单 Ref
-const updateAddress = () => {
-  updateAddressFormRef.value?.open(formData.value)
-}
-const updatePriceFormRef = ref() // 订单调价表单 Ref
-const updatePrice = () => {
-  updatePriceFormRef.value?.open(formData.value)
-}
-
-/** 核销 */
-const handlePickUp = async () => {
-  try {
-    // 二次确认
-    await message.confirm('确认核销订单吗？')
-    // 提交
-    await TradeOrderApi.pickUpOrder(formData.value.id!)
-    message.success('核销成功')
-    // 刷新列表
-    await getDetail()
-  } catch {}
-}
-
-/** 获得详情 */
-const { params } = useRoute() // 查询参数
-const props = defineProps({
-  id: propTypes.number.def(undefined), // 订单ID
-  showPickUp: propTypes.bool.def(true) // 显示核销按钮
-})
-const id = parseId(params.id || props.id)
-const getDetail = async () => {
-  if (id) {
-    const res = (await TradeOrderApi.getOrder(id)) as TradeOrderApi.OrderVO
-    // 没有表单信息则关闭页面返回
-    if (!res) {
-      message.error('交易订单不存在')
-      close()
-    }
-    formData.value = res
-  }
-}
-
-/** 关闭 tag */
-const { delView } = useTagsViewStore() // 视图操作
-const { push, currentRoute } = useRouter() // 路由
-const close = () => {
-  delView(unref(currentRoute))
-  push({ name: 'TradeOrder' })
-}
-
-/** 复制 */
-const clipboardSuccess = () => {
-  message.success('复制成功')
-}
-
-/** 初始化 **/
-const deliveryExpressList = ref<DeliveryExpressApi.DeliveryExpressVO[]>([]) // 物流公司
-const expressTrackList = ref<Array<{ time?: Date | string; content?: string }>>([]) // 物流详情
-const pickUpStore = ref<DeliveryPickUpStoreApi.DeliveryPickUpStoreVO>() // 自提门店
-onMounted(async () => {
-  await getDetail()
-  // 如果配送方式为快递，则查询物流公司
-  if (formData.value.deliveryType === DeliveryTypeEnum.EXPRESS.type) {
-    deliveryExpressList.value = await DeliveryExpressApi.getSimpleDeliveryExpressList()
-    if (formData.value.logisticsId) {
-      expressTrackList.value = await TradeOrderApi.getExpressTrackList(formData.value.id!)
-    }
-  } else if (formData.value.deliveryType === DeliveryTypeEnum.PICK_UP.type) {
-    if (formData.value.pickUpStoreId) {
-      pickUpStore.value = await DeliveryPickUpStoreApi.getDeliveryPickUpStore(
-        formData.value.pickUpStoreId
-      )
-    }
-  }
-})
-</script>
 <style lang="scss" scoped>
 :deep(.el-descriptions) {
   &:not(:nth-child(1)) {

@@ -5,6 +5,23 @@
   芋道源码：
   ① 代码优化，补充注释，提升阅读性
 -->
+<script lang="ts" setup>
+defineOptions({ name: 'WxNews' })
+
+const props = withDefaults(
+  defineProps<{
+    articles?: any[] | null
+  }>(),
+  {
+    articles: null
+  }
+)
+
+defineExpose({
+  articles: props.articles
+})
+</script>
+
 <template>
   <div class="news-home">
     <div v-for="(article, index) in articles" :key="index" class="news-div">
@@ -37,23 +54,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-defineOptions({ name: 'WxNews' })
-
-const props = withDefaults(
-  defineProps<{
-    articles?: any[] | null
-  }>(),
-  {
-    articles: null
-  }
-)
-
-defineExpose({
-  articles: props.articles
-})
-</script>
 
 <style lang="scss" scoped>
 .news-home {

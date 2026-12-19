@@ -1,0 +1,77 @@
+import request from '@/config/axios'
+
+/** 秒杀时段分页 Request VO */
+export interface SeckillConfigPageReqVO extends PageParam {
+  name?: string // 秒杀时段名称
+  status?: number // 状态
+}
+
+/** 秒杀时段 Response VO */
+export interface SeckillConfigRespVO {
+  name: string // 秒杀时段名称
+  startTime: string // 开始时间点
+  endTime: string // 结束时间点
+  sliderPicUrls: string[] // 秒杀轮播图
+  status: number // 状态
+  id: number // 编号
+  seckillActivityCount: number // 秒杀活动数量
+  createTime: Date // 创建时间
+}
+
+/** 秒杀时段保存 Request VO */
+export interface SeckillConfigSaveReqVO {
+  id?: number // 编号
+  name: string // 秒杀时段名称
+  startTime: string // 开始时间点
+  endTime: string // 结束时间点
+  sliderPicUrls: string[] // 秒杀轮播图
+  status: number // 状态
+}
+
+/** 秒杀时段更新状态 Request VO */
+export interface SeckillConfigUpdateStatusReqVO {
+  id: number // 时段配置编号
+  status: number // 状态，见 CommonStatusEnum 枚举
+}
+
+/** 查询秒杀时段分页 */
+export const getSeckillConfigPage = async (params: SeckillConfigPageReqVO) => {
+  return await request.get<PageResult<SeckillConfigRespVO>>({
+    url: '/promotion/seckill-config/page',
+    params
+  })
+}
+
+/** 查询秒杀时段列表 */
+export const getSeckillConfigList = async () => {
+  return await request.get<SeckillConfigRespVO[]>({ url: '/promotion/seckill-config/list' })
+}
+
+/** 查询秒杀时段 */
+export const getSeckillConfig = async (id: number) => {
+  return await request.get<SeckillConfigRespVO>({ url: '/promotion/seckill-config/get?id=' + id })
+}
+
+/** 新增秒杀时段 */
+export const createSeckillConfig = async (data: SeckillConfigSaveReqVO) => {
+  return await request.post<number>({ url: '/promotion/seckill-config/create', data })
+}
+
+/** 更新秒杀时段 */
+export const updateSeckillConfig = async (data: SeckillConfigSaveReqVO) => {
+  return await request.put<boolean>({ url: '/promotion/seckill-config/update', data })
+}
+
+/** 删除秒杀时段 */
+export const deleteSeckillConfig = async (id: number) => {
+  return await request.delete<boolean>({ url: '/promotion/seckill-config/delete?id=' + id })
+}
+
+/** 更新秒杀时段状态 */
+export const updateSeckillConfigStatus = async (id: number, status: number) => {
+  const data = {
+    id,
+    status
+  }
+  return request.put<boolean>({ url: '/promotion/seckill-config/update-status', data: data })
+}

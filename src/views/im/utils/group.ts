@@ -18,20 +18,15 @@ export function buildDefaultGroupName(members: FriendLite[]): string {
 
 /** 群头像单格的输入：头像 URL + 名字 ，至少给一个，二者都缺时走灰底空格 */
 export interface GroupAvatarMember {
-  /** 头像 URL；缺失或加载失败时按 name 画色卡 */
-  avatar?: string
-  /** 显示名（昵称 / 备注）；色卡文字 + 底色 hash 来源 */
-  name?: string
+  avatar?: string // 头像 URL；缺失或加载失败时按 name 画色卡
+  name?: string // 显示名（昵称 / 备注）；色卡文字 + 底色 hash 来源
 }
 
 /** 群头像拼接的可选参数 */
 export interface BuildGroupAvatarOptions {
-  /** 输出画布边长（像素）；默认 64 */
-  targetSize?: number
-  /** 单格之间的间隔（像素）；默认 1 */
-  divider?: number
-  /** 画布底色；默认透明，让上下留白透出宿主容器底色 */
-  background?: string
+  targetSize?: number // 输出画布边长（像素）；默认 64
+  divider?: number // 单格之间的间隔（像素）；默认 1
+  background?: string // 画布底色；默认透明，让上下留白透出宿主容器底色
 }
 
 /** 单格在画布上的位置 + 尺寸 */
@@ -89,8 +84,7 @@ export async function buildGroupAvatar(
   return canvas.toDataURL('image/png')
 }
 
-/** 群头像 dataURL 缓存上限：每条约 5 ~ 30KB，200 条软封顶约 5MB 常驻 */
-const MERGED_AVATAR_CACHE_MAX = 200
+const MERGED_AVATAR_CACHE_MAX = 200 // 群头像 dataURL 缓存上限：每条约 5 ~ 30KB，200 条软封顶约 5MB 常驻
 const mergedAvatarCache = new Map<string, string>()
 
 /** 取群头像 dataURL 缓存；命中时按 LRU 提到末尾 */

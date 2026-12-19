@@ -1,42 +1,54 @@
 import request from '@/config/axios'
 
-export interface TransferVO {
-  id?: number
-  no?: string
-  appId?: number
-  appName?: string
-  channelId?: number
-  channelCode?: string
-  merchantTransferId?: string
-  type?: string
-  status?: number
-  successTime?: Date
-  price?: number
-  subject?: string
-  userName?: string
-  userAccount?: string
-  accountNo?: string
-  channelTransferNo?: string
-  userIp?: string
-  notifyUrl?: string
-  channelNotifyData?: string
-  createTime?: Date
+/** 转账单分页 Request VO */
+export interface PayTransferPageReqVO extends PageParam {
+  no?: string // 转账单号
+  appId?: number // 应用编号
+  channelCode?: string // 渠道编码，参见 PayChannelEnum 枚举
+  merchantOrderId?: string // 商户转账单编号
+  status?: number // 转账状态，参见 PayTransferStatusEnum 枚举
+  userName?: string // 收款人姓名
+  userAccount?: string // 收款人账号
+  channelTransferNo?: string // 渠道转账单号
+  createTime?: string[] // 创建时间
 }
 
-// 查询转账单列表
-export const getTransferPage = async (params: any) => {
-  return await request.get<PageResult<TransferVO[]>>({
-    url: `/pay/transfer/page`,
-    params
-  })
+/** 转账单 Response VO */
+export interface PayTransferRespVO {
+  id: number // 编号
+  no: string // 转账单号
+  appId: number // 应用编号
+  appName: string // 应用名称
+  channelId: number // 转账渠道编号
+  channelCode: string // 转账渠道编码，参见 PayChannelEnum 枚举
+  merchantTransferId: string // 商户转账单编号
+  status: number // 转账状态，参见 PayTransferStatusEnum 枚举
+  successTime?: Date // 转账成功时间
+  price: number // 转账金额
+  subject: string // 转账标题
+  userName?: string // 收款人姓名
+  userAccount: string // 收款人账号
+  notifyUrl: string // 异步通知商户地址
+  userIp: string // 用户 IP
+  channelExtras?: Record<string, string> // 渠道的额外参数
+  channelTransferNo?: string // 渠道转账单号
+  channelErrorCode?: string // 调用渠道的错误码
+  channelErrorMsg?: string // 调用渠道的错误提示
+  channelNotifyData?: string // 渠道的同步/异步通知的内容
+  createTime: Date // 创建时间
 }
 
-// 查询转账单详情
-export const getTransfer = async (id: number) => {
-  return await request.get<TransferVO>({ url: '/pay/transfer/get?id=' + id })
+/** 查询转账单分页 */
+export async function getTransferPage(params: PayTransferPageReqVO) {
+  return await request.get<PageResult<PayTransferRespVO>>({ url: '/pay/transfer/page', params })
 }
 
-// 导出转账单
-export const exportTransfer = async (params: any) => {
-  return await request.download({ url: '/pay/transfer/export-excel', params })
+/** 查询转账单 */
+export async function getTransfer(id: number) {
+  return await request.get<PayTransferRespVO>({ url: '/pay/transfer/get?id=' + id })
+}
+
+/** 导出转账单 Excel */
+export async function exportTransfer(params: PayTransferPageReqVO) {
+  return await request.download<Blob>({ url: '/pay/transfer/export-excel', params })
 }

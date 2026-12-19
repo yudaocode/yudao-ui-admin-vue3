@@ -23,7 +23,6 @@ export interface CronFieldConfig {
   names?: Record<string, number> // 名称映射，如月份名称
 }
 
-/** CRON 字段配置常量 */
 export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
   [CronFieldType.SECOND]: { key: CronFieldType.SECOND, label: '秒', min: 0, max: 59 },
   [CronFieldType.MINUTE]: { key: CronFieldType.MINUTE, label: '分', min: 0, max: 59 },
@@ -65,7 +64,7 @@ export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
     }
   },
   [CronFieldType.YEAR]: { key: CronFieldType.YEAR, label: '年', min: 1970, max: 2099 }
-}
+} // CRON 字段配置常量
 
 /** 解析后的 CRON 字段 */
 export interface ParsedCronField {
@@ -89,24 +88,239 @@ export interface ParsedCronExpression {
   nextExecutionTime?: Date
 }
 
-/** 常用 CRON 表达式预设 */
-export const CRON_PRESETS = {
-  EVERY_SECOND: '* * * * * ?',
-  EVERY_MINUTE: '0 * * * * ?',
-  EVERY_HOUR: '0 0 * * * ?',
-  EVERY_DAY: '0 0 0 * * ?',
-  EVERY_WEEK: '0 0 0 ? * 1',
-  EVERY_MONTH: '0 0 0 1 * ?',
-  EVERY_YEAR: '0 0 0 1 1 ?',
-  WORKDAY_9AM: '0 0 9 ? * 2-6', // 工作日上午9点
-  WORKDAY_6PM: '0 0 18 ? * 2-6', // 工作日下午6点
-  WEEKEND_10AM: '0 0 10 ? * 1,7' // 周末上午10点
-} as const
+/** Quartz 秒、分、时、日、月、周的取值配置（周 SUN=1 ~ SAT=7），第 7 段年份不限取值 */
+const QUARTZ_FIELD_CONFIGS: CronFieldConfig[] = [
+  CRON_FIELD_CONFIGS[CronFieldType.SECOND],
+  CRON_FIELD_CONFIGS[CronFieldType.MINUTE],
+  CRON_FIELD_CONFIGS[CronFieldType.HOUR],
+  CRON_FIELD_CONFIGS[CronFieldType.DAY],
+  CRON_FIELD_CONFIGS[CronFieldType.MONTH],
+  {
+    ...CRON_FIELD_CONFIGS[CronFieldType.WEEK],
+    min: 1,
+    names: Object.fromEntries(
+      ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((name, i) => [name, i + 1])
+    )
+  }
+]
+const QUARTZ_DAY_OF_MONTH = 3
+const QUARTZ_DAY_OF_WEEK = 5
+
+/** 按 Java Integer.parseInt 解析整数（同 Java 接受全角等 BMP 内的 Unicode 十进制数字） */
+function parseQuartzInt(text: string): number {
+  const negative = text.startsWith('-')
+  const digits = text.replace(/^[+-]/, '')
+  let value = 0
+  for (const char of digits) {
+    const code = char.codePointAt(0)!
+    if (code > 65_535 || !/\p{Nd}/u.test(char)) {
+      throw new Error(`非法数字：${text}`)
+    }
+    // Unicode 十进制数字按 0-9 连续编码，向前找到所在区段的起点即可得到数值
+    let zero = code
+    while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--
+    value = value * 10 + ((code - zero) % 10)
+  }
+  if (!digits || value > 2_147_483_647 + (negative ? 1 : 0)) {
+    throw new Error(`非法数字：${text}`)
+  }
+  return negative ? -value : value
+}
+
+/** 同 Java String.trim：去掉首尾编码不大于空格的字符 */
+function trimQuartzField(field: string) {
+  let start = 0
+  let end = field.length
+  while (start < end && field.codePointAt(start)! <= 32) start++
+  while (end > start && field.codePointAt(end - 1)! <= 32) end--
+  return field.slice(start, end)
+}
+
+/** 校验 # 后的第几周（1-5） */
+function checkQuartzNth(text: string) {
+  const nth = parseQuartzInt(text)
+  if (nth < 1 || nth > 5) {
+    throw new Error('# 后须为 1-5')
+  }
+}
+
+/** 校验步长上限，年份不限 */
+function checkQuartzIncrement(increment: number, type: number) {
+  const config = QUARTZ_FIELD_CONFIGS[type]
+  if (config && increment > config.max) {
+    throw new Error(`步长超出范围：${increment}`)
+  }
+}
+
+/** 校验取值范围；年份区间（步长 > 0）不能倒序 */
+function checkQuartzRange(value: number, end: number, increment: number, type: number) {
+  const config = QUARTZ_FIELD_CONFIGS[type]
+  if (config) {
+    if (value < config.min || value > config.max || end > config.max) {
+      throw new Error(`取值超出范围：${value}`)
+    }
+  } else if (increment > 0 && (end === -1 ? new Date().getFullYear() + 100 : end) < value) {
+    throw new Error('起始年份须小于结束年份')
+  }
+}
+
+/** 校验数字开头的片段，与 Quartz checkNext 一致 */
+function checkQuartzNumber(text: string, type: number) {
+  const head = /^\d+/.exec(text)![0]
+  const value = parseQuartzInt(head)
+  const rest = text.slice(head.length)
+  switch (rest[0]) {
+    case '-': {
+      const end = /^\p{Nd}\d*/u.exec(rest.slice(1))?.[0]
+      if (!end) {
+        throw new Error('- 后须为数字')
+      }
+      const after = rest.slice(1 + end.length)
+      const endStep = /^\p{Nd}\d*/u.exec(after.slice(1))?.[0]
+      if (after[0] === '/' && !endStep) {
+        throw new Error('/ 后须为数字')
+      }
+      checkQuartzRange(
+        value,
+        parseQuartzInt(end),
+        after[0] === '/' ? parseQuartzInt(endStep!) : 1,
+        type
+      )
+      return
+    }
+    case '#': {
+      if (type !== QUARTZ_DAY_OF_WEEK) {
+        throw new Error('# 仅用于周')
+      }
+      checkQuartzNth(rest.slice(1))
+      return
+    }
+    case '/': {
+      // Quartz 对一位步长后紧跟的其它字符报错，多位步长后的字符忽略
+      const [step, first, more] = /^\/(\p{Nd})(\d*)/u.exec(rest) ?? []
+      if (!step || (!more && rest.length > step.length)) {
+        throw new Error('/ 后须为数字')
+      }
+      const increment = parseQuartzInt(first! + more)
+      checkQuartzIncrement(increment, type)
+      checkQuartzRange(value, -1, increment, type)
+      return
+    }
+    case 'L': {
+      if (type !== QUARTZ_DAY_OF_WEEK || value < 1 || value > 7) {
+        throw new Error('L 不能用于此处')
+      }
+      return
+    }
+    case 'W': {
+      if (type !== QUARTZ_DAY_OF_MONTH || value > 31) {
+        throw new Error('W 不能用于此处')
+      }
+      return
+    }
+    case undefined: {
+      checkQuartzRange(value, -1, -1, type)
+      return
+    }
+    default: {
+      // Quartz 忽略数字后的其它字符
+      checkQuartzRange(value, -1, 0, type)
+    }
+  }
+}
+
+/** 校验逗号分隔后的单个片段，与 Quartz storeExpressionVals 一致 */
+function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
+  const char = text[0]!
+  if (char >= 'A' && char <= 'Z' && text !== 'L' && text !== 'LW' && !/^L-\d*W?$/.test(text)) {
+    // 英文月份、星期：JAN-MAR、MON-FRI、FRI#3、FRIL
+    const names = QUARTZ_FIELD_CONFIGS[type]?.names
+    if (!names?.[text.slice(0, 3)] || (text[3] === '-' && !names[text.slice(4, 7)])) {
+      throw new Error(`非法字符：${text}`)
+    }
+    if (type === QUARTZ_DAY_OF_WEEK && text[3] === '#') {
+      checkQuartzNth(text.slice(4))
+    }
+    return
+  }
+  if (char === '?') {
+    if (text.length > 2 || (type !== QUARTZ_DAY_OF_MONTH && type !== QUARTZ_DAY_OF_WEEK)) {
+      throw new Error('? 仅用于日或周')
+    }
+    noSpec[type] = true
+    return
+  }
+  if (char === '*' || char === '/') {
+    if (text === '/') {
+      throw new Error('/ 后须为数字')
+    }
+    const index = char === '*' ? 1 : 0
+    if (text.length > 1 && text[index] === '/') {
+      checkQuartzIncrement(parseQuartzInt(text.slice(index + 1)), type)
+    }
+    return
+  }
+  if (char === 'L') {
+    if (type < QUARTZ_DAY_OF_MONTH) {
+      throw new Error('L 不能用于秒、分、时')
+    }
+    if (
+      type === QUARTZ_DAY_OF_MONTH &&
+      text.startsWith('L-') &&
+      (text === 'L-' || parseQuartzInt(`0${text.slice(2).replace('W', '')}`) > 30)
+    ) {
+      throw new Error('L- 偏移须为 0-30')
+    }
+    return
+  }
+  if (char >= '0' && char <= '9') {
+    checkQuartzNumber(text, type)
+    return
+  }
+  throw new Error(`非法字符：${char}`)
+}
+
+/**
+ * 按 Quartz 2.5.2 CronExpression.isValidExpression 校验 CRON 表达式
+ *
+ * 用于提交给后端 Quartz 调度的表达式（如 IoT 定时触发）；CronUtils.validate 仍是 parse / 描述使用的宽松格式检查
+ */
+export function isValidQuartzCron(expression: string): boolean {
+  const noSpec: boolean[] = []
+  try {
+    const fields = expression
+      .toUpperCase()
+      .split(/[\t ]+/)
+      .filter(Boolean)
+      .map((field) => trimQuartzField(field))
+    if (fields.length < 6 || fields.length > 7) {
+      return false
+    }
+    for (const [type, field] of fields.entries()) {
+      if (
+        type === QUARTZ_DAY_OF_WEEK &&
+        ((field.includes('L') && field.length > 1 && field.includes(',')) ||
+          field.indexOf('#') !== field.lastIndexOf('#'))
+      ) {
+        return false
+      }
+      for (const text of field.split(',')) {
+        if (text) {
+          checkQuartzValue(text, type, noSpec)
+        }
+      }
+    }
+  } catch {
+    return false
+  }
+  // 日、周有且只有一个为 ?
+  return Boolean(noSpec[QUARTZ_DAY_OF_MONTH]) !== Boolean(noSpec[QUARTZ_DAY_OF_WEEK])
+}
 
 /** CRON 表达式工具类 */
-export class CronUtils {
-  /** 验证 CRON 表达式格式 */
-  static validate(cronExpression: string): boolean {
+export const CronUtils = {
+  /** 验证 CRON 表达式格式（宽松字符检查，供 parse / 描述使用；提交 Quartz 前请用 isValidQuartzCron） */
+  validate(cronExpression: string): boolean {
     if (!cronExpression || typeof cronExpression !== 'string') {
       return false
     }
@@ -119,12 +333,12 @@ export class CronUtils {
     }
 
     // 基本格式验证
-    const cronRegex = /^[0-9*\/\-,?LW#]+$/
+    const cronRegex = /^[\d#*,/?LW-]+$/
     return parts.every((part) => cronRegex.test(part))
-  }
+  },
 
   /** 解析单个 CRON 字段 */
-  static parseField(
+  parseField(
     fieldValue: string,
     fieldType: CronFieldType,
     config: CronFieldConfig
@@ -153,7 +367,7 @@ export class CronUtils {
     // 处理范围 (-)
     if (fieldValue.includes('-')) {
       const [start, end] = fieldValue.split('-').map(Number)
-      if (!isNaN(start) && !isNaN(end) && start >= config.min && end <= config.max) {
+      if (!Number.isNaN(start) && !Number.isNaN(end) && start >= config.min && end <= config.max) {
         field.type = 'range'
         field.values = Array.from({ length: end - start + 1 }, (_, i) => start + i)
         field.description = `${config.label} ${start}-${end}`
@@ -165,13 +379,13 @@ export class CronUtils {
     if (fieldValue.includes('/')) {
       const [base, step] = fieldValue.split('/')
       const stepNum = Number(step)
-      if (!isNaN(stepNum) && stepNum > 0) {
+      if (!Number.isNaN(stepNum) && stepNum > 0) {
         field.type = 'step'
         if (base === '*') {
-          field.description = `每${stepNum}${config.label}`
+          field.description = `每 ${stepNum} ${config.label}`
         } else {
           const startNum = Number(base)
-          field.description = `从${startNum}开始每${stepNum}${config.label}`
+          field.description = `从 ${startNum} 开始每 ${stepNum} ${config.label}`
         }
       }
       return field
@@ -182,7 +396,7 @@ export class CronUtils {
       const values = fieldValue
         .split(',')
         .map(Number)
-        .filter((n) => !isNaN(n))
+        .filter((n) => !Number.isNaN(n))
       if (values.length > 0) {
         field.type = 'list'
         field.values = values
@@ -193,17 +407,17 @@ export class CronUtils {
 
     // 处理具体数值
     const numValue = Number(fieldValue)
-    if (!isNaN(numValue) && numValue >= config.min && numValue <= config.max) {
+    if (!Number.isNaN(numValue) && numValue >= config.min && numValue <= config.max) {
       field.type = 'specific'
       field.values = [numValue]
       field.description = `${config.label} ${numValue}`
     }
 
     return field
-  }
+  },
 
   /** 解析完整的 CRON 表达式 */
-  static parse(cronExpression: string): ParsedCronExpression {
+  parse(cronExpression: string): ParsedCronExpression {
     const result: ParsedCronExpression = {
       second: { type: 'any', values: [], original: '*', description: '每秒' },
       minute: { type: 'any', values: [], original: '*', description: '每分' },
@@ -251,10 +465,10 @@ export class CronUtils {
     result.description = this.generateDescription(result)
 
     return result
-  }
+  },
 
   /** 生成 CRON 表达式的可读描述 */
-  static generateDescription(parsed: ParsedCronExpression): string {
+  generateDescription(parsed: ParsedCronExpression): string {
     const parts: string[] = []
 
     // 构建时间部分描述
@@ -263,22 +477,24 @@ export class CronUtils {
       const minute = parsed.minute.values[0]
       parts.push(`${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`)
     } else if (parsed.hour.type === 'specific') {
-      parts.push(`每天${parsed.hour.values[0]}点`)
-    } else if (parsed.minute.type === 'specific' && parsed.minute.values[0] === 0) {
-      if (parsed.hour.type === 'any') {
-        parts.push('每小时整点')
-      }
+      parts.push(`每天 ${parsed.hour.values[0]} 点`)
+    } else if (
+      parsed.minute.type === 'specific' &&
+      parsed.minute.values[0] === 0 &&
+      parsed.hour.type === 'any'
+    ) {
+      parts.push('每小时整点')
     } else if (parsed.minute.type === 'step') {
       const step = parsed.minute.original.split('/')[1]
-      parts.push(`每${step}分钟`)
+      parts.push(`每 ${step} 分钟`)
     } else if (parsed.hour.type === 'step') {
       const step = parsed.hour.original.split('/')[1]
-      parts.push(`每${step}小时`)
+      parts.push(`每 ${step} 小时`)
     }
 
     // 构建日期部分描述
     if (parsed.day.type === 'specific') {
-      parts.push(`每月${parsed.day.values[0]}日`)
+      parts.push(`每月 ${parsed.day.values[0]} 日`)
     } else if (parsed.week.type === 'specific') {
       const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
       const weekDay = parsed.week.values[0]
@@ -291,39 +507,31 @@ export class CronUtils {
 
     // 构建月份部分描述
     if (parsed.month.type === 'specific') {
-      parts.push(`${parsed.month.values[0]}月`)
+      parts.push(`${parsed.month.values[0]} 月`)
     }
 
     return parts.length > 0 ? parts.join(' ') : '自定义时间规则'
-  }
+  },
 
   /** 格式化 CRON 表达式为可读文本 */
-  static format(cronExpression: string): string {
-    if (!cronExpression) return ''
+  format(cronExpression: string): string {
+    if (!cronExpression) {
+      return ''
+    }
 
     const parsed = this.parse(cronExpression)
     return parsed.isValid ? parsed.description : cronExpression
-  }
+  },
 
-  /** 获取预设的 CRON 表达式列表 */
-  static getPresets() {
-    return Object.entries(CRON_PRESETS).map(([key, value]) => ({
-      label: this.format(value),
-      value,
-      key
-    }))
-  }
-
-  /** 计算 CRON 表达式的下次执行时间 */
-  static getNextExecutionTime(cronExpression: string, fromDate?: Date): Date | null {
+  /** 计算 CRON 表达式的下次执行时间（简化版，仅覆盖常见模式） */
+  getNextExecutionTime(cronExpression: string, fromDate?: Date): Date | null {
     const parsed = this.parse(cronExpression)
     if (!parsed.isValid) {
       return null
     }
 
     const now = fromDate || new Date()
-    // eslint-disable-next-line prefer-const
-    let nextTime = new Date(now.getTime() + 1000) // 从下一秒开始
+    const nextTime = new Date(now.getTime() + 1000) // 从下一秒开始
 
     // 简化版本：处理常见的 CRON 表达式模式
     // 对于复杂的 CRON 表达式，建议使用专门的库如 node-cron 或 cron-parser
@@ -372,7 +580,7 @@ export class CronUtils {
 
     // 处理步长执行
     if (parsed.minute.type === 'step') {
-      const step = parseInt(parsed.minute.original.split('/')[1])
+      const step = Number.parseInt(parsed.minute.original.split('/')[1])
       const currentMinute = nextTime.getMinutes()
       const nextMinute = Math.ceil(currentMinute / step) * step
 
@@ -385,11 +593,11 @@ export class CronUtils {
     }
 
     // 对于其他复杂情况，返回一个估算时间
-    return new Date(now.getTime() + 60000) // 1分钟后
-  }
+    return new Date(now.getTime() + 60_000) // 1分钟后
+  },
 
   /** 获取 CRON 表达式的执行频率描述 */
-  static getFrequencyDescription(cronExpression: string): string {
+  getFrequencyDescription(cronExpression: string): string {
     const parsed = this.parse(cronExpression)
     if (!parsed.isValid) {
       return '无效表达式'
@@ -417,55 +625,5 @@ export class CronUtils {
     }
 
     return '按计划执行'
-  }
-
-  /** 检查 CRON 表达式是否会在指定时间执行 */
-  static willExecuteAt(cronExpression: string, targetDate: Date): boolean {
-    const parsed = this.parse(cronExpression)
-    if (!parsed.isValid) {
-      return false
-    }
-
-    // 检查各个字段是否匹配
-    const second = targetDate.getSeconds()
-    const minute = targetDate.getMinutes()
-    const hour = targetDate.getHours()
-    const day = targetDate.getDate()
-    const month = targetDate.getMonth() + 1
-    const weekDay = targetDate.getDay()
-
-    return (
-      this.fieldMatches(parsed.second, second) &&
-      this.fieldMatches(parsed.minute, minute) &&
-      this.fieldMatches(parsed.hour, hour) &&
-      this.fieldMatches(parsed.day, day) &&
-      this.fieldMatches(parsed.month, month) &&
-      (parsed.week.type === 'any' || this.fieldMatches(parsed.week, weekDay))
-    )
-  }
-
-  /** 检查字段值是否匹配 */
-  private static fieldMatches(field: ParsedCronField, value: number): boolean {
-    if (field.type === 'any') {
-      return true
-    }
-
-    if (field.type === 'specific' || field.type === 'list') {
-      return field.values.includes(value)
-    }
-
-    if (field.type === 'range') {
-      return value >= field.values[0] && value <= field.values[field.values.length - 1]
-    }
-
-    if (field.type === 'step') {
-      const [base, step] = field.original.split('/').map(Number)
-      if (base === 0 || field.original.startsWith('*')) {
-        return value % step === 0
-      }
-      return value >= base && (value - base) % step === 0
-    }
-
-    return false
   }
 }

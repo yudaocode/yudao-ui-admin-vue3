@@ -1,3 +1,133 @@
+<!-- 用印申请列表页 -->
+<script setup lang="ts">
+import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
+import type { FormInstance } from 'element-plus'
+
+import { DeptSelect } from '@/views/system/dept/components'
+import {
+  cancelSealApply,
+  deleteSealApply,
+  getSealApplyPage,
+  submitSealApply
+} from '@/api/oa/seal/apply'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { DICT_TYPE, BpmProcessInstanceStatus } from '@/utils/constants'
+
+import { OaSealSelect } from '../components'
+import OaSealApplyForm from './modules/oa-seal-apply-form.vue'
+import OaSealApplyDetail from './modules/oa-seal-apply-detail.vue'
+
+defineOptions({ name: 'OaSealApply' })
+
+const message = useMessage()
+const router = useRouter()
+
+const loading = ref(false)
+const list = ref<OaSealApplyRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  sealId: undefined,
+  deptId: undefined,
+  createTime: [],
+  expectedUseTime: [],
+  status: undefined,
+  type: undefined,
+  mode: undefined,
+  useStatus: undefined,
+  urgent: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaSealApplyForm>>()
+const detailRef = ref<InstanceType<typeof OaSealApplyDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSealApplyPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑用印申请 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看用印申请详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 查看审批进度操作 */
+function handleProcessDetail(row: OaSealApplyRespVO) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: { id: row.processInstanceId }
+  })
+}
+
+/** 提交按钮操作 */
+async function handleSubmit(id: number) {
+  try {
+    // 提交的二次确认
+    await message.confirm('确认提交用印申请？')
+    // 发起提交
+    await submitSealApply(id)
+    message.success('提交成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 撤销按钮操作 */
+async function handleCancel(id: number) {
+  try {
+    // 撤销的二次确认
+    await message.confirm('确认撤销用印申请？')
+    // 发起撤销
+    await cancelSealApply(id)
+    message.success('撤销成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 删除用印申请 */
+async function handleDelete(id: number) {
+  try {
+    await message.confirm('确认删除用印申请？')
+    // 发起删除
+    await deleteSealApply(id)
+    message.success('删除成功')
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】办公用品、用印管理"
@@ -119,13 +249,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
-        <el-button
-          v-hasPermi="['oa:seal-apply:create']"
-          type="primary"
-          plain
-          @click="openForm('create')"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button v-hasPermi="['oa:seal-apply:create']" type="primary" plain @click="handleForm()">
           <Icon icon="ep:plus" /> 新增
         </el-button>
       </el-form-item>
@@ -136,7 +261,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" min-width="200">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">
+          <el-button link type="primary" @click="handleDetail(row.id)">
             {{ row.no }}
           </el-button>
         </template>
@@ -175,19 +300,24 @@
       <el-table-column
         label="预计用印时间"
         prop="expectedUseTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column
         label="预计归还时间"
         prop="expectedReturnTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180"
       />
       <el-table-column label="保管人" prop="keeperName" width="120" />
       <el-table-column label="申请人" prop="userName" width="120" />
       <el-table-column label="申请部门" prop="deptName" width="150" />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="220">
         <template #default="{ row }">
           <el-button
@@ -204,7 +334,7 @@
               v-hasPermi="['oa:seal-apply:update']"
               link
               type="primary"
-              @click="openForm('update', row.id)"
+              @click="handleForm(row.id)"
             >
               修改
             </el-button>
@@ -242,134 +372,11 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 添加或修改用印申请弹窗 -->
-  <OaSealApplyForm ref="formRef" @success="getList" />
+  <OaSealApplyForm ref="formRef" @success="handleRefresh" />
   <!-- 用印申请详情弹窗 -->
   <OaSealApplyDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import OaSealSelect from '../components/OaSealSelect.vue'
-import * as SealApplyApi from '@/api/oa/seal/apply'
-import { DICT_TYPE, getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import OaSealApplyForm from './OaSealApplyForm.vue'
-import OaSealApplyDetail from './OaSealApplyDetail.vue'
-
-defineOptions({ name: 'OaSealApply' })
-
-const message = useMessage() // 消息弹窗
-const router = useRouter() // 路由
-
-const loading = ref(false) // 列表的加载中
-const list = ref<SealApplyApi.SealApplyVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  sealId: undefined,
-  deptId: undefined,
-  createTime: [],
-  expectedUseTime: [],
-  status: undefined,
-  type: undefined,
-  mode: undefined,
-  useStatus: undefined,
-  urgent: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const formRef = ref() // 添加、修改表单 Ref
-const detailRef = ref() // 详情 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await SealApplyApi.getSealApplyPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 查看详情操作 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 查看审批进度操作 */
-function handleProcessDetail(row: SealApplyApi.SealApplyVO) {
-  router.push({
-    name: 'BpmProcessInstanceDetail',
-    query: { id: row.processInstanceId }
-  })
-}
-
-/** 提交按钮操作 */
-async function handleSubmit(id: number) {
-  try {
-    // 提交的二次确认
-    await message.confirm('确认提交用印申请？')
-    // 发起提交
-    await SealApplyApi.submitSealApply(id)
-    message.success('提交成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 撤销按钮操作 */
-async function handleCancel(id: number) {
-  try {
-    // 撤销的二次确认
-    await message.confirm('确认撤销用印申请？')
-    // 发起撤销
-    await SealApplyApi.cancelSealApply(id)
-    message.success('撤销成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.confirm('确认删除用印申请？')
-    // 发起删除
-    await SealApplyApi.deleteSealApply(id)
-    message.success('删除成功')
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

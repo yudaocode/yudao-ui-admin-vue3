@@ -1,3 +1,1 @@
-import WxLocation from './main.vue'
-
-export default WxLocation
+export { default as WxLocation } from './main.vue'

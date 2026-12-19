@@ -1,3 +1,149 @@
+<!-- 会议室预定列表页 -->
+<script setup lang="ts">
+import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
+import type { FormInstance } from 'element-plus'
+import {
+  cancelMeetingRoomBooking,
+  deleteMeetingRoomBooking,
+  finishMeetingRoomBooking,
+  getMeetingRoomBookingPage,
+  startMeetingRoomBooking,
+  submitMeetingRoomBooking
+} from '@/api/oa/meetingroom/booking'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { DeptSelect } from '@/views/system/dept/components'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { BpmProcessInstanceStatus, DICT_TYPE, OaMeetingRoomUseStatus } from '@/utils/constants'
+
+import OaMeetingRoomBookingDetail from './modules/oa-meeting-room-booking-detail.vue'
+import OaMeetingRoomBookingForm from './modules/oa-meeting-room-booking-form.vue'
+
+defineOptions({ name: 'OaMeetingRoomBooking' })
+
+const message = useMessage()
+const { t } = useI18n()
+const router = useRouter()
+const loading = ref(true)
+const list = ref<OaMeetingRoomBookingRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  deptId: undefined as number | undefined,
+  no: undefined as string | undefined,
+  roomName: undefined as string | undefined,
+  title: undefined as string | undefined,
+  moderatorName: undefined as string | undefined,
+  status: undefined as number | undefined,
+  useStatus: undefined as number | undefined,
+  startTime: [],
+  endTime: [],
+  creator: undefined,
+  createTime: []
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof OaMeetingRoomBookingForm>>()
+const detailRef = ref<InstanceType<typeof OaMeetingRoomBookingDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMeetingRoomBookingPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑会议室预定 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看会议室预定详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 删除会议室预定 */
+async function handleDelete(id: number) {
+  try {
+    // 1. 删除确认
+    await message.delConfirm()
+    // 2. 发起删除
+    await deleteMeetingRoomBooking(id)
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 提交预定 */
+async function handleSubmit(id: number) {
+  try {
+    // 1. 操作确认
+    await message.confirm('确定提交这条会议室预定吗？')
+    // 2. 更新状态并刷新列表
+    await submitMeetingRoomBooking(id)
+    message.success('提交成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 取消预定 */
+async function handleCancel(id: number) {
+  try {
+    // 1. 操作确认
+    await message.confirm('确定取消这条会议室预定吗？')
+    // 2. 更新状态并刷新列表
+    await cancelMeetingRoomBooking(id)
+    message.success('取消成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 开始使用预定 */
+async function handleStart(id: number) {
+  try {
+    // 1. 操作确认
+    await message.confirm('确定开始使用这条会议室预定吗？')
+    // 2. 更新状态并刷新列表
+    await startMeetingRoomBooking(id)
+    message.success('开始使用成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 完成使用预定 */
+async function handleFinish(id: number) {
+  try {
+    // 1. 操作确认
+    await message.confirm('确定完成使用这条会议室预定吗？')
+    // 2. 更新状态并刷新列表
+    await finishMeetingRoomBooking(id)
+    message.success('完成使用成功')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】会议室、车辆管理"
@@ -119,12 +265,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:meeting-room-booking:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -137,7 +283,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="单据编号" prop="no" min-width="220">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDetail(row.id)">{{ row.no }}</el-button>
+          <el-button link type="primary" @click="handleDetail(row.id)">{{ row.no }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="单据状态" prop="status" min-width="110">
@@ -170,13 +316,13 @@
         label="会议开始时间"
         prop="startTime"
         min-width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="会议结束时间"
         prop="endTime"
         min-width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="主持人" prop="moderatorName" min-width="120" show-overflow-tooltip />
       <el-table-column label="申请人" prop="creatorName" min-width="120" show-overflow-tooltip />
@@ -185,7 +331,7 @@
         label="创建时间"
         prop="createTime"
         min-width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
@@ -195,7 +341,7 @@
             type="primary"
             @click="
               router.push({
-                path: '/bpm/process-instance/detail',
+                name: 'BpmProcessInstanceDetail',
                 query: { id: row.processInstanceId }
               })
             "
@@ -207,7 +353,7 @@
               v-hasPermi="['oa:meeting-room-booking:update']"
               link
               type="primary"
-              @click="openForm('update', row.id)"
+              @click="handleForm(row.id)"
             >
               修改
             </el-button>
@@ -272,150 +418,12 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗 -->
-  <OaMeetingRoomBookingForm ref="formRef" @success="getList" />
+  <OaMeetingRoomBookingForm ref="formRef" @success="handleRefresh" />
   <!-- 详情弹窗 -->
   <OaMeetingRoomBookingDetail ref="detailRef" />
 </template>
-
-<script setup lang="ts">
-import * as MeetingRoomBookingApi from '@/api/oa/meetingroom/booking'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import DeptSelect from '@/views/system/dept/components/DeptSelect.vue'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import { BpmProcessInstanceStatus } from '@/utils/constants'
-import { OaMeetingRoomUseStatus } from '@/views/oa/utils/constants'
-import OaMeetingRoomBookingDetail from './OaMeetingRoomBookingDetail.vue'
-import OaMeetingRoomBookingForm from './OaMeetingRoomBookingForm.vue'
-
-defineOptions({ name: 'OaMeetingRoomBooking' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const router = useRouter() // 路由
-const loading = ref(true) // 列表加载中
-const list = ref<MeetingRoomBookingApi.MeetingRoomBookingVO[]>([]) // 列表数据
-const total = ref(0) // 总条数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  deptId: undefined as number | undefined,
-  no: undefined as string | undefined,
-  roomName: undefined as string | undefined,
-  title: undefined as string | undefined,
-  moderatorName: undefined as string | undefined,
-  status: undefined as number | undefined,
-  useStatus: undefined as number | undefined,
-  startTime: [],
-  endTime: [],
-  creator: undefined,
-  createTime: []
-})
-const queryFormRef = ref() // 搜索表单引用
-const formRef = ref() // 表单引用
-const detailRef = ref() // 详情弹窗引用
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await MeetingRoomBookingApi.getMeetingRoomBookingPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 新增、修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 1. 删除确认
-    await message.delConfirm()
-    // 2. 发起删除
-    await MeetingRoomBookingApi.deleteMeetingRoomBooking(id)
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 打开详情 */
-function openDetail(id: number) {
-  detailRef.value.open(id)
-}
-
-/** 提交预定 */
-async function handleSubmit(id: number) {
-  try {
-    // 1. 操作确认
-    await message.confirm('确定提交这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.submitMeetingRoomBooking(id)
-    message.success('提交成功')
-    await getList()
-  } catch {}
-}
-
-/** 取消预定 */
-async function handleCancel(id: number) {
-  try {
-    // 1. 操作确认
-    await message.confirm('确定取消这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.cancelMeetingRoomBooking(id)
-    message.success('取消成功')
-    await getList()
-  } catch {}
-}
-
-/** 开始使用预定 */
-async function handleStart(id: number) {
-  try {
-    // 1. 操作确认
-    await message.confirm('确定开始使用这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.startMeetingRoomBooking(id)
-    message.success('开始使用成功')
-    await getList()
-  } catch {}
-}
-
-/** 完成使用预定 */
-async function handleFinish(id: number) {
-  try {
-    // 1. 操作确认
-    await message.confirm('确定完成使用这条会议室预定吗？')
-    // 2. 更新状态并刷新列表
-    await MeetingRoomBookingApi.finishMeetingRoomBooking(id)
-    message.success('完成使用成功')
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

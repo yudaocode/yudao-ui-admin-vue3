@@ -1,5 +1,5 @@
+<!-- 大屏预览页，也供匿名分享页复用 -->
 <!--
- * @Descripttion: 大屏设计器 -- 预览
  * @Author: Devli
  * @Date: 2021-3-13 11:04:24
  * @Last Modified by:   Raod
@@ -15,79 +15,46 @@
  * 查询参数（可选）：
  *   ajDashboardFit=contain|width|height|fill|fluid：只覆盖本次查看的适配方式，不保存（原有的 ajDashboardFit=fill 照旧）
  !-->
-<template>
-  <!-- 画布外层用 m-auto 居中：内容超出（定宽、定高滚动）时外边距归零，滚动条能到达画布的每一边 -->
-  <div
-    ref="viewerRef"
-    class="aj-dashboard-viewer wh-full flex text-center"
-    :class="viewerOverflowClass"
-    :data-fit-mode="fitMode"
-    :style="{ backgroundColor: dashboard.backgroundColor }"
-  >
-    <el-result
-      v-if="!hasPermission"
-      class="w-full"
-      icon="warning"
-      title="无权限"
-      sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
-    />
-    <!-- 外层按缩放后的尺寸占位，内层保留设计尺寸、用 transform 缩放：避免按设计尺寸占位产生滚动条和白边 -->
-    <div v-else class="m-auto shrink-0 overflow-hidden" :style="wrapStyle">
-      <div :style="bigScreenStyle">
-        <Widget
-          v-for="(widget, index) in widgets"
-          :key="getWidgetKey(widget, index)"
-          v-model:value="widget.value"
-          :index="index"
-          :type="widget.type"
-          :entrance="playEntrance"
-          :fluid-scale="fluidScale"
-        />
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
-import Widget from './WidgetView.vue'
+import type { AjDashboardFitMode } from '@/utils/constants'
+
+import { AJ_DASHBOARD_FIT_MODE } from '@/utils/constants'
 import {
   getDashboard,
   setShareAccessToken,
   clearShareAccessToken
-} from '@/views/report/ajreport/dashboard/components/core/data/shareAccess'
-import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboardContent'
-import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/reportCodeContext'
+} from '@/views/report/ajreport/dashboard/components/core/data/share-access'
+import { parseDashboardContent } from '@/views/report/ajreport/dashboard/components/core/data/dashboard-content'
+import { DASHBOARD_REPORT_CODE_KEY } from '@/views/report/ajreport/dashboard/components/core/data/report-code-context'
 import {
   resetLinkage,
   setComponentLinkage
-} from '@/views/report/ajreport/dashboard/components/core/linkage/linkageState'
+} from '@/views/report/ajreport/dashboard/components/core/linkage/linkage-state'
 import { checkPermi } from '@/utils/permission'
 import {
-  AJ_DASHBOARD_FIT_MODE,
   AJ_DASHBOARD_FIT_QUERY,
   isAjDashboardFitMode,
-  parseAjDashboardFitQuery,
-  type AjDashboardFitMode
-} from '@/views/report/ajreport/utils/constants'
+  parseAjDashboardFitQuery
+} from '@/views/report/ajreport/utils'
+
+import Widget from './modules/widget-view.vue'
 import '../components/styles/iconfont.scss'
 
 defineOptions({ name: 'AjDashboardViewer' })
 
-const props = defineProps({
-  shareToken: {
-    type: String,
-    default: ''
-  },
-  reportCode: {
-    type: String,
-    default: ''
-  },
-  // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
-  embedded: {
-    type: Boolean,
-    default: false
+const props = withDefaults(
+  defineProps<{
+    shareToken?: string
+    reportCode?: string
+    // 内嵌在宿主页里：拉伸铺满按容器尺寸缩放（根节点本来就占满父容器）
+    embedded?: boolean
+  }>(),
+  {
+    shareToken: '',
+    reportCode: '',
+    embedded: false
   }
-})
+)
 
 const route = useRoute()
 
@@ -111,7 +78,9 @@ let entrancePending = true
  */
 const fitMode = computed<AjDashboardFitMode>(() => {
   const query = parseAjDashboardFitQuery(route.query[AJ_DASHBOARD_FIT_QUERY])
-  if (query) return query
+  if (query) {
+    return query
+  }
   const saved = dashboard.value.fitMode
   return isAjDashboardFitMode(saved) ? saved : AJ_DASHBOARD_FIT_MODE.CONTAIN
 })
@@ -121,16 +90,22 @@ const fitMode = computed<AjDashboardFitMode>(() => {
  * 宽度自适应预留滚动条的位置：出现滚动条时可用宽度不变，组件坐标不因此再改写一次
  */
 const viewerOverflowClass = computed(() => {
-  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH) return 'overflow-x-hidden overflow-y-auto'
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.WIDTH) {
+    return 'overflow-x-hidden overflow-y-auto'
+  }
   if (fitMode.value === AJ_DASHBOARD_FIT_MODE.FLUID) {
     return 'overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]'
   }
-  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT) return 'overflow-x-auto overflow-y-hidden'
+  if (fitMode.value === AJ_DASHBOARD_FIT_MODE.HEIGHT) {
+    return 'overflow-x-auto overflow-y-hidden'
+  }
   return 'overflow-hidden'
 })
 
 /** 大屏编码：属性优先，否则取路由参数 */
-const getReportCode = () => props.reportCode || (route.query.reportCode as string)
+function getReportCode() {
+  return props.reportCode || (route.query.reportCode as string)
+}
 
 // 组件登录态取数的请求体必须带当前大屏的编码（编码可能来自 props 而不是路由）；匿名分享取数由令牌决定大屏，不带
 provide(DASHBOARD_REPORT_CODE_KEY, getReportCode)
@@ -140,12 +115,13 @@ provide(DASHBOARD_REPORT_CODE_KEY, getReportCode)
  * 通知组件（有组件编号时）按当前大屏 + 组件编号保持实例，刷新时只更新数据，已弹出的通知不重复弹出；
  * 切换大屏、离开页面时照常卸载、清理
  */
-const getWidgetKey = (widget: Record<string, any>, index: number) =>
-  widget.type === 'widget-notification' && widget.value?.widgetId
+function getWidgetKey(widget: Record<string, any>, index: number) {
+  return widget.type === 'widget-notification' && widget.value?.widgetId
     ? `notification-${getReportCode()}-${widget.value.widgetId}`
     : `${renderKey.value}-${index}`
+}
 
-let refreshTimer: ReturnType<typeof setTimeout> | null = null // 定时刷新
+let refreshTimer: ReturnType<typeof setTimeout> | null = null
 let resizeFrame: number | null = null // 窗口缩放：每帧最多重新计算一次缩放
 let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情的请求：只有它的结果渲染、安排定时刷新；离开、卸载时置空
 
@@ -153,8 +129,10 @@ let dashboardRequest: Promise<any> | null = null // 最近一次取大屏详情�
  * 安排下一次定时刷新：间隔取最近一次成功取到的大屏设置，未设置或不大于 0 时不刷新。
  * 取数成功、失败后都调用，失败时按原间隔继续重试，网络恢复后下一个周期自动恢复刷新
  */
-const scheduleRefresh = () => {
-  if (refreshTimer) clearTimeout(refreshTimer)
+function scheduleRefresh() {
+  if (refreshTimer) {
+    clearTimeout(refreshTimer)
+  }
   refreshTimer = null
   const seconds = Number(dashboard.value.refreshSeconds)
   if (seconds > 0) {
@@ -165,7 +143,7 @@ const scheduleRefresh = () => {
 }
 
 /** 取大屏详情并渲染；设置了刷新间隔时，到点再取一次 */
-const getData = async () => {
+async function getData() {
   // 1. 取大屏详情：匿名分享走令牌接口，后台预览按 reportCode 取
   const request = (dashboardRequest = getDashboard(getReportCode()))
   let data
@@ -173,11 +151,15 @@ const getData = async () => {
     data = await request
   } catch {
     // 失败时宿主请求封装已提示，匿名分享由分享页处理；页面停在原状态，已设置刷新间隔的按原间隔重试
-    if (request === dashboardRequest) scheduleRefresh()
+    if (request === dashboardRequest) {
+      scheduleRefresh()
+    }
     return
   }
   // 已卸载、或等待期间换了大屏（包括 A → B → A 时第一次 A 的迟到结果）：不是最近一次取数，丢弃
-  if (request !== dashboardRequest) return
+  if (request !== dashboardRequest) {
+    return
+  }
   // 设计内容按 content 解析（同设计器）；还没保存过设计、或内容读不出时没有内容，页面同未设计
   const content = parseDashboardContent(data && data.content)
   if (!content) {
@@ -220,11 +202,9 @@ const getData = async () => {
   playEntrance.value = entrancePending
   entrancePending = false
   widgets.value = content.widgets
-  // TODO CANCEL @AI：renderKey是否必须噢？如果非必须，可以考虑去掉；其它类似的也是噢；
-  // 必须：每次取数解析出的是新组件数组，key 只用 index 时 Vue 复用旧实例，而组件只在 setup、onMounted 里
+  // renderKey 必须递增：每次取数解析出的是新组件数组，key 只用 index 时 Vue 复用旧实例，而组件只在 setup、onMounted 里
   // 取数、登记联动监听（listenLinkageMessage 按登记时的联动配置）、绑定图表点击、启动组件定时刷新，复用就不会按新设计重新取数，
-  // 联动也停在旧配置。通知组件按组件编号保持实例（见 getWidgetKey）。打印预览的 renderKey 用意不同：每次预览换新的
-  // PrintPreview，旧实例卸载时销毁宿主 iframe，不在同一个 iframe 里沿用上一次的状态，不在本 TODO 范围内改
+  // 联动也停在旧配置。通知组件按组件编号保持实例（见 getWidgetKey）
   renderKey.value++
   // 换上新组件后再缩放：宽度自适应改写的是新组件的坐标，组件按改写后的坐标创建
   layoutRatio = 0
@@ -238,8 +218,10 @@ const getData = async () => {
  * 窗口缩放：下一帧重新计算缩放比例，同一帧内的多次缩放只算一次。
  * 不用防抖：被嵌入内联框架时，设计器里连续拖动框架大小会不停触发缩放，防抖要等停手后才跟上
  */
-const onWindowResize = () => {
-  if (resizeFrame !== null) return
+function onWindowResize() {
+  if (resizeFrame !== null) {
+    return
+  }
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = null
     setScale()
@@ -252,10 +234,12 @@ const onWindowResize = () => {
  * 拉伸铺满时宽、高分别铺满窗口；宽度自适应不缩放，画布宽度为查看区宽度，组件横向坐标按比例伸缩（见 layoutRatio）。
  * 定宽、定高、宽度自适应出现滚动条后查看区的可用宽、高会变小，下一帧按出现滚动条后的尺寸再算一次（只补一次，不反复）
  */
-const setScale = (settle = true) => {
+function setScale(settle = true) {
   const { width, height } = dashboard.value
   const viewer = viewerRef.value
-  if (!width || !height || !viewer) return
+  if (!width || !height || !viewer) {
+    return
+  }
   let scale: number
   let scaleY: number
   let canvasWidth = width
@@ -293,7 +277,9 @@ const setScale = (settle = true) => {
     }
     fluidScale.value = ratio / layoutRatio
   } else {
-    if (layoutRatio) layoutWidgets(1)
+    if (layoutRatio) {
+      layoutWidgets(1)
+    }
     layoutRatio = 0
     fluidScale.value = 1
   }
@@ -316,10 +302,12 @@ let layoutRatio = 0
 const fluidScale = ref(1)
 
 /** 按比例改写组件的左边距、宽度（ratio 为 1 时还原设计值）；上边距、高度、字号不变 */
-const layoutWidgets = (ratio: number) => {
+function layoutWidgets(ratio: number) {
   widgets.value.forEach((widget) => {
     const position = widget.value && widget.value.position
-    if (!position) return
+    if (!position) {
+      return
+    }
     let design = designPositions.get(position)
     if (!design) {
       design = { left: Number(position.left) || 0, width: Number(position.width) || 0 }
@@ -330,7 +318,7 @@ const layoutWidgets = (ratio: number) => {
   })
 }
 
-// 同一页面改了查询参数 ajDashboardFit（不重建页面）：按新的适配方式重新缩放
+/** 同一页面改了查询参数 ajDashboardFit（不重建页面）：按新的适配方式重新缩放 */
 watch(fitMode, () => nextTick(() => setScale()))
 
 // 匿名分享：取数前切到令牌接口
@@ -338,17 +326,17 @@ if (props.shareToken) {
   setShareAccessToken(props.shareToken)
 }
 
-onMounted(() => {
-  if (!hasPermission) return
-  getData()
-  window.addEventListener('resize', onWindowResize)
-})
-
-// 同一页面换了大屏（路由参数 reportCode 变化时页面不重建）：停掉旧大屏的定时刷新、清掉旧画布，取新大屏。
-// 离开页面（路由先变、页面后卸载）或参数里去掉了 reportCode：同样停刷新、清画布，丢弃进行中的取数，不发无效的取大屏请求
+/**
+ * 同一页面换了大屏（路由参数 reportCode 变化时页面不重建）：停掉旧大屏的定时刷新、清掉旧画布，取新大屏。
+ * 离开页面（路由先变、页面后卸载）或参数里去掉了 reportCode：同样停刷新、清画布，丢弃进行中的取数，不发无效的取大屏请求
+ */
 watch(getReportCode, (reportCode) => {
-  if (!hasPermission) return
-  if (refreshTimer) clearTimeout(refreshTimer)
+  if (!hasPermission) {
+    return
+  }
+  if (refreshTimer) {
+    clearTimeout(refreshTimer)
+  }
   refreshTimer = null
   dashboard.value = {}
   widgets.value = []
@@ -361,11 +349,25 @@ watch(getReportCode, (reportCode) => {
   getData()
 })
 
+/** 初始化 */
+onMounted(() => {
+  if (!hasPermission) {
+    return
+  }
+  getData()
+  window.addEventListener('resize', onWindowResize)
+})
+
+/** 卸载 */
 onBeforeUnmount(() => {
   dashboardRequest = null // 卸载前发出的取数返回后，不再渲染、不再安排定时刷新
   window.removeEventListener('resize', onWindowResize)
-  if (resizeFrame !== null) cancelAnimationFrame(resizeFrame)
-  if (refreshTimer) clearTimeout(refreshTimer)
+  if (resizeFrame !== null) {
+    cancelAnimationFrame(resizeFrame)
+  }
+  if (refreshTimer) {
+    clearTimeout(refreshTimer)
+  }
   resizeFrame = null
   refreshTimer = null
   if (props.shareToken) {
@@ -374,6 +376,39 @@ onBeforeUnmount(() => {
   resetLinkage()
 })
 </script>
+
+<template>
+  <!-- 画布外层用 m-auto 居中：内容超出（定宽、定高滚动）时外边距归零，滚动条能到达画布的每一边 -->
+  <div
+    ref="viewerRef"
+    class="aj-dashboard-viewer wh-full flex text-center"
+    :class="viewerOverflowClass"
+    :data-fit-mode="fitMode"
+    :style="{ backgroundColor: dashboard.backgroundColor }"
+  >
+    <el-result
+      v-if="!hasPermission"
+      class="w-full"
+      icon="warning"
+      title="无权限"
+      sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
+    />
+    <!-- 外层按缩放后的尺寸占位，内层保留设计尺寸、用 transform 缩放：避免按设计尺寸占位产生滚动条和白边 -->
+    <div v-else class="m-auto shrink-0 overflow-hidden" :style="wrapStyle">
+      <div :style="bigScreenStyle">
+        <Widget
+          v-for="(widget, index) in widgets"
+          :key="getWidgetKey(widget, index)"
+          v-model:value="widget.value"
+          :index="index"
+          :type="widget.type"
+          :entrance="playEntrance"
+          :fluid-scale="fluidScale"
+        />
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped lang="scss">
 /* 查看器是无布局的独立页，宿主没有给它设置字体时西文和数字会退回衬线体 */

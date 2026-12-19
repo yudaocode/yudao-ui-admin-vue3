@@ -1,17 +1,121 @@
+<!-- 商机详情页 -->
+<script lang="ts" setup>
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
+
+import { getBusiness } from '@/api/crm/business'
+import { getOperateLogPage } from '@/api/crm/operate-log'
+import { parseId } from '@/utils'
+import { BizTypeEnum } from '@/utils/constants'
+import { OperateLog } from '@/components/operate-log'
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { BusinessForm } from '@/views/crm/business/components'
+import { ContactList } from '@/views/crm/contact/components'
+import { ContractList } from '@/views/crm/contract/components'
+import { FollowUpList } from '@/views/crm/followup/components'
+import { CrmTransferForm, PermissionList } from '@/views/crm/permission/components'
+
+import BusinessDetailsHeader from './modules/header.vue'
+import BusinessDetailsInfo from './modules/info.vue'
+import BusinessProductList from './modules/product-list.vue'
+import BusinessUpdateStatusForm from './modules/status-form.vue'
+
+defineOptions({ name: 'CrmBusinessDetail' })
+
+const message = useMessage()
+const { params } = useRoute()
+const { delView } = useTagsViewStore()
+const { currentRoute } = useRouter()
+
+const businessId = ref(0)
+const loading = ref(true)
+const detailData = ref<CrmBusinessRespVO>({} as CrmBusinessRespVO)
+const logList = ref<CrmOperateLogRespVO[]>([])
+const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表，提供权限判断
+const formRef = ref<InstanceType<typeof BusinessForm>>()
+const statusFormRef = ref<InstanceType<typeof BusinessUpdateStatusForm>>()
+const transferFormRef = ref<InstanceType<typeof CrmTransferForm>>()
+
+/** 加载商机详情 */
+async function getDetail() {
+  loading.value = true
+  try {
+    detailData.value = await getBusiness(businessId.value)
+    await getOperateLog(businessId.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 加载商机操作日志 */
+async function getOperateLog(id: number) {
+  if (!id) {
+    return
+  }
+  const data = await getOperateLogPage({
+    bizType: BizTypeEnum.CRM_BUSINESS,
+    bizId: id
+  })
+  logList.value = data.list
+}
+
+/** 编辑商机 */
+function handleEdit() {
+  formRef.value?.open(detailData.value.id)
+}
+
+/** 变更商机状态 */
+function handleStatusForm() {
+  statusFormRef.value?.open(detailData.value)
+}
+
+/** 转移商机 */
+function handleTransfer() {
+  transferFormRef.value?.open(detailData.value.id)
+}
+
+/** 关闭当前标签页 */
+function handleClose() {
+  delView(unref(currentRoute))
+}
+
+/** 初始化 */
+onMounted(async () => {
+  const id = parseId(params.id)
+  if (!id) {
+    message.warning('参数错误，商机不能为空！')
+    handleClose()
+    return
+  }
+  businessId.value = id
+  await getDetail()
+})
+</script>
+
 <template>
-  <BusinessDetailsHeader v-loading="loading" :business="business">
-    <el-button v-if="permissionListRef?.validateWrite" @click="openForm('update', business.id)">
+  <BusinessDetailsHeader v-loading="loading" :business="detailData">
+    <el-button
+      v-if="permissionListRef?.validateWrite"
+      v-hasPermi="['crm:business:update']"
+      @click="handleEdit"
+    >
       编辑
     </el-button>
     <el-button
       v-if="permissionListRef?.validateWrite"
-      :disabled="!!business.endStatus"
+      v-hasPermi="['crm:business:update']"
+      :disabled="!!detailData.endStatus"
       type="success"
-      @click="openStatusForm()"
+      @click="handleStatusForm()"
     >
       变更商机状态
     </el-button>
-    <el-button v-if="permissionListRef?.validateOwnerUser" type="primary" @click="transfer">
+    <el-button
+      v-if="permissionListRef?.validateOwnerUser"
+      v-hasPermi="['crm:business:update']"
+      type="primary"
+      @click="handleTransfer"
+    >
       转移
     </el-button>
   </BusinessDetailsHeader>
@@ -21,126 +125,43 @@
         <FollowUpList :biz-id="businessId" :biz-type="BizTypeEnum.CRM_BUSINESS" />
       </el-tab-pane>
       <el-tab-pane label="详细资料">
-        <BusinessDetailsInfo :business="business" />
+        <BusinessDetailsInfo :business="detailData" />
       </el-tab-pane>
       <el-tab-pane label="联系人" lazy>
         <ContactList
-          :biz-id="business.id!"
+          :biz-id="detailData.id!"
           :biz-type="BizTypeEnum.CRM_BUSINESS"
-          :business-id="business.id"
-          :customer-id="business.customerId"
+          :business-id="detailData.id"
+          :customer-id="detailData.customerId"
         />
       </el-tab-pane>
       <el-tab-pane label="产品">
-        <BusinessProductList :business="business" />
+        <BusinessProductList :business="detailData" />
       </el-tab-pane>
       <el-tab-pane label="合同" lazy>
-        <ContractList :biz-id="business.id!" :biz-type="BizTypeEnum.CRM_BUSINESS" />
+        <ContractList :biz-id="detailData.id!" :biz-type="BizTypeEnum.CRM_BUSINESS" />
       </el-tab-pane>
       <el-tab-pane label="操作日志">
-        <OperateLogV2 :log-list="logList" />
+        <OperateLog :loading="loading" :log-list="logList" />
       </el-tab-pane>
       <el-tab-pane label="团队成员">
         <PermissionList
           ref="permissionListRef"
-          :biz-id="business.id!"
+          :biz-id="detailData.id!"
           :biz-type="BizTypeEnum.CRM_BUSINESS"
           :show-action="true"
-          @quit-team="close"
+          @quit-team="handleClose"
         />
       </el-tab-pane>
     </el-tabs>
   </el-col>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <BusinessForm ref="formRef" @success="getBusiness" />
-  <BusinessUpdateStatusForm ref="statusFormRef" @success="getBusiness" />
-  <CrmTransferForm ref="transferFormRef" :biz-type="BizTypeEnum.CRM_BUSINESS" @success="close" />
+  <!-- 表单弹窗 -->
+  <BusinessForm ref="formRef" @success="getDetail" />
+  <BusinessUpdateStatusForm ref="statusFormRef" @success="getDetail" />
+  <CrmTransferForm
+    ref="transferFormRef"
+    :biz-type="BizTypeEnum.CRM_BUSINESS"
+    @success="handleClose"
+  />
 </template>
-<script lang="ts" setup>
-import { useTagsViewStore } from '@/store/modules/tagsView'
-import * as BusinessApi from '@/api/crm/business'
-import BusinessDetailsHeader from './BusinessDetailsHeader.vue'
-import BusinessDetailsInfo from './BusinessDetailsInfo.vue'
-import PermissionList from '@/views/crm/permission/components/PermissionList.vue' // 团队成员列表（权限）
-import { BizTypeEnum } from '@/api/crm/permission'
-import { OperateLogVO } from '@/api/system/operatelog'
-import { getOperateLogPage } from '@/api/crm/operateLog'
-import BusinessForm from '@/views/crm/business/BusinessForm.vue'
-import CrmTransferForm from '@/views/crm/permission/components/TransferForm.vue'
-import FollowUpList from '@/views/crm/followup/index.vue'
-import ContactList from '@/views/crm/contact/components/ContactList.vue'
-import BusinessUpdateStatusForm from '@/views/crm/business/BusinessUpdateStatusForm.vue'
-import ContractList from '@/views/crm/contract/components/ContractList.vue'
-import BusinessProductList from '@/views/crm/business/detail/BusinessProductList.vue'
-
-defineOptions({ name: 'CrmBusinessDetail' })
-
-const message = useMessage()
-
-const businessId = ref(0) // 线索编号
-const loading = ref(true) // 加载中
-const business = ref<BusinessApi.BusinessVO>({} as BusinessApi.BusinessVO) // 商机详情
-const permissionListRef = ref<InstanceType<typeof PermissionList>>() // 团队成员列表 Ref
-
-/** 获取详情 */
-const getBusiness = async () => {
-  loading.value = true
-  try {
-    business.value = await BusinessApi.getBusiness(businessId.value)
-    await getOperateLog(businessId.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 编辑 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 变更商机状态 */
-const statusFormRef = ref()
-const openStatusForm = () => {
-  statusFormRef.value.open(business.value)
-}
-
-/** 联系人转移 */
-const transferFormRef = ref<InstanceType<typeof CrmTransferForm>>() // 联系人转移表单 ref
-const transfer = () => {
-  transferFormRef.value?.open(business.value.id)
-}
-
-/** 获取操作日志 */
-const logList = ref<OperateLogVO[]>([]) // 操作日志列表
-const getOperateLog = async (contactId: number) => {
-  if (!contactId) {
-    return
-  }
-  const data = await getOperateLogPage({
-    bizType: BizTypeEnum.CRM_BUSINESS,
-    bizId: contactId
-  })
-  logList.value = data.list
-}
-
-/** 关闭窗口 */
-const { delView } = useTagsViewStore() // 视图操作
-const { currentRoute } = useRouter() // 路由
-const close = () => {
-  delView(unref(currentRoute))
-}
-
-/** 初始化 */
-const { params } = useRoute()
-onMounted(async () => {
-  if (!params.id) {
-    message.warning('参数错误，商机不能为空！')
-    close()
-    return
-  }
-  businessId.value = params.id as unknown as number
-  await getBusiness()
-})
-</script>

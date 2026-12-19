@@ -1,65 +1,41 @@
-<template>
-  <!--
-    IM 外层容器：聊天模块的全屏沉浸式壳
-    - 左侧 ToolBar：头像 + 三 Tab（消息/好友/群聊）+ 底部设置
-    - 右侧 <router-view>：按路由渲染 MessagePage / FriendPage / GroupPage
-    - 挂载全局弹层：UserInfoCard / GroupInfoCard / ContextMenu
-  -->
-  <div class="flex w-full h-full overflow-hidden">
-    <ToolBar />
-    <!--
-      keep-alive 缓存子页面：
-      - 切 Tab 不重建组件，MessagePanel 滚动位置、输入框草稿等 UI 状态不丢
-      - Vue 3 里 keep-alive 不能直接包 <router-view>（会有警告），必须走 v-slot 拿 Component
-    -->
-    <router-view v-if="childRouteReady" v-slot="{ Component }">
-      <keep-alive>
-        <component :is="Component" />
-      </keep-alive>
-    </router-view>
-
-    <!-- 全局弹层：由 useImUiStore 统一调度 -->
-    <UserInfoCard />
-    <GroupInfoCard />
-    <ContextMenu />
-
-    <!-- 实时通话浮层；监听 rtcStore 全局状态，可在任意 IM 子页弹出 -->
-    <RtcCallContainer />
-  </div>
-</template>
-
+<!-- IM 聊天主页 -->
 <script lang="ts">
-// 模块级单例协调前后两个 IM 页面实例
-let activeImShellOwner: object | null = null
+let activeImShellOwner: object | null = null // 模块级单例协调前后两个 IM 页面实例
 </script>
 
 <script lang="ts" setup>
+import type { Conversation } from './types'
+
 import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useAppStore } from '@/store/modules/app'
-import { useConversationStore } from './store/conversationStore'
-import { useMessageStore } from './store/messageStore'
-import { useFriendStore } from './store/friendStore'
-import { useGroupStore } from './store/groupStore'
-import { useGroupRequestStore } from './store/groupRequestStore'
-import { useFaceStore } from './store/faceStore'
-import { useChannelStore } from './store/channelStore'
-import { useImWebSocketStore } from './store/websocketStore'
-import { useRtcStore } from './store/rtcStore'
-import { useMessagePuller } from './composables/useMessagePuller'
-import { useMessageSender } from './composables/useMessageSender'
-import { useVoicePlayer } from './composables/useVoicePlayer'
-import { ImConversationType } from '../utils/constants'
-import { closeDb, initDb, StorageKeys } from '../utils/db'
-import { clearMessageSyncState } from '../utils/messageSync'
-import { clearResourceRequests } from '../utils/resourceRequest'
-import type { Conversation } from './types'
-import ToolBar from './components/ToolBar.vue'
-import UserInfoCard from './components/user/UserInfoCard.vue'
-import GroupInfoCard from './components/group/GroupInfoCard.vue'
-import ContextMenu from './components/ContextMenu.vue'
-import RtcCallContainer from './components/rtc/RtcCallContainer.vue'
+import { ImConversationType } from '@/utils/constants'
+
+import { useConversationStore } from './store/conversation-store'
+import { useMessageStore } from './store/message-store'
+import { useFriendStore } from './store/friend-store'
+import { useGroupStore } from './store/group-store'
+import { useGroupRequestStore } from './store/group-request-store'
+import { useFaceStore } from './store/face-store'
+import { useChannelStore } from './store/channel-store'
+import { useImWebSocketStore } from './store/websocket-store'
+import { useRtcStore } from './store/rtc-store'
+import { useMessagePuller } from './composables/use-message-puller'
+import { useMessageSender } from './composables/use-message-sender'
+import { useVoicePlayer } from './composables/use-voice-player'
+import {
+  closeDb,
+  initDb,
+  StorageKeys,
+  clearMessageSyncState,
+  clearResourceRequests
+} from '../utils'
+import { UserInfoCard } from './components/user'
+import { GroupInfoCard } from './components/group'
+import { RtcCallContainer } from './components/rtc'
+import ContextMenu from './modules/context-menu.vue'
+import ToolBar from './modules/tool-bar.vue'
 
 defineOptions({ name: 'ImIndex' })
 
@@ -79,7 +55,7 @@ const rtcStore = useRtcStore()
 const { pullOnce, cancelPull } = useMessagePuller()
 const { readActive, syncPrivateReadStatus } = useMessageSender()
 const voicePlayer = useVoicePlayer()
-const childRouteReady = ref(false) // 子路由是否允许挂载
+const childRouteReady = ref(false)
 let disposed = false // 当前 IM 主壳是否已经卸载
 
 /** 判断当前首页初始化任务仍属于本组件 */
@@ -87,7 +63,75 @@ function isInitializationActive() {
   return !disposed
 }
 
-/** 初始化：先吃本地缓存让首屏立即渲染，再远端刷新最新数据，最后建实时通信拉离线消息 */
+/**
+ * 选首屏自动激活的会话；置顶分组折叠时跳过被折叠隐藏的置顶项，避免激活后被自动顶上来
+ *
+ * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
+ */
+function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | undefined {
+  if (sorted.length === 0) {
+    return undefined
+  }
+  const pinnedExpanded =
+    localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
+  if (pinnedExpanded) {
+    return sorted[0]
+  }
+  return sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ?? sorted[0]
+}
+
+/** 标签关闭前 flush 草稿队列；debounce 默认 trail-edge 触发，最后一次输入可能还压在队列里 */
+function onBeforeUnload() {
+  void conversationStore.flushConversationDraftSave()
+}
+window.addEventListener('beforeunload', onBeforeUnload)
+
+/**
+ * 当前会话切换：本地清零未读 + 上报后端已读 + 私聊补"对方已读到哪条"
+ *
+ * type+targetId 一起监听：私聊与群聊 id 同号时切换也能触发；其它会话已读状态由 WebSocket
+ * READ / RECEIPT 事件被动同步。私聊补一次拉对方已读位置，弥补离线 / 多端漏掉的 RECEIPT 推送
+ */
+watch(
+  () => [
+    conversationStore.activeConversation?.type,
+    conversationStore.activeConversation?.targetId
+  ],
+  async ([type, targetId]) => {
+    if (!targetId || !type) {
+      return
+    }
+    try {
+      // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
+      await readActive()
+      // 私聊补一次"对方已读到哪条"，弥补离线 / 多端漏掉的 RECEIPT 推送
+      if (type === ImConversationType.PRIVATE) {
+        await syncPrivateReadStatus(targetId)
+      }
+    } catch (error) {
+      console.warn('[IM] 会话已读同步失败', error)
+    }
+  }
+)
+
+/**
+ * 浏览器标签 title 拼上未读数前缀；例：(63条未读)芋道源码
+ *
+ * 路由切换时 router.afterEach 会调 useTitle 重置 title；用 nextTick 排在它之后再覆盖
+ * 一并监听 route.fullPath，IM 子路由切换（消息 / 通讯录）也能重新加上前缀
+ */
+watch(
+  [() => conversationStore.getTotalUnreadCount, () => route.fullPath],
+  ([count]) => {
+    nextTick(() => {
+      const base = appStore.getTitle
+      document.title = count > 0 ? `(${count > 99 ? '99+' : count}条未读)${base}` : base
+    })
+  },
+  { immediate: true }
+)
+
+/** 初始化：先吃本地缓存让首屏立即渲染，再远端刷新最新数据，最后拉离线消息 */
 onMounted(async () => {
   // 1.1 整段 loading=true 阻断会话列表抖动写盘 + WebSocket 普通消息进缓冲，避免 connect 到 pullOnce 之间收到的实时消息推进 maxId 导致 pull 跳过断线积压消息
   conversationStore.loading = true
@@ -97,7 +141,7 @@ onMounted(async () => {
       return
     }
     wsStore.connect()
-    // 0.1 系统表情包后台预拉：独立链路与本地恢复并发，失败仅记日志
+    // 1.2 系统表情包后台预拉：独立链路与本地恢复并发，失败仅记日志
     void faceStore.ensureFacePackList().catch((e) => console.warn('[IM] 后台预拉表情包失败', e))
     // 1.3 多个 store 并发从 IDB 读取本地缓存
     const [, , hasFriendRows, hasGroupRows, hasChannelRows] = await Promise.all([
@@ -162,7 +206,7 @@ onMounted(async () => {
       return
     }
 
-    // 4. 实时通信：建 WebSocket 长连接 + 拉离线消息（pullOnce finally 把 loading 归位）
+    // 4. 拉离线消息（WebSocket 已在 1.1 后建立；pullOnce finally 把 loading 归位）
     await pullOnce()
     if (!isInitializationActive()) {
       return
@@ -184,29 +228,6 @@ onMounted(async () => {
     console.error('[IM] 初始化失败', e)
   }
 })
-
-/**
- * 选首屏自动激活的会话；置顶分组折叠时跳过被折叠隐藏的置顶项，避免激活后被自动顶上来
- *
- * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
- */
-function pickFirstVisibleConversation(sorted: Conversation[]): Conversation | undefined {
-  if (sorted.length === 0) {
-    return undefined
-  }
-  const pinnedExpanded =
-    localStorage.getItem(StorageKeys.localStorage.conversationPinnedExpanded) === 'true'
-  if (pinnedExpanded) {
-    return sorted[0]
-  }
-  return sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ?? sorted[0]
-}
-
-/** 标签关闭前 flush 草稿队列；debounce 默认 trail-edge 触发，最后一次输入可能还压在队列里 */
-function onBeforeUnload() {
-  void conversationStore.flushConversationDraftSave()
-}
-window.addEventListener('beforeunload', onBeforeUnload)
 
 /** 离开 IM 主壳：取消拉取、断开实时资源、保存草稿并关闭本地库 */
 onUnmounted(async () => {
@@ -245,49 +266,34 @@ onUnmounted(async () => {
   groupRequestStore.clear()
   faceStore.clear()
 })
-
-/**
- * 当前会话切换：本地清零未读 + 上报后端已读 + 私聊补"对方已读到哪条"
- *
- * type+targetId 一起监听：私聊与群聊 id 同号时切换也能触发；其它会话已读状态由 WebSocket
- * READ / RECEIPT 事件被动同步。私聊补一次拉对方已读位置，弥补离线 / 多端漏掉的 RECEIPT 推送
- */
-watch(
-  () => [
-    conversationStore.activeConversation?.type,
-    conversationStore.activeConversation?.targetId
-  ],
-  async ([type, targetId]) => {
-    if (!targetId || !type) {
-      return
-    }
-    try {
-      // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
-      await readActive()
-      // 私聊补一次"对方已读到哪条"，弥补离线 / 多端漏掉的 RECEIPT 推送
-      if (type === ImConversationType.PRIVATE) {
-        await syncPrivateReadStatus(targetId)
-      }
-    } catch (error) {
-      console.warn('[IM] 会话已读同步失败', error)
-    }
-  }
-)
-
-/**
- * 浏览器标签 title 拼上未读数前缀；例：(63条未读)芋道源码
- *
- * 路由切换时 router.afterEach 会调 useTitle 重置 title；用 nextTick 排在它之后再覆盖
- * 一并监听 route.fullPath，IM 子路由切换（消息 / 通讯录）也能重新加上前缀
- */
-watch(
-  [() => conversationStore.getTotalUnreadCount, () => route.fullPath],
-  ([count]) => {
-    nextTick(() => {
-      const base = appStore.getTitle
-      document.title = count > 0 ? `(${count > 99 ? '99+' : count}条未读)${base}` : base
-    })
-  },
-  { immediate: true }
-)
 </script>
+
+<template>
+  <!--
+    IM 外层容器：聊天模块的全屏沉浸式壳
+    - 左侧 ToolBar：头像 + 两个 Tab（消息 / 通讯录）+ 底部设置
+    - 右侧 <router-view>：按路由渲染消息页 / 通讯录页
+    - 挂载全局弹层：UserInfoCard / GroupInfoCard / ContextMenu
+  -->
+  <div class="flex w-full h-full overflow-hidden">
+    <ToolBar />
+    <!--
+      keep-alive 缓存子页面：
+      - 切 Tab 不重建组件，MessagePanel 滚动位置、输入框草稿等 UI 状态不丢
+      - Vue 3 里 keep-alive 不能直接包 <router-view>（会有警告），必须走 v-slot 拿 Component
+    -->
+    <router-view v-if="childRouteReady" v-slot="{ Component }">
+      <keep-alive>
+        <component :is="Component" />
+      </keep-alive>
+    </router-view>
+
+    <!-- 全局弹层：由 useImUiStore 统一调度 -->
+    <UserInfoCard />
+    <GroupInfoCard />
+    <ContextMenu />
+
+    <!-- 实时通话浮层；监听 rtcStore 全局状态，可在任意 IM 子页弹出 -->
+    <RtcCallContainer />
+  </div>
+</template>

@@ -1,3 +1,70 @@
+<!-- 讨论详情页 -->
+<script setup lang="ts">
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import { parseId } from '@/utils'
+
+import { getDiscussion } from '@/api/oa/discussion'
+import { createDiscussionLike, deleteDiscussionLike } from '@/api/oa/discussion/like'
+import { formatDateTime } from '@/utils/date'
+import { OA_DISCUSSION_TYPE } from '@/utils/constants'
+
+import OaDiscussionReply from './modules/oa-discussion-reply.vue'
+import OaDiscussionVote from './modules/oa-discussion-vote.vue'
+
+defineOptions({ name: 'OaDiscussionDetail' })
+
+const route = useRoute() // 当前路由
+const loading = ref(false) // 详情加载中
+const likeLoading = ref(false) // 点赞提交中
+const detail = ref<OaDiscussionRespVO>() // 讨论详情
+const replyRef = ref<InstanceType<typeof OaDiscussionReply>>() // 回复区域
+
+/** 查询讨论详情，只有进入页面时记录访问 */
+async function getDetail(visit = false) {
+  const id = parseId(route.params.id)
+  if (!id) {
+    return
+  }
+  detail.value = await getDiscussion(id, visit)
+}
+
+/** 点赞或取消点赞 */
+async function handleDiscussionLike() {
+  if (!detail.value?.id || likeLoading.value) {
+    return
+  }
+  likeLoading.value = true
+  try {
+    if (detail.value.liked) {
+      await deleteDiscussionLike(detail.value.id)
+    } else {
+      await createDiscussionLike(detail.value.id)
+    }
+    await getDetail()
+  } finally {
+    likeLoading.value = false
+  }
+}
+
+/** 初始化详情，兼容在不同讨论之间切换 */
+watch(
+  () => route.params.id,
+  async (id) => {
+    if (route.name !== 'OaDiscussionDetail' || !id) {
+      return
+    }
+    detail.value = undefined
+    loading.value = true
+    try {
+      await getDetail(true)
+    } finally {
+      loading.value = false
+    }
+  },
+  { immediate: true }
+)
+</script>
+
 <template>
   <div v-loading="loading">
     <template v-if="detail">
@@ -11,7 +78,7 @@
         >
           <el-avatar :size="36">{{ detail.userName?.slice(0, 1) }}</el-avatar>
           <span class="text-[var(--el-text-color-primary)]">{{ detail.userName }}</span>
-          <span>{{ formatDate(detail.createTime) }}</span>
+          <span>{{ formatDateTime(detail.createTime) }}</span>
         </div>
         <el-divider class="!my-16px" />
         <div
@@ -85,62 +152,6 @@
     </template>
   </div>
 </template>
-
-<script setup lang="ts">
-import { parseId } from '@/utils/id'
-
-import * as DiscussionApi from '@/api/oa/discussion'
-import * as DiscussionLikeApi from '@/api/oa/discussion/like'
-import { formatDate } from '@/utils/formatTime'
-import { OA_DISCUSSION_TYPE } from '@/views/oa/utils/constants'
-import OaDiscussionReply from './OaDiscussionReply.vue'
-import OaDiscussionVote from './OaDiscussionVote.vue'
-
-defineOptions({ name: 'OaDiscussionDetail' })
-
-const route = useRoute() // 当前路由
-const loading = ref(false) // 详情加载中
-const likeLoading = ref(false) // 点赞提交中
-const detail = ref<DiscussionApi.OaDiscussionVO>() // 讨论详情
-const replyRef = ref<InstanceType<typeof OaDiscussionReply>>() // 回复区域
-
-/** 查询讨论详情，只有进入页面时记录访问 */
-async function getDetail(visit = false) {
-  detail.value = await DiscussionApi.getDiscussion(parseId(route.params.id) as number, visit)
-}
-
-/** 点赞或取消点赞 */
-async function handleDiscussionLike() {
-  if (!detail.value?.id || likeLoading.value) return
-  likeLoading.value = true
-  try {
-    if (detail.value.liked) {
-      await DiscussionLikeApi.deleteDiscussionLike(detail.value.id)
-    } else {
-      await DiscussionLikeApi.createDiscussionLike(detail.value.id)
-    }
-    await getDetail()
-  } finally {
-    likeLoading.value = false
-  }
-}
-
-/** 初始化详情，兼容在不同讨论之间切换 */
-watch(
-  () => route.params.id,
-  async (id) => {
-    if (route.name !== 'OaDiscussionDetail' || !id) return
-    detail.value = undefined
-    loading.value = true
-    try {
-      await getDetail(true)
-    } finally {
-      loading.value = false
-    }
-  },
-  { immediate: true }
-)
-</script>
 
 <style scoped>
 .oa-discussion-content :deep(> :first-child) {

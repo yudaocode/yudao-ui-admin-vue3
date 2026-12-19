@@ -1,8 +1,86 @@
-<template>
-  <doc-alert title="邮件配置" url="https://doc.iocoder.cn/mail" />
+<!-- 邮件日志列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
 
+import type { MailAccountSimpleRespVO } from '@/api/system/mail/account'
+import type { MailLogPageReqVO, MailLogRespVO } from '@/api/system/mail/log'
+
+import { getSimpleMailAccountList } from '@/api/system/mail/account'
+import { getMailLogPage } from '@/api/system/mail/log'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import MailLogDetail from './modules/detail.vue'
+
+defineOptions({ name: 'SystemMailLog' })
+
+const loading = ref(false)
+const total = ref(0)
+const list = ref<MailLogRespVO[]>([])
+const queryFormRef = ref<FormInstance>()
+const queryParams = reactive<MailLogPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  toMail: '',
+  accountId: undefined,
+  templateId: undefined,
+  sendStatus: undefined,
+  userId: undefined,
+  userType: undefined,
+  sendTime: []
+})
+const accountList = ref<MailAccountSimpleRespVO[]>([])
+const detailRef = ref<InstanceType<typeof MailLogDetail>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getMailLogPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 查看邮件日志详情 */
+function handleDetail(id: number) {
+  return detailRef.value?.open(id)
+}
+
+/** 获取邮箱账号名称 */
+function getAccountMail(accountId: number) {
+  const account = accountList.value.find((account) => account.id === accountId)
+  return account?.mail || ''
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await handleRefresh()
+  // 加载邮箱账号选项
+  accountList.value = await getSimpleMailAccountList()
+})
+</script>
+
+<template>
+  <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
+
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -87,6 +165,7 @@
           v-model="queryParams.sendTime"
           value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange"
+          :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           class="!w-240px"
@@ -94,7 +173,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -108,15 +187,14 @@
         align="center"
         prop="sendTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="接收用户" align="center" width="150">
         <template #default="scope">
           <div v-if="scope.row.userType && scope.row.userId">
-            <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
+            <DictTag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
             <div>{{ '(' + scope.row.userId + ')' }}</div>
           </div>
-          <div v-else>-</div>
         </template>
       </el-table-column>
       <el-table-column label="接收信息" align="center" width="300">
@@ -146,7 +224,7 @@
       <el-table-column label="邮件标题" align="center" prop="templateTitle" width="200" />
       <el-table-column label="发送状态" align="center" width="120">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="scope.row.sendStatus" />
+          <DictTag :type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" :value="scope.row.sendStatus" />
         </template>
       </el-table-column>
       <el-table-column label="邮箱账号" align="center" width="200">
@@ -160,7 +238,7 @@
           <el-button
             link
             type="primary"
-            @click="openDetail(scope.row)"
+            @click="handleDetail(scope.row.id)"
             v-hasPermi="['system:mail-log:query']"
           >
             详情
@@ -173,79 +251,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：详情 -->
+  <!-- 详情弹窗 -->
   <MailLogDetail ref="detailRef" />
 </template>
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import * as MailAccountApi from '@/api/system/mail/account'
-import * as MailLogApi from '@/api/system/mail/log'
-import MailLogDetail from './MailLogDetail.vue'
-
-defineOptions({ name: 'SystemMailLog' })
-
-const loading = ref(false) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<MailLogApi.MailLogVO[]>([]) // 列表的数据
-const queryFormRef = ref() // 搜索的表单
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  toMail: '',
-  accountId: undefined,
-  templateId: undefined,
-  sendStatus: undefined,
-  userId: undefined,
-  userType: undefined,
-  sendTime: []
-})
-const accountList = ref<MailAccountApi.MailAccountVO[]>([]) // 邮箱账号列表
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await MailLogApi.getMailLogPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 详情操作 */
-const detailRef = ref()
-const openDetail = (data: MailLogApi.MailLogVO) => {
-  detailRef.value.open(data.id)
-}
-
-/** 获取邮箱账号名称 */
-const getAccountMail = (accountId: number) => {
-  const account = accountList.value.find((account) => account.id === accountId)
-  return account?.mail || ''
-}
-
-/** 初始化 **/
-onMounted(async () => {
-  await getList()
-  // 加载邮箱账号列表
-  accountList.value = await MailAccountApi.getSimpleMailAccountList()
-})
-</script>

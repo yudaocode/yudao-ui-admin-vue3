@@ -1,9 +1,236 @@
-<!-- WMS 出库单 -->
+<!-- 出库单列表页 -->
+<script lang="ts" setup>
+import type { WmsShipmentOrderPageReqVO, WmsShipmentOrderRespVO } from '@/api/wms/order/shipment'
+import type { WmsShipmentOrderDetailRespVO } from '@/api/wms/order/shipment/detail'
+
+import {
+  deleteShipmentOrder,
+  exportShipmentOrder,
+  getShipmentOrderPage
+} from '@/api/wms/order/shipment'
+import { getShipmentOrderDetailListByOrderId } from '@/api/wms/order/shipment/detail'
+import {
+  DICT_TYPE,
+  OrderDeleteStatusList,
+  OrderStatusEnum,
+  OrderUpdateStatusList
+} from '@/utils/constants'
+import { formatYuan } from '@/utils'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { formatDateTime, defaultShortcuts } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+import { MerchantSelect } from '@/views/wms/md/merchant/components'
+import { WarehouseSelect } from '@/views/wms/md/warehouse/components'
+import {
+  formatQuantity,
+  multiplyPrice,
+  PRICE_PRECISION,
+  QUANTITY_PRECISION
+} from '@/views/wms/utils'
+
+import ShipmentOrderDetail from './modules/detail.vue'
+import ShipmentOrderForm from './modules/form.vue'
+import ShipmentOrderPrint from './modules/print.vue'
+
+defineOptions({ name: 'WmsShipmentOrder' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+type TableColumnKey =
+  'no' | 'status' | 'type' | 'warehouse' | 'quantityAmount' | 'merchant' | 'operateInfo' | 'remark'
+
+const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
+  { label: '单号/业务单号', value: 'no' },
+  { label: '出库状态', value: 'status' },
+  { label: '出库类型', value: 'type' },
+  { label: '仓库', value: 'warehouse' },
+  { label: '数量/金额(元)', value: 'quantityAmount' },
+  { label: '客户', value: 'merchant' },
+  { label: '操作信息', value: 'operateInfo' },
+  { label: '备注', value: 'remark' }
+]
+const checkedTableColumns = ref<TableColumnKey[]>([
+  'no',
+  'status',
+  'type',
+  'warehouse',
+  'quantityAmount',
+  'merchant',
+  'operateInfo',
+  'remark'
+])
+
+const loading = ref(true)
+const list = ref<WmsShipmentOrderRespVO[]>([])
+const total = ref(0)
+
+/** 获得默认的查询参数 */
+function getDefaultQueryParams() {
+  return {
+    pageNo: 1,
+    pageSize: 10,
+    no: undefined as string | undefined,
+    status: undefined as number | undefined,
+    warehouseId: undefined as number | undefined,
+    merchantId: undefined as number | undefined,
+    orderTime: undefined as string[] | undefined,
+    totalQuantityMin: undefined as number | undefined,
+    totalQuantityMax: undefined as number | undefined,
+    totalPriceMin: undefined as number | undefined,
+    totalPriceMax: undefined as number | undefined,
+    type: undefined as number | undefined,
+    bizOrderNo: undefined as string | undefined,
+    creator: undefined as number | undefined,
+    updater: undefined as number | undefined,
+    createTime: undefined as string[] | undefined,
+    updateTime: undefined as string[] | undefined
+  }
+}
+const queryParams = reactive(getDefaultQueryParams())
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof ShipmentOrderForm>>()
+const detailRef = ref<InstanceType<typeof ShipmentOrderDetail>>()
+const printRef = ref<InstanceType<typeof ShipmentOrderPrint>>()
+const detailMap = reactive<Record<number, WmsShipmentOrderDetailRespVO[]>>({}) // 展开行的出库单明细，按出库单编号缓存
+
+/** 判断表格列是否可见 */
+function isTableColumnVisible(column: TableColumnKey) {
+  return checkedTableColumns.value.includes(column)
+}
+
+/** 是否允许修改出库单 */
+function canUpdateShipmentOrder(status?: number) {
+  return status !== undefined && OrderUpdateStatusList.includes(status)
+}
+
+/** 是否允许删除出库单 */
+function canDeleteShipmentOrder(status?: number) {
+  return status !== undefined && OrderDeleteStatusList.includes(status)
+}
+
+/** 获得出库单修改禁用提示 */
+function getShipmentOrderUpdateTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已出库，无法修改'
+  }
+  if (status === OrderStatusEnum.CANCELED) {
+    return '已作废，无法修改'
+  }
+  return '当前状态无法修改'
+}
+
+/** 获得出库单删除禁用提示 */
+function getShipmentOrderDeleteTip(status?: number) {
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已出库，无法删除'
+  }
+  return '当前状态无法删除'
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getShipmentOrderPage(queryParams as WmsShipmentOrderPageReqVO)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  Object.assign(queryParams, getDefaultQueryParams())
+  await handleQuery()
+}
+
+/** 仓库变化 */
+function handleWarehouseChange() {
+  handleQuery()
+}
+
+/** 计算明细金额 */
+function getDetailTotalPrice(detail: WmsShipmentOrderDetailRespVO) {
+  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
+    return detail.totalPrice
+  }
+  return multiplyPrice(detail.quantity, detail.price)
+}
+
+/** 展开明细 */
+async function handleExpandChange(
+  row: WmsShipmentOrderRespVO,
+  expandedRows: WmsShipmentOrderRespVO[] | boolean
+) {
+  const expanded = Array.isArray(expandedRows)
+    ? expandedRows.some((item) => item.id === row.id)
+    : expandedRows
+  if (!row.id || !expanded) {
+    return
+  }
+  delete detailMap[row.id]
+  detailMap[row.id] = await getShipmentOrderDetailListByOrderId(row.id)
+}
+
+/** 新增或编辑出库单 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看出库单详情 */
+function handleDetail(id: number) {
+  detailRef.value?.open(id)
+}
+
+/** 打印出库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id)
+}
+
+/** 删除出库单 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteShipmentOrder(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出出库单 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    // 发起导出
+    const data = await exportShipmentOrder(queryParams as WmsShipmentOrderPageReqVO)
+    download.excel(data, '出库单.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
-  <doc-alert title="【单据】出库" url="https://doc.iocoder.cn/wms/order/shipment/" />
+  <DocAlert title="【单据】出库" url="https://doc.iocoder.cn/wms/order/shipment/" />
 
   <ContentWrap>
-    <!-- 搜索工作栏 -->
+    <!-- 搜索 -->
     <el-form
       ref="queryFormRef"
       :inline="true"
@@ -160,7 +387,7 @@
           <Icon class="mr-5px" icon="ep:search" />
           搜索
         </el-button>
-        <el-button @click="resetQuery">
+        <el-button @click="handleReset">
           <Icon class="mr-5px" icon="ep:refresh" />
           重置
         </el-button>
@@ -189,7 +416,7 @@
           v-hasPermi="['wms:shipment-order:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon class="mr-5px" icon="ep:plus" />
           新增
@@ -208,7 +435,7 @@
     </el-form>
   </ContentWrap>
 
-  <!-- 出库单列表 -->
+  <!-- 列表 -->
   <ContentWrap>
     <el-table
       v-loading="loading"
@@ -223,7 +450,7 @@
           <el-table :data="detailMap[scope.row.id] || []" border>
             <el-table-column label="商品信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.itemName || '-' }}</div>
+                <div>{{ detailScope.row.itemName }}</div>
                 <div v-if="detailScope.row.itemCode" class="text-12px text-gray-500">
                   商品编号：{{ detailScope.row.itemCode }}
                 </div>
@@ -231,7 +458,7 @@
             </el-table-column>
             <el-table-column label="规格信息" min-width="220">
               <template #default="detailScope">
-                <div>{{ detailScope.row.skuName || '-' }}</div>
+                <div>{{ detailScope.row.skuName }}</div>
                 <div v-if="detailScope.row.skuCode" class="text-12px text-gray-500">
                   规格编号：{{ detailScope.row.skuCode }}
                 </div>
@@ -244,12 +471,12 @@
             </el-table-column>
             <el-table-column align="right" label="单价(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(detailScope.row.price) || '-' }}
+                {{ formatYuan(detailScope.row.price) }}
               </template>
             </el-table-column>
             <el-table-column align="right" label="金额(元)" width="120">
               <template #default="detailScope">
-                {{ formatPrice(getDetailTotalPrice(detailScope.row)) || '-' }}
+                {{ formatYuan(getDetailTotalPrice(detailScope.row)) }}
               </template>
             </el-table-column>
           </el-table>
@@ -264,7 +491,7 @@
         <template #default="scope">
           <div>
             单号：
-            <el-button link type="primary" @click="openDetail(scope.row.id)">
+            <el-button link type="primary" @click="handleDetail(scope.row.id)">
               {{ scope.row.no }}
             </el-button>
           </div>
@@ -281,7 +508,7 @@
         width="110"
       >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.WMS_ORDER_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -291,13 +518,11 @@
         width="120"
       >
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE" :value="scope.row.type" />
+          <DictTag :type="DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE" :value="scope.row.type" />
         </template>
       </el-table-column>
       <el-table-column v-if="isTableColumnVisible('warehouse')" label="仓库" min-width="160">
-        <template #default="scope">
-          {{ scope.row.warehouseName || '-' }}
-        </template>
+        <template #default="scope">{{ scope.row.warehouseName }}</template>
       </el-table-column>
       <el-table-column
         v-if="isTableColumnVisible('quantityAmount')"
@@ -311,7 +536,7 @@
           </div>
           <div class="flex items-center justify-between">
             <span>金额：</span>
-            <span>{{ formatPrice(scope.row.totalPrice) }}</span>
+            <span>{{ formatYuan(scope.row.totalPrice) }}</span>
           </div>
         </template>
       </el-table-column>
@@ -324,12 +549,12 @@
       <el-table-column v-if="isTableColumnVisible('operateInfo')" label="操作信息" min-width="280">
         <template #default="scope">
           <div>
-            创建：{{ formatNullableDate(scope.row.createTime) }} /
-            {{ scope.row.creatorName || scope.row.creator || '-' }}
+            创建：{{ formatDateTime(scope.row.createTime, '-') }} /
+            {{ scope.row.creatorName || scope.row.creator }}
           </div>
           <div>
-            更新：{{ formatNullableDate(scope.row.updateTime) }} /
-            {{ scope.row.updaterName || scope.row.updater || '-' }}
+            更新：{{ formatDateTime(scope.row.updateTime, '-') }} /
+            {{ scope.row.updaterName || scope.row.updater }}
           </div>
         </template>
       </el-table-column>
@@ -352,7 +577,7 @@
                 :disabled="!canUpdateShipmentOrder(scope.row.status)"
                 link
                 type="primary"
-                @click="openForm('update', scope.row.id)"
+                @click="handleForm(scope.row.id)"
               >
                 修改
               </el-button>
@@ -391,235 +616,12 @@
       v-model:limit="queryParams.pageSize"
       v-model:page="queryParams.pageNo"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <ShipmentOrderForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <ShipmentOrderForm ref="formRef" @success="handleRefresh" />
   <ShipmentOrderDetail ref="detailRef" />
   <ShipmentOrderPrint ref="printRef" />
 </template>
-
-<script lang="ts" setup>
-import { defaultShortcuts, formatNullableDate } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { ShipmentOrderApi, ShipmentOrderVO } from '@/api/wms/order/shipment'
-import { ShipmentOrderDetailVO } from '@/api/wms/order/shipment/detail'
-import MerchantSelect from '@/views/wms/md/merchant/components/MerchantSelect.vue'
-import WarehouseSelect from '@/views/wms/md/warehouse/components/WarehouseSelect.vue'
-import {
-  OrderDeleteStatusList,
-  OrderStatusEnum,
-  OrderUpdateStatusList
-} from '@/views/wms/utils/constants'
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-  PRICE_PRECISION,
-  QUANTITY_PRECISION
-} from '@/views/wms/utils/format'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-import ShipmentOrderDetail from './ShipmentOrderDetail.vue'
-import ShipmentOrderForm from './ShipmentOrderForm.vue'
-import ShipmentOrderPrint from './ShipmentOrderPrint.vue'
-import download from '@/utils/download'
-
-/** WMS 出库单 */
-defineOptions({ name: 'WmsShipmentOrder' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-type TableColumnKey =
-  'no' | 'status' | 'type' | 'warehouse' | 'quantityAmount' | 'merchant' | 'operateInfo' | 'remark'
-
-const tableColumnOptions: Array<{ label: string; value: TableColumnKey }> = [
-  { label: '单号/业务单号', value: 'no' },
-  { label: '出库状态', value: 'status' },
-  { label: '出库类型', value: 'type' },
-  { label: '仓库', value: 'warehouse' },
-  { label: '数量/金额(元)', value: 'quantityAmount' },
-  { label: '客户', value: 'merchant' },
-  { label: '操作信息', value: 'operateInfo' },
-  { label: '备注', value: 'remark' }
-]
-const checkedTableColumns = ref<TableColumnKey[]>([
-  'no',
-  'status',
-  'type',
-  'warehouse',
-  'quantityAmount',
-  'merchant',
-  'operateInfo',
-  'remark'
-])
-
-const loading = ref(true) // 列表的加载中
-const list = ref<ShipmentOrderVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-
-/** 获得默认的查询参数 */
-function getDefaultQueryParams() {
-  return {
-    pageNo: 1,
-    pageSize: 10,
-    no: undefined as string | undefined,
-    status: undefined as number | undefined,
-    warehouseId: undefined as number | undefined,
-    merchantId: undefined as number | undefined,
-    orderTime: undefined as string[] | undefined,
-    totalQuantityMin: undefined as number | undefined,
-    totalQuantityMax: undefined as number | undefined,
-    totalPriceMin: undefined as number | undefined,
-    totalPriceMax: undefined as number | undefined,
-    type: undefined as number | undefined,
-    bizOrderNo: undefined as string | undefined,
-    creator: undefined as number | undefined,
-    updater: undefined as number | undefined,
-    createTime: undefined as string[] | undefined,
-    updateTime: undefined as string[] | undefined
-  }
-}
-const queryParams = reactive(getDefaultQueryParams())
-const exportLoading = ref(false) // 导出的加载中
-const detailMap = reactive<Record<number, ShipmentOrderDetailVO[]>>({}) // 出库单明细数据
-
-/** 判断表格列是否可见 */
-function isTableColumnVisible(column: TableColumnKey) {
-  return checkedTableColumns.value.includes(column)
-}
-
-/** 是否允许修改出库单 */
-const canUpdateShipmentOrder = (status?: number) => {
-  return status !== undefined && OrderUpdateStatusList.includes(status)
-}
-
-/** 是否允许删除出库单 */
-const canDeleteShipmentOrder = (status?: number) => {
-  return status !== undefined && OrderDeleteStatusList.includes(status)
-}
-
-/** 获得出库单修改禁用提示 */
-const getShipmentOrderUpdateTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已出库，无法修改'
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改'
-  }
-  return '当前状态无法修改'
-}
-
-/** 获得出库单删除禁用提示 */
-const getShipmentOrderDeleteTip = (status?: number) => {
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已出库，无法删除'
-  }
-  return '当前状态无法删除'
-}
-
-/** 查询出库单列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ShipmentOrderApi.getShipmentOrderPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  Object.assign(queryParams, getDefaultQueryParams())
-  handleQuery()
-}
-
-/** 仓库变化 */
-const handleWarehouseChange = () => {
-  handleQuery()
-}
-
-/** 计算明细金额 */
-const getDetailTotalPrice = (detail: ShipmentOrderDetailVO) => {
-  if (detail.totalPrice !== undefined && detail.totalPrice !== null) {
-    return detail.totalPrice
-  }
-  return multiplyPrice(detail.quantity, detail.price)
-}
-
-/** 展开明细 */
-const handleExpandChange = async (
-  row: ShipmentOrderVO,
-  expandedRows: ShipmentOrderVO[] | boolean
-) => {
-  const expanded = Array.isArray(expandedRows)
-    ? expandedRows.some((item) => item.id === row.id)
-    : expandedRows
-  if (!row.id || !expanded) {
-    return
-  }
-  delete detailMap[row.id]
-  detailMap[row.id] = await ShipmentOrderApi.getShipmentOrderDetailListByOrderId(row.id)
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 查看出库单详情 */
-const detailRef = ref()
-const openDetail = (id: number) => {
-  detailRef.value.open(id)
-}
-
-/** 打印出库单 */
-const printRef = ref()
-const handlePrint = (id: number) => {
-  printRef.value.print(id)
-}
-
-/** 删除出库单 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await ShipmentOrderApi.deleteShipmentOrder(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await ShipmentOrderApi.exportShipmentOrder(queryParams)
-    download.excel(data, '出库单.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getList()
-})
-</script>

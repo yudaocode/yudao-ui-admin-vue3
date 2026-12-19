@@ -1,11 +1,122 @@
+<!-- 结算账户列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ErpAccountPageReqVO, ErpAccountRespVO } from '@/api/erp/finance/account'
+
+import {
+  deleteAccount,
+  exportAccount,
+  getAccountPage,
+  updateAccountDefaultStatus
+} from '@/api/erp/finance/account'
+import { DICT_TYPE } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter } from '@/utils/date'
+
+import AccountForm from './modules/form.vue'
+
+defineOptions({ name: 'ErpAccount' })
+
+const message = useMessage()
+const { t } = useI18n()
+
+const loading = ref(true)
+const list = ref<ErpAccountRespVO[]>([])
+const total = ref(0)
+const queryParams = reactive<ErpAccountPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  no: undefined,
+  remark: undefined,
+  name: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof AccountForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getAccountPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+async function handleQuery() {
+  queryParams.pageNo = 1
+  await handleRefresh()
+}
+
+/** 重置搜索条件 */
+async function handleReset() {
+  queryFormRef.value?.resetFields()
+  await handleQuery()
+}
+
+/** 新增或编辑结算账户 */
+function handleForm(id?: number) {
+  return formRef.value?.open(id)
+}
+
+/** 删除结算账户 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAccount(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 导出结算账户 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+    // 发起导出
+    exportLoading.value = true
+    const data = await exportAccount(queryParams)
+    download.excel(data, 'ERP 结算账户.xls')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 更新结算账户默认状态 */
+async function handleDefaultStatusChange(row: ErpAccountRespVO) {
+  try {
+    const text = row.defaultStatus ? '设置' : '取消'
+    await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
+    // 发起更新
+    await updateAccountDefaultStatus(row.id, row.defaultStatus as boolean)
+    // 刷新列表
+    await handleRefresh()
+  } catch {
+    // 取消后，进行恢复按钮
+    row.defaultStatus = !row.defaultStatus
+  }
+}
+
+/** 初始化 */
+onMounted(handleQuery)
+</script>
+
 <template>
-  <doc-alert
+  <DocAlert
     title="【财务】采购付款、销售收款"
     url="https://doc.iocoder.cn/sale/finance-payment-receipt/"
   />
 
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索工作栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -42,13 +153,8 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button
-          type="primary"
-          plain
-          @click="openForm('create')"
-          v-hasPermi="['erp:account:create']"
-        >
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button type="primary" plain @click="handleForm()" v-hasPermi="['erp:account:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
         <el-button
@@ -72,7 +178,7 @@
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
+          <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column label="排序" align="center" prop="sort" />
@@ -90,7 +196,7 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
         width="180px"
       />
       <el-table-column label="操作" align="center">
@@ -98,7 +204,7 @@
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['erp:account:update']"
           >
             编辑
@@ -119,117 +225,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
-  <!-- 表单弹窗：添加/修改 -->
-  <AccountForm ref="formRef" @success="getList" />
+  <!-- 表单弹窗 -->
+  <AccountForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { DICT_TYPE } from '@/utils/dict'
-import { dateFormatter } from '@/utils/formatTime'
-import download from '@/utils/download'
-import { AccountApi, AccountVO } from '@/api/erp/finance/account'
-import AccountForm from './AccountForm.vue'
-
-/** ERP 结算账户 列表 */
-defineOptions({ name: 'ErpAccount' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const list = ref<AccountVO[]>([]) // 列表的数据
-const total = ref(0) // 列表的总页数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  no: undefined,
-  remark: undefined,
-  status: undefined,
-  name: undefined
-})
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
-
-/** 查询列表 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await AccountApi.getAccountPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref()
-const openForm = (type: string, id?: number) => {
-  formRef.value.open(type, id)
-}
-
-/** 删除按钮操作 */
-const handleDelete = async (id: number) => {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await AccountApi.deleteAccount(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 修改默认状态 */
-const handleDefaultStatusChange = async (row: AccountVO) => {
-  try {
-    // 修改状态的二次确认
-    const text = row.defaultStatus ? '设置' : '取消'
-    await message.confirm('确认要' + text + '"' + row.name + '"默认吗?')
-    // 发起修改状态
-    await AccountApi.updateAccountDefaultStatus(row.id, row.defaultStatus)
-    // 刷新列表
-    await getList()
-  } catch {
-    // 取消后，进行恢复按钮
-    row.defaultStatus = !row.defaultStatus
-  }
-}
-
-/** 导出按钮操作 */
-const handleExport = async () => {
-  try {
-    // 导出的二次确认
-    await message.exportConfirm()
-    // 发起导出
-    exportLoading.value = true
-    const data = await AccountApi.exportAccount(queryParams)
-    download.excel(data, 'ERP 结算账户.xls')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 初始化 **/
-onMounted(() => {
-  getList()
-})
-</script>

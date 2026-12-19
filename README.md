@@ -49,7 +49,7 @@
 | [vue-router](https://router.vuejs.org/)                              | Vue 路由           | 4.2.5  |
 | [unocss](https://uno.antfu.me/)                                      | 原子 css           | 0.57.4 |
 | [iconify](https://icon-sets.iconify.design/)                         | 在线图标库            | 3.1.1  |
-| [wangeditor](https://www.wangeditor.com/)                            | 富文本编辑器           | 5.1.23 |
+| [TinyMCE](https://www.tiny.cloud/docs/tinymce/latest/)             | 富文本编辑器           | 7.9.3  |
 
 ## 开发工具
 

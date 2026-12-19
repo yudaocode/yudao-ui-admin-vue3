@@ -1,5 +1,132 @@
+<!-- 公众号粉丝列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
+
+import { ref } from 'vue'
+
+import { getSimpleTagList } from '@/api/mp/tag'
+import { getUserPage, syncUser } from '@/api/mp/user'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { WxAccountSelect } from '@/views/mp/components/wx-account-select'
+
+import UserForm from './modules/form.vue'
+
+defineOptions({ name: 'MpUser' })
+const emit = defineEmits<{
+  change: [
+    data: {
+      multipleSelection: any[]
+      total: number
+      queryParams: object
+    }
+  ]
+}>()
+
+const message = useMessage()
+
+const isDialog = ref(false) // 是不是弹窗调用
+const loading = ref(true)
+const total = ref(0)
+const list = ref<MpUserRespVO[]>([])
+const multipleSelection = ref<String[]>([])
+const queryParams = reactive<MpUserPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  accountId: -1,
+  openid: '',
+  nickname: ''
+})
+const queryFormRef = ref<FormInstance>()
+const formRef = ref<InstanceType<typeof UserForm>>()
+const tagList = ref<MpTagSimpleRespVO[]>([])
+
+/** 切换公众号 */
+function onAccountChanged(id: number) {
+  queryParams.accountId = id
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  try {
+    multipleSelection.value = []
+    loading.value = true
+    const data = await getUserPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  if (queryParams.accountId === -1) {
+    return // 未选中公众号时不查询
+  }
+  queryParams.pageNo = 1
+  handleRefresh()
+  if (isDialog.value) {
+    emitChange()
+  }
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  const accountId = queryParams.accountId
+  queryFormRef.value?.resetFields()
+  queryParams.accountId = accountId
+  handleQuery()
+}
+
+/** 编辑公众号粉丝 */
+function handleForm(id: number) {
+  formRef.value?.open(id)
+}
+
+/** 同步公众号粉丝 */
+async function handleSync() {
+  try {
+    await message.confirm('是否确认同步粉丝？')
+    await syncUser(queryParams.accountId)
+    message.success('开始从微信公众号同步粉丝信息，同步需要一段时间，建议稍后再查询')
+    await handleRefresh()
+  } catch {}
+}
+
+/** 通知弹窗调用方当前勾选与查询条件 */
+function emitChange() {
+  emit('change', { multipleSelection: multipleSelection.value, total: total.value, queryParams })
+}
+
+/** 记录勾选的粉丝 */
+function handleSelectionChange(val: any[]) {
+  multipleSelection.value = val
+  if (isDialog.value) {
+    emitChange()
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  tagList.value = await getSimpleTagList()
+})
+
+/** 供父组件打开粉丝选择列表 */
+defineExpose({
+  open: (accountId: number) => {
+    onAccountChanged(accountId)
+    isDialog.value = true
+  }
+})
+</script>
+
 <template>
-  <doc-alert title="公众号粉丝" url="https://doc.iocoder.cn/mp/user/" />
+  <DocAlert title="公众号粉丝" url="https://doc.iocoder.cn/mp/user/" />
 
   <!-- 搜索工作栏 -->
   <ContentWrap>
@@ -33,13 +160,13 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"> <Icon icon="ep:search" />搜索 </el-button>
-        <el-button @click="resetQuery"> <Icon icon="ep:refresh" />重置 </el-button>
+        <el-button @click="handleReset"> <Icon icon="ep:refresh" />重置 </el-button>
         <el-button
           type="success"
           plain
           @click="handleSync"
           v-hasPermi="['mp:user:sync']"
-          :disabled="queryParams.accountId === 0"
+          :disabled="queryParams.accountId === -1"
         >
           <Icon icon="ep:refresh" class="mr-5px" /> 同步
         </el-button>
@@ -78,14 +205,14 @@
         align="center"
         prop="subscribeTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center">
         <template #default="scope">
           <el-button
             type="primary"
             link
-            @click="openForm(scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['mp:user:update']"
           >
             修改
@@ -98,130 +225,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：修改 -->
-  <UserForm ref="formRef" @success="getList" />
+  <UserForm ref="formRef" @success="handleRefresh" />
 </template>
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import * as MpUserApi from '@/api/mp/user'
-import * as MpTagApi from '@/api/mp/tag'
-import WxAccountSelect from '@/views/mp/components/wx-account-select'
-import type { FormInstance } from 'element-plus'
-import UserForm from './UserForm.vue'
-import { ref } from 'vue'
-
-defineOptions({ name: 'MpUser' })
-
-const message = useMessage() // 消息
-
-const isDialog = ref(false) // 是不是弹窗调用
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<any[]>([]) // 列表的数据
-const multipleSelection = ref<String[]>([])
-
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  accountId: -1,
-  openid: '',
-  nickname: ''
-})
-const queryFormRef = ref<FormInstance | null>(null) // 搜索的表单
-const tagList = ref<MpTagApi.SimpleTagVO[]>([]) // 公众号标签列表
-
-/** 侦听公众号变化 **/
-const onAccountChanged = (id: number) => {
-  queryParams.accountId = id
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 查询列表 */
-const getList = async () => {
-  try {
-    multipleSelection.value = []
-    loading.value = true
-    const data = await MpUserApi.getUserPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-  if (isDialog.value) {
-    emitChange()
-  }
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  const accountId = queryParams.accountId
-  queryFormRef.value?.resetFields()
-  queryParams.accountId = accountId
-  handleQuery()
-}
-
-/** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof UserForm> | null>(null)
-const openForm = (id: number) => {
-  formRef.value?.open(id)
-}
-
-/** 同步标签 */
-const handleSync = async () => {
-  try {
-    await message.confirm('是否确认同步粉丝？')
-    await MpUserApi.syncUser(queryParams.accountId)
-    message.success('开始从微信公众号同步粉丝信息，同步需要一段时间，建议稍后再查询')
-    await getList()
-  } catch {}
-}
-
-/** Expose*/
-defineExpose({
-  open: (accountId: number) => {
-    onAccountChanged(accountId)
-    isDialog.value = true
-  }
-})
-
-/** Emits*/
-interface Emits {
-  (
-    e: 'change',
-    data: {
-      multipleSelection: any[]
-      total: number
-      queryParams: object
-    }
-  ): void
-  // (e: 'select', user: any): void
-  // (e: 'cancel'): void
-}
-const emit = defineEmits<Emits>()
-const emitChange = () => {
-  emit('change', { multipleSelection: multipleSelection.value, total: total.value, queryParams })
-}
-
-const handleSelectionChange = (val: any[]) => {
-  multipleSelection.value = val
-  if (isDialog.value) {
-    emitChange()
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  tagList.value = await MpTagApi.getSimpleTagList()
-})
-</script>

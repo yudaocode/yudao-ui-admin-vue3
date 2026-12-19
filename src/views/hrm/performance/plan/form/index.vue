@@ -1,103 +1,44 @@
-<template>
-  <ContentWrap v-loading="formLoading">
-    <div class="mb-28px flex items-center justify-between">
-      <div class="flex min-w-0 items-center">
-        <Icon icon="ep:arrow-left" class="mr-10px cursor-pointer" @click="close" />
-        <span class="truncate text-16px font-600" :title="pageTitle">{{ pageTitle }}</span>
-      </div>
-      <div>
-        <el-button @click="close">返 回</el-button>
-        <el-button v-if="currentStep > 0" :disabled="formLoading" @click="handlePreviousStep">
-          上一步
-        </el-button>
-        <el-button
-          v-if="currentStep < steps.length - 1"
-          :disabled="formLoading"
-          type="primary"
-          @click="handleNextStep"
-        >
-          下一步
-        </el-button>
-        <el-button
-          v-else-if="planEditable"
-          :loading="formLoading"
-          type="primary"
-          @click="submitForm"
-        >
-          保 存
-        </el-button>
-      </div>
-    </div>
-
-    <el-steps :active="currentStep" align-center class="mx-auto mb-32px max-w-900px">
-      <el-step
-        v-for="(step, index) in steps"
-        :key="step.title"
-        :title="step.title"
-        class="cursor-pointer"
-        @click="handleStepClick(index)"
-      />
-    </el-steps>
-
-    <el-form
-      ref="formRef"
-      :disabled="!planEditable"
-      :model="formData"
-      :rules="formRules"
-      label-width="128px"
-    >
-      <PerformancePlanBasicForm
-        v-show="currentStep === 0"
-        v-model="formData"
-        v-model:custom-date-range="customDateRange"
-      />
-      <PerformancePlanIndicatorForm
-        v-show="currentStep === 1"
-        ref="indicatorFormRef"
-        v-model="formData"
-        :disabled="!planEditable"
-      />
-      <PerformancePlanProcessForm
-        v-show="currentStep === 2"
-        v-model="formData"
-        :disabled="!planEditable"
-      />
-      <PerformancePlanResultForm
-        v-show="currentStep === 3"
-        ref="resultFormRef"
-        v-model="formData"
-        :disabled="!planEditable"
-        :result-template-list="resultTemplateList"
-      />
-    </el-form>
-  </ContentWrap>
-</template>
-
+<!-- KPI 考核新增和编辑表单 -->
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
+import type { FormInstance, FormRules } from 'element-plus'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
+import type {
+  HrmPerformancePlanRespVO,
+  PerformanceHandlerStageVO,
+  PerformanceReviewStageVO,
+  PerformanceScopeVO
+} from '@/api/hrm/performance/plan'
 
 import dayjs from 'dayjs'
-import type { FormInstance, FormRules } from 'element-plus'
+
+import { isPositiveId, parseId } from '@/utils'
 import { useTagsViewStore } from '@/store/modules/tagsView'
-import { CommonStatusEnum } from '@/utils/constants'
-import * as PerformanceResultTemplateApi from '@/api/hrm/performance/config/result-template'
-import * as PerformancePlanApi from '@/api/hrm/performance/plan'
-import { createDefaultAssessmentConfig } from '@/views/hrm/utils/performance'
 import {
-  HrmPerformanceCycleType,
+  CommonStatusEnum,
   HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceCycleType,
   HrmPerformancePlanScopeType,
   HrmPerformancePlanStatus,
   HrmPerformanceQuotaSettingType,
   HrmPerformanceRaterType,
   HrmPerformanceReviewScoringType,
   HrmPerformanceReviewVisibleContent
-} from '@/views/hrm/utils/constants'
-import PerformancePlanBasicForm from './PerformancePlanBasicForm.vue'
-import PerformancePlanIndicatorForm from './PerformancePlanIndicatorForm.vue'
-import PerformancePlanProcessForm from './PerformancePlanProcessForm.vue'
-import PerformancePlanResultForm from './PerformancePlanResultForm.vue'
-import { formatHrmPerformanceReviewStageName } from '@/views/hrm/utils/format'
+} from '@/utils/constants'
+import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
+import {
+  createPerformancePlan,
+  getPerformancePlan,
+  updatePerformancePlan
+} from '@/api/hrm/performance/plan'
+import {
+  createDefaultAssessmentConfig,
+  formatHrmPerformanceReviewStageName
+} from '@/views/hrm/utils'
+
+import PerformancePlanBasicForm from './modules/performance-plan-basic-form.vue'
+import PerformancePlanIndicatorForm from './modules/performance-plan-indicator-form.vue'
+import PerformancePlanProcessForm from './modules/performance-plan-process-form.vue'
+import PerformancePlanResultForm from './modules/performance-plan-result-form.vue'
 
 defineOptions({ name: 'HrmPerformancePlanForm' })
 
@@ -109,9 +50,9 @@ const { delView } = useTagsViewStore() // 页签操作
 
 const formLoading = ref(false) // 表单加载中
 const currentStep = ref(0) // 当前步骤
-const formData = ref<PerformancePlanApi.PerformancePlanVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData()) // 表单数据
 const customDateRange = ref<string[]>([]) // 自定义考核日期范围
-const resultTemplateList = ref<PerformanceResultTemplateApi.ResultTemplateVO[]>([]) // 结果模板列表
+const resultTemplateList = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果模板列表
 const formRef = ref<FormInstance>() // 表单 Ref
 const indicatorFormRef = ref<InstanceType<typeof PerformancePlanIndicatorForm>>() // 指标设置表单 Ref
 const resultFormRef = ref<InstanceType<typeof PerformancePlanResultForm>>() // 结果设置表单 Ref
@@ -159,7 +100,7 @@ const steps = [
 /** 校验评分阶段 */
 function validateReviewStages(
   _: unknown,
-  value: PerformancePlanApi.PerformanceReviewStageVO[] | undefined,
+  value: PerformanceReviewStageVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!value?.length) {
@@ -230,7 +171,7 @@ function validateTargetConfirmation(_: unknown, __: unknown, callback: (error?: 
 /** 校验考评范围 */
 function validateScopes(
   _: unknown,
-  value: PerformancePlanApi.PerformanceScopeVO[] | undefined,
+  value: PerformanceScopeVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!value?.length || value.length > 3) {
@@ -257,7 +198,7 @@ function validateScopes(
 /** 校验处理节点 */
 function validateHandlerStages(
   enabled: boolean,
-  value: PerformancePlanApi.PerformanceHandlerStageVO[] | undefined,
+  value: PerformanceHandlerStageVO[] | undefined,
   callback: (error?: Error) => void
 ) {
   if (!enabled) {
@@ -289,7 +230,6 @@ function validateHandlerStages(
   callback()
 }
 
-/** 表单校验规则 */
 const formRules = reactive<FormRules>({
   name: [
     { required: true, message: '考核计划名称不能为空', trigger: 'blur' },
@@ -355,7 +295,10 @@ const formRules = reactive<FormRules>({
 
 /** 校验指定步骤 */
 async function validateStep(stepIndex: number) {
-  await formRef.value?.validateField(steps[stepIndex].fields)
+  const valid = await formRef.value?.validateField(steps[stepIndex].fields, () => undefined)
+  if (!valid) {
+    throw new Error(`请完善${steps[stepIndex].title}`)
+  }
   if (stepIndex === 1 && !indicatorFormRef.value?.validate()) {
     throw new Error('请完善考核指标')
   }
@@ -435,10 +378,10 @@ async function submitForm() {
 
     // 2. 新增或修改 KPI 考核计划
     if (formData.value.id) {
-      await PerformancePlanApi.updatePerformancePlan(formData.value)
+      await updatePerformancePlan(formData.value)
       message.success(t('common.updateSuccess'))
     } else {
-      await PerformancePlanApi.createPerformancePlan(formData.value)
+      await createPerformancePlan(formData.value)
       message.success(t('common.createSuccess'))
     }
     close()
@@ -462,10 +405,9 @@ async function initForm() {
   formLoading.value = true
   try {
     // 1. 加载模板选项
-    resultTemplateList.value =
-      await PerformanceResultTemplateApi.getPerformanceResultTemplateSimpleList({
-        status: CommonStatusEnum.ENABLE
-      })
+    resultTemplateList.value = await getPerformanceResultTemplateSimpleList({
+      status: CommonStatusEnum.ENABLE
+    })
 
     // 2. 修改或查看时加载 KPI 考核详情
     if (route.query.type !== 'update' && !viewMode.value) {
@@ -477,7 +419,7 @@ async function initForm() {
       close()
       return
     }
-    const data = await PerformancePlanApi.getPerformancePlan(id)
+    const data = await getPerformancePlan(id)
     if (!data) {
       message.error('KPI 考核不存在')
       close()
@@ -574,7 +516,7 @@ function fillCycleDates() {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): PerformancePlanApi.PerformancePlanVO {
+function createDefaultFormData(): HrmPerformancePlanRespVO {
   return {
     id: undefined,
     name: '',
@@ -605,7 +547,7 @@ function createDefaultFormData(): PerformancePlanApi.PerformancePlanVO {
 }
 
 /** 创建默认考评范围 */
-function createDefaultPlanScope(): PerformancePlanApi.PerformanceScopeVO {
+function createDefaultPlanScope(): PerformanceScopeVO {
   return {
     type: HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
     employeeIds: [],
@@ -614,7 +556,7 @@ function createDefaultPlanScope(): PerformancePlanApi.PerformanceScopeVO {
 }
 
 /** 创建默认评分流程 */
-function createDefaultReviewStages(): PerformancePlanApi.PerformanceReviewStageVO[] {
+function createDefaultReviewStages(): PerformanceReviewStageVO[] {
   return [
     {
       name: '员工自评',
@@ -638,7 +580,7 @@ function createDefaultReviewStages(): PerformancePlanApi.PerformanceReviewStageV
 }
 
 /** 创建默认处理节点 */
-function createDefaultHandlerStage(): PerformancePlanApi.PerformanceHandlerStageVO {
+function createDefaultHandlerStage(): PerformanceHandlerStageVO {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
     level: 1
@@ -646,7 +588,80 @@ function createDefaultHandlerStage(): PerformancePlanApi.PerformanceHandlerStage
 }
 
 /** 初始化 */
-onMounted(() => {
-  initForm()
-})
+onMounted(initForm)
 </script>
+
+<template>
+  <ContentWrap v-loading="formLoading">
+    <div class="mb-28px flex items-center justify-between">
+      <div class="flex min-w-0 items-center">
+        <Icon icon="ep:arrow-left" class="mr-10px cursor-pointer" @click="close" />
+        <span class="truncate text-16px font-600" :title="pageTitle">{{ pageTitle }}</span>
+      </div>
+      <div>
+        <el-button @click="close">返 回</el-button>
+        <el-button v-if="currentStep > 0" :disabled="formLoading" @click="handlePreviousStep">
+          上一步
+        </el-button>
+        <el-button
+          v-if="currentStep < steps.length - 1"
+          :disabled="formLoading"
+          type="primary"
+          @click="handleNextStep"
+        >
+          下一步
+        </el-button>
+        <el-button
+          v-else-if="planEditable"
+          :loading="formLoading"
+          type="primary"
+          @click="submitForm"
+        >
+          保 存
+        </el-button>
+      </div>
+    </div>
+
+    <el-steps :active="currentStep" align-center class="mx-auto mb-32px max-w-900px">
+      <el-step
+        v-for="(step, index) in steps"
+        :key="step.title"
+        :title="step.title"
+        class="cursor-pointer"
+        @click="handleStepClick(index)"
+      />
+    </el-steps>
+
+    <el-form
+      ref="formRef"
+      :disabled="!planEditable"
+      :model="formData"
+      :rules="formRules"
+      label-width="128px"
+    >
+      <PerformancePlanBasicForm
+        v-show="currentStep === 0"
+        v-model="formData"
+        v-model:custom-date-range="customDateRange"
+      />
+      <PerformancePlanIndicatorForm
+        v-show="currentStep === 1"
+        ref="indicatorFormRef"
+        v-model="formData"
+        :disabled="!planEditable"
+      />
+      <PerformancePlanProcessForm
+        v-show="currentStep === 2"
+        v-model="formData"
+        :disabled="!planEditable"
+      />
+      <PerformancePlanResultForm
+        v-show="currentStep === 3"
+        ref="resultFormRef"
+        v-model="formData"
+        :disabled="!planEditable"
+        :result-template-list="resultTemplateList"
+      />
+    </el-form>
+  </ContentWrap>
+</template>

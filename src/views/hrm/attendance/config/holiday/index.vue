@@ -1,3 +1,85 @@
+<!-- 考勤节假日列表 -->
+<script lang="ts" setup>
+import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
+import type { FormInstance } from 'element-plus'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter, getDateRangeFromArray } from '@/utils/date'
+import { deleteAttendanceHoliday, getAttendanceHolidayPage } from '@/api/hrm/attendance/holiday'
+import { formatHrmDate } from '@/views/hrm/utils'
+
+import AttendanceHolidayForm from './modules/attendance-holiday-form.vue'
+
+defineOptions({ name: 'HrmAttendanceHoliday' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+
+const loading = ref(true) // 列表的加载中
+const total = ref(0) // 列表的总数
+const list = ref<HrmAttendanceHolidayRespVO[]>([]) // 列表的数据
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  date: undefined as string[] | undefined,
+  type: undefined as number | undefined
+})
+const queryFormRef = ref<FormInstance>() // 搜索表单 Ref
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const params = {
+      ...queryParams,
+      date: getDateRangeFromArray(queryParams.date)
+    }
+    const data = await getAttendanceHolidayPage(params)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+const formRef = ref<InstanceType<typeof AttendanceHolidayForm>>() // 表单 Ref
+
+/** 新增或编辑考勤节假日 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 删除考勤节假日 */
+async function handleDelete(id?: number) {
+  if (!id) {
+    return
+  }
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteAttendanceHoliday(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert title="【考勤】考勤管理" url="https://doc.iocoder.cn/hrm/attendance/" />
 
@@ -37,11 +119,11 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
         <el-button
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
           v-hasPermi="['hrm:attendance:holiday:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
@@ -67,14 +149,14 @@
         align="center"
         prop="createTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="150" fixed="right">
         <template #default="scope">
           <el-button
             link
             type="primary"
-            @click="openForm('update', scope.row.id)"
+            @click="handleForm(scope.row.id)"
             v-hasPermi="['hrm:attendance:holiday:update']"
           >
             编辑
@@ -94,91 +176,10 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <AttendanceHolidayForm ref="formRef" @success="getList" />
+  <AttendanceHolidayForm ref="formRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import { dateFormatter, getDateRangeFromArray } from '@/utils/formatTime'
-import * as AttendanceHolidayApi from '@/api/hrm/attendance/holiday'
-import { formatHrmDate } from '@/views/hrm/utils/format'
-import AttendanceHolidayForm from './AttendanceHolidayForm.vue'
-
-/** 考勤节假日列表 */
-defineOptions({ name: 'HrmAttendanceHoliday' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总数
-const list = ref<AttendanceHolidayApi.HrmAttendanceHolidayVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  date: undefined as string[] | undefined,
-  type: undefined as number | undefined
-})
-const queryFormRef = ref() // 搜索表单 Ref
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const params = {
-      ...queryParams,
-      date: getDateRangeFromArray(queryParams.date)
-    }
-    const data = await AttendanceHolidayApi.getAttendanceHolidayPage(params)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields()
-  handleQuery()
-}
-
-const formRef = ref<InstanceType<typeof AttendanceHolidayForm>>() // 表单 Ref
-
-/** 添加/修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value?.open(type, id)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id?: number) {
-  if (!id) {
-    return
-  }
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await AttendanceHolidayApi.deleteAttendanceHoliday(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

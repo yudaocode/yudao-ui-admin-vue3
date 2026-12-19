@@ -1,3 +1,81 @@
+<!-- 办公用品列表页 -->
+<script setup lang="ts">
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import type { FormInstance } from 'element-plus'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { yuanFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import { deleteSupplyItem, getSupplyItemPage } from '@/api/oa/supply/item'
+
+import OaSupplyItemForm from './modules/oa-supply-item-form.vue'
+import OaSupplyStockForm from './modules/oa-supply-stock-form.vue'
+
+defineOptions({ name: 'OaSupplyItem' })
+
+const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 国际化
+const loading = ref(true) // 列表加载中
+const list = ref<OaSupplyItemRespVO[]>([]) // 列表数据
+const total = ref(0) // 列表总数
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  name: undefined,
+  no: undefined,
+  category: undefined as number | undefined,
+  manageType: undefined,
+  status: undefined
+})
+const queryFormRef = ref<FormInstance>() // 搜索表单
+const formRef = ref<InstanceType<typeof OaSupplyItemForm>>() // 物品表单
+const stockFormRef = ref<InstanceType<typeof OaSupplyStockForm>>() // 入库表单
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getSupplyItemPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 新增或编辑办公用品 */
+function handleForm(id?: number) {
+  formRef.value?.open(id, queryParams.category)
+}
+
+/** 删除办公用品 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+    // 发起删除
+    await deleteSupplyItem(id)
+    message.success(t('common.delSuccess'))
+    // 刷新列表
+    await handleRefresh()
+  } catch {}
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【行政】办公用品、用印管理"
@@ -68,12 +146,12 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" /> 搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" /> 重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" /> 重置</el-button>
         <el-button
           v-hasPermi="['oa:supply-item:create']"
           type="primary"
           plain
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           <Icon icon="ep:plus" /> 新增
         </el-button>
@@ -103,7 +181,7 @@
         width="100"
         header-align="center"
         align="right"
-        :formatter="erpPriceTableColumnFormatter"
+        :formatter="yuanFormatter"
       />
       <el-table-column label="库存数量" width="100" align="center">
         <template #default="{ row }">
@@ -139,14 +217,19 @@
         </template>
       </el-table-column>
       <el-table-column label="所属部门" prop="deptName" min-width="120" />
-      <el-table-column label="创建时间" prop="createTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="创建时间"
+        prop="createTime"
+        :formatter="dateTimeColumnFormatter"
+        width="180"
+      />
       <el-table-column label="操作" fixed="right" width="165">
         <template #default="{ row }">
           <el-button
             v-hasPermi="['oa:supply-item:update']"
             link
             type="primary"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             修改
           </el-button>
@@ -154,7 +237,7 @@
             v-hasPermi="['oa:supply-item:stock-in']"
             link
             type="primary"
-            @click="stockFormRef.open(row)"
+            @click="stockFormRef?.open(row)"
           >
             入库
           </el-button>
@@ -174,86 +257,10 @@
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
       :total="total"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
   <!-- 表单弹窗 -->
-  <OaSupplyItemForm ref="formRef" @success="getList" />
-  <OaSupplyStockForm ref="stockFormRef" @success="getList" />
+  <OaSupplyItemForm ref="formRef" @success="handleRefresh" />
+  <OaSupplyStockForm ref="stockFormRef" @success="handleRefresh" />
 </template>
-
-<script setup lang="ts">
-import { dateFormatter } from '@/utils/formatTime'
-import { erpPriceTableColumnFormatter } from '@/utils'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import * as SupplyItemApi from '@/api/oa/supply/item'
-import OaSupplyItemForm from './OaSupplyItemForm.vue'
-import OaSupplyStockForm from './OaSupplyStockForm.vue'
-
-defineOptions({ name: 'OaSupplyItem' })
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const loading = ref(true) // 列表加载中
-const list = ref<SupplyItemApi.SupplyItemVO[]>([]) // 列表数据
-const total = ref(0) // 列表总数
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  name: undefined,
-  no: undefined,
-  category: undefined as number | undefined,
-  manageType: undefined,
-  status: undefined
-})
-const queryFormRef = ref() // 搜索表单
-const formRef = ref() // 物品表单
-const stockFormRef = ref() // 入库表单
-
-/** 查询列表 */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await SupplyItemApi.getSupplyItemPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 新增和修改操作 */
-function openForm(type: string, id?: number) {
-  formRef.value.open(type, id, queryParams.category)
-}
-
-/** 删除按钮操作 */
-async function handleDelete(id: number) {
-  try {
-    // 删除的二次确认
-    await message.delConfirm()
-    // 发起删除
-    await SupplyItemApi.deleteSupplyItem(id)
-    message.success(t('common.delSuccess'))
-    // 刷新列表
-    await getList()
-  } catch {}
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

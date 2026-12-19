@@ -1,57 +1,84 @@
 import request from '@/config/axios'
 
-export interface CrmPerformanceConfigVO {
-  id?: number
-  objectId: number
-  objectName?: string
-  objectType: number
-  year: number
-  januaryTargetPrice?: number
-  februaryTargetPrice?: number
-  marchTargetPrice?: number
-  aprilTargetPrice?: number
-  mayTargetPrice?: number
-  juneTargetPrice?: number
-  julyTargetPrice?: number
-  augustTargetPrice?: number
-  septemberTargetPrice?: number
-  octoberTargetPrice?: number
-  novemberTargetPrice?: number
-  decemberTargetPrice?: number
-  bizType: number
-  yearTargetPrice?: number
-  createTime?: Date
+/** 业绩目标设置分页 Request VO */
+export interface CrmPerformanceConfigPageReqVO extends PageParam {
+  objectId?: number // 目标对象编号
+  objectType?: number // 目标对象类型，参见 CrmPerformanceConfigObjectTypeEnum 枚举
+  year?: number // 年份
+  bizType?: number // 目标类型，参见 CrmPerformanceConfigBizTypeEnum 枚举
 }
 
-export enum PerformanceConfigObjectTypeEnum {
-  DEPT = 2,
-  USER = 3
+/** 业绩目标设置 Response VO */
+export interface CrmPerformanceConfigRespVO {
+  id: number // 编号
+  objectId: number // 目标对象编号
+  objectName: string // 目标对象名称
+  objectType: number // 目标对象类型
+  year: number // 年份
+  januaryTargetPrice: number // 一月目标金额
+  februaryTargetPrice: number // 二月目标金额
+  marchTargetPrice: number // 三月目标金额
+  aprilTargetPrice: number // 四月目标金额
+  mayTargetPrice: number // 五月目标金额
+  juneTargetPrice: number // 六月目标金额
+  julyTargetPrice: number // 七月目标金额
+  augustTargetPrice: number // 八月目标金额
+  septemberTargetPrice: number // 九月目标金额
+  octoberTargetPrice: number // 十月目标金额
+  novemberTargetPrice: number // 十一月目标金额
+  decemberTargetPrice: number // 十二月目标金额
+  bizType: number // 目标类型
+  yearTargetPrice: number // 年度目标金额
+  createTime: Date // 创建时间
 }
 
-// 业绩目标设置 API
-export const PerformanceConfigApi = {
-  // 查询业绩目标设置分页
-  getPerformanceConfigPage: async (params: any) => {
-    return await request.get({ url: '/crm/performance-config/page', params })
-  },
+/** 业绩目标设置新增/修改 Request VO */
+export interface CrmPerformanceConfigSaveReqVO {
+  id?: number // 编号
+  objectId: number // 目标对象编号
+  objectType: number // 目标对象类型，参见 CrmPerformanceConfigObjectTypeEnum 枚举
+  year: number // 年份
+  januaryTargetPrice?: number // 一月目标金额
+  februaryTargetPrice?: number // 二月目标金额
+  marchTargetPrice?: number // 三月目标金额
+  aprilTargetPrice?: number // 四月目标金额
+  mayTargetPrice?: number // 五月目标金额
+  juneTargetPrice?: number // 六月目标金额
+  julyTargetPrice?: number // 七月目标金额
+  augustTargetPrice?: number // 八月目标金额
+  septemberTargetPrice?: number // 九月目标金额
+  octoberTargetPrice?: number // 十月目标金额
+  novemberTargetPrice?: number // 十一月目标金额
+  decemberTargetPrice?: number // 十二月目标金额
+  bizType: number // 目标类型，参见 CrmPerformanceConfigBizTypeEnum 枚举
+}
 
-  // 获得业绩目标设置详情
-  getPerformanceConfig: async (id: number) => {
-    return await request.get({ url: `/crm/performance-config/get?id=${id}` })
-  },
+/** 查询业绩目标分页 */
+export const getPerformanceConfigPage = async (params: CrmPerformanceConfigPageReqVO) => {
+  return await request.get<PageResult<CrmPerformanceConfigRespVO>>({
+    url: '/crm/performance-config/page',
+    params
+  })
+}
 
-  // 新增业绩目标设置
-  createPerformanceConfig: async (data: CrmPerformanceConfigVO) => {
-    return await request.post({ url: '/crm/performance-config/create', data })
-  },
+/** 查询业绩目标 */
+export const getPerformanceConfig = async (id: number) => {
+  return await request.get<CrmPerformanceConfigRespVO>({
+    url: `/crm/performance-config/get?id=${id}`
+  })
+}
 
-  // 修改业绩目标设置
-  updatePerformanceConfig: async (data: CrmPerformanceConfigVO) => {
-    return await request.put({ url: '/crm/performance-config/update', data })
-  },
+/** 新增业绩目标 */
+export const createPerformanceConfig = async (data: CrmPerformanceConfigSaveReqVO) => {
+  return await request.post<number>({ url: '/crm/performance-config/create', data })
+}
 
-  // 删除业绩目标设置
-  deletePerformanceConfig: async (id: number) => {
-    return await request.delete({ url: `/crm/performance-config/delete?id=${id}` })
-  }
+/** 更新业绩目标 */
+export const updatePerformanceConfig = async (data: CrmPerformanceConfigSaveReqVO) => {
+  return await request.put<boolean>({ url: '/crm/performance-config/update', data })
+}
+
+/** 删除业绩目标 */
+export const deletePerformanceConfig = async (id: number) => {
+  return await request.delete<boolean>({ url: `/crm/performance-config/delete?id=${id}` })
 }

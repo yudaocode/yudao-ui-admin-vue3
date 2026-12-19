@@ -1,12 +1,13 @@
+import type { Plugin, ResolvedConfig } from 'vite'
+
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import { createRequire } from 'module'
 import { dirname, extname, join, resolve } from 'path'
-import type { Plugin, ResolvedConfig } from 'vite'
 
 // 离线图标子集：
 // 仅 VITE_USE_ONLINE_ICON=false 时，构建期扫描 src 中以字面量出现的 `prefix:name`（兼容 vi- 前缀）
 // 及 VITE_OFFLINE_ICONS 显式配置的名称，从 @iconify/json 中取出这些图标组成子集，由 virtual:offline-icons
-// 输出给 src/plugins/svgIcon 同步注册。不使用 Uno presetIcons，避免整集合打包与业务图标改名。
+// 输出给 src/plugins/svg-icon 同步注册。不使用 Uno presetIcons，避免整集合打包与业务图标改名。
 // dev 下子集在启动时生成，新增源码图标需重启 dev 才会包含。
 
 const VIRTUAL_ID = 'virtual:offline-icons'
@@ -15,7 +16,7 @@ const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID
 // 图标名前缀，与 Icon.vue 的解析规则一致
 const ICON_PREFIX = 'vi-'
 
-// 已由 src/plugins/svgIcon 全量注册的集合，不再重复打包（两处需保持一致）
+// 已由 src/plugins/svg-icon 全量注册的集合，不再重复打包（两处需保持一致）
 const FULL_COLLECTIONS = ['ep', 'fa', 'fa-solid']
 
 // 扫描的源码类型
@@ -42,14 +43,16 @@ interface OfflineIconsResult {
   extraCount: number
 }
 
-// 递归列出目录下需要扫描的文件
+/** 递归列出目录下需要扫描的文件 */
 const listFiles = (dir: string, files: string[] = []): string[] => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     // 不跟随源码符号链接，避免目录环路或扫描项目外内容。
     if (entry.isSymbolicLink()) continue
     const file = join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (entry.name !== 'node_modules') listFiles(file, files)
+      if (entry.name !== 'node_modules') {
+        listFiles(file, files)
+      }
     } else if (entry.isFile() && SCAN_EXTENSIONS.includes(extname(entry.name))) {
       files.push(file)
     }
@@ -57,7 +60,7 @@ const listFiles = (dir: string, files: string[] = []): string[] => {
   return files
 }
 
-// 去掉一次 vi- 前缀；去掉后不是已安装的集合时保持原样
+/** 去掉一次 vi- 前缀；去掉后不是已安装的集合时保持原样 */
 const normalizePrefix = (prefix: string, available: Set<string>) => {
   if (prefix.startsWith(ICON_PREFIX)) {
     const stripped = prefix.slice(ICON_PREFIX.length)
@@ -109,7 +112,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
     const pick = (prefix: string, name: string) => {
       if (FULL_COLLECTIONS.includes(prefix)) return
       let names = picked.get(prefix)
-      if (!names) picked.set(prefix, (names = new Set()))
+      if (!names) {
+        picked.set(prefix, (names = new Set()))
+      }
       names.add(name)
     }
 
@@ -119,7 +124,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       const content = readFileSync(file, 'utf-8')
       for (const match of content.matchAll(ICON_NAME_REG)) {
         const prefix = normalizePrefix(match[1], available)
-        if (available.has(prefix) && hasIcon(prefix, match[2])) pick(prefix, match[2])
+        if (available.has(prefix) && hasIcon(prefix, match[2])) {
+          pick(prefix, match[2])
+        }
       }
     }
 
@@ -156,7 +163,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
       const data = loadCollection(prefix)
       const subset: IconifyCollection = { prefix, icons: {} }
       for (const key of COLLECTION_PROPS) {
-        if (data[key] !== undefined) subset[key] = data[key]
+        if (data[key] !== undefined) {
+          subset[key] = data[key]
+        }
       }
       const addName = (name: string) => {
         if (
@@ -202,7 +211,9 @@ export const createOfflineIconsPlugin = (env: Record<string, string> = {}): Plug
     load(id) {
       if (id !== RESOLVED_VIRTUAL_ID) return
       if (!enabled) return 'export const offline = false\nexport const collections = []\n'
-      if (!result) result = generate()
+      if (!result) {
+        result = generate()
+      }
       return `export const offline = true\nexport const collections = ${JSON.stringify(result.collections)}\n`
     }
   }

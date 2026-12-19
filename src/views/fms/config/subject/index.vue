@@ -1,3 +1,209 @@
+<!-- 科目树表页 -->
+<script lang="ts" setup>
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
+import {
+  deleteSubjectList,
+  exportSubject,
+  getSubjectList,
+  updateSubjectStatus
+} from '@/api/fms/config/subject'
+import { DICT_TYPE, FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+import download from '@/utils/download'
+import { checkPermi } from '@/utils/permission'
+import { handleTree } from '@/utils/tree'
+import { useFmsStore } from '@/views/fms/store/fms'
+
+import { FmsSubjectForm } from './components'
+import FmsSubjectImportForm from './modules/import-form.vue'
+
+defineOptions({ name: 'FmsSubject' })
+
+const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE)
+
+const message = useMessage()
+const { t } = useI18n()
+const fmsStore = useFmsStore()
+
+const accountSetId = computed(() => fmsStore.getAccountSetId)
+const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET)
+const loading = ref(false)
+const list = ref<FmsSubjectRespVO[]>([])
+const selectedRows = ref<FmsSubjectRespVO[]>([]) // 选中的科目
+const batchLoading = ref(false)
+const exportLoading = ref(false)
+const formRef = ref<InstanceType<typeof FmsSubjectForm>>()
+const importFormRef = ref<InstanceType<typeof FmsSubjectImportForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = handleTree(
+      await getSubjectList({ accountSetId: accountSetId.value, type: subjectType.value })
+    )
+    selectedRows.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增或编辑科目 */
+function handleForm(row?: FmsSubjectRespVO, parent?: FmsSubjectRespVO) {
+  const parentSubject = row ? findSubjectById(list.value, row.parentId) : parent
+  formRef.value?.open(subjectType.value, row, parentSubject)
+}
+
+/** 删除科目 */
+async function handleDelete(row: FmsSubjectRespVO) {
+  if (!accountSetId.value) {
+    return
+  }
+  try {
+    await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
+    await deleteSubjectList(accountSetId.value, [row.id])
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {}
+}
+
+/** 修改科目状态 */
+async function handleStatusChange(row: FmsSubjectRespVO) {
+  if (!accountSetId.value || row.status === undefined) {
+    return
+  }
+  try {
+    const text = row.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
+    await message.confirm(`确认要${text}“${row.code} ${row.name}”科目吗？`)
+    await updateSubjectStatus({
+      accountSetId: accountSetId.value,
+      ids: [row.id],
+      status: row.status
+    })
+    await handleRefresh()
+  } catch {
+    row.status =
+      row.status === FMS_SUBJECT_STATUS.ENABLED
+        ? FMS_SUBJECT_STATUS.DISABLED
+        : FMS_SUBJECT_STATUS.ENABLED
+  }
+}
+
+/** 批量修改科目状态 */
+async function handleBatchStatus(status: number) {
+  if (!accountSetId.value || selectedRows.value.length === 0) {
+    return
+  }
+  const text = status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
+  try {
+    await message.confirm(`确认要${text}选中的 ${selectedRows.value.length} 个科目吗？`)
+    batchLoading.value = true
+    await updateSubjectStatus({
+      accountSetId: accountSetId.value,
+      ids: selectedRows.value.map((item) => item.id),
+      status
+    })
+    message.success(t('common.updateSuccess'))
+    await handleRefresh()
+  } catch {
+  } finally {
+    batchLoading.value = false
+  }
+}
+
+/** 记录表格选中项 */
+function handleSelectionChange(rows: FmsSubjectRespVO[]) {
+  selectedRows.value = rows
+}
+
+/** 批量删除科目 */
+async function handleDeleteBatch() {
+  if (!accountSetId.value || selectedRows.value.length === 0) {
+    return
+  }
+  try {
+    await message.delConfirm(`确认删除选中的 ${selectedRows.value.length} 个科目吗？`)
+    batchLoading.value = true
+    await deleteSubjectList(
+      accountSetId.value,
+      selectedRows.value.map((item) => item.id)
+    )
+    message.success(t('common.delSuccess'))
+    await handleRefresh()
+  } catch {
+  } finally {
+    batchLoading.value = false
+  }
+}
+
+/** 导入科目 */
+function handleImport() {
+  if (!accountSetId.value) {
+    return
+  }
+  importFormRef.value?.open(accountSetId.value)
+}
+
+/** 批量操作 */
+async function handleBatchCommand(command: string) {
+  if (command === 'enable') {
+    await handleBatchStatus(FMS_SUBJECT_STATUS.ENABLED)
+    return
+  }
+  if (command === 'disable') {
+    await handleBatchStatus(FMS_SUBJECT_STATUS.DISABLED)
+    return
+  }
+  if (command === 'delete') {
+    await handleDeleteBatch()
+  }
+}
+
+/** 导出科目 */
+async function handleExport() {
+  if (!accountSetId.value || exportLoading.value) {
+    return
+  }
+  try {
+    await message.exportConfirm()
+    exportLoading.value = true
+    const data = await exportSubject({ accountSetId: accountSetId.value, type: subjectType.value })
+    download.excel(data, '科目设置.xlsx')
+  } catch {
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 根据编号查找科目树节点 */
+function findSubjectById(subjects: FmsSubjectRespVO[], id?: number): FmsSubjectRespVO | undefined {
+  if (!id) {
+    return undefined
+  }
+  for (const subject of subjects) {
+    if (subject.id === id) {
+      return subject
+    }
+    const child = findSubjectById(subject.children || [], id)
+    if (child) {
+      return child
+    }
+  }
+  return undefined
+}
+
+watch(subjectType, () => handleRefresh())
+watch(accountSetId, () => handleRefresh())
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
   <doc-alert
     title="【设置】币别、科目、辅助核算、初始余额"
@@ -21,7 +227,7 @@
           v-hasPermi="['fms:config:subject:create']"
           plain
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
           v-if="fmsStore.isAccountSetWritable"
         >
           <Icon class="mr-5px" icon="ep:plus" />新增
@@ -142,7 +348,7 @@
             v-hasPermi="['fms:config:subject:update']"
             link
             type="primary"
-            @click="openForm('update', scope.row)"
+            @click="handleForm(scope.row)"
             v-if="fmsStore.isAccountSetWritable"
           >
             编辑
@@ -151,10 +357,10 @@
             v-hasPermi="['fms:config:subject:create']"
             link
             type="primary"
-            @click="openForm('create', undefined, scope.row)"
+            @click="handleForm(undefined, scope.row)"
             v-if="fmsStore.isAccountSetWritable"
           >
-            新建下级
+            新增下级
           </el-button>
           <el-button
             v-hasPermi="['fms:config:subject:delete']"
@@ -171,189 +377,7 @@
   </ContentWrap>
 
   <!-- 添加或修改科目 -->
-  <FmsSubjectForm ref="formRef" @success="getList" />
+  <FmsSubjectForm ref="formRef" @success="handleRefresh" />
   <!-- 科目导入 -->
-  <FmsSubjectImportForm ref="importFormRef" @success="getList" />
+  <FmsSubjectImportForm ref="importFormRef" @success="handleRefresh" />
 </template>
-
-<script lang="ts" setup>
-import * as FmsSubjectApi from '@/api/fms/config/subject'
-import type { FmsSubjectVO } from '@/api/fms/config/subject'
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
-import download from '@/utils/download'
-import { checkPermi } from '@/utils/permission'
-import { handleTree } from '@/utils/tree'
-import { useFmsStore } from '@/views/fms/store/fms'
-import { FMS_SUBJECT_STATUS, FMS_SUBJECT_TYPE } from '@/views/fms/utils/constants'
-import FmsSubjectForm from './FmsSubjectForm.vue'
-import FmsSubjectImportForm from './FmsSubjectImportForm.vue'
-
-defineOptions({ name: 'FmsSubject' })
-
-const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE)
-
-const message = useMessage() // 消息弹窗
-const { t } = useI18n() // 国际化
-const fmsStore = useFmsStore() // FMS 状态
-
-const accountSetId = computed(() => fmsStore.getAccountSetId) // 当前账套编号
-const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET) // 当前科目类型
-const loading = ref(false) // 列表的加载中
-const list = ref<FmsSubjectVO[]>([]) // 科目树列表
-const selectedRows = ref<FmsSubjectVO[]>([]) // 选中的科目
-const batchLoading = ref(false) // 批量操作的加载中
-
-watch(subjectType, () => getList())
-watch(accountSetId, () => getList())
-
-/** 查询科目列表 */
-async function getList() {
-  if (!accountSetId.value) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = handleTree(
-      await FmsSubjectApi.getSubjectList(accountSetId.value, subjectType.value)
-    )
-    selectedRows.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 添加/修改操作 */
-const formRef = ref<InstanceType<typeof FmsSubjectForm>>() // 科目表单 Ref
-function openForm(type: string, row?: FmsSubjectVO, parent?: FmsSubjectVO) {
-  const parentSubject = type === 'update' ? findSubjectById(list.value, row?.parentId) : parent
-  formRef.value?.open(type, subjectType.value, row, parentSubject)
-}
-
-/** 科目导入 */
-const importFormRef = ref<InstanceType<typeof FmsSubjectImportForm>>() // 科目导入表单 Ref
-function handleImport() {
-  if (!accountSetId.value) return
-  importFormRef.value?.open(accountSetId.value)
-}
-
-/** 修改科目状态 */
-async function handleStatusChange(row: FmsSubjectVO) {
-  if (!accountSetId.value || row.status === undefined) return
-  try {
-    const text = row.status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
-    await message.confirm(`确认要${text}“${row.code} ${row.name}”科目吗？`)
-    await FmsSubjectApi.updateSubjectStatus({
-      accountSetId: accountSetId.value,
-      ids: [row.id],
-      status: row.status
-    })
-    await getList()
-  } catch {
-    row.status =
-      row.status === FMS_SUBJECT_STATUS.ENABLED
-        ? FMS_SUBJECT_STATUS.DISABLED
-        : FMS_SUBJECT_STATUS.ENABLED
-  }
-}
-
-/** 批量修改科目状态 */
-async function handleBatchStatus(status: number) {
-  if (!accountSetId.value || selectedRows.value.length === 0) return
-  const text = status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用'
-  try {
-    await message.confirm(`确认要${text}选中的 ${selectedRows.value.length} 个科目吗？`)
-    batchLoading.value = true
-    await FmsSubjectApi.updateSubjectStatus({
-      accountSetId: accountSetId.value,
-      ids: selectedRows.value.map((item) => item.id),
-      status
-    })
-    message.success(t('common.updateSuccess'))
-    await getList()
-  } catch {
-  } finally {
-    batchLoading.value = false
-  }
-}
-
-/** 删除科目 */
-async function handleDelete(row: FmsSubjectVO) {
-  if (!accountSetId.value) return
-  try {
-    await message.delConfirm(`确认删除科目“${row.code} ${row.name}”吗？`)
-    await FmsSubjectApi.deleteSubjectList(accountSetId.value, [row.id])
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {}
-}
-
-/** 批量删除科目 */
-async function handleBatchDelete() {
-  if (!accountSetId.value || selectedRows.value.length === 0) return
-  try {
-    await message.delConfirm(`确认删除选中的 ${selectedRows.value.length} 个科目吗？`)
-    batchLoading.value = true
-    await FmsSubjectApi.deleteSubjectList(
-      accountSetId.value,
-      selectedRows.value.map((item) => item.id)
-    )
-    message.success(t('common.delSuccess'))
-    await getList()
-  } catch {
-  } finally {
-    batchLoading.value = false
-  }
-}
-
-/** 记录表格选中项 */
-function handleSelectionChange(rows: FmsSubjectVO[]) {
-  selectedRows.value = rows
-}
-
-/** 批量操作 */
-async function handleBatchCommand(command: string) {
-  if (command === 'enable') {
-    await handleBatchStatus(FMS_SUBJECT_STATUS.ENABLED)
-    return
-  }
-  if (command === 'disable') {
-    await handleBatchStatus(FMS_SUBJECT_STATUS.DISABLED)
-    return
-  }
-  if (command === 'delete') {
-    await handleBatchDelete()
-  }
-}
-
-/** 导出科目 */
-const exportLoading = ref(false) // 导出的加载中
-async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return
-  try {
-    await message.exportConfirm()
-    exportLoading.value = true
-    const data = await FmsSubjectApi.exportSubject(accountSetId.value, subjectType.value)
-    download.excel(data, '科目设置.xlsx')
-  } catch {
-  } finally {
-    exportLoading.value = false
-  }
-}
-
-/** 根据编号查找科目树节点 */
-function findSubjectById(subjects: FmsSubjectVO[], id?: number): FmsSubjectVO | undefined {
-  if (!id) return undefined
-  for (const subject of subjects) {
-    if (subject.id === id) return subject
-    const child = findSubjectById(subject.children || [], id)
-    if (child) return child
-  }
-  return undefined
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

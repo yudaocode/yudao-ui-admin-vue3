@@ -1,6 +1,72 @@
+<!-- 好友关系列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
+import type { ImFriendManagerPageReqVO, ImFriendManagerRespVO } from '@/api/im/manager/friend'
+
+import { getManagerFriendPage } from '@/api/im/manager/friend'
+import { DICT_TYPE } from '@/utils/constants'
+import { getBoolDictOptions, getIntDictOptions } from '@/utils/dict'
+import { dateTimeColumnFormatter } from '@/utils/date'
+import { UserSelectV2 } from '@/views/system/user/components'
+
+defineOptions({ name: 'ImFriend' })
+
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<ImFriendManagerRespVO[]>([])
+const queryParams = reactive<ImFriendManagerPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  userId: undefined,
+  friendUserId: undefined,
+  status: undefined,
+  silent: undefined,
+  addTime: []
+})
+const queryFormRef = ref<FormInstance>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getManagerFriendPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value!.resetFields()
+  handleQuery()
+}
+
+/** 查看好友之间的私聊消息 */
+function handleConversation(row: ImFriendManagerRespVO) {
+  push({
+    name: 'ImPrivateMessage',
+    query: { senderId: row.userId, receiverId: row.friendUserId }
+  })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
 <template>
+  <!-- 搜索 -->
   <ContentWrap>
-    <!-- 搜索栏 -->
     <el-form
       class="-mb-15px"
       :model="queryParams"
@@ -61,7 +127,7 @@
       </el-form-item>
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" />搜索</el-button>
-        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
+        <el-button @click="handleReset"><Icon icon="ep:refresh" class="mr-5px" />重置</el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -72,40 +138,40 @@
       <el-table-column label="编号" align="center" prop="id" width="100" />
       <el-table-column label="用户" align="center" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          <span>{{ row.userNickname || '-' }}</span>
+          <span>{{ row.userNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.userId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="好友" align="center" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          <span>{{ row.friendNickname || '-' }}</span>
+          <span>{{ row.friendNickname }}</span>
           <span class="text-gray-400 ml-5px">({{ row.friendUserId }})</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="displayName" width="120" />
       <el-table-column label="添加来源" align="center" prop="addSource" width="120">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_FRIEND_ADD_SOURCE" :value="row.addSource" />
+          <DictTag :type="DICT_TYPE.IM_FRIEND_ADD_SOURCE" :value="row.addSource" />
         </template>
       </el-table-column>
       <el-table-column label="免打扰" align="center" prop="silent" width="80">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.silent" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.silent" />
         </template>
       </el-table-column>
       <el-table-column label="置顶" align="center" prop="pinned" width="80">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.pinned" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.pinned" />
         </template>
       </el-table-column>
       <el-table-column label="拉黑" align="center" prop="blocked" width="80">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.blocked" />
+          <DictTag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.blocked" />
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template #default="{ row }">
-          <dict-tag :type="DICT_TYPE.IM_FRIEND_STATUS" :value="row.status" />
+          <DictTag :type="DICT_TYPE.IM_FRIEND_STATUS" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -113,18 +179,18 @@
         align="center"
         prop="addTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column
         label="删除时间"
         align="center"
         prop="deleteTime"
         width="180"
-        :formatter="dateFormatter"
+        :formatter="dateTimeColumnFormatter"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="goConversation(row)"> 查看对话 </el-button>
+          <el-button link type="primary" @click="handleConversation(row)"> 查看对话 </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -133,69 +199,7 @@
       :total="total"
       v-model:page="queryParams.pageNo"
       v-model:limit="queryParams.pageSize"
-      @pagination="getList"
+      @pagination="handleRefresh"
     />
   </ContentWrap>
 </template>
-
-<script lang="ts" setup>
-import { dateFormatter } from '@/utils/formatTime'
-import { DICT_TYPE, getIntDictOptions, getBoolDictOptions } from '@/utils/dict'
-import * as ManagerFriendApi from '@/api/im/manager/friend'
-import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
-
-defineOptions({ name: 'ImFriend' })
-
-const { push } = useRouter()
-
-const loading = ref(true) // 列表的加载中
-const total = ref(0) // 列表的总页数
-const list = ref<ManagerFriendApi.ImManagerFriendVO[]>([]) // 列表的数据
-const queryParams = reactive({
-  pageNo: 1,
-  pageSize: 10,
-  userId: undefined as number | undefined,
-  friendUserId: undefined as number | undefined,
-  status: undefined as number | undefined,
-  silent: undefined as boolean | undefined,
-  addTime: [] as string[]
-})
-const queryFormRef = ref() // 搜索的表单
-
-/** 查询好友关系分页 */
-const getList = async () => {
-  loading.value = true
-  try {
-    const data = await ManagerFriendApi.getManagerFriendPage(queryParams)
-    list.value = data.list
-    total.value = data.total
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-const handleQuery = () => {
-  queryParams.pageNo = 1
-  getList()
-}
-
-/** 重置按钮操作 */
-const resetQuery = () => {
-  queryFormRef.value.resetFields()
-  handleQuery()
-}
-
-/** 跳转到私聊消息页面，查看该好友关系的对话 */
-const goConversation = (row: ManagerFriendApi.ImManagerFriendVO) => {
-  push({
-    name: 'ImPrivateMessage',
-    query: { senderId: row.userId, receiverId: row.friendUserId }
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

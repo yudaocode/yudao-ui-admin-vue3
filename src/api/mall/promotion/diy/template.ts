@@ -1,58 +1,90 @@
+import type { DiyPagePropertyRespVO } from '@/api/mall/promotion/diy/page'
 import request from '@/config/axios'
-import { DiyPageVO } from '@/api/mall/promotion/diy/page'
 
-export interface DiyTemplateVO {
-  id?: number
-  name: string
-  used: boolean
-  usedTime?: Date
-  remark: string
-  previewPicUrls: string[]
-  property: string
+/** 装修模板分页 Request VO */
+export interface DiyTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称
+  used?: boolean // 是否使用
+  usedTime?: string[] // 使用时间
+  createTime?: string[] // 创建时间
 }
 
-export interface DiyTemplatePropertyVO extends DiyTemplateVO {
-  pages: DiyPageVO[]
+/** 装修模板 Response VO */
+export interface DiyTemplateRespVO {
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
+  id: number // 装修模板编号
+  createTime: Date // 创建时间
+  used: boolean // 是否使用
+  usedTime?: Date // 使用时间
 }
 
-// 查询装修模板列表
-export const getDiyTemplatePage = async (params: any) => {
-  return await request.get({ url: `/promotion/diy-template/page`, params })
+/** 装修模板创建/修改 Request VO */
+export interface DiyTemplateSaveReqVO {
+  id?: number // 装修模板编号
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
 }
 
-// 查询装修模板详情
-export const getDiyTemplate = async (id: number) => {
-  return await request.get({ url: `/promotion/diy-template/get?id=` + id })
+/** 装修模板属性 Response VO */
+export interface DiyTemplatePropertyRespVO {
+  name: string // 模板名称
+  remark?: string // 备注
+  previewPicUrls?: string[] // 预览图
+  id: number // 装修模板编号
+  property: string // 模板属性，JSON 格式
+  pages: DiyPagePropertyRespVO[] // 模板页面
 }
 
-// 新增装修模板
-export const createDiyTemplate = async (data: DiyTemplateVO) => {
-  return await request.post({ url: `/promotion/diy-template/create`, data })
+/** 装修模板属性更新 Request VO */
+export interface DiyTemplatePropertyUpdateRequestVO {
+  id: number // 装修模板编号
+  property: string // 模板属性，JSON 格式
 }
 
-// 修改装修模板
-export const updateDiyTemplate = async (data: DiyTemplateVO) => {
-  return await request.put({ url: `/promotion/diy-template/update`, data })
-}
-
-// 删除装修模板
-export const deleteDiyTemplate = async (id: number) => {
-  return await request.delete({ url: `/promotion/diy-template/delete?id=` + id })
-}
-
-// 使用装修模板
-export const useDiyTemplate = async (id: number) => {
-  return await request.put({ url: `/promotion/diy-template/use?id=` + id })
-}
-
-// 获得装修模板属性
-export const getDiyTemplateProperty = async (id: number) => {
-  return await request.get<DiyTemplatePropertyVO>({
-    url: `/promotion/diy-template/get-property?id=` + id
+/** 查询装修模板分页 */
+export const getDiyTemplatePage = async (params: DiyTemplatePageReqVO) => {
+  return await request.get<PageResult<DiyTemplateRespVO>>({
+    url: '/promotion/diy-template/page',
+    params
   })
 }
 
-// 更新装修模板属性
-export const updateDiyTemplateProperty = async (data: DiyTemplateVO) => {
-  return await request.put({ url: `/promotion/diy-template/update-property`, data })
+/** 查询装修模板 */
+export const getDiyTemplate = async (id: number) => {
+  return await request.get<DiyTemplateRespVO>({ url: '/promotion/diy-template/get?id=' + id })
+}
+
+/** 新增装修模板 */
+export const createDiyTemplate = async (data: DiyTemplateSaveReqVO) => {
+  return await request.post<number>({ url: '/promotion/diy-template/create', data })
+}
+
+/** 更新装修模板 */
+export const updateDiyTemplate = async (data: DiyTemplateSaveReqVO) => {
+  return await request.put<boolean>({ url: '/promotion/diy-template/update', data })
+}
+
+/** 删除装修模板 */
+export const deleteDiyTemplate = async (id: number) => {
+  return await request.delete<boolean>({ url: '/promotion/diy-template/delete?id=' + id })
+}
+
+/** 使用装修模板 */
+export const useDiyTemplate = async (id: number) => {
+  return await request.put<boolean>({ url: '/promotion/diy-template/use?id=' + id })
+}
+
+/** 查询装修模板属性 */
+export const getDiyTemplateProperty = async (id: number) => {
+  return await request.get<DiyTemplatePropertyRespVO>({
+    url: '/promotion/diy-template/get-property?id=' + id
+  })
+}
+
+/** 更新装修模板属性 */
+export const updateDiyTemplateProperty = async (data: DiyTemplatePropertyUpdateRequestVO) => {
+  return await request.put<boolean>({ url: '/promotion/diy-template/update-property', data })
 }
