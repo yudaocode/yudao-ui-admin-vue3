@@ -137,6 +137,7 @@ defineExpose({ createReceivable })
       <el-table-column align="center" fixed="right" label="操作" width="130px">
         <template #default="scope">
           <el-button
+            v-if="scope.row.auditStatus === 0"
             v-hasPermi="['crm:receivable:update']"
             link
             type="primary"

@@ -16,6 +16,7 @@ import { getSimpleUserList } from '@/api/system/user'
 import { getCurrentUserId } from '@/utils/auth'
 import { DICT_TYPE } from '@/utils/constants'
 import { getIntDictOptions } from '@/utils/dict'
+import { checkPermi } from '@/utils/permission'
 
 const emit = defineEmits<{ success: [] }>()
 
@@ -54,9 +55,19 @@ async function open(id?: number, receivablePlan?: Partial<CrmReceivablePlanRespV
     formLoading.value = true
     try {
       const data = (await getReceivable(id)) as CrmReceivableRespVO
+      if (data.auditStatus !== 0) {
+        message.warning('仅草稿状态的回款可以编辑')
+        dialogVisible.value = false
+        return
+      }
       formData.value = data
       contractList.value = await getSimpleContractList(data.customerId!)
-      formData.value.contractId = data?.contract?.id
+      if (data.planId && checkPermi(['crm:receivable-plan:query'])) {
+        receivablePlanList.value = await getSimpleReceivablePlanList(
+          data.customerId!,
+          data.contractId
+        )
+      }
     } catch (error) {
       dialogVisible.value = false
       throw error
@@ -70,8 +81,8 @@ async function open(id?: number, receivablePlan?: Partial<CrmReceivablePlanRespV
   if (!formData.value.id) {
     formData.value.ownerUserId = getCurrentUserId()
   }
-  // 预填客户、合同和回款计划
-  if (receivablePlan) {
+  // 新增时预填客户、合同和回款计划
+  if (!id && receivablePlan) {
     formData.value.customerId = receivablePlan.customerId
     await handleCustomerChange(receivablePlan.customerId)
     formData.value.contractId = receivablePlan.contractId
@@ -115,6 +126,8 @@ async function submitForm() {
 /** 重置表单 */
 function resetForm() {
   formData.value = {}
+  contractList.value = []
+  receivablePlanList.value = []
   formRef.value?.resetFields()
 }
 
