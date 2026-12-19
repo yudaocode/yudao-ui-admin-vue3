@@ -91,6 +91,7 @@ const userList = ref<UserSimpleRespVO[]>([])
 const deptList = ref<DeptSimpleRespVO[]>([])
 const actionType = route.params.type as string // 打开场景：definition 恢复、update 修改、copy 复制，其余为新增
 const saveLoading = ref(false)
+const deployLoading = ref(false)
 
 /** 基本信息校验 */
 async function validateBasic() {
@@ -272,11 +273,15 @@ async function handleSave() {
 
 /** 发布流程模型 */
 async function handleDeploy() {
+  if (deployLoading.value) {
+    return
+  }
   try {
     // 修改场景下直接发布，新增场景下需要先确认
     if (!formData.value.id) {
       await message.confirm('是否确认发布该流程？')
     }
+    deployLoading.value = true
     // 校验所有步骤
     if (!(await checkAllSteps())) {
       return
@@ -299,7 +304,10 @@ async function handleDeploy() {
     message.success('发布成功')
     // 返回列表页
     await router.push({ name: 'BpmModel' })
-  } catch {}
+  } catch {
+  } finally {
+    deployLoading.value = false
+  }
 }
 
 /** 步骤切换处理 */
@@ -405,6 +413,7 @@ onBeforeUnmount(() => {
           <el-button
             v-if="actionType === 'update'"
             type="success"
+            :loading="deployLoading"
             :disabled="currentStep < 0"
             @click="handleDeploy"
           >
