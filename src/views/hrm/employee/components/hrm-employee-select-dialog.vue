@@ -106,8 +106,10 @@ function applyCurrentPageSelection() {
     }
     return
   }
+  // 先固定已选编号：toggleRowSelection 会同步触发 selection-change，回显途中会删掉本页尚未回显的已选行
+  const selectedIds = new Set(selectedRowMap.value.keys())
   list.value.forEach((row) => {
-    tableRef.value?.toggleRowSelection(row, selectedRowMap.value.has(row.id))
+    tableRef.value?.toggleRowSelection(row, selectedIds.has(row.id))
   })
 }
 
