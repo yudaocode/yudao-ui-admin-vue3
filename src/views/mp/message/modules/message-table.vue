@@ -143,6 +143,5 @@ const emit = defineEmits<{ send: [userId: number] }>()
         </template>
       </el-table-column>
     </el-table>
-    <!-- 分页组件 -->
   </div>
 </template>

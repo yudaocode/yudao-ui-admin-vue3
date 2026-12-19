@@ -128,7 +128,6 @@ defineExpose({ handleRefresh })
           <DictTag :type="DICT_TYPE.AI_DRAMA_PROJECT_STATUS" :value="row.status" />
         </template>
       </el-table-column>
-      <!-- DONE @AI：折行了；（prettier 为 strict 空白模式，内容紧贴标签时只能在 > 处断行；内容改为单独一行，搜索、重置按钮同理；短剧 form、manager 的同类写法一并调整） -->
       <el-table-column label="镜头视频" align="center" width="100">
         <template #default="{ row }">
           {{ row.storyboardSuccessCount }} / {{ row.storyboardCount }}

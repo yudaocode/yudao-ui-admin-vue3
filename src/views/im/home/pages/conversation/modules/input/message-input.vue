@@ -1030,7 +1030,7 @@ onBeforeUnmount(() => {
     padding 给内层白卡片呼吸空间，卡片自带边框就够区分输入区，不再需要一条 border-t
   -->
   <div class="relative bg-[var(--el-bg-color-page)] px-3 pt-2 pb-3">
-    <!-- 禁言 / 封禁覆盖层：优先级 封禁 > 全群禁言 > 成员禁言 -->
+    <!-- 禁言 / 封禁 / 退群覆盖层：优先级 退群 > 封禁 > 全群禁言 > 成员禁言 -->
     <div
       v-if="muteOverlay"
       class="absolute top-2 right-3 bottom-3 left-3 z-10 flex items-center justify-center gap-2 rounded-lg border border-solid text-sm"

@@ -125,7 +125,7 @@ defineExpose({ open })
           </el-form-item>
         </el-col>
       </el-row>
-      <!-- 联系方式 -->
+      <!-- 性别及联系方式 -->
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="性别">

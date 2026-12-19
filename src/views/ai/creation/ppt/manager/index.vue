@@ -193,7 +193,6 @@ onMounted(handleRefresh)
         fixed="right"
         :show-overflow-tooltip="false"
       >
-        <!-- DONE @AI：行没对齐；貌似【删除】看不到； -->
         <template #default="{ row }">
           <div class="flex items-center justify-end">
             <el-button

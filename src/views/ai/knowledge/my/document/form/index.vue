@@ -176,7 +176,7 @@ defineExpose({
           </div>
         </div>
 
-        <!-- 右侧按钮 - 已移除 -->
+        <!-- 右侧占位：与左侧标题等宽，保持步骤条居中 -->
         <div class="w-200px flex items-center justify-end gap-2"> </div>
       </div>
 

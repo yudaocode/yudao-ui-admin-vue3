@@ -307,7 +307,6 @@ onMounted(async () => {
         </div>
         <div v-if="knowledge?.retrievalMode === KnowledgeRetrievalModeEnum.HYBRID" class="mt-2px">
           融合
-          <!-- DONE @AI：libConfig.fusionStrategy === KnowledgeFusionStrategyEnum.WEIGHTED_SUM ? '加权和' : 'RRF' 有字典么？ -->
           {{ getDictLabel(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY, libConfig.fusionStrategy) }}
           · 候选
           {{ libConfig.recallCandidateCount }}
@@ -324,7 +323,6 @@ onMounted(async () => {
         />
       </div>
 
-      <!-- DONE @AI：size 改成小的，会不会不太好？（感觉没这么美观？？？）【另外，每个 width 100% 哈】 -->
       <div class="mb-6px text-13px font-bold">本次测试参数（留空表示沿用库配置）</div>
       <el-form label-width="110px">
         <el-form-item label="Top K">

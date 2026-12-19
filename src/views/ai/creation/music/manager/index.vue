@@ -116,7 +116,6 @@ onDeactivated(stopPlay)
       label-width="68px"
     >
       <el-form-item label="用户" prop="userId">
-        <!-- DONE @AI：是不是换成 user select 组件噢。（使用 UserSelect：与原来一样走 simple-list，只需音乐查询权限） -->
         <UserSelect v-model="queryParams.userId" class="!w-240px" />
       </el-form-item>
       <el-form-item label="音乐名称" prop="title">

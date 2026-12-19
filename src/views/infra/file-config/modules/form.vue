@@ -136,7 +136,6 @@ defineExpose({ open })
           />
         </el-select>
       </el-form-item>
-      <!-- DB -->
       <!-- Local / FTP / SFTP -->
       <el-form-item
         v-if="

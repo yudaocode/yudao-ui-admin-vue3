@@ -468,7 +468,7 @@ watch(
       </div>
     </el-drawer>
 
-    <!-- 注入西段 编辑/创建 部分 -->
+    <!-- 监听器注入字段的编辑弹窗 -->
     <el-dialog
       title="字段配置"
       v-model="listenerFieldFormModelVisible"

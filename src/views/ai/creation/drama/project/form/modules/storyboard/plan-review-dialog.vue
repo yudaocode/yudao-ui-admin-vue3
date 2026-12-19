@@ -167,7 +167,6 @@ defineExpose({ open })
         >
           场次 {{ item.sceneNumber }} · {{ item.count }} 镜 · {{ item.duration }} 秒
         </el-tag>
-        <!-- DONE @AI：这种折行修复下；（文字单独一行） -->
         <el-tag type="info">
           合计 {{ totalDuration }} 秒；当前已有 {{ detail.storyboards.length }} 个镜头
         </el-tag>

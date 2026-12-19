@@ -51,7 +51,6 @@ defineExpose({ open })
     </div>
     <template #footer>
       <el-button @click="dialogVisible = false">取 消</el-button>
-      <!-- DONE @AI：不要折行；其它类似的，也检查下；（文字单独一行；drama 下同类按钮、标签一并调整） -->
       <el-button type="primary" :loading="saving" :disabled="!fileUrl" @click="submitForm">
         导 入
       </el-button>

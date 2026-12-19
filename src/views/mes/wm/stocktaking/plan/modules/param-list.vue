@@ -389,7 +389,6 @@ watch(
               <MdItemSelect v-model="formData.valueId" @change="handleSelectorChange" />
             </template>
             <template v-else-if="formData.type === MesWmStockTakingParamTypeEnum.BATCH">
-              <!-- DONE 后续接入批次选择器和质量状态选择器 -->
               <WmBatchSelect v-model="formData.valueId" @change="handleBatchChange" />
             </template>
             <template v-else-if="formData.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS">

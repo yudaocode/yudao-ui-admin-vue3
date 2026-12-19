@@ -190,7 +190,6 @@ onMounted(handleRefresh)
           clearable
           class="!w-240px"
         >
-          <!-- DONE @AI：状态需要放到数据库中；目前没弄；然后，MES_WM_MISC_RECEIPT_STATUS 也没生命到变量里； -->
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_STATUS)"
             :key="dict.value"

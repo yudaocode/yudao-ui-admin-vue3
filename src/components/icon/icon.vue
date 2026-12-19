@@ -92,7 +92,7 @@ const getHoverStyle = computed(() =>
       aria-hidden="true"
     ></span>
 
-    <!-- 未传 icon 时与原先一样原样传入 undefined；类型断言只为满足 IconifyIcon 的必填声明，不改变运行时值 -->
+    <!-- 未传 icon 时原样传入 undefined；类型断言只为满足 IconifyIcon 的必填声明，不改变运行时值 -->
     <IconifyIcon
       v-else
       :icon="symbolId as string"

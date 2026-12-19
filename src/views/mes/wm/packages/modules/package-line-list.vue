@@ -159,7 +159,7 @@ onMounted(handleRefresh)
       <el-table-column label="单位" align="center" prop="unitMeasureName" width="80" />
       <el-table-column label="装箱数量" align="center" prop="quantity" width="100" />
       <el-table-column label="生产工单编号" align="center" prop="workOrderCode" min-width="140" />
-      <!-- DONE @芋艿：批次号？到底怎么设置好？（AI 未修复原因：需产品经理确认批次号的设置方式） -->
+      <!-- TODO @芋艿：批次号？到底怎么设置好？ -->
       <el-table-column label="批次号" align="center" prop="batchCode" min-width="120" />
       <el-table-column
         label="有效期"
@@ -219,7 +219,7 @@ onMounted(handleRefresh)
           </el-form-item>
         </el-col>
       </el-row>
-      <!-- DONE @芋艿：批次号？到底怎么设置好？（AI 未修复原因：需产品经理确认批次号的设置方式） -->
+      <!-- TODO @芋艿：批次号？到底怎么设置好？ -->
       <el-row>
         <el-col :span="8">
           <el-form-item label="有效期" prop="expireDate">

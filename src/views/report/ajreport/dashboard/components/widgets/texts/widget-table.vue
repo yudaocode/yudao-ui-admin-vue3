@@ -933,7 +933,7 @@ onBeforeUnmount(() => {
                 </span>
                 <span v-else class="inline-block w-16px"></span>
               </span>
-              <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染，其余同原来按文本显示；
+              <!-- 显示方式为 HTML 且值是字符串时按净化后的 HTML 渲染；
                  HTML 限制在单元格宽高内，换行多时超出部分隐藏，不盖住下一行 -->
               <span
                 v-if="isHtmlColumn(itemChild) && typeof row.item[itemChild.key] === 'string'"
