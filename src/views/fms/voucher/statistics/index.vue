@@ -245,7 +245,7 @@ onMounted(init)
         <el-button
           type="primary"
           plain
-          @click="router.push('/fms/voucher/create')"
+          @click="router.push({ name: 'FmsVoucherCreate' })"
           v-hasPermi="['fms:voucher:create']"
           v-if="fmsStore.isAccountSetWritable"
         >

@@ -66,7 +66,7 @@ function handleReset() {
 
 /** 前往部门管理 */
 function openDeptManagement() {
-  router.push('/system/dept')
+  router.push({ name: 'SystemDept' })
 }
 
 /** 查看组织详情 */

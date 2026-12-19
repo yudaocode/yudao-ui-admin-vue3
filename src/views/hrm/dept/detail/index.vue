@@ -66,7 +66,7 @@ async function getData() {
 
 /** 前往部门管理 */
 function openDeptManagement() {
-  push('/system/dept')
+  push({ name: 'SystemDept' })
 }
 
 /** 初始化 */

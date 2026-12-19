@@ -71,7 +71,7 @@ onMounted(getList)
 <template>
   <OaHomePanel title="我的笔记" v-loading="loading">
     <template #actions>
-      <el-button link type="primary" @click="push('/oa/note')">更多</el-button>
+      <el-button link type="primary" @click="push({ name: 'OaNote' })">更多</el-button>
     </template>
     <div v-if="loadError" class="mb-12px text-13px text-[var(--el-color-danger)]">
       加载失败，

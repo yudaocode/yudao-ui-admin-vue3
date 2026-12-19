@@ -32,7 +32,7 @@ onMounted(getList)
   <div
     v-loading="loading"
     class="relative flex min-h-116px cursor-pointer items-center gap-16px overflow-hidden rounded-8px p-20px text-white shadow-[0_4px_12px_rgb(0_0_0_/_8%)] transition-transform duration-200 hover:translate-y--2px bg-[linear-gradient(135deg,#67c23a,#85ce61)]"
-    @click="push('/oa/contact')"
+    @click="push({ name: 'OaContact' })"
   >
     <!-- 数据区与图标区分开，窄屏时优先保留数据 -->
     <div class="min-w-0 flex-1">
