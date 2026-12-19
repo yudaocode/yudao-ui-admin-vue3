@@ -14,6 +14,7 @@ import { UserSelectV2 } from '@/views/system/user/components'
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' })
 
 const message = useMessage()
+const router = useRouter()
 
 const dialogVisible = ref(false)
 const formLoading = ref(false)
@@ -29,7 +30,11 @@ const shareUrl = computed(() => {
   if (!share.value) {
     return ''
   }
-  return `${window.location.origin}/pms/kb/document/share/${share.value.token}`
+  const { href } = router.resolve({
+    name: 'PmsKnowledgeDocumentShare',
+    params: { token: share.value.token }
+  })
+  return new URL(href, window.location.href).href
 })
 
 /** 打开弹窗 */
