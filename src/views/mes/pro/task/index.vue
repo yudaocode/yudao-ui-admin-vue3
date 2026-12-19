@@ -38,7 +38,7 @@ const queryParams = reactive<MesProWorkOrderPageReqVO>({
 const queryFormRef = ref<FormInstance>()
 const formRef = ref<InstanceType<typeof WorkOrderForm2>>()
 
-/** 刷新列表：查询待排产工单，支持父子工单树形展示 */
+/** 刷新列表：查询待排产工单，支持父子工单树形展示，甘特图预览按同一搜索条件刷新 */
 async function handleRefresh() {
   loading.value = true
   try {
@@ -48,6 +48,7 @@ async function handleRefresh() {
   } finally {
     loading.value = false
   }
+  await loadGanttPreview()
 }
 
 /** 加载甘特图预览数据 */
@@ -82,10 +83,7 @@ function openGanttEdit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await handleRefresh()
-  await loadGanttPreview()
-})
+onMounted(handleRefresh)
 </script>
 
 <template>

@@ -198,7 +198,7 @@ function loadData(tasks: any[]) {
 watch(
   () => props.tasks,
   (val) => {
-    if (val?.length && ganttInited.value) {
+    if (ganttInited.value) {
       loadData(val)
     }
   },
