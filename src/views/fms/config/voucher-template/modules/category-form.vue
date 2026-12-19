@@ -32,7 +32,7 @@ function open(_type: string, accountSetId: number, row?: FmsVoucherTemplateCateg
   dialogVisible.value = true
   resetForm()
   // 修改时，设置数据
-  formData.value = row ? { ...row } : { accountSetId, name: '' }
+  formData.value = row ? { ...row, accountSetId } : { accountSetId, name: '' }
 }
 
 /** 提交表单 */

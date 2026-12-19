@@ -1,10 +1,14 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus'
 
-import type { FmsVoucherTemplateEntryVO } from '@/api/fms/config/voucher-template'
+import type {
+  FmsVoucherTemplateEntryVO,
+  FmsVoucherTemplateRespVO,
+  FmsVoucherTemplateSaveReqVO
+} from '@/api/fms/config/voucher-template'
 import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
 
-import { createVoucherTemplate } from '@/api/fms/config/voucher-template'
+import { createVoucherTemplate, updateVoucherTemplate } from '@/api/fms/config/voucher-template'
 import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
 
 import FmsVoucherTemplateCategorySelect from './category-select.vue'
@@ -22,6 +26,7 @@ const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]) // 模板分类�
 const saveMoney = ref(false) // 是否保存数量、单价和借贷金额
 const formRef = ref<FormInstance>()
 const formData = reactive({
+  id: undefined as number | undefined,
   categoryId: undefined as number | undefined,
   name: ''
 })
@@ -31,7 +36,11 @@ const formRules = reactive<FormRules>({
 })
 
 /** 打开弹窗 */
-async function open(id: number, entries: FmsVoucherTemplateEntryVO[]) {
+async function open(
+  id: number,
+  entries: FmsVoucherTemplateEntryVO[],
+  template?: FmsVoucherTemplateRespVO
+) {
   // 1. 保存账套和来源凭证分录
   accountSetId.value = id
   sourceEntries.value = entries.map((entry) => ({
@@ -39,14 +48,15 @@ async function open(id: number, entries: FmsVoucherTemplateEntryVO[]) {
     auxiliaries: entry.auxiliaries?.map((item) => ({ ...item }))
   }))
 
-  // 2. 重置模板和分类表单
-  formData.categoryId = undefined
-  formData.name = ''
-  saveMoney.value = false
+  // 2. 重置模板和分类表单，编辑时回显模板并保留金额
+  formData.id = template?.id
+  formData.categoryId = template?.categoryId
+  formData.name = template?.name || ''
+  saveMoney.value = Boolean(template)
 
-  // 3. 查询模板分类并默认选择首个分类
+  // 3. 查询模板分类，新增时默认选择首个分类
   await getCategoryList()
-  formData.categoryId = categories.value[0]?.id
+  formData.categoryId ??= categories.value[0]?.id
   dialogVisible.value = true
 }
 
@@ -80,7 +90,8 @@ async function submitForm() {
   // 2. 保存凭证模板
   submitting.value = true
   try {
-    await createVoucherTemplate({
+    const data: FmsVoucherTemplateSaveReqVO = {
+      id: formData.id,
       accountSetId: accountSetId.value,
       categoryId: formData.categoryId,
       name: formData.name,
@@ -95,7 +106,12 @@ async function submitForm() {
           itemId: item.itemId
         }))
       }))
-    })
+    }
+    if (formData.id) {
+      await updateVoucherTemplate(data)
+    } else {
+      await createVoucherTemplate(data)
+    }
     message.success('保存成功')
     dialogVisible.value = false
     emit('success')
@@ -109,7 +125,11 @@ defineExpose({ open })
 </script>
 
 <template>
-  <Dialog v-model="dialogVisible" title="新增凭证模板" width="480px">
+  <Dialog
+    v-model="dialogVisible"
+    :title="formData.id ? '编辑凭证模板' : '新增凭证模板'"
+    width="480px"
+  >
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="90px">
       <el-form-item label="模板分类" prop="categoryId">
         <FmsVoucherTemplateCategorySelect

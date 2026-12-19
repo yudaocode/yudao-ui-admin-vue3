@@ -26,6 +26,29 @@ const routes: AppRouteRecordRaw[] = [
         }
       }
     ]
+  },
+  {
+    path: '/fms/voucher-template',
+    component: Layout,
+    name: 'FmsVoucherTemplateRoot',
+    meta: {
+      hidden: true
+    },
+    children: [
+      {
+        path: 'edit',
+        component: () => import('@/views/fms/voucher/create/index.vue'),
+        name: 'FmsVoucherTemplateEdit',
+        meta: {
+          title: '编辑凭证模板',
+          noCache: true,
+          hidden: true,
+          canTo: true,
+          icon: 'ep:edit',
+          activeMenu: '/fms/config/voucher-template'
+        }
+      }
+    ]
   }
 ]
 

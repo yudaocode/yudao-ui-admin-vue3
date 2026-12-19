@@ -7,7 +7,7 @@ import type { TableInstance } from 'element-plus'
 import { deleteVoucherTemplate, getVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import {
   deleteVoucherTemplateCategory,
-  getVoucherTemplateCategoryList
+  getSimpleVoucherTemplateCategoryList
 } from '@/api/fms/config/voucher-template-category'
 import { useFmsStore } from '@/views/fms/store/fms'
 
@@ -17,6 +17,7 @@ defineOptions({ name: 'FmsVoucherTemplate' })
 
 const { t } = useI18n()
 const message = useMessage()
+const router = useRouter()
 const fmsStore = useFmsStore()
 
 const loading = ref(true)
@@ -44,7 +45,7 @@ async function handleRefresh() {
   try {
     ;[templates.value, categories.value] = await Promise.all([
       getVoucherTemplateList(accountSetId.value),
-      getVoucherTemplateCategoryList(accountSetId.value)
+      getSimpleVoucherTemplateCategoryList(accountSetId.value)
     ])
     currentCategory.value =
       categories.value.find((item) => item.id === currentCategory.value?.id) || categories.value[0]
@@ -89,6 +90,11 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   } catch {}
 }
 
+/** 编辑凭证模板 */
+function handleEditTemplate(row: FmsVoucherTemplateRespVO) {
+  router.push({ name: 'FmsVoucherTemplateEdit', query: { templateId: row.id } })
+}
+
 /** 删除凭证模板 */
 async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   if (!accountSetId.value) {
@@ -105,6 +111,7 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
 }
 
 watch(accountSetId, handleRefresh, { immediate: true })
+onActivated(handleRefresh)
 </script>
 
 <template>
@@ -191,6 +198,15 @@ watch(accountSetId, handleRefresh, { immediate: true })
         </el-table-column>
         <el-table-column label="操作" align="center" width="120">
           <template #default="scope">
+            <el-button
+              v-hasPermi="['fms:config:voucher-template:update']"
+              link
+              type="primary"
+              @click="handleEditTemplate(scope.row)"
+              v-if="fmsStore.isAccountSetWritable"
+            >
+              编辑
+            </el-button>
             <el-button
               v-hasPermi="['fms:config:voucher-template:delete']"
               link
