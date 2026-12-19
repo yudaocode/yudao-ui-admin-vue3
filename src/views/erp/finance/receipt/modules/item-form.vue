@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormItemRule } from 'element-plus'
 
 import type { ErpSaleOutRespVO } from '@/api/erp/sale/out'
 import type { ErpSaleReturnRespVO } from '@/api/erp/sale/return'
 
-import { formatYuan, getSumValue } from '@/utils'
+import { fenToYuan, formatFenToYuan, formatYuan, getSumValue, yuanToFen } from '@/utils'
 import { ErpBizType } from '@/utils/constants'
 
 import SaleOutReceiptEnableList from './sale-out-select.vue'
@@ -20,9 +20,6 @@ const message = useMessage()
 
 const formLoading = ref(false)
 const formData = ref<any[]>([])
-const formRules = reactive<FormRules>({
-  receiptPrice: [{ required: true, message: '本次收款不能为空', trigger: 'blur' }]
-})
 const formRef = ref<FormInstance>()
 const saleOutReceiptEnableListRef = ref<InstanceType<typeof SaleOutReceiptEnableList>>()
 const saleReturnRefundEnableListRef = ref<InstanceType<typeof SaleReturnRefundEnableList>>()
@@ -63,9 +60,18 @@ function handleOpenSaleOut() {
   saleOutReceiptEnableListRef.value!.open(props.customerId)
 }
 
+/** 判断单据是否已添加，业务类型和编号都相同才是同一单据 */
+function hasItem(bizType: number, bizId: number) {
+  return formData.value.some((item) => item.bizType === bizType && item.bizId === bizId)
+}
+
 /** 添加销售出库项 */
 function handleAddSaleOut(rows: ErpSaleOutRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.SALE_OUT, row.id)) {
+      message.warning(`销售出库单 ${row.no} 已添加`)
+      return
+    }
     const receiptPrice = (row as ErpSaleOutRespVO & { receiptPrice: number }).receiptPrice
     formData.value.push({
       bizId: row.id,
@@ -73,7 +79,7 @@ function handleAddSaleOut(rows: ErpSaleOutRespVO[]) {
       bizNo: row.no,
       totalPrice: row.totalPrice,
       receiptedPrice: receiptPrice,
-      receiptPrice: row.totalPrice - receiptPrice
+      receiptPrice: fenToYuan(yuanToFen(row.totalPrice) - yuanToFen(receiptPrice))
     })
   })
 }
@@ -90,6 +96,10 @@ function handleOpenSaleReturn() {
 /** 添加销售退货项 */
 function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.SALE_RETURN, row.id)) {
+      message.warning(`销售退货单 ${row.no} 已添加`)
+      return
+    }
     const refundPrice = (row as ErpSaleReturnRespVO & { refundPrice: number }).refundPrice
     formData.value.push({
       bizId: row.id,
@@ -97,7 +107,7 @@ function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
       bizNo: row.no,
       totalPrice: -row.totalPrice,
       receiptedPrice: -refundPrice,
-      receiptPrice: -row.totalPrice + refundPrice
+      receiptPrice: fenToYuan(yuanToFen(refundPrice) - yuanToFen(row.totalPrice))
     })
   })
 }
@@ -105,6 +115,34 @@ function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
 /** 移除收款项 */
 function handleRemove(index: number) {
   formData.value.splice(index, 1)
+}
+
+/**
+ * 获取本次收款的校验规则
+ *
+ * 已保存收款项的已收金额是保存时的快照，只按应收金额限制，累计由后端校验
+ */
+function getReceiptPriceRules(row: any): FormItemRule[] {
+  return [
+    { required: true, message: '本次收款不能为空', trigger: 'blur' },
+    {
+      validator: (_rule, _value, callback) => {
+        const receiptPrice = yuanToFen(row.receiptPrice)
+        const limitPrice = yuanToFen(row.totalPrice) - (row.id ? 0 : yuanToFen(row.receiptedPrice))
+        if (row.bizType === ErpBizType.SALE_RETURN) {
+          if (receiptPrice > 0 || receiptPrice < limitPrice) {
+            callback(new Error(`本次收款应在 ${formatFenToYuan(limitPrice)} 到 0 之间`))
+            return
+          }
+        } else if (receiptPrice < 0 || receiptPrice > limitPrice) {
+          callback(new Error(`本次收款应在 0 到 ${formatFenToYuan(limitPrice)} 之间`))
+          return
+        }
+        callback()
+      },
+      trigger: 'blur'
+    }
+  ]
 }
 
 /** 校验收款项 */
@@ -119,7 +157,6 @@ defineExpose({ validate })
   <el-form
     ref="formRef"
     :model="formData"
-    :rules="formRules"
     v-loading="formLoading"
     label-width="0px"
     :inline-message="true"
@@ -152,7 +189,7 @@ defineExpose({ validate })
         <template #default="{ row, $index }">
           <el-form-item
             :prop="`${$index}.receiptPrice`"
-            :rules="formRules.receiptPrice"
+            :rules="getReceiptPriceRules(row)"
             class="mb-0px!"
           >
             <el-input-number
